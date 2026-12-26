@@ -16,10 +16,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// checkpoint when the position leaves the span.</item>
 /// </list>
 /// Memory is O(records / <see cref="Stride"/> + <see cref="Stride"/>); a whole-file backward pass costs one window build per
-/// span, O(records) head reads in total, the order of the forward read. The index replaced one offset per record kept
-/// for the life of the OPEN.
+/// span, O(records) head reads in total, the order of the forward read.
 /// <para><b>One walk, one decoder.</b> Every frame is read by <see cref="RecordFraming.ReadStreamFrame"/>, so the index
-/// holds exactly the records a forward READ delivers. The checkpoints are built FOR FREE by the forward
+/// holds exactly the records a forward READ delivers. The checkpoints are built for free by the forward
 /// walk the connector already makes (<see cref="Observe"/>), and by one counting walk (<see cref="Extend"/>) for a target
 /// beyond the frames walked so far, OPEN REVERSED's first READ targets the last record of a file nothing has read,
 /// and the same walk measures the REVERSED count.</para>
@@ -111,7 +110,7 @@ internal sealed class FrameIndex(int stride = FrameIndex.DefaultStride)
     private void BuildWindow(Stream fs, long span)
     {
         _window ??= new long[Stride];
-        // Invalidate BEFORE overwriting: a host read that throws mid-walk (an IOException the connector answers as status 30)
+        // Invalidate before overwriting: a host read that throws mid-walk (an IOException the connector answers as status 30)
         // must leave no window claiming a span whose slots now hold another span's starts.
         _windowSpan = -1;
         _windowCount = 0;

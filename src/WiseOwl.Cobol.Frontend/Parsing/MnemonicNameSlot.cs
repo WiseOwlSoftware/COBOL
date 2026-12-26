@@ -14,16 +14,14 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// no format of §2023:8.4.2.2.2 qualifies one. The first three slots are spelled <c>cobolWord</c> in the grammar, so a
 /// suffix there is a syntax error that <see cref="CobolErrorStrategy"/> names with this text; WRITE's slot shares
 /// identifier-2's <c>dataReference</c> (only the SPECIAL-NAMES registry tells the two apart), so its binder
-/// refuses the suffix with the same text. Before the ACCEPT and SET slots were
-/// <c>dataReference</c>, their binders read only the word, and <c>ACCEPT X FROM MYIN (1)</c> /
-/// <c>SET MYSW (1) TO ON</c> compiled clean with the suffix discarded.</para>
+/// refuses the suffix with the same text.</para>
 /// </summary>
 public static class MnemonicNameSlot
 {
     /// <summary>The COBOL2269 (statement-format-shape) message for a subscript, reference modification or
     /// qualifier written on the word <paramref name="name"/> in the mnemonic-name-1 slot of <paramref name="statement"/>
     /// (for example <c>ACCEPT … FROM</c>), whose general format is <paramref name="format"/> (for example
-    /// <c>§2023:14.9.1.2 Format 1</c>). Worded by POSITION ("stands in the mnemonic-name-1 position"), not by the
+    /// <c>§2023:14.9.1.2 Format 1</c>). Worded by position ("stands in the mnemonic-name-1 position"), not by the
     /// word's declaration, because the parse layer cannot know what the word was declared as, only that a
     /// mnemonic-name is what the slot takes.</summary>
     /// <param name="format">The statement's general format in each edition (<see cref="SlotFormat"/>).</param>

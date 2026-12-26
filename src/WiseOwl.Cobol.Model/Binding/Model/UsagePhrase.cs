@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The optional phrases the USAGE clause's general format (ISO §2023:13.18.60.2) prints AFTER a usage word, on
+/// <summary>The optional phrases the USAGE clause's general format (ISO §2023:13.18.60.2) prints after a usage word, on
 /// some of its lines and not others. The clause's other operands (<c>POINTER [ TO type-name-1 ]</c>, the two
 /// prototype pointers' <c>TO</c> phrases and OBJECT REFERENCE's class phrase) belong to one usage word each and
 /// are written inside that word's own grammar rule, so they cannot appear on the wrong usage and are not here.
@@ -31,7 +31,7 @@ public enum UsagePhrase
 /// and how a phrase written anywhere else is refused.</summary>
 /// <param name="Phrase">The phrase.</param>
 /// <param name="Admits">Exactly the usages whose §2023:13.18.60.2 line prints the phrase, as data (a model record carries
-/// facts, never code: DESIGN-backend-abstraction §1.1). Keyed on the
+/// facts, never code). Keyed on the
 /// resolved <see cref="Usage"/>, so a vendor spelling of a standard usage (COMP-3 for PACKED-DECIMAL, register row
 /// <c>usage-comp-3</c>) takes that usage's phrases, and a vendor usage with no standard twin (COMP-5) takes none.</param>
 /// <param name="Construct">The construct catalogue row of the phrase, or of the usages that brought it: the edition that introduced
@@ -45,7 +45,7 @@ public sealed record UsagePhraseRule(
     UsagePhrase Phrase, FrozenSet<Usage> Admits, string Construct, string Words, string AdmittedOn, DiagnosticDescriptor Refusal,
     Func<EditionInfo, string> Rule);
 
-/// <summary>The one table of which USAGE each optional USAGE-CLAUSE phrase may follow, ISO §2023:13.18.60.2's general
+/// <summary>The one table of which USAGE each optional USAGE clause phrase may follow, ISO §2023:13.18.60.2's general
 /// format, read off the printed page (PDF p.533 = printed folio 503): <c>BINARY-CHAR { SIGNED | UNSIGNED }</c> and
 /// its three siblings, <c>PACKED-DECIMAL [ WITH NO SIGN ]</c>, <c>FLOAT-BINARY-32/-64/-128 [ endianness-phrase
 /// ]</c> and <c>FLOAT-DECIMAL-16/-34</c> followed by a bracketed choice-indicator group over { encoding-phrase,

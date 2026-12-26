@@ -5,11 +5,11 @@ using System.ComponentModel;
 namespace WiseOwl.Cobol.Runtime.Repository;
 
 /// <summary>
-/// The one JUDGMENT of whether a repository entry is usable by this build,
-///over the facts its assembly record carries: the repository schema it follows (<see cref="SchemaSkew"/>), then the
+/// The one judgment of whether a repository entry is usable by this build,
+/// over the facts its assembly record carries: the repository schema it follows (<see cref="SchemaSkew"/>), then the
 /// runtime major and the call ABI it was compiled for (<see cref="RuntimeAbi.Skew"/>). Each answer is the one sentence every
 /// reader gives the user, so the locator, the compiler's reader, the previous-build check and the provider word one fact one way
-/// and a change to the rule (§6.6: the reader implements one schema version) is made here once.
+/// and a change to the rule (the reader implements one schema version) is made here once.
 /// <para>The locator asks only the schema half (<see cref="RepositoryLocator"/>: a file of another schema is no entry, its
 /// index rows follow a schema this build does not read); an entry whose runtime or call ABI is skewed is an entry, located,
 /// counted for a collision and reported by its reader as unusable, never skipped as a miss.</para>

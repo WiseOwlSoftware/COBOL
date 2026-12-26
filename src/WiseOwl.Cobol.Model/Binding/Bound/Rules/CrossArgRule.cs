@@ -6,9 +6,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>A §15.x.3 rule about the argument list as a whole, which no per-position code can express.</summary>
 /// <remarks>
-/// this exists because the rules do, and a per-position screen was silently IGNORING them. §2023:15.59.3 AR2 and §2023:15.63.3 AR2
+/// A per-position screen alone would silently ignore these rules. §2023:15.59.3 AR2 and §2023:15.63.3 AR2
 /// are not decoration: without them <c>FUNCTION MAX(1 "A")</c> is accepted, and every argument passes its own
-/// position's check while the LIST is illegal.
+/// position's check while the list is illegal.
 /// </remarks>
 public enum CrossArgRule
 {

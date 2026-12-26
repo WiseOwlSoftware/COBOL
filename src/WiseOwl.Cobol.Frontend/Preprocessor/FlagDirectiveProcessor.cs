@@ -9,22 +9,18 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <summary>
 /// The WiseOwl COBOL <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> / <c>&gt;&gt;FLAG-85</c> /
 /// <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> migration-flagging directive stage (ISO §2023:7.3.14 / §2023:7.3.15;
-/// §2002:7.2.11 / §2002:7.2.12; greenfield-only, the legacy pipeline keeps consuming the words via
-/// <see cref="TextManipulationRun"/>): parses each surviving
-/// <c>&gt;&gt;FLAG-nn { ALL | option… } { ON | OFF }</c> line of the FINAL preprocessed text into a
+/// §2002:7.2.11 / §2002:7.2.12): parses each surviving
+/// <c>&gt;&gt;FLAG-nn { ALL | option… } { ON | OFF }</c> line of the final preprocessed text into a
 /// <see cref="FlagEvent"/> (via the one <see cref="FlagDirectiveLine"/> parser), reports a malformed operand, and
-/// blanks the line, line-count preserving, so every later token line number is stable (the <c>&gt;&gt;TURN</c> H3
-/// discipline). The events build the compile-time <see cref="FlagState"/> that
+/// blanks the line, line-count preserving, so every later token line number is stable (as the <c>&gt;&gt;TURN</c>
+/// stage does). The events build the compile-time <see cref="FlagState"/> that
 /// <see cref="Validation.FlagConformancePass"/> folds per source line to decide whether a construct is flagged.
-/// Design SSOT: <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>
-/// <remarks>The directive-WORD edition gate (>>FLAG-14 = a 2023 introduction; >>FLAG-02 = a 2014 introduction,
-/// obsolete at 2023) is Increment 0b: added here through the one <see cref="Editions.ConstructRegistry"/> like
-/// <see cref="RefModZeroLengthDirectiveProcessor"/>.</remarks>
 public static class FlagDirectiveProcessor
 {
-    /// <summary>Process <paramref name="lines"/>: edition-gate each directive word, collect the FLAG-02/FLAG-14
-    /// toggle events, syntax-check each operand, and blank the directive lines. Line-count preserving.</summary>
+    /// <summary>Process <paramref name="lines"/>: syntax-check each flag directive's operand, collect the
+    /// toggle events, and blank the directive lines. Line-count preserving. The edition gate on the directive word
+    /// is applied where directives are recognized, not here.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles:
     /// FLAG-02 and FLAG-14 are two directives, saved and restored independently (§2023:7.3.20 / §2023:7.3.22).</para>
     public static DirectiveTimeline<FlagEvent> Process(
@@ -43,7 +39,7 @@ public static class FlagDirectiveProcessor
             string operand = line.Parsed.Operand;
             var position = line.PositionIn(lineMap, sourcePath);
 
-            // The directive-WORD edition gate already fired at the one directive-recognition point
+            // The directive word's edition gate has fired at the one directive-recognition point
             // (CompilerDirectiveCatalog, from the flag-14-directive-2023 and flag-02-directive-2014 rows'
             // directiveWords): >>FLAG-14 is a 2023 introduction (COBOL0900 below 2023);
             // >>FLAG-02 is a 2014 introduction that is obsolete at 2023 (COBOL0900 below 2014, then the
@@ -55,15 +51,15 @@ public static class FlagDirectiveProcessor
             else
                 ReportMalformed(directive, error, edition, diagnostics, errorWord < 0 ? position.At : position.OperandWord(errorWord));
 
-            lines.Consume(line);   // blank, never delete: line-count preserving (the >>TURN H3 discipline)
+            lines.Consume(line);   // blank, never delete: line-count preserving
         }
         return events.ToTimeline(stackOps ?? []);
     }
 
-    /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> operand, what ISO §2023:7.2.1
-    /// asks of a directive line in an OMITTED conditional-compilation branch ("syntactically correct in the initial source
+    /// <summary>The syntax-only check of one flag directive's operand, what ISO §2023:7.2.1
+    /// asks of a directive line in an omitted conditional-compilation branch ("syntactically correct in the initial source
     /// text and library text"): the same parse and the same COBOL1622 the compiled directive gets,
-    /// and nothing applied. <paramref name="word"/> is the directive word (<c>FLAG-02</c> / <c>FLAG-14</c>).</summary>
+    /// and nothing applied. <paramref name="word"/> is the directive word (<c>FLAG-02</c>, <c>FLAG-14</c>, …).</summary>
     internal static void CheckOperand(string word, string operand, EditionInfo edition, DiagnosticBag diagnostics, DirectivePosition position)
     {
         var directive = FlagDirectiveLine.OfWord(word)

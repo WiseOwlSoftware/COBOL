@@ -33,12 +33,12 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         return b.AddressOf(b.FieldAt(null, new FieldRef(CarrierTypes.OfClass(owner), formal.ProfileName, RuntimeRefs.Types.NumProfile, true)), EmitRefKind.In);
     }
 
-    /// <summary>The carrier of a VARIABLE-length group argument: an OCCURS DEPENDING table in it at its current count BY CONTENT, at its maximum BY REFERENCE (§2023:14.8.2.2).</summary>
+    /// <summary>The carrier of a variable-length group argument: an OCCURS DEPENDING table in it at its current count BY CONTENT, at its maximum BY REFERENCE (§2023:14.8.2.2).</summary>
     private static EmitExpr VarGroupArgument(PlaceTree places, BoundInvokeArg a, Place group) => a.ByContent
         ? places.VarGroupContentImage(group, "INVOKE argument")
         : places.VarGroupBoundaryImage(group, "INVOKE argument", byReference: a.WriteBack);
 
-    /// <summary>The VALUE of one argument in its formal's crossing form (<paramref name="crossing"/>, the type the C# signature takes), stated once: what a BY CONTENT cell
+    /// <summary>The value of one argument in its formal's crossing form (<paramref name="crossing"/>, the type the C# signature takes), stated once: what a BY CONTENT cell
     /// holds and what a BY REFERENCE view reads. <paramref name="profile"/> is the formal's profile in its owner (<see cref="OwnerProfile"/>).</summary>
     public EmitExpr ArgumentValue(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile) =>
         boundary.NumericAs(a.Formal, FormedArgument(b, tree, a, crossing, profile), crossing, () => Required(profile, a));
@@ -54,7 +54,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (a.ByContent && parameterRecord.Moved(sender, a.Formal) is { } moved) return moved;
         if (OoSignatureNodes.VarGroupCarried(a.Formal))
         {
-            // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary: the carrier is the group's §2023:8.5.1.12 components, not a width-fitted image. A FIXED-length
+            // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary: the carrier is the group's §2023:8.5.1.12 components, not a width-fitted image. A fixed-length
             // group argument is admitted too (§2023:8.5.1.12.1 "only one of the operands may be a variable-length group"): its image is a carrier in its own shape, reshaped into
             // the formal's by the same two-shape conversion a MOVE uses. Two variable-length groups of different shapes: the argument's carrier is rebuilt in the formal's.
             // The formal is the method's the compiler sees; the one that runs may describe a longer group (§2023:9.3.8.2.3), so both keep the whole of the argument's last run.
@@ -69,12 +69,12 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
                 ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
                 : carrier;
         }
-        // A VARIABLE-length group argument into a FIXED-length group formal (§2023:14.8.2.2): the formal reads the argument's carrier in its own shape, each corresponding table
+        // A variable-length group argument into a fixed-length group formal (§2023:14.8.2.2): the formal reads the argument's carrier in its own shape, each corresponding table
         // fitted to the formal's occurrence count (§2023:8.5.1.12.3 sentence 3), BY REFERENCE the argument's storage, whose tables show the occurrences past their capacity.
         if (a.Source is { } vsp && VarPlaceShapes(vsp, a.Formal) is var (vsArg, vsFormal))
             return b.Call(RuntimeRefs.VarGroupConversion.ToImage, null, VarGroupArgument(places, a, vsp),
                 AtomsNode(b, vsArg), AtomsNode(b, vsFormal), b.Constant(Int, a.Formal.ImageWidth));
-        // A by content VALUE into a floating-point formal of another description. §2023:14.8.2.3.3 2) a), "the same as for a COMPUTE statement", and §2023:14.2.3 GR9's "a
+        // A by content value into a floating-point formal of another description. §2023:14.8.2.3.3 2) a), "the same as for a COMPUTE statement", and §2023:14.2.3 GR9's "a
         // COMPUTE statement without the ROUNDED phrase" have no floating-point exemption, so a fixed-point or other-usage float sender, a literal-2 or an arithmetic-expression-1
         // lands through FloatResultant, the one transfer of an arithmetic value into a float resultant identifier (implied TRUNCATION).
         if (IsFloatLanding(a))
@@ -88,14 +88,14 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
             var carrierType = CarrierTypes.Of(fpF.Carrier);
             return b.Convert(landed, carrierType, EmitTypeText.Is(carrierType, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
         }
-        // A numeric VALUE into an image-carried fixed-point formal: a method formal is a character channel (§2023:14.2.3 GR8), so a numeric-DISPLAY formal is carried as its
-        // image, and a literal-2 or an arithmetic-expression-1 has no image, only a VALUE. GR9 fills the formal's record by "a COMPUTE statement without the ROUNDED phrase", so
+        // A numeric value into an image-carried fixed-point formal: a method formal is a character channel (§2023:14.2.3 GR8), so a numeric-DISPLAY formal is carried as its
+        // image, and a literal-2 or an arithmetic-expression-1 has no image, only a value. GR9 fills the formal's record by "a COMPUTE statement without the ROUNDED phrase", so
         // the value is the same store the native arms below take (MethodNumericContent, one rule, two carriers), and the image is that record's storage image.
         if (stringCarried && a.Source is null && a.StringLiteral is null && a.Formal.Pic is { Category: PicCategory.Numeric, IsFloat: false }
             && MethodNumericContent(a, profile) is { } imageValue)
             return NumValue.ImageOfNarrowed(b, imageValue, Required(profile, a));
-        // A strong GROUP with no character image: the argument is of the formal's type (bind proved it), so it crosses as its leaf vector, a fresh vector, so BY CONTENT is a
-        // copy and BY REFERENCE is copied back. FIRST among the group arms: StringCarried is true of every group.
+        // A strong group with no character image: the argument is of the formal's type (bind proved it), so it crosses as its leaf vector, a fresh vector, so BY CONTENT is a
+        // copy and BY REFERENCE is copied back. This test comes first among the group arms: StringCarried is true of every group.
         if (ActivationCrossing.LeafCarried(a.Formal)) return places.GroupLeaves(a.Source!);
         if (a.Formal.IsGroup || (stringCarried && a.Source?.Item.IsGroup == true)) return GroupArgument(b, a, sender);
         if (stringCarried) return StringArgument(b, tree, a, sender, profile);
@@ -123,7 +123,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (a.ByContent && a.Source is { } cp
             && num.AsNum(new BoundFieldOperand(cp), ReceiverContext.None) is var cx
             && (cp.Item.Pic?.Digits != a.Formal.Pic!.Digits || cp.Item.Pic?.Scale != a.Formal.Pic.Scale
-                // …and the SIGN rule, which the digit/scale pair does not imply. §2023:14.9.25.4 GR6d.2.b: "When an unsigned numeric item is the receiving item, the ABSOLUTE
+                // …and the sign rule, which the digit/scale pair does not imply. §2023:14.9.25.4 GR6d.2.b: "When an unsigned numeric item is the receiving item, the ABSOLUTE
                 // VALUE of the sending value is used". The reverse (unsigned → signed) needs no conversion: GR6d2a makes the sign positive and the value is unchanged.
                 || (cp.Item.Pic is { Signed: true } && !a.Formal.Pic!.Signed)))
             return NumValue.OnCarrier(b, NumericRenderer.StoreNode(cx, a.Formal.Pic!.Scale, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking), a.Formal);
@@ -137,7 +137,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     private static EmitExpr Required(EmitExpr? profile, BoundInvokeArg a) =>
         profile ?? throw new InvalidOperationException($"InvokeArgumentEmitter: the numeric crossing of '{a.Formal.CobolName}' has no profile");
 
-    /// <summary>The image crossing into a GROUP formal, or of a group argument into a string-carried formal. BY REFERENCE allows a smaller formal (§2023:14.8.2.2 SR1, a prefix
+    /// <summary>The image crossing into a group formal, or of a group argument into a string-carried formal. BY REFERENCE allows a smaller formal (§2023:14.8.2.2 SR1, a prefix
     /// of the argument): the leading formal-width characters cross, and the write-back splices the prefix back (<see cref="InvokeArgumentStore"/>). BY CONTENT the sending image of
     /// GR4's move (<see cref="ParameterRecord.GroupMoveSender"/>) pads and truncates as a MOVE's.</summary>
     private EmitExpr GroupArgument(EmitBuilder b, BoundInvokeArg a, ArgumentSender sender)
@@ -145,7 +145,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         EmitExpr read = a.ByContent && parameterRecord.GroupMoveSender(sender, a.Formal, "INVOKE argument") is { } image ? image
             : a.Source is not { } source ? throw new InvalidOperationException("an INVOKE argument into a group formal is neither an identifier, a literal nor a numeric function")
             : a.ByContent ? images.ContentImage(source) : images.BoundaryImage(source);
-        // An any LENGTH formal takes the argument's LENGTH, never its one-symbol PICTURE's: n is "the length of the corresponding argument" (§2023:13.18.2.4 GR1b), its
+        // An ANY LENGTH formal takes the argument's length, never its one-symbol PICTURE's: n is "the length of the corresponding argument" (§2023:13.18.2.4 GR1b), its
         // BY CONTENT record "a data item of the same category, usage, and length as the argument" (§2023:14.2.3 GR9), an occurs-depending group's current extent
         // (ContentImage, §2023:14.8.2.2), a zero-length item when that is zero (GR1a).
         if (a.Formal is { IsGroup: false, IsAnyLength: true }) return a is { ByContent: true, Source: { } content } ? images.WholeContent(content, read) : read;
@@ -167,9 +167,9 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     private static EmitExpr StringStore(EmitBuilder b, EmitExpr value, EmitExpr width) => AlphanumericMove.Fit(b, value, width, justified: false);
 
     /// <summary>An identifier argument into an elementary string-carried formal whose record no MOVE fills whole (<see cref="ParameterRecord.Moved"/>). An ANY LENGTH formal takes the
-    /// argument's characters AT the argument's length (ISO §2023:13.18.2.4 GR1), an occurrence out of range at its item's (<see cref="BoundaryImages.WholeContent"/>); a BY REFERENCE
-    /// argument crosses as it reads. A FIXED-POINT NUMERIC formal carried as its image (a redefined formal) BY CONTENT from a numeric argument (a float one included:
-    /// §2023:14.2.3 GR9 has no float exemption on the sender): the argument's VALUE stored into the formal's description through the owner's profile, and the carrier that record's
+    /// argument's characters at the argument's length (ISO §2023:13.18.2.4 GR1), an occurrence out of range at its item's (<see cref="BoundaryImages.WholeContent"/>); a BY REFERENCE
+    /// argument crosses as it reads. A fixed-point numeric formal carried as its image (a redefined formal) BY CONTENT from a numeric argument (a float one included:
+    /// §2023:14.2.3 GR9 has no float exemption on the sender): the argument's value stored into the formal's description through the owner's profile, and the carrier that record's
     /// storage image; from any other argument, the receiving category's store (<see cref="ElementaryMoveConverter.Convert"/>).</summary>
     private EmitExpr StringRead(EmitBuilder b, TreeEmission tree, Place sp, BoundInvokeArg a, EmitExpr? profile)
     {
@@ -254,7 +254,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (a.Formal.IsGroup || src.Item.IsGroup)
         {
             int fw = BoundaryFacts.FormalWindow(a.Formal);
-            // The §2023:14.8.2.2 rule-1 prefix: splice the formal's characters back over the argument's LEADING positions, preserving the tail beyond the formal's width, a
+            // The §2023:14.8.2.2 rule-1 prefix: splice the formal's characters back over the argument's leading positions, preserving the tail beyond the formal's width, a
             // to-the-end window from fw+1 (the OMITTED-length sentinel), empty when the argument is no wider than the formal: an image window the compiler chose, not a program's
             // reference modification, so it neither raises nor terminates.
             var tail = b.Call(RuntimeRefs.CobolString.Window, null, images.BoundaryImage(src), b.Constant(Int, fw + 1), b.Constant(Int, CobolString.OmittedRefModLength));
@@ -311,7 +311,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     /// <summary>An arithmetic-expression-1 argument evaluated as the final transfer into the resultant of GR9's COMPUTE (<see cref="ParameterRecord.ComputeResultant"/>).</summary>
     private NumX ComputedFor(BoundExpr expr, PicInfo formalPic) => num.Render(expr, parameterRecord.ComputeResultant(formalPic), outermost: true);
 
-    /// <summary>The stored unscaled VALUE a literal-2 or arithmetic-expression-1 argument takes in a fixed-point numeric method formal: §2023:14.2.3 GR9's "COMPUTE statement without
+    /// <summary>The stored unscaled value a literal-2 or arithmetic-expression-1 argument takes in a fixed-point numeric method formal: §2023:14.2.3 GR9's "COMPUTE statement without
     /// the ROUNDED phrase", the one numeric store (<see cref="NumericRenderer.StoreNode"/>, its SDIDI lane and raising kernel) into the formal's scale through the owner's profile,
     /// the literal the exact scaled integer of both notations. Null when the argument is neither.</summary>
     private EmitExpr? MethodNumericContent(BoundInvokeArg a, EmitExpr? profile)
@@ -337,8 +337,8 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
             ? (argShape, formalShape)
             : null;
 
-    /// <summary>The mirror of <see cref="FixedArgumentShapes"/>: the shapes of the VARIABLE-length
-    /// group place <paramref name="varSide"/> and of the FIXED-length group <paramref name="fixedSide"/> it meets, a
+    /// <summary>The mirror of <see cref="FixedArgumentShapes"/>: the shapes of the variable-length
+    /// group place <paramref name="varSide"/> and of the fixed-length group <paramref name="fixedSide"/> it meets, a
     /// variable-length argument into a fixed-length group formal, or a RETURNING pair with one side of each (§2023:14.8.2.2 /
     /// §2023:14.8.3.2: "shall be compatible, as described in 8.5.1.12"). Null for any other pair, including two
     /// variable-length groups, which cross component-wise (<see cref="VarGroupShapes"/>).</summary>

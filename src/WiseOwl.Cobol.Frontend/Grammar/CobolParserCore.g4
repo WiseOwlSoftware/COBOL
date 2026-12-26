@@ -34,10 +34,10 @@ import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolEx
 // The cobolWord rule (tokens that have special meaning in specific contexts but are NOT COBOL-85 reserved
 // words, so they may also appear as user-defined names) is generated into the imported grammar
 // Grammar/Core/CobolWords.g4 from tests/version-matrix/cobol-words.json (the nameSlot=true rows) by
-// scripts/gen-cobol-words.ps1 (rearchitecture phase 04, Group A). It is single-sourced with the lexer
-// subscript-trigger set (Parsing/CobolLexerWordSet.g.cs) and cross-checked by CobolWordsDriftTests, so the
-// three former hand-synced copies (this rule, the lexer DataNameTokens set, and the §2023:8.9 ReservedWords table)
-// can no longer silently desync. Do NOT re-add the rule here: edit cobol-words.json and re-run the generator.
+// scripts/gen-cobol-words.ps1. It is single-sourced with the lexer
+// subscript-trigger set (Parsing/CobolLexerWordSet.g.cs) and cross-checked by CobolWordsDriftTests, so this rule,
+// that token set and the §2023:8.9 ReservedWords table cannot silently desync. Do not add the rule here:
+// edit cobol-words.json and re-run the generator.
 
 // --- top level ---
 compilationUnit

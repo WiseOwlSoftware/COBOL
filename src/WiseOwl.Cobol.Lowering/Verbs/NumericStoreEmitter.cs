@@ -70,7 +70,7 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         // (`COMPUTE R = F`; ADD Format 2 always writes two addends): §2023:8.8.1.5.1 makes standard-decimal the method of evaluating "an arithmetic
         // expression, an arithmetic statement", and §2023:8.8.1.5.2 GR1 converts "any operand of an arithmetic expression", a
         // lone one included. It lifts through the one conversion (CobolDec.FromBinary64) every other float operand uses,
-        // instead of landing natively where `F + 0` converted: the two statements then store one value.
+        // rather than landing natively, so `COMPUTE R = F` and `COMPUTE R = F + 0` store one value.
         if (num.StandardDecimal && value.Carrier is Binary64Carrier)
             value = new NumX(num.DecOperandNode(value), new SdidiCarrier());
         // §2023:14.7.4.3 rule 7 has no gate here, and needs none. "If the PROHIBITED
@@ -106,7 +106,7 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
             // only (§2023:14.9.25).
             return EditedStore(target, value, mode, ScaleOf(target), null);
         }
-        // A floating-point resultant identifier (COMP-1/2, float-*, D16), the float arm of this store, sharing the
+        // A floating-point resultant identifier (COMP-1/2, float-*), the float arm of this store, sharing the
         // fixed arm's two rules rather than restating them: the receiver's §2023:14.7.4.3 mode rounds
         // the value into the binary format (rule 10's implied TRUNCATION, rules 3-9, rule 7's PROHIBITED as an
         // exactness test), and under ON SIZE ERROR / EC-SIZE checking a value further from zero than the format

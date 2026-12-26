@@ -4,9 +4,8 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One INTERFACE-ID of the compilation group (§2023:11.6, pass-1): the PROTOTYPE roster (reusing
-/// <see cref="OoMethodSymbol"/>, headers + LINKAGE formals, no bodies), the INHERITS list (repetition
-/// supported, C# interface lists are native; the deliberate asymmetry with the class-side single-base
-/// restriction, SSOT §18.18), and the emitted C# interface name.</summary>
+/// <see cref="OoMethodSymbol"/>, headers + LINKAGE formals, no bodies), the INHERITS list (several names
+/// supported, C# interface lists are native), and the emitted C# interface name.</summary>
 public sealed class OoInterfaceSymbol
 {
     /// <summary>The interface twin of <see cref="OoClassSymbol.ImportedKey"/>: <c>interface "&lt;identity&gt;"</c>.</summary>
@@ -52,7 +51,7 @@ public sealed class OoInterfaceSymbol
     public OoSymbolOrigin Origin { get; }
 
     /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> interface was taken from;
-    /// null for a source one. Its <see cref="ClrName"/> names that module.</summary>
+    /// null for every other origin. An imported one's <see cref="ClrName"/> names that module.</summary>
     public ImportedFrom? Imported { get; init; }
 
     /// <summary>The CLR type name an object-reference description of this interface carries (<see cref="ObjectRefDescriptor.ClrName"/>):
@@ -72,9 +71,9 @@ public sealed class OoInterfaceSymbol
     /// <summary>The emitted C# types a COBOL reference to this interface selects when the rule asks whether an
     /// object IMPLEMENTS it, ISO/IEC 1989:2023 §2023:14.9.49.4 GR14b: "the exception object that was raised is
     /// described with an IMPLEMENTS clause that references interface-name-1". The twin of
-    /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>, and the answer is a SET for the same reason: one
-    /// COBOL name is not one C# type by construction, it is one by measurement. Today it measures one: a
-    /// COBOL INTERFACE-ID emits exactly one C# interface (<c>OoEmitter.EmitInterfaceUnit</c>), which both
+    /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>, and the answer is a set for the same reason: one
+    /// COBOL name need not be one C# type by construction. Here it is one: a
+    /// COBOL INTERFACE-ID emits exactly one C# interface (<c>InterfaceUnitEmitter.EmitInterfaceUnit</c>), which both
     /// emitted halves of an implementing class carry (the instance half from the OBJECT paragraph's IMPLEMENTS,
     /// the factory half from the FACTORY paragraph's, §2023:11.8.2), so a single <c>is</c> test covers both object
     /// kinds where a class-name needs two. If the interface ever emits a second half, this is the one line that
@@ -127,7 +126,7 @@ public sealed class OoInterfaceSymbol
     /// keys the choice by method-name and sets this): each needs a C# member of its own on the emitted interface, because C#
     /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
     /// reference to this interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name
-    /// (<c>OoEmitter.EmitInterfaceUnit</c>). The interface's full method surface, one prototype per method-name, is
+    /// (<c>InterfaceUnitEmitter.EmitInterfaceUnit</c>). The interface's full method surface, one prototype per method-name, is
     /// <c>ObjectClassNames.AllPrototypes</c>.</summary>
     internal IReadOnlyCollection<OoMethodSymbol> PresentedInherited { get; private set; } = [];
 

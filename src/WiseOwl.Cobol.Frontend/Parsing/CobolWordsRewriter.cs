@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <summary>
 /// The <c>&gt;&gt;COBOL-WORDS</c> token retype (ISO §2023:7.3.10.4 GR2/GR3/GR4), applied by the lexer to each token as it
 /// is emitted (<see cref="Plan"/>) per the <see cref="CobolWordsMap"/>, so the static ANTLR lexer
-/// needs no per-group regeneration (the owner's recorded direction) and every lexer decision keyed on a keyword
+/// needs no per-group regeneration and every lexer decision keyed on a keyword
 /// (PIC's mode switch, the FUNCTION argument region, the subscript trigger) reads the word the directive made of it.
 /// Two disjoint retypes: a synonym (EQUATE literal-2 / SUBSTITUTE literal-5) becomes its canonical keyword's token
 /// type, and a de-reserved word (UNDEFINE literal-3 / SUBSTITUTE literal-4) becomes an <c>IDENTIFIER</c>, so it
@@ -20,12 +20,11 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// are in that class: ANYCASE and LOCALE among them, which is why <c>&gt;&gt;COBOL-WORDS EQUATE "LOCALE" …</c>
 /// must not make TEST-NUMVAL-C reject legal source. Those words, and every intrinsic-function name, are reached at
 /// the by-name classification points through <see cref="CobolWordsMap.Resolve"/>: the one rule both halves
-/// share. <see cref="CobolWordsMap.Empty"/> ⇒ a no-op (byte-identical token stream). Design SSOT:
-/// <c>docs/rearchitecture/DESIGN-cobol-words-directive.md</c>.</para>
+/// share. <see cref="CobolWordsMap.Empty"/> ⇒ a no-op (byte-identical token stream).</para>
 /// </summary>
 public static class CobolWordsRewriter
 {
-    /// <summary>The keyword token types the directive DE-RESERVES (UNDEFINE literal-3 / SUBSTITUTE literal-4): the
+    /// <summary>The keyword token types the directive de-reserves (UNDEFINE literal-3 / SUBSTITUTE literal-4): the
     /// types <see cref="Plan.Apply"/> retypes to <c>IDENTIFIER</c> when the token's text is the de-reserved word.
     /// Empty when no de-reserved word is a keyword lexer token.</summary>
     public static IReadOnlySet<int> DeReservedTokenTypes(CobolWordsMap map)
@@ -39,17 +38,16 @@ public static class CobolWordsRewriter
     }
 
     /// <summary>
-    /// The canonical COBOL word an ALREADY-LEXED token denotes under <paramref name="map"/> (UPPER-CASE), or null
+    /// The canonical COBOL word an already-lexed token denotes under <paramref name="map"/> (upper-case), or null
     /// when the directive de-reserved it and it is a user-defined word now.
     /// <para>The one place that knows which words this rewriter already resolved, and the reason a bare
-    /// <see cref="CobolWordsMap.Resolve"/> on token text is wrong. <see cref="Rewrite"/> applies the directive to
-    /// every word it can reach (as the lexer emits it) and RE-SPELLS it canonically, so a token that is not an <c>IDENTIFIER</c> has been
+    /// <see cref="CobolWordsMap.Resolve"/> on token text is wrong. <see cref="Plan.Apply"/> applies the directive to
+    /// every word it can reach (as the lexer emits it) and respells a synonym canonically, so a token that is not an <c>IDENTIFIER</c> has been
     /// resolved already: resolving it a second time reads a SUBSTITUTE'd literal-4 (which is canonical AND
     /// de-reserved) as "not a keyword", and loses the synonym literal-5 the user legally wrote (measured:
     /// <c>SUBSTITUTE "LEADING" BY "LEFTMOST"</c> then <c>FUNCTION TRIM(X LEFTMOST)</c>). Only an IDENTIFIER can
     /// still carry an unresolved word, either a synonym for a keyword the lexer does not tokenize, or a
-    /// de-reserved keyword this rewriter just turned into one. The directive is applied to a word exactly once
-    ///.</para>
+    /// de-reserved keyword this rewriter just turned into one. The directive is applied to a word exactly once.</para>
     /// </summary>
     public static string? CanonicalWordOf(IToken? tok, CobolWordsMap map)
         => tok is null ? null
@@ -70,18 +68,18 @@ public static class CobolWordsRewriter
     /// <summary>
     /// The one retype of a group's words, applied by the lexer as it emits each TOKEN:
     /// <see cref="CobolLexer"/> holds one (<c>SetCobolWords</c>, handed in by <see cref="TokenRetypes.PrimeLexer"/>)
-    /// and calls <see cref="Apply"/> in <c>NextToken</c>, BEFORE it records the token as the "previous token" its
-    /// context actions read and BEFORE it acts on the token's own mode. A retype that ran after lexing (the shape this
-    /// replaced) could reach nothing the lexer had already acted on: a synonym of PIC/PICTURE never entered PICMODE, a
-    /// synonym of FUNCTION never opened an argument region, a de-reserved PICTURE still swallowed the next word as a
-    /// picture string, and every later reader of the filled stream (<c>DebuggingLineRewriter</c>'s unit boundaries)
-    /// saw the words the directive had changed. One retype, applied where the decisions are made, leaves no later
+    /// and calls <see cref="Apply"/> in <c>NextToken</c>, before it records the token as the "previous token" its
+    /// context actions read and before it acts on the token's own mode. A retype that ran after lexing could reach
+    /// nothing the lexer had already acted on: a synonym of PIC/PICTURE would never enter PICMODE, a
+    /// synonym of FUNCTION would never open an argument region, a de-reserved PICTURE would still swallow the next word
+    /// as a picture string, and every later reader of the filled stream (<c>DebuggingLineRewriter</c>'s unit boundaries)
+    /// would see the words the directive had not yet changed. One retype, applied where the decisions are made, leaves no later
     /// stage to forget it. Two disjoint retypes, both ISO §2023:7.3.10.4:
     /// <list type="bullet">
     /// <item>synonym (GR2 EQUATE literal-2 / GR4 SUBSTITUTE literal-5): an <c>IDENTIFIER</c> whose text is a synonym
     /// becomes the canonical reserved/context word's token type, spelled canonically.</item>
     /// <item>de-reserved (GR3 UNDEFINE literal-3 / GR4 SUBSTITUTE literal-4): a token of the de-reserved word's keyword
-    /// type whose TEXT is that word becomes an <c>IDENTIFIER</c> keeping its source spelling. The text test is
+    /// type whose text is that word becomes an <c>IDENTIFIER</c> keeping its source spelling. The text test is
     /// load-bearing: one token type can carry several COBOL words (<c>PIC : 'PICTURE' | 'PIC'</c>),
     /// while GR3/GR4 de-reserve exactly the one word the literal names.</item>
     /// </list>

@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para><b>The length field</b> is the item's current length in character positions as an unsigned (or signed,
 /// the value is never negative, so the bytes are the same) binary integer in this implementation's binary byte order,
 /// most significant byte first (docs/conformance DOC-A.1-205), <see cref="PrefixBytes"/> characters wide, four for
-/// PREFIXED, two for SHORT PREFIXED, the widths GR18's table names, one image character per byte (the storage-byte
-/// law). <b>The delimiter</b> is one character position of binary zeroes (GR19): <see cref="Unit"/> image characters of
+/// PREFIXED, two for SHORT PREFIXED, the widths GR18's table names, one image character per storage byte.
+/// <b>The delimiter</b> is one character position of binary zeroes (GR19): <see cref="Unit"/> image characters of
 /// U+0000.</para>
 /// <para><b>Unit</b> is how many image characters one character position of the item's data occupies: one for an
 /// alphanumeric item, two for a national item, whether it is the record or is a member of a group (its image is its
@@ -73,7 +73,7 @@ public sealed class CobolDynStructure
     /// (<see cref="Code"/> or <see cref="PlainCode"/>): 1 for the bare 0.</summary>
     public static int UnitOf(int code) => code == 0 ? 1 : code >> 4;
 
-    /// <summary>Does <paramref name="code"/> name a STRUCTURE (a length field or a delimiter around the data) and not
+    /// <summary>Does <paramref name="code"/> name a structure (a length field or a delimiter around the data) and not
     /// only a unit (<see cref="PlainCode"/>)? A structure always has one of the two (§2023:12.3.7.4 GR18, GR19).</summary>
     private static bool NamesStructure(int code) => (code & 15) != 0;
 
@@ -189,8 +189,8 @@ public sealed class CobolDynStructure
         return n;
     }
 
-    // The start of the first delimiter at or after `from`, aligned to a position of the data's unit: a binary-zero
-    // POSITION, so a national pair whose first byte is zero is not one; -1 when there is none.
+    // The start of the first delimiter at or after `from`, aligned to a position of the data's unit: a delimiter is a
+    // whole binary-zero position, so a national pair whose first byte is zero is not one; -1 when there is none.
     private int DelimiterAt(string s, int from)
     {
         for (int i = from; i + Unit <= s.Length; i += Unit)

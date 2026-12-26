@@ -34,7 +34,7 @@ public sealed partial class SpecialNamesBinder
         text = "";
         if (written is Core.CobolWordContext word)
         {
-            // SR11's FIRST half: a symbolic-character name reaches here as a word, and it is that rule it breaks, not
+            // SR11's first half: a symbolic-character name reaches here as a word, and it is that rule it breaks, not
             // "names no constant entry". The literal-phrase operands ask the same question
             // (LiteralPhraseOperand), as does a figurative written ALL symbolic-character (SpecialNamesFigurative).
             if (IsSymbolicCharacterName(word.GetText()))
@@ -77,9 +77,9 @@ public sealed partial class SpecialNamesBinder
         // here and folds to the one literal SR10 then classes. Refusing it would reject conforming source.
         // The one decode: the literal's class is OperandLiteralClass's (a concatenation's by the
         // §2023:8.8.3.3 GR1 fold, a plain literal's by its prefix) and its characters LiteralCharsOf's (the pair the
-        // ALPHABET / CLASS operands decode through) where this screen kept an inline copy of both. A figurative
-        // HIGH-/LOW-VALUE written inside SPECIAL-NAMES takes the NATIVE extremes (§2023:12.3.7.4 GR10, one pair for both
-        // classes, owner R52) and SR11 forbids a symbolic-character operand in literal-9 (the posture this screen
+        // ALPHABET / CLASS operands decode through). A figurative
+        // HIGH-/LOW-VALUE written inside SPECIAL-NAMES takes the native extremes (§2023:12.3.7.4 GR10, one pair for both
+        // classes) and SR11 forbids a symbolic-character operand in literal-9 (the posture this screen
         // gives literal-4 as well). SR10: CobolLiteral.ClassOf answers from the prefix, so a plain literal admits both
         // quoting forms and both hexadecimal spellings (X"…" is one form of an alphanumeric literal, §2023:8.3.3.2) and
         // refuses a boolean one; a NUMERIC literal is not a quoted literal and lands here too.
@@ -338,8 +338,7 @@ public sealed partial class SpecialNamesBinder
     /// the §2023:12.3.7.3 SR11 symbolic-character bar. One value per clause kind: the ALPHABET / CLASS
     /// operands (<see cref="FigurativeSlotOf"/>) and the ORDER TABLE / LOCALE text literals
     /// (<see cref="TryClauseTextLiteral"/>) read their figurative constants through the one
-    /// <see cref="SpecialNamesFigurative"/>, which had been written only for the first two, the third screen refused
-    /// EVERY figurative constant under a rule that bars only one kind of them.</summary>
+    /// <see cref="SpecialNamesFigurative"/>.</summary>
     /// <param name="What">The clause, for the message ("ALPHABET AL", "ORDER TABLE T1 IS SPACE").</param>
     /// <param name="ClassCode">The diagnostic of a refusal of the operand's class or character (§2023:12.3.7.3 SR10 / the clause's class rule).</param>
     /// <param name="SymbolicCode">The diagnostic of the SR11 symbolic-character refusal.</param>
@@ -438,11 +437,9 @@ public sealed partial class SpecialNamesBinder
     /// <summary>The CLASS of a noninteger literal operand, alphanumeric (§2023:8.3.3.2, incl. the hexadecimal format
     /// X"hh…"), national (§2023:8.3.3.5, N"…" / NX"…") or boolean, as §2023:12.3.7.3 SR14 b2/c2 and SR17 b3/c3 ask it; null for a
     /// word that is no quoted literal. One classifier, <see cref="CobolLiteral.ClassOf"/>, keyed on the parsed
-    /// prefix: the former alphanumeric test asked <c>CobolLiteral.IsStringLiteral</c>, which answers true for every
-    /// prefixed quoted literal, so N"A" and B"1" passed as alphanumeric and <c>ALPHABET A IS N"A"</c> /
-    /// <c>CLASS C IS N"0" THRU N"9"</c> compiled clean. A §2023:8.8.3.3 concatenation expression is of
-    /// the class §2023:8.8.3.3 GR1 folds pairwise: the ConcatFolder answer, never the leading operand's prefix, which
-    /// called <c>SPACE &amp; N"A"</c> alphanumeric.</summary>
+    /// prefix, not <c>CobolLiteral.IsStringLiteral</c>, which answers true for every prefixed quoted literal (N"A" and
+    /// B"1" included). A §2023:8.8.3.3 concatenation expression is of the class §2023:8.8.3.3 GR1 folds pairwise: the
+    /// ConcatFolder answer, never the leading operand's prefix (<c>SPACE &amp; N"A"</c> is national).</summary>
     internal LiteralClass? OperandLiteralClass(Core.LiteralContext lit)
     {
         if (lit.nonNumericLiteral()?.concatenationExpression() is { } ce)
@@ -460,9 +457,8 @@ public sealed partial class SpecialNamesBinder
     /// literal"). It is asked of the literal as decoded, never of its tokens: §2023:8.8.3.3 GR2 makes a
     /// concatenation of zero-length literals a zero-length literal, and GR3 makes any concatenation expression usable
     /// "anywhere a literal of that class may be used", so <c>"" &amp; ""</c> is the zero-length literal SR11 bars. The
-    /// ALPHABET / CLASS operands (<see cref="LiteralPhraseOperand"/>) would test the raw token (not zero-length as written)
-    /// while the LOCALE / ORDER TABLE literals (<see cref="TryClauseTextLiteral"/>) test the folded value, so
-    /// <c>ALPHABET AZ IS "" &amp; ""</c> would compile clean beside the LOCALE clause's refusal of the same operand. A plain
+    /// ALPHABET / CLASS operands (<see cref="LiteralPhraseOperand"/>) and the LOCALE / ORDER TABLE literals
+    /// (<see cref="TryClauseTextLiteral"/>) both ask here, so the same operand gets the same answer in each. A plain
     /// token is asked structurally (<see cref="CobolLiteral.IsZeroLength"/>, a malformed hexadecimal literal decodes to
     /// nothing too and is LiteralScreen's COBOL1635, not SR11), a concatenation through the fold's diagnostic-free
     /// walk (the reporting fold is <see cref="LiteralCharsOf"/>'s).</summary>
@@ -486,15 +482,15 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>The characters of an alphabet-entry string literal: a §2023:8.8.3.3 GR3 concatenation folded first, in
     /// the SPECIAL-NAMES environment (§2023:12.3.7.4 GR10's native extremes), with §2023:12.3.7.3 SR11's
-    /// symbolic-character prohibition when <paramref name="sr11"/>, , the §2023:8.3.3.2 hexadecimal format decoded
-    /// pairwise, otherwise the literal's own characters. It never resolves an ordinal, that is SR14 b1/c1's job
-    /// and it lives in <see cref="AlphabetOperands"/>, so the ALPHABET path cannot inherit the CLASS clause's
-    /// descriptor, message and rule number.
-    /// <para>A word that is not a literal is not a literal: this does not END with <c>return text</c>,
-    /// the spelling of whatever it is handed, which would make <c>ALPHABET X IS SPACE</c> position S, P, A, C, E
-    /// and <c>CURRENCY SIGN IS SPACE PICTURE SYMBOL "#"</c> bind the currency string "SPACE"
-    /// (the other caller). Both callers screen the operand's class first (<see cref="LiteralPhraseOperand"/>,
-    /// <see cref="CurrencyOperandOf"/>), so what reaches here is a quoted literal (hexadecimal included, which
+    /// symbolic-character prohibition when <paramref name="sr11"/>, the §2023:8.3.3.2 hexadecimal format decoded
+    /// pairwise, otherwise the literal's own characters. It never resolves an ordinal: that is SR14 b1/c1's and SR17 b2/c2's
+    /// job, in <see cref="LiteralPhraseOperand"/>, which reports under the calling clause's own descriptor, message and rule
+    /// number.
+    /// <para>A word that is not a literal is not a literal: this does not end by returning the spelling of whatever it is
+    /// handed, which would make <c>ALPHABET X IS SPACE</c> position S, P, A, C, E
+    /// and <c>CURRENCY SIGN IS SPACE PICTURE SYMBOL "#"</c> bind the currency string "SPACE". Every caller screens the
+    /// operand's class first (<see cref="LiteralPhraseOperand"/>, <see cref="CurrencyOperandOf"/>,
+    /// <see cref="TryClauseTextLiteral"/>), so what reaches here is a quoted literal (hexadecimal included, which
     /// <see cref="CobolLiteral.Decode"/> decodes itself) or a concatenation expression, and anything else is a caller
     /// that skipped its screen: a defect to find at once, never a value to invent.</para></summary>
     internal string LiteralCharsOf(Core.LiteralContext lit, bool sr11)

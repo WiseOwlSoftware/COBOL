@@ -30,9 +30,8 @@ public enum CobolWordsAction
 /// <param name="At">Where the directive is written, in the final preprocessed text: the line (1-based) and the
 /// indicator's column (0-based), the diagnostics anchor. SR3 and SR4's WORD-CATEGORY checks run in the conformance
 /// pass, after the directive's text is gone, so the pass positions its sink from this; the frontend's
-/// own SR1/SR2/SR5 diagnostics read the same place off the directive line directly. It is the operation's only position
-/// (the former 0-based <c>Line</c> was read nowhere and is deleted); a producer outside the directive stage passes
-/// <c>default</c> (no cursor) knowingly.</param>
+/// own SR1/SR2/SR5 diagnostics read the same place off the directive line directly. It is the operation's only
+/// position; a producer outside the directive stage passes <c>default</c> (no cursor) knowingly.</param>
 public sealed record CobolWordsOp(CobolWordsAction Action, string? Existing, string? New, DiagnosticCursor At)
 {
     /// <summary>The directive as ISO §2023:7.3.10.2 writes it, its words upper-case and quoted
@@ -51,13 +50,13 @@ public sealed record CobolWordsOp(CobolWordsAction Action, string? Existing, str
 
 /// <summary>
 /// The per-compilation-group <c>&gt;&gt;COBOL-WORDS</c> override layer (ISO §2023:7.3.10; Annex D.12; Annex E.3.3
-/// item 12), the one runtime carrier the owner's recorded direction names: built in the Frontend
+/// item 12), the one carrier of the directive's effect: built in the Frontend
 /// (<c>CobolWordsDirectiveProcessor</c>) from the directive text, then consulted by the lexer-applied
 /// <c>CobolWordsRewriter</c> (token retyping), the map-aware lexer data-name gate, the composed
 /// <see cref="ReservedWordSet"/> (RESERVE/UNDEFINE/SUBSTITUTE), and the binder's intrinsic-function-name
 /// resolution. A pure-string data carrier so it crosses the frontend→compiler boundary like
 /// <c>FlagState</c>/<c>OnOffDirectiveState</c>. <see cref="Empty"/> ⇒ every consumer is a no-op (the
-/// zero-overhead invariant). Design SSOT: <c>docs/rearchitecture/DESIGN-cobol-words-directive.md</c>.
+/// zero-overhead invariant).
 /// </summary>
 public sealed class CobolWordsMap
 {
@@ -216,8 +215,7 @@ public sealed class CobolWordsMap
     /// SR3 (§2023:7.3.10.3) restricts literal-1/3/4 to a reserved word, a context-sensitive word or an
     /// intrinsic-function name, and SR5 forbids the same COBOL word in more than one directive of a compilation
     /// group, so the de-reserved set and the synonym keys are disjoint: the order of the two tests below is not a
-    /// precedence choice. It matches the order <c>IntrinsicBinder.BindIntrinsicCore</c> has always used
-    /// (removal tested against the original written name, then the synonym applied).
+    /// precedence choice. Removal is tested against the word as written, then the synonym is applied.
     /// </summary>
     /// <param name="written">The word as written in the source. A de-reserved keyword is found on its basic letters
     /// alone (<see cref="CobolKeywords.Comparer"/>; ISO §2023:8.1.3.2 GR3a, SR2/GR1, case-insensitive), a synonym by the

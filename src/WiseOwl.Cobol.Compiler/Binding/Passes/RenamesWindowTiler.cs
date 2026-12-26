@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para>Every offset is the record's one offset walk (<see cref="RecordLayout.BitOffsetsInRootWithEveryIndexOne"/>): the window and its parts are measured on the basis the storage is laid out on, a redefiner at its target's offset
 /// (§2023:13.18.44.4 GR1). The tiler keeps no walk of its own summing the earlier siblings' bytes: that would be a second statement of the
 /// layout that the next layout rule would have to remember.</para>
-/// <para>every measure is in bits, the unit §2023:8.5.1.6.3 lays bit items in: an offset, a width (<see cref="RecordLayout.OccupiedBits"/>; a national
+/// <para>Every measure is in bits, the unit §2023:8.5.1.6.3 lays bit items in: an offset, a width (<see cref="RecordLayout.OccupiedBits"/>; a national
 /// position is two bytes, D-N1), the stride of a table. A bit leaf measured in bytes, from the byte it begins in, seems to end before
 /// it does (<c>PIC 1(8)</c> that begins at bit 4 reaches into a second byte), and legal source then "does not tile".</para>
 /// </summary>
@@ -30,7 +30,7 @@ internal sealed class RenamesWindowTiler
         _offsets = RecordLayout.BitOffsetsInRootWithEveryIndexOne(owner.Root);
     }
 
-    /// <summary>The storage area <paramref name="item"/> describes with all its occurrences, first and last BIT in its record: the extents
+    /// <summary>The storage area <paramref name="item"/> describes with all its occurrences, first and last bit in its record: the extents
     /// §2023:13.18.45.3 SR10 and SR11 measure.</summary>
     public (long Start, long End) ExtentOf(DataItem item) => (_offsets[item], RecordLayout.Plus(_offsets[item], RecordLayout.OccupiedBits(item)) - 1);
 
@@ -59,7 +59,7 @@ internal sealed class RenamesWindowTiler
     /// own occurrences within one outer occurrence); only the occurrences the window intersects are visited, so a large
     /// table elsewhere in the record costs nothing. A table whose extent is not fixed (dynamic-capacity) lies outside every legal
     /// window (§2023:13.18.45.3 SR8) and is not entered.</para>
-    /// <para>greedy tiling: at each position take the longest whole leaf (or whole table cell) that starts exactly there and fits
+    /// <para>Greedy tiling: at each position take the longest whole leaf (or whole table cell) that starts exactly there and fits
     /// inside the window; else the most specific (narrowest) leaf cell containing the position, as a partial slice up to the
     /// window's end or the cell's end. Every candidate is addressable, because a part is a range of storage
     /// (<see cref="RenamesSpanPart"/>): a slice whose boundary falls on the odd byte of a national

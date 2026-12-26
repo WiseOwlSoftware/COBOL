@@ -16,14 +16,11 @@ using Core = CobolParserCore;
 internal sealed class SearchRules(EditionContext edition)
 {
     /// <summary>The one resolution and screen of SEARCH's <c>identifier-1</c>, ISO §2023:14.9.37.3 SR1-SR3, the
-    /// three ALL-FORMATS rules, which are three predicates over the same thing: the reference as written.
+    /// three all-formats rules, which are three predicates over the same thing: the reference as written.
     /// Both formats call it, because both print the same operand.
-    /// <para>The resolution is half the fix and it is the half that was a wrong answer. Both binder arms read
-    /// <c>dref.cobolWord()</c> (the base word) and then took <c>candidates.FirstOrDefault(i =&gt; i.IsTable)</c>,
-    /// so with two groups each declaring a table <c>E</c>, <c>SEARCH E IN G2</c> searched whichever <c>E</c> was
-    /// declared FIRST and quietly produced the wrong answer on legal, unambiguous COBOL; swapping the two
-    /// declarations was the whole difference between right and wrong. §2023:8.4.2.2 makes qualification the thing that
-    /// establishes uniqueness, and §2023:14.9.37.4 GR1 ("The SEARCH statement automatically varies the first or only
+    /// <para>The resolution must honor qualification: reading only the base word and taking the first table
+    /// of that name would, with two groups each declaring a table <c>E</c>, make <c>SEARCH E IN G2</c> search whichever
+    /// <c>E</c> was declared first. §2023:8.4.2.2 makes qualification the thing that establishes uniqueness, and §2023:14.9.37.4 GR1 ("The SEARCH statement automatically varies the first or only
     /// index associated with identifier-1") fixes the expected answer: for a qualified reference, identifier-1 is
     /// the qualified table. <see cref="ReferenceResolver.ResolveTableOperand"/> is that one resolution.</para>
     /// <para>Staging: every verdict here is a compile-time diagnostic (ISO §2023:4.2.2 ¶2), never a
@@ -52,7 +49,7 @@ internal sealed class SearchRules(EditionContext edition)
         }
         var table = operand.Item;
 
-        // SR2, first sentence: the OCCURS clause and its INDEXED phrase. Reported FIRST and alone: SR2's second
+        // SR2, first sentence: the OCCURS clause and its INDEXED phrase. Reported first and alone: SR2's second
         // sentence and SR3 are both about "the level for which the SEARCH is applicable", which a non-table has
         // not got, so screening them against one would name a level that does not exist.
         if (!table.IsTable && edition.NoteCauseReportedAtEntry(table.OccurrencesUndecidedBy)) return null;
@@ -68,8 +65,8 @@ internal sealed class SearchRules(EditionContext edition)
             return null;
         }
 
-        // SR1: the reference modifier. Not a shape this backend has not got round to: identifier-1 names a
-        // TABLE, and a character slice of one is not a table.
+        // SR1: the reference modifier. Not an unimplemented shape: identifier-1 names a
+        // table, and a character slice of one is not a table.
         if (operand.IsReferenceModified)
             Identifier1(DiagnosticArms.SearchIdentifier1Operand.Identifier1NotReferenceModified.With(verb, written));
 
@@ -81,21 +78,19 @@ internal sealed class SearchRules(EditionContext edition)
         // There is no lower bound, and SR3 is not one. "Identifier-1 may be contained within one or more other
         // tables, for which the subscripting is still required" reads like a demand on identifier-1's own written
         // form, and §2023:14.9.37.4 GR1 says in so many words that it is not: "The subscript that is used to determine
-        // the occurrence of each superordinate table to search is specified by the user IN THE WHEN PHRASES.
+        // the occurrence of each superordinate table to search is specified by the user in the WHEN phrases.
         // Therefore, each appropriate subscript shall be set to the desired value before the SEARCH statement is
         // executed." The subscripting SR3 keeps required is required there (in the WHEN phrases, at run time)
         // not on identifier-1, so SR3 places no screen here at all; a lower bound enforced here rejects legal
-        // source. Measured, and this is how the mistake was caught: the CCVS suite writes the bare spelling
+        // source. The CCVS suite writes the bare spelling
         // throughout (NC233A line 516 is `SEARCH ALL GRP2-ENTRY … WHEN SEC (IDX-1, IDX-2) = "(01,01)"` over
         // `02 GRP-ENTRY OCCURS 10 … 03 GRP2-ENTRY OCCURS 10`, the outer occurrence coming from IDX-1 in the WHEN
-        // exactly as GR1 describes) and a lower bound failed six NIST programs (NC231A NC232A NC233A NC234A
-        // NC237A NC238A) outright. Both spellings are legal: bare, and with the superordinate subscripts written
+        // exactly as GR1 describes). Both spellings are legal: bare, and with the superordinate subscripts written
         // (which SR2 permits, banning only the searched level's). The second is a COBOL-2023 permission (§2002:14.8.34.2 SR1
-        // and §2014:14.9.34.2 SR1 ban every subscript on identifier-1), gated on RECOGNITION by the parse arm of
+        // and §2014:14.9.34.2 SR1 ban every subscript on identifier-1), gated on recognition by the parse arm of
         // VersionConformancePass (construct search-identifier-1-enclosing-subscript-2023), so this count
         // is the 2023 rule at every edition.
-        // The arity walk is written once, IN DataItem (the drift test
-        // SubscriptAdmissionDriftTests.TheSr3ArityWalk_IsWrittenExactlyOnce fails if a second copy appears).
+        // The arity walk is written once, in DataItem.
         // SubscriptArity counts identifier-1 itself plus every table ancestor, and the !IsTable arm above
         // has already returned, so the superordinate count is exactly one less.
         int superordinate = table.SubscriptArity - 1;
@@ -109,7 +104,7 @@ internal sealed class SearchRules(EditionContext edition)
                     ? "an enclosing table's occurrence may be written here or left to the WHEN phrases, which is where GR1 puts it."
                     : "an enclosing table's occurrence is left to the WHEN phrases, which is where GR1 puts it "
                       + "(COBOL-2023 first lets identifier-1 write it)."));
-            // A dynamic-capacity TABLE's scan bound is its enclosing occurrence's CAPACITY: with the
+            // A dynamic-capacity table's scan bound is its enclosing occurrence's CAPACITY: with the
             // subscripts of identifier-1 unreadable there is no bound to bind, so this one cannot "continue" past its
             // report the way the fixed and occurs-depending tables do.
             if (table.IsDynamicTable) return null;
@@ -117,11 +112,11 @@ internal sealed class SearchRules(EditionContext edition)
         return operand;
     }
 
-    /// <summary>A dynamic-capacity TABLE under other tables, searched with no occurrence to bound the scan.
+    /// <summary>A dynamic-capacity table under other tables, searched with no occurrence to bound the scan.
     /// The bound of a fixed table is its OCCURS integer and an occurs-depending table's is its data-name-1
     /// (outside the table, §2023:13.18.38.3 SR20): one value for every occurrence of the enclosing tables, which is why
-    /// §2023:14.9.37.4 GR1 can leave those occurrences to the WHEN phrases. A dynamic-capacity table's bound is its CURRENT
-    /// CAPACITY (§2023:8.5.1.9.1), and each occurrence of an enclosing table holds a capacity of its own, so the bound exists
+    /// §2023:14.9.37.4 GR1 can leave those occurrences to the WHEN phrases. A dynamic-capacity table's bound is its current
+    /// capacity (§2023:8.5.1.9.1), and each occurrence of an enclosing table holds a capacity of its own, so the bound exists
     /// only for the occurrence the statement names, in identifier-1 (SR2 permits the enclosing subscripts there) or,
     /// as GR1 says, "in the WHEN phrases". Reported when neither names one: no WHEN condition references an element of
     /// the table, so the search can neither bound itself nor test anything about the table it varies.</summary>
@@ -162,7 +157,7 @@ internal sealed class SearchRules(EditionContext edition)
         return false;
     }
 
-    /// <summary>ISO §2023:14.9.37.3 SR4, an ALL-FORMATS rule: "If the END-SEARCH phrase is specified, the NEXT SENTENCE
+    /// <summary>ISO §2023:14.9.37.3 SR4, an all-formats rule: "If the END-SEARCH phrase is specified, the NEXT SENTENCE
     /// phrase shall not be specified". Both formats call it with their WHEN arms, so the two cannot
     /// disagree. "The NEXT SENTENCE phrase" is the WHEN phrase's own brace alternative: an arm that IS NEXT
     /// SENTENCE (<see cref="StatementBinder.IsNextSentenceArm"/>, the one reading of that alternative); a NEXT

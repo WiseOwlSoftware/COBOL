@@ -67,7 +67,7 @@ public sealed class ReportSumModel : IReportPresence
     /// null when the arithmetic is not STANDARD. Decided once in the procedure phase (<c>ReportWriterBinder</c>), read by the emitter's addition.</summary>
     public bool? NativeArithmetic { get; set; }
 
-    /// <summary>The SUM entry's FULL PRESENT WHEN chain (01 → entry). When any condition is false at a group
+    /// <summary>The SUM entry's full PRESENT WHEN chain (01 → entry). When any condition is false at a group
     /// presentation the counter is neither printed nor reset for that instance (ISO §2023:13.18.41.4 GR3g /
     /// §2023:13.18.54.4 GR10): the engine consults the AND of these per presentation.</summary>
     public List<ReportPresentWhen> PresentWhenClauses { get; } = [];

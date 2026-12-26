@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart(host)
 {
-    /// <summary>The subscripts of A data-name-n clause operand, screened against the item they select from,
+    /// <summary>The subscripts of a data-name-n clause operand, screened against the item they select from,
     /// asked once the operand has resolved to <paramref name="item"/>, in the rules of the edition in force:
     /// §2023:8.4.2.3.3 SR2 (a subscript only on a table element), SR3 (one subscript for each OCCURS clause, outermost first)
     /// and §2023:8.4.2.3.4 GR2 (the occurrence number lies between 1 and the OCCURS clause's maximum); COBOL-2002 and COBOL-2014
@@ -59,8 +59,8 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
     /// subscript the operand names the occurrence its literal subscripts select, and the subscript rules of the edition
     /// (§2023:8.4.2.3.3 SR2/SR3/SR5, §2023:8.4.2.3.4 GR2) are asked of it once, by <see cref="ScreenOperandOccurrence"/>.
     /// A refusal makes the clause resolve to no item, so the rules judging the item stay silent and the refusal is the one
-    /// verdict. Only an edition whose row admits the subscript asks (the others refused it at capture and reach the item as
-    /// before).</summary>
+    /// verdict. Only an edition whose row admits the subscript asks; the others refused it at capture, and this method
+    /// returns true for them.</summary>
     internal bool ScreenClauseOperandOccurrence(DataItem? item, SubscriptedClauseOperand row, IReadOnlyList<int> subscripts, string face,
         WrittenDataName operand, Editions.DiagnosticCursor at)
     {

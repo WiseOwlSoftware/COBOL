@@ -114,7 +114,8 @@ public readonly record struct ScreenOperand
 
 /// <summary>
 /// One entry of a screen record's layout, in declaration order, groups included (a group's LINE and COLUMN set the running position
-/// once: docs/rearchitecture/DESIGN-screen-facility.md row U1). Immutable: SET ATTRIBUTE changes the engine's overrides, not this.
+/// once: docs/conformance, D-SCREEN-GROUP-POSITION). Immutable: SET ATTRIBUTE changes the record's
+/// <see cref="ScreenAttributeSettings"/>, not this.
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class ScreenFieldSpec
@@ -220,7 +221,7 @@ public enum ScreenConditions
 [GeneratedCodeCallable]
 public sealed class ScreenOutcome
 {
-    /// <summary>The outcome. <paramref name="first"/> is the condition detected first (row U7).</summary>
+    /// <summary>The outcome. <paramref name="first"/> is the condition detected first.</summary>
     public ScreenOutcome(string crtStatus, ScreenConditions conditions, ScreenConditions first, int cursorLine, int cursorColumn)
     {
         CrtStatus = crtStatus;
@@ -242,7 +243,7 @@ public sealed class ScreenOutcome
     [GeneratedCodeCallable]
     public ScreenConditions First { get; }
 
-    /// <summary>The cursor's line at termination; 0 when the cursor locator is not to be stored (rows U5 and U6).</summary>
+    /// <summary>The cursor's line at termination; 0 when the cursor locator is not to be stored.</summary>
     [GeneratedCodeCallable]
     public int CursorLine { get; }
 

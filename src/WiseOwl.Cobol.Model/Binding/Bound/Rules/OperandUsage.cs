@@ -23,11 +23,10 @@ internal static class OperandUsage
     /// as "leave it to the runtime value screen".</summary>
     public static Usage? StaticUsageOf(BoundOperand op) => op switch
     {
-        // OperandPic, NOT `IsGroup: false` + raw Pic (D20's one category/usage reader). §2023:13.18.29.4 GR1b/GR2b make a bit / national GROUP "an elementary data item of usage
+        // OperandPic, not `IsGroup: false` + raw Pic (the one category/usage reader). §2023:13.18.29.4 GR1b/GR2b make a bit / national GROUP "an elementary data item of usage
         // bit" / "of usage national", so it has a static representation and the keyword-keyed screens must see
-        // it. Measured before the change: `FUNCTION CONVERT(<PIC 1(8) USAGE BIT leaf> ANUM NAT)` was correctly
-        // rejected COBOL1514 by §2023:15.19.3 AR5, while the byte-identical GROUP-USAGE BIT group was admitted,
-        // one rule, one usage, two verdicts, because the group's raw `Pic` is null. An ordinary ALPHANUMERIC
+        // it: a group's raw `Pic` is null, and reading it would admit a GROUP-USAGE BIT group where the
+        // byte-identical elementary bit item is rejected COBOL1514 by §2023:15.19.3 AR5. An ordinary ALPHANUMERIC
         // group still answers null (OperandPic is null for it), which is the "leave it to the runtime value
         // screen" answer this contract documents.
         // Deliberately not ItemCategory.UsageOf, which answers the OTHER usage question:
@@ -50,11 +49,11 @@ internal static class OperandUsage
         // An address-identifier "creates a unique data item of class pointer" of category data-pointer
         // (§2023:8.4.3.11.4 GR1), program-pointer (§2023:8.4.3.13.4 GR1) or function-pointer (§2023:8.4.3.12.4 GR1) (the items USAGE
         // POINTER / PROGRAM-POINTER / FUNCTION-POINTER
-        // describe) so the §2023:15.19.3 AR7 and §2023:15.12.3 AR1 screens refuse it as they refuse those items. It answered
-        // null ("leave it to the runtime"), and `CONVERT(ADDRESS OF X ANY ANUM HEX)` / `BASECONVERT(ADDRESS OF X
-        // 16 10)` compiled and aborted in a NotImplemented render (train 1021 review C-2).
+        // describe) so the §2023:15.19.3 AR7 and §2023:15.12.3 AR1 screens refuse it as they refuse those items. A null
+        // answer ("leave it to the runtime") would let `CONVERT(ADDRESS OF X ANY ANUM HEX)` / `BASECONVERT(ADDRESS OF X
+        // 16 10)` compile and then fail to render.
         BoundAddressOperand a => a.Usage,
-        // §2023:15.2 items 1-3 (GR-15.2-2): "Boolean functions … have an implicit usage bit." A
+        // §2023:15.2 items 1-3: "Boolean functions … have an implicit usage bit." A
         // Display answer would let a boolean FUNCTION pass CONCAT's §2023:15.18.3 AR2 usage screen as a display argument, though
         // §2023:15.18.1's own result table enumerates only display and national boolean rows, usage bit satisfies neither of
         // r2's families, so the screen rejects it. A numeric result answers null here (a VALUE, not a stored character
@@ -64,10 +63,10 @@ internal static class OperandUsage
         // which folds index into numeric.
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultType: IntrinsicType.Index } } => Usage.Index,
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } => IntrinsicSig.ImplicitUsageOf(ic.ResultCategory),
-        // A counter register is an item with a usage LINAGE-COUNTER's description is a DISPLAY
+        // A counter register is an item with a usage: LINAGE-COUNTER's description is a DISPLAY
         // integer item and LINE-/PAGE-COUNTER's an unsigned 32-bit BINARY one (AlgebraicRanges.CounterRegisterUsage, the one
-        // statement of the registers' description, which STRING / UNSTRING and the relation already screen by). Answering null
-        // let CONCAT (§2023:15.18.3 AR2, r3) and BASECONVERT (§2023:15.12.3 AR1) fail open on a register that has no display or national image.
+        // statement of the registers' description, which STRING / UNSTRING and the relation screen by). Answering null
+        // would let CONCAT (§2023:15.18.3 AR2, r3) and BASECONVERT (§2023:15.12.3 AR1) fail open on a register that has no display or national image.
         BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterUsage(register) is { } registerUsage => registerUsage,
         _ => null,
     };
@@ -85,7 +84,7 @@ internal static class OperandUsage
         _ => null,
     };
 
-    /// <summary>ISO §2023:15.2 as the answer to "DESCRIBED IMPLICITLY OR EXPLICITLY AS USAGE DISPLAY OR NATIONAL" for a
+    /// <summary>ISO §2023:15.2 as the answer to "described implicitly or explicitly as usage display or national" for a
     /// function-identifier, the function twin of <see cref="ItemCategory.IsDisplayOrNationalUsage"/>:
     /// true when <paramref name="op"/> is a function-identifier whose result is not of usage display or national,
     /// a numeric or integer function (§2023:15.2 4), 5): no usage stated), an index function (6)) or a boolean one

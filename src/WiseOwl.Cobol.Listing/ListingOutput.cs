@@ -75,11 +75,11 @@ public static class ListingOutput
 
     /// <summary>
     /// Write one format's rendering of <paramref name="document"/>, as <paramref name="request"/> asks for it, to
-    /// <paramref name="output"/> in <see cref="Utf8"/>, and flush it; the stream stays open. This is a format's FILE: its bytes.
-    /// <para>STREAMED: each renderer writes to the stream as it renders, so no format is
+    /// <paramref name="output"/> in <see cref="Utf8"/>, and flush it; the stream stays open. This is a format's file: its bytes.
+    /// <para>Streamed: each renderer writes to the stream as it renders, so no format is
     /// ever held whole in memory, as a string or a buffer, on its way to its file. A listing of every section is several times the
-    /// source's size (the object code), and holding it whole, then copying it into a string, then encoding it, cost three times its
-    /// size per format.</para>
+    /// source's size (the object code), and holding it whole, then copying it into a string, then encoding it, would cost three
+    /// times its size per format.</para>
     /// </summary>
     public static void Write(ListingFormats format, ListingDocument document, ListingRequest request, Stream output)
     {
@@ -97,12 +97,12 @@ public static class ListingOutput
     }
 
     /// <summary>
-    /// Write one format's rendering of <paramref name="document"/> as CHARACTERS to <paramref name="output"/>, streamed as the
+    /// Write one format's rendering of <paramref name="document"/> as characters to <paramref name="output"/>, streamed as the
     /// <see cref="Stream"/> overload is, and flush it; the writer stays open. The command line's <c>--listing-output -</c> writes
     /// through the process's standard output writer this way, so the
     /// writer the process configured for its standard output (<c>StandardStreams.EnsureUtf8</c>: UTF-8 on a redirected handle,
     /// the wide-character interface on a Windows console) decides the encoding, and a listing read on a console shows its
-    /// characters as themselves. Bytes written past that writer, to the raw handle, were read by a Windows console as UTF-16.
+    /// characters as themselves. A Windows console would read bytes written past that writer, to the raw handle, as UTF-16.
     /// </summary>
     public static void Write(ListingFormats format, ListingDocument document, ListingRequest request, TextWriter output)
     {

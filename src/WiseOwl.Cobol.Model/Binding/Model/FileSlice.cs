@@ -16,8 +16,7 @@ public sealed class FileSlice
     private readonly List<FileModel> _files = [];
 
     /// <summary>All SELECTed files (the SELECT clause joined with its FD records), in source order. The bind-phase
-    /// file-connector qualification mutates the <see cref="FileModel"/> elements, which a read-only list does not prevent:
-    /// element immutability is a later data-model-track item.</summary>
+    /// file-connector qualification mutates the <see cref="FileModel"/> elements, which a read-only list does not prevent.</summary>
     public IReadOnlyList<FileModel> Declared => _files;
 
     /// <summary>Appends a file in the order declared: a SELECT entry's, or the model an FD or SD that no SELECT specified is

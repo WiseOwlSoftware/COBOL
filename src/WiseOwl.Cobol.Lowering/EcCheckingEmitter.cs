@@ -14,17 +14,17 @@ namespace WiseOwl.Cobol.Lowering;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
-/// A STATEMENT under EXCEPTION checking (ISO §2023:14.6.13, §2023:7.3.25.4 GR6): the guard a <see cref="BoundEcChecked"/> wrapper carries, with the
+/// A statement under exception checking (ISO §2023:14.6.13, §2023:7.3.25.4 GR6): the guard a <see cref="BoundEcChecked"/> wrapper carries, with the
 /// flags the statement's own line enables (<see cref="CheckingScopeEmitter"/>), the catch of a fatal condition an operand raises, the landing of a RESUME a runtime raise site or an operand
 /// activation propagates, and the frame of the statement's I-O statuses. The processing of a condition is <see cref="ConditionRaiseEmitter"/>'s.
-/// <para>Every artifact here is gated: a compilation group with no enabling TURN, no F3, no RAISE/RESUME/RAISING and no EXCEPTION-* function emits byte-identical source to a pre-EC build
-/// (the zero-scaffolding invariant, SSOT §18.16).</para>
+/// <para>Every artifact here is gated: a compilation group with no enabling TURN, no F3, no RAISE/RESUME/RAISING and no EXCEPTION-* function emits no exception scaffolding at all
+/// (the zero-scaffolding invariant).</para>
 /// </summary>
 internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch, IStatementSink statements, PlaceTable places, CheckingScopeEmitter scopes, ConditionRaiseEmitter raises)
 {
     private EmitBuilder B => ctx.NodeBuilder;
 
-    /// <summary>The conditions a STATEMENT guard is emitted for, in the order of Table 13: the rows of the one catalog that a runtime raise site raises
+    /// <summary>The conditions a statement guard is emitted for, in the order of Table 13: the rows of the one catalog that a runtime raise site raises
     /// while the statement runs. A guard sets <c>ExceptionState.SetChecking</c> for each enabled condition whose raise site asks the run time
     /// (<see cref="EcInfo.Gate"/>) and sets nothing for one its operands throw because the compiler told them to (<see cref="EcInfo.ThrownByOperand"/>). A fatal condition's guard also catches what is thrown,
     /// for the USE F3 dispatch (<see cref="EmitArgOrPlain"/>); a nonfatal one's needs no catch, for the raise site itself runs the selection
@@ -41,7 +41,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     /// statement entries raise (an EC-SORT-MERGE-* condition, an EC-LOCALE-* one from a locale-collated key), while a
     /// condition from a statement of an input or output procedure (or the same EC-SORT-MERGE names raised by a
     /// RELEASE or RETURN) arrives unmarked and keeps 5)/7).
-    /// <para>ONLY FROM 2023 (VCR row 7.133, <see cref="DialectBehavior.SortMergeStatementDisposesItsFatalConditions"/>):
+    /// <para>Only from 2023 (VCR row 7.133, <see cref="DialectBehavior.SortMergeStatementDisposesItsFatalConditions"/>):
     /// §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such item, a fatal exception condition runs the applicable declarative
     /// and "If execution of the declarative completes normally the execution of the run unit is terminated abnormally", so at
     /// <c>--std 2002</c> and <c>2014</c> the SORT/MERGE guard keeps the general fatal disposition like every other statement's.
@@ -56,7 +56,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
         DialectBehaviors.IsActive(DialectBehavior.SortMergeStatementDisposesItsFatalConditions, dialectLevel);
 
     /// <summary>The checking of one statement (§2023:7.3.25.4 GR6): when any condition enabled at it carries WITH LOCATION, the (Table-12 statement name, §2023:15.30.3 RV2 location) pair enters the
-    /// runtime's ambient slot together with the names it covers (§2023:15.32.3 RV1 is PER-CONDITION, so a raise of an uncovered name still answers spaces), and every raise site then
+    /// runtime's ambient slot together with the names it covers (§2023:15.32.3 RV1 is per-condition, so a raise of an uncovered name still answers spaces), and every raise site then
     /// reaches the pair through the 2-argument <c>ExceptionState.Set</c>. Save/restore, not set/clear, so a CALL inside the statement restores this statement's context when the callee returns.
     /// File-scoped entries are excluded: WITH LOCATION on <c>EC-I-O-… FILE F1</c> is per-(name, FILE), which a name set cannot express; the I-O path keeps its per-file <c>__locMask</c> channel
     /// through <c>__IoCheckEc</c>, and its SetIo passes the pair positionally, which always wins over the ambient fallback.</summary>
@@ -96,7 +96,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     /// <para>A nonfatal condition raised inside the runtime selects its declarative there (§2023:14.6.13.1.4 #3, through <c>INonfatalSelector.NonfatalDispatch</c>), because the raise has no
     /// statement-level node an emitter could hang a dispatch on. A declarative that completes normally returns to the raise point and the statement finishes; a RESUME does not: §2023:14.9.33.4
     /// GR2/GR3 transfer control out of the interrupted statement, and the runtime expresses that as a <c>RaiseResumeSignal</c> it cannot itself land. This catch is that landing, and it is
-    /// emitted with the gates because those gates are exactly the statements whose runtime raise sites are armed (kb/Work PB367b).</para></summary>
+    /// emitted with the gates because those gates are exactly the statements whose runtime raise sites are armed.</para></summary>
     private Lowered EmitGatesOrInner(BoundEcChecked ec) => WithStatusStores(ec.Inner, () => EmitGatesWithin(ec));
 
     /// <summary>§2023:14.6.13.1.4 3)'s last sentence, the test <see cref="ConditionalPhrase"/> puts before every NOT phrase: no nonfatal condition of this activation's statement was
@@ -172,7 +172,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
             // A condition the run time raises in an argument leaves the statement without a procedure too (ArgumentConditions).
             bool leaves = ends || ecState.ArgumentEvaluations > evaluated;
             // Only a unit with F3 selection machinery can produce a RESUME here at all: with none, NonfatalDispatch answers "no qualifying declarative" and nothing is thrown, so the catch
-            // would be dead text in every such program (the zero-scaffolding invariant applies to what can happen). A `goto` out of a catch clause is legal C# (only a finally BLOCK may not
+            // would be dead text in every such program (the zero-scaffolding invariant applies to what can happen). A `goto` out of a catch clause is legal C# (only a finally block may not
             // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site. The declarative of an exception object is a format 4 one.
             ImmutableArray<CatchClause> catches = raisesCondition && raises.UnitHasDispatchFunnel || ends && ctx.Element.UnitHasF4
                 ? [ResumeCatch(b, NameStems.NonfatalResume.At(id), "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)", raises.PendingStatusStores(b))]
@@ -216,7 +216,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
                 // condition." The guard only exists where checking is enabled, so the status is set here unconditionally. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands come from the ambient
                 // statement context (EmitChecked entered it with exactly the WITH-LOCATION names, so an uncovered name answers r1's spaces): one channel for every raise site.
                 var set = b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecExpr(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null)));
-                // Terminate by RETHROWING the caught condition (its runtime subtype and message intact), marked dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition
+                // Terminate by rethrowing the caught condition (its runtime subtype and message intact), marked dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition
                 // the SORT/MERGE statement raised itself is the verb's to dispose of, the statement is terminated and execution continues after it (VerbDisposes), so on that guard the fatal
                 // default applies only to an unmarked condition.
                 return [set, .. raises.Select(ecExpr,

@@ -21,9 +21,9 @@ using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The SUM clause's post-build half: each addend resolved to a data item, a sum counter or a
 /// rolled entry family (§2023:13.18.54.4 GR6), the rolled-total screens and the COBOL-2002 dependency-order chain screen, the UPON detail groups and
-/// their triggers, and the RESET level's footing rule. The per-sum loop stays with the caller, whose order is the diagnostic stream's; this type
-/// answers per addend, per UPON operand and per sum. It shares the driver's <see cref="ReportOperandNames"/>; the report section's binder holds it
-/// as <c>Sums</c> until the resolver takes it (step 13).
+/// their triggers, and the RESET level's footing rule. The per-sum loop stays with the caller, whose loop order fixes the order of the
+/// diagnostics; this type answers per addend, per UPON operand and per sum. <see cref="ReportResolver"/> holds it as <c>Sums</c> and shares
+/// its <see cref="ReportOperandNames"/> with it.
 /// </summary>
 internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, ReportOperandNames names) : ReportSectionPart(host, scope)
 {
@@ -31,7 +31,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     private readonly ReportOperandNames _names = names;
 
     /// <summary>The level of the RESET operand against the control footing that holds the SUM clause. A level is the operand's
-    /// index in the CONTROL clause, so a lower level control has the GREATER index (§2023:13.18.16.4 GR1: major to minor).
+    /// index in the CONTROL clause, so a lower level control has the greater index (§2023:13.18.16.4 GR1: major to minor).
     /// <list type="bullet">
     /// <item>§2023:13.18.54.3 SR8 (COBOL-2002 and later), "If the current report group is a control footing, its level of
     /// control shall be a lower level than that of data-name-3": the footing's index is greater than the operand's. The sentence asks this
@@ -55,14 +55,14 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     /// forms and the arms differ by where the operand is defined, so the choice is made once, here, after the
     /// whole storage forest and every report description exist:
     /// <list type="number">
-    /// <item>SR4's <c>data-name-1</c>, "the name of a numeric data item IN THE REPORT SECTION" (a rolled total,
+    /// <item>SR4's <c>data-name-1</c>, "the name of a numeric data item in the report section" (a rolled total,
     /// §2023:13.18.54.4 GR6), resolved by <see cref="ResolveRolledAddend"/>.</item>
     /// <item>SR4 g)'s cross-report form, the operand qualified by a REPORT-name: the same arm, the report-name being
     /// the outermost qualifier of the entry (§2023:8.4.2.2.2 Format 1).</item>
-    /// <item>SR5's <c>identifier-1</c>, "it shall specify a numeric data item NOT defined in the report
+    /// <item>SR5's <c>identifier-1</c>, "it shall specify a numeric data item not defined in the report
     /// section". Both halves of that sentence are screened: resolution against ordinary storage (report-section
-    /// names never enter the symbol table's data-names) and the category, which nothing checked before,
-    /// <c>SUM WS-TXT</c> over a <c>PIC X(6)</c> holding "123456" totalled 123456 per GENERATE, silently.</item>
+    /// names never enter the symbol table's data-names) and the category, so that <c>SUM WS-TXT</c> over a
+    /// <c>PIC X(6)</c> item is refused.</item>
     /// </list>
     /// The subscript is deliberately absent from this method: the arm choice is about the base name, and the
     /// subscript is evaluated by <c>ArithmeticExpressionBinder</c> in the procedure phase off <see cref="ClauseSyntax.SumAddends"/>.</summary>
@@ -72,7 +72,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         var (operand, written) = _d.ClauseSyntax.SumAddends[addend];
         using var addendAt = Edition.At(addend.At);   // every rule below is about this addend as written
         addend.Rejected = true;   // cleared only by the one success path at the end
-        // an arithmetic-expression addend takes SR6, NOT SR4/SR5 (ISO §2023:13.18.54.3 SR6, "If the addend is
+        // An arithmetic-expression addend takes SR6, not SR4/SR5 (ISO §2023:13.18.54.3 SR6, "If the addend is
         // arithmetic-expression-1, any identifiers it contains may reference entries in any section of the data
         // division other than the report section"). There is no base name to look up: the whole
         // tree binds through the one expression binder in the procedure phase, and the only DATA-phase question
@@ -98,12 +98,11 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             DataNameOperands.ReportLinageCounterOutsideProcedure(Edition, operand, $"RD '{model.DisplayName}': SUM addend", addend.Written);
             return;
         }
-        // SR4's data-name-1: a report-section item: a name ALSO declared in ordinary storage resolves there
+        // SR4's data-name-1: a report-section item. A name also declared in ordinary storage resolves there
         // (§2023:8.4.2.1) and is an SR5 identifier-1 (`IsRolledAddendName`).
         // SR4 g): "If data-name-1 specifies an entry in a different report description". The qualifier that
-        // says so is a REPORT-name (§2023:8.4.2.2.2 Format 1), and `dataReference` swallows it as an ordinary IN/OF
-        // qualification, so the spelling is recognised here rather than at `sumOperand`'s own `OF reportName`
-        // alternative, which the qualification tail makes unreachable: it is the same arm, the report-name being
+        // says so is a report-name (§2023:8.4.2.2.2 Format 1), and the grammar's `dataReference` takes it as an
+        // ordinary IN/OF qualification, so the spelling is recognised here. It is the same arm, the report-name being
         // the outermost qualifier of the entry.
         if (IsRolledAddendName(addend))
         {
@@ -146,7 +145,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
 
     /// <summary>Is this addend SR4's <c>data-name-1</c> (a report section item) rather than SR5's identifier-1? A name
     /// declared in the report section and nowhere else is (<see cref="ReportOperandNames.IsReportSectionOnlyName"/>, the set §2023:13.18.16.3
-    /// SR2 and §2023:13.15.3 SR16 use: a name ALSO declared in ordinary storage resolves there, §2023:8.4.2.1); so is one a
+    /// SR2 and §2023:13.15.3 SR16 use: a name also declared in ordinary storage resolves there, §2023:8.4.2.1); so is one a
     /// REPORT-name qualifier points at an entry of (SR4 g), the report-name says which report description's entry
     /// is meant, whatever else the word names).</summary>
     private bool IsRolledAddendName(ReportSumAddend addend) => _d.Symbols.Declared.IsRolledAddendName(addend.Operand.Name, addend.Operand.Qualifiers);
@@ -157,7 +156,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     private readonly Dictionary<Core.ReportValueOperandContext, ReportEntryFamily?> _rolledAddendEntries =
         new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>SR4's DATA-NAME-1: a rolled total (ISO §2023:13.18.54.3 SR4). The addend names an entry
+    /// <summary>SR4's data-name-1: a rolled total (ISO §2023:13.18.54.3 SR4). The addend names an entry
     /// of the report section whose VALUE §2023:13.18.54.4 GR6 adds: the sum counter of an entry that contains a SUM clause,
     /// else "the operand of the SOURCE or VALUE clause". Resolved once per written addend against every entry of every
     /// report description of the source element (a report-name qualifier picks the description, SR4 g)), then screened
@@ -187,7 +186,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         int common = CommonRepetitions(data, target);
         foreach (var occurrence in data.Occurrences)
         {
-            // GR8 a)/b), levels outermost first in both lists. The COMMON levels, clauses the addend and the subject are both subject to, are the
+            // GR8 a)/b), levels outermost first in both lists. The common levels, clauses the addend and the subject are both subject to, are the
             // first ones of each and one repetition of them holds both entries: the addend's occurrence and the counter's are in
             // the same one, and no total is formed over them ("excluding any OCCURS, multiple LINE, or multiple COLUMN clauses to which
             // the addend and the entry containing the SUM clause are both subject"). Of the levels below, the subject's correspond
@@ -267,7 +266,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         }
         // §1985:XIII.3.19.3 SR1: "If identifier-1 is defined in the Report Section, identifier-1 must reference a sum
         // counter." The 2002 SUM clause adds the operand of a SOURCE or VALUE entry (§2023:13.18.54.4 GR6): the edition fact is
-        // DialectBehavior.SumDataNameRules (VCR row 7.89), shared with the two arms below.
+        // DialectBehavior.SumDataNameRules, shared with the two arms below.
         if (!DialectBehaviors.IsActive(DialectBehavior.SumDataNameRules, Edition.DialectLevel) && data is not ReportSumFamily)
         {
             Edition.Error(DiagnosticArms.ReportSumAddendNotSumCounter.IfIdentifier1DefinedReportSection, where, data.Name);
@@ -295,7 +294,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // §1985:XIII.3.19.3 SR1: with no UPON phrase a sum counter addend "must be defined either in the same report
         // group that contains this SUM clause or in a report group which is at a lower level in the control hierarchy of
         // this report": a counter of another report is in neither. SR4 g) ("there are no restrictions" for a different
-        // report description) is COBOL-2002's (§2002:13.16.52.2 SR3g), so below 2002 it is refused (DialectBehavior.SumDataNameRules, VCR row 7.89).
+        // report description) is COBOL-2002's (§2002:13.16.52.2 SR3g), so below 2002 it is refused (DialectBehavior.SumDataNameRules).
         if (!DialectBehaviors.IsActive(DialectBehavior.SumDataNameRules, Edition.DialectLevel) && !ReferenceEquals(data.Report, target.Report))
         {
             Edition.Error(DiagnosticArms.ReportSumDataNameGroups.MustDefinedEitherSameReportGroup, where, data.Name,
@@ -323,7 +322,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     /// with the lowest level of nesting. Levels superordinate to those corresponding levels may specify any number of
     /// repetitions." The rule is COBOL-2002's (§2002:13.16.52.2 SR3b); COBOL-85's SUM clause (§1985:XIII.3.19.3 SR1)
     /// has no repetition and admits a sum counter of the SUM entry's own group, the crossfoot of
-    /// §1985:XIII.3.19.4 GR9a, so below 2002 the same-group arm asks nothing of repetition (<see cref="DialectBehavior.SumDataNameRules"/>, VCR row 7.89).</summary>
+    /// §1985:XIII.3.19.4 GR9a, so below 2002 the same-group arm asks nothing of repetition (<see cref="DialectBehavior.SumDataNameRules"/>).</summary>
     private string? RolledRepetitionFault(ReportEntryFamily data, ReportSumFamily target)
     {
         int d = data.Extents.Count, t = target.Extents.Count;

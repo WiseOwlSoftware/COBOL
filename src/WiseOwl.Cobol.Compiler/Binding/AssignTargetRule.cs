@@ -20,13 +20,13 @@ using WiseOwl.Cobol.Runtime;
 /// and SR5 is the only rule that says which lists are allowable and what one means, so a list the determination
 /// does not allow is refused BY NAME, here, citing SR5 and the determination. Refusing it in the grammar, whose one-operand <c>assignTarget</c> would answer the second operand with COBOL0308 "a data-name is
 /// expected here", would be a parse error for a general format the standard prints.</para>
-/// <para><b>The determination</b> (the rule for implementor-defined behavior: ISO leaves it to the implementor → follow
+/// <para><b>The determination</b> (ISO leaves it to the implementor, and the choice follows
 /// GnuCOBOL, whose documented form is a device word followed by one file name, e.g. <c>ASSIGN TO DISK
 /// TEXTFILE-NAME</c>):</para>
 /// <list type="bullet">
 ///   <item>One operand, device-name-1 or literal-1 is the physical file's name (item 71's mapping,
 ///   <c>CobolFile.ResolveHostPath</c>). A word that names a constant entry is literal-1 (<see cref="WordText"/>).</item>
-///   <item>two operands: the first shall be a device-name-1 naming a device class this implementation
+///   <item>Two operands: the first shall be a device-name-1 naming a device class this implementation
 ///   provides, <see cref="DeviceClasses"/>; the second (device-name-1 or literal-1) is the physical file's name.
 ///   Both classes denote a file of the host file system, so the class word selects nothing further. The leading
 ///   word is read as the class even when the program declares a constant of that spelling: the only allowable
@@ -34,7 +34,7 @@ using WiseOwl.Cobol.Runtime;
 ///   <item>Anything else, three or more operands, a literal before another operand, or a leading word that
 ///   is not a provided device class, is COBOL2256.</item>
 /// </list>
-/// <para>three of the refusals are deferred, not reported: the figurative-constant and numeric-literal arms of SR4 and the list
+/// <para>Three of the refusals are deferred, not reported by this reader: the figurative-constant and numeric-literal arms of SR4 and the list
 /// of COBOL2256 are the 2023 rules of an entry whose format the 1985 sort-merge entry does not share, §1985:XI.2.3.2
 /// prints <c>ASSIGN TO {implementor-name-1 | literal-1} …</c> and §1985:XI.2.3.3 carries no restriction of literal-1, and
 /// whether the entry is a sort-merge file's is known only when its SD is read, after this reader has run. They are
@@ -143,7 +143,7 @@ internal static class AssignTargetRule
     /// anywhere that a format specifies a literal of the class and category of constant-name-1"). §2023:8.3.2.1 SR4 lets one
     /// word be a system-name and a user-defined word, and §2023:12.4.5.2 SR5 leaves "the meaning and rules for the allowable
     /// specification of device-name-1 and the value of literal-1" to the implementor; neither says which reading wins.
-    /// <para>Determination (ISO leaves it to the implementor → GnuCOBOL, which substitutes the
+    /// <para>Determination (ISO leaves it to the implementor, and the choice follows GnuCOBOL, which substitutes the
     /// declared constant for an ASSIGN operand): <b>the program's own declaration of the word wins</b>, the answer the
     /// SPECIAL-NAMES positions that admit both readings already give (the LOCALE clause's external-locale-name-1,
     /// <c>SpecialNamesBinder.LocaleBind</c>; the ALPHABET clause's code-name, <c>SpecialNamesBinder.AlphabetCodeName</c>). A word that
@@ -191,7 +191,7 @@ internal static class AssignTargetRule
     /// <summary>The 1985 rule of the ASSIGN clause is its module's: §1985:VII.2.3.3 SR3 for a sequential file,
     /// §1985:VIII.2.3.3 SR3 for a relative and §1985:IX.2.3.3 SR3 for an indexed one, each "Literal-1 must be a nonnumeric literal
     /// and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value
-    /// of literal-1 are defined by the implementor." It was §1985:VII.2.3.3 SR3 for every organization. The organization is
+    /// of literal-1 are defined by the implementor." The organization is
     /// known when the entry has been read, which is why a format-level finding records the text around its rule and the
     /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyScreen.Screen"/>).</summary>
     internal static string Rule1985Of(FileOrganization organization) => organization switch

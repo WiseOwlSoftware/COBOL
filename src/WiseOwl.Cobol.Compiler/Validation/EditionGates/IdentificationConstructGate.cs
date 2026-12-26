@@ -70,7 +70,7 @@ internal sealed class IdentificationConstructGate(ConformanceWalk walk) : Constr
     /// paragraph prints it, PROGRAM-ID §2023:11.10.2, FUNCTION-ID §2023:11.5.2, CLASS-ID §2023:11.3.2, INTERFACE-ID
     /// §2023:11.6.2, METHOD-ID §2023:11.7.2, and on §2023:12.3.8.2's program-specifier, which shares the grammar rule.
     /// A 2002 introduction: X3.23-1985's PROGRAM-ID paragraph has no AS phrase and AS is user-definable
-    /// there (the user-word-as-2002 twin). One arm for one rule, so a sixth AS site is gated by writing
+    /// there. One check for one rule, so a sixth AS site is gated by writing
     /// `externalizedNamePhrase?` and nothing else. The specifier's own
     /// repository-program-2002 gate stands beside this one exactly as options-paragraph-2002 stands beside
     /// arithmetic-standard-2002: two true statements about one line of source.</summary>
@@ -80,7 +80,7 @@ internal sealed class IdentificationConstructGate(ConformanceWalk walk) : Constr
     }
 
     /// <summary>The FUNCTION-ID paragraph of a function definition (§2023:11.5 Format 1), with its END FUNCTION marker
-    /// (§2023:10.7.2), a COBOL-2002 introduction (row FMT-10.7.2). The prototype format is gated once,
+    /// (§2023:10.7.2), a COBOL-2002 introduction. The prototype format is gated once,
     /// on its <c>prototypePhrase</c>, by <see cref="CheckPrototypePhrase"/>; END FUNCTION closing a PROGRAM-ID
     /// unit is §2023:10.6.1's keyword rule at every edition (<c>SourceUnitShape</c>), so recognizing the paragraph
     /// covers every END FUNCTION an 85 source can write.</summary>
@@ -103,7 +103,7 @@ internal sealed class IdentificationConstructGate(ConformanceWalk walk) : Constr
     }
 
     /// <summary>PROGRAM-ID … RECURSIVE (ISO §2023:11.10): a 2002 introduction. Recognized by TOKEN TYPE within
-    /// the attribute list (the END-ACCEPT scan idiom), never by word text: the AS phrase is a sibling
+    /// the attribute list, never by word text: the AS phrase is a sibling
     /// of the attribute list, not a member of it, so it cannot collide.</summary>
     private void CheckProgramIdAttributes(CobolParserCore.ProgramIdAttributesContext ctx)
     {
@@ -164,7 +164,7 @@ internal sealed class IdentificationConstructGate(ConformanceWalk walk) : Constr
         Check(Constructs.OptionsFloatDecimal2014, "the FLOAT-DECIMAL clause");
 
     /// <summary>OPTIONS INITIALIZE (ISO §2023:11.9.10), a 2023 clause of the 2002 OPTIONS paragraph (Annex E §2023:E.3.3
-    /// item 33: a NEW 2023 clause using already-reserved words, not a 2014 clause).</summary>
+    /// item 33: a new 2023 clause using already-reserved words, not a 2014 clause).</summary>
     private void CheckOptionsInitializeClause(CobolParserCore.OptionsInitializeClauseContext ctx) =>
         Check(Constructs.OptionsInitialize2023, "the OPTIONS INITIALIZE clause");
 }

@@ -29,8 +29,7 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 
 /// <summary>
 /// The initialization of the text-processing subsystems (collation engine, CLDR locale loader, locale selection,
-/// key cache, normalization, grapheme segmentation) in one place (the "runtime
-/// initialization" of the integration plan). Two levels:
+/// key cache, normalization, grapheme segmentation) in one place. Two levels:
 /// <list type="bullet">
 /// <item><see cref="Initialize"/>, cheap, idempotent and safe to race (a concurrent caller waits for the winner's
 /// configuration and returns only once <see cref="IsInitialized"/> is true); every run-unit activation
@@ -40,11 +39,10 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 /// environment's cache configuration (<see cref="CacheConfig.FromEnvironment"/>)
 /// into <see cref="CollationKeyCache.DefaultConfig"/> unless a host already set one, and, only when
 /// <c>WISEOWL_COBOL_COLLATION_WARMUP</c> is on, warms up. Nothing else is loaded eagerly: the derived tables decode
-/// lazily on first use (a program that never collates under a locale never pays for them), which is the same
-/// behaviour every table had before this class existed.</item>
-/// <item><see cref="Warmup"/>, EAGER: decodes the root collation table, the grapheme table and the CLDR pack,
-/// resolves and builds the default locale's collation (the ambient run unit's LC_COLLATE, owner decision Q2's
-/// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process culture, else the root) and touches the normalizer, so the first
+/// lazily on first use (a program that never collates under a locale never pays for them).</item>
+/// <item><see cref="Warmup"/>, eager: decodes the root collation table, the grapheme table and the CLDR pack,
+/// resolves and builds the default locale's collation (the ambient run unit's LC_COLLATE: the
+/// <c>WISEOWL_COBOL_USER_LOCALE</c> variable, else the process culture, else the root) and touches the normalizer, so the first
 /// comparison of a latency-sensitive host pays nothing. Reports what it did; a default locale that cannot be
 /// resolved is a <see cref="CollationRuntimeStatus.Warning"/>, never an exception, the program still runs, under
 /// the root order.</item>
@@ -95,7 +93,7 @@ public static class CollationRuntime
             if (IsInitialized) return;                              // a racing caller finished while this one waited
             if (!s_hostConfigured) CollationKeyCache.DefaultConfig = CacheConfigurationFromEnvironment();
             warm = EnvironmentSetting.Switch(WarmupVariable, Environment.GetEnvironmentVariable(WarmupVariable), whenUnset: false);
-            Volatile.Write(ref s_initialized, 1);                   // publish AFTER the work (release): see s_initLock
+            Volatile.Write(ref s_initialized, 1);                   // publish after the work (release): see s_initLock
         }
         // The warm-up is an optimization, not configuration, and Warmup itself re-enters Initialize (and may create a
         // run unit), so it runs by the winner alone, outside the lock and past the latch.

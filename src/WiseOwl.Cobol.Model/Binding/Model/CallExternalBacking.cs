@@ -12,9 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (<c>ImageInitializer.ImageInitOf</c>), with VALUEs suppressed for a plain external item, whose VALUE takes
 /// effect only during INITIALIZE, not at initial state (§2023:13.18.63.4 GR4a), and honoured for a CONSTANT RECORD,
 /// which §2023:11.9.10.4 GR7 does initialize at initial state (the one external exception: external WS items are not
-/// initialized at initial state "except for those with the CONSTANT RECORD clause"). There is no precomputed
-/// InitImage field any more: it was a second seeder, hand-rolled in the binder from a char-fill model that
-/// predated the pinned byte forms.</summary>
+/// initialized at initial state "except for those with the CONSTANT RECORD clause").</summary>
 /// <param name="CellClrName">The <c>StorageCell</c> property that is the record's storage
 /// (<c>RedefinesClass.BackingCellClrName</c>), the cell holds both halves of the one shared area, its byte image
 /// and its managed slots, so a pointer-class member of an external record addresses the same storage every other

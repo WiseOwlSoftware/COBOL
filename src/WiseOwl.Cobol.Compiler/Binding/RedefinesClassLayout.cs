@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal static class RedefinesClassLayout
 {
     /// <summary>Assign each item in a redefines class its window offset within the class image and its class link; a
-    /// top-level member starts at <paramref name="off"/> (0), a subordinate accumulates by preceding-sibling FULL
+    /// top-level member starts at <paramref name="off"/> (0), a subordinate accumulates by preceding-sibling full
     /// extents (per-occurrence image width × OCCURS count, every occurrence is part of the layout). A subordinate
     /// that itself REDEFINES a prior sibling takes the target's offset (redefinition begins at the redefined item's
     /// first position, ISO §2023:13.18.44.4 GR1) and contributes no width of its own. Every subordinate of a class member
@@ -20,9 +20,9 @@ internal static class RedefinesClassLayout
         AssignClassBitOffsets(item, off * BitLayout.BitsPerCharacter, cls);
 
     /// <summary>The walk proper, carrying the offset in bits: the unit §2023:13.18.44.4 GR1 states the storage
-    /// association in ("starts at the first BIT … an area sufficient to contain the number of BITS required").
+    /// association in ("starts at the first bit … an area sufficient to contain the number of bits required").
     /// <para><b>It runs no cursor of its own.</b> Every child's place is the group's absolute offset plus
-    /// <see cref="BitLayout.ChildStarts"/>, the one §2023:8.5.1.6.3 walk, whose cursor is RELATIVE to the group (the
+    /// <see cref="BitLayout.ChildStarts"/>, the one §2023:8.5.1.6.3 walk, whose cursor is relative to the group (the
     /// extent of a member is <c>BitLayout.RunBits</c> inside it: a bit leaf's declared boolean positions, an
     /// elementary item's <c>ElementaryByteWidth × 8</c>, where the NATIONAL two-bytes-per-position lives, and a group's cursor extent, each times its OCCURS). A cursor of its own
     /// seeded with the absolute bit offset and rounded that up to a byte before the first child would place the first member
@@ -60,23 +60,20 @@ internal static class RedefinesClassLayout
     /// ADDRESS-OF-taken per-instance cell, and the BASED pointer-deref bridge whose area ALLOCATE obtains,
     /// §2023:14.9.3.4 GR3, "the amount of storage to be allocated is the number of bytes required to hold an item
     /// as described by data-name-1").
-    /// <para>It is one predicate because two would drift. A DENY-list in ComputeTier and an
-    /// ALLOW-list in the cell forcer's local <c>CellCapable</c> would diverge, the repo's two-arm dispatch shape. The
-    /// consequence would be rejects-legal-source: `01 R BASED. 05 B PIC 1(8) USAGE BIT.` drawing COBOL1695 at bind
-    /// while the byte-identical REDEFINES spelling compiled and ran, even though §2023:13.18.5.3 SR1/SR2 restrict a
+    /// <para>It is one predicate because two would drift. A deny-list for REDEFINES and a separate allow-list for the
+    /// cell surfaces would diverge and reject legal source: `01 R BASED. 05 B PIC 1(8) USAGE BIT.` would draw COBOL1695
+    /// at bind while the byte-identical REDEFINES spelling compiled and ran, even though §2023:13.18.5.3 SR1/SR2 restrict a
     /// BASED subject to exactly "shall not be of class object" and "shall not be a dynamic-length elementary
-    /// item or a variable-length group" and §2023:14.9.3.3 SR1 asks only for the BASED clause, no rule anywhere
-    /// conditions BASED, EXTERNAL or ADDRESS OF on a subordinate's USAGE. Two smaller divergences have the same
-    /// shape: a Pic-less leaf and a NATIONAL-usage numeric would be denied by the
-    /// cell and admitted by REDEFINES.</para>
-    /// <para>The ALLOW-list direction is deliberate and must stay: a category added to the model with no
-    /// pinned byte image has to be DENIED by default, never silently laid out as a zero-width alias.
-    /// <c>ByteWindowResidueDriftTests</c> pins that both callers route through here.</para>
-    /// <para>the third caller is <see cref="GateFileRecordByteSurfacePass.Run"/>: the FD/SD record gate. It screens with this predicate, with no
+    /// item or a variable-length group" and §2023:14.9.3.3 SR1 asks only for the BASED clause; no rule anywhere
+    /// conditions BASED, EXTERNAL or ADDRESS OF on a subordinate's USAGE.</para>
+    /// <para>The allow-list direction is deliberate and must stay: a category added to the model with no
+    /// pinned byte image has to be denied by default, never silently laid out as a zero-width alias.
+    /// <c>ByteWindowResidueDriftTests</c> pins that the callers route through here.</para>
+    /// <para>The third caller is <see cref="GateFileRecordByteSurfacePass.Run"/>, the FD/SD record gate. It screens with this predicate, with no
     /// message or hand-written population of its own; national rides (the record codec lays a national position
     /// out as its two UTF-16BE bytes), and a pointer leaf in a file record, which is not image-capable (every WRITE and
-    /// READ of it would be the Tier-C runtime loud), draws a bind diagnostic that names the
-    /// leaf. Three callers, one predicate.</para></summary>
+    /// READ of it would fail at run time), draws a bind diagnostic that names the
+    /// leaf.</para></summary>
     internal static string? ByteWindowResidueOf(DataItem leaf)
     {
         // A pointer-class leaf rides: the pointer third of this gate. Its
@@ -91,8 +88,7 @@ internal static class RedefinesClassLayout
         // StorageCell, which the three cell surfaces have and a REDEFINES class's stored character area does
         // not. ComputeTier asks it, once, and §2023:13.18.44.3 SR12/SR14 plus §2023:13.18.60.3 SR14 make its refusal
         // unreachable on conforming source (see Place.SlotWindow.CarriedBySlot for the three-rule derivation).
-        // A USAGE FUNCTION-POINTER entry is staged at declaration (the P13 band) and never gains a PicInfo;
-        // an elementary item with no bound representation has no image to window.
+        // An elementary item with no bound representation has no image to window.
         if (leaf.Pic is not { } p)
             return $"a leaf with no bound representation ('{leaf.DisplayName}' — the staged "
                 + "USAGE band; ISO §2023:13.18.60)";
@@ -104,12 +100,11 @@ internal static class RedefinesClassLayout
         // and D-N1 pins two), and that is now the window's own geometry: the class walk advances by the
         // member's storage extent (BitLayout.RunBits → WidthBits → ElementaryByteWidth, already 2n for
         // national), the class width is the members' maximum ByteWidth, and Place.NationalWindow transcodes the
-        // pair through NationalImage.ReadWindow/NatWriteWindow, the same UTF-16BE serialization CONVERT's
-        // raw-storage channel and FUNCTION BYTE-LENGTH already answer with.
+        // pair through NationalImage.ReadWindow/StoreWindow, the same UTF-16BE serialization CONVERT's
+        // raw-storage channel and FUNCTION BYTE-LENGTH answer with.
         // One predicate, because the gate and the geometry must not be able to disagree about which leaves
-        // are national. The two spellings are the category (PIC N / USAGE NATIONAL) and the national-form
-        // NUMERIC (PIC 9 USAGE NATIONAL, §2023:13.18.60.3 SR12, staged loud earlier at COBOL0899, so this arm is
-        // the derived storage answer for the day that stage lifts rather than an observable one today).
+        // are national: every picture shape under USAGE NATIONAL (§2023:13.18.60.3 SR12), from category national to
+        // the national-form numeric, boolean and edited items.
         if (NationalWindow.PositionsOf(leaf) is not null) return null;
         // The pointer family rides the slots, asked through the one population test, never re-listed here,
         // for the same reason the national arm above is: the gate and the geometry that carries
@@ -117,11 +112,11 @@ internal static class RedefinesClassLayout
         if (SlotWindow.CarriedBySlot(leaf)) return null;
         return p.Category switch
         {
-            // One byte per character position (the documented item-209 serialization); an edited image is
+            // One byte per character position (docs/conformance DOC-A.1-209); an edited image is
             // its own characters.
             PicCategory.Alphanumeric or PicCategory.NumericEdited => null,
             // Boolean rides, in both its representations. A DISPLAY boolean is one
-            // '0'/'1' character per position and byte==char holds (D-B1). A USAGE BIT run is a sub-byte
+            // '0'/'1' character per position, so byte equals character. A USAGE BIT run is a sub-byte
             // packing, and that packing is already laid out and windowed: §2023:13.18.60.4 GR5 ("The USAGE BIT
             // clause specifies that bits shall be used to represent a boolean data item"), §2023:8.5.1.6.3's
             // cursor ("an elementary bit data item immediately following an elementary bit data item or bit
@@ -129,8 +124,8 @@ internal static class RedefinesClassLayout
             // the first available byte) and §2023:13.18.29.4 GR1c ("Data items contained within a bit group are
             // allocated in storage in accordance with the rules specified in 8.5.1.6.3") are walked by
             // BitLayout.ChildStarts (the same walk this predicate's two callers share) and the
-            // resulting window is read/written by CobolBits.ReadWindow/WriteWindow over the class backing
-            // (D19 for the layout and the window). DataItem.ImageWidth is already the
+            // resulting window is read/written by CobolBits.ReadWindow/WriteWindow over the class backing.
+            // DataItem.ImageWidth is already the
             // ceil(bits/8) byte extent, so the area a cell allocates for such a record is GR3's byte
             // quantity by construction.
             PicCategory.Boolean => null,

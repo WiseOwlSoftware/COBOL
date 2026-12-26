@@ -32,7 +32,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
             ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument1NotZeroLengthLiteral,
                 IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3"));
 
-        // CLASS, not category: every rule below but NATIONAL-OF's argument-2 is worded "class", and
+        // Class, not category: every rule below but NATIONAL-OF's argument-2 is worded "class", and
         // §2023:8.5.2.1 Table 2 splits numeric-edited between alphanumeric (usage display) and national (usage national)
         // and puts national-edited in national, which the category cannot see: reading it would refuse a national
         // numeric-edited item as DISPLAY-OF's argument-1 and admit it as NATIONAL-OF's. The one class
@@ -111,7 +111,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
             using (ctx.Edition.On(args[2]))
                 ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument3Range216Not, r3.Text,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1"));
-        // Equal VALUES, not equal saturated bounds: two different over-range literals both read as HostLimit.
+        // Equal values, not equal saturated bounds: two different over-range literals both read as HostLimit.
         if (s2 is { Beyond: false } e2 && s3 is { Beyond: false } e3 && e2.Value == e3.Value)
             using (ctx.Edition.On(args[2]))
                 ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument2Argument3UnequalValues, e2.Value,
@@ -140,8 +140,8 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
 
     /// <summary>The statically known integer value of argument <paramref name="i"/>: a plain numeric literal
     /// only (a data item or expression is runtime territory); null when absent or not an integer literal. Read
-    /// through the one integer-literal reader: a <c>long.TryParse</c> answered "not an integer
-    /// literal" for a 20-to-31-digit base, and the compile-time range screen was skipped. <c>Value</c> is the host
+    /// through the one integer-literal reader: a <c>long.TryParse</c> would answer "not an integer
+    /// literal" for a 20-to-31-digit base and skip the compile-time range screen. <c>Value</c> is the host
     /// value (saturated when <c>Beyond</c>); a diagnostic quotes <c>Text</c>, the literal as written.</summary>
     private static (int Value, bool Beyond, string Text)? StaticIntLiteral(IReadOnlyList<BoundOperand> args, int i) =>
         i < args.Count && args[i] is BoundNumericLiteral nl

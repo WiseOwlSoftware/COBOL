@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Messaging;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>How a RECEIVE waits (ISO §2023:14.9.31.4 GR2; docs/rearchitecture/DESIGN-message-control.md §0 Q5).</summary>
+/// <summary>How a RECEIVE waits (ISO §2023:14.9.31.4 GR2).</summary>
 [GeneratedCodeCallable]
 public enum MessageWaitKind
 {
@@ -33,11 +33,11 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Millisecond
 
 /// <summary>
 /// How one SEND or RECEIVE ended, as the generated statement needs it.
-/// <para><see cref="Successful"/> chooses the ON EXCEPTION or NOT ON EXCEPTION phrase whatever the checking (§0 Q8). <see cref="Raised"/> is the level-3
+/// <para><see cref="Successful"/> chooses the ON EXCEPTION or NOT ON EXCEPTION phrase whatever the checking. <see cref="Raised"/> is the level-3
 /// exception-name the statement set to exist, non-null only when checking for it is enabled at the statement (§2023:14.6.13.1.1) and the unsuccessful
 /// execution is a condition at all; the generated code then runs the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 selection over it, and <see cref="RaisedFatal"/> is
 /// Table 13's fatality of that name. <see cref="Image"/>, <see cref="Extents"/> and <see cref="Slots"/> are the message a RECEIVE took (an unsuccessful RECEIVE
-/// of a reply that raised, or of a message longer than identifier-1, still carries its message, §0 Q6, Q7); <see cref="Length"/> is what data-name-2 receives, or
+/// of a reply that raised, or of a message longer than identifier-1, still carries its message); <see cref="Length"/> is what data-name-2 receives, or
 /// null when it stays unchanged; <see cref="Tag"/> is the server tag a SEND Format 1 returns or the requestor tag a RECEIVE reports.</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -52,9 +52,9 @@ public readonly record struct MessageOutcome(
 /// The peer names an unsuccessful execution's condition; whether it is raised is the statement's own checking (§2023:14.6.13.1.1, "it is raised only if checking
 /// for that exception condition is enabled"), so the entry asks the statement's <see cref="EcCheckingProfile"/>, and only then sets the last exception status.
 /// <para>One mechanism for every name. The message control system chooses the name (EC-MCS-NO-SERVER, EC-MCS-INVALID-TAG, the termination replies) and a server
-/// chooses the name its requestor learns (§2023:14.9.38.4 GR8, §0 Q6), so no compile-time flag could name it: the statement carries its profile into the run
+/// chooses the name its requestor learns (§2023:14.9.38.4 GR8), so no compile-time flag could name it: the statement carries its profile into the run
 /// (<c>IProfiledStatement</c>), as an activating statement does for a name <c>GOBACK … RAISING LAST</c> stages. A level-1 or level-2 name a server forwards
-/// sets nothing (Q6: "Only the lowest level exception-names are associated with exception status indicators", §2023:14.6.13.1.1).</para>
+/// sets nothing ("Only the lowest level exception-names are associated with exception status indicators", §2023:14.6.13.1.1).</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class AsyncMessaging
@@ -85,8 +85,8 @@ public static class AsyncMessaging
     public static MessageOutcome Receive(MessageTag from, int capacity, MessageWait wait, string checking) =>
         Outcome(RunUnit.Current.Messaging.Receive(from, capacity, wait), checking, lessThanZero: wait.Kind == MessageWaitKind.Seconds && wait.Milliseconds < 0);
 
-    /// <summary>The slots a message carries beside its image (§2023:14.9.38.4 GR4 - "The message contains the content of" identifier-1; DOC-A.1-212; docs/rearchitecture/
-    /// DESIGN-message-control.md section 4.4): one for every message tag that is not NULL in <paramref name="area"/> - an elementary message tag, or a
+    /// <summary>The slots a message carries beside its image (§2023:14.9.38.4 GR4 - "The message contains the content of" identifier-1; DOC-A.1-212):
+    /// one for every message tag that is not NULL in <paramref name="area"/> - an elementary message tag, or a
     /// group's leaf vector (<c>AsLeaves</c>: a nested group is a nested vector, a table an array of its occurrences) - each beside the token its positions hold in the
     /// image, the one <see cref="MessageTagImage.Of"/> renders. A NULL tag's positions are eight X"00", which decode to NULL with no slot. Every other leaf is image.</summary>
     [GeneratedCodeCallable]
@@ -144,18 +144,18 @@ public static class AsyncMessaging
         Resolve(MessageTagImage.TagOf(image.Length >= PointerImage.Width ? image[..PointerImage.Width] : image.PadRight(PointerImage.Width)), slots);
 
     private static string? LastExceptionName() =>
-        ExceptionState.LastName is { } name && name != ExceptionState.ObjectSentinel ? name : null;   // an exception OBJECT has no name to send (GR8: none raised sends none)
+        ExceptionState.LastName is { } name && name != ExceptionState.ObjectSentinel ? name : null;   // an exception object has no name to send (GR8: none raised sends none)
 
     private const string ContinueLessThanZero = "EC-CONTINUE-LESS-THAN-ZERO";
 
-    /// <param name="lessThanZero">A RECEIVE whose CONTINUE AFTER value is negative (§0 Q5): the value is zero, and EC-CONTINUE-LESS-THAN-ZERO is set to exist as
+    /// <param name="lessThanZero">A RECEIVE whose CONTINUE AFTER value is negative: the value is zero, and EC-CONTINUE-LESS-THAN-ZERO is set to exist as
     /// §2023:14.9.9.4 GR1b does for the CONTINUE statement; nonfatal, and a RECEIVE that also failed reports its own condition instead.</param>
     private static MessageOutcome Outcome(StatementResult result, string checking, bool lessThanZero = false)
     {
         string? raised = null;
         bool fatal = false;
         if ((result.ExceptionName ?? (lessThanZero ? ContinueLessThanZero : null)) is { } name
-            && ExceptionCatalog.TryGet(name, out var info) && info.Level == 3      // a level-1 or level-2 name sets no condition (Q6)
+            && ExceptionCatalog.TryGet(name, out var info) && info.Level == 3      // a level-1 or level-2 name sets no condition
             && EcCheckingProfile.Of(checking).Enabled(info.Name))
         {
             fatal = info.IsFatal;

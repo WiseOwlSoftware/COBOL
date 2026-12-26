@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// The text of a numeric item on the storage medium (ISO §2023:13.18.24.4 GR8 and GR10; Annex A.1 item 84, docs/conformance/7/DOC-A.1-84.md): what <see cref="RecordFormat"/> writes for an item a
 /// FORMAT clause selects, and the item's bytes from that text.
-/// <para><b>The text is one-to-one with the item's CONTENT, not with its value</b>, because reading restores "the same internal representation" (GR11) and one value has several: +12 in PIC S99 is
+/// <para><b>The text is one-to-one with the item's content, not with its value</b>, because reading restores "the same internal representation" (GR11) and one value has several: +12 in PIC S99 is
 /// <c>1B</c> and <c>12</c>, +123 in a packed item ends in C or F, and zero has two signs. GR11 excepts no content, valid or not, so content that is no number has a text too. GR10 leaves the
 /// representation to the implementor, "including any control information"; the control information here is what the sign position holds:</para>
 /// <list type="bullet">

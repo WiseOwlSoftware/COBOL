@@ -37,9 +37,9 @@ internal static class NumericTimeForm
     {
         // §2023:7.3.17.4 GR5 (OFF): [0, 86 400); GR4 (ON): [0, 86 401), the leap second at the end of the day.
         int bound = leapSecond ? 86401 : 86400;
-        // CobolDec.Compare aligns exactly at either operand's exponent, so no bound is scaled UP into the
-        // carrier's headroom (the former `bound * 10^secScale` wrapped past secScale 33) and no value is scaled
-        // DOWN, which would have truncated a fractional overshoot into range.
+        // CobolDec.Compare aligns exactly at either operand's exponent, so no bound is scaled up into the
+        // carrier's headroom (`bound * 10^secScale` would wrap past secScale 33) and no value is scaled
+        // down, which would truncate a fractional overshoot into range.
         if (sec.Sig >= 0 && CobolDec.Compare(sec, CobolDec.From(bound, 0)) < 0) return false;
         Exceptions.ExceptionState.ArgumentError(
             $"{fn} {argName} is not in standard numeric time form: the value shall be >= 0 and < {bound:N0} "
@@ -52,8 +52,8 @@ internal static class NumericTimeForm
     /// LOCALE-TIME-FROM-SECONDS): under <c>&gt;&gt;LEAP-SECOND ON</c> (§2023:7.3.17.4 GR4) a value in
     /// [86 400, 86 401) is the day's leap second and is the time 23:59:60 (§2023:15.3.3.3, the seconds subfield may be
     /// 60); OFF never admits such a value (<see cref="SecondsOutOfStandardForm(string, string, CobolDec, bool)"/>
-    /// has already refused it). LOCALE-TIME-FROM-SECONDS read 86 400 as <c>24:00:00</c> (a time the day does not
-    /// have) where §2023:15.54.4 RV2 returns "a character-string containing hours, minutes, and seconds of the time specified by argument-1",
+    /// has already refused it). LOCALE-TIME-FROM-SECONDS must not read 86 400 as <c>24:00:00</c> (a time the day does not
+    /// have): §2023:15.54.4 RV2 returns "a character-string containing hours, minutes, and seconds of the time specified by argument-1",
     /// which for the leap second are 23, 59 and 60, exactly what FORMATTED-TIME presents for the same value.
     /// <para>FORMATTED-TIME and FORMATTED-DATETIME may shift the time by a UTC offset first (§2023:15.40.4 RV2 / §2023:15.41.4
     /// r2), so <see cref="DateTimeFormatter.EmitFormatted"/> sets the leap second aside before the shift, reads the shifted second it
@@ -63,7 +63,7 @@ internal static class NumericTimeForm
             ? (23, 59, 60 + (int)(wholeSeconds - 86400))
             : ((int)(wholeSeconds / 3600), (int)(wholeSeconds % 3600 / 60), (int)(wholeSeconds % 60));
 
-    /// <summary>A seconds argument with A TRAILING-P PICTURE has a negative scale (PictureAnalyzer:
+    /// <summary>A seconds argument with a trailing-P PICTURE has a negative scale (PictureAnalyzer:
     /// scale = -trailingP): <c>PIC 9(3)PP</c> holding 36000 is the unscaled 360 at scale -2. Every body below that
     /// splits the value with a power of ten reads it as whole seconds first - <c>Pow10.AsWide(-2)</c> would answer 1
     /// and FORMATTED-TIME would render 00:06:00 for ten o'clock. Called AFTER the §2023:7.3.17.4 screen, so the value is a

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>How much of an OCCURS DEPENDING GROUP an operation uses of its record AREA - the one vocabulary of the callers of
+/// <summary>How much of an OCCURS DEPENDING group an operation uses of its record area: the one vocabulary of the callers of
 /// <see cref="RecordAreaImage.Of"/>. <see cref="Sending"/> is §1985:VI.5.8.4 GR3's sending reading (and
 /// §2023:13.18.38.4 GR8): the part the DEPENDING item's value at the start of the operation specifies.
 /// <see cref="Receiving"/> is the area the operation fills: the part so specified when the DEPENDING item lies outside the
@@ -34,7 +34,7 @@ internal static class RecordAreaImage
     /// READ / RETURN distributes back. It IS <see cref="StorageImage.Of"/>, because a file record
     /// is the record area's storage: ISO §2023:14.9.30.4 GR14/GR15 state the short/long-record rules over "the number
     /// of BYTES in the record" and §2023:9.1.6 records the record size as a fixed file attribute in bytes. These sites
-    /// must not send the operand's character image which agrees with storage for every leaf shape
+    /// must not send the operand's character image, which agrees with storage for every leaf shape
     /// except the ones whose carrier is not their bytes: a NATIONAL record area would write one byte per position
     /// (`01 L-REC PIC N(5).` holding N"AB" would write `41 42` where D-N1's representation is
     /// `00 41 00 42`), and a USAGE BIT one would write its '0'/'1' carrier into a ceil(n/8)-byte record. A GROUP record
@@ -45,7 +45,7 @@ internal static class RecordAreaImage
     /// <c>CurrentImage()</c> composer; §2023:13.18.43.4 GR13c sizes it), a dynamic-length record its content at its
     /// current length (§2023:8.5.1.10.4, a sending operand "is treated as a fixed-length data item whose length is
     /// the dynamic-length elementary item's current length"; the storage arm below already renders exactly that),
-    /// and a POINTER or MESSAGE-TAG record its 8-position TOKEN (A.1 items 212/216 - the file carries the token and READ decodes it back);
+    /// and a POINTER or MESSAGE-TAG record its 8-position token (A.1 items 212/216 - the file carries the token and READ decodes it back);
     /// an object-reference record the zero-length image - it has no character image (A.1 item 210), so there is nothing of it for a file to carry.
     /// <paramref name="transfer"/> asks for the one-way current-extent image of a variable-length group holding a message tag, the SEND's.
     /// <paramref name="use"/> is how much of an OCCURS DEPENDING group the operation uses (<see cref="AreaUse"/>).</para>
@@ -89,7 +89,7 @@ internal static class RecordAreaImage
         return tree.Places.CurrentExtents(record, transfer);
     }
 
-    /// <summary>The image a record is sent as, A node, the record the FILE (or the sort store) holds, which is
+    /// <summary>The image a record is sent as, a node: the record the file (or the sort store) holds, which is
     /// <see cref="Expr"/> (the procedural, contiguous view, §2023:8.5.1.11.2) except where a DYNAMIC LENGTH
     /// STRUCTURE lays a member out (ISO §2023:12.3.7.4 GR18, GR19; docs/conformance/3 D-DL3): each
     /// structured member then carries its length field and delimiter around its data in the medium image
@@ -97,7 +97,7 @@ internal static class RecordAreaImage
     /// (WRITE, REWRITE, RELEASE, and the keyed READ / START / DELETE whose key is read out of the same image) asks
     /// this, never <see cref="Expr"/>, and the READ / RETURN landing
     /// (<c>ReadEmitter.OutOfLineInto</c>) is its exact inverse. A record with no structured member answers
-    /// <see cref="Expr"/> and renders as before (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
+    /// <see cref="Expr"/>'s node (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
     /// READ INTO sender (<see cref="OperandCharacters.CurrentRecord"/>) is a procedural operation and keeps the contiguous view.
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a
     /// record-name-1 sends the part its DEPENDING item specifies; the record AREA, which a statement sends for the bytes past a

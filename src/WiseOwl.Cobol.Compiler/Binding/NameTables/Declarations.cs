@@ -23,7 +23,7 @@ internal sealed class Declarations
         _table = table;
         _data = data;
     }
-    /// <summary>The one answer to "WHAT IS THIS NAME DECLARED AS, IF NOT A DATA ITEM?", asked by every
+    /// <summary>The one answer to "what is this name declared as, if not a data item?", asked by every
     /// site that refuses a reference for identifying no data item (ISO §2023:8.4.2.1: "a statement shall contain a reference
     /// that uniquely identifies that resource"): the procedure division's unidentified reference
     /// (<see cref="NameResolution.ReportUnidentified"/>), a file clause's data-name operand
@@ -34,7 +34,7 @@ internal sealed class Declarations
     /// declared nearer hides it) wins over a constant-name, a condition-name and the type declarations (§2023:8.3.2.2 exception 3 lets a constant-name and a data-name share one word; the others are
     /// a §2023:8.3.2.2 conflict reported at the declaration). A REPORT SECTION entry is
     /// <see cref="ReportSection.ReportItemReferences.ReportEntryReferenceRefused"/>'s: its refusal is a section rule (§2023:13.8.6.2.3), not this one.
-    /// <para>A constant-name, an index-name, A file-name, A condition-name, A type-name, A procedure-name and the element's own name are ranked by the element that declares
+    /// <para>A constant-name, an index-name, a file-name, a condition-name, a type-name, a procedure-name and the element's own name are ranked by the element that declares
     /// them: ISO
     /// §2023:8.4.6.2.1 GR3a makes the declaration of the source element B the referenced item, and b) the nearest
     /// containing one otherwise, so a contained program's own level-88 RELF is what `RELF` names there, not its
@@ -51,9 +51,9 @@ internal sealed class Declarations
         bool dataName = qualifiers.Count == 0
             ? _table.TryResolveUnqualified(name, scope)
             : _table.DataNames.TryResolve(NameKeys.Key(name), scope, out _);
-        // The NON-DATA declarations of the spelling are ranked together, by the depth of the element that declares each
+        // The non-data declarations of the spelling are ranked together, by the depth of the element that declares each
         // (§2023:8.4.6.2.1 GR3), by the one resolver of the name set in the reference's scope: the nearest wins; at
-        // EQUAL depth one element declares both, a §2023:8.3.2.2 conflict reported at the
+        // equal depth one element declares both, a §2023:8.3.2.2 conflict reported at the
         // declaration, and the resolver's first arm keeps the answer. A data-name the ranked lookup leaves standing answers for
         // itself, so only an index-name is ranked beside it (IndexNames.IndexCandidates has already weighed it against the
         // data-name). The inherited GLOBAL constant is still in the table until the unit's data division has bound
@@ -98,8 +98,8 @@ internal sealed class Declarations
             ? new DeclarationFact(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Spelling: file.CobolName)
             : null;
 
-    /// <summary>ISO §2023:8.4.6.2.1 GR3a seen from A CONDITION-ONLY POSITION, for the name classes that are not data items
-    /// (1, the class twin of <see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>): the written
+    /// <summary>ISO §2023:8.4.6.2.1 GR3a seen from a condition-only position, for the name classes that are not data items
+    /// (the class twin of <see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>): the written
     /// qualifiers reach a level-88 of the spelling, but a constant-name, index-name, file-name, report-name, cd-name, record-key-name, type-name or procedure-name of it, or the element's own name,
     /// declared in a nearer source element is the referenced item (<see cref="NameSet.NearestInNameSet"/>).
     /// The declaration that hides it, or null. Pure: it reports nothing.</summary>
@@ -168,7 +168,7 @@ internal sealed class Declarations
     /// the name is declared in source element A. 2. The item in the containing source element if the name is not declared in source
     /// element A and is declared in the source element containing source element A." Asked unqualified, by the inherited constants
     /// and symbolic-characters, file-names and report-names (<c>InheritStep.DropShadowed</c>) and a container's sum counter
-    /// (<c>CounterResolver</c>). A METHOD's own names are the one tier nearer still, asked at reference time
+    /// (<c>CounterResolver</c>). A method's own names are the one tier nearer still, asked at reference time
     /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>). The resolver's arms cover
     /// every inherited name index; a name index added there is asked here too.</summary>
     public bool DeclaredNearerThan(string name, int depth) =>
@@ -211,14 +211,14 @@ internal sealed class Declarations
 
     /// <summary>Is a SUM addend written <paramref name="name"/> OF <paramref name="qualifiers"/> SR4's <c>data-name-1</c> (a report
     /// section item) rather than SR5's identifier-1 (ISO §2023:13.18.54.3)? A name declared in the report section and nowhere else
-    /// is (<see cref="IsReportSectionOnlyName"/>: a name ALSO declared in ordinary storage resolves there, §2023:8.4.2.1); so is
+    /// is (<see cref="IsReportSectionOnlyName"/>: a name also declared in ordinary storage resolves there, §2023:8.4.2.1); so is
     /// one a REPORT-name qualifier points at an entry of (SR4 g): the report-name says which report description's entry is meant).</summary>
     public bool IsRolledAddendName(string name, IReadOnlyList<string> qualifiers) =>
         IsReportSectionOnlyName(name)
         || (qualifiers.Any(q => _data.State.Reports.Declared.Any(r => CobolNames.Same(r.Name, q)))
             && _data.State.Reports.Declared.Any(r => r.EntryFamilies.Any(f => CobolNames.Same(f.Name, name))));
 
-    /// <summary>The FD'S REPORT clause against an RD: whether <paramref name="clause"/>, one report-name-1 of an
+    /// <summary>The FD's REPORT clause against an RD: whether <paramref name="clause"/>, one report-name-1 of an
     /// FD's REPORT clause, names <paramref name="report"/>, a report description entry of this element. A declaration agreement
     /// (§2023:13.14.3 SR1: "one and only one REPORT clause specifying report-name-1"; §2023:13.18.46.4 GR1), asked of every RD the
     /// clause may describe, so two RDs a refused duplicate report-name declares both keep their file.</summary>

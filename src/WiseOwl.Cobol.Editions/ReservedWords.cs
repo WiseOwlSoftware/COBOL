@@ -8,11 +8,11 @@ using System.Collections.Frozen;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// One per-edition reserved-word row (VERSION_TEST_MATRIX_DESIGN "Phase-2 implementation plan" P2.4): the
+/// One per-edition reserved-word row: the
 /// four-edition reservation flags for a word and its confidence. Rows come from the generated
 /// table (<c>ReservedWords.Table.cs</c>, emitted by <c>scripts/gen-reserved-words.ps1</c> from each
 /// edition's own reserved-word list: §1985:IV.8, §2002:8.9, §2014:8.9 and §2023:8.9, the 2014 list held to the
-/// 2023 Annex E.2 item 25 additions (VCR row 32), derived facts);
+/// 2023 Annex E.2 item 25 additions);
 /// <c>tests/version-matrix/reserved-words.json</c> is the same data in its canonical form, with the provenance of each row, and a
 /// drift test asserts they agree both directions.
 /// </summary>
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Editions;
 /// <param name="R2014">Reserved in ISO/IEC 1989:2014.</param>
 /// <param name="R2023">Reserved in ISO/IEC 1989:2023 (§2023:8.9).</param>
 /// <param name="Confidence">"high" = the row may reject; anything lower is present but inert (the conservative
-/// policy, a wrong entry must never reject a valid program; VCR scope-limit rule).</param>
+/// policy: a wrong entry must never reject a valid program).</param>
 public sealed record ReservedWordEntry(
     string Word, bool R85, bool R2002, bool R2014, bool R2023, string Confidence)
 {
@@ -59,8 +59,7 @@ public static partial class ReservedWords
     /// parses the superset of all editions, so at COBOL-85 its expected set holds the 2002 boolean operators and at
     /// every edition below 2023 the 2023 shift operators (<c>B-SHIFT-L</c>…); naming them sends the user to a word the
     /// targeted edition does not have (ISO §2023:8.3.2.1 1: "Reserved words shall not be used as user-defined words or
-    /// system-names", so a word §2023:8.9 has not reserved yet is a user-defined word there), and that edition-blind sentence
-    /// was the whole of the defect.
+    /// system-names", so a word §2023:8.9 has not reserved yet is a user-defined word there).
     /// <para>False only for the three shapes the tables prove. A §2023:8.9 word the edition does not reserve, no older edition
     /// reserved, and a later edition does: a word introduced after <paramref name="edition"/>. A §2023:8.10 context-sensitive
     /// word (a word §2023:8.9 does not reserve at or before the edition) whose first listing is a later edition
@@ -93,10 +92,9 @@ public static partial class ReservedWords
 }
 
 /// <summary>
-/// The per-compilation-unit effective reserved-word set, the seam the validator consults, never the raw table
-/// (roadmap ISO-validation D9): the 2023 COBOL-WORDS directive (ISO Annex E.3.3 item 12) adds/removes/renames
-/// words per compilation group, so the generated table is only the DEFAULT layer. Today the default is the only
-/// layer; the COBOL-WORDS pass (roadmap Phase 7) composes modified instances over it.
+/// The per-compilation-group effective reserved-word set, the seam the validator consults, never the raw table:
+/// the 2023 COBOL-WORDS directive (ISO Annex E.3.3 item 12) adds, removes and renames words per compilation group,
+/// so the generated table is only the default layer, and <see cref="Compose"/> lays a group's directives over it.
 /// </summary>
 public sealed class ReservedWordSet
 {
@@ -154,7 +152,7 @@ public sealed class ReservedWordSet
     /// <summary>True when <paramref name="upperWord"/> is reserved for the compilation group and may emit
     /// COBOL0901 when used as a user-defined word: a <c>&gt;&gt;COBOL-WORDS</c> UNDEFINE/SUBSTITUTE suppression
     /// wins (never rejects), then a RESERVE overlay or a synonym of a reserved word reserves unconditionally, else the generated §2023:8.9 table's
-    /// HIGH-CONFIDENCE reserved-at-edition rule (the conservative policy).</summary>
+    /// high-confidence reserved-at-edition rule (the conservative policy).</summary>
     public bool RejectsAt(string upperWord, int edition)
     {
         if (_suppressed?.Contains(upperWord) == true) return false;   // UNDEFINE/SUBSTITUTE: a user word now
@@ -166,13 +164,13 @@ public sealed class ReservedWordSet
     /// Why <paramref name="upperWord"/> rejects at <paramref name="edition"/>: the availability of the construct
     /// "this spelling used as a user-defined word", so the one
     /// <see cref="EditionSeverityPolicy"/> decides the severity axis instead of the emit site asserting it.
-    /// <para>The distinction is not COSMETIC, and hard-coding <see cref="ConstructAvailability.Removed"/> got
-    /// it wrong for every RE-RESERVED word. A spelling an edition took away (COMMIT: user-definable until 2023
+    /// <para>The distinction matters: answering <see cref="ConstructAvailability.Removed"/> for every word would be
+    /// wrong for a word that was never a user word. A spelling an edition took away (COMMIT: user-definable until 2023
     /// reserved it) is the migration case <c>--permissive</c> exists for, an existing program legitimately
     /// contains it. A spelling that was reserved at the target edition AND at every edition before it
     /// (RECEIVE / END-RECEIVE at COBOL-85, where the '85 communication module owns them) was never a user word
     /// there, so no conforming program of that vintage can contain one and there is nothing to migrate: it is
-    /// <see cref="ConstructAvailability.NotYetIntroduced"/>, an error on both axes (CA14's policy, swept).</para>
+    /// <see cref="ConstructAvailability.NotYetIntroduced"/>, an error on both axes.</para>
     /// </summary>
     public ConstructAvailability UserWordVerdictAt(string upperWord, int edition)
     {
@@ -198,16 +196,16 @@ public sealed class ReservedWordSet
     /// where an existing program legitimately contains the word as a name. A spelling reserved at this edition AND
     /// at every older edition this compiler targets (COLUMN and DESTINATION are reserved at all four) was never a
     /// user word anywhere, so migration mode has nothing to restore: the verdict is
-    /// <see cref="ConstructAvailability.NotYetIntroduced"/>, an error on both axes, and admitting the word let every
-    /// greedy operand list absorb it, <c>03 VALUE "DETAIL LINE " COLUMN 20 PIC X(12).</c> (NIST RW104A card
-    /// 024500, legal by §2023:13.15.3 SR2 "All other clauses may be written in any order") lost its §2023:13.18.14 COLUMN
-    /// clause and printed in the wrong place, silently.</para>
+    /// <see cref="ConstructAvailability.NotYetIntroduced"/>, an error on both axes. Admitting the word would let every
+    /// greedy operand list absorb it: <c>03 VALUE "DETAIL LINE " COLUMN 20 PIC X(12).</c> (NIST RW104A card
+    /// 024500, legal by §2023:13.15.3 SR2 "All other clauses may be written in any order") would lose its §2023:13.18.14
+    /// COLUMN clause and print in the wrong place, silently.</para>
     /// <para>The axis therefore routes through the one <see cref="EditionSeverityPolicy"/>: the slot admits the
     /// word exactly where a §2023:8.9 violation here would be DOWNGRADED to a warning, and never where the policy says
     /// error. Allocation-free (<see cref="EditionInfo.Before"/> is a span): it runs inside ANTLR's speculative
     /// prediction.</para></summary>
     public bool AdmitsAsUserWord(string upperWord, EditionInfo edition)
-        // Confidence-blind, exactly as the gate has always been: a reserved row that may not reject (the
+        // This test ignores confidence: a reserved row that may not reject (the
         // conservative policy) still yields Available below, so the gate and the funnel agree by construction.
         => Find(upperWord) is not { } e
         || !e.IsReservedAt(edition.Year)
@@ -218,8 +216,8 @@ public sealed class ReservedWordSet
     /// say the same thing: the bound-tree funnel (<c>CobolWordGate.FlagReservedUserWord</c>), and the
     /// parser's error listener for the occurrences the reservation gate makes unparseable, a REFERENCE to the
     /// word, where no name-slot alternative can match and a raw COBOL0001 would never name §2023:8.9. It lives here,
-    /// in the assembly both stages already reference, so the wording, the code and the clause have one
-    /// definition (<c>feedback_one_rule_one_place</c>).</summary>
+    /// in the assembly both stages reference, so the wording, the code and the clause have one
+    /// definition.</summary>
     /// <param name="written">The word as the source writes it (<c>CobolKeywords.Spelling</c>).</param>
     /// <param name="words">The compilation group's directives. A word that is a synonym (EQUATE literal-2, SUBSTITUTE
     /// literal-5) for a reserved word is named beside that word, since the user wrote a word §2023:8.9 does not list and "reserved

@@ -47,7 +47,7 @@ internal sealed record SortMemory(long LimitBytes, string Directory)
 
     /// <summary>The run unit's configuration: <see cref="MemoryVariable"/> and <see cref="DirectoryVariable"/> over
     /// the defaults. A <see cref="MemoryVariable"/> set to a value that is not a size stops the run
-    /// (<see cref="EnvironmentSetting.Unreadable"/>): keeping the default for it sorted under a limit nobody
+    /// (<see cref="EnvironmentSetting.Unreadable"/>): keeping the default for it would sort under a limit nobody
     /// asked for, with no message. Read at the run unit's first SORT or MERGE (<see cref="SortFileTable.Memory"/>), inside
     /// the activation boundary that reports the stop.</summary>
     public static SortMemory FromEnvironment() =>

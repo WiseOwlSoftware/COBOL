@@ -91,7 +91,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         return (item, position.Line, position.Column);
     }
 
-    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13. The statement references the elementary items
+    /// <summary>The overlap warning of a screen statement. The statement references the elementary items
     /// subordinate to screen-name-1 that it transfers (the input items for ACCEPT, the output items for DISPLAY), and "If two or
     /// more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist"
     /// (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). When every LINE and COLUMN operand of the record is an integer the positions

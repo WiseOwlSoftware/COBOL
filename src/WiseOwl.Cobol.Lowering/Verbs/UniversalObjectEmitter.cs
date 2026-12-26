@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The activating half of an invocation by name (ISO §2023:14.9.23.4 GR7c; D10/D-U6): the statement boxes each argument in its own canonical form and hands the invocation to the
+/// The activating half of an invocation by name (ISO §2023:14.9.23.4 GR7c): the statement boxes each argument in its own canonical form and hands the invocation to the
 /// object's <c>__CobolInvoke</c>, whose arm (<see cref="UniversalDispatchEmitter"/>) unboxes it into the formal's.
 /// <para>Two statements take it: the universal INVOKE, whose receiver is described with no class, and a typed INVOKE of an object whose class resolves the name by a search of its own
 /// (§2023:9.3.6; <see cref="CobolObject.ResolvesApart"/>). A CLR member stands for the methods of one signature, so CLR dispatch finds the
@@ -25,7 +25,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
     private static readonly EmitType NullableInvokeArg = new NullableType(RuntimeRefs.Types.CobolInvokeArg);
     private static readonly EmitType NullableDescription = new NullableType(RuntimeRefs.Types.ActivationDescription);
 
-    /// <summary>Caller-side universal dispatch (D-U6): box every argument per its own descriptor's canonical form, dispatch through the GR5 null guard with the bind-normalized
+    /// <summary>Caller-side universal dispatch: box every argument per its own descriptor's canonical form, dispatch through the GR5 null guard with the bind-normalized
     /// literal or the runtime-normalized identifier-2 value, and deliver RETURNING (GR8) through the receiver's own storage form. Every identifier argument's box is live over the
     /// argument (SR6, all BY REFERENCE; §2023:14.2.3 GR8): the callee's formal is a view over it and its area is the argument's cell, so there is no copy-out.</summary>
     public ImmutableArray<EmitStmt> EmitUniversalInvoke(BoundInvokeUniversal u)
@@ -78,7 +78,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         if (u.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));
-        body.AddRange(returns.EmitActivationReturned(u, out _));   // the universal path returns identically (D-EO6)
+        body.AddRange(returns.EmitActivationReturned(u, out _));   // the universal path returns the same way a typed INVOKE does
         return body.ToImmutable();
     }
 
@@ -157,10 +157,10 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
     private static EmitExpr NewInvokeArg(EmitBuilder b, CtorRef ctor, EmitExpr description, EmitExpr? value = null) =>
         b.New(ctor, description, value ?? b.Omitted(ctor, 1), b.Omitted(ctor, 2));
 
-    /// <summary>The caller's box of one universal argument, D10's canonical box, in the argument's own form (the callee converts a group box it admits in another shape,
+    /// <summary>The caller's box of one universal argument, the canonical box, in the argument's own form (the callee converts a group box it admits in another shape,
     /// <see cref="UniversalGroupCarrier"/>): a string-carried item → string, a variable-length group → its carrier (its storage: every universal argument is BY REFERENCE,
     /// §2023:14.9.23.3 SR6), a strong group with no image → its leaf vector, an object reference → the reference, a numeric → the form in which it
-    /// crosses a method boundary (<see cref="MethodBoundary.NumericAs"/>), so the content of an item with a byte image reaches the formal as it stands (§2023:14.2.3 GR8). Any other GROUP is string-carried, so its box is its character image, the one boundary reader the CALL and the typed INVOKE use.
+    /// crosses a method boundary (<see cref="MethodBoundary.NumericAs"/>), so the content of an item with a byte image reaches the formal as it stands (§2023:14.2.3 GR8). Any other group is string-carried, so its box is its character image, the one boundary reader the CALL and the typed INVOKE use.
     /// <see cref="UniversalWrite"/> carries the twin of every arm here.</summary>
     private EmitExpr UniversalRead(EmitBuilder b, TreeEmission tree, Place p) =>
         p is RefModPlace ? tree.Places.Read(p)
@@ -171,8 +171,8 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
 
     /// <summary>The caller's copy-out or RETURNING delivery of a universal box: the twin of <see cref="UniversalRead"/>, arm for arm. The box comes back in the argument's own form
     /// (a smaller formal group's write-back is spliced over the argument's image by the callee, §2023:14.8.2.2 SR1), so a fixed group takes its whole image back through the
-    /// boundary writer that distributes the FULL image.
-    /// <para><paramref name="argumentView"/> is true for the WRITE half of an argument's live box, false for the RETURNING delivery. The write half of a group's box is the method's
+    /// boundary writer that distributes the full image.
+    /// <para><paramref name="argumentView"/> is true for the write half of an argument's live box, false for the RETURNING delivery. The write half of a group's box is the method's
     /// whole image stored back at its return, so it is a boundary copy that records no receiving reference (<see cref="BoundaryImages.BoundaryCopy"/>); the RETURNING delivery is the
     /// INVOKE statement's own store into its receiving item (§2023:14.9.23.4 GR8), recorded like any other store (<see cref="BoundaryImages.BoundaryStore"/>).</para></summary>
     private EmitStmt UniversalWrite(EmitBuilder b, TreeEmission tree, Place p, EmitExpr box, bool argumentView)

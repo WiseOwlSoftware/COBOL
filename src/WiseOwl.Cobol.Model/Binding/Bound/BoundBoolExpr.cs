@@ -4,12 +4,12 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// ── Boolean expressions (ISO §2023:8.8.2; Phase-4 track (a) increment 2), a SEPARATE value channel from the numeric
-//    BoundExpr and the DISPLAY/MOVE BoundOperand: a boolean value is a '0'/'1' string (D-B1), combined by the
+// ── Boolean expressions (ISO §2023:8.8.2), a separate value channel from the numeric
+//    BoundExpr and the DISPLAY/MOVE BoundOperand: a boolean value is a '0'/'1' string, combined by the
 //    B-AND/B-OR/B-XOR/B-NOT operators. It never enters the numeric channel (NumericRenderer) or the string
 //    channel (OperandCharacters): the emitter routes it through BooleanRenderer over the runtime CobolBool. ─────────
 
-/// <summary>A bound boolean expression (design §11 / ISO §2023:8.8.2).</summary>
+/// <summary>A bound boolean expression (ISO §2023:8.8.2).</summary>
 [BoundNode]
 public closed record BoundBoolExpr
 {
@@ -23,7 +23,7 @@ public sealed record BoundBoolLiteral(string Bits) : BoundBoolExpr;
 /// <summary>A reference to a category-boolean data item (including a static ref-mod of one).</summary>
 public sealed record BoundBoolRef(Place Place) : BoundBoolExpr;
 
-/// <summary>A BOOLEAN-result function reference as a boolean-expression operand (ISO §2023:8.8.2, "an identifier
+/// <summary>A boolean-result function reference as a boolean-expression operand (ISO §2023:8.8.2, "an identifier
 /// referencing a boolean data item": §2023:8.4.3.1.2 makes a function-identifier an identifier and §2023:8.4.3.2.4 GR1 a
 /// reference to a temporary data item, whose class/category is the function's type, §2023:15.13.1 BOOLEAN-OF-INTEGER).
 /// Renders as the call's '0'/'1' string image through the one string channel.</summary>
@@ -49,18 +49,18 @@ public enum BoolShiftKind { Left, Right, LeftCircular, RightCircular }
 
 /// <summary>A boolean shift/rotate (ISO §2023:8.8.2 GR8, COBOL-2023): shift <paramref name="Operand"/> by the
 /// integer <paramref name="Count"/>. The result length equals the operand's length (rule 9, the count contributes
-/// no positions). NOTE the rule-7b context-sensitive precedence (a shift inheriting a preceding B-OR/B-XOR's
-/// precedence) is a documented refinement: the grammar binds the shift tighter than B-AND (the unmixed default
-/// case, which the Annex A Table A.2 oracle exercises).</summary>
+/// no positions). Note that rule 7b's context-sensitive precedence (a shift inheriting a preceding B-OR/B-XOR's
+/// precedence) is not modelled here: the grammar always binds the shift tighter than B-AND (the unmixed default
+/// case, which the Annex A Table A.2 example exercises).</summary>
 public sealed record BoundBoolShift(BoundBoolExpr Operand, BoolShiftKind Kind, BoundExpr Count) : BoundBoolExpr;
 
-/// <summary>A boolean expression the binder could not give a meaning to: the backend emits a loud runtime guard (§1.4).
-/// The wrong use is UNREPRESENTABLE: the constructor is private, and the node is obtainable
+/// <summary>A boolean expression the binder could not give a meaning to: the backend emits a loud runtime guard.
+/// The wrong use is unrepresentable: the constructor is private, and the node is obtainable
 /// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
 /// fails the compile with COBOL2362 if the statement drew no error) or as a <see cref="Carry"/> of a failure already
 /// on the ledger from another value channel, which keeps its <see cref="IsUnbuilt"/> mark (an unbuilt shape is WiseOwl
 /// COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
-/// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
+/// run-time abort (a STRING sending ALL literal, §2023:14.9.43.3 SR2, is one such refusal).</summary>
 public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolError>
 {
     /// <summary>The failure this node carries (<see cref="BoundFailure"/>).</summary>

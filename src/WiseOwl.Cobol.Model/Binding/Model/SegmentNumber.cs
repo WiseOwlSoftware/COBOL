@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>The classification of a COBOL-85 segment-number: §1985:XVI.3.2.4 GR2 "Segments with segment-number 0
 /// through 49 belong to the fixed portion of the object program", GR3 "Segments with segment-number 50 through 99 are independent
 /// segments." A model fact, so the binder's rules (<c>Binding.Procedure.Segmentation</c>) and the emitter's initial-state
-/// machinery (<c>AlterSwitchEmitter.EmitSegmentState</c>) ask the same question of the same number.</summary>
+/// machinery (<c>AlterSwitchEmitter.SegmentState</c>) ask the same question of the same number.</summary>
 internal static class SegmentNumber
 {
     /// <summary>The lowest independent segment-number (§1985:XVI.3.2.4 GR3).</summary>

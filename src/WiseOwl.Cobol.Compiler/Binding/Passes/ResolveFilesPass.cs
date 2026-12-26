@@ -3,11 +3,11 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The ResolveFiles pass: row 23 of the per-unit resolve pipeline (OccursResolved to FilesResolved), the FILE-CONTROL and
+/// The ResolveFiles pass of the per-unit resolve pipeline (OccursResolved to FilesResolved), the FILE-CONTROL and
 /// I-O-CONTROL resolution (FILE STATUS items, ASSIGN, collating sequences, keys, LINAGE, APPLY COMMIT).
 /// <para>The rule code lives with the concern it belongs to, not with the pass:
 /// the file-control rules are <see cref="FileResolver.ResolveFiles"/>, the VALUE OF
-/// clause's data-names are <see cref="ObsoleteFdClauseBinder"/>'s, a RERUN clause's condition-name is <see cref="IoControlBinder"/>'s and the APPLY COMMIT clause's identifiers are <see cref="ApplyCommitBinder"/>'s, so this row
+/// clause's data-names are <see cref="ObsoleteFdClauseBinder"/>'s, a RERUN clause's condition-name is <see cref="IoControlBinder"/>'s and the APPLY COMMIT clause's identifiers are <see cref="ApplyCommitBinder"/>'s, so this pass
 /// only schedules them.</para>
 /// </summary>
 internal sealed class ResolveFilesPass : IBindPass

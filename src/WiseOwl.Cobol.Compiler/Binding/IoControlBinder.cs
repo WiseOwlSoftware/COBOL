@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// The I-O-CONTROL paragraph (ISO §2023:12.4.6): the SAME clause's membership model, its syntax rules
-/// (§2023:12.4.6.4.3 SR2-SR10) and the record-area sharing it links (§2023:12.4.6.4.4 GR2), and the obsolete MULTIPLE FILE and
+/// (§2023:12.4.6.4.3 SR2-SR11) and the record-area sharing it links (§2023:12.4.6.4.4 GR2), and the obsolete MULTIPLE FILE and
 /// RERUN clauses. The paragraph is the input-output section's second half (§2023:12.4), bound against the files the FILE-CONTROL
 /// paragraph declared (<see cref="FileControlBinder"/>). Its APPLY COMMIT clause is <see cref="ApplyCommitBinder"/>'s. The data
 /// binder constructs one per unit (<see cref="DataBinder.IoControl"/>).
@@ -25,23 +25,22 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
 
     /// <summary>Bind the I-O-CONTROL paragraph (ISO §2023:12.4.6). A record-area SAME clause (Format 2) makes the listed
     /// files "share a memory area for processing the current logical record … equivalent to an implicit redefinition
-    /// of the area with records aligned on the leftmost byte position" (§2023:12.4.6.4.4 GR2), modeled by chaining each
-    /// listed file's FIRST record as a synthesized REDEFINES of the first listed file's first record, exactly the
-    /// multi-01-under-one-FD mechanism (the singular-pattern rule): the tier machinery then aliases every record of
-    /// every listed file over one backing, and READ/WRITE/RELEASE image distribution gives the
-    /// record-of-the-most-recently-read-file semantics for free. A sort/merge file may appear in a record-area
-    /// clause (SR6, ST131A's <c>READ FILE3</c> then <c>RELEASE S3</c> with no FROM relies on it). The file-area
-    /// (Format 1) and sort-merge-area (Format 3) formats are storage-economy permissions (GR1/GR4, shared/reusable
-    /// allocation plus open-mode constraints on the program, nothing a typed-native runtime must alias), bound as
-    /// conformant no-ops; MULTIPLE FILE TAPE is obsolete and parsed-and-ignored (grammar note) once
-    /// <see cref="ScreenMultipleFileClause"/> has resolved its file list, and so is the
-    /// X3.23-1985 RERUN clause (deleted by ISO 2002, 0902-gated ≥2002 by the version-conformance pass, VCR Table 7 row 7.15):
-    /// its integer-1 RECORDS form is the one form provided, recorded on the file by <see cref="ScreenRerunClauses"/> for the
-    /// connector to write (§1985:VII.2.12.4 GR2d), after it has asked the clause's format and its five syntax
-    /// rules, after the whole paragraph because SR4 and SR5 compare its clauses,
-    /// both skip SAME's screens through a <c>continue</c> below by design. The APPLY COMMIT clause (§2023:12.4.6.3) is the one
-    /// other arm that is not a no-op here: <see cref="ApplyCommitBinder.BindApplyCommitClause"/>.
-    /// EVERY SAME format also records its membership on its files
+    /// of the area with records aligned on the leftmost byte position" (§2023:12.4.6.4.4 GR2). It is modeled by making
+    /// each listed file's first record a synthesized REDEFINES of the first listed file's first record, the same
+    /// mechanism that several 01 records under one FD use, so every record of every listed file shares one backing and
+    /// the record area holds the record of the most recently read file. That link is made later, by
+    /// <see cref="LinkSameRecordAreas"/>. A sort/merge file may appear in a record-area clause (SR6; NIST ST131A does
+    /// <c>READ FILE3</c> then <c>RELEASE S3</c> with no FROM and relies on it). The file-area (Format 1) and
+    /// sort-merge-area (Format 3) formats are storage-economy permissions (GR1/GR4, shared or reusable allocation plus
+    /// open-mode constraints on the program, nothing a typed-native runtime must alias), so they allocate nothing.
+    /// MULTIPLE FILE TAPE is obsolete: <see cref="ScreenMultipleFileClause"/> resolves its file list and records it on
+    /// the files. The X3.23-1985 RERUN clause (deleted by ISO 2002, and reported as COBOL0902 from 2002) is screened by
+    /// <see cref="ScreenRerunClauses"/> against its format and its five syntax rules, after the whole paragraph because
+    /// SR4 and SR5 compare its clauses; its integer-1 RECORDS form, the one form provided, is recorded on the file for
+    /// the connector to write (§1985:VII.2.12.4 GR2d). Both of these arms skip SAME's screens through a
+    /// <c>continue</c>, as does the APPLY COMMIT clause (§2023:12.4.6.3), which
+    /// <see cref="ApplyCommitBinder.BindApplyCommitClause"/> binds.
+    /// Every SAME format records its membership on its files
     /// (<see cref="FileModel.SameClauses"/>), which the SORT and MERGE statements read for
     /// §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11 (<c>SortMergePhraseBinder.ScreenSameClauses</c>). The clause's own syntax rules
     /// (the arity its format prints and §2023:12.4.6.4.3 SR2, SR3 and SR5-SR10) are <see cref="ScreenSameOperands"/> and
@@ -73,8 +72,7 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
             if (clause.sameClause() is not { } same) continue;
             // Every same format is recorded on its files: the clause's membership is what
             // §2023:14.9.40.3 SR10 and §2023:14.9.24.3 SR11 ask the SORT and MERGE statements about, "No pair of file-names in
-            // the same SORT statement may be specified in the same SAME SORT AREA or SAME SORT-MERGE AREA clause",
-            // and until then only the RECORD AREA format was modelled (as a peer list), so those rules had nothing to read.
+            // the same SORT statement may be specified in the same SAME SORT AREA or SAME SORT-MERGE AREA clause".
             // §2023:12.4.6.4.3 SR1: SORT and SORT-MERGE are equivalent, one format, the written words kept for messages.
             var kind = same.RECORD() is not null ? SameClauseKind.RecordArea
                 : same.SORT_MERGE() is not null || same.SORT() is not null ? SameClauseKind.SortMergeArea
@@ -297,8 +295,8 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
         foreach (var f in clause.Members)
         {
             if (f.Records.Count == 0) continue;
-            // The area's CHARACTER half is linked here; an out-of-line record (RecordLayout.IsOutOfLineRecord,
-            // D-FRA) has no window over it and reaches the shared area through
+            // The area's character half is linked here; an out-of-line record (RecordLayout.IsOutOfLineRecord)
+            // has no window over it and reaches the shared area through
             // FileModel.OutOfLineRecords, which is why every sharing file knows its peers
             // (FileModel.SameRecordAreaPeers, derived from the clause just recorded).
             if (f.CharacterAnchor is not { } fAnchor) continue;
@@ -382,10 +380,12 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
     private readonly record struct SameLimit(int Max, string Cite, string Text);
 
     /// <summary>The occurrence table: how many SAME clauses of one format a file of one kind may be named in
-    /// (§2023:12.4.6.4.3 SR5, SR6, SR7, one rule shape, three rows) and the rule's own words. Both axes are switched
-    /// BY an UNREACHABLE-THROW arm only, so a new <see cref="SameFileKind"/> or <see cref="SameClauseKind"/> member
-    /// fails loudly on its first SAME clause instead of falling into a silently unlimited cell.
-    /// <para>The EDITION is the third axis: below 2002 only the report-file row differs. §1985:XIII.2.4.3 SR2
+    /// (§2023:12.4.6.4.3 SR5, SR6, SR7, one rule shape, three rows) and the rule's own words. Every switch on the two
+    /// axes ends in an arm that throws as unreachable, so a new <see cref="SameFileKind"/> or
+    /// <see cref="SameClauseKind"/> member fails loudly on its first SAME clause instead of falling into a silently
+    /// unlimited cell.
+    /// <para>The edition is the third axis: below 2002 only the report-file row differs in its limits (the other rows
+    /// cite the edition's own text). §1985:XIII.2.4.3 SR2
     /// lets a report file appear "in a SAME clause for which the RECORD phrase is not specified", SAME AREA
     /// (§1985:VII.2.13.3 SR3a limits it to one) and SAME SORT / SORT-MERGE AREA (§1985:XI.2.5.3 SR5b limits only a sort or merge
     /// file, so a report file is named in as many as the program writes), where §2002:12.3.6.2 SR5 and §2023:12.4.6.4.3 SR5 bar it
@@ -473,7 +473,8 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
         _ => throw new System.Diagnostics.UnreachableException(),
     };
 
-    /// <summary>The CROSS-CLAUSE rules of the same clauses of one I-O-CONTROL paragraph (§2023:12.4.6.4.3 SR5-SR10), over the membership every clause recorded: the per-file occurrence limits
+    /// <summary>The cross-clause rules of the same clauses of one I-O-CONTROL paragraph (§2023:12.4.6.4.3 SR5-SR10, and the GLOBAL clause's
+    /// §2023:13.18.27.3 SR2 for record-area clauses), over the membership every clause recorded: the per-file occurrence limits
     /// (<see cref="SameOccurrenceRule"/>, SR5, SR6, SR7), SR8 (a sort-merge-area clause names a sort or merge
     /// file), SR9 (a file-area clause that shares a file with a record-area clause is wholly inside it) and SR10 (a
     /// file-area clause is wholly inside every sort-merge-area clause that names one of its non-sort files). Both

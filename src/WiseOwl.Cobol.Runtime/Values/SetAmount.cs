@@ -47,19 +47,19 @@ public enum SetAmountLanding
 public static class SetAmount
 {
     /// <summary>The first <see cref="double"/> magnitude <see cref="Int128"/> cannot hold: 2^127
-    /// (<c>Int128.MaxValue</c> is 2^127 − 1 and the nearest double to it IS 2^127, while
+    /// (<c>Int128.MaxValue</c> is 2^127 − 1 and the nearest double to it is 2^127, while
     /// <c>Int128.MinValue</c> is exactly −2^127 and converts). A conversion outside this interval is undefined
-    /// in C#, so the boundary is tested on the double BEFORE any cast: the same rule as the shared test.</summary>
+    /// in C#, so the boundary is tested on the double before any cast: the same rule as the shared test.</summary>
     private static readonly double TwoPow127 = Math.ScaleB(1.0, 127);
 
     /// <summary>Land an amount that arrived as an exact scaled fixed-point value: <paramref name="scaled"/> is
     /// the value times 10^<paramref name="scale"/>, so the divisibility test is the integrality test and no
     /// fraction has been lost on the way in.
-    /// <para>A NEGATIVE <paramref name="scale"/> is a trailing-P amount (<c>PIC 9PP</c> stores 1 for the value
-    /// 100), and its VALUE is <paramref name="scaled"/> × 10^−<paramref name="scale"/>: "the symbol 'P' specifies
+    /// <para>A negative <paramref name="scale"/> is a trailing-P amount (<c>PIC 9PP</c> stores 1 for the value
+    /// 100), and its value is <paramref name="scaled"/> × 10^−<paramref name="scale"/>: "the symbol 'P' specifies
     /// the location of an assumed decimal point when that point is not within the number that appears in the data
-    /// item" (ISO §2023:13.18.40.4 GR14). Handing back the stored digits moved <c>SET IX UP BY</c> such an item by 1,
-    /// not 100, and fed the same wrong count to SET pointer UP BY, SET capacity and START … WITH LENGTH.
+    /// item" (ISO §2023:13.18.40.4 GR14). Handing back the stored digits would move <c>SET IX UP BY</c> such an item by 1,
+    /// not 100, and feed the same wrong count to SET pointer UP BY, SET capacity and START … WITH LENGTH.
     /// That widening is the one way an exact amount can be an integer too large for the
     /// <see cref="Int128"/> carrier, so it is the one way this lane answers
     /// <see cref="SetAmountLanding.BeyondCarrier"/>: decided before the multiply by the shared
@@ -81,11 +81,11 @@ public static class SetAmount
         return SetAmountLanding.Integer;
     }
 
-    /// <summary>The STANDARD-DECIMAL lane: an amount that arrived as an SDIDI value (<see cref="CobolDec"/>, value =
+    /// <summary>The standard-decimal lane: an amount that arrived as an SDIDI value (<see cref="CobolDec"/>, value =
     /// Sig × 10^Exp, every arithmetic expression under a standard arithmetic mode). The integrality test
     /// runs on the SDIDI's own exponent, so a fraction 1E-20 below an integer is still seen
     /// (§2002:14.8.35.3 GR16: "If arithmetic-expression-3 does not evaluate to an integer, the EC-SIZE-ADDRESS exception");
-    /// landing it first at a fixed working scale truncated that fraction away and overflowed the carrier on
+    /// landing it first at a fixed working scale would truncate that fraction away and overflow the carrier on
     /// <c>10 ** 40</c>, whose value is an integer past <see cref="Int128"/> and therefore the format's RANGE rule
     /// (<see cref="SetAmountLanding.BeyondCarrier"/>), never a size error.</summary>
     public static SetAmountLanding Land(CobolDec amount, out Int128 whole)
@@ -106,7 +106,7 @@ public static class SetAmount
         return SetAmountLanding.Integer;
     }
 
-    /// <summary>The NATIVE-FLOAT lane: the integrality test runs on the <c>double</c> itself. An emitter-side
+    /// <summary>The native-float lane: the integrality test runs on the <c>double</c> itself. An emitter-side
     /// <c>(long)(double)</c> narrowing truncates the fraction the test is looking for and wraps the magnitude
     /// the range rule rejects, so the double travels intact to here.</summary>
     public static SetAmountLanding Land(double amount, out Int128 whole)
@@ -120,7 +120,6 @@ public static class SetAmount
         return SetAmountLanding.Integer;
     }
 
-    // No local power-of-ten loop. `Pow10` (Values/Numeric/Pow10.cs) is the one power-of-ten source for the
-    // runtime, and its doc-comment lists the six identical multiply loops it replaced; CobolIndex carried a
-    // seventh that the sweep missed, and it came here with the extraction before this review caught it.
+    // No local power-of-ten loop: `Pow10` (Values/Numeric/Pow10.cs) is the one power-of-ten source for the
+    // runtime.
 }

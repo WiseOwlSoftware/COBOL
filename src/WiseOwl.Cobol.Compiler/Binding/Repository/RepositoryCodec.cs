@@ -11,16 +11,15 @@ using static WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryVocabulary;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// The one translation between a bound unit and its repository record (ISO §2023:8.13; docs/rearchitecture/
-/// DESIGN-external-repository.md §6.1, §6.3, §6.4). <see cref="Of(BoundUnit, DataBinder)"/> writes a program's, a
+/// The one translation between a bound unit and its repository record (ISO §2023:8.13). <see cref="Of(BoundUnit, DataBinder)"/> writes a program's, a
 /// function's or a prototype's record from the bound unit, its formals and returning item as description trees, every type
-/// declaration, dynamic-length structure and referenced prototype those descriptions name as rows of the record's own tables
-/// (§2023:6.2 rule 4), and <see cref="Of(OoClassUnit, DataBinder, ExpansionIdentity?)"/> / <see cref="Of(OoInterfaceSymbol, DataBinder)"/> a class's or an
+/// declaration, dynamic-length structure and referenced prototype those descriptions name as rows of the record's own tables,
+/// and <see cref="Of(OoClassUnit, DataBinder, ExpansionIdentity?)"/> / <see cref="Of(OoInterfaceSymbol, DataBinder)"/> a class's or an
 /// interface's, whose methods are described the same way and share the record's tables (ISO §2023:8.13 "the methods contained in
 /// the source unit, if any, and details about the method's externalized name, parameters, returning item, and entry
 /// convention"). <see cref="Decode"/> binds a record back into a throw-away forest of <see cref="DataItem"/>s, so every
-/// comparator and derived quantity answers on the decoded twin exactly as on the bound item (§2023:6.3's invariant, held by the
-/// round-trip test over the corpus, §17.2).
+/// comparator and derived quantity answers on the decoded twin exactly as on the bound item (an invariant held by the
+/// round-trip test over the corpus).
 /// <para>A TYPE clause's declaration is the one the binder resolved where the clause was written
 /// (<see cref="DataItem.TypeDeclaration"/>, through its one type-name lookup: a method's own declaration first, ISO §2023:11.7.4
 /// GR5), so a prototype's formal, a method's and a program's are each described with their own declarations; the codec
@@ -32,19 +31,19 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// <see cref="DataItem.RestrictedPrototype"/> with a <see cref="PrototypeOrigin"/> of its own for every referenced
 /// prototype and stamps each decoded pointer with the identity of that signature
 /// (<see cref="PrototypeSignatures.StampContentRestrictions"/>), so a decoded pointer shares what it may contain with a
-/// group pointer exactly when their prototypes' signatures are the same, never by name (§2023:6.4).</para>
+/// group pointer exactly when their prototypes' signatures are the same, never by name.</para>
 /// <para><b>Data-names are recorded and never compared</b> (ISO §2023:13.7.3 SR2: "The description of the formal parameters and
 /// the returning item that appear in the linkage section of a function prototype or a program prototype shall match the
 /// description of the formal parameters and the returning item in the corresponding function definition or program
 /// definition"): the <c>Name</c> fields serve diagnostics, the host surface and the REDEFINES / OCCURS DEPENDING targets
 /// inside one record.</para>
-/// <para>Not recorded (emitter or binder-transient facts, §2023:6.3): C# names, uids, carrier fields, the storage form, the
+/// <para>Not recorded (emitter or binder-transient facts): C# names, uids, carrier fields, the storage form, the
 /// REDEFINES class tiers, VALUE clauses, condition-names, index names and KEY phrases.</para>
 /// </summary>
 internal static class RepositoryCodec
 {
     /// <summary>The record of <paramref name="unit"/> (an outermost program, function or prototype unit), in the persisted
-    /// vocabulary (§2023:6.1).</summary>
+    /// vocabulary.</summary>
     public static RepositoryRecord Of(BoundUnit unit, DataBinder data)
     {
         var encoder = new Encoder(data.OoClasses);
@@ -62,11 +61,11 @@ internal static class RepositoryCodec
         new(RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data),
             new Encoder(data.OoClasses).Raising(unit.Bound?.Raising ?? []));
 
-    /// <summary>The record of a class (ISO §2023:8.13; §2023:6.1 <see cref="ClassRecord"/>): its unit facts from the class's ENVIRONMENT
+    /// <summary>The record of a class (ISO §2023:8.13; <see cref="ClassRecord"/>): its unit facts from the class's ENVIRONMENT
     /// DIVISION (which applies to its methods, ISO §2023:11.3), its superclass and the interfaces its object and its factory
-    /// implement as externalized identities (§2023:6.4), its object properties, and every object and factory method the class
+    /// implement as externalized identities, its object properties, and every object and factory method the class
     /// itself declares. An expansion of a parameterized class (<paramref name="expansion"/>: the placement pass's identity for it,
-    /// with its key) is the same record under kind <see cref="RepositoryUnitKind.Expansion"/> (§2023:5.2). <paramref name="definition"/> is the
+    /// with its key) is the same record under kind <see cref="RepositoryUnitKind.Expansion"/>. <paramref name="definition"/> is the
     /// class's carried definition (<see cref="ClassRecord.Definition"/>), when it carries one.</summary>
     public static RepositoryRecord Of(OoClassUnit cls, DataBinder data, ExpansionIdentity? expansion = null, CarriedDefinition? definition = null)
     {
@@ -84,7 +83,7 @@ internal static class RepositoryCodec
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
     }
 
-    /// <summary>The record of an interface (ISO §2023:8.13; §2023:6.1): the interfaces it INHERITS (ISO §2023:11.6.2) as identities, and its
+    /// <summary>The record of an interface (ISO §2023:8.13): the interfaces it INHERITS (ISO §2023:11.6.2) as identities, and its
     /// own method prototypes; <paramref name="data"/> is the interface's bound forest (its unit facts).</summary>
     public static RepositoryRecord Of(OoInterfaceSymbol iface, DataBinder data, ExpansionIdentity? expansion = null)
     {
@@ -110,12 +109,12 @@ internal static class RepositoryCodec
         .Select(g => new PropertyRecord(g.First().PropertyName!, g.First().ExternalizedName, g.Key.IsFactory,
             g.Any(m => m.Accessor is RepositoryAccessor.Get), g.Any(m => m.Accessor is RepositoryAccessor.Set))));
 
-    /// <summary>Bind <paramref name="record"/> into a throw-away forest (§2023:6.3) and stamp every decoded restricted pointer
-    /// with the identity of its referenced prototype's signature (§2023:6.4). With no <paramref name="words"/> the record is
+    /// <summary>Bind <paramref name="record"/> into a throw-away forest and stamp every decoded restricted pointer
+    /// with the identity of its referenced prototype's signature. With no <paramref name="words"/> the record is
     /// decoded in the publishing element's own scope
-    /// (slice 4's round trip): its object references keep their written words, and none is typed as a carried class's interface,
+    /// (the round trip): its object references keep their written words, and none is typed as a carried class's interface,
     /// a fact of the class table the record's descriptions do not state. An importing group passes the word it gives
-    /// each class or interface identity the record names (<c>ImportedOoSymbols</c>, §2023:8.7), with the class's
+    /// each class or interface identity the record names (<c>ImportedOoSymbols</c>), with the class's
     /// CLR name and carried fact (<see cref="IdentityName"/>), so the decoded object references are compared in its word space
     /// and typed as its binder types them; an identity absent from <paramref name="words"/> keeps the written word.</summary>
     public static DecodedRecord Decode(RepositoryRecord record,
@@ -127,8 +126,7 @@ internal static class RepositoryCodec
         return decoded;
     }
 
-    /// <summary>Every description of <paramref name="record"/> that is an object reference to a class or interface identity
-    /// (§2023:6.4): its formals', returning item's, type declarations' and referenced prototypes' entries, subordinates included,
+    /// <summary>Every description of <paramref name="record"/> that is an object reference to a class or interface identity: its formals', returning item's, type declarations' and referenced prototypes' entries, subordinates included,
     /// what an importer must be able to name (REPO-11).</summary>
     public static IEnumerable<PicRecord> ObjectReferences(RepositoryRecord record)
     {
@@ -149,7 +147,7 @@ internal static class RepositoryCodec
     }
 
     /// <summary>The names the importing group gives the class and interface identities <paramref name="record"/> names in its
-    /// object-reference descriptions (§2023:6.4, §2023:8.7), the one derivation the resolver's provider (REPO-11) and
+    /// object-reference descriptions, the one derivation the resolver's provider (REPO-11) and
     /// <c>--repository-check</c>'s comparison both read: each identity's class of the group, else the standard class BASE, else the class
     /// the external repository publishes under it (<see cref="ObjectClassNames.ImportClass"/>, which imports it), by identity, because the
     /// record keeps the publishing element's words and a word is per source element. <paramref name="unanswered"/> lists the
@@ -200,7 +198,7 @@ internal static class RepositoryCodec
         public FormalRecord Formal(DataItem item, int position, bool byValue, bool optional) =>
             new(position, item.CobolName ?? "", byValue ? PassingMode.Value : PassingMode.Reference, optional, Describe(item, item));
 
-        /// <summary>A PROCEDURE DIVISION header's RAISING phrase, each element an identity (§2023:6.4).</summary>
+        /// <summary>A PROCEDURE DIVISION header's RAISING phrase, each element an identity.</summary>
         public RecordList<RaisingRecord> Raising(IEnumerable<RaisingTarget> raising) =>
             List(raising.Select(t => new RaisingRecord(Persisted(t.Kind), Identity(t), t.Factory)));
 
@@ -233,7 +231,7 @@ internal static class RepositoryCodec
             GroupUsage: Persisted(d.GroupUsage), Pic: d.Pic is { } p ? Pic(d, p) : null,
             Children: List(d.Children.Select(c => Describe(c, root))));
 
-        /// <summary>The identity of a RAISING element (§2023:6.4): an exception-name as written, a class or an interface by the
+        /// <summary>The identity of a RAISING element: an exception-name as written, a class or an interface by the
         /// externalized name it resolved to in the publishing element (the partition left out every element that did not
         /// resolve, COBOL0858).</summary>
         public static string Identity(RaisingTarget t) => t.Class?.ExternalizedName ?? t.Interface?.ExternalizedName ?? t.Name;
@@ -292,8 +290,8 @@ internal static class RepositoryCodec
                 ObjectRefFormal: objectRef?.Formal ?? false);
         }
 
-        /// <summary>The externalized name the object reference's class or interface resolved to in the publishing element
-        /// (§2023:6.4): the description's own <see cref="ObjectRefDescriptor.Identity"/>, which the binder set where the word
+        /// <summary>The externalized name the object reference's class or interface resolved to in the publishing element:
+        /// the description's own <see cref="ObjectRefDescriptor.Identity"/>, which the binder set where the word
         /// resolved. Null for a universal
         /// reference, a formal parameter of a parameterized definition, and a word the group's class table does not hold.</summary>
         private string? ObjectIdentity(ObjectRefDescriptor? d) => d switch
@@ -500,7 +498,7 @@ internal static class RepositoryCodec
 }
 
 /// <summary>A record the decoder cannot bind: an index naming no row of its table, a REDEFINES or DEPENDING ON naming no entry
-/// of the record, or a link the rules forbid (§2023:15.3). The reader of slice 7 reports it as its malformed-record outcome (REPO-4);
+/// of the record, or a link the rules forbid. <see cref="RepositoryIndexCache.Decode"/> reports it (REPO-5);
 /// a record the compiler wrote never draws it.</summary>
 internal sealed class RepositoryRecordException(string message) : Exception(message);
 
@@ -510,7 +508,7 @@ internal sealed class RepositoryRecordException(string message) : Exception(mess
 /// table and not of the description, so the decoder takes them from here, never from the record's description.</summary>
 internal readonly record struct IdentityName(string Name, ClrTypeName? ClrName, bool Carried = false);
 
-/// <summary>A record bound into its throw-away forest (§2023:6.3): the formals and the returning item as a CALL's callee
+/// <summary>A record bound into its throw-away forest: the formals and the returning item as a CALL's callee
 /// signature, the type declarations and the referenced prototypes as the record's tables decoded, and a class's or an
 /// interface's methods with theirs.</summary>
 internal sealed record DecodedRecord(IReadOnlyList<LinkageFormal> Formals, DataItem? Returning,

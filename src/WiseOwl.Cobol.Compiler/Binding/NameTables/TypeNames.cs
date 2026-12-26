@@ -35,7 +35,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// (<see cref="ForestSlice.TypeDeclarations"/>).</summary>
     private readonly Dictionary<CobolName, DataItem> _ownTypeNames = [];
 
-    // A METHOD's own type declarations are its MethodTier.TypeNames (MethodTier.cs).
+    // A method's own type declarations are its MethodTier.TypeNames (MethodTier.cs).
 
     /// <summary>The GLOBAL type declarations of every containing program, the nearest container's declaration of a name kept
     /// (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2). Kept apart from <see cref="_ownTypeNames"/>: an own declaration
@@ -85,8 +85,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>The type declaration the type-name <paramref name="carrier"/> holds as text names (<paramref name="which"/>), in the
     /// scope of the element whose entry writes it, or null when it names none (the caller states the
-    /// rule its position breaks). A name a SYMBOL carries is resolved by the table from the symbol
-    /// .</summary>
+    /// rule its position breaks). A name a symbol carries as text is resolved by the table from the symbol.</summary>
     internal DataItem? TypeDeclarationOf(DataItem carrier, TypeNameCarried which) =>
         (which switch
         {
@@ -107,7 +106,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         return table is not null && table.TryGetValue(NameKeys.Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
     }
 
-    /// <summary>The one type-name lookup, in the binder's active scope: a METHOD's own declaration first,
+    /// <summary>The one type-name lookup, in the binder's active scope: a method's own declaration first,
     /// and none of its object's when the method declares the word as anything else, since "the declaration in
     /// the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5); then this element's own, else the
     /// nearest containing program's GLOBAL one, unless a nearer source element declares the word as anything else
@@ -166,12 +165,12 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// which the type-name is not referenced in any TYPE clause in the source unit." A type declaration's members are off the
     /// name index (§2023:13.18.58.4 GR1), which is the exemption while the type is unreferenced; once any TYPE clause names it
     /// (<see cref="DataItem.ReferencedByTypeClause"/>) its members are "other definitions" again, so they join
-    /// <paramref name="storage"/> (the name's storage definitions, never empty) as candidates that COUNT for the uniqueness
+    /// <paramref name="storage"/> (the name's storage definitions, never empty) as candidates that count for the uniqueness
     /// verdict and never resolve alone (<see cref="SymbolTable.DataNameCandidates"/>). A member a candidate is a copy of
     /// (<see cref="DataItem.ClonedFrom"/>, to its written end) is that candidate's own definition, not another one: <c>01 Z TYPE
     /// T.</c> makes a reference to T's member through Z's one copy unique, as §2023:13.18.58.4 GR1 says ("If there is more than
     /// one such group, qualification with the name of the group is necessary"). Returns <paramref name="storage"/> itself when
-    /// nothing lapses, so the common lookup allocates nothing. <paramref name="method"/> is the METHOD whose tier found
+    /// nothing lapses, so the common lookup allocates nothing. <paramref name="method"/> is the method whose tier found
     /// <paramref name="storage"/>, whose own type declarations are the other definitions there, or null for this element's
     /// (a method's type declarations are its own source element's).</summary>
     internal List<DataItem> WithLapsedTypeMembers(CobolName name, List<DataItem> storage, OoMethodDataScope? method)
@@ -216,7 +215,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>The members of every type declaration a TYPE clause references, by name (<see cref="WithLapsedTypeMembers"/>): the
     /// index once it is built, else (a SAME AS operand resolved while the declarations are being completed) walked live. A
-    /// METHOD's declarations (<paramref name="method"/>) are few and always walked live.</summary>
+    /// method's declarations (<paramref name="method"/>) are few and always walked live.</summary>
     private IEnumerable<DataItem> LapsedTypeMembers(CobolName name, OoMethodDataScope? method)
     {
         if (method is null && _lapsedTypeMembers is { } index)
@@ -228,7 +227,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>The condition-name arm of <see cref="WithLapsedTypeMembers"/>: §2023:8.4.2.2.1 SR4 is about "the name" of any
     /// user-defined word, and a type declaration's level-88 entries are "part of the type declaration of that type"
     /// (§2023:13.18.58.4 GR1), off the condition-name index exactly as its data members are off the data-name index. Once the type
-    /// is referenced by a TYPE clause they COUNT against <paramref name="registered"/> (never empty), except one a registered
+    /// is referenced by a TYPE clause they count against <paramref name="registered"/> (never empty), except one a registered
     /// condition-name is a copy of (<see cref="Condition88.ClonedFrom"/>); the condition binder lets such a member count but
     /// never resolve alone.</summary>
     internal List<Condition88> WithLapsedTypeConditions(CobolName name, List<Condition88> registered, OoMethodDataScope? method)

@@ -105,7 +105,7 @@ internal sealed class ExpressionConstructGate(ConformanceWalk walk) : ConstructG
     }
 
     /// <summary>The object-view (ISO §2023:8.4.3.5, identifier Format 5, <c>identifier-1 AS …</c>), gated
-    /// on RECOGNITION like its Format-4 sibling above, and on the same quoted edge: §2002:8.4.2.5
+    /// on recognition. The edition edge: §2002:8.4.2.5
     /// defines it on an operand "of class object" (§2002:8.4.2.5.2 SR1), COBOL-85's identifier and its three classes of
     /// data have no such form (§1985:IV.4.3.8.5, §1985:IV.4.3.3 p1), and §2002:F.2 item 82 states the change. The receiving superset parse (§2023:8.4.3.5.3 SR2, a <c>nonReceivableIdentifier</c> carrying
     /// the AS phrase) is the same construct written where it is refused, so it is gated alike and a COBOL-85 program
@@ -155,7 +155,7 @@ internal sealed class ExpressionConstructGate(ConformanceWalk walk) : ConstructG
     }
 
     /// <summary>A concatenation expression, the <c>&amp;</c> operator joining literals (ISO §2023:8.8.3), is a
-    /// COBOL-2002 introduction (concat-operator-2002; roadmap D6). Position-blind:
+    /// COBOL-2002 introduction (concat-operator-2002). Position-blind:
     /// §2023:8.8.3.3 GR3 lets a concat stand anywhere a literal may (VALUE clauses,
     /// SPECIAL-NAMES operands, statement operands, FUNCTION arguments), and no data-side gate covers the
     /// construct, recognition of the parse node is the one funnel. One Check per concatenation
@@ -168,7 +168,7 @@ internal sealed class ExpressionConstructGate(ConformanceWalk walk) : ConstructG
         Check(Constructs.ConcatOperator2002, "a concatenation expression (the & operator)");
     }
 
-    /// <summary>The relational operator <c>&lt;&gt;</c>, "an abbreviation for NOT EQUAL" (ISO §2023:8.7.5.2 SR11), a special
+    /// <summary>The relational operator <c>&lt;&gt;</c>, "an abbreviation for NOT EQUAL" (ISO §2023:8.7.5.2 SR11; a special
     /// character word of §2023:8.3.2.4.2 SR2), is a COBOL-2014 introduction (not-equal-operator-2014):
     /// the COBOL-85 operators are the GREATER / LESS / EQUAL forms, their symbols and NOT, the 2002 text's
     /// clause 8.7.5.2 ends its abbreviation rules at <c>&lt;=</c> (§2002:8.7.5.2 SR8), and §2014:E.3 item 23 adds

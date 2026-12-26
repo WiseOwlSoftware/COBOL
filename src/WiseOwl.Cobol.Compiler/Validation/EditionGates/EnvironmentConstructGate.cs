@@ -35,9 +35,8 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
     }
 
     /// <summary>The three X3.23-1985 SOURCE-/OBJECT-COMPUTER clauses ISO 2002 deleted: MEMORY SIZE, SEGMENT-LIMIT and
-    /// WITH DEBUGGING MODE, each its own registry row / VCR item (7.7, 7.8, 7.9). They are modelled clauses:
-    /// the gate reads the parsed node, never a token-TEXT scan over the
-    /// <c>computerAttributes</c> sink, which runs to the period and so would also admit any other words at every
+    /// WITH DEBUGGING MODE, each its own registry row. They are modelled clauses:
+    /// the gate reads the parsed node, never a token-text scan over the paragraph, which would also admit any other words at every
     /// edition in silence.</summary>
     private void CheckMemorySizeClause(CobolParserCore.MemorySizeClauseContext ctx)
     {
@@ -81,7 +80,7 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
     private void CheckDynamicLengthStructureClause(CobolParserCore.DynamicLengthStructureClauseContext ctx)
     {
         // The SPECIAL-NAMES DYNAMIC LENGTH STRUCTURE clause (ISO §2023:12.3.7.2): a COBOL-2014
-        // introduction with the DYNAMIC LENGTH clause it serves. Gated on RECOGNITION: DYNAMIC is reserved at
+        // introduction with the DYNAMIC LENGTH clause it serves. Gated on recognition: DYNAMIC is reserved at
         // every edition, so the clause parses at all four and the sub-2014 answer is this explanatory
         // introduction diagnostic, not a parse error.
         Check(Constructs.DynamicLengthStructure2014, "the DYNAMIC LENGTH STRUCTURE clause");
@@ -98,8 +97,8 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
         Check(Constructs.OrderTable2002, "the ORDER TABLE clause");
     }
 
-    /// <summary>The OBJECT-COMPUTER CHARACTER CLASSIFICATION clause (ISO §2023:12.3.6.2, Annex A.4.9 item 7
-    /// T5): a 2002 introduction, gated on recognition (the clause parses at every edition, CLASSIFICATION is a
+    /// <summary>The OBJECT-COMPUTER CHARACTER CLASSIFICATION clause (ISO §2023:12.3.6.2, Annex A.4.9 item 7):
+    /// a 2002 introduction, gated on recognition (the clause parses at every edition, CLASSIFICATION is a
     /// context-sensitive word matched by text).</summary>
     private void CheckCharacterClassificationClause(CobolParserCore.CharacterClassificationClauseContext ctx)
     {
@@ -107,7 +106,7 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
     }
 
     /// <summary>The SPECIAL-NAMES LOCALE clause (ISO §2023:12.3.7.2, the locale facility's declaration, Annex A.4.9 item
-    /// 10 T1): a 2002 introduction, gated on recognition. The grammar recognizes the clause by shape at
+    /// 10): a 2002 introduction, gated on recognition. The grammar recognizes the clause by shape at
     /// every edition (the '85 switch shapes are excluded by its predicate), so below 2002 the answer is this
     /// explanatory introduction diagnostic rather than a parse error at the clause's own literal.</summary>
     private void CheckLocaleClause(CobolParserCore.LocaleClauseContext ctx)
@@ -135,12 +134,12 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
 
     /// <summary>OBJECT-COMPUTER clauses without computer-name-1 (ISO §2023:12.3.6.2, the name is optional and the
     /// clauses may follow the period directly): a 2002 relaxation, X3.23-1985 hung MEMORY SIZE / PROGRAM COLLATING
-    /// SEQUENCE / SEGMENT-LIMIT off a REQUIRED computer-name. The empty paragraph is legal at every
+    /// SEQUENCE / SEGMENT-LIMIT off a required computer-name. The empty paragraph is legal at every
     /// edition; only a clause without a name is gated. CHARACTER CLASSIFICATION itself binds
     /// (the A.4.9 locale module is implemented).
     /// <para>The error production is no clause. A residue run the format does not print
     /// (<c>OBJECT-COMPUTER. "LIT".</c>) parses as an <c>objectComputerClause</c> whose one child is
-    /// <c>unrecognizedClause</c>, which ClosedFormatPass refuses by name; counting it here added a false
+    /// <c>unrecognizedClause</c>, which ClosedFormatPass refuses by name; counting it here would add a false
     /// "clause without computer-name-1" at 85 for a paragraph that writes no clause at all.</para></summary>
     private void CheckObjectComputerParagraph(CobolParserCore.ObjectComputerParagraphContext ctx)
     {
@@ -200,10 +199,10 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
     }
 
     /// <summary>CLASS … FOR ALPHANUMERIC/NATIONAL (ISO §2023:12.3.7): the second SPECIAL-NAMES FOR-phrase site.
-    /// <para>The gate tests the SUBRULE, never the word. It does not read <c>ctx.FOR()</c>,
+    /// <para>The gate tests the subrule, never the word. It does not read <c>ctx.FOR()</c>,
     /// because FOR is an optional word in this format (folio 290 rules ALPHANUMERIC and NATIONAL and nothing
-    /// else): the moment the grammar let the user omit it, a word-keyed gate would have stopped firing and
-    /// `CLASS X IS "0" NATIONAL` would have compiled silently at COBOL-85. All three sites share
+    /// else): a word-keyed gate would not fire when the program omits it, and
+    /// `CLASS X IS "0" NATIONAL` would compile silently at COBOL-85. All three sites share
     /// <c>specialNamesForPhrase</c> and all three ask the same question of it.</para></summary>
     private void CheckClassDefinitionClause(CobolParserCore.ClassDefinitionClauseContext ctx)
     {
@@ -221,7 +220,7 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
 
     /// <summary>SYMBOLIC CHARACTERS … FOR ALPHANUMERIC/NATIONAL (ISO §2023:12.3.7): the third SPECIAL-NAMES FOR-phrase
     /// site, keyed on the shared subrule for the reason spelled out on <see cref="CheckClassDefinitionClause"/>.
-    /// The base SYMBOLIC CHARACTERS clause stays accepted-inert.</summary>
+    /// The SYMBOLIC CHARACTERS clause itself is not edition-gated.</summary>
     private void CheckSymbolicCharactersClause(CobolParserCore.SymbolicCharactersClauseContext ctx)
     {
         if (ctx.specialNamesForPhrase() is not null)

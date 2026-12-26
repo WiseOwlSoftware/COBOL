@@ -15,12 +15,9 @@ internal sealed class SetConditionRules(DataBinder data)
     /// IS</c> name, §2023:12.3.7). SR6 admits the first kind only: the second is set through Format 3,
     /// <c>SET mnemonic-name-1 TO ON|OFF</c>, whose SR5 requires an external switch "the status of which may be
     /// altered".
-    /// <para>The old message DENIED the fact the rule turns on. A switch-status name reached a
-    /// <c>BoundUnsupported</c> reading "SET 'SW-ON' TO TRUE (not a condition-name)", but SW-ON IS a
-    /// condition-name; what it is not is a condition-name of a conditional variable, which is exactly what SR6
-    /// says. Told it was not a condition-name at all, a user looks for a missing level-88 instead of reaching
-    /// for Format 3. The rule's own discriminating case was also its silent one: it compiled clean and aborted
-    /// the run unit.</para></summary>
+    /// <para>A switch-status name is a condition-name; what it is not is a condition-name of a conditional
+    /// variable, which is exactly what SR6 says, so the message says that and not "not a condition-name", which
+    /// would send a user looking for a missing level-88 instead of reaching for Format 3.</para></summary>
     /// <param name="refText">The operand as written.</param>
     /// <param name="toTrue">Which phrase the group of <paramref name="refText"/> wrote: Format 4 prints
     /// <c>TO { TRUE | FALSE }</c> (§2023:14.9.39.2) and each group of a statement chooses its own, so the message

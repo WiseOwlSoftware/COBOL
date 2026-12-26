@@ -9,16 +9,15 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The one implementor code-name table, this implementation's whole answer to ISO §2023:12.3.7.3 SR15,
 /// "<i>The implementor shall specify the names supported for code-name-1 and code-name-2 in the ALPHABET clause,
-/// if any.</i>" Adding the next supported code-name is A row here and nothing else: the binder looks the word up
+/// if any.</i>" Adding the next supported code-name is a row here and nothing else: the binder looks the word up
 /// (<c>SpecialNamesBinder.AlphabetCodeName</c>), the coded-character-set reference sites read the row's ordinal count and
 /// correspondence through <see cref="CodedCharacterSet"/>, the collating-sequence reference sites read its
-/// <see cref="ImplementorCodeName.Table"/> through <see cref="AlphabetDef"/>/<see cref="AlphabetDef"/>,
+/// <see cref="ImplementorCodeName.Table"/> through <see cref="AlphabetDef"/>,
 /// and the CODE-SET clause reads its <see cref="ImplementorCodeName.MediumCorrespondence"/>. There is no second
 /// place, and no <c>if (word == "EBCDIC")</c> anywhere.
-/// <para><b>The set: owner decision, kb/Work PB793:</b> <c>ASCII</c> and <c>EBCDIC</c> as
-/// code-name-1; no code-name-2 names. The standard leaves the set open ("if any"), the vendors split, and the
-/// standing latitude protocol (owner decision <c>follow_gnucobol_on_split_latitude</c>) is to follow GnuCOBOL,
-/// which accepts both spellings, its latitude only: none of its sources or translation tables are used here.
+/// <para><b>The set:</b> <c>ASCII</c> and <c>EBCDIC</c> as
+/// code-name-1; no code-name-2 names. The standard leaves the set open ("if any") and the vendors split; this
+/// implementation follows GnuCOBOL, which accepts both spellings, in its latitude only: none of its sources or translation tables are used here.
 /// The national set stays empty because no national code-name has a coded character set to name: the native
 /// national set is the UTF-16 repertoire (determination D-N1) and the standard's own UCS-4 / UTF-8 / UTF-16
 /// keywords already name the ISO/IEC 10646 forms.</para>
@@ -33,19 +32,17 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para><b>EBCDIC</b>, <b>IBM CCSID 37 (code page 037, "EBCDIC US/Canada")</b>, 256 characters, taken from
 /// .NET's own <c>Encoding.GetEncoding(37)</c>: ordinal n is the native character that page maps code unit n−1 to,
 /// the collating position of a native character is its code unit in that page, and the correspondence with the
-/// native set is the page itself. ⚖ <b>Why CCSID 37</b>, surveyed rather than assumed
-/// (<c>survey_compilers_on_latitude</c>): it is the canonical, registered, complete single-byte EBCDIC page,
+/// native set is the page itself. <b>Why CCSID 37</b>: it is the canonical, registered, complete single-byte EBCDIC page,
 /// a bijection of all 256 code units onto 256 distinct native characters, exactly the Latin-1 repertoire, which
 /// round-trips byte-exactly, and it is the default code page of IBM Enterprise COBOL on z/OS, the compiler
 /// whose users write <c>ALPHABET … IS EBCDIC</c> in the first place. GnuCOBOL's own default (its
 /// <c>-febcdic-table=default</c>) is a historical restricted table that corresponds to no registered CCSID; its
 /// named alternates are CCSID 500 variants. Following its latitude does not mean adopting a table that is both
-/// GPL and unregistered, none of its tables or sources are read, copied or derived from here
-/// (<c>feedback_gnucobol_differential</c>). CCSID 500 differs from 37 in five punctuation positions and is the
+/// GPL and unregistered; none of its tables or sources are read, copied or derived from here. CCSID 500 differs from 37 in five punctuation positions and is the
 /// obvious second row for whoever needs it.</para>
 /// <para><b>Characters outside the page.</b> The native alphanumeric character set is the 65 536 UTF-16 code
-/// units (determination D-N1) and CCSID 37 spells only 256 of them, so 65 280 native characters have NO EBCDIC
-/// ordinal and NO EBCDIC code unit. Two consequences, both already the standard's own answer rather than a new
+/// units (determination D-N1) and CCSID 37 spells only 256 of them, so 65 280 native characters have no EBCDIC
+/// ordinal and no EBCDIC code unit. Two consequences, both already the standard's own answer rather than a new
 /// rule: (1) as a COLLATING SEQUENCE they are the "<i>characters of the native collating sequence that are not
 /// specified</i>" of §2023:12.3.7.4 GR7 k3, they "<i>assume a position … greater than that of the highest character
 /// specified</i>", with "<i>the relative order within the set of these unspecified characters … unchanged from

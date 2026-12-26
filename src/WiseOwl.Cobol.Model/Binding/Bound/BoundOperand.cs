@@ -30,7 +30,7 @@ public closed record BoundOperand
 
 /// <summary>A non-numeric literal, already decoded to its character value. <paramref name="Category"/> carries
 /// the literal's data category, Alphanumeric for a plain <c>"…"</c>, National for <c>N"…"</c> (§2023:8.3.3.5),
-/// Boolean for <c>B"…"</c> (§2023:8.3.3.4), the one literal node for all three (feedback_one_mechanism_per_job); the
+/// Boolean for <c>B"…"</c> (§2023:8.3.3.4), the one literal node for all three; the
 /// category drives MOVE legality (§2023:14.9.25.3 Table 16), relation-class checks, and store fills.</summary>
 public sealed record BoundStringLiteral(string Value) : BoundOperand
 {
@@ -72,7 +72,7 @@ public sealed record BoundNumericLiteral(string Text) : BoundOperand
     /// <summary>The folded function: see <see cref="BoundNumLiteral.FoldedFunction"/>.</summary>
     public IntrinsicFunction? FoldedFunction { get; init; }
 
-    /// <summary>The decimal separator the SOURCE wrote this literal with: the comma under DECIMAL-POINT IS COMMA
+    /// <summary>The decimal separator the source wrote this literal with: the comma under DECIMAL-POINT IS COMMA
     /// (ISO §2023:12.3.7.4 GR14a): "The character written in numeric literals to represent the decimal separator shall
     /// be the comma"; a contained program inherits it, §2023:12.3.4 GR1), else the period. <see cref="Text"/> is always
     /// the canonical dot-decimal value spelling the numeric decoders read; this is only the spelling of the
@@ -108,20 +108,20 @@ public sealed record BoundNumericLiteral(string Text) : BoundOperand
 public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 
 /// <summary>
-/// The CURRENT RECORD: the sending operand of the implicit MOVE a <c>READ … INTO</c> / <c>RETURN … INTO</c>
+/// The current record: the sending operand of the implicit MOVE a <c>READ … INTO</c> / <c>RETURN … INTO</c>
 /// performs. ISO §2023:14.9.30.4 GR4b and §2023:14.9.34.4 GR5b say it in one sentence each: "The current record is
 /// moved from the record area to the area specified by identifier-1 according to the rules for the MOVE
 /// statement without the CORRESPONDING phrase. The size of the current record is determined by rules specified
 /// in [for] the RECORD clause. If the file description entry contains a RECORD IS VARYING clause, the implied
 /// move is an alphanumeric group move."
-/// <para>the sender is the current RECORD, NOT THE RECORD AREA. For a FORMAT 2 RECORD clause those differ:
+/// <para>The sender is the current record, not the record area. For a FORMAT 2 RECORD clause those differ:
 /// §2023:13.18.43.4 GR16 fixes the sending size at "the number of bytes in the current record that participate as the
 /// sending operands in the implicit MOVE statement", GR16 a) the content of data-name-1 when the DEPENDING ON
 /// phrase is present, GR16 b) otherwise "the value that would have been moved into the data item referenced by
 /// data-name-1 had data-name-1 been specified" (the just-read length, GR15). Sending the whole padded area
 /// instead is invisible to a left-justified receiver (both space-fill on the right) and DESTROYS the data for a
-/// JUSTIFIED one, whose §2023:13.18.32.4 GR1 truncation takes the LEFTMOST characters.</para>
-/// <para>This node is structural (the G4 invariant): the record-area <paramref name="Area"/>, the file whose
+/// JUSTIFIED one, whose §2023:13.18.32.4 GR1 truncation takes the leftmost characters.</para>
+/// <para>This node is structural: the record-area <paramref name="Area"/>, the file whose
 /// connector or sort store holds the length, the resolved DEPENDING place when GR16 a) applies, and the GR4 b)
 /// group-move designation. The backend renders the slice and the length expression
 /// (<c>Lowering.Emit.OperandCharacters</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node,
@@ -245,7 +245,7 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
     /// <summary>True when the literal is one or more digit characters: the shape of ISO §2023:14.9.25.3 SR5's sole
     /// surviving figurative→numeric MOVE ("an ALL "literal" figurative constant (containing only digits) … to an
     /// integer numeric item"). The one definition both the binder's edition gates and the emitter's value/image
-    /// split consult (feedback_one_mechanism_per_job).</summary>
+    /// split consult.</summary>
     public bool IsDigitOnly => Literal.Length > 0 && Literal.All(c => c is >= '0' and <= '9');
 
     /// <summary>The literal's data category: literal-1's own (§2023:8.3.3.6.3 SR2 admits an alphanumeric, boolean or
@@ -269,12 +269,12 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
     public bool BeginsWithAll { get; init; } = true;
 }
 
-/// <summary>An operand the binder could not give a meaning to: the backend emits a loud runtime guard (§1.4).
-/// The wrong use is UNREPRESENTABLE: the constructor is private, and the node is obtainable
+/// <summary>An operand the binder could not give a meaning to: the backend emits a loud runtime guard.
+/// The wrong use cannot be represented: the constructor is private, and the node is obtainable
 /// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
 /// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
 /// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
-/// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
+/// run-time abort.</summary>
 public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOperandError>
 {
     /// <summary>The failure this node carries (<see cref="BoundFailure"/>).</summary>
@@ -293,7 +293,7 @@ public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOper
 
 /// <summary>A boolean expression used as a RELATION operand (ISO §2023:8.8.4.2.2): the one carrier that lets a
 /// boolean expression sit in a <see cref="BoundRelational"/> beside another boolean operand (item↔item compares
-/// ride the SAME BoundRelational + renderer branch, never a parallel node; feedback_one_mechanism_per_job).
+/// ride the same BoundRelational and renderer branch, never a parallel node).
 /// <para>It is the sending form of a BY CONTENT boolean-expression-1 / boolean literal-2 argument of a CALL, an INVOKE or a function too:
 /// §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement with the argument as the sending operand", so the
 /// argument rides the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>) like every other sender. Its value has the length §2023:8.8.2

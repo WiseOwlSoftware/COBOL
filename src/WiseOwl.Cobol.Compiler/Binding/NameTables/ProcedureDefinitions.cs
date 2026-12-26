@@ -27,7 +27,7 @@ internal sealed class ProcedureDefinitions<T> where T : class
         all.Add(definition);
     }
 
-    /// <summary>The FIRST declaration of <paramref name="name"/>; says nothing about uniqueness (ask <see cref="IsDuplicated"/>).</summary>
+    /// <summary>The first declaration of <paramref name="name"/>; says nothing about uniqueness (ask <see cref="IsDuplicated"/>).</summary>
     public bool TryResolve(CobolName name, out T definition) => _first.TryGetValue(name, out definition!);
 
     /// <summary>Whether this scope declares <paramref name="name"/> more than once (§2023:8.4.2.2.1 SR1 is then false for it).</summary>

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <para>A refused WRITE keeps what was promised and withdraws what was not. The records whose WRITE answered '00' stay in the
 /// areas for the next attempt; the record of the refused WRITE is withdrawn (<see cref="Withdraw"/>), because its statement was
 /// unsuccessful. What the host took of a refused write is cut off again where the file is this connector's alone.</para>
-/// <para>two threads: the run unit's own appends and marks records; the operating environment's signal thread only sends whole
+/// <para>Two threads: the run unit's own appends and marks records; the operating environment's signal thread only sends whole
 /// records out. Everything that moves bytes to the host or changes the marks holds <see cref="_gate"/>, and an append touches only
 /// bytes past the last mark, which the signal thread never reads.</para></summary>
 internal sealed class RecordWriter : IDisposable

@@ -24,7 +24,7 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
     private enum DefineKind { Value, Off, Parameter }
 
     /// <summary>Split a <c>&gt;&gt;DEFINE compilation-variable-name [AS] { operand | PARAMETER | OFF } [OVERRIDE]</c>
-    /// directive at the DIRECTIVE-SYNTAX level (name / AS / OFF / PARAMETER / OVERRIDE are directive keywords, not
+    /// directive at the directive-syntax level (name / AS / OFF / PARAMETER / OVERRIDE are directive keywords, not
     /// expression syntax); the operand text is handed to the ANTLR fragment parse. §2023:7.3.11.2 makes AS optional and
     /// OVERRIDE a trailing phrase; OFF and PARAMETER are the two operand-less alternatives.</summary>
     /// <remarks><paramref name="define"/>.Name is "" until the first word is a valid
@@ -53,8 +53,7 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
         if (DirectivePhrase.Begins(body, "AS", out string afterAs)) body = afterAs;   // AS is not underlined: an optional word (§2023:5.2.3)
 
         // { value-group [OVERRIDE] | OFF }: OFF is an alternative of the outer brace, so neither OVERRIDE nor any other
-        // word may follow it (the old trailing-OVERRIDE strip ran before the OFF test and took
-        // `OFF OVERRIDE` for OFF).
+        // word may follow it, so OFF is tested before a trailing OVERRIDE is stripped.
         if (DirectivePhrase.Begins(body, "OFF", out string after))
         {
             if (after.Length == 0) { define = (name, DefineKind.Off, "", false); complaint = ""; return true; }
@@ -138,7 +137,7 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
                 // one name read one variable. What the text IS (a numeric literal's spelling, one quoted
                 // literal, any other text, or no value) is DefineParameterValue's; a numeric or quoted value
                 // is then evaluated as the literal it spells, by the path a literal written in the directive takes, so the
-                // value, the digit capacity and the screening are that path's. Unavailable ⇒ NOT defined.
+                // value, the digit capacity and the screening are that path's. Unavailable ⇒ not defined.
                 string? env = DefineParameterValue.ParameterText(name, inputs);
                 CtValue? pv = null;
                 switch (env is null ? ParameterValueForm.NoValue : DefineParameterValue.Classify(env))

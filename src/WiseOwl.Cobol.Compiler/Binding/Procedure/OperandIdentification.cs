@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The binder's identification point (ISO §2023:14.6.4 GR7): one
-/// statement's operands identified once, in the order the caller offers them (SOURCE order). Each operand is rewritten by
+/// statement's operands identified once, in the order the caller offers them (source order). Each operand is rewritten by
 /// <see cref="ItemIdentification.Freeze(Place, IIdentificationHoist)"/>, which hands every run-time address fragment to this hoist; the hoist mints
 /// a <see cref="StatementLocal"/> (<see cref="StatementLocalRole.IdentifiedOperand"/>, ordinal from the unit's
 /// <c>ProcedureBindState.NextIdentifiedOperand</c>) and records the <see cref="IdentifiedFragment"/>. <see cref="Queue"/>

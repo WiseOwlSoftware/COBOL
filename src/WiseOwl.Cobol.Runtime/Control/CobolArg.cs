@@ -5,17 +5,17 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// One CALL argument crossing the opaque ABI: the pass mode, the carrier, and the description of
 /// the storage that carrier holds, the one fact the callee-side adapters need to reinterpret a native numeric
-/// cell through a differently-scaled or character-shaped formal (the D5-sanctioned category boundary).
+/// cell through a differently-scaled or character-shaped formal (the one category boundary at which a numeric cell is
+/// reinterpreted).
 /// <para>The description is a whole <see cref="NumProfile"/>, not a (digits, scale) pair. A
-/// native cell holds a VALUE; the storage it stands for has a representation, the operational sign and where it
+/// native cell holds a value; the storage it stands for has a representation, the operational sign and where it
 /// sits (§2023:13.18.52), the usage's byte form (§2023:13.18.60.4), and a formal that sees the argument as characters
 /// sees that representation: §2023:14.2.3 GR8 "operates as if the formal parameter occupies the same storage area as
-/// the argument", and GR9's first branch moves the argument into its record "without conversion". The pair this
-/// replaced could spell only the digit run, so an image built from it was always unsigned zoned: <c>-12.34</c>
-/// in a <c>PIC S9(4)V99</c> argument reached an image-carried formal as <c>00123D</c> (+12.34) where the storage
-/// holds <c>00123M</c>, and a <c>COMP-5</c> argument reached a <c>PIC X(2)</c> formal as a zoned digit run
-/// instead of its two binary bytes. Carrying the profile makes every attribute the image needs travel with it,
-/// the next one (a national form, a new usage) is automatic.</para>
+/// the argument", and GR9's first branch moves the argument into its record "without conversion". A digit count and a
+/// scale alone would describe only an unsigned digit run: an image built from them would lose the sign of <c>-12.34</c>
+/// in a <c>PIC S9(4)V99</c> argument (<c>00123M</c> in storage) and would give a <c>PIC X(2)</c> formal a zoned digit run
+/// for a <c>COMP-5</c> argument instead of its two binary bytes. Carrying the profile makes every attribute the image needs
+/// travel with it, including any that a new usage adds.</para>
 /// <para>When the activating element has performed GR9/GR10's COMPUTE into a record of the formal's
 /// description (<see cref="CobolArgAdapt.LandForFormal{T}"/>), the description it carries from then on is the
 /// formal's, GR11 resolves every reference to data-name-1 "in accordance with their description in the linkage
@@ -32,8 +32,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// (<see cref="VarGroupConversion.Reshape"/> / <see cref="VarGroupConversion.Overlay"/>). §2023:8.5.1.12.2's correspondence is a
 /// relation between the two groups' layouts and the two sides of a CALL are compiled apart, so the atoms travel with
 /// the storage exactly as <see cref="Num"/> does; null for every other carrier, and for a group with neither (whose
-/// one §2023:8.5.1.12 fact is its length, <see cref="GroupCompatibility.FixedRun"/>). It replaced an <c>int[]</c> character
-/// layout, which is derived from the atoms (<see cref="GroupCompatibility.Layout"/>) but cannot drive a reshape.</param>
+/// one §2023:8.5.1.12 fact is its length, <see cref="GroupCompatibility.FixedRun"/>). The character layout is derived
+/// from the atoms (<see cref="GroupCompatibility.Layout"/>); a layout alone could not drive a reshape.</param>
 /// <param name="Length">The CHARACTER LENGTH of the carried storage: the width of the string
 /// image a text-carried item always holds, stated for an item whose length is FIXED at compile time. §2023:14.8.2.3.2
 /// rule 1 and §2023:14.8.3.3 give a conforming pair "the same … PICTURE" and so the same length, and a string carrier
@@ -51,18 +51,18 @@ namespace WiseOwl.Cobol.Runtime;
 /// site that checks EC-PROGRAM-ARG-MISMATCH and whose activated program it cannot know at compile time, so that
 /// §2023:14.9.4.4 GR3d can compare it with the activated program's registered formal or RETURNING item
 /// (<see cref="BoundaryItem.ArgumentViolation"/>, <see cref="BoundaryItem.ReturningViolation"/>). Null otherwise.</param>
-/// <remarks>a RETURNING item crosses as a <see cref="CobolArg"/> too. Its storage is
+/// <remarks>A RETURNING item crosses as a <see cref="CobolArg"/> too. Its storage is
 /// the activating element's (§2023:14.2.3 GR6 NOTE 1), so the delivery performed at the activated element's return
 /// needs the receiver's description as much as an argument's adapter needs the argument's: a group receiver's
 /// layout to meet a compatible group of a different shape (§2023:14.8.3.2), a numeric receiver's profile. A bare
 /// carrier could state neither.</remarks>
-/// <param name="Area">the argument's storage AREA, when the activating element's storage for it lives in a
+/// <param name="Area">The argument's storage area, when the activating element's storage for it lives in a
 /// <see cref="StorageCell"/>: the cell and the character offset at which the argument begins, and, for
 /// a variable-length group, the component ordinal it begins at and its §2023:8.5.1.12 atoms (<see cref="CellPointer.DynBase"/>,
 /// <see cref="CellPointer.Shape"/>). ISO
 /// §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal
 /// parameter occupies the same storage area as the argument." An elementary formal already aliases through
-/// <see cref="Carrier"/>'s per-access accessors; a formal whose storage is an AREA (a group, a redefined or an
+/// <see cref="Carrier"/>'s per-access accessors; a formal whose storage is an area (a group, a redefined or an
 /// addressed formal, <see cref="CobolArgAdapt.Area"/>) is laid over this cell at this offset, so every store either
 /// side makes, through the formal, through a second formal passed the same argument, or through the activating
 /// element's own description while the activated one is active, is the same store. Null for an argument whose
@@ -81,7 +81,7 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     /// <summary><see cref="Length"/> of an item with no fixed character length, and <see cref="Occurrences"/> of one that states none.</summary>
     public const int Unstated = -1;
 
-    /// <summary>The occurrences in use of an OCCURS DEPENDING GROUP passed by content: the value of the DEPENDING operand, by which "the length of
+    /// <summary>The occurrences in use of an OCCURS DEPENDING group passed by content: the value of the DEPENDING operand, by which "the length of
     /// the argument is determined" (§2023:14.8.2.2) and which is the capacity of its table opposite a dynamic-capacity one (§2023:8.5.1.12.3). Stated when
     /// the occurrences share bytes (<see cref="GroupAtom.Packed"/>), because the length of the image on <see cref="Carrier"/> then does not tell it;
     /// <see cref="Unstated"/> for every other argument.</summary>

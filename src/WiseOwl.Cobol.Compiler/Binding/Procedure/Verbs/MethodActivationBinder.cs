@@ -69,7 +69,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         }
         return m.Standard switch
         {
-            // Every New form renders through the one runtime body (OoEmitter.EmitNew): the class-name form names
+            // Every New form renders through the one emitter body (InvokeEmitter.EmitNew): the class-name form names
             // the factory by class, a FACTORY OF reference is the receiver, SELF/SUPER is `this`.
             StandardMethod.New => host.PropertyAccess.Identified(new BoundInvoke(
                 form switch
@@ -99,9 +99,8 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         // §2023:14.8.2.1: "The number of arguments in the activating element shall be equal to the number of formal
         // parameters in the activated element, with the exception of trailing formal parameters that are specified
         // with an OPTIONAL phrase in the procedure division header of the activated element and omitted from the
-        // list of arguments" (§2023:9.3.6 match rule 1 states the same equality for method resolution). The trap-#3
-        // rule still holds for everything else: an arity mismatch is loud, a silently dropped/extra argument
-        // would shift every following slot (the first USING bound to RETURNING).
+        // list of arguments" (§2023:9.3.6 match rule 1 states the same equality for method resolution). Any other
+        // arity mismatch is reported: a silently dropped or extra argument would shift every following slot.
         if (host.Params.CountViolated(formals, argCtxs.Count, f => f.Optional))
         {
             string why = argCtxs.Count > formals.Count ? ""
@@ -110,7 +109,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                 DiagnosticArms.InvokeArgumentNotConforming.UsingArgumentFormalParameterMethodCorrespondence, site.Verb, m.DisplayName,
                 argCtxs.Count, formals.Count, EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount), why);
         }
-        // §2023:9.3.6 match rules 1, 6 AND 7 are asked whatever the suboption says: the suboption suppresses the
+        // §2023:9.3.6 match rules 1, 6 and 7 are asked whatever the suboption says: the suboption suppresses the
         // conformance check above (§2023:4.2.2), never the run-time resolution (§2023:14.9.23.4 GR7b), so a shortfall or a missing
         // RETURNING item compiled with the checking off locates no method, as each argument's non-match does (InvocationArgumentBinder).
         bool matches = host.MethodSearch.ResolvesByMatch;
@@ -162,8 +161,8 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         for (int i = argCtxs.Count; i < formals.Count; i++)
             args.Add(InvocationArgumentBinder.OmittedArg(formals[i].Item));
 
-        // ── RETURNING pairing + conformance (GR8; §2023:14.8.3; the deep-dive signature-check edge case:
-        // both mismatch directions are compile-time diagnostics) ──
+        // RETURNING pairing and conformance (GR8; §2023:14.8.3): a mismatch is diagnosed at compile time in both
+        // directions.
         var retRef = site.ReturningRef;
         Place? retPlace = null;
         Place? returningVia = null;

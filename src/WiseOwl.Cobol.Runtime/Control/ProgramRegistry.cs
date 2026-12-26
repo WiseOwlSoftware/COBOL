@@ -7,14 +7,12 @@ namespace WiseOwl.Cobol.Runtime;
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The inter-program runtime (ISO/IEC 1989:2023 §2023:14.9.4 CALL / §2023:14.9.5 CANCEL /
 //  §2023:14.2 procedure-division parameter passing / §2023:8.4.6.3 program-name scope / §2023:8.6.7 EXTERNAL sharing):
-//    • ManagedPointer / ManagedPointer<T>, the one managed-reference carrier (the typed-native
-//      re-implementation of the legacy ManagedPointer, internally the typed carrier, public name kept per the
-//      settled SSOT §18 #12). Serves BY REFERENCE arguments and LINKAGE formals today; USAGE POINTER / ADDRESS OF /
-//      BASED / ALLOCATE reuse the same carrier (singular-pattern rule).
+//    • ManagedPointer / ManagedPointer<T>, the one managed-reference carrier. It serves BY REFERENCE arguments,
+//      LINKAGE formals, USAGE POINTER, ADDRESS OF, BASED and ALLOCATE.
 //    • ICobolProgram / CobolArg, the uniform opaque calling ABI: an ordered (mode, carrier, meta)
 //      argument list every compiled program-class accepts, so dynamic CALL (identifier) and cross-assembly CALL
 //      need no knowledge of the callee's LINKAGE.
-//    • ProgramReturn, the called-program return signal (settled SSOT §18 #10; Control/Signals/).
+//    • ProgramReturn, the called-program return signal (Control/Signals/).
 //    • ProgramTable (instance, on RunUnit), program-name resolution honoring §2023:8.4.6.3, the §2023:14.6.2.3 state model,
 //      and CANCEL semantics; ProgramRegistry (this file) is its static emitted-surface shim.
 //    • ExternalTable (instance, on RunUnit), one storage copy per external name per run unit (§2023:8.6.7 /
@@ -22,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime;
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 /// <summary>
-/// An ACTIVATION-ATTEMPT failure of CALL / CANCEL / a user-function reference, ISO §2023:14.9.4.4 GR3b-f's "the
+/// An activation-attempt failure of CALL / CANCEL / a user-function reference, ISO §2023:14.9.4.4 GR3b-f's "the
 /// program call is not successful" set: program not found (GR3b, EC-PROGRAM-NOT-FOUND), a NULL program-pointer
 /// (GR3b, EC-PROGRAM-PTR-NULL), an argument-count violation (GR3d, EC-PROGRAM-ARG-MISMATCH), an external
 /// non-conformance (GR3e, the EC-EXTERNAL trio), a re-entry of an active non-RECURSIVE program (GR3f,
@@ -35,9 +33,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// declarative selection over the precise condition.
 /// <para>Not every failure inside a called program: a reference to an OMITTED argument raises
 /// EC-PROGRAM-ARG-OMITTED (§2023:14.9.4.4 GR12) at the reference, in the callee (OmittedFormal), precisely because it is
-/// an in-execution raise and not an activation failure, the old carrier threw this exception for it and every
-/// enclosing CALL site read it as its own GR3h failure. <see cref="ControlTransferred"/> is the
-/// general form of that distinction.</para>
+/// an in-execution raise and not an activation failure: an enclosing CALL site must not read it as its own GR3h
+/// failure. <see cref="ControlTransferred"/> is the general form of that distinction.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class CobolCallException(string message, string ecName = "EC-PROGRAM-IMP")
@@ -53,7 +50,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     /// GR3h); set to true by the activation boundary (<c>ProgramTable.CallProgram</c>) as the condition
     /// crosses out of the called program's execution. The mark is monotone: for every CALL site above the one
     /// that actually failed, control had been transferred, so those sites leave the condition to §2023:14.6.13.1
-    /// instead of running their own imperative-statement-1. Without it a nested failure ran (and was
+    /// instead of running their own imperative-statement-1. Without it a nested failure would run (and be
     /// swallowed by) every enclosing CALL's ON EXCEPTION phrase.</summary>
     [GeneratedCodeCallable]
     public bool ControlTransferred { get; set; }

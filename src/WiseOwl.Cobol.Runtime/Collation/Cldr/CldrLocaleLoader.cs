@@ -50,7 +50,7 @@ public static class CldrLocaleLoader
     /// <summary>The collation types the BCP 47 <c>co</c> key admits (CLDR <c>bcp47/collation.xml</c> in the embedded pack,
     /// every <c>&lt;type name=…&gt;</c> and its <c>alias</c>: standard, phonebk/phonebook, trad/traditional, pinyin, stroke,
     /// zhuyin, unihan, dict/dictionary, search, eor, emoji, …), lower-case. Used by <c>LocaleIdentification.Normalize</c>
-    /// (DESIGN-locale-facility L1) to decide whether a POSIX <c>@modifier</c> is a collation type.</summary>
+    /// to decide whether a POSIX <c>@modifier</c> is a collation type.</summary>
     public static bool IsCollationType(string type) => type is not null && s_collationTypes.Value.Contains(type.ToLowerInvariant());
 
     private static HashSet<string> ReadCollationTypes()
@@ -320,7 +320,7 @@ public static class CldrLocaleLoader
             return CldrParser.ParseXml(ms, "cldr:" + entryName);
         }
 
-        /// <summary>The raw bytes of a pack entry (the bcp47 key file, for the drift test).</summary>
+        /// <summary>The raw bytes of a pack entry, or null when the pack has no entry of that name.</summary>
         public byte[]? ReadRaw(string entryName)
         {
             using var zip = new ZipArchive(new MemoryStream(_bytes, writable: false), ZipArchiveMode.Read);
@@ -339,7 +339,7 @@ public static class CldrLocaleLoader
 
 /// <summary>What <see cref="CldrLocaleLoader.ResolveCollation"/> decided for a locale tag.</summary>
 /// <param name="Tag">The parsed tag (base tag, <c>-u-co-</c> type, settings keys).</param>
-/// <param name="Found">The file the collation was taken from, or null when no file of the chain has any collation of the type.</param>
+/// <param name="Found">The file the collation was taken from, or null when the chain has no collation to use (→ the root order).</param>
 /// <param name="Collation">The collation, or null (→ the root order).</param>
 /// <param name="Type">The type in effect.</param>
 /// <param name="Unsupported">What the tag asked for that the engine does not honor (settings keys, a type that fell back).</param>

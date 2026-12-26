@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// configures the unit's EC bind state (its TurnState, directive sites and
 /// PROGRAM-ID) and binds RESUME (§2023:14.9.33) and SET LAST EXCEPTION TO OFF (§2023:14.9.39 F13). State lives on
 /// <see cref="BinderContext.EcState"/> (shared with the Declaratives half) and the bind cursor on
-/// <see cref="BinderContext.BindCursor"/>. The rest of the EC binding is five types beside it:
+/// <see cref="BinderContext.BindCursor"/>. The rest of the EC binding is in types beside it:
 /// <see cref="EcNameSetBinder"/> (the per-statement TurnState fold, over the names <see cref="StatementRaiseDeclarations"/> declares),
 /// <see cref="RaisingBinder"/>
 /// (RAISE and the GOBACK / EXIT RAISING phrase), <see cref="ExceptionPerformBinder"/> (the Format-3 PERFORM) and
@@ -44,13 +44,12 @@ internal sealed class EcBinder(BinderContext ctx)
     public BoundStatement BindResume(Core.ResumeStatementContext r)
     {
         // resume-statement-2002: the pass owns the edition gate.
-        // SR1: RESUME may appear in a declarative OR a WHEN phrase of an exception-checking PERFORM (§2023:14.9.33.3
-        // SR1). In a WHEN phrase it shall specify NEXT STATEMENT (XS-RESUME-OPERAND, COBOL1610): the
+        // SR1: RESUME may appear in a declarative or a WHEN phrase of an exception-checking PERFORM (§2023:14.9.33.3
+        // SR1). In a WHEN phrase it shall specify NEXT STATEMENT (COBOL1610): the
         // ResumeSignal(targetPc) pc-jump path is bound only for a declarative RESUME AT procedure-name.
         // Both positions come from the one bind-position probe: `ctx.Enclosing` answers
         // "am I in a WHEN phrase?" and "which declarative am I in?" for every placement rule, so RESUME's rule
-        // and the EXIT / GOBACK rules that state the same two positions cannot drift apart, which they had,
-        // RESUME being the only one of the family that asked at all.
+        // and the EXIT / GOBACK rules that state the same two positions cannot drift apart.
         var where = ctx.Enclosing;
         // SR2 (not in a GLOBAL-phrase declarative) is asked first, the order
         // PlacementRules.RefusedInGlobalDeclarative gives GOBACK and EXIT. SR2 is a flat prohibition ("shall not be
@@ -70,7 +69,7 @@ internal sealed class EcBinder(BinderContext ctx)
         }
         if (where.Declarative is null)
         {
-            // XS-RESUME-PLACEMENT (§2023:14.9.28.3): a RESUME in imperative-statement-1 or FINALLY of an F3 PERFORM
+            // §2023:14.9.28.3: a RESUME in imperative-statement-1 or FINALLY of a Format 3 PERFORM
             // (neither a declarative nor a WHEN phrase) lands here too, the same "declarative or WHEN only" rule.
             // Only COBOL-2023 has the exception-checking PERFORM, so only its sentence names the WHEN phrase (§2023:14.9.33.3 SR1;
             // §2002:14.8.31.2 SR1 and §2014:14.9.31.2 SR1 say "only in a declarative").
@@ -79,7 +78,7 @@ internal sealed class EcBinder(BinderContext ctx)
         ctx.EcState.Resume = true;
         if (r.NEXT() is not null) return new BoundResume(DispatchResult.ResumeNext);
 
-        // SR3: procedure-name-1 shall be in the NONdeclarative portion.
+        // SR3: procedure-name-1 shall be in the nondeclarative portion.
         var pn = r.procedureName()!;
         // An unresolvable procedure-name is the one operand resolution's verdict, reported at compile time,
         // never a BoundUnsupported claiming WiseOwl COBOL has not implemented RESUME.

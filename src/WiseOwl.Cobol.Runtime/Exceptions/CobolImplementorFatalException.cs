@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// attribute a condition cannot reuse any of them, and <see cref="CobolFatalException"/> with an empty name
 /// would silently defeat the guard's match rather than express the intent.</para>
 ///
-/// <para><b>The case that forced it</b> is §2023:14.9.23.4 GR7c: EC-OO-UNIVERSAL "is set to exist IF CHECKING FOR
-/// IT IS ENABLED IN BOTH the activated method and the activating runtime element". When it is not enabled in
+/// <para><b>The case that needs it</b> is §2023:14.9.23.4 GR7c: EC-OO-UNIVERSAL "is set to exist if checking for
+/// it is enabled in both the activated method and the activating runtime element". When it is not enabled in
 /// both, no exception condition exists, yet a nonconforming universal INVOKE still cannot be allowed to
 /// cross into typed-native code with mismatched descriptors. This type is that stop: loud, greppable, and
 /// unmistakably not a raised condition.</para>

@@ -8,9 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// The type forest of one bound unit (ISO §2023:8.4.6.2.1 GR3): the roots of its WORKING-STORAGE, LOCAL-STORAGE and the rest of the
 /// forest, the element's own index declarations and type declarations in source order, and the inheritance tier of each GLOBAL item a
 /// container offered. It holds no name table: every name of the element (its data-names, condition-names, index-names, type-names,
-/// CAPACITY registers and screen-names) is keyed by <c>SymbolTable</c>, the one store of names
-/// (step 1 of the <c>DataBinder</c>
-/// extract, M6). A value slice of <c>DataBindState</c>: its one writer is the data binder's declaration walk
+/// CAPACITY registers and screen-names) is keyed by <c>SymbolTable</c>, the one store of names.
+/// A value slice of <c>DataBindState</c>: its one writer is the data binder's declaration walk
 /// (<c>BindEntries</c>, the roots and the declarations) and its inheritance of a container's GLOBAL subtree, plus the one late door
 /// <see cref="AddTemporaryRoot"/> that the procedure binders' compiler temporaries use; everyone else reads the
 /// read-only views below.
@@ -52,10 +51,10 @@ public sealed class ForestSlice
 
 
     /// <summary>This source element's own TYPEDEF type declarations, in source order (ISO §2023:13.18.58): each the
-    /// template root <see cref="DataItem"/>. A METHOD's declarations are its own source element's
+    /// template root <see cref="DataItem"/>. A method's declarations are its own source element's
     /// (<see cref="OoMethodDataScope.TypeDeclarations"/>), and <c>DataForests.AllTypeDecls</c> walks both. Their
     /// type-names are the symbol table's (<c>TypeNames.DeclareType</c>, which adds each here).
-    /// The template is built by <c>BindEntries</c> but kept OFF <see cref="Roots"/> and the symbol table's data-names (it
+    /// The template is built by <c>BindEntries</c> but kept off <see cref="Roots"/> and the symbol table's data-names (it
     /// allocates no storage; its subordinate names are not globally referenceable, GR1/GR2). A <c>TYPE IS type-name</c> reference
     /// clones this subtree into the referencing entry in the post-build <c>ExpandTypesPass.Run</c> pass, which runs before
     /// every resolution pass, so each sees the clone.</summary>

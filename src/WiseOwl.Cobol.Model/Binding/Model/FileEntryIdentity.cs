@@ -45,15 +45,14 @@ internal static class FileEntryIdentity
     /// their number), l) sharing mode, m) lock mode. h) RELATIVE KEY and i) FILE STATUS are external-item
     /// references (<see cref="RelativeKeyRef"/>, <see cref="FileStatusRef"/>), which the descriptor carries beside it, because §2023:14.8.4.2 has a rule for their items too. The split-key
     /// <c>SOURCE IS</c> operands of j)/k) ("each data-name-6" / "each data-name-3") enter as the record-key-name
-    /// followed by each operand's own entry in order. Every segment is built from the bound <see cref="FileModel"/> measured c), d), g), j)'s and k)'s descriptions and locations, and k)'s SUPPRESS WHEN missing from it,
-    /// so a mismatch in any of them ran the activated program with no condition.
-    /// <para>The SAME segments decide the rule at compile time for the describers of one compilation group
+    /// followed by each operand's own entry in order. Every segment is built from the bound <see cref="FileModel"/>.
+    /// <para>The same segments decide the rule at compile time for the describers of one compilation group
     /// (<c>ExternalFileConnectorRules</c>, COBOL6847), so the compile-time and the run-time checks
     /// cannot disagree on what "the same specification" is, and a segment added here is checked by both.</para></summary>
     public static IReadOnlyList<FileEntrySegment> Segments(FileModel f)
     {
         // g) "The same specification of COLLATING SEQUENCE clauses": the sequences the file-level clause's alphabet-names reference, and the one each
-        // key-level clause's alphabet-name-3 does (AlphabetDef.SequenceIdentity: the name is each element's own), against the KEY POSITION it names (P = the prime key, A:<name> = the
+        // key-level clause's alphabet-name-3 does (AlphabetDef.SequenceIdentity: the name is each element's own), against the key position it names (P = the prime key, A:<name> = the
         // alternate that key names, never its place among the ALTERNATE RECORD KEY clauses: their order is not part of the specification), so the rule compares what the clause says about the file's keys; sorted, because the clauses'
         // order in the entry is not part of their specification.
         // The operand is matched by the key item the binder resolved it to (a qualified operand).

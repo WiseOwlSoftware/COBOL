@@ -28,7 +28,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // verb binder, its operands, its conditions) carries the statement's source position; a nested statement
         // positions its own and restores this one on exit.
         using var _ = ctx.Edition.At(s);
-        // Object-property references (D-P2) and user-function activations (M2-UDF-1): mark-on-entry /
+        // Object-property references and user-function activations: mark-on-entry /
         // drain-own-suffix, a reference resolved while this statement bound (including in its condition)
         // belongs to this statement's wrap; one resolved inside a nested statement was already drained by
         // that statement's own BindStatement. The UDF wrap is the inner sequence (function activations are
@@ -106,7 +106,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         string? deferred = ctx.Edition.TakeExpansionDeferredSince(deferredMark);
         if (deferred is not null && core is not BoundDeferredToExpansion) core = new BoundDeferredToExpansion(deferred, core);
         // The refusal ledger's check. A refusal node (a BoundRejected, or a refused operand or
-        // condition) says the SOURCE is wrong and that its site reported why. If this statement bound one and
+        // condition) says the source is wrong and that its site reported why. If this statement bound one and
         // drew no error, the site lied, and the node would compile clean and abort the run unit when reached: fail
         // the compile instead. The factories' own backstop only sees "no error ANYWHERE", which an unrelated
         // earlier error satisfies; this is the per-statement answer. Taken, like the two ledgers beside it: a nested
@@ -117,21 +117,14 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // An unbuilt operand is the operand-level BoundUnsupported: announced (below) unless the statement drew an
         // error, and always taken off the ledger here so an enclosing statement does not answer for it again.
         string? unbuiltOperand = ctx.Edition.TakeUnbuiltSince(unbuiltMark);
-        // The deferral announces itself. `BoundUnsupported` was the carrier for three
-        // incompatible jobs (a feature WiseOwl COBOL has not built, an ill-formed operand, and an illegal
-        // placement) and the emitter rendered all three as the same run-time `NotImplemented.Run(...)`. The two
-        // user-error jobs have moved to bind-time diagnostics at their own sites; what is left here is job one,
-        // and it is reported so it can never again be invisible: before this, a program carrying an
-        // unimplemented statement on a path the flow skipped compiled clean, ran to normal completion and said
-        // nothing, at any stage, ever.
-        // This is the invariant, and it is here because here is the only place it cannot be forgotten. Every
-        // statement the grammar accepted funnels through this method, which already positions the diagnostic
-        // cursor, so a NEW `BoundUnsupported` written anywhere in any verb binder inherits the
-        // report by construction, never a per-site habit, which produces an asymmetry
-        // (two of START's five refusals carry a diagnostic and three do not). A warning, not an
-        // error: the gap is the compiler's, so it must not fail a compile the standard gives a meaning to,
-        // §1.4's staged-loud posture is unchanged, it merely stopped being silent.
-        // And only for a statement nothing refused. A site that knows the SOURCE is wrong builds
+        // The deferral announces itself. `BoundUnsupported` means a feature WiseOwl COBOL has not built (the emitter
+        // renders it as a run-time `NotImplemented.Run(...)`); user errors are bind-time diagnostics at their own sites.
+        // It is reported here so that a program carrying an unimplemented statement on a path the flow skips does not
+        // compile clean and say nothing. Every statement the grammar accepted funnels through this method, which already
+        // positions the diagnostic cursor, so a new `BoundUnsupported` written anywhere in any verb binder inherits the
+        // report by construction. A warning, not an error: the gap is the compiler's, so it must not fail a compile the
+        // standard gives a meaning to.
+        // And only for a statement nothing refused. A site that knows the source is wrong builds
         // a BoundRejected, which reported its own error; but an operand the resolver returned null for is the one
         // case a site cannot classify, the null is either reported (an undefined name, a subscript on a
         // non-table item) or a shape the resolver has not built, and the error count since this statement began
@@ -152,10 +145,10 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // THROUGH Rewrap, not around: a multi-operand CLOSE/FREE/INITIALIZE/INITIATE/OPEN/TERMINATE/VALIDATE
         // binds to a BoundImplicitSeries, N separate statements per the seven identically-worded general rules
         // (ISO §2023:14.9.20.4 GR3 and siblings), and EcWrap distributes the checked wrapper over its members to give
-        // each one the statement site a RESUME … NEXT STATEMENT resumes AFTER. A desugar wrap that enclosed the
+        // each one the statement site a RESUME … NEXT STATEMENT resumes after. A desugar wrap that enclosed the
         // series in a BoundSequence would hide it from EcWrap and silently restore the lost-resume defect for every
         // such statement carrying a function-identifier or an object-property reference; Rewrap therefore lands
-        // the hoist on the FIRST implicit statement and leaves the series outermost. An operand of an implicit statement
+        // the hoist on the first implicit statement and leaves the series outermost. An operand of an implicit statement
         // of its own (an identifier-1 of INITIALIZE, FREE or VALIDATE) is not among what is left here: ImplicitStatement
         // gave that implicit statement its steps. A non-series statement goes through untouched.
         core = BoundImplicitSeries.Rewrap(core, n => WithOperandSteps(n, marks, identificationMark));
@@ -352,7 +345,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         _ when s.entryStatement() is not null => BoundRejected.Report(ctx.Edition,
         DiagnosticArms.StatementFormatShape.Iec1989DefinesNoEntryStatement),
         // ENTER language-name [routine-name] (X3.23-1985 Nucleus, deleted by ISO 2002, 0902-gated >=2002 by the
-        // version-conformance pass's parse arm, VCR Table 7 row 7.16): not provided at 85, refused by name.
+        // version-conformance pass's parse arm): not provided at 85, refused by name.
         _ when s.enterStatement() is { } enter => BindEnter(enter),
         // USE (ISO §2023:14.9.49.3 SR1). The one legal position, the first sentence of a declarative
         // section, is consumed by ProcedureTableBuilder.DeclCollectSection and never reaches this binder, so a USE
@@ -422,7 +415,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
     private BoundStatement BindIntroducedAt(string construct, Func<BoundStatement> bind) =>
         GateRefuses(construct) ? new BoundNop() : bind();
 
-    /// <summary>The statement binder reads a construct's edition gate, it never asks one (D7, <c>VersionConformancePass</c> is the one edition gate):
+    /// <summary>The statement binder reads a construct's edition gate, it never asks one (<c>VersionConformancePass</c> is the one edition gate):
     /// whether the gate of <paramref name="construct"/> reports an ERROR at this compilation,
     /// read from the one verdict <see cref="ConstructRegistry.Check"/> reports (<see cref="ConstructRegistry.GateErrorCodeAt"/>), so the binder's
     /// quiet branch and the pass's report cannot disagree. Where it does, that report is the whole answer and the binder adds no diagnostic of its

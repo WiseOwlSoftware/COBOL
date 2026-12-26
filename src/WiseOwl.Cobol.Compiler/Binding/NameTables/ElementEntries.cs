@@ -41,7 +41,7 @@ internal sealed class ElementEntries(EntryStore group, SymbolTable element)
     internal (T? Symbol, SymbolId Id) Entered<T>(T? symbol) where T : class => symbol is null ? default : (symbol, group.IdOf(symbol));
 
     /// <summary>The entry an identification's occurrence joins: its own, or a candidate set's when the set has exactly one member
-    /// (a set of several, or of none, identifies nothing and records no occurrence: DESIGN-listing.md section 6.7.1).</summary>
+    /// (a set of several, or of none, identifies nothing and records no occurrence).</summary>
     internal static SymbolId OneEntry(object symbol, SymbolId id) =>
         id.IsSet ? id : symbol is ICandidateEntries { Ids: [var only] } ? only : default;
 

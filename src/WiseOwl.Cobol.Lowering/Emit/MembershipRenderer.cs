@@ -24,7 +24,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     /// the tested operand's own character-position count (ISO §2023:8.3.3.6.4 GR2) rather than a value of its own.</summary>
     internal readonly record struct MembershipOperand(EmitExpr Value, bool IsFigSeed);
 
-    /// <summary>The one rendering of an ALPHANUMERIC / NATIONAL / BOOLEAN THROUGH-RANGE TEST: the EVALUATE
+    /// <summary>The one rendering of an alphanumeric, national or boolean through-range test: the EVALUATE
     /// WHEN range (<c>ConditionRenderer.Visit(BoundRangeMembership)</c>) and the level-88 VALUE … THRU range
     /// (<see cref="StringMembershipTest"/>) are the same §2023:14.7.8 test, and §2023:8.8.4.5.3 GR2 compares a
     /// condition-name value by the relation-condition rules, so the two may not size a figurative end, or raise
@@ -72,10 +72,10 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // the variable is read as a comparison operand exactly as a relation condition reads it, an alphanumeric
         // GROUP is treated as an elementary alphanumeric data item (§2023:8.8.4.1), i.e. its character image, not the raw
         // struct.
-        // A NUMERIC VALUE set is a set of relations, built by the one numeric comparison: the variable is a
+        // A numeric VALUE set is a set of relations, built by the one numeric comparison: the variable is a
         // BoundFieldOperand, so it takes the one numeric read path (NumericRenderer.FieldNum, a whole-group-aliased / Tier-B-view
-        // leaf is string-STORED (StoreAsImage) and must decode via ParseDisplay, never compare its raw image to an unscaled long,
-        // diagnosis B3) and the test never reads the field raw. An unsigned 16-byte COMP-5 variable (UInt128) beside a wide VALUE
+        // leaf is string-stored (StoreAsImage) and must decode via ParseDisplay, never compare its raw image to an unscaled long)
+        // and the test never reads the field raw. An unsigned 16-byte COMP-5 variable (UInt128) beside a wide VALUE
         // (Int128) takes the same CompareU arm `IF U = literal` takes, and the float, SDIDI and scaled arms apply with no second
         // copy of them here.
         EmitExpr? read = isString ? new OperandCharacters(num).AsString(subject) : null;
@@ -118,7 +118,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
                 parent, cat, low, high, checkRangeInvalid, collation)
             : NumericMembershipTest(subject, low, high);
 
-    /// <summary>One STRING (alphanumeric, national, boolean) VALUE-set membership test: equality for a singleton, an inclusive bound test for a THRU range.
+    /// <summary>One string (alphanumeric, national, boolean) VALUE-set membership test: equality for a singleton, an inclusive bound test for a THRU range.
     /// When <paramref name="checkRangeInvalid"/> and the range is alphanumeric/national (§2023:14.7.8 GR2), the range
     /// test routes through <c>CobolString.ThruMember</c> which sets the nonfatal EC-RANGE-INVALID for an inverted
     /// range (lo collating after hi) and treats it as empty.</summary>
@@ -129,7 +129,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // A level-88 VALUE compares against the conditional variable, so a figurative ALL "literal" is repeated to
         // the variable's width (ISO §2023:8.3.3.6.4 GR2); a plain literal is decoded as-is. A BOOLEAN conditional
         // variable compares by value with boolean-zero extension and never the alphanumeric PCS (§2023:8.8.4.2.8);
-        // a NATIONAL one orders under the NATIONAL sequence (§2023:8.8.4.2.9, the D-N3 ordinal identity, or
+        // a NATIONAL one orders under the NATIONAL sequence (§2023:8.8.4.2.9, the ordinal identity, or
         // __COLLATE_NAT under a non-native ALPHABET … FOR NATIONAL; never the alphanumeric PCS weights).
         // §2023:8.8.4.5.3 GR2, "The rules for comparing a conditional variable with a condition-name value are
         // the same as those specified for relation conditions", so the collating sequence comes from the one
@@ -137,28 +137,28 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // category (§2023:13.18.63.3 SR2 numeric ⇒ numeric literals, SR4 alphabetic/alphanumeric/alphanumeric-
         // edited ⇒ alphanumeric, SR5 national/national-edited ⇒ national, SR10 boolean ⇒ boolean), so the
         // pair is the variable's category twice (this is a case where one category legitimately answers
-        // for both, and it is stated rather than assumed.
-        // `cat` arrives from Condition88's one classification) it is not re-derived here, and in
-        // particular never from the parent's raw PICTURE, which is null for every group: that read handed a
-        // GROUP-USAGE NATIONAL 88 the ALPHANUMERIC weight table while its operand was already
-        // national, and lost a bit group's boolean-zero pad.
+        // for both, and it is stated rather than assumed).
+        // `cat` arrives from Condition88's one classification: it is not re-derived here, and in
+        // particular never from the parent's raw PICTURE, which is null for every group. That read would hand a
+        // GROUP-USAGE NATIONAL 88 the alphanumeric weight table while its operand is
+        // national, and lose a bit group's boolean-zero pad.
         Weights collate = cond.WeightsFor(cat, cat);
         // The `IN alphabet-name-1` phrase governs the ranges only, and the split is the clause boundary,
         // not a convenience: §2023:14.7.8 is the THROUGH phrase's specification and its GR2 names "the collating
         // sequence used for RANGE evaluation", while a singleton value is compared by §2023:8.8.4.5.3 GR2's plain
         // relation-condition rules, whose sequence is §2023:8.8.4.2.7's PROGRAM COLLATING SEQUENCE. Handing the
-        // alphabet to the equality tests as well would have made `88 X VALUE "A", "M" THRU "Z" IN AL` weigh
+        // alphabet to the equality tests as well would make `88 X VALUE "A", "M" THRU "Z" IN AL` weigh
         // its singleton on a sequence no rule puts there.
         Weights rangeCollate = RangeWeights(collation, cat, cat);
-        // A figurative VALUE IS A SEED, sized by the runtime against the operand as READ, exactly as the
+        // A figurative VALUE is a seed, sized by the runtime against the operand as READ, exactly as the
         // relation condition sizes it. §2023:8.8.4.5.3 GR2 makes this comparison the relation
         // condition's, and §2023:8.3.3.6.4 GR2 repeats a figurative to "the number of character positions in the
         // associated data item": the conditional variable as it is compared, i.e. at its CURRENT extent
         // (§2023:13.18.38.4 GR8a), an occurs-depending group item referenced as an operand uses "only that part
         // of the table area that is specified by the value of the data item referenced by data-name-1"). A
-        // compile-time fold to the variable's declared width sized `88 GV-ALLX VALUE ALL "X"` on a group
+        // compile-time fold to the variable's declared width would size `88 GV-ALLX VALUE ALL "X"` on a group
         // holding an OCCURS DEPENDING ON table to the maximum extent while `read` is the current one, so the
-        // 88 answered FALSE where `IF GV = ALL "X"` answered TRUE. The seed and the sizing are now the ones
+        // 88 would answer false where `IF GV = ALL "X"` answers true. The seed and the sizing are the ones
         // the relation (ConditionRenderer.FigurativeRelational) and the EVALUATE range (ConditionRenderer.Visit(BoundRangeMembership)) use.
         var lo = StringMembershipOperand(low, parent, cat);
         if (high is null)
@@ -169,8 +169,8 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // otherwise emergent from the inclusive test). Boolean/other categories keep the inline form.
         // The class that governs the comparison, not the raw category: the same pair rule the collate
         // argument above asks (§2023:8.8.4.5.3 GR2; the pair is the variable's category twice, as stated there).
-        // ForComparison(null, null) is the ALPHANUMERIC branch (an ordinary group item, ISO §2023:8.8.4.2.1), so
-        // an alphanumeric GROUP's 88 range now reaches §2023:14.7.8 GR2's exception exactly as its elementary
+        // ForComparison(null, null) is the alphanumeric branch (an ordinary group item, ISO §2023:8.8.4.2.1), so
+        // an alphanumeric group's 88 range reaches §2023:14.7.8 GR2's exception exactly as its elementary
         // twin does. A boolean range keeps the inline form (§2023:14.7.8 GR1 sets no
         // exception; a boolean subject may not carry THROUGH at all, §2023:13.18.63.3 SR29), and a numeric range is the relation pair
         // NumericMembershipTest builds, never reaching this method.
@@ -222,9 +222,8 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // The one §2023:8.3.3.6.2 operand classifier. §2023:14.9.39.4 GR6 stores this same operand
         // "according to the rules for the VALUE clause" and §2023:8.8.4.5.3 GR3 makes the test true exactly when the
         // stored value equals it, so the TEST is required to read the text the way the store and the VALUE
-        // initializer do. This site's private strip fired only before a SPACE, and the parse tree glues the two
-        // words, so `88 B-ALLSP VALUE ALL SPACES` arrived as "ALLSPACES", never stripped, and was compared as
-        // the ten characters A-L-L-S-P-A-C-E-S against an item this compiler had correctly filled with spaces.
+        // initializer do. The parse tree glues the two words of a figurative ALL, so `88 B-ALLSP VALUE ALL SPACES`
+        // arrives as "ALLSPACES", which the classifier reads as the figurative and not as literal characters.
         // The fill is category-aware here as it is at the store (§2023:8.3.3.6.4 GR6/GR7, a national or boolean
         // anchor reads its own sequence, never the alphanumeric PCS); `cat` is Condition88's one
         // classification of the variable, so a bit / national GROUP's as-if category (§2023:13.18.29.4 GR1b/GR2b)

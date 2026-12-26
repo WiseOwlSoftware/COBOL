@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 /// diagnostic refuses or warns about. This is the datum that decides which clause licenses the posture, which free text inside <see cref="DiagnosticDescriptor.Title"/> and
 /// <see cref="DiagnosticDescriptor.IsoSection"/> cannot: there a §2023:4.2.6 written at an Annex A.4 site is a real citation
 /// quoting real text that answers a different question, so <c>audit_code_citations.py --check</c> passes and the
-/// wrong clause propagates into the next comment, golden and DEVLOG paragraph that inherits it.
+/// wrong clause propagates into every comment and expected output that copies it.
 ///
 /// <para>The two clauses are not INTERCHANGEABLE, and the difference is normative rather than editorial.
 /// ISO §2023:4.2.6 (Annex A.3, <i>processor-dependent</i> language elements) carries two sentences nothing else in the
@@ -37,12 +37,10 @@ public enum DeclinedAnnex
 }
 
 /// <summary>
-/// A first-class descriptor for one diagnostic (fixes P8: the compiler emitted codes
-/// as bare string literals, with the <c>COBOL0899</c> catch-all spread across ~44 sites and codes reused
-/// across unrelated rules, so nothing was documentable, suppressible, or drift-bound). A descriptor gives each
-/// diagnostic a stable identity (<see cref="Id"/>) independent of its emitted <see cref="Code"/> number, a
-/// documented ISO citation and severity, and a <see cref="SuppressKey"/> family: the raw material for
-/// <c>docs/DIAGNOSTICS.md</c>, <c>--suppress</c>, and the drift test.
+/// A first-class descriptor for one diagnostic. It gives each diagnostic a stable identity (<see cref="Id"/>)
+/// independent of its emitted <see cref="Code"/> number, a documented ISO citation and severity, and a
+/// <see cref="SuppressKey"/> family: the raw material for documentation, <c>--suppress</c>, and the drift tests.
+/// Several unrelated rules may share a code, so the id is what tells them apart.
 /// </summary>
 /// <param name="Code">The emitted <c>COBOLnnnn</c> code. NOT unique across descriptors: several descriptors
 /// deliberately share a code (the <c>COBOL0899</c> recognized-not-implemented family; the reused
@@ -51,8 +49,8 @@ public enum DeclinedAnnex
 /// by <c>--suppress</c>, the version matrix, and snapshot review.</param>
 /// <param name="Severity">The one <see cref="DiagnosticSeverity"/> every stage's diagnostic record carries;
 /// every catalogued diagnostic is <see cref="DiagnosticSeverity.Error"/> or <see cref="DiagnosticSeverity.Warning"/>.</param>
-/// <param name="Title">A short human summary of what the diagnostic reports, the <c>docs/DIAGNOSTICS.md</c> row
-/// text and the eventual <c>--explain</c> text. Not the runtime message: that is an arm of the diagnostic (<see cref="DiagnosticArm"/>),
+/// <param name="Title">A short human summary of what the diagnostic reports, for documentation and
+/// <c>--explain</c>-style text. Not the runtime message: that is an arm of the diagnostic (<see cref="DiagnosticArm"/>),
 /// except for a decline, whose title is its message (<c>EditionContext.Declined</c>).</param>
 /// <param name="IsoSection">The rules this diagnostic enforces, by the ISO/IEC 1989:2023 citation: those its arms cite, and after them what its
 /// row cites beside the arms. The generator derives it (<c>scripts/gen_diagnostics.py</c>, <c>iso_section</c>).</param>
@@ -75,8 +73,8 @@ public enum DeclinedAnnex
 /// a later edition's. <see langword="null"/> when <see cref="Title"/> serves every edition.
 /// <c>EditionInfo.Cite</c> chooses between them, the one choice of a citation by edition.</param>
 /// <param name="Title2002">For a diagnostic whose <see cref="Title"/> IS its message, the message at <c>--std 2002</c> where that
-/// edition's ground differs from 2023's in more than its numbers (a facility 2023 makes optional that 2002 requires or lists as processor-dependent: P2.3a(d), the
-/// edition's own rule in its own words). <see langword="null"/> when <see cref="Title"/> serves COBOL-2002, its 2023 citations
+/// edition's ground differs from 2023's in more than its numbers (a facility 2023 makes optional that 2002 requires or lists as processor-dependent, so the message states
+/// that edition's own rule in its own words). <see langword="null"/> when <see cref="Title"/> serves COBOL-2002, its 2023 citations
 /// read there through <c>EditionInfo.CitingInForce</c>.</param>
 /// <param name="Title2014">The same, at <c>--std 2014</c>.</param>
 /// <param name="Rule1985">The 1985 rule this diagnostic enforces at <c>--std 85</c>, in the edition form (<c>§1985:VI.5.3.4 GR1</c>),

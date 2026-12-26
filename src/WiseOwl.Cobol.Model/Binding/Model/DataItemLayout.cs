@@ -15,14 +15,14 @@ public static class DataItemLayout
         /// layout counts it in, the one reader every layout asks (the cell group window, an element shape, a declared
         /// group's contiguous layout): a dynamic-capacity table's maximum capacity in occurrences
         /// (<see cref="OccursSpec.MaxCapacity"/>, §2023:8.5.1.9.1 GR2), a dynamic-length item's maximum size in characters
-        /// (<see cref="DataItem.DynMaxSize"/>, §2023:8.5.1.10.1). Two copies of this choice, one per layout, are how the table arm came
-        /// to read the OCCURS maximum a dynamic table does not have.</summary>
+        /// (<see cref="DataItem.DynMaxSize"/>, §2023:8.5.1.10.1). A dynamic table has no OCCURS maximum, so its arm reads
+        /// the maximum capacity.</summary>
         public int VariableComponentMax => item.OccursSpec is { IsDynamic: true } dynamic ? dynamic.MaxCapacity : item.DynMaxSize;
 
         /// <summary>The image unit of an item's DATA: how many image characters one of its character
         /// positions occupies in the image of the group that holds it - a variable-length group's current-extent image (what
         /// DISPLAY shows and LENGTH counts), its carrier components, a record image and a cell's component slots. One for an
-        /// alphanumeric item (and group), <see cref="PicInfo.BytesPerPosition"/> (two, UTF-16BE, D-N1) for a national item and
+        /// alphanumeric item (and group), <see cref="PicInfo.BytesPerPosition"/> (two, UTF-16BE) for a national item and
         /// two for a GROUP-USAGE NATIONAL group: the image of a group is its storage, so a national member contributes the
         /// bytes it occupies whether it is fixed or dynamic-length (docs/conformance A.1 items 57 and 63). The one reader of the
         /// unit: the group composer, the contiguous layout of a declared and of a cell-backed group, the dynamic-length
@@ -50,8 +50,8 @@ public static class DataItemLayout
         /// written once, in <see cref="RecordLayout.ImageWidth"/>; this member is that answer.</para></summary>
         public int ImageWidth => RecordLayout.ImageWidth(item);
 
-        /// <summary><b>ISO §2023:8.5.4's stem, AS A STRUCTURE</b>: "A zero-length item is a data item or a literal
-        /// whose minimum length is zero and whose length at runtime is zero." This is the FIRST half, the only half
+        /// <summary><b>ISO §2023:8.5.4's stem, as a structure</b>: "A zero-length item is a data item or a literal
+        /// whose minimum length is zero and whose length at runtime is zero." This is the first half, the only half
         /// a description can answer; the second is a run-time test the emitter writes.
         /// <para>The clause then enumerates nine shapes, four of which are groups: item 1 "a group data item
         /// containing only an occurs-depending table in which the number of occurrences is zero", item 2 "a group
@@ -85,15 +85,15 @@ public static class DataItemLayout
             : RecordLayout.Occurrences(item);
 
         /// <summary>True when this subtree contains a <c>USAGE BIT</c> leaf: the gate that sends a group's width
-        /// through the §2023:8.5.1.6.3 bit walk instead of the plain character sum. It is the
-        /// proof that the change is inert for bit-free programs, not an optimization.</summary>
+        /// through the §2023:8.5.1.6.3 bit walk instead of the plain character sum, so that
+        /// a group with no bit item keeps the plain sum.</summary>
         public bool HasBitDescendant =>
             item.IsElementary ? BitLayout.IsBitLeaf(item) : item.Children.Any(c => c.HasBitDescendant);
 
         /// <summary>The character-image width of an elementary item (digit count + a separate-sign position when present
         /// for a signed numeric; otherwise the PICTURE's character length). A pure DECLARED-shape fact (reads only
-        /// <see cref="DataItem.Pic"/>): internal so <see cref="Model.RecordLayout"/>'s leaf arm is PHASE-FREE (callable at bind time, before <see cref="DataItem.Storage"/> exists; the Storage width was built FROM this value and
-        /// identity #3 proved them equal corpus-wide).
+        /// <see cref="DataItem.Pic"/>): internal so <see cref="Model.RecordLayout"/>'s leaf arm can call it at any
+        /// phase, including at bind time, before <see cref="DataItem.Storage"/> exists.
         /// </summary>
         internal int ElementaryImageWidth
         {
@@ -107,17 +107,14 @@ public static class DataItemLayout
                 // A USAGE BIT leaf occupies ceil(n/8) character positions, not n. §2023:13.18.60.4 GR5 makes
                 // its representation bits; §2023:8.1.2 leaves bits-per-character to the implementor and WiseOwl COBOL pins 8.
                 // This is its OCCUPANCY, deliberately not what FUNCTION LENGTH returns for it: §2023:15.50.4 RV1 gives an
-                // elementary bit item its length in BOOLEAN positions (n). The two coincided while USAGE BIT was
-                // stored char-per-bit, which is precisely how the defect stayed invisible: they are read from
-                // different members now (IntrinsicBinder's r1 arm reads Pic.Length).
+                // elementary bit item its length in boolean positions (n), so FUNCTION LENGTH does not use this width.
                 if (pic is { Category: PicCategory.Boolean, Usage: Usage.Bit })
                     return BitLayout.Characters(pic.Length);
                 if (pic.Category is PicCategory.Numeric)
-                    // One width (V59). An item with a byte form of its own occupies those bytes in the image
-                    // (BINARY 1-2-4-8-16, PACKED its BCD nibbles) never a byte per decimal digit. Before this, a
-                    // PIC 9(4) COMP claimed 4 image positions while FUNCTION BYTE-LENGTH reported 2, and §2023:15.14.4
-                    // GR1 (bytes) and §2023:15.50.4 RV3 (alphanumeric character positions) cannot disagree in a
-                    // single-byte-character model. The zoned form's digit run is its byte form, so it stays digits
+                    // An item with a byte form of its own occupies those bytes in the image (BINARY 1-2-4-8-16,
+                    // PACKED its BCD nibbles), never a byte per decimal digit, so that §2023:15.14.4 GR1 (bytes) and
+                    // §2023:15.50.4 RV3 (alphanumeric character positions) agree in a single-byte-character model:
+                    // a PIC 9(4) COMP is 2 in both. The zoned form's digit run is its byte form, so it stays digits
                     // plus a SIGN SEPARATE position (§2023:13.18.52; a binary item never carries a separate sign).
                     return pic.ByteForm is NumericByteForm.Binary or NumericByteForm.Packed
                             or NumericByteForm.PackedNoSign or NumericByteForm.Ieee32 or NumericByteForm.Ieee64
@@ -129,8 +126,8 @@ public static class DataItemLayout
 
         /// <summary>The number of CHARACTER positions this item's DISPLAY-STATEMENT / device text occupies: digits
         /// plus a SIGN SEPARATE position for a numeric item, else the PICTURE length. Distinct from
-        /// <see cref="extension(DataItem).ImageWidth"/> for exactly the items V59 separated: a <c>PIC 9(4) COMP</c> occupies two bytes in
-        /// a record and prints four digits, because §2023:14.9.13 DISPLAY transfers the operand's VALUE (a numeric operand
+        /// <see cref="extension(DataItem).ImageWidth"/> for exactly the items whose byte form is not one byte per digit: a
+        /// <c>PIC 9(4) COMP</c> occupies two bytes in a record and prints four digits, because §2023:14.9.13 DISPLAY transfers the operand's VALUE (a numeric operand
         /// is treated as though moved to an alphanumeric item, §2023:14.9.25.4 GR6) while §2023:15.50.4 RV3 counts the
         /// character positions it occupies. Read by the text-facing surfaces only: ACCEPT's device window, DISPLAY's
         /// fit, and the Report Writer's print columns (§2023:13.18.14.4 GR9); every storage/record surface uses
@@ -142,17 +139,16 @@ public static class DataItemLayout
                                 // alphanumeric group class and category alphanumeric and a usage of display, so its
                                 // character positions are its leaves' stored representations
 
-        /// <summary>The item's size in BYTES: the FUNCTION BYTE-LENGTH (§2023:15.14) authority (the D7 byte-vs-position
-        /// distinction). A group sums each non-redefining child's byte contribution × its own fixed-OCCURS count
+        /// <summary>The item's size in BYTES: the FUNCTION BYTE-LENGTH (§2023:15.14) authority (bytes are counted apart
+        /// from character positions). A group sums each non-redefining child's byte contribution × its own fixed-OCCURS count
         /// (mirroring <see cref="extension(DataItem).ImageWidth"/>; a redefining child overlays its target and adds no storage,
         /// §2023:13.18.44). Per-usage byte widths are implementor-defined (§2023:13.18.60.4 GR4/6/7/8/11/12; §2023:8.1.2 even makes
         /// bits-per-byte implementor-specified), these are WiseOwl COBOL's pinned, documented widths
-        /// (INTRINSICS_DESIGN §BYTE-LENGTH): DISPLAY = 1 byte per character position; a boolean item of
+        /// (<c>docs/conformance</c>): DISPLAY = 1 byte per character position; a boolean item of
         /// usage DISPLAY (implied by §2023:13.18.60.3 SR13(b) when no USAGE clause is written) = 1 byte per boolean
-        /// position, per §2023:13.18.60.4 GR7's "alphanumeric coded character set"; a boolean item of **USAGE BIT** =
+        /// position, per §2023:13.18.60.4 GR7's "alphanumeric coded character set"; a boolean item of usage BIT =
         /// <c>ceil(n / 8)</c>, because §2023:13.18.60.4 GR5 says bits shall be used and §2023:8.1.2 leaves bits-per-character to
-        /// the implementor (WiseOwl COBOL pins 8), design D19; NATIONAL = 2 bytes per position (UTF-16,
-        /// D-N1/D-N3); BINARY/COMP-5/PACKED/BINARY-CHAR..double =
+        /// the implementor (WiseOwl COBOL pins 8); NATIONAL = 2 bytes per position (UTF-16); BINARY/COMP-5/PACKED/BINARY-CHAR..double =
         /// their <see cref="Model.PicInfo.StorageWidth"/>; COMP-1/FLOAT-SHORT = 4, COMP-2/FLOAT-LONG/-extended = 8
         /// (the .NET Single/Double carriers); INDEX / POINTER / PROGRAM-POINTER / FUNCTION-POINTER / OBJECT REFERENCE
         /// = 8 (the 64-bit managed carrier). WiseOwl COBOL has no SYNCHRONIZED physical padding, so a group carries no
@@ -172,7 +168,7 @@ public static class DataItemLayout
                 return pic.Usage switch
                 {
                     // One width authority: PicInfo.StorageWidth carries every pinned representation's width,
-                    // radix-2/BCD (V59) and the IEEE interchange forms alike.
+                    // radix-2/BCD and the IEEE interchange forms alike.
                     Usage.Binary or Usage.Computational or Usage.Comp5 or Usage.Packed or Usage.BinaryChar or Usage.BinaryShort
                         or Usage.BinaryLong or Usage.BinaryDouble
                         or Usage.Float or Usage.FloatShort or Usage.FloatBinary32
@@ -185,7 +181,7 @@ public static class DataItemLayout
                     Usage.FloatDecimal16 => 8,                            // decimal64 = 8 bytes
                     Usage.Pointer or Usage.ProgramPointer or Usage.FunctionPointer
                         or Usage.ObjectReference or Usage.MessageTag => PointerByteWidth,   // DOC-A.1-212: the slot rule, 8
-                    Usage.National => RecordLayout.ItemSize(RecordLayout.Product(pic.BytesPerPosition, item.ElementaryImageWidth)),   // UTF-16, D-N1/D-N3: the one unit reader
+                    Usage.National => RecordLayout.ItemSize(RecordLayout.Product(pic.BytesPerPosition, item.ElementaryImageWidth)),   // UTF-16: the one unit reader
                     _ => item.ElementaryImageWidth,                       // DISPLAY / BIT: 1 byte per character/boolean position
                 };
             }

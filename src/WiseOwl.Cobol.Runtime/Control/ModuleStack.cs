@@ -10,20 +10,20 @@ namespace WiseOwl.Cobol.Runtime;
 /// cross-assembly CALL / user-function reference / nested-program CALL) and pops it on return, so the top of
 /// stack is always the currently running runtime element. Each frame carries the element's own name, the
 /// outermost program-id of its compilation unit (§2023:15.65.4 RV7 CURRENT), and whether it is a nested (contained)
-/// program (r8 NESTED). One instance per run unit on <see cref="RunUnit"/> (was the runtime's one
-/// <c>[ThreadStatic]</c>, the ambient run unit's AsyncLocal now carries the activation scope uniformly).
+/// program (r8 NESTED). One instance per run unit on <see cref="RunUnit"/>. (The r numbers in this file are the
+/// returned-value rules of §2023:15.65.4.)
 ///
 /// Each frame also records whether its element is RECURSIVE (§2023:8.6.6), so <see cref="AnyRecursive"/> answers COMMIT's
 /// and ROLLBACK's "under the control of a recursive runtime element" for a RECURSIVE program, a function and a method
 /// alike.
 ///
 /// OO method (INVOKE) activation does not funnel through CallProgram (methods are not registry nodes), so the
-/// push is emitted inside the method body (<c>OoEmitter.EmitMethod</c>, in a try/finally) rather than at any
+/// push is emitted inside the method body (<c>MethodEmitter</c>, in a try/finally) rather than at any
 /// call site: a method is reached by a typed direct call, by the universal <c>__CobolInvoke</c> switch, and by
 /// an inline invocation, and a per-site push would be three arms of one dispatch.
 ///
-/// Omitting the METHOD IS NOT "conformant": §2023:15.65.4 RV3/r4 do not make the returned form for method-id
-/// elements implementor-defined: neither r3 nor r4 governs. r3 is about a
+/// Leaving a method off the stack would not conform: neither r3 nor r4 (§2023:15.65.4 RV3/r4) leaves to the
+/// implementor what is returned for a method. r3 is about a
 /// runtime element that is not a COBOL runtime element; a COBOL method is one. r4 is about the form of the name
 /// and explicitly lists "method-id" among the forms an implementor may return, which presumes the element is on
 /// the stack. Meanwhile r5 names "an INVOKE statement" as an activation mechanism outright. Omitting the method
@@ -87,7 +87,7 @@ public sealed class ModuleStack : IActivationIdentity
     /// kind of recursive element, because every activation mechanism pushes its frame here.</summary>
     public bool AnyRecursive => _recursiveFrames > 0;
 
-    // ── Activation identity (Arm B) ─────────────────────────────────────────────────────────────
+    // ── Activation identity ─────────────────────────────────────────────────────────────────────
     // This stack is the run unit's one record of which activation is running: every activation mechanism
     // §2023:15.65.4 RV5 names pushes a frame here (ProgramTable.CallProgram / RunMain for a CALL, a function reference
     // and the main program; the method body itself for an INVOKE and an inline invocation). So it is also the
@@ -158,7 +158,7 @@ public sealed class ModuleStack : IActivationIdentity
                 return s.Count >= 2 ? s[^2].Name : " ";      // the element that activated the current one
             case ModuleNameKeyword.Nested:   // NESTED: the most recently nested currently-running program (r8)
                 for (int i = s.Count - 1; i >= 0; i--) if (s[i].IsNested) return s[i].Name;
-                return top.Name;                             // arg-rule-1-violating build: implementor-defined (r3/r4)
+                return top.Name;                             // no nested frame (argument rule 1 violated): implementor-defined (r3/r4)
             case ModuleNameKeyword.Stack:   // STACK (r9): built exactly as r9 defines it, in terms of the other keywords.
             {
                 // r9: "The first entry is the name of the runtime element that would be returned if the CURRENT
@@ -172,14 +172,14 @@ public sealed class ModuleStack : IActivationIdentity
                 // ACTIVATING chain (r5, the element name of the frame below); the last chain entry is s[0].Name,
                 // which IS TOP-LEVEL (r10) and therefore lands penultimate as r9 requires.
                 //
-                // No collapse of consecutive SAME-COMPILATION-UNIT frames: it would lose real depth. A collapse
-                // avoids a "MAIN;MAIN" duplicate for a nested program, but it also swallows every RECURSIVE activation:
+                // No collapse of consecutive same-compilation-unit frames: it would lose real depth. A collapse
+                // would avoid a "MAIN;MAIN" duplicate for a nested program, but it would also swallow every recursive activation:
                 // three nested CALLs of one RECURSIVE program would report `R;MAIN; `, one entry, while ACTIVATING in
                 // the same frame correctly answers `R`. STACK and ACTIVATING would contradict each other on plain
                 // COBOL with no OO involved, and a stack list that silently drops recursion is worse than a
                 // cosmetic repeat: the repeat is visible, the missing frames are not.
                 //
-                // ⚖ The cost, documented (docs/conformance DOC-A.1-135): a contained program now yields
+                // The cost, documented (docs/conformance DOC-A.1-135): a contained program now yields
                 // `MAIN;MAIN; `, CURRENT is outermost-granularity (r7) while ACTIVATING is element-granularity
                 // (r5), so for a nested program the first two entries coincide. That is r9's own composition, not
                 // a defect; §2023:15.65.1's looser "a list of all the module names" reading was the alternative and it

@@ -3,10 +3,10 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>Which §2023:8.8.4.2 comparison a relation's operand pair selects, decided once, from both operands, for
-/// every relation surface (IF, EVALUATE pairings and ranges, PERFORM UNTIL, SEARCH WHEN, abbreviated relations),
-/// the question answered nowhere else: emitting every group pair as a
-/// whole-group character image comparison would apply the rule of exactly one of the three shapes below to all of them.</summary>
+/// <summary>Which §2023:8.8.4.2 comparison a relation's operand pair selects. <see cref="RelationPair"/> decides it once, from both
+/// operands, for every relation surface (IF, EVALUATE pairings and ranges, PERFORM UNTIL, SEARCH WHEN, abbreviated relations), and
+/// nothing else answers the question. A whole-group character image comparison is right for only one of the three shapes below, so it
+/// cannot serve every group pair.</summary>
 internal enum RelationPairShape
 {
     /// <summary>Each operand compares as one item (an elementary item under its own class rules, a fixed-length

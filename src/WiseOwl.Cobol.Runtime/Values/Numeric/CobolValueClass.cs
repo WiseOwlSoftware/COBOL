@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The ISO/IEC 1989:2023 §2023:8.8.4.4.4 GR3 class questions asked of a computed numeric operand, a LINAGE-COUNTER,
 /// LINE-COUNTER or PAGE-COUNTER register, or a numeric / integer function-identifier (§2023:8.5.2.12 items 3-7): a
-/// category-numeric data item that has no storage of its own, only a VALUE. The operand arrives
+/// category-numeric data item that has no storage of its own, only a value. The operand arrives
 /// lifted into the one decimal form every non-float carrier lifts to exactly (<see cref="CobolDec.From"/>); a
 /// binary64 function result is asked on its raw bits by <see cref="CobolFloatClass"/> instead, the float twin of
 /// this class.
@@ -19,7 +19,7 @@ public static class CobolValueClass
     /// <summary>GR3 n) 1. c., NUMERIC over a computed numeric operand: "the content … consists entirely of a valid
     /// representation for the usage". A computed operand's content is a value its carrier holds (there is no
     /// stored image that could hold anything else, and no PICTURE clause whose range it could exceed) so the
-    /// answer is TRUE once the operand has been evaluated; the argument is taken so it is.</summary>
+    /// answer is true once the operand has been evaluated; the argument is taken so it is.</summary>
     [GeneratedCodeCallable]
     public static bool IsNumeric(CobolDec value) => true;
 

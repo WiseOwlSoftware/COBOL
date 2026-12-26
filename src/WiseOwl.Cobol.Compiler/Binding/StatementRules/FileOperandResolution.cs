@@ -16,21 +16,20 @@ using Core = CobolParserCore;
 /// file's own clauses name. One instance per unit: it reports the implicit linkage operands of a file once.</summary>
 internal sealed class FileOperandResolution(DataBinder data)
 {
-    /// <summary>The one file-name → <see cref="FileModel"/> resolution for a STATEMENT operand: UNLOCK, OPEN, CLOSE, READ,
+    /// <summary>The one file-name → <see cref="FileModel"/> resolution for a statement operand: UNLOCK, OPEN, CLOSE, READ,
     /// DELETE, DELETE FILE and START all resolve through <c>SymbolTable.Identify</c> here, so a word naming no
     /// file connector is reported at every edition and never compiles clean. Each of those statements' general formats writes the operand as
     /// <c>file-name-1</c>, and ISO §2023:8.4.2.1 fixes what a name must do: "In order to use a resource, a statement
     /// shall contain a reference that uniquely identifies that resource." A word that identifies no file
     /// connector identifies no resource.
-    /// <para>The diagnostic is the existing <see cref="DiagnosticCatalog.UndefinedReference"/> (COBOL1639),
-    /// not a new code: "this source element defines no such name" is one rule, and the file-name space was
-    /// simply missing from the place that already reports it for data-names (feedback_one_rule_one_place). A
+    /// <para>The diagnostic is <see cref="DiagnosticCatalog.UndefinedReference"/> (COBOL1639), the one reported for
+    /// data-names too: "this source element defines no such name" is one rule. A
     /// new statement that names a file gets the diagnostic by calling this, not by remembering to write
     /// one.</para></summary>
     /// <param name="name">The file-name as written.</param>
     /// <param name="verb">The statement, for the message, e.g. "OPEN".</param>
     /// <param name="file">The resolved model when this returns true.</param>
-    /// <param name="admitsReportFile">True ONLY for the statements §2023:13.4.5.3 SR9 lists: CLOSE, and OPEN (whose
+    /// <param name="admitsReportFile">True only for the statements §2023:13.4.5.3 SR9 lists: CLOSE, and OPEN (whose
     /// INPUT / I-O half is <see cref="OpenRules.CheckOpenModeForFile"/>'s). Every other statement resolving a file-name is
     /// refused a report file by <see cref="ScreenReportFileReference"/>, so a new statement is screened by
     /// construction.</param>
@@ -39,13 +38,13 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// citation, when it has one (SORT §2023:14.9.40.3 SR8, MERGE §2023:14.9.24.3 SR9).</param>
     /// <returns>true when the name identifies a file connector the statement may reference; false after
     /// reporting.</returns>
-    /// <remarks>it takes the parse node, never A STRING. Two operand shapes reach it: the
+    /// <remarks>It takes the parse node, never a string. Two operand shapes reach it: the
     /// <c>fileName</c> production (a bare <c>cobolWord</c>, CLOSE, READ, START, DELETE, DELETE FILE, UNLOCK,
     /// RETURN) and a <c>dataReference</c> (OPEN, SORT, MERGE and the SORT/MERGE USING/GIVING lists, whose
     /// positions share a production with a data-name or carry a trailing phrase the grammar keeps apart this way).
-    /// The second overload screens the written shape through <see cref="ScreenFileNameOperand"/> FIRST, so no
-    /// caller can hand the resolver a reference's glued <c>GetText()</c>, which is how <c>OPEN OUTPUT A OF B</c>
-    /// opened the file <c>AOFB</c>, and how <c>SORT S OF X … USING F OF Y</c> dropped both qualifiers in
+    /// The second overload screens the written shape through <see cref="ScreenFileNameOperand"/> first, so no
+    /// caller can hand the resolver a reference's glued <c>GetText()</c>, under which <c>OPEN OUTPUT A OF B</c>
+    /// would open the file <c>AOFB</c>, and <c>SORT S OF X … USING F OF Y</c> would drop both qualifiers in
     /// silence.</remarks>
     public bool ResolveFile(Core.FileNameContext name, string verb, [NotNullWhen(true)] out FileModel? file,
                             bool admitsReportFile = false, string? statementRule = null) =>
@@ -64,13 +63,13 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// <summary>The one file-name operand shape rule. A file-name is a user-defined word that
     /// names a file connector, and nothing more may be written in its place: ISO §2023:8.4.2.2.2 prints the qualified
     /// formats of a data-name, a condition-name, an index-name, a paragraph-name, a screen-name, a record-key-name,
-    /// LINAGE-COUNTER and the report counters, and a file-name appears in them only AS a qualifier (the
+    /// LINAGE-COUNTER and the report counters, and a file-name appears in them only as a qualifier (the
     /// <c>file-report-qualifier</c>), it has no qualified format of its own, so <c>A OF B</c> in a file-name
     /// position names no file. Subscripting (§2023:8.4.2.3.1: "Subscripts are used when reference is made to an
     /// individual element within a table of like elements") and reference modification (§2023:8.4.3.3.1, "by specifying
     /// an identifier") are identifier decorations, and a special register is no user-defined word at all.
     /// <para>The production these positions share with a data-name is a superset parse, so this screen is where
-    /// the narrower operand is refused BY NAME (COBOL2972), quoting the reference as written; the statement is
+    /// the narrower operand is refused by name (COBOL2972), quoting the reference as written; the statement is
     /// not bound. A position that may hold either a file-name or a data-name (the SORT subject, APPLY COMMIT's
     /// operand list) decides by the base word first and asks this only of the file reading.</para></summary>
     /// <returns>The base word when the operand is a bare file-name; null after reporting.</returns>
@@ -110,7 +109,7 @@ internal sealed class FileOperandResolution(DataBinder data)
 
     private readonly HashSet<object> _fileOperandScreened = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>An input-output STATEMENT evaluates its file's clause subscripts. A clause operand's subscript is evaluated where the
+    /// <summary>An input-output statement evaluates its file's clause subscripts. A clause operand's subscript is evaluated where the
     /// statement identifies the operand (§2002:14.5.4; a LINAGE operand at the page the WRITE reaches, §2002:13.16.32.3 GR6b), so a subscript that
     /// runs steps (<see cref="PositionEvaluated"/>: a function activation, the §2023:15.4 temporary's store) runs them as operand evaluations of
     /// this statement, which then takes the activation site a RESUME from a condition they raise lands after (§2023:14.9.33.4 GR2 a)). A record
@@ -124,7 +123,7 @@ internal sealed class FileOperandResolution(DataBinder data)
             data.Procedure.OperandEvaluations.Advance(data.Procedure.OperandEvaluations.Current.PlusClause());
     }
 
-    /// <summary>The implicit references an input-output STATEMENT makes through its file's clauses. Every statement that names the
+    /// <summary>The implicit references an input-output statement makes through its file's clauses. Every statement that names the
     /// file (or its record) reads or updates the data items the file's own clauses name, the FILE STATUS item
     /// "is always updated to contain the value of the I-O status whenever the I-O status is updated" (§1985:VII.2.5.4 GR1), the
     /// RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON and LINAGE items likewise (<see cref="FileModel.ClauseOperandItems"/>, the one
@@ -148,12 +147,12 @@ internal sealed class FileOperandResolution(DataBinder data)
         return true;
     }
 
-    /// <summary>The one report-file REFERENCE rule, ISO §2023:13.4.5.3 SR9, stated a second time
+    /// <summary>The one report-file reference rule, ISO §2023:13.4.5.3 SR9, stated a second time
     /// from the REPORT clause's side as §2023:13.18.46.3 SR3: "The subject of a file description entry that specifies a
     /// REPORT clause may be referenced in the procedure division only by the USE statement, the WHEN phrase of a
     /// PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase." OPEN's INPUT / I-O half is COBOL2371;
     /// READ, START, DELETE, DELETE FILE, UNLOCK, a
-    /// SORT / MERGE USING or GIVING file and WRITE of a report FD's record are refused alike, where they would compile clean and run against the report
+    /// SORT / MERGE USING or GIVING file and WRITE of a report FD's record are refused alike; unrefused, they would compile clean and run against the report
     /// writer's file. <see cref="ResolveFile"/> asks it for every statement that is not in the list; the statements
     /// whose operand is not a file-name ask it themselves (SORT/MERGE USING/GIVING through ResolveFile with their
     /// own rule; WRITE §2023:14.9.51.3 SR12 and REWRITE §2023:14.9.35.3 SR11 on the file of the record they resolved, such a
@@ -182,10 +181,10 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// <c>05 SR-KEY PIC X(3) / 05 SR-DATA PIC X(5)</c>, <c>RELEASE SR-DATA</c> would compile with no diagnostic at
     /// any <c>--std</c> and inject SR-DATA's 5-byte image, space-extended to the SD's 8, into the sorted
     /// result as a record the program never released, the released width is taken from the REFERENCE, so a
-    /// wrong operand produces a wrong-WIDTH record rather than anything loud. The upward walk survives here as
-    /// the EXPLANATION rather than the verdict: naming the record the operand is subordinate to is the one
+    /// wrong operand would produce a wrong-width record rather than anything loud. The upward walk serves here as
+    /// the explanation rather than the verdict: naming the record the operand is subordinate to is the one
     /// thing that tells the user what to write instead.</para>
-    /// <para>AND record-name-1 IS NOT AN IDENTIFIER, so it is not reference-modifiable. A record-name is a
+    /// <para>And record-name-1 is not an identifier, so it is not reference-modifiable. A record-name is a
     /// user-defined word (§2023:8.3.2.2.25, "A record-name identifies a record described in a record description
     /// entry"), and §2023:5.2.4's operand table gives that operand type ("User-defined word, including
     /// qualification and subscripting if needed") qualification and subscripting, and nothing else.
@@ -193,16 +192,13 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// class alphanumeric, boolean, or national is permitted", and its NOTE spells the consequence out:
     /// "Because the references to data items are restricted to identifiers, where data-name-n is used in a
     /// general format or syntax rule, then reference-modification is not permitted." The printed RELEASE format
-    /// (rendered from the PDF, not read from the OCR) writes <c>record-name-1</c>, not <c>identifier-1</c>.
+    /// writes <c>record-name-1</c>, not <c>identifier-1</c>.
     /// A reference modifier rides on the <see cref="RefModPlace"/> decorator and leaves <see cref="Place.Item"/>
-    /// untouched, which is precisely why the containment test could not see it: <c>RELEASE SRT-REC(1:3)</c>
-    /// released a 3-byte record into an 8-byte sort file.</para>
-    /// <para>The diagnostic is the existing <see cref="DiagnosticCatalog.StatementOperandRule"/> (COBOL1757)
-    /// and no new code: that descriptor's own contract is that "the CODE is the identity of the MECHANISM (a
-    /// bind-time operand refusal), the MESSAGE carries the rule", and this is that mechanism. ISO §2023:4.2.2 ¶2
-    /// puts the indication at compile time; before this, WRITE and REWRITE staged it to
-    /// <c>BoundUnsupported</c>, so <c>WRITE WS-REC</c> got a COBOL1756 deferral warning, the compiler's own
-    /// gap, for what is the source's error.</para></summary>
+    /// untouched, so a containment test would not see it: <c>RELEASE SRT-REC(1:3)</c>
+    /// would release a 3-byte record into an 8-byte sort file.</para>
+    /// <para>The diagnostic is <see cref="DiagnosticCatalog.StatementOperandRule"/> (COBOL1757):
+    /// that descriptor's code identifies the mechanism (a bind-time operand refusal) and the message carries the rule.
+    /// ISO §2023:4.2.2 ¶2 puts the indication at compile time.</para></summary>
     /// <param name="recordReference">The operand as written: the record-name reference whose file this resolves (recorded for the
     /// post-bind reader) and the text the messages quote.</param>
     /// <param name="record">The resolved operand.</param>
@@ -220,7 +216,7 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// the container's alone, and SR21 / SR3 are exactly the rule for that case ("the file description entry … shall
     /// contain a GLOBAL clause"). The record is found in <see cref="InheritedGlobals.ContainerLocalFiles"/> and refused by
     /// that rule, not by the "not a logical record of any file description entry" arm below, whose reason would be false
-    /// and would become a silent acceptance the day that arm learns about global records.</remarks>
+    /// and would become a silent acceptance if that arm handled global records.</remarks>
     public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string? containedRule,
                                   [NotNullWhen(true)] out FileModel? file)
     {

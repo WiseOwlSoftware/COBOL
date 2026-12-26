@@ -122,7 +122,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
 
             case PhysicalLineKind.DebuggingLine:
                 // §2023:6.2.2 lists no debugging indicator at COBOL-2023: the facility is obsolete at 2002 and removed at
-                // 2014 (row debugging-line-removed-2014). Whether the line is SOURCE or comment is the
+                // 2014 (row debugging-line-removed-2014). Whether the line is source or comment is the
                 // program's SOURCE-COMPUTER ... WITH DEBUGGING MODE clause's to say, and the clause is further down the
                 // text than any stage that has read this line, so the line is carried: DebuggingLineRewriter decides
                 // per source unit after lexing. Its tokens stay matchable by COPY
@@ -134,7 +134,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
 
             // 'S' and 'Y' (the CCVS debug-suite letters, §2023:6.2.2 lists neither) are excluded the same way: they are the
             // --nist dialect, not the D indicator, so the WITH DEBUGGING MODE clause that keeps a D line never
-            // keeps them, they were comment lines before the D line's carrier became a rewritable one, and stay so.
+            // keeps them: they are comment lines.
             //
             // CCVS optional/alternate source lines: the file-I/O suites tag auxiliary or
             // alternate-configuration lines in the indicator column, 'P' (an optional scratch

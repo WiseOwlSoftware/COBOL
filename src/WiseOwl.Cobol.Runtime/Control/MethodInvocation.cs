@@ -71,7 +71,7 @@ public sealed class MethodInvocation(string elementary, string group, Activation
         return ManagedPointer<string>.OverField(() => value ??= _bound is { } kinds && kinds[parameter] == otherKind ? other : described, v => value = v);
     }
 
-    /// <summary>The METHOD OF THE NAME that <paramref name="invocation"/> binds (§2023:9.3.6 steps 1 to 6): the position, in the order the classes are
+    /// <summary>The method of the name that <paramref name="invocation"/> binds (§2023:9.3.6 steps 1 to 6): the position, in the order the classes are
     /// inspected, of the first of the <paramref name="candidates"/> methods that is an exact match, else of the first that matches; EC-OO-METHOD
     /// when none does. <paramref name="kinds"/> holds the kind of each parameter of each method, one method after another, and
     /// <paramref name="returning"/> the description of each method's returning item when the methods can describe it differently: it has to match (rules 6 and 7) and

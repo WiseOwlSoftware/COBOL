@@ -14,20 +14,19 @@ namespace WiseOwl.Cobol.Runtime;
 public static class NumvalFunctions
 {
     /// <summary>
-    /// The NUMVAL-FAMILY digit cap: one RAISE site for the VALUE-PRODUCING half.
+    /// The NUMVAL-family digit cap: one raise site for the value-producing half.
     /// </summary>
     /// <remarks>
     /// §2023:15.67.3 AR3/r4 (NUMVAL), §2023:15.68.3 AR6/r7 (NUMVAL-C) and §2023:15.69.3 AR2/r3 (NUMVAL-F) all cap argument-1 at
     /// <b>31 digits under native arithmetic, 34 under standard-decimal</b> (35 standard-binary, unreachable,
     /// that mode is loudly refused). At COBOL-85 the cap of the first two is 18 (§1989:A.2.29.3 AR2, §1989:A.2.30.3 AR3). NUMVAL-F counts the digits of the <b>significand</b>, not of the whole
     /// literal, which is why the check sits on each body's own count rather than on a shared scan.
-    /// <para><b>The three validators enforce it and the three value producers must too</b>: the same
-    /// validating-twin-fixed asymmetry as MOD's, three times over. Without the cap, at <c>--std 2023</c> under
-    /// <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c>, with a 34-digit argument:
-    /// <c>TEST-NUMVAL</c> and <c>TEST-NUMVAL-C</c> both correctly report position 32, while <c>NUMVAL</c>,
-    /// <c>NUMVAL-C</c> and <c>NUMVAL-F</c> each return an <c>Int128.MaxValue</c> saturation artifact
-    /// (0141183460469231731687303715884) and <b>execution continues past all three</b>, a fatal exception
-    /// condition never set, and a plausible-looking 31-digit number returned instead.</para>
+    /// <para><b>The three validators enforce it and the three value producers must too</b>. Without the cap in a value
+    /// producer, at <c>--std 2023</c> under <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c>, with a 34-digit argument,
+    /// <c>TEST-NUMVAL</c> and <c>TEST-NUMVAL-C</c> would report position 32, while <c>NUMVAL</c>,
+    /// <c>NUMVAL-C</c> and <c>NUMVAL-F</c> would return an <c>Int128.MaxValue</c> saturation artifact
+    /// (0141183460469231731687303715884) and execution would continue, the fatal exception condition never set and
+    /// a plausible-looking 31-digit number returned instead.</para>
     /// </remarks>
     internal static Int128 DigitCapExceeded(string fn, int digits, int cap, string clause) =>
         Exceptions.ExceptionState.ArgumentError(
@@ -52,24 +51,24 @@ public static class NumvalFunctions
     // standard-decimal arithmetic is in effect, the returned value is the numeric value represented by
     // argument-1", where r2 grants native arithmetic only an approximation, which the implementor resolves to the
     // same exact value). So the value is the scan's (sign, unscaled, frac[, exp]) lifted to
-    // CobolDec exactly at the parsed scale in every mode, no working scale, no receiver, no ≥6/≥9 floor. The NATIVE Int128 projection at
-    // the item-92 working scale is not used: a receiver-less DISPLAY of NUMVAL("1.2345678") would print 1.234567, and a 34-digit
+    // CobolDec exactly at the parsed scale in every mode, no working scale, no receiver, no ≥6/≥9 floor. A native Int128
+    // projection at a fixed working scale would not do: a receiver-less DISPLAY of NUMVAL("1.2345678") would print 1.234567, and a 34-digit
     // argument (legal under the r4 cap) would rescale past the Int128 carrier and render a saturation artifact
     // (170141183460469231731687303715884.105727) as if it were the value. The digit cap keeps the significand
     // ≤34 digits, which Int128 carries exactly, so the lift itself never rounds; NUMVAL-F's E-exponent can reach
     // past decimal128's range and passes through the one §2023:8.8.1.5.2 GR2 range check (CobolDec.FromParsed).
     //
-    // The whole family reaches here under **NATIVE** arithmetic too. §2023:15.4.1's closing
+    // The whole family reaches here under native arithmetic too. §2023:15.4.1's closing
     // sentence withdraws the implementor latitude "unless otherwise specified in the function definition", and
     // §2023:15.67.4 RV1 / §2023:15.68.4 RV1 specify it (with no arithmetic-mode qualification) so the native value of NUMVAL
     // and NUMVAL-C is the parsed value exactly, and only the representation is the implementor's. NUMVAL-F is the
     // one whose definition leaves the native value an approximation (§2023:15.69.4 RV2, which is why r3 states the
-    // standard-decimal value separately); the implementor's determination is the same exact value, because every
-    // other approximation made the value depend on the receiver (an Int128 truncation at a receiver-capped working
-    // scale for a fixed-point receiver, a binary64 for the rest) and rounded a fixed-point receiver's value twice.
+    // standard-decimal value separately); the implementor's determination is the same exact value, because another
+    // approximation would make the value depend on the receiver (an Int128 truncation at a receiver-capped working
+    // scale for a fixed-point receiver, a binary64 for the rest) and round a fixed-point receiver's value twice.
     //
     // One digitCap convention for the whole family: the omitted default is the NATIVE cap 31 (§2023:15.67.3 AR3), and
-    // the emitter names the cap exactly when the mode's cap differs (IntrinsicRenderer.DigitCapFlag, keyed on
+    // the emitter names the cap exactly when the mode's cap differs (FunctionSettings.DigitCapFlag, keyed on
     // ArithmeticModes.NumvalDigitCap and the edition, against its DefaultDigitCap = 31). These four bodies default to 31, as
     // every Int128 body and every TEST- validator do;
     // a default of 34 would admit 34 digits silently under native arithmetic.
@@ -125,7 +124,7 @@ public static class NumvalFunctions
     /// <summary>NUMVAL-F's value converted once into a BINARY32 receiver of an ACCEPT device transfer (ISO §2023:14.6.8.3 GR2: "in a manner
     /// consistent with the specifications of ISO/IEC 60559:2020", one correctly rounded conversion):
     /// <see cref="CobolFloat.ScaledToSingle"/> of the scan's exact (significand, scale). Narrowing
-    /// <see cref="NumvalFDouble"/> would round twice: a text a hair above a binary32 midpoint lands ON that
+    /// <see cref="NumvalFDouble"/> would round twice: a text a hair above a binary32 midpoint lands on that
     /// midpoint in binary64 and the cast then ties to even. The result is returned as the binary64 that holds the
     /// binary32 exactly, so the caller's <c>(float)</c> cast is exact (the <see cref="FloatResultant"/>
     /// convention). Same scan and reject projection as <see cref="NumvalFDouble"/>; <paramref name="exponentDigits"/> and
@@ -306,14 +305,13 @@ public static class NumvalFunctions
 
     // ── The one positional format scan per family ─────────────────────────────────────────────
     // §2023:15.67.3 (NUMVAL) and §2023:15.68.3 AR4a (NUMVAL-C) share one grammar shape: [sp] [sign] [sp] [currency] [sp]
-    // digit-groups [dec [digits]] [sp] [trailing sign|CR|DB] [sp] — differing only in whether a currency and
+    // digit-groups [dec [digits]] [sp] [trailing sign|CR|DB] [sp], differing only in whether a currency and
     // grouping separators are admitted. §2023:15.69.3 (NUMVAL-F) is the E-form. Each scan validates positionally
     // (the §2023:15.93/94/95 error-position contract, r1b/r1c) and accumulates the value in the same pass, so the
     // TEST- twins and the value functions are projections of one parse and can never disagree about what
-    // conforms: the structural end of the remove-then-scan shape (Trim/Replace pre-normalization) whose
-    // measured costs were a TAB-led argument valuing clean, "-12-" valuing positive, an embedded significand
-    // space valuing clean, and a conforming "R123.45CR" valuing 0 because the currency Replace consumed the R
-    // of CR. The digit cap is tested BEFORE accumulating, so the cap+1-th digit reports its own position
+    // conforms. There is no remove-then-scan step (Trim/Replace pre-normalization): that would value a TAB-led
+    // argument clean, "-12-" positive, an embedded significand space clean, and a conforming "R123.45CR" 0 when
+    // the currency Replace consumes the R of CR. The digit cap is tested before accumulating, so the cap+1-th digit reports its own position
     // (§2023:15.93.4 RV1b sub-notes 2/4) and the accumulator can never saturate into a plausible value.
 
     /// <summary>One scan's result: <c>ErrPos</c> 0 = conforming (the TEST- verdict), else the 1-based first

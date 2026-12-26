@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>ISO §2023:14.9.4.4 GR3d at the activation boundary, AND §2023:14.2.3 GR9/GR10's landing there: the
+/// <summary>ISO §2023:14.9.4.4 GR3d at the activation boundary, and §2023:14.2.3 GR9/GR10's landing there: the
 /// argument count, each argument and the RETURNING item checked against the activated unit's registered formals, and the
 /// arguments the activating element could not land itself landed through them. <see cref="ProgramTable"/>'s activation asks it
 /// once the program is located, its resources are there and its recursion is admitted, before anything of the activation is
@@ -17,12 +17,12 @@ internal static class ActivationConformance
     public static CobolArg[] Admit(ProgramNode n, CobolArg[] args, CobolArg? returning, bool siteArgMismatchChecking,
         string[]? programSpecifiers, bool siteSizeTruncationChecking)
     {
-        // §2023:14.8.2.1 via §2023:14.9.4.4 GR3d: the argument COUNT shall equal the formal
-        // count except trailing OPTIONAL formals omitted. Raised ONLY "if checking for it is enabled in both
+        // §2023:14.8.2.1 via §2023:14.9.4.4 GR3d: the argument count shall equal the formal
+        // count except trailing OPTIONAL formals omitted. Raised only "if checking for it is enabled in both
         // the activated program and activating runtime element": the activated half is registered (the
         // unit's TURN state at its PD entry, the §2023:14.8.4.1 ExternalCheckMask precedent), the activating half
-        // rides the call. Unchecked, the call proceeds LENIENTLY: a missing argument behaves as omitted, an
-        // excess argument is ignored (the design doc's documented posture). The AS NESTED lane diagnoses the
+        // rides the call. Unchecked, the call proceeds leniently: a missing argument behaves as omitted, an
+        // excess argument is ignored. The AS NESTED lane diagnoses the
         // same rule at bind (COBOL1684) and never reaches this.
         bool mismatchChecked = siteArgMismatchChecking && n.ArgMismatchChecking;
         if (n.FormalCount >= 0 && (args.Length > n.FormalCount || args.Length < n.RequiredCount) && mismatchChecked)
@@ -37,8 +37,8 @@ internal static class ActivationConformance
         // ArgumentConformance.CallArgumentViolation): every §2023:14.8.2 rule, with §2023:14.8.2.3.2 / §2023:14.8.2.3.3's elementary rule
         // chosen by whether the activating element has a program-specifier for this program, rule 2's clause identity /
         // COMPUTE / SET / MOVE when it does, rule 1's "same length" when it does not. An omitted argument (§2023:14.9.4.4 GR11)
-        // has no storage to describe. Unchecked, the call proceeds LENIENTLY, as it does for the argument count above.
-        // Rule 1 is "a PROGRAM for which there is no program-specifier"; rule 2 lists "a function" outright, so an
+        // has no storage to describe. Unchecked, the call proceeds leniently, as it does for the argument count above.
+        // Rule 1 is "a program for which there is no program-specifier"; rule 2 lists "a function" outright, so an
         // activated FUNCTION is always rule 2's, whatever program-specifiers the site states (a function
         // site describes its operands once its function can be compiled elsewhere).
         bool specifiedProgram = n.IsFunction || (programSpecifiers is not null
@@ -105,10 +105,10 @@ internal static class ActivationConformance
     /// with the CALL statement's own EC-SIZE-TRUNCATION state (<paramref name="checking"/>). An omitted argument (§2023:14.9.4.4
     /// GR11) has nothing to send, and a BY REFERENCE one is GR8's shared storage. The caller's array is never written: the
     /// landed arguments are a copy, made only when one changes.
-    /// <para>…Except that a computed value has nothing to MOVE "WITHOUT CONVERSION": a BY CONTENT argument
+    /// <para>Except that a computed value has nothing to move "without conversion": a BY CONTENT argument
     /// whose <see cref="MoveSending.Computed"/> is set - a numeric function's returned value - has no representation of its own
     /// (§2023:15.4.1), so the untouched crossing the first regime describes would hand the formal's adapter the value's 38-digit
-    /// container image (<c>CALL "Q" USING BY CONTENT FUNCTION MAX(W 0)</c>, W 1.25, showed <c>+0.00</c> in a PIC S9V99 formal). It
+    /// container image (for <c>CALL "Q" USING BY CONTENT FUNCTION MAX(W 0)</c>, W 1.25, a PIC S9V99 formal would show <c>+0.00</c>). It
     /// lands through the formal in both regimes, as a BY VALUE one does, so the formal holds the value
     /// <c>MOVE FUNCTION MAX(W 0) TO formal</c> or a COMPUTE would give it.</para></summary>
     private static CobolArg[] LandArguments(CobolArg[] args, BoundaryItem[] formals, bool specifiedProgram, bool checking)

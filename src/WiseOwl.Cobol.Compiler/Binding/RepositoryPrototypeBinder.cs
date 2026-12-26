@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Compiler.Binding.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The pass that resolves one source element's REPOSITORY specifiers to their prototypes, and reports (docs/rearchitecture/
-/// The store answers and a pass reports). The element's table declares the
+/// The pass that resolves one source element's REPOSITORY specifiers to their prototypes and reports the specifiers it cannot
+/// resolve (the symbol table holds the answers and this pass does the reporting). The element's table declares the
 /// specifiers in the order written and keeps the prototypes they resolve to (<see cref="PrototypeNames.ProgramSpecifiersInScope"/>,
 /// <see cref="PrototypeNames.FunctionSpecifiersInScope"/>, <see cref="PrototypeNames.NamesContainingDefinition"/>, and the one write per
 /// resolution, <see cref="PrototypeNames.ProgramPrototypesResolved"/> and <see cref="PrototypeNames.FunctionPrototypesResolved"/>); this
@@ -106,7 +106,7 @@ internal static class RepositoryPrototypeBinder
         {
             // §2023:12.3.8.3 SR11: "If the specified function-prototype-name-1 is the name of the function definition in which this
             // REPOSITORY paragraph is specified, references to function-prototype-name-1 are to that function definition and this
-            // function-specifier is ignored" -- whatever its AS literal says, so it is never resolved (a remap there bound the
+            // function-specifier is ignored" -- whatever its AS literal says, so it is never resolved (a remap there would bind the
             // recursive self-call against another function's signature); the self entry below is the target.
             if (table.Prototypes.NamesContainingDefinition(name, function: true)) continue;
             using var _ = data.Edition.At(specifier.At);

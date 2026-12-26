@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
-/// <summary>A message that cites 2023'S rules, in the numbers of COBOL-2002 or COBOL-2014.
+/// <summary>A message that cites 2023's rules, restated in the numbers of COBOL-2002 or COBOL-2014.
 /// One algorithm, <see cref="Restate"/>, over two generated tables: the compiler's covers
 /// every rule of the standard (<c>RuleChains.Iso.g.cs</c>, asked by <c>EditionInfo.CitingInForce</c> for every diagnostic), the run
 /// time's the rules its own messages cite (<c>IsoCitations.g.cs</c>, asked by <see cref="InForce"/> for every exception a program ends

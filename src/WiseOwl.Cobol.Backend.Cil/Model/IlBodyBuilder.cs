@@ -132,7 +132,8 @@ public sealed class IlBodyBuilder
     /// <summary>The point the next instruction carries, or null when none is marked at it.</summary>
     public IlSequencePoint? PendingPoint => _points.Count > 0 && _points[^1].Instruction == _count ? _points[^1] : null;
 
-    /// <summary>The next instruction carries <paramref name="point"/> again, a <see cref="PendingPoint"/> read at it, or none: what was marked since had no code.</summary>
+    /// <summary>Put back at the next instruction what <see cref="PendingPoint"/> returned for it earlier: <paramref name="point"/>, or no point when that
+    /// was null. This discards a point marked since then for text that emitted no instruction.</summary>
     public void RestorePendingPoint(IlSequencePoint? point)
     {
         if (PendingPoint is not null) _points.RemoveAt(_points.Count - 1);

@@ -7,15 +7,15 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <summary>
 /// The region locks of a host with no open-file-description locks: macOS above all. ISO §2023:9.1.16:
 /// <i>"While locked by a given file connector, a record is not accessible to another file connector in the same or a
-/// different run unit"</i>; §2023:9.1.13.8 GR1: the access answers I-O status 51. Before this class a record lock and the
-/// store mutex of a shared RELATIVE or INDEXED file had no expression off Linux and Windows, so two run units sharing
-/// such a file under <c>SHARING WITH ALL OTHER</c> both read '00' for a record one of them held, wrote over each other's
-/// store and lost updates, silently.
+/// different run unit"</i>; §2023:9.1.13.8 GR1: the access answers I-O status 51. Without this class a record lock and the
+/// store mutex of a shared RELATIVE or INDEXED file would have no expression off Linux and Windows: two run units sharing
+/// such a file under <c>SHARING WITH ALL OTHER</c> would both read '00' for a record one of them held, write over each
+/// other's store and lose updates, silently.
 /// <para><b>The mechanism is <see cref="SidecarLockFiles"/>'s, with a different NAME.</b> A "byte" is held by publishing a
 /// lock file in the physical file's lock directory (the one <see cref="SidecarColumnLockHost"/> publishes its columns
 /// in) named <c>r&lt;offset as 16 hex digits&gt;-&lt;S|X&gt;-&lt;guid&gt;</c>: the byte, the mode (<c>S</c> shared,
 /// <c>X</c> exclusive) and a name no other holder shares. (A WIRE VALUE: two runtime versions must find each other.)
-/// Classic <c>fcntl</c> record locks cannot stand in: they belong to the process and are dropped when ANY descriptor the
+/// Classic <c>fcntl</c> record locks cannot stand in: they belong to the process and are dropped when any descriptor the
 /// process holds on the file closes, so a second connector's CLOSE in the same run unit would release the first's locks;
 /// and <c>fcntl</c> is variadic, which Apple's arm64 ABI passes differently from a fixed P/Invoke signature.</para>
 /// <para><b>Publish, then test, as <see cref="RunUnitFileLock"/> does.</b> A hold publishes its file and then looks for
@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <see cref="RegionLockResult.Held"/>, and a waiting one reports <see cref="RegionLockResult.Unavailable"/> because it
 /// cannot wait for a release it cannot see, the run unit then has only its own protection for that statement, the
 /// same degradation a directory it may not write has. A lock directory this user may enter but not LIST hides every
-/// holder in it and is unobservable as a whole (the train 1056b review: read as a lock the host cannot hold, it gave a
+/// holder in it and is unobservable as a whole (read as a lock the host cannot hold instead, it would give a
 /// READ WITH LOCK the record §2023:9.1.13.8 GR1 refuses with '51').</para>
 /// <para><b>Release and close.</b> A released byte's file is deleted before its descriptor closes
 /// (<see cref="SidecarLockFiles.LockFileHolder"/>), the endpoint's disposal releases every byte it still holds, and a
@@ -63,7 +63,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// retired, it is renamed to an idle name no prober reads and kept, its lock still held, until the byte is held again (one
     /// rename back) or the endpoint is disposed. For a holder who takes and gives back the same byte once per statement for the
     /// life of a connector (<see cref="HostRegionLocks.KeptEntryMutex"/>): a publication and a retirement of the file and of the
-    /// lock directory per statement is what this replaces.</summary>
+    /// lock directory per statement is what this avoids.</summary>
     internal static RegionLocks ParkingForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, parkReleased: true);
 
     /// <summary>The lock directory, or null for a path no lock directory can be named beside (every operation is then

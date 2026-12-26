@@ -14,8 +14,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// Emits the OPEN (ISO §2023:14.9.27), CLOSE (§2023:14.9.6) and UNLOCK (§2023:14.9.47) statements, the implicit CLOSE of
-/// a run unit's end, and the per-file statement scope a multi-file OPEN or CLOSE opens around each implicit statement.
+/// Emits the OPEN (ISO §2023:14.9.27), CLOSE (§2023:14.9.6) and UNLOCK (§2023:14.9.47) statements, the implicit CLOSE
+/// statements (a CANCEL's, an INITIAL program's return, a terminated MERGE's), and the per-file statement scope a multi-file OPEN or CLOSE
+/// opens around each implicit statement.
 /// One of the parts <see cref="SequentialIoEmitter"/> composes; the
 /// post-status USE hook and the FILE STATUS store every verb shares stay there.
 /// </summary>
@@ -50,11 +51,10 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
             if (shared)
             {
                 var (retryKind, retryAmount) = io.Retry(b, retry);
-                // The TAPE phrase travels on both arms. SHARING/RETRY and the per-file-name tape phrase are
+                // The TAPE phrase (NO REWIND, REVERSED) travels on both arms. SHARING/RETRY and the per-file-name tape phrase are
                 // independent phrases of one general format (§2023:14.9.27.2), so an OPEN may carry both; a phrase
                 // honoured on only the plain arm would report '07' for `OPEN INPUT F WITH NO REWIND` and '00'
-                // for the same statement once a SHARING phrase was added: the two-arm dispatch this whole
-                // item is an instance of, and the same hole swallowed REVERSED.
+                // for the same statement with a SHARING phrase added.
                 var open = RuntimeRefs.CobolFile.OpenShared;
                 body.Add(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, mode), b.Constant(Flag, sharing is not null),
                     FileOperands.EnumArg(b, open, 3, sharing ?? FileSharing.AllOther), FileOperands.EnumArg(b, open, 4, retryKind),
@@ -151,7 +151,8 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
     /// executed" (so no hook). The I-O status is stored: the FILE STATUS item can outlive the program (a GLOBAL item of its
     /// container, an EXTERNAL item), and it takes the close's value rather than keeping the last statement's (10 where 00 is due).
     /// "Executed for all such files, even when an error occurs": a close failure is the '30' FileConnector.Close maps it
-    /// to, so the caller's loop never stops. The statement is an emit-tree node the caller places.</summary>
+    /// to, so the caller's loop never stops. A MERGE that a fatal condition terminates closes its open USING files through this too (§2023:14.9.24.4 GR6). The
+    /// statement is an emit-tree node the caller places.</summary>
     internal EmitStmt EmitImplicitClose(FileModel file)
     {
         var (b, self) = Nodes();
@@ -195,8 +196,8 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
     private static ImmutableArray<EmitStmt> ModeScope(EmitBuilder b, ModuleType? self, FileModel file, EmitExpr begin, ImmutableArray<EmitStmt> body) =>
         [b.Do(begin), b.Try(b.Block(body), [], b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.EndModeScope, null, UseTierEmitter.FileKey(b, file, self)))))];
 
-    /// <summary>The builder and the program type the OPEN and CLOSE nodes are built with: the unit's tree's, or, in a unit that stands in no program class (an OO
-    /// class half, <see cref="EmitContext.Tree"/> null, whose statements are text that places these nodes), a builder of this unit's own and the unit's type.</summary>
+    /// <summary>The builder and the program type the OPEN and CLOSE nodes are built with: the unit's tree's, or, where the unit has no tree
+    /// (<see cref="EmitContext.Tree"/> null), a builder of this emitter's own and the unit's type.</summary>
     private (EmitBuilder B, ModuleType? Self) Nodes() =>
         ctx.Tree is { } tree ? (tree.Builder, tree.Self) : (_unitBuilder ??= new EmitBuilder(), ctx.UnitType is { } type ? new ModuleType(type) : null);
 
@@ -204,8 +205,8 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
 
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
-    // There is no compile-time LOCK-GOVERNANCE predicate, and there must never be one again.
-    // Whether a connector is open FOR FILE SHARING is a run-time fact: ISO §2023:9.1.15 ("The SHARING phrase on an
+    // There is deliberately no compile-time lock-governance predicate.
+    // Whether a connector is open for file sharing is a run-time fact: ISO §2023:9.1.15 ("The SHARING phrase on an
     // OPEN statement overrides the SHARING clause in the file control entry for establishing the sharing mode")
     // so `OPEN INPUT SHARING WITH READ ONLY F` makes F a sharing participant whatever its SELECT says, and no
     // property of the file control entry or of the READ/WRITE/REWRITE/DELETE statement can see it. The emitter
@@ -213,8 +214,8 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
     // phrases): routing an unphrased verb on such a connector to an ungoverned entry would read a record
     // another connector has locked with '00' where §2023:14.9.30.4 GR9/GR10 b) require the record operation conflict
     // status '51', and writing `RETRY 0 TIMES`, a behavioural no-op by §2023:14.7.9.3 GR4a, would flip the answer.
-    // Every record verb renders its governed runtime entry unconditionally; FileRegistry's
-    // `_connectorShares` probe is the one place governance is decided, one layer below, where the OPEN's own
+    // Every record verb renders its governed runtime entry unconditionally; the runtime's SharingPolicy
+    // (its `_connectorShares` probe) is the one place governance is decided, one layer below, where the OPEN's own
     // phrase has already been recorded. There are no ungoverned entries.
 
     public ImmutableArray<EmitStmt> EmitClose(BoundClose c)

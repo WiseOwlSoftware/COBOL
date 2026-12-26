@@ -15,7 +15,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// only reads.
 /// </summary>
 /// <param name="Name">The variable name (<c>WISEOWL_COBOL_USER_LOCALE</c>), or the family pattern (<c>COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
-/// <param name="Subsystem">Which subsystem reads it ("locale", "collation", "switches", "clock").</param>
+/// <param name="Subsystem">Which subsystem reads it ("locale", "collation", "clock", "debug", "communication", "messaging", "terminal",
+/// "files" or "switches").</param>
 /// <param name="Purpose">What it configures, in one sentence.</param>
 /// <param name="Values">The values it accepts, and what an unset variable means.</param>
 /// <param name="DeclaringType">The type that declares the name constant (and reads the variable).</param>
@@ -46,12 +47,13 @@ public sealed record ConfigEntry(string Name, string Subsystem, string Purpose, 
 /// <summary>
 /// The registry of every environment variable the WiseOwl COBOL runtime reads, a diagnostic
 /// enumeration, not a configuration system: it introduces no knob, loads nothing, overrides nothing, and mutates no
-/// runtime state. Each subsystem keeps reading its own variable through its own constant, exactly as before; this
+/// runtime state. Each subsystem reads its own variable through its own constant; this
 /// class lists those constants in one place so that "which environment variables does a WiseOwl COBOL program honor"
-/// has one answer (<see cref="All"/>, <see cref="Describe"/>), and so that a NEW variable cannot appear in the
-/// runtime unregistered: <c>RuntimeConfigTests</c> scans the runtime sources for every
-/// <c>Environment.GetEnvironmentVariable(</c> call and every <c>COBOL…_</c> name literal and asserts each is
-/// represented here, and, in the other direction, that every entry here still has a live read (no stale entry).
+/// has one answer (<see cref="All"/>, <see cref="Describe"/>), and so that a new variable cannot appear in the
+/// runtime unregistered: <c>RuntimeConfigTests</c> scans the runtime sources and asserts that every
+/// <c>Environment.GetEnvironmentVariable(</c> call is in a file that declares an entry and that every <c>COBOL…_</c>
+/// name literal is registered here, and, in the other direction, that every entry's declaring file spells its name
+/// and reads the environment (no stale entry).
 /// <para>Every entry references the declaring constant (<see cref="LocaleState.UserDefaultVariable"/>,
 /// <see cref="CacheConfig.SizeVariable"/>, …), so renaming a variable without updating the registry does not
 /// compile. The one family whose names are computed, the external switches' <c>COBOL_&lt;SWITCH-NAME&gt;</c>
@@ -59,14 +61,14 @@ public sealed record ConfigEntry(string Name, string Subsystem, string Purpose, 
 /// <para>The runtime is dependency-free and stays so: there is no appsettings file, no configuration framework
 /// and no second source of these values; the environment is the facility ISO/IEC 1989:2023 leaves to the
 /// implementor for external switches (§2023:12.3.7, implementor-defined item 191) and the locale defaults,
-/// and the rest are the collation subsystem's site/diagnostic knobs.</para>
+/// and the other variables are settings and diagnostics of the individual subsystems.</para>
 /// </summary>
 public static class RuntimeConfig
 {
     /// <summary>Every variable the runtime reads, in subsystem order.</summary>
     public static IReadOnlyList<ConfigEntry> All { get; } =
     [
-        // ── locale (Control/LocaleState.cs, the L2 defaults a run unit determines once at activation) ──
+        // ── locale (Control/LocaleState.cs, the default locales a run unit determines once at activation) ──
         new(LocaleState.UserDefaultVariable, "locale",
             "the run unit's USER-DEFAULT locale (LC_ALL USER-DEFAULT; the ambient locale of every locale-based collation, the IS LOCALE phrase) — owner decision Q2",
             "a BCP 47 / CLDR locale tag (\"es-ES\", \"de_AT\", \"zh-Hant\"; a -u- extension such as \"de-u-co-phonebk\" is honored); blank = the root order; unset = the process culture",

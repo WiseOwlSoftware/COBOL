@@ -69,9 +69,8 @@ public static class BackendNames
 /// <param name="AssemblyName">The emitted assembly's simple name: the output file's base name (<c>CompilerDriver</c>
 /// passes <c>Path.GetFileNameWithoutExtension(OutputPath)</c>), which names the module namespace <c>Cobol.&lt;S&gt;</c>,
 /// never a PROGRAM-ID, since a group holds many units.</param>
-/// <param name="Edition">The targeted edition. The C# back end does not consult it, emit is
-/// edition-agnostic by the P3 pipeline contract (every edition diagnostic precedes emit), but the seam carries
-/// it for backend-neutral plumbing a future backend may need (e.g. per-edition runtime feature switches, P16).</param>
+/// <param name="Edition">The targeted edition. No back end consults it: emit is edition-agnostic, because every edition
+/// diagnostic precedes emit. The contract carries it for a back end that may need it (for example, per-edition runtime feature switches).</param>
 /// <param name="EmitPdb">Write a portable PDB beside the assembly (<c>&lt;out&gt;.pdb</c>) holding one sequence point per COBOL
 /// statement at the place it is written (<c>BoundStatement.Span</c>): a .NET debugger steps through
 /// COBOL source, and the source listing's object-code map reads each statement's code back from it. Every backend honours it.</param>
@@ -81,9 +80,9 @@ public static class BackendNames
 /// any directory. Null: full paths.</param>
 /// <param name="Inputs">The compilation's ambient-input record, a backend that reads anything
 /// outside the bound tree (the WHEN-COMPILED clock) reads it through this, so the record stays complete.</param>
-/// <param name="RepositoryReferences">The assemblies of the external repository the generated code names a type of, every one a
-/// class (later an interface, a skeleton or an expansion) was imported from, in the order
-/// they were first needed; the backend references them beside the framework and the runtime. Not the framework reference set,
+/// <param name="RepositoryReferences">The assemblies the generated code names a type of besides the framework and the runtime: those the
+/// classes and interfaces of the external repository were imported from, then those of the expansions, imported or written for this
+/// compilation; the backend references them beside the framework and the runtime. Not the framework reference set,
 /// which every back end reads from <see cref="AssemblyPackager.ReferenceAssemblyPaths"/>. Null: none.</param>
 public sealed record BackendOptions(string OutputPath, string AssemblyName, EditionInfo Edition,
     bool EmitPdb = true, WiseOwl.Cobol.Frontend.Common.CompilationInputs? Inputs = null,
@@ -131,7 +130,7 @@ public sealed record BackendArtifact(bool Success, IReadOnlyList<Diagnostic> Dia
 /// The back-end contract: everything after the Binder phase (rendering the
 /// immutable <see cref="BoundCompilation"/> to an executable) sits behind this type. A back end is an assembly of its
 /// own that derives from it; the compiler references none, and the host hands the one it composed to
-/// <c>CompilerDriver.Compile</c>. <see cref="Emit"/> performs no binding and no edition gating (the P3/P6 contract: it is
+/// <c>CompilerDriver.Compile</c>. <see cref="Emit"/> performs no binding and no edition gating (it is
 /// unreachable when any diagnostics exist). A back end deploys the program through <see cref="AssemblyPackager"/> and
 /// replaces every file through <see cref="OutputFileProtocol"/>, so every back end produces one deployment.
 /// <para>The type is public, so a host can hold and pass a back end, and <see cref="Emit"/> is internal, because the bound

@@ -5,8 +5,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>The one walk over every operand position of a value tree. A consumer that asks
 /// "does any operand under this part carry X" (EC-ARGUMENT-FUNCTION's intrinsic call, EC-PROGRAM-NOT-FOUND's program
 /// address) enumerates <see cref="SelfAndDescendants"/> and tests each node; it keeps no hand-written switch over the
-/// condition, expression, operand and boolean hierarchies, whose `_ => false` default made a class condition, a
-/// range membership, a user-function window and a CANCEL target silent. Completeness is by construction:
+/// condition, expression, operand and boolean hierarchies, where a <c>_ =&gt; false</c> default would silently skip a
+/// node kind the switch did not list. Completeness is by construction:
 /// <see cref="BoundStatementTree.ValueChildren"/> is generated from every property of every value leaf (the walk that
 /// builds <see cref="BoundStatementTree.OwnValueParts"/>), so a new node, or a new operand slot on an old one, is walked
 /// by existing. <c>BoundValueWalkDriftTests</c> fails when a value-holding shape is a kind the generator does not read.</summary>

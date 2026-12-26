@@ -5,7 +5,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <summary>The three meta pages READ together, and the one decision of which state of the store they name.
 /// A slot that does not validate is null.
 /// <para>An interrupted WRITE leaves at most one meta page unreadable, because every protocol that writes two of them syncs
-/// the first before it writes the second (R5: claim, sync, slot, sync, page 2; 2.2.1.16: a creation over a longer file the same).
+/// the first before it writes the second (a promotion: claim on page 2, sync, the slot, sync, page 2; a creation over a longer
+/// file does the same).
 /// So the three pages tell an interruption from damage:</para>
 /// <list type="bullet">
 /// <item><b>Page 2 descends from a promotion neither slot names</b> (its base is above both generations). A promotion's slot is
@@ -14,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// state of its own, on the lost base, so it stands in for the slot (<see cref="Work"/>), its ledger and every fresh page verified as
 /// a DESCENDANT's are; the next promotion writes the lost slot again. A slot whose write the medium lost, so that it validates with
 /// its previous content, is lost the same way. The one other history that leaves such a page 2 is a refused creation whose undo restored
-/// both slots and was refused page 2 (2.2.1.16): page 2 is then an empty store over two sound slots, and the slots are the file.</item>
+/// both slots and was refused page 2: page 2 is then an empty store over two sound slots, and the slots are the file.</item>
 /// <item><b>Page 2 is unreadable and work of a later statement is in the file.</b> Every page carries the generation that wrote it. A
 /// promotion at P is followed by its retirement at P + 1, and every statement after it writes above that, so a page above the
 /// committed slot's generation + 1 was written by a statement no promotion followed: records answered 00 were in the state page 2 named,

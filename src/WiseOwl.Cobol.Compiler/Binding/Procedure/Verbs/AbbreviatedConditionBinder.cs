@@ -27,11 +27,11 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// makes its truth value the result of the pair's analysis, and SR8's second sentence ("the corresponding
     /// selection subject is treated as though it were specified by the word TRUE") is what makes the pair's term
     /// the condition itself rather than a comparison against the subject, so the caller returns this unchanged.
-    /// <para>The REWRITE is the whole implementation. SR5 (the definition), SR7 d) (the
+    /// <para>The rewrite is the whole implementation. SR5 (the definition), SR7 d) (the
     /// well-formedness test: "were it preceded by the corresponding selection subject, a conditional expression
     /// would result") and GR4 a) 2. (the semantics) are not three checks: splice the subject in and either an
     /// ordinary condition results or the ordinary condition binder refuses it, with the ordinary diagnostic. The
-    /// splice IS §2023:8.8.4.12's subject insertion, the leading relational operator's missing operand is carried in
+    /// splice is §2023:8.8.4.12's subject insertion, the leading relational operator's missing operand is carried in
     /// exactly the field a later abbreviated relation reads, which is why <c>WHEN &gt; 5 AND &lt; 10</c> works
     /// with no code of its own: SR7 d) licenses it and §2023:8.8.4.12.4 GR1 already knew how.</para></summary>
     /// <param name="pe">The partial-expression parse node.</param>
@@ -46,12 +46,12 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// <summary>The selection subject SR8 splices into a partial-expression, as the one value §2023:14.9.13.4 GR3
     /// assigned it "at the beginning of the execution of the EVALUATE statement", never re-bound from its parse
     /// node. Binding the node again inside every
-    /// partial-expression object would evaluate the subject once more per when on top of the statement's own
+    /// partial-expression object would evaluate the subject once more per WHEN on top of the statement's own
     /// evaluation: <c>EVALUATE FUNCTION CNT(1) WHEN &gt; 5 … WHEN = 1 …</c> over a user function
     /// returning its activation count would activate it once per object and could select WHEN OTHER, a branch no single subject
     /// value selects.
     /// <para><paramref name="Value"/> is the subject's assigned value (its intermediate result item when the
-    /// statement reads it more than once) and serves the three shapes alike. The CLASS shape tests CHARACTER CONTENT
+    /// statement reads it more than once) and serves the three shapes alike. The class shape tests character content
     /// (§2023:8.8.4.4), which that item holds as the subject held it at the beginning of the statement
     /// (<c>SendingValueTemp.HoldSubject</c>). Never the subject in place: a function an earlier object activates can change
     /// it, and the class condition and the relations of one statement would answer for two contents. <paramref name="Node"/> remains only for the
@@ -64,7 +64,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// SR2 breach never had a pair for. SR8's rewrite needs the subject, and a refused pair has
     /// none to splice, so the relation checkpoint (SR7 a) and the shapes that read the subject's content stay
     /// out; what this reports is each operand's reference and expression faults (§2023:8.4.2.1, §2023:8.4.2.3.3 SR2,
-    /// §2023:8.8.1.1 …) and the faults of the written CONDITION (§2023:8.8.4.2.1, §2023:8.8.4.12), which violate the general
+    /// §2023:8.8.1.1 …) and the faults of the written condition (§2023:8.8.4.2.1, §2023:8.8.4.12), which violate the general
     /// formats and syntax rules whatever the pair is (ISO §2023:4.2.2). It walks the same spine
     /// <see cref="BindCondition(IParseTree, AbbrevCarry)"/> does, so a tier the grammar adds is reached through its
     /// parent: a relational operator's object, an abbreviated relation's object in a succeeding position, and every
@@ -100,7 +100,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
         switch (pe)
         {
             case Core.PartialComparisonContext pc:
-                // The LEADING shape (§2023:14.9.13.3 SR5): a relational one starts the insertion (SR8: the spliced
+                // The leading shape (§2023:14.9.13.3 SR5): a relational one starts the insertion (SR8: the spliced
                 // relation is relation-condition-1), a class or sign one is a complete simple condition.
                 if (pc.abbreviatedRelation() is { } leading)
                 {
@@ -154,8 +154,8 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// one bare-operand analysis, because a level-88 condition-name, a switch-status condition-name and a boolean
     /// operand are complete simple conditions that end the insertion (§2023:8.8.4.12.4 GR1) and that the analysis has
     /// already bound, and a bare class-name is the identifier-less class condition of the leading position or, anywhere
-    /// else, no condition. Only a plain VALUE (or an address-identifier) is an operand, and what it is turns on
-    /// <see cref="BareObjectRoleOf(bool, bool)"/>, the one decision the bound condition asks too: after a BOOLEAN relation it is an
+    /// else, no condition. Only a plain value (or an address-identifier) is an operand, and what it is turns on
+    /// <see cref="BareObjectRoleOf(bool, bool)"/>, the one decision the bound condition asks too: after a boolean relation it is an
     /// abbreviation §2023:8.8.4.12.3 SR1 refuses (COBOL2723); while the insertion lasts it is the object of the carried relation
     /// (§2023:8.8.4.12.4 GR1), where its reference faults (§2023:8.4.2.1, §2023:8.4.2.3.3 SR2 and SR5, §2023:8.8.1.1) are reported; after a
     /// complete simple condition it is no object and no condition either, and is refused as every written condition's bare
@@ -209,7 +209,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
             default:
                 // A condition-name or a switch-status condition-name (bound by the analysis) or a boolean operand: a
                 // complete simple condition, which ends the insertion. A boolean operand is a §2023:8.8.4.3 simple boolean
-                // condition ONLY through the wrapper, which is where SR1's length-1 screen is written
+                // condition only through the wrapper, which is where SR1's length-1 screen is written
                 // (BooleanExpressionBinder.BindSimpleBooleanCondition), and ConditionBinder.AnalyzeBareOperand binds it unwrapped.
                 _ = cond.AsCondition(analysis);
                 ins.End();
@@ -232,7 +232,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
         NotACondition,
     }
 
-    /// <summary>The decision of <see cref="BareObjectRole"/>: the boolean relation is asked BEFORE the insertion, because
+    /// <summary>The decision of <see cref="BareObjectRole"/>: the boolean relation is asked before the insertion, because
     /// <see cref="BindPrimaryBoolean"/> records a boolean-expression relation with <see cref="AbbrevCarry.BooleanRelation"/> true
     /// and no subject, so a question about the insertion alone would call the operand after it no condition at all.</summary>
     internal static BareObjectRole BareObjectRoleOf(bool booleanRelation, bool inserting) =>
@@ -245,7 +245,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     internal static BareObjectRole BareObjectRoleOf(AbbrevCarry carry) =>
         BareObjectRoleOf(carry.BooleanRelation, carry is { Subject: not null, Op: not null });
 
-    /// <summary>The LEFTMOST, elided portion of a partial-expression (ISO §2023:14.9.13.3 SR5): the selection subject
+    /// <summary>The leftmost, elided portion of a partial-expression (ISO §2023:14.9.13.3 SR5): the selection subject
     /// is supplied as the operand the written form omits, and the result is the ordinary condition that rule's
     /// three shapes name, a relation, a class condition, or a sign condition. Each shape is bound by the same
     /// body the fully-written form uses (<see cref="BindClassConditionOn"/> / <see cref="BindSignConditionOn"/> /
@@ -255,7 +255,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     internal BoundCondition BindPartialComparison(Core.PartialComparisonContext pc, AbbrevCarry carry)
     {
         var subject = carry.PartialSubject;
-        carry.PartialSubject = null;   // SR5 elides the LEFTMOST portion only
+        carry.PartialSubject = null;   // SR5 elides the leftmost portion only
         bool not = pc.NOT() is not null;
         if (subject is not { } subj) return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "partial-expression with no selection subject");
         if (pc.classConditionName() is { } cls) return cond.Class.BindClassConditionOn(cls, not, () => subj.Value, carry);
@@ -292,8 +292,8 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
         carry.StateSubject(subj.Value, subj.Node, evaluateAgain: null);   // one value for the whole statement (§2023:14.9.13.4 GR3)
         var spliced = BindAbbreviatedRelation(pc.abbreviatedRelation(), carry, out var statedObject);
         // The spliced relation is relation-condition-1 (SR8: the subject precedes the partial-expression), so it is
-        // the NEXT abbreviation that §2023:8.8.4.12.3 SR1 refuses after a boolean one, set after this one is bound, and
-        // asked of the subject OR the object as RelationConditionBinder.BindComparison asks it of a written relation (§2023:8.8.4.2.1).
+        // the next abbreviation that §2023:8.8.4.12.3 SR1 refuses after a boolean one, set after this one is bound, and
+        // asked of the subject or the object as RelationConditionBinder.BindComparison asks it of a written relation (§2023:8.8.4.2.1).
         carry.BooleanRelation = BooleanExpressionBinder.IsBooleanClassOperand(subj.Value) || statedObject is { } o && BooleanExpressionBinder.IsBooleanClassOperand(o);
         return spliced;
     }
@@ -322,7 +322,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
 
     /// <param name="statedObject">The relation's own object as bound, or null when the relation was refused before it was
     /// bound as a relation: the leading partial-expression asks it (<see cref="BindPartialComparison"/>), because the relation
-    /// it splices is a boolean relation when its subject OR its object is of class boolean (§2023:8.8.4.2.1).</param>
+    /// it splices is a boolean relation when its subject or its object is of class boolean (§2023:8.8.4.2.1).</param>
     internal BoundCondition BindAbbreviatedRelation(Core.AbbreviatedRelationContext ar, AbbrevCarry carry, out BoundOperand? statedObject) =>
         BindAbbreviatedRelation(ar, carry, negateOperator: false, out statedObject);
 
@@ -368,7 +368,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
         WrittenSource.Of(ar));
 
     /// <summary>ISO §2023:8.8.4.12.3 SR1: a succeeding relation that omits its subject (or its subject and operator)
-    /// after a BOOLEAN relation condition (<see cref="AbbrevCarry.BooleanRelation"/>). Both consumers of the carry
+    /// after a boolean relation condition (<see cref="AbbrevCarry.BooleanRelation"/>). Both consumers of the carry
     /// (<see cref="BindAbbreviatedRelation"/> and the bare object of <see cref="BindSoleOperandCondition"/>) ask it
     /// here, so the rule is reported once, in one wording. The abbreviation's object is still a reference
     /// the program wrote, so <paramref name="bindObject"/> binds it first and its own faults (§2023:8.4.2.1, §2023:8.4.2.3.3 SR2 …)
@@ -380,7 +380,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"abbreviated relation '{written}' after a boolean relation");
     }
 
-    /// <summary>A bare operand written as the object of a relation whose subject AND operator are omitted (§2023:8.8.4.12.4 GR1:
+    /// <summary>A bare operand written as the object of a relation whose subject and operator are omitted (§2023:8.8.4.12.4 GR1:
     /// <c>A = B AND C</c> is <c>A = C</c>): the carried subject and operator, and the written subject recorded against the object
     /// (<see cref="RecordInsertedSubject"/>).</summary>
     internal BoundCondition BindObjectOfRelation(Core.ValueOperandContext? vo, System.Func<BoundOperand> bindOperand, AbbrevCarry carry)

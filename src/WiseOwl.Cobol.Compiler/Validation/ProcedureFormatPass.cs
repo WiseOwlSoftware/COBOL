@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// The procedure division's general-format screens that the superset grammar leaves to a named refusal, one
 /// parse-tree pass, run pre-bind beside <see cref="IntegerOperandPass"/> for the same reason: each is a pure syntax
 /// rule over the raw tree, at every edition (the rules are the same in 1985, 2002, 2014 and 2023), and the grammar
-/// admits the superset so the refusal can NAME the rule instead of answering a bare COBOL0001.
+/// admits the superset so the refusal can name the rule instead of answering a bare COBOL0001.
 ///
 /// <list type="number">
 /// <item><b>An imperative-statement operand holds only imperative statements</b> (§2023:14.5.1). Every
@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// not terminated by its explicit scope terminator is a conditional statement." The one operand that is not an
 /// imperative-statement is IF's statement-1 / statement-2 (§2023:14.9.19.3 SR1: "either one or more imperative statements or
 /// a conditional statement optionally preceded by one or more imperative statements"), so a <c>statementBlock</c> is
-/// screened unless its parent is the IF statement, a NEW phrase rule is screened automatically, which a list of
+/// screened unless its parent is the IF statement, a new phrase rule is screened automatically, which a list of
 /// phrase rules could never be. The classification is <see cref="ConditionalStatements.IsConditional"/>.</item>
 /// <item><b>Format 1 (with sections) and Format 2 (without sections) are distinct</b> (§2023:14.2.1, §2023:14.4.1).
 /// The grammar parses <c>(declarativePart | sentence)* (paragraphDefinition+ … | sectionDefinition …)?</c> with a trailing <c>(sectionDefinition | declarativePart)*</c>, the union of the two

@@ -352,7 +352,7 @@ public sealed class IlModule
 
     private enum ShapeKind : byte { GenericType, Method, MethodInstance, Field, Modified }
 
-    /// <summary>The identity of a composed reference: its parts BY REFERENCE (each part is itself interned), so two
+    /// <summary>The identity of a composed reference: its parts compared by reference (each part is itself interned), so two
     /// requests for one shape find one object.</summary>
     private readonly struct ShapeKey(ShapeKind kind, object head, IlType? second, string name, bool hasThis, int arity, ImmutableArray<IlType> types)
         : IEquatable<ShapeKey>

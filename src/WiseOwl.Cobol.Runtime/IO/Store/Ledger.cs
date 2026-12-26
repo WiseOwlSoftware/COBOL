@@ -22,7 +22,7 @@ internal enum LedgerState : byte
 /// <summary>One page's ledger entry: the generation of its last write and its state.</summary>
 internal readonly record struct LedgerEntry(ulong Generation, LedgerState State);
 
-/// <summary>The generation ledger (2.2.1.6 R2): every page allocated since the committed generation (the work meta's
+/// <summary>The generation ledger: every page allocated since the committed generation (the work meta's
 /// base), with the generation of its last write and its <see cref="LedgerState"/>, plus the committed pages released
 /// since (<see cref="LedgerState.Freed"/>), held as a <see cref="ResidentTree"/> of the engine (page number, 4 bytes
 /// big-endian → generation (8) and state (1)), path-copied by every statement like every tree, its root in the work meta.
@@ -30,8 +30,8 @@ internal readonly record struct LedgerEntry(ulong Generation, LedgerState State)
 /// pages its own write takes and supersedes change what it holds, and <see cref="Write"/> settles that before it writes a
 /// page: the pages it supersedes are <c>released</c> (they were allocated since the base), a reserved page it takes for
 /// itself leaves the list, and a reserved FREE page nobody took is <c>released</c>, never lost, repeated until nothing
-/// moves, with the tree's rebalancing off so that its page count only grows and the settling ends (the
-/// interim chain would rewrite the whole list at every statement).</para></summary>
+/// moves, with the tree's rebalancing off so that its page count only grows and the settling ends. A tree rewrites
+/// only the changed paths, where a plain chain of pages would rewrite the whole list at every statement.</para></summary>
 internal sealed class Ledger
 {
     private const int ValueBytes = sizeof(ulong) + 1;
@@ -55,11 +55,11 @@ internal sealed class Ledger
     /// <summary>The entries, by page.</summary>
     public IReadOnlyDictionary<uint, LedgerEntry> Entries => _entries;
 
-    /// <summary>The number of pages listed (R5's checkpoint compares it with <see cref="PagedFile.LedgerCheckpoint"/>).</summary>
+    /// <summary>The number of pages listed (the checkpoint promotion compares it with <see cref="PagedFile.LedgerCheckpoint"/>).</summary>
     public int Count => _entries.Count;
 
     /// <summary>The ledger tree's own pages as its last write (or load) left them: referenced by the meta that names its
-    /// root, so R1 protects them and, after a promotion, R4 quarantines them.</summary>
+    /// root, so they are not written while referenced and, after a promotion, are quarantined until the next one.</summary>
     public List<PagePointer> OwnPages => _tree.Pages();
 
     /// <summary>The pages in state <paramref name="state"/>, ascending.</summary>
@@ -99,7 +99,7 @@ internal sealed class Ledger
     /// <summary>Read the ledger tree at <paramref name="root"/>, every page verified through its stamp:
     /// <see cref="PageCheck.Whole"/>; <see cref="PageCheck.Unreadable"/> when the medium refused a read (no verdict on
     /// the page); the failed check of a torn page, and <see cref="PageCheck.ChecksumFails"/> for a body that is not a
-    /// ledger's (the OPEN's adoption rule tells a refusal from damage, 2.2.1.6 R6 step 3).</summary>
+    /// ledger's (the OPEN's adoption rule tells a refusal from damage).</summary>
     public static PageCheck Load(PagedFile file, PagePointer root, out Ledger? ledger)
     {
         ledger = null;
@@ -116,7 +116,7 @@ internal sealed class Ledger
         return PageCheck.Whole;
     }
 
-    /// <summary>Write the ledger LAST among statement <paramref name="statement"/>'s pages (R2: nothing is allocated while
+    /// <summary>Write the ledger last among statement <paramref name="statement"/>'s pages (nothing is allocated while
     /// it is being written, every page it takes is the next of the reservation), path-copied from the tree the previous
     /// statement wrote, and settled first (the type's remarks); the new root.</summary>
     internal StoreStatus Write(PageStatement statement, out PagePointer root)

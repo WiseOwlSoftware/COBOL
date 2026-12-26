@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-/// <summary>The one reader of "WHICH PROCEDURES DOES THIS SORT OR MERGE STATEMENT NAME": a file SORT's INPUT and
+/// <summary>The one reader of "which procedures does this SORT or MERGE statement name": a file SORT's INPUT and
 /// OUTPUT PROCEDURE (§2023:14.9.40.4 GR10, GR11) and a MERGE's OUTPUT PROCEDURE (§2023:14.9.24.4), for a bound statement and for one
 /// the binder refused whose phrases still named resolved procedures (<see cref="RefusedSortMerge"/>). The static
 /// range model (<see cref="ProcedureReach.ReturningTransfersIn"/>) and the procedure-region rules

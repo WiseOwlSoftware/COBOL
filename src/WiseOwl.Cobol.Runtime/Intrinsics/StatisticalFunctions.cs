@@ -9,12 +9,12 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>The bodies of one function stand together, one per carrier, named as <see cref="NumericFunctions"/> names them. The variadic
 /// <c>…Scaled</c> and <c>…Wide</c> entries take arguments the emitter has aligned to one scale, so arithmetic on the unscaled values is arithmetic on the
 /// values. MEAN has no aligned body: its value is a quotient, the SDIDI's in every mode (<see cref="MeanDec"/>).</para>
-/// <para>what the native bodies round, once. A computed value (a sum, a difference, a quotient) is rounded to the SDIDI's 34 digits in
+/// <para>What the native bodies round, once. A computed value (a sum, a difference, a quotient) is rounded to the SDIDI's 34 digits in
 /// the native intermediate rounding mode; the median of an odd count is the content of the selected argument, every digit of it (§2023:15.61.1). SUM,
 /// RANGE, MEAN, MIDRANGE and MEDIAN are exact at any size the arbitrary-precision form holds (|value| &lt; 10^6145); VARIANCE and
 /// STANDARD-DEVIATION take the 256-bit wide form first and, where their work leaves it, the same identity on the arbitrary-precision form. A
 /// 34-digit mean is no approximation of a variance: a mean off by δ adds exactly δ².</para>
-/// <para>the binary64 LIST bodies form their equivalent arithmetic expression in the binary64 INTERMEDIATE, so a sum or a half-sum that leaves
+/// <para>The binary64 list bodies form their equivalent arithmetic expression in the binary64 intermediate, so a sum or a half-sum that leaves
 /// binary64's range is §2023:14.7.5 case 5 (EC-SIZE-OVERFLOW, or EC-SIZE-UNDERFLOW for a nonzero value rounded to zero) through the one check the
 /// checked native operators and FUNCTION EXP use (<see cref="CobolFloat.InBinary64Range"/>), never a silent ±Infinity. A list with a non-finite
 /// argument keeps its DOC-A.1-70 disposition (<see cref="ListInRange"/>), exactly as a non-finite operand does.</para>
@@ -28,8 +28,8 @@ public static class StatisticalFunctions
     /// not this body's: MEAN is the SDIDI quotient in every mode - <see cref="MeanDec"/>.)</summary>
     /// <remarks>The accumulator is <c>checked</c> under one try for the whole loop (entering a try region is free;
     /// a per-iteration guard would not be). §2023:15.88.3 AR1 admits any class-numeric argument list, so the aligned
-    /// values are bounded only by <see cref="NumericRenderer"/>'s PER-ARGUMENT escape, which says nothing about
-    /// their SUM: three aligned 38-digit arguments exceed the carrier while each one passes. See
+    /// values are bounded only by <see cref="NumericRenderer"/>'s per-argument escape, which says nothing about
+    /// their sum: three aligned 38-digit arguments exceed the carrier while each one passes. See
     /// <see cref="NumericResults.SizeEscape"/> for why a wrap is never the answer.</remarks>
     [GeneratedCodeCallable]
     public static Int128 SumScaled(params ReadOnlySpan<Int128> xs)
@@ -104,7 +104,7 @@ public static class StatisticalFunctions
 
     /// <summary>RANGE (§2023:15.76.4 RV1): <c>FUNCTION MAX − FUNCTION MIN</c>, at the common scale. The subtraction is
     /// the escape: both operands are argument contents that individually passed the per-argument escape, and their
-    /// difference is up to twice the larger, a positive maximum less a negative minimum wrapped to a NEGATIVE
+    /// difference is up to twice the larger, so a positive maximum less a negative minimum could wrap to a negative
     /// range, a value §2023:15.76.4 RV1 cannot produce.</summary>
     [GeneratedCodeCallable]
     public static Int128 RangeScaled(params ReadOnlySpan<Int128> xs)
@@ -113,11 +113,11 @@ public static class StatisticalFunctions
         return NumericResults.ExactSub(MaxScaled(xs), MinScaled(xs), "RANGE");
     }
 
-    /// <summary>The greatest of scale-ALIGNED values: RANGE's and MIDRANGE's operand (§2023:15.76.4 RV1, §2023:15.62.4 RV1). FUNCTION MAX
+    /// <summary>The greatest of scale-aligned values: RANGE's and MIDRANGE's operand (§2023:15.76.4 RV1, §2023:15.62.4 RV1). FUNCTION MAX
     /// itself is a selection that compares each argument at its own scale (<see cref="SelectionFunctions.MaxAt"/>).</summary>
     private static Int128 MaxScaled(ReadOnlySpan<Int128> xs) => xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ValueOrder<Int128>(xs), true, "MAX")];
 
-    /// <summary>The least of scale-ALIGNED values: RANGE's and MIDRANGE's operand. FUNCTION MIN itself is <see cref="SelectionFunctions.MinAt"/>.</summary>
+    /// <summary>The least of scale-aligned values: RANGE's and MIDRANGE's operand. FUNCTION MIN itself is <see cref="SelectionFunctions.MinAt"/>.</summary>
     private static Int128 MinScaled(ReadOnlySpan<Int128> xs) => xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ValueOrder<Int128>(xs), false, "MIN")];
 
     /// <summary>§2023:15.76 RANGE: MAX minus MIN.</summary>
@@ -194,12 +194,12 @@ public static class StatisticalFunctions
             : CobolExact.FromDec(CobolExact.Quotient(Total(xs), CobolExact.From(xs.Length, 0), mode, jam: false));
     }
 
-    /// <summary>MEAN (§2023:15.60.4 RV1) over the exact wide SUM, one SDIDI quotient: the arguments' exact sum
+    /// <summary>MEAN (§2023:15.60.4 RV1) over the exact wide sum, one SDIDI quotient: the arguments' exact sum
     /// divided by their count and rounded once to the SDIDI's 34 digits (<see cref="CobolWide.QuotientDec"/>) in
     /// <paramref name="mode"/>, the value <see cref="MeanDec"/> forms for an SDIDI list, and the value every receiver then
     /// rounds once (§2023:14.7.4.3). The arguments arrive already aligned by the emitter to the common <paramref name="scale"/>. Lowering
-    /// each argument to its round-to-odd image first and dividing that sum rounded twice: MEAN (BIG * BIG * K3, 1) of 18-, 18- and
-    /// 3-digit items showed …000000000000100000 where one rounding of the exact …000500 is …000000000000000000.</summary>
+    /// each argument to its round-to-odd image first and dividing that sum would round twice: MEAN (BIG * BIG * K3, 1) of 18-, 18- and
+    /// 3-digit items would show …000000000000100000 where one rounding of the exact …000500 is …000000000000000000.</summary>
     [GeneratedCodeCallable]
     public static CobolDec MeanWide(CobolRounding mode, int scale, params ReadOnlySpan<CobolWide> xs)
     {
@@ -380,15 +380,15 @@ public static class StatisticalFunctions
     }
 
     // ── The variadic exact-intake bodies ──────────────────────────────────────────────
-    // the argument LIST is not narrowed before it cancels, and not rounded either. The exact-intake rule of NumericFunctions holds
-    // for a LIST too: §2023:15.4.1 licenses an approximation of the returned value of the equivalent arithmetic expression, not of
+    // The argument list is not narrowed before it cancels, and not rounded either. The exact-intake rule of NumericFunctions holds
+    // for a list too: §2023:15.4.1 licenses an approximation of the returned value of the equivalent arithmetic expression, not of
     // each argument, and these three EAEs subtract arguments from one another, §2023:15.98.4's deviations
     // argument-1ᵢ − FUNCTION MEAN (argument-list), §2023:15.86.4's SQRT over them, §2023:15.74.4's Σ of signed amounts, so
-    // narrowing each exact argument first cancels its low digits away: VARIANCE(100000000000000001
-    // 100000000000000002) answered 0 where the value is 0.25, STANDARD-DEVIATION 0 where it is 0.5, and
-    // PRESENT-VALUE(0 100000000000000001 −100000000000000000) 0 where it is 1. The 34-digit SDIDI
-    // evaluation that replaced the narrowing still lost the value under native arithmetic: its 34-digit mean and term
-    // quotients made VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9. So
+    // narrowing each exact argument first would cancel its low digits away: VARIANCE(100000000000000001
+    // 100000000000000002) would answer 0 where the value is 0.25, STANDARD-DEVIATION 0 where it is 0.5, and
+    // PRESENT-VALUE(0 100000000000000001 −100000000000000000) 0 where it is 1. A 34-digit SDIDI
+    // evaluation would still lose the value under native arithmetic: its 34-digit mean and term
+    // quotients would make VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9. So
     // an all-exact list enters as its exact values (CobolExact) and the EAE is formed exactly and divided once by the one
     // native body of each function (VarianceExact, StdDevExact, FinancialFunctions.PresentValueExact: the
     // bodies an SDIDI or wide argument reaches through IntrinsicRenderer's native Dec arm), and only that result is
@@ -404,9 +404,7 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.98 VARIANCE under STANDARD-DECIMAL: Σ(xᵢ − mean)² / n (§2023:15.98.4 RV1's equivalent arithmetic expression over
-    /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s.
-    /// Not §2023:15.97, which is UPPER-CASE: re-derive a clause number rather than inheriting it
-    /// .</summary>
+    /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s.</summary>
     [GeneratedCodeCallable]
     public static CobolDec VarianceDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -428,9 +426,9 @@ public static class StatisticalFunctions
     /// Σ(xᵢ − mean)² / n is algebraically <c>(n·Σdᵢ² − (Σdᵢ)²) / (n²·10^(2s))</c>: one numerator and one denominator on the wide form,
     /// divided once (<see cref="CobolWide.QuotientDec(int, CobolWide, int, CobolRounding, bool)"/>). The 34-digit mean of <see cref="VarianceDec"/> is no approximation of it
     /// under native arithmetic: a mean off by δ adds exactly δ² (the cross term Σ(xᵢ − m) is 0), so VARIANCE (P, P − 1) of a 39-digit
-    /// P answered 10^10 for 0.25, and VARIANCE of 10^30, 10^30 + 1, 10^30 + 1 answered 0.2222223333 for 2/9. Deviations whose squares
+    /// P would answer 10^10 for 0.25, and VARIANCE of 10^30, 10^30 + 1, 10^30 + 1 would answer 0.2222223333 for 2/9. Deviations whose squares
     /// leave the 77 digits take the same identity on the arbitrary-precision form (<see cref="VarianceBig"/>).
-    /// <para>The BINARY64 evaluation when an argument is BINARY64 (docs/conformance DOC-A.1-92b): a nested selection that returned
+    /// <para>The binary64 evaluation when an argument is binary64 (docs/conformance DOC-A.1-92b): a nested selection that returned
     /// a float item's content is binary64, a run-time fact (<see cref="TryBinary64Args"/>), so the variance is formed in binary64 as
     /// <c>VARIANCE (F M)</c> forms it, and is itself an approximation (the floating-math family's value, which lands by its shortest round-trip decimal).</para></summary>
     [GeneratedCodeCallable]
@@ -506,7 +504,7 @@ public static class StatisticalFunctions
     /// §2023:15.86.4 RV1's equivalent arithmetic expression, which is literally
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so the two FUNCTION bodies are composed and
     /// §2023:15.84.4 RV2's own "absolute value … rounded to 34 digits" is inherited from the one SQRT body rather than
-    /// re-decided. Not §2023:15.85, which is STANDARD-COMPARE.</summary>
+    /// re-decided.</summary>
     [GeneratedCodeCallable]
     public static CobolDec StdDevDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -551,7 +549,7 @@ public static class StatisticalFunctions
         return ListInRange(s / 2.0, xs, nonzero: s != 0, function);
     }
 
-    /// <summary>The BINARY64 evaluation of an ARITHMETIC-FAMILY body (docs/conformance DOC-A.1-92b): when ANY argument
+    /// <summary>The binary64 evaluation of an arithmetic-family body (docs/conformance DOC-A.1-92b): when any argument
     /// is binary64 (<see cref="CobolExact.TryBinary64"/>: a float item's content or an approximation, written, or returned by a nested
     /// selection, which only the run time knows) the function's equivalent arithmetic expression is evaluated in binary64
     /// (§2023:15.4.1: "an implementor-defined approximation of the value of that expression"), as the float lane evaluates it for a

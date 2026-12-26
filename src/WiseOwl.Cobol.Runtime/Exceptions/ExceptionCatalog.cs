@@ -22,8 +22,8 @@ public enum EcFatality
 }
 
 /// <summary>One exception-name row (ISO §2023:14.6.13.1.6 Table 13): the canonical name, its level (1/2/3), its
-/// level-2 parent (level-3 rows only), its fatality, and the ISO edition that introduced it (the binder's D8-style
-/// edition gate; 2002 = the EC model's introduction, 2023 = the VCR row-40/61 additions).</summary>
+/// level-2 parent (level-3 rows only), its fatality, and the ISO edition that introduced it (the binder's
+/// edition gate; 2002 is the edition that introduced exception conditions, 2014 and 2023 added further names).</summary>
 public readonly record struct EcInfo(string Name, int Level, string? Level2Parent, EcFatality Fatality, int IntroducedIn)
 {
     /// <summary>Is a raise of this condition processed as fatal (ISO §2023:14.6.13.1.3) rather than nonfatal
@@ -55,7 +55,7 @@ public readonly record struct EcInfo(string Name, int Level, string? Level2Paren
 /// suffix (only level-3 names carry exception status indicators). The catalog is NAME-keyed (not an enum): the
 /// open-ended <c>EC-USER-*</c> family (§2023:14.6.13.1.1, always nonfatal, user-defined by mention) makes the NAME the
 /// canonical identity of an EC; a closed enum would need a parallel name channel, two representations for one
-/// concept (the singular-pattern rule). The implementor-defined <c>EC-IMP-*suffix</c> family is closed: §2023:14.6.13.1.1
+/// concept. The implementor-defined <c>EC-IMP-*suffix</c> family is closed: §2023:14.6.13.1.1
 /// leaves "the implementor [to define] the action to be taken, the fatality, and when any of these exceptions are
 /// raised", and this implementation defines none (docs/conformance DOC-A.1-99), so no EC-IMP-suffix name exists
 /// to resolve. Compile-time consumers
@@ -83,7 +83,7 @@ public static class ExceptionCatalog
     /// <summary>ISO §2023:13.18.34.4 GR6b 2's exception-name, <i>"the EC-I-O-LINAGE exception condition is set to
     /// exist"</i> (Table 13: Fatal). It is the one EC-I-O level-3 name a rule names outright rather than
     /// leaving to §2023:9.1.13.1's status→EC correspondence, which has no entry for it, so the connector that detects
-    /// the violation has to say the NAME (<c>FileConnector.IoConditionName</c>) and not only the status. Spelled
+    /// the violation has to say the name (<c>FileConnector.IoConditionName</c>) and not only the status. Spelled
     /// once, here, because the raise site (<c>SequentialConnector</c>) and the mask
     /// (<see cref="IoMaskNames"/>) must agree on it exactly.</summary>
     public const string IoLinage = "EC-I-O-LINAGE";
@@ -133,8 +133,8 @@ public static class ExceptionCatalog
 
     // ── The level-2 family names (§2023:14.6.13.1.1, 23 names + EC-CONTINUE) ───────────────────────────────────────
     // NOTE: the §2023:14.6.13.1.1 prose lists 23 level-2 names and omits EC-CONTINUE, yet Table 13 carries the
-    // EC-CONTINUE family (EC-CONTINUE-IMP / EC-CONTINUE-LESS-THAN-ZERO, the 2023 CONTINUE AFTER addition,
-    // VERSION_CHANGE_REFERENCE row 40). The table governs (it names the conditions); EC-CONTINUE is treated as a
+    // EC-CONTINUE family (EC-CONTINUE-IMP / EC-CONTINUE-LESS-THAN-ZERO, the 2023 CONTINUE AFTER
+    // addition). The table governs (it names the conditions); EC-CONTINUE is treated as a
     // level-2 name introduced in 2023.
     private static readonly string[] Level2Names =
     [
@@ -292,7 +292,7 @@ public static class ExceptionCatalog
         L3("EC-STORAGE-IMP", EcFatality.Imp);
         L3("EC-STORAGE-NOT-ALLOC", EcFatality.Nonfatal);
         L3("EC-STORAGE-NOT-AVAIL", EcFatality.Nonfatal, gate: CheckedCondition.StorageNotAvail, after: AfterProcedure.GoesOn);
-        // The EC-VALIDATE family is obsolete in 2023 (Table 13 NOTE; VERSION_CHANGE_REFERENCE row 125).
+        // The EC-VALIDATE family is obsolete in 2023 (Table 13 NOTE).
         L3("EC-VALIDATE-CONTENT", EcFatality.Nonfatal);
         L3("EC-VALIDATE-FORMAT", EcFatality.Nonfatal);
         L3("EC-VALIDATE-IMP", EcFatality.Imp);
@@ -396,8 +396,8 @@ public static class ExceptionCatalog
     /// rule (<c>ExceptionNameRule.Window</c>), asked before any fold.</para>
     /// <para>It lives in the catalog rather than in the compiler's <c>TurnState</c> because two folds ask it:
     /// the compile-time one (a statement whose raised name is known at bind) and the run-time one
-    /// (<see cref="EcCheckingProfile"/>, §2023:14.9.18.4 GR1b) asks the ACTIVATING element about a name a callee
-    /// chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree.</para></summary>
+    /// (<see cref="EcCheckingProfile"/>, which §2023:14.9.18.4 GR1b needs to ask the activating element about a name a
+    /// callee chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree.</para></summary>
     public static bool DirectiveCovers(string directiveName, string level3, int dialectLevel)
     {
         if (CobolNames.Same(directiveName, level3)) return true;
@@ -455,16 +455,16 @@ public static class ExceptionCatalog
 
     /// <summary>The EC-I-O level-3 names a file connector can set to exist, in the canonical mask-bit order: the
     /// compiler's per-statement enable mask (bit i = name i) and the generated <c>__IoCheckEc</c> consult this
-    /// one order; never re-derive it elsewhere (singular-pattern rule). Order is append-only: the mask is a
+    /// one order; never re-derive it elsewhere. Order is append-only: the mask is a
     /// compile-time integer baked into the generated call and decoded at run time, so a reordering would make a
-    /// program's enabled names mean a different set.
+    /// compiled program's enabled names mean a different set.
     /// <para>The first nine are §2023:9.1.13.1's status-derived names (first digit → name). <c>EC-I-O-LINAGE</c> is
     /// not one of them (no I-O status value corresponds to it; §2023:13.18.34.4 GR6b 2 names it directly) and it
     /// is in the mask for the same reason the others are: a program enables checking for it by name, per file,
     /// through <c>&gt;&gt;TURN</c>. <c>EC-I-O-EOP</c> and <c>EC-I-O-EOP-OVERFLOW</c> (§2023:14.9.51.4 GR27a) are the
     /// same shape; an EC-I-O name missing here is catalogued and never raisable, so a program enabling it
     /// would get a zero mask bit and its declarative would never run. <c>TurnStateTests</c> asserts that every level-3
-    /// EC-I-O row of the catalog has a bit here, so a name cannot be catalogued without one again.</para></summary>
+    /// EC-I-O row of the catalog has a bit here, so a name cannot be catalogued without one.</para></summary>
     public static readonly string[] IoMaskNames =
     [
         "EC-I-O-AT-END", "EC-I-O-INVALID-KEY", "EC-I-O-PERMANENT-ERROR", "EC-I-O-LOGIC-ERROR",

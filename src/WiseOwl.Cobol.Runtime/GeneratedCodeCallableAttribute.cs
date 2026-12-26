@@ -2,10 +2,10 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>Marks a public runtime member (or type) that a compiled COBOL program may call or name (plan W1-9).
+/// <summary>Marks a public runtime member (or type) that a compiled COBOL program may call or name.
 /// <c>WiseOwl.Cobol.Compiler.SourceGen</c> (its <c>RuntimeMembersGenerator</c>) reads the mark from the runtime's compiled symbols and emits the member's entry in
 /// <c>WiseOwl.Cobol.Backend.Cil.Catalog.RuntimeMembers</c>, the one catalogue both CIL writers import references from, so a
-/// runtime member is named by a canonical signature and never by a reflection object. On a type the mark makes the TYPE
+/// runtime member is named by a canonical signature and never by a reflection object. On a type the mark makes the type
 /// referenceable (its members are marked one by one); on a property it covers both accessors. It carries no behavior and
 /// nothing reads it at run time. The drift test <c>RuntimeMemberCatalogueDriftTests</c> requires every runtime member a
 /// generated assembly references to be so marked.</summary>

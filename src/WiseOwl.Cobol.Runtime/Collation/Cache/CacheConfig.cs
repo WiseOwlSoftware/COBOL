@@ -21,7 +21,7 @@ public enum CacheEvictionStrategy
 /// runtime uses unless <see cref="FromEnvironment"/> (read once by <see cref="CollationRuntime"/>) or a host says
 /// otherwise.
 /// </summary>
-/// <param name="Enabled">False turns every cache into a pass-through (<c>GetOrBuild</c> builds, stores nothing).</param>
+/// <param name="Enabled">False turns every cache into a pass-through (<c>GetKey</c> builds, stores nothing).</param>
 /// <param name="MaxEntries">The number of keys a cache holds before it evicts (per cache, one per collator).</param>
 /// <param name="Eviction">The eviction strategy.</param>
 /// <param name="MaxTextLength">Texts longer than this (in UTF-16 code units) are built but never stored, a single
@@ -48,9 +48,9 @@ public sealed record CacheConfig(
     public static CacheConfig Default { get; } = new();
 
     /// <summary>The configuration the environment asks for (see <see cref="SizeVariable"/>, <see cref="EvictionVariable"/>),
-    /// over <see cref="Default"/>. A variable SET to a value outside its vocabulary throws a <see cref="FormatException"/>
+    /// over <see cref="Default"/>. A variable set to a value outside its vocabulary throws a <see cref="FormatException"/>
     /// naming the variable, its value and what it accepts: it is an input the runtime cannot resolve, and
-    /// keeping the default for it ran the program under a cache nobody asked for, with no message. Its one caller, the
+    /// keeping the default for it would run the program under a cache nobody asked for, with no message. Its one caller, the
     /// run-unit start-up hook <c>CollationRuntime.Initialize</c>, stops the run with that message: this layer names no
     /// run-unit type, so the stop is the hook's.</summary>
     public static CacheConfig FromEnvironment() =>

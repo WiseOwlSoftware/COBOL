@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 /// <summary>The syntax rules of the INITIALIZE statement (§2023:14.9.20.3).</summary>
 internal sealed class InitializeRules(EditionContext edition)
 {
-    /// <summary>§2023:14.9.20.3 SR6 ("the same category shall not be repeated in a REPLACING phrase") AND §2023:5.2.6.4
-    /// ("any single alternative shall be specified only once"), one check, because a category-name is a SET of
+    /// <summary>§2023:14.9.20.3 SR6 ("the same category shall not be repeated in a REPLACING phrase") and §2023:5.2.6.4
+    /// ("any single alternative shall be specified only once"), one check, because a category-name is a set of
     /// category words and the two rules are the same ban at two scopes: SR6 across the phrase's items, §2023:5.2.6.4
     /// within one item's category-name. <paramref name="namedSoFar"/> is the caller's running union.</summary>
     public bool CheckInitializeCategoryUnique(InitializeCategorySet namedSoFar, InitializeCategory cat)
@@ -59,17 +59,16 @@ internal sealed class InitializeRules(EditionContext edition)
 
     /// <summary>ISO §2023:14.9.20.3 SR5: "The data description entry for the data item referenced by identifier-1
     /// shall not contain a RENAMES clause" (a level-66 entry).
-    /// <para>It takes the <b>resolved</b> item, not the candidate list a NAME
+    /// <para>It takes the resolved item, not the candidate list a name
     /// lookup returns: a level-66 entry resolves perfectly well, so it never reaches the arm where the reference does not
     /// resolve. Asking the resolved item is also what makes the rule
-    /// QUALIFICATION-correct: `INITIALIZE R66 IN REC-2` names one entry, and a name lookup that returns every
+    /// qualification-correct: `INITIALIZE R66 IN REC-2` names one entry, and a name lookup that returns every
     /// same-named candidate answers about the wrong one as readily as the right one.</para>
-    /// <para>and it asks the entry the NAME denotes, not the one whose storage is used. The
+    /// <para>It asks the entry the name denotes, not the one whose storage is used. The
     /// non-THROUGH alias resolves to data-name-2's own place (§2023:13.18.45.4 GR1), whose <see cref="Place.Item"/> is
-    /// data-name-2, so `INITIALIZE GALIAS` over `66 GALIAS RENAMES SG` compiled and initialized SG, measured,
-    /// while its THROUGH sibling was refused. <see cref="Place.DenotedItem"/> answers the level-66 entry for both
-    /// forms; a reference-modified operand (whose DenotedItem is null, there is no declared item) is asked
-    /// through its inner reference, as before.</para></summary>
+    /// data-name-2, so asked of that item `INITIALIZE GALIAS` over `66 GALIAS RENAMES SG` would compile and initialize
+    /// SG while its THROUGH sibling was refused. <see cref="Place.NamedItem"/> answers the level-66 entry for both
+    /// forms and looks through a reference modification to its inner reference.</para></summary>
     public bool CheckInitializeTargetRenames(string refText, Place place)
     {
         using var atOperand = edition.On(place);

@@ -10,11 +10,11 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>One <c>&gt;&gt;TURN</c> directive event (ISO/IEC 1989:2023 §2023:7.3.25), anchored to its 1-based line in
-/// the FINAL preprocessed text: directly comparable to an ANTLR token's <c>Start.Line</c>. The compile-time
+/// the final preprocessed text: directly comparable to an ANTLR token's <c>Start.Line</c>. The compile-time
 /// TurnState folds these events to decide whether an EC guard is emitted at each statement.</summary>
 /// <param name="Line">The directive's 1-based line in the final preprocessed text. A directive applies to
-/// succeeding statements only (§2023:7.3.25.4 GR5); strict <c>eventLine &lt; statementLine</c> realizes that because a
-/// directive occupies its own whole line after free-form normalization.</param>
+/// succeeding statements only (§2023:7.3.25.4 GR5); the TurnState applies it only to a statement on a strictly later line,
+/// which realizes that because a directive occupies its own whole line after free-form normalization.</param>
 /// <param name="Names">The (exception-name, file-name-or-null) pairs the directive toggles, pre-expansion,
 /// EC-ALL / level-2 expansion (GR2/GR3) is the TurnState's matching predicate, not stored pairs.</param>
 /// <param name="On">CHECKING ON vs OFF.</param>
@@ -22,18 +22,17 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 public sealed record TurnEvent(int Line, IReadOnlyList<(string Ec, string? File)> Names, bool On, bool WithLocation);
 
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;TURN</c> directive stage (ISO §2023:7.3.25; greenfield-only, the legacy pipeline keeps
-/// consuming TURN in <see cref="TextManipulationRun"/>): parses each surviving <c>&gt;&gt;TURN</c>
-/// line of the FINAL preprocessed text into a <see cref="TurnEvent"/>, enforces the directive's syntax rules
+/// The WiseOwl COBOL <c>&gt;&gt;TURN</c> directive stage (ISO §2023:7.3.25): parses each surviving <c>&gt;&gt;TURN</c>
+/// line of the final preprocessed text into a <see cref="TurnEvent"/>, enforces the directive's syntax rules
 /// (SR2, every exception-name is one of §2023:14.6.13.1's, in this edition; SR3, no duplicate (exception-name,
-/// file-name) pair per directive; SR4, a file-name only with an <c>EC-I-O…</c> name), and blanks the line (line-count preserving, so every later token line number is stable,
-/// scout hazard H3: the stage asserts the line count is unchanged).
+/// file-name) pair per directive; SR4, a file-name only with an <c>EC-I-O…</c> name), and blanks the line (line-count
+/// preserving, so every later token line number is stable).
 /// </summary>
 public static class TurnDirectiveProcessor
 {
     /// <summary>Process <paramref name="lines"/>: collect the TURN events, blank the directive lines. At
-    /// <paramref name="dialectLevel"/> &lt; 2002 a <c>&gt;&gt;TURN</c> is the four-compilers diagnostic (the EC
-    /// model is 2002+, CONDITIONS_EXCEPTIONS_DESIGN per-edition gating), never silently ignored.</summary>
+    /// <paramref name="dialectLevel"/> &lt; 2002 a <c>&gt;&gt;TURN</c> is refused with a diagnostic (the exception
+    /// condition model is COBOL-2002 and later), never silently ignored.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22), replayed
     /// over this stage's events so a POP revokes the toggles written since its PUSH.</para>
     public static DirectiveTimeline<TurnEvent> Process(
@@ -50,19 +49,19 @@ public static class TurnDirectiveProcessor
             var position = line.PositionIn(lineMap, sourcePath);
             // The introduction gate fires at the one directive-recognition point (CompilerDirectiveCatalog,
             // from the turn-directive-2002 row) with COBOL0900, so this stage runs no `if (dialectLevel < 2002)` of
-            // its own. The bespoke COBOL0875 is retired; never reallocate it.
+            // its own. The diagnostic code COBOL0875 is retired: never reallocate it.
             // dialectLevel is still needed here because
             // ParseTurn passes it to the §2023:8.3.2.1 word-length rule and to the exception-name edition window
             // (§2023:14.6.13.1, ExceptionNameRule.Window), different rules.
             if (ParseTurn(operand, line.Line, dialectLevel, diagnostics, position) is { } ev)
                 events.Add(Constructs.TurnDirective2002, line.Line, ev);
-            lines.Consume(line);   // blank, never delete: line-count preserving (H3)
+            lines.Consume(line);   // blank, never delete: line-count preserving
         }
         return events.ToTimeline(stackOps ?? []);
     }
 
-    /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;TURN</c> operand, what ISO §2023:7.2.1 asks of a directive line in an
-    /// OMITTED conditional-compilation branch ("syntactically correct in the initial source text and library text"):
+    /// <summary>The syntax-only check of one <c>&gt;&gt;TURN</c> operand, what ISO §2023:7.2.1 asks of a directive line in an
+    /// omitted conditional-compilation branch ("syntactically correct in the initial source text and library text"):
     /// the same parse the compiled directive gets, reporting what it reports and applying nothing,
     /// §2023:7.3.25.3 SR2's unknown exception-name and edition-window diagnostics (COBOL0711/0878) included.</summary>
     internal static void CheckOperand(string operand, int dialectLevel, DiagnosticBag diagnostics, DirectivePosition position) =>
@@ -77,7 +76,7 @@ public static class TurnDirectiveProcessor
         var words = body.SplitSpaces();
         var names = new List<(string Ec, string? File)>();
         var seen = new HashSet<string>(CobolNames.Comparer);
-        // What "twice" means is the edition's (VCR 7.126): 2002 SR3 and 2014 SR3 refuse an exception-NAME written more than
+        // What "twice" means is the edition's: 2002 SR3 and 2014 SR3 refuse an exception-NAME written more than
         // once in a directive, whatever file-names follow it (SR4 then refuses a file-name repeated for one exception
         // condition, which the pair set above keeps); 2023 SR3 refuses only a repeated exception-name/file-name combination.
         var edition = EditionInfo.Of(dialectLevel);
@@ -91,9 +90,8 @@ public static class TurnDirectiveProcessor
         bool withLocation = false;
         int checkingEnd = -1;   // the index just past the last word the CHECKING phrase consumed
 
-        // §2023:8.3.2.1 applies to DIRECTIVE-carried words too: the tree-walk funnel never sees them, so this was
-        // the hole through which a 44-character exception-name compiled at --std 2002 (CobolWordRule; the R05
-        // fact that found it). One check per operand word; a file-name is a user-defined word (§2023:8.3.2.2), so it is asked
+        // §2023:8.3.2.1 applies to words carried by a directive too: the tree-walk funnel never sees them, so this stage
+        // applies the word rules (CobolWordRule) itself. One check per operand word; a file-name is a user-defined word (§2023:8.3.2.2), so it is asked
         // that word's rules, the letter it shall contain among them, and an exception-name begins with letters.
         void CheckWord(string w, bool isFileName)
         {
@@ -241,7 +239,7 @@ public static class TurnDirectiveProcessor
         // The directive ends at the CHECKING phrase. §2023:7.3.3 SR3: a directive "may be followed only by
         // space characters and an optional inline comment". TURN is owned by this stage, so the shared closed-word screen
         // (CompilerDirectiveCatalog.CheckOperand, COBOL1911) skips it by design, and the loop above `break`s at CHECKING,
-        // so a word after ON / OFF [WITH LOCATION] was never looked at (`>>TURN EC-ALL CHECKING OFF JUNK` took effect).
+        // so a word after ON / OFF [WITH LOCATION] is checked here (else `>>TURN EC-ALL CHECKING OFF JUNK` would take effect).
         if (checkingEnd >= 0 && checkingEnd < words.Length)
         {
             diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,

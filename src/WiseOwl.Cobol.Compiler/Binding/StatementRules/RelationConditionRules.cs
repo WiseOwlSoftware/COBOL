@@ -32,8 +32,8 @@ internal sealed class RelationConditionRules(EditionContext edition)
     /// <see cref="BoundNumericLiteral"/> with <see cref="BoundNumericLiteral.FunctionValue"/> set and references a
     /// function, and an arithmetic expression of literals (<c>IF 1 + 1 = 2</c>) is an expression; neither is a
     /// literal. The severity is a warning at every edition (§2023:4.2.2: "This warning mechanism shall indicate violations
-    /// of such rules"; docs/conformance D-RELLITERAL follows GnuCOBOL, which warns), and the relation keeps the
-    /// value it always had.</para>
+    /// of such rules"; docs/conformance D-RELLITERAL follows GnuCOBOL, which warns), and the relation is
+    /// evaluated as written.</para>
     /// <para>below COBOL-2002 the requirement is the 1985 one: §1985:VI.6.3.1.1 says "The relation
     /// condition must contain at least one reference to a variable", and an arithmetic expression of literals
     /// (<c>IF 2 * 2 = 4</c>) references no variable, so it is as much outside the text as <c>IF 1 = 2</c>. The edition
@@ -55,7 +55,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
 
     /// <summary>The citation of the "at least one reference to an operand that is not a literal" sentence in the edition
     /// compiled (2002 onward; below it <see cref="CheckRelationHasNonLiteralOperand"/> asks the 1985 sentence): §2002:8.8.4.1.1,
-    /// §2014:8.8.4.1.1 and §2023:8.8.4.2.1, each --checked.</summary>
+    /// §2014:8.8.4.1.1 and §2023:8.8.4.2.1.</summary>
     private string RelationOperandRuleCite
     {
         get
@@ -105,20 +105,18 @@ internal sealed class RelationConditionRules(EditionContext edition)
     /// boolean or the figurative ZERO, equality only, COBOL5995, written nowhere else), and the strongly-typed-group rules
     /// (§2023:8.8.4.2.3 SR1: same type both sides, COBOL1533; SR4: a strong group with a boolean/object/pointer
     /// leaf is equality-only, COBOL1535 <c>strong-compare-ordering</c>), and the
-    /// §2023:8.8.4.2.2 FORMAT 3 band (<see cref="CheckFormat3Relation"/>), "a relation condition involving operands
+    /// §2023:8.8.4.2.2 Format 3 band (<see cref="CheckFormat3Relation"/>), "a relation condition involving operands
     /// of class message-tag, object, or pointer is a message-tag-object-or-pointer-reference relation
     /// condition" (§2023:8.8.4.2.1), whose general format admits ONLY <c>IS [NOT] EQUAL TO</c> / <c>=</c> /
     /// <c>&lt;&gt;</c> and whose SR5 requires both operands to be of one of those three classes AND of the same
     /// category (COBOL0868 for a relation naming class object, COBOL0869 otherwise).
-    /// <para>That band is written here, NOT IN <c>RelationConditionBinder.BindComparison</c>'s relation arm: that arm is
+    /// <para>That band is written here, not in <c>RelationConditionBinder.BindComparison</c>'s relation arm: that arm is
     /// one caller of this checkpoint, not the checkpoint, so it would screen `IF P &gt;= Q` and say
-    /// nothing about the same pair under EVALUATE, SEARCH WHEN, PERFORM UNTIL or an abbreviated relation.
-    /// Measured: `EVALUATE WS-P WHEN WS-Q THRU WS-R` compiled clean and ordered raw addresses, and
-    /// `EVALUATE WS-P WHEN WS-X` reached the backend and failed as a raw C# CS1503. §2023:14.9.13.3 SR7a makes an
+    /// nothing about the same pair under EVALUATE, SEARCH WHEN, PERFORM UNTIL or an abbreviated relation:
+    /// `EVALUATE WS-P WHEN WS-Q THRU WS-R` would compile clean and order raw addresses, and
+    /// `EVALUATE WS-P WHEN WS-X` would reach the backend and fail as a raw C# CS1503. §2023:14.9.13.3 SR7a makes an
     /// EVALUATE pair's objects "valid operands for comparison … in accordance with 8.8.4.2", so every §2023:8.8.4.2
-    /// rule is owed to it; the two-arm shape is fixed by moving the rule to the arm both sides share, never by
-    /// copying it. It was also written twice there, once per class, which is why the two copies disagreed about
-    /// the same category (only the object copy screened its operands' identity at all).</para></summary>
+    /// rule is owed to it.</para></summary>
     public void CheckRelationalOperands(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         CheckFormat3Relation(left, op, right);
@@ -133,8 +131,8 @@ internal sealed class RelationConditionRules(EditionContext edition)
         // never re-derived here: a local switch would have no arm for a
         // BoundComputedOperand wrapping a BOOLEAN-result intrinsic, so `IF FUNCTION BOOLEAN-OF-INTEGER(544, 6) =
         // B"100000"`, exactly the §2023:8.8.4.2.8 boolean comparison, would be rejected as a class mix, while the mirror
-        // against an ALPHANUMERIC literal (illegal) would be accepted and evaluated. §2023:15.13.1 makes the function's type
-        // boolean; §2023:15.2 GR2 its class and category; the classifier already knew.
+        // against an alphanumeric literal (illegal) would be accepted and evaluated. §2023:15.13.1 makes the function's type
+        // boolean; §2023:15.2 GR2 its class and category; the classifier answers from them.
         static bool IsBoolOperand(BoundOperand o) => OperandClass.OperandCategory(o) is PicCategory.Boolean;
         bool lb = IsBoolOperand(left), rb = IsBoolOperand(right);
         if (lb || rb)
@@ -198,8 +196,8 @@ internal sealed class RelationConditionRules(EditionContext edition)
     /// <item>§2023:8.8.4.2.13's index pairs are an unconditional error: "Relation tests may be made only between" its
     /// three pairs, and a pair outside them has no comparison to fall back on, an index-name against an
     /// alphanumeric operand is refused at compile time, never an aborted run unit ("computed expression in a string context").</item>
-    /// <item>§2023:8.8.4.2.5's numeric operand of item 6 is an error with the leniency dialect-gated, the DA6
-    /// disposition (<c>IntrinsicArgumentRules</c>' remarks): §2023:4.2.2's "This warning mechanism shall indicate
+    /// <item>§2023:8.8.4.2.5's numeric operand of item 6 is an error with the leniency dialect-gated, as for the
+    /// intrinsic argument class screens (<c>IntrinsicArgumentRules</c>' remarks): §2023:4.2.2's "This warning mechanism shall indicate
     /// violations of such rules" obliges the flag, and the character comparison of the value's text that
     /// --permissive keeps is what the compiler has always evaluated for the pair.</item>
     /// </list></summary>
@@ -244,7 +242,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
             $"a comparison of ALL \"{((BoundAllLiteral)figurative).Literal}\" with {place.Item.DisplayName}");
     }
 
-    /// <summary>The one §2023:8.8.4.2.2 FORMAT 3 SCREEN, the "message-tag-object-or-pointer-reference relation
+    /// <summary>The one §2023:8.8.4.2.2 Format 3 screen, the "message-tag-object-or-pointer-reference relation
     /// condition" ISO §2023:8.8.4.2.1 names: "a relation condition involving operands of class message-tag, object,
     /// or pointer is a message-tag-object-or-pointer-reference relation condition". Two rules, over one pair:
     /// <list type="number">
@@ -255,7 +253,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
     /// object, or pointer, and shall be of the same category", which §2023:8.8.4.2.1 GR11 states a second way for
     /// the pointer class ("Two operands of class pointer where each operand is of the same category").</item>
     /// </list>
-    /// <para>one SCREEN over all three classes, because the standard writes one format and one syntax rule
+    /// <para>One screen over all three classes, because the standard writes one format and one syntax rule
     /// over all three. Separate object and pointer blocks would leave a hole at every
     /// difference between them: message-tag would have no half of its own, and neither would ask SR5's "same CATEGORY", so a
     /// data-pointer compared to a program-pointer (two categories §2023:8.8.4.2.1 GR11 keeps apart) would be accepted. The
@@ -269,10 +267,10 @@ internal sealed class RelationConditionRules(EditionContext edition)
     /// from SR5's same-category test as well.</para></summary>
     private void CheckFormat3Relation(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
-        // CLASS is asked of the one ISO §2023:8.5.2.1 TABLE-2 lattice (IntrinsicArgumentRules), never of a local
-        // `Pic?.Category == …` test. That local test is what the two old copies used, and it is one of the
+        // Class is asked of the one ISO §2023:8.5.2.1 Table 2 lattice (IntrinsicArgumentRules), never of a local
+        // `Pic?.Category == …` test. Such a test covers only one of the
         // three categories Table 2 gathers into class pointer, so a PROGRAM-POINTER or FUNCTION-POINTER
-        // operand answered "not a pointer" and the whole band stayed silent on it. The lattice also folds a
+        // operand would answer "not a pointer" and the whole band would stay silent on it. The lattice also folds a
         // bit / national GROUP onto its §2023:13.18.29.4 as-if picture and reports an INDEX item as class index
         // rather than its storage category, neither of which raw `Pic` could see.
         static bool IsFormat3(Table2Class? c) => c is Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer;
@@ -287,14 +285,14 @@ internal sealed class RelationConditionRules(EditionContext edition)
                 [var oc] when IsFormat3(oc) => oc,
                 _ => Table2Class.Pointer,
             };
-        // NULL HAS NO CLASS OF ITS OWN IN A RELATION. §2023:8.4.3.10.3 SR1 selects its reading from "the
+        // NULL has no class of its own in a relation. §2023:8.4.3.10.3 SR1 selects its reading from "the
         // associated data item's class" (a) pointer, b) message-tag) and §2023:8.4.3.9 gives the object spelling
         // class object, so in a relation it takes the OTHER operand's class. The lattice reports it as class
         // POINTER: the right answer for every class-CLOSED operand slot it is asked about, and the wrong one
         // here, where `IF an-object-reference = NULL` is the relation §2023:8.4.3.10.3 SR1a admits by name.
-        // …but only opposite A FORMAT-3 operand. Taking the other side's class unconditionally
-        // gave NULL class alphanumeric opposite an alphanumeric item and class numeric opposite a numeric one, so
-        // `IF X = NULL` / `IF N = NULL` made neither side Format 3, left the band silent, and ran NULL as LOW-VALUE.
+        // …but only opposite a Format-3 operand. Taking the other side's class unconditionally
+        // would give NULL class alphanumeric opposite an alphanumeric item and class numeric opposite a numeric one, so
+        // `IF X = NULL` / `IF N = NULL` would make neither side Format 3, leave the band silent, and run NULL as LOW-VALUE.
         // §2023:8.4.3.10.3 SR1a admits NULL only "in a pointer-or-object-reference relation condition"; opposite
         // anything else it keeps the class the lattice gives it (pointer) and SR5 below refuses the pair.
         // NULL opposite NULL: §2023:8.4.3.10.3 SR1 ("This item may be used only in the following cases, depending upon
@@ -346,9 +344,9 @@ internal sealed class RelationConditionRules(EditionContext edition)
             edition.Error(DiagnosticArms.ObjectRelationShape.TwoOperandsRelationNotSameCategory.For(code).With(band));
     }
 
-    /// <summary>True when a group (or elementary) item has any elementary item of a CLASS §2023:8.8.4.2.3 SR4 names
+    /// <summary>True when a group (or elementary) item has any elementary item of a class §2023:8.8.4.2.3 SR4 names
     /// (boolean, message-tag, object or pointer) which makes a strongly-typed group comparable only for equality.
-    /// The CLASS is asked of the one §2023:8.5.2.1 TABLE-2 lattice (<see cref="ItemClass.ClassOfItem"/>),
+    /// The class is asked of the one §2023:8.5.2.1 Table 2 lattice (<see cref="ItemClass.ClassOfItem"/>),
     /// never of a local category list: a list naming only the categories
     /// boolean, object-reference and data-pointer would miss PROGRAM-POINTER and FUNCTION-POINTER, the other
     /// two categories Table 2 gathers into class pointer, and `IF T1 &gt; T2` over a strong group with a

@@ -5,7 +5,7 @@ using System.Buffers;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// IDENTIFIER-1 OF AN UNSTRING, examined where its characters stand (ISO §2023:14.9.48.4 GR11): the characters of a string, or the positions of a view of a storage area
+/// Identifier-1 of an UNSTRING, examined where its characters stand (ISO §2023:14.9.48.4 GR11): the characters of a string, or the positions of a view of a storage area
 /// (<see cref="CharacterArea.UnstringFrom"/>, <see cref="CharacterArea.NationalUnstringFrom"/>). An examination costs the positions it examines and never the sender, so a loop
 /// that takes a long item apart by a POINTER is linear in the item, whatever holds it. Its two operations are what <see cref="CobolStringOps.UnstringExtract"/> and
 /// <see cref="CobolStringOps.UnstringSkipRun"/> state.

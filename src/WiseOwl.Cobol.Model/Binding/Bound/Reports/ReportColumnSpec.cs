@@ -18,7 +18,7 @@ public readonly record struct ReportColumnSpec(
     public ReportColumnSpec(bool relative, int value, ReportColumnAlignment alignment = ReportColumnAlignment.Left)
         : this(relative ? ReportColumnKindModel.Relative : ReportColumnKindModel.Absolute, value, 0, alignment) { }
 
-    /// <summary>The one LEFTMOST-COLUMN computation of an absolute operand (ISO §2023:13.18.14.4 GR6 b)-d)), read by
+    /// <summary>The one leftmost-column computation of an absolute operand (ISO §2023:13.18.14.4 GR6 b)-d)), read by
     /// the compose emitter's placement and by the bind-time line-width walk, so the two cannot place an item in
     /// different columns. LEFT: integer-1. RIGHT: integer-1 − printable-size + 1. CENTER, odd
     /// printable-size: integer-1 − ((printable-size − 1) / 2); even: (integer-1 − (printable-size / 2)) + 1, both

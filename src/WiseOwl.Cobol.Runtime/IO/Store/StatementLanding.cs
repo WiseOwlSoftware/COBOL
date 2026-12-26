@@ -19,7 +19,7 @@ internal readonly record struct Edit(StoreStatus Status, bool Done, IReadOnlyLis
 
 /// <summary>What a statement adds to its trees' pages in the same page statement: trees of its own, flushed after the
 /// edited ones, whose roots it sets itself. The one client is a keyed store under commit control (its UNDO, TRANSACTIONS and
-/// HOLDINGS trees, 2.2.1.10); a statement with no transaction has none.</summary>
+/// HOLDINGS trees); a statement with no transaction has none.</summary>
 internal interface IStatementAddition
 {
     /// <summary>The trees the addition edited, counted into the statement's bound (<see cref="StatementBound.Of"/>).</summary>

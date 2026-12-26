@@ -4,9 +4,8 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>How a catalog row binds: <see cref="Runtime"/>, a runtime body; <see cref="Fold"/>, a
-/// compile-time fold; <see cref="Deferred"/>, the renderer's never-hit backstop (P11 drove the backlog to
-/// zero and it stays only so an unregistered row fails loud).
+/// compile-time fold; <see cref="Deferred"/>, the renderer's backstop, kept so that an unimplemented row fails
+/// loud.
 /// <para>There is no <c>Unsupported</c> member: every A.4.9 element is implemented,
-/// so the locale rows bind <see cref="Runtime"/>, and an
-/// enum case with zero rows is a lookup nobody reads (feedback_a_dead_lookup_is_also_unverified).</para></summary>
+/// so the locale rows bind <see cref="Runtime"/>.</para></summary>
 public enum IntrinsicBind { Runtime, Fold, Deferred }

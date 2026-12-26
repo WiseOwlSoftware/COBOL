@@ -10,24 +10,24 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// A requestor's start of a message server (§9 S5): the one executor of <see cref="Activate"/>. A SEND that finds no live
-/// server of a name whose <c>mcs.json</c> definition has a <c>start</c> command (§0 Q3) comes here, and the steps are the design's:
+/// A requestor's start of a message server: the one executor of <see cref="Activate"/>. A SEND that finds no live
+/// server of a name whose <c>mcs.json</c> definition has a <c>start</c> command comes here, and these are the steps:
 /// <list type="number">
 /// <item>Open <c>start/&lt;N&gt;.lock</c> and hold <see cref="HostRegionLocks.McsStartByte"/> exclusively, waiting, through <see cref="HostRegionLocks.Open"/>, so two requestors racing to
 /// activate one name launch it once; never a <c>FileShare.None</c> open, which on Unix is a <c>flock</c> .NET drops when the file system refuses it. A host that cannot carry the
-/// lock (<see cref="RegionLockResult.Unavailable"/>) is an <see cref="IOException"/>, EC-MCS-IMP (§0 Q8).</item>
+/// lock (<see cref="RegionLockResult.Unavailable"/>) is an <see cref="IOException"/>, EC-MCS-IMP.</item>
 /// <item>Holding the lock, enumerate the name's listeners again: a server another requestor started while this one waited for the lock is the answer, and nothing is launched.</item>
 /// <item>Bind and listen at <c>n/&lt;r&gt;</c>, then launch <c>start</c> in the MCS directory with <c>WISEOWL_COBOL_MCS</c>, <c>_SERVER</c>, <c>_NOTIFY</c> and <c>_LOG</c>
 /// (<c>servers/&lt;N&gt;.&lt;r&gt;.log</c>) set. The server publishes its listener, rings the pending bells and connects to the notify path (<see cref="MessagingPeer"/>'s start), and a
 /// process that ends before that connection is a failed start: <see cref="ActivationEnded"/> unsuccessful, EC-MCS-IMP.</item>
-/// <item>Release the lock, close and delete <c>n/&lt;r&gt;</c>; the protocol continues at design 5.4.1 step 5.</item>
+/// <item>Close and delete <c>n/&lt;r&gt;</c> and release the lock; the protocol then enumerates the listeners again.</item>
 /// </list>
 /// The server's standard output and error go to its log, which the process entry of the started run unit opens (<see cref="StandardStreams.EnsureUtf8"/>, <c>WISEOWL_COBOL_MCS_LOG</c>);
 /// what the started command itself writes before that is drained into the same log while the start is awaited.
 /// </summary>
 internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDirectory, string runId, SocketTransport transport)
 {
-    /// <summary>The variable that names the log a started server's standard output and error go to (design 5.4.5).</summary>
+    /// <summary>The variable that names the log a started server's standard output and error go to.</summary>
     internal const string LogVariable = "WISEOWL_COBOL_MCS_LOG";
 
     /// <summary>The log this process was started to write (<c>WISEOWL_COBOL_MCS_LOG</c>), opened; null when the process was not started by a requestor. Called by the process entry
@@ -67,11 +67,11 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         }
     }
 
-    /// <summary>The one launch of a message server (design 5.4.5, steps 3 and 4): binds and listens at <c>n/&lt;runId&gt;</c> under <paramref name="sockets"/>, runs
+    /// <summary>The one launch of a message server: binds and listens at <c>n/&lt;runId&gt;</c> under <paramref name="sockets"/>, runs
     /// <paramref name="command"/> in <paramref name="mcsDirectory"/> with <c>WISEOWL_COBOL_MCS</c>, <c>_SERVER</c> (<paramref name="name"/>), <c>_NOTIFY</c> and <c>_LOG</c> set, and blocks until the
     /// server connects to the notify socket (successful, <paramref name="started"/> the running process, which the caller owns) or the process ends first (unsuccessful, <paramref name="started"/> null),
     /// or <paramref name="stop"/> is cancelled. <paramref name="environment"/> is set in the process's environment first (a null value removes the variable), as <c>RunExit</c> sets a test's. The caller holds whatever excludes a second launch of the name: a requestor's <see cref="Run"/> holds the start lock, and a host that starts the
-    /// servers of a test before the test (the conformance suite's <c>servers</c> field, DESIGN-message-control.md §0 Q9) starts each name once. A failure that is not the command's own end is an <see cref="IOException"/>.</summary>
+    /// servers of a test before the test (the conformance suite's <c>servers</c> field) starts each name once. A failure that is not the command's own end is an <see cref="IOException"/>.</summary>
     internal static ActivationEnded Launch(McsSocketDirectory sockets, string mcsDirectory, string runId, string name, IReadOnlyList<string> command, CancellationToken stop, out Process? started, out Task drained,
         IReadOnlyDictionary<string, string?>? environment = null)
     {
@@ -155,9 +155,9 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         }
     }
 
-    /// <summary>The one wait for a started server's NOTIFICATION: takes the one connection the server makes to <paramref name="listener"/>, or returns null when the command
+    /// <summary>The one wait for a started server's notification: takes the one connection the server makes to <paramref name="listener"/>, or returns null when the command
     /// has ended without one. A server connects before it ends and a Unix-socket connect is complete in the listener's backlog when it returns, so the order is structural: the command's end is
-    /// read FIRST and the backlog second, and a connection that exists by the time the end is seen is in the backlog to be taken (a server that connects and ends at once is started).
+    /// read first and the backlog second, and a connection that exists by the time the end is seen is in the backlog to be taken (a server that connects and ends at once is started).
     /// The wait is this thread's own, a slice at a time, and takes no thread of the pool's nor a thread that races the end for the connection. Throws
     /// <see cref="OperationCanceledException"/> when <paramref name="stop"/> is cancelled (the run unit was killed) and <see cref="SocketException"/> when the accept fails.</summary>
     internal static Socket? AwaitNotification(Socket listener, Func<bool> hasEnded, CancellationToken stop)

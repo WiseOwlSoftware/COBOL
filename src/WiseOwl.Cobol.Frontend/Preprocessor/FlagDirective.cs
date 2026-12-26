@@ -12,12 +12,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 public enum FlagDirective { Flag02, Flag14, Flag85, FlagNativeArithmetic }
 
 /// <summary>
-/// Every flaggable option of <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> (ISO §2023:7.3.14.4 / §2023:7.3.15.4 GR4). The
+/// Every flaggable option of <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> (ISO §2023:7.3.14.4 / §2023:7.3.15.4 GR4),
+/// <c>&gt;&gt;FLAG-85</c> (§2002:7.2.11.3 GR4) and <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> (§2002:7.2.12.3). The
 /// same option word may appear in both directives with a different meaning (<c>I-O-STATUS-07</c> is FLAG-02 c =
 /// CLOSE NO REWIND/UNIT, but FLAG-14 f = a condition testing FILE STATUS for '07'), so every member is
 /// directive-qualified. <c>ALL</c> is not a member: it is a parse-time fan-out to every option of its directive.
 /// The canonical spelling is the general-format word (not the two GR4 typos, g's <c>NUM-ED-ZERO-FIG-CONSTANT</c>
-/// and k's <c>VALUE-FIG-CON-NO-LENTH</c>). Design SSOT: <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
+/// and k's <c>VALUE-FIG-CON-NO-LENTH</c>).
 /// </summary>
 public enum FlagOption
 {
@@ -72,19 +73,18 @@ public enum FlagOption
 public sealed record FlagOptionInfo(FlagOption Option, FlagDirective Directive, string Word, string Citation, string Change,
     string? Citation2014 = null)
 {
-    /// <summary>The option's rule at <paramref name="edition"/>: each edition's message cites that edition's text
-    /// .</summary>
+    /// <summary>The option's rule at <paramref name="edition"/>: each edition's message cites that edition's text.</summary>
     public string CitationAt(EditionInfo edition) =>
         edition.Cite(Citation, Citation, y2002: Citation, y2014: Citation2014 ?? Citation);
 }
 
 /// <summary>The single source of truth for the option catalog + the word→option parse: enumerates every option of
-/// both directives once. Reused by both collection sites (the post-COPY <see cref="FlagDirectiveProcessor"/> and
+/// all four flag directives once. Reused by both collection sites (the post-COPY <see cref="FlagDirectiveProcessor"/> and
 /// the in-scan tracker in <see cref="TextManipulationRun"/>) so directive-line parsing is
 /// single-sourced.</summary>
 public static class FlagOptions
 {
-    /// <summary>The complete option catalog (FLAG-02 then FLAG-14, in general-format order).</summary>
+    /// <summary>The complete option catalog (FLAG-02, FLAG-14, FLAG-85, then FLAG-NATIVE-ARITHMETIC, each in general-format order).</summary>
     public static readonly IReadOnlyList<FlagOptionInfo> All =
     [
         new(FlagOption.Flag02EcProgramExceptions, FlagDirective.Flag02, "EC-PROGRAM-EXCEPTIONS",
@@ -266,7 +266,7 @@ public static class FlagOptions
     }
 }
 
-/// <summary>One <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> toggle, anchored to its 1-based line in the FINAL
+/// <summary>One flag-directive toggle, anchored to its 1-based line in the final
 /// preprocessed text (directly comparable to an ANTLR token's <c>Start.Line</c>). A directive applies to the text
 /// that follows it (the <c>&gt;&gt;TURN</c> GR2 discipline). An empty <see cref="Options"/> list means the
 /// <c>ALL</c> selection: every option of <see cref="Which"/>. <see cref="FlagState"/> folds these per option.</summary>
@@ -284,16 +284,17 @@ public sealed record FlagEvent(int Line, FlagDirective Which, bool On, IReadOnly
         FlagOptions.Info(option).Directive == Which && (Options.Count == 0 || Options.Contains(option));
 }
 
-/// <summary>Parses the operand of a <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> directive line:
-/// <c>{ ALL | |option…| } { ON | OFF }</c> (ISO §2023:7.3.14.2 / §2023:7.3.15.2). Both directives print the same shape, and in
-/// both <c>ALL</c> and <c>ON</c> are not underlined, optional words (§2023:5.2.3), so by §2023:5.2.6.3 each is the DEFAULT
+/// <summary>Parses the operand of a flag-directive line:
+/// <c>{ ALL | |option…| } { ON | OFF }</c> (ISO §2023:7.3.14.2 / §2023:7.3.15.2); FLAG-NATIVE-ARITHMETIC takes only
+/// <c>ON</c> or <c>OFF</c>. The directives that select options print the same shape, and in
+/// each <c>ALL</c> and <c>ON</c> are not underlined, optional words (§2023:5.2.3), so by §2023:5.2.6.3 each is the DEFAULT
 /// of its braces and is selected when no other alternative is written: a bare directive is <c>ALL ON</c>, a lone
 /// <c>OFF</c> is <c>ALL OFF</c>, and a lone option list is <c>ON</c>. The option list is one or more words in any
 /// order, each at most once (§2023:5.2.6.4 choice indicators within braces). The single source of directive-line
 /// syntax, reused by both collection sites.</summary>
 public static class FlagDirectiveLine
 {
-    /// <summary>Parse the operand text that follows the <c>FLAG-02</c>/<c>FLAG-14</c> keyword. On success yields the
+    /// <summary>Parse the operand text that follows the flag directive's word. On success yields the
     /// selected options (empty ⇒ ALL) and the ON/OFF flag; on a malformed operand yields <paramref name="error"/>
     /// (an unknown option word, a word written twice, <c>ALL</c> combined with options, or an ON/OFF that is not the
     /// last word).</summary>

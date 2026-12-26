@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// asks the same member.</summary>
 public enum ArgClass
 {
-    /// <summary>The function takes no argument (§15.x.2 prints none): the row exists so the review can close it.</summary>
+    /// <summary>The function takes no argument (§15.x.2 prints none): the row exists so that every function declares its arguments.</summary>
     None,
 
     /// <summary>"shall be of class numeric" - §2023:15.3 type 10 (Numeric).</summary>
@@ -48,9 +48,9 @@ public enum ArgClass
     /// FLAG-NATIVE-ARITHMETIC never asks it.</summary>
     NumericDataItem,
 
-    /// <summary>§2023:15.3 type 12, an ordering-name: a NAME the function's own binder resolves, never an operand.</summary>
+    /// <summary>§2023:15.3 type 12, an ordering-name: a name the function's own binder resolves, never an operand.</summary>
     OrderingName,
 
-    /// <summary>§2023:15.3 type 8, a locale-name: a NAME the function's own binder resolves, never an operand.</summary>
+    /// <summary>§2023:15.3 type 8, a locale-name: a name the function's own binder resolves, never an operand.</summary>
     LocaleName,
 }

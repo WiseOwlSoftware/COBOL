@@ -13,14 +13,14 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// which is what makes this an enum on the connector rather than a sentence in a comment. The determination
 /// lives here alone, in one enum, and `docs/conformance` §2 agrees with it.</para>
 ///
-/// <para>WiseOwl COBOL'S determination is not free, it is forced by the status the compiler already reports.
+/// <para>WiseOwl COBOL's determination is not free, it is forced by the status the compiler already reports.
 /// §2023:9.1.13.2 GR6 defines '07' as <i>"An OPEN or CLOSE statement is successfully executed but a CLOSE
 /// statement with the NO REWIND, REEL/UNIT, or FOR REMOVAL phrase or an OPEN statement with the NO REWIND
 /// phrase references a physical file on a non-reel/unit medium"</i>, '07' exists only on a non-reel/unit
 /// medium. `CLOSE … WITH NO REWIND` reports '07' (Table 14 symbol g, the <see cref="NonUnit"/> column's cell
 /// alone, the Sequential-single-unit cell is b,c and carries no g), and so does `CLOSE … REEL/UNIT`. Every
 /// sequential file this implementation supports is therefore category (a), and that is recorded for users in
-/// `docs/conformance` §7's A.1 item 24 row (Annex A.1 item 24 makes GR3's symbol c a REQUIRED documented
+/// `docs/conformance` §7's A.1 item 24 row (Annex A.1 item 24 makes GR3's symbol c a required documented
 /// implementor item).</para>
 /// </summary>
 internal enum PhysicalFileCategory
@@ -64,7 +64,7 @@ internal enum CloseFormat
 }
 
 /// <summary>The symbols Table 14's cells are written in (§2023:14.9.6.4 GR3, <i>"The definitions of the symbols in
-/// Table 14 … are given below"</i>). A cell is a SET of them, so this is a flags enum and
+/// Table 14 … are given below"</i>). A cell is a set of them, so this is a flags enum and
 /// <see cref="Table14.Cell"/> returns the set the standard prints.</summary>
 [Flags]
 internal enum CloseSymbol
@@ -76,7 +76,7 @@ internal enum CloseSymbol
     /// <summary>b) No rewind of current reel: <i>"The current unit is left in its current position."</i></summary>
     NoRewindCurrentReel = 1 << 1,
     /// <summary>c) Close file, <i>"Closing operations specified by the implementor are executed."</i>
-    /// (Annex A.1 item 24: those operations are a REQUIRED documented implementor item; WiseOwl COBOL's are
+    /// (Annex A.1 item 24: those operations are a required documented implementor item; WiseOwl COBOL's are
     /// stated in `docs/conformance` §7's A.1 item 24 row.)</summary>
     CloseFile = 1 << 2,
     /// <summary>d) Unit removal: <i>"The current unit is rewound, when applicable, and the unit is logically
@@ -101,15 +101,13 @@ internal enum CloseSymbol
 /// <summary>
 /// ISO §2023:14.9.6.4 Table 14 (<i>"The results of executing each type of CLOSE for each category of physical file
 /// are summarized in Table 14, Relationship of categories of physical files and the format of the CLOSE
-/// statement."</i>) as a STRUCTURE the CLOSE dispatch reads, rather than as behaviour hand-copied into one
+/// statement."</i>) as a structure the CLOSE dispatch reads, rather than as behaviour hand-copied into one
 /// method per written form.
 /// </summary>
 /// <remarks>
-/// The switch is exhaustive on purpose. Both operands are enums with no default arm, so a new
-/// <see cref="PhysicalFileCategory"/> or a new <see cref="CloseFormat"/> cannot be added without the compiler
-/// naming the four cells it owes. That is the property the previous shape lacked: the (b)/(c) columns had no
-/// representation at all, so the two Table 14 columns they head were unreachable AND unmentioned.
-/// <c>CloseTable14Tests</c> pins the transcription cell by cell against the printed table.
+/// The switch names every pair of a <see cref="CloseFormat"/> and a <see cref="PhysicalFileCategory"/>, all four
+/// columns included. Its final arm only rejects out-of-range values, so the compiler does not report a new enum
+/// member; <c>CloseTable14Tests</c> does, and it pins the transcription cell by cell against the printed table.
 /// </remarks>
 internal static class Table14
 {
@@ -149,10 +147,10 @@ internal static class Table14
                  $"({format}, {category}) is not a cell of ISO §2023:14.9.6.4 Table 14"),
     };
 
-    /// <summary>The symbols that can only be performed on a REEL/UNIT-STRUCTURED medium: a, b, d and f, every
+    /// <summary>The symbols that can only be performed on a reel/unit-structured medium: a, b, d and f, every
     /// one of which manipulates a unit, a volume pointer or a reel position. §2023:14.9.6.4 GR2 puts no supported
     /// WiseOwl COBOL medium in category (b) or (c) (see <see cref="PhysicalFileCategory"/>), so no cell this
-    /// dispatch can reach contains one; <see cref="FileRegistry"/> treats their appearance as a compiler defect
+    /// dispatch can reach contains one; <see cref="CloseStatement"/> treats their appearance as a compiler defect
     /// rather than silently performing a subset of the cell.</summary>
     public const CloseSymbol UnitStructuredOnly =
         CloseSymbol.PreviousUnits | CloseSymbol.NoRewindCurrentReel | CloseSymbol.UnitRemoval | CloseSymbol.Rewind;

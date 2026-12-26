@@ -6,8 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The CALL / CANCEL / EXIT PROGRAM / GOBACK bound nodes (CallBinder, CancelBinder and GobackBinder make
-// them, and UdfBinder makes BoundCallProgram; the VersionConformancePass gates read
-// UsedOverflowSpelling/ReturningSource, and the source-generated visitor keys on this namespace).
+// them, and UdfBinder also makes BoundCallProgram).
 
 // ── Bound nodes: CALL / CANCEL / EXIT PROGRAM / GOBACK (ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.9.14 / §2023:14.9.18)
 // ────────────────────────────────────────────────────────────────────────
@@ -21,8 +20,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <see cref="BoundNumericLiteral"/> in every mode and every lane (the parse-tree reduction
 /// <c>ActivationArguments.Reduce</c> finds it), and a <see cref="BoundComputedOperand"/> is an arithmetic expression or
 /// a function value, never a literal: the expression binder drops grouping parentheses, so <c>(3)</c> binds to the
-/// <see cref="BoundNumLiteral"/> <c>3</c> does, and no reader of the bound tree can tell them apart. A reader that
-/// recovered a literal from a computed operand took <c>(3)</c> for the literal 3 (a plain-group formal stored it).</para></summary>
+/// <see cref="BoundNumLiteral"/> <c>3</c> does, and no reader of the bound tree can tell them apart. A reader must
+/// therefore not recover a literal from a computed operand: it would take <c>(3)</c> for the literal 3, and a
+/// plain-group formal would store it.</para></summary>
 public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand? Value, bool Omitted = false)
 {
     /// <summary>Whether a SET statement sends this argument, a function-pointer data item or a function-address-identifier, into the record allocated for the
@@ -38,7 +38,7 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
     /// to a '0'/'1' bit-string value (§2023:8.8.2) whose length is fixed by §2023:8.8.2 GR10, never to an algebraic
     /// value, so it can neither be rendered by the numeric renderer nor stored by the numeric store. The exact
     /// counterpart of <c>BoundInvokeArg.ContentBool</c>, which serves the INVOKE side of the same rule;
-    /// this slot is what closes §2023:14.9.4.3 SR17's third channel on the CALL side.</para>
+    /// this slot carries the third operand shape of §2023:14.9.4.3 SR17 on the CALL side.</para>
     /// <para>BY CONTENT by construction: an expression has no storage to write back to.</para></summary>
     public BoundBoolExpr? ContentBool { get; init; }
 
@@ -64,7 +64,7 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
     /// program-pointer that reaches a program the element has a program-specifier for. Those are landed at the activation
     /// boundary through the formal's registered carrier instead (<c>ProgramTable.CallProgram</c>).</para>
     /// <para>Set for a Format-2 CALL (AS NESTED or a program prototype whose §2023:12.3.8.4 GR10 details the group or the repository supplies) and
-    /// for a user-defined FUNCTION reference. <c>CallEmitter.ArgText</c> reads it to perform GR9/GR10's COMPUTE
+    /// for a user-defined FUNCTION reference. <c>CallArgumentRenderer</c> reads it to perform GR9/GR10's COMPUTE
     /// and GR9's MOVE into a non-numeric formal's record on the ACTIVATING side, where
     /// those rules put them; when it is null the site states the MOVE's sending half instead (<c>CobolArg.Sending</c>).</para></summary>
     public DataItem? Formal { get; init; }
@@ -117,7 +117,7 @@ public sealed record BoundCallProgram(
         [.. args.Where(a => a.Mode == CobolPassMode.Reference).Select(a => a.Place), returning];
 
 
-    /// <summary>True when this node is the lowering of a user-defined FUNCTION reference (M2-UDF): a locate
+    /// <summary>True when this node is the lowering of a user-defined FUNCTION reference: a locate
     /// miss stamps EC-FUNCTION-NOT-FOUND (Fatal, ISO §2023:8.4.3.2.4 GR6b / Table 13) rather than the CALL's
     /// EC-PROGRAM-NOT-FOUND. Runtime dispatch is otherwise identical (the shared activation ABI).</summary>
     public bool IsFunction { get; init; }
@@ -131,8 +131,8 @@ public sealed record BoundCallProgram(
 
     /// <summary>True when this CALL was written with the archaic ON OVERFLOW spelling (in either the ON or the NOT
     /// ON phrase): the COBOL-74-carried synonym for ON EXCEPTION, removed at ISO 2023 (Annex E.2 item 1c). The
-    /// edition gate reads this in <c>VersionConformancePass</c> (rearch PHASE-03 Step 14d); the
-    /// bound handlers are otherwise identical to the ON EXCEPTION form.</summary>
+    /// edition gate (<c>ProcedureConstructGate</c>) tests the parse tree; the bound handlers are otherwise identical
+    /// to the ON EXCEPTION form.</summary>
     public bool UsedOverflowSpelling { get; init; }
 
     /// <summary>True when <see cref="DynamicName"/> is a POINTER operand that holds the activated element's
@@ -155,7 +155,7 @@ public sealed record BoundCallProgram(
     /// §2023:14.8.3 were checked at bind time and every argument carries its <see cref="BoundCallArg.Formal"/>. False for the
     /// lane whose activated program is located by name at run time with no compile-time signature: a dynamic Format-1 CALL.
     /// It decides whether the site lands its arguments itself
-    /// (<c>CallEmitter.LandsAtRunTime</c>); whether it describes them is <see cref="CalleeCompiledHere"/>'s question.</summary>
+    /// (<c>CallSiteEmitter.LandsAtRunTime</c>); whether it describes them is <see cref="CalleeCompiledHere"/>'s question.</summary>
     public bool CalleeSignatureKnown { get; init; }
 
     /// <summary>True only when the element this site activates is a definition this compilation group compiles, an AS
@@ -166,7 +166,7 @@ public sealed record BoundCallProgram(
     /// whose definition is in another group, GR10 c), a dynamic or pointer CALL), and §2023:14.9.4.4 GR3d, "the rules for
     /// conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply" to "the program being called",
     /// is asked at run time against the activated element's registered formals: the site describes its operands
-    /// (<c>CallEmitter.DescribesOperands</c>).</summary>
+    /// (<c>CallSiteEmitter.DescribesOperands</c>).</summary>
     public bool CalleeCompiledHere { get; init; }
 
     /// <summary>The RETURNING item's §2023:14.8.3 description (<c>ActivationDescriptions.OfPlace</c>) when

@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// <summary>
 /// The name of a runtime enum's member for the C# TEXT. The tree holds a runtime enum constant as the integer its type's metadata gives (the IL emitter needs
 /// nothing else, ECMA-335 II.22.9), and the C# spells it <c>CobolRounding.Truncation</c>. The name comes from the enum type itself, which is a type of the assembly the compiler is
-/// built against: this is a lookup of a type the compile already loaded, not of a member by name, and a value the type does not define is refused (the C# would be a cast, which no
-/// emitter wrote). A value of a <c>[Flags]</c> enum that is a union of its members (<c>LocaleCategorySet.Collate | LocaleCategorySet.Ctype</c>) is spelled as the
+/// built against: this is a lookup of a type the compile already loaded, not of a member by name, and a value the type does not define is refused (the C# would be a cast, which the printer
+/// does not write). A value of a <c>[Flags]</c> enum that is a union of its members (<c>LocaleCategorySet.Collate | LocaleCategorySet.Ctype</c>) is spelled as the
 /// members the union is of, in value order; the IL emitter needs only the integer.
 /// </summary>
 internal static class RuntimeEnumNames

@@ -41,11 +41,11 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     ///   <item>A native CHARACTER-FORM numeric leaf decodes its zoned slice to the unscaled value through the one
     ///     <c>ParseDisplay</c> every image read uses, both usages §2023:13.18.60.4 GR7/GR8 name, through
     ///     <see cref="PicInfo.IsCharacterFormNumeric"/>: a national-form numeric's digit characters are its
-    ///     DISPLAY twin's (design D-N7). §2023:13.18.63.3 SR14 does not screen a NATIONAL group,
+    ///     DISPLAY twin's (D-N7). §2023:13.18.63.3 SR14 does not screen a NATIONAL group,
     ///     and §2023:13.18.29.3 SR3 admits numeric national leaves under one by name, so that arm is live
     ///     source.</item>
     ///   <item>A string-carried leaf (<see cref="DataItem.IsStringCarrier"/>, the one carrier decision) keeps the
-    ///     characters (D-N4 identity), a boolean leaf of a bit group keeps its boolean positions, its own
+    ///     characters unchanged, a boolean leaf of a bit group keeps its boolean positions, its own
     ///     carrier.</item>
     ///   <item>Anything else is not a shape conforming source reaches: §2023:13.18.63.3 SR14 makes every item
     ///     under an alphanumeric group carrying a VALUE usage DISPLAY (<c>CheckGroupValueDeclarationsPass</c>,

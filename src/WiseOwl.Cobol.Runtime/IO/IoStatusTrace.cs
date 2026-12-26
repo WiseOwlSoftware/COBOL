@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// AFTER STANDARD EXCEPTION procedure" (Annex C item 43); the conformance suite uses the trace to keep every test that
 /// depends on that determination out of the portable suites (<c>conformance-suite/harness/status_reads.py</c>).
 /// <para>Off unless <see cref="Variable"/> names a file; then each event is one tab-separated line appended to it:
-/// <c>status</c> (file, the status the PROGRAM is told, 1 when what the run unit does
+/// <c>status</c> (file, the status the program is told, 1 when what the run unit does
 /// next is the implementor's, <see cref="LeavesTheNextActionToTheImplementor"/>, the USE-procedure depth), <c>enter</c> (a declarative begins: the depth it runs at, and the file whose I-O status
 /// selected it, or <c>-</c>; <see cref="CobolFile.UseSelected"/>), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c>
 /// (a RESUME statement executes; the depth), <c>display</c> (the run unit writes to its redirected standard output,
@@ -144,7 +144,7 @@ internal static class IoStatusTrace
     /// never through <c>HostFile</c>, the opener of a connector's paths.
     /// <para>It must not change what the run does. Its events are written in the middle of I-O statements (the
     /// <c>FileConnector.Status</c> setter), where a connector reads an <see cref="IOException"/> as its own host's failure and
-    /// turns it into an I-O status: a trace that let one escape would change the status the PROGRAM is told. So a log that
+    /// turns it into an I-O status: a trace that let one escape would change the status the program is told. So a log that
     /// cannot be opened or written is a <see cref="CobolImplementorFatalException"/>, which raises no exception condition and
     /// which no connector catches: the run stops at its activation boundary, naming the variable and the path, and the reading
     /// of a trace that ends early is "the run never reached the run unit's end" (<c>critical_status.py</c>), never a verdict.

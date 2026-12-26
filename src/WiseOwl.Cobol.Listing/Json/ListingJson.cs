@@ -10,13 +10,13 @@ using System.Text.Json.Serialization.Metadata;
 namespace WiseOwl.Cobol.Listing.Json;
 
 /// <summary>
-/// The one serialization contract of the JSON LISTING. The writer
+/// The one serialization contract of the JSON listing. The writer
 /// (<see cref="JsonListingWriter.Write"/>), the reader (<see cref="JsonListingWriter.Read"/>) and the schema generator
 /// (<see cref="ListingJsonSchema"/>) all serialize through <see cref="Options"/>, so they see one set of properties, one
 /// required set and one spelling of every enum value. It is the source-generated <see cref="ListingJsonContext"/> plus the
 /// contract's three rules, each decided here once:
 /// <list type="bullet">
-/// <item>REQUIRED: a property whose value is never null is required (<see cref="IsRequired"/>), and the generator's
+/// <item>required properties: a property whose value is never null is required (<see cref="IsRequired"/>), and the generator's
 /// <c>required</c> lists are read from the same flag, so the reader refuses exactly the documents the schema calls
 /// incomplete.</item>
 /// <item>no null element: a list of the model never holds null; a document whose list does is refused.</item>
@@ -46,7 +46,7 @@ public static class ListingJson
 
     internal static JsonTypeInfo<ListingDocument> LaterMinorDocument { get; } = DocumentOf(LaterMinorOptions);
 
-    /// <summary>The one rule of which properties are REQUIRED: a property whose value is never null. The writer leaves a
+    /// <summary>The one rule of which properties are required: a property whose value is never null. The writer leaves a
     /// null out, so a nullable property may be absent and is not required; every other one is always written and must be
     /// present. A property added in a later minor is therefore nullable, which keeps every older document valid.</summary>
     public static bool IsRequired(JsonPropertyInfo property) => !property.IsGetNullable;
@@ -77,7 +77,7 @@ public static class ListingJson
         return options;
     }
 
-    /// <summary>The contract's REQUIRED and no null element rules, on each object type of the model.</summary>
+    /// <summary>The contract's required and no null element rules, on each object type of the model.</summary>
     private static void ApplyRules(JsonTypeInfo type)
     {
         if (type.Kind != JsonTypeInfoKind.Object) return;

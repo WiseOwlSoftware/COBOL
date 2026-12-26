@@ -7,15 +7,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>The access direction of a subscripted OCCURS DYNAMIC element: a sending read (benign
 /// scratch on out-of-range) vs a receiving write (grows-and-seeds the table past its current capacity). A fixed
 /// table ignores this: its <c>CobolTable.At</c> <c>ref T</c> serves both directions. It is resolved at render time
-/// (the backend picks the accessor from whether it is reading or writing), NOT baked into the segment.</summary>
+/// (the backend picks the accessor from whether it is reading or writing), not baked into the segment.</summary>
 public enum AccessDir { Sending, Receiving }
 
 /// <summary>
 /// A structural access path to a storage location (structural <see cref="Place"/>): an ordered chain of
-/// <see cref="AccessSegment"/>s the backend renders to a C# lvalue expression (a field chain, table accessors), so a
-/// <see cref="MemberPlace"/>/<see cref="RedefViewPlace"/>/<see cref="CapacityRegisterPlace"/> carries STRUCTURE, not
-/// C# text. A table segment's subscript INDEX is a typed <see cref="Position"/>.
-/// The nodes are built by <c>Lowering.Roslyn.PlaceTree.PathPlace</c>.
+/// <see cref="AccessSegment"/>s that the lowering turns into a storage location (a field chain, table accessors), so a
+/// <see cref="MemberPlace"/>/<see cref="RedefViewPlace"/>/<see cref="CapacityRegisterPlace"/> carries structure, not
+/// generated-code text. A table segment's subscript index is a typed <see cref="Position"/>.
+/// The lowered nodes are built by <c>Lowering.Roslyn.PlaceTree.PathPlace</c>.
 /// </summary>
 [OperandModel]
 public sealed record AccessPath(IReadOnlyList<AccessSegment> Segments)
@@ -23,8 +23,8 @@ public sealed record AccessPath(IReadOnlyList<AccessSegment> Segments)
     /// <summary>Extend the path with one trailing segment (used by the cursor walks in the binder).</summary>
     public AccessPath Add(AccessSegment seg) => new([.. Segments, seg]);
 
-    /// <summary>True when any segment evaluates a subscript (a table access): the structural replacement for the
-    /// former <c>path.Contains("CobolTable.At(")</c> string-sniff (CORRESPONDING ref-vs-value anchoring).</summary>
+    /// <summary>True when any segment evaluates a subscript (a table access), which decides whether a CORRESPONDING
+    /// statement must anchor the group once at its start.</summary>
     public bool HasIndex => Segments.Any(s => s is FixedTableSegment or DynTableSegment or CellTableSegment);
 }
 
@@ -122,7 +122,7 @@ public sealed record RootFieldSegment : RootSegment
 /// <c>ManagedPointer&lt;T&gt;</c> carrier (the path's root, <see cref="DataItem.ResidentCarrier"/>) to the argument
 /// storage it aliases on every access (ISO §2023:14.2.3 GR8: the activated element operates as if the formal parameter
 /// occupies the same storage area as the argument). A structural step, so each backend lowers the access itself and
-/// no name on the model holds the access text (DESIGN-backend-abstraction §1.3 L7).</summary>
+/// no name on the model holds the access text.</summary>
 public sealed record CarrierValueSegment : AccessSegment
 {
     /// <summary>The storage a carrier-resident formal <paramref name="item"/> designates: one occurrence of it (<see cref="StorageType.OfElement"/>).</summary>
@@ -134,7 +134,7 @@ public sealed record CarrierValueSegment : AccessSegment
 /// <summary>The character-string backing of a cell-backed area: the step from the area's <c>StorageCell</c> (the
 /// accumulated path: the class's cell, or an element cell of a dynamic-capacity table) to the storage
 /// the area's members are read from and written to. A structural step, so no model string spells the runtime cell's
-/// member (DESIGN-backend-abstraction §1.3 L7). A view reads and stores its window through the cell itself
+/// member. A view reads and stores its window through the cell itself
 /// (<c>PlaceTree.AreaRead</c>, <c>PlaceTree.AreaWrite</c>), so the whole image this step names, <c>StorageCell.Ref</c>, is composed for no view.</summary>
 public sealed record CellBackingSegment : AccessSegment
 {
@@ -147,8 +147,7 @@ public sealed record CellBackingSegment : AccessSegment
 /// program contained directly or indirectly within a program that describes a global name may reference that name
 /// without describing it again": the storage stays the container's. Decided once per member by
 /// <c>BoundUnit.AnchorOf</c> and carried as structure on a GLOBAL bridge
-/// (<c>CallBridge</c>), so no model string holds the access text (DESIGN-backend-abstraction §1.3
-/// L7); each backend spells it.</summary>
+/// (<c>CallBridge</c>), so no model string holds the access text; each backend spells it.</summary>
 public closed record ContainerAnchor
 {
     private ContainerAnchor() { }
@@ -164,7 +163,7 @@ public closed record ContainerAnchor
 }
 
 /// <summary>A root that is a local of the generated method, named by its identity, never its name
-/// (<see cref="MethodLocal"/>; §1.3 L8): a CORRESPONDING
+/// (<see cref="MethodLocal"/>): a CORRESPONDING
 /// statement's hoisted group anchor (ISO §2023:14.7.6: "Any item identification associated with a corresponding pair of
 /// operands is done at the start of the execution of the statement containing the CORRESPONDING phrase"), a METHOD's
 /// carrier-resident formal's carrier (<see cref="FormalCarrier.Local"/>), a METHOD's level-1 data root
@@ -242,13 +241,13 @@ public sealed record FixedTableSegment : AccessSegment
 /// the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist."
 /// The superordinate reference was already checked where a group's current extent is computed
 /// (<c>CobolTable.OdoExtent</c>); a reference to the subject or to an item subordinate to it passes through this
-/// table level's subscript, so the check rides the segment: <c>CobolTable.At(path, index, count, min, max)</c>.
-/// Attached only when the compilation group can enable EC-BOUND-ODO at all (<see cref="CheckingReach.OdoReference"/>,
-/// the zero-scaffolding invariant): where nothing enables it the raise could never fire and the reference renders as
-/// before. <paramref name="Depending"/> is data-name-1's place, resolved in the referencing unit's context.</summary>
+/// table level's subscript, so the check rides the segment: <c>CobolTable.At(path, index, depending, min, max)</c>.
+/// Attached only when the compilation group can enable EC-BOUND-ODO at all (<see cref="CheckingReach.OdoReference"/>):
+/// where nothing enables it the condition could never be raised, so the reference carries no check.
+/// <paramref name="Depending"/> is data-name-1's place, resolved in the referencing unit's context.</summary>
 public sealed record OdoReferenceCheck(Place Depending, int MinOccurs, int MaxOccurs);
 
-/// <summary>An OCCURS DYNAMIC subscript (§2023:8.5.1.9.2/.9.3, D9): the accessor is direction-specific
+/// <summary>An OCCURS DYNAMIC subscript (§2023:8.5.1.9.2/.9.3): the accessor is direction-specific
 /// (<c>RefSending</c> on a read, <c>RefReceiving</c> on a write), chosen at render time from the operation.
 /// <paramref name="OneBasedIndex"/> is the typed occurrence number.</summary>
 public sealed record DynTableSegment : AccessSegment

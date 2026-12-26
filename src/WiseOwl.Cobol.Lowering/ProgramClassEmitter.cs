@@ -12,7 +12,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// One program's instantiable class (its ProgramEmitter row): its
+/// One program's instantiable class: its
 /// <see cref="ICobolProgram"/> surface (the bridges and formal carriers, Activate, EndStorage, CloseFiles, the nonfatal
 /// selector), its contained programs as nested classes, and the cross-program GLOBAL USE dispatch a contained program walks.
 /// Each unit begins through the run-unit orchestrator (<see cref="ProgramEmitter.BeginUnit"/>) and reads the live
@@ -51,7 +51,7 @@ internal sealed class ProgramClassEmitter
             classRegisters: element.DebugActive ? unit.Bound.DebugSubRegisters : null);
         var places = _owner.Current.Places;
 
-        // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a
+        // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an area formal (a
         // group / redefined / addressed one) is laid over its argument's cell, and its crossing names the carrier it
         // is filled from when the argument has no cell, a variable-length group formal's is its
         // §2023:8.5.1.12 component carrier.
@@ -65,8 +65,8 @@ internal sealed class ProgramClassEmitter
 
         var b = _owner.Current.Ctx.Tree!.Builder;
         using var shell = b.Family(EmitFamily.ProgramShell);
-        // The members in declaration order: each producer returns its member nodes, added where they stand, so the class is written in the order it
-        // always was.
+        // The members in declaration order: each producer returns its member nodes, added where they stand, so the class is written in the order of
+        // the calls below.
         var program = (RuntimeType)RuntimeRefs.Types.ICobolProgram;
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         {
@@ -110,17 +110,17 @@ internal sealed class ProgramClassEmitter
             // the physical model again for every program (DeepNestingTests pins one model per program).
             var dataEmitter = new DataEmitter(_owner.Current.Ctx);
             members.AddRange(dataEmitter.Emit());
-            // BASED bridges + ADDRESS-OF cells: the one renderer the OO type-half shares. AFTER the
-            // data fields: a RECURSIVE unit's cell is static, and C# runs static field initializers in TEXTUAL order,
-            // so a cell declared above the NumProfile fields its seed image reads encoded every numeric leaf through a
-            // still-default profile, the type initializer threw (a RECURSIVE program's ADDRESS-OF-taken
+            // BASED bridges + ADDRESS-OF cells: the one renderer the OO type-half shares. They come after the
+            // data fields: a RECURSIVE unit's cell is static, and C# runs static field initializers in textual order,
+            // so a cell declared above the NumProfile fields its seed image reads would encode every numeric leaf through a
+            // still-default profile and the type initializer would throw (a RECURSIVE program's ADDRESS-OF-taken
             // `01 R. 05 N PIC 9.` would fail before its first statement; every group such a program
             // passes by reference gets one).
             foreach (var member in ObjectCellEmitter.PointerBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);
 
             foreach (var (f, _, crossing) in formals)
             {
-                // An AREA formal's carrier is its class's implicit data-address pointer, which PointerBackings
+                // An area formal's carrier is its class's implicit data-address pointer, which PointerBackings
                 // declared above with the class's deref bridge; only its presence member is its own.
                 if (f.IsArea)
                 {
@@ -129,12 +129,12 @@ internal sealed class ProgramClassEmitter
                     continue;
                 }
                 // The unbound seed (ISO §2023:13.7.4 GR3 and GR5, a linkage item referenced outside an activation that
-                // supplied it; docs/conformance DOC-A.1-116). Native AND Managed default through the item's own
+                // supplied it; docs/conformance DOC-A.1-116). Native and Managed default through the item's own
                 // PicInfo.InitialState (0L / 0UL / (Int128)0 / (UInt128)0 / ManagedPointer.Null /
                 // ProgramPointer.Null / FunctionPointer.Null / null), so the cell type and the seed cannot drift
                 // (the managed seed IS §2023:13.18.63's initial state for its class). A character
                 // carrier seeds the CATEGORY-DEFAULT value of its description with no VALUE applied
-                // (DataEmitter.UnboundFormalCarrierNode, the carrier's shape of the one unbound value an AREA formal's
+                // (DataEmitter.UnboundFormalCarrierNode, the carrier's shape of the one unbound value an area formal's
                 // record-shaped cell takes too, ImageInitializer.AreaImage): spaces for a character item, the zero encoding for an image-stored numeric of any usage, a
                 // space image read as binary or packed data is a nonzero, invalid value, and empty for a
                 // dynamic-length item (§2023:14.6.2.3.2 GRL2.7: "The length of each dynamic-length elementary item that is
@@ -163,7 +163,7 @@ internal sealed class ProgramClassEmitter
             // the opaque-ABI Call method, a blank line after the formals' members
             members.Add(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, self, ActivateBody(unit), _owner.Current.Boundary, _owner.Current.ArgumentFacts, _owner.Current.ResultLengths) with { BlankLinesBefore = 1 });
             // The main-program entry binds no formal (ISO §2023:13.7.4 GR3 and GR5; docs/conformance DOC-A.1-116):
-            // an AREA formal no earlier Call laid over an argument still holds its class's never-set NULL
+            // an area formal no earlier Call laid over an argument still holds its class's never-set NULL
             // data-address pointer, so it takes the same category-default cell an omitted argument gives it
             // (DataEmitter.AreaFormalShape) (the value an elementary formal's carrier is declared with above) instead
             // of failing its first reference with
@@ -185,7 +185,7 @@ internal sealed class ProgramClassEmitter
             members.Add(b.Stamp(new MethodDecl("Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(activate.ToImmutable()), [], program)));
             if (describes)
                 members.Add(ExternalDescriptionEmitter.ExternalDescribes(b, data, unit.RegistryKey, classHalf: false));
-            // The INSTANCE-owned ADDRESS-OF cells (WORKING-STORAGE of a non-recursive program) end when the instance is
+            // The instance-owned ADDRESS-OF cells (WORKING-STORAGE of a non-recursive program) end when the instance is
             // discarded: an INITIAL program's activation exit, any other program's CANCEL (ISO §2023:8.6.4; ICobolProgram.
             // EndStorage). Emitted only when the unit owns such a cell (zero scaffolding). §2023:8.6.4 / §2023:8.6.5: the instance's storage ends, and
             // pointers into it are invalid (§2023:13.18.5.4 GR4). Each cell is an instance field (CellLifetime.Instance, ObjectCellEmitter.PointerBackings).
@@ -218,7 +218,7 @@ internal sealed class ProgramClassEmitter
             members.Add(b.Stamp(new MethodDecl("CloseFiles", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(closes.ToImmutable()), [])));
             // §2023:14.6.13.1.4 #3 for a condition raised at a runtime site: the ABI face of this unit's Format-3
             // selection, so the raise site (which has no statement-level node to hang a dispatch on) reaches
-            // the declaratives of the activation that is executing (kb/Work PB367b; the activation boundary in
+            // the declaratives of the activation that is executing (the activation boundary in
             // ProgramTable installs it). A unit with no F3 machinery emits nothing and takes the interface
             // default's "no qualifying declarative", which is what keeps the zero-scaffolding invariant.
             if (_owner.Current.Raises.UnitHasDispatchFunnel)
@@ -241,7 +241,7 @@ internal sealed class ProgramClassEmitter
                 members.Add(EmitRunGlobalUse(unit, b));
             }
             // The Format-2 half of §2023:14.9.49.4 GR4: per visible report, the selector its GENERATE
-            // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
+            // and TERMINATE statements hand the engine. Emitted before the dispatcher, which emits the statements.
             foreach (var selector in _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit)) members.Add(selector);
 
             // the dispatcher's declarations, a blank line before them. A program with no paragraph has them too: what its data division
@@ -272,7 +272,7 @@ internal sealed class ProgramClassEmitter
 
     /// <summary>The omitted-argument condition of a formal (ISO §2023:8.8.4.8.4 GR1; §2023:14.9.4.4 GR11): <c>private bool P =&gt; carrier.IsNull;</c>, the presence member
     /// every guarded reference to it reads, Uid-keyed so a contained program's GLOBAL bridge of it cannot collide with its own formals. <paramref name="carrier"/> is the formal's
-    /// carrier as the <c>ManagedPointer</c> that declares <c>IsNull</c>: a <c>ManagedPointer&lt;T&gt;</c> carrier is cast up to it (rule B2: a receiver takes no implicit
+    /// carrier as the <c>ManagedPointer</c> that declares <c>IsNull</c>: a <c>ManagedPointer&lt;T&gt;</c> carrier is cast up to it (a receiver takes no implicit
     /// conversion), which is the member Roslyn binds <c>carrier.IsNull</c> to, so the IL is the same <c>callvirt ManagedPointer::get_IsNull</c>.</summary>
     private static PropertyDecl FormalPresence(EmitBuilder b, string name, EmitExpr carrier) =>
         b.Stamp(new PropertyDecl(name, Flag, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(b.Call(RuntimeRefs.ManagedPointer.IsNull.Getter!, carrier)))));
@@ -344,7 +344,7 @@ internal sealed class ProgramClassEmitter
         return b.Stamp(new PropertyDecl(name, declared, nullability, false, Visibility.Private, b.Block(b.Return(b.AddressOf(target)))));
     }
 
-    /// <summary>The one form of A <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, its
+    /// <summary>The one reading of a <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, its
     /// class, and the receiver its instance member is read through, the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), or null for a
     /// static member, which is reached through its class (a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
     private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b) => bridge.Anchor switch
@@ -393,7 +393,7 @@ internal sealed class ProgramClassEmitter
     /// data, §2023:8.4.6.2); otherwise the walk continues to the next container ("repeated with the next higher
     /// directly containing source element", GR4b) or stops false at the outermost. Emitted only on classes a
     /// contained program can actually reach (children exist + the chain has GLOBAL declaratives), so a
-    /// declarative-free compilation group's generated source is unchanged.</summary>
+    /// declarative-free compilation group's generated source carries none of it.</summary>
     private MethodDecl EmitRunGlobalUse(BoundUnit unit, EmitBuilder b)
     {
         var decls = unit.Bound.Declaratives ?? [];
@@ -403,15 +403,12 @@ internal sealed class ProgramClassEmitter
         EmitExpr File() => b.Load(b.ParamAt(0, "__f", str));
         // Both GLOBAL tiers come from the one UseTierEmitter the two local selectors use, and both are
         // edition-invariant: the determination is written there.
-        // __RunUse can never hand a RESUME action back here, so there is nothing to discard.
-        // Every declarative this selector can run is a GLOBAL one (globalOnly). A RESUME written in it is
-        // refused (§2023:14.9.33.3 SR2), and a RESUME in a procedure it PERFORMs is executed "within the scope of
-        // execution of a global declarative", which ISO §2023:14.9.33.4 GR1 makes "the equivalent of the execution
-        // of a CONTINUE statement": RaiseStatementEmitter.EmitResume renders that as a no-op while this program's
-        // __useActive[global ids] is set, so the action is never produced. That is the rule's REALIZATION; it
-        // is not this call site's decision, and a declarative's action is not "discarded by GR1" (the raiser
-        // is not what GR1 is about). __IoCheck's local
-        // tier is the one that hands the action back.
+        // __RunUse never hands a RESUME action back here, so there is none to discard. Every declarative this selector
+        // can run is a GLOBAL one (globalOnly). A RESUME written in it is refused (§2023:14.9.33.3 SR2), and a RESUME in
+        // a procedure it PERFORMs is executed "within the scope of execution of a global declarative", which ISO
+        // §2023:14.9.33.4 GR1 makes "the equivalent of the execution of a CONTINUE statement":
+        // RaiseStatementEmitter.EmitResume renders that as a no-op while this program's __useActive[global ids] is set,
+        // so the action is never produced. __IoCheck's local tier is the one that hands an action back.
         var body = new List<EmitStmt>(UseTierEmitter.EmitScopeTiers(b, decls, File, self,
             i => [b.Do(_dispatchState.RunUseNode(b, self, i, decls[i].Range, _ecState.Active)), b.Return(b.Constant(flag, true))], globalOnly: true));
         if (unit.Parent is { } p && ChainHasGlobalUse(p))

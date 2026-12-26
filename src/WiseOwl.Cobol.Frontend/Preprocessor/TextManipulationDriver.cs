@@ -7,11 +7,11 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The text-manipulation driver (ISO §2023:7.2.1): conditional compilation INTERLEAVED with COPY expansion, so directives inside
+/// The text-manipulation driver (ISO §2023:7.2.1): conditional compilation interleaved with COPY expansion, so directives inside
 /// copybooks are processed, and REPLACE over the expanded text. On each emitting-branch region the driver expands its COPY
 /// statements and feeds each incorporated copybook back through the same run (shared DEFINE / IF-EVALUATE / flag state across the
 /// copybook boundary); an omitted-branch COPY is never expanded (so a false-path missing copybook raises no error). The walk
-/// itself is <see cref="TextManipulationRun"/>. Design SSOT: <c>docs/rearchitecture/DESIGN-cc-in-copy.md</c>.
+/// itself is <see cref="TextManipulationRun"/>.
 /// <para>A source with no <c>&gt;&gt;</c> lines is reproduced byte-for-byte.</para>
 /// </summary>
 public static class TextManipulationDriver
@@ -19,15 +19,15 @@ public static class TextManipulationDriver
     /// <summary>Conditional compilation, COPY and REPLACE over <paramref name="text"/>, the free-form text with its per-line origins. The
     /// resultant text carries its origins (main-source lines keep their physical line, copied lines carry the copybook's path and
     /// line) so every downstream position (the parser's, the binder's, EXCEPTION-LOCATION's) can name what the user edits. With
-    /// it come its state encounters (for every
-    /// <c>&gt;&gt;</c> line the driver met and, with a listing, every library text's start and end, in encounter order) the
-    /// resultant line it stands on and whether it changed the state this driver holds. <paramref name="implicitOps"/> is the §2023:14.9.28.4 GR14 implicit PUSH ALL /
+    /// it come the state encounters, in encounter order: one for every <c>&gt;&gt;</c> line the driver met and, with a listing,
+    /// every library text's start and end, each with the resultant line it stands on and whether it changed the state this
+    /// driver holds. <paramref name="implicitOps"/> is the §2023:14.9.28.4 GR14 implicit PUSH ALL /
     /// POP ALL program a PREVIOUS run's parse placed (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>),
     /// each applied immediately before the state encounter it is keyed to (a directive, or a library text's start or end);
     /// empty on the first run.</summary>
     /// <param name="leaveDirectives">The ISO §2023:7.3 directive keywords whose emitting-branch lines are LEFT IN the
-    /// text for a downstream dedicated stage (the WiseOwl COBOL pipeline: TURN, PROPAGATE, REF-MOD-ZERO-LENGTH,
-    /// FLAG-02/FLAG-14, COBOL-WORDS, LEAP-SECOND, <c>TextStages.LeftDirectives</c>); an omitted-branch line still
+    /// text for a downstream dedicated stage (the WiseOwl COBOL pipeline passes <c>TextStages.LeftDirectives</c>: TURN,
+    /// PUSH, POP, PROPAGATE, REF-MOD-ZERO-LENGTH, the FLAG directives, COBOL-WORDS, LEAP-SECOND); an omitted-branch line still
     /// drops with its branch. Null/empty consumes every recognized directive here. One set,
     /// not one bool per directive (a flag per directive does not scale).</param>
     public static ConditionalCompilationResult Manipulate(MappedText text, CopyProcessor copyProcessor,

@@ -9,8 +9,8 @@ using Core = CobolParserCore;
 /// <summary>The parse-tree reductions of an operand to what it consists of: the activation argument of §2023:14.9.4.4 GR8 /
 /// §2023:14.9.23.4 GR4 (<see cref="Reduce(CobolParserCore.ExpressionArgumentContext?)"/>) and the bare
 /// operand a condition re-binds (<see cref="UnwrapBareBool"/>). They read parse contexts, resolve nothing and report
-/// nothing, so they live beside <see cref="SoleOperand"/> in the layer the parse trees are defined in, not in the
-/// condition binder that once hosted them; CALL, INVOKE, the storage-claim scan and the condition binder ask them.</summary>
+/// nothing, so they live beside <see cref="SoleOperand"/> in the layer the parse trees are defined in;
+/// CALL, INVOKE, the storage-claim scan and the condition binder ask them.</summary>
 public static class ActivationArguments
 {
     /// <summary>One activation argument's operand after <see cref="Reduce"/>: at most one of the shapes is the
@@ -35,17 +35,17 @@ public static class ActivationArguments
     /// VALUE, keyword-less) and every INVOKE argument asks it.
     /// <para>The parse node an operand lands in is not its meaning: <c>arithmeticExpression</c> subsumes a
     /// <c>dataReference</c> and every numeric literal, so a sole one of either is recovered from it.</para>
-    /// <para>It is written once: a second copy in <c>CallBinder.Gr8Classify</c> or an inline block in
-    /// <c>InvocationArgumentBinder.Bind</c> would let CALL and INVOKE disagree on whether a sole numeric literal folds. Pure: it reads
-    /// parse contexts, resolves nothing and reports nothing. It has no bound-tree twin, and must not regain one:
+    /// <para>It is written once: a second copy in the CALL or the INVOKE argument binder would let the two disagree
+    /// on whether a sole numeric literal folds. Pure: it reads
+    /// parse contexts, resolves nothing and reports nothing. It has no bound-tree twin, and must not have one:
     /// the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression would take
     /// <c>(3)</c> for the literal 3. Each lane binds the <see cref="ArgumentOperand.SoleNumericLiteral"/> this answers as the
     /// literal operand (<c>-1.5E-3</c>, which the expression binder takes as a negation, included).</para>
-    /// <para>the reduction never crosses a grouping parenthesis. A condition may unwrap one (§2023:8.8.4.2.1: parentheses
+    /// <para>The reduction never crosses a grouping parenthesis. A condition may unwrap one (§2023:8.8.4.2.1: parentheses
     /// around a simple condition change nothing, which is <see cref="UnwrapBareBool"/>'s job); an argument may not, because
     /// GR8's test is what the argument consists of. <c>(3)</c> and <c>(N)</c> are arithmetic expressions: unwrapped,
     /// <c>(3)</c> would be the literal 3 into a plain-group formal and <c>(N)</c> would cross BY REFERENCE, so the callee's
-    /// store reached N. <c>(B"1")</c> is "a boolean expression enclosed in parentheses" (§2023:8.8.2), never literal-2.</para></summary>
+    /// store would reach N.<c>(B"1")</c> is "a boolean expression enclosed in parentheses" (§2023:8.8.2), never literal-2.</para></summary>
     public static ArgumentOperand Reduce(Core.LiteralContext? literal, Core.DataReferenceContext? reference,
         Core.BooleanExpressionContext? boolExpr, Core.ArithmeticExpressionContext? arith)
     {

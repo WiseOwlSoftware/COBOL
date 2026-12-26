@@ -33,15 +33,14 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// 'PICTURE 1(length)' c) if the literal is national, 'PICTURE N(length)' where length is the length of the literal
 /// as specified in 8.3.3, Literals."</i>
 ///
-/// <para><b>Why a pass, and why here (inventory row SR-13.16.3-9).</b> The rule had no
-/// implementation site at all. <c>BindEntry</c>'s <c>pic</c> chain is keyed on USAGE (index, pointer, the BINARY-*
+/// <para><b>Why a pass, and why here.</b> <c>BindEntry</c>'s <c>pic</c> chain is keyed on USAGE (index, pointer, the BINARY-*
 /// and float families …) and has no arm keyed on the VALUE literal, so <c>01 A VALUE "HELLO".</c> (legal source
-/// whose PICTURE is <c>X(5)</c>) ended bind with <c>Pic == null</c>. Without this pass that leaks a raw Roslyn
-/// <c>CS0103</c> to the user, or the SR8 closing guard rejects the program by name. Both are wrong: SR9 says
+/// whose PICTURE is <c>X(5)</c>) leaves bind with <c>Pic == null</c>. Without this pass the SR8 closing guard would reject the program,
+/// or the generated code would fail to compile, although SR9 says
 /// the clause may be omitted. Synthesizing the implied PICTURE is what makes the entry stop being picture-less, and
 /// the SR8 guard then never sees it, which is why this is a synthesis and never a carve-out in that guard.</para>
 ///
-/// <para><b>It runs BEFORE <c>UsageInheritancePass</c>, and that placement is the whole design.</b> The implied
+/// <para><b>It runs before <c>UsageInheritancePass</c>, and that placement is the whole design.</b> The implied
 /// clause is analyzed by the SAME <see cref="PictureAnalyzer.Analyze"/> call a written one takes, with the same
 /// arguments <c>BindEntry</c> passes (the entry's own usage; <c>explicitUsage</c> = "this entry wrote a USAGE
 /// clause"). From that moment the item is indistinguishable from one whose entry wrote the clause, so
@@ -51,32 +50,30 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// explicit or <b>implicit</b> picture character-string contains the symbol 'N', a USAGE NATIONAL clause is
 /// implied"), so an implied <c>N(length)</c> acquires usage national by the standard's own words.</para>
 ///
-/// <para><b>It runs BEFORE <c>ExpandTypes</c>, over the written entries (<c>ConformanceForest</c>), and that is the
+/// <para><b>It runs before <c>ExpandTypes</c>, over the written entries (<c>ConformanceForest</c>), and that is the
 /// other half of the design.</b> SR9 is a rule about the entry the programmer wrote, and the TYPE
 /// clause then carries its result: §2023:13.18.57.4 GR3, <i>"When the description of type-name-1 includes an implicit
 /// PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the
 /// subject of the entry."</i> So a TYPEDEF template (<c>01 U TYPEDEF VALUE "ABCD".</c>, or a member
 /// <c>05 A VALUE "AB".</c>) must own its implied PICTURE before its description is copied, and then the one
 /// description copy (<see cref="DescriptionCopier"/>) hands it to every TYPE subject and every reproduced subordinate
-/// exactly as it hands over a written PICTURE; SAME AS (§2023:13.18.49.4 GR1) the same way. This pass runs BEFORE the copy: running it AFTER
-/// the copy, over the composed forest, finds the template without a PICTURE, the subject's copy takes none, and a subject
-/// that wrote its own VALUE then has its picture implied from that literal, <c>01 W TYPE U VALUE "Q".</c> binds as
+/// exactly as it hands over a written PICTURE; SAME AS (§2023:13.18.49.4 GR1) the same way. This pass runs before the copy: running it after
+/// the copy, over the composed forest, would find the template without a PICTURE, the subject's copy would take none, and a subject
+/// that wrote its own VALUE would then have its picture implied from that literal: <c>01 W TYPE U VALUE "Q".</c> would bind as
 /// PIC X(1) where GR3 makes it the template's X(4), and <c>VALUE "QRSTUV"</c> over a two-character template
-/// silently widens the item instead of drawing the §2023:13.18.63.3 size refusal. An entry whose description is still a
+/// would silently widen the item instead of drawing the §2023:13.18.63.3 size refusal. An entry whose description is still a
 /// pending TYPE / SAME AS reference is not picture-less in SR9's sense (<c>IsPictureLessLeaf</c>): its PICTURE is
 /// the referenced description's, so it is left to the copy. Because no clone exists yet, every item visited is a
 /// written entry and the edition gate fires once per source entry by construction; the pass stays idempotent (a
 /// non-null <c>Pic</c> is skipped).</para>
 ///
-/// <para><b>The standard states this rule three times, once per entry kind, and the sweep is complete</b>
-/// (<c>grep -n "PICTURE clause may be omitted" specs/ISO_COBOL_2023.md</c> returns exactly three hits). §2023:13.16.3 SR9
+/// <para><b>The standard states this rule three times, once per entry kind.</b> §2023:13.16.3 SR9
 /// is the DATA description entry, this pass. §2023:13.15.3 SR14 is the REPORT GROUP description entry, word for word
-/// the same rule, and it is <see cref="ImpliedReportPicture"/>, sharing this classifier and this edition gate;
-/// before that it was the <c>feedback_two_arm_dispatch</c> shape at its purest, the report binder rejected
-/// <c>02 COLUMN 1 VALUE "HELLO".</c> while the identical data-division entry compiled. §2023:13.17.3 SR10 is the
-/// SCREEN description entry, whose binder (<c>ScreenSectionBinder</c>) asks the same <see cref="Sr9ImpliedFor"/>.</para>
+/// the same rule, and it is <see cref="ImpliedReportPicture"/>, sharing this classifier and this edition gate.
+/// §2023:13.17.3 SR10 is the
+/// SCREEN description entry, whose item description asks the same <see cref="Sr9ImpliedFor"/>.</para>
 ///
-/// <para><b>The figurative constant is inside SR9's grant</b> (the adjudication).
+/// <para><b>The figurative constant is inside SR9's grant.</b>
 /// §2023:8.3.3.1 makes a figurative constant a literal ("A literal is
 /// defined by a reserved word that references a figurative constant or is a character-string …") and SR9's own
 /// length reference resolves for it, because §2023:8.3.3.6, <i>Figurative constant values</i>, is a subclause OF §2023:8.3.3
@@ -128,10 +125,8 @@ public sealed partial class DataBinder
         // reader has already re-quoted as a one-character ALL literal of its class). §2023:8.3.3.6.4 GR3c ("The
         // length of the string is the length of literal-1") so the length is literal-1's and, by §2023:8.3.3.6.3 SR2
         // ("Literal-1 shall be an alphanumeric, boolean, or national literal"), so is the category.
-        // GR2, NOT GR3 c), governs this arm: GR3 c) is the rule for an item of unstated size; GR2,
-        // which repeats the string to the receiver's size, governs the case where "the length of the string IS
-        // specified in the rules for the context", i.e. a sized receiver. Taking `ALL "AB"` to be length-less
-        // would give it the one-character recovery item and store "A": a silent wrong answer on legal source.
+        // GR3 b)'s one-character length does not apply to this form: giving `ALL "AB"` a one-character item
+        // would store "A", a silent wrong answer on legal source.
         // The one §2023:8.3.3.6.2 operand classifier. NULL/NULLS is not admitted: it names no
         // character class and so implies no picture (§2023:8.3.3.6.4 GR1 speaks of character values).
         var figOp = FigurativeConstants.Classify(raw, includeNull: false);

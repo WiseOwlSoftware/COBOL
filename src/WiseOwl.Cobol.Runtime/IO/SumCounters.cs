@@ -16,8 +16,8 @@ internal sealed class SumCounters(CobolReport report)
     /// <summary>The report the counters belong to: its name for a message, its edition for a dialect question.</summary>
     private readonly CobolReport _report = report;
 
-    /// <summary>One <c>SUM … [UPON …]</c> GROUP of a SUM clause (ISO §2023:13.18.54.3 SR1, the SUM keyword may appear
-    /// more than once, and §2023:13.18.54.4 GR1 still gives the ENTRY one counter): the group's one addition as the
+    /// <summary>One <c>SUM … [UPON …]</c> group of a SUM clause (ISO §2023:13.18.54.3 SR1, the SUM keyword may appear
+    /// more than once, and §2023:13.18.54.4 GR1 still gives the entry one counter): the group's one addition as the
     /// counter's new content, <paramref name="Apply"/> takes the counter's current content (unscaled, at its own
     /// scale) and returns its content after adding the group's addends "consistent with the general rules of the
     /// ADD statement" (GR3; GR9 sums a group's addends together), evaluated by the same arithmetic renderer and
@@ -30,8 +30,8 @@ internal sealed class SumCounters(CobolReport report)
         /// once with no UPON phrase (GR7 c) 1.), else once per appearance of the detail in the phrase, GR7: "It is
         /// permissible for the UPON phrase to contain two or more instances of data-name-2 that specify the same
         /// detail. When a GENERATE statement for such a detail is executed, the adding takes place as many times as
-        /// data-name-2 appears in the UPON phrase". A membership test answered `UPON DET DET` with
-        /// one addition.</summary>
+        /// data-name-2 appears in the UPON phrase". The count is therefore of appearances, not a membership test:
+        /// `UPON DET DET` adds twice.</summary>
         public int Fires(string? detailName)
         {
             if (UponDetails is null) return 1;
@@ -113,7 +113,7 @@ internal sealed class SumCounters(CobolReport report)
         /// <summary>A procedure-division store of the counter's character image (GR12): a valid numeric image becomes the
         /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they are the value's
         /// own image, so a valid but non-canonical image (a plain digit in the sign position, a negative zero) reads
-        /// back character for character (§2023:8.4.3.3.4 GR5; train 1045 review).</summary>
+        /// back character for character (§2023:8.4.3.3.4 GR5).</summary>
         public void Store(string image, in NumProfile profile)
         {
             Value = NumericImage.ParseImage(image, profile);
@@ -140,15 +140,13 @@ internal sealed class SumCounters(CobolReport report)
         public int PresentSlot { get; } = presentSlot;
     }
 
-    /// <summary>The SUM counters, keyed by the ENTRY, never by a spelling. ISO §2023:13.18.54.4
+    /// <summary>The SUM counters, keyed by the entry, never by a spelling. ISO §2023:13.18.54.4
     /// GR1: "Each entry containing a SUM clause establishes an independent sum counter and size error
-    /// indicator." The identity is therefore the ENTRY, and the compiler hands it over as that entry's ordinal
-    /// within its report description. It was a <c>Dictionary&lt;string, SumEntry&gt;</c> keyed by
-    /// <c>ReportSumModel.Id</c> = the entry's data-name, so two entries that legally share a data-name (GR5
-    /// names the counter, and an unreferenced declaration engages no §2023:8.4.2.2.1 uniqueness requirement) shared
-    /// one counter and the second registration DESTROYED the first: `0022  0022` printed where the standard owes
-    /// `0011  0022`. A list indexed by the ordinal makes that collision structurally impossible, and drops a
-    /// case-insensitive string hash off the per-presentation compose path.</summary>
+    /// indicator." The identity is therefore the entry, and the compiler hands it over as that entry's ordinal
+    /// within its report description. A data-name cannot be the key: two entries may legally share one (GR5
+    /// names the counter, and an unreferenced declaration engages no §2023:8.4.2.2.1 uniqueness requirement), and each
+    /// still has its own counter. A list indexed by the ordinal also avoids a case-insensitive string hash on the
+    /// per-presentation compose path.</summary>
     private readonly List<SumEntry> _sums = [];
 
     /// <summary>The additions a GENERATE of one of this report's details performs into another report's counters
@@ -177,7 +175,7 @@ internal sealed class SumCounters(CobolReport report)
 
     /// <summary>The SUM accumulation of one GENERATE for the report (§2023:13.18.54.4 GR7c): every term without UPON (GR7c1)
     /// and every term whose UPON names <paramref name="detailName"/> (GR7c2), then the additions this GENERATE triggers
-    /// in another report's counters. The caller runs it AFTER the control-break processing, so a control footing
+    /// in another report's counters. The caller runs it after the control-break processing, so a control footing
     /// printed by that processing showed the ended group's total (its reset happened at the end of its printing, GR2).</summary>
     internal void AccumulateOnGenerate(string? detailName)
     {
@@ -198,7 +196,8 @@ internal sealed class SumCounters(CobolReport report)
                     Accumulate(k, t.Apply);
             }
         // …and for a SUM group whose UPON names this report's detail while its counter belongs to another report
-        // (§2023:13.18.54.4 GR7c.2, SR4 g)'s twin for UPON): the event is this GENERATE, the counter the target's.
+        // (§2023:13.18.54.4 GR7c.2; SR4 g) is the matching cross-report case for rolled totals): the event is this
+        // GENERATE, the counter the target's.
         if (detailName is not null)
             foreach (var (triggerDetail, target, sumId, apply) in _generateTriggers)
                 if (CobolNames.Same(triggerDetail, detailName))
@@ -220,7 +219,7 @@ internal sealed class SumCounters(CobolReport report)
     }
 
     /// <summary>Perform the additions <paramref name="group"/> owes when it is processed (its rolled totals) in the
-    /// order they were registered, which is the edition's (the emitter's <c>RegisterCrossEngineAdditions</c>): from 2002 a
+    /// order they were registered, which is the edition's (the emitter's <c>ReportSumEmitter.CrossEngineAdditions</c>): from 2002 a
     /// chain of rolled totals is ordered so a counter's own additions precede its being read, §2023:13.18.54.4 GR6: "The
     /// additions necessary to compute its value are completed before the adding of the operand into the current sum
     /// counter"; at 1985 a group crossfoots counter by counter in the order the counters are defined, then rolls forward
@@ -233,7 +232,7 @@ internal sealed class SumCounters(CobolReport report)
                 r.Target.Accumulate(r.SumId, r.Apply);
     }
 
-    /// <summary>A repeating ENTRY's SUM counter is a TABLE. ISO §2023:13.18.54.4 GR8a adds each
+    /// <summary>A repeating entry's SUM counter is a table. ISO §2023:13.18.54.4 GR8a adds each
     /// occurrence of a repeating addend "into the corresponding occurrence of the sum counter", so an entry that is
     /// subject to an OCCURS clause, a multiple LINE clause or a multiple COLUMN clause (§2023:13.18.38 Format 3;
     /// §2023:13.18.35.4 GR9 and §2023:13.18.14.4 GR12 make the latter two simple OCCURS levels) has one counter per
@@ -316,7 +315,7 @@ internal sealed class SumCounters(CobolReport report)
     /// <summary>Reset the SUM counters with no RESET phrase that <paramref name="group"/> prints: ISO §2023:13.18.54.4
     /// GR2, "reset to zero and the size error indicator is unset at the end of the processing of the report group
     /// in which it is printed". A RESET ON counter resets with its level instead (<see cref="ResetLevel"/>).
-    /// An entry absent in this presentation's snapshot is neither printed nor reset (§2023:13.18.41.4 GR3g) /
+    /// An entry absent in this presentation's snapshot is neither printed nor reset (§2023:13.18.41.4 GR3g /
     /// §2023:13.18.54.4 GR10): the compose reads the entry's printable face from the same snapshot, so the two halves
     /// cannot disagree.</summary>
     internal void EndOfGroupSumReset(ReportGroup group)

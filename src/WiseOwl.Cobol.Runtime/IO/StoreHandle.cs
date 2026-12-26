@@ -42,8 +42,7 @@ internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, Reg
 
     /// <summary>Whether the statements through this handle must be serialized against another run unit's, every one of them
     /// coherent, inside the store mutex, starting from the file as it is now: every share mode that admits any other run unit's
-    /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>; in
-    /// docs/rearchitecture), since the engine writes at every statement and the INPUT reader §2023:9.1.15 GR2 admits
+    /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>), since the engine writes at every statement and the INPUT reader §2023:9.1.15 GR2 admits
     /// beside a READ ONLY writer would otherwise meet a half-written path. Only SHARING WITH NO OTHER runs without the mutex.</summary>
     internal bool Coherent => HostFile.AdmitsAnotherRunUnit(Share);
 

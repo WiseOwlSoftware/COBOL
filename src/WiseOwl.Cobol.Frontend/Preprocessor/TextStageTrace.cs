@@ -98,20 +98,20 @@ public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int R
 /// <summary>
 /// The text stages' trace for the source listing: what the text
 /// stages did, recorded at the one place each acts, so the listing never re-derives a fact from text. One trace per run of
-/// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions (step 1) and, where the stages
-/// act on them (step 4a), the LISTING state's changes, the PAGE directives, the DISPLAY transfers to the listing and the
+/// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions and, where the stages
+/// act on them, the LISTING state's changes, the PAGE directives, the DISPLAY transfers to the listing and the
 /// lines a replacing action changed. The run whose diagnostics are the compilation's is the run the listing reads
 /// (<c>FrontendResult.Listed.Trace</c>).
 /// <para>A compilation that asks for no listing passes <see cref="None"/> (no listing, no listing
-/// work). Every recording call is asked only when <see cref="Records"/> IS TRUE, so a call's arguments (an origin the
+/// work). Every recording call is made only when <see cref="Records"/> is true, so a call's arguments (an origin the
 /// caller computes, a switch) are never evaluated for a compilation without a listing; <see cref="None"/>'s recording methods
 /// throw, so a call site that forgets the question fails every compilation that reaches it without a listing, the
 /// no-work drift test (<c>ListingOffDoesNoWorkDriftTests</c>) first.</para>
-/// <para>The inclusions are recorded in the merged driver's OUTPUT frame (<c>CopyProcessor.ExpandCopiesOneLevel</c> begins
+/// <para>The inclusions are recorded in the text-manipulation driver's output frame (<c>CopyProcessor.ExpandCopiesOneLevel</c> begins
 /// one, <c>TextManipulationRun.RenderCopybook</c> places its library text) and carried through REPLACE to
 /// the resultant frame by the one line map REPLACE answers (<c>ReplaceStatementProcessor.ReplaceLineMap</c>), so a copybook copied
 /// twice is two inclusions with two resultant ranges. A directive, a DISPLAY transfer and a COPY REPLACING match are recorded
-/// with the inclusion OPEN when the stage meets them, so the listing places them in the right copy of a copybook copied twice;
+/// with the inclusion that is open when the stage meets them, so the listing places them in the right copy of a copybook copied twice;
 /// a REPLACE match, made after every inclusion has closed, is placed by its resultant line.</para>
 /// </summary>
 public class TextStageTrace
@@ -131,7 +131,7 @@ public class TextStageTrace
         public readonly string? File = file;
         public readonly TextInclusionOutcome Outcome = outcome;
         public readonly bool Suppress = suppress;
-        public int OutputFirst = -1;   // 0-based line of the merged driver's output frame, -1 when not placed
+        public int OutputFirst = -1;   // 0-based line of the text-manipulation driver's output frame, -1 when not placed
         public int OutputCount;
         public int ResultantFirst, ResultantLast;
     }
@@ -197,7 +197,7 @@ public class TextStageTrace
     }
 
     /// <summary>The library text of the inclusion now open was rendered at 0-based line <paramref name="outputFirst"/> of the
-    /// merged driver's output frame, <paramref name="lineCount"/> lines (<c>TextManipulationRun.RenderCopybook</c>).</summary>
+    /// text-manipulation driver's output frame, <paramref name="lineCount"/> lines (<c>TextManipulationRun.RenderCopybook</c>).</summary>
     internal virtual void PlaceInclusion(int outputFirst, int lineCount)
     {
         var open = _open.Peek();
@@ -234,12 +234,12 @@ public class TextStageTrace
     /// <paramref name="text"/> to the listing.</summary>
     internal virtual void Display(SourceOrigin at, string text) => _displays.Add(new TextDisplayTransfer(Current, at.Line, text));
 
-    /// <summary>A REPLACE statement's replacing action matched at 0-based line <paramref name="outputLine"/> of the merged
-    /// driver's output frame, on physical <paramref name="origin"/> (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>); carried to
+    /// <summary>A REPLACE statement's replacing action matched at 0-based line <paramref name="outputLine"/> of the
+    /// text-manipulation driver's output frame, on physical <paramref name="origin"/> (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>); carried to
     /// the resultant frame by <see cref="ToResultantFrame"/>.</summary>
     internal virtual void ReplacedByReplace(int outputLine, SourceOrigin origin) => _replacedInOutput.Add((outputLine, origin));
 
-    /// <summary>Carry every placed inclusion and every REPLACE match from the merged driver's output frame to the resultant
+    /// <summary>Carry every placed inclusion and every REPLACE match from the text-manipulation driver's output frame to the resultant
     /// frame: <paramref name="resultantLine"/>[i] is the 0-based resultant line of output line i (<c>ReplaceStatementProcessor.ReplaceLineMap</c>),
     /// the only stage after the driver that changes the line count.</summary>
     internal virtual void ToResultantFrame(int[] resultantLine)

@@ -15,9 +15,9 @@ using Core = CobolParserCore;
 /// statement writes.</summary>
 internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBindContext host)
 {
-    // Receiving references resolve through ResolveReceiving below, the one
-    // receiving-side chokepoint: a report counter receiver is rejected at bind (LINE-COUNTER illegal per ISO
-    // §2023:8.4.3.15.3 SR3; PAGE-COUNTER staged loud) instead of being silently dropped by .OfType<Place>() (§1.4).
+    // Receiving references resolve through host.Receiving.ResolveReceivingAtStore, the receiving-side chokepoint, so a
+    // report counter is judged there (LINE-COUNTER is illegal as a receiver, ISO §2023:8.4.3.15.3 SR3; PAGE-COUNTER is
+    // a legal one) instead of being silently dropped by .OfType<Place>().
 
     // ── ROUNDED phrase → rounding mode + receiver resolution (ISO §2023:14.7.4) ───────────────────────────────────
 
@@ -32,7 +32,7 @@ internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBindC
         {
             // The explicit MODE IS phrase (and the 8-mode set) is ISO 2014+ (§2023:14.7.4); at 85/2002 a bare ROUNDED
             // means the single nearest-away-from-zero rounding. The RoundedModeIs2014 introduction gate fires on
-            // RECOGNITION in the VersionConformancePass parse-arm (VisitRoundedPhrase, roundingModeName != null); 14h.4a.
+            // recognition, in the parse-tree gate (ProcedureConstructGate.CheckRoundedPhrase, roundingModeName != null).
             return RoundingModes.Map(mode);
         }
         return ctx.Options.DefaultRounding;
@@ -58,14 +58,13 @@ internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBindC
     /// rules fix its resultants' categories, the in-place receivers (ADD TO §2023:14.9.2.3 SR2, SUBTRACT FROM
     /// §2023:14.9.44.3 SR2, MULTIPLY BY §2023:14.9.26.3 SR1, DIVIDE INTO §2023:14.9.12.3 SR1) shall be elementary NUMERIC;
     /// the GIVING resultants, DIVIDE's REMAINDER (§2023:14.9.12.3 SR2, edited is admitted there) and COMPUTE's
-    /// identifier-1 (§2023:14.9.8.3 SR1) admit numeric or NUMERIC-EDITED. Nothing screened this before: a PIC X or
-    /// group resultant compiled clean and died in StoreArith's run-time loud, where §2023:4.2.2 requires a
-    /// compile-time mechanism (the sending side has had DA6's screen for a month). Also rejected here: an
-    /// index DATA item (category numeric in the storage model, but §2023:13.18.60.3 SR10's closed reference list
+    /// identifier-1 (§2023:14.9.8.3 SR1) admit numeric or numeric-edited. Without this screen a PIC X or
+    /// group resultant would compile and fail only at run time, where §2023:4.2.2 requires a
+    /// compile-time mechanism. Also rejected here: an
+    /// index data item (category numeric in the storage model, but §2023:13.18.60.3 SR10's closed reference list
     /// has no arithmetic-resultant entry) and a ref-mod slice (§2023:8.4.3.3.4 GR6, never category numeric).
-    /// <para>Why this is not routed through <c>OperandClass.IsArithmeticOperandClass</c>, asked and
-    /// answered (cluster-B review, sweep 478, "a surviving fourth class-answer copy"). It is not a fourth copy:
-    /// it answers a different question on the OTHER side of the statement. <c>IsArithmeticOperandClass</c> is
+    /// <para>This is not routed through <c>OperandClass.IsArithmeticOperandClass</c>, because
+    /// it answers a different question, about the other side of the statement. <c>IsArithmeticOperandClass</c> is
     /// §2023:8.8.1.1's sending question ("is this operand of class numeric") and has no position axis, because
     /// §2023:8.8.1.1 has none. A resultant's admissibility is fixed per-clause by the statement's own syntax rules and
     /// turns on an axis §2023:8.8.1.1 does not possess: numeric-edited is admitted at GIVING / DIVIDE's REMAINDER
@@ -79,10 +78,9 @@ internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBindC
         using var _ = ctx.Edition.At(written);   // the resultant's own position, not the statement's
         string refText = WrittenSource.Of(written);
         var pic = p.Item.Pic;
-        // The identity question, asked once. It is not `p is not RefModPlace`, a
-        // route around the fact that a decorated place reports the item underneath; §2023:8.4.3.3.4 GR5's
-        // "unique data item that is a subset of the data item referenced by identifier-1" is what
-        // Place.DenotedItem answers, for every screen that asks it, rather than once per caller.
+        // The identity question, asked through Place.DenotedItem rather than by testing for a RefModPlace: a decorated
+        // place reports the item underneath, and §2023:8.4.3.3.4 GR5 makes a reference-modified operand a
+        // "unique data item that is a subset of the data item referenced by identifier-1".
         // The analyzed category. A recovery profile (an entry whose PICTURE was already
         // rejected at its declaration) has no category to screen, so the resultant is admitted rather than
         // re-diagnosed as "of category Alphanumeric": the declaration's own diagnostic is the true one.

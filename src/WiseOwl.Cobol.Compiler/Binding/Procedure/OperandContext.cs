@@ -4,14 +4,14 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// Why an expression is being bound, which decides whether an ALPHANUMERIC operand is admissible in it (DA6).
+/// Why an expression is being bound, which decides whether an alphanumeric operand is admissible in it.
 /// <para>
 /// The COBOL grammar production is named <c>arithmeticExpression</c> but is reused as the generic argument
 /// expression, so one spine serves two rule sets and the leaf cannot tell them apart on its own:
 /// </para>
 /// <list type="bullet">
 ///   <item><see cref="Arithmetic"/>, ISO §2023:8.8.1.1: "An arithmetic expression may be an identifier referencing a
-///         NUMERIC data item, a numeric literal, the figurative constant ZERO …". A group (never numeric: its
+///         numeric data item, a numeric literal, the figurative constant ZERO …". A group (never numeric: its
 ///         §2023:8.5.2.1 class is alphanumeric, boolean, national or its type-name), an elementary alphanumeric/national
 ///         item, and a reference-modified slice (§2023:8.4.3.3.4 GR6) are all inadmissible. This is the default and by
 ///         far the common case: COMPUTE, the arithmetic verbs, subscripts, reference-modifier offsets, relation
@@ -20,8 +20,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///         which for the string functions explicitly admits alphanumeric data: <c>FUNCTION TRIM(S)</c>,
 ///         <c>SUBSTITUTE</c>, <c>FIND-STRING</c> and <c>CONVERT</c> over a <c>PIC X</c> item are all legal.</item>
 ///   <item><see cref="CallByValue"/>, governed by ISO §2023:14.9.4.3 SR22 ("identifier-4 shall be of class numeric,
-///         object, or pointer"), a narrower rule than §2023:8.8.1.1 rather than a wider one. Binding it as arithmetic
-///         happened to reject the right programs while citing the wrong rule.</item>
+///         object, or pointer"), a narrower rule than §2023:8.8.1.1 rather than a wider one, so a refusal must cite
+///         SR22 and not §2023:8.8.1.1.</item>
 /// </list>
 /// <para>
 /// This is an enum and not a <c>bool</c> deliberately. A boolean would read as <c>BindExpr(node, true)</c> at the
@@ -39,20 +39,12 @@ internal enum OperandContext
     FunctionArgument,
 
     /// <summary>
-    /// A <c>CALL … USING BY VALUE</c> operand: ISO §2023:14.9.4.3 SR22 governs, NOT §2023:8.8.1.1.
+    /// A <c>CALL … USING BY VALUE</c> operand: ISO §2023:14.9.4.3 SR22 governs, not §2023:8.8.1.1.
     /// </summary>
     /// <remarks>
-    /// The grammar production is named <c>arithmeticExpression</c>, and the binder took that at its word and
-    /// bound the operand as arithmetic, so DA6's §2023:8.8.1.1 screen fired on it and
-    /// <c>CALL "PROG2" USING BY VALUE X</c> (X alphanumeric) was refused with a message about *arithmetic
-    /// expressions* and a "digit-decoding extension". The verdict was right by accident (SR22 requires class
-    /// numeric, object or pointer, so an alphanumeric operand is indeed illegal) but the rule quoted was not the
-    /// rule broken, which tells the programmer to look in the wrong place. Caught by the pre-merge GnuCOBOL
-    /// differential as a two-case AGREE_ACCEPT→WE_REJECT flip, then traced rather than waved through.
-    /// <para>
-    /// A production's NAME is not its operand's rule. This is the same shape DA6 recorded for itself: a rule
-    /// enforced at a site that could not know its own context.
-    /// </para>
+    /// The grammar production is named <c>arithmeticExpression</c>, but the operand's rule is SR22, which requires
+    /// class numeric, object or pointer. An alphanumeric operand (<c>CALL "PROG2" USING BY VALUE X</c>) is refused
+    /// under SR22, not under the arithmetic-expression rule, so that the message names the rule broken.
     /// </remarks>
     CallByValue,
 
@@ -63,17 +55,16 @@ internal enum OperandContext
     /// No other SET amount is here. The formats print arithmetic-expression-2 to -5 alone, and an arithmetic expression is built from
     /// "an identifier referencing a numeric data item" and numeric literals, so <c>SET IX UP BY IY</c>, <c>SET IX TO IY + 1</c>
     /// and <c>SET CAP TO IX</c> break §2023:8.8.1.1 though §2023:13.18.38.3 SR7 lists the SET statement.
-    /// A relation operand is not here. r7's "as an operand in a relation condition" and
+    /// A relation operand is not here. §2023:13.18.38.3 SR7's "as an operand in a relation condition" and
     /// §2023:8.8.4.2.13's "Relation tests may be made only between" an index-name and a numeric data item or numeric
     /// literal name the relation's operand, which <c>RelationConditionBinder.ComparisonOperandOf</c> binds through
     /// <c>FieldOperand</c> when it is a bare name. An operand that is an arithmetic expression
     /// (<c>IF N &lt; (K + 2)</c>, <c>IF IX + 1 = 4</c>) holds the name as an operand of the expression, which §2023:8.8.1.1
-    /// does not admit, so it binds under <see cref="Arithmetic"/>. R29 had bound the whole relation operand here and
-    /// its golden read "inside an expression" as legal, a wider reading than r7 and §2023:8.8.4.2.13 give.</summary>
+    /// does not admit, so it binds under <see cref="Arithmetic"/>.</summary>
     ArithmeticIndexWindow,
 
-    /// <summary>An arithmetic-expression position that §2023:13.18.38.3 SR7 lists and §2023:13.18.60.3 SR10 does NOT: a
-    /// subscript and the VARYING phrase of a PERFORM statement. An index-NAME is a legal operand
+    /// <summary>An arithmetic-expression position that §2023:13.18.38.3 SR7 lists and §2023:13.18.60.3 SR10 does not: a
+    /// subscript and the VARYING phrase of a PERFORM statement. An index-name is a legal operand
     /// here (<c>T(IX + 1)</c>, <c>PERFORM … VARYING V FROM IX</c>); an index data item is not, because SR10's
     /// closed list has no subscript and no PERFORM entry, so <c>E(IDX / 1)</c> and
     /// <c>PERFORM VARYING V FROM IDX</c> take §2023:8.8.1.1's class screen like any arithmetic operand.</summary>

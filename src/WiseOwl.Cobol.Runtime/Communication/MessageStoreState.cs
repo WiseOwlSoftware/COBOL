@@ -29,7 +29,7 @@ internal closed class MessageEndpoint(EndpointKind kind, string[] path, string? 
 
     /// <summary>§1985:XIV.3.2.4 GR7 and §1985:XIV.3.3.4 GR6: the KEY's value "match[es] the system password". The standard leaves the rules for a match to the implementor
     /// (its own rationale for the KEY phrase: they "are not specified"), so the two are compared as alphanumeric operands (§2023:8.8.4.2.7: the shorter extended with spaces, so trailing spaces
-    /// count on neither side. A password of spaces matches any key of spaces. A KEY phrase omitted gives nothing to match and is honored (docs/conformance §3.3).</summary>
+    /// count on neither side). A password of spaces matches any key of spaces. A KEY phrase omitted gives nothing to match and is honored (docs/conformance §3.3).</summary>
     public bool Admits(string? written) =>
         written is null || key is null || string.Equals(written.TrimEnd(' '), key.TrimEnd(' '), StringComparison.Ordinal);
 }

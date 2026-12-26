@@ -11,14 +11,14 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// What DISPLAY writes for a NUMERIC function's returned VALUE under <c>--numeric-display decimal</c>
+/// What DISPLAY writes for a numeric function's returned value under <c>--numeric-display decimal</c>
 /// (ISO/IEC 1989:2023 §2023:15.4 - "The evaluation of a function produces a returned value in a temporary elementary data item";
 /// §2023:15.4.1 - "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
 /// by the implementor"; §2023:14.9.11.4 GR1; docs/conformance DOC-A.1-92). A function's temporary is a data item, DISPLAY shows a
 /// data item by its description (<c>DeviceNumber.DisplayDecimal</c>, DOC-A.1-56), and the standard leaves the description to
-/// the implementor - so the rule for implementor-defined behavior gives it to GnuCOBOL 3.2.0, whose temporary is
+/// the implementor. WiseOwl COBOL follows GnuCOBOL 3.2.0 there, whose temporary is
 /// <list type="bullet">
-///   <item>for ABS, MAX, MIN, an odd count's MEDIAN and a single argument's MEAN (<see cref="FunctionDeviceForm.Argument"/>), a COPY of
+///   <item>for ABS, MAX, MIN, an odd count's MEDIAN and a single argument's MEAN (<see cref="FunctionDeviceForm.Argument"/>), a copy of
 ///         the argument whose content is returned: <c>FUNCTION MAX(U S)</c> shows what DISPLAY of the greater item shows;</item>
 ///   <item>for DATE-OF-INTEGER and DAY-OF-INTEGER (<see cref="FunctionDeviceForm.FixedDigits"/>), an unsigned DISPLAY integer of eight
 ///         and seven digits;</item>
@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// A binary64 result keeps the image a floating-point item has, and a call the binder folded into a literal shows as that
 /// literal when GnuCOBOL folds the same call (<see cref="FunctionDeviceForm.Literal"/>: LENGTH, BYTE-LENGTH) and as the value
 /// of the call it replaced otherwise (the algebraic family).
-/// <para>DISPLAY ONLY, like <see cref="OperandCharacters.DeviceImage"/> that asks it: <see cref="OperandCharacters.AsString"/> serves MOVE, STRING
+/// <para>DISPLAY only, like <see cref="OperandCharacters.DeviceImage"/> that asks it: <see cref="OperandCharacters.AsString"/> serves MOVE, STRING
 /// and the comparisons, whose text §2023:14.9.25.4 GR6 fixes, and keeps DOC-A.1-92's literal form there.</para>
 /// <para>The arguments are evaluated once: a selecting function builds one <c>FunctionValueField</c> per argument (its value and
 /// its description) and the runtime picks, so a nested function, a RANDOM argument and a table(ALL) are each read a single time.</para>
@@ -72,7 +72,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         return Fold(B.Call(bytes ? RuntimeRefs.FunctionValueField.get_ByteLength : RuntimeRefs.FunctionValueField.get_Length, Field(function)));
     }
 
-    /// <summary>Is this operand a NUMERIC or INTEGER function's returned VALUE, whose temporary <see cref="Field"/> describes?
+    /// <summary>Is this operand a numeric or integer function's returned value, whose temporary <see cref="Field"/> describes?
     /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>: GnuCOBOL's 4-byte
     /// binary LENGTH temporary, which the value describes), or the literal the binder folded a call to (<c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>). The one predicate the LENGTH and
     /// BYTE-LENGTH fold asks (<c>LengthBinder.FunctionResultLength</c>) and their renderer arm answers by, so the operand the binder sends to
@@ -100,7 +100,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         ? FieldText(CallField(ic))
         : ValueText(num.Render(ic, ReceiverContext.None, keepWide: true));
 
-    /// <summary>A held VALUE is shown and described as the expression it was computed from: by its value, or by the fixed digits its function gives it
+    /// <summary>A held value is shown and described as the expression it was computed from: by its value, or by the fixed digits its function gives it
     /// (<see cref="FunctionDeviceForm.FixedDigits"/>). A function whose temporary is a copy of an argument's item is not held as a value where its text is read
     /// (<c>OperandOrder.NeedsItsArguments</c>); its arguments are.</summary>
     private EmitExpr HeldText(BoundHeldValue held) =>
@@ -202,8 +202,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     /// <summary>One operand as the <c>FunctionValueField</c> expression it evaluates to - its value and its description. For an argument of a
     /// selecting function it is the field the returned value would copy; for a numeric function's returned value
-    /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Of"/>) and LENGTH measures
-    ///.</summary>
+    /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Node"/>) and LENGTH measures.</summary>
     /// <remarks>INTAKE(exact) - the argument's value and description are read once, unlanded and unrounded within the SDIDI's lift.</remarks>
     public EmitExpr Field(BoundOperand a)
     {
@@ -217,13 +216,13 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 return HeldField(held);
             // A parenthesized item or literal is described as the item or literal. The binder makes (I2) a
             // computed operand (an arithmetic expression, §2023:8.8.1.1, whose position rules refuse it where a data item is required), but
-            // the description of the returned value's temporary is implementor-defined (§2023:15.4.1), CLAUDE.md rule 1 gives it to GnuCOBOL
-            // 3.2.0 (DOC-A.1-92), and its parser makes `(I2)` the identifier I2: ABS((I3)) shows +03 as ABS(I3) does, not the 9-digit
+            // the description of the returned value's temporary is implementor-defined (§2023:15.4.1), WiseOwl COBOL follows GnuCOBOL
+            // 3.2.0 there (DOC-A.1-92), and its parser makes `(I2)` the identifier I2: ABS((I3)) shows +03 as ABS(I3) does, not the 9-digit
             // image of an expression such as I3 + 0.
             case BoundComputedOperand { EnclosedOperand: { } enclosed }:
                 return Field(enclosed);
             // A call the binder folded that GnuCOBOL does not fold (the algebraic family) is a function's returned value, described
-            // by its value exactly as Of() describes it at top level; one GnuCOBOL folds (LENGTH) is the literal it folded to.
+            // by its value exactly as Node() describes it at top level; one GnuCOBOL folds (LENGTH) is the literal it folded to.
             case BoundNumericLiteral { FunctionValue: true } lit when IsUnfoldedByGnuCobol(lit):
                 return ValueField(num.AsNum(lit, ReceiverContext.None));
             case BoundNumericLiteral lit:

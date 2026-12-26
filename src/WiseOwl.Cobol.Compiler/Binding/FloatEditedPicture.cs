@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// recognizes.</summary>
 internal static class FloatEditedPicture
 {
-    /// <summary>The floating-point numeric-edited PICTURE (ISO §2023:13.18.40.4 GR13 b; data-model design D21):
+    /// <summary>The floating-point numeric-edited PICTURE (ISO §2023:13.18.40.4 GR13 b):
     /// <c>significand E exponent</c>. Validated per string (§2023:13.18.40.6, Table 10 applies to the two strings
     /// separately): the exponent is exactly <c>+9</c>…<c>+9999</c>; the significand an optional leading fixed
     /// sign (SR23 + NOTE 3 sanction the significand's <c>−</c> beside the exponent's <c>+</c>) and then only the
@@ -128,9 +128,8 @@ internal static class FloatEditedPicture
                 + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2014: "§2014:13.18.40.2 SR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
-        // The §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the one function. Carrying an SR12 half of
-        // its own here (a hand-written staging of the national form) and nothing else would let
-        // a floating-point edited picture under USAGE BINARY/COMP/PACKED slip past SR3 entirely.
+        // The §2023:13.18.60.3 USAGE × PICTURE screen, asked through the one function, so that SR3 applies to a
+        // floating-point edited picture under USAGE BINARY/COMP/PACKED as well as SR12 to the national form.
         if (UsagePictureScreen.ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where) is not { } floatEditedUsage)
             return PicInfo.Recovery(expanded.Length);
         usage = floatEditedUsage;

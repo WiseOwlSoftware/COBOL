@@ -44,12 +44,12 @@ internal static class RuntimeInterfaceMembers
         s_runtime.GetType(key, throwOnError: false)
         ?? Type.GetType(key, throwOnError: false);   // not a compilation input: the core library's own metadata, the same for every compilation of this compiler build
 
-    /// <summary>Whether <paramref name="type"/> is a runtime or core-library enum, by the same metadata (B-rule equality of an enum).</summary>
+    /// <summary>Whether <paramref name="type"/> is a runtime or core-library enum, by the same metadata (the checker admits <c>==</c> and <c>!=</c> of an enum).</summary>
     public static bool IsEnum(TypeRef type) => s_enums.GetOrAdd(Key(type), _ => Resolve(type) is { IsEnum: true });
 
     private static readonly ConcurrentDictionary<string, bool> s_enums = new(StringComparer.Ordinal);
 
-    /// <summary>Whether <paramref name="type"/> is a runtime or core-library VALUE type (a struct or an enum), by the same metadata: D11 refuses a nullability annotation on one.
+    /// <summary>Whether <paramref name="type"/> is a runtime or core-library value type (a struct or an enum), by the same metadata: D11 refuses a nullability annotation on one.
     /// False when neither declares the type.</summary>
     public static bool IsValueType(TypeRef type) => s_valueTypes.GetOrAdd(Key(type), _ => Resolve(type) is { IsValueType: true });
 
@@ -159,7 +159,7 @@ internal static class RuntimeInterfaceMembers
     }.ToFrozenDictionary();
 
     /// <summary>The exception class a catch names (rule B6): the runtime's or the core library's class <paramref name="type"/> states (a generic instance by
-    /// its definition) when it is <c>System.Exception</c> or derives from it, by the same metadata; null for every other type (a module type, which the node set gives no base type; a
+    /// its definition) when it is <c>System.Exception</c> or derives from it, by the same metadata; null for every other type (a module type; a
     /// primitive, an interface, a struct, an array, a generic parameter, or a class outside the hierarchy), which C# refuses as a catch type (CS0155).</summary>
     public static Type? ExceptionClass(EmitType type) =>
         (type switch { RuntimeType r => Resolve(r.Type), GenericInstance { Definition: RuntimeType d } => Resolve(d.Type), _ => null }) is { IsClass: true } t

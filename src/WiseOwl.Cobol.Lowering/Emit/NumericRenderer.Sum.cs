@@ -7,14 +7,14 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// The SUM OF AN ADD OR SUBTRACT STATEMENT, which loses no digit under native arithmetic. §2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4
+/// The sum of an ADD or SUBTRACT statement, which loses no digit under native arithmetic. §2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4
 /// (§2014:14.9.2.3 GR4, §2014:14.9.40.3 GR4; §2002:14.8.2.3 GR4, §2002:14.8.40.3 GR4): "When native arithmetic is in effect and none of
 /// the operands is described with usage binary-char, binary-short, binary-long, binary-double, float-short, float-long, or
 /// float-extended, enough places shall be carried so as not to lose any significant digits during execution."
 /// <para>The list names seven usages, and it is the whole exemption. A standard floating-point usage (FLOAT-BINARY-32,
 /// FLOAT-BINARY-64) is not on it, though §2023:14.7.7 SR2 names "a standard floating-point usage" beside the same seven where it means
 /// both; a literal and a function are described with no usage at all. So this is NOT <see cref="Combine"/>, the operation of an
-/// arithmetic expression, whose method §2023:8.8.1.3 leaves to the implementor and which D16 evaluates in binary64 when any
+/// arithmetic expression, whose method §2023:8.8.1.3 leaves to the implementor and which this compiler evaluates in binary64 when any
 /// floating-point item takes part and on the 34-digit SDIDI beside a function's value. <see cref="NumericLanes.Sum"/> states the lane:
 /// binary64 only when a FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED item (COMP-1 and COMP-2 among them) is an operand of the addition; the
 /// scaled <c>Int128</c> and wide forms when both operands are on them; the run-time-scaled exact value otherwise. The four binary usages

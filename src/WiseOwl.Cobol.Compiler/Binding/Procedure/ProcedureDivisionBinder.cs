@@ -36,7 +36,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
         // Report-section PRESENT WHEN conditions + VARYING expressions (§2023:13.18.41/§2023:13.18.64) bind through the
         // procedure-phase binders (they resolve ordinary data references), before statement binding, and even
         // for a PD-less unit (the report emission does not require a PROCEDURE DIVISION).
-        // AFTER the procedure-names are collected when there is a PROCEDURE DIVISION: a clause operand that names a
+        // After the procedure-names are collected when there is a PROCEDURE DIVISION: a clause operand that names a
         // paragraph or section as a counter's qualifier is explained as a procedure-name only once the names exist.
         if (program.procedureDivision() is not { } pd)
         {
@@ -60,15 +60,9 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
             Segments: table.SegmentsPerPc(bound.Count));
     }
 
-    // `OoScopeHint` Is gone. It appended "names resolve METHOD-LOCALLY (§2023:11.7)" to the four
-    //    unknown-procedure BoundUnsupported guards: a hint on a run-time abort that told the user WiseOwl COBOL had
-    //    not implemented a feature. The hint survives where it belongs: on the compile-time diagnostic, composed
-    //    once by ProcedureReferenceRules.RejectProcedureName from the one resolution's own method-scope fact, so no
-    //    site can carry the hint without the report or the report without the hint.
-
     /// <summary>
     /// Bind a CLASS body: every method's paragraphs flatten into the class's one pc space (source order), each
-    /// method holding its contiguous exit-bounded range, the emit-into-a-type spine's binding half. A method's
+    /// method holding its contiguous exit-bounded range, for the back end that emits a class as a type. A method's
     /// DECLARATIVES (§2023:14.2.2 SR10 admits Format 1 in a method definition) are collected first,
     /// at the head of its range exactly as a program's are (§2023:14.2.3 GR1, execution begins with the first
     /// nondeclarative procedure), so the method's slice is [DeclStartPc..EndPc] and its entry is EntryPc.
@@ -83,7 +77,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
         var methods = new List<BoundMethod>(roster.Count);
         var table = ctx.Table;
         // scope → owning method, so the appended Format-3 handler pc-ranges (keyed by their binding-time
-        // OoMethodScope) map back to each method's OoMethodBinding for the per-method slice (design SSOT §9.10).
+        // OoMethodScope) map back to each method's OoMethodBinding for the per-method slice.
         var scopeToMethod = new Dictionary<OoMethodScope, OoMethodSymbol>();
 
         foreach (var m in roster)
@@ -91,7 +85,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
             if (m.PropertySubject is not null)
             {
                 // A PROPERTY-clause-SYNTHESIZED accessor: no COBOL body exists, the emitter renders the
-                // direct field read/write (D-P1; observably identical to the §2023:13.18.42.4 GR1/GR2 implicit
+                // direct field read/write (observably identical to the §2023:13.18.42.4 GR1/GR2 implicit
                 // MOVE methods). It still occupies a roster slot (override/implements machinery applies).
                 m.Binding!.EntryPc = table.Paragraphs.Count;
                 m.Binding!.DeclStartPc = m.Binding!.EntryPc;
@@ -103,7 +97,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
             // bound by OoDataBinder.BindMethodData before any body binds; here we link its name scope so the
             // per-pc switch below activates §2023:11.7.4 GR5 shadowing while this method's statements bind.
             var scope = new OoMethodScope { Data = m.DataScope, MethodName = m.Name, Formals = m.Binding!.Formals, Temporaries = m.Binding!.Temporaries };
-            scopeToMethod[scope] = m;         // §9.10: handler pc-ranges map back to this method via its scope
+            scopeToMethod[scope] = m;         // handler pc-ranges map back to this method via its scope
             ctx.CurrentMethodScope = scope;   // the collection cursor (AddParagraph registers method-locally)
             // …and its procedure-names are words of the METHOD's source element, declared in its own §2023:8.3.2.2 census,
             // released at the end of this iteration.
@@ -120,7 +114,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
                 m.Binding!.EntryPc = table.Paragraphs.Count;
                 // The program's walk, at the method's ENTRY pc set just above: unnamed lead sentences (§2023:14.4.3), then
                 // paragraphs and sections, each a method-local name and a section a method-local pc range (with
-                // per-method scopes the range cannot truncate or leak, trap #5).
+                // per-method scopes the range cannot truncate or leak into another method).
                 table.CollectNondeclaratives(pd, used);
             }
             m.Binding!.EndPc = table.Paragraphs.Count - 1;
@@ -137,10 +131,8 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
             // A method is a source element (§2023:14.9.18.3 SR2/SR4, §2023:14.9.14.3 SR3/SR5, "the procedure division
             // header of the source element containing this … statement"): its own header RAISING phrase is
             // the per-element state while its statements bind. It is loaded here, in the per-pc pass where
-            // statements bind, loading it in the roster-registration loop above, which binds no
-            // statement, would check every method's GOBACK/EXIT RAISING against the LAST method's header
-            // (measured: a class whose last method raised CS815 refused the first method's
-            // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
+            // statements bind. Loading it in the roster-registration loop above, which binds no
+            // statement, would check every method's GOBACK/EXIT RAISING against the last method's header.
             if (!ReferenceEquals(raisingLoadedFor, mSym))
             {
                 host.Raising.EcLoadPdRaising(mSym.Raising);
@@ -159,13 +151,13 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
 
     /// <summary>The one bind of a pc space: the per-pc pass over <see cref="BinderContext.Table"/>'s collected
     /// paragraphs, which a program unit (<see cref="Bind"/>) and a class's method roster (<see cref="BindMethodRoster"/>) both ask,
-    /// so a per-pc or per-pc-space rule is written once and no unit kind can skip it (a rule written per kind needs two copies). Per pc: the section, method scope, §2023:11.7.4 GR5 data shadowing and cursor enter as one scoped bind
+    /// so a per-pc or per-pc-space rule is written once and no unit kind can skip it. Per pc: the section, method scope, §2023:11.7.4 GR5 data shadowing and cursor enter as one scoped bind
     /// position (<see cref="BinderContext.EnterMethodScope"/>: in-section resolution and statement-location anchoring); the owning method's
     /// own per-element state enters through <paramref name="enterMethod"/> (null for a program unit, which has no method); every
-    /// sentence binds; and the paragraph keeps its LAST executable statement's source line, the X3.23-1985 DEBUG-LINE of a fall
-    /// through trigger (VCR 7.17; read only when the debug facility is active, 0 for an empty paragraph). Then the
-    /// exception-checking (Format-3) PERFORM handler pc-ranges are appended above the whole space (§2023:14.9.28.4 GR17;
-    /// design SSOT §9.10), so <c>bound[HandlerBase + k]</c> is the k-th handler, the pc AddF3Handler stored on its
+    /// sentence binds; and the paragraph keeps its last executable statement's source line, the X3.23-1985 DEBUG-LINE of a fall
+    /// through trigger (read only when the debug facility is active, 0 for an empty paragraph). Then the
+    /// exception-checking (Format-3) PERFORM handler pc-ranges are appended above the whole space (§2023:14.9.28.4 GR17),
+    /// so <c>bound[HandlerBase + k]</c> is the k-th handler, the pc AddF3Handler stored on its
     /// BoundExceptionMatch; and §2023:14.9.28.3 SR8's out-of-line "under", the 1985 segmentation range rules
     /// and the control data items a USE BEFORE REPORTING procedure's PERFORMs change (COBOL9760) are asked once the whole space, handler
     /// paragraphs included, is bound, because a range anywhere in it may reach any
@@ -194,8 +186,8 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
         return (bound, handlerBase);
     }
 
-    /// <summary>Stamp each method's contiguous Format-3 handler sub-range onto its <see cref="OoMethodBinding"/>
-    /// (design SSOT §9.10). The class handler pc-space partitions into per-method runs in method order: a method's
+    /// <summary>Stamp each method's contiguous Format-3 handler sub-range onto its <see cref="OoMethodBinding"/>.
+    /// The class handler pc-space partitions into per-method runs in method order: a method's
     /// handlers are all appended while its paragraphs bind (the pc-order second bind loop). Asserts that invariant
     /// loudly (a future reorder that breaks contiguity must fail here, never emit a mis-sliced dispatch).</summary>
     private static void StampMethodHandlerSlices(int handlerBase, IReadOnlyList<OoMethodScope?> handlerMethods,

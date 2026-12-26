@@ -8,17 +8,16 @@ using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering;
 
-/// <summary>The per-unit composition root (the phase doc's AS-BUILT plan): one instance per
+/// <summary>The per-unit composition root: one instance per
 /// emitted unit (program class, OO class half, interface unit), constructing the per-unit
 /// <see cref="EmitContext"/> and renderers and every collaborator emitter over it.
 /// <para>One wiring rule: every collaborator is a constructor parameter, built
 /// before its consumer. The graph's one cycle, nested statement emission (statement lists nest inside verb phrases, condition
-/// pre-ops and EC-checked regions), crosses one seam: <see cref="StatementEmitter"/> is built FIRST over this root, reads its own
+/// pre-ops and EC-checked regions), crosses one seam: <see cref="StatementEmitter"/> is built first over this root, reads its own
 /// collaborators from it when it emits, and is handed to every other collaborator as its <see cref="IStatementSink"/>. No
-/// collaborator has a settable back-reference. KeyedIo takes SequentialIo at construction; the file
-/// registration sweep, which reaches the keyed registrations, takes KeyedIo as an argument of the call.</para>
-/// <para>The former god class survives only as the bind-host facade (the P6→P9 seam; the OO bind bodies live on <c>Oo/OoDriver</c>
-/// since P9 Step 4). <see cref="ProgramEmitter.BeginUnit"/> re-creates this root at each unit switch: consumers that must track the
+/// collaborator has a settable back-reference. <see cref="KeyedIo"/> takes <see cref="SeqIo"/> at construction; the file
+/// registration sweep, which reaches the keyed registrations, takes <see cref="KeyedIo"/> as an argument of the call.</para>
+/// <para><see cref="ProgramEmitter.BeginUnit"/> re-creates this root at each unit switch: consumers that must track the
 /// switch mid-run (ClassUnitEmitter) read through <see cref="ProgramEmitter.Current"/>, never a captured copy.</para></summary>
 internal sealed class UnitEmitters
 {
@@ -171,7 +170,7 @@ internal sealed class UnitEmitters
         TableHold = new TableHoldEmitter(Ctx, NumericStore, Statements);   // the held form of a table(ALL) function argument
         SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, NumericStore, Raises, Move, Statements, Debug, Cond);
         Validate = new ValidateEmitter(Ctx, Cond, Num, ecState, Raises, Move, Initialize, SeqIo, Places, Statements);   // the VALIDATE statement
-        KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
+        KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over the sequential I/O emitter's common file-I/O services
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
         Messaging = new MessagingEmitter(Ctx, Num, ecState, Raises, SeqIo, NumericStore, Statements);   // the asynchronous messaging facility
         var sortKeys = new SortKeyEmitter(Ctx);

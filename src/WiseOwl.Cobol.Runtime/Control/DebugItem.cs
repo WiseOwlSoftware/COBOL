@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// The cause that triggered a debugging declarative for a <c>USE FOR DEBUGGING ON procedure-name / ALL PROCEDURES</c>
 /// subject (X3.23-1985 debug module, the DEBUG-CONTENTS taxonomy, corroborated by the CCVS DB101A witness). The
 /// facility was deleted by ISO/IEC 1989:2002 and is absent from ISO/IEC 1989:2023, so its authoritative behavior is
-/// the 1985 standard; WiseOwl COBOL models it only at <c>--std 85</c> (VCR Table 7 row 7.17). Each enumerand renders one
+/// the 1985 standard; WiseOwl COBOL models it only at <c>--std 85</c>. Each enumerand renders one
 /// DEBUG-CONTENTS string (<see cref="DebugItem.Populate"/>); the transfer-of-control kind that reaches the subject
 /// procedure selects it (the pc dispatcher knows the transfer kind).
 /// </summary>
@@ -55,8 +55,7 @@ public enum DebugCause
 /// occurrence (<see cref="Populate"/>) before it runs the declarative body.
 /// <para>Layout (the X3.23-1985 implicit description, DEBUG-SUB-n is S9(4) SIGN LEADING SEPARATE, five
 /// characters; general rule 10). The register holds each member's image: DEBUG-SUB-n as <c>+0004</c> (the sign, then four digits), so a
-/// numeric use decodes it, and a MOVE to an alphanumeric item drops the separate sign (ISO MOVE GR6a, §2023:14.9.25.4,
-/// specs/ISO_COBOL_2023.md:28921): the CCVS DB201A witness (<c>MOVE DEBUG-SUB-1 TO SUB-1-1</c>, <c>SUB-1-1 PIC X(5)</c>, then
+/// numeric use decodes it, and a MOVE to an alphanumeric item drops the separate sign (ISO MOVE GR6a, §2023:14.9.25.4): the CCVS DB201A witness (<c>MOVE DEBUG-SUB-1 TO SUB-1-1</c>, <c>SUB-1-1 PIC X(5)</c>, then
 /// <c>IF SUB-1-1 = "0004"</c>) sees <c>"0004 "</c>. DEBUG-SUB is SPACES when the triggering reference is not subscripted.</para>
 /// <code>
 /// 01  DEBUG-ITEM.
@@ -71,7 +70,7 @@ public enum DebugCause
 ///     02  DEBUG-SUB-3    PIC S9(4) SIGN LEADING SEPARATE.
 ///     02  FILLER         PIC X   VALUE SPACE.
 ///     02  DEBUG-CONTENTS PIC X(n).   *> n: the largest of 30 and every data-name or cd-name target's image width
-///                                    *> (X3.23-1985 USE FOR DEBUGGING general rule 15; docs/CONTROL_FLOW_DESIGN.md D20).
+///                                    *> (X3.23-1985 USE FOR DEBUGGING general rule 15).
 /// </code>
 /// </summary>
 [method: GeneratedCodeCallable]
@@ -101,7 +100,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     public int ContentsWidth { get; } = Math.Max(contentsWidth, MinContentsWidth);
 
     /// <summary>DEBUG-LINE, the source line of the causing statement (the statement whose execution
-    /// triggered the debugging declarative, the Wave F review fix, pinned by DB101A; implementor-defined
+    /// triggered the debugging declarative, as the CCVS DB101A test expects; implementor-defined
     /// format: WiseOwl COBOL right-justifies the decimal image in X(6)).</summary>
     [GeneratedCodeCallable]
     public string DebugLine { get; private set; } = new string(' ', LineWidth);

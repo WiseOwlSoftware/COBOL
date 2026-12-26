@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckStrongTypeDeclarations pass: row 15 of the per-unit resolve pipeline (RedefinesClassified to StrongTypeChecked).
+/// The CheckStrongTypeDeclarations pass of the per-unit resolve pipeline (RedefinesClassified to StrongTypeChecked).
 /// </summary>
 internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
 {
@@ -27,11 +27,11 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
 
     public void Run(DataBinder binder)
     {
-        // SR4's IMPLICIT arm: "the subject of the entry shall not be implicitly or explicitly
+        // §2023:13.18.57.3 SR4, the implicit case: "the subject of the entry shall not be implicitly or explicitly
         // redefined in whole or in part". An FD/SD's level-1 records are implicit redefinitions of one area
         // (§2023:13.18.33.4 GR3), and so are the records of a record-area SAME clause (§2023:12.4.6.4.4 GR2), so a
-        // strongly-typed item anywhere in such a record is implicitly redefined by every OTHER record sharing the
-        // area. The sharing is SYMMETRIC (it does not matter which record the binder anchors the area on) so
+        // strongly-typed item anywhere in such a record is implicitly redefined by every other record sharing the
+        // area. The sharing is symmetric (it does not matter which record the binder anchors the area on) so
         // both sides of each implicit pair are tested, and each strong item is reported once.
         var implicitlyRedefined = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
         foreach (var item in binder.Forests.AllItems())

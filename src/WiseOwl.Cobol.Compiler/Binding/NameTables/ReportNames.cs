@@ -32,7 +32,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// refused at its declaration (§2023:8.3.2.2, <see cref="UserWordKinds.DeclaredUnqualifiable"/>).</summary>
     private readonly Dictionary<CobolName, ReportModel> _ownReports = [];
 
-    /// <summary>The reports a procedure division REFERENCE can name, by report-name: this element's own, then the GLOBAL ones of
+    /// <summary>The reports a procedure division reference can name, by report-name: this element's own, then the GLOBAL ones of
     /// its containers, nearest container first (ISO §2023:13.18.27.4 GR1/GR2), a name already here hiding a farther
     /// one (§2023:8.4.6.2). <see cref="ReportScope.Visible"/> keeps the same reports in order.</summary>
     private readonly Dictionary<CobolName, ReportModel> _visibleReports = [];
@@ -48,9 +48,9 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// §2023:13.18.54.4 GR5, "If a data-name immediately follows the level number in the entry containing the SUM clause, the
     /// data-name is the name of the sum counter, not the name of the associated printable item"). The counter is implicitly
     /// defined by its entry and is in no data-name table; GR12 ("It is permissible for procedure division statements to alter the
-    /// content of sum counters") is exercised through <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>.
+    /// content of sum counters") is exercised through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>.
     ///
-    /// <para>A list per name, not one ENTRY. GR1 gives every ENTRY its own counter and nothing makes two
+    /// <para>A list per name, not one entry. GR1 gives every entry its own counter and nothing makes two
     /// entries' data-names distinct: §2023:8.4.2.2.1's uniqueness requirement bites on a REFERENCE, not on a declaration nobody
     /// names. A duplicated name is legal to declare and, unless a report-name qualifier resolves it, diagnosed where it is
     /// referenced.</para></summary>
@@ -75,13 +75,13 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// <summary>Make a container's GLOBAL report visible here (ISO §2023:13.18.27.4 GR1/GR2): its report-name, its report groups
     /// (reached through the report) and its sum counters (GR1, "All data-names subordinate to a global name are global names").
     /// Called nearest container first, so a report this element declares (or a nearer container already supplied) hides the
-    /// farther one's report-NAME (§2023:8.4.6.2: <see cref="_visibleReports"/> keeps the nearer, which a reference to the report-name
+    /// farther one's report-name (§2023:8.4.6.2: <see cref="_visibleReports"/> keeps the nearer, which a reference to the report-name
     /// itself names, GR3a), and the report joins the scope all the same: its groups and sum counters are global names of their own
     /// that GR1 puts in the set. A nearer declaration of
     /// another class hides the report-name once every tier is in place (<see cref="HideShadowedReports"/>).
     /// <para>Every SUM counter joins, whatever this element declares. The set a reference is resolved over is
     /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
-    /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) BEFORE the nearer one is chosen (GR3a). A
+    /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) before the nearer one is chosen (GR3a). A
     /// counter is not left out when this element declares a data-name of its spelling, or `TOT OF CFG`, which only the
     /// container's counter answers (GR2), would be refused; the nearer data-name wins at the reference, where the qualifiers are
     /// known (<c>CounterResolver.SumCounterFamilyFor</c>).</para></summary>
@@ -184,7 +184,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// (<see cref="VaryingCounterNames.Declare"/>). A report counter is made per enclosing occurrence, so the declaration is its word.</summary>
     internal SymbolId VaryingCounterEntry(VaryingCounterModel counter) => entries.EntryOf(syntax.VaryingCounters[counter].Word);
 
-    /// <summary>The one lookup of a written report-group REFERENCE: every report group the written head names
+    /// <summary>The one lookup of a written report-group reference: every report group the written head names
     /// (a qualified reference restricts the candidate reports to the one its report-name qualifier names, §2023:8.4.2.2.2 Format 1's
     /// file-report-qualifier). <see cref="NameReach.Visible"/> (a procedure division reference) reads every report this element can
     /// name and keeps the nearest declaring source element's candidates (§2023:8.4.6.2.1 GR3, <see cref="ReportScope.NearestInScope{T}"/>);
@@ -208,8 +208,8 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
         return CandidatesOf(found, static f => f.Group.Entry);
     }
 
-    /// <summary>The one NAME-AND-QUALIFIER lookup of a SUM counter REFERENCE, behind the P6 Step-6
-    /// watermark gate (the counters exist once <see cref="PassPhase.FilesResolved"/> has run): the SUM entries carrying the written
+    /// <summary>The one name-and-qualifier lookup of a SUM counter reference, behind the pass watermark gate
+    /// (the counters exist once <see cref="PassPhase.FilesResolved"/> has run): the SUM entries carrying the written
     /// name, only those of <paramref name="within"/> when a report's own clause writes the reference (§2023:13.18.53.3 SR4,
     /// "defined in the current report"), that the written qualifiers reach through the one §2023:8.4.2.2.3 SR4 walk
     /// (<see cref="QualifierChains.QualifierWalk"/>, the report-name last), narrowed to the nearest declaring source element
@@ -218,7 +218,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// none (<c>CounterResolver.SumCounterFamilyFor</c> words each). The register alternatives (LINAGE-COUNTER, LINE-COUNTER,
     /// PAGE-COUNTER) write no word and name no counter.
     /// <para>Every data-name reference asks it first (a sum counter resolves before the ordinary lookup), so a word no counter carries
-    /// costs no allocation here (DESIGN-listing.md section 9's `None` row, measured by step 6b slice 5).</para></summary>
+    /// costs no allocation here.</para></summary>
     internal ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(WrittenReference written, ReportModel? within)
     {
         require(PassPhase.FilesResolved, "SumCounters");
@@ -228,7 +228,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
             : null;
     }
 
-    /// <summary>Does the written reference name only sum counters of reports OTHER than <paramref name="report"/>
+    /// <summary>Does the written reference name only sum counters of reports other than <paramref name="report"/>
     /// (<c>SC OF R2</c> written in a clause of R1, §1985:XIII.3.18.3 SR1, §2023:13.18.53.3 SR4)? True when the qualifier walk over
     /// every report's counters reaches at least one counter and none belongs to <paramref name="report"/>; false when the name reaches
     /// a counter of <paramref name="report"/> or none at all (the qualification rule's own error, <c>CounterResolver.SumCounterFamilyFor</c>).</summary>
@@ -295,9 +295,9 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
         return CandidatesOf(located, static l => l.Entry);
     }
 
-    /// <summary>A SUM clause's DATA-NAME-1: A rolled total (ISO §2023:13.18.54.3 SR4): the entries of this element's
+    /// <summary>A SUM clause's data-name-1, a rolled total (ISO §2023:13.18.54.3 SR4): the entries of this element's
     /// own report sections that carry a value (a SUM, SOURCE or VALUE clause, <see cref="ReportModel.EntryFamilies"/>) the written
-    /// reference names, the qualifiers consumed against each entry's own hierarchy and the REPORT-name last (§2023:8.4.2.2.3 SR4,
+    /// reference names, the qualifiers consumed against each entry's own hierarchy and the report-name last (§2023:8.4.2.2.3 SR4,
     /// §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is. Null when none; the SUM clause's binder
     /// words several (<c>ReportSumResolver.ScreenRolledAddend</c>).</summary>
     internal ReportCandidates<ReportEntryFamily>? RolledEntriesNamed(Core.DataReferenceContext dref)

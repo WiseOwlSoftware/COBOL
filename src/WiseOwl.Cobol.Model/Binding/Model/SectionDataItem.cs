@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// <b>"A DATA ITEM DEFINED IN THE FILE, WORKING-STORAGE, LOCAL-STORAGE, OR LINKAGE SECTION"</b> - the phrase
+/// <b>"A data item defined in the file, working-storage, local-storage, or linkage section"</b> - the phrase
 /// the activation statements write in the same words five times: CALL's identifier-2 (ISO §2023:14.9.4.3 SR3) and
 /// RETURNING item (SR7), INVOKE's identifier-3 (§2023:14.9.23.3 SR9) and RETURNING item (SR11), and, through GR9 a)
 /// (CALL) and GR6 a) (INVOKE), the test that decides whether a keyword-less argument is assumed BY REFERENCE or
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the same level as the entry containing the OCCURS clause" (§2023:13.18.38.3 SR30), i.e. in that entry's section.</para>
 /// <para>An OBJECT PROPERTY answers no here and is nonetheless a legal BY REFERENCE / RETURNING operand:
 /// §2023:8.4.3.9.3 SR5/SR6 let it "be specified wherever a data item with that description would be valid" as a
-/// sending / receiving item. The SCREEN therefore exempts it by reference (the caller knows the reference, this
+/// sending / receiving item. The screen therefore exempts it by reference (the caller knows the reference, this
 /// model knows only the place), while the GR6 a) / GR9 a) mode test still sees it fail, which is exactly the
 /// standard's own worked example, §2023:14.9.4.3 SR20's "BY CONTENT may be omitted when identifier-4 is an object
 /// property".</para>

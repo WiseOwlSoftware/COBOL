@@ -5,12 +5,11 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The one home for every OO C# / file-key naming convention (P9 R8, kills the four scattered
-/// <c>__GET_</c>/<c>__SET_</c> accessor-name builders and the loose <c>__FACTORY</c>/band strings).
-/// A LEADING <c>__</c> cannot begin a COBOL-derived name (§2023:8.3.2.1: "The hyphen or underscore shall not appear as the
+/// The one home for the OO C# naming conventions and the names of other synthesized members.
+/// A leading <c>__</c> cannot begin a COBOL-derived name (§2023:8.3.2.1: "The hyphen or underscore shall not appear as the
 /// first or last character in such words", so <see cref="CsNames.Sanitize"/> never yields a leading <c>__</c>), so a
 /// name that begins with one of these tags never collides with a user name, the §2023:8.4.5/§2023:11.7.4 GR1a
-/// implementor-defined externalized-name license. A <c>__</c> inside or AT THE END of a name is no such guarantee:
+/// implementor-defined externalized-name license. A <c>__</c> inside or at the end of a name is no such guarantee:
 /// the word mapping writes each hyphen as an underscore, so <c>X--FACTORY</c> is <c>X__FACTORY</c>.
 /// Every name synthesized from a user word is therefore a prefix family, never a suffix.
 /// The file-connector key bands are not here: the runtime reads them back, so they are declared once in the runtime
@@ -19,8 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public static class NamingConvention
 {
     /// <summary>The factory singleton class of the class whose C# name is <paramref name="classClrName"/> (<c>__FACTORY_FOO</c>, a real sibling class; the runtime's standard class BASE is <c>__FACTORY_BASE</c>).
-    /// A
-    /// prefix family, so no class-name can spell it: the suffix form <c>FOO__FACTORY</c> it replaced was also the
+    /// A prefix family, so no class-name can spell it: a suffix form <c>FOO__FACTORY</c> would also be the
     /// spelling of the legal class-name <c>FOO--FACTORY</c>.
     /// <para>The factory of a class of another module is its sibling in the same namespace (<see cref="ClrTypeName.Sibling"/>).</para></summary>
     public static ClrTypeName FactoryClassName(ClrTypeName classClrName) => classClrName.Sibling(FactoryClassPrefix);
@@ -121,7 +119,7 @@ public static class NamingConvention
     public const string FactoryInstanceField = "__Instance";
 
     /// <summary>The pinned accessor-roster name of a property GET method (§2023:11.7.4 GR1a,
-    /// <c>__GET_&lt;P&gt;</c>; override/0829/implements machinery applies to accessors unchanged).</summary>
+    /// <c>__GET_&lt;P&gt;</c>; the override, COBOL0829 and implements machinery applies to accessors unchanged).</summary>
     public static string GetAccessorName(string propertyName) =>
         "__GET_" + AccessorSuffix(propertyName);
 
@@ -133,7 +131,7 @@ public static class NamingConvention
     /// (<see cref="CobolNames.UpperFold"/>, the Annex C fold) written by <see cref="CsNames.IdentifierCharacters"/> alone. The
     /// prefix already keeps the name off every C# keyword and every leading digit, so <see cref="CsNames.Sanitize"/>'s two
     /// guards (the underscore of a digit-leading word, the verbatim <c>@</c> of a keyword) have nothing to guard here, and
-    /// they made the emitted name (<c>__GET__1LONG</c>) differ from the documented one (docs/conformance DOC-A.1-121,
+    /// they would make the emitted name (<c>__GET__1LONG</c>) differ from the documented one (docs/conformance DOC-A.1-121,
     /// <c>__GET_1LONG</c>) for a property-name that starts with a digit.</summary>
     private static string AccessorSuffix(string propertyName) =>
         CsNames.IdentifierCharacters(CobolNames.UpperFold(propertyName));
@@ -159,7 +157,7 @@ public static class NamingConvention
     /// <summary>A BASED record's address-carrier field name, spelled from the root's CLR name, the unit-unique stem
     /// (<c>LinkageBinder.InheritedMemberNamesOf</c>), never its COBOL word: a contained program's own BASED <c>B</c>
     /// and a container's GLOBAL BASED <c>B</c> (bridged into the same class) are one word but two stems (<c>B</c>,
-    /// <c>B_2</c>), and a word-keyed name made them one member (CS0102; wave 69 Z). An allocated stem is never a C#
+    /// <c>B_2</c>), and a word-keyed name would make them one member (CS0102). An allocated stem is never a C#
     /// keyword and carries no <c>@</c> (<see cref="CsNames.CSharpReservedKeywords"/>).</summary>
     public static string AddressCarrierName(string rootClrName) => AddressCarrierPrefix + rootClrName;
 

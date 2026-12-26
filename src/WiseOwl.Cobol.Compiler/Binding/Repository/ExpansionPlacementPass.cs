@@ -28,7 +28,8 @@ using Core = CobolParserCore;
 /// <item><b>Otherwise (a) an assembly of its own</b> when its code names no class or interface of this group, every actual and every
 /// resolution lies outside it: the driver compiles the expansion's text under the skeleton's recorded state into
 /// <c>&lt;externalized name&gt;.dll</c> beside the output; <b>or (b) this group's assembly</b>, because an assembly of its own would need
-/// the group's NEW assembly, or because that file holds the same expansion compiled against other assemblies.</item>
+/// the group's new assembly, because that file holds the same expansion compiled against other assemblies, or because the compilation
+/// writes no assembly at all.</item>
 /// <item><b>A stale expansion</b>, the same name and the same definition and actuals under another key, is never imported: it is named
 /// by REPO-9 with the first component of its key that changed and every assembly of the search space that references it, and replaced.</item>
 /// </list>
@@ -143,7 +144,7 @@ internal static class ExpansionPlacementPass
             string mine = ExpansionKey.SurfaceText(RecordOf(symbol));
 
             // Import before expand; a stale copy is named and replaced; a same-name expansion of another definition or other actuals is
-            // another class under the same name, which §2023:9.3.12 forbids to share a run unit. It is an ERROR where the two classes will
+            // another class under the same name, which §2023:9.3.12 forbids to share a run unit. It is an error where the two classes will
             // necessarily share one: the other lives in an assembly this group references, or is the file placement (a) would overwrite.
             ExpansionPlacement? placement = null;
             // The file placement (a) writes, beside the output; a bind with no output writes no assembly, so it has none (the expansion is

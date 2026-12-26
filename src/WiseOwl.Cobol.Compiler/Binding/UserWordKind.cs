@@ -10,11 +10,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// rules about a user-defined word as declared are asked from (today: §2023:8.3.2.1 SR5 and §2023:12.3.8.3 SR12/SR13,
 /// an intrinsic-function-name the REPOSITORY paragraph identifies shall not be a user-defined word in its scope,
 /// and §2023:8.3.2.2's one-type-per-word rule, whose exceptions are <see cref="UserWordKinds.MayBeOneWord"/>).
-/// <para>The list is the spec's, not ours. The screen is not called from hand-picked
-/// declaration funnels, or an alphabet-name, a class-name, a symbolic-character or a contained program's name
+/// <para>The list is the spec's, not ours. The screen covers every declaration rather than hand-picked
+/// ones, otherwise an alphabet-name, a class-name, a symbolic-character or a contained program's name
 /// spelling a REPOSITORY intrinsic would compile clean. <c>UserWordDeclarationDriftTests</c> parses §2023:8.3.2.2's list from
-/// <c>specs/ISO_COBOL_2023.md</c> and fails when a type has no member here, and when a member is neither declared at some
-/// call site nor carried on its <c>NotDeclaredInASourceElement</c> exemption list with the reason.</para>
+/// <c>specs/ISO_COBOL_2023.md</c> and fails when this enum and the list disagree (apart from the types only an earlier
+/// edition names: cd-name, text-name and library-name).</para>
 /// </summary>
 public enum UserWordKind
 {
@@ -60,7 +60,7 @@ public enum UserWordKind
 }
 
 /// <summary>The §2023:8.3.2.2 spelling of a <see cref="UserWordKind"/> (for diagnostics, and the key the drift test
-/// matches against the standard's list) and the one statement of which types may SHARE a word.</summary>
+/// matches against the standard's list) and the one statement of which types may share a word.</summary>
 public static class UserWordKinds
 {
     /// <summary>§2023:8.3.2.2 EXCEPTION 3 AS DATA: "<i>the same name may be used as any of the following types of
@@ -90,9 +90,9 @@ public static class UserWordKinds
         UserWordKind.ParagraphName, UserWordKind.SectionName,
     };
 
-    /// <summary>The types that may be LETTERLESS, as data (§2023:8.3.2.2: "<i>With the exception of section-names,
+    /// <summary>The types that may be letterless, as data (§2023:8.3.2.2: "<i>With the exception of section-names,
     /// paragraph-names, and level-numbers, each user-defined word shall contain at least one basic letter or extended
-    /// letter</i>"). A paragraph-name <c>1-2</c> is legal, so the lexer must admit the token, and every OTHER type is
+    /// letter</i>"). A paragraph-name <c>1-2</c> is legal, so the lexer must admit the token, and every other type is
     /// held to the rule where it is declared (<c>UserWordDeclarations.DeclareUserWord</c>). The drift test reads
     /// the exception list from the standard's text.</summary>
     public static IReadOnlySet<UserWordKind> MayBeLetterless { get; } = new HashSet<UserWordKind>
@@ -108,8 +108,8 @@ public static class UserWordKinds
     /// level-88 entries', which qualification tells apart) ask the same check explicitly at their declaration. A new
     /// SPECIAL-NAMES declaration kind joins this set. A cd-name and a report-name join it too: neither has a
     /// qualifier (§1985:IV.4.3.8.1 SR1 "No other name has the identical spelling."; the qualifiers of §2023:8.4.2.2.2 are for
-    /// data, condition, index and file-report names), and <c>CommunicationSlice.Declare</c> replaced the first CD of a name with the
-    /// second, so every statement bound to the last; a second RD of one report-name left INITIATE and TERMINATE with two reports to choose.</summary>
+    /// data, condition, index and file-report names). A second CD of one name would leave statements bound to only one of them,
+    /// and a second RD of one report-name would leave INITIATE and TERMINATE with two reports to choose between.</summary>
     public static IReadOnlySet<UserWordKind> DeclaredUnqualifiable { get; } = new HashSet<UserWordKind>
     {
         UserWordKind.AlphabetName, UserWordKind.ClassName, UserWordKind.DynamicLengthStructureName,

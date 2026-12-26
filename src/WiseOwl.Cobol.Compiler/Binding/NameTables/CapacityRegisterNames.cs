@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// name and that the reference's scope reaches, nearest declaring source element first (§2023:8.4.6.2.1 GR3). A TYPE or SAME AS copy
 /// of one written entry reproduces its register, so the reference's qualifiers tell the copies apart; its funnel
 /// (<c>ReferenceResolver.CapacityRegisterFor</c>) applies them and words the ambiguity, so it is no identification until the funnel
-/// has one table, and listing step 7b records an occurrence only then (as for <see cref="ReportCandidates{T}"/>).</summary>
+/// has one table, and an occurrence is recorded for the listing only then (as for <see cref="ReportCandidates{T}"/>).</summary>
 internal sealed record CapacityRegisterCandidates(IReadOnlyList<DataItem> Tables, IReadOnlyList<SymbolId> Ids) : ICandidateEntries;
 
 /// <summary>The named OCCURS DYNAMIC CAPACITY registers of one source element:
@@ -30,8 +30,8 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     private readonly Dictionary<CobolName, List<DataItem>> _capacityRegisters = [];
 
     /// <summary>The one insert of a CAPACITY register name: this element's own register (from <c>DynamicResolvePass</c>) and each
-    /// container's GLOBAL one (from <see cref="InheritGlobalItem"/>, nearest container first), into <paramref name="method"/>'s own
-    /// table when the dynamic table is a method's. The list is kept in NEAREST-DECLARING-ELEMENT order by the insert, not by the
+    /// container's GLOBAL one (from <see cref="SymbolTable.InheritGlobalItem"/>, nearest container first), into <paramref name="method"/>'s own
+    /// table when the dynamic table is a method's. The list is kept in nearest-declaring-element order by the insert, not by the
     /// order of the calls: the containers' names are inherited before this element's registers
     /// are minted, so a register goes after the last one at its own depth or nearer, the order <see cref="CapacityRegisterNamed"/>'s
     /// funnel reads (its first table is the nearest).</summary>
@@ -77,10 +77,10 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
             .Concat(methodScopes().SelectMany(m => tiers.Find(m)?.CapacityRegisters.Values
                 ?? Enumerable.Empty<List<DataItem>>()).SelectMany(static t => t));
 
-    /// <summary>The one CAPACITY-REGISTER-NAME lookup: the dynamic tables whose named OCCURS DYNAMIC
+    /// <summary>The one CAPACITY register name lookup: the dynamic tables whose named OCCURS DYNAMIC
     /// <c>CAPACITY IN</c> register the written word reaches in the binder's active scope, or null when it reaches none. The register
     /// is a data-name of its entry's source element (§2023:13.18.38.3 SR30), so it has the data-name's visibility (§2023:11.7.4
-    /// GR5): a method sees its own registers first, and they REPLACE the object's; a method-local name of the spelling in any
+    /// GR5): a method sees its own registers first, and they replace the object's; a method-local name of the spelling in any
     /// other class (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) hides an object-level register (the object's declaration is
     /// "inaccessible to this method"); a sibling method's registers are not in the scope at all. Else this element's, nearest
     /// declaring element first, read only once <c>DynamicResolvePass</c> has minted every register (the

@@ -127,7 +127,7 @@ public sealed record Store(EmitPlace Place, EmitExpr Value) : EmitExpr
 /// struct receiver is an <see cref="AddressOf"/>. The receiver is null for a static method.</summary>
 public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArray<EmitExpr> Args) : EmitExpr
 {
-    /// <summary>A BASE CALL (C# <c>base.M(…)</c>; CLI <c>call</c>, never <c>callvirt</c>): the method a base class of the enclosing type declares, run on
+    /// <summary>A base call (C# <c>base.M(…)</c>; CLI <c>call</c>, never <c>callvirt</c>): the method a base class of the enclosing type declares, run on
     /// <c>this</c> exactly as declared and never dispatched to an override (the OO universal dispatch's <c>base.__CobolInvoke</c>, §2023:9.3.6 step 4, and a SUPER call the derivation
     /// reaches, §2023:8.4.3.8.4 GR3). Its receiver is <c>this</c>, and its method an instance method of a proper base class of the type (rule B17).</summary>
     public bool IsBaseCall { get; init; }
@@ -137,7 +137,7 @@ public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArra
 }
 
 /// <summary>A call of a local function a <see cref="LocalFunctionDecl"/> of an enclosing block declares: every argument written, positional against its
-/// parameters (a default the declaration states is for the text that still calls it, never filled in here). Every local its body reads, directly or through the local
+/// parameters (a default the declaration states is never filled in here). Every local its body reads, directly or through the local
 /// functions it calls, is definitely assigned at the call (C# CS0165; rule B15).</summary>
 public sealed record LocalFunctionCall(LocalFunction Function, ImmutableArray<EmitExpr> Args) : EmitExpr
 {
@@ -166,10 +166,11 @@ public sealed record ArrayInit(EmitType Element, ImmutableArray<EmitExpr> Elemen
     public override EmitType Type => new ArrayType(Element);
 }
 
-/// <summary>A read-only span of constants (C# 12's collection expression <c>[1, 2, 3]</c> as a <c>ReadOnlySpan&lt; T&gt; </c>; the published record's layout arguments of
-/// <c>VarGroupRunCodec.RunOf</c>, <c>WindowOf</c> and the cell's variable-length group helpers): constant data, so no array is allocated where it is passed (the C# compiler keeps the
-/// elements in the assembly's static data and reads a span over them, <c>RuntimeHelpers.CreateSpan</c>; an empty one is the default span). Each element is a <see cref="Constant"/>
-/// of <see cref="Element"/>, a primitive integral type (rule B10).</summary>
+/// <summary>A read-only span of its elements (C# 12's collection expression <c>[1, 2, 3]</c> as a <c>ReadOnlySpan&lt;T&gt;</c>), each a value of <see cref="Element"/> (rule B10).
+/// Elements that are constants of a primitive integral type (the published record's layout arguments of <c>VarGroupRunCodec.RunOf</c>, <c>WindowOf</c> and the cell's
+/// variable-length group helpers) are constant data, so no array is allocated where the span is passed (the C# compiler keeps them in the assembly's static data and reads a span
+/// over them, <c>RuntimeHelpers.CreateSpan</c>; an empty one is the default span). Computed elements (subscript paths, the intrinsic functions' variadic lists) it keeps on the
+/// stack.</summary>
 public sealed record SpanInit(EmitType Element, ImmutableArray<EmitExpr> Elements) : EmitExpr
 {
     /// <inheritdoc/>

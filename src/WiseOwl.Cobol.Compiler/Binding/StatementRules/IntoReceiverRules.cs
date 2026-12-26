@@ -17,8 +17,8 @@ internal sealed class IntoReceiverRules(EditionContext edition)
     /// the rule by construction rather than by an edit.
     ///
     /// <para><b>What it enforces.</b> (1) The admissibility pair, which is the whole of the rule: the phrase is
-    /// admitted when the description entry has at most one record description (arm a), OR when identifier-1 AND
-    /// EVERY record-name of the file <i>"describe an alphanumeric group item or an elementary item of category
+    /// admitted when the description entry has at most one record description (arm a), or when identifier-1 and
+    /// every record-name of the file <i>"describe an alphanumeric group item or an elementary item of category
     /// alphanumeric or category national"</i> (arm b). (2) The strongly-typed receiver's record-area COUNT.
     /// Both rules' wording, and the one place they differ, ride <see cref="IntoPhraseRules"/>.</para>
     ///
@@ -31,25 +31,24 @@ internal sealed class IntoReceiverRules(EditionContext edition)
     /// §2023:14.9.34.3 SR3 (<i>"shall be a strongly-typed group item of the same type as identifier-1"</i>) is the same
     /// predicate over the same pair that §2023:14.9.25.3 SR2 already applies to this move's sender (which is the
     /// record area) and <c>MoveTable16.Validity</c> refuses it under SR2 and <c>MoveBinder</c> reports it as COBOL1533, naming the phrase. A second
-    /// copy here is one rule in two places, this repository's most reproducible defect. The COUNT obligation is
+    /// copy here would be one rule in two places. The count obligation is
     /// checked here because nothing else can express it: with several record areas the MOVE screen inspects only
-    /// <c>FileModel.AreaRecord</c>, so a file whose largest record happens to be the right type passed
-    /// everything (probe 5). READ's sentence says "if specified", so an FD with no record description entry meets the
+    /// <c>FileModel.AreaRecord</c>, so a file whose largest record happens to be the right type would pass
+    /// everything. READ's sentence says "if specified", so an FD with no record description entry meets the
     /// rule, and the MOVE screen leaves its implied record (<c>DataItem.IsImpliedRecord</c>) out.</para>
     ///
-    /// <para><b>No edition gate, and none is needed</b> (feedback_four_editions_one_compiler, the question was
-    /// asked, not skipped). The admissibility rule is an all-editions rule, present since COBOL-85. The two
+    /// <para><b>No edition gate, and none is needed.</b> The admissibility rule is an all-editions rule, present since COBOL-85. The two
     /// shapes that make the 2023 wording narrower than its '85 ancestor (<i>alphanumeric</i> group item rather
     /// than any group item, and category <i>national</i>) cannot be declared below the edition that introduced
     /// them (TYPEDEF/TYPE and USAGE NATIONAL are COBOL-2002, DYNAMIC LENGTH is COBOL-2014), so one predicate is
     /// per-edition-correct by construction rather than by a gate that could drift. §2023:13.4.5.3 SR3's record-less FD
-    /// needs no arm of its own in the count: the binder materializes the implied record area (FILES design D18), so arm a)
+    /// needs no arm of its own in the count: the binder materializes the implied record area, so arm a)
     /// answers the same at every edition.</para>
     /// </summary>
     /// <param name="file">The file whose record area is the phrase's sender.</param>
     /// <param name="receiver">identifier-1, as resolved.</param>
     /// <param name="rules">The verb's own rules row.</param>
-    /// <returns>true when the phrase conforms; false after reporting.</returns>
+    /// <returns>true when the admissibility and strong-receiver rules are met; false after reporting one of them.</returns>
     public bool CheckIntoReceiver(FileModel file, Place receiver, IntoPhraseRules rules)
     {
         using var atOperand = edition.On(receiver);
@@ -64,7 +63,7 @@ internal sealed class IntoReceiverRules(EditionContext edition)
         //    below COBOL-2002 (the TYPE clause's edition), so this arm needs no gate of its own.
         //    The receiver's PLACE KIND is deliberately not filtered the way arm b) filters it below: a
         //    reference-modified or RENAMES view of a strongly-typed group, which §2023:8.4.3.3.4 GR6 would make an
-        //    elementary alphanumeric item, outside this rule's reach, cannot be written. Measured, not assumed:
+        //    elementary alphanumeric item, outside this rule's reach, cannot be written:
         //    `READ f INTO WS-STRONG(1:4)` draws COBOL1647 (§2023:8.4.3.3.3 SR1, reference modification of a
         //    strongly-typed group item) and a RENAMES over one draws COBOL1532 (§2023:13.18.57.3 SR4), both before
         //    this screen runs. A guard for a shape nothing can reach is a guard nothing can contradict. ──
@@ -112,7 +111,7 @@ internal sealed class IntoReceiverRules(EditionContext edition)
     /// 1985 rule has no usage to keep: it has no national usage), and each rewrites only the edited and numeric categories
     /// to alphanumeric (from 2002, national under a national usage; GR6 c), so <c>READ F INTO WS-NUM(1:4)</c> is admitted while
     /// <c>READ F INTO WS-ALPHA(1:4)</c> over a category-alphabetic item draws the refusal its unsliced twin draws.
-    /// A blanket "every reference-modified place is alphanumeric" admitted the alphabetic slice.</summary>
+    /// A blanket "every reference-modified place is alphanumeric" would admit the alphabetic slice.</summary>
     private static bool AdmitsIntoOperand(Place p, EditionInfo edition) =>
         p is RenamesPlace || ItemCategory.IsAlphanumericOrNational(p, edition);
 
@@ -131,7 +130,7 @@ internal sealed class IntoReceiverRules(EditionContext edition)
     private static string EntryFace(FileModel file, IntoPhraseRules rules, int count) =>
         $"this {rules.EntryFace} for '{file.DisplayName}' has {count}";
 
-    /// <summary>The one ENFORCEMENT OF "THE FROM / INTO OPERAND SHALL NOT BE THE FILE'S RECORD AREA":
+    /// <summary>The one enforcement of "the FROM / INTO operand shall not be the file's record area":
     /// §1985:IX.4.5.3 SR1 and its nine siblings, §2002:14.8.29.2 SR2 and its four (<see cref="RecordAreaRule"/> words each).
     /// Asked by <c>MoveBinder.BindFromPhrase</c> (WRITE, REWRITE, RELEASE: the sender) and by <see cref="CheckIntoReceiver"/>
     /// (READ, RETURN: the receiver), the two funnels every FROM and INTO phrase passes through, so the next phrase of

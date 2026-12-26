@@ -49,8 +49,7 @@ public enum BoundCloseKind
 /// implementation's maximum meaningful value of ZERO (Annex A.1 item 166) so it makes no further attempt, and
 /// GR3's unbounded wait is the one form whose failure this implementation reports as the §2023:9.1.13.8 GR2
 /// deadlock. Which of them is which is decided in exactly one place, <c>RetryDiscipline.RetryLoop</c>;
-/// nothing upstream may restate the outcome, because a comment that does
-/// is what drifted when the SECONDS/FOREVER arms were split. GR4 a), "the result of the
+/// nothing upstream may restate the outcome. GR4 a), "the result of the
 /// evaluation of arithmetic-expression-1 or arithmetic-expression-2 is negative or zero", is screened there
 /// too, which is why <paramref name="Amount"/> travels for SECONDS as well as for TIMES.</summary>
 public sealed record RetrySpec(FileRetryKind Kind, BoundExpr? Amount);
@@ -62,9 +61,9 @@ public sealed record BoundUnlock(FileModel File, bool Records) : BoundStatement;
 /// <summary>One file-name of an OPEN statement, carrying the mode and phrases of the repeated group it was
 /// written in AND the phrase the general format writes per file-name (ISO §2023:14.9.27.2). The general format's
 /// outer braces enclose <c>{open-mode} [sharing-phrase] [retry-phrase] {file-name-1 [WITH NO REWIND]} …</c> and
-/// carry the trailing ellipsis (verified against the printed page) so the two phrases are scoped to their
+/// carry the trailing ellipsis, so the two phrases are scoped to their
 /// group beside the mode, never to the statement, while the REWIND phrase is the file-name's own. This record
-/// IS §2023:14.9.27.4 GR20's own normal form: "If more than one file-name is specified in an OPEN statement, the
+/// is §2023:14.9.27.4 GR20's own normal form: "If more than one file-name is specified in an OPEN statement, the
 /// result of executing this OPEN statement is the same as if a separate OPEN statement had been written for
 /// each file-name in the same order as specified in the OPEN statement. These separate OPEN statements would
 /// each have the same open mode specification, the sharing-phrase, retry-phrase, and REWIND phrase as specified
@@ -76,7 +75,7 @@ public sealed record BoundUnlock(FileModel File, bool Records) : BoundStatement;
 /// group's phrase. <see cref="Retry"/> is this group's RETRY phrase (§2023:14.7.9) or null.</para>
 /// <para><see cref="Tape"/> = the one per-file-name TAPE phrase written for this file-name: §2023:14.9.27.2's
 /// <c>{ file-name-1 [ WITH NO REWIND ] } …</c> group, which at COBOL-85 printed <c>[ REVERSED | WITH NO REWIND ]</c>
-/// (VERSION_CHANGE_REFERENCE row 7.12 records REVERSED's deletion at 2002) and which the superset grammar still
+/// (REVERSED was deleted at 2002) and which the superset grammar still
 /// parses as one alternation, <c>openFileSpec : dataReference (REVERSED | WITH? NO REWIND)?</c>. It is an enum and
 /// not one bool per phrase because the grammar makes the two mutually exclusive, and a second bool is a second
 /// place for the next tape phrase to be forgotten: this record carries every tape phrase, so none can parse and then be dropped.
@@ -84,14 +83,14 @@ public sealed record BoundUnlock(FileModel File, bool Records) : BoundStatement;
 /// <para>An unsupported organization carries a loud <see cref="Unsupported"/> reason so the file opens to a
 /// runtime not-implemented guard.</para>
 /// <para>A <c>readonly record struct</c>, not a class: it is the per-file-name payload of one statement node,
-/// never a polymorphic bound node, and it replaced a <c>ValueTuple</c> in the same list, so the value shape
-/// keeps the binder's allocation profile at one list rather than one object per opened file-name.</para></summary>
+/// never a polymorphic bound node, so the value shape keeps the binder's allocation profile at one list rather
+/// than one object per opened file-name.</para></summary>
 public readonly record struct BoundOpenFile(FileModel File, FileOpenMode Mode, FileSharing? Sharing,
     RetrySpec? Retry, OpenTapePhrase Tape, string? Unsupported);
 
 /// <summary><c>OPEN {INPUT|OUTPUT|I-O|EXTEND} [sharing] [retry] {file [WITH NO REWIND]} … …</c> (ISO §2023:14.9.27):
 /// the statement's repeated groups flattened to §2023:14.9.27.4 GR20's per-file-name normal form. The statement
-/// itself carries NO phrase state: every phrase lives on the <see cref="BoundOpenFile"/> whose group wrote it,
+/// itself carries no phrase state: every phrase lives on the <see cref="BoundOpenFile"/> whose group wrote it,
 /// and the REWIND phrase on the entry for the file-name that wrote it.</summary>
 public sealed record BoundOpen(IReadOnlyList<BoundOpenFile> Files) : BoundStatement;
 
@@ -133,7 +132,7 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
     public int? FormatEntry { get; init; }
     /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51.4 GR16), or null.</summary>
     public RetrySpec? Retry { get; init; }
-    // There is deliberately no `AfterAdvancing` field. It would hold the second ADVANCING phrase of a
+    // There is deliberately no field for a second amount. It would hold the second ADVANCING phrase of a
     // `WRITE … BEFORE ADVANCING n AFTER ADVANCING m`, a spelling §2023:14.9.51.2 Format 1 never prints: the printed
     // phrase's choice indicators enclose the two WORDS and there is one `ADVANCING` with one operand. The pair of
     // words is a placement, not a second amount (§2023:14.9.51.4 GR25 e)/f)), and `Advancing.Before` carries it.
@@ -156,7 +155,7 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
 /// <para>Every phrase <c>readStatement</c> can produce has a member here. A phrase with no member is never
 /// seen by the binder: with no direction member <c>READ … PREVIOUS</c> would be a forward read at every edition AND skip
 /// its 2002 gate, with no KEY member §2023:14.9.30.3 SR10 would be enforced on the keyed arm only, and with no INVALID KEY
-/// member a <c>NOT INVALID KEY</c> block would be compiled away. A drift test keeps this true for the next phrase.</para></summary>
+/// member a <c>NOT INVALID KEY</c> block would be compiled away.</para></summary>
 public sealed record BoundRead(
     FileModel File, BoundMove? IntoMove, IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundStatement>? NotAtEnd, string? Unsupported) : BoundStatement, IBoundImplicitOperands, IBoundIntoPhrase
 {

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapters, OtherModules modules)
 {
-    /// <summary>The adapters (<see cref="AdapterPair"/>) of the IMPLEMENTS clause of <paramref name="listing"/>'s object or factory half (D-I1), in the type <paramref name="self"/> of
+    /// <summary>The adapters (<see cref="AdapterPair"/>) of the IMPLEMENTS clause of <paramref name="listing"/>'s object or factory half, in the type <paramref name="self"/> of
     /// <paramref name="stack"/>'s derivation: each implements the prototype explicitly with the prototype's signature (an adapter is no COBOL method, §2023:6.2 "Anchoring") and
     /// returns the implementing method's result cast to the prototype's type, which rule 5 c) 2. makes an upcast and rule 5 a) an interface-typed value returned as the universal
     /// class, which C# converts only by a cast.</summary>
@@ -21,7 +21,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
         {
             var parameters = OoSignatureNodes.Parameters(b, a.Proto, null);
             var (returns, nullability) = OoSignatureNodes.Return(a.Proto);
-            // a method of the standard class BASE, and a prototype of its interfaces, takes no invocation (OoMethodSymbol.TakesInvocation), and what the pair's other one is may
+            // a method of the standard class BASE, and a prototype of its interfaces, takes no invocation (OoMethodSymbol.TakesInvocation), while the other method of the pair may take one
             var arguments = (a.Proto.TakesInvocation, a.Impl.TakesInvocation) switch
             {
                 (false, true) => ForwardingNodes.PassThrough(b, parameters).Add(OoSignatureNodes.NoInvocation(b)),
@@ -33,7 +33,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
                 CarrierTypes.OfClass(a.Iface.ClrName)));
         })];
 
-    /// <summary>The CLASS-INTERFACE adapters of the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation (0: the class's own type; k: its
+    /// <summary>The class-interface adapters of the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation (0: the class's own type; k: its
     /// k-th copy), <paramref name="self"/>, in one half. A class that inherits one method-name from two superclasses whose prototypes differ declares its own method of that
     /// name, which conforms to each (§2002:11.2.2 SR7 and its NOTE: B's M returns X, C's returns Y, A's override returns a Z that inherits both; §2002:11.6.2 SR9, which
     /// <c>OoConformance.ValidateMultipleInheritance</c> asks). C# gives the type one slot of that name, rooted in the method the emitted derivation reaches first, so a class

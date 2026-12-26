@@ -5,11 +5,11 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The RouteStaticUnitStorage pass: row 28 of the per-unit resolve pipeline (StorageCellsClaimed to StaticStorageRouted).
+/// The RouteStaticUnitStorage pass of the per-unit resolve pipeline (StorageCellsClaimed to StaticStorageRouted).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// A RECURSIVE unit's WS → the static-field channel (§2023:13.5.4 GR1 / §2023:14.6.2.3.3; no-op unless the binder's UnitStaticWs). AFTER the pointer pass (the last tier-overwrite seam) so Tier-B backings, EXTERNAL re-basing, and BASED/ADDRESS-OF forcing are settled facts when the roots route.
+/// A RECURSIVE unit's WS → the static-field channel (§2023:13.5.4 GR1 / §2023:14.6.2.3.3; no-op unless the binder's UnitStaticWs). After the pointer pass (the last pass that re-bases storage) so Tier-B backings, EXTERNAL re-basing, and BASED/ADDRESS-OF forcing are settled facts when the roots route.
 /// </para>
 /// </remarks>
 internal sealed class RouteStaticUnitStoragePass : IBindPass
@@ -29,13 +29,13 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Always;
 
-    /// <summary>Route a RECURSIVE unit's WORKING-STORAGE onto the one static-field channel (the mechanism the
-    /// method-WS D3 pattern established, <see cref="StorageTierSlice.StaticRootFields"/> / <see cref="StorageTierSlice.StaticIndexCells"/>,
+    /// <summary>Route a RECURSIVE unit's WORKING-STORAGE onto the one static-field channel (the mechanism a
+    /// method's WORKING-STORAGE uses, <see cref="StorageTierSlice.StaticRootFields"/> / <see cref="StorageTierSlice.StaticIndexCells"/>,
     /// consumed by <c>RecordStructEmitter</c>): a no-op unless <see cref="DataBinder.UnitStaticWs"/>. ISO basis on the
     /// flag's doc, §2023:13.5.4 GR1 (a non-initial program's / a function's WS is static data) + §2023:14.6.2.3.3 (static
     /// data is in last-used state: one copy shared across all activations), while the per-activation instance
-    /// keeps carrying the §2023:13.6.4 GR1 automatic data and the formals. Runs AFTER the pointer pass (the last
-    /// tier-overwrite seam) so Tier-B backings, EXTERNAL re-basing, and BASED/ADDRESS-OF forcing are settled:
+    /// keeps carrying the §2023:13.6.4 GR1 automatic data and the formals. Runs after the pointer pass (the last
+    /// pass that re-bases storage) so Tier-B backings, EXTERNAL re-basing, and BASED/ADDRESS-OF forcing are settled:
     /// <list type="bullet">
     /// <item>a Tier-B StringCanonical WS root → its one character area goes static (the OO
     ///   <see cref="OoDataBinder.RouteMethodRedefinesBackings"/> twin), plus the root's own name (harmless when the
@@ -43,12 +43,11 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     /// <item>an EXTERNAL WS record stays OFF the channel, it is run-unit storage on the ExternalStore
     ///   (§2023:8.6.7; §2023:14.6.2.3.3 external data is always last-used), reached through a ref-bridge, never a
     ///   per-class static;</item>
-    /// <item>a WS table's INDEXED BY cell goes static with its table (the M2-OO-1h step-4 mirror, a
+    /// <item>a WS table's INDEXED BY cell goes static with its table (a
     ///   last-used table with per-activation indexes would silently lose SET positions);</item>
-    /// <item>a BASED WS root / an ADDRESS-OF-taken WS record stages loud (0899), their cell/bridge storage
-    ///   is per-instance (<see cref="StorageTierSlice.AddressableBackings"/>/<see cref="StorageTierSlice.BasedBridges"/> emit instance
-    ///   members), and §2023:14.6.2.3.2 #5 makes a based item's address part of the unit's static state; a silent
-    ///   instance-resident cell would re-initialize per activation (§1.4, never silent-wrong).</item>
+    /// <item>a BASED WS root routes its address bridge as a static field (§2023:14.6.2.3.2 action 5 makes a based item's
+    ///   address part of the unit's static state), and an ADDRESS-OF-taken WS record routes its storage cell static; an
+    ///   instance-resident cell would re-initialize per activation.</item>
     /// </list></summary>
     public void Run(DataBinder binder)
     {
@@ -81,8 +80,8 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
         if (root.IsBased)
         {
             // §2023:14.6.2.3.2 action 5: a BASED root in a RECURSIVE unit's static WS routes
-            // its `__addr_X` bridge as a static field, reset to NULL by __ResetStatics (this legal source is
-            // not rejected). The DATA lives in the allocated cell, so no static root field
+            // its `__addr_X` bridge as a static field, reset to NULL by __ResetStatics (this is legal source,
+            // not rejected). The data lives in the allocated cell, so no static root field
             // joins the value-reset set. A based root whose class the substrate screen rejected
             // (COBOL1695) was already diagnosed: skip quietly.
             if (root.Class?.BasedPointerField is { } bp && !binder.State.StorageTier.AddressableCellOf.ContainsKey(root.Class))

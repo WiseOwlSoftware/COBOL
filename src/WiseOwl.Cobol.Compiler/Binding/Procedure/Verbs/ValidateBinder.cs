@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// The VALIDATE STATEMENT (§2023:14.9.50; ISO/IEC 1989:2002 §14.8.46). Each identifier-1 is resolved,
 /// screened against the statement's syntax rules (§2023:14.9.50.3 SR1, SR2, SR4, SR5; SR3 in <see cref="BindStatuses"/>; SR6 is the
-/// exception-checking PERFORM's, <c>EcBinder.ExceptionPerform</c>) and expanded at bind time into a <see cref="BoundValidate"/> over "the elements of the
+/// exception-checking PERFORM's, <c>ExceptionPerformBinder</c>) and expanded at bind time into a <see cref="BoundValidate"/> over "the elements of the
 /// operand" (GR2), as INITIALIZE expands into its stores. A statement naming several identifiers is one node per identifier-1 in a
 /// <see cref="BoundImplicitSeries"/> (GR3), so a RESUME NEXT STATEMENT from a declarative lands at the next implicit VALIDATE.
 /// <para>Stage one (GR6 a): each elementary item is checked for compatibility with its PICTURE, SIGN and USAGE through
@@ -32,8 +32,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
 {
     /// <summary>The counters <paramref name="child"/>'s VARYING clause declares, bound for one statement's loop over its occurrences
     /// (§2023:13.18.64.4 GR3): each expression with the established counters of the entries above it and the clause's own in scope. Null when one
-    /// is refused (reported): its binding failed, it names a counter this statement does not establish, or the clause is a container's whose
-    /// expression this stage does not carry into a contained program.</summary>
+    /// is refused (reported): its binding failed, or it reads a default value this stage cannot read.</summary>
     private List<ValidateCounter>? BindCounters(DataItem child, Operand operand)
     {
         var counters = scope.CountersOf(child);
@@ -909,8 +908,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     /// A function a condition references is activated when stage four evaluates it (§2023:8.4.3.2.4 GR1), once per check, ahead of the test.
     /// The test takes effect only while the element's indicator is still valid (§2002:13.16.29.3 GR2), which the emitter reads from stage three's
     /// answer, so a function the content check activates is activated once per check.
-    /// False, reported, when a condition is refused: its binding failed, it reads a default value this stage cannot read, or it is a container's
-    /// that evaluates a function or a method at each use (<see cref="BindWhen"/>).</summary>
+    /// False, reported, when a condition is refused: its binding failed, or it reads a default value this stage cannot read
+    /// (<see cref="BindWhen"/>).</summary>
     private bool TryRelationOf(DataItem item, ValidationClauses declared, ValidationClauseBindings? container, Operand operand,
         out BoundCondition? relation)
     {
@@ -962,8 +961,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     /// <summary>A condition an entry of the operand writes, for one statement: the WHEN phrase's condition-1 of a content-validation entry
     /// (§2002:13.16.61.3 GR22), an INVALID clause's (§2002:13.16.29.3 GR3) or a PRESENT WHEN clause's condition-2, <paramref name="phrase"/> naming
     /// it, bound in the scope of the element that declares the entry, as its screen bound it; for a containing program's entry
-    /// (<paramref name="container"/>), the condition the container's screen bound (<see cref="ValidationClauseBindings.TryCondition"/>), refused
-    /// (COBOL7363) when it evaluates a function or a method at each use. It is evaluated after stage one, so a reference it makes to an element of the operand reads
+    /// (<paramref name="container"/>), the condition the container's screen bound (<see cref="ValidationClauseBindings.TryCondition"/>), with the
+    /// functions and methods it activates run at each evaluation. It is evaluated after stage one, so a reference it makes to an element of the operand reads
     /// the default value stage one established for it, where one is (§2002:13.16.16.3 GR1; <see cref="ReadOf"/>, <see cref="ValidateDefaultReads"/>).
     /// Null, reported, when such a reference is one this stage cannot read the default through, or when its binding was refused (reported by the
     /// screen).

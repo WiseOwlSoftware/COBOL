@@ -8,10 +8,10 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// The numeric kernels as EMIT-TREE nodes (the numeric expression families): every runtime member the numeric renderer calls, one method
+/// The numeric kernels as emit-tree nodes (the numeric expression families): every runtime member the numeric renderer calls, one method
 /// each, taking the operands as nodes and returning the call, so no numeric rule is written twice (a node of this file is the one spelling of the kernel it names). The
 /// carriers are the node's own types: the scaled lane is a <c>long</c> or <c>Int128</c> (widened through <c>Int128</c>'s implicit operator where a runtime parameter takes an
-/// <c>Int128</c>, the conversion B2 asks written), the unsigned-wide lane <c>UInt128</c>, the SDIDI <c>CobolDec</c>, binary64 <c>double</c>, and the exact intermediates
+/// <c>Int128</c>, the conversion written out as a call), the unsigned-wide lane <c>UInt128</c>, the SDIDI <c>CobolDec</c>, binary64 <c>double</c>, and the exact intermediates
 /// <c>CobolWide</c> and <c>CobolExact</c>. The caller holds the <see cref="EmitBuilder.Family"/> scope the nodes are stamped with.
 /// </summary>
 internal readonly struct NumNodes(EmitBuilder b)
@@ -69,7 +69,7 @@ internal readonly struct NumNodes(EmitBuilder b)
         };
     }
 
-    /// <summary><c>NotImplemented.Value&lt;T&gt;(feature)</c>: the value of a construct the compiler does not give a number, which fails loud when it is reached (§1.4).</summary>
+    /// <summary><c>NotImplemented.Value&lt;T&gt;(feature)</c>: the value of a construct the compiler does not give a number, which fails loud when it is reached.</summary>
     public EmitExpr Loud(EmitType type, string feature) => b.Call(new MethodInstance(RuntimeRefs.NotImplemented.Value, [type]), null, S(feature));
 
     // ── the scaled lane ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -154,7 +154,7 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolDec.Pow</c> or <c>PowStandard</c>.</summary>
     public EmitExpr DecPow(EmitExpr value, EmitExpr exponent, EmitExpr mode, bool standardIntermediate) =>
         b.Call(standardIntermediate ? RuntimeRefs.CobolDec.PowStandard : RuntimeRefs.CobolDec.Pow, null, value, exponent, mode);
-    /// <summary><c>CobolDec.DivFinal</c>: the final-transfer quotient (the float significand digits are the parameter's own when 0).</summary>
+    /// <summary><c>CobolDec.DivFinal</c>: the final-transfer quotient (<paramref name="floatSignificandDigits"/> is 0 unless the receiver is floating-point edited).</summary>
     public EmitExpr DecDivFinal(EmitExpr left, EmitExpr right, EmitExpr mode, int floatSignificandDigits) =>
         b.Call(RuntimeRefs.CobolDec.DivFinal, null, left, right, mode, I(floatSignificandDigits));
     /// <summary><c>CobolDec.DivTruncatedToOdd</c>: the nested quotient at <paramref name="resultScale"/>.</summary>
@@ -289,7 +289,7 @@ internal readonly struct NumNodes(EmitBuilder b)
         checkedTransfer
             ? b.Call(RuntimeRefs.FloatResultant.FromExactOrRaise, null, exact, Mode(mode), Flag(single), Flag(underflowIsSizeError))
             : b.Call(RuntimeRefs.FloatResultant.FromExact, null, exact, Mode(mode), Flag(single));
-    /// <summary>The one choice of <c>FloatResultant</c> ENTRY for a value's carrier (§2023:14.7.5 case 3: the transfer of an arithmetic value into a floating-point resultant): the
+    /// <summary>The one choice of <c>FloatResultant</c> entry for a value's carrier (§2023:14.7.5 case 3: the transfer of an arithmetic value into a floating-point resultant): the
     /// unchecked landing, the checked one that answers whether it fit (<c>Try…</c>), the raising one an argument crossing with no SIZE ERROR phrase takes (<c>…OrRaise</c>, rule 4),
     /// and the value's leading arguments (a binary64, an exact value, an SDIDI, an unsigned-wide or a signed scaled value and its scale). The mode and the binary32 flag follow them, and in a
     /// checked entry whether an underflow is a size error (<see cref="FloatUnderflow"/>).</summary>
@@ -334,10 +334,11 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr ExactImageWithPrecision(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.get_ImageWithPrecision, exact);
     /// <summary><c>(exact).ToDouble()</c>.</summary>
     public EmitExpr ExactToDouble(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.ToDouble, exact);
-    /// <summary><c>CobolExact.Compare</c>.</summary>
+    /// <summary><c>CobolExact.OrderBinary64</c>: the order of a binary64 and an exact value.</summary>
     public EmitExpr OrderBinary64(EmitExpr binary64, EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.OrderBinary64, null, binary64, exact);
     public EmitExpr OrderWithBinary64(EmitExpr exact, EmitExpr binary64) => b.Call(RuntimeRefs.CobolExact.OrderWithBinary64, null, exact, binary64);
 
+    /// <summary><c>CobolExact.Compare</c>.</summary>
     public EmitExpr ExactCompare(EmitExpr left, EmitExpr right) => b.Call(RuntimeRefs.CobolExact.Compare, null, left, right);
 
     // ── binary64 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

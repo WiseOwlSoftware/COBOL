@@ -41,7 +41,7 @@ internal sealed record CompileState(int Edition, bool Permissive, SignEncoding S
 
 /// <summary>One class-specifier or interface-specifier of a skeleton's own REPOSITORY paragraph that is not a formal: the word
 /// it declares and the identity it stands for (ISO §2023:12.3.8.4 GR2: the literal, else the word). The expansion binds the skeleton's
-/// own words to these identities wherever it is made, and its key holds the record of what each names (§2023:10.5).</summary>
+/// own words to these identities wherever it is made, and its key holds the record of what each names.</summary>
 internal sealed record ResolutionRecord(string Word, bool IsInterface, string Identity);
 
 /// <summary>A definition a module carries so that another compilation can bind it again:
@@ -62,11 +62,11 @@ internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRec
         [.. Resolutions.Select(r => r.IsInterface)], [.. Resolutions.Select(r => r.Identity)]);
 }
 
-/// <summary>What a parameterized class or interface publishes (§2023:5.2 "ParameterizedClass / ParameterizedInterface"; §2023:6.1): its
+/// <summary>What a parameterized class or interface publishes: its
 /// formals with the kind each is declared as, and its <see cref="CarriedDefinition"/>.</summary>
 internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, CarriedDefinition Definition);
 
-/// <summary>What an expansion publishes beside its class record (§2023:5.2 "Expansion"; §2023:10.5): the definition it expands and the
+/// <summary>What an expansion publishes beside its class record: the definition it expands and the
 /// actuals, all by externalized name, the <see cref="Key"/> that says what it means, and whether it is the only unit of an
 /// assembly of its own (placement (a)) or lives in the expanding group's assembly (placement (b)). <see cref="Parts"/> are the labeled
 /// digests of the components the key is made of (<c>ExpansionKey.Of</c>), so a compilation that finds this expansion stale can say

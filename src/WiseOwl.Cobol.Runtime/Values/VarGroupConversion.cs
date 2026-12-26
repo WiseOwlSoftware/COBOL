@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// One VARIABLE-LENGTH group's carrier in the shape of another (ISO §2023:8.5.1.12): the
+/// One variable-length group's carrier in the shape of another (ISO §2023:8.5.1.12): the
 /// conversion between two compatible layouts, <see cref="Reshape"/> (a MOVE's sender, an argument's view) and its BY
 /// REFERENCE write-back <see cref="Overlay"/>, and the four fixed-length-group crossings over them (<see cref="FromImage"/>,
 /// <see cref="ToImage"/>, <see cref="OverlayImage"/>, <see cref="OverlaidImage"/>). The carrier itself is
@@ -28,8 +28,8 @@ public static class VarGroupConversion
     // dynamic-capacity table of variable-length elements is paired element by element, §2023:14.6.9.2).
 
 
-    /// <summary>The carrier of a FIXED-length group's record image <paramref name="image"/> (of shape
-    /// <paramref name="imageShape"/>) in the VARIABLE-length group shape <paramref name="to"/>: the fixed group's table
+    /// <summary>The carrier of a fixed-length group's record image <paramref name="image"/> (of shape
+    /// <paramref name="imageShape"/>) in the variable-length group shape <paramref name="to"/>: the fixed group's table
     /// crossing at its fixed (or DEPENDING) occurrence count (§2023:8.5.1.12.3 sentence 3), a table of fixed-length elements
     /// cut at its element width, each occurrence a carrier of its own.</summary>
     [GeneratedCodeCallable]
@@ -37,7 +37,7 @@ public static class VarGroupConversion
         Reshape(CobolVarGroup.OfImage(image), imageShape, to);
 
     /// <summary>A variable-length carrier <paramref name="v"/> (of shape <paramref name="from"/>) as the record image of
-    /// <paramref name="width"/> characters of the FIXED-length group of shape <paramref name="imageShape"/>: each
+    /// <paramref name="width"/> characters of the fixed-length group of shape <paramref name="imageShape"/>: each
     /// dynamic-capacity table fitted to the fixed table it corresponds to, as §2023:14.6.9.2 fits a dynamic sender into a
     /// non-dynamic receiver (superfluous elements are not moved, missing ones are space filled), and the fixed material
     /// space-filled or truncated at the right (§2023:14.9.25.4 GR9b).</summary>
@@ -45,12 +45,12 @@ public static class VarGroupConversion
     public static string ToImage(CobolVarGroup v, GroupAtom[] from, GroupAtom[] imageShape, int width) =>
         CobolString.Store(Reshape(v, from, imageShape).Fixed, width);
 
-    /// <summary>A fixed-length view's store back into a VARIABLE-LENGTH group's storage, the BY REFERENCE write-back
+    /// <summary>A fixed-length view's store back into a variable-length group's storage, the BY REFERENCE write-back
     /// of a fixed-length group formal whose argument is the variable-length group <paramref name="current"/> (of shape
     /// <paramref name="currentShape"/>). §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter
     /// occupies the same storage area as the argument", so the store reaches only the storage the formal overlays
     /// (<see cref="Overlay"/>): each of its tables is written over the argument's current occurrences, and the argument's
-    /// material past the formal's last character survives. A formal whose table has a FIXED occurrence count states no
+    /// material past the formal's last character survives. A formal whose table has a fixed occurrence count states no
     /// capacity of its own, so a store reaching the argument's dynamic-capacity table past its capacity creates the
     /// occurrence (§2023:8.5.1.9.3, <see cref="OverlaidTable"/>) and one that does not leaves the capacity as it was. The image
     /// stored back is the one <see cref="ToImage"/> showed of the argument's storage, with the callee's stores in it;
@@ -61,7 +61,7 @@ public static class VarGroupConversion
         Overlay(current, CobolVarGroup.OfImage(image), currentShape, imageShape, received);
 
     /// <summary>The inverse crossing: a variable-length formal's carrier <paramref name="view"/> (of shape
-    /// <paramref name="viewShape"/>) stored back over the storage of a FIXED-length group argument whose record image is
+    /// <paramref name="viewShape"/>) stored back over the storage of a fixed-length group argument whose record image is
     /// <paramref name="current"/> (of shape <paramref name="imageShape"/>), §2023:14.2.3 GR8 through <see cref="Overlay"/>.
     /// The image keeps its width, so the fixed group cannot grow a table past its fixed extent (the callee's missing
     /// occurrences are space filled, §2023:14.6.9.2), and the argument's material the formal does not describe survives.</summary>
@@ -69,14 +69,14 @@ public static class VarGroupConversion
     public static string OverlaidImage(string current, GroupAtom[] imageShape, CobolVarGroup view, GroupAtom[] viewShape) =>
         CobolString.Store(Overlay(CobolVarGroup.OfImage(current), view, imageShape, viewShape, received: null).Fixed, current.Length);
 
-    /// <summary>One VARIABLE-LENGTH group's carrier in the shape of another, compatible one. Two
+    /// <summary>One variable-length group's carrier in the shape of another, compatible one. Two
     /// variable-length groups are compatible when their variable-length items correspond and match (ISO §2023:8.5.1.12.1),
     /// which leaves them free to differ in everything else: the shape and, after the last variable-length item, the
     /// length of their fixed material, and (§2023:8.5.1.12.3 sentence 3) a dynamic-capacity table in one where the other
-    /// has a table of a FIXED number of occurrences ("treated as though it were a dynamic-capacity table whose capacity is
+    /// has a table of a fixed number of occurrences ("treated as though it were a dynamic-capacity table whose capacity is
     /// either its fixed number of occurrences or the value of the DEPENDING operand"). So the carrier of
     /// <paramref name="from"/>'s layout is not, in general, the carrier of <paramref name="to"/>'s: this rebuilds it,
-    /// segment by segment of the pair's correspondence (<see cref="GroupCompatibility.Walk"/>); a FIXED-length group is a
+    /// segment by segment of the pair's correspondence (<see cref="GroupCompatibility.Walk"/>); a fixed-length group is a
     /// carrier of its record image in its own shape (<see cref="CobolVarGroup.OfImage"/>), so it is either side of the pair:
     /// <list type="bullet">
     ///   <item>the fixed material between two corresponding items lands at the same relative position, fitted to the
@@ -88,7 +88,7 @@ public static class VarGroupConversion
     ///     (superfluous elements not moved, missing ones space filled), as <see cref="ToImage"/> applies it;</item>
     ///   <item>a dynamic-capacity table beyond the shorter group's last character corresponds to "a space-filled
     ///     fixed-length table" (§2023:8.5.1.12.2): it gets no component (<see cref="CobolVarGroup.HasDyn"/> false).</item>
-    /// <item>a corresponding pair of tables at least one of which holds VARIABLE-LENGTH elements:
+    /// <item>a corresponding pair of tables at least one of which holds variable-length elements:
     ///   each occurrence is reshaped from the one element's shape into the other's, §2023:14.6.9.2's "Correspondingly
     ///   numbered elements are moved according to the rules of the MOVE statement"; a fixed table's occurrences are
     ///   its characters cut at its element width, each a fixed-length element's carrier.</item>
@@ -122,7 +122,7 @@ public static class VarGroupConversion
     public static CobolVarGroup ArgumentImageView(string image, GroupAtom[] imageShape, GroupAtom[] to) =>
         Rebuilt(CobolVarGroup.OfImage(image), imageShape, to, wholeTail: true);
 
-    /// <summary>A method's VARIABLE-LENGTH group formal stored back through its carrier (§2023:14.2.3 GR8). The carrier is of the shape
+    /// <summary>A method's variable-length group formal stored back through its carrier (§2023:14.2.3 GR8). The carrier is of the shape
     /// the invoking element saw, whose fixed material after the last variable-length item may be longer or shorter than this method's
     /// (<see cref="ArgumentView"/>): the method's <paramref name="view"/> replaces the positions it describes, the carrier's others
     /// survive, and what the carrier has no position for is not stored. The components correspond one for one (§2023:9.3.8.2.3).</summary>
@@ -248,14 +248,14 @@ public static class VarGroupConversion
     ///     argument's material past it survives (the §2023:14.8.2.2 SR1 prefix);</item>
     ///   <item>a corresponding pair of components replaces the argument's component whole, both are variable, so the
     ///     formal's length or capacity is the argument's;</item>
-    ///   <item>a FIXED table of the formal opposite the argument's dynamic-capacity table is written over the argument's
+    ///   <item>a fixed table of the formal opposite the argument's dynamic-capacity table is written over the argument's
     ///     current occurrences and creates the ones past its capacity that the callee stored into
     ///     (<see cref="OverlaidTable"/>, §2023:8.5.1.9.3), each the element the table creates (<see cref="VarComponent.Created"/>,
     ///     §2023:8.5.1.9.5) with the callee's stores in it, and a component of the formal opposite the argument's fixed table is
     ///     fitted to it, it cannot grow;</item>
-    ///   <item>a pair of tables at least one of which holds VARIABLE-LENGTH elements takes the same rules
+    ///   <item>a pair of tables at least one of which holds variable-length elements takes the same rules
     ///     one level down: each occurrence of the view overlays the argument's occurrence of the same number, because the
-    ///     formal's element occupies that element's storage; an occurrence the argument lacked (one a FIXED table of the
+    ///     formal's element occupies that element's storage; an occurrence the argument lacked (one a fixed table of the
     ///     formal creates, or one a variable table of the formal brings) is the created element with the view's element
     ///     stored over it (<see cref="OverlaidOccurrences"/>);</item>
     ///   <item>every component of the argument the formal does not reach (beyond its last character) survives.</item>
@@ -335,7 +335,7 @@ public static class VarGroupConversion
     /// <summary>The occurrences of a table the view <paramref name="seen"/> stores over (<paramref name="was"/>, in the
     /// argument's element shape <paramref name="wasShape"/>): each of the view's occurrences overlays the argument's of
     /// the same number. <paramref name="resize"/> - the view's table is variable too: makes its capacity the argument's;
-    /// otherwise the view is a FIXED table written over the argument's current occurrences, creating those past its
+    /// otherwise the view is a fixed table written over the argument's current occurrences, creating those past its
     /// capacity that it stored into (<see cref="GrownCount"/>, <see cref="OverlaidTable"/>'s determination). Either way an
     /// occurrence the argument lacked is created in the argument's table (§2023:8.5.1.9.3: "a new element is automatically
     /// created") and the view's element is stored over it, exactly as an occurrence the argument had is overlaid: the
@@ -369,7 +369,7 @@ public static class VarGroupConversion
     }
 
     /// <summary>One table of the formal's receiving references, occurrence by occurrence
-    /// (<see cref="ReceivingReferences"/>). A FIXED table's occurrences are positions of the formal's storage, each
+    /// (<see cref="ReceivingReferences"/>). A fixed table's occurrences are positions of the formal's storage, each
     /// <c>ElementChars</c> wide from the table's own record (<see cref="OfFixed"/>), each holding
     /// <c>ElementComponents</c> of the formal's components; a dynamic-capacity table's are scopes of
     /// their own (an element cell, whose positions start again at zero), read by the table's component ordinal
@@ -388,7 +388,7 @@ public static class VarGroupConversion
             : Component >= 0 ? Record.Element(Component, index + 1)
             : Record.From(index * ElementChars, index * ElementComponents);
 
-        /// <summary>True when the activated element referenced occurrence <paramref name="index"/> (zero-based) of a FIXED
+        /// <summary>True when the activated element referenced occurrence <paramref name="index"/> (zero-based) of a fixed
         /// table as a receiving item.</summary>
         public bool Referenced(int index) => Occurrence(index) is { } occurrence
             && (occurrence.Within(0, ElementChars) || occurrence.AnyElement(ElementComponents));
@@ -399,7 +399,7 @@ public static class VarGroupConversion
     private static string Overlaid(string was, string now) =>
         now.Length >= was.Length ? now[..was.Length] : now + was[now.Length..];
 
-    /// <summary>A FIXED table of the formal stored over the argument's dynamic-capacity table:
+    /// <summary>A fixed table of the formal stored over the argument's dynamic-capacity table:
     /// <paramref name="now"/> is the content of the formal's table <paramref name="view"/> (a whole number of occurrences as wide as the argument's <paramref name="table"/> has),
     /// <paramref name="was"/> the argument's current occurrences. Its leading occurrences overlay the argument's
     /// (<see cref="Overlaid"/>); an occurrence past the argument's capacity that the callee stored into is created:
@@ -417,7 +417,7 @@ public static class VarGroupConversion
     /// created occurrences of an INITIALIZED table keep the default in every item the callee did not store, and the
     /// intermediate ones are the default whole, as §2023:8.5.1.9.5 requires. A callee that only reads the occurrences past the
     /// capacity leaves it alone. A store that reached the area by a path that records no reference, a further activation's
-    /// boundary copy of the whole group back into it (<c>CallArgumentNodes.BoundaryCopy</c>), which would otherwise make a
+    /// boundary copy of the whole group back into it (<c>BoundaryImages.BoundaryCopy</c>), which would otherwise make a
     /// store into one occurrence a reference to all of them, is still recognised by its effect: an occurrence whose image
     /// differs from the one the view showed was stored into.</para></summary>
     private static string OverlaidTable(string was, string now, GroupAtom table, GroupAtom view, Func<int, CobolVarGroup>? create,
@@ -442,7 +442,7 @@ public static class VarGroupConversion
         table.Packed ? received.WithinBits(index * table.ElementBits, (index + 1) * table.ElementBits)
             : received.Within(index * table.ElementChars, (index + 1) * table.ElementChars);
 
-    /// <summary>The occurrence count a FIXED table of the formal leaves the argument's dynamic-capacity table of
+    /// <summary>The occurrence count a fixed table of the formal leaves the argument's dynamic-capacity table of
     /// variable-length elements with (<see cref="OverlaidTable"/>'s rule one level up): the argument's
     /// <paramref name="current"/> count, or the highest occurrence of <paramref name="seen"/> past it that the callee
     /// referenced as a receiving item (<paramref name="table"/>, the formal's fixed table's record) or that differs from what the view showed there, the created element (<paramref name="create"/>) seen in
@@ -499,7 +499,7 @@ public static class VarGroupConversion
         return true;
     }
 
-    /// <summary>The fixed runs of occurrence carriers concatenated: a table of FIXED-length elements' characters
+    /// <summary>The fixed runs of occurrence carriers concatenated: a table of fixed-length elements' characters
     /// (a carrier in a fixed element shape has no components).</summary>
     private static string FixedImages(CobolVarGroup[] occurrences) =>
         string.Concat(Array.ConvertAll(occurrences, static e => e.Fixed));

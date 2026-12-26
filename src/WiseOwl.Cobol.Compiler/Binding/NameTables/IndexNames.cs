@@ -47,14 +47,14 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
     /// the name alone) spelled as the index-name of <paramref name="declared"/>, the declaration an INDEXED BY phrase makes? The cheap
     /// pre-filter before such a word is resolved, with its qualifiers, by the declaration it identifies: only the table
     /// compares a written word with a declared name, and it reads the declared name off the declaration itself, so no caller hands it
-    /// a name of its own choosing (step 6b-r5 review round 1).</summary>
+    /// a name of its own choosing.</summary>
     internal static bool SpellsIndexName(Antlr4.Runtime.IToken written, IndexDeclaration declared) => NameKeys.Key(written.Text) == NameKeys.Key(declared.Name);
 
     /// <summary>Declares one INDEXED BY index-name in the scope that owns its table: <paramref name="method"/>'s when the table is a
     /// method's, else this element's, whose own declarations are also the cells it emits (<see cref="ForestSlice.OwnIndexes"/>).</summary>
     internal void DeclareIndex(IndexDeclaration decl, OoMethodDataScope? method)
     {
-        // The index-name's entry stands on its table's line ("an index-name stands on its table's entry", section 6.6).
+        // The index-name's entry stands on its table's line.
         entries.Enter(NameClass.Index, decl.Name, NameKeys.PositionOf(decl.Table.ReferenceSite.DeclaredAt), decl, decl.WrittenName);
         if (method is null)
         {
@@ -70,7 +70,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
     /// method-local DATA-name, condition-name, CAPACITY register or constant-name of the spelling shadows every index-name
     /// (§2023:11.7.4 GR5: the caller must not treat the reference as an index); else the method's own declarations (§2023:11.7.4 GR5
     /// privacy); else the unit's, where a nearer source element's declaration wins (§2023:8.4.6.2.1 GR3). The qualifiers are matched
-    /// from the TABLE upward (§2023:8.4.2.2.3 SR6). The COUNT is the caller's verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>),
+    /// from the table upward (§2023:8.4.2.2.3 SR6). The COUNT is the caller's verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>),
     /// so two tables' <c>INDEXED BY IX</c> referenced as a bare <c>IX</c> is §2023:8.4.2.2.3 SR1's ambiguity, never a silently shared
     /// cell. A table's own declared index (SEARCH's first index-name, the SET/PERFORM of a known table) is read off
     /// <see cref="DataItem.Indexes"/> directly: it is a declaration, not a reference.</summary>
@@ -97,8 +97,8 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
         // §2023:8.4.6.2.1 GR3 across the name classes: a declaration of the spelling in any other class that the
         // written qualifiers reach, declared in a nearer source element than every such index-name, is the referenced
         // item, a contained program's `01 IX` or its `88 IX` hides its container's GLOBAL table's `INDEXED BY IX`,
-        // exactly as its `01 X` hides the container's global `X`. At EQUAL depth the index-name keeps
-        // the reference, as before. When the written qualifiers reach no index-name, indexDepth is int.MaxValue, so ANY
+        // exactly as its `01 X` hides the container's global `X`. At equal depth the index-name keeps
+        // the reference. When the written qualifiers reach no index-name, indexDepth is int.MaxValue, so any
         // declaration of another class they reach takes the reference: §1985:X.1.3.8.2 GR1, "Using this set of names, the normal
         // rules for qualification and any other rules for uniqueness of reference are applied", qualifies over the whole set
         // before any class claims it, so an own `INDEXED BY X` never refuses `X OF G` that a container's GLOBAL `G` reaches.
@@ -112,7 +112,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
     /// entry). A member a TYPE clause's copy lapses to (§2023:8.4.2.2.1 SR4, made per lookup by <see cref="WithLapsedTypeIndexes"/>)
     /// declares no index cell and enters nothing, and it joins a set only beside a declared survivor, so it is never a set of one:
     /// asked of one, or of any candidate whose declaration entered nothing, this is an internal error that fails loudly. Asked when
-    /// an occurrence is recorded (a set of one), never by the lookup itself, so a subscript's many asks allocate nothing (section 9).</summary>
+    /// an occurrence is recorded (a set of one), never by the lookup itself, so a subscript's many asks allocate nothing.</summary>
     internal SymbolId IndexEntryOf(IndexDeclaration candidate) =>
         entries.EntryOf(candidate) is { IsSet: true } id ? id
         : throw new InvalidOperationException($"SymbolTable identified the index-name '{candidate.DisplayName}', whose declaration entered no "

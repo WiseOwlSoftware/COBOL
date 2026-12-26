@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The UsageInheritancePass pass: row 4 of the per-unit resolve pipeline (TypesExpanded to UsageResolved).
+/// The UsageInheritancePass pass of the per-unit resolve pipeline (TypesExpanded to UsageResolved).
 /// </summary>
 internal sealed class UsageInheritancePass : IDescriptionCompletion
 {
@@ -41,8 +41,8 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// its leaves; it says the clause <i>applies to</i> each of them. So an elementary item that acquired its
     /// usage from a group shall be the same item the written-clause spelling produces: same representation,
     /// same width, same syntax-rule verdicts, same diagnostics. <c>01 G USAGE u. 05 A ⟨pic⟩.</c> ≡
-    /// <c>01 G. 05 A ⟨pic⟩ USAGE u.</c> That equivalence is a drift test (<c>UsageInheritanceTests</c>), it
-    /// enumerates the <see cref="Usage"/> enum, and it is what makes the NEXT usage automatic.</para>
+    /// <c>01 G. 05 A ⟨pic⟩ USAGE u.</c> That equivalence is a drift test (<c>UsageInheritanceDriftTests</c>), it
+    /// enumerates the <see cref="Usage"/> enum, and it is what makes the next usage automatic.</para>
     ///
     /// <para><b>Why it is one walk over one derivation.</b> Two passes, one shedding a hand-listed
     /// set of synthesized profiles from group headers, one applying a different hand-listed set
@@ -56,7 +56,7 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// header's shed, the leaf's representation, and the screens (§2023:13.18.60.3 SR2/SR3/SR5/SR12/SR20 and
     /// §2023:13.16.3 SR8), each of which is the same code the written-clause path runs.</para>
     ///
-    /// <para>Runs BEFORE <see cref="InheritSignClausesPass.Run"/>: a non-DISPLAY item takes the BinaryMinus sign form
+    /// <para>Runs before <see cref="InheritSignClausesPass.Run"/>: a non-DISPLAY item takes the BinaryMinus sign form
     /// regardless of any inherited SIGN clause (§2023:13.18.52 applies only to usage-display items).</para>
     ///
     /// <para><b>Every written tree, the TYPE declarations too.</b> A TYPEDEF template is off
@@ -67,7 +67,7 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// (§2023:13.18.29.3 SR3), a group USAGE its subordinate contradicts (§2023:13.18.60.3 SR2) or a leaf the group's usage
     /// cannot describe (§2023:13.18.60.3 SR3) compiled clean while the byte-identical storage group was refused, and a
     /// used one was refused only through the copies its subjects held, once per reference and naming the subject.
-    /// The templates are walked after the roots, and a COPY of a description (an entry a TYPE or SAME AS clause
+    /// The templates are walked after the roots, and a copy of a description (an entry a TYPE or SAME AS clause
     /// produced) takes the walk's application but not its screens where the fact is the declaration's own
     /// (<see cref="DescriptionInheritance.AnsweredByTypeDeclaration"/>): one defect, reported once, where it is written. A template's
     /// leaves also take the usage their group hands down, as a TYPE subject's do, so a template and a subject of one

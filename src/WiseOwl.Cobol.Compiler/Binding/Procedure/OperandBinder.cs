@@ -61,8 +61,8 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
 
     public BoundOperand FieldOperand(WrittenReference reference)
     {
-        // A diagnostic about a reference stands at the reference, for every arm below (the
-        // post-resolution half): ReferenceResolver.ResolveImpl positions what the resolution reports,
+        // A diagnostic about a reference stands at the reference, for every arm below:
+        // ReferenceResolver.ResolveImpl positions what the resolution reports,
         // and this scope positions what the mapping reports after it (the LINAGE-COUNTER refusal, a keyword-omitted
         // function's COBOL1543), so an operand on a continuation line is never reported at the statement's first token.
         using var _ = ctx.Edition.At(reference.Node);
@@ -71,7 +71,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
             BareDataReference.KeywordOmittedFunction k => IntrinsicBinder.OperandOf(k.Function, functionValue: true),
             BareDataReference.LinageCounter { File: { } lcf } => new BoundComputedOperand(new BoundLinageCounterRef(lcf)) { CounterRegisterValue = true },
             BareDataReference.LinageCounter l => BoundFailure.Refused<BoundOperandError>(ctx.Edition, l.Refusal),
-            // A register read inside the computed wrapper; a BoundExprError there stays loud (§1.4).
+            // A register read inside the computed wrapper; a BoundExprError there stays an error.
             BareDataReference.ReportRegister rr => new BoundComputedOperand(rr.Value) { CounterRegisterValue = AlgebraicRanges.IsCounterRegister(rr.Value) },
             BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Field)),
             BareDataReference.LiteralAlias a => host.Literal.AliasOperand(a.Alias),
@@ -90,8 +90,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
 
     /// <summary>The one classifier of a bare DATA reference: the special forms a <c>dataReference</c> may
     /// denote, asked in this one precedence, else the resolved place. <see cref="FieldOperand"/> and <see cref="ArithmeticExpressionBinder.RefExpr"/>
-    /// project its answer; neither asks a form itself. Each probe that matches binds or reports exactly as it did when the
-    /// two paths asked it, so the order is the rule: a keyword-omitted function (§2023:8.4.3.2.3 SR2) before the LINAGE-COUNTER
+    /// project its answer; neither asks a form itself. A probe that matches binds or reports, so the order is the rule: a keyword-omitted function (§2023:8.4.3.2.3 SR2) before the LINAGE-COUNTER
     /// register (§2023:8.4.3.14), the report writer's LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.15) and VARYING counter
     /// (§2023:13.18.64.3 SR2) ahead of name resolution, then an index-name (§2023:13.18.38), then a constant-name or
     /// symbolic-character that stands for a literal, and only then the reference resolver.</summary>
@@ -111,21 +110,17 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
         host.Rw.VaryingExpr(reference) is not null || IndexFieldOf(reference) is not null || host.Literal.LiteralAliasOf(reference) is not null;
 
     /// <summary>The §2023:13.18.38.3 SR7 screen for an operand slot outside the five contexts that may reference an
-    /// index-name (a subscript · PERFORM VARYING · SEARCH VARYING · SET · a relation-condition operand): kb/Work
-    /// R16. <see cref="FieldOperand"/> deliberately still binds the index-name (the r7-legal consumers share it),
-    /// so each illegal slot screens the result: before this, DISPLAY/STRING/MOVE-to-string aborted at RUN TIME
-    /// ("computed expression in a string context") and MOVE-to-numeric silently computed, against the same
-    /// judgment COBOL0809 already applies to class-index DATA items in MOVE. Returns true when the operand
-    /// was an index-name (the caller substitutes its own error operand or continues; the diagnostic is
-    /// emitted here, once).
-    /// <para>NO <c>--permissive</c> lane here, and the reason is written down rather than inferred (kb/Work
-    /// r7's four enforcement sites take one of two postures, chosen by what the slot is: an ARITHMETIC
-    /// position (<see cref="ArithmeticOperandScreen.IndexNameExpr"/>, and <see cref="ReferenceResolver"/>'s ref-mod bound per §2023:8.4.3.3.3
-    /// SR4) carries the GnuCOBOL occurrence-number coercion under <c>--permissive</c>; an IDENTIFIER slot, this
-    /// screen's callers (DISPLAY, MOVE, STRING, the STOP RUN / GOBACK status operand) and
-    /// <c>InspectBinder</c>'s, rejects in both lanes, because the slot needs an IDENTIFIER and an occurrence
-    /// number is not one, so there is no coercion to offer. <c>dialect_two_axes</c> constrains the leniencies
-    /// this compiler implements; it does not require inventing one.</para></summary>
+    /// index-name (a subscript, PERFORM VARYING, SEARCH VARYING, SET, a relation-condition operand).
+    /// <see cref="FieldOperand"/> deliberately binds the index-name (the legal consumers share it),
+    /// so each illegal slot screens the result, matching the judgment COBOL0809 applies to class-index data items in
+    /// MOVE. Returns true when the operand was an index-name (the caller substitutes its own error operand or
+    /// continues; the diagnostic is emitted here, once).
+    /// <para>There is no <c>--permissive</c> leniency here. An arithmetic position
+    /// (<see cref="ArithmeticOperandScreen.IndexNameExpr"/>, and <see cref="ReferenceResolver"/>'s ref-mod bound per
+    /// §2023:8.4.3.3.3 SR4) carries the GnuCOBOL occurrence-number coercion under <c>--permissive</c>; an identifier
+    /// slot, such as this screen's callers (DISPLAY, MOVE, STRING, the STOP RUN / GOBACK status operand) and
+    /// <c>InspectBinder</c>'s, rejects with or without it, because the slot needs an identifier and an occurrence
+    /// number is not one, so there is no coercion to offer.</para></summary>
     public bool ScreenIndexNameOperand(BoundOperand op, string sourceText, string where)
     {
         using var _ = ctx.Edition.On(op);
@@ -156,8 +151,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
         return true;
     }
 
-    // ── The receiving chokepoint (hoisted from the ReportWriter partial at 10f; home here since 10q,
-    // the shared receiving spine the arithmetic/MOVE/SET pipelines consume). ──
+    // ── Resolving a sending reference (the receiving counterpart is ReceivingOperandBinder.ResolveReceiving). ──
 
     /// <summary>Resolve a data reference that the statement does not store into (a sending operand, a key or
     /// record NAME, a CALL/INVOKE target, a pointer or object reference that is only read) to its
@@ -166,19 +160,18 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// (§2023:13.18.15.3 SR2, §2023:8.4.3.15.3 SR3, §2023:8.4.3.6.3 SR1, §2023:13.10.4 GR1) and would be a false rejection here.
     /// <para>Why a verb binder never calls <c>ctx.Refs.Resolve</c> itself. The resolver answers
     /// only "where does this live", so a binder that reached it directly for a receiving operand opted out of every
-    /// receiving-operand prohibition in silence: <c>INSPECT CA REPLACING …</c> and <c>READ … INTO CA</c> rewrote a
+    /// receiving-operand prohibition in silence: <c>INSPECT CA REPLACING …</c> or <c>READ … INTO CA</c> could rewrite a
     /// CONSTANT RECORD that the identical MOVE refuses (§2023:13.18.15.3 SR2: "Neither the data item described by the
     /// subject of the entry nor any data item subordinate to the subject of the entry shall be specified as a
     /// receiving data item", a rule over the operand role, never over a statement). Two named entries make the
     /// role a decision written at every site, this one or <see cref="ReceivingOperandBinder.ResolveReceiving"/>, and
     /// no binder under <c>Verbs/</c> bypasses both.</para></summary>
-    /// <para>it returns the resolver's closed answer, so a caller chooses its refusal node FROM
+    /// <para>It returns the resolver's closed answer, so a caller chooses its refusal node from
     /// it, <see cref="RefResolution.Refusal"/> and its operand/expression/condition twins, instead of guessing
     /// whether a null was reported or unbuilt, or reporting an "unresolvable" error of its own on top.</para>
-    /// <para>A report's PAGE-COUNTER resolves here as it does on the receiving side (the sending twin
-    /// of the receiving side). §2023:8.4.3.15.3 SR1 admits it "in any context where an integer data item may appear", and the ordinary
-    /// resolver builds no place for a special register, so a position that needs the sending operand's Place was
-    /// deferred as "a special register in a position that does not yet read it". The place is the one
+    /// <para>A report's PAGE-COUNTER resolves here as it does on the receiving side. §2023:8.4.3.15.3 SR1 admits it
+    /// "in any context where an integer data item may appear", and the ordinary resolver builds no place for a
+    /// special register, so a position that needs the sending operand's Place gets it here. The place is the one
     /// <see cref="ReceivingOperandBinder.ResolveReceiving"/> builds, through the one counter-to-report resolution (a null there has already
     /// reported the qualification rule, so it is a refusal, never a deferral).</para>
     public RefResolution ResolveSending(Core.DataReferenceContext dref) =>

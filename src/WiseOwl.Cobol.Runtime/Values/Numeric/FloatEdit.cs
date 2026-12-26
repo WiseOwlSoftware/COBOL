@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The floating-point numeric-edited form (ISO/IEC 1989:2023 §2023:13.18.40.4 GR13 b, a PICTURE whose two parts are
 /// separated by the symbol <c>E</c>: a significand that is a numeric or fixed numeric-edited string with no
-/// floating insertion and no zero suppression, and an exponent <c>+9</c>…<c>+9999</c>), data-model design D21.
+/// floating insertion and no zero suppression, and an exponent <c>+9</c>…<c>+9999</c>).
 /// The item's storage is its character image (category numeric-edited, class alphanumeric); its
-/// VALUE channel is exact decimal: a store normalizes the sending value by integer arithmetic so the significand's
+/// value is exact decimal: a store normalizes the sending value by integer arithmetic so the significand's
 /// most significant digit is nonzero (§2023:14.6.8.4 GR1) and edits it into the mask (Table 7: simple, special and
 /// fixed insertion for the significand, none for the exponent; rule 8 for zero), and a de-editing read
 /// (§2023:14.9.25.4 GR5) yields a <see cref="CobolDec"/> (a significand and its own power of ten) never a
@@ -25,7 +25,7 @@ public static class FloatEdit
     public sealed class FloatMask
     {
         /// <summary>Analyze an expanded floating-point numeric-edited picture (repeats unrolled, uppercased, the
-        /// analyzer's <c>EditMask</c>). The analyzer has already validated the form (§2023:13.18.40.4 GR13 b, Table 10 row
+        /// analyzer's <c>PicInfo.EditMask</c> string). The analyzer has already validated the form (§2023:13.18.40.4 GR13 b, Table 10 row
         /// E); this reads the structure it guaranteed.</summary>
         /// <param name="picture">The expanded picture, as the program writes it.</param>
         /// <param name="edits">The item's PICTURE EDITING rules, or null for an item with none.</param>
@@ -115,7 +115,7 @@ public static class FloatEdit
     /// no exception. <paramref name="value"/> × 10^−<paramref name="valueScale"/> is the sending value.
     /// <para><paramref name="mode"/> is the landing's, named by the caller: a MOVE passes
     /// <see cref="CobolRounding.Truncation"/> (§2023:14.6.8.4 GR2 aligns and truncates), and the no-phrase
-    /// ARITHMETIC store passes the receiver's own §2023:14.7.4.3 mode, ROUNDED applies to a floating-point edited
+    /// arithmetic store passes the receiver's own §2023:14.7.4.3 mode, ROUNDED applies to a floating-point edited
     /// resultant exactly as to any other, at the significand's digit count; a PROHIBITED value the significand cannot
     /// hold exactly raises <see cref="CobolSizeError.ProhibitedInexact"/> here (§2023:14.7.4.3 GR7), where
     /// <see cref="TryFormatFloat(Int128, int, FloatMask, out string, CobolRounding, bool)"/> answers false.</para></summary>
@@ -124,7 +124,7 @@ public static class FloatEdit
         => FormatFloatStoreCore((BigInteger)value, -valueScale, mask, mode);
 
     /// <summary>The unsigned-wide lane of <see cref="FormatFloatStore(Int128, int, FloatMask, CobolRounding)"/>
-    /// (kb/Work R10's <see cref="UInt128"/> carrier, a 16-byte unsigned COMP-5 item's full container value), through
+    /// (the <see cref="UInt128"/> carrier of a 16-byte unsigned COMP-5 item's full container value), through
     /// <see cref="UnsignedWideSignificand"/>. Distinctly named, never an overload: an <c>int</c> constant converts
     /// implicitly to both wide types (<c>FixedPointStore.StoreUOrRaise</c>).</summary>
     [GeneratedCodeCallable]
@@ -137,7 +137,7 @@ public static class FloatEdit
     /// <summary>An unsigned-wide value as the <see cref="Int128"/> significand the fixed lane takes: exact when it fits;
     /// past <see cref="Int128.MaxValue"/> (only a 39-digit container value) one decimal digit is folded
     /// round-to-odd: the 38-digit quotient keeps an odd last digit whenever the dropped digit is nonzero. A floating-point
-    /// edited significand has far fewer than 37 digits, so every §2023:14.7.4.3 mode, and PROHIBITED's exactness test
+    /// edited significand has at most 36 digits, at least two fewer than the 38 kept, so every §2023:14.7.4.3 mode, and PROHIBITED's exactness test
     /// (rule 7), rounds the folded value exactly as it would the exact one: the same lowering argument the
     /// standard-decimal intermediate's round-to-odd rests on (docs/conformance DOC-A.1-123).</summary>
     private static (Int128 Sig, int Scale) UnsignedWideSignificand(UInt128 value, int valueScale)
@@ -182,7 +182,7 @@ public static class FloatEdit
         return mask.CommaMode ? CobolEdit.SwapSeparators(image) : image;
     }
 
-    /// <summary>The ARITHMETIC store (ISO §2023:14.7.5 cases 3 and 4, receiver unchanged):
+    /// <summary>The arithmetic store (ISO §2023:14.7.5 cases 3 and 4, receiver unchanged):
     /// false when the value is farther from zero than the mask permits, or nearer to zero where the statement's edition makes that
     /// a size error (<paramref name="underflowIsSizeError"/>, the compiler's <c>FloatUnderflow</c>; otherwise the zero image), or when
     /// <paramref name="mode"/> is <see cref="CobolRounding.Prohibited"/> and the significand cannot be represented
@@ -257,7 +257,7 @@ public static class FloatEdit
     private readonly record struct NormalizedFloat(bool Zero, bool Negative, Int128 Significand, int Exponent,
         FloatStoreOutcome Outcome);
 
-    /// <summary>The one normalization of a VALUE into a floating-point edited item's shape (§2023:14.6.8.4 GR1), shared by
+    /// <summary>The one normalization of a value into a floating-point edited item's shape (§2023:14.6.8.4 GR1), shared by
     /// the store (<see cref="FormatFloatCore"/>) and by <see cref="TruncateToFloatShape"/>, which asks what the item
     /// would hold for a value without writing an image. Rounds the dropped digits by
     /// <paramref name="mode"/>, then decides the outcome against the exponent's capacity.</summary>
@@ -274,7 +274,7 @@ public static class FloatEdit
         int k = mask.SigDigits - d;
         int e = d + exp10 + mask.SigScale - mask.SigDigits;
         var tenK = BigInteger.Pow(10, Math.Abs(k));
-        // k < 0 drops digits: the SIGNED value goes to the kernel, because TOWARD-GREATER and TOWARD-LESSER depend
+        // k < 0 drops digits: the signed value goes to the kernel, because TOWARD-GREATER and TOWARD-LESSER depend
         // on the sign and the kernel takes the away-from-zero step from it (§2023:14.7.4.3 rules 3, 8 and 9).
         // §2023:14.7.4.3 GR7: PROHIBITED and a nonzero dropped tail is the Inexact outcome, never a rounding, so the kernel,
         // which raises for PROHIBITED, is asked for the truncation the outcome's image carries, and each
@@ -319,7 +319,7 @@ public static class FloatEdit
     /// size error condition exists, and the content of the resultant identifier is unchanged." The SDIDI's largest value has 34 nines, so
     /// a value the significand's fewer digits round up can pass it, and an item whose exponent has four digits would hold the result. The
     /// value itself when the rounding stays within the SDIDI, and when another condition is the store's outcome ("no other exception
-    /// condition has been raised in the rounding process"). The rule is COBOL-2014's alone (VCR row 7.151).</summary>
+    /// condition has been raised in the rounding process"). The rule is COBOL-2014's alone.</summary>
     [GeneratedCodeCallable]
     public static CobolDec RoundWithinSdidi(CobolDec value, FloatMask mask, CobolRounding mode)
     {
@@ -329,7 +329,7 @@ public static class FloatEdit
             : value;
     }
 
-    /// <summary>The VALUE a floating-point numeric-edited item holds for <paramref name="value"/> under TRUNCATION, the
+    /// <summary>The value a floating-point numeric-edited item holds for <paramref name="value"/> under TRUNCATION, the
     /// shape ISO §2023:14.9.12.4 GR6c asks of the subsidiary quotient of <c>DIVIDE ... GIVING identifier-3 REMAINDER</c> when
     /// identifier-3 is such an item: "derived from the quotient by truncation of digits at the least
     /// significant end and that has the same number of digits and the same decimal point location as the data item
@@ -382,10 +382,10 @@ public static class FloatEdit
 
     /// <summary>De-edit a floating-point numeric-edited image (ISO §2023:14.9.25.4 GR5): the significand's digit positions
     /// and sign, the 'E', the exponent's sign and digits, back to the exact value <c>±S × 10^(E − SigScale)</c>.
-    /// An ALL-SPACES image of an item with BLANK WHEN ZERO is that item's zero
+    /// An all-spaces image of an item with BLANK WHEN ZERO is that item's zero
     /// (§2023:13.18.8.4 GR3: the sending data item's "value … is considered to be zero"). Under EC-DATA-INCOMPATIBLE
     /// checking (§2023:14.6.13.2 GR4: content "not a possible result for any editing operation in that data item"),
-    /// the image is verified to be an editing result by the fixed-point form's own test, <see cref="FormatFloatCore"/>
+    /// the image is verified to be an editing result by re-editing: <see cref="FormatFloatCore"/>
     /// of the de-edited value, with the item's BLANK WHEN ZERO, must reproduce it, so a significand that §2023:14.6.8.4 GR1
     /// would have normalized (a leading zero on a nonzero value), a nonzero exponent on a zero value and every
     /// misplaced character are one and the same mismatch, and the fatal exception is raised before any receiver is

@@ -20,17 +20,17 @@ using Core = CobolParserCore;
 /// <c>- * A</c>, (unary,')') <c>( - )</c>, ('(',binop) <c>( * A )</c> and ('(',')') <c>( )</c>: the syntax error is at that symbol and
 /// <see cref="ExpressionSymbolPairs"/> names the pair, with Table 4's and the conditions table's like cells. In the
 /// other four, (ident,ident) <c>A B</c>, (')',ident) <c>(A) B</c>, (')',unary) and (')','(') <c>(A) (B)</c>, the expression ends
-/// before the second symbol, and the statement's own refusal stands. (ident,'(') and its (')','(') sibling
+/// before the second symbol, and the statement's own refusal stands. (ident,'(') and (ident,unary)
 /// are not producible as an arithmetic pair at all: COBOL's own reference syntax reads a '(' after an identifier
-/// as a subscript or reference-modifier. What the grammar admits is one cell, <b>(unary, unary)</b>, and it is this
+/// as a subscript or reference-modifier, and a '+' or '-' there is the binary operator. What the grammar admits is one cell, <b>(unary, unary)</b>, and it is this
 /// class's. Table 4's counterparts are <b>(B-NOT, B-NOT)</b>,
 /// admitted by <c>booleanFactor</c>'s self-recursion, and the <b>boolean-shift-operator row</b>, whose only
 /// permissible second symbol is an identifier or literal (rule 5's integer operand), admitted wider by
 /// <c>booleanShiftSuffix</c>'s <c>arithmeticExpression</c> count (<see cref="ShiftCountNotSoleOperand"/>).</para>
 ///
 /// <para><b>Why a screen and not a grammar tier.</b> §2023:8.8.4.11.3's Table 5 excludes its identical cell
-/// structurally, because <c>unaryLogicalExpression</c> was written non-self-recursive, and converging Table 3 on
-/// that shape was the first candidate. It does not work, and the reason is a measured property of the lexer:
+/// structurally, because <c>unaryLogicalExpression</c> is not self-recursive. Table 3 cannot take
+/// that shape, because of a property of the lexer:
 /// §2023:8.3.3.3.2 SR2 makes a leading sign part of a numeric literal ("A fixed-point numeric literal is a
 /// character-string … If a sign is used, it shall appear as the leftmost character of the literal"), and a
 /// character-string is contiguous, so <c>- -2</c> is (unary, literal) = <b>P, permissible</b>, while <c>- - 2</c>
@@ -43,13 +43,12 @@ using Core = CobolParserCore;
 /// </para>
 ///
 /// <para><b>Why it is shared and consumer-generic</b> (the <see cref="BooleanExpressionResolver"/> pattern): the
-/// same rule has three evaluating arms, <c>ArithmeticExpressionBinder.BindExprCore</c> in the compiler, and
-/// <c>CompileTimeExpressionEvaluator.EvalArith</c> AND its <c>SoleNumericLiteral</c> literal-reclassification
-/// probe in the frontend. A gate copied into each is the anti-pattern, and the third arm is the one a two-arm fix
-/// misses: <c>SoleNumericLiteral</c> toggles the sign through a stacked unary chain and would happily reclassify
-/// <c>- - 5</c> as the literal 5. This class lives in the frontend because the compile-time evaluator runs during
-/// compiler-directive processing, before any compiler pass exists; it reports through a caller-supplied sink so
-/// each consumer keeps its own diagnostic code.</para>
+/// same rule covers three evaluating paths, <c>ArithmeticExpressionBinder.BindExprCore</c> in the compiler, and
+/// <c>CompileTimeExpressionEvaluator.EvalArith</c> and its <c>SoleNumericLiteral</c> literal-reclassification
+/// probe in the frontend. Rather than a gate copied into each, the rule is screened once per tree (the compiler's
+/// <c>ExpressionFormationPass</c>, the evaluator before it evaluates an operand). This class lives in the frontend
+/// because the compile-time evaluator runs during compiler-directive processing, before any compiler pass exists;
+/// it reports through a caller-supplied sink so each consumer keeps its own diagnostic code.</para>
 /// </summary>
 public static class ArithmeticFormationRules
 {
@@ -73,10 +72,11 @@ public static class ArithmeticFormationRules
 
     /// <summary>Screen every expression under <paramref name="tree"/> with a plain recursive walk. This is the
     /// convenience entry for a consumer that has no traversal of its own: the frontend's compile-time evaluator,
-    /// which is handed one expression at a time. The compiler consumer does not use it: it overrides the two
-    /// visit methods of its own <c>CursorFollowingVisitor</c> walk so the diagnostic cursor keeps following the
-    /// nodes (one positioning mechanism, not two), and calls <see cref="StackedUnarySign"/> /
-    /// <see cref="StackedNot"/> directly. The rule is those two per-node tests; this is only a way to reach them.</summary>
+    /// which is handed one expression at a time. The compiler consumer does not use it: its
+    /// <c>ExpressionFormationPass</c> registers handlers on the fused rule walk, positions the diagnostic cursor
+    /// itself and calls the per-node tests (<see cref="StackedUnarySign"/>, <see cref="StackedNot"/>,
+    /// <see cref="ShiftCountNotSoleOperand"/>) directly. The rule is those per-node tests; this is only a way to
+    /// reach them.</summary>
     /// <param name="tree">The parse tree to screen; null is a no-op.</param>
     /// <param name="report">Receives the offending token and the message. The CODE is the caller's.</param>
     public static void Check(IParseTree? tree, Action<IToken, string> report, EditionInfo edition)
@@ -113,7 +113,7 @@ public static class ArithmeticFormationRules
     /// arithmetic operator where rule 2 requires the end) all parse. Returns the count's first token when the count
     /// is not a single identifier or literal, else null.
     /// <para><b>Why a screen and not a narrower grammar rule</b>, the same measured lexer fact as
-    /// <see cref="StackedUnarySign"/>: a signed integer literal <c>-1</c> is an integer literal (§2023:5.5 SR2a) routes
+    /// <see cref="StackedUnarySign"/>: a signed integer literal <c>-1</c> is an integer literal (§2023:5.5 SR2a routes
     /// to §2023:8.3.3.3.2, which admits the leftmost sign) while <c>- 1</c> is a unary operator, and the default-mode
     /// lexer emits MINUS INTEGERLIT for both. Only the token positions separate them, through
     /// <see cref="SoleOperand.NumericLiteral"/>'s contiguity test, so the one rule that must read positions owns
@@ -159,10 +159,10 @@ public static class ArithmeticFormationRules
         return SignIsPartOfLiteral(innerSign.Stop, inner.unaryExpression()) ? null : innerSign.Start;
     }
 
-    /// <summary>The one §2023:8.3.3.3.2 rule-2 TEST, "A literal shall not contain more than one sign character.
+    /// <summary>The one §2023:8.3.3.3.2 rule-2 test,"A literal shall not contain more than one sign character.
     /// If a sign is used, it shall appear as the leftmost character of the literal." The sign is part of the
     /// numeric literal exactly when the literal is one contiguous character-string, the sign's last character
-    /// immediately precedes the literal's first, on the same line, AND the operand is that literal alone (an
+    /// immediately precedes the literal's first, on the same line, and the operand is that literal alone (an
     /// operator, a second sign, or a parenthesis anywhere in the operand means the sign governs an expression,
     /// not a literal, and is therefore a unary operator).
     /// <para>Two rules consult it, and they are the two halves of the same fact. <see cref="StackedUnarySign"/>
@@ -189,7 +189,7 @@ public static class ArithmeticFormationRules
         return n is Core.NumericLiteralCoreContext or ITerminalNode { Parent: Core.NumericLiteralCoreContext };
     }
 
-    /// <summary>The one contiguity TEST of §2023:8.3.3.3.2 SR2, the sign and the literal's first character are
+    /// <summary>The one contiguity test of §2023:8.3.3.3.2 SR2,the sign and the literal's first character are
     /// one character-string exactly when the sign's last character index immediately precedes the literal's first
     /// on the input stream (a space, and equally a line break, is a separator, §2023:8.3.5). Measured on the tokens'
     /// stream indices, never on <c>GetText()</c>, which concatenates a node's tokens with the whitespace stripped

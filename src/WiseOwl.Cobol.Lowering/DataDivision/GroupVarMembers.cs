@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
 /// The variable-length GROUP's members of a record struct as nodes: <c>CurrentImage</c>, the activation-boundary pair <c>AsVarImage</c> /
-/// <c>FromVarImage</c>, the record layout (<c>__contiguous</c>, <c>__Contiguous</c>, <c>CurrentExtents</c>, <c>FromContiguousImage</c>), each a <see cref="MethodDecl"/> built by
-/// <see cref="StructScope"/> from the one classification of the group's members (<see cref="VarParts"/>).
-/// <para>No lambda captures a PARAMETER. <c>AsVarImage</c>'s <c>__agree</c> and <c>__byReference</c> and <c>FromVarImage</c>'s <c>__storage</c> reach the occurrences of a
+/// <c>FromVarImage</c>, the record layout (<c>__contiguous</c>, <c>__Contiguous</c>, <c>CurrentExtents</c>, <c>FromContiguousImage</c>), each a member declaration built
+/// from the one classification of the group's members (<see cref="VarParts"/>).
+/// <para>No lambda captures a parameter. <c>AsVarImage</c>'s <c>__agree</c> and <c>__byReference</c> and <c>FromVarImage</c>'s <c>__storage</c> reach the occurrences of a
 /// table of variable-length elements as the state the mapping is handed (<see cref="Runtime.VarImageMode"/>; the runtime's state-taking <c>CurrentOccurrencesAs</c>,
 /// <c>CreatedAs</c> and <c>StoreGroupTableComponent</c>), so every lambda is static, a table of fixed OCCURS is walked by a loop, and a back end that prints no closure
 /// prints every member.</para>
@@ -47,7 +47,7 @@ internal sealed partial class GroupImageCodec
     /// it occupies, A.1 item 57), and a table of variable-length elements under OCCURS DEPENDING or dynamic
     /// capacity contributes each occurrence's own current image (<see cref="VarPartKind.OdoTable"/> and the
     /// dynamic-table element lane). DISPLAY and LENGTH read it; the static record codec
-    /// (<c>AsImage</c>/<c>FromImage</c>) still excludes these groups (D9, no fixed record window).</summary>
+    /// (<c>AsImage</c>/<c>FromImage</c>) excludes these groups (they have no fixed record window).</summary>
     public MethodDecl CurrentImageMethod(StructScope s, DataItem group)
     {
         // One classification (VarParts) feeds this composer, the boundary carrier and the record layout, so the
@@ -88,9 +88,10 @@ internal sealed partial class GroupImageCodec
         return b.Lambda(null, [parameter], b.Block(b.Return(body(b.Load(b.ParamAt(0, "__e", StructScope.Declared(element)))))), new GenericInstance(RuntimeRefs.Types.Func_2, [element, result]), isStatic: true);
     }
 
-    /// <summary>A dynamic-length member's / dynamic-capacity table's current image. <paramref name="agreeAtRun"/>: null, a sending read that agrees with the maximum
-    /// when the member lies in the LINKAGE SECTION (storage the activating element wrote through its own description, §2023:14.2.3 GR8, which <c>PlaceTree.Read</c> agrees on an
-    /// elementary reference); the caller's <c>__agree</c>, the same, decided at run time (§2023:14.6.13.2 GR5).</summary>
+    /// <summary>A dynamic-length member's / dynamic-capacity table's current image. A dynamic-length member in the LINKAGE SECTION is storage the activating element
+    /// wrote through its own description (§2023:14.2.3 GR8), so a sending read of it agrees with this description's maximum, as <c>PlaceTree.Read</c> does for an
+    /// elementary reference. <paramref name="agreeAtRun"/> null agrees always; otherwise it is the test (the caller's <c>__agree</c>) that decides at run time
+    /// whether to agree (§2023:14.6.13.2 GR5).</summary>
     private static EmitExpr CurrentMemberImage(StructScope s, VarPart p, Func<EmitExpr>? agreeAtRun)
     {
         var b = s.B;
@@ -151,7 +152,7 @@ internal sealed partial class GroupImageCodec
 
     // ── the OCCURS DEPENDING tail ────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The tail as the runtime states it: <c>new OdoTail(elem, max, comps[, lead, positionsPerCharacter[, trailing]])</c>, or <c>default</c> for a group that holds none.</summary>
+    /// <summary>The tail as the runtime states it: <c>new OdoTail(elem, max, comps, lead, positionsPerCharacter, trailing)</c>, or <c>default</c> for a group that holds none.</summary>
     private static EmitExpr OdoTailNode(StructScope s, OdoTail odo) => CellLayoutNodes.OdoTail(s.B, odo);
 
     /// <summary>How many trailing characters of a member's maximum image lie beyond <paramref name="count"/> occurrences of its OCCURS DEPENDING table: <c>OdoTail.CutAt</c>.</summary>
@@ -164,13 +165,14 @@ internal sealed partial class GroupImageCodec
     /// §2023:14.8.2.2 and §2023:14.8.3.2 need, the exact analogue of <c>AsImage</c>/<c>FromImage</c> for a group that has
     /// no fixed record window. Gated on <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>, the one capability:
     /// a group whose extent DISPLAY can compose is a group whose extent a crossing can carry,
-    /// and giving the crossing its own gate would be the second copy this repo's two-arm rule forbids.
+    /// and a separate gate for the crossing would be a second copy of one rule, free to drift.
     /// <para>The fixed members ride exactly the <see cref="AsImageNode"/> / <see cref="MemberFromImage"/>
     /// member-image law the record codec uses, the one recipe, no second spelling, at offsets computed with
     /// the variable-length components contributing ZERO, which is §2023:8.5.1.12.3's own convention.</para>
     /// <para>The parameters are the OCCURS DEPENDING count when the group holds the table and <c>__agree</c>, whether this is a STATEMENT's read of the group, which
     /// asks a LINKAGE dynamic-length member to agree with its DYNAMIC LENGTH clause (ISO §2023:14.6.13.2 GR5), as
-    /// opposed to the activation boundary's own copy-out, which references nothing, and <c>__byReference</c>.</para></summary>
+    /// opposed to the activation boundary's own copy-out, which references nothing. A third parameter, <c>__byReference</c>, says the carrier is for a BY REFERENCE
+    /// crossing, the one case that carries the element an INITIALIZED dynamic-capacity table creates.</para></summary>
     public MethodDecl AsVarImageMethod(StructScope s, DataItem group)
     {
         var b = s.B;
@@ -344,7 +346,7 @@ internal sealed partial class GroupImageCodec
         var parameters = new[] { s.ElementParam("__e", element), s.Param("__x", SeedNodes.StringType) };
         EmitExpr E() => b.Load(b.ParamAt(0, "__e", StructScope.Declared(element)));
         EmitExpr X() => b.Load(b.ParamAt(1, "__x", SeedNodes.StringType));
-        // A NATIONAL element's image is its UTF-16BE byte pairs (DynElementImage): decode them back to its characters first, then to the carrier (the inverse composition of AsImageNode's, design D-N7).
+        // A NATIONAL element's image is its UTF-16BE byte pairs (DynElementImage): decode them back to its characters first, then to the carrier (the inverse composition of AsImageNode's, D-N7).
         EmitExpr x = d.ImageUnit > 1 ? b.Call(RuntimeRefs.NationalImage.FromStorage, null, X()) : X();
         EmitStmt[] body;
         if (d.IsGroup)
@@ -450,7 +452,7 @@ internal sealed partial class GroupImageCodec
     /// <summary>A variable-length group's <c>FromVarImage</c>: its members taken from a carrier of its own shape, the OCCURS DEPENDING table to the receiving count (§2023:13.18.38.4 GR8a; the maximum by default,
     /// GR8b). <c>__storage</c> - the boundary copy-in of a LINKAGE formal: §2023:14.2.3 GR8 makes the formal
     /// "occupy the same storage area as the argument", so a dynamic-length member keeps the argument's whole
-    /// content even when this description's LIMIT is smaller (the shortened copy was then written back over the
+    /// content even when this description's LIMIT is smaller (a shortened copy would be written back over the
     /// caller's). A read through this description agrees with its maximum (CurrentMemberImage: §2023:14.6.13.2 GR5);
     /// every other store (a MOVE into the group) still truncates (§2023:8.5.1.10.4).</summary>
     public MethodDecl FromVarImageMethod(StructScope s, DataItem group)

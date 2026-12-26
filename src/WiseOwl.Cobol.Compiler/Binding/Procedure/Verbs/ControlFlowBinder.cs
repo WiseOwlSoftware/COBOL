@@ -22,8 +22,8 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     public BoundStatement BindStop(Core.StopStatementContext stop)
     {
         // STOP RUN … WITH STATUS (§2023:14.9.42) is a COBOL-2002 introduction; the edition gate (StopRunStatus2002)
-        // lives in the post-bind VersionConformancePass (Step 14d), reading the PARSE tree (ctx.statusPhrase()).
-        // The status VALUE → process-exit-code wiring is decoded here into BoundStop.Status (§2023:14.9.42.4 GR5).
+        // lives in the post-bind VersionConformancePass, reading the parse tree (ctx.statusPhrase()).
+        // The status value → process-exit-code wiring is decoded here into BoundStop.Status (§2023:14.9.42.4 GR5).
         // §2023:8.8.3.3 GR3: a concatenation expression stands anywhere a literal of its class may, fold a
         // STOP literal-1 concat to the equivalent single literal before decoding (GetText on the whole
         // literal context would glue the operands and mis-decode).
@@ -88,7 +88,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     /// LOCATION and compares their EXCEPTION-STATUS / -STATEMENT / -LOCATION triples, so giving
     /// <see cref="BoundNop"/> anything observable fails it. The AFTER … SECONDS timed-pause phrase (COBOL-2023, introduction-gated on the
     /// phrase by the VersionConformancePass) binds to a <see cref="BoundContinueAfter"/>. Whether
-    /// EC-CONTINUE-LESS-THAN-ZERO checking is enabled at this statement is captured from the TurnState now (a bound
+    /// EC-CONTINUE-LESS-THAN-ZERO checking is enabled at this statement is captured from the TurnState at bind time (a bound
     /// node carries no parse line), so the runtime raises the nonfatal exception (GR1b) only under CHECKING ON.</summary>
     public BoundStatement BindContinue(Core.ContinueStatementContext cont)
     {
@@ -134,7 +134,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
                     else resolved = false;
                 }
                 // §2023:14.9.17.3 SR1: identifier-1 is a class-closed position: screened through the
-                // one operand-class screen, both halves of the rule at once (numeric elementary AND integer). A
+                // one operand-class screen, both halves of the rule at once (numeric elementary and integer). A
                 // PIC 9V9 selector would otherwise be truncated by the emitter and silently select procedure-name-2.
                 // identifier-1 is any identifier format: a
                 // function-identifier's temporary item (§2023:8.4.3.2.4 GR1) is classed by its result by the same screen.
@@ -173,23 +173,22 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     /// <list type="bullet">
     ///   <item><b>SR7</b> "An EXIT PROGRAM statement may be specified only in a program procedure division",
     /// <c>Enclosing.InProgramProcedureDivision</c>. It is not the single test <c>host.InMethod</c>,
-    ///         which would refuse one of the four non-program source elements §2023:14.2.2 SR10 names and accept a FUNCTION
-    ///         definition's EXIT PROGRAM AND hand it the program-activation machinery.</item>
+    ///         which would refuse only one of the four non-program source elements §2023:14.2.2 SR10 names, and would accept a function
+    ///         definition's EXIT PROGRAM and hand it the program-activation machinery.</item>
     ///   <item><b>SR8</b> "The EXIT PERFORM statement may be specified only in an inline or exception-checking
     ///         PERFORM statement. The CYCLE phrase shall not be specified within an exception-checking PERFORM
     ///         statement.", both sentences, <c>Enclosing.InPerform</c> and
-    ///         <c>Enclosing.InExceptionCheckingPerform</c>. Sentence 1 must be enforced: an accepted
-    ///         statement would not quietly do nothing, because the emitter's F3Region.None arm writes a bare C# <c>break;</c>
-    ///         into the pc dispatcher's <c>switch (__pc)</c> without advancing <c>__pc</c>, so the paragraph would run
-    ///         forever. Sentence 2 is asked here too, not by a parse-subtree walk owned by the Format-3 PERFORM binder,
+    ///         <c>Enclosing.InExceptionCheckingPerform</c>. Sentence 1 must be enforced here: an accepted
+    ///         statement would have no PERFORM to leave, and the emitter throws for one (its <c>F3Region.None</c> case
+    ///         outside any PERFORM). Sentence 2 is asked here too, not by a parse-subtree walk owned by the Format-3 PERFORM binder,
     /// one question, answered in one place.</item>
     ///   <item><b>SR9</b> "The EXIT statement with the SECTION phrase may be specified only in a section",
     /// <c>ctx.CurrentSection</c>, the bind position's section (kept: it is the same probe's data, and the
     ///         bound node needs the section's end pc anyway).</item>
     ///   <item><b>SR10</b> "… with the PARAGRAPH phrase may be specified only in a paragraph", not a check,
     ///         and the absence is the implementation. §2023:14.4.3 defines a paragraph as "a paragraph-name followed
-    ///         by a separator period and by zero, one, or more successive sentences OR, IF THE PARAGRAPH-NAME IS
-    ///         OMITTED, one or more successive sentences following the procedure division header or a section
+    ///         by a separator period and by zero, one, or more successive sentences or, if the paragraph-name is
+    ///         omitted, one or more successive sentences following the procedure division header or a section
     ///         header", so every sentence of a procedure division is in a paragraph and SR10 admits no violating
     ///         program. A screen here would be dead code that could only ever reject legal source.</item>
     /// </list>
@@ -200,9 +199,8 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     /// (<c>PlacementRules.RefusedOutOfSequence</c> over <c>StatementPosition</c>).</para>
     /// SR2 ("shall not be specified in a declarative procedure for which the GLOBAL phrase is specified") and
     /// SR6 (the RAISING LAST placement) are the remaining §2023:14.9.14.3 placement rules; both are stated again for
-    /// GOBACK by §2023:14.9.18.3 SR1/SR5 over the shared raising binder, so they are one cluster with the GOBACK verb
-    /// and land with it, each is now one <c>ctx.Enclosing</c> question
-    /// (<c>InGlobalDeclarative</c>, <c>InDeclarative || InPerformWhen</c>).</summary>
+    /// GOBACK by §2023:14.9.18.3 SR1/SR5. Both are asked through <c>PlacementRules</c>: SR2 by
+    /// <c>RefusedInGlobalDeclarative</c> below, SR6 by the shared raising binder (<c>RefusedRaisingLastHere</c>).</summary>
     public BoundStatement BindExit(Core.ExitStatementContext e)
     {
         if (e.PARAGRAPH() is not null) return new BoundExitParagraph(ctx.SourceLine(e));   // SR10: no violating program exists
@@ -268,7 +266,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     }
 
     /// <summary>EXIT FUNCTION (pre-2023 editions, introduced 2002 with user functions, removed by 2023,
-    /// Annex E.2 :49036; the <c>exit-function-window</c> registry row flags 0900/0902 at the window edges
+    /// Annex E.2; the <c>exit-function-window</c> registry row flags 0900/0902 at the window edges
     /// via the version-conformance pass, mirroring EXIT METHOD): inside a function definition it is the
     /// function-return synonym, equivalent to GOBACK (the §2023:14.9.18.4 GR5 semantics: the activation
     /// terminates and the RETURNING item's value becomes the function result); outside one it violates its
@@ -277,7 +275,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     private BoundStatement BindExitFunction(Core.ExitStatementContext e)
     {
         // The EXIT statement's placement rule for the pre-2023 FUNCTION format, asked of the one bind-position
-        // probe every other EXIT format now asks: §2023:14.2.2 SR10's source-element kind, not a
+        // probe every other EXIT format asks: §2023:14.2.2 SR10's source-element kind, not a
         // per-verb predicate. A function PROTOTYPE definition is a function procedure division too: EXIT FUNCTION
         // means "return from this function", and the prototype's procedure division is one.
         if (ctx.Enclosing.SourceElement is not (SourceElementKind.FunctionDefinition or SourceElementKind.FunctionPrototype))

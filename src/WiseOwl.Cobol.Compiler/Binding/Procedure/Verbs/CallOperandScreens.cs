@@ -25,8 +25,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// <list type="bullet">
     /// <item>A numeric literal.</item>
     /// <item>The figurative ZERO without ALL. It is a numeric literal wherever a literal is restricted to numeric
-    /// (§2023:8.3.3.6.3 SR1a, <see cref="LiteralOperandBinder.IsNumericRestrictedZero"/>). <c>ALL ZERO</c> is not one:
-    /// the former <c>zeroWord() is not null</c> test admitted it.</item>
+    /// (§2023:8.3.3.6.3 SR1a, <see cref="LiteralOperandBinder.IsNumericRestrictedZero"/>). <c>ALL ZERO</c> is not one.</item>
     /// <item>NULL, which is not literal-2 at all. §2023:8.4.3.1.2 makes it an IDENTIFIER (Format 8,
     /// predefined-address; Format 6, predefined-object) of class pointer (§2023:8.4.3.10.1) or object (§2023:8.4.3.7.3
     /// SR2), carried by the grammar's `predefinedNull` rule. As identifier-4 it answers to §2023:14.9.4.3 SR22
@@ -42,11 +41,11 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         LiteralOperandBinder.IsNumericRestrictedZero(nn.figurativeConstant()) || nn.predefinedNull() is not null;
 
     /// <summary>ISO §2023:14.9.4.3 SR23, "If literal-2 or its corresponding formal parameter is specified with the
-    /// BY VALUE phrase, literal-2 shall be a numeric literal." Reported BY NAME: the rule was
-    /// previously enforced only as a side effect of the grammar's expression spine, which bottoms out at
-    /// <c>numericLiteral | ZERO_ARITH | functionCall | dataReference | ( … )</c>, the right verdict, delivered
-    /// as a raw ANTLR "no viable alternative" that names no rule, and unreachable altogether for the rule's
-    /// second subject (a keyword-less literal-2 whose formal carries the phrase).</summary>
+    /// BY VALUE phrase, literal-2 shall be a numeric literal." The refusal names the rule. Leaving it to the
+    /// grammar's expression spine, which bottoms out at
+    /// <c>numericLiteral | ZERO_ARITH | functionCall | dataReference | ( … )</c>, would give a raw ANTLR
+    /// "no viable alternative" that names no rule, and could not reach the rule's second subject (a keyword-less
+    /// literal-2 whose formal carries the phrase).</summary>
     internal void Sr23LiteralIsNumeric(Core.LiteralContext lit, string subject)
     {
         if (ByValueLiteralAdmitted(lit)) return;
@@ -92,8 +91,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// <c>OperandClass.ClassNameOf</c>: a strongly-typed group's class is its type-name (§2023:8.5.2.1).
     /// </para>
     /// <para>
-    /// Strict-reject with the leniency dialect-gated, the disposition DA6 established for the sibling §2023:8.8.1.1
-    /// question. GnuCOBOL accepts an alphanumeric operand as an extension and silently assumes BY CONTENT, a
+    /// An error, downgraded to a warning under <c>--permissive</c>, the same disposition as the sibling §2023:8.8.1.1
+    /// class screen. GnuCOBOL accepts an alphanumeric operand as an extension and silently assumes BY CONTENT, a
     /// different passing mode from the one written, which is why accepting it quietly is the wrong kindness: the
     /// callee would receive an address where the source said value.
     /// </para>
@@ -116,9 +115,9 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     }
 
     /// <summary>An unresolved CALL operand: a SCREEN SECTION name draws the cited §2023:14.9.4.3
-    /// SR3/SR7 rejection at bind time, the R32 posture distinguishes "declared in an unsupported section"
-    /// from "not defined", and BoundUnsupported would stage the answer to run time (a wrong-stage
-    /// shape). Everything else keeps the staged-loud posture.</summary>
+    /// SR3/SR7 rejection at bind time, which distinguishes "declared in an unsupported section"
+    /// from "not defined" (a BoundUnsupported would put the answer off to run time, the wrong stage).
+    /// Everything else gets the resolver's refusal, or a rejection already reported.</summary>
     /// <param name="answer">The sending resolver's closed answer; absent for a receiving operand,
     /// whose chokepoint (<see cref="ReceivingOperandBinder.ResolveReceiving"/>) reports every null it returns.</param>
     internal BoundStatement OperandUnresolved(Core.DataReferenceContext dref, string role, RefResolution? answer = null)
@@ -138,7 +137,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// an address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section" (§2023:14.9.4.3 SR3; §2014:14.9.4.2
     /// SR3; §2002:14.8.4.2 SR3 with the communication section) stands before the rule's BY REFERENCE sentence and has no condition, so it governs the BY
     /// CONTENT operand of that format, whose only operand is identifier-2 (the program-prototype format's BY CONTENT operand is identifier-4, which no
-    /// section rule names). <c>--permissive</c> refuses it too (owner decision, docs/conformance D-CALLV). <paramref name="kind"/> says what the operand references instead; null when it meets the rule. An object property is
+    /// section rule names). <c>--permissive</c> refuses it too (docs/conformance D-CALLV). <paramref name="kind"/> says what the operand references instead; null when it meets the rule. An object property is
     /// "specified wherever a data item with that description would be valid" (§2023:8.4.3.9.3 SR5) and never comes here.</summary>
     internal void ScreenNoSection(string? kind, Antlr4.Runtime.ParserRuleContext written)
     {
@@ -190,7 +189,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
             CallSyntaxRules.Rule(ctx.Edition.Edition, 3), CallSyntaxRules.Rule(ctx.Edition.Edition, 20), WrittenSource.Of(written));
     }
 
-    /// <summary>The CALL operand chokepoint, ISO §2023:14.9.4.3 SR3/SR6/SR8/SR10/SR11/SR12/SR18
+    /// <summary>The CALL operand chokepoint, ISO §2023:14.9.4.3 SR3/SR6/SR7/SR8/SR10/SR11/SR12/SR18
     /// over the resolved mode (after GR5's transitivity or GR9's formal derivation), for every Place-carrying
     /// USING argument and the RETURNING item, so both arms of every dispatch meet the same law.</summary>
     /// <param name="written">The operand's reference as written, the storage-section screen's object-property
@@ -210,7 +209,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         // RETURNING item of both formats. The one screen (ParameterConformance) INVOKE's SR9/SR11 ask too.
         // At COBOL-85 the same requirement is the edition's own §1985:X.5.2.3 SR3, which names every operand of the
         // USING phrase and admits no address-identifier (the 1985 CALL has no 2002+ Format 2, so formatTwo is
-        // false and every operand was always screened): the '85
+        // false and every operand is screened): the '85
         // DEBUG-ITEM register is refused under that rule, not under a 2023 rule about a register that edition lacks.
         if (ctx.Edition.Edition.CallUsingHasOneSectionRule)
             host.Params.ScreenSection(p, written, DiagnosticCatalog.CallOperandSection, $"CALL {role}",
@@ -230,8 +229,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         // operand against an ANY LENGTH formal/returning item, §2023:14.8.2.3.2 rule e) ("If the argument is
         // described with the ANY LENGTH clause, the corresponding formal parameter shall be described with the
         // ANY LENGTH clause") and §2023:14.8.3.3 rule 4 (the receiving returning item likewise), and the
-        // run-time relation the conformance loop below asks (ArgumentConformance / ReturningConformance) states exactly those. The screen
-        // does not fire for EVERY Format-2 operand, which would refuse a contained program that forwards its own ANY
+        // run-time relations the CallConformanceScreen checks ask (ArgumentConformance / ReturningConformance) state exactly those.
+        // Firing the screen for every Format-2 operand would refuse a contained program that forwards its own ANY
         // LENGTH formal `CALL "C" AS NESTED USING BY REFERENCE L` to another ANY LENGTH formal: legal source
         // (§2023:13.18.2.3 SR2/SR3 make such a formal exist only in a contained program, function or method).
         // The split by format is 2014's (§2014:14.9.4.2 SR11 / SR18). COBOL-2002 states one rule under all formats,
@@ -240,7 +239,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         // (DialectBehavior.CallAnyLengthOperandRuleByFormat).
         bool byFormat = DialectBehaviors.IsActive(DialectBehavior.CallAnyLengthOperandRuleByFormat, ctx.Edition.DialectLevel);
         bool anyLengthBanned = !byFormat || !formatTwo || (!isReturning && mode is CobolPassMode.Content or CobolPassMode.Value);
-        // The rule asks the description of the argument, and the item a reference modifier makes has no ANY LENGTH clause (D-RM1).
+        // The rule asks the description of the argument, and the item a reference modifier makes has no ANY LENGTH clause (docs/conformance D-RM1).
         // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
         if (p.DescribedItem is { IsAnyLength: true } && anyLengthBanned)
             ctx.Edition.Error(DiagnosticArms.AnyLengthCallArgument.CallDescribedAnyLengthClause, role, name, formatTwo ? 18 : 11,
@@ -267,18 +266,17 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         }
 
         // SR12 (Format 1, any mode): no variable-length group (§2023:8.5.1.12.1), the one predicate.
-        // The `!isReturning && !formatTwo` gate is SPEC-CORRECT on both conjuncts. Do not "FIX" it, and do
-        // not clone this screen at INVOKE (arm C of the derivation reversed the finding that
-        // proposed exactly that). In the printed standard SR12 sits under the **FORMAT 1** heading, which opens
-        // at SR10 and closes at SR13's `FORMAT 2`, and its sentence names **identifier-2** only, never
+        // Both conjuncts of the `!isReturning && !formatTwo` gate follow the standard, and this screen must not be
+        // copied to INVOKE. In the printed standard SR12 sits under the Format 1 heading, which opens
+        // at SR10 and closes at SR13's `FORMAT 2`, and its sentence names identifier-2 only, never
         // identifier-3, the RETURNING item of SR7/SR9. Format 2's own law is SR25: "The rules for conformance
         // specified in 14.8.2, Parameters and 14.8.3, Returning items apply", and §2023:14.8.2.2 / §2023:14.8.3.2 admit
         // a variable-length group subject to the §2023:8.5.1.12 compatibility relation rather than forbidding it,
         // with §2023:14.9.4.4 GR3d making the verdict a runtime EC-PROGRAM-ARG-MISMATCH where the callee's
         // description is not statically visible. §2023:14.9.23.3 SR1-SR17 (INVOKE) contains no such prohibition at
-        // all; an SR12 clone there would reject legal source. The compatibility relation itself now exists
-        // (the §2023:8.5.1.12 walk ActivationClauses.VariableLengthViolation asks at all three Format-2 / INVOKE
-        // boundaries, with the crossing carried by CobolVarGroup) so this gate stays
+        // all; an SR12 copy there would reject legal source. The compatibility relation itself is the
+        // §2023:8.5.1.12 walk (ActivationClauses.VariableLengthViolation) asked at all three Format-2 / INVOKE
+        // boundaries, with the crossing carried by CobolVarGroup, so this gate stays
         // exactly as narrow as SR12's own sentence.
         if (!isReturning && !formatTwo && item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
             ctx.Edition.Error(DiagnosticArms.CallVariableLengthGroup.CallUsingArgumentReferencesVariableLength, name,

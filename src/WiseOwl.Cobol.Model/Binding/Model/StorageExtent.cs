@@ -60,7 +60,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         }
     }
 
-    /// <summary>The run-time answer to "DOES THIS REFERENCE LIE IN THAT OPERAND": the tests that are all true exactly when
+    /// <summary>The run-time answer to "does this reference lie in that operand": the tests that are all true exactly when
     /// <paramref name="reference"/>, an item declared within the item <paramref name="operand"/> names, names storage inside the occurrence
     /// <paramref name="operand"/> names, whatever value a run-time subscript takes. <see cref="CertainlyOverlap"/> and <see cref="OfStore"/>
     /// answer at compile time where every subscript is a literal; this answers for the rest, from what each storage form keeps:
@@ -162,7 +162,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         return new StorageExtent(inner.Area, inner.Start + start - 1, len);
     }
 
-    /// <summary>The bytes a store through <paramref name="place"/> can ALTER, for a rule about what a statement writes
+    /// <summary>The bytes a store through <paramref name="place"/> can alter, for a rule about what a statement writes
     /// (§2023:14.9.49.3 SR11): <see cref="OfReference"/>, and also the occurrence a table element names when
     /// every subscript is a literal inside its OCCURS bound, and a reference modification narrows that by its literal bounds.
     /// Null when the extent is a run-time quantity (a variable subscript or bound) or not provable: the caller then asks
@@ -219,7 +219,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
 
     /// <summary>The storage of every occurrence of <paramref name="item"/>: <see cref="OfItem"/> for an item no OCCURS clause
     /// governs, and for a table element (the item or an ancestor carries OCCURS) its occurrence with every subscript 1 and
-    /// the stride and count of each OCCURS level, so a rule that asks whether ANY occurrence shares storage with another
+    /// the stride and count of each OCCURS level, so a rule that asks whether any occurrence shares storage with another
     /// extent (a redefinition "of any part" of an item, §1985:XIII.3.20.3 SR5c) has an exact answer. Null when not
     /// provable (see the type's summary).</summary>
     public static OccurrenceExtents? OfEveryOccurrence(DataItem item)

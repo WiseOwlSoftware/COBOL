@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// raised", and its NOTE 3: "An exception condition is set to exist only if checking for that condition is enabled".
 /// A condition whose checking is not enabled takes §2023:14.6.13.1.3 GR8's not-enabled disposition, which
 /// docs/conformance DOC-A.1-70 documents: the unchecked kernel's value, execution continuing.
-/// <para>A statement WITH a SIZE ERROR phrase takes <see cref="All"/>: §2023:14.7.5 enables checking of "the arithmetic
+/// <para>A statement with a SIZE ERROR phrase takes <see cref="All"/>: §2023:14.7.5 enables checking of "the arithmetic
 /// operations that take place in developing and storing the result", whichever condition they meet. A statement
 /// without one takes the names its <c>&gt;&gt;TURN</c> (or PERFORM WHEN) enables. The other EC-SIZE names have no
 /// bit because their kernels have no unchecked twin that continues: EC-SIZE-ZERO-DIVIDE and EC-SIZE-EXPONENTIATION

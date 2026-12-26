@@ -5,7 +5,7 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The decimal device form of a NUMERIC item: what a DISPLAY statement shows of a numeric operand under
+/// The decimal device form of a numeric item: what a DISPLAY statement shows of a numeric operand under
 /// <c>decimal</c>, the default of the compile option <c>--numeric-display</c>.
 /// ISO/IEC 1989:2023 §2023:14.9.11.4 GR1 ("Any conversion of data
 /// required between literal-1 or the data item referenced by identifier-1 and the device is defined by the
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static class DeviceNumber
 {
     /// <summary>The decimal device form of a value carried natively as its unscaled integer
-    /// (<c>long</c>, <c>ulong</c> and <c>Int128</c> carriers all bind here). A BINARY-CAPACITY item
+    /// (<c>long</c>, <c>ulong</c> and <c>Int128</c> carriers all bind here). A binary-capacity item
     /// (COMP-5, BINARY-CHAR … BINARY-DOUBLE) holds any value of its container, past its PICTURE's digit count, so it
     /// shows the container's digits (<see cref="DeviceDigits"/>) and a value is never cut to the picture.</summary>
     /// <param name="commaMode">The unit's decimal separator: <c>,</c> under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14a),
@@ -64,16 +64,16 @@ public static class DeviceNumber
     }
 
     /// <summary>The digits an <see cref="Int128"/> unscaled value holds: the widest capacity the device conversion
-    /// reads, whatever the item (a BINARY-CAPACITY item keeps every digit of its container, past its PICTURE's).</summary>
+    /// reads, whatever the item (a binary-capacity item keeps every digit of its container, past its PICTURE's).</summary>
     private const int DeviceReadDigits = 38;
 
-    /// <summary>The ACCEPT-SIDE reader of the decimal device form (the inverse of
+    /// <summary>The ACCEPT-side reader of the decimal device form (the inverse of
     /// <see cref="DisplayDecimal(Int128, in NumProfile, bool)"/>; ISO/IEC 1989:2023 §2023:14.9.1.4 GR1, "Any conversion of data
     /// required between the device and the data item referenced by identifier-1 is defined by the implementor";
     /// docs/conformance DOC-A.1-1). It converts the characters an ACCEPT of a fixed-point numeric item transferred
     /// (<paramref name="window"/>: the item's own size in characters, whatever its usage, <c>AcceptSource.DeviceNumeric</c>;
     /// §2023:14.9.1.4 GR4b) to the item's unscaled value, exactly as GnuCOBOL 3.2.0 does
-    /// (measured, the precedence tiebreaker of CLAUDE.md rule 1):
+    /// (measured):
     /// <list type="bullet">
     ///   <item>leading spaces, then an optional sign (<c>+</c> or <c>-</c>; an unsigned item drops it), then the number:
     ///         digits, one decimal separator (the program's, a comma under DECIMAL-POINT IS COMMA, §2023:12.3.7.4 GR14a),
@@ -83,7 +83,7 @@ public static class DeviceNumber
     ///   <item>the fraction keeps its first <see cref="NumProfile.FractionDigits"/> digits (truncation, never rounding);
     ///         integer digits past the item's capacity lose their high-order end, so the item keeps the low-order digits
     ///         (§2023:14.6.8.2 GR4, "zero fill or truncation on either end", the alignment a MOVE applies), the unscaled value is
-    ///         reduced to the PICTURE's digit count here, a BINARY-CAPACITY item's container excepted: it keeps every digit its
+    ///         reduced to the PICTURE's digit count here, a binary-capacity item's container excepted: it keeps every digit its
     ///         container holds and the value wraps to the container (<see cref="FixedPointStore.WrapBinary"/>, DOC-A.1-208), as GnuCOBOL's does.
     ///         The characters ahead of the last integer digit dropped are skipped unexamined, a non-digit among them
     ///         included (<c>Y123</c> into <c>PIC 9(2)V99</c> is 23.00, <c>1Y23</c> is invalid); an item
@@ -94,7 +94,7 @@ public static class DeviceNumber
     ///         only until its last digit position is filled, so whatever follows is never examined (<c>12.50CR</c> into
     ///         <c>PIC 9(5)V99</c> is 12.50); a binary or packed item is read through to the end of its window, so the same <c>CR</c>, inside its window, is invalid.</item>
     /// </list>
-    /// A P-scaled item is read by VALUE: <c>PIC 9(3)PP</c> given 1200 holds 12 (its digits are the hundreds), and a
+    /// A P-scaled item is read by value: <c>PIC 9(3)PP</c> given 1200 holds 12 (its digits are the hundreds), and a
     /// packed <c>PIC PP9(3)</c> given .00123 holds 123 (a DISPLAY one is cut by its three-character window first).</summary>
     /// <param name="window">The transferred characters.</param>
     /// <param name="receiver">The receiving item's profile.</param>
@@ -115,7 +115,7 @@ public static class DeviceNumber
         int fractionCap = Math.Max(scale, 0);
         int integerCap = Math.Min(Math.Max(digits - scale, 0), DeviceReadDigits);
 
-        // The integer digits the text carries: every digit before the first separator, junk or not. The FIRST-stage
+        // The integer digits the text carries: every digit before the first separator, junk or not. The first-stage
         // conversion holds only so many of them (readCap): an item stored as characters converts into itself, so its
         // own integer positions; a binary or packed one converts through a DeviceReadDigits-wide intermediate, so a
         // surplus past its PICTURE is cut by the second stage (the value reduction below), not here. The surplus of the
@@ -179,7 +179,7 @@ public static class DeviceNumber
     }
 
     /// <summary>The digit positions a numeric item shows under the decimal device form: its PICTURE's, except a
-    /// BINARY-CAPACITY item's, which are its container's (the decimal digits of the largest unsigned value of
+    /// binary-capacity item's, which are its container's (the decimal digits of the largest unsigned value of
     /// <see cref="NumProfile.StorageLength"/> bytes: 3, 5, 10, 20 and 39 for 1, 2, 4, 8 and 16 bytes, GnuCOBOL 3.2.0's
     /// width for COMP-5 and BINARY-CHAR … BINARY-DOUBLE, signed and unsigned alike).</summary>
     private static int DeviceDigits(in NumProfile item) =>
@@ -196,7 +196,7 @@ public static class DeviceNumber
     ///         <c>PIC 9(3)PP</c> holding 1200 is <c>01200</c>. DISPLAY is none of the operations a) to d) of §2023:13.18.40.4 GR14 (symbol P)
     ///         that use the item's algebraic value, so the Ps are not counted in the item's size; writing their zeros is this GR1
     ///         conversion's choice (the value as a reader writes it, DOC-A.1-56), and the transfer is the converted text's size (GR6);</item>
-    ///   <item>a SIGNED item always shows <c>+</c> or <c>-</c>, so zero is <c>+</c>: LEADING, except that an item the
+    ///   <item>a signed item always shows <c>+</c> or <c>-</c>, so zero is <c>+</c>: leading, except that an item the
     ///         program wrote <c>SIGN TRAILING SEPARATE</c> shows it where the program put it, trailing
     ///         (<c>001.50-</c>), the character position §2023:13.18.52.4 GR6a gives it;</item>
     /// </list></summary>
@@ -219,11 +219,11 @@ public static class DeviceNumber
     }
 
     /// <summary>
-    /// The device form of a NUMERIC function's returned VALUE when the VALUE alone describes its temporary (
-    /// ISO/IEC 1989:2023 §2023:15.4 - "The evaluation of a function produces a returned value in a temporary elementary data item";
-    /// §2023:15.4.1 - "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
+    /// The device form of a numeric function's returned value when the value alone describes its temporary
+    /// (ISO/IEC 1989:2023 §2023:15.4:"The evaluation of a function produces a returned value in a temporary elementary data item";
+    /// §2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
     /// by the implementor"; §2023:14.9.11.4 GR1; docs/conformance DOC-A.1-92). The standard leaves the temporary's description to
-    /// the implementor, so the rule for implementor-defined behavior gives it to GnuCOBOL 3.2.0, whose <c>cob_alloc_field</c> derives it
+    /// the implementor, and WiseOwl COBOL follows GnuCOBOL 3.2.0, whose <c>cob_alloc_field</c> derives it
     /// from the value (<see cref="ReturnedValueProfile"/>), and DISPLAY then shows the temporary as it shows any numeric item of
     /// that description (<see cref="Compose"/>): <c>FUNCTION INTEGER(-12.5)</c> is <c>-000000013</c>, <c>FUNCTION NUMVAL("12.50")</c>
     /// is <c>00000012.5</c>, <c>FUNCTION NUMVAL("0.000000001")</c> is <c>.000000001</c>.
@@ -289,12 +289,12 @@ public static class DeviceNumber
     ///   <item>a value whose magnitude fits 31 bits (32 for a non-negative one) with at most 9 fraction digits is a 4-byte
     ///         binary item of <b>9</b> digit positions; one that fits 63 bits (64) with at most 18 fraction digits is an 8-byte
     ///         binary item of <b>20</b>; any other is a DISPLAY item of exactly its digits (at least its fraction digits);</item>
-    ///   <item>the item is SIGNED exactly when the value is negative, so a positive value shows no sign and a negative one a
+    ///   <item>the item is signed exactly when the value is negative, so a positive value shows no sign and a negative one a
     ///         leading <c>-</c>, and a copy of the item that holds the magnitude (ABS) keeps the sign position.</item>
     /// </list>
     /// <para>Two things GnuCOBOL does are not copied, because each shows a figure the value does not have: a 10-digit value
     /// of a 4-byte item (<c>2147483647</c>) loses its high-order digit there (<c>147483647</c>), and a DISPLAY item's digit count
-    /// there is a GMP size ESTIMATE that can exceed the true count by one (a leading zero). The digit count here is
+    /// there is a GMP size estimate that can exceed the true count by one (a leading zero). The digit count here is
     /// <c>max(positions, the value's digits)</c>, so no digit is ever cut and none is invented.</para>
     /// </summary>
     /// <param name="value">The exact returned value.</param>

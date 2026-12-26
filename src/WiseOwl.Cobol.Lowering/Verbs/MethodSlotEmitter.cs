@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The slots of one emitted type of a class's derivation (D7; ISO §2023:9.3.6): which slot each method has in the type, the class's own search among several methods of one name,
+/// The slots of one emitted type of a class's derivation (ISO §2023:9.3.6): which slot each method has in the type, the class's own search among several methods of one name,
 /// and the members that present a method whose body stands under another name: the SUPER entries and targets (§2023:8.4.3.8.4 GR3/GR4) and the selectors. One instance per type.
 /// </summary>
 internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, MethodCallNodes calls, MethodResolutionTable resolution)
@@ -16,7 +16,7 @@ internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, 
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
 
-    /// <summary>The slot of <paramref name="m"/>'s C# method in the type being rendered (D7's total modifier table): virtual by default (§2023:9.3.6 runtime-class dispatch); an
+    /// <summary>The slot of <paramref name="m"/>'s C# method in the type being rendered (a total modifier table): virtual by default (§2023:9.3.6 runtime-class dispatch); an
     /// override (<see cref="DerivationFrame.Overrides"/>) overrides the method a base call there reaches, sealed when it is FINAL and its class is not already sealed; a FINAL root method, or any
     /// fresh slot of a FINAL class, is direct, because a virtual member of a sealed class is CS0549. A FINAL method whose name can stand for several signatures stays
     /// overridable: a subclass's method of another signature overrides nothing (§2023:11.7.3 SR3) and shares the CLR member, which the subclass overrides to select between them.
@@ -37,7 +37,7 @@ internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, 
     public ImmutableArray<EmitStmt> Matched(EmitBuilder b, OoMethodSymbol m, Func<EmitExpr> invocation) =>
         m.TakesInvocation ? [b.Commented(b.Do(Selected(b, [m], invocation())), "§2023:9.3.6 — the method the class of the object binds")] : [];
 
-    /// <summary>The OBJECT'S SEARCH (§2023:9.3.6): which of <paramref name="methods"/>, the class's methods of one name in the order it inspects them, the invocation
+    /// <summary>The object's search (§2023:9.3.6): which of <paramref name="methods"/>, the class's methods of one name in the order it inspects them, the invocation
     /// <paramref name="invocation"/> binds, by its position. No method raises EC-OO-METHOD.</summary>
     private Call Selected(EmitBuilder b, IReadOnlyList<OoMethodSymbol> methods, EmitExpr invocation)
     {

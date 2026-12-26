@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The one conservative "MAY THESE TWO REFERENCES OCCUPY THE SAME STORAGE?" question (ISO §2023:14.6.10, overlapping
+/// The one conservative "may these two references occupy the same storage?" question (ISO §2023:14.6.10, overlapping
 /// operands). A verb whose rules call a result undefined when two operands "occupy the same storage
 /// area" (INSPECT §2023:14.9.22.4 GR13/GR18/GR21, Annex A.2 item 21) still has to do something when they do, and what it
 /// does is a documented implementor choice (docs/conformance "Implementor behavior in Annex A.2 undefined
 /// cases"). The emitter that implements the choice must know whether the choice can matter, so that the statements
 /// that cannot overlap keep their single-snapshot code unchanged.
-/// <para>The answer is always a safe OVER-APPROXIMATION: <see langword="true"/> means "cannot prove disjoint", never
+/// <para>The answer is always a safe over-approximation: <see langword="true"/> means "cannot prove disjoint", never
 /// "does overlap". A caller whose overlap behavior equals its disjoint behavior when the storage is in fact disjoint
 /// (INSPECT's re-read of a counter-updated image is exactly that) therefore loses only speed on a false positive.
 /// It is decided from the declarations alone (no offsets, no subscript values), by the three facts that make two

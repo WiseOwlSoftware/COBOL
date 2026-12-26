@@ -13,22 +13,21 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// tree per alternate key ((the key's bytes, the record's release ordinal under it) → the prime key), each under the key
 /// order its collating sequence selects (<see cref="IndexedKeyOrders"/>), in <see cref="IndexedStore"/>. A record is n +
 /// 1 entries; every statement reads the pages it touches and writes the pages it changes, then page 2, so a READ by key
-/// is a seek, READ NEXT a cursor step and START a seek under the partial key: the per-call sorts and whole-file scans
-/// of the record list this replaced are gone. The statuses and their order (docs/conformance
-/// DOC-A.1-104) are this connector's, and only the medium changed.</para>
-/// <para>the duplicate order is each KEY's RELEASE ordinal (§2023:14.9.30.4 GR26, §2023:14.9.51.4 GR40, §2023:14.9.35.4 GR24):
+/// is a seek, READ NEXT a cursor step and START a seek under the partial key, with no per-call sort or whole-file scan.
+/// The statuses and their order are this connector's (docs/conformance DOC-A.1-104).</para>
+/// <para>The duplicate order is each key's release ordinal (§2023:14.9.30.4 GR26, §2023:14.9.51.4 GR40, §2023:14.9.35.4 GR24):
 /// a WRITE mints one ordinal from the file's release mint and stamps it under every key; a REWRITE
 /// re-stamps only the keys it changed, each moved to the end of its duplicate set by a fresh ordinal; the ordinal is the
 /// trailing part of the alternate tree's entry key, so a tree's order is its duplicate order and nothing is ever
 /// renumbered.</para>
-/// <para>the file POSITION indicator is a KEY VALUE and nothing else. §2023:14.9.41.4 GR17e.1
+/// <para>The file position indicator is a key value and nothing else. §2023:14.9.41.4 GR17e.1
 /// ("The file position indicator is set to the value of the key of reference in the first logical record whose key
 /// satisfies the comparison") and §2023:14.9.30.4 GR21g/GR32 say the same of a READ. The standard never puts a
 /// duplicate POSITION in it, which is why §2023:14.9.30.4 GR21 rules e) and f) have to name "the record that was made
 /// available by that prior READ statement" instead of consulting it. This connector models exactly that: the FPI
 /// (<c>_fpiKey</c>) is the key value, and the prior READ's position within its set of duplicates
 /// (<c>_readOrdinal</c>) is separate state consulted only under rules e)/f). Modelling the FPI as the pair
-/// (key, ordinal) made a START into a duplicate set resume at the wrong end and lose the rest of the set.
+/// (key, ordinal) would make a START into a duplicate set resume at the wrong end and lose the rest of the set.
 /// Positions are held as VALUES, not record references, so they survive an interleaved REWRITE/DELETE of the
 /// current record (§2023:14.9.10.4 GR9) and another run unit's change: every sequential READ is a fresh seek from them.</para>
 /// </summary>
@@ -49,17 +48,17 @@ internal sealed class IndexedConnector : KeyedConnector
     /// declared current-locale sequence (<see cref="LocaleCollation.Current"/>) resolves the run unit's locale at each
     /// use, and a SET LOCALE between two statements on the open file would otherwise reorder the keys it holds.</summary>
     private CobolCollation?[] _openSequences = [];
-    /// <summary>True when ANY key's position varies with the record (<see cref="KeyOf"/>): such a key is located
+    /// <summary>True when any key's position varies with the record (<see cref="KeyOf"/>): such a key is located
     /// in the record as written (its length is what places it) so no key is ever sliced from a record image
     /// padded or truncated to the area width (<see cref="AreaKey"/>, and the WRITE / REWRITE key image).</summary>
     private bool _layoutKeys;
 
-    /// <summary>The attached PER-PHYSICAL-FILE store: every connector over one host path drives one set
+    /// <summary>The attached per-physical-file store: every connector over one host path drives one set
     /// of trees and one release mint. A placeholder until OPEN attaches (and after CLOSE detaches).</summary>
     private IndexedStore _st = new();
 
     /// <summary>The key orders of this connector's trees and each alternate key's SUPPRESS WHEN value as channel bytes:
-    /// chosen at every OPEN (2.2.1.4, 2.2.1.5), once the file's CODE-SET is known.</summary>
+    /// chosen at every OPEN, once the file's CODE-SET is known.</summary>
     private IndexedKeyOrders _orders = null!;
     private byte[]?[] _suppress = [];
 
@@ -70,7 +69,7 @@ internal sealed class IndexedConnector : KeyedConnector
     private const int PrimeKey = TreeChange.PrimeRoot;
 
     private int _refKey = PrimeKey;      // key of reference: PrimeKey, or i = i-th alternate (§2023:14.9.30.4 GR30/GR31)
-    private byte[] _fpiKey = [];         // The file position indicator: a KEY VALUE (§2023:14.9.41.4 GR17e.1; §2023:9.1.11)
+    private byte[] _fpiKey = [];         // The file position indicator: a key value (§2023:14.9.41.4 GR17e.1; §2023:9.1.11)
     private ulong _readOrdinal;          // Not the FPI: the prior READ's record's release ordinal under the key of
                                          // reference, §2023:14.9.30.4 GR21 e)/f)'s "the record that was made available
                                          // by that prior READ statement" and its "logical position within the set
@@ -198,12 +197,12 @@ internal sealed class IndexedConnector : KeyedConnector
     }
 
     /// <inheritdoc/>
-    /// <remarks>The format bounds a KEY by its leaf (2.2.1.4; docs/conformance DOC-A.1-129): a key's channel bytes
-    /// are one per character position (2.2.1.5), and a tree key holds at most <see cref="BTree.MaxKeyBytes"/> bytes (the
+    /// <remarks>The format bounds a key by its leaf (docs/conformance DOC-A.1-129): a key's channel bytes
+    /// are one per character position, and a tree key holds at most <see cref="BTree.MaxKeyBytes"/> bytes (the
     /// prime key's whole, an alternate key's with its 8-byte release ordinal after it) so a declaration with a longer key
-    /// is one the physical format cannot hold, and the OPEN refuses it before any file is touched.</remarks>
-    /// <para>Under commit control the prime key is also a HOLDINGS key after its kind byte (2.2.1.10,
-    /// <see cref="TransactionKeys.MaxIdentityBytes"/>), so one byte less fits.</para>
+    /// is one the physical format cannot hold, and the OPEN refuses it before any file is touched.
+    /// <para>Under commit control the prime key is also a HOLDINGS key after its kind byte
+    /// (<see cref="TransactionKeys.MaxIdentityBytes"/>), so one byte less fits.</para></remarks>
     private protected override bool FormatHolds() =>
         base.FormatHolds()
         && _primeLen <= (CommitControlled ? TransactionKeys.MaxIdentityBytes : BTree.MaxKeyBytes)
@@ -300,7 +299,7 @@ internal sealed class IndexedConnector : KeyedConnector
 
     /// <summary>Every alternate tree entry a record's frame has, the key value under each alternate key (suppression
     /// applied, §2023:12.4.5.6.4 GR6) composed with the record's release ordinal under that key: what a DELETE removes and what
-    /// a ROLLBACK rebuilds from a before-image's ordinal vector (2.2.1.10). Null for a frame this writer cannot have
+    /// a ROLLBACK rebuilds from a before-image's ordinal vector. Null for a frame this writer cannot have
     /// produced (a torn page, '30'). <paramref name="frameSlots"/> is the number of release ordinals the file's frames carry
     /// (<see cref="IndexedStore.FrameSlots"/>).</summary>
     private IReadOnlyList<(int Key, byte[] Entry)>? AlternateEntries(int frameSlots, byte[] frame)
@@ -313,12 +312,12 @@ internal sealed class IndexedConnector : KeyedConnector
         return entries;
     }
 
-    /// <summary>The HOLDINGS key of a unique alternate key's value (2.2.1.10): a key declared WITH DUPLICATES
+    /// <summary>The HOLDINGS key of a unique alternate key's value: a key declared WITH DUPLICATES
     /// needs no holding, so null for one.</summary>
     private byte[]? UniqueValueHolding(int keyIndex, byte[]? value) =>
         value is null || _alts[keyIndex].Dups ? null : TransactionKeys.Value(keyIndex, value);
 
-    /// <summary>The key's channel bytes: the bytes its tree compares (2.2.1.4, 2.2.1.5): one per character position, the
+    /// <summary>The key's channel bytes: the bytes its tree compares: one per character position, the
     /// file's CODE-SET conversion applied, as the frame payload carries them. Null for a value holding a character with no
     /// byte image, which no stored key can carry (a WRITE refused it with '91').</summary>
     private byte[]? KeyBytes(string native) =>
@@ -333,8 +332,8 @@ internal sealed class IndexedConnector : KeyedConnector
     /// composite order adds the ordinal).</summary>
     private IKeyOrder OrderOf(int keyIndex) => keyIndex < 0 ? _orders.Prime : _orders.Alternates[keyIndex];
 
-    /// <summary>The key order a key's collating sequence selects (2.2.1.4): ordinal bytes for the native sequence over
-    /// the native character set, WEIGHTED (decode, then the sequence, §2023:12.4.5.7.4) for a declared sequence or a CODE-SET
+    /// <summary>The key order a key's collating sequence selects: ordinal bytes for the native sequence over
+    /// the native character set, weighted (decode, then the sequence, §2023:12.4.5.7.4) for a declared sequence or a CODE-SET
     /// conversion, whose channel byte order is the coded set's. <paramref name="keyLength"/> is the key's length in
     /// bytes, the record key a START's partial key is a prefix of (§2023:14.9.41.4 GR14); <paramref name="national"/> says
     /// the sequence is a national one, over the key's two-byte positions.</summary>
@@ -460,17 +459,16 @@ internal sealed class IndexedConnector : KeyedConnector
 
     /// <summary>Sequential <c>READ PREVIOUS</c> (COBOL-2002+; compiler-gated), the same walk in reverse
     /// (§2023:14.9.30.4 GR21 d-g apply symmetrically, and GR26 makes a duplicate set's reverse order the reverse of
-    /// its release order, the legacy ignored key-of-reference/arrival on PREVIOUS, brief §2.3 #5; this connector
-    /// orders both directions identically). Immediately after OPEN → at end at 2023; at 2002/2014 the first record
+    /// its release order; this connector orders both directions identically). Immediately after OPEN → at end at 2023; at 2002/2014 the first record
     /// whose key is less than or equal to the OPEN's lowest-ordinal position, which only a key of that lowest value
-    /// is (<see cref="DialectBehavior.IndexedReadPreviousAfterOpenAtEnd"/>, VERSION_CHANGE_REFERENCE row 29).</summary>
+    /// is (<see cref="DialectBehavior.IndexedReadPreviousAfterOpenAtEnd"/>).</summary>
     public string ReadPrevious(out string image) => ReadSequential(out image, previous: true);
 
     /// <summary>ISO §2023:14.9.30.4 GR21's "When the file is an indexed file" selection, rules d)/e)/f) over the key of
     /// reference's tree, one seek from the position held as values: the record to be made available (null is rule d) 3/e)
     /// 3/f) 3's at-end condition), and, with <paramref name="lookAhead"/>, whether the next record in the walk's direction
     /// duplicates its key (GR27's '02').
-    /// <para>Selection only: it commits nothing. Splitting it out of the read is what lets
+    /// <para>Selection only: it commits nothing. Keeping it apart from the read is what lets
     /// <see cref="PeekSequentialRecordId"/> answer GR9's "the record identified for access" BEFORE the file
     /// position indicator and the duplicate-set ordinal move, without a second copy of these rules.</para>
     /// </summary>
@@ -478,7 +476,7 @@ internal sealed class IndexedConnector : KeyedConnector
     {
         found = null;
         duplicateFollows = false;
-        // Which rule governs this walk is decided by the PREVIOUS operation, NOT BY A STORED POSITION.
+        // Which rule governs this walk is decided by the previous operation, not by a stored position.
         // §2023:14.9.30.4 GR21 rule d) applies when the previous operation was an OPEN or a START:
         // the FPI then holds a KEY VALUE and nothing else (§2023:14.9.41.4 GR17e.1), so the comparison is on the
         // key alone and a duplicate set is entered at the end §2023:14.9.30.4 GR26 names for the direction,
@@ -487,17 +485,16 @@ internal sealed class IndexedConnector : KeyedConnector
         // statement" whose "logical position within the set of duplicates" the walk resumes strictly after (or
         // before): a seek on the whole entry, the key and its ordinal.
         // §2023:14.9.30.4 GR21d 3, "If no such record is found or PREVIOUS is specified and the previous
-        // operation on the file was an OPEN statement, the at end condition exists". That SENTENCE IS the 2023
-        // rule, and Annex E.2 item 22 is the informative record that 2023 AMENDED it ("READ PREVIOUS statement
-        // following an OPEN statement. Ensure that an at end condition occurs"). The prior text is held
-        // at 2002 and 2014 (not derived from the annex alone) the
-        // after-OPEN PREVIOUS is the ordinary comparison (§2002:14.8.29.3 GR18c.2 / §2014:14.9.29.3 GR19c.2)
+        // operation on the file was an OPEN statement, the at end condition exists". That sentence is the 2023
+        // rule, and Annex E.2 item 22 is the informative record that 2023 amended it ("READ PREVIOUS statement
+        // following an OPEN statement. Ensure that an at end condition occurs"). At 2002 and 2014 the
+        // after-OPEN PREVIOUS is the ordinary comparison (§2002:14.8.29.3 GR18c.2 / §2014:14.9.29.3 GR19c.2):
         // "the first existing record in the physical file whose record number or key value is less than or equal to
         // the file position indicator", and OPEN set that indicator to "the characters that have the lowest ordinal
         // position in the collating sequence associated with the file" (§2002:14.8.26.3 GR12, §2014:14.9.26.3 GR12). Only a record whose
         // key is that lowest value qualifies, so the usual answer is at end (the standard's own NOTE: "normally get
         // an at end condition for indexed"); 2023 makes it unconditional. The edition is the compiling program's,
-        // baked on the connector at registration; VERSION_CHANGE_REFERENCE row 29.
+        // baked on the connector at registration.
         bool afterOpenPrevious = previous && _positioner == 'O';
         if (afterOpenPrevious && DialectBehaviors.IsActive(DialectBehavior.IndexedReadPreviousAfterOpenAtEnd, Edition))
             return StoreStatus.Ok;
@@ -572,7 +569,7 @@ internal sealed class IndexedConnector : KeyedConnector
 
     /// <summary>ISO §2023:14.9.30.4 GR32's record identification for a random READ, the record whose key of reference equals
     /// <paramref name="value"/>, and among duplicate alternates <i>"the first record in a sequence of duplicates that was
-    /// released to the operating environment"</i>: the FIRST entry of the key's tree whose key part equals the value,
+    /// released to the operating environment"</i>: the first entry of the key's tree whose key part equals the value,
     /// because the smallest ordinal sorts first. §2023:12.4.5.6.4 GR6's SUPPRESS WHEN records have no entry. Selection
     /// only: it establishes no key of reference and moves no position.</summary>
     private StoreStatus FindRandom(int keyIndex, byte[]? value, out Found? found)
@@ -629,9 +626,9 @@ internal sealed class IndexedConnector : KeyedConnector
         if (FindRandom(keyIndex, value, out var selected) != StoreStatus.Ok)   // §2023:14.9.30.4 GR32 + §2023:12.4.5.6.4 GR6: the one copy
             return Unsuccessful(FileStatusCode.PermanentError);            // a torn page: '30' §2023:9.1.13.6 GR1
         if (selected is not { } found) return Unsuccessful(FileStatusCode.RecordNotFound);   // '23' GR32
-        // §1985:IX.1.3.4 GRL2.1, '02' for ANY READ whose key of reference equals the same key in the next record, so a random
+        // §1985:IX.1.3.4 GRL2.1, '02' for any READ whose key of reference equals the same key in the next record, so a random
         // READ of an alternate key's duplicate set answers it at COBOL-85; from 2002 only the sequential READ does
-        // (§2023:14.9.30.4 GR27, DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly, VERSION_CHANGE_REFERENCE row 7.55).
+        // (§2023:14.9.30.4 GR27, DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly).
         // The look-ahead is selection, decided before anything commits, as SelectSequentialRecord's is: a torn page under
         // it is the READ's '30' with the file position untouched, never a quiet '00'.
         bool duplicateFollows = false;
@@ -718,8 +715,8 @@ internal sealed class IndexedConnector : KeyedConnector
     /// GR38/GR42a); a duplicate prime key → '22' (GR36/GR42b); a duplicate no-DUPLICATES alternate → '22'
     /// (GR40/GR42c); a permitted duplicate alternate succeeds with '02' (§2023:9.1.13.2 2c). The released record takes
     /// the next release ordinal under every key at once, so sequential retrieval order is the actual write order
-    /// (GR40). A record whose pages would take the store past the boundary of the physical file → '24' (GR42 d),
-    /// 2.2.1.9); a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the file as the previous statement
+    /// (GR40). A record whose pages would take the store past the boundary of the physical file → '24' (GR42 d));
+    /// a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the file as the previous statement
     /// left it. Open-mode legality per §2023:9.1.13.7 GR8.</summary>
     /// <param name="extents">The record's extent table when a variable-length group record is written
     /// (determination D-FRA (v)): stored with it, and what locates a key the record's
@@ -737,9 +734,9 @@ internal sealed class IndexedConnector : KeyedConnector
         bool sequentialRelease = Access == FileAccessMode.Sequential;
         // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
         if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
-        // AFTER THE OPEN MODE, before the keys (DOC-A.1-104): GR3's '48' is stated before GR14's
-        // '44', which this statement does not test first: a short record written through a connector open INPUT
-        // would answer '44' where its own REWRITE and DELETE answer the open mode.
+        // After the open mode, before the keys (DOC-A.1-104): GR3's '48' is stated before GR14's '44'. Testing the
+        // record first would answer '44' for a short record written through a connector open INPUT, where REWRITE
+        // and DELETE answer the open mode.
         if (RecordRulesFailure(image, length, out string stored) is { } badRecord)
             return Status = badRecord;                                     // '44' §2023:14.9.51.4 GR14, then '91'
         var framed = RecordArea.Framed(stored, image, extents);
@@ -762,7 +759,7 @@ internal sealed class IndexedConnector : KeyedConnector
             if (exists && !_alts[i].Dups) return Status = FileStatusCode.DuplicateKey;   // '22' GR40/GR42c
             if (exists) duplicateAlt = true;
         }
-        // The transactions' HOLDINGS (2.2.1.10): the identity and every unique value this WRITE would insert, after the
+        // The transactions' HOLDINGS: the identity and every unique value this WRITE would insert, after the
         // invalid key conditions (GR42, which ignore locks) and before the record is touched.
         if (MutationGate(() => [TransactionKeys.Record(prime),
                 .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()],
@@ -792,10 +789,10 @@ internal sealed class IndexedConnector : KeyedConnector
     }
 
     /// <summary>REWRITE (§2023:14.9.35): open mode I-O ('49'); sequential access requires the previous op to be a
-    /// successful READ ('43', GR5) AND the prime key to equal the last-read prime ('21', GR22/GR25a);
+    /// successful READ ('43', GR5) and the prime key to equal the last-read prime ('21', GR22/GR25a);
     /// random/dynamic an existing prime ('23', GR23/GR25b); a no-DUPLICATES alternate conflict with another
     /// record → '22' (GR25c); a changed alternate key, and only a changed one, GR24 a), repositions the record
-    /// LAST in that key's duplicate set (GR24 b: it takes a fresh release ordinal under that key alone); a
+    /// last in that key's duplicate set (GR24 b: it takes a fresh release ordinal under that key alone); a
     /// duplicate key value created under a permitted-duplicates alternate → '02' (§2023:9.1.13.2 2 c). A replacing record whose
     /// pages would take the store past the boundary of the physical file → '24' (§2023:9.1.13.5 GR4); a medium that refuses
     /// them → '30'.</summary>
@@ -823,7 +820,7 @@ internal sealed class IndexedConnector : KeyedConnector
         if (frame is null) return Status = FileStatusCode.RecordNotFound;                       // '23' GR23
         prime = storedPrime!;   // the record's identity is the spelling its prime tree holds (IndexedStore.Get)
         if (Decoded(frame) is not { } target) return Status = FileStatusCode.PermanentError;
-        // VALIDATE first, then change. An early '22' leaves the REWRITE unsuccessful, so nothing may have been
+        // Validate first, then change. An early '22' leaves the REWRITE unsuccessful, so nothing may have been
         // repositioned by then; the statement below changes every tree at once or none.
         bool duplicateAlt = false;
         var moves = new List<(int Key, byte[]? Old, byte[]? New)>();
@@ -849,7 +846,7 @@ internal sealed class IndexedConnector : KeyedConnector
             // so it created nothing.
             if (exists && changed) duplicateAlt = true;
         }
-        // 2.2.1.10 : the identity and each unique value this REWRITE inserts are tested against the
+        // The identity and each unique value this REWRITE inserts are tested against the
         // holdings; under commit control each unique value it frees becomes a holding of the transaction.
         if (MutationGate(() => [TransactionKeys.Record(prime),
                 .. moves.Select(m => UniqueValueHolding(m.Key, m.New)).OfType<byte[]>()],
@@ -891,7 +888,7 @@ internal sealed class IndexedConnector : KeyedConnector
         if (frame is null) return Status = FileStatusCode.RecordNotFound;
         prime = storedPrime!;   // the record's identity is the spelling its prime tree holds (IndexedStore.Get)
         if (AlternateEntries(_st.FrameSlots, frame) is not { } entries) return Status = FileStatusCode.PermanentError;
-        // 2.2.1.10: the record's identity is tested against the holdings after GR3's invalid key ('23'), and under commit
+        // The record's identity is tested against the holdings after GR3's invalid key ('23'), and under commit
         // control the DELETE holds the identity (it stays held after the record is gone) and every unique value it frees.
         if (MutationGate(() => [TransactionKeys.Record(prime)], () => Delete(keyedRecordImage, areaExtents), record: () => Identity(prime)) is { } ended)
             return ended;   // '51'
@@ -905,18 +902,18 @@ internal sealed class IndexedConnector : KeyedConnector
 
     /// <summary>START KEY rel-op (GR16/GR17): the comparison takes the leftmost <paramref name="length"/> characters
     /// of each stored key (the GR17 temporary-area partial-key model, a generic/shorter operand or the 2002+ WITH LENGTH
-    /// count), one seek of the key's tree under its order with the partial key as a prefix of each entry's key part
-    /// (2.2.1.4). An out-of-range length → '23' (GR14). Forward search (=, &gt;, &gt;=) takes the FIRST record in (key
-    /// value, release ordinal) order satisfying the comparison; reverse (&lt;, &lt;=) the LAST: the file searched in
+    /// count), one seek of the key's tree under its order with the partial key as a prefix of each entry's key part.
+    /// An out-of-range length → '23' (GR14). Forward search (=, &gt;, &gt;=) takes the FIRST record in (key
+    /// value, release ordinal) order satisfying the comparison; reverse (&lt;, &lt;=) the last: the file searched in
     /// reverse order (GR17 d)). Success establishes <paramref name="keyIndex"/> as the key of reference for subsequent
     /// sequential READs (GR16); failure invalidates the FPI and leaves the key of reference undefined (GR7).</summary>
-    /// <param name="keyedRecordImage">the RECORD AREA, NOT data-name-1's own content.
+    /// <param name="keyedRecordImage">the record area, not data-name-1's own content.
     /// §2023:14.9.41.4 GR17a ("The specified key is set up by moving the relevant parts of the record area into a
     /// temporary data area") names the record area as the SOURCE and GR16's key of reference as the key, so the
     /// first temporary area is <see cref="KeyOf"/> the area under <paramref name="keyIndex"/>, truncated to the
     /// GR17 b) length the caller passes as <paramref name="length"/>. That is the same extraction the
-    /// random READ (§2023:14.9.30.4 GR32) and DELETE (§2023:14.9.10.4 GR3) make from the same image; taking data-name-1's
-    /// own bytes and PADDING them to the count instead made a LENGTH that reaches past the operand search for
+    /// random READ (§2023:14.9.30.4 GR32) and DELETE (§2023:14.9.10.4 GR3) make from the same image. Taking data-name-1's
+    /// own bytes and padding them to the count instead would make a LENGTH that reaches past the operand search for
     /// invented spaces where the record area holds the rest of the key.</param>
     /// <param name="length">The GR17 b) length exactly as arithmetic-expression-1 produced it:
     /// GR14's positive-nonzero-integer-within-the-key predicate is asked of it here, once, and never of a value an
@@ -981,7 +978,7 @@ internal sealed class IndexedConnector : KeyedConnector
     /// physical file and the key of reference is set to the primary key") and GR19, the same for LAST and the
     /// last existing record. An empty or absent-optional file → invalid key '23' (GR18/GR19's own second
     /// sentence).</summary>
-    /// <remarks>the prime KEY is both the ordering and the outcome. GR18/GR19 name the primary
+    /// <remarks>The prime key is both the ordering and the outcome. GR18/GR19 name the primary
     /// key twice over: the record selected is the first/last one under the prime ordering (the prime tree's first or
     /// last entry) and the key of reference the statement leaves behind for every subsequent sequential READ (GR16's
     /// last sentence, §2023:14.9.30.4 GR21b's "otherwise") is the prime key too. Walking the inherited key of reference

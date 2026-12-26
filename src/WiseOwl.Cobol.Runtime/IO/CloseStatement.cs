@@ -14,9 +14,8 @@ internal readonly struct CloseStatement(FileRegistry registry, string name)
     /// each category of physical file are summarized in Table 14, Relationship of categories of physical files
     /// and the format of the CLOSE statement."</i> The cell is looked up in <see cref="Table14"/> from the
     /// written form and the connector's own <see cref="FileConnector.Category"/> (§2023:14.9.6.4 GR2), and its
-    /// symbols are then executed. No written form carries a hand-copied transcription of its own
-    /// Non-unit cell: the (b)/(c) columns are represented and the category placement lives
-    /// in <see cref="FileConnector.Category"/>.
+    /// symbols are then executed. No written form carries its own copy of a cell: all four columns are in the table,
+    /// and the category placement lives in <see cref="FileConnector.Category"/>.
     ///
     /// <para>§2023:14.9.6.4 GR1 is hoisted here, ahead of every symbol: <i>"The file connector referenced by
     /// file-name-1 shall be open. If the file connector is not open, the CLOSE statement is unsuccessful and
@@ -35,9 +34,8 @@ internal readonly struct CloseStatement(FileRegistry registry, string name)
         var cell = Table14.Cell(format, c.Category);
         // Table 14's 'N/A' cells are the non-sequential × phrase combinations §2023:14.9.6.3 SR1 forbids at bind
         // time ("The NO REWIND, REEL, and UNIT phrases may be used only with files that are of sequential
-        // organization"), so reaching one is a compiler defect, never a program error: the old guard's
-        // pattern-match miss silently skipped the status assignment and left the FILE STATUS item stale.
-        //
+        // organization"), so reaching one is a compiler defect, never a program error. Ignoring it would leave the
+        // FILE STATUS item stale.
         if (cell.HasFlag(CloseSymbol.NotApplicable))
             throw new InvalidOperationException(
                 $"CLOSE {format} reached a {c.Category} connector '{name}' — Table 14 marks that cell N/A and "
@@ -50,7 +48,7 @@ internal readonly struct CloseStatement(FileRegistry registry, string name)
                 $"CLOSE {format} on a {c.Category} file needs Table 14 symbols {cell & Table14.UnitStructuredOnly}, "
                 + "which require a reel/unit-structured medium — WiseOwl COBOL supports none (docs/CONFORMANCE.md "
                 + "§7, A.1 item 24); a new medium must implement them here (kb/Work PB235)");
-        bool absent = c.OptionalNotPresent;   // read BEFORE the close (the FPI state survives it)
+        bool absent = c.OptionalNotPresent;   // read before the close (the file position indicator state survives it)
         // e) Close unit, non-unit-media branch: "Execution of this statement is considered successful. The file
         // remains in the open mode, the file position indicator is unchanged, the I-O status indicator for the
         // file connector is set to '07', and no other action takes place." (§2023:14.9.6.4 GR3 symbol e). "No other

@@ -11,18 +11,18 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <b>open-file-description</b> byte-range locks (<c>fcntl</c> <c>F_OFD_SETLK</c> / <c>F_OFD_GETLK</c>, kernel 3.15),
 /// and nothing else. The policy that uses it (which columns a connector publishes and tests) is
 /// <see cref="RunUnitFileLock"/>'s, spoken to this host by <see cref="OfdColumnLockHost"/>; this class is only the
-/// host's words for "hold a shared lock on byte N" and "does anybody ELSE hold one on byte N". A host whose process
+/// host's words for "hold a shared lock on byte N" and "does anybody else hold one on byte N". A host whose process
 /// shape it was not written for (<see cref="Available"/> false: macOS, any other Unix) is served by
 /// <see cref="SidecarColumnLockHost"/> instead.
 /// <para><b>Why these locks and not .NET's.</b> .NET on Unix maps every <see cref="FileShare"/> but
 /// <see cref="FileShare.None"/> onto one advisory <c>flock</c> <c>LOCK_SH</c>, which admits another run unit's
 /// writer under every posture but NO OTHER; <c>FileStream.Lock</c> takes a classic <c>F_SETLK</c> lock, which the
-/// kernel keys on the process and drops when ANY descriptor the process holds on the file closes, and this
+/// kernel keys on the process and drops when any descriptor the process holds on the file closes, and this
 /// runtime opens and closes bookkeeping handles on a connector's file all the time. An open-file-description
 /// lock belongs to the one descriptor that took it: it conflicts with every other descriptor, in this process or
 /// another, and it dies with that descriptor alone. That ownership is also what the test needs, because
 /// <c>F_OFD_GETLK</c> never reports a lock the asking description holds itself, so a connector can publish its
-/// own presence FIRST and then ask whether anybody else is there (<see cref="RunUnitFileLock"/>).</para>
+/// own presence first and then ask whether anybody else is there (<see cref="RunUnitFileLock"/>).</para>
 /// <para><b>Capability is measured, not assumed.</b> Nothing here switches on the platform
 /// beyond the ABI constants below, which are a per-host fact asked in one place (the
 /// <see cref="HostFaultClassifier.IsSharingRefusal"/> pattern). Whether the host actually carries the locks is what the
@@ -58,7 +58,7 @@ internal static class OfdRegionLocks
     /// <see cref="FileShare.None"/> handle would then be refused by, in this very process. <c>O_CLOEXEC</c> keeps a
     /// <c>CALL "SYSTEM"</c> child from inheriting the description and so from outliving the CLOSE as a lock
     /// holder.</para>
-    /// <para>ONLY A REGULAR file is locked. A device node (<c>/dev/null</c>), a FIFO or a terminal is not a
+    /// <para>Only a regular file is locked. A device node (<c>/dev/null</c>), a FIFO or a terminal is not a
     /// file whose bytes a second run unit can damage, and the lock lives on the inode: every run unit that
     /// assigns <c>/dev/null</c> would be arbitrated against every other on the machine. The open is
     /// <c>O_NONBLOCK</c> so that a FIFO answers at once instead of waiting for a writer that is this very program's
@@ -94,7 +94,7 @@ internal static class OfdRegionLocks
         return Classify(handle, wait ? F_OFD_SETLKW : F_OFD_SETLK, ref request);
     }
 
-    /// <summary>Does a description OTHER than <paramref name="handle"/>'s hold the byte at
+    /// <summary>Does a description other than <paramref name="handle"/>'s hold the byte at
     /// <paramref name="offset"/>? The question is asked as an exclusive request (<c>F_OFD_GETLK</c> with
     /// <c>F_WRLCK</c>), which any foreign holder of any kind conflicts with, and nothing is taken.</summary>
     internal static RegionLockResult HeldByAnother(SafeFileHandle handle, long offset)
@@ -121,7 +121,7 @@ internal static class OfdRegionLocks
 
     /// <summary>The one call of <c>fcntl</c> and the one reading of its answer, for every command: Ok, a
     /// conflict (<see cref="RegionLockResult.Held"/>), or a host that cannot carry the lock here
-    /// (<see cref="RegionLockResult.Unavailable"/>), and never a TRANSIENT failure read as either of the last two, because a
+    /// (<see cref="RegionLockResult.Unavailable"/>), and never a transient failure read as either of the last two, because a
     /// caller reads Unavailable as "this host carries no such lock" and the dead-owner probe reads anything but Ok as an owner
     /// it may not roll back (<c>KeyedStore.OwnerOf</c>). <c>EINTR</c> (a signal delivered during the call; the .NET runtime
     /// itself signals threads to suspend them) is asked again for as long as it recurs, the POSIX idiom; <c>ENOLCK</c> (the

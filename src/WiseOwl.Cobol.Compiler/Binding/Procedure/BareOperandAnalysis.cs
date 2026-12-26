@@ -36,7 +36,7 @@ public enum BareOperandForm
 /// <summary>One resolution of a bare operand, carried so a caller that must classify before it binds does not
 /// resolve the symbol twice. Produced by <c>ConditionBinder.AnalyzeBareOperand</c>; turned into a
 /// condition, when the caller's clause says it is one, by <c>ConditionBinder.AsCondition</c>.</summary>
-/// <param name="Form">Which of the four shapes the operand is.</param>
+/// <param name="Form">Which of the <see cref="BareOperandForm"/> shapes the operand is.</param>
 /// <param name="Condition">The bound condition for <see cref="BareOperandForm.ConditionName"/> and
 /// <see cref="BareOperandForm.SwitchStatus"/>, which are conditions outright; null otherwise.</param>
 /// <param name="Boolean">The bound boolean expression for <see cref="BareOperandForm.Boolean"/>, deliberately
@@ -65,7 +65,7 @@ public readonly record struct BareOperandAnalysis(
 
     /// <summary>True when the operand is a condition regardless of the consuming clause: the two
     /// condition-name forms. A boolean operand is deliberately excluded: §2023:14.9.13.3 SR6 makes its classification
-    /// depend on the other side of the pair, and answering "yes" here is what let EVALUATE's object classifier
-    /// recognise a shape its subject classifier did not.</summary>
+    /// depend on the other side of the pair, so answering "yes" here would let EVALUATE's object classifier
+    /// recognize a shape its subject classifier does not.</summary>
     public bool IsConditionName => Form is BareOperandForm.ConditionName or BareOperandForm.SwitchStatus;
 }

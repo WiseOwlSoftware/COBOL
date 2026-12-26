@@ -22,7 +22,7 @@ internal sealed class CommunicationConstructGate(ConformanceWalk walk) : Constru
     }
 
     /// <summary>The communication facility (ISO/IEC 1989:2002 Annex A): accepted at COBOL-85, obsolete at 2002, deleted by 2014, each of its
-    /// constructs gated on RECOGNITION because every rule is the union grammar, so a statement is named even where no communication section declares its cd-name.</summary>
+    /// constructs gated on recognition because every rule is the union grammar, so a statement is named even where no communication section declares its cd-name.</summary>
     private void CheckCommunicationSection(CobolParserCore.CommunicationSectionContext ctx) =>
         Check(Constructs.CommunicationFacilityRemoved2014, "the COMMUNICATION SECTION");
 

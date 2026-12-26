@@ -169,7 +169,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         bool viaCall = definition.IsStatic;
         if (n.IsBaseCall)
         {
-            // a base call (rule B17): `this`, then `call` of the implementation the direct base class has (IlReferences.BaseMethod), never a virtual dispatch (ECMA-335 III.3.19)
+            // a base call: `this`, then `call` of the implementation the direct base class has (IlReferences.BaseMethod), never a virtual dispatch (ECMA-335 III.3.19)
             if (definition.IsStatic || n.Receiver is not Load { Place: ThisPlace { SelfType: ModuleType enclosing } } self)
                 throw new IlModelException($"the base call of {definition.Name} has no receiver this (rule B17)");
             Push(self);
@@ -210,7 +210,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
     private void Arguments(MethodRef method, ImmutableArray<EmitExpr> args) => Arguments(method.Name, method.ParameterTypes, method.Defaults, method.IsParams, args);
 
     /// <summary>The arguments of a construction by <paramref name="ctor"/> (<see cref="New"/>, an <see cref="ObjectInit"/>'s, a constructor's base call), by the one rule a method's
-    /// take: an argument left out (<see cref="OmittedArgument"/>) is its parameter's declared default (rule B20), wherever the construction stands.</summary>
+    /// take: an argument left out (<see cref="OmittedArgument"/>) is its parameter's declared default, wherever the construction stands.</summary>
     private void ConstructorArguments(CtorRef ctor, ImmutableArray<EmitExpr> args) =>
         Arguments("the constructor of " + EmitTypeText.Format(ctor.DeclaringType), ctor.ParameterTypes, ctor.Defaults, ctor.IsParams, args);
 
@@ -233,7 +233,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         _il.Emit(IlOp.Call, _refs.Method(new MethodRef(span, "op_Implicit", [new ArrayType(new GenericParameter(0, GenericOwner.Type))],
             new GenericInstance(span, [new GenericParameter(0, GenericOwner.Type)]), true, 0).On(element)));
 
-    /// <summary>The runtime type object of a type (rule B18): <c>ldtoken T</c>, then <c>System.Type.GetTypeFromHandle</c> (ECMA-335 III.4.17), as C# lowers <c>typeof</c>.</summary>
+    /// <summary>The runtime type object of a type: <c>ldtoken T</c>, then <c>System.Type.GetTypeFromHandle</c> (ECMA-335 III.4.17), as C# lowers <c>typeof</c>.</summary>
     public Unit Visit(TypeOf n)
     {
         _il.Emit(IlOp.Ldtoken, _refs.Type(n.Operand));
@@ -286,7 +286,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         return default;
     }
 
-    /// <summary>A read-only span of its elements (B10): the array of them, converted by <c>ReadOnlySpan&lt;T&gt;.op_Implicit(T[])</c>. The span reads the same elements the C# compiler's
+    /// <summary>A read-only span of its elements: the array of them, converted by <c>ReadOnlySpan&lt;T&gt;.op_Implicit(T[])</c>. The span reads the same elements the C# compiler's
     /// static-data or stack span holds; only where they live differs, which no reader of a <c>ReadOnlySpan&lt;T&gt;</c> observes.</summary>
     public Unit Visit(SpanInit n)
     {
@@ -309,7 +309,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         return default;
     }
 
-    /// <summary>The declared default of the parameter at <paramref name="position"/>, which C# passes for an argument left out (ECMA-335 II.22.9 holds it in metadata; rule B20).</summary>
+    /// <summary>The declared default of the parameter at <paramref name="position"/>, which C# passes for an argument left out (ECMA-335 II.22.9 holds it in metadata).</summary>
     private void PushDefault(OmittedArgument omitted, ImmutableArray<ParameterDefault> defaults, int position, string callee)
     {
         var declared = (defaults.IsDefaultOrEmpty ? null : defaults.FirstOrDefault(d => d.Position == position))
@@ -318,7 +318,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         else PushConstant(omitted.ParameterType, declared.Value);
     }
 
-    /// <summary>An omitted argument is pushed by its call (<see cref="Arguments"/>), which reads the parameter's default; anywhere else it is a defect of the tree (rule B20).</summary>
+    /// <summary>An omitted argument is pushed by its call (<see cref="Arguments"/>), which reads the parameter's default; anywhere else it is a defect of the tree.</summary>
     public Unit Visit(OmittedArgument n) => throw new IlModelException("an omitted argument stands outside a call's argument list (rule B20)");
 
     public Unit Visit(ObjectInit n)
@@ -569,7 +569,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
 
     public Unit Visit(Conditional n)
     {
-        // a var pattern's test always holds (B16), and so does a chain of them: each subject is stored into its designation and the true arm follows, as Roslyn drops the branch
+        // a var pattern's test always holds, and so does a chain of them: each subject is stored into its designation and the true arm follows, as Roslyn drops the branch
         // of a constant condition
         if (Captures(n.Condition) is { } captures)
         {
@@ -687,7 +687,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
     /// <summary>A pattern test, <c>x is pattern d</c>, as C# compiles it (ECMA-334 12.12.12, 11): the subject is evaluated once, into a temporary, and tested by
     /// <see cref="Test"/>; on a match the designation receives it (a <c>Nullable&lt;T&gt;</c>'s, tested by <c>{ }</c>, receives the <c>T</c> it holds, through
     /// <c>GetValueOrDefault</c>) and the test is <c>true</c>, else <c>false</c>. A designation is definitely assigned only where the test is true (CS0165), so assigning it only
-    /// on the match is the same program as Roslyn's assigning it before the test. A var pattern matches always: the subject is stored into its designation (rule B16).</summary>
+    /// on the match is the same program as Roslyn's assigning it before the test. A var pattern matches always: the subject is stored into its designation.</summary>
     public Unit Visit(IsPattern n)
     {
         if (n.Pattern is VarPattern)
@@ -776,7 +776,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
     }
 
     /// <summary>A method as a delegate (ECMA-335 II.14.6, III.4.21): the object it binds (null for a static method), <c>ldftn</c> of the method, and the delegate's constructor.
-    /// An instance method is a non-virtual method of a module type (rule B5), so <c>ldftn</c> names it directly, as C# does for a method group of its own class.</summary>
+    /// An instance method is a non-virtual method of a module type (the tree checker's rule), so <c>ldftn</c> names it directly, as C# does for a method group of its own class.</summary>
     public Unit Visit(MethodGroup n)
     {
         if (n.Method.IsStatic != (n.Receiver is null))

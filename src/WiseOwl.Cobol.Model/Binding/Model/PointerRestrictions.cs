@@ -24,7 +24,7 @@ internal static class PointerRestrictions
     public static string? SignatureRestriction(DataItem pointer) =>
         pointer.PointerRestrictionIdentity ?? NamedRestriction(pointer);
 
-    /// <summary>The to phrase of a restricted program- or function-pointer's USAGE clause, as an identity:
+    /// <summary>The TO phrase of a restricted program- or function-pointer's USAGE clause, as an identity:
     /// <c>TO</c> and the folded externalized name of the prototype it names, the written name for one the unit's
     /// tables do not hold. ISO §2023:9.3.6 match rule 3 e), §2023:14.8.2.3.2 rule 2 and §2023:14.8.3.3 ask "the same ... USAGE clauses",
     /// and §2023:8.5.3.1's equivalence the same of two type declarations' items: the standard lists the clause texts that match

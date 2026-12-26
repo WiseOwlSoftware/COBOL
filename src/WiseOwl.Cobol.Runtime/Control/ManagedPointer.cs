@@ -36,9 +36,9 @@ public abstract class ManagedPointer
     [GeneratedCodeCallable]
     public virtual bool IsNull => false;
 
-    /// <summary>Data-pointer equality (ISO §2023:8.8.4.2.16 / §2023:8.8.4.2 :9772, "equal if they reference the same
-    /// address": structural over (storage cell, byte offset) for window pointers; two NULLs are equal; a
-    /// legacy accessor carrier compares by instance (the CALL-ABI closures carry no address identity).</summary>
+    /// <summary>Data-pointer equality (ISO §2023:8.8.4.2.16 / §2023:8.8.4.2, "equal if they reference the same
+    /// address"): structural over (storage cell, byte offset) for window pointers; two NULLs are equal; an
+    /// accessor carrier compares by instance (the CALL-ABI closures carry no address identity).</summary>
     [GeneratedCodeCallable]
     public static bool SameTarget(ManagedPointer? a, ManagedPointer? b)
     {
@@ -51,7 +51,7 @@ public abstract class ManagedPointer
     }
 
     /// <summary>A window pointer at <paramref name="offset"/> character positions into <paramref name="cell"/>
-    /// (the ADDRESS OF / ALLOCATE value shape, increment 2).</summary>
+    /// (the ADDRESS OF / ALLOCATE value shape).</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer At(StorageCell cell, long offset) => new CellPointer(cell, offset);
 
@@ -62,9 +62,8 @@ public abstract class ManagedPointer
 }
 
 /// <summary>
-/// The typed managed-reference carrier (internally the typed <c>ManagedRef&lt; T&gt; </c>; the public
-/// name <c>ManagedPointer</c> is kept, SSOT §18 #12). Two construction modes: <see cref="OverField"/>, an
-/// accessor over the owner's NATIVE field (WORKING-STORAGE stays unboxed; only the genuine alias carries
+/// The typed managed-reference carrier. Two main construction modes: <see cref="OverField"/>, an
+/// accessor over the owner's native field (WORKING-STORAGE stays unboxed; only the genuine alias carries
 /// indirection), and <see cref="Cell"/>, a standalone storage cell (BY CONTENT copies, literals, ALLOCATE).
 /// </summary>
 /// <typeparam name="T">The carried storage type: <see cref="long"/> for a native fixed-point item,
@@ -107,7 +106,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
 
     /// <summary>A by reference view of the argument's storage whose store can create storage: a fixed
     /// table of the formal opposite a dynamic-capacity table of the argument, where a store through an occurrence past the
-    /// capacity creates it (ISO §2023:8.5.1.9.3; §2023:14.2.3 GR8). <paramref name="store"/> receives the value AND the receiving
+    /// capacity creates it (ISO §2023:8.5.1.9.3; §2023:14.2.3 GR8). <paramref name="store"/> receives the value and the receiving
     /// references the activated element made in the fresh area the value was copied into (<see cref="Watch"/>), or null
     /// when nothing recorded them (the view stored into directly).</summary>
     [GeneratedCodeCallable]
@@ -133,7 +132,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     public override bool IsNull => _omittedArgument;
 
     /// <summary>An omitted/absent CALL argument's typed carrier: IsNull answers true;
-    /// the accessors carry the GR12 checked raise.</summary>
+    /// the accessors raise nothing (the omitted-argument exception condition is raised at the reference, <see cref="OmittedFormal"/>).</summary>
     internal static ManagedPointer<T> OmittedArgument(Func<T> get, Action<T> set) => new(get, set, omittedArgument: true);
 
     /// <summary>An accessor carrier over a native field: reads/writes go straight through to the owner's storage,
@@ -153,8 +152,8 @@ public sealed class ManagedPointer<T> : ManagedPointer
 
     /// <summary>A standalone storage cell seeded with <paramref name="initial"/>, the BY CONTENT copy
     /// (ISO §2023:14.2.3 GR9: "a record allocated by the activating element"). Not the ALLOCATE backing: dynamic
-    /// storage lives in <see cref="StorageCell"/> behind a <see cref="CellPointer"/> window (increment 2:
-    /// closures carry no address identity for §2023:8.8.4.2 structural equality and no byte offset for F10).</summary>
+    /// storage lives in <see cref="StorageCell"/> behind a <see cref="CellPointer"/> window, because
+    /// closures carry no address identity for §2023:8.8.4.2 structural equality and no byte offset for SET Format 10.</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer<T> Cell(T initial)
     {

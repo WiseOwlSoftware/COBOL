@@ -19,7 +19,7 @@ internal static class PhraseBlocks
 {
     /// <summary>Bind the (positive, NOT) branches of <paramref name="family"/>'s pair; either side is null when unwritten.
     /// The blocks are bound in written order, so the diagnostics they draw keep source order. <paramref name="bind"/> is
-    /// the caller's statement-list binder (the collaborator split keeps binding on the verb binder; this class owns only
+    /// the caller's statement-list binder (binding stays with the verb binder; this class owns only
     /// the shared shape).</summary>
     public static (List<BoundStatement>? On, List<BoundStatement>? NotOn) Bind(
         Core.ConditionalPhrasesContext? phrases, ConditionalPhraseFamily family,

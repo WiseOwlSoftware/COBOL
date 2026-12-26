@@ -15,15 +15,15 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
     /// fallback while the statement bound) into the §2023:8.4.3.9.4 GR1-GR3 desugar: classify each temp's store
     /// polarity over the bound statement (BoundStores, the emitter-verified taxonomy), then
     /// GR1 (pure sending) = prepend the get-invoke; GR2 (write-only receiving) = append the set-invoke, get
-    /// NOT invoked; GR3 (read-modify-write) = both around one temp. SR3/SR4 (:7380/:7382, the needed
-    /// accessor must exist, on the instance or factory roster per the reference form) check here, against
-    /// the classified need, both COBOL0843. The taxonomy is TOTAL: a non-nullable answer from an exhaustive
+    /// not invoked; GR3 (read-modify-write) = both around one temp. SR3/SR4 (the needed
+    /// accessor must exist, on the instance or factory roster per the reference form) are checked here, against
+    /// the classified need, both COBOL0843. The classification is total: a non-nullable answer from an exhaustive
     /// visitor, so a new bound statement cannot compile without deciding each Place's polarity, and nothing here
     /// guesses whether a side-effecting accessor runs.
     /// <para>One object per receiving reference. A receiving property's identifier-3 is evaluated once,
     /// into an identified-object temporary, with its Prelude, and both accessors invoke on that temporary, so the GET and
     /// the SET always reach the object identified (§2023:14.6.4; §2023:8.4.3.9.4 GR3), wherever the steps go.</para>
-    /// <para>where the steps go. A reference the statement's binder claimed as one of its receivers
+    /// <para>Where the steps go. A reference the statement's binder claimed as one of its receivers
     /// (<see cref="ProcedureBindState.ClaimInterleavedReceiver"/>) gets a <see cref="ReceiverBracket"/> under a
     /// <see cref="BoundReceiverBrackets"/>, and the statement's emitter places it where the statement's rules identify and
     /// store that receiver (<c>ReceiverBracketEmitter</c>): identified as it is stored, the arithmetic statements
@@ -47,11 +47,11 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
         List<ReceiverBracket> brackets = [];
         foreach (var op in taken)
         {
-            // TOTAL over every bound statement: §2023:8.4.3.9.3 SR5/SR6 admit a property wherever a
+            // Total over every bound statement: §2023:8.4.3.9.3 SR5/SR6 admit a property wherever a
             // data item of its description may send or receive, so every statement that can carry one classifies it.
             var kind = BoundStores.StoreKindOf(core, op.Temp);
             // WriteInPart (§2023:14.9.43.4 GR7; §2023:8.4.3.3.4 GR5): the statement stores a part of the item and keeps the rest, so
-            // the get method supplies the kept portion where the class has one; a class WITH NO GET is not refused,
+            // the get method supplies the kept portion where the class has one; a class with no get method is not refused,
             // for the position is a receiving one (§2023:14.9.43.3 SR10) and SR3 speaks of a sending use only.
             using var atReference = ctx.Edition.At(op.Written);
             bool needGet = op.GetsBefore(kind);
@@ -65,9 +65,9 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
             // One object per receiving reference. Item identification evaluates "all of that
             // identifier's references" once (ISO §2023:14.6.4), and a property used as a receiving item has one temporary
             // (§2023:8.4.3.9.4 GR2/GR3), so its GET and its SET reach the object identifier-3 named when the statement identified
-            // the receiver. Rendering identifier-3 again at the SET reached another object whenever the statement changed a
-            // subscript in between (`UNSTRING Y DELIMITED BY "," INTO I NM OF AR(I)` stored into AR(2); the SET of
-            // `ADD 1 TO I, BAL OF AR(I)` went to AR(2) with AR(1)'s value; a BY REFERENCE argument can replace an
+            // the receiver. Rendering identifier-3 again at the SET would reach another object whenever the statement changes a
+            // subscript in between (`UNSTRING Y DELIMITED BY "," INTO I NM OF AR(I)` would store into AR(2); the SET of
+            // `ADD 1 TO I, BAL OF AR(I)` would go to AR(2) with AR(1)'s value; a BY REFERENCE argument can replace an
             // unsubscripted identifier-3), so identifier-3 is evaluated into a temporary here, with the Prelude, and both
             // accessors invoke on that temporary. Where the steps go is the statement's: around its receiver for a statement
             // that claimed it, else before and after the whole statement.
@@ -81,7 +81,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
             if (needGet && PropertyGet(op, receiver) is { } get) fetch.AddRange(get);
             // D-PROP1 (docs/conformance): with no get method the positions a part-store does not reach
             // are the temporary's INITIAL value at every execution, never what the previous execution left in it (the
-            // temporary is program storage, so a second pass of `STRING ... INTO NM OF D` stored "QBCDEF" for "Q     ").
+            // temporary is program storage: otherwise a second pass of `STRING ... INTO NM OF D` would store "QBCDEF" for "Q     ").
             // It runs before the statement, never inside a bracket: a store to the temporary inside its own bracket
             // would be bracketed again (ReceiverBracketEmitter.Receive), and nothing reads the temporary in between.
             if (kind == StoreKind.WriteInPart && op.Get is null)
@@ -147,7 +147,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
     /// <summary>An INVOKE's item identification, once, at the beginning (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
     /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item
     /// identification is done for identifier-4 at the beginning of the execution of the INVOKE statement"; §2023:14.6.4 GR7): the receiver, every
-    /// identifier argument and the RETURNING identifier are identified through <paramref name="identification"/> in SOURCE order, the one
+    /// identifier argument and the RETURNING identifier are identified through <paramref name="identification"/> in source order, the one
     /// identification point of the statement (<see cref="BoundIdentify"/>, shared with CALL, INSPECT, STRING and UNSTRING), so a method that changes the
     /// subscript of identifier-4 through a BY REFERENCE argument (<c>INVOKE O "M" USING I RETURNING T(I)</c>) still delivers into the occurrence the
     /// statement identified.</summary>

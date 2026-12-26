@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <para>One entry per <see cref="CompilerDirectiveCatalog.PushableRows"/> row. A carried entry names the stage
 /// types that hold the state (each runs a <see cref="DirectiveStateStack"/> and registers a carrier for the row)
 /// and the <see cref="DirectiveResults"/> members the state reaches the binder through; an uncarried entry states,
-/// with its citation, why this compiler holds no state for a PUSH to save. <c>DirectiveStateRegistryDriftTests</c>
+/// with its citation, why this compiler holds no state for a PUSH to save. <c>DirectiveStateStackTests</c>
 /// fails when a pushable row is missing here, when a carrier names a type that does not exist, when a
 /// <see cref="DirectiveResults"/> member is claimed by no entry, and when a carried row has no PUSH/POP
 /// behavioural case, so the next directive to gain state cannot silently escape PUSH/POP.</para>

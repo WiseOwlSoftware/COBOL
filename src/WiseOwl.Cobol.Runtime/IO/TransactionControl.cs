@@ -5,10 +5,10 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The RUN UNIT'S COMMIT AND ROLLBACK (ISO §2023:9.1.18):
+/// The run unit's COMMIT and ROLLBACK (ISO §2023:9.1.18):
 /// the one place the COMMIT and ROLLBACK statements, the activation of an APPLY COMMIT clause and §2023:14.6.13.1.3
-/// item 8's unconditional ROLLBACK meet. The FILES' half is the keyed store engine's, reached through
-/// <see cref="TransactionCoordinator.Commit"/> and <see cref="TransactionCoordinator.Rollback"/>; the data items' half is
+/// item 8's unconditional ROLLBACK meet. The files' half is the transaction coordinator's (keyed and sequential files
+/// alike), reached through <see cref="TransactionCoordinator.Commit"/> and <see cref="TransactionCoordinator.Rollback"/>; the data items' half is
 /// here: every activated APPLY COMMIT clause is a <see cref="Participant"/> whose emitted <c>__CommitItems</c> says where the
 /// clause's data items are (its identifier-1 operands and §2023:12.4.6.3.3 SR9's file status, LINAGE and RECORD items), and
 /// <see cref="SavedDataItems{TClause}"/> keeps their one saved state.
@@ -47,8 +47,8 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
 
     /// <summary>§2023:9.1.18.7's "under the control of a recursive runtime element, or … the MERGE or SORT file statements".
     /// A recursive runtime element (§2023:8.6.6) is a RECURSIVE program, a function or a method, and the run unit's module
-    /// stack holds the frame of each kind while it runs (<see cref="ModuleStack.AnyRecursive"/>: a method
-    /// is no <see cref="ProgramTable"/> node, so asking the table missed it). A file SORT or MERGE controls everything executed while it is "active",
+    /// stack holds the frame of each kind while it runs (<see cref="ModuleStack.AnyRecursive"/>: the stack is asked, not
+    /// <see cref="ProgramTable"/>, because a method is no node of the table). A file SORT or MERGE controls everything executed while it is "active",
     /// not its input and output procedures alone: the USE procedure its implicit transfer of a USING or GIVING file invokes, and what that calls, too.</summary>
     private bool FlowForbidden(out string why)
     {
@@ -125,7 +125,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             }
     }
 
-    /// <summary>The COMMIT STATEMENT (§2023:14.9.7.4). Returns the connector name of the file whose COMMIT the medium
+    /// <summary>The COMMIT statement (§2023:14.9.7.4). Returns the connector name of the file whose COMMIT the medium
     /// refused, with '30' already in its I-O status and in its FILE STATUS item (<see cref="Refused"/>), or null.
     /// A COMMIT §2023:9.1.18.7 forbids raises EC-FLOW-COMMIT (GR2) or, with checking off, does nothing.
     /// GR1: with no active clause the statement is CONTINUE, the registry has no transaction and there is nothing to
@@ -145,7 +145,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         return null;
     }
 
-    /// <summary>The ROLLBACK STATEMENT (§2023:14.9.36.4). The files first (the registry's half, GR3: every change of the run
+    /// <summary>The ROLLBACK statement (§2023:14.9.36.4). The files first (the registry's half, GR3: every change of the run
     /// unit since the last COMMIT reversed, its record locks released), then the data items of every clause that is not
     /// retired (GR3's second sentence; GR4/GR5 exclude the canceled and exited ones), then the retired clauses are
     /// deactivated (GR6). A file it cannot restore is one whose changes the medium will not roll back ('30') or one it cannot open again
@@ -227,7 +227,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         foreach (var p in _participants) _saved.Save(p, p.Items());
     }
 
-    /// <summary>DEACTIVATE the retired clauses (§2023:14.9.7.4 GR3, <i>"The COMMIT statement also deactivates any APPLY COMMIT
+    /// <summary>Deactivate the retired clauses (§2023:14.9.7.4 GR3, <i>"The COMMIT statement also deactivates any APPLY COMMIT
     /// clauses in exited initial programs and canceled runtime elements"</i>, and §2023:14.9.36.4 GR6 for the ROLLBACK) and take
     /// out of commit control every file connector a deactivated clause named that no remaining active clause names
     /// (<see cref="TransactionCoordinator.ReleaseCommitControl"/>): §2023:12.4.6.3.4 GR5 makes a clause active only

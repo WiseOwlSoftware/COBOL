@@ -30,12 +30,11 @@ using Core = CobolParserCore;
 /// <para>A missing marker is named by the PROGRAM that lacks it. The grammar gives a contained program the next marker
 /// whatever it names, so <c>A</c> containing <c>B</c> with <c>END PROGRAM A</c> alone parses as B ended by A's marker and A
 /// without one. <see cref="ScreenPrograms"/> reads the markers again as a sequence, each against the programs still open.</para>
-/// <para>why one walk, pre-bind. The grammar pairs every marker with the innermost open definition, so a wrong
+/// <para>Why one walk, pre-bind. The grammar pairs every marker with the innermost open definition, so a wrong
 /// name, a reversed nesting or a missing marker parses: §2023:10.7.4 GR1 ("An end marker indicates the end of the
-/// specified source unit") then means the program does not say what the parse assumed. The rule lives here alone:
-/// written in five places (END CLASS and END METHOD twice in <c>OoClassTableBuilder.Build</c>, END INTERFACE there and
-/// again for parameterized skeletons in <c>OoExpansion</c>), it would miss the interface's method prototypes and every PROPERTY
-/// method, and nothing would read a PROGRAM or FUNCTION marker's name at all. A pure syntax
+/// specified source unit") then means the program does not say what the parse assumed. The rule lives here alone, for every
+/// kind of definition: programs and functions, classes, interfaces, and methods (the interface's method prototypes and
+/// PROPERTY methods included). A pure syntax
 /// rule over the tree needs nothing the binder produces, so it runs beside <see cref="LevelNumberPass"/>, before
 /// binding: over every definition the source states, parameterized skeletons included (an expansion is renamed
 /// at both ends, so it is never asked again).</para>

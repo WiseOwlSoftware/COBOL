@@ -67,7 +67,7 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
 
     private static bool IsArea(EmitPlace place) => place.Type.Equals(RuntimeRefs.Types.CharacterArea);
 
-    /// <summary>The first parameter of the method being built: a string, <c>__s</c> or <c>__b</c>.</summary>
+    /// <summary>The parameter at position <paramref name="index"/> of the method being built, as a place (for example the first one, a string <c>__s</c> or <c>__b</c>).</summary>
     public ParamPlace Parameter(int index, string name, EmitType type) => b.ParamAt(index, name, type);
 
     /// <summary>The string concatenation of <paramref name="parts"/>: the empty string for none, the part itself for one.</summary>

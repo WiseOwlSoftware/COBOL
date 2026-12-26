@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// One X3.23-1985 RERUN CLAUSE OF the INTEGER-1 records form, as a file connector holds it (§1985:VII.2.12.4 GR2 d:
+/// One X3.23-1985 RERUN clause of the integer-1 records form, as a file connector holds it (§1985:VII.2.12.4 GR2 d:
 /// "the rerun information is written on the device specified by implementor-name-1, which must be specified in the ON
 /// phrase, whenever integer-1 records of file-name-2 have been processed. File-name-2 may be either an input or output file
 /// with any organization or access"). It is the one form of the clause this processor provides

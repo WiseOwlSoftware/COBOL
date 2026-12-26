@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// The boolean-expression / boolean-operator binder (ISO §2023:8.8.2 the operators B-AND/B-OR/B-XOR/B-NOT, §2023:14.9.8
 /// Format-2 boolean COMPUTE, §2023:8.8.4.2.2 the boolean relation, §2023:8.8.4.3 the simple boolean condition). A boolean
-/// expression binds into the <see cref="BoundBoolExpr"/> value channel (a '0'/'1' string world, D-B1), never the numeric
+/// expression binds into the <see cref="BoundBoolExpr"/> value channel (a '0'/'1' string world), never the numeric
 /// or DISPLAY operand channels; operand shapes are validated here (the COBOL1511 constraint band). One of the four parts
 /// <see cref="ConditionBinder"/> composes; a relation it binds goes
 /// through the relation part's one <see cref="RelationConditionBinder.CheckedRelational"/> checkpoint.
@@ -81,7 +81,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
                  : suf.B_SHIFT_RC() is not null ? BoolShiftKind.RightCircular
                  : suf.B_SHIFT_L() is not null ? BoolShiftKind.Left
                  : BoolShiftKind.Right;
-        if (operand is BoundBoolAll { IsAllLiteral: true })   // NOT figurative ZERO: a disjoint §2023:8.8.2 operand
+        if (operand is BoundBoolAll { IsAllLiteral: true })   // not figurative ZERO: a disjoint §2023:8.8.2 operand
             ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.FirstOperandBooleanShiftOperationNot);
         using var second = ctx.Edition.At(suf.arithmeticExpression());
         if (count is not BoundExprError && ArithmeticFormationRules.ShiftCountNotSoleOperand(suf) is null
@@ -91,7 +91,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
         return new BoundBoolShift(AtOwnLength(operand), kind, heldCount);
     }
 
-    /// <summary>Rule 4 (§2023:8.8.2 :9364): both operands of a binary boolean op shall not both be ALL "literal".</summary>
+    /// <summary>Rule 4 (§2023:8.8.2): both operands of a binary boolean op shall not both be ALL "literal".</summary>
     private BoundBoolExpr MakeBoolBinary(BoundBoolExpr left, char op, BoundBoolExpr right)
     {
         using var _ = ctx.Edition.On(right);
@@ -203,7 +203,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
         return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean operand '{WrittenSource.Of(expr)}'");
     }
 
-    /// <summary>True when a <c>comparisonOperand</c> / <c>valueOperand</c> is a BOOLEAN-valued operand, a
+    /// <summary>True when a <c>comparisonOperand</c> / <c>valueOperand</c> is a boolean-valued operand, a
     /// boolean expression (B-op tier) OR a sole category-boolean item / boolean literal, so the relation
     /// binder routes it through the boolean channel. (A bare category-boolean item parses as a valueOperand,
     /// not booleanExpression, so this inspects both.)</summary>
@@ -230,7 +230,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
     {
         // Through the enclosing parentheses: "a boolean expression enclosed in parentheses" is a boolean expression
         // (§2023:8.8.2), `(BW)` is the boolean item BW (ConditionBinder.ConditionOperandExpression).
-        // A BOOLEAN constant-name is the boolean literal it substitutes (§2023:13.10.4 GR1): asked BEFORE
+        // A boolean constant-name is the boolean literal it substitutes (§2023:13.10.4 GR1): asked before
         // the probe, as the operand binder (OperandBinder.FieldOperand) asks its alias before the resolution.
         // The alias question is the one literal-alias resolution: it records at most
         // the §2023:8.3.2.2 use the bind of the same word records again, so asking it here stays diagnostic-free.
@@ -251,10 +251,10 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
         {
             if (host.Literal.LiteralAliasOf(dref) is { } alias) return alias.Constant is { Category: PicCategory.Boolean };
             if (host.Intrinsic.IsKeywordOmittedFunction(dref)) return IsBooleanFunction(dref.cobolWord().Start);   // §2023:8.4.3.2.3 SR2
-            // Probe: a predicate is diagnostic-free
-            // ProbeResult.OperandCategory IS the one category reader for a probed reference: §2023:8.4.3.3.4 GR6 for a ref-modified reference, else DataItem.OperandPic, so a bit group
-            // routes boolean like the bind path does. A bit-group ref-mod is not excluded to the general
-            // channel: that channel compares the PACKED byte image at bit offsets (a silent wrong answer, e.g.
+            // Probe, because a predicate is diagnostic-free.
+            // ProbeResult.OperandCategory is the one category reader for a probed reference: §2023:8.4.3.3.4 GR6 for a ref-modified
+            // reference, else DataItem.OperandPic, so a bit group routes boolean like the bind path does. A bit-group ref-mod is not
+            // sent to the general channel: that channel compares the packed byte image at bit offsets (a silent wrong answer, e.g.
             // `IF G(1:3) = B"110"` would read the three characters of a one-character image), and the slice is a
             // BitImagePlace in boolean positions, so GR6's unique item keeps usage bit / boolean.
             return ctx.Refs.Probe(dref) is { } p && p.OperandCategory is PicCategory.Boolean;
@@ -280,7 +280,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
               && IntrinsicCatalog.TryGet(canonical, out var sig) && sig.Type == IntrinsicType.Boolean;
 
     /// <summary>Bind a simple boolean condition (ISO §2023:8.8.4.3): a bare boolean expression used as a condition,
-    /// true iff its value is boolean 1 (GR1). SR1 (:9810): every referenced boolean item AND literal shall be
+    /// true iff its value is boolean 1 (GR1). SR1: every referenced boolean item and literal shall be
     /// of length 1; a wider operand is COBOL1511. Called from the sole-operand comparison path.</summary>
     internal BoundCondition BindSimpleBooleanCondition(BoundBoolExpr expr)
     {
@@ -298,9 +298,9 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
     internal BoundCondition BindPrimaryBoolean(Core.BooleanExpressionContext[] be, Core.ComparisonOperatorContext? opCtx, AbbrevCarry carry)
     {
         carry.Reset();
-        // The COBOL-2002 boolean-operator introduction gate (BooleanOperators2002) fires on RECOGNITION in the
-        // VersionConformancePass parse-arm (VisitPrimaryCondition, be.Any(HasBoolOp) at the same altitude); Step
-        // 14h.4b. A B-op-free relation operand rides its own channel here regardless.
+        // The COBOL-2002 boolean-operator introduction gate (BooleanOperators2002) fires on recognition in the
+        // version-conformance pass (ExpressionConstructGate.CheckPrimaryCondition, BooleanOperatorGate.Check), not here.
+        // A B-op-free relation operand takes its own channel here regardless.
         if (opCtx is not null && be.Length >= 2)
         {
             var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
@@ -330,7 +330,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
     private BoundOperand BindBoolOrValueOperand(Core.BooleanExpressionContext ctx) =>
         HasBoolOp(ctx) ? new BoundBoolOperand(BindBoolExpr(ctx)) : cond.Relation.ComparisonOperandOf(ActivationArguments.UnwrapBareBool(ctx));
 
-    /// <summary>True when a bound relation operand is of CLASS boolean. §2023:8.8.4.2.1 calls a relation "involving operands of
+    /// <summary>True when a bound relation operand is of class boolean. §2023:8.8.4.2.1 calls a relation "involving operands of
     /// class boolean" a boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.
     /// Asked of the one category reader (<see cref="OperandClass.OperandCategory"/>, total over boolean expressions,
     /// boolean literals, boolean items and their reference-modified views, bit groups (§2023:13.18.29.4 GR1a) and boolean-result
@@ -345,11 +345,11 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
     /// and the introduction gate read too.</summary>
     internal static bool HasBoolOp(Antlr4.Runtime.Tree.IParseTree t) => BooleanOperatorTokens.ContainsOperator(t);
 
-    /// <summary>A BOOLEAN operand enclosed in parentheses, as a relation or EVALUATE operand:
+    /// <summary>A boolean operand enclosed in parentheses, as a relation or EVALUATE operand:
     /// §2023:8.8.2 lists "a boolean expression enclosed in parentheses" as a boolean expression, so <c>(BW)</c> (or a
     /// parenthesized boolean function) IS the boolean operand it encloses, in the boolean relation of §2023:8.8.4.2.2
     /// Format 2. It is not read as the arithmetic expression the grammar's parenthesized primary spells, which
-    /// would draw COBOL0844 "not a numeric operand" for `IF (BW) = BZ`. An enclosed NON-boolean
+    /// would draw COBOL0844 "not a numeric operand" for `IF (BW) = BZ`. An enclosed non-boolean
     /// operand stays an arithmetic expression (§2023:8.8.1.1), and null says so. The one reading both operand binders
     /// ask (RelationConditionBinder.ComparisonOperandOf and EVALUATE's BindValueOperand answer one question).</summary>
     internal BoundOperand? EnclosedBooleanOperand(Core.ValueOperandContext? vo)

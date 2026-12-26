@@ -7,18 +7,18 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
-/// ⭐ The logical-operator introduction gate: one rule, asked by both lanes. The exclusive-or connective
+/// The logical-operator introduction gate: one rule, asked by both lanes. The exclusive-or connective
 /// ('EXCLUSIVE-OR' or 'XOR', ISO §2023:8.8.4.9) is a COBOL-2023 introduction (Annex E.2 item 25), checked through the one
 /// <see cref="ConstructRegistry"/> funnel so the code and the §2023:4.2 severity are the registry's.
 /// <para><b>One node to recognize.</b> Every tier that admits the connective, the condition's leading and succeeding
 /// tiers, the EVALUATE partial-expression spine and the constant-conditional-expression tiers, spells it through the
 /// one <c>xorOperator</c> grammar rule, so the gate asks for that node and never for a tier: a tier-keyed gate is a
-/// hand-kept list of tiers, and the partial-expression XOR was the tier it had forgotten.</para>
+/// hand-kept list of tiers, which can miss one (the EVALUATE partial expression's, say).</para>
 /// <para><b>Both lanes.</b> <c>VersionConformancePass</c> calls it per <c>xorOperator</c> node of the compilation
 /// unit; the conditional-compilation stage calls it per constant-conditional-expression fragment, which the
 /// compilation-unit walk never reaches, a >>IF operand is "a complex condition as specified in 8.8.4.9" (§2023:7.3.8.2
 /// SR1 d)) of the targeted edition, so <c>&gt;&gt;IF A = 1 XOR B = 2</c> below 2023 is the same COBOL0900 its
-/// runtime twin draws. The <see cref="BooleanOperatorGate"/> precedent.</para>
+/// runtime twin draws. <see cref="BooleanOperatorGate"/> has the same shape.</para>
 /// </summary>
 public static class LogicalOperatorGate
 {

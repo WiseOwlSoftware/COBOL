@@ -36,7 +36,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// governed entries: the connector's
     /// store statement (<see cref="FileConnector.BeginStatement"/>: one step to every other run unit), then the
     /// statement's RETRY phrase, handed to the connector for the statement's length (<see cref="FileConnector.StatementRetry"/>:
-    /// the holdings test applies it, 2.2.1.10) and cleared by the disposal; then the lock metadata of the connector
+    /// the test of the transaction holdings applies it) and cleared by the disposal; then the lock metadata of the connector
     /// (§2023:12.4.5.9.4 GR1b.2 for a clause-less one, never an early exit) and the state of the file its last OPEN arbitrated
     /// (§2023:12.4.5.3 GR3 associates at the OPEN).</summary>
     public static GovernedStatement Begin(FileRegistry registry, string name, FileRetryKind retryKind, long retryAmount)
@@ -88,7 +88,7 @@ internal readonly struct GovernedStatement : IDisposable
             // conflict condition out and its skip-scan below is post-read on every organization. Nor does a READ on a
             // connector whose permanent error is in effect (NoLockQuestion).
             string peek = advancingOnLock || NoLockQuestion(setsLock) ? "" : read.PeekRecordId(c);
-            // A sequential file's transaction journal (2.2.2.6) answers for a record it holds; it is null for a keyed file.
+            // A sequential file's transaction journal answers for a record it holds; it is null for a keyed file.
             if (JournalConflict(read.Previous, testsLocks: !advancingOnLock && !ignoringLock) is { } journaled)
                 return NoRecord(journaled, out image);    // GR10: nothing has moved
             if (peek.Length > 0)
@@ -123,7 +123,7 @@ internal readonly struct GovernedStatement : IDisposable
             // locked record has been read, so the file position indicator has advanced, which is exactly what
             // "as if the locked record were read" requires; the same READ statement then runs again.
             if (advancingOnLock && !ignoringLock && HolderOf(recId) != RecordLockHolder.None) continue;
-            // The ceiling is tested at the earliest point the target record is known: BEFORE the read where the
+            // The ceiling is tested at the earliest point the target record is known: before the read where the
             // peek ran (this call is then a no-op), and here on the two paths that take no peek, GR22's
             // skip-scan, whose record is settled only now, and a physical file holding no locks at all, where
             // only the run-unit limit could still deny. Either way it is the same one rule, and GR18's
@@ -158,7 +158,7 @@ internal readonly struct GovernedStatement : IDisposable
     {
         var c = _connector;
         ReleasePriorRecordLocks();   // §2023:14.9.51.4 GR10 / §2023:12.4.5.9.4 GR6
-        // GR11. Under commit control the WRITE's implied lock (2.2.1.10) is the transaction's holding of the
+        // GR11. Under commit control the WRITE's implied lock is the transaction's holding of the
         // record, written into the file by the WRITE itself, never a region byte that dies with the handle.
         bool wantLock = phrase == FileRecordLock.WithLock && LocksEffective && c is not KeyedConnector { CommitControlled: true };
         // A file of FIXED-length records carries a variable-length record in its fixed form (D-FRA (vi)).
@@ -182,8 +182,8 @@ internal readonly struct GovernedStatement : IDisposable
         // §2023:9.1.16 question can have a non-trivial answer; with no lock on the file and none to set, every arm
         // below is a no-op whatever the target is.
         string target = MutationTarget(image, extents);
-        ReleasePriorRecordLocks(target);   // §2023:14.9.35.4 GR12a.2 (released at the beginning
-        // §2023:14.9.35.4 GR11) the one conflict check; GR14 then keeps the record, the record area and the file
+        ReleasePriorRecordLocks(target);   // §2023:14.9.35.4 GR12a.2 (released at the beginning of the statement)
+        // §2023:14.9.35.4 GR11: the one conflict check; GR14 then keeps the record, the record area and the file
         // position indicator untouched, which holds because nothing has been committed yet.
         if (target.Length > 0 && ConflictOnLockedRecord(target, ignoringLock: false) is { } conflict) return conflict;
         var (medium, mediumExtents) = c.Area.FixedForm(image, extents);   // D-FRA (vi), as Write
@@ -210,8 +210,8 @@ internal readonly struct GovernedStatement : IDisposable
     {
         var c = _connector;
         string target = MutationTarget(keyedRecordImage, areaExtents);
-        ReleasePriorRecordLocks(target);   // §2023:14.9.10.4 GR7a.2 (released at the beginning
-        // §2023:14.9.10.4 GR6) the one conflict check; GR6 b)/c) then leave the record present and the record
+        ReleasePriorRecordLocks(target);   // §2023:14.9.10.4 GR7a.2 (released at the beginning of the statement)
+        // §2023:14.9.10.4 GR6: the one conflict check; GR6 b)/c) then leave the record present and the record
         // area unaffected, which holds because nothing has been committed yet.
         if (target.Length > 0 && ConflictOnLockedRecord(target, ignoringLock: false) is { } conflict) return conflict;
         string status;
@@ -219,7 +219,7 @@ internal readonly struct GovernedStatement : IDisposable
         using (new RecordStaging(c, hold, RecordFormat.BySelectWhen, implicitRecord: null))
             status = c.DeleteOperation(keyedRecordImage, areaExtents);
         // GR7a1/GR7b: the deleted record's lock releases at completion, "if record locks are in effect and the file is
-        // not subject to an active APPLY COMMIT clause": under one, the lock stays until COMMIT or ROLLBACK (2.2.1.10).
+        // not subject to an active APPLY COMMIT clause": under one, the lock stays until COMMIT or ROLLBACK.
         if (target.Length > 0 && Succeeded(status) && c is not KeyedConnector { CommitControlled: true })
             _file.Locks.Release(_name, target);
         return status;
@@ -259,8 +259,8 @@ internal readonly struct GovernedStatement : IDisposable
     /// <summary>UNLOCK file [RECORD[S]] (§2023:14.9.47.4 GR1): release every record lock this connector holds and set
     /// status 00; UNLOCK of a file not open is status 42 (§2023:9.1.13.7 GR2). §2023:14.9.47.4 GR3 makes the I-O status
     /// update unconditional, so an unregistered name is a compiler defect and goes through <see cref="FileRegistry.Require"/>
-    /// like every other entry, the old <c>TryGetValue</c>-and-return set no status and raised nothing, a clean
-    /// exit 0 for a statement that did nothing.</summary>
+    /// like every other entry: returning quietly would set no status and raise nothing for a statement that did
+    /// nothing.</summary>
     public static void Unlock(FileRegistry registry, string name)
     {
         var c = registry.Require(name);
@@ -332,7 +332,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// <summary>What a WRITE, REWRITE or DELETE hands its organization beside the record, cleared when the operation ends:
     /// <para>its <paramref name="hold"/> on the record (<see cref="FileConnector.RecordHold"/>), and the ceiling of the lock it sets
     /// (<see cref="FileConnector.CommitGate"/>).
-    /// §2023:12.4.5.9.4 GR7's ceiling ('54' / '53') is the LAST check of such a statement, and the statement still fails BEFORE
+    /// §2023:12.4.5.9.4 GR7's ceiling ('54' / '53') is the last check of such a statement, and the statement still fails before
     /// the file changes (§2023:14.9.51.4 GR15, §2023:14.9.35.4 GR14): the organization asks the gate once its own rules have passed,
     /// immediately before it changes the file. It is not asked ahead of the organization: a record that breaks GR14's size rule
     /// would answer '54' where DOC-A.1-104 (2) gives '44', and a permanent error in effect (§2023:9.1.13.1) is replayed by the
@@ -452,7 +452,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// one (<see cref="LocksEffective"/>). When neither holds, every governed action below is provably a no-op:
     /// the conflict check finds an empty table, the releases release nothing, and the acquisition arms are shut
     /// by <see cref="LocksEffective"/>.
-    /// <para>It exists because governance became unconditional: every connector now consults
+    /// <para>It exists because governance is unconditional: every connector consults
     /// the physical file's lock table, so the overwhelmingly common case (a program whose files nobody shares)
     /// has to cost a <c>Count</c> test and nothing more. In particular it keeps
     /// <c>FileConnector.MutationTargetRecordId</c> and <c>LastReadRecordId</c> off the plain REWRITE / DELETE /
@@ -462,7 +462,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// <summary>Whether this connector sets record locks: §2023:12.4.5.9.4 GR1 a) and b) 1., with no LOCK MODE clause a
     /// SHARING clause/phrase means no record locks are set (and the implementor default here is likewise none);
     /// GR3, a connector open in the sharing-with-no-other mode has exclusive access, so its LOCK MODE has no
-    /// effect. With no clause at all the posture is <see cref="ImplementorDefaultShare"/>, whose
+    /// effect. With no clause at all the posture is <see cref="ConnectorShare.ImplementorDefault"/>, whose
     /// <see cref="FileLockMode.None"/> takes the GR1 a)/b) 1. arm for the same reason.
     /// <para>It governs acquisition only. Conflict checks against locks OTHER connectors hold are never
     /// disabled: §2023:9.1.16 makes a locked record inaccessible to another file connector with no qualification
@@ -532,7 +532,7 @@ internal readonly struct GovernedStatement : IDisposable
     private RecordLockHolder HolderOf(string recId) => _file.Locks.HolderOf(_name, recId, _connector);
 
     /// <summary>The statement is unsuccessful with <paramref name="status"/>, a refusal the lock protocol decided: it is stored on the
-    /// connector, which drops the '43' gate, and returned. Every caller decides BEFORE committing anything, so §2023:14.9.30.4
+    /// connector, which drops the '43' gate, and returned. Every caller decides before committing anything, so §2023:14.9.30.4
     /// GR10 a)/d) hold with no action at all.</summary>
     private string Refuse(string status)
     {
@@ -560,7 +560,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// <summary>The journal half of a SEQUENTIAL READ's lock test:
     /// a record another live transaction on the file rewrote or appended is held in its journal, not in the region, so the
     /// record-lock tables (and the peek they gate) do not see it; a READ that does not ignore locks, through a connector whose
-    /// file lock admits another run unit's writer, meets it with '51' (§2023:9.1.13.8 GR1); §2023:9.1.16's implementor-specified
+    /// file lock admits another run unit's writer, meets it with '51' (§2023:9.1.13.8 GR1; §2023:9.1.16's implementor-specified
     /// circumstance, DOC-A.1-152) and settles a dead owner's transaction first (<see cref="SequentialConnector.ReadHoldingsGate"/>).
     /// A READ that tests no lock (<paramref name="testsLocks"/> false: IGNORING LOCK, §2023:14.9.30.4 GR12; ADVANCING ON LOCK, GR22)
     /// still settles the dead owners, since a rollback owed by §2023:9.1.18.5 is not a lock it may ignore
@@ -574,13 +574,13 @@ internal readonly struct GovernedStatement : IDisposable
     /// yet made available: <i>"Any I-O statement that attempts to obtain a record lock that would exceed either
     /// limit is unsuccessful and receives an I-O status that indicates that condition"</i> ('53'/'54',
     /// §2023:9.1.13.8 items 3/4). Returns the denial status (already stored on the connector) or null.
-    /// <para>It is A PRE-FLIGHT, not a post-read repair, and the same shape
-    /// <see cref="Write"/> and <see cref="Rewrite"/> already use. A '53'/'54' READ is unsuccessful
+    /// <para>It is a pre-flight, not a post-read repair, and the same shape
+    /// <see cref="Write"/> and <see cref="Rewrite"/> use. A '53'/'54' READ is unsuccessful
     /// but it is not the record operation conflict condition GR9 defines (that one is "the record identified
     /// for access is locked by ANOTHER file connector", where these two are this connector's own lock COUNT)
     /// so §2023:14.9.30.4 GR10a does not exempt it and GR18 applies in full: the file position indicator is set to
-    /// indicate that no valid record position has been established. Denying AFTER the physical step left a
-    /// successfully-advanced position behind a failure status, and the next sequential READ silently skipped the
+    /// indicate that no valid record position has been established. Denying after the physical step would leave a
+    /// successfully-advanced position behind a failure status, and the next sequential READ would silently skip the
     /// record the denial had already consumed.</para>
     /// <para>A record this connector already holds is exempt: re-locking it changes no count (a conflict with
     /// another connector was refused before this point), exactly as the REWRITE arm reasons.</para>
@@ -618,7 +618,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// unchanged"</i> holds by construction. <see cref="ConflictOnLockedRecord"/> before it is a test
     /// and this a test-and-set: on a connector with no store statement (a sequential file, <see cref="FileConnector.BeginStatement"/>)
     /// another run unit can take the record between the two, and the host's refusal is the one answer that cannot be stale.
-    /// Granting after the retrieval instead made the same '51' keep the position or lose it, and honor RETRY or not, by
+    /// Granting after the retrieval instead would make the same '51' keep the position or lose it, and honor RETRY or not, by
     /// timing alone. Records what the READ found in <see cref="FileConnector.RecordLockHeldBeforeRead"/> first, so an
     /// unsuccessful retrieval (<see cref="ReleaseUnusedReadLockGrant"/>) or a later '34' (<see cref="GovernedStatement.ReadExceedsRecordMaximum"/>)
     /// puts the lock back as it was. Returns the conflict status, stored on the connector, or null.</summary>
@@ -664,7 +664,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// "at the completion of the successful execution of the READ statement".
     /// <para>GR11 a)'s release is not here: it is tied to execution, so it fires at the top of the statement,
     /// see <see cref="ReleasePriorRecordLocks"/>.</para>
-    /// <para>A refused GRANT IS THE READ'S STATUS, never dropped. A READ that answers success holds the
+    /// <para>A refused grant is the READ's status, never dropped. A READ that answers success holds the
     /// lock it was required to set (§2023:14.9.30.4 GR11c, "the record lock associated with a successfully accessed record is
     /// set"; §2023:9.1.16). Where a peek named the record, <see cref="GrantReadLockBeforeRetrieval"/> already holds it, so this
     /// grant is the idempotent self re-lock. Where none did (§2023:14.9.30.4 GR22's skip-scan, which tests after the
@@ -672,7 +672,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// locked record. Returns that status, stored on the connector, or null when the READ holds what it set.</para></summary>
     private string? ApplyPostReadLockActions(string recId, FileRecordLock phrase, bool setsLock)
     {
-        // What this READ found: so an unsuccessful verdict reached AFTER these actions (ReadExceedsRecordMaximum) restores it.
+        // What this READ found: so an unsuccessful verdict reached after these actions (ReadExceedsRecordMaximum) restores it.
         // (GrantReadLockBeforeRetrieval took it first when a peek named the record, before its own grant.)
         _connector.RecordLockHeldBeforeRead ??= _file.Locks.HeldBy(_name, recId);
         if (setsLock)

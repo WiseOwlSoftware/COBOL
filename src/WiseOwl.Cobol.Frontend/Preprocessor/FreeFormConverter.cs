@@ -8,15 +8,15 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// it, or a copybook. A free-form line is "copied to the resultant compilation group" (§2023:6.5 GR7) once its comment is
 /// removed (§2023:6.5 GR2, §2023:6.5 GR3); the only line that is not copied as a new logical line is the continuation line of a
 /// literal continued with a floating literal continuation indicator (§2023:6.5 GR8), which the
-/// <see cref="LogicalLineBuilder"/> joins to its latest logical line. A discarded or joined line keeps its slot as an
-/// empty line only when discarded; each resultant line's origin is the physical line and column it was read from.
+/// <see cref="LogicalLineBuilder"/> joins to its latest logical line. A discarded line keeps its slot as an empty
+/// line (a joined line does not); each resultant line's origin is the physical line and column it was read from.
 /// <para>A comment-entry is commentary in free form too (docs/conformance D-CE1). A comment-entry is arbitrary
 /// text (an apostrophe in a name, an unclosed quotation mark, a comma with no space after it), so in neither format
 /// does it reach the lexer as program text: inside an IDENTIFICATION DIVISION, a line whose first word is a
 /// comment-entry paragraph's word is written as the paragraph's header (<c>AUTHOR. .</c>, exactly as the fixed-form
 /// converter writes it), and the rest of the line, the entry, is discarded. No edition of the standard has both a
 /// comment-entry and free form (COBOL-2002 introduced free form and removed the comment-entry), so where a free-form
-/// entry ends is the implementor's to say, and CLAUDE.md rule 1 takes GnuCOBOL 3.2's <c>-free</c> reading: the
+/// entry ends is the implementor's to say, and this compiler takes GnuCOBOL 3.2's <c>-free</c> reading: the
 /// paragraph word first on its line, the entry the rest of that line, the next line program text.</para>
 /// </summary>
 internal sealed class FreeFormConverter(ReferenceFormatDiagnostics gates, string file, bool? startsInIdentificationDivision,

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// A DYNAMIC-capacity table (ISO/IEC 1989:2023 §2023:13.18.38 Format 4 / §2023:8.5.1.9; data-model design D9). Out-of-line
+/// A dynamic-capacity table (ISO/IEC 1989:2023 §2023:13.18.38 Format 4 / §2023:8.5.1.9). Out-of-line
 /// growable storage for a COBOL <c>OCCURS DYNAMIC</c> table: a backing array plus a current-capacity counter (=
 /// the table's <b>current capacity</b>, the number of occurrences allocated now, §2023:8.5.1.9.1). The CAPACITY register
 /// is a view over <see cref="Capacity"/>. One seed makes every occurrence, those the table opens with and those a statement
@@ -72,8 +72,7 @@ public sealed class CobolDynTable<T>
     /// <summary>A sending element reference (§2023:8.5.1.9.2): a 1-based occurrence in 1..current-capacity, "the result
     /// of the operation is the same as for a fixed-capacity table whose number of occurrences is the current
     /// capacity of the table", so an occurrence outside it is §2023:8.4.2.3.4 GR2's out-of-range subscript and sets
-    /// EC-BOUND-SUBSCRIPT exactly as <see cref="CobolTable.At{T}"/> does (this arm does not return
-    /// the scratch slot in silence while the fixed-table accessor raises). With checking off the reference continues
+    /// EC-BOUND-SUBSCRIPT exactly as <see cref="CobolTable.At{T}"/> does. With checking off the reference continues
     /// benignly through a fresh scratch slot, the same policy. The subscript is an <see cref="Occurrence"/>,
     /// as <see cref="CobolTable.At{T}"/>'s is: the detail names the value the program holds even when it
     /// left <c>long</c>'s range.</summary>
@@ -118,11 +117,11 @@ public sealed class CobolDynTable<T>
             // its exact text instead (null for every other, so the common growth builds no string).
             string? shown = occurrence.IsSaturated ? occurrence.ToString() : null;
             RaiseImplicitOverflow(occ, "implicit growth", shown);
-            // `occ`, not `(int)occ`: the same narrowing the explicit path carried. A receiving
-            // reference to occurrence 5 000 000 000 wrapped to 705 032 704 and silently grew the table to it
-            // instead of raising GR30's EC-BOUND-TABLE-LIMIT; the `long` widens to GrowTo's Int128 parameter.
+            // `occ`, not `(int)occ`: narrowed, a receiving reference to occurrence 5 000 000 000 would wrap to
+            // 705 032 704 and silently grow the table to it instead of raising GR30's EC-BOUND-TABLE-LIMIT;
+            // the `long` widens to GrowTo's Int128 parameter.
             GrowTo(occ, shown);
-            // GrowTo may now decline (GR30 leaves the capacity unchanged when checking is off), so the
+            // GrowTo may decline (GR30 leaves the capacity unchanged when checking is off), so the
             // occurrence it was asked for can still not exist. Falling through to `_store[occ-1]` here would be
             // an IndexOutOfRangeException: a raw .NET failure on user source, from the one path where a benign
             // scratch slot is exactly what the model already provides for an unreachable occurrence.
@@ -131,7 +130,7 @@ public sealed class CobolDynTable<T>
         return ref _store[(int)(occ - 1)];
     }
 
-    /// <summary>The one §2023:8.5.1.9.6 GR1 RAISE for an implicit CAPACITY change, "The nonfatal EC-BOUND-OVERFLOW
+    /// <summary>The one §2023:8.5.1.9.6 GR1 raise for an implicit capacity change, "The nonfatal EC-BOUND-OVERFLOW
     /// exception condition shall exist when a dynamic-capacity table has an expected capacity and an operation
     /// causes this expected capacity to be exceeded. If the change in capacity was implicit and the expected
     /// capacity had already been exceeded before the operation, no exception shall exist." Every capacity change
@@ -140,12 +139,12 @@ public sealed class CobolDynTable<T>
     /// receiving table by a variable-length group transfer (§2023:14.6.9.2, <see cref="FromCurrentImage(string, int, string, Func{T, string, T})"/>). Both come
     /// here, so neither can raise the explicit SET's EC-BOUND-SET instead or forget the
     /// already-exceeded exemption.
-    /// <para>Called BEFORE the change, like its explicit twin in <see cref="SetCapacity"/>: a declarative that
+    /// <para>Called before the change, like its explicit twin in <see cref="SetCapacity"/>: a declarative that
     /// completes normally, or one that executes RESUME AT NEXT STATEMENT, returns here and the change is made,
     /// §2023:8.5.1.9.6 GR1) names that continuation for exactly this condition ("the operation shall be allowed to
     /// continue, thus exceeding the receiving table's specified expected capacity"), which is why
     /// the raise of <see cref="CheckedCondition.BoundOverflow"/> does not unwind on the NEXT STATEMENT resume.
-    ///A RESUME AT procedure-name still transfers control out of the statement.</para></summary>
+    /// A RESUME AT procedure-name still transfers control out of the statement.</para></summary>
     private void RaiseImplicitOverflow(Int128 newCapacity, string operation, string? shown = null)
     {
         if (_expected is { } exp && newCapacity > exp && _count <= exp)
@@ -157,11 +156,11 @@ public sealed class CobolDynTable<T>
     /// (§2023:8.5.1.9.5). A request the table cannot reach (past <see cref="MaxOccurrences"/>, or past what the
     /// runtime's resources can hold) raises EC-BOUND-TABLE-LIMIT (fatal) with the capacity unchanged
     /// (<see cref="TableLimit"/>). This is the pure grow primitive: EC-BOUND-OVERFLOW on an implicit change
-    /// (§2023:8.5.1.9.6 GR1) is raised by <see cref="RaiseImplicitOverflow"/> BEFORE calling here; EC-BOUND-SET on an
+    /// (§2023:8.5.1.9.6 GR1) is raised by <see cref="RaiseImplicitOverflow"/> before calling here; EC-BOUND-SET on an
     /// explicit SET past the expected capacity (§2023:14.9.39.4 GR30's second arm) is raised by
-    /// <see cref="SetCapacity"/> BEFORE the capacity changes, as this one is.</summary>
+    /// <see cref="SetCapacity"/> before the capacity changes, as this one is.</summary>
     /// <remarks><paramref name="newCount"/> is <see cref="Int128"/>, and that is the point:
-    /// the implementor-maximum test is written once, here, and it has to see the request BEFORE any narrowing.
+    /// the implementor-maximum test is written once, here, and it has to see the request before any narrowing.
     /// The explicit-SET path must not hand this an <c>(int)</c> cast of a <c>long</c>: a capacity request of
     /// 5 000 000 000 would wrap to 705 032 704 (a small VALID capacity, silently allocated) instead of raising.</remarks>
     private void GrowTo(Int128 newCount, string? shown = null)
@@ -177,7 +176,7 @@ public sealed class CobolDynTable<T>
         }
         catch (OutOfMemoryException)
         {
-            // The maximum CAPACITY is also "CURRENT RESOURCE AVAILABILITY". §2023:8.5.1.9.1 SR3:
+            // The maximum capacity is also limited by current resource availability. §2023:8.5.1.9.1 SR3:
             // "The actual limit for the current capacity imposed by the implementor and by current resource
             // availability is referred to as the maximum capacity", and §2023:8.5.1.9.6 GR2 makes the attempt to pass
             // it "based on the resources available at runtime" the fatal EC-BOUND-TABLE-LIMIT, never a .NET
@@ -230,7 +229,7 @@ public sealed class CobolDynTable<T>
                 + "(ISO §2023:14.9.39.4 GR31)");
             return;   // GR31: the SET statement is not executed
         }
-        // The NEW CAPACITY arrives and travels as Int128. GR30 computes it from
+        // The new capacity arrives and travels as Int128. GR30 computes it from
         // arithmetic-expression-4 ("the new capacity is obtained by adding … to the current capacity" for UP BY,
         // subtracting for DOWN BY) so the UP/DOWN twins below form `_count ± n` wider than the carrier: in the
         // `long` it could overflow before this call was even made. The implementor-maximum test that GR30 states
@@ -243,11 +242,11 @@ public sealed class CobolDynTable<T>
         // exception condition is set to exist." "Otherwise" is the request NOT above the implementor maximum
         // (GrowTo raises the first arm for that one). Unlike implicit growth's EC-BOUND-OVERFLOW (§2023:8.5.1.9.6 GR1,
         // first crossing only), nothing here exempts a table already past its expected capacity: every explicit
-        // SET whose NEW capacity exceeds it raises, a TO / UP BY / DOWN BY that leaves it above as much as one
+        // SET whose new capacity exceeds it raises, a TO / UP BY / DOWN BY that leaves it above as much as one
         // that takes it there. The rule does not make the capacity unchanged (contrast its first arm), so the
-        // change is made. ORDER: the same shape as the implicit twin in RefReceiving, and §2023:8.5.1.9.6's model
+        // change is made. Order: the same shape as the implicit twin in RefReceiving, and §2023:8.5.1.9.6's model
         // of an exceeded expected capacity ("the operation shall be allowed to continue"): the condition is
-        // raised FIRST and the change follows. With checking off, a declarative that completes normally
+        // raised first and the change follows. With checking off, a declarative that completes normally
         // (§2023:14.6.13.1.4 GR3) or one that executes RESUME AT NEXT STATEMENT, the change is made; RESUME AT
         // procedure-name abandons it with the rest of the statement. Nonfatal (Table 13): it records the status only while checking is enabled.
         if (n <= MaxOccurrences && _expected is { } exp && n > exp)
@@ -354,7 +353,7 @@ public sealed class CobolDynTable<T>
     /// so a BY REFERENCE formal whose FIXED table reaches past the current capacity sees and creates the
     /// occurrences this table would. Null without the phrase is not an economy: the formal then sees those occurrences
     /// as the MOVE's space fill, and the write-back recognises a store there by any image but spaces, so a store of the
-    /// element's VALUE (a numeric zero) still raises the capacity to its subscript, which a view of the initial state
+    /// element's value (a numeric zero) still raises the capacity to its subscript, which a view of the initial state
     /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination). A table whose elements are variable-length groups maps each to its own carrier.</summary>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
@@ -380,7 +379,7 @@ public sealed class CobolDynTable<T>
     /// <paramref name="store"/> distributes one occurrence's image into a freshly seeded element, so a group
     /// element keeps whatever storage its initializer allocated. <paramref name="blank"/> is the image of a space-filled
     /// element; a national element's is national spaces.</summary>
-    /// <remarks>this IS §2023:14.6.9.2's recreation, NOT A SET. "The operation recreates or overwrites
+    /// <remarks>This is §2023:14.6.9.2's recreation, not a SET. "The operation recreates or overwrites
     /// the receiving table with a copy of the sending table, after freeing, if applicable, all the resources
     /// previously occupied by the receiving table", and then "If the receiving table is a dynamic-capacity table
     /// specifying a minimum capacity that is higher than its current capacity, further elements are created and
@@ -432,7 +431,7 @@ public sealed class CobolDynTable<T>
     /// NOT <see cref="FromCurrentImage(string, int, string, Func{T, string, T})"/> with an empty content: that one recreates the table at capacity zero,
     /// which is §2023:14.6.9.2's rule for a sender that really did carry an empty table. The two cases arrive as the
     /// same zero-length string and are told apart by <c>CobolVarGroup.HasDyn</c>.
-    /// <para>A NUMERIC element holds those spaces because the compiler stores it as its character image, a
+    /// <para>A numeric element holds those spaces because the compiler stores it as its character image, a
     /// <c>CobolDynTable&lt;string&gt;</c> whose <paramref name="store"/> passes the image through;
     /// a native carrier would decode them to zero.</para>
     /// <para><paramref name="blank"/> is a space-filled occurrence in the form <paramref name="store"/> distributes: an

@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// <summary>CONVERT (§2023:15.19.2): argument-1 and the source and destination formats, which select the type of the value.</summary>
 internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
-    /// <summary>CONVERT (§2023:15.19): data-representation conversion (2023). Argument-1 is followed BY POSITION by
+    /// <summary>CONVERT (§2023:15.19): data-representation conversion (2023). Argument-1 is followed by position by
     /// two keyword groups: source-format (ANY | ANUM | HEX | NAT) and destination-format (ANUM | NAT [HEX] |
     /// BYTE), each a bare-word argument (§2023:15.19.2; <see cref="IntrinsicArgumentBinder.KeywordWordOf"/>, ANY/ALPHANUMERIC/NATIONAL are
     /// reserved words, the rest §2023:8.10 context-sensitive words that arrive as bare names and stay legal as
@@ -24,7 +24,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
     internal BoundExpr BindConvert(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         // §2023:15.19.2: ( argument-1 source-format destination-format ), a positional walk, not an order-free
-        // harvest (FMT-15.19.2). Slot 0 is always argument-1 and binds as an operand: NAT /
+        // harvest. Slot 0 is always argument-1 and binds as an operand: NAT /
         // ANUM / HEX / BYTE are §2023:8.10 context-sensitive words, reserved only inside CONVERT's own format
         // ("otherwise it is treated as a user-defined word"), so a data item named one of them is legal as
         // argument-1, a harvest would swallow it as a keyword (1504 "0 operand + 3 format
@@ -83,22 +83,22 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
         // The §2023:15.19.3 rules that read the screened operands and the format keywords.
         void ConvertFormatRules()
         {
-            // SR3: source shall differ from destination (only ANUM→ANUM / NAT→NAT with no HEX collide, §2023:15.19.3).
+            // AR3: source shall differ from destination (only ANUM→ANUM / NAT→NAT with no HEX collide, §2023:15.19.3).
             if ((src == 1 && dst == 1 && !hex) || (src == 3 && dst == 3 && !hex))
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.SourceFormatDestinationFormatSame,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR3"));
-            // SR8: an ANY source requires an ANUM HEX or NAT HEX destination.
+            // AR8: an ANY source requires an ANUM HEX or NAT HEX destination.
             if (src == 0 && !(hex && dst is 1 or 3))
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.SourceFormatAnyRequiresDestinationAnum,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR8"));
-            // SR9: a BYTE destination requires a HEX source.
+            // AR9: a BYTE destination requires a HEX source.
             if (dst == 4 && src != 2)
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.DestinationFormatByteRequiresSourceFormat,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR9"));
-            // SR1: argument-1 shall not be zero length. This arm is the compile-time catch for the one shape
+            // AR1: argument-1 shall not be zero length. This arm is the compile-time catch for the one shape
             // knowable here (an empty literal, ISO 8.5.4's shape 8); the runtime twin at the top of
             // ConversionFunctions.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
-            // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (AR-15.19.3-1).
+            // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION.
             using var argument = ctx.Edition.On(operands[0]);
             if (operands[0] is BoundStringLiteral { IsZeroLength: true })
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.Argument1ZeroLength,

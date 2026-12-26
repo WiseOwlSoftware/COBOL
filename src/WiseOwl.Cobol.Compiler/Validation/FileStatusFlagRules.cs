@@ -30,14 +30,14 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// `WHEN = "04"` (§2023:14.9.13.3 SR5/SR8: the object is "treated as though" preceded by the subject), and a bare
 /// condition-name as either (`EVALUATE TRUE WHEN FS-AVAIL`, `EVALUATE FS-AVAIL WHEN TRUE`).</item>
 /// </list>
-/// A range (<c>WHEN "00" THRU "09"</c>, an 88 with a THRU) is deliberately not a test FOR '04': whether it contains the
+/// A range (<c>WHEN "00" THRU "09"</c>, an 88 with a THRU) is deliberately not a test for '04': whether it contains the
 /// value depends on the collating sequence it is ordered in, and it names no status.
 /// <para>A reference is resolved, never matched by spelling. "A data item specified in a FILE STATUS
 /// clause" is a data item, not a word: the operand is the data item or the level-88 condition-name the binder resolved
 /// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>), and is the
-/// reference exactly when that item IS (reference identity) some visible file's FILE STATUS item, or the
+/// reference exactly when that item is (reference identity) some visible file's FILE STATUS item, or the
 /// condition-name's conditional variable is. A same-named item of another program, or of another group, is not.</para>
-/// <para>The value tested for is the VALUE of the literal the operand stands for, as the relation's own binder read it
+/// <para>The value tested for is the value of the literal the operand stands for, as the relation's own binder read it
 /// (<see cref="ResolvedOperands.LiteralOf"/>): <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>, a constant-name is its
 /// literal, and the integer literal 04 is compared as its digits (§2023:8.8.4.2.5), which <c>4</c> is not.</para>
 /// </summary>
@@ -48,7 +48,7 @@ internal sealed class FileStatusFlagRules(FlagContext flags)
     private bool FileStatusReferencesPossible =>
         flags.Procedure?.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
 
-    /// <summary>Whether <paramref name="item"/> IS the data item some file of the current element or a containing program
+    /// <summary>Whether <paramref name="item"/> is the data item some file of the current element or a containing program
     /// specified in its FILE STATUS clause (the data item itself: reference identity, never its name). A container's
     /// FD need not be GLOBAL for its status item to be referenced from a contained program (the item's own GLOBAL
     /// clause makes it visible), so every file of the chain counts (<see cref="FileNames.FilesOfContainingChain"/>);

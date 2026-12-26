@@ -56,8 +56,8 @@ internal struct ScreenAttributeSetting
 /// One rule decides each attribute and each color: the nearest level of the hierarchy that specifies it, from the entry itself to
 /// the level-1 entry, "the clause that appears at the lowest level of the hierarchy is the one that takes effect" (§2023:13.17.4
 /// GR1). A level specifies an attribute when its entry writes the clause or a SET statement turned the attribute on or off for it;
-/// the SET is the later setting of that level. An entry that writes the clause therefore keeps it when a SET names its group (row
-/// U2). HIGHLIGHT and LOWLIGHT are decided together, by the nearest level that specifies either (§2023:13.17.4 GR2).
+/// the SET is the later setting of that level. An entry that writes the clause therefore keeps it when a SET names its group
+/// (docs/conformance, D-SCREEN-SET-ATTRIBUTE-GROUP). HIGHLIGHT and LOWLIGHT are decided together, by the nearest level that specifies either (§2023:13.17.4 GR2).
 /// </remarks>
 internal static class ScreenAppearance
 {
@@ -83,13 +83,13 @@ internal static class ScreenAppearance
     }
 
     /// <summary>The foreground color number of the entry <paramref name="item"/>, 0 to 7, or -1 when no level of its hierarchy
-    /// writes FOREGROUND-COLOR or the value is out of that range: the color is then the screen's default (row I5,
-    /// §2023:13.18.23).</summary>
+    /// writes FOREGROUND-COLOR or the value is out of that range: the color is then the screen's default
+    /// (§2023:13.18.23).</summary>
     public static int Foreground(ScreenFieldSpec[] layout, int item, Func<int, long> operand) =>
         Color(layout, item, operand, static entry => entry.Foreground);
 
     /// <summary>The background color number of the entry <paramref name="item"/>, 0 to 7, or -1 when no level of its hierarchy
-    /// writes BACKGROUND-COLOR or the value is out of that range (§2023:13.18.4.4 GR4, row I5).</summary>
+    /// writes BACKGROUND-COLOR or the value is out of that range (§2023:13.18.4.4 GR4).</summary>
     public static int Background(ScreenFieldSpec[] layout, int item, Func<int, long> operand) =>
         Color(layout, item, operand, static entry => entry.Background);
 

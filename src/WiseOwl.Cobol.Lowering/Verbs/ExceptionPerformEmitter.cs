@@ -21,13 +21,13 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
     private static readonly PrimitiveType IntT = new(Primitive.Int32);
 
     /// <summary>Emit a Format-3 (exception-checking) PERFORM (ISO §2023:14.9.28 Format 3) via the pc-RANGE interceptor
-    /// (design SSOT §9.3.3). imperative-statement-1 is emitted inline inside a try (under the bind-time GR14
+    /// (handlers run as ranges of the dispatcher's pc cases). imperative-statement-1 is emitted inline inside a try (under the bind-time GR14
     /// overlay); a raise site within it consults the installed <c>PerformFrame</c> (GR17). The frame's matcher does
     /// tier-ordered WHEN selection (§2023:14.9.49.4 GR3c-g) and runs the matching imp-2 (+ WHEN COMMON imp-4) as bounded
     /// pc-ranges via <c>__RunF3</c>/<c>__RunUse</c>. FINALLY (imp-5) is the inline trailing block, reached on every
-    /// NON-fatal exit path (normal fall-off / imp-1 EXIT-PERFORM goto / a handler EXIT-PERFORM caught here); a fatal,
-    /// unresumed EC throws past it (the chosen standard-defect default, §9.6 Q5). The frame pops in the finally
-    /// BEFORE FINALLY so imp-5 behaves as if in a Format-2 PERFORM (GR21).</summary>
+    /// non-fatal exit path (normal fall-off / imp-1 EXIT-PERFORM goto / a handler EXIT-PERFORM caught here); a fatal,
+    /// unresumed EC throws past it (the choice made for a defect in the standard, docs/conformance D-PERFORM-FINALLY-FATAL). The frame pops in the finally
+    /// before FINALLY so imp-5 behaves as if in a Format-2 PERFORM (GR21).</summary>
     public ImmutableArray<EmitStmt> EmitExceptionPerform(BoundExceptionPerform p)
     {
         var tree = ctx.RequiredTree("ExceptionPerformEmitter: an exception-checking PERFORM");
@@ -49,7 +49,7 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             return imp1;
         }
         // The catches of the statements that leave a WHEN, WHEN OTHER or WHEN COMMON phrase (one for each kind the phrases contain)
-        // sit in a NESTED try so they are inside the finally that pops the frame; without one, imp-1 goes directly under the outer try.
+        // sit in a nested try so they are inside the finally that pops the frame; without one, imp-1 goes directly under the outer try.
         ImmutableArray<EmitStmt> protectedBody = Imp1();
         if (p.HandlerExits.Count > 0)
             protectedBody = [b.Try(b.Block(protectedBody), [.. p.HandlerExits.Select(Landing)])];
@@ -135,10 +135,10 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             }
             body.Add(b.If(arm.Test(), b.Block(b.Return(RunF3(arm.Imp2Pc)))));
         }
-        // WHEN OTHER (imp-3) rides the SAME __RunF3 return path as a named WHEN. GR18 prints two sentences naming
+        // WHEN OTHER (imp-3) rides the same __RunF3 return path as a named WHEN. GR18 prints two sentences naming
         // different destinations after imp-3; GR20 ("the processing in General rules 17, 18, and 19") settles it - a
         // nonfatal condition resumes in place, a fatal one terminates - so there is one destination rule, not one per
-        // arm (docs/conformance/3, "where control goes after WHEN OTHER's imperative-statement-3").
+        // arm (docs/conformance D-PERFORM-WHEN-OTHER).
         body.Add(p.OtherPc is int opc
             ? b.Return(RunF3(opc))
             : b.Return(b.Constant(IntT, DispatchResult.NoHandler)));   // no WHEN/OTHER selects → fall to __EcDispatch (USE), GR17 tail

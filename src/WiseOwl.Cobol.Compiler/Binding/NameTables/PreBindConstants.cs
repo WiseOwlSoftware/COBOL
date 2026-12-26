@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// element declares): its own DATA DIVISION, and for a method definition the containing factory or object definition's
 /// too, §2023:11.7.4 GR5, "If a given user-defined word is defined in the data division of this method definition and in
 /// the data division of the containing object definition, the use of that word in this method refers to the
-/// declaration in this method", so the method's own entry is read first. No containing PROGRAM is read: no pre-bind
+/// declaration in this method", so the method's own entry is read first. No containing program is read: no pre-bind
 /// position stands in a contained program, §2023:11.10.3 SR2 ("Literal-1 shall not be specified in a program that is
 /// contained within another program"), §2023:12.3.3 SR1 ("The configuration section shall not be specified in a program that
 /// is contained within another program"), and a CLASS-ID, INTERFACE-ID or class REPOSITORY has no DATA DIVISION of its

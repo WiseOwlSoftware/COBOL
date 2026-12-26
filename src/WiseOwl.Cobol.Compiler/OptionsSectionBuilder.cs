@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler;
 /// <see cref="CompilerDriver.Options"/>, each with the command line's spelling of the option and of its value, and whether the
 /// value is the option's default; the listing request expands into one row per property of <see cref="ListingRequest"/>; then the back end,
 /// the compiler, the runtime, .NET and the operating system. It lives in the composition root because it alone may name the
-/// compilation's options type (the builder is a layer below it, the allowed edges of DESIGN-architecture-review §8.1), and the driver
+/// compilation's options type (the listing builder is a layer below the composition root and does not reference it), and the driver
 /// hands the rows to the listing as plain values.
 /// <para>The Unit assembly's <c>OptionsSectionDriftTests</c> holds the table to the types: each public property of
 /// <see cref="CompilerDriver.Options"/> and of <see cref="ListingRequest"/> is named by exactly one row, and setting that property
@@ -120,7 +120,7 @@ internal static class OptionsSectionBuilder
 
     private static string OnOff(bool on) => on ? "on" : "off";
 
-    /// <summary>A list of paths, in order, joined by the platform's path-list separator (as path joins them).</summary>
+    /// <summary>A list of paths, in order, joined by the platform's path-list separator (the one the PATH variable uses).</summary>
     private static string List(IReadOnlyList<string>? items) =>
         items is { Count: > 0 } ? string.Join(Path.PathSeparator, items) : "none";
 }

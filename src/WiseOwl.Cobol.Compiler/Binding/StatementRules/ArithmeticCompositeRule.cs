@@ -24,8 +24,8 @@ internal enum CompositeMembers
 /// <summary>The size rule of the composite of operands (§2023:14.7.7) of ADD, SUBTRACT, MULTIPLY and DIVIDE.</summary>
 internal sealed class ArithmeticCompositeRule(DataBinder data)
 {
-    /// <summary>The per-edition COMPOSITE-OF-OPERANDS check (ISO §2023:14.7.7 SR2, NATIVE arithmetic, the four
-    /// arithmetic statements ONLY, COMPUTE expressions are explicitly exempt, §2023:8.8.1.2 GR7): the hypothetical item
+    /// <summary>The per-edition composite-of-operands check (ISO §2023:14.7.7 SR2, native arithmetic, the four
+    /// arithmetic statements only, COMPUTE expressions are explicitly exempt, §2023:8.8.1.2 GR7): the hypothetical item
     /// superimposing the statement's fixed-point operands aligned on their decimal points shall not exceed the
     /// edition's digit cap (18 at COBOL-85, §1985:VI.6.4.4 SR2; 31 from 2002). Float/binary-native operands are excluded
     /// (rule 2b, the composite is then over the remaining operands).</summary>
@@ -41,13 +41,13 @@ internal sealed class ArithmeticCompositeRule(DataBinder data)
             maxFrac = Math.Max(maxFrac, Math.Max(0, scale));
         }
         // ISO §2023:14.7.7 rule 2b: a data item of usage binary-char/-short/-long/-double is excluded from the composite
-        // (the composite is then over the OTHER operands, still capped at 31), like a floating-point operand. Those
-        // four picture-less usages carry Category Numeric + IsFloat false, so without this guard they were wrongly
-        // superimposed (BINARY-DOUBLE contributes up to 20 integer digits) and pushed a conforming program past 31
-        // (COBOL0805). COMP-5 is not in rule 2b's list and stays counted; float usages are already IsFloat. (CA6.)
-        // Category NUMERIC-EDITED is IN the composite: a MULTIPLY/DIVIDE GIVING resultant is a
-        // composite member (§2023:14.9.26.3 SR4 counts ALL operands; §2023:14.9.12.3 SR4 excludes only REMAINDER) and
-        // §2023:14.9.26.3/§2023:14.9.12.3 SR2 admit it as numeric-edited, requiring Category Numeric silently dropped it.
+        // (the composite is then over the other operands, still capped at 31), like a floating-point operand. Those
+        // four picture-less usages carry Category Numeric + IsFloat false, so without this guard they would be
+        // superimposed (BINARY-DOUBLE contributes up to 20 integer digits) and could push a conforming program past 31
+        // (COBOL0805). COMP-5 is not in rule 2b's list and stays counted; float usages are already IsFloat.
+        // Category numeric-edited is in the composite: a MULTIPLY/DIVIDE GIVING resultant is a
+        // composite member (§2023:14.9.26.3 SR4 counts all operands; §2023:14.9.12.3 SR4 excludes only REMAINDER) and
+        // §2023:14.9.26.3/§2023:14.9.12.3 SR2 admit it as numeric-edited, so requiring Category Numeric would drop it.
         // A floating-point-FORM edited mask (IsFloatEdited) is excluded as a documented reading, not rule 2b's
         // text (its list names usages and float literals, never an edited form): the composite is a
         // superimposition "aligned on their decimal points" (§2023:14.7.7 SR2's own definition) and an E-form mask
@@ -68,7 +68,7 @@ internal sealed class ArithmeticCompositeRule(DataBinder data)
                     break;
                 case BoundNumRef { Place.Item.Pic: { } p } when LeftOutByUsage(p): leftOut = true; break;
                 // §2023:14.7.7 rule 2a/2b: a floating-point literal is excluded from the composite, counting the
-                // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>`. The exclusion is
+                // E-form's characters here would reject legal `ADD 1.5E+3 TO <PIC 9(28)>`. The exclusion is
                 // COBOL-2014's (§2014:14.7.6 rule 2, a floating-point literal among the operands rule 2b leaves out; the
                 // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 SR2 excludes only intrinsic
                 // functions and the binary and floating-point usages, so at COBOL-2002 a floating-point literal counts.
@@ -101,9 +101,9 @@ internal sealed class ArithmeticCompositeRule(DataBinder data)
             }
 
         // The cap is the edition's digit capacity: 31 from COBOL-2002 (§2023:14.7.7 SR2a) and 18 at COBOL-85
-        // (§1985:VI.6.4.4 SR2: "must not contain more than 18 decimal digits"). The earlier "31 at every edition"
-        // rested on CCVS-85 NC101A (MULTIPLY 9(3)V9(3) BY 9(18)), but at 85 that composite is its one receiver, 18
-        // digits (§1985:VI.6.20.3 SR3), so the program conforms to the 18-digit cap.
+        // (§1985:VI.6.4.4 SR2: "must not contain more than 18 decimal digits"). CCVS-85 NC101A
+        // (MULTIPLY 9(3)V9(3) BY 9(18)) conforms: at 85 that composite is its one receiver, 18
+        // digits (§1985:VI.6.20.3 SR3).
         int composite = maxInt + maxFrac;
         int cap = data.Edition.MaxDigits;
         if (composite <= cap) return true;

@@ -15,9 +15,9 @@ internal static class CharacterArgumentAdapter
     /// is the caller's argument length, so the callee sees the caller's FULL string (a zero-length argument
     /// yields the zero-length item, GR1a) and every write re-fits to the argument's CURRENT length (GR1b, the
     /// item behaves as n repetitions of its picture symbol, n fixed by the activation).</para>
-    /// <para><paramref name="groupAtoms"/> is stated for a GROUP formal only, its §2023:8.5.1.12 atoms, or the
+    /// <para><paramref name="groupAtoms"/> is stated for a group formal only, its §2023:8.5.1.12 atoms, or the
     /// empty array for a group with no table (whose one §2023:8.5.1.12 fact is its length, <see cref="GroupCompatibility.FixedRun"/>).
-    /// It admits a VARIABLE-LENGTH GROUP argument: §2023:14.8.2.2 "If either the formal parameter or
+    /// It admits a variable-length group argument: §2023:14.8.2.2 "If either the formal parameter or
     /// the argument is a variable length group, the formal parameter and the argument shall be compatible, as
     /// described in 8.5.1.12", and §2023:8.5.1.12.1 admits the pair "only one of the operands may be a variable-length
     /// group". The argument arrives on the §2023:8.5.1.12 carrier with its atoms (<see cref="CobolArg.Atoms"/>); the
@@ -97,15 +97,15 @@ internal static class CharacterArgumentAdapter
         }
     }
 
-    /// <summary>Adapt argument <paramref name="i"/> to a BY VALUE formal whose callee-side storage is a CHARACTER
+    /// <summary>Adapt argument <paramref name="i"/> to a BY VALUE formal whose callee-side storage is a character
     /// image of <paramref name="width"/> positions (a redefined numeric formal, still class numeric, §2023:14.2.2
     /// SR2-legal, but image-carried): the same §2023:14.2.3 GR10 detached copy as <see cref="NumericArgumentAdapter.NumValue"/>, in image
     /// form. Writes reach only the cell (contrast <see cref="Text"/>, the GR8 splice-through view).
     /// <para>The record is of the formal's description. GR10's record is "allocated by the
     /// activating runtime element" and filled by "a COMPUTE statement without the ROUNDED phrase" whose receiving
     /// operand is that record, so its image is the landed value in the formal's own representation
-    /// (<paramref name="formal"/>), never the argument's digit run under a hard-coded unsigned profile, which
-    /// is what dropped the sign of <c>-12.34</c>. <paramref name="formal"/> is null only for a formal with no
+    /// (<paramref name="formal"/>), never the argument's digit run under an unsigned profile, which
+    /// would lose the sign of <c>-12.34</c>. <paramref name="formal"/> is null only for a formal with no
     /// numeric description, which takes the argument's own image.</para></summary>
     internal static ManagedPointer<string> TextValue(CobolArg[] args, int i, int width, NumProfile? formal, int formalScale,
         GroupAtom[]? groupAtoms, Func<string> unbound)
@@ -134,11 +134,8 @@ internal static class CharacterArgumentAdapter
     }
 
     /// <summary>Adapt argument <paramref name="i"/> to a DYNAMIC LENGTH formal (ISO §2023:13.18.19).
-    /// The third length regime beside the fixed window and ANY LENGTH's activation-fixed one, and it had no arm
-    /// at all: a dynamic-length formal took <see cref="Text"/> at its PICTURE length, which §2023:13.18.19.3 SR1
-    /// pins at exactly one symbol, so every such crossing delivered one character (measured: a 7-character
-    /// argument arrived as <c>LEN=1</c>, and the callee's store spliced one character back into the caller's
-    /// seven).
+    /// It is the third length regime beside the fixed window and ANY LENGTH's activation-fixed one. It cannot take
+    /// <see cref="Text"/> at its PICTURE length, which §2023:13.18.19.3 SR1 pins at exactly one symbol.
     /// <para>The view is the caller's FULL string, and a store carries §2023:8.5.1.10.4's dynamic-length semantics
     /// through the one store helper: the new content replaces the old, the new length is the sending length,
     /// never padded, minimum zero (§2023:13.18.19.4 GR1), truncated on the right at <paramref name="limit"/>
@@ -158,7 +155,7 @@ internal static class CharacterArgumentAdapter
             // A numeric carrier reaching a dynamic-length formal is not a crossing to invent: §2023:14.8.2.3.2
             // rule 2 requires the same DYNAMIC LENGTH and PICTURE clauses BY REFERENCE, and §2023:14.8.2.3.3's MOVE
             // rules give a numeric sender an alphanumeric receiver only through its digit image, which is a
-            // FIXED width and so contradicts the receiver's varying one. It takes the loud omitted carrier.
+            // fixed width and so contradicts the receiver's varying one. It fails the activation (ArgumentAdoption.Unreadable).
             _ => ArgumentAdoption.Unreadable<string>(args, i, "a dynamic-length formal"),
         };
     }

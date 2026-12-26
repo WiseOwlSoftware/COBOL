@@ -29,7 +29,7 @@ internal sealed class DirectiveEvaluator
     {
         _diag = diag;
         _screen = screen;
-        // The one shared compile-time expression evaluator (ledger C2). Name resolution reads the CURRENT
+        // The one shared compile-time expression evaluator. Name resolution reads the current
         // table (a directive may reference a variable an earlier directive, or a copybook, set); the
         // frontend routes every formation diagnostic to COBOL1619; a directive operand is dot-decimal (§2023:5.3).
         var vocabulary = new CtOperandVocabulary("previously defined numeric compilation variables", "ISO " + edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + "");
@@ -56,7 +56,7 @@ internal sealed class DirectiveEvaluator
         if (_screen.ParseOperandFragment(text, where, compiled) is not { } frag || !(compiled || _diag.JudgesOmittedText)) return null;
         var operand = frag.compileTimeOperand();
         // A refusal of the DEFINE format still evaluates the operand, so every violation of it is reported, not the first
-        // (as the operator gates above report and continue); the directive then defines nothing.
+        // (as the operator gates report and continue); the directive then defines nothing.
         var value = EvaluateOperand(operand, where, compiled);
         return !defineValue || _screen.GateDefineBooleanExpression(operand, value) ? value : null;
     }
@@ -65,7 +65,7 @@ internal sealed class DirectiveEvaluator
     /// null (reported by the shared evaluator).</summary>
     public CtValue? EvaluateOperand(CobolParserCore.CompileTimeOperandContext operand, string where, bool compiled)
     {
-        if (compiled) _screen.FlagArithmetic(operand);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b): evaluated context
+        if (compiled) _screen.FlagArithmetic(operand);   // FLAG-14 b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b): evaluated context
         return EvaluatorFor(compiled).EvaluateOperand(operand, where);
     }
 
@@ -75,7 +75,7 @@ internal sealed class DirectiveEvaluator
     {
         if (_screen.ParseCceFragment(text, where, compiled) is not { } frag || !(compiled || _diag.JudgesOmittedText)) return false;
         var cce = frag.constantConditionalExpression();
-        if (compiled) _screen.FlagArithmetic(cce);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b): evaluated context
+        if (compiled) _screen.FlagArithmetic(cce);   // FLAG-14 b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b): evaluated context
         return EvaluatorFor(compiled).EvaluateCce(cce, where) ?? false;
     }
 }

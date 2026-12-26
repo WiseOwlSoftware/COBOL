@@ -15,7 +15,7 @@ public static partial class CldrTailoringBuilder
     private sealed class Slot
     {
         public required Line Line { get; init; }
-        /// <summary>The root-scale weight this slot IS (a root slot) or is anchored after (an inserted slot).</summary>
+        /// <summary>The root-scale weight this slot is (a root slot) or is anchored after (an inserted slot).</summary>
         public required int Root { get; init; }
         public bool IsInserted { get; init; }
         /// <summary>True when the value just below this slot must stay free of any other slot: this is the primary slot
@@ -57,7 +57,7 @@ public static partial class CldrTailoringBuilder
             return s;
         }
 
-        /// <summary>A NEW slot immediately after <paramref name="anchor"/>.</summary>
+        /// <summary>A new slot immediately after <paramref name="anchor"/>.</summary>
         public Slot InsertAfter(Slot anchor)
         {
             var slot = new Slot { Line = this, Root = anchor.Root, IsInserted = true };

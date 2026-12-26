@@ -16,20 +16,11 @@ using Core = CobolParserCore;
 /// gives some node on the way down more than one child and stops the descent, which is exactly what all three
 /// rules mean by "single".</para>
 ///
-/// <para>It replaced six copies of itself, and the last two were in different assemblies, which is why the
-/// first collapse (four copies inside <c>ConditionBinder</c>) could not finish the job: a compiler-side
-/// helper is unreachable from <c>CompileTimeExpressionEvaluator</c>, which lives one layer down in
-/// <c>WiseOwl.Cobol.Frontend</c>. The descent operates on parse trees and on nothing else, so the frontend is where
-/// it belongs and both layers can read it. The fifth copy was <c>IntrinsicBinder.SoleDataReference</c>, an
-/// independently-written tier-by-tier list-pattern version that agreed with the others by coincidence rather
-/// than by construction; the sixth was this file's former twin inside the compile-time evaluator.</para>
-/// <para>and every caller reads it here, under its own name. A seventh copy survived in
-/// <c>SearchAllFormat2Rules</c> (the same tier-by-tier list walk, deciding SEARCH ALL Format 2's data-name positions),
-/// and four forwarders (<c>ConditionBinder.SoleDataRef</c> / <c>SoleDataReference</c> / <c>SolePrimary</c>,
-/// <c>IntrinsicBinder.SoleDataReference</c>, the evaluator's <c>SoleDataRef</c>) gave one question five names. The sole
-/// function-call, OO-identifier, predefined-object and literal-or-ZERO reductions moved here from the condition binder
-/// with them: they are this descent with a different accessor on the last line, and a parse-tree reduction has no
-/// binder state to need.</para></summary>
+/// <para>The descent operates on parse trees and on nothing else, so it lives in the frontend, where both the
+/// compiler and <c>CompileTimeExpressionEvaluator</c> (one layer down, in <c>WiseOwl.Cobol.Frontend</c>) can reach
+/// it, and every caller asks it here rather than walking the tiers itself. The sole function-call, OO-identifier,
+/// predefined-object and literal-or-ZERO reductions are this same descent with a different accessor on the last
+/// line: a parse-tree reduction needs no binder state.</para></summary>
 public static class SoleOperand
 {
     /// <summary>The sole unparenthesized <c>primaryExpression</c> of <paramref name="expr"/>, or
@@ -125,7 +116,7 @@ public static class SoleOperand
 
     /// <summary>The raw text of an arithmetic expression that consists of a sole numeric literal (sign included) else
     /// null, with the figurative ZERO in an arithmetic context answering that literal's <c>"0"</c> (§2023:8.3.3.6.4 GR1).
-    /// The literal half is <see cref="NumericLiteral(Core.ArithmeticExpressionContext?)"/>, deliberately NOT
+    /// The literal half is <see cref="NumericLiteral(Core.ArithmeticExpressionContext?)"/>, deliberately not
     /// <see cref="Primary"/>: "consists of a single literal" puts an adjacent sign inside the literal
     /// (§2023:8.3.3.3.2 SR2), where the single-data-item question makes it compound. ZERO has no sign to carry, so its
     /// half is the primary descent. The EVALUATE operand kind (§2023:14.9.13.4 GR1), the relation operand and the activation
@@ -145,32 +136,32 @@ public static class SoleOperand
               ?? (Antlr4.Runtime.ParserRuleContext?)p.objectView() ?? p.selfAndSuper()
             : null;
 
-    /// <summary>The one "does this operand CONSIST OF A SINGLE NUMERIC LITERAL?" TEST: the operand's literal
+    /// <summary>The one "does this operand consist of a single numeric literal?" test: the operand's literal
     /// text including a leading sign, or <see langword="null"/> when the operand is anything else.
     ///
-    /// <para><b>It is deliberately NOT <see cref="Primary"/>.</b> Every other member of this class answers
+    /// <para><b>It is deliberately not <see cref="Primary"/>.</b> Every other member of this class answers
     /// §2023:8.8.4.7.3 SR2's question ("a single data item … not enclosed in parentheses"), for which a leading sign
     /// makes the operand compound. This one answers a different question, and §2023:8.3.3.3.2 SR2 gives it the
     /// opposite answer: "A literal shall not contain more than one sign character. If a sign is used, it shall
     /// appear as the leftmost character of the literal", so a sign written adjacent to the digits is inside the
     /// literal, and <c>-5</c> consists of a single literal. (There is no signed data reference and no signed
     /// function-identifier, which is why only the literal member of the family diverges.) Routing this question
-    /// through <see cref="Primary"/> is what classified <c>EVALUATE -5</c> as an arithmetic expression:
-    /// accepting non-conforming source on one side of Table 15 and crashing conforming source on the other
-    ///.</para>
+    /// through <see cref="Primary"/> would classify <c>EVALUATE -5</c> as an arithmetic expression, and so give the
+    /// wrong operand kind under the EVALUATE operand table (Table 15): accepting non-conforming source on one side
+    /// and mishandling conforming source on the other.</para>
     ///
     /// <para><b>Three clauses ask it, in three subsystems, in the same words.</b> §2023:7.3.11.4 GR5 ("If the operand
     /// of the DEFINE directive consists of a single numeric literal, that operand is treated as a literal, not as
-    /// an arithmetic-expression"; §2023:13.10.3 SR1 for the CONSTANT clause; §2023:14.9.13.4 GR1) "If an operand of the
+    /// an arithmetic-expression"), §2023:13.10.3 SR1 for the CONSTANT clause, and §2023:14.9.13.4 GR1 ("If an operand of the
     /// EVALUATE statement consists of a single literal, that operand is treated as a literal, not as an
-    /// expression". §2023:8.8.4.2.1 asks it once more of a relation operand, where a sole numeric literal against an
+    /// expression"). §2023:8.8.4.2.1 asks it once more of a relation operand, where a sole numeric literal against an
     /// alphanumeric operand participates as its written character form.</para>
     ///
     /// <para>The contiguity half is <see cref="ArithmeticFormationRules.SignIsPartOfLiteral"/>, so the spelling
     /// that makes <c>- -2</c> a permissible (unary, literal) pair in Table 3 and the spelling that makes
     /// <c>-5</c> a single literal here are one test: <c>-5</c> is a literal, <c>- 5</c> (separated) is a unary
     /// operator applied to one, and <c>- -5</c> is a unary operator applied to the literal <c>-5</c>, an
-    /// expression under all three clauses, since it does not CONSIST OF a single literal.</para></summary>
+    /// expression under all three clauses, since it does not consist of a single literal.</para></summary>
     public static string? NumericLiteral(Core.ArithmeticExpressionContext? expr) => NumericLiteral(Unary(expr));
 
     /// <summary>The same question asked of a unary-tier operand directly, the VALUE clause's

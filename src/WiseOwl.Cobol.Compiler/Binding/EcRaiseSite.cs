@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The STATEMENT and the clause that governs it travel as one value.
+/// The statement and the clause that governs it travel as one value.
 /// RAISE (§2023:14.9.29), the GOBACK RAISING phrase (§2023:14.9.18) and the EXIT PROGRAM / FUNCTION / METHOD RAISING
 /// phrase (§2023:14.9.14) are bound by one code path, <see cref="Procedure.Verbs.RaisingBinder.EcBindRaising"/> over
 /// <see cref="EcNameResolution.TryResolve"/>, and every rule that path enforces is written down three times in
@@ -21,14 +21,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 ///   <item><term>not in a GLOBAL declarative</term><description>EXIT SR2 · GOBACK SR1 (RAISE: none, it does not
 ///     return from the source element)</description></item>
 /// </list>
-/// Before this type the VERB was threaded through that path and the clause was a literal in each message, so
-/// every one of them printed GOBACK's or RAISE's ordinal at an EXIT statement, a wrong rule number shown to the
-/// user, on legal and illegal source alike, and the exact shape of feedback_two_arm_dispatch. The citation is a
-/// property of the site; making it one field of the value the site already passes is what makes a message
-/// physically unable to name another statement's rule.
+/// The citation is a property of the statement: making it part of the value the statement already passes
+/// is what keeps a message from naming another statement's rule.
 ///
 /// <para>The ordinals are pinned to the standard by <c>EcRaiseSiteDriftTests</c>, which re-derives each one
-/// from <c>spec-rule-catalog.json</c> by matching the rule TEXT, so an edition that renumbers §2023:14.9.14.3 fails
+/// from the catalog of the standard's rules by matching the rule text, so an edition that renumbers §2023:14.9.14.3 fails
 /// a test instead of silently misdirecting a reader.</para>
 /// <para>A message cites the rule of the edition compiled at: <see cref="Cite"/> takes the edition and
 /// a <see cref="EcRaiseRule"/>, never an ordinal of one edition. COBOL-2002 (§2002:14.8.13.2, 14.8.17.2, 14.8.28.2) and COBOL-2014
@@ -52,9 +49,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// the declared-class-in-the-PD-header constraint and its <c>d)</c> sub-item the universal-reference one.</param>
 /// <param name="LastRule">The rule restricting the LAST phrase to a declarative or a PERFORM WHEN phrase, or 0
 /// for a statement that has no LAST phrase.</param>
-/// <param name="GlobalDeclarativeRule">The rule forbidding the STATEMENT inside a declarative procedure whose USE
+/// <param name="GlobalDeclarativeRule">The rule forbidding the statement inside a declarative procedure whose USE
 /// statement carries the GLOBAL phrase, or 0 for a statement that has no such rule. It is a rule about the
-/// STATEMENT, not about its RAISING phrase, carried here because it is the same (statement → clause → ordinal)
+/// statement, not about its RAISING phrase, carried here because it is the same (statement → clause → ordinal)
 /// mapping this value exists to keep honest, and a bare EXIT PROGRAM / GOBACK with no
 /// RAISING phrase asks it too.</param>
 /// <param name="GlobalDeclarativeRule1985">COBOL-85's own GLOBAL-declarative rule, for the one statement of these that edition

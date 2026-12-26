@@ -114,7 +114,7 @@ public sealed class RefResolution
         return Place;
     }
 
-    /// <summary>The STATEMENT-level node for a reference that did not resolve:a callee-reported
+    /// <summary>The STATEMENT-level node for a reference that did not resolve: a callee-reported
     /// <see cref="BoundRejected"/> for <see cref="RefOutcome.Reported"/>, a <see cref="BoundUnsupported"/> for
     /// <see cref="RefOutcome.Deferred"/>.</summary>
     public BoundStatement Refusal(EditionContext edition)

@@ -35,9 +35,9 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
         public int TableStart => MemberWidth - Tail.Width;
     }
 
-    /// <summary>The carrier switches below handle exactly the kinds a carrier-capable group holds
-    /// (<c>DataItem.CurrentExtentImageCapable</c>); an image-only kind reaching one is a compiler defect (the
-    /// gate that emits the carrier methods is the only thing keeping it out) never a silent omission.</summary>
+    /// <summary>The carrier switches handle every kind a carrier-capable group holds
+    /// (<c>DataItem.CurrentExtentImageCapable</c>); a part that reaches one of their default arms is a compiler defect, reported by this exception
+    /// and never silently omitted.</summary>
     private static InvalidOperationException ImageOnlyPartInCarrier(VarPart p) =>
         new($"variable-length part '{p.Field.Name}' ({p.Kind}) has an image but no place in the component carrier");
 
@@ -91,14 +91,14 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
         VarPartKind Kind, PhysicalModel.Physical Field, DataItem? Item, int FixedWidth, int DynCount, int Occurs = 1);
 
     /// <summary>A variable-length group's members classified, in PHYSICAL order: the one classification the
-    /// DISPLAY / WRITE composer (<see cref="EmitCurrentImageMethod"/>), the activation-boundary carrier
-    /// (<see cref="EmitVarImageMethods"/>) and the record layout (<see cref="ContiguousLayout"/>) all read, so the
+    /// DISPLAY / WRITE composer (<see cref="CurrentImageMethod"/>), the activation-boundary carrier
+    /// (<see cref="AsVarImageMethod"/>, <see cref="FromVarImageMethod"/>) and the record layout (<see cref="ContiguousLayout"/>) all read, so the
     /// format on screen, the crossing and the file image can never disagree about what a member is. The gate that
-    /// admits a group (<c>DataItem.CurrentExtentImageCapable</c>) has the same five member kinds.
+    /// admits a group (<c>DataItem.CurrentExtentImageCapable</c>) admits the same member shapes.
     /// <para>Memoized per group, for the reason <see cref="PhysicalModel"/>'s list is: a nested
     /// variable-length member's <see cref="VarPart.FixedWidth"/> and <see cref="VarPart.DynCount"/> are each the nested
-    /// group's own classification, so unmemoized one call at nesting depth D classified 2^(D+1)-1 groups, and the
-    /// emitter asks it again per group of the chain (a 23-level chain took 93 s to compile). Every input is a fact of
+    /// group's own classification, so without the memo one call at nesting depth D would classify 2^(D+1)-1 groups, and the
+    /// emitter asks it again per group of the chain, which makes deep nesting exponentially slow to compile. Every input is a fact of
     /// the declaration (the physical children's names, widths, bit runs and leaf classifications, and the members'
     /// flags; the layout carries no initializer), so one entry per group is exact. <see cref="VarPartsBuilds"/> counts the work the memo bounds.</para></summary>
     private IReadOnlyList<VarPart> VarParts(DataItem group)
@@ -136,7 +136,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
             // 05 TB PIC 1 USAGE BIT OCCURS 1 TO 16 DEPENDING ON N.) lives in the leader's characters, which are then
             // the OdoFixed part, cut to the table's count; the continuation's own field holds nothing (classifying the
             // empty continuation would cut "" at a negative length while the leader packed the whole run at the
-            // maximum). SR22 makes the table the run's last member.
+            // maximum). §2023:13.18.38.3 SR22 makes the table the run's last member.
             DataItem? d;
             if (f.BitRun is { } run)
             {

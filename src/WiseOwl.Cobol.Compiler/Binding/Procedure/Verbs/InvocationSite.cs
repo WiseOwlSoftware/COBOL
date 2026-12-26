@@ -9,7 +9,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// <b>An invocation site</b>, everything the §2023:14.9.23 binder reads off a statement, abstracted so the
-/// §2023:8.4.3.4 inline form reaches the same receiver resolution, the same roster selection and the SAME §2023:14.8
+/// §2023:8.4.3.4 inline form reaches the same receiver resolution, the same roster selection and the same §2023:14.8
 /// conformance. §2023:8.4.3.4.4 GR1 does not merely resemble INVOKE, it defines the inline form as one of four
 /// INVOKE statements, and §2023:8.4.3.4.3 SR3 requires that statement to be valid under §2023:14.9.23's own syntax
 /// rules, so a second activation path would be a second answer to one rule.

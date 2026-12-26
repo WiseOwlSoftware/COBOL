@@ -11,16 +11,16 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// the names available for use as feature-name-1" (§2023:12.4.5.11.4 GR4 then reads the method off the name as 1985 does).
 /// A word this table does not hold is no implementor-name and is refused (COBOL7598): accepting it would accept source the
 /// general format does not print.
-/// <para>The names are GNUCOBOL'S (the rule for implementor-defined behavior: the standard leaves the names to the implementor, so
-/// GnuCOBOL decides, and its <c>cobc/parser.y</c> rule <c>record_delimiter_option</c> defines these two with these
-/// meanings). Each names one of the two record-delimiting methods this implementation has (docs/conformance/7/DOC-A.1-151):
+/// <para>The names are GnuCOBOL's: the standard leaves them to the implementor, and GnuCOBOL's
+/// <c>cobc/parser.y</c> rule <c>record_delimiter_option</c> defines these two with these
+/// meanings. Each names one of the two record-delimiting methods this implementation has (docs/conformance/7/DOC-A.1-151):
 /// <list type="bullet">
 /// <item><c>BINARY-SEQUENTIAL</c>, the record sequential file's method, each record framed by its 4-byte length prefix.
 /// It is the method a sequential file without the clause has already, so naming it changes nothing.</item>
 /// <item><c>LINE-SEQUENTIAL</c>: the line sequential file's method, each record ended by the line delimiter. Naming it
 /// makes the file a LINE SEQUENTIAL file, at every edition (<see cref="FileModel.LineSequentialByDelimiter"/>).</item>
 /// </list>
-/// GnuCOBOL's fourth arm, a warning "not recognized; will be ignored" for any other word, is a leniency and not an
+/// GnuCOBOL's fallback arm, a warning "not recognized; will be ignored" for any other word, is a leniency and not an
 /// implementor-name, so it is not taken. Neither name is a reserved word: each is matched here as the text of the
 /// clause's <c>cobolWord</c>, so a program may still declare a data-name or a paragraph spelled BINARY-SEQUENTIAL. Each is an
 /// implementor-name, so the table is a source of <see cref="ImplementorNameRegistry"/>.</para>

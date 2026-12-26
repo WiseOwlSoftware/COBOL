@@ -4,6 +4,6 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>The kinds of unit one question of the external repository asks for: a program (a
-/// definition, else a prototype), a function (likewise), a class or an interface, an expansion is one of the last two, told by its
-/// record, and so is a parameterized class or interface, whose record is a skeleton (§2023:10.5).</summary>
+/// definition, else a prototype), a function (likewise), a class or an interface. An expansion is one of the last two, told by its
+/// record, and so is a parameterized class or interface, whose record is a skeleton.</summary>
 internal enum RepositoryFamily { Program, Function, Class, Interface }

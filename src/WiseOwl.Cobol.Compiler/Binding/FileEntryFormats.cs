@@ -6,11 +6,10 @@ using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>Which §2023:12.4.5.1 general FORMAT a file control entry specifies, and which clauses the FORMAT requires. The §2023:12.4.5.2 rules that tie a format to a file, SR8
+/// <summary>Which §2023:12.4.5.1 general format a file control entry specifies, and which clauses the format requires. The §2023:12.4.5.2 rules that tie a format to a file, SR8
 /// (Format 1), SR9 (Format 2), SR11 (Format 3), SR13 (Format 4), all ask which format a clause belongs to, and the four general-format
-/// diagrams are the only source of that answer. They were two hand-written marker lists (Format 1's clauses, Format 2's) and the third
-/// and fourth rule would have been two more; <see cref="EntryClauses"/> carries one row per clause that is not in every format, with the
-/// SET of formats that print it. A clause printed in exactly one format specifies that format (SR8/SR9/SR11); a clause printed in several,
+/// diagrams are the only source of that answer. <see cref="EntryClauses"/> carries one row per clause that is not in every format, with the
+/// set of formats that print it. A clause printed in exactly one format specifies that format (SR8/SR9/SR11); a clause printed in several,
 /// none of them Format 4 (ACCESS MODE, FILE STATUS, LOCK MODE, RESERVE, SHARING), is not in an SD's Format-4 entry whichever of the
 /// others it was meant for (SR13). Every clause beyond Format 4 is therefore answered by exactly one row, and a clause a later edition
 /// adds is one table row plus one oracle line in the drift test. §2023:12.4.5.1 Format 4 is a subset of Format 3 (an entry with only
@@ -21,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// both tables from the printed diagrams.</para></summary>
 internal static class FileEntryFormats
 {
-    // ── Which §2023:12.4.5.1 FORMAT an entry specifies ───────────────────────────────────────────────────────────
+    // ── Which §2023:12.4.5.1 format an entry specifies ───────────────────────────────────────────────────────────
     // An entry specifies a format by writing a clause that only that format carries, and a file control entry is
     // never in Format 4 by what it writes beyond SELECT, ASSIGN and SEQUENTIAL. The clauses are one table, read off
     // the four printed diagrams (FileControlKeyRuleDriftTests re-reads them on every run), in the order a message
@@ -77,9 +76,8 @@ internal static class FileEntryFormats
     };
 
     /// <summary>The unbracketed members of the four general formats (ISO §2023:12.4.5.1): the clauses an
-    /// entry of the format shall specify. The old reading kept one of them, Format 1's RECORD KEY, as a row of the
-    /// key-operand table, and nothing screened the clause printed unbracketed in all four formats: a SELECT with no
-    /// ASSIGN compiled at every edition and bound the file to an invented <c>&lt;file-name&gt;.txt</c>. A requirement
+    /// entry of the format shall specify. ASSIGN is printed unbracketed in all four formats, so a SELECT with no
+    /// ASSIGN is refused. A requirement
     /// stated by a general format has no numbered rule and no operand, so it is a row of its own table; the drift
     /// test derives the set from the printed diagrams and refuses a line that opens unbracketed with no row.
     /// <para>SELECT is also unbracketed, and is the entry itself. SORT-MERGE: Format 4 prints ASSIGN, and an SD's

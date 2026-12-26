@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The static facade over the run unit's <see cref="ExternalTable"/> (the emitted surface, generated programs
-/// call <c>ExternalStore.Cell(name, create)</c>; kept name-stable pre-G8). Forwards to
+/// call <c>ExternalStore.Cell(name, create)</c>). Forwards to
 /// <c>RunUnit.Current.External</c>.
 /// </summary>
 [GeneratedCodeCallable]
@@ -43,7 +43,7 @@ public static class ExternalStore
     /// <paramref name="describer"/> (<see cref="ExternalTable.IsDescribed"/>): the descriptions are constants of the
     /// definition.</para>
     /// <para>The one activation fact set without a frame of its own: GR7d precedes GR7e, so the check runs
-    /// BEFORE the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
+    /// before the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
     /// activating half rides on the running context for the registrations alone and is handed back after them.</para></summary>
     [GeneratedCodeCallable]
     public static void DescribeAtMethodActivation(string describer, Action<int> describe, int selfMask)

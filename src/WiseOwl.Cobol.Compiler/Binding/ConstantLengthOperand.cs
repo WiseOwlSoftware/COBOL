@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
-/// <summary>The LENGTH OF / BYTE-LENGTH of operand of a constant entry (ISO §2023:13.10.4 GR5/GR6, §2023:13.10.3 SR3/SR4/SR10/SR11/SR12;
+/// <summary>The LENGTH OF / BYTE-LENGTH OF operand of a constant entry (ISO §2023:13.10.4 GR5/GR6, §2023:13.10.3 SR3/SR4/SR10/SR11/SR12;
 /// one job of the constant-entry binder): the operand read, its subscripts screened, the item found wherever it
 /// is described (later in the section, in a record not yet bound, in the REPORT SECTION) and measured as described. The entry's
 /// declaration, order and cycles are <see cref="ConstantEntryBinder"/>'s, which constructs this reader. It reads the data
@@ -22,7 +22,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// whose home is the data binder's.</summary>
 internal sealed class ConstantLengthOperand(DataBinder owner)
 {
-    /// <summary>Is the token <paramref name="name"/> an INTEGER constant-name: the shape §2023:13.10.3 SR2 admits where a format
+    /// <summary>Is the token <paramref name="name"/> an integer constant-name: the shape §2023:13.10.3 SR2 admits where a format
     /// specifies an integer literal ("If constant-name-1 is an integer, …"; GR3 for the expression and length
     /// forms)?</summary>
     private bool IsIntegerConstant(Antlr4.Runtime.IToken name) =>
@@ -39,7 +39,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// SR2/SR3/SR5 the subscript count against the item's OCCURS depth, through
     /// <see cref="SubscriptBinder.ScreenSubscriptArity"/>; SR10 no ANY LENGTH operand; SR12 no
     /// dynamic-length elementary item or variable-length group operand, through
-    /// <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>. The operand may be described AFTER
+    /// <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>. The operand may be described after
     /// the entry (§2023:13.10.3 SR4 forbids only a length that depends on the constant): see
     /// <see cref="LengthOperandItem"/>.</summary>
     /// <param name="bytes">True for BYTE-LENGTH OF data-name-1 (GR5), false for LENGTH OF data-name-2 (GR6).</param>
@@ -106,7 +106,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // procedure-division reference takes. §2023:13.10.3 SR3 above constrains only the form of a
         // subscript ("All subscripts of data-name-1 and data-name-2 shall be literals"); whether one may be
         // written at all, and how many, is §2023:8.4.2.3.3's, and a constant entry is not among SR5's seven
-        // exemptions. `CONSTANT AS LENGTH OF PLAIN (1)` over a non-table item compiled and yielded 7.
+        // exemptions, so `CONSTANT AS LENGTH OF PLAIN (1)` over a non-table item is refused.
         // From 2014 the subscripts are literals (SR3), so they are only counted; at 2002 they are ordinary subscripts and the one
         // reading (names, index-names, association, arity) takes them.
         // A CAPACITY register takes no subscript at all (§2023:13.18.38.3 SR31).
@@ -213,7 +213,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return null;
         }
         // §2023:13.10.4 GR6, "determined as specified in the LENGTH intrinsic function": the §2023:15.50.4 RV1/r2/r3 fold, the
-        // one FUNCTION LENGTH takes (not DataItem.ImageWidth, a drifted second copy).
+        // one FUNCTION LENGTH takes (not DataItem.ImageWidth, which is not that fold).
         // §2023:13.10.4 GR5, "determined as specified in the BYTE-LENGTH intrinsic function": DataItem.ByteWidth, the one
         // FUNCTION BYTE-LENGTH folds a fixed item to (LengthBinder.BindLengthFold in bytes).
         // In 64 bits: a constant entry binds while the data division does, before the size limit screens the item it measures, so

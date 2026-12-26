@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// One active Format-3 (exception-checking) PERFORM frame (ISO/IEC 1989:2023 §2023:14.9.28.4 GR17-GR22). The emitted
 /// PERFORM pushes a frame onto <see cref="ExceptionEngine"/>'s ambient stack around imperative-statement-1 and pops
 /// it in a <c>finally</c>; a raise site inside imp-1 consults the top matching frame (via
-/// <see cref="ExceptionEngine.RunTopFrame"/>) BEFORE the USE declaratives (GR17, "any USE declarative that would
+/// <see cref="ExceptionEngine.RunTopFrame"/>) before the USE declaratives (GR17, "any USE declarative that would
 /// normally match … is ignored"). The <see cref="Matcher"/> closure performs the tier-ordered WHEN selection
 /// (§2023:14.9.49.4 GR3c-g) and runs the matching imp-2 (+ WHEN COMMON imp-4) as bounded pc-ranges, returning the
 /// per-statement dispatch action the raise site consumes.

@@ -95,12 +95,12 @@ public sealed record BoundClassCondition(BoundOperand Operand, char ClassKind, b
 public sealed record BoundUserClassCondition(BoundOperand Operand, string Members, bool Negated) : BoundCondition;
 
 /// <summary>A class condition whose class is an alphabet-name (ISO §2023:8.8.4.4.4 GR3a): true when
-/// the operand's content consists entirely of characters in the coded character SET the alphabet identifies
+/// the operand's content consists entirely of characters in the coded character set the alphabet identifies
 /// (§2023:12.3.7.4 GR7 Table 6, never a LOCALE alphabet, §2023:8.8.4.4.3 SR2). <paramref name="Kind"/> is the runtime
 /// membership test (<c>CobolClass.CodedSetKind</c>): Ascii for STANDARD-1/2 (the 128 ISO/IEC 646 IRV characters);
 /// ScalarValues for UCS-4 / UTF-8 (every character except an unpaired surrogate); AllNative for NATIVE / UTF-16 /
-/// a literal-phrase alphabet (GR7 k4 puts every native character in the set, so the test is TRUE for any content,
-/// deliberate, not vacuous: the SET is total even though the SEQUENCE is remapped).</summary>
+/// a literal-phrase alphabet (GR7 k4 puts every native character in the set, so the test is true for any content;
+/// this is deliberate, because the character set is total even though the collating sequence is remapped).</summary>
 public sealed record BoundCodedSetClassCondition(BoundOperand Operand, string Kind, bool Negated) : BoundCondition;
 
 /// <summary>Stage one of a VALIDATE statement for an item whose PICTURE asks something of single character positions: an edited item, and an
@@ -112,7 +112,7 @@ public sealed record BoundCodedSetClassCondition(BoundOperand Operand, string Ki
 /// at a time, for the categories without zero suppression and floating insertion; null for a numeric-edited item. No COBOL condition spells it: the VALIDATE binder alone binds it.</summary>
 public sealed record BoundPictureConformance(BoundFieldOperand Operand, string? Positions) : BoundCondition;
 
-/// <summary>A condition the binder could not resolve: the backend emits a loud runtime guard (§1.4).</summary>
+/// <summary>A condition the binder could not resolve: the backend emits a loud runtime guard.</summary>
 public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<BoundConditionError>
 {
     /// <summary>The failure this node carries (<see cref="BoundFailure"/>).</summary>
@@ -134,10 +134,10 @@ public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<Bound
 }
 
 /// <summary>A condition carrying the user-defined-function <paramref name="Activations"/> its
-/// <paramref name="Inner"/> predicate consumes, for a CONDITIONALLY or REPEATEDLY evaluated window: each
+/// <paramref name="Inner"/> predicate consumes, for a conditionally or repeatedly evaluated window: each
 /// activation runs once per evaluation of this condition, a function-identifier "references a temporary data
-/// item whose value is determined when the function is referenced at runtime" (ISO §2023:8.4.3.2.4 GR1, spec :6963) and its
-/// arguments are evaluated "at the beginning of the evaluation of the function-identifier" (§2023:8.4.3.2.4 GR6a, spec :6995), and
+/// item whose value is determined when the function is referenced at runtime" (ISO §2023:8.4.3.2.4 GR1) and its
+/// arguments are evaluated "at the beginning of the evaluation of the function-identifier" (§2023:8.4.3.2.4 GR6a), and
 /// functions in conditions are evaluated "if and when the conditions containing them are evaluated"
 /// (§2023:8.8.4.13 GR2). The binder attaches the statement-pending activations here instead of the once-per-statement
 /// hoist at every such window: a PERFORM UNTIL / VARYING UNTIL condition (re-evaluated per iteration, §2023:14.9.28),
@@ -149,9 +149,8 @@ public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<Bound
 /// activations are the same lowering the hoist uses (one mechanism).
 /// <para><paramref name="Activations"/> is <see cref="BoundStatement"/>, not <see cref="BoundCallProgram"/>,
 /// because the statement-pending list it drains from carries both pre-op kinds (see
-/// <c>ProcedureBindState.PendingPreOps</c>): a user-function activation AND a D18 function-bearing subscript's §2023:15.4
-/// temporary store. The window rule is identical for both (§2023:8.8.4.13 GR2 governs "functions",
-/// not one spelling of them) so widening the carrier is what makes the subscript case ride the machinery the
-/// UDF case already proved, instead of a parallel one.</para></summary>
+/// <c>ProcedureBindState.PendingPreOps</c>): a user-function activation, and the §2023:15.4 temporary store of a
+/// subscript that contains a function. The window rule is identical for both (§2023:8.8.4.13 GR2 governs "functions",
+/// not one spelling of them), so both use the same machinery.</para></summary>
 public sealed record BoundUdfEvaluated(IReadOnlyList<BoundStatement> Activations, BoundCondition Inner)
     : BoundCondition;

@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ The second round of the question "IS THIS REPORT-ENTRY <c>SUM (</c> THE SUM CLAUSE OR THE SUM FUNCTION?", asked of the
+/// The second round of the question "is this report-entry <c>SUM (</c> the SUM clause or the SUM function?", asked of the
 /// grammar. The lexer answers first, from the token before the SUM (<c>CobolLexerBase.IsReportSumClauseKeyword</c>): in a
 /// report description entry, a SUM that stands where a clause can begin (after a complete operand) is the clause keyword,
 /// and its '(' opens a parenthesized addend, a plain group paren. That is the reading of ISO §2023:13.18.54.3 SR9 (from
@@ -21,12 +21,12 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// that paren pair into the argument list (<c>REF_LPAREN</c>/<c>REF_RPAREN</c>, the tokens the lexer gives a keyword-omitted
 /// call everywhere else), and the caller parses again. The tokens inside keep the lexer's reading; the binder reads the
 /// arguments from the items the parse holds (<c>IntrinsicBinder.ArgumentsOf</c>), which gives a paren no argument can own to
-/// the next argument. The function reading is a HYPOTHESIS: if the next pass still fails inside the paren, the text is wrong
+/// the next argument. The function reading is a hypothesis: if the next pass still fails inside the paren, the text is wrong
 /// either way, the paren goes back to its group token and is never tried again, so the clause reading's error is the one
-/// reported. The EDITION decides nothing here: from 2014 the tree this round makes is the SUM clause written as a function
+/// reported. The edition decides nothing here: from 2014 the tree this round makes is the SUM clause written as a function
 /// call, which the binder refuses by name (<c>IntrinsicBinder.ReportSumClauseWord</c>, COBOL7933), a better report than the
 /// clause reading's parse error. Where both readings parse (<c>SUM WA SUM (WB * WC) UPON DET2</c>) nothing fails and the
-/// clause reading stands, the implementor's choice recorded in <c>docs/conformance/report-sum-keyword-or-function.md</c>.</para>
+/// clause reading stands, the implementor's choice recorded in <c>docs/conformance</c> as D-REPORT-SUM-KEYWORD.</para>
 /// </summary>
 internal sealed class ReportSumReading(CommonTokenStream tokenStream)
 {

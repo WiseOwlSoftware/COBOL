@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <summary>The lines and columns of a terminal.</summary>
 public readonly record struct TerminalSize(int Lines, int Columns);
 
-/// <summary>A key the field editor knows (rows I8 and I9).</summary>
+/// <summary>A key the field editor knows.</summary>
 public enum TerminalKeyKind
 {
     /// <summary>A graphic character: <see cref="TerminalKey.Character"/>.</summary>
@@ -62,7 +62,7 @@ public readonly record struct TerminalKey(TerminalKeyKind Kind, char Character =
 /// units that have it use them: the runtime calls <see cref="EnterScreenMode"/> when the first of them shows a screen,
 /// <see cref="LeaveScreenMode"/> when the last of them ends, and gives every <see cref="Present"/> between the two the screen it
 /// gave <see cref="EnterScreenMode"/>. An <see cref="IOException"/> of <see cref="EnterScreenMode"/>, <see cref="Present"/> or
-/// <see cref="Bell"/> says that the device does not show the screen (row I7 of that design).</summary>
+/// <see cref="Bell"/> says that the device does not show the screen.</summary>
 public interface ITerminal
 {
     /// <summary>The size now.</summary>

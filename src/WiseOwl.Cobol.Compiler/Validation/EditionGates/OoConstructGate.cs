@@ -38,22 +38,21 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>The INVOKE statement (ISO §2023:14.9.23): a COBOL-2002 introduction. <c>invokeStatement</c> is a
     /// dedicated grammar rule reached from exactly one place (<c>StatementBinder</c> → <c>OoBindInvoke</c>),
-    /// so presence is the gate, and recognition fixes both halves of the bound arm's <c>case BoundInvoke</c>:
-    /// an INVOKE whose target resolves to neither a data item nor a class returns COBOL0823 before any
-    /// node exists (it named no edition at --std 85), and <c>BoundInvoke</c> is equally the bound form of a
-    /// PROPERTY get/set re-write and of NEW / SELF-NEW, which the where-string called "the INVOKE
-    /// statement".</summary>
+    /// so presence is the gate. A check on the bound <c>BoundInvoke</c> would get it wrong both ways:
+    /// an INVOKE whose target resolves to neither a data item nor a class is refused with COBOL0823 before any
+    /// node exists, and <c>BoundInvoke</c> is also the bound form of a
+    /// PROPERTY get/set rewrite and of NEW / SELF-NEW, which are not INVOKE statements.</summary>
     private void CheckInvokeStatement(CobolParserCore.InvokeStatementContext ctx) =>
         Check(Constructs.Invoke2002, "the INVOKE statement");
 
     /// <summary>The inline method invocation (ISO §2023:8.4.3.4, the §2023:8.4.3.1.2 Format 4 identifier), gated
     /// with the rest of the object-orientation facility at 2002.
-    /// <para>It is gated on RECOGNITION. The identifier(args) form has no distinctive token (ambiguous with
+    /// <para>It is gated on recognition. The identifier(args) form has no distinctive token (ambiguous with
     /// subscripting and function-reference), so it could not yield a distinct COBOL0900 below 2023; the
     /// real construct is led by the §2023:8.7.4 invocation operator
     /// <c>::</c>, which is unambiguous with everything, so a below-2002 inline invocation names the
     /// edition instead of failing as punctuation.</para>
-    /// <para>the edition edge is quoted from the edition texts: §2002:8.4.2.4 defines the
+    /// <para>The edition edge: §2002:8.4.2.4 defines the
     /// construct ("Inline method invocation references a temporary data item returned from invocation of a
     /// method") on an operand "of class object" (§2002:8.4.2.4.2 SR2); COBOL-85's identifier is a function-identifier
     /// or a qualified, subscripted, reference-modified data-name (§1985:IV.4.3.8.5), over three classes of data,

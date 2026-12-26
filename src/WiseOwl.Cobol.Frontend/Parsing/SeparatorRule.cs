@@ -12,7 +12,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ The §2023:8.3.5 SEPARATOR-CONTEXT RULES, decided once over the whole token stream from the SOURCE CHARACTERS around
+/// The §2023:8.3.5 separator-context rules, decided once over the whole token stream from the SOURCE CHARACTERS around
 /// each token:
 /// <list type="bullet">
 /// <item>rule 2, "The COBOL characters comma and semicolon, immediately followed by a space, are separators": a comma
@@ -42,25 +42,25 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </list>
 /// </summary>
 /// <remarks>
-/// <para>why post-lex, FROM THE CHARACTERS, and not in the grammar. The lexer skips the separator space, so the
+/// <para>Why post-lex, from the characters, and not in the grammar. The lexer skips the separator space, so the
 /// parser sees the same token run whether or not a separator was written: <c>N,M</c> and <c>N, M</c>, <c>"AB"N</c>
 /// and <c>"AB" N</c> are indistinguishable by the time any rule could ask. Every one of these rules is about the
-/// CHARACTER next to a token, and the token's own source indices say exactly where that is, so the decision is made
+/// character next to a token, and the token's own source indices say exactly where that is, so the decision is made
 /// here, once per token, for every statement and entry at once: the check is not left to the parser's
 /// recovery hint, which covers only the few statements whose parse the split happens to break ("Missing space before string
 /// literal"). It is the sibling of <see cref="PictureSeparatorPeriodRule"/>, which decides the §2023:13.18.40.3 SR7
 /// question at a PICTURE string's right edge the same way, and it is reported through the same listener.</para>
-/// <para>the SPACE-LESS COMMA of a numeric literal is not this rule's. Under DECIMAL-POINT IS COMMA the comma is a
+/// <para>The space-less comma of a numeric literal is not this rule's. Under DECIMAL-POINT IS COMMA the comma is a
 /// numeric literal's decimal point (§2023:12.3.7.4 GR14a), and the lexer delivers <c>1,5</c> as INTEGERLIT COMMA
 /// INTEGERLIT for the parser to assemble (a list region's signed <c>-1,5</c> is one SIGNED_DECIMALLIT token,
 /// so no COMMA token reaches this rule for it); whether that literal is legal is the numeric-literal rules' question (the
 /// binder's one normalizer reports a comma decimal point without the clause). So a comma touching a following digit,
 /// with a digit or a separator before it, is left alone here. A semicolon is never a decimal point.</para>
-/// <para>A period, COMMA or semicolon inside a literal or a PICTURE character-string is part of that token, never a
+/// <para>A period, comma or semicolon inside a literal or a PICTURE character-string is part of that token, never a
 /// DOT / COMMA / SEMICOLON token, so rules 2 and 3 cannot misfire on one ("except when appearing in a literal", and
 /// the PICMODE lexer owns the picture's own separators). A <c>;</c> with no space after it is a HIDDEN-channel token
 /// (<c>SEMICOLON</c>) precisely so this rule can see it; the parser never does.</para>
-/// <para>one report per boundary. An operator touching a literal breaks two rules at one boundary: §2023:8.3.5 SR5 for the
+/// <para>One report per boundary. An operator touching a literal breaks two rules at one boundary: §2023:8.3.5 SR5 for the
 /// literal's delimiter and §2023:8.7.3 / §2023:8.7.4 for the operator. The operator's clause is the specific one (it names the
 /// very character that touches), so the operator reports the boundary and the literal's delimiter check stands down
 /// for it: <c>O ::"M"</c> is one COBOL2993, never a COBOL2633 beside it.</para>
@@ -70,8 +70,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </remarks>
 public static class SeparatorRule
 {
-    /// <summary>Every §2023:8.3.5 rule 2 / 3 / 5 violation in <paramref name="tokens"/> (all channels, in source order),
-    /// judged against <paramref name="text"/>, the exact character sequence the tokens were lexed from.</summary>
+    /// <summary>Every §2023:8.3.5 rule 2 / 3 / 5 violation, and every §2023:8.7.3 / §2023:8.7.4 operator spacing violation, in
+    /// <paramref name="tokens"/> (all channels, in source order), judged against <paramref name="text"/>, the exact character sequence the tokens were lexed from.</summary>
     public static IEnumerable<ScreenViolation> Violations(string text, IList<IToken> tokens, EditionInfo edition)
     {
         for (int i = 0; i < tokens.Count; i++)
@@ -162,7 +162,7 @@ public static class SeparatorRule
               + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 SR5")} requires a closing delimiter to be immediately followed by a space, "
               + "comma, semicolon, period, right parenthesis or closing pseudo-text delimiter";
 
-    /// <summary>Whether <paramref name="u"/> heads a LITERAL-ONLY slot rather than an arithmetic expression: the VALUE
+    /// <summary>Whether <paramref name="u"/> heads a literal-only slot rather than an arithmetic expression: the VALUE
     /// clauses' <c>valueClauseOperand : unaryExpression | …</c> parses its signs as unary operators (a superset parse), but
     /// the position admits a literal and nothing else, so a sign there is the literal's, `--5` is "more than one sign
     /// character" (§2023:8.3.3.3.2 SR2), <c>COBOL2155</c>, which the literal rules own, and no operator exists to be spaced.</summary>
@@ -174,7 +174,7 @@ public static class SeparatorRule
     }
 
     /// <summary>The §2023:8.7.3 / §2023:8.7.4 verdict on a concatenation or invocation operator: null when a separator space
-    /// immediately precedes AND follows it, otherwise the message naming the side (or sides) that touch.</summary>
+    /// immediately precedes and follows it, otherwise the message naming the side (or sides) that touch.</summary>
     private static string? OperatorSpacingMessage(string text, IToken op, EditionInfo edition)
     {
         var (name, clause) = op.Type == CobolLexer.COLONCOLON
@@ -184,7 +184,7 @@ public static class SeparatorRule
     }
 
     /// <summary>The one spacing verdict of the operator clauses (§2023:8.7.1, §2023:8.7.3, §2023:8.7.4): null when a separator space
-    /// immediately precedes AND follows <paramref name="op"/>, otherwise the message naming the side (or sides) that
+    /// immediately precedes and follows <paramref name="op"/>, otherwise the message naming the side (or sides) that
     /// touch. <paramref name="parenthesisBefore"/> and <paramref name="parenthesisAfter"/> name the sides on which a left
     /// parenthesis stands in for the space: §2023:8.7.1's one exception (a unary arithmetic operator needs no space against a
     /// left parenthesis, on either side) and, at COBOL-85, the left parenthesis before a unary operator or a logical not that the
@@ -218,11 +218,11 @@ public static class SeparatorRule
             + $"immediately preceded and followed by {what}; write a space {fix}";
     }
 
-    /// <summary>⭐ §2023:8.7.1, "[the arithmetic operators are COBOL characters] that shall be preceded by a space and followed
+    /// <summary>§2023:8.7.1, "[the arithmetic operators are COBOL characters] that shall be preceded by a space and followed
     /// by a space except that no space is required between a left parenthesis and a unary operator or between a unary
     /// operator and a left parenthesis", decided over the parse tree of <paramref name="tree"/>, lexed from
     /// <paramref name="text"/>, in source order.
-    /// <para>Why the tree, when the rest of this class reads tokens. Whether a <c>+</c> or <c>-</c> is a BINARY
+    /// <para>Why the tree, when the rest of this class reads tokens. Whether a <c>+</c> or <c>-</c> is a binary
     /// operator (spaced on both sides), a unary operator (a left parenthesis may stand where the space does) or no
     /// operator at all is a question of grammar, not of the character beside it: <c>N -1</c> is a subtraction written
     /// without its second space, <c>-1</c> alone is a numeric literal whose sign is its leftmost character
@@ -311,7 +311,7 @@ public static class SeparatorRule
         char At(int index) => (char)Math.Max(0, CharAt(text, index));
     }
 
-    /// <summary>⭐ §1985:VI.6.3.1.1 and §1985:VI.6.3.2, "A space must precede and follow each reserved word comprising the
+    /// <summary>§1985:VI.6.3.1.1 and §1985:VI.6.3.2, "A space must precede and follow each reserved word comprising the
     /// relational operator" and "The logical operators must be preceded by a space and followed by a space", decided over the
     /// parse tree of <paramref name="tree"/>, lexed from <paramref name="text"/>, at the editions that state them (<see cref="EditionInfo.ConditionOperatorsNeedSeparatorSpaces"/>: COBOL-85 only, no later edition carries either sentence).
     /// <para>The sibling of <see cref="ArithmeticOperatorViolations"/> for the other two operator kinds, and for the same reason
@@ -330,8 +330,8 @@ public static class SeparatorRule
             var op = word.Symbol;
             if (op.StartIndex < 0) return;   // a missing token of an error-recovered parse has no characters
             // A token error recovery consumed (an IErrorNode, which the callers skip) is not the operator: the parse that
-            // refused it already reported the cause, and judging it as an operator cascaded a spurious COBOL7672 onto
-            // the next word, e.g. END-IF after a refused NOT NOT (kb/Work PB5453 lead).
+            // refused it already reported the cause, and judging it as an operator would cascade a spurious COBOL7672 onto
+            // the next word, e.g. END-IF after a refused NOT NOT.
             if (OperatorSpacingMessage(text, op, name, clause, parenthesisBefore: parenBefore, parenthesisAfter: false) is { } message)
                 (found ??= []).Add(new(op, DiagnosticCatalog.SeparatorConditionOperatorSpacing, message));
         }

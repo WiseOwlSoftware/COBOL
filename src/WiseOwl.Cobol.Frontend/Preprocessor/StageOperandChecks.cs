@@ -28,18 +28,18 @@ public sealed class OmittedDirectives(EditionInfo edition, Func<string, bool> is
 }
 
 /// <summary>
-/// The SYNTAX-ONLY operand check of every directive whose operand a downstream stage parses.
+/// The syntax-only operand check of every directive whose operand a downstream stage parses.
 /// ISO §2023:7.2.1 requires compiler directives to be "syntactically correct in the initial source text and library text",
 /// and the false path of a <c>&gt;&gt;IF</c> or <c>&gt;&gt;EVALUATE</c> is part of that text. The conditional-compilation
-/// driver therefore asks every directive line's operand in an OMITTED branch too (the closed-word rows through
+/// driver therefore asks every directive line's operand in an omitted branch too (the closed-word rows through
 /// <see cref="CompilerDirectiveCatalog.CheckOperand"/>, the directives the driver itself evaluates through its own arms)
 /// and for the directives a later stage owns (a row whose <see cref="DirectiveOperandSyntax.Form"/> is
 /// <see cref="DirectiveOperandForm.Stage"/> and whose <see cref="DirectiveOperandSyntax.Owner"/> is not the driver) it
-/// asks the owning stage's check-only entry, registered here. Before this, the driver consumed such a line unseen in an
-/// omitted branch, the stage that would have parsed it never ran, and <c>&gt;&gt;TURN GARBAGE ON</c> compiled clean there.
+/// asks the owning stage's check-only entry, registered here. The driver consumes such a line in an omitted branch, so the
+/// stage that would parse it never sees it: without this check <c>&gt;&gt;TURN GARBAGE ON</c> would compile clean there.
 /// <para>A check-only entry parses the operand exactly as the stage does for a compiled line, reports what the stage
 /// reports on its own channel, and applies nothing: it reads no timeline and changes no state. <b>One entry per owner
-/// stage</b>; the owner is named by the catalog row (<c>directiveOperand.owner</c> in <c>constructs/</c>), so a new
+/// stage</b>; the owner is named by the catalog row (<c>directiveOperand.owner</c> in <c>tests/version-matrix/constructs/</c>), so a new
 /// Stage row whose owner is neither the driver nor registered here fails
 /// <c>CompilerDirectiveCatalogDriftTests.EveryStageOwner_HasACheckOnlyEntryOrIsTheDriver</c>, and the next case is the
 /// entry and nothing else.</para>

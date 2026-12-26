@@ -35,7 +35,7 @@ public enum SetAmountRule
 }
 
 /// <summary>
-/// The one landing for every SET-family amount and for every modification of an index (ISO §2023:14.9.39.4 GR2a.1),
+/// The one landing for every SET-family amount and for every modification of an index (ISO §2023:14.9.39.4 GR2a.1,
 /// GR3, GR4 a), GR29; §2023:13.18.38.4 GR2).
 ///
 /// <para><b>Why this type exists.</b> §2023:14.9.39.4 states the same integrality guard once per amount-taking format,
@@ -63,8 +63,8 @@ public enum SetAmountRule
 ///
 /// <para><b>Checking off.</b> Every raise routes through an <c>ExceptionState</c> helper that returns when
 /// checking for the condition is not enabled at this statement (§2023:14.6.13.1.1). The callers here then still apply
-/// the standard's own named outcome (unsuccessful, receiving operand unchanged) which is the owner's decided
-/// rule for checking-off leniency: lenient WITH the outcome the standard states, never a fabricated one.</para>
+/// the standard's own named outcome (unsuccessful, receiving operand unchanged), which is this implementation's
+/// rule for checking-off leniency: lenient with the outcome the standard states, never a fabricated one.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolIndex
@@ -130,14 +130,14 @@ public static class CobolIndex
         }
     }
 
-    /// <summary>GR29's sign test and the implementor-range test, shared by both lanes.</summary>
+    /// <summary>GR29's sign test and the implementor-range test, shared by all the lanes.</summary>
     private static bool Accept(Int128 whole, SetAmountRule rule, string detail, out long value)
     {
         if (rule == SetAmountRule.Capacity && whole < 0)
         {
             // §2023:14.9.39.4 GR29: "does not evaluate to a NONNEGATIVE integer". GR30's minimum-capacity clamp
             // cannot stand in for this: the clamp is the rule for a legal new capacity below the OCCURS
-            // minimum, and GR29 rejects the operand BEFORE any new capacity is computed.
+            // minimum, and GR29 rejects the operand before any new capacity is computed.
             ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript,
                 $"{detail} — a negative amount (ISO §2023:14.9.39.4 GR29 requires a nonnegative integer)");
             value = 0;
@@ -169,7 +169,7 @@ public static class CobolIndex
     {
         // The sum is formed wider than the carrier so the 64-bit boundary is a value this code can see rather
         // than a wrap it cannot: `SET IDX UP BY 9223372036854775800` then `UP BY 100` must not leave IDX holding
-        // a NEGATIVE occurrence number with the program carrying on.
+        // a negative occurrence number with the program carrying on.
         Int128 r = down ? (Int128)index - amount : (Int128)index + amount;
         if (r < MinIndex || r > MaxIndex)
         {

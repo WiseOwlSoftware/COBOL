@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static class NumericText
 {
     /// <summary>
-    /// The text image of an intrinsic function's returned VALUE (DA2). A function's value lives in a
+    /// The text image of an intrinsic function's returned value. A function's value lives in a
     /// "temporary elementary data item" (ISO §2023:15.4) whose characteristics, under native arithmetic, are
     /// explicitly <b>defined by the implementor</b> (§2023:15.4.1); §2023:14.9.11.4 GR1 likewise makes any conversion
     /// between a DISPLAY operand and the device implementor-defined. WiseOwl COBOL's determination (documented as
@@ -36,7 +36,7 @@ public static class NumericText
     /// magnitude travels, never the sign. This is a general rule with no implementor latitude: the §2023:15.4.1 /
     /// §2023:14.9.11.4 GR1 latitude this determination rests on covers the form of the text, not whether the sign
     /// travels. False for DISPLAY, where the sign is part of the value being shown.</param>
-    /// <param name="commaMode">The decimal separator is the PROGRAM'S: under DECIMAL-POINT IS COMMA
+    /// <param name="commaMode">The decimal separator is the program's: under DECIMAL-POINT IS COMMA
     /// "the character written in numeric literals to represent the decimal separator shall be the comma" (§2023:12.3.7.4
     /// GR14 a), and this text is the literal form of the value, the same image <c>DISPLAY 1,5</c> gives the literal
     /// (DOC-A.1-56), which is why <c>DISPLAY FUNCTION NUMVAL("1,5")</c> must agree with it, as it does
@@ -45,8 +45,8 @@ public static class NumericText
     /// (<c>AlgebraicRanges.Decimalize</c>), which never reaches COBOL source.</param>
     [GeneratedCodeCallable]
     public static string FormatFunctionText(Int128 unscaled, int scale, bool deSign = false, bool commaMode = false) =>
-        // The magnitude is the UNSIGNED one: negating the signed value leaves Int128.MinValue (-2^127) NEGATIVE,
-        // which printed as "--170141…" here.
+        // The magnitude is the unsigned one: negating the signed value leaves Int128.MinValue (-2^127) negative,
+        // which would print as "--170141…".
         FunctionText(unscaled < 0, DecUnscaled.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), scale, deSign, commaMode);
 
     /// <summary>The same text for a returned value carried on the exact wide intermediate (<paramref name="value"/> at
@@ -71,7 +71,7 @@ public static class NumericText
         string body;
         if (scale <= 0)
         {
-            // A NEGATIVE scale is a P-scaled value: the Ps are trailing zeros that occupy no storage
+            // A negative scale is a P-scaled value: the Ps are trailing zeros that occupy no storage
             // (§2023:13.18.40.4 GR14 symbol P, operations b)), so they are restored here.
             body = scale < 0 ? digits + new string('0', -scale) : digits;
         }
@@ -85,10 +85,10 @@ public static class NumericText
         return neg ? "-" + body : body;
     }
 
-    /// <summary>An unscaled/scale pair rendered as its plain decimal VALUE, for the diagnostic text of the two
+    /// <summary>An unscaled/scale pair rendered as its plain decimal value, for the diagnostic text of the two
     /// position conditions, so the message names the value the program computed (2.5) and never its storage (25).
-    /// A negative scale is a trailing-P value, its storage times 10^|scale| (§2023:13.18.40.4 GR14's
-    /// sweep): 1 at scale −2 is 100, never 1.</summary>
+    /// A negative scale is a trailing-P value, its storage times 10^|scale| (§2023:13.18.40.4 GR14):
+    /// 1 at scale −2 is 100, never 1.</summary>
     public static string PlainValue(Int128 unscaled, int scale)
     {
         if (scale < 0 && unscaled != 0) return unscaled.ToString() + new string('0', -scale);
@@ -108,7 +108,7 @@ public static class NumericText
         return $"{unscaled / div}.{(unscaled % div).ToString().PadLeft(scale, '0')}";
     }
 
-    /// <summary>The INTEGER an unscaled/scale pair denotes, as its plain decimal text: the value truncated toward
+    /// <summary>The integer an unscaled/scale pair denotes, as its plain decimal text: the value truncated toward
     /// zero, which is the position <see cref="CobolNum.PositionOf(Int128, int)"/> narrows. For the diagnostic that must name
     /// the value the program computed when the position it narrowed to is the saturated <c>long</c>
     /// (<see cref="Occurrence"/>).</summary>
@@ -122,11 +122,11 @@ public static class NumericText
         : scale < 0 && unscaled != 0 ? unscaled.ToString(System.Globalization.CultureInfo.InvariantCulture) + new string('0', -scale)
         : unscaled.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The characters a numeric VALUE with no stated representation sends to a GROUP: its digits, in the order the
+    /// <summary>The characters a numeric value with no stated representation sends to a group: its digits, in the order the
     /// text carries them, with neither the sign nor the decimal separator (docs/conformance D-B4).
     /// §2023:14.9.25.4 GR4 preserves a sender's internal representation, and a numeric literal states none; a numeric or integer
     /// function's returned value states none either (§2023:15.2 4)-5) give it "an operational sign" and no usage, and §2023:15.4.1 leaves
-    /// its "characteristics and representation" to the implementor under native arithmetic), so the owner's determination for
+    /// its "characteristics and representation" to the implementor under native arithmetic), so the determination for
     /// the literal is the one for the value. The one reader of that rule: the compiler calls it on a literal's canonical text
     /// when it writes the emitted string, and the emitted code calls it on a function value's run-time text, so a function the
     /// compiler folded to a literal and the same call evaluated at run time send the same characters.
@@ -166,29 +166,23 @@ public static class NumericText
         return string.Concat(digits.AsSpan(0, digits.Length - 1), [ZonedSign.Punch(encoding, digits[^1] - '0', negative)]);
     }
 
-    // ── The ALPHANUMERIC sending operand (ISO §2023:14.9.25.4 GR6d) ─────────────────────────────────────────────
+    // ── The alphanumeric sending operand (ISO §2023:14.9.25.4 GR6d) ─────────────────────────────────────────────
     //
     // GR6 d) governs "when a numeric or numeric-edited item is the receiving item". Its three clauses about an
-    // ALPHANUMERIC or NATIONAL sending operand are three separate questions, and each has exactly one method
-    // here, that separation is the point of this block (one mechanism):
+    // alphanumeric or national sending operand are three separate questions, and each has exactly one method
+    // here:
     //
-    //   d) 3, HOW BIG is the operand:  the SIZE RULE       → FromAlphanumeric        (the rightmost 31)
-    //   d) 1, is its content VALID:    EC-DATA-INCOMPATIBLE → FromAlphanumericSending (the checked read)
+    //   d) 3, how big is the operand:  the size rule        → FromAlphanumeric        (the rightmost 31)
+    //   d) 1, is its content valid:    EC-DATA-INCOMPATIBLE → FromAlphanumericSending (the checked read)
     //   §2023:14.6.13.2, what the digits decode to when it is not   → DigitMagnitude          (the tolerant scan)
     //
     // DigitMagnitude is not a spelling of FromAlphanumeric. The size rule belongs to the alphanumeric sending
-    // operand and to nothing else: a caller decoding an image whose size is already fixed by its own data
-    // description, a numeric item's character image on the storage-form bridges (CobolPosition<PositionUse.Subscript>.Read,
-    // CobolPosition<PositionUse.RefMod>.Read), or GR6 d) 3 b)'s figurative
-    // replication across the receiver's digit positions, takes DigitMagnitude, because the standard asks no size
-    // question of them at all.
-    //
-    // Measured, so that the next reader does not have to re-derive it: those bridges do see 32-character images
-    // today (a PIC S9(31) SIGN TRAILING SEPARATE leaf under a whole-group MOVE images as 31 digits plus the sign
-    // character, probed), and routing them through the capped entry was tried and changed no answer, because the
-    // position the window would drop is a leading zero in every reachable case. The split is therefore not a bug
-    // fix on those paths; it is what stops the NEXT change to the alphanumeric sending rule (a widened window, a
-    // sign reading, a raise) from silently becoming a change to five callers that never asked for it.
+    // operand and to nothing else: a caller decoding characters whose size is already fixed by its own data
+    // description (the zoned decoder, ZonedImage.ParseDisplay; CobolPosition.Digits for a non-numeric position
+    // operand), or GR6 d) 3 b)'s figurative replication across the receiver's digit positions, takes
+    // DigitMagnitude, because the standard asks no size question of them. Such an image can be longer than 31
+    // characters (a PIC S9(31) SIGN TRAILING SEPARATE item holds 32), and keeping the two entries apart means a
+    // change to the alphanumeric sending rule does not change those callers.
 
     /// <summary>The deterministic digit decode of a character image whose SIZE is already fixed by its own data
     /// description, no size rule is applied here (ISO §2023:14.6.13.2: incompatible content in a numeric context is
@@ -216,7 +210,7 @@ public static class NumericText
         return mag;
     }
 
-    /// <summary>The SIZE of an ALPHANUMERIC sending operand, and the reason the Int128 carrier is unreachable
+    /// <summary>The size of an alphanumeric sending operand, and the reason the Int128 carrier is unreachable
     /// (ISO §2023:14.9.25.4 GR6d 3). When the sending operand is described as alphanumeric or
     /// national it "is treated as if it were an unsigned integer of category numeric" whose size the standard
     /// caps: a) "the number of digits is the number of character positions in the sending data item unless the
@@ -228,11 +222,11 @@ public static class NumericText
     /// contribute no digit, so the window is taken over the image and only then scanned
     /// (<see cref="DigitMagnitude"/>). <c>"12X4567890123456789012345678901234"</c> and
     /// <c>"1234567890123456789012345678901234"</c> therefore give different answers, as they must.</para>
-    /// <para>Without the cap the accumulator consumed every position of the operand and a 39-character digit run
-    /// wrapped the signed Int128: <c>MOVE A40 TO PIC 9(9)</c> stored 838277934 where §2023:14.6.8.2 GR4's
-    /// decimal-point alignment of the capped operand gives 234567890, a silent wrong answer on ordinary source
-    /// at every edition. 31 digits &lt; 10^31 &lt; Int128.MaxValue, so with the cap in place no alphanumeric
-    /// operand can reach the carrier at all.</para></summary>
+    /// <para>Without the cap the accumulator would consume every position of the operand, and a digit run of 39
+    /// or more characters would wrap the signed Int128, so that <c>MOVE A40 TO PIC 9(9)</c> would store wrong
+    /// digits instead of those §2023:14.6.8.2 GR4's decimal-point alignment of the capped operand gives.
+    /// 31 digits are below 10^31, which is below Int128.MaxValue, so with the cap no alphanumeric
+    /// operand can overflow the carrier.</para></summary>
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumeric(string image)
     {
@@ -254,7 +248,7 @@ public static class NumericText
     /// <para>The exact twin of <see cref="NumericImage.ParseImageSending"/>, which carries §2023:14.6.13.2 GR2 for a numeric
     /// sending item; that rule cannot cover this case, because an alphanumeric item holding <c>"Q"</c> is
     /// perfectly valid for its own data description: it is the MOVE that asks a numeric question of it. With
-    /// checking OFF the flag test short-circuits before the scan and the tolerant decode stands, which is
+    /// checking off the flag test short-circuits before the scan and the tolerant decode stands, which is
     /// conformant precisely because the standard makes the result undefined here.</para>
     /// <para>The raise is the whole content's, not the capped window's: d) 1 speaks of "the content of the
     /// sending operand" and is evaluated before d) 3 narrows it, so <c>PIC X(40) VALUE "Q0000…"</c> raises even

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // ── SET index assignment / arithmetic (ISO §2023:14.9.39 Formats 1-2) ──────────────────
 
-/// <summary>A SET receiving operand, dispatched by kind (the design's §12.3 rule).</summary>
+/// <summary>A SET receiving operand, dispatched by kind.</summary>
 [BoundNode]
 public closed record BoundSetTarget;
 /// <summary>An INDEXED BY index-name receiver, its C# <c>long</c> occurrence-number field.</summary>

@@ -37,9 +37,9 @@ internal sealed class DataForests(DataBinder data)
     /// (<see cref="TemplateItems"/>). A type declaration has no storage (ISO §2023:13.18.58.4 GR2) but its clauses are source
     /// (§2023:4.3), and a clause that names another entry of the declaration (a RENAMES operand, an OCCURS KEY data-name, a
     /// DEPENDING ON counter inside the type, a REDEFINES target) has an answer that does not wait for a use: an
-    /// unused template's `RENAMES NOSUCH` or `KEY IS NOSUCH` compiled clean while the same clause in a record was
-    /// refused, because every resolver but REDEFINES walked <see cref="AllItems"/>, the roots. Each resolver of a clause
-    /// that names an item asks this forest (a drift test pins the list), and the rules that hold only of a placed
+    /// unused template's `RENAMES NOSUCH` or `KEY IS NOSUCH` is refused like the same clause in a record. A resolver that
+    /// walked only <see cref="AllItems"/>, the roots, would miss it. Each resolver of a clause
+    /// that names an item asks this forest, and the rules that hold only of a placed
     /// description, the DEPENDING ON name that a use site may supply (§2023:13.18.57.4 GR1, "coded in place"), the
     /// CAPACITY register a table defines, ask <see cref="InTypeDeclaration"/> and leave a template alone.</summary>
     internal IEnumerable<DataItem> ClauseResolutionForest() => AllItems().Concat(AllTypeDecls()).Concat(TemplateItems());
@@ -166,22 +166,18 @@ internal sealed class DataForests(DataBinder data)
 
     /// <summary>
     /// Every SOURCE-DECLARED data item this unit binds, for the post-bind <c>VersionConformancePass</c> data-attribute
-    /// gates (Step 14g): the WS + LS + FILE-record + LINKAGE + OO-method forest (<see cref="ForestSlice.Roots"/>, the LINKAGE 01/77
+    /// gates: the WS + LS + FILE-record + LINKAGE + OO-method forest (<see cref="ForestSlice.Roots"/>, the LINKAGE 01/77
     /// items bind into it too, so <see cref="LinkageBinder.Roots"/> is a subset of it and is not walked again) and the TYPEDEF
-    /// templates (<see cref="ForestSlice.TypeDeclarations"/>, kept OFF <c>Roots</c>), pre-order DFS, declaration order. It excludes the products of post-bind expansion, which the binder
+    /// templates (<see cref="ForestSlice.TypeDeclarations"/>, kept off <c>Roots</c>), pre-order DFS, declaration order. It excludes the products of post-bind expansion, which the binder
     /// never re-analyzed and so never gated: a <c>TYPE IS type-name</c> clone subtree (its items carry a non-null
     /// <see cref="DataItem.TypeAnchor"/>; the once-per-source gate fired on the template in <see cref="ForestSlice.TypeDeclarations"/>) and the
-    /// OO/UDF compiler temps (recorded in <see cref="CompilerTemps.Clones"/>; both share the source item's <c>PicInfo</c> by
-    /// reference, so they must not be dedup'd by <c>PicInfo</c> identity: a clone and its source share one <c>PicInfo</c>
-    /// instance. (<c>PicInfo.PointerItem</c> is a factory, not a singleton, since a
-    /// restricted data-pointer carries its <c>TO type-name</c>, so the dedup hazard does not need that example to be
-    /// real, but the clone-sharing one is.) The result is exactly the set of items the binder's per-entry
-    /// <c>UsageKeywords.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
+    /// OO/UDF compiler temps (recorded in <see cref="CompilerTemps.Clones"/>). A clone and its source can share one
+    /// <c>PicInfo</c> instance, so the items must not be de-duplicated by <c>PicInfo</c> identity. The result is exactly
+    /// the set of items the binder's per-entry <c>UsageKeywords.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
     ///
     /// <para>This is the WRITTEN-ENTRY forest and its exclusion of the clones is part of its contract: do not
     /// widen it. A pass whose subject is a property of the composed entry rather than of the written clause list
-    /// takes <see cref="CompositionForest"/> instead; that distinction is why the §2023:13.18.63.3 SR13/SR14 screen
-    /// missed the whole TYPE population on its first landing.</para>
+    /// (the §2023:13.18.63.3 SR13/SR14 screen, for one) takes <see cref="CompositionForest"/> instead.</para>
     /// </summary>
     public IEnumerable<DataItem> ConformanceForest() => WalkForest(writtenOnly: true);
 
@@ -196,13 +192,13 @@ internal sealed class DataForests(DataBinder data)
     /// compiler temps.
     ///
     /// <para>Two forests, two kinds of subject: pick by what the rule is about, not by convenience.
-    /// <see cref="ConformanceForest"/> answers "which entries did the programmer WRITE, as written": it is the
+    /// <see cref="ConformanceForest"/> answers "which entries did the programmer write, as written": it is the
     /// once-per-source-entry set the per-entry data-attribute gates fire over, and excluding the clones is right
     /// there because the template carried the same clauses and was gated once. A rule whose subject is a property
     /// of the composed entry has no such counterpart on the template: `01 R TYPE T VALUE "ABCD".` composes a
     /// §2023:13.18.63.3 SR14 violation out of a VALUE clause the reference site wrote and a usage the template wrote,
-    /// and neither entry carries it alone. Measured on the first landing of the SR13/SR14 screen: that program
-    /// compiled clean while its byte-identical inline spelling was rejected, the whole TYPE population escaped.
+    /// and neither entry carries it alone: a screen over the written entries would accept that program and reject
+    /// its identical inline spelling.
     /// Use this forest for such a rule, and keep the item's own provenance (see <see cref="DataItem.ValueCopiedFrom"/>)
     /// to avoid re-reporting a clause the template already answered for.</para>
     /// </summary>

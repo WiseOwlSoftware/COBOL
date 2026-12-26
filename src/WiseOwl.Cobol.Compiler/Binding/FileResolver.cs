@@ -40,17 +40,16 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
             ResolveRelativeKey(file);
             _host.PaddingClause.ResolvePadding(file);
             ResolveAssignUsing(file);   // §2023:12.4.5.3 GR3 b + §2023:12.4.5.2 SR7
-            // the file control ENTRY's own syntax rules, screened here, at the ENTRY, for every declared file,
+            // The file control entry's own syntax rules, screened here, at the entry, for every declared file,
             // whatever the procedure division does with it. They are not left to KeyedIoBinder on the first keyed
-            // VERB that names the file, which would let a program that only OPENs and CLOSEs a file whose keys break them
+            // verb that names the file, which would let a program that only OPENs and CLOSEs a file whose keys break them
             // compile clean. One table, one screen: FileControlKeyRules.
             FileControlKeyScreen.Screen(file, Edition);
             ResolveRecordDepending(file);   // before the RECORD clause's rules: SR6 judges the resolved item
             // The RECORD clause's own size syntax rules (ISO §2023:13.18.43.3 SR3/SR4/SR5/SR9), screened here for
-            // the same reason and by the same shape: they are rules of the file description ENTRY, and SR3/SR4
+            // the same reason and by the same shape: they are rules of the file description entry, and SR3/SR4
             // compare the clause's integers against §2023:13.18.43.4 GR8's byte counts of the record descriptions,
-            // which are settled only once the forest is bound. Without this screen nothing checks them at all,
-            // and `RECORD IS VARYING IN SIZE FROM 20 TO 5` compiles clean at every edition.
+            // which are settled only once the forest is bound.
             RecordClauseRules.Screen(file, Edition);
             ScreenRecordDelimiter(file);   // §2023:12.4.5.11.3 SR1: over the records the RECORD clause rules just judged
             ResolveLinage(file);   // §2023:13.18.34: the logical-page operands and §2023:13.18.34.3's syntax rules
@@ -103,7 +102,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         // descriptions (ISO §2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2), possibly IN/OF-qualified (§2023:8.4.2.2, same-named
         // keys under different areas, IX215A); RELATIVE KEY is outside the record (ISO §2023:12.4.5.13.3 SR3),
         // a plain name lookup.
-        // The key clauses resolve through the one QUALIFIED-REFERENCE resolution, then SR2 judges the item.
+        // The key clauses resolve through the one qualified-reference resolution, then SR2 judges the item.
         // SR2 puts the key inside one of this file's record descriptions, but that is a
         // constraint on the referenced item, never a disambiguation: a name declared twice in the program is
         // refused unqualified (§2023:8.4.2.2.3 SR1; §1985:IV.4.3.8.1 SR3, whose qualification the RECORD KEY clause
@@ -212,15 +211,10 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     /// <summary>Screen the FILE STATUS clause's data-name-1 against the clause's own syntax rules (ISO §2023:12.4.5.8.3),
     /// the FILE-CONTROL twin of <see cref="ResolveLinage"/>'s operand screen, run post-build for the same reason: an
     /// operand's OCCURS ancestry, category, size and section are known only once the data forest is bound.
-    /// <para>None of the four rules had a site, so every item compiled, and what happened next was
-    /// the emitter's accident: an OCCURS item died at OPEN ("not resolvable to storage"), a <c>PIC 99</c> item
-    /// crashed the C# backend (CS0029), a BASED item died EC-DATA-PTR-NULL at OPEN, and <c>PIC X</c> /
-    /// <c>PIC X(3)</c> / <c>PIC N(2)</c> / an FD record / a dynamic-length or variable-length item ran with a
-    /// truncated, padded or wrong-category status.</para>
     /// <list type="bullet">
-    /// <item>SR1 (<i>"Data-name-1 shall not be subject to any OCCURS clauses"</i>: <see cref="RecordLayout.IsSubjectToOccurs"/>,
+    /// <item>SR1, <i>"Data-name-1 shall not be subject to any OCCURS clauses"</i>: <see cref="RecordLayout.IsSubjectToOccurs"/>,
     /// the reader §2023:13.18.34.3 SR1 and the key clauses' SR1 share.</item>
-    /// <item>SR4) <i>"shall not be subject to a BASED clause in its data description"</i>: the item or a group it is
+    /// <item>SR4, <i>"shall not be subject to a BASED clause in its data description"</i>: the item or a group it is
     /// subordinate to is BASED. The rule begins in COBOL-2023.</item>
     /// <item>SR3, <i>"shall not reference a dynamic-length elementary item or a variable-length group"</i> (the one
     /// screen of that pair, <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>).</item>
@@ -333,7 +327,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     /// stores, so a program that moves SPACES into the key is exactly the program that suppressed it.</item>
     /// <item>ALL literal-1 is repeated the same way (GR2 again).</item>
     /// <item>A literal shorter than the key is extended with spaces (§2023:8.8.4.2.7 GR2), national spaces for a national
-    /// key, which the encoder writes as the byte pair <c>00 20</c>); a longer one is cut back to the key's size when
+    /// key, which the encoder writes as the byte pair <c>00 20</c>; a longer one is cut back to the key's size when
     /// every excess position is a space (equal under the same rule) and otherwise kept whole, no key value can
     /// equal it, so it never suppresses.</item>
     /// </list>
@@ -392,10 +386,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     /// §2023:13.18.34.2 prints data-name-1 and a subscript is not part of a qualified-data-name.</para>
     /// <para>SR2, <i>"Data-name-1, data-name-2, data-name-3, and data-name-4 shall reference elementary unsigned
     /// numeric integer data items"</i>, and SR3, <i>"Integer-2 shall not be greater than integer-1"</i>, are the
-    /// other two tests of the same screen. Neither had a site: the emitter assumed SR2
-    /// (<c>SequentialIoEmitter</c>'s "scale 0 by SR2's elementary-unsigned-integer rule, with a defensive
-    /// rescale"), so an alphanumeric "007" was read as page size 7, a PIC 9V9 5.5 was truncated to 5, and a signed
-    /// or SR3-breaking page reached run time and threw a CLR exception out of the page evaluation. SR2's
+    /// other two tests of the same screen. SR2's
     /// "integer" is <see cref="PicInfo.IsIntegerDescription"/>: §2023:5.5's fixed-point, no-fraction reading, the one
     /// predicate every integer-data-item rule reads, which also refuses a floating-point item and an index item
     /// (class index, never numeric). SR3 compares the two literals only: with a data-name on either side the
@@ -442,7 +433,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
 
     /// <summary>Which conjunct of §2023:13.18.34.3 SR2 ("elementary unsigned numeric integer") the item breaks, as
     /// the phrase the diagnostic prints; null when it satisfies all four. Asked in the rule's own word order so
-    /// the FIRST failing word is the one named.</summary>
+    /// the first failing word is the one named.</summary>
     private static string? LinageOperandShapeFault(DataItem item, EditionInfo edition) =>
         item.IsGroup ? "a group item, not an elementary item"
         : item.Pic is not { Category: PicCategory.Numeric } pic ? $"{ItemCategory.Face(item, edition)}, not a numeric data item"

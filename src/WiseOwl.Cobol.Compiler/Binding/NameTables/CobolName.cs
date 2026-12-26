@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <summary>
 /// The key of every name table of <see cref="SymbolTable"/>:
 /// a COBOL word, equal to another exactly when the two spellings are the same name under the Annex C fold
-/// (<see cref="CobolNames.Comparer"/>). A table keyed by <c>CobolName</c> states in its type that it takes a name, and only
-/// <see cref="SymbolTable"/> makes one, so a name key is never minted beside the table.
+/// (<see cref="CobolNames.Comparer"/>). A table keyed by <c>CobolName</c> states in its type that it takes a name, and
+/// <see cref="NameKeys.Key"/> is where a name key is made from text.
 /// </summary>
 public readonly struct CobolName : IEquatable<CobolName>
 {

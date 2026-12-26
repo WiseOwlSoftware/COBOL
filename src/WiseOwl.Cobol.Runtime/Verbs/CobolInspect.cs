@@ -20,10 +20,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// The current position walks from the rightmost character to the leftmost, and at each one a literal is compared
 /// left-to-right starting at that position: exactly as forward. The texts and the patterns are never reversed,
 /// because a reversed pattern matches the literal ending at the current position, which is the wrong rule (Annex
-/// D.25 example 5 row 1 prints COUNT-1 = 1 where the reversed scan gave 0). Forward and backward differ in exactly
+/// D.25 example 5 row 1 prints COUNT-1 = 1 where a reversed scan would give 0). Forward and backward differ in exactly
 /// three places, all here: where the scan starts, how far a match moves it (GR8c, past the matched characters
 /// forward, one position left of the match's leftmost character backward), and where a BEFORE/AFTER delimiter is
-/// first ENCOUNTERED (<see cref="Region"/>).</para>
+/// first encountered (<see cref="Region"/>).</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolInspect
@@ -60,13 +60,13 @@ public static class CobolInspect
     private delegate void MatchSink(int operand, int position, int length);
 
     /// <summary>
-    /// One operand's eligible region [Start, End) in the text's own coordinates: fixed BEFORE the first comparison
+    /// One operand's eligible region [Start, End) in the text's own coordinates: fixed before the first comparison
     /// cycle (§2023:14.9.22.4 GR9), and a match [p, p + length) is eligible only when it lies wholly inside it.
-    /// <para>Forward, AFTER: eligibility starts immediately past the FIRST occurrence of its delimiter; absent ⇒
+    /// <para>Forward, AFTER: eligibility starts immediately past the first occurrence of its delimiter; absent ⇒
     /// the operand is never eligible (GR9c, an empty region). BEFORE: eligibility ends at the first occurrence of
-    /// its delimiter ENCOUNTERED FROM the AFTER-derived start; absent ⇒ as if BEFORE were not specified (GR9b, the
+    /// its delimiter encountered from the AFTER-derived start; absent ⇒ as if BEFORE were not specified (GR9b, the
     /// asymmetry with AFTER is deliberate spec text).</para>
-    /// <para>BEFORE COBOL-2023 the before delimiter is measured from the leftmost position
+    /// <para>Before COBOL-2023 the before delimiter is measured from the leftmost position
     /// (<paramref name="beforeFromLeftmost"/>, <see cref="DialectBehavior.InspectBeforeFromFirstEligiblePosition"/>). §1985:VI.6.18.4 GR8 b, the 2002 text and the 2014 text give BEFORE the portion "from its
     /// leftmost character position up to, but not including, the first occurrence of literal-2 within the content
     /// of the data item referenced by identifier-1", and AFTER its own portion; an operand with both participates in
@@ -115,7 +115,7 @@ public static class CobolInspect
     }
 
     /// <summary>
-    /// The one comparison CYCLE (§2023:14.9.22.4 GR8/GR12/GR17), shared by TALLYING and REPLACING, forward and
+    /// The one comparison cycle (§2023:14.9.22.4 GR8/GR12/GR17), shared by TALLYING and REPLACING, forward and
     /// backward. <paramref name="sink"/> is told each hit; comparison always reads the original text
     /// <paramref name="t"/> (every BEFORE/AFTER region is fixed from it before the first cycle too, GR9), so what the
     /// sink writes can never create or destroy a later hit. BACKWARD a later comparison can overlap an earlier hit
@@ -169,7 +169,7 @@ public static class CobolInspect
                 if (adjectives[k] == Adjective.First)
                 {
                     if (!live[k] || !isMatch) continue;
-                    live[k] = false;           // only the first occurrence ENCOUNTERED, per FIRST phrase (GR17d)
+                    live[k] = false;           // only the first occurrence encountered, per FIRST phrase (GR17d)
                 }
                 else if (adjectives[k] == Adjective.Leading)
                 {
@@ -194,7 +194,7 @@ public static class CobolInspect
 
     /// <summary>
     /// The TALLYING comparison cycle (§2023:14.9.22.4 GR8/GR12) over the statement's ordered operands (parallel arrays,
-    /// source order across ALL counters, GR8a). Returns the per-operand match counts; the caller adds each count
+    /// source order across all counters, GR8a). Returns the per-operand match counts; the caller adds each count
     /// into its counter (GR11, identifier-2 is not initialized by INSPECT). <paramref name="kinds"/> uses
     /// <see cref="TallyAll"/>/<see cref="TallyLeading"/>/<see cref="TallyCharacters"/>; a CHARACTERS operand has a
     /// null pattern.
@@ -217,9 +217,9 @@ public static class CobolInspect
     /// LEADING occurrence must be "at the point where comparison began in the first comparison cycle in which
     /// literal-1 was eligible to participate", so the anchor is the position of the first CYCLE that falls inside
     /// the operand's region, whichever operand that cycle then matches. Opened lazily inside the operand loop it
-    /// slid downstream whenever an earlier operand matched at the region start (the shared cycle breaks on the first
-    /// match, so the LEADING operand was never visited there): <c>TALLYING ... ALL 'A' ... LEADING 'B'</c> over
-    /// "ABBC" counted the run at position 2. Called at the top of every cycle.</summary>
+    /// would slide downstream whenever an earlier operand matched at the region start (the shared cycle breaks on the first
+    /// match, so the LEADING operand would never be visited there): <c>TALLYING ... ALL 'A' ... LEADING 'B'</c> over
+    /// "ABBC" would count the run at position 2. Called at the top of every cycle.</summary>
     private static void OpenLeadingAnchors(int pos, Adjective[] adjectives, int[] regionStart, int[] regionEnd,
         int[] expectedPos)
     {
@@ -242,7 +242,7 @@ public static class CobolInspect
     /// function-identifier or a dynamic-length identifier-3.</para>
     /// <para>A pattern/replacement size mismatch (GR14, only an identifier can produce one; two literals are SR6's
     /// compile-time error) and a CHARACTERS replacement that is not one character (GR15) set EC-RANGE-INSPECT-SIZE,
-    /// checked for the whole statement BEFORE the first cycle. With checking enabled the fatal condition ends the
+    /// checked for the whole statement before the first cycle. With checking enabled the fatal condition ends the
     /// statement there; with it off, "the results of the execution of the INSPECT statement are undefined" and the
     /// deterministic outcome is: the mis-sized operand never matches, and a CHARACTERS replacement contributes its
     /// first character.</para>
@@ -316,7 +316,7 @@ public static class CobolInspect
     /// CONVERTING (§2023:14.9.22.4 GR20): equivalent to a REPLACING with one <c>ALL c BY d</c> per character of
     /// <paramref name="fromSet"/> (positional correspondence with <paramref name="toSet"/>), since every operand
     /// is one character, this degenerates to a per-character map over the one region. A character duplicated in
-    /// <paramref name="fromSet"/> maps by its FIRST occurrence (GR23, <c>IndexOf</c>). The from/to maps are
+    /// <paramref name="fromSet"/> maps by its first occurrence (GR23, <c>IndexOf</c>). The from/to maps are
     /// positional and direction-independent, so BACKWARD changes only where the BEFORE/AFTER delimiters are first
     /// encountered (<see cref="Region"/>).
     /// <para>GR22: a figurative literal-5 (<paramref name="toFigurative"/>) has the size of the from-set, so the

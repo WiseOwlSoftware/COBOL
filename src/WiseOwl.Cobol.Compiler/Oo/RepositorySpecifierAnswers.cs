@@ -27,7 +27,7 @@ internal sealed record SpecifierAnswer(SpecifiedUnit Unit, SpecifierOutcome Outc
 /// </summary>
 internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceElementScopes elements)
 {
-    /// <summary>ISO §2023:12.3.8.3 SR6 AND SR9 for one class-specifier or interface-specifier without EXPANDS:
+    /// <summary>ISO §2023:12.3.8.3 SR6 and SR9 for one class-specifier or interface-specifier without EXPANDS:
     /// "there shall be information in the external repository for the class" (the interface) the specifier names, one the
     /// group defines, the standard class BASE (always there, §2023:16.1), a parameterized definition of the group or of the repository
     /// (an EXPANDS operand, expanded here or not), or one the external repository publishes (<see cref="ObjectClassNames.Specified"/>, the one answer).

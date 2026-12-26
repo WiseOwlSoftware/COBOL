@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// error strategy, the offending position and the conditional-phrase association all walk down it).</summary>
 internal static class ParseTreeTail
 {
-    /// <summary>The LAST child when it is a rule context; null when it is a token (nothing to the right of a token
+    /// <summary>The last child when it is a rule context; null when it is a token (nothing to the right of a token
     /// can be a just-completed statement). Shared with ConditionalPhraseAssociation.UnownedPhraseMessage.</summary>
     public static ParserRuleContext? LastRuleChild(ParserRuleContext c) =>
         c.ChildCount > 0 ? c.GetChild(c.ChildCount - 1) as ParserRuleContext : null;

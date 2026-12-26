@@ -14,13 +14,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// description.</summary>
 internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>Bind an INVOKE through a UNIVERSAL receiver (D10/D-U5; §2023:14.9.23.4 GR7c): no compile-time
+    /// <summary>Bind an INVOKE through a universal receiver (§2023:14.9.23.4 GR7c): no compile-time
     /// conformance, each argument and the RETURNING item carry their CONFORMANCE descriptor for the
     /// callee's runtime check (§2023:9.3.8.2.1 NOTE). Argument rules, all COBOL0866 with citations: explicit
     /// BY CONTENT/BY VALUE are forbidden (SR6, BY REFERENCE is assumed implicitly); a literal or
     /// arithmetic-expression argument cannot cross by reference (SR6 + GR6's non-universal-only scope);
     /// OBJECT data may not cross at all (SR10 bans by-reference and SR6 removes the typed path's GR6a2
-    /// auto-CONTENT fallback); a Tier-C group (no character image) has no crossing form. An address-identifier
+    /// auto-CONTENT fallback); a group with no character image has no crossing form. An address-identifier
     /// is identifier-3 by SR9 and a sending operand by SR19, so it crosses as its pointer value with a class-pointer
     /// descriptor and is never copied out. Every identifier-3 and the RETURNING item take the storage-section
     /// (SR9/SR11) and bit-alignment (SR12) screens CALL's SR3/SR6/SR7/SR8 take, from
@@ -52,8 +52,7 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeUniversalReferenceRule.NeitherContentNorValueMaySpecified);
             }
-            // This path carries the typed path's address-identifier arm too
-            // (the two-arm dispatch). §2023:14.9.23.3 SR9: "Identifier-3 shall be an address-identifier or …", and
+            // This path carries the typed path's address-identifier arm too. §2023:14.9.23.3 SR9: "Identifier-3 shall be an address-identifier or …", and
             // SR6 makes every universal argument identifier-3 (BY REFERENCE "is assumed implicitly"), so
             // `INVOKE U "M" USING ADDRESS OF X` is legal; it must not fall to the literal arm below and be refused with a
             // message about a literal. SR19 makes it a sending operand: its pointer VALUE crosses in the box under
@@ -81,7 +80,7 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
                 return BoundRejected.Report(ctx.Edition,
                     DiagnosticArms.InvokeUniversalReferenceRule.LiteralArithmeticExpressionArgumentCannotCross);
             }
-            // The receiving chokepoint reports every null it returns (a second diagnostic here only repeated it).
+            // The receiving chokepoint reports every null it returns, so no second diagnostic is added here.
             if (order.Receiving(() => host.Receiving.ResolveReceiving(dref)) is not { } p)
             {
                 argumentRefused = true;   // the arguments beside it and the RETURNING item report their own faults

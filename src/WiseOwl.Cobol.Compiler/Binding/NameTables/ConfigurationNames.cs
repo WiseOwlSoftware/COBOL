@@ -15,9 +15,9 @@ internal sealed record SwitchStatusName(string ImplementorName, bool IsOn);
 internal sealed record SymbolicCharacterName(string Value, bool National);
 
 /// <summary>The CONFIGURATION SECTION names of one source element:
-/// the nine classes ISO §2023:8.4.6.1 lists as "declared within
-/// a configuration section", each a <see cref="ConfigurationClassNames{T}"/>, with the container chain the mnemonic-names are read
-/// through and the symbolic-character hiding. The element's table composes it (<see cref="SymbolTable.Configuration"/>); the tokens
+/// nine classes of the types ISO §2023:8.4.6.1 lists as "declared within
+/// a configuration section" (national alphabet-names counted as their own class), each a <see cref="ConfigurationClassNames{T}"/>
+/// except the mnemonic-names, which are read through the container chain, and the symbolic-character hiding. The element's table composes it (<see cref="SymbolTable.Configuration"/>); the tokens
 /// of <see cref="NameClasses"/> resolve through its typed answers, and it enters each declaration through the element's
 /// <see cref="ElementEntries"/>.</summary>
 internal sealed class ConfigurationNames(ElementEntries entries)
@@ -44,12 +44,12 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     /// <summary>DYNAMIC LENGTH STRUCTURE declarations (§2023:12.3.7.2).</summary>
     private readonly ConfigurationClassNames<DynamicLengthStructure> _dynamicLengthStructures = new();
 
-    /// <summary>LOCALE locale-names (§2023:12.3.7.2; DESIGN-locale-facility seam S1).</summary>
+    /// <summary>LOCALE locale-names (§2023:12.3.7.2).</summary>
     private readonly ConfigurationClassNames<LocaleSymbol> _locales = new();
 
     /// <summary>The element's own SPECIAL-NAMES mnemonic-names (§2023:12.3.7.2: <c>switch-name-1 IS mnemonic-name-1</c> |
     /// <c>feature-name-1 IS mnemonic-name-2</c> | <c>device-name-1 IS mnemonic-name-3</c>) and the implementor-name row each
-    /// stands for, so every consumer asks the row's KIND, never the entry's spelling. The first declaration of a
+    /// stands for, so every consumer asks the row's kind, never the entry's spelling. The first declaration of a
     /// spelling is kept; a container's entries are read after these (<see cref="_configurationContainer"/>).</summary>
     private readonly Dictionary<CobolName, NameDeclaration<ImplementorName>> _mnemonics = [];
 

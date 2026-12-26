@@ -9,13 +9,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// A level-88 condition-name (ISO §2023:13.18.4 / §2023:8.8.4.2.7 GR2): a named boolean predicate over a conditional variable
 /// (its immediately superior data item). It owns no storage: referencing it tests whether the parent's current
 /// value is among the condition's VALUE set (singletons and THRU ranges); <c>SET cond TO TRUE</c> moves the first
-/// VALUE into the parent and <c>SET cond TO FALSE</c> moves <see cref="FalseValue"/> (
-/// §2023:14.9.39.4 GR6/GR7). The compiler renders both forms over the parent's <see cref="Place"/>.
+/// VALUE into the parent and <c>SET cond TO FALSE</c> moves <see cref="FalseValue"/> (§2023:14.9.39.4 GR6/GR7).
+/// The compiler renders both forms over the parent's <see cref="Place"/>.
 /// <para>Its state is exactly what §2023:13.18.63.2 FORMAT 3 prints, and that is the invariant to keep: the format
 /// has three operand-bearing constituents (the <c>literal-2 [THROUGH literal-3]</c> group, <c>[ IN
-/// alphabet-name-1 ]</c> and <c>[ WHEN SET TO FALSE IS literal-4 ]</c>) and every one that the model failed to
-/// carry takes a rule down with it (the alphabet, literal-4). A new field belongs
-/// here AND in <see cref="CopyOnto"/>; <c>Condition88CloneDriftTests</c> enforces the second half.</para>
+/// alphabet-name-1 ]</c> and <c>[ WHEN SET TO FALSE IS literal-4 ]</c>) and dropping any one of them would break
+/// a rule that reads it (the alphabet, literal-4). A new field belongs here and in <see cref="CopyOnto"/>;
+/// <c>Condition88CloneDriftTests</c> enforces the second half.</para>
 /// </summary>
 public sealed class Condition88
 {
@@ -54,13 +54,11 @@ public sealed class Condition88
     /// alphabet governs the whole VALUE set), or null when the phrase is absent or was refused. §2023:14.7.8 GR2 makes it the collating sequence every THRU
     /// range in the set is evaluated in, overriding the no-phrase arm's implementor default, which for this
     /// compiler is the PROGRAM COLLATING SEQUENCE.
-    /// <para>It was parsed and dropped, which is a silent wrong answer rather than a missing
-    /// feature: <c>88 X VALUE "M" THRU "A" IN AL</c> under an AL that reverses the alphabet answered no for a
-    /// value the range contains, because the range was weighed natively. The EVALUATE twin could not even be
-    /// written. §2023:14.7.8's opening sentence ("This specification applies to THROUGH phrases specified in the VALUE
-    /// clause and the EVALUATE statement") is why both now resolve through the one
-    /// <c>SpecialNamesBinder.TryResolveRangeAlphabet</c>, which hands this node its carrier: no name is looked up again
-    /// .</para></summary>
+    /// <para>Without it a range would be weighed natively: <c>88 X VALUE "M" THRU "A" IN AL</c>, under an AL that
+    /// reverses the alphabet, contains values that the native order says it does not. §2023:14.7.8's opening sentence
+    /// ("This specification applies to THROUGH phrases specified in the VALUE clause and the EVALUATE statement") is why
+    /// both constructs resolve through the one <c>SpecialNamesBinder.TryResolveRangeAlphabet</c>, which hands this node
+    /// its carrier, so no name is looked up again.</para></summary>
     public RangeCollationId? Collation { get; set; }
 
     /// <summary>The clause writes <c>IN alphabet-name-1</c> and the phrase was refused (reported), so <see cref="Collation"/> is null and the order of the ranges is not known.</summary>
@@ -74,12 +72,9 @@ public sealed class Condition88
     /// placed in the associated conditional-variable</i>", and §2023:14.9.39.4 GR7 states the store itself, in the
     /// SAME words §2023:14.9.39.4 GR6 uses for the TRUE phrase, which is why the emitter has one store path and only
     /// this selector.
-    /// <para>It was the third of FORMAT 3's three OPERAND-BEARING CONSTITUENTS and the only one the model did
-    /// not carry. Being unmodelled, not merely unchecked, is what made both of its rules
-    /// unreachable at once: §2023:13.18.63.3 SR27 had no literal-4 to compare against literal-2, so
-    /// <c>88 CN VALUE 1 WHEN SET TO FALSE IS 1</c> compiled clean, and <c>SetBinder</c> had no value to store, so
-    /// <c>SET … TO FALSE</c> could only stage loud. Storing it is therefore one change with two rule
-    /// consequences, not two guards.</para></summary>
+    /// <para>Two rules need it: §2023:13.18.63.3 SR27 compares literal-4 against literal-2 (so
+    /// <c>88 CN VALUE 1 WHEN SET TO FALSE IS 1</c> is illegal), and <c>SetBinder</c> takes the value that
+    /// <c>SET … TO FALSE</c> stores from it.</para></summary>
     public string? FalseValue { get; set; }
 
     /// <summary>What a diagnostic adds to the subject's name when it speaks of <see cref="FalseValue"/>.</summary>
@@ -105,11 +100,11 @@ public sealed class Condition88
     /// (ISO §2023:13.18.58.4 GR1: "<i>the condition-names are part of the type</i>") and a SAME AS copy
     /// (§2023:13.18.49.4 GR2a), and it lives here, next to the state, because a copier written at the call site is
     /// a list of fields that silently stops being exhaustive.
-    /// <para>A clone that copies <see cref="Values"/> and nothing else loses the in phrase's ALPHABET (<see cref="Collation"/>) (a silent wrong answer,
+    /// <para>A clone that copies <see cref="Values"/> and nothing else loses the IN phrase's alphabet (<see cref="Collation"/>), a silent wrong answer,
     /// since §2023:14.7.8 GR2's sequence reverting to the program default re-answers every THRU range the clone
-    /// tests) and would lose <see cref="FalseValue"/> too. <c>TypeExpansion.CloneConditionOnto</c> copies every constituent
-    /// §2023:13.18.63.2 Format 3 prints is carried here; <c>Condition88CloneDriftTests</c> fails if a field is added
-    /// to this class and not to this method.</para>
+    /// tests, and it would lose <see cref="FalseValue"/> too. So every constituent that §2023:13.18.63.2 Format 3 prints
+    /// is carried here (<c>TypeExpansion.CloneConditionOnto</c> calls this method); <c>Condition88CloneDriftTests</c> fails if a
+    /// field is added to this class and not to this method.</para>
     /// <para><paramref name="newParent"/> is the only thing that legitimately differs: the clone tests the
     /// clone's storage, not the template's.</para></summary>
     public Condition88 CopyOnto(DataItem newParent)

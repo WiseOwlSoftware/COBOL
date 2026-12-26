@@ -9,15 +9,15 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The compiler-synthesized temporary items of one <see cref="DataBinder"/>:
 /// the level-1 items the procedure binders mint (a property reference's, an inline method invocation's, a
 /// user function's result, an object view's, SELF's, a sending value's) each cloned from a model item's description and
-/// appended to the binder's roots so the FieldEmitter declares it like any other item, or, while a method or a clause operand is bound
-/// (<c>ProcedureBindState.TemporaryOwner</c>), given to that owner, whose code declares it as a local of the activation. <see cref="Create"/> is the one
+/// appended to the binder's roots so the emitters declare it like any other item. While a method or a clause operand is bound
+/// (<c>ProcedureBindState.TemporaryOwner</c>), it is also given to that owner, whose code declares it as a local of the activation. <see cref="Create"/> is the one
 /// constructor; the <c>For…</c> members name the object-reference families that go through it.
 /// </summary>
 internal sealed class CompilerTemps(DataBinder data)
 {
     /// <summary>Synthesize the GR1/GR2/GR3 compiler temp for one property reference: a level-1 elementary
     /// item cloned from the accessor's crossing description (<paramref name="model"/> = the GET RETURNING
-    /// item or the SET formal, identical by the §2023:13.18.42 clone rule / the 0842 §2023:11.7.3 SR7 single-USING accessor
+    /// item or the SET formal, identical by the §2023:13.18.42 clone rule and the §2023:11.7.3 SR7 single-USING accessor
     /// check). One temp per REFERENCE (GR1 temp-1 / GR2 temp-2; GR3 reuses one, the caller decides). <paramref name="written"/> is
     /// the property as the source writes it, which a diagnostic about the temp names (<see cref="Create"/>).</summary>
     internal DataItem ForProperty(DataItem model, string prop, string written) =>
@@ -29,8 +29,7 @@ internal sealed class CompilerTemps(DataBinder data)
     /// the purpose of effecting the inline invocation in this way and for no other purpose". <paramref
     /// name="model"/> is that RETURNING item, so the delivery into the temp is an identity crossing,
     /// which is why the §2023:14.8.3.3 conformance check the written-RETURNING form runs has nothing to say here.
-    /// The SAME <see cref="Create"/> the property and user-function temps use: one temp
-    /// constructor, three clients.</summary>
+    /// It is made by the same <see cref="Create"/> as the property and user-function temporaries.</summary>
     internal DataItem ForInvocation(DataItem model, string method, string written) =>
         ForResult(model, "__INV-TEMP-", "__inv", method, written);
 
@@ -186,20 +185,18 @@ internal sealed class CompilerTemps(DataBinder data)
         return temp;
     }
 
-    /// <summary>The (temp, model) clone pairs <see cref="Create"/> produced, consumed by the
-    /// run-unit emitter's post-bind re-sync: <c>StoreAsImage</c> is still mutable while procedure bodies
-    /// bind (a ref-mod store or a figurative MOVE inside the MODEL's own unit flips it AFTER a temp cloned
-    /// it, the M2-UDF-1 review's unit-order desync), so the frozen copy must be re-read once every
-    /// procedure has bound.</summary>
+    /// <summary>The (temp, model) clone pairs <see cref="Create"/> produced (and the table and grid members of
+    /// <see cref="CreateTable"/> and <see cref="CreateGrid"/>). <c>StorageFormPass</c> re-syncs each temporary's storage with its model's
+    /// after every procedure has bound: <c>StoreAsImage</c> is still mutable while procedure bodies bind (a ref-mod store or a figurative
+    /// MOVE inside the model's own unit can set it after a temporary has been cloned from it).</summary>
     internal List<(DataItem Temp, DataItem Model)> Clones { get; } = [];
 
     /// <summary>The numeric temporaries that hold their model's CONTENT (<see cref="BoundHoldContent"/>), each with the model: <c>StorageFormPass</c> gives the temporary
     /// the storage form it settled for the model.</summary>
     internal List<(DataItem Temp, DataItem Model)> ContentClones { get; } = [];
 
-    /// <summary>The one synthesized-compiler-temp constructor (property-reference temps, user-function result
-    /// temps): a level-1 item cloned from <paramref name="model"/>'s description, appended to
-    /// <see cref="ForestSlice.Roots"/> so the FieldEmitter declares it like any other item. A GROUP model deep-clones its
+    /// <summary>The one synthesized-compiler-temporary constructor: a level-1 item cloned from <paramref name="model"/>'s description,
+    /// appended to <see cref="ForestSlice.Roots"/> so the emitters declare it like any other item. A GROUP model deep-clones its
     /// subtree (the §2023:8.4.3.2.4 GR1 "description … is that specified by the description in the linkage
     /// section" for a group RETURNING item) via <see cref="CloneNode"/>, structurally like the TYPEDEF
     /// <c>CloneItem</c> but unregistered: a temp's subordinates are never referenceable (a function result is
@@ -225,10 +222,10 @@ internal sealed class CompilerTemps(DataBinder data)
             CobolName = cobolPrefix + data.NextUid,
             WrittenName = written,
             ClrName = csPrefix + data.NextUid + "_" + CsNames.WordIdentifier(tag),
-            IsCompilerTemp = true,   // The positive is-a-declared-item discrimination
+            IsCompilerTemp = true,   // marks the item as one the source does not declare
             IsImported = model.IsImported,   // an imported model has no entry, so no edition gate, in this compilation
-            // (the clone-time StoreAsImage seed is gone, StorageFormPass's promoted-set re-sync derives
-            //  the temp's storage from its model's PRE-whole-group facts, the fused pipeline's re-sync ordering.)
+            // StoreAsImage is not copied here: StorageFormPass derives the temporary's storage from its model's state
+            // as it stands before the whole-group promotion, once every procedure has bound.
         };
         DescriptionCopier.Copy(model, t, DescriptionReceiver.Temporary);
         // a group subordinate to a strongly-typed item is strongly typed with no TYPE clause of its own (ISO §2023:8.5.3.1), which its clone, a record, has no other item to say
@@ -366,8 +363,8 @@ internal sealed class CompilerTemps(DataBinder data)
     /// <summary>Adds <paramref name="clone"/> to its place in a compiler temporary, and gives a dynamic-capacity table its CAPACITY
     /// register: the view of the current capacity (§2023:13.18.38.4 GR15) that <c>DynamicResolve</c> mints for a declared table, unnamed
     /// here because no reference reaches a temporary's subordinate. A copy without it would have no readable count, so the element moves of
-    /// a held variable-length group (§2023:14.6.9.2) could not be built. The register is named after the table once its new siblings have
-    /// allocated its name.</summary>
+    /// a held variable-length group (§2023:14.6.9.2) could not be built. The register is named after the table once the table has been
+    /// added to <paramref name="parent"/>, which fixes the table's name among its siblings.</summary>
     private void AddClone(DataItem parent, DataItem clone)
     {
         parent.AddMember(clone);

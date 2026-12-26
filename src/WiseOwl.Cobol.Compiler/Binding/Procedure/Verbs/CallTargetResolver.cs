@@ -120,9 +120,8 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
             else
             {
                 // §2023:14.9.4.3 SR13: "The NESTED phrase may be specified only in a program definition": one
-                // question of the §2023:14.2.2 SR10 enumeration. A two-bit predicate `InMethod || UdfSelfName is not null`
-                // would exclude a method and a function but admit a program PROTOTYPE definition: the fifth element, which
-                // the rule's "program definition" does not name.
+                // question of the §2023:14.2.2 SR10 enumeration. Every other source element is refused, a program prototype
+                // definition included, because the rule's "program definition" does not name it.
                 if (ctx.Enclosing.SourceElement is var element and not SourceElementKind.Program)
                 {
                     string noun = element switch
@@ -148,17 +147,16 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         // One Format-2 callee signature, two producers. Everything downstream (GR9's
         // formal-decides mode derivation, SR19/SR21's explicit-phrase agreement, SR24's OPTIONAL correspondence,
         // §2023:14.8.2's argument conformance and §2023:14.9.4.3 SR25→§2023:14.8.3's returning conformance) reads `calleeFormals` /
-        // `callee`, never "was this AS NESTED". Wiring the prototype producer therefore delivered the whole
-        // §2023:14.8.2/§2023:14.8.3 regime to prototype calls in one assignment rather than by copying seven checks.
+        // `callee`, never "was this AS NESTED", so the whole §2023:14.8.2/§2023:14.8.3 regime applies to
+        // prototype calls as it does to AS NESTED.
         CalleeSignature? callee = null;
         // Whether the element this CALL activates is a definition this compilation group compiles: AS NESTED, or a
         // prototype through §2023:12.3.8.4 GR10a)'s definition that names no other program.
         // Only then can the activated program not differ from the signature checked here; otherwise
         // §2023:14.9.4.4 GR3d is asked again at run time against the program actually activated.
         bool calleeCompiledHere = false;
-        // The AS NESTED callee's bound formals (§2023:14.9.4.3 SR15 sentence 2 enforced here:
-        // the name shall be a directly-contained or visible-COMMON program; the flag is bound and kept, so
-        // ProgramTable never resolves ANY outermost program at run time).
+        // The AS NESTED callee's bound formals are looked up below, and §2023:14.9.4.3 SR15 sentence 2 is enforced
+        // there: the name shall be a directly contained or visible COMMON program.
         // A program-name literal its edition gate refuses (a national or boolean literal below COBOL-2002) is the statement's
         // one report: the CALL binds quietly, as a statement its own gate refuses does.
         using var atProgram = ctx.Edition.At((Antlr4.Runtime.ParserRuleContext?)callTarget ?? call.callAsPhrase());   // a rule about the program called stands at its name
@@ -201,10 +199,10 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         {
             // §2023:14.9.4.2 Format 2 spelling (b): with the whole `⎡{identifier-1|literal-1} AS⎤`
             // bracket omitted, the operand is program-prototype-name-1 and is spelled exactly like identifier-1.
-            // The DATA REFERENCE is tried first, and through Probe rather than Resolve because an unresolved
-            // Probe reports nothing, so a word that names a data item stays identifier-1 and no program that
-            // binds as Format 1 changes meaning. When the AS phrase already named a prototype, identifier-1 IS
-            // specified and GR3 b)'s FIRST bullet governs: the item's content is the program-name and the
+            // The data reference is tried first, through ReferenceResolver.NamedItem, which reports nothing,
+            // so a word that names a data item stays identifier-1 and no program that
+            // binds as Format 1 changes meaning. When the AS phrase already named a prototype, identifier-1 is
+            // specified and GR3 b)'s first bullet governs: the item's content is the program-name and the
             // prototype only supplies the characteristics (GR7), hence the `prototype is null` guard. Below the edition
             // that has program-prototype-names neither arm is taken: the word is identifier-1, and one
             // that names no data item is refused by the resolver as undefined (§2023:14.9.4.3 SR1, §2023:8.4.2.1).
@@ -291,8 +289,8 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         }
     }
 
-    /// <summary>The one CALL identifier-1 SCREEN, whatever form identifier-1 takes: a data item, a function-identifier or an
-    /// inline method invocation (the computed arm has a program-pointer case, so a user-defined
+    /// <summary>The one CALL identifier-1 screen, whatever form identifier-1 takes: a data item, a function-identifier or an
+    /// inline method invocation (so a user-defined
     /// function returning a program-pointer is admitted as §2023:14.9.4.3 SR1 admits "an alphanumeric, national, or
     /// program-pointer data item", and §2023:8.4.3.2.4 GR1 gives the function's result temporary the returning item's
     /// category). A program-pointer operand sets <paramref name="isPointerTarget"/>: the activation goes through the held
@@ -363,16 +361,16 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
             : $"a function-identifier of category {ItemCategory.CategoryName(category)}",
     };
 
-    /// <summary>The one §2023:14.9.4.3 SR1 / §2023:14.9.5.3 SR1 category SCREEN of an identifier-1 program-name target:
+    /// <summary>The one §2023:14.9.4.3 SR1 / §2023:14.9.5.3 SR1 category screen of an identifier-1 program-name target:
     /// what the operand is when the rule refuses it, else null. SR1 reads "Identifier-1 shall be
     /// defined as an alphanumeric or national data item" (CALL adds program-pointer, which its caller tests first),
     /// and §2023:8.5.2.1 ("Use of the name of a data class or data category in the rules of COBOL refers to the category
     /// unless class is specifically indicated") makes that the category, the reading <see cref="ItemCategory"/> holds
-    /// for every rule so worded (ASSIGN USING, the record keys, SET … ADDRESS OF PROGRAM). The screen asked the class
-    /// lattice instead (<c>OperandClass.ClassOf</c>), whose answer for a strongly-typed group is
-    /// ALPHANUMERIC (§2023:15.3 AR2's reading of a function argument, not the group's own class, which §2023:8.5.2.1 makes
-    /// its type-name) so a strongly-typed group (and a variable-length one, which §2023:13.18.29.4 GR3 excludes from the
-    /// alphanumeric group items) was accepted and its character image read as a program-name at run time.
+    /// for every rule so worded (ASSIGN USING, the record keys, SET … ADDRESS OF PROGRAM). The class lattice
+    /// (<c>OperandClass.ClassOf</c>) would be the wrong question: its answer for a strongly-typed group is
+    /// alphanumeric (§2023:15.3 AR2's reading of a function argument, not the group's own class, which §2023:8.5.2.1 makes
+    /// its type-name), so it would accept a strongly-typed group (and a variable-length one, which §2023:13.18.29.4 GR3
+    /// excludes from the alphanumeric group items) and its character image would be read as a program-name at run time.
     /// <para>An operand whose class is not statically decidable (a recovery profile for an entry whose PICTURE was
     /// already refused) is admitted, exactly as every class screen over the lattice fails open.</para></summary>
     private string? NameTargetRefusal(Place target) =>
@@ -413,12 +411,13 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
         return name;
     }
 
-    /// <summary>The occurrence of a PROGRAM named by a literal: the CALL
+    /// <summary>The occurrence of a program named by a literal: the CALL
     /// or CANCEL literal-1 <paramref name="written"/> names a program (§2023:14.9.4.3 SR2, §2023:14.9.5.3 SR2; §1985:X.5.2.3 SR1,
     /// §1985:X.5.3.3 SR1), the one this element resolves <paramref name="name"/> to (the same four scope arms the run-time resolver applies),
     /// or the external program of that name when the compilation group defines none; the occurrence is at the literal and the CALL graph's
     /// edge. A literal a constant-name spells (§2023:13.10.3 SR2) is written as that constant's reference, which is the occurrence of its
-    /// position: no literal is written then (<paramref name="written"/> null), and its edge is a decision of the design, not a gap.</summary>
+    /// position: no literal is written then (<paramref name="written"/> null), and nothing is recorded here, so no call-graph edge
+    /// is added.</summary>
     internal void RecordProgramName(Core.LiteralContext? written, string name)
     {
         if (written is null) return;
@@ -450,8 +449,8 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
     /// <summary>The operand of CALL or CANCEL that names nothing has one report, of both readings, COBOL1760: <paramref name="word"/>, the whole of
     /// <paramref name="operand"/>, is no program prototype (<see cref="ResolvePrototype"/>) and no data item either, so neither
     /// identifier-1 nor program-prototype-name-1 of <paramref name="format"/> is available. The resolver's "not defined" (§2023:8.4.2.1)
-    /// would name only the data reading. A word that a PROGRAM specifier declares and that registered no prototype (no provider
-    /// answered it, or its literal-3 was refused, which is reported at the specifier: DESIGN-external-repository §8.2 step 4) is this refusal's
+    /// would name only the data reading. A word that a program specifier declares and that registered no prototype (no provider
+    /// answered it, or its literal-3 was refused, which is reported at the specifier) is this refusal's
     /// too, never a data name. False, having reported nothing, when the reference is the resolver's to refuse
     /// (<see cref="NameResolution.NamesNoDataItem"/>).</summary>
     internal bool RefusedAsNeither(Core.CobolWordContext word, Core.DataReferenceContext operand, string verb, string format)

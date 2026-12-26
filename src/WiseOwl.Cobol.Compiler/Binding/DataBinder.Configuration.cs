@@ -65,7 +65,7 @@ public sealed partial class DataBinder
     /// name has the identical spelling", a constant-name takes no qualifier, and §2023:8.4.2.2.3 SR1 refuses the reference
     /// that does not uniquely identify its item. So the constant is one candidate among the data items of its spelling, counted
     /// with them as <c>CounterResolver</c> counts a sum counter: COBOL1639 at the reference, once per node,
-    /// and under <c>--permissive</c> a warning and the constant (the reading this lookup always took). A program that never
+    /// and under <c>--permissive</c> a warning and the constant. A program that never
     /// references the name stays legal. The data items are the ones the active scope sees (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>,
     /// the set every ordinary lookup reads), so a position that cannot be reached by an identifier asks <see cref="ConstantEntryBinder.ConstantOf"/>
     /// instead, as do the silent probes.</summary>

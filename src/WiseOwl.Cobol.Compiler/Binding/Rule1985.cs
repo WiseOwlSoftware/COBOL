@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// refusal that names the 2023 rule at <c>--std 85</c> sends the reader to a rule the program was not written to. A table row
 /// or clause check that cites a rule carries its <see cref="Rule1985"/> beside the 2023 citation and asks
 /// <see cref="CitationAt"/>, so the next row's 1985 designation is a field to fill, not a branch to write; the drift tests
-/// re-derive <see cref="Clause"/>, <see cref="Ordinal"/> and <see cref="RuleText"/> from <c>specs/ANSI_COBOL_1985.md</c>.</summary>
+/// re-derive <see cref="Clause"/>, <see cref="Ordinal"/> and <see cref="RuleText"/> from the 1985 text.</summary>
 /// <param name="Clause">The 1985 clause, chapter then number, as <c>scripts/spec/cite.py --check</c> takes it: <c>VII.3.8.3</c>.</param>
 /// <param name="Ordinal">The printed ordinal of the rule within that subclause.</param>
 /// <param name="RuleText">A verbatim span of the printed rule, long enough to identify it, and absent from the 2023 text.</param>

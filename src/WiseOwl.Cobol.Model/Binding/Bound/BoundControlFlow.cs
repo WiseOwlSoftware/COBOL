@@ -11,30 +11,23 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// operand is given. On .NET the single observable is the process exit code (<see cref="Runtime.RunUnit.ExitStatus"/>
 /// → <c>Environment.ExitCode</c>): the value wins when present, else ERROR ⇒ 1 / NORMAL ⇒ 0 (the documented
 /// implementor mapping, <c>docs/conformance</c> §4.2.16).</summary>
-/// <remarks><paramref name="Value"/> IS A <see cref="BoundOperand"/>, NOT A <see cref="BoundExpr"/>. §2023:14.9.42.2 writes the operand as <c>{identifier-1 | literal-1}</c>, it is not an
+/// <remarks><paramref name="Value"/> is a <see cref="BoundOperand"/>, not a <see cref="BoundExpr"/>. §2023:14.9.42.2 writes the operand as <c>{identifier-1 | literal-1}</c>, it is not an
 /// arithmetic-expression position, and §2023:14.9.42.3 SR2 admits "an integer data item or a data item with usage
 /// display or usage national", while SR3's conditional ("If literal-1 IS numeric, it shall be an integer")
-/// presupposes the non-numeric form. A <c>BoundExpr</c> carrier could hold none of that: the numeric funnel
-/// rejected <c>STOP RUN WITH ERROR STATUS "ABEND"</c> and <c>STATUS &lt;PIC X item&gt;</c> alike with
-/// COBOL0844, quoting §2023:8.8.1.1 (a rule that does not govern this position) at a programmer who had broken
-/// nothing. The operand carrier is the shape the general format actually has.
-/// <para>The widening is EMIT-NEUTRAL for every program that compiled before: for an integer literal
-/// <c>Visit(BoundNumericLiteral)</c> and <c>Visit(BoundNumLiteral)</c> both reduce to
-/// <c>EmitText.UnscaledLit</c>, and <c>Visit(BoundFieldOperand)</c> and <c>Visit(BoundNumRef)</c> are both
-/// <c>FieldNum(Place)</c>, the same text, by construction rather than by inspection.</para></remarks>
+/// presupposes the non-numeric form. A <c>BoundExpr</c> carrier could hold none of that: it would reject
+/// <c>STOP RUN WITH ERROR STATUS "ABEND"</c> and <c>STATUS &lt;PIC X item&gt;</c>, which are legal. The operand carrier
+/// is the shape the general format actually has.</remarks>
 public sealed record TerminationStatus(bool Error, BoundOperand? Value);
 
 /// <summary><c>STOP RUN [ WITH {NORMAL|ERROR} STATUS [value] ]</c> (ISO §2023:14.9.42): terminate the run unit,
 /// passing <see cref="Status"/> to the operating system as the process exit code. The edition gate
-/// (StopRunStatus2002) reads the PARSE tree in the post-bind <c>VersionConformancePass</c>,
-/// not this node.</summary>
+/// (StopRunStatus2002) reads the parse tree in the <c>VersionConformancePass</c>, not this node.</summary>
 public sealed record BoundStop(TerminationStatus? Status = null) : BoundStatement, IBoundTransfersControl;
 
 /// <summary>STOP literal (X3.23-1985 §14 Format 2, deleted 2002; edition-gated ≥2002 by the validator): "the
 /// literal is communicated to the operator" and, on resume, "execution continues with the next executable
-/// statement". The greenfield realization (implementor latitude on the operator interaction): write the
-/// literal to the operator channel (stderr, never the program's output stream) and continue immediately.
-/// Replaces the silent bind-as-STOP-RUN mis-bind (the DEVLOG-578 latent bug).</summary>
+/// statement". The realization (implementor latitude on the operator interaction): write the
+/// literal to the operator channel (stderr, never the program's output stream) and continue immediately.</summary>
 public sealed record BoundStopLiteral(string Text) : BoundStatement;
 
 /// <summary><c>IF cond THEN then-stmts [ELSE else-stmts]</c>.</summary>
@@ -47,14 +40,13 @@ public sealed record BoundIf(
 public sealed record BoundInlinePerform(BoundPerformControl Control, IReadOnlyList<BoundStatement> Body) : BoundStatement;
 
 /// <summary>An out-of-line <c>PERFORM p [THRU q] [control]</c>: the resolved procedure <paramref name="Range"/>
-/// (ISO §2023:14.9.28.4 GR4's specified set of statements), run per the <paramref name="Control"/> phrase via the G4
-/// dispatcher (a recursive bounded <c>Dispatch(Range.Start, Range.End)</c>). The control phrase is carried in
+/// (ISO §2023:14.9.28.4 GR4's specified set of statements), run per the <paramref name="Control"/> phrase via the
+/// program-counter dispatcher (a recursive bounded <c>Dispatch(Range.Start, Range.End)</c>). The control phrase is carried in
 /// every case, the empty range included: an empty specified set (a zero-paragraph section, §2023:14.4.2) still runs
 /// GR13 a)'s initialization, GR9's count and GR10's tests, it just has no body and no transfer of control
 /// (GR5), so the emitter emits the scaffold and never calls the dispatcher.</summary>
 // SourceLine (on the transfer nodes below): the source line of the transferring statement, the X3.23-1985
-// DEBUG-LINE value when the transfer reaches a debug subject (VCR Table 7 row 7.17; the causing statement, DB101A,
-// PERF-ITERATION-TEST pins the PERFORM line :611-617, GO-TO-TEST the GO TO line :482-489, on every iteration). 0
+// DEBUG-LINE value when the transfer reaches a debug subject (the causing statement's line, on every iteration). 0
 // when the debug facility is inactive (never read then).
 /// <para><paramref name="EntersDeclarative"/> - this PERFORM is written in the nondeclarative portion and its
 /// range is a declarative procedure (§2023:14.9.49.3 SR4 admits exactly this reference). It is then the landing of
@@ -67,8 +59,7 @@ public sealed record BoundOutOfLinePerform(PcRange Range, BoundPerformControl Co
     bool EntersDeclarative = false) : BoundStatement;
 
 /// <summary><c>GO TO p</c> - set the program counter to <paramref name="TargetPc"/> (ISO §2023:14.9.17 Format 1;
-/// §2023:14.9.17.4 GR1 "control is transferred to procedure-name-1"). (§2023:14.9.20, carried here and on the DEPENDING
-/// node, is the INITIALIZE statement.)</summary>
+/// §2023:14.9.17.4 GR1 "control is transferred to procedure-name-1").</summary>
 public sealed record BoundGoTo(int TargetPc, int SourceLine = 0) : BoundStatement, IBoundTransfersControl;
 
 /// <summary><c>GO TO p1 p2 … DEPENDING ON sel</c> - transfer to <c>Targets[sel-1]</c>; out-of-range falls through

@@ -14,14 +14,11 @@ internal sealed class MethodReturnBinder(BinderContext ctx, StatementBindContext
     // ── Method-context control flow ──────────────────────────────────────────────────────────
 
     /// <summary>GOBACK inside a METHOD (§2023:14.9.18.4 GR4): terminate the METHOD, control back to the INVOKE site.
-    /// The RETURNING-item delivery is the method entry's job (no formals yet).
-    /// <para>It takes the decoded phrases, never the parse node. While it took the
-    /// <c>GobackStatementContext</c> it re-decided which phrases existed and read only two of the three, so the
-    /// 2023 status phrase was dropped in silence here: §2023:14.9.18.3 SR6/SR7/SR8 and the COBOL-2023 introduction
-    /// gate never ran on a method's GOBACK. <c>GobackBinder.DecodeGobackPhrases</c> now reads the rule once, before
-    /// the §2023:14.9.18.4 GR2/GR4 fork, so this arm cannot be reached without every phrase having been decoded and
-    /// screened.</para>
-    /// <para>the status phrase is screened and then inert, and that is the standard's own division: §2023:14.9.18.3's
+    /// The RETURNING-item delivery is the method entry's job.
+    /// <para>It takes the decoded phrases, never the parse node: <c>GobackBinder.DecodeGobackPhrases</c> reads the
+    /// statement once, before the §2023:14.9.18.4 GR2/GR4 fork, so this arm cannot be reached without every phrase
+    /// having been decoded and screened.</para>
+    /// <para>The status phrase is screened and then inert, and that is the standard's own division: §2023:14.9.18.3's
     /// syntax rules carry no context qualifier, while every general rule that gives the phrase an effect
     /// (GR7, GR8, GR9 and GR10) opens "If the GOBACK … is executing in a main program". A method is never a main
     /// program, so there is no operating-system indication for this return to carry and nothing to put on
@@ -42,7 +39,7 @@ internal sealed class MethodReturnBinder(BinderContext ctx, StatementBindContext
     /// <c>RAISING LAST</c> unconditionally inside a method would quote §2023:14.9.18.3 SR5's two
     /// admitted positions and then reject source sitting in one of them: a WHEN phrase of an exception-
     /// checking PERFORM, which a method body may contain. SR5 has no method qualifier, so the method arm
-    /// asks the SAME <c>PlacementRules.RefusedRaisingLastHere</c> screen the program arm asks, inside the shared
+    /// asks the same <c>PlacementRules.RefusedRaisingLastHere</c> screen the program arm asks, inside the shared
     /// <c>RaisingBinder.EcBindRaising</c>; a method's own declaratives are the other position it admits.</para></summary>
     private BoundRaising? OoBindMethodRaising(Core.RaisingPhraseContext? raising, EcRaiseSite site) =>
         raising is null ? null : host.Raising.EcBindRaising(raising, raising.Start.Line, site);

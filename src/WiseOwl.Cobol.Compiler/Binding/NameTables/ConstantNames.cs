@@ -36,13 +36,13 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     /// <summary>The table a constant entry of <paramref name="method"/> (null: the binder's own element) is declared in.</summary>
     private ConstantTier ConstantNamesOf(OoMethodDataScope? method) => method is null ? _ownConstants : tiers.Of(method).Constants;
 
-    /// <summary>The METHOD whose constants a reference made now reads first: the method whose data division is being bound,
+    /// <summary>The method whose constants a reference made now reads first: the method whose data division is being bound,
     /// else the method whose statements are; null at program, object, factory and interface level.</summary>
     private ConstantTier? ReferencingMethodConstants =>
         currentMethod() is { } method ? tiers.Of(method).Constants : null;
 
-    /// <summary>The one answer to "WHICH ELEMENT'S CONSTANT DOES <paramref name="name"/> NAME HERE?" (
-    /// §2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
+    /// <summary>The one answer to "which element's constant does <paramref name="name"/> name here?"
+    /// (§2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
     /// data division of the containing object definition, the use of that word in this method refers to the declaration in
     /// this method"). Inside a method: the method's own table when it declares a constant entry of that name; null when its
     /// data division defines the word as something else (that item is the one the word names), or when its statements reach

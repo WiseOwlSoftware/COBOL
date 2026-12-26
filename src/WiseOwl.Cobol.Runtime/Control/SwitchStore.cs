@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// altered by <c>SET mnemonic-name TO ON/OFF</c> (GR3 / §2023:14.9.39 Format 3 GR5). Implementor definition
 /// (docs/conformance DOC-A.1-191; §2023:12.3.7.4 GR4 + NOTE 1 / Annex D.15): the switch-names are the closed set
 /// <see cref="Names"/> (<c>SWITCH-0</c> … <c>SWITCH-36</c>, <c>UPSI-0</c> … <c>UPSI-7</c>); every switch is settable;
-/// switch scope is the RUN UNIT (one switch shared by all runtime elements, an instance on <see cref="RunUnit"/>
-/// since P8); the external facility that supplies the initial status is the process environment, variable
+/// switch scope is the run unit (one switch shared by all runtime elements, held by an instance of this store on
+/// <see cref="RunUnit"/>); the external facility that supplies the initial status is the process environment, variable
 /// <c>COBOL_&lt;SWITCH-NAME&gt;</c> (hyphens become underscores, upper-cased), value <c>ON</c> | <c>1</c> |
 /// <c>TRUE</c> (case-insensitive) = on, anything else, empty or absent = off. The status is read once, at the
 /// switch's first interrogation, and cached whatever the environment held (an absent variable caches OFF exactly as

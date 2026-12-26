@@ -20,8 +20,8 @@ internal sealed class RenamesEntryBinder(DataBinder host) : DataDescriptionPart(
     /// over a contiguous sibling run of the owning record. It adds no storage (SR2/SR3): it is attached to the
     /// owning record's <see cref="DataItem.Renames66"/> list (not <see cref="DataItem.Children"/>) and registered for
     /// reference resolution; the FROM/THRU operands are resolved by the post-build pass.
-    /// <para>Returns the alias item, or null when the entry is too malformed to build one. The RETURN is what
-    /// <c>BindEntries</c> hands a following level-88 entry as "the entry describing the item" (ISO §2023:13.16.3
+    /// <para>Returns the alias item, or null when the entry is too malformed to build one. The return value is what
+    /// <see cref="EntryRunWalk"/> hands a following level-88 entry as "the entry describing the item" (ISO §2023:13.16.3
     /// SR24), so the alias reaches exclusion b) instead of being stepped over.</para></summary>
     internal DataItem? BindRenames(Core.DataDescriptionEntryContext entry, DataItem? owner)
     {
@@ -44,7 +44,7 @@ internal sealed class RenamesEntryBinder(DataBinder host) : DataDescriptionPart(
             ClrName = CsNames.Sanitize(name),
             Renames = new RenamesInfo
             {
-                // The base word AND its IN/OF qualifiers (`SUB-GRP-1 OF GRP`, NC252A RENAMES-TEST-2). The
+                // The base word and its IN/OF qualifiers (`SUB-GRP-1 OF GRP`, NC252A RENAMES-TEST-2). The
                 // qualifiers are kept, not dropped as "redundant inside the owning record", which they are only
                 // when the base word is unique there; with two same-named items in the record they are what
                 // §2023:8.4.2.2.3 SR1 requires, and dropping them would bind the first-declared.
@@ -64,8 +64,8 @@ internal sealed class RenamesEntryBinder(DataBinder host) : DataDescriptionPart(
     }
 
     /// <summary>§2023:13.18.45.3 SR2: "All RENAMES entries referring to data items within a given record shall immediately
-    /// follow the last data description entry of the associated record description entry." Asked by <c>BindEntries</c>,
-    /// the only place the entry ORDER exists. A level-66 entry needs an open associated record in this section (a
+    /// follow the last data description entry of the associated record description entry." Asked by <see cref="EntryRunWalk"/>,
+    /// the only place the entry order exists. A level-66 entry needs an open associated record in this section (a
     /// level-77 item is no record description entry, and a constant entry ends the record before it),
     /// and once a record's RENAMES entries have begun no level 02-49 entry may follow before the next record.</summary>
     internal void ScreenRenamesPlacement(DataItem? associatedRecord, string aliasName)

@@ -5,14 +5,13 @@ namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
 /// The one gateway for every ambient input a compilation reads: the files it opens, the paths it probes, the
-/// environment variables it consults and the wall clock (<c>DESIGN-test-build-ci.md</c> §3.12). Each
-/// read goes through a method here, which performs it AND records it, so after a compile the record names every
+/// environment variables it consults and the wall clock. Each
+/// read goes through a method here, which performs it and records it, so after a compile the record names every
 /// fact outside the source text and the options that the compiler's output depended on: the dependency list a
 /// build tool needs (the <c>gcc -MD</c> depfile shape) and the key a compiled-program cache needs.
-/// <para>A read that bypasses this class is an input no cache and no incremental build can see.
-/// <c>CompilationInputsDriftTests</c> (Conformance) makes that a compile-time-of-the-tests failure: an ambient-read
-/// API anywhere in <c>WiseOwl.Cobol.Compiler</c> / <c>WiseOwl.Cobol.Frontend</c> / <c>WiseOwl.Cobol.Editions</c> outside this
-/// file is red unless its line says why it is not a compilation input (<c>// not a compilation input: …</c>).</para>
+/// <para>A read that bypasses this class is an input no cache and no incremental build can see. An ambient-read
+/// call outside this file that is not a compilation input says why on its line
+/// (<c>// not a compilation input: …</c>).</para>
 /// <para>One instance per compilation; not thread-safe (a compilation is single-threaded).</para>
 /// </summary>
 public sealed class CompilationInputs : IRepositoryInputs
@@ -35,7 +34,7 @@ public sealed class CompilationInputs : IRepositoryInputs
         return inputs;
     }
 
-    /// <summary>Every file whose CONTENT the compilation read, as a full path, in read order (the source first,
+    /// <summary>Every file whose content the compilation read, as a full path, in read order (the source first,
     /// then each copybook as COPY incorporates it).</summary>
     public IReadOnlyList<string> FilesRead => _filesRead;
 
@@ -49,14 +48,14 @@ public sealed class CompilationInputs : IRepositoryInputs
     public IReadOnlyList<EnvironmentRead> EnvironmentReads => _environment;
 
     /// <summary>True once the compilation read the wall clock: the WHEN-COMPILED stamp (§2023:15.99.3 RV2) is baked
-    /// into the program, so its output is a function of WHEN it was compiled, not only of its inputs.</summary>
+    /// into the program, so its output is a function of when it was compiled, not only of its inputs.</summary>
     public bool ReadsCompilationTime { get; private set; }
 
     /// <summary>True once the compilation consulted the external repository (ISO §2023:8.13):
     /// it listed a repository directory or read an assembly's repository record, so its answers depend on which compiled
     /// assemblies exist there, a directory's whole listing, which no probe of this record states. A dependency record
     /// cannot replay that, so such a compilation is never served from a store of earlier outputs. A group that answers
-    /// every specifier itself consults nothing (§16). <c>--repository-check</c>'s comparison with the previous build of the
+    /// every specifier itself consults nothing. <c>--repository-check</c>'s comparison with the previous build of the
     /// output (§2023:9.2 (a)) sets it only when it REPORTS a difference or a skew: a finding about a file the compilation then
     /// replaces is one no replay over another previous build would repeat.</summary>
     public bool ReadsRepository { get; private set; }
@@ -89,12 +88,12 @@ public sealed class CompilationInputs : IRepositoryInputs
         return decoded;
     }
 
-    /// <summary>The bytes of <paramref name="path"/>, read through a handle that shares READ, WRITE AND DELETE: a
+    /// <summary>The bytes of <paramref name="path"/>, read through a handle that shares read, write and delete: a
     /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
-    /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access was refused with
-    /// "being used by another process", the handle a <c>File.Move</c> that has just placed the file still holds after its name
-    /// is visible (a writer's write-then-rename, an editor's atomic save, the test harness's staged source): a read
-    /// right after a move is refused without it and succeeds with this share. The repository reader takes the same
+    /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access is refused with
+    /// "being used by another process". A <c>File.Move</c> that has just placed the file still holds such a handle after its
+    /// name is visible (a writer's write-then-rename, an editor's atomic save, the test harness's staged source), so a read
+    /// right after a move is refused without this share and succeeds with it. The repository reader takes the same
     /// share (<c>RepositoryIndex.Open</c>). One mechanism: every other read of a file another process may place by a move (the
     /// compiled-program cache's key, verify and store reads of a staged source, a test medium's snapshot of a file) calls
     /// this one, so a reader that hashes what the compiler reads reads it as the compiler does.</summary>
@@ -106,7 +105,7 @@ public sealed class CompilationInputs : IRepositoryInputs
         return bytes.ToArray();
     }
 
-    /// <summary>Probe whether a FILE exists, recording the answer.</summary>
+    /// <summary>Probe whether a file exists, recording the answer.</summary>
     public bool FileExists(string path)
     {
         bool exists = File.Exists(path);
@@ -114,7 +113,7 @@ public sealed class CompilationInputs : IRepositoryInputs
         return exists;
     }
 
-    /// <summary>Probe whether a FILE exists and, when it does, return its path with the FINAL component spelled as the
+    /// <summary>Probe whether a file exists and, when it does, return its path with the final component spelled as the
     /// directory entry spells it: on a case-insensitive file system <c>gr9dbook.CPY</c> finds
     /// <c>gr9dbook.cpy</c>, and a diagnostic, a line map or a dependency record must name the file that was read, not
     /// the spelling that was probed. Where several entries differ only in case (a case-sensitive file system) the one
@@ -174,8 +173,8 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// One capture per compilation, shared by every unit of that compilation, which
     /// the backend bakes into the generated source as a string constant. Never invoked directly: the one read is
     /// <see cref="ReadCompilationTime"/>, which records that the compilation's output depends on the clock.
-    /// It lives on the ambient-input gateway, beside the read it serves, and so below code generation (it
-    /// was the procedure binder's, and a delegate is no fact the backend input may hold).</summary>
+    /// It lives on the ambient-input gateway, beside the read it serves, and so below code generation (a delegate
+    /// is no fact the backend input may hold).</summary>
     public static Func<DateTimeOffset> CompileClock { get; internal set; } = () => DateTimeOffset.Now;   // set only by the unit tests (InternalsVisibleTo): no public mutable static
 
     /// <summary>The compilation's one instant, once something has read it
@@ -184,7 +183,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     public DateTimeOffset? CompilationTime { get; private set; }
 
     /// <summary>Read the compilation time through <paramref name="clock"/> (the injectable compile-clock seam), recording
-    /// that the output now depends on it. The FIRST call of a compilation reads the clock and every later call answers the
+    /// that the output now depends on it. The first call of a compilation reads the clock and every later call answers the
     /// same instant (<see cref="CompilationTime"/>), so whichever reader comes first (the emitter's WHEN-COMPILED, the
     /// listing) captures it and the others agree with it.</summary>
     public DateTimeOffset ReadCompilationTime(Func<DateTimeOffset> clock)

@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// metadata stays registry-canonical, and the strict/permissive decision is the one <see cref="EditionSeverityPolicy"/>
 /// (removed = error strict / warning permissive, obsolete = warning always; never a local
 /// <c>if(permissive)</c>).
-/// <para>One instance serves the whole compilation (the main source AND every copybook, which is library text read
-/// by the same §2023:6.5 walker) so a once-per-compilation gate fires once, not once per file. The FILE
+/// <para>One instance serves the whole compilation (the main source and every copybook, which is library text read
+/// by the same §2023:6.5 walker) so a once-per-compilation gate fires once, not once per file. The file
 /// is therefore an argument of each report, never state of the instance.</para>
 /// </summary>
 public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive, DiagnosticBag diagnostics)
@@ -33,8 +33,8 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     private readonly Dictionary<SourceOrigin, int> _debuggingLinesBetweenLiteralParts = [];   // each line's indicator column
 
     /// <summary>The floating comment indicators <see cref="SurvivingFloatingComments"/> found in the text the text stages finished
-    /// with, held until <see cref="ReportSurvivingFloatingComments"/> learns which lines the program compiles as comment
-    ///.</summary>
+    /// with, held until <see cref="ReportSurvivingFloatingComments"/> learns which lines the program compiles as
+    /// comment.</summary>
     private readonly List<SurvivingFloatingComment> _survivingFloatingComments = [];
 
     /// <summary>One <c>*&gt;</c> that survived the text stages: the line of the text the lexer reads it on (what the debugging
@@ -75,7 +75,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// every noted <c>*&gt;</c> that is program text: every one not on a line in <paramref name="commentTextLines"/>, the lines
     /// of the text <c>DebuggingLineRewriter</c> made comment. The reports stand at index <paramref name="placeAt"/> of the bag,
     /// where the lex and parse that ran since reported nothing yet: the text stages found the indicator, so it reads before
-    /// the lexer's and the parser's own reports, as it did when the gate ran in them.</summary>
+    /// the lexer's and the parser's own reports.</summary>
     internal void ReportSurvivingFloatingComments(IReadOnlySet<int> commentTextLines, int placeAt)
     {
         int reported = diagnostics.Diagnostics.Count;
@@ -191,8 +191,8 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <summary>A fixed-form continuation line (a hyphen in the indicator area) whose text begins in area A:
     /// X3.23-1985 continues an entry in area B and requires "Area A of a continuation line [to] be
     /// blank"; ISO/IEC 1989:2002 removed the areas (§2023:6.3.1), so it is the <c>fixed-form-text-in-area-a-2002</c> row's
-    /// text-in-area-A rule applied to the one line the area pass cannot place by a token, a continued literal's tail
-    /// is no token's start. Every such line is reported, at the first character of its text.</summary>
+    /// text-in-area-A rule applied to the one line the area pass cannot place by a token (a continued literal's tail
+    /// is no token's start). Every such line is reported, at the first character of its text.</summary>
     public void OnContinuationTextInAreaA(string file, int line, int column)
         => ConstructRegistry.Check(Edition, new BagSink(diagnostics, At(file, line, column)), Constructs.FixedFormTextInAreaA2002,
             "text of a continuation line (a hyphen in column 7) that begins in area A");
@@ -346,7 +346,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                 y2014: "§2014:6.2.1 lists *, / (comment line), - (continuation line) and space (source line)")
             + "; a NIST CCVS program's column-7 conventions are honored under --nist", At(file, line, FixedFormLine.IndicatorColumn), default);
 
-    /// <summary>Any col-7 '-' continuation: obsolete at 2023 (Annex F.2 item 4; VCR row 94; registry row
+    /// <summary>Any col-7 '-' continuation: obsolete at 2023 (Annex F.2 item 4; registry row
     /// <c>col7-continuation-obsolete-2023</c>, whose verdict gives the severity, the code and the edition flag).</summary>
     public void OnContinuation(string file, int line)
     {
@@ -361,7 +361,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <summary>What the edition says of breaking <paramref name="element"/>, written <paramref name="text"/>, over a hyphen
     /// continuation. The opening delimiter of a literal is never broken where the edition has it (<c>X"</c> is none at COBOL-85,
     /// where the literal has its own refusal). A COBOL word is archaic to break at 2002 and 2014 ("Continuation of COBOL words",
-    /// §2002:G.1 item 1, §2014:F.1 item 1) and removed at 2023 (Annex E.2 item 1 bullet 2; VCR row 2). A numeric literal and a
+    /// §2002:G.1 item 1, §2014:F.1 item 1) and removed at 2023 (Annex E.2 item 1 bullet 2). A numeric literal and a
     /// PICTURE character-string may be broken to 2014 with no warning, because the archaic item names COBOL words only; at 2023
     /// no rule lets them be broken, for §2023:6.3.5 indicates the continuation of "an alphanumeric, boolean, or national literal"
     /// and of nothing else. The registry rows give the severity, the code and the edition flag, each once a file, and the text is
@@ -395,13 +395,13 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
 
     /// <summary>
     /// The <c>&gt;&gt;SOURCE FORMAT</c> directive's operand check and row check (ISO §2023:7.3.24; registry row
-    /// <c>source-format-directive-2002</c>). This stage consumes the line only where the edition has compiler
+    /// <c>source-format-directive-2002</c>). The logical conversion consumes the line only where the edition has compiler
     /// directives (2002 on, <c>EditionInfo.HasCompilerDirectives</c>); below that the line is ordinary text
     /// and the conditional-compilation driver emits the COBOL0900 introduction gate, so the row check
     /// here passes in every case it is reached.
     /// Every occurrence is reported: a format switch is not a once-per-file fact like the continuation gates.
     /// <para>The operand is checked here for the same reason and from the same row: §2023:7.3.24.2
-    /// admits FIXED or FREE and nothing else, and this is the only stage that sees the line. One producer
+    /// admits FIXED or FREE and nothing else, and the logical conversion is the only stage that sees the line. One producer
     /// (COBOL1911) for every directive whose operand is a closed word set.</para>
     /// </summary>
     public void OnSourceFormatDirective(string file, int line, WiseOwl.Cobol.Editions.CompilerDirectiveLine directive, int column)

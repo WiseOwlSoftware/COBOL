@@ -4,11 +4,11 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-/// <summary>The scope of one method body (ISO §2023:11.7, the legacy per-method scope algorithm, ported). Its paragraph-names and
-/// section-names declare METHOD-LOCALLY in the one store of names, keyed by this scope (<c>ProcedureNames.DeclareParagraph</c>,
+/// <summary>The scope of one method body (ISO §2023:11.7). Its paragraph-names and
+/// section-names declare method-locally in the one store of names, keyed by this scope (<c>ProcedureNames.DeclareParagraph</c>,
 /// <c>DeclareSection</c>), and PERFORM/GO TO inside the method resolve against them only
-/// (<c>SymbolTable.Identify</c> with the method as its <c>ProcedureSite</c>), so sibling methods may reuse names and a cross-method
-/// transfer fails loud (the legacy traps #4/#5/#10 are structural, not checks).</summary>
+/// (<c>SymbolTable.Identify</c> with the method as its <c>ProcedureSite</c>), so sibling methods may reuse names and a transfer
+/// into another method finds no such name and is diagnosed.</summary>
 internal sealed class OoMethodScope
 {
     /// <summary>The method's DATA name scope (§2023:11.7.4 GR5): activated on <c>ProcedureBindState.ActiveMethodScope</c>

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// START KEY phrase, the edition gate of the reverse START operators, the SEARCH ALL Format 2 equality screen and the
 /// compile-time directive relation (<c>&gt;&gt;IF</c>, <c>&gt;&gt;EVALUATE</c>) all read the grammar's one rule,
 /// <c>comparisonOperator</c>, and all ask this fold, which reads the rule's token types. It lives in the Frontend, the
-/// lower layer every consumer may reference; two text scrapes of <c>GetText()</c> (one per layer) preceded it.</summary>
+/// lower layer every consumer may reference.</summary>
 public static class RelationalOperators
 {
     /// <summary>The relation <paramref name="op"/> states. The grammar's <c>comparisonOperator</c> is the printed

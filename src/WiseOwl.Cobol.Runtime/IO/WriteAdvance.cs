@@ -24,11 +24,10 @@ public enum WriteAdvanceKind : byte
     Before,
     /// <summary>AFTER ADVANCING: the medium advances, then the record is presented.</summary>
     After,
-    // A `BeforeAndAfter` member lived here and is gone. It carried a second advance amount for
-    // `WRITE … BEFORE ADVANCING n AFTER ADVANCING m`: a spelling §2023:14.9.51.2 Format 1 never prints. The printed
-    // phrase has one `ADVANCING` operand and §2023:14.9.51.4 GR25a advances the page "the number of lines equal to
-    // that value", once; the two WORDS only place that one advance (GR25 e)/f)), and the combined form places it
-    // exactly where BEFORE does. There are two presentation shapes, which is what this enum now spells.
+    // There is no member for writing both BEFORE and AFTER: the printed phrase of §2023:14.9.51.2 Format 1 has one
+    // `ADVANCING` operand and §2023:14.9.51.4 GR25a advances the page "the number of lines equal to
+    // that value", once; the two words only place that one advance (GR25 e)/f)), and the combined form places it
+    // exactly where BEFORE does.
 }
 
 /// <summary>The ADVANCING phrase of one WRITE statement, as data, see <see cref="WriteAdvanceKind"/> for why

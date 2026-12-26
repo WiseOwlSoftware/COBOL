@@ -4,9 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The INSPECT bound nodes (the binder half moved to Binding/Procedure/Verbs/InspectBinder.cs;
-// these records/enums stay here, the source-generated visitor and the emitter key on this namespace, and
-// the Tally/Replace enum ordinals are runtime ABI).
+// The INSPECT bound nodes, made by Binding/Procedure/Verbs/InspectBinder.cs. The Tally/Replace enum ordinals are runtime ABI.
 
 /// <summary>An INSPECT TALLYING operand-kind (ISO §2023:14.9.22.2 Format 1: ALL / LEADING / CHARACTERS). The ordinals
 /// match the runtime <c>CobolInspect.Tally*</c> constants: the emitter passes them straight through.</summary>
@@ -18,7 +16,7 @@ public enum InspectReplaceKind { All = 0, First = 1, Leading = 2, Characters = 3
 
 /// <summary>One flattened TALLYING operand: its counter (identifier-2, counts ADD into it, §2023:14.9.22.4 GR11),
 /// kind, pattern (null for CHARACTERS, whose implied 1-character operand always matches, GR8e), and per-operand
-/// BEFORE/AFTER delimiters (GR9). The flattening order across ALL counters of the statement IS the GR8a shared
+/// BEFORE/AFTER delimiters (GR9). The flattening order across ALL counters of the statement is the GR8a shared
 /// comparison-cycle order.</summary>
 public sealed record BoundInspectTally(
     Place Counter, InspectTallyKind Kind, BoundOperand? Pattern, BoundOperand? Before, BoundOperand? After);
@@ -49,7 +47,7 @@ public sealed record BoundInspectConvert(BoundOperand From, BoundOperand To, Bou
 /// format 3 (<c>DialectBehavior.InspectFormat3LengthIdentifiedOnce</c>): the REPLACING half reads the length
 /// at its own start, after the TALLYING half's counters were stored; from 2002 the binder pins the length instead.
 /// <para>
-/// <see cref="Target"/> Is an operand, NOT A <c>Place</c>, because identifier-1 admits a
+/// <see cref="Target"/> is an operand, not a <c>Place</c>, because identifier-1 admits a
 /// function-identifier in Format 1. §2023:8.4.3.1.2 Format 1 makes a function-identifier an identifier, and
 /// §2023:8.4.3.2.3 SR1 excludes it only from a receiving operand; §2023:14.9.22.4 GR1/GR7/GR20 make identifier-1 sending
 /// in Format 1 and receiving in Formats 2/3/4. <b>The invariant that keeps this sound is exactly the emitter's

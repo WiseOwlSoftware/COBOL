@@ -17,18 +17,16 @@ public readonly struct ReportPageRegions(bool paged, int heading, int firstDetai
     public int Footing { get; } = footing;
 }
 
-/// <summary>The one LINE-PLACEMENT arithmetic of a report group. Where each line of a report group
+/// <summary>The one line-placement arithmetic of a report group. Where each line of a report group
 /// is printed is one rule, §2023:13.18.35.4 GR5 for the first line, GR7 with §2023:13.18.38.4 GR12c/GR12d for every
 /// later one, and §2023:13.18.37.4 GR3/GR5 for the LINE-COUNTER a report heading's or page footing's NEXT GROUP clause
-/// leaves for the group placed after it, and it was written twice: once in the run-time engine
-/// (<c>ReportGroupPresentation.FirstLineTarget</c>, <c>SubsequentTarget</c>, <c>ApplyNextGroup</c>) and once in the binder's
-/// compile-time screens (<c>ReportPageGeometry.MinimumLastLine</c>), and the two drifted: the binder never placed a page
-/// heading after the report heading or a report footing after the page footing, so at COBOL-85, where the description fixes
-/// both, two descriptions the 1985 rules forbid compiled. Both now ask these pure functions: the engine with its live
-/// LINE-COUNTER, the binder with the final LINE-COUNTER the description fixes for the group placed before.</summary>
+/// leaves for the group placed after it. Both the run-time engine (<c>ReportGroupPresentation</c>) and the binder's
+/// compile-time screens (<c>ReportPageGeometry.MinimumLastLine</c>) ask these pure functions, so the two cannot differ:
+/// the engine with its live LINE-COUNTER, the binder with the final LINE-COUNTER the description fixes for the group
+/// placed before.</summary>
 public static class ReportLinePlacement
 {
-    /// <summary>The line number of a report group's FIRST line (ISO §2023:13.18.35.4 GR5; §1985:XIII.3.10.10 GR3 is
+    /// <summary>The line number of a report group's first line (ISO §2023:13.18.35.4 GR5; §1985:XIII.3.10.10 GR3 is
     /// the 1985 report footing's rule): absolute → integer-1 (GR5a); in a report not divided into pages, LINE-COUNTER +
     /// integer-2 (GR5c); otherwise, per group type (GR5b), a report heading at HEADING + integer-2 − 1 (1), a page
     /// heading at the report heading's final LINE-COUNTER + integer-2 when one is on the page, else HEADING + integer-2

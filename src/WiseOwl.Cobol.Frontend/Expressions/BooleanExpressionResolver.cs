@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// resolver re-derives the correct grouping from that sequence.
 ///
 /// It is generic over the combine operations (<c>leaf</c> / <c>not</c> / <c>binary</c> / <c>shift</c>) so the same
-/// grouping serves every consumer of §2023:8.8.2 (the singular-pattern rule):
+/// grouping serves every consumer of §2023:8.8.2:
 /// <list type="bullet">
 /// <item>the compile-time boolean evaluator folds constant bit strings (<c>T = BitString</c>);</item>
 /// <item>the runtime COMPUTE-Format-2 boolean binder builds bound nodes (<c>T = BoundBoolExpr</c>).</item>
@@ -75,9 +75,8 @@ public static class BooleanExpressionResolver
                 // A negated operand ends with an operation too. Rule 7b's ladder names negation
                 // (B-NOT) 1st, and "the preceding operation" of `A B-AND B-NOT B B-SHIFT-R 1`'s shift is that
                 // B-NOT, not the B-AND: the shift takes negation's precedence and applies to (B-NOT B) alone, so
-                // the value is A B-AND ((B-NOT B) B-SHIFT-R 1). Tracking only BINARY operators here gave the shift
-                // B-AND's precedence and shifted (A B-AND B-NOT B) instead: a wrong answer in both lanes, since
-                // the compile-time fold and the runtime binder share this resolver.
+                // the value is A B-AND ((B-NOT B) B-SHIFT-R 1). Counting only binary operators here would give the
+                // shift B-AND's precedence and shift (A B-AND B-NOT B) instead.
                 if (item.Negated) prevPrec = PrecNot;
                 continue;
             }
@@ -205,7 +204,7 @@ public static class BooleanExpressionResolver
         public static Item<T> Shift(Core.BooleanShiftSuffixContext s) => new() { ShiftSuffix = s };
     }
 
-    /// <summary>A BINARY operator awaiting its right operand on the shunting-yard stack, with its precedence. (A
+    /// <summary>A binary operator awaiting its right operand on the shunting-yard stack, with its precedence. (A
     /// shift is postfix, applied immediately, never stacked, so it does not appear here.)</summary>
     private readonly record struct PendingOp(char BinaryOp, int Prec);
 }

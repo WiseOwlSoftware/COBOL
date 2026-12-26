@@ -26,7 +26,7 @@ public enum ActivatedElementKind
 }
 
 /// <summary>
-/// <b>The one RAISE site of the *-ARG-OMITTED conditions</b>. Each of the three rules reads
+/// <b>The one raise site of the *-ARG-OMITTED conditions</b>. Each of the three rules reads
 /// "If a parameter for which the omitted-argument condition is true is referenced in [a called program | an
 /// activated function | an invoked method], except as an argument or in the omitted-argument condition, the
 /// [EC-PROGRAM | EC-FUNCTION | EC-OO]-ARG-OMITTED exception condition is set to exist", so the raise is keyed to
@@ -37,9 +37,9 @@ public enum ActivatedElementKind
 /// the two exemptions fall out rather than be listed: the omitted-argument condition reads the presence fact
 /// directly, and a formal forwarded as an argument is recognized as a whole formal and its carrier forwarded
 /// without rendering the path (§2023:8.8.4.8.4 GR1c). The omitted CALL carrier itself (<c>CobolArgAdapt</c>)
-/// raises nothing: an EC-PROGRAM-ARG-OMITTED raised on read would name the PROGRAM condition in
+/// raises nothing: an EC-PROGRAM-ARG-OMITTED raised on read would name the program condition in
 /// a function and could not reach a method's copy-in local or a group formal's boundary copy at all.</para>
-/// <para>Checking OFF is lenient by construction: the guard returns the storage unchanged, and the storage holds
+/// <para>With checking off the reference is lenient by construction: the guard returns the storage unchanged, and the storage holds
 /// its initial state (a method local / a group formal's callee field) or the omitted carrier's benign empty value.
 /// Each rule leaves the result undefined, so that is the documented implementor choice.</para>
 /// </summary>
@@ -79,8 +79,8 @@ public static class OmittedFormal
         return carrier;
     }
 
-    /// <summary>Raise the kind's condition through its checked helper: each helper reads its own flag
-    /// (<c>ExceptionRaiseHelperDriftTests</c>), so a raise with checking off records nothing and returns.</summary>
+    /// <summary>Raise the kind's condition through its <c>CheckedCondition</c>: each condition reads its own checking flag
+    /// (<c>CheckedConditionTests</c>), so a raise with checking off records nothing and returns.</summary>
     [GeneratedCodeCallable]
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Raise(ActivatedElementKind kind, string formal)

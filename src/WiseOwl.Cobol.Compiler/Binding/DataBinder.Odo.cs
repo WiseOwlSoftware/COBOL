@@ -20,6 +20,12 @@ using Core = CobolParserCore;
 /// </summary>
 public sealed partial class DataBinder
 {
+    /// <summary><paramref name="dref"/> when it is written with a subscript that is not an integer literal and <paramref name="row"/> admits one in
+    /// the edition in force, so its positions are bound once the operand resolves (<see cref="DataNameOccurrences.ResolveClauseOccurrence"/>); null otherwise.</summary>
+    internal Core.DataReferenceContext? RunTimeSubscripted(Core.DataReferenceContext dref, SubscriptedClauseOperand row) =>
+        row.AdmitsAt(Edition.Edition) && row.AdmitsAnySubscriptForm && DataNameOperands.ReadOperandSuffixes(dref) is { Subscripts: > 0, Subscript.NonLiteral: true }
+            ? dref : null;
+
     /// <summary>The data-name-1 a TYPE declaration's own OCCURS DEPENDING <paramref name="table"/> names, read as the
     /// declaration is written: the recorded link (<see cref="OccursSpec.Depending"/>) when data-name-1 is inside the declaration,
     /// else the one item the reference identifies from the declaration's own element (§2023:8.4.2.2.1 SR5 qualifies from where
@@ -28,12 +34,6 @@ public sealed partial class DataBinder
     /// use site resolves its own copy's; a type-name argument (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a) is the declaration
     /// itself, whose length §2023:13.18.38.4 GR8a reads from that item. Null when none is identified, several are, or the
     /// one identified is not admitted (each reported at the clause's own resolution when a placement copies it).</summary>
-    /// <summary><paramref name="dref"/> when it is written with a subscript that is not an integer literal and <paramref name="row"/> admits one in
-    /// the edition in force, so its positions are bound once the operand resolves (<see cref="DataNameOccurrences.ResolveClauseOccurrence"/>); null otherwise.</summary>
-    internal Core.DataReferenceContext? RunTimeSubscripted(Core.DataReferenceContext dref, SubscriptedClauseOperand row) =>
-        row.AdmitsAt(Edition.Edition) && row.AdmitsAnySubscriptForm && DataNameOperands.ReadOperandSuffixes(dref) is { Subscripts: > 0, Subscript.NonLiteral: true }
-            ? dref : null;
-
     internal DataItem? DeclarationDepending(DataItem table)
     {
         if (table.OccursSpec is not { DependingOperand: { } operand } spec) return null;
@@ -80,7 +80,7 @@ public sealed partial class DataBinder
         // table has no fixed physical capacity; its storage is the out-of-line CobolDynTable.
         if (occ.DYNAMIC() is not null)
         {
-            // COBOL-2014 introduction gate: DataConstructGate.CheckOccursClause (rearch 14g.3,
+            // COBOL-2014 introduction gate: DataConstructGate.CheckOccursClause (asked at
             // recognition, once per source occursClause; a per-DataItem bound-arm walk would over-count TYPE clones).
             string? capName = null, capWritten = null; DiagnosticCursor capAt = default; int? fromCap = null; int? toCap = null; bool initialized = false;
             foreach (var ph in occ.occursDynamicPhrase())
@@ -112,7 +112,7 @@ public sealed partial class DataBinder
         if (!depending && keys.Count == 0) return null;
 
         // Each fixed bound is an integer literal or an integer constant-name (§2023:13.10.3 SR2); the caller already
-        // resolved the LAST bound (the maximum) via IntegerOperandValue (<paramref name="maxBound"/>) so an
+        // resolved the last bound (the maximum) via IntegerOperandValue (<paramref name="maxBound"/>) so an
         // unresolvable bound reports exactly once. Only integer-1 of a Format-2 pair resolves here.
         var bounds = occ.integerOperand();
         // Format 2 is `OCCURS integer-1 TO integer-2 … DEPENDING …` (§2023:13.18.38 general formats); `OCCURS n
@@ -124,9 +124,9 @@ public sealed partial class DataBinder
             : 1;
         // A refused integer-2 is reported already: the table recovers one occurrence above integer-1, which SR16 has nothing to say of.
         int max = maxBound ?? (depending ? min + 1 : min);
-        // data-name-1: a qualified-data-name through the one data-name-n capture. The whole
-        // reference's GetText() stood here: `DEPENDING ON CNT OF G1` became the undefined name `CNTOFG1` (legal
-        // source rejected), and `DEPENDING ON WS-TE (2)` drew "not defined" instead of §2023:13.18.38.3 SR2.
+        // data-name-1: a qualified-data-name through the one data-name-n capture, never the whole
+        // reference's GetText(), which would turn `DEPENDING ON CNT OF G1` into the undefined name `CNTOFG1` (rejecting
+        // legal source) and report `DEPENDING ON WS-TE (2)` as "not defined" instead of §2023:13.18.38.3 SR2.
         WrittenDataName? dependingOperand = null;
         IReadOnlyList<int> dependingSubscripts = [];
         Core.DataReferenceContext? dependingWritten = null;
@@ -152,6 +152,8 @@ public sealed partial class DataBinder
         return spec;
     }
 
+    private static readonly string[] Format4PhraseNames = ["CAPACITY IN", "FROM", "TO", "INITIALIZED"];
+
     /// <summary>The data division's OCCURS clause is format 1, 2 or 4: narrowed here from the grammar's superset.
     /// <c>occursClause</c> parses every phrase of every format optionally and Format 4's phrases in
     /// any order and number, so that the refusal can name the rule; the report section narrows the same parse to
@@ -169,8 +171,6 @@ public sealed partial class DataBinder
     /// </list>
     /// Each violation is COBOL2789; the entry still binds (under the failed compile) so its other clauses are
     /// checked.</summary>
-    private static readonly string[] Format4PhraseNames = ["CAPACITY IN", "FROM", "TO", "INITIALIZED"];
-
     private void NarrowToDataDivisionFormats(Core.OccursClauseContext occ, string where)
     {
         void Refuse(Antlr4.Runtime.ParserRuleContext at, string what)
@@ -244,7 +244,7 @@ public sealed partial class DataBinder
     /// qualified-data-name shape are the <see cref="DataNameOperands.ClauseDataName"/> screen; a qualifier is refused here too,
     /// because a defining occurrence names the register and SR30 itself supplies its qualification ("it shall be
     /// treated as though implicitly defined at the same level as the entry containing the OCCURS clause"). The
-    /// capture was the whole reference's <c>GetText()</c>, so <c>CAPACITY IN CAP3 (1)</c> silently defined a
+    /// name is never the whole reference's <c>GetText()</c>, which would let <c>CAPACITY IN CAP3 (1)</c> define a
     /// register spelled <c>CAP3(1)</c>.</summary>
     private string? CapacityRegisterName(Core.DataReferenceContext capRef, string where)
     {
@@ -293,12 +293,12 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Unselec
     /// more than one record description can describe: §2023:13.18.33.4 GR3, "Multiple level 1 entries subordinate to a FD
     /// or SD entry represent implicit redefinitions of the same area", and a level-1 REDEFINES. Such records share
     /// one <see cref="RedefinesClass"/> and each begins at the area's first byte, so a counter in a sibling record
-    /// sits at its own record offset in the same area. The test compared record roots and so let that counter
+    /// sits at its own record offset in the same area. Comparing record roots alone would let that counter
     /// through, though it overlays the table's bytes.
     /// <para>Within one record, leaf order is byte order for the canonical storage, so the counter must lie strictly
     /// before the table: its LAST leaf, for data-name-1 "occupies" every byte position of its own extent, and a GROUP
     /// data-name-1 has no leaf of its own, one that contains the table (DEPENDING ON the record that holds it)
-    /// occupies every byte of the range, and the test that looked for data-name-1 itself among the leaves passed it.
+    /// occupies every byte of the range, so looking for data-name-1 itself among the leaves would miss it.
     /// Across the records of one area the counter's byte window is compared with the table's:
     /// its offset in its own record against the table's offset and its record's extent (the table at its maximum,
     /// §2023:8.5.1.8, the allocation every record of the area is described against). A subscripted counter's window is the

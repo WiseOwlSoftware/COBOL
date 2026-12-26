@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// (ISO §2023:14.2.3 GR8), or the fresh one it holds.</summary>
 internal static class AreaArgumentAdapter
 {
-    /// <summary>The storage of a formal whose description is an AREA, a group formal, a formal
-    /// another LINKAGE entry REDEFINES, a formal whose ADDRESS OF is taken: the data pointer its description is laid
+    /// <summary>The storage of a formal whose description is an area (a group formal, a formal
+    /// another LINKAGE entry REDEFINES, a formal whose ADDRESS OF is taken): the data pointer its description is laid
     /// over, exactly as a BASED item's is (the emitter declares the formal's carrier as that item's implicit
     /// data-address pointer, so every reference windows the cell this returns at its offset).
     /// <para>ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if
@@ -26,7 +26,7 @@ internal static class AreaArgumentAdapter
     /// apart. An omitted argument (GR11) gets a fresh cell whose pointer answers <see cref="ManagedPointer.IsNull"/>
     /// true, so the omitted-argument condition (§2023:8.8.4.8.4 GR1) reads the same carrier every other formal's does
     /// while an unchecked reference still has storage to read (the documented GR12 leniency).</para>
-    /// <para>A VARIABLE-LENGTH group formal states its §2023:8.5.1.12 atoms as <paramref name="formalShape"/>
+    /// <para>A variable-length group formal states its §2023:8.5.1.12 atoms as <paramref name="formalShape"/>
     /// and the seeded fresh cell its description starts from as <paramref name="fresh"/> (its dynamic-capacity tables
     /// already present, §2023:8.5.1.9.1); every other formal passes null for both.</para></summary>
     internal static CellPointer Area(CobolArg[] args, int i, int areaWidth, bool byValueFormal, GroupAtom[]? formalShape,
@@ -46,7 +46,7 @@ internal static class AreaArgumentAdapter
     /// and the formal's description can be laid over it, else a fresh cell, which answers
     /// <see cref="ManagedPointer.IsNull"/> when the argument is not <paramref name="present"/> (§2023:14.9.4.4 GR11 /
     /// §2023:14.9.23.4 GR9).
-    /// <para>A VARIABLE-LENGTH group is laid over only its own storage. Its components are slots of the
+    /// <para>A variable-length group is laid over only its own storage. Its components are slots of the
     /// cell, not character positions, so a description lies over an area holding components exactly when both have the
     /// same storage, or the formal describes a prefix of it (<see cref="GroupCompatibility.LaysOver"/>): then each of the formal's components is the argument's,
     /// displaced by the area's <see cref="CellPointer.DynBase"/>. A compatible pair of another shape (§2023:8.5.1.12, a
@@ -77,13 +77,13 @@ internal static class AreaArgumentAdapter
     internal static CellPointer? ArgumentArea(CobolArg[] args, int i) =>
         ArgumentAdoption.Present(args, i) && args[i] is { Mode: CobolPassMode.Reference, Area: { } a } ? a : null;
 
-    /// <summary>True when <paramref name="area"/> (the formal's storage <see cref="Area"/> answered) IS argument
+    /// <summary>True when <paramref name="area"/> (the formal's storage <see cref="Area"/> answered) is argument
     /// <paramref name="i"/>'s own storage (§2023:14.2.3 GR8 realized by identity), so there is nothing to fill at entry and
     /// nothing to store back at return.</summary>
     internal static bool Aliased(CobolArg[] args, int i, ManagedPointer area) =>
         i < args.Length && ReferenceEquals(args[i].Area, area);
 
-    /// <summary>An AREA formal the main-program entry finds unbound (docs/conformance DOC-A.1-116).
+    /// <summary>An area formal the main-program entry finds unbound (docs/conformance DOC-A.1-116).
     /// ISO §2023:13.7.4 GR3 and GR5 leave to the implementor whether a non-COBOL activator's access to the formals is
     /// guaranteed and what a linkage item's initial value is. <see cref="ICobolProgram.Activate"/> supplies no argument,
     /// so a formal whose data-address pointer is still the never-set <see cref="ManagedPointer.Null"/> takes a fresh

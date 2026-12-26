@@ -7,8 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// What the data binding of one source element hands a backend (
-/// step 11 of the <c>DataBinder</c> extract): the frozen value slices and
+/// What the data binding of one source element hands a backend: the frozen value slices and
 /// the answers code generation reads, made once by <c>DataBinder.Result</c> after the group tail, when the procedure binders'
 /// two late doors (<see cref="ForestSlice.AddTemporaryRoot"/>, <see cref="StorageTierSlice.ClaimTemporaryCell"/>) are shut.
 /// It holds no binder, no reference resolver and no parse context, so a backend that is not Roslyn's reads it without binding
@@ -17,8 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <para>A fact a backend needs that is not here is added here, written by <c>DataBinder.Result</c>; an emitter never reaches
 /// back into the binder: the lowering and the back ends reference this assembly and not the binder's, so one that named
 /// <c>DataBinder</c>, <c>DataBindState</c> or a concern binder would not compile. The
-/// binder's own working state, the fact sets the passes append to and the procedure-bind state never join it. Its text
-/// members are classified by the backend contract (<c>BackendContractDriftTests</c>).</para>
+/// binder's own working state, the fact sets the passes append to and the procedure-bind state never join it.</para>
 /// </summary>
 internal sealed class DataBindResult
 {

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>An <c>UPON data-name-2</c> operand as written (ISO §2023:13.18.54.3 SR7: "Data-name-2 shall be the name
-/// of a detail. It may be qualified only by a report-name"). The qualifier is a REPORT-name (§2023:8.4.2.2.2
+/// of a detail. It may be qualified only by a report-name"). The qualifier is a report-name (§2023:8.4.2.2.2
 /// Format 1's file-report-qualifier, the same one <c>GENERATE data-name OF report-name</c> writes) so the
 /// operand resolves through the one report-group funnel, <c>ReportGroupResolution</c>, never by a bare
 /// name scan. <see cref="Detail"/> is null until that resolution succeeds; a rejected operand stays null and
@@ -23,7 +23,7 @@ public sealed record ReportDetailRef
     public required string Written { get; init; }
 
     /// <summary>The report description the resolved <see cref="Detail"/> belongs to, the RD of the SUM entry itself
-    /// for an unqualified operand, another report's when SR7's report-name qualifier says so (§2023:13.18.54.4 GR7c.2):
+    /// for an unqualified operand, another report's when SR7's report-name qualifier says so (§2023:13.18.54.4 GR7c.2:
     /// the GENERATE that adds is then executed against that report's engine).</summary>
     public ReportModel? Owner { get; set; }
 

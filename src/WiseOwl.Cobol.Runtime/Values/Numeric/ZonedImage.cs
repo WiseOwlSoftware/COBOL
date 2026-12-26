@@ -32,13 +32,13 @@ public static class ZonedImage
     /// the image is the bare magnitude run at the picture's digit count). The digit count is the PICTURE's even
     /// for a BinaryCapacity item holding a beyond-PICTURE value, a determination, not an oversight: ISO §2023:14.9.11.4
     /// GR1 leaves "any conversion of data required between … identifier-1 and the device" to the implementor, the
-    /// vendors split (IBM prints the container value, GnuCOBOL the PICTURE-digit image), and the owner chose
+    /// vendors split (IBM prints the container value, GnuCOBOL the PICTURE-digit image), and WiseOwl COBOL follows
     /// GnuCOBOL (docs/conformance DOC-A.1-56; golden <c>comp5_display_beyond_picture</c>).
     /// Distinctly named, not an overload:
     /// an <c>int</c> constant converts implicitly to both <see cref="Int128"/> and <see cref="UInt128"/>
-    /// (the constant-expression conversion chains through <c>uint</c>), so a same-name overload pair makes
-    /// every emitted <c>Store(0, …)</c>-shaped call a CS0121 ambiguity, 119 corpus programs failed exactly
-    /// that way. The emitter picks the U-named lane from the operand's static carrier (NumX.U).</summary>
+    /// (the constant-expression conversion chains through <c>uint</c>), so a same-name overload pair would make
+    /// every emitted <c>Store(0, …)</c>-shaped call a CS0121 ambiguity. The emitter picks the U-named lane from the
+    /// operand's static carrier (<c>UnsignedWideCarrier</c>).</summary>
     [GeneratedCodeCallable]
     public static string FormatDisplayU(UInt128 value, in NumProfile receiver) =>
         FormatUnsignedDisplayU(value, receiver.Digits);
@@ -83,8 +83,8 @@ public static class ZonedImage
         (UInt128)ParseDisplay(image, receiver);
 
     // The over-punch tables live in ZonedSign, not here. They are not private consts on
-    // this type: the CLASS CONDITION's valid-sign set would then be written a second time in CobolClass,
-    // one rule in two places, and a copy to move whenever the over-punch convention option changes.
+    // this type: the class condition's valid-sign set would then be written a second time in CobolClass,
+    // one rule in two places, and a copy to change whenever the over-punch convention option changes.
 
     /// <summary>
     /// The DISPLAY image of a <b>signed</b> fixed-point value, applying the receiver's sign convention to the
@@ -102,7 +102,7 @@ public static class ZonedImage
         FormatDisplaySigned(unscaled, unscaled < 0, receiver);
 
     /// <summary>The signed DISPLAY image with the sign given apart from the magnitude: the only way to write a
-    /// NEGATIVE ZERO, which a value cannot be (<see cref="RetainSign"/>).</summary>
+    /// negative zero, which a value cannot be (<see cref="RetainSign"/>).</summary>
     internal static string FormatDisplaySigned(Int128 unscaled, bool neg, in NumProfile receiver) =>
         FormatZoned(unscaled, neg, receiver.Digits, receiver.SignKind, receiver.SignEncoding);
 
@@ -110,11 +110,10 @@ public static class ZonedImage
     //
     // Every DISPLAY image of a fixed-point value (unsigned, over-punched, separate-signed or binary-minus, and the
     // STANDARD DATA FORMAT image SEND counts) is one string written in place: the low digits straight into the
-    // result (WriteDigits), the sign fused onto a digit position or written into its own position. Before it the
-    // writer formatted the magnitude (ToString), padded it (PadLeft) and then rebuilt the whole string to place the
-    // sign: two substrings and a concatenation for an over-punch, which under the default SignEncoding.Ibm is every
-    // signed image, positive or not, because the IBM positive table is not the plain digits. The R2 performance
-    // review measured it on the MOVEHOT hot path (FormatImage twice per pass); the image characters are unchanged.
+    // result (WriteDigits), the sign fused onto a digit position or written into its own position. Writing in place
+    // matters on hot paths: under the default SignEncoding.Ibm every signed image is over-punched, positive or not,
+    // because the IBM positive table is not the plain digits, so formatting and then rebuilding the string to place
+    // the sign would allocate intermediate strings for each.
 
     /// <summary>The zoned image of <paramref name="unscaled"/>'s low <paramref name="digits"/> digits carrying the
     /// sign <paramref name="neg"/> under <paramref name="kind"/>: a trailing or leading over-punch through the
@@ -253,11 +252,11 @@ public static class ZonedImage
         });
     }
 
-    /// <summary>The image a signed numeric DISPLAY item holds after INSPECT REPLACING or converting: the replaced characters, beside the item's original SIGN
+    /// <summary>The image a signed numeric DISPLAY item holds after INSPECT REPLACING or converting: the replaced characters, beside the item's original sign
     /// (ISO §2023:14.9.22.4 GR4 d: "If identifier-1 is a signed numeric item, the original value of the sign is retained upon completion of the INSPECT statement").
-    /// <paramref name="digits"/> is the item's digit positions as INSPECT left them, digits or not, produced from <see cref="InspectedDigits"/>, <paramref name="current"/> the item's image BEFORE the statement. The characters
+    /// <paramref name="digits"/> is the item's digit positions as INSPECT left them, digits or not, produced from <see cref="InspectedDigits"/>, <paramref name="current"/> the item's image before the statement. The characters
     /// are stored as they are, digits or not: each matched occurrence "is replaced by literal-3" (GR17 b). A separate sign keeps its position beside them; an over-punched sign is
-    /// written over the character of its position when that is a digit, a zero included, so a negative item whose digits all became zeros stays NEGATIVE ZERO (<c>00}</c>), which a
+    /// written over the character of its position when that is a digit, a zero included, so a negative item whose digits all became zeros stays negative zero (<c>00}</c>), which a
     /// store of the value could not write. A character that is not a digit in that position is stored as it is and no sign is written over it (docs/conformance D-INS5).</summary>
     [GeneratedCodeCallable]
     public static string RetainSign(string digits, string current, in NumProfile receiver)

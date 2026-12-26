@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// <item><see cref="For"/>, any table at full settings, cached per (table, options); a locale's table and settings
 /// come from the locale resolver (<c>Locale.LocaleCollationResolver</c>), which sits above this core.</item>
 /// </list>
-/// ⚖ Conformance statement, verbatim: "Implements collation behavior consistent
+/// Conformance statement, verbatim: "Implements collation behavior consistent
 /// with ISO/IEC 14651 through derived tables and CLDR/UCA data."
 /// </summary>
 public static class CollationEngine

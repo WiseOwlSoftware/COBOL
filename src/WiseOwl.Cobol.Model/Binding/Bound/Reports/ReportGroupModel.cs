@@ -14,7 +14,7 @@ public sealed class ReportGroupModel
     /// (§2023:13.18.57.3 SR13-SR15, <c>ScreenReportGroupCensus</c>).</summary>
     public required ReportEntry Entry { get; init; }
 
-    /// <summary>The CH/CF control operand as written (§2023:13.18.57.3 SR10, qualifiable AND reference-modifiable);
+    /// <summary>The CH/CF control operand as written (§2023:13.18.57.3 SR10, qualifiable and reference-modifiable);
     /// null when omitted (legal only with a one-operand CONTROL clause, SR11), for FINAL, or for a non-control
     /// group.</summary>
     public ReportControlRef? ControlOperand { get; set; }

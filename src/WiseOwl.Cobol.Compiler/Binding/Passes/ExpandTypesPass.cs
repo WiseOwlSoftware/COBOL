@@ -48,22 +48,22 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     }
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
-    /// gets the referenced type declaration's subtree cloned in. Runs at the top of <see cref="DataBinder.BindResolve"/>, AFTER
+    /// gets the referenced type declaration's subtree cloned in. Runs early in <see cref="DataBinder.BindResolve"/>, after
     /// all <see cref="DataEntryBinder.BindEntries"/> (so forward references resolve; every TYPEDEF is in <see cref="ForestSlice.TypeDeclarations"/>),
-    /// AFTER <see cref="SynthesizeImpliedPicturesPass.Run"/> (so a template's §2023:13.16.3 SR9 VALUE-implied PICTURE is part of
-    /// the description it hands over, §2023:13.18.57.4 GR3) and BEFORE the resolution passes (so the
+    /// after <see cref="SynthesizeImpliedPicturesPass.Run"/> (so a template's §2023:13.16.3 SR9 VALUE-implied PICTURE is part of
+    /// the description it hands over, §2023:13.18.57.4 GR3) and before the resolution passes (so the
     /// clone is a normal part of the forest they walk).</summary>
     public void Run(DataBinder binder)
     {
         // The TYPE declarations first, each completed as a declaration. Every TYPE and SAME AS
-        // reference among a template's members is expanded IN the template, once, before any storage item copies
+        // reference among a template's members is expanded in the template itself, once, before any storage item copies
         // it, so the rules whose subject is the declaration are asked of the declaration, §2023:13.18.58.3 SR2's
         // recursion ("The description of the subject of the entry, including its subordinate items, shall not
         // contain a TYPE clause that directly or indirectly references this type definition") and §2023:13.18.57.3
         // SR6's placement of a member typed by a STRONG declaration, whether or not anything references it.
         // They are not side effects of per-REFERENCE expansion: a recursive type declaration that no
         // storage item expanded would compile clean, and the answer for one would depend on declaration order.
-        // §2023:8.4.2.2.1 SR4's antecedent, recorded BEFORE anything is expanded or resolved: "a type
+        // §2023:8.4.2.2.1 SR4's antecedent, recorded before anything is expanded or resolved: "a type
         // declaration entry for which the type-name is not referenced in any TYPE clause in the source unit". Every
         // written TYPE clause counts (a storage item's, a linkage item's, and a member's of another type
         // declaration, which nothing may ever copy) so the exemption's lapse is a property of the source, never
@@ -77,7 +77,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
             binder.Expansion.ExpandTemplate(template);
         foreach (var item in binder.Forests.AllItems().Where(i => i.TypeRefName is not null).ToList())
             binder.Expansion.ExpandType(item);
-        // SAME AS (ISO §2023:13.18.49), expanded AFTER every TYPE reference, so a data-name-1 that
+        // SAME AS (ISO §2023:13.18.49), expanded after every TYPE reference, so a data-name-1 that
         // was itself declared with a TYPE clause copies its fully-EXPANDED description (GR1, "as though the
         // data description identified by data-name-1 had been coded in place"). Chains (a target with its own
         // pending SAME AS) recurse inside ExpandSameAs; cycles are the §2023:13.18.49.3 SR3 rejection.

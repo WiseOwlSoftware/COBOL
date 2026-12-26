@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// right", and §2023:15.3 makes <c>T (ALL)</c> "as if each table element associated with that subscript position were specified"
 /// - a sequence of arguments, each evaluated where it stands. A later argument's user-defined function activation is a
 /// statement-scoped pre-op that runs before the statement renders its call, so an ALL operand read where the call renders
-/// read the table AFTER the activation, and a nested call that named it could not be held. The
+/// would read the table after the activation, and a nested call that named it could not be held. The
 /// held form is a table of the element's own description, so everything downstream - the lane an element is read in, the
 /// description <c>FUNCTION LENGTH</c> measures (DOC-A.1-92) - is what it was for the table itself, and the consumers keep
 /// asking the one question they ask of any <see cref="TableAllPlace"/>.</para>

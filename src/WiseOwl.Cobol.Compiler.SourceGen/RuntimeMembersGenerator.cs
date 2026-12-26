@@ -9,8 +9,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
-/// Emits <c>RuntimeMembers</c>, the catalogue of every runtime and base-library member a lowered CIL module may name
-/// (plan W1-9), from compiled symbols and never from text:
+/// Emits <c>RuntimeMembers</c>, the catalogue of every runtime and base-library member a lowered CIL module may name,
+/// from compiled symbols and never from text:
 /// <list type="bullet">
 /// <item>every public member (and type) of <c>WiseOwl.Cobol.Runtime</c> marked <c>[GeneratedCodeCallable]</c>, read from the
 /// referenced assembly's symbols (a property's mark covers its accessors);</item>
@@ -18,8 +18,10 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 /// <see cref="CatalogSignature"/> text; a <c>type </c> prefix names a type), each resolved against the compilation's references,
 /// so a line naming a member no reference defines is a build error, never a lowering that fails when it runs.</item>
 /// </list>
-/// It writes into the compilation that declares <c>WiseOwl.Cobol.Backend.Cil.Catalog.MemberEntry</c> (and no other). Each entry
-/// is the member's canonical signature; <c>ReferenceImporter</c> reads the signature.
+/// The catalogue goes into the compilation that declares <c>WiseOwl.Cobol.Backend.Cil.Catalog.MemberEntry</c>. Each entry
+/// is the member's canonical signature; <c>ReferenceImporter</c> reads the signature. In the compilation that declares
+/// <c>WiseOwl.Cobol.Lowering.Tree.MethodRef</c> the same members are written as <c>RuntimeRefs</c> (<see cref="RuntimeRefsRenderer"/>); any
+/// other compilation gets nothing.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class RuntimeMembersGenerator : IIncrementalGenerator
@@ -346,7 +348,6 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     /// overloads that share their parameters); when two entries still meet on a name, every one of them takes its parameter and
     /// return types' namespace-qualified names instead; a name that still meets another is a build error, never a number.
     /// Adding an overload can therefore only take a name away (the old name stops compiling), never move one to another member.
-    /// <c>RuntimeMemberNamesDriftTests</c> pins every name the catalogue holds.
     /// </summary>
     internal static List<(KeyValuePair<string, Member> Entry, string Name)> Names(List<KeyValuePair<string, Member>> entries, List<string> errors)
     {

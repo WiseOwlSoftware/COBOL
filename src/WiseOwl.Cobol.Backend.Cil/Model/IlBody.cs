@@ -102,8 +102,8 @@ public sealed class IlBody
     public int CodeSize => _offsets[^1];
 
     /// <summary>The evaluation stack's greatest depth. A writer states this value. Mono.Cecil computes its own and
-    /// miscounts, so the Cecil writer overwrites the written fat header with this value; the differential
-    /// checks that both images state it.</summary>
+    /// miscounts, so the Cecil writer overwrites the written fat header with this value; the writer differential
+    /// tests check that both images state it.</summary>
     public int MaxStack { get; }
 
     /// <summary>The body's header is TINY (ECMA-335 II.25.4.2: one byte, no flags, a max stack of 8 implied) exactly when

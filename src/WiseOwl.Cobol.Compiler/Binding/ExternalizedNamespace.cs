@@ -79,7 +79,7 @@ internal sealed class ExternalizedNamespace(BindSession session)
                 if (entry.Reported.Add(instance.Kind)) ReportTwoKinds(first, instance);
             }
             else if (!instance.IsDefinition) continue;
-            else if (first.IsDefinition) ReportTwoDefinitions(first, instance);   // the FIRST stays the survivor
+            else if (first.IsDefinition) ReportTwoDefinitions(first, instance);   // the first stays the survivor
             else entry.First = instance;   // the definition a later definition is compared with
         }
     }

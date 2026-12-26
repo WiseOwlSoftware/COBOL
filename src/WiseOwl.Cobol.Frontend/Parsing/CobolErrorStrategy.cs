@@ -22,7 +22,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// report path (<see cref="Report"/>) decided about the fault, kept in one place so a reader sees every fact a
     /// recovery takes on the report's say-so. <see cref="Report"/> writes it; <see cref="Recover"/>,
     /// <see cref="ConsumeUntil"/>, <see cref="BeginUnitTailDiscard"/> and <see cref="IsReportedReservedOperand"/> read and
-    /// retire its flags. The strategy is created per parse (<c>Frontend</c>), so it never crosses programs.</summary>
+    /// retire its flags. The strategy is created per parse (<c>CobolTokenStream</c>), so it never crosses programs.</summary>
     private struct ReportedFault
     {
         /// <summary>The token indexes the last report covered: every token from where the parser stood through the token
@@ -62,7 +62,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <summary>One report per fault. A failed adaptive prediction reports the token where every
     /// alternative died while the parser still stands at the decision's first token, and the recovery resumes there:
     /// after an open <c>IF … ELSE IF … END-IF</c> the parse re-takes the END-IF and the next statement and fails at the
-    /// same token again, so <c>IF LENGTH OF X = 30</c> drew the same COBOL0001 twice where the lone IF draws it once.
+    /// same token again, so <c>IF LENGTH OF X = 30</c> would draw the same COBOL0001 twice where the lone IF draws it once.
     /// A report carried forward from where the parser stood to the token where the closed construct's own parse dies
     /// covers the tokens between the same way (the recovery resumes among them). One fault is one diagnostic; a later
     /// report at a token the last one covered is that fault re-met by the recovery, never a new one.</summary>
@@ -119,7 +119,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var named = at.Token;
         bool repeatedProcedureWord = false;
         // A word reserved at every edition, written as a procedure-name the parse read as its keyword:
-        // the report names the word, wherever the misreading died. Where it died AFTER the word, the rest of the sentence
+        // the report names the word, wherever the misreading died. Where it died after the word, the rest of the sentence
         // is the tail of the reading the parse took (the inline PERFORM's END-PERFORM, the READ statement's phrases): the
         // re-read found the whole sentence sound with the word as a name, so the one fault covers it through its period,
         // and the recovery discards that tail as orphaned.
@@ -159,11 +159,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (at.FollowsAHyphenEdgeWord) ((CobolParserCoreBase)recognizer).CountUnreportedParseError(subject ?? named, Diagnosis());
         else if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
             Notify(recognizer, subject ?? named, Diagnosis(), e);
-        // Only the word the report named is READ as the name. Where the report names an earlier word than
+        // Only the word the report named is read as the name. Where the report names an earlier word than
         // the offending token (a procedure-name the misreading died after), the offending token is no word the user
-        // wrote as a name (`PERFORM STOP.` dies at its period) and reading it as an IDENTIFIER re-parsed the sentence with
-        // the period gone, which `STOP word` (a STOP literal-1 written as a symbolic-character) let the walk accept, so the
-        // `STOP RUN.` after it was refused as the inline PERFORM's next statement. That case is the orphaned tail above.
+        // wrote as a name (`PERFORM STOP.` dies at its period) and reading it as an IDENTIFIER would re-parse the sentence
+        // with the period gone, which `STOP word` (a STOP literal-1 written as a symbolic-character) lets the walk accept, so
+        // the `STOP RUN.` after it would be refused as the inline PERFORM's next statement. That case is the orphaned tail above.
         if (violation is not null && named == at.Token && ReadsAsTheNameAhead(recognizer, at, kind))
         {
             ((CobolParserCoreBase)recognizer).ReadAsUserWord(at.Token);
@@ -225,8 +225,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// name, the other arm of single-token substitution (<see cref="SingleTokenSubstitution"/>). A
     /// decision looks ahead of the parser: <c>PERFORM VARYING RECEIVE FROM 1 BY 1 UNTIL …</c> fails at RECEIVE while the
     /// parser stands at the PERFORM, and the recovery there resumes at the decision's first token, so the construct is
-    /// parsed again from its start. With the word consumed as the operand it stood for, the construct was re-parsed
-    /// without its name and its tail refused (a false COBOL5506/COBOL2269 for the one fault); with the word retyped,
+    /// parsed again from its start. Consuming the word as the operand it stood for would re-parse the construct
+    /// without its name and refuse its tail (a false COBOL5506/COBOL2269 for the one fault); with the word retyped,
     /// after the report that named it, the second parse finds the name the user wrote and reports nothing. Only where
     /// the name lets the source go on (<see cref="OffendingPosition.NameLetsTheSourceContinue"/>); elsewhere the word is
     /// consumed (<see cref="IsReportedReservedOperand"/>).</summary>
@@ -235,14 +235,14 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
            && at.ParserTokenIndex < at.Token.TokenIndex && at.NameLetsTheSourceContinue();
 
     /// <summary>A reserved word is refused as a user-defined word only where it is used as one.
-    /// The §2023:8.9 message for a syntax error on a reserved word §2023:8.9 reserves at this edition
+    /// Returns the §2023:8.9 message for a syntax error on a reserved word §2023:8.9 reserves at this edition
     /// (<see cref="EditionWordPredicates.ReservedUserWordViolation"/>: a reservation-gated word or a verb), or null where
     /// the report is the strategy's own. Such a word is never a <c>cobolWord</c>, so a REFERENCE to it cannot parse and
     /// never reaches the bound-tree funnel: naming ISO §2023:8.3.2.1 SR1) ("Reserved words shall not be used as user-defined
     /// words or system-names") is what keeps <c>DISPLAY CONSTANT.</c> at --std 2002 from degrading to "unexpected
     /// 'CONSTANT'", and <c>MOVE CONTINUE TO W-X.</c> from a COBOL0001 and a COBOL2269 at TO.
-    /// <para>But where §2023:8.9 reserves the word the token is its keyword, and the rule is broken only by a USE of it as a
-    /// user-defined word. Three readings of the source say it does not use it so:
+    /// <para>But where §2023:8.9 reserves the word the token is its keyword, and the rule is broken only by a use of it as a
+    /// user-defined word. Three readings of the source say it is not used so:
     /// <list type="bullet">
     /// <item>the token is an explicit scope terminator no open statement owns (<see cref="ScopeTerminatorOwnership.UnownedScopeTerminator"/>, hint
     /// 13's COBOL0306, read from the ATN), written where a statement may end (<see cref="OffendingPosition.AStatementMayEndBefore"/>). ISO §2023:14.5.3.2: "The
@@ -347,8 +347,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <summary>The faults that find the enclosing statements already closed: a word the statement
     /// just written does not print there (hint 0h, COBOL2269), a WHEN OTHER phrase repeated or out of place (hint 0b,
     /// COBOL2073: the EVALUATE or PERFORM has taken its one) and an explicit scope terminator no open statement owns
-    /// (hint 13, COBOL0306). All are found AFTER the parser has ended the statements around the word, because an
-    /// optional END-x (and the lack of a phrase) lets every rule end where its next token is not its own and defers the
+    /// (hint 13, COBOL0306). All are found after the parser has ended the statements around the word, because an
+    /// optional END-x (and the lack of a phrase) let every rule end where its next token is not its own and defer the
     /// refusal to the sentence's period. The code that wins the message is the test, as <see cref="ParseErrorReport.BuildMessage"/>
     /// picks it.</summary>
     private static bool EndsAConstructEarly(List<DiagnosticHint> hints)
@@ -364,7 +364,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// it decides its optional name, with the parser past its level-number. But the report section's loop chooses between
     /// its two entry kinds BEFORE the level-number (<c>reportDescriptionEntry</c>, §2023:13.8.2), and adaptive prediction
     /// evaluates a predicate only at the left edge of its decision, so past the level-number the predicate reads as true:
-    /// <c>RD R.</c> then <c>01 SCREEN SECTION.</c> took SCREEN as the name and died at SECTION, one word after the fault the
+    /// <c>RD R.</c> then <c>01 SCREEN SECTION.</c> takes SCREEN as the name and dies at SECTION, one word after the fault the
     /// same entry names in the working-storage section. The report stands where the predicate would have stopped the parse,
     /// and every question after it (the slot, the period, §2023:8.9's freedom of the word, which
     /// <see cref="EditionWordPredicates.NoteGatedOffender"/> reads off the offender) is the data entry's. A word that is no
@@ -395,7 +395,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// the paragraph keeps the paragraph-header reading of a gated verb alive beside the statement's, the statement
     /// dies at the period and the header, refused by <see cref="ProcedureNameReadings.procedureHeaderHere"/>, is the sole
     /// survivor: the prediction fails at the verb, in the paragraph's own rule, whose recovery resumes at what follows the
-    /// paragraph and discards every sentence after the verb with its faults (<c>FREE.</c> then <c>MOVE.</c> reported
+    /// paragraph and discards every sentence after the verb with its faults (<c>FREE.</c> then <c>MOVE.</c> would report
     /// only the first). A sentence is the unit of COBOL's syntax that a fault inside it cannot cut (ISO §2023:14.4.3: a
     /// paragraph is a paragraph-name and its sentences), so the fault is reported where a statement of that verb lacks its
     /// operand (<see cref="FaultOfABareVerb"/>) and the verb and its period are consumed, as the statement's own recovery
@@ -434,11 +434,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <c>predictionFailedAt</c>: a word a text-predicated clause refused, or a reserved word such as the CHARACTER of
     /// <c>OBJECT-COMPUTER. XYZ CHARACTER FOO IS X.</c>), the base recovery resynchronizes on the first token of the
     /// recovery set, and the run's own tokens are in it: an IDENTIFIER is in nearly every recovery set, because the
-    /// error production of an enclosing list opens with one. The rule that caught the error then returned, an
-    /// enclosing list took the rest of the run as its residue, and the next token was refused a second time, often
-    /// against the wrong format (<c>OBJECT-COMPUTER. XYZ FOO IS 12.</c> also drew "'IS' is not a paragraph of the
-    /// CONFIGURATION SECTION"). So the refused token is consumed, and the rest up to a token the context may resume
-    /// with that no run of the production's form there holds (<see cref="ResidueRunTokens"/>: a period, a clause
+    /// error production of an enclosing list opens with one. The rule that caught the error would then return, an
+    /// enclosing list would take the rest of the run as its residue, and the next token would be refused a second time,
+    /// often against the wrong format (<c>OBJECT-COMPUTER. XYZ FOO IS 12.</c> would also draw "'IS' is not a paragraph
+    /// of the CONFIGURATION SECTION"). So the refused token is consumed, and the rest up to a token the context may resume
+    /// with that no run of the production's form there holds (<see cref="ParserGrammarFacts.ResidueRunTokens"/>: a period, a clause
     /// keyword, a header word, and in the data division's form the unsigned integer that may be the next entry's
     /// level-number), as the production itself would have consumed the run and the 0g Sync the
     /// reserved word after it; the base recovery then finds itself at that token. One refusal per residue, as
@@ -447,9 +447,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// Where the rule that failed began at the decision's first token and every alternative died at a
     /// later token (<c>ADD TO "X"</c>: the ADD's formats die at the TO), the base recovery resumes AT that first token,
     /// a statement start, and every enclosing list predicts the same malformed construct from it again and gives up in
-    /// turn: inside <c>IF A = 1 THEN ADD TO "X" ELSE MOVE 1 A END-IF.</c> the IF's block, then the IF itself, ended at
-    /// the ADD, the sentence took it, the ELSE branch's statements became the sentence's, and the END-IF drew a false
-    /// COBOL0306. So the first token, the construct's own, is consumed, and the resynchronization goes on from the
+    /// turn: inside <c>IF A = 1 THEN ADD TO "X" ELSE MOVE 1 A END-IF.</c> the IF's block, then the IF itself, would end at
+    /// the ADD, the sentence would take it, the ELSE branch's statements would become the sentence's, and the END-IF
+    /// would draw a false COBOL0306. So the first token, the construct's own, is consumed, and the resynchronization goes on from the
     /// token after it to what the constructs around it take (the ELSE, the END-IF, the next statement). Not where the
     /// report retyped the word ahead so that the construct is parsed afresh (<see cref="ReadsAsTheNameAhead"/>), and
     /// never a separator period, the unit's end.</para></summary>
@@ -522,10 +522,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// ANTLR's recovery consumes one token before it resynchronizes when the last recovery stood at this
     /// token and at this ATN state, the guard that keeps a loop failing at one token from recovering forever. It keys
     /// on the state alone, and a rule called twice in one statement fails at the same state in both calls:
-    /// <c>RECEIVE FROM W-X GIVING</c> then <c>DISPLAY W-Y …</c> recovered the missing identifier-1 at DISPLAY (the
+    /// <c>RECEIVE FROM W-X GIVING</c> then <c>DISPLAY W-Y …</c> recovers the missing identifier-1 at DISPLAY (the
     /// verb of the next statement, where the resynchronization rightly stops), and then the missing data-name-2,
-    /// the same <c>dataReference</c> state, so the guard consumed the DISPLAY: the next statement was lost into the
-    /// RECEIVE's tail and a fault in it went unreported. The guard here keys on the state and the call that reached it
+    /// the same <c>dataReference</c> state, so the base guard would consume the DISPLAY: the next statement would be lost
+    /// into the RECEIVE's tail and a fault in it would go unreported. The guard here keys on the state and the call that reached it
     /// (the invoking state): a loop failing again re-enters the same state from the same call and still consumes, and
     /// at one token the pairs are finite, so every recovery still makes progress. Otherwise the base recovery: begin
     /// at the recovery set of the rule invocation stack.</summary>
@@ -563,8 +563,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// the construct, its explicit terminator (<c>IF c MOVE 1 TO N END-ADD MOVE 2 TO N END-IF.</c>, a second
     /// <c>ON OVERFLOW … END-STRING</c>, <c>PERFORM "A" TIMES … END-PERFORM</c>), the words after a refused
     /// operand (<c>OCCURS "A" TIMES</c>). ANTLR's recovery resumes at the first token the enclosing list or loop can take
-    /// and parses that tail as a unit of its own, so its END-IF met no IF, its NOT phrase no statement, its TIMES no
-    /// clause, and the one fault drew a second, false diagnostic naming the recovery's own damage. A sentence, and every
+    /// and parses that tail as a unit of its own, so its END-IF would meet no IF, its NOT phrase no statement, its TIMES
+    /// no clause, and the one fault would draw a second, false diagnostic naming the recovery's own damage. A sentence, and every
     /// entry and paragraph that ends at a separator period, is the unit of COBOL's syntax that a fault inside it cannot
     /// cut, so the resynchronization of such a fault stops only at the unit's period
     /// (<see cref="UnitTailDiscard"/>), and the next unit is parsed afresh. It is not a missing period: hint 0h is
@@ -586,7 +586,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     }
 
     /// <summary>The recovery that discarded a unit's tail stands at the unit's period; when the rule that recovered is
-    /// the unit itself (<see cref="EndsWithPeriod"/>: the sentence, a data description entry) its match of the period
+    /// the unit itself (<see cref="ParserGrammarFacts.EndsWithPeriod"/>: the sentence, a data description entry) its match of the period
     /// has failed, so the period is consumed here and the list goes on with the next unit. An inner rule that
     /// recovered leaves the period for the unit.</summary>
     private void FinishUnitTailDiscard(Parser recognizer)
@@ -622,8 +622,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// pseudo-text, parentheses may appear only in balanced pairs of left and right parentheses": so a '(' the parser
     /// skips while recovering opens a group whose content belongs to the construct that failed, never to the next one.
     /// ANTLR's resync consumes token by token until one is in the recovery set, and a token inside the group can be in
-    /// it: since the reference paren became its own token the integer in <c>05 A(1) PIC X(3).</c> or
-    /// <c>01 X PICTURE X(3).</c> resyncs as a level-number, and its ')' then reports a second, spurious
+    /// it: the reference paren is its own token, so the integer in <c>05 A(1) PIC X(3).</c> or
+    /// <c>01 X PICTURE X(3).</c> would resync as a level-number, and its ')' would then report a second, spurious
     /// "unexpected ')'" for the one error the source holds. So a group met while consuming is consumed whole, through
     /// its balancing ')' of any flavour (the three paren twins), and stops early at the separator period or end of
     /// file, so an unbalanced '(' cannot swallow the rest of the program. A paren that is in the recovery set is still
@@ -633,9 +633,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// what may follow every rule on the stack, read one token deep and predicate-blind, so the rules around a sentence
     /// put the first token of a paragraph header in it, a user-defined word (ISO §2023:14.4.3: "A paragraph consists of a
     /// paragraph-name followed by a separator period"). A fault whose sentence tail held such a word not followed by its
-    /// period (<c>IF A = 1 THEN ADD TO A END-IF.</c>) stopped there, the sentence could not go on, the paragraph
-    /// list could not take the word either, and the procedure division's own recovery swallowed every sentence after
-    /// it: every later fault went unreported. So a token the set holds only through the rules around the innermost
+    /// period (<c>IF A = 1 THEN ADD TO A END-IF.</c>) would stop there, the sentence could not go on, the paragraph
+    /// list could not take the word either, and the procedure division's own recovery would swallow every sentence after
+    /// it, leaving every later fault unreported. So a token the set holds only through the rules around the innermost
     /// unit (<see cref="UnitTailDiscard.HeldWithin"/> is what the rules up to the unit hold, with what the caller added:
     /// a loop's own continuation) stops the resynchronization where the structure around the unit resumes there
     /// (<see cref="UnitTailDiscard.Resumes"/>, the two-token test of the tail discard, so a word and the period after
@@ -646,7 +646,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var input = (ITokenStream)recognizer.InputStream;
         // The terminator of a statement the recovery left is that statement's own: the statement is complete with it, as
         // if its rule had matched it, so the error condition ends and the parse goes on with the token after it.
-        // Resynchronizing on from there swallowed a stray terminator written directly after it.
+        // Resynchronizing on from there would swallow a stray terminator written directly after it.
         if (input.LT(1).TokenIndex == _ledger.SuppressedTerminator)
         {
             _ledger.ForgetSuppressedTerminator();
@@ -692,7 +692,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// reported as that word's §2023:8.9 violation (COBOL0901, <see cref="ReservedWordUse"/>), and ISO §2023:8.3.2.1 SR1) ("Reserved
     /// words shall not be used as user-defined words") is broken once, by that occurrence. A verb such as RECEIVE, SEND or
     /// CONTINUE begins a statement, so it is in every statement-level recovery set, and the base recovery resumed AT it:
-    /// <c>DISPLAY RECEIVE.</c> then parsed RECEIVE as a RECEIVE statement and refused the period, a second diagnostic
+    /// <c>DISPLAY RECEIVE.</c> would then parse RECEIVE as a RECEIVE statement and refuse the period, a second diagnostic
     /// naming the recovery's own reading of a word the first had already called a name. So such a word is consumed
     /// first, as the operand it stood for, and the resynchronization goes on from the token after it.
     /// <para>A verb that correctly begins the NEXT statement after an incomplete one (<c>MOVE W-X TO</c>, its receiver
@@ -701,7 +701,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// report is the ordinary one for the missing receiver and the recovery resumes at the verb, so the
     /// statement is read as written.</para>
     /// Only the token the last report named (<see cref="ReportedFault.Covered"/>), only where that report named it COBOL0901
-    /// (<see cref="_fault.NamedAReservedWordUse"/>: the one decision, so the report and its recovery cannot disagree), and
+    /// (<see cref="ReportedFault.NamedAReservedWordUse"/>: the one decision, so the report and its recovery cannot disagree), and
     /// only when it is a resynchronization point at all (the caller asks the set first): every other refused token keeps
     /// the base recovery.</summary>
     private bool IsReportedReservedOperand(IToken token)
@@ -720,48 +720,47 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// lists a user-defined word and each context-sensitive word, one token an alternative; without a predicate on its
     /// alternatives ANTLR collapses them into one set match, whose mismatch is the inline repair
     /// (<see cref="DefaultErrorStrategy.RecoverInline"/>): single-token insertion conjures the word wherever what follows
-    /// it may follow a name, so <c>DISPLAY W-Y UPON.</c> drew "missing token before '.'" and the recovery went on with a
-    /// conjured mnemonic-name. The slot is the decision the grammar writes, and a word that no alternative takes is
+    /// it may follow a name, so <c>DISPLAY W-Y UPON.</c> would draw "missing token before '.'" and the recovery would go
+    /// on with a conjured mnemonic-name. The slot is the decision the grammar writes, and a word that no alternative takes is
     /// refused where it stands, unrepaired: the mismatch the base repair throws when neither deletion nor insertion applies
-    /// ("unexpected '.'", the operand still due), reported and recovered as it was while the alternatives carried their
-    /// predicates. Every other inline match keeps ANTLR's repair.</summary>
+    /// ("unexpected '.'", the operand still due). Every other inline match keeps ANTLR's repair.</summary>
     public override IToken RecoverInline(Parser recognizer)
         => recognizer.Context.RuleIndex == CobolParserCore.RULE_cobolWord
             ? throw new InputMismatchException(recognizer)
             : base.RecoverInline(recognizer);
 
     /// <summary><para>The other half of the same rule: single-token deletion never deletes a '('. Deleting
-    /// one paren of a balanced pair (§2023:8.3.5 SR4) orphans the other, so <c>DISPLAY (W-S).</c> recovered by dropping the
-    /// '(' and then reported its ')' as a second error. Declining here sends the error to <see cref="ConsumeUntil"/>,
+    /// one paren of a balanced pair (§2023:8.3.5 SR4) orphans the other, so <c>DISPLAY (W-S).</c> would recover by dropping
+    /// the '(' and then report its ')' as a second error. Declining here sends the error to <see cref="ConsumeUntil"/>,
     /// which consumes the group whole.</para>
     /// <para>and never the token that ends an empty required block. Where one statement written here
     /// would let the token follow (<see cref="OffendingPosition.EmptyBlockOwner"/>), the token is the owner's own
     /// terminator or next phrase (<c>END-PERFORM</c>, a <c>WHEN</c>), not a stray word: the block is what is missing.
-    /// Deleting it because the token after it can start a statement turned that next statement into the body, and the
-    /// PERFORM, whose END-PERFORM the deletion had just consumed, drew a second, false COBOL0001 at the next
-    /// sentence's period (<c>PERFORM UNTIL X = 0 END-PERFORM STOP RUN.</c>): the IF, EVALUATE and SEARCH, whose
-    /// terminators are optional, hid it. Declining leaves the token for the owner to match once the block's missing
+    /// Deleting it because the token after it can start a statement would turn that next statement into the body, and the
+    /// PERFORM, whose END-PERFORM the deletion had just consumed, would draw a second, false COBOL0001 at the next
+    /// sentence's period (<c>PERFORM UNTIL X = 0 END-PERFORM STOP RUN.</c>); the IF, EVALUATE and SEARCH, whose
+    /// terminators are optional, would hide it. Declining leaves the token for the owner to match once the block's missing
     /// statement is reported.</para>
     /// <para>and never a token the missing element would let follow, the same finding for every other
     /// element. ANTLR deletes the token when the one after it is what the rule expects, so a token that merely sits
     /// where an element is required reads as stray. When it is what may follow that element
     /// (<see cref="TheMissingElementLetsItFollow"/>), the element is what is missing, and deleting the token repairs the
     /// wrong thing: the token after it takes the element's place and the parse goes on from something the user did not
-    /// write. <c>IF DISPLAY "X" END-IF</c> lost the DISPLAY, took <c>"X"</c> for the condition and left the IF with the
-    /// empty block of a false COBOL2072; <c>MERGE SW ON ASCENDING KEY USING F1 F2 GIVING F3</c> took F1 for the key and
-    /// met the GIVING where USING was due. Declining leaves the token for the rule that follows the element, once the
+    /// write. <c>IF DISPLAY "X" END-IF</c> would lose the DISPLAY, take <c>"X"</c> for the condition and leave the IF with
+    /// the empty block of a false COBOL2072; <c>MERGE SW ON ASCENDING KEY USING F1 F2 GIVING F3</c> would take F1 for the
+    /// key and meet the GIVING where USING was due. Declining leaves the token for the rule that follows the element, once the
     /// missing element is reported.</para>
     /// <para>but a reserved word written as the operand is not the next statement. A verb such as RECEIVE, SEND or VALIDATE may follow a missing condition, as the first statement of
-    /// an inline PERFORM, so the decline above kept it in <c>PERFORM UNTIL RECEIVE W-X = 1 DISPLAY "X" END-PERFORM</c>, and
-    /// the recovery then lost the PERFORM's reading: a false COBOL5506 "expected TIMES" at DISPLAY followed the COBOL0901.
-    /// Where its report names the word's §2023:8.9 violation (<see cref="IsReservedOperand"/>, the question 's
+    /// an inline PERFORM, so the decline above would keep it in <c>PERFORM UNTIL RECEIVE W-X = 1 DISPLAY "X" END-PERFORM</c>,
+    /// and the recovery would then lose the PERFORM's reading: a false COBOL5506 "expected TIMES" at DISPLAY after the COBOL0901.
+    /// Where its report names the word's §2023:8.9 violation (<see cref="IsReservedOperand"/>, the same question the
     /// resynchronization asks), the word is the operand the user wrote, refused as a name: deleting it lets the operand
     /// after it stand in the element's place, and the fault is the one COBOL0901.</para>
     /// <para>and where deletion cannot repair it, the word is READ as the name: when the word is the
     /// whole operand (<c>PERFORM UNTIL RECEIVE = 1 DISPLAY "X" END-PERFORM</c>) nothing remains of the condition once it is
-    /// dropped, ANTLR's resynchronization stopped at the <c>1</c> (an integer begins a TIMES phrase), the PERFORM lost its
-    /// UNTIL reading and a false COBOL5506 "expected TIMES" followed the COBOL0901. The report has named the word, so the
-    /// parse goes on with the user-defined word it stood for (<see cref="ReadAsUserWord"/>, single-token substitution):
+    /// dropped, ANTLR's resynchronization would stop at the <c>1</c> (an integer begins a TIMES phrase), the PERFORM would
+    /// lose its UNTIL reading and a false COBOL5506 "expected TIMES" would follow the COBOL0901. The report has named the word, so the
+    /// parse goes on with the user-defined word it stood for (<see cref="CobolParserCoreBase.ReadAsUserWord"/>, single-token substitution):
     /// where an <c>IDENTIFIER</c> is what the parse expects here, the word is retyped and kept, and the condition is
     /// parsed as written. A refused prediction that has already left its rule (<see cref="ConsumeUntil"/>) cannot be
     /// resumed, and consumes the word instead.</para>
@@ -769,9 +768,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// the finding for a statement missing more than one element. The test above asks what may follow the one
     /// element the parser stands before, and where a second required element follows it the next statement's verb is not
     /// in that follow: <c>RECEIVE FROM W-X GIVING</c> (ISO §2023:14.9.31.2 prints <c>GIVING identifier-1 data-name-2</c>, two
-    /// required operands) then <c>DISPLAY W-Y.</c> deleted the DISPLAY because W-Y fits identifier-1, and the period then
-    /// drew a second, false COBOL0001 where data-name-2 was due; <c>ADD 1 TO</c> then <c>DISPLAY W-Y.</c>, whose receiver
-    /// may be followed by a statement, drew the one diagnostic. Where the token may follow the open statement, completed,
+    /// required operands) then <c>DISPLAY W-Y.</c> would have the DISPLAY deleted because W-Y fits identifier-1, and the
+    /// period would then draw a second, false COBOL0001 where data-name-2 is due; <c>ADD 1 TO</c> then <c>DISPLAY W-Y.</c>,
+    /// whose receiver may be followed by a statement, draws the one diagnostic. Where the token may follow the open statement, completed,
     /// in its real context, and begins a statement that is a complete reading
     /// (<see cref="BeginsTheNextStatement"/>), the open statement's tail is what is missing; declining leaves the
     /// statement written after it to be read as written.</para></summary>
@@ -790,7 +789,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
 
     /// <summary>ANTLR's missing third repair, next to single-token deletion and insertion: the token in hand is the
     /// element, written under the wrong type. Applies to a reserved word the report names as a refused user-defined word
-    /// (<see cref="SingleTokenDeletion"/>), where the parse expects an <c>IDENTIFIER</c> AND the token after the word is
+    /// (<see cref="SingleTokenDeletion"/>), where the parse expects an <c>IDENTIFIER</c> and the token after the word is
     /// one the parse takes after that name (<see cref="OffendingPosition.NameLetsTheSourceContinue"/>); null otherwise.
     /// The report is made first, from the token as written, then the token is retyped and stays in the stream: the
     /// caller consumes it as the match (<see cref="DefaultErrorStrategy.RecoverInline"/>) or goes on with it
@@ -813,7 +812,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// statement: the current token may follow the innermost open <c>statement</c>, completed, in its real context (the
     /// ATN's follow of that rule from where it was called, so the next statement of a sentence, of an IF's or an inline
     /// PERFORM's body alike), and it begins a statement that is a complete reading
-    /// (<see cref="SpeculativeReadings.ReadStatementAt"/>, the grammar test 's recovery asks).
+    /// (<see cref="SpeculativeReadings.ReadStatementAt"/>, the grammar test <see cref="NextStatementBegins"/> uses).
     /// A reserved word written as the operand (<c>DISPLAY RECEIVE W-X.</c>) begins no statement that parses, so it is
     /// still deleted as the refused name. The speculative parse runs last, on an error path only.</summary>
     private bool BeginsTheNextStatement(Parser recognizer)
@@ -859,11 +858,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// several rules up (<c>SPECIAL-NAMES. GLOBAL.</c> failed in <c>compilationUnit</c>), where nothing remembers that
     /// the list was the place. So at a state whose closure reaches the error production, a reserved word (or a literal
     /// the production does not open with: in the data division's form, one that begins with an unsigned integer)
-    /// that no path can take here, it is
-    /// outside the full-context LL(1) set, so the parse fails at this token whatever happens next, and no legal
-    /// program is touched, is reported at once (the 0g hint names the format) and the
+    /// that no path can take here (it is outside the full-context LL(1) set, so the parse fails at this token whatever
+    /// happens next, and no legal program is touched) is reported at once (the 0g hint names the format) and the
     /// residue consumed up to what the list or its follow can take, as the base loop-back recovery does.
-    /// <para>Cost: a per-state flag first (<see cref="ReachesErrorProduction"/>, computed once per ATN state), then the
+    /// <para>Cost: a per-state flag first (<see cref="ParserGrammarFacts.ReachesErrorProduction"/>, computed once per ATN state), then the
     /// rule-local next set the ATN caches; the full-context set and the walk run only for a keyword the list's own
     /// rule cannot continue with, once per clause list's end in a legal program.</para></summary>
     public override void Sync(Parser recognizer)
@@ -902,7 +900,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// the stray token pass: the paragraph ends, the error surfaces divisions later, and its recovery swallows the next
     /// paragraphs' own diagnostics. So where the rule could take a period next, a token that no path can take here (it
     /// is outside the full-context LL(1) set, so no legal program is touched) directly followed by a period is deleted
-    /// as it would be before a required one. A paragraph, section or division header word (<see cref="HeaderWords"/>)
+    /// as it would be before a required one. A paragraph, section or division header word (<see cref="ParserGrammarFacts.HeaderWords"/>)
     /// is never stray: followed by its own period it opens the next paragraph, written out of order or after this
     /// paragraph's missing period (<c>SPECIAL-NAMES. DECIMAL-POINT IS COMMA</c> then <c>FILE-CONTROL.</c>), and deleting
     /// it would pour that paragraph's entries into this closed format as false "not a clause" refusals.

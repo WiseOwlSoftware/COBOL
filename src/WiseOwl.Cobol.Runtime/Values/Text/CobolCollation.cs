@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="NationalCollation"/>) its <c>FOR NATIONAL</c> twin. Both are named arms of the one
 /// <see cref="LiteralPhraseCollation"/> implementation of §2023:12.3.7.4 GR7 k: sparse over the 65,536 code units of
 /// either native repertoire, with a materialized O(1) weight cache below the highest specified character.</item>
-/// <item><see cref="LocaleCollation"/>, a LOCALE-based sequence (§2023:8.8.4.2.11) or an <c>ORDER TABLE</c>: the derived
+/// <item><see cref="LocaleCollation"/>, a LOCALE-based sequence (§2023:8.8.4.2.11): the derived
 /// CLDR/UCA collation engine of <c>Runtime/Collation/</c>.</item>
 /// </list>
 /// The NATIVE sequence has no carrier: it is the two-argument <see cref="CobolString.Compare(string?,string?,char)"/>
@@ -38,7 +38,7 @@ public abstract class CobolCollation
     /// <summary>The number of collating positions the sequence defines (§2023:15.15.3 AR2's domain bound for CHAR).</summary>
     public abstract int PositionCount { get; }
 
-    /// <summary>The character at 0-based <paramref name="position"/>: the CHAR inverse (§2023:15.15.4 RV2: the FIRST
+    /// <summary>The character at 0-based <paramref name="position"/>: the CHAR inverse (§2023:15.15.4 RV2: the first
     /// character defined for a shared position), or −1 outside the sequence.</summary>
     public abstract int CharAt(long position);
 
@@ -55,7 +55,7 @@ public abstract class CobolCollation
     /// comparison is a table lookup per character, cheaper than any key.</summary>
     public virtual bool SupportsKeys => false;
 
-    /// <summary>True when this sequence is compared by the STANDARD comparison of ISO §2023:8.8.4.2.7 GR1 (<i>"comparing
+    /// <summary>True when this sequence is compared by the standard comparison of ISO §2023:8.8.4.2.7 GR1 (<i>"comparing
     /// alphanumeric characters in corresponding alphanumeric character positions starting from the high-order end"</i>,
     /// the first unequal pair deciding) and false for a locale-based one (§2023:8.8.4.2.11: <i>"is not necessarily performed
     /// character-by-character"</i>; under the CLDR/UCA engine a primary difference late in an operand outranks a secondary
@@ -64,8 +64,8 @@ public abstract class CobolCollation
     /// binary search only over a standard comparison. Abstract, so every arm states its shape.</summary>
     internal abstract bool UsesStandardComparison { get; }
 
-    /// <summary>The PRIMARY-LEVEL bound of a partial key, part 1 (
-    /// the keyed store's START under a sequence that is not compared position by position): the
+    /// <summary>The primary-level bound of a partial key, part 1 (the keyed store's START under a sequence that is not
+    /// compared position by position): the
     /// <see cref="Collation.PrefixShape"/> of a stored key under this sequence's operand rule, which the store keeps as its
     /// tree's high-water marks. Asked only when <see cref="UsesStandardComparison"/> is false (a standard comparison's
     /// prefixes are themselves one run of its order) and the default, no deficit and no overhang, goes with
@@ -140,7 +140,7 @@ public abstract class CobolCollation
 
     /// <summary>Membership of <paramref name="read"/> in the THROUGH range [<paramref name="lo"/>, <paramref name="hi"/>]
     /// under this sequence (ISO §2023:14.7.8; a level-88 VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/>
-    /// collates AFTER <paramref name="hi"/> (rule 2) the nonfatal EC-RANGE-INVALID is set and the range is treated as
+    /// collates after <paramref name="hi"/> (rule 2) the nonfatal EC-RANGE-INVALID is set and the range is treated as
     /// empty (false); otherwise the inclusive bound test. One implementation for every arm: one copy serves what
     /// an overload per arm would each repeat.</summary>
     public bool ThruMember(string? read, string? lo, string? hi)

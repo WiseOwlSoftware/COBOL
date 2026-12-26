@@ -14,17 +14,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// method declares no configuration section; §2023:12.3.4 GR1). <see cref="SymbolTable.InheritConfigurationNames"/> produces the inheritance; this
 /// type does not walk the parse tree upward from the referencing statement, which would be a second
 /// mechanism for the same rule.
-/// <para>The value is the <see cref="ImplementorName"/> row, so every consumer asks the row's KIND, never the
+/// <para>The value is the <see cref="ImplementorName"/> row, so every consumer asks the row's kind, never the
 /// spelling of the entry. A map holding every two-word entry without an ON/OFF phrase as a
 /// "device" would let <c>SWITCH-1 IS SW1</c> make SW1 a legal WRITE ADVANCING operand and <c>WIBBLE WOBBLE</c> a
-/// device named WIBBLE. §2023:12.3.7.3 SR5/SR6/SR7 key the use of a mnemonic on the TYPE of the name it is
+/// device named WIBBLE. §2023:12.3.7.3 SR5/SR6/SR7 key the use of a mnemonic on the type of the name it is
 /// associated with (SET for a switch, WRITE for a feature, ACCEPT/DISPLAY for a device) and §2023:8.3.2.3.1 makes
 /// that type a property of the name. An entry naming an unavailable name contributes nothing (the SPECIAL-NAMES
 /// binder reported it, COBOL2241); a switch entry with no mnemonic declares nothing a statement can
 /// reference.</para>
-/// (moved off the ACCEPT partial onto <see cref="BinderContext"/>: ACCEPT-FROM, DISPLAY-UPON and
-/// the WRITE SR13 / SR16 / ADVANCING legs share the one per-unit map; so do SET Format 3's
-/// switch operand (§2023:14.9.39.3 SR5) and the condition binder's "that is a switch mnemonic" diagnostic.)
+/// <para>One instance per unit is held on <see cref="BinderContext"/>: ACCEPT FROM, DISPLAY UPON and
+/// the WRITE SR13 / SR16 / ADVANCING paths share it, as do SET Format 3's
+/// switch operand (§2023:14.9.39.3 SR5) and the condition binder's "that is a switch mnemonic" diagnostic.</para>
 /// <para>A lookup is one of two named operations, as for the data binder's other
 /// configuration-section names: <see cref="TryUse"/> resolves a reference the
 /// binder commits to and records it as a §2023:8.3.2.2 use of the word as a mnemonic-name in the referring source

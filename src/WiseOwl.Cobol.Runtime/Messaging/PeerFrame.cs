@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Mcs;
 
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
-/// <summary>A message in flight: its image, its extent table (§2023:4.4; null for a message with no
+/// <summary>A message in flight: its image, its extent table (null for a message with no
 /// variable-length component) and its slots, each a <see cref="MessageTag"/> beside the token that stands for it in the image (<see cref="MessageSlot"/>; SEND SR3
 /// and RECEIVE SR2 refuse every other slot class at compile time). Build one with <see cref="Carrying"/>, which keeps the slots the image holds.</summary>
 internal sealed record MessageBody(string Image, RecordExtents? Extents, MessageSlot[] Slots)
@@ -19,12 +19,12 @@ internal sealed record MessageBody(string Image, RecordExtents? Extents, Message
     internal static MessageBody Carrying(string image, RecordExtents? extents, MessageSlot[] slots) =>
         new(image, extents, Array.FindAll(slots, slot => slot.IsHeldBy(image)));
 
-    /// <summary>The same message cut to its first <paramref name="capacity"/> character positions (§0 Q7; §2023:14.9.31.4 GR3), with the slots those positions
+    /// <summary>The same message cut to its first <paramref name="capacity"/> character positions (§2023:14.9.31.4 GR3), with the slots those positions
     /// still hold (<see cref="Carrying"/>): a tag that lay past the capacity is no part of what identifier-1 receives.</summary>
     internal MessageBody Truncated(int capacity) => Image.Length <= capacity ? this : Carrying(Image[..capacity], Extents, Slots);
 }
 
-/// <summary>One frame of the 2023 facility's protocol, decoded (design 5.3). <see cref="PeerFrameCodec"/> maps it to and from an <see cref="McsFrame"/> payload.</summary>
+/// <summary>One frame of the 2023 facility's protocol, decoded. <see cref="PeerFrameCodec"/> maps it to and from an <see cref="McsFrame"/> payload.</summary>
 internal closed record PeerFrame
 {
     /// <summary>The kind this frame travels as.</summary>
@@ -32,7 +32,7 @@ internal closed record PeerFrame
 }
 
 /// <summary>A link's opening, written by both ends. A requestor's <paramref name="ServedName"/> is empty; a server's is the normalized name it serves,
-/// which a requestor compares with the one it asked for, since two names whose hashes collide share a directory (design 5.1).</summary>
+/// which a requestor compares with the one it asked for, since two names whose hashes collide share a directory.</summary>
 internal sealed record HelloFrame(int Version, string Mcs, string RunId, int Pid, string ServedName) : PeerFrame
 {
     internal override McsFrameKind Kind => McsFrameKind.Hello;
@@ -68,7 +68,7 @@ internal sealed record AckFrame(long Serial) : PeerFrame
     internal override McsFrameKind Kind => McsFrameKind.Ack;
 }
 
-/// <summary>The server's answer to message <paramref name="Serial"/>, with the exception-name it raises (§0 Q6), or null.</summary>
+/// <summary>The server's answer to message <paramref name="Serial"/>, with the exception-name it raises, or null.</summary>
 internal sealed record ReplyFrame(long Serial, MessageBody Message, string? ExceptionName) : PeerFrame
 {
     internal override McsFrameKind Kind => McsFrameKind.Reply;

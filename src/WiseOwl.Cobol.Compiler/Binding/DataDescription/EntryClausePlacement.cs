@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPart(host)
 {
-    /// <summary>The clause-placement SCREEN of one entry: the table's entry-local rows, EXTERNAL / GLOBAL residence (§2023:13.16.3 SR6,
+    /// <summary>The clause-placement screen of one entry: the table's entry-local rows, EXTERNAL / GLOBAL residence (§2023:13.16.3 SR6,
     /// §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format (§2023:13.16.3 SR7) and EXTERNAL×REDEFINES/BASED (§2023:13.16.3 SR5),
     /// then the PROPERTY clause's source element. A refused clause is dropped, so it never reaches the written entry (<see cref="WrittenEntry"/>),
     /// the only input of <c>CallBindExternalAndGlobal</c>'s re-basing and global-name registration. A refused level-number is no level the rules
@@ -80,23 +80,23 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
         return refused;
     }
 
-    /// <summary>§2023:13.16.3 SR12 and SR14: the REFERENCE-COMPOSITION SCREEN, the twin pair over the written clause set:
+    /// <summary>§2023:13.16.3 SR12 and SR14: the reference-composition screen, the twin pair over the written clause set:
     /// a SAME AS or TYPE clause shall share its entry with only the clauses
     /// <see cref="DataClauseKinds.SameAsCoPermitted"/> / <see cref="DataClauseKinds.TypeCoPermitted"/> name. Returns
     /// the clauses refused, one diagnostic per violated rule, and the caller drops each refused clause's effect
     /// (the <see cref="ScreenClausePlacement"/> discipline).
     /// <para><b>The recovery drops the co-clauses and keeps the reference</b>. The entry's
     /// description is the referenced one (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1/GR2), and it is the co-clause that is
-    /// wrong, so the written TYPE / SAME AS name stays and the entry expands as a legal one would. The former
-    /// recovery cleared the REFERENCE: the entry reached the later screens as a PICTURE-less leaf, so
-    /// <c>01 X TYPE T ALIGNED.</c> drew COBOL1942 and COBOL0881 beside the one real refusal, COBOL2150. Dropping the
+    /// wrong, so the written TYPE / SAME AS name stays and the entry expands as a legal one would. Clearing the
+    /// reference instead would send the entry to the later screens as a PICTURE-less leaf, so
+    /// <c>01 X TYPE T ALIGNED.</c> would draw COBOL1942 and COBOL0881 beside the one real refusal, COBOL2150. Dropping the
     /// co-clause is also what makes <see cref="DescriptionCopier"/>'s receiver-wins copy (<c>to.Pic ??= from.Pic</c>)
     /// safe: the subject owns none of the clauses that copy carries, an illegal PICTURE / USAGE /
     /// REDEFINES cannot discard the type's declared description.</para>
     /// <para><b>What is dropped is the description, never the role.</b> SR12 also names TYPEDEF, BASED and PROPERTY as
     /// refused beside SAME AS, and each is reported, but <see cref="DataClauseKinds.EntryRoleClauses"/> are not part of
     /// the description the copy supplies and a reference to the entry depends on them (<c>01 Y TYPE X</c> needs X's
-    /// TYPEDEF; <c>ALLOCATE X</c> needs its BASED): dropping them moved the false diagnostic from the entry to every
+    /// TYPEDEF; <c>ALLOCATE X</c> needs its BASED): dropping them would move a false diagnostic from the entry to every
     /// reference to it.</para>
     /// <para>When one entry writes both clauses each rule is violated and each is reported, but the recovery keeps
     /// SAME AS (SR12 refuses TYPE, and SR14 does not refuse SAME AS) so the entry still has a description to expand.</para></summary>
@@ -141,7 +141,7 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     /// level-number. If the TYPEDEF clause is specified, … the TYPEDEF clause shall immediately follow the
     /// entry-name clause." The clause list is free-order (<c>dataDescriptionClause*</c>), so the check is each
     /// clause's ordinal in the entry: the entry-name and level-number are not in the list, which makes "immediately
-    /// follows" exactly "is its FIRST clause". (A TYPEDEF entry without a data-name is SR15's, asked by
+    /// follows" exactly "is its first clause". (A TYPEDEF entry without a data-name is SR15's, asked by
     /// <c>RegisterTypeDecl</c>; REDEFINES beside TYPEDEF is SR3's, so such an entry draws both.)</summary>
     internal void ScreenLeadingClausePosition(Core.DataDescriptionEntryContext entry, string? cobolName)
     {
@@ -170,14 +170,13 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
                     ? DiagnosticArms.ConstantRecordRule.ConstantRecordClauseMaySpecifiedOnlyData.With(clauses.Where)
                 : clauses.RedefinesTargetName is not null
                     ? DiagnosticArms.ConstantRecordRule.RedefinesNotSpecifiedSameDataDescription.With(clauses.Where)
-                // SR13 ¶1 over the written clause set: an `||` chain would list five of the
-                // rule's eight excluded clauses, DYNAMIC LENGTH, select-when and the validation clauses would be
-                // missing, and no amount of care would keep a hand list complete as the grammar grew.
+                // SR13 ¶1 over the written clause set and the one excluded-clause set, not a hand-written `||` chain,
+                // which would not stay complete as the grammar grows.
                 : (clauses.Written & DataClauseKinds.ConstantRecordExcluded) is var crBad && crBad != DataClauseKind.None
                     ? DiagnosticArms.ConstantRecordRule.AnyLengthBasedBlankWhenZeroDynamic.With(clauses.Where, DataClauseKinds.Name(crBad))
-                // VCR 16 (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10): the "EXTERNAL CONSTANT RECORD requires a strong
-                // TYPE" requirement is a COBOL-2023 addition, below 2023 the bare external constant record (no TYPE)
-                // was the legacy accepted form (its content initializes per §2023:13.18.15.4 GR1 and is not re-initialized
+                // ISO §2023:13.16.3 SR13 ¶2 (Annex E.2 item 10): the "EXTERNAL CONSTANT RECORD requires a strong
+                // TYPE" requirement is a COBOL-2023 addition; below 2023 the bare external constant record (no TYPE)
+                // is accepted (its content initializes per §2023:13.18.15.4 GR1 and is not re-initialized
                 // on run-unit re-entry, §2023:11.9.10.4 GR7 / §2023:14.6.2.3.3). A rule, not a construct: EditionInfo
                 // states it, and no ConstructRegistry row gates it.
                 // The entry a SAME AS clause composes may take the TYPE clause from data-name-1 (TypeExpansion.ScreenExternalConstantRecord).

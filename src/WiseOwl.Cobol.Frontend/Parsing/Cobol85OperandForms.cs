@@ -107,8 +107,8 @@ public static class Cobol85OperandForms
     private static bool IsSubscripted(Core.DataReferenceContext reference) =>
         reference.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.qualification()?.subscriptPart().Length > 0);
 
-    /// <summary>The data reference a subscript is when its first term is one, alone or before <c>{+|-} integer</c>; null
-    /// otherwise.</summary>
+    /// <summary>The data reference that is a subscript's first term, or null when the first term is something else. What
+    /// follows the first term is not examined; <see cref="IsSubscript"/> judges the whole form.</summary>
     public static Core.DataReferenceContext? SubscriptDataName(Core.SubscriptItemContext item) =>
         item.functionArgument()?.arithmeticExpression()?.additiveExpression().multiplicativeExpression() is [var first, ..]
             ? SolePrimary(first)?.dataReference() : null;

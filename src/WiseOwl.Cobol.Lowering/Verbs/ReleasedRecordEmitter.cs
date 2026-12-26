@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter io, EcState ecState)
 {
 
-    /// <summary>The image A WRITE / REWRITE sends (determination D-WRT1, docs/conformance/3).
-    /// <see cref="RecordAreaImage.SendImage"/> of record-name-1, except where the statement transfers more bytes
+    /// <summary>The image a WRITE / REWRITE sends (determination D-WRT1, docs/conformance/3.1):
+    /// <see cref="RecordAreaImage.SendImageExpr"/> of record-name-1, except where the statement transfers more bytes
     /// than record-name-1 holds (<see cref="FileModel.TransfersPastRecord"/>): §2023:14.9.51.4 GR13 and §2023:14.9.35.4 GR15
     /// leave the content of those bytes undefined (Annex A.2 items 64 and 49), as §2002:14.8.47.3 GR12 and §2002:14.8.33.3 GR15 do at
     /// COBOL-2002 (the 2002 Annex B.2 items 68 and 48), and the compiler's determination is
@@ -86,12 +86,12 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// area is the storage every level-1 entry of the file implicitly redefines (§2023:13.18.33.4 GR3), so it is read at its
     /// full width (<see cref="AreaUse.Whole"/>), never through its widest record's OCCURS DEPENDING view: that
     /// record's DEPENDING item describes that record's current size, not the area's or another record's, and cutting the
-    /// image to it lost the rest of a shorter record and any key that lies past it. Null for a file whose record area could
+    /// image to it would lose the rest of a shorter record and any key that lies past it. Null for a file whose record area could
     /// not be resolved.</summary>
     internal EmitExpr? RecordAreaSendImage(FileModel file) =>
         places.RecordArea(file) is { } area ? RecordAreaImage.SendImageExpr(Tree, area, AreaUse.Whole) : null;
 
-    /// <summary>The extent table that travels beside a released record's image (<see cref="RecordAreaImage.SendExtents"/>), or null when it has none.</summary>
+    /// <summary>The extent table that travels beside a released record's image (<see cref="RecordAreaImage.SendExtentsExpr"/>), or null when it has none.</summary>
     internal EmitExpr? SentExtents(Place record) => RecordAreaImage.SendExtentsExpr(Tree, record);
 
     private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("a released record's image is built where no unit tree is open");
@@ -104,7 +104,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// an emitted store exactly where an out-of-line record (D-FRA, <see cref="RecordLayout.IsOutOfLineRecord"/>) is on
     /// either side: the released record is out of line (the shared character area must be told), or some other
     /// record of the area is (<see cref="FileModel.OutOfLineRecordsOfArea"/>). Decided at compile time, so a
-    /// program with no such pair renders byte-for-byte as before.</summary>
+    /// program with no such pair emits no store.</summary>
     internal bool ReleasedRecordNeedsAlsoAvailable(FileModel file, Place released) =>
         file.SameRecordAreaPeers.Any()
         && (io.AreaCharacterViewFor(file, released.Item) is not null
@@ -114,7 +114,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// <see cref="ReleasedRecordNeedsAlsoAvailable"/>): when it applies, declares the local that holds the record
     /// image the statement sends and rewrites <paramref name="image"/> to that local, so the statement and the store
     /// after it (<see cref="EndReleasedRecord"/>) use one evaluation. Returns the local's declaration; <paramref name="released"/> is the local, or null when
-    /// the rule has nowhere to store and the statement renders exactly as before (no statement).</summary>
+    /// the rule has nowhere to store (no declaration, and <paramref name="image"/> unchanged).</summary>
     internal ImmutableArray<EmitStmt> BeginReleasedRecord(FileModel file, Place record, ref EmitExpr image, out Local? released)
     {
         released = null;

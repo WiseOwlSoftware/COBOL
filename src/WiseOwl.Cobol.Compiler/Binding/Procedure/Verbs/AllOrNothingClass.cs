@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
-/// <b>The ALL-OR-NOTHING operand-class rule</b> of the three character-manipulation verbs, one predicate for
+/// <b>The all-or-nothing operand-class rule</b> of the three character-manipulation verbs, one predicate for
 /// one rule shape, stated three times by the standard:
 /// <list type="bullet">
 /// <item>STRING, ISO §2023:14.9.43.3 SR1: "If any one of literal-1, literal-2, identifier-1, identifier-2, or
@@ -18,9 +18,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 ///   data item or literal of class boolean or national, then all shall reference a data item or literal of class
 ///   boolean or national, respectively."</item>
 /// </list>
-/// <para>Before this, STRING carried a private tally and UNSTRING and INSPECT enforced nothing:
-/// <c>UNSTRING S DELIMITED BY "," INTO NR</c> with an alphanumeric <c>S</c> and a national <c>NR</c> compiled clean
-/// and ran, and so did <c>INSPECT XS REPLACING ALL "," BY N";"</c>.</para>
 /// <para>The class of each operand is supplied by the caller from <c>OperandClass.ClassOf</c> (the
 /// §2023:8.5.2.1 Table-2 reader), except where a verb's own rules answer differently (UNSTRING's numeric receiver,
 /// see <c>StringUnstringBinder</c>). An operand whose class is not statically decidable passes
@@ -31,10 +28,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 internal static class AllOrNothingClass
 {
     /// <summary>True when some triggering operand is of class <paramref name="governing"/> and some operand of
-    /// <paramref name="all"/> is of a decidable OTHER class. <paramref name="triggers"/> defaults to
-    /// <paramref name="all"/>; INSPECT passes its elementary items and literals only ("references an ELEMENTARY
+    /// <paramref name="all"/> is of a decidable different class. <paramref name="triggers"/> defaults to
+    /// <paramref name="all"/>; INSPECT passes its elementary items and literals only ("references an elementary
     /// data item or literal of class …", while every operand, a group included, must then conform).
-    /// <para>Each operand is compared by its Table-2 CLASS COLUMN (<see cref="ItemClass.TableTwoClass"/>),
+    /// <para>Each operand is compared by its Table-2 class column (<see cref="ItemClass.TableTwoClass"/>),
     /// never by the lattice's refined member: a national numeric-edited item is class national (compared raw, its
     /// refined member would be "another class" and INSPECT would refuse the legal N" " beside it). UNSTRING's
     /// SR3 is CATEGORY-worded, but its SR2/SR4 admit no numeric-edited operand, so the projection cannot move it.</para></summary>

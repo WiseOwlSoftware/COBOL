@@ -4,9 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The STRING/UNSTRING bound nodes (the binder half moved to
-// Binding/Procedure/Verbs/StringUnstringBinder.cs; these records stay here, the source-generated
-// visitor and StatementChildren key on this namespace).
+// The STRING/UNSTRING bound nodes, made by Binding/Procedure/Verbs/StringUnstringBinder.cs.
 
 // The entire STRING/UNSTRING surface (including NOT ON OVERFLOW and END-STRING/END-UNSTRING) is
 // COBOL-85 (both verbs' phrases were complete by 1985); no edition gate applies. The post-85 deltas, class
@@ -59,7 +57,7 @@ public sealed record BoundUnstringReceiver(
 /// <summary><c>UNSTRING source [DELIMITED BY …] INTO receivers… [WITH POINTER ptr] [TALLYING IN tly]
 /// [ON/NOT ON OVERFLOW …]</c> (ISO §2023:14.9.48).</summary>
 public sealed record BoundUnstringStmt(
-    // DA4: an operand, not a Place. §2023:14.9.48.2 writes the sender as identifier-1 and §2023:8.4.3.1.2 Format 1 makes a
+    // An operand, not a Place: §2023:14.9.48.2 writes the sender as identifier-1 and §2023:8.4.3.1.2 Format 1 makes a
     // function-identifier an identifier, so `UNSTRING FUNCTION UPPER-CASE(S) …` is conforming source. A function
     // result has no Place, and the emitter needs none: it renders the sender through
     // OperandCharacters.AsString (the one string-context reader).

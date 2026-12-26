@@ -62,8 +62,8 @@ public sealed record NonstandardExtension(
     string? Standard1985 = null, string? Standard2002 = null, string? Standard2014 = null)
 {
     /// <summary><see cref="Standard"/> as the edition in force states it: a citation of 2023's text is the
-    /// 2002 or 2014 clause there, and at COBOL-85 the 1985 construct, or the edition that introduced one where 1985 has none
-    /// (VERSION_TEST_MATRIX_DESIGN P2.3a). A row whose form cites no edition's clause gives one text for all.</summary>
+    /// 2002 or 2014 clause there, and at COBOL-85 the 1985 construct, or the edition that introduced one where 1985 has none.
+    /// A row whose form cites no edition's clause gives one text for all.</summary>
     public string StandardAt(EditionInfo edition) =>
         edition.Choose(Standard1985 ?? Standard2002 ?? Standard, Standard, Standard2002, Standard2014);
 

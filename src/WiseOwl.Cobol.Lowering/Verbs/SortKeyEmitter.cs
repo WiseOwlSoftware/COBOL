@@ -19,7 +19,7 @@ internal sealed class SortKeyEmitter(EmitContext ctx)
 
     private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("a SORT's or MERGE's keys is emitted where no unit tree is open");
 
-    /// <summary>The runtime key-descriptor array for a statement's compile-time key descriptors (offset/length BYTE windows into the SD record image, the class that selects the
+    /// <summary>The runtime key-descriptor array for a statement's compile-time key descriptors (offset/length byte windows into the SD record image, the class that selects the
     /// comparator and the numeric profile that decodes a numeric window, ISO §2023:14.9.40.3 SR6e / GR5 / GR8), each with its record type's layout when a variable-length
     /// member precedes it (<see cref="KeyedIoEmitter.ContiguousLayout"/>, the one layout that decomposes the record).</summary>
     public EmitExpr Keys(IReadOnlyList<BoundSortMergeKey> keys)

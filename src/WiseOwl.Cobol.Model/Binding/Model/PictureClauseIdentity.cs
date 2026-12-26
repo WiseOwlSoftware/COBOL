@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// What "THE SAME PICTURE CLAUSE" means: the one identity every identical-description rule of the standard
+/// What "the same PICTURE clause" means: the one identity every identical-description rule of the standard
 /// compares. Five clauses demand that two elementary descriptions have "the same … PICTURE …
 /// clauses" and qualify it with the same two exceptions: §2023:8.5.3.1 (type equivalence), §2023:9.3.6 3) (method matching),
 /// §2023:9.3.8.2.3 rules 3/6 (interface conformance, overrides and IMPLEMENTS), §2023:14.8.2.3.2 rule 2 (BY REFERENCE
@@ -21,12 +21,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 ///   but only when the character-string has a period or comma symbol: a picture without one is the same clause
 ///   under either setting, and the rule speaks only of those two symbols.</item>
 /// </list>
-/// <para>Both facts are properties of the source element, not of the character-string, which is why a raw
-/// character-string compare missed them: a CLASS definition and a program in one compilation group each carry
+/// <para>Both facts are properties of the source element, not of the character-string, so a raw
+/// character-string compare would miss them: a CLASS definition and a program in one compilation group each carry
 /// their own SPECIAL-NAMES paragraph (§2023:12.3.7.4 GR1 makes a contained unit inherit, so the difference is reachable
-/// exactly across separately-defined units). The measured consequence before this type existed: a class returning
-/// <c>PIC Z9,99</c> under DECIMAL-POINT IS COMMA into a non-DPC <c>PIC Z9,99</c> receiver compiled clean, and the
-/// receiver read 1234 for the 12.34 the sender meant.</para>
+/// exactly across separately-defined units). For example, a class returning
+/// <c>PIC Z9,99</c> under DECIMAL-POINT IS COMMA into a receiver <c>PIC Z9,99</c> without it would compile clean, and the
+/// receiver would read 1234 for the 12.34 the sender meant.</para>
 /// <para>The <see cref="CharacterString"/> is the expanded character-string (repetition factors unrolled, letters
 /// uppercased, §2023:8.1.3.2 GR3a makes a picture symbol case-insensitive), so <c>PIC X(3)</c> and <c>PIC XXX</c> are
 /// one clause while <c>PIC A(5)</c> and <c>PIC X(5)</c>, equal in length and in storage, are two.
@@ -61,7 +61,7 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
         // separators are looked for after the currency symbol is canonicalized.
         // The expansion is already folded by the edition's rule (PictureCharacterString.FoldPictureCase) and the currency symbol
         // is a key of the same fold (CurrencySymbolEquivalence.Fold), so both are compared as they stand: a second
-        // upper-casing here lost a non-ASCII lowercase symbol below COBOL-2014.
+        // upper-casing here would lose a non-ASCII lowercase symbol below COBOL-2014.
         bool hasCurrency = expanded.Contains(currencySymbol);
         string canonical = hasCurrency ? expanded.Replace(currencySymbol, '$') : expanded;
         bool hasSeparator = canonical.AsSpan().IndexOfAny('.', ',') >= 0;
@@ -79,8 +79,8 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
     /// (<c>ItemDescriptions.ElementaryClauses</c>): equal keys ⇔ the same PICTURE clause. The character-string
     /// holds picture symbols only (never '|'), the currency string is length-prefixed and the free-text editing rules
     /// come last, so no two identities share a key. Invariant culture: the key is compiled into the program and
-    /// compared ordinally with another compilation's, and the absent currency string's <c>-1</c> printed U+2212 under
-    /// sv-SE.</summary>
+    /// compared ordinally with another compilation's, and under sv-SE the absent currency string's <c>-1</c> would
+    /// otherwise print with U+2212.</summary>
     public string Key => string.Create(System.Globalization.CultureInfo.InvariantCulture,
         $"{CharacterString}|{CurrencyString?.Length ?? -1}:{CurrencyString}|"
         + $"{(DecimalPointIsComma is { } d ? (d ? "C" : "P") : "-")}|{Editing}");

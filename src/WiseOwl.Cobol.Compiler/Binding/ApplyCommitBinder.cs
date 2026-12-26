@@ -49,8 +49,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// <para>A file of any organization on a mass storage device but a sort-merge or report file is accepted (§2023:9.1.18.2:
     /// <i>"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be
     /// specified"</i>): the keyed organizations keep the transaction in their store
-    /// and the sequential ones, record sequential, line sequential and the print stream, in the transaction journal
-    /// (2.2.2).</para></summary>
+    /// and the sequential ones, record sequential, line sequential and the print stream, in the transaction journal.</para></summary>
     internal void BindApplyCommitClause(Core.ApplyCommitClauseContext apply, Core.NestedProgramContext[] containedPrograms)
     {
         _containedPrograms = containedPrograms;
@@ -308,14 +307,14 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     private void ApplyCommitRule(string what, string rule, string quoted) =>
         Edition.Error(DiagnosticArms.ApplyCommitClauseRule.ApplyCommit, what, rule, quoted);
 
-    /// <summary>The one report for the apply COMMIT antecedent family, the syntax rules of claimed
+    /// <summary>The one report for the APPLY COMMIT antecedent family, the syntax rules of claimed
     /// clauses and statements whose antecedent is "a file subject to an APPLY COMMIT clause": §2023:12.4.5.9.3 SR1 (the
     /// LOCK MODE clause), §2023:12.4.6.4.3 SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 (OPEN's
     /// sharing phrase), §2023:14.9.30.3 SR5 / §2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases) and §2023:14.9.47.3 SR2
     /// (UNLOCK). Each caller passes its own rule quoted with its citation; the fact is
     /// <see cref="FileModel.SubjectToApplyCommit"/>, recorded off this paragraph.
-    /// <para>Each rule is enforced here in its own right (COBOL2974): since the APPLY COMMIT clause is
-    /// accepted for the keyed organizations, so every one of these forbidden shapes is a program a user can write.
+    /// <para>Each rule is enforced here in its own right (COBOL2974): the APPLY COMMIT clause is
+    /// accepted for the keyed organizations too, so every one of these forbidden shapes is a program a user can write.
     /// (§2023:12.4.6.4.4 GR3, the family's seventh member, is a general rule about an active clause's sharing at run time,
     /// not a syntax rule.)</para></summary>
     /// <param name="file">The file the clause or statement names.</param>

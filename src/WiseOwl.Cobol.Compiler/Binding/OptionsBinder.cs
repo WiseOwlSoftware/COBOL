@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// Builds the <see cref="OptionsModel"/> from a source unit's OPTIONS paragraph (ISO/IEC 1989:2023 §2023:11.9). The
-/// paragraph is now structurally parsed (<c>optionsClause+</c>), so each clause maps to a model field with a typed
+/// paragraph is structurally parsed (<c>optionsClause+</c>), so each clause maps to a model field with a typed
 /// accessor, no token scanning. An absent paragraph (or clause) leaves the ISO-implied default.
 /// </summary>
 internal static class OptionsBinder
@@ -28,12 +28,12 @@ internal static class OptionsBinder
 
     /// <summary>Read a source element's OPTIONS paragraph into an <see cref="OptionsModel"/>. The OPTIONS
     /// paragraph was introduced by ISO/IEC 1989:2002 (§2002:11.8.1 `OPTIONS. [ arithmetic-clause ] [ entry-convention-clause ] .`, with
-    /// the ARITHMETIC clause; §2023:11.9; the edge quoted from the edition texts): targeting 85 rejects it with an
+    /// the ARITHMETIC clause; §2023:11.9): targeting 85 rejects it with an
     /// edition diagnostic and the implied defaults (native arithmetic, nearest-away-from-zero bare ROUNDED)
     /// apply. The later clauses (DEFAULT ROUNDED, INTERMEDIATE ROUNDING, ENTRY-CONVENTION, FLOAT-BINARY/-decimal,
     /// INITIALIZE; the STANDARD-BINARY/-decimal keywords) carry per-clause edition rows in the pass
-    /// (a strict compile below a clause's edition fails on those diagnostics before the bound model matters.</summary>
-    /// <param name="baseline">The model the element's clauses override) the containing element's model (ISO
+    /// (a strict compile below a clause's edition fails on those diagnostics before the bound model matters).</summary>
+    /// <param name="baseline">The model the element's clauses override: the containing element's model (ISO
     /// §2023:11.9.4 GR1: the container's clauses apply "unless overridden by a clause in an OPTIONS paragraph in a
     /// contained source element"), null for an outermost element (the all-defaults model).</param>
     /// <param name="constants">The element's symbol table, whose <c>Identify</c> reads a constant-name: the INITIALIZE
@@ -89,7 +89,7 @@ internal static class OptionsBinder
     /// <para>The clause has no model field. A clause that passes this screen says COBOL, which is
     /// also the convention when the clause is absent (§2023:11.9.7.4 GR4c), so it can change nothing; a field
     /// holding the written name would be read by nobody. Should an entry-convention-name ever be defined, its field
-    /// arrives WITH its consumer (<c>OptionsModelConsumerDriftTests</c>).</para>
+    /// arrives with its consumer.</para>
     ///
     /// <para>§2023:11.9.7.3 SR1: "The ENTRY-CONVENTION clause may be specified only in a class definition, a function
     /// definition, a function-prototype definition, an interface definition, a program prototype definition, or a
@@ -133,7 +133,7 @@ internal static class OptionsBinder
         return null;
     }
 
-    /// <summary>The ARITHMETIC clause's mode: AND the one place WiseOwl COBOL declines STANDARD-BINARY.
+    /// <summary>The ARITHMETIC clause's mode, and the one place WiseOwl COBOL declines STANDARD-BINARY.
     ///
     /// <para>The screen lives here because this is the single construction point. It does not live in
     /// <c>DataBinder</c>, which binds programs, functions and the class/factory/object skeletons but not a
@@ -152,7 +152,7 @@ internal static class OptionsBinder
     /// obligation to warn and to document. Obsolescence grants nothing: F.2 says a conforming implementation
     /// "shall support obsolete language elements EXCEPT for elements that are also optional or
     /// processor-dependent", so it is the processor-dependence that carries this, and F.2 item 3's
-    /// reevaluation note is why the decline is recorded as REVISITABLE. docs/conformance DOC-A.3-2.</para>
+    /// reevaluation note is why the decline is recorded as revisitable. docs/conformance DOC-A.3-2.</para>
     ///
     /// <para>Screening the clause rather than the resulting model also keeps §2023:11.9.4 GR1 inheritance quiet: a
     /// contained unit that merely inherits the container's mode has written nothing, and is not diagnosed twice.</para>
@@ -164,9 +164,8 @@ internal static class OptionsBinder
             using var at = edition?.At(m);   // the clause's own position, as DeclineFloatDecimal's
             // STANDARD-BINARY came with COBOL-2014, which lists it as processor-dependent (§2014:A.3 item 2) and not as obsolete;
             // COBOL-2023 adds the obsolescence. Below 2014 the construct gate (COBOL0900) speaks too, so the sentence names the
-            // edition it targets.
-            // the methods the edition's own clause offers (§2002:11.8.4 prints NATIVE | STANDARD; STANDARD-DECIMAL begins in 2014);
-            // COBOL-85 has no OPTIONS paragraph (COBOL0804)
+            // edition it targets and the methods that edition's own clause offers (§2002:11.8.4 prints NATIVE | STANDARD;
+            // STANDARD-DECIMAL begins in 2014). COBOL-85 has no OPTIONS paragraph (COBOL0804).
             edition?.NotProvided(DiagnosticArms.ArithmeticStandardBinaryUnsupported.ArithmeticStandardBinaryProcessorDependentLanguage);
             return ArithmeticMode.StandardBinary;
         }
@@ -190,8 +189,7 @@ internal static class OptionsBinder
         EditionContext? edition)
     {
         // Below 2014 the clause is not this edition's to decline: the pass's COBOL0900 (options-float-decimal-2014)
-        // is the whole answer, and a COBOL2424 warning beside it would name a 2014 facility to a 2002 program
-        // (StatementBinder.BindDeclinedMcs is the precedent).
+        // is the whole answer, and a COBOL2424 warning beside it would name a 2014 facility to a 2002 program.
         if (edition is null || !ConstructRegistry.IsAvailable(edition.Edition, Constructs.OptionsFloatDecimal2014))
             return m;
         AtMostOnce("encoding-phrase", p => p.encodingPhrase() is not null);
@@ -291,7 +289,7 @@ internal static class OptionsBinder
         if (raw[0] is not ('X' or 'x')) return null;
         if (raw[1] is not ('"' or '\'') || raw[4] != raw[1]) return null;
         // The one hexadecimal-alphanumeric decoder maps the byte to its character by the storage-byte law
-        // (X"FF" is U+FFFF); a private (char)b here was a second copy of that mapping.
+        // (X"FF" is U+FFFF), so this uses it rather than keeping a second copy of that mapping.
         return WiseOwl.Cobol.Frontend.Common.CobolLiteral.DecodeHex(raw) is { Length: 1 } one ? one[0] : null;
     }
 

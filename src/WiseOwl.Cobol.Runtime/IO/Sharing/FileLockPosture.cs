@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// The one place the operating environment's share mode is decided: ISO §2023:9.1.15's <b>file lock</b>, as a
-/// derivation from the connector's sharing mode, rather than as a boolean at four stream sites.
+/// derivation from the connector's sharing mode.
 /// </summary>
 /// <remarks>
 /// <para>§2023:9.1.15 names two audiences for one sharing mode, and they need two different mechanisms:</para>
@@ -17,9 +17,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// shared physical file is allowed through an OPEN statement, the sharing mode and the open mode of that OPEN
 /// statement shall be allowed by all other file connectors that are currently associated with the physical
 /// file, as described in 9.1.13, I-O status; 14.9.27, OPEN statement; and Table 19"</i>. <see cref="Table19"/>
-/// IS that gate. Nothing may add a second, stricter one, which is precisely what the operating environment's
-/// share mode had become: two clause-less connectors the arbiter permits to share one file (OPEN INPUT, then
-/// OPEN EXTEND) were refused by the host and answered '30', a status no row of Table 19 and no item of
+/// is that gate. Nothing may add a second, stricter one: an operating environment share mode that refused two
+/// connectors the table permits to share one file would answer '30', a status no row of Table 19 and no item of
 /// §2023:9.1.13.9 can produce.</description></item>
 /// <item><description><b>Other run units.</b> <i>"The successful opening of a file establishes a file lock for
 /// the applicable sharing rules, thereby preventing other run units from opening that file with incompatible
@@ -34,17 +33,15 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// other's access: a READ ONLY connector admits only input-mode siblings and an ALL OTHER one admits every access,
 /// and Table 19 pairs a NO OTHER connector with nobody. <c>FileLockPostureDriftTests</c> proves that over the
 /// printed table and over every access a handle may take, which is why no handle is ever rebuilt to admit a
-/// sibling. (While the implementor default of a connector with no sharing specification was <i>undetermined</i> a
-/// widening was owed, because that connector's table row was unknown determined it and the
-/// widening, with the handle rebuild it needed, was deleted.)</para>
-/// <para>the implementor default is not decided here. §2023:9.1.15: <i>"If no specification is made in either
+/// sibling.</para>
+/// <para>The implementor default is not decided here. §2023:9.1.15: <i>"If no specification is made in either
 /// location, the implementor defines the sharing mode in which the file is opened"</i>. This compiler's
 /// determination is a function of the open mode (<see cref="SharingPolicy.ImplementorDefaultSharing"/>,
 /// Annex A.1 items 77 and 131), and it always names one of §2023:9.1.15's three modes, so a clause-less
 /// connector reaches this class as READ ONLY (INPUT) or NO OTHER (every other mode) and the file lock it
 /// establishes against other run units is the one that mode's rule gives, no separate posture for "undetermined"
 /// exists.</para>
-/// <para>the share mode is half of the file lock, and not always the whole of it. A host
+/// <para>The share mode is half of the file lock, and not always the whole of it. A host
 /// share mode is the only thing a process that takes part in no protocol ever meets, but .NET reaches it on Unix
 /// through one advisory <c>flock</c> whose only states are <c>LOCK_EX</c> (<see cref="FileShare.None"/>) and
 /// <c>LOCK_SH</c> (everything else), so rule 2's <i>"restricts … to input mode"</i> (admit a reader, refuse a
@@ -52,9 +49,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// refuse the truncation of an OPEN OUTPUT that a sharing sibling's access admits. Against other run units
 /// (§2023:9.1.15's own audience, <i>"preventing other run units from opening that file with incompatible sharing
 /// rules"</i>) the rest is <see cref="RunUnitFileLock"/>, which publishes the connector's Table 19 column and
-/// tests the columns its request row refuses; the posture here is deliberately NOT widened to
+/// tests the columns its request row refuses; the posture here is deliberately not widened to
 /// <see cref="FileShare.None"/> to compensate, which would refuse the reader rule 2 admits.</para>
-/// <para>and on a host whose share modes are mandatory (Windows) the share mode can OVER-RESTRICT. The
+/// <para>And on a host whose share modes are mandatory (Windows) the share mode can over-restrict. The
 /// base posture of <c>SHARING WITH READ ONLY</c> is <see cref="FileShare.Read"/>, which refuses every writer, and Table 19
 /// admits a READ ONLY request beside an INPUT opener that holds a handle open for writing because its transaction still
 /// owes its COMMIT or ROLLBACK: the host refused an OPEN the table
@@ -62,7 +59,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// transaction's writes", so that connector's OPEN is made a second time, only after the first attempt was refused with
 /// its Table 19 column held and another run unit's connector that owes writes beside it (published with its column,
 /// <see cref="RunUnitFileLock.AnotherOwesWrites"/>), with <see cref="WhenOwedWritesAreAdmitted"/>; the columns
-/// (<see cref="RunUnitFileLock"/>, which Windows carries since this change) keep out every request the table refuses.
+/// (<see cref="RunUnitFileLock"/>, which Windows carries too) keep out every request the table refuses.
 /// An INPUT opener that owes no writes, or a program outside the protocol, is no reason for the share mode to yield.</para>
 /// </remarks>
 internal static class FileLockPosture
@@ -74,12 +71,7 @@ internal static class FileLockPosture
     /// only mode restricts concurrent access to a physical file through file connectors other than this one, to
     /// input mode"</i> ⇒ <see cref="FileShare.Read"/>. 3) <i>"The sharing with all other mode allows concurrent
     /// access to a physical file through other file connectors specifying input, I-O, or extend mode"</i> ⇒
-    /// <see cref="FileShare.ReadWrite"/>.</para>
-    /// <para>Rule 1 is the half this compiler had inverted: a connector that wrote
-    /// <c>SHARING WITH NO OTHER</c> was a "sharing participant", and participants were given
-    /// <see cref="FileShare.ReadWrite"/>, so writing the most restrictive sharing mode the standard has was
-    /// what let a foreign process append to the file while the program held it open, measured across processes,
-    /// while a connector that wrote no clause at all refused the same write.</para></summary>
+    /// <see cref="FileShare.ReadWrite"/>.</para></summary>
     public static FileShare OfSharingMode(FileSharing sharing) => sharing switch
     {
         FileSharing.NoOther => FileShare.None,        // §2023:9.1.15 GR1: exclusive access

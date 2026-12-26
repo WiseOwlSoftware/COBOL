@@ -10,7 +10,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// The one reader for a <c>signedIntegerLiteral</c> parse node.
 ///
-/// <para>The grammar rule is <c>(PLUS | MINUS)? INTEGERLIT</c>: the sign is a SEPARATE token, because a
+/// <para>The grammar rule is <c>(PLUS | MINUS)? INTEGERLIT</c>: the sign is a separate token, because a
 /// DEFAULT-mode <c>(</c> after FROM/TO opens no signed-literal lexer region and the sign-adjacent
 /// <c>SIGNED_INTEGERLIT</c> token therefore never reaches these slots. That is superset-parse: it also admits
 /// <c>( + 1 )</c>, which the standard does not. ISO §2023:8.3.3.3.2 SR2 is the rule (<i>"A literal shall not contain
@@ -23,13 +23,13 @@ using Core = CobolParserCore;
 /// <para>The value is not what <c>GetText()</c> returns, and the difference is not cosmetic: ANTLR's
 /// <c>GetText()</c> concatenates the node's tokens with the whitespace stripped, so <c>+ 1</c> and <c>+1</c>
 /// both read back as <c>"+1"</c> and the violation is invisible to any caller that goes straight to the text.
-/// Every consumer of the rule comes through this method so that cannot happen once.</para>
+/// Every consumer of the rule comes through this method so that this cannot happen.</para>
 /// </summary>
 internal static class SignedIntegerLiteral
 {
     /// <summary>The literal's text with its sign (e.g. <c>"+1"</c>, <c>"-3"</c>, <c>"12"</c>). When the sign does
     /// not abut the digits (<see cref="ArithmeticFormationRules.SignAbuts"/>) the source is already refused by
-    /// <c>LiteralScreen</c>, and the UNSIGNED digits are returned so the caller's own range screens still run on
+    /// <c>LiteralScreen</c>, and the unsigned digits are returned so the caller's own range screens still run on
     /// a recovered value rather than cascading.</summary>
     /// <param name="ctx">The <c>signedIntegerLiteral</c> node.</param>
     public static string Read(Core.SignedIntegerLiteralContext ctx)

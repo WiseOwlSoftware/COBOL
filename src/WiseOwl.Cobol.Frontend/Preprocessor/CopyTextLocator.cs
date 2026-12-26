@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// OF / IN library, and the read. The seam <see cref="CopyProcessor"/> asks;
 /// it knows nothing of the COPY statement's syntax or its REPLACING phrase.
 /// <para>Every probe and read goes through the compilation's ambient-input gateway <paramref name="inputs"/>,
-/// so the record names each library text the group incorporated AND each candidate that was not there.</para></summary>
+/// so the record names each library text the group incorporated and each candidate that was not there.</para></summary>
 internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, CompilationInputs inputs)
 {
     /// <summary>The text of the library text at <paramref name="copybookPath"/> (a path <see cref="FindCopybook"/>
@@ -39,8 +39,8 @@ internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, Compilat
     }
 
     /// <summary>The library text <paramref name="textName"/> names in the directory <paramref name="library"/>: the
-    /// name as spelled, then, unless its FILE NAME (the part after the last directory separator) already contains a
-    /// period, with each of <see cref="CopybookSuffixes"/> in order; the FIRST regular file that exists is the
+    /// name as spelled, then, unless its file name (the part after the last directory separator) already contains a
+    /// period, with each of <see cref="CopybookSuffixes"/> in order; the first regular file that exists is the
     /// library text, so a text-name names exactly one text in a library (§2023:7.2.3.3 SR3 "Within one COBOL library,
     /// each text-name shall be unique"). A period in a directory part (<c>"../lib/BOOK"</c>) is not an extension, so
     /// that name still takes the suffixes. The returned path names the file as its directory entry spells it
@@ -59,7 +59,7 @@ internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, Compilat
 
     /// <summary>Locate the library text a COPY statement names (§2023:7.2.3.4 GR1-GR3; the DOC-A.1-40 determination in
     /// docs/conformance/7). Without OF/IN each place of <see cref="LibraryPlaces"/> is a candidate library, tried
-    /// in order. With OF/IN, library-name-1 (or literal-2's value) names a subdirectory: the FIRST place holding a
+    /// in order. With OF/IN, library-name-1 (or literal-2's value) names a subdirectory: the first place holding a
     /// subdirectory of that name is the library, and the text is located in it alone, GR2 "Library-name-1 names a
     /// resource that shall be available to the compiler and shall provide access to the library text", so there is
     /// no fallback to another library. Null when no text is found (the caller reports COBOL3620).

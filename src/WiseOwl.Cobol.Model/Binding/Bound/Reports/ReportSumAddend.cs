@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 /// procedure phase. The reference (<c>ClauseSyntax.SumAddends</c>) is bound there through the one expression binder into <see cref="Value"/>;
 /// <see cref="Operand"/> (the written data-name and its qualifiers) answers the DATA-phase question (which arm of SR4/SR5 this is)
 /// and <see cref="Item"/> is what that lookup found.
-/// <para>The addend is not captured by <c>KeyReference</c> (base word + qualifiers, with
-/// the subscript and the reference modification dropped on the floor) that would let <c>SUM WS-CELL(2)</c> compile and
+/// <para>The addend is not captured by <c>KeyReference</c> (base word and qualifiers): dropping
+/// the subscript and the reference modification would let <c>SUM WS-CELL(2)</c> compile and
 /// then abort at run time in the addend delegate, and <c>SUM WS-TXT(1:2)</c> silently sum the whole
 /// item.</para></summary>
 public sealed class ReportSumAddend
@@ -45,7 +45,7 @@ public sealed class ReportSumAddend
     /// qualification are resolved by the one machinery. Null when a screen already rejected the operand.</summary>
     public BoundExpr? Value { get; set; }
 
-    /// <summary>This addend is DATA-NAME-1: A rolled total (ISO §2023:13.18.54.3 SR4): the name of an
+    /// <summary>This addend is data-name-1: a rolled total (ISO §2023:13.18.54.3 SR4): the name of an
     /// entry in the report section, whose value §2023:13.18.54.4 GR6 adds when its group is processed (GR7 a)/b)) rather
     /// than when a GENERATE is executed, so it has no <see cref="Value"/> of its own to bind and the emitter's
     /// GENERATE-driven addition leaves it out. Set by the one resolution (<c>ResolveSumAddend</c>).</summary>

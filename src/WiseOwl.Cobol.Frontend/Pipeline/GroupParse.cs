@@ -10,11 +10,11 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// The LEX-AND-PARSE stage of the front end: the preprocessed free-form text of one pass to its ANTLR tree and every screen that reads the
+/// The lex-and-parse stage of the front end: the preprocessed free-form text of one pass to its ANTLR tree and every screen that reads the
 /// token stream or the tree (the §2023:8.9 reservation gate's loop, the separator and word-character screens, the embedded-precompiler-block
 /// reading, the COBOL-85 debugging-line rules of <see cref="DebuggingLineSyntax"/>). One mechanism per job: the text stages
 /// (<see cref="TextStages"/>) own everything before the text, <see cref="FrontendDriver"/> owns the composition, and this type owns the
-/// parse; the helpers a re-parse of a COPY of the stream needs (<see cref="NewParser"/>, <see cref="ParseCopyOf"/>) are static, so the
+/// parse; the helpers a re-parse of a copy of the stream needs (<see cref="NewParser"/>, <see cref="ParseCopyOf"/>) are static, so the
 /// debugging-line rules read them without a stage of their own.
 /// </summary>
 internal sealed class GroupParse(FrontendOptions options)
@@ -39,7 +39,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4): the lexer applies the group's synonyms and de-reserved words to each
         // token as it emits it (TokenRetypes.PrimeLexer), so PIC's mode switch, the FUNCTION argument
         // region, the subscript trigger and every reader of the filled stream (DebuggingLineRewriter's source-unit
-        // boundaries) see the words the directive made. Primed BEFORE any tokenization. A no-op when the
+        // boundaries) see the words the directive made. Primed before any tokenization. A no-op when the
         // group has no directive.
         var retypes = TokenRetypes.None with { CobolWords = cobolWordsMap };
         var edition = EditionInfo.Of(options.DialectLevel, options.Permissive);
@@ -70,13 +70,13 @@ internal sealed class GroupParse(FrontendOptions options)
         string text, string sourcePath, CobolWordsMap cobolWordsMap, TokenRetypes retypes, EditionInfo edition,
         bool priorErrors, DiagnosticBag diagnostics, FixedFormAreas areas, ReferenceFormatDiagnostics gates)
     {
-        // FIRST: a fixed-form debugging line is source or comment per its unit's WITH DEBUGGING MODE clause;
+        // First: a fixed-form debugging line is source or comment per its unit's WITH DEBUGGING MODE clause;
         // every reader after this one sees only the lines that are source. A line inside an open PICTURE or subscript
         // region is the exception the rewriter cannot settle on tokens (the lexer skipped its text in that mode), so
         // each such line that is source has its carrier blanked and the text is lexed again; the loop
         // ends when none is left, at most once per debugging line. `text` then is the text every later reader
         // offsets into (the §2023:8.3.5 / §2023:13.18.40.3 rules below, the fragment re-parses of the tree's regions).
-        // The debugging lines that stay SOURCE: the region lines blanked on the way (their marker is gone from the final
+        // The debugging lines that stay source: the region lines blanked on the way (their marker is gone from the final
         // stream) and the final stream's own.
         var sourceDebuggingLines = new List<IToken>();
         // The final stream's reading: each lex attempt's replaces the last, so nothing of a discarded lex survives.
@@ -115,10 +115,10 @@ internal sealed class GroupParse(FrontendOptions options)
             var hiddenAt = areas.LineMap.Locate(hiddenSection.Line, hiddenSection.Column, sourcePath);
             gates.OnHiddenDebuggingSection(hiddenAt.FileName, hiddenAt.Line + 1, hiddenAt.Column);
         }
-        // The COBOL-85 `*>` gate reports after this stage (Parse), yet its error keeps the binder from running like any prior
+        // The COBOL-85 `*>` gate reports after this stage (in <see cref="ImplicitOpFixedPoint.Run"/>), yet its error keeps the binder from running like any prior
         // error, so the word-character screen below must know of it now.
         priorErrors |= gates.HasProgramTextFloatingComment(reading.CommentLines);
-        // Only the LAST lexer's errors describe the text the parse reads: an earlier one lexed a debugging
+        // Only the last lexer's errors describe the text the parse reads: an earlier one lexed a debugging
         // line's carrier this loop has since blanked.
         lexErrors.ReportInto(diagnostics, sourcePath, areas.LineMap);
         // ISO §2023:4.2.14: each embedded precompiler block (EXEC … END-EXEC) becomes the one token that stands for what its
@@ -131,7 +131,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // entry kind. Reported through the listener's typed screen entry so it is located
         // exactly like a parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
         var screens = new CobolErrorListener(diagnostics, sourcePath, areas.LineMap, areas, edition);
-        // ISO §2023:6.3.5 SR1 / §2023:6.4.2, a literal its line ends inside, FIRST: it is why whatever else its line
+        // ISO §2023:6.3.5 SR1 / §2023:6.4.2, a literal its line ends inside, comes first: it is why whatever else its line
         // and the next draw is drawn, and a parse it breaks never reaches the bind-time literal walk.
         ReportTokenScreens(text, tokens.GetTokens(), edition, screens.Report);
 
@@ -140,13 +140,12 @@ internal sealed class GroupParse(FrontendOptions options)
         // not tokenize, so only CobolWordsMap.Resolve can reach them.
         // Both axes, not just the year. The parser's <c>Edition</c> is the single source its
         // predicates read, and the reservation gate (<c>userWordHere</c>) asks the permissive axis: the migration
-        // mode must keep a §2023:8.9-reserved word usable as a user-defined word so the funnel can WARN instead of
-        // the parse dying. Setting only DialectLevel left Permissive false for every real compile, so
-        // `--permissive` could not save a program that names a reservation-gated word: the one thing the mode
-        // exists for. Every other stage of this pipeline is already handed `Permissive`; the parser was the gap.
+        // mode must keep a §2023:8.9-reserved word usable as a user-defined word so the funnel can warn instead of
+        // the parse dying, which is what `--permissive` exists for. So the parser is handed `Permissive`, as every
+        // other stage of this pipeline is.
         var parser = NewParser(tokens, edition, cobolWordsMap, areas);
 
-        // The token-level §2023:8.9 gate: the one loop both front ends share,
+        // The token-level §2023:8.9 gate: the one loop, which the fragment parses share,
         // ReservationGateRewriter.ParseToFixpoint re-parses until no newly declared free gated word remains.
         int parseStart = diagnostics.Diagnostics.Count;   // the parse's own reports start here (the cause below is placed among them)
         var (tree, offenders) = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
@@ -184,12 +183,12 @@ internal sealed class GroupParse(FrontendOptions options)
         // ISO §2023:8.3.2.1 / §2023:8.1.3.2 GR4 / Annex B.3: the characters of every COBOL word the lexer produced. The binder driver
         // screens the words of a tree it binds, but it does not run on a compilation whose frontend reported ANY error
         // (CompilerDriver.Compile): a parse that failed, and equally a parse that succeeded beside a separator, PICTURE or
-        // preprocessor error. A word the grammar cannot use is exactly why a parse may have failed (it dies at the NEXT
+        // preprocessor error. A word the grammar cannot use is exactly why a parse may have failed (it dies at the next
         // token), so for a compilation the binder will not see, the lexer's whole stream is screened here and the cause is
         // named beside the error. The tree, partial as it may be, only says which tokens are a comment-entry's
         // text rather than words. Placed after every other reader of the stream so the bag holds all of this attempt's errors.
         // A cause reads before its effect: the screen needs the parse that failed, so it reports last, yet the
-        // word it names is why the parser died at the NEXT token. It reports into a bag of its own and is placed among the parse's
+        // word it names is why the parser died at the next token. It reports into a bag of its own and is placed among the parse's
         // reports by source position, a tie going to the cause (DiagnosticBag.AddBeforeEffects): the one place, for every
         // diagnosis the screen makes.
         if (parser.NumberOfSyntaxErrors != 0 || priorErrors || diagnostics.HasErrors)
@@ -205,7 +204,7 @@ internal sealed class GroupParse(FrontendOptions options)
                 .ParseError(parser, unreported.At, unreported.Error);
 
         // ISO §2023:6.3.1: a token the margin cut in two is read short, and a program that still parses means something else.
-        // Asked AFTER the parse so a syntax error's own margin-R note (COBOL5788) has named its line already,
+        // Asked after the parse so a syntax error's own margin-R note (COBOL5788) has named its line already,
         // and placed among the parse's reports by position like the other causes (DiagnosticBag.AddBeforeEffects).
         diagnostics.AddBeforeEffects(MarginRCutScreen.Warnings(tokens.GetTokens(), tree, areas, diagnostics.Diagnostics, edition), parseStart);
 
@@ -240,7 +239,7 @@ internal sealed class GroupParse(FrontendOptions options)
     }
 
     /// <summary>The syntax rules decided from the token stream and its text, before any parse: a literal its line ends inside
-    /// (§2023:6.3.5 SR1 / §2023:6.4.2) FIRST, the PICTURE separator period and the §2023:8.3.5 separator contexts.
+    /// (§2023:6.3.5 SR1 / §2023:6.4.2) first, then the PICTURE separator period and the §2023:8.3.5 separator contexts.
     /// One pipeline: the main parse and the as-source reading of a hidden debugging line both
     /// run it, so a refusal that applies to source applies to a debugging line taken as source.</summary>
     internal static void ReportTokenScreens(string text, IList<IToken> tokens, EditionInfo edition, Action<ScreenViolation> report)
@@ -280,7 +279,8 @@ internal sealed class GroupParse(FrontendOptions options)
     }
 
     /// <summary>Does the token list parse with no syntax error as it stands, and where is its first one? Asked by <see cref="EmbeddedBlockReading.Read"/> of an
-    /// EXEC only the grammar can classify: one whole parse, the gate's loop included, of a COPY of the
+    /// EXEC only the grammar can classify, and by <see cref="DebuggingLineSyntax"/> of the other reading of the debugging lines: one whole parse,
+    /// the gate's loop included, of a copy of the
     /// stream (the loop retypes the tokens it is handed) into a bag nothing reads.</summary>
     internal static (bool Clean, IToken? Offender, CobolParserCore.CompilationUnitContext Tree) ParseCopyOf(IList<IToken> tokens, TokenRetypes retypes, EditionInfo edition,
         CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas)

@@ -102,8 +102,9 @@ internal sealed class CheckValuePlacementPass : IBindPass
         }
     }
 
-    /// <summary>The clause that tells the user which entry to edit when <paramref name="item"/> or, for the subject of a TYPE or
-    /// SAME AS clause itself, the clause at fault (<paramref name="clauseCopied"/>) was copied in.</summary>
+    /// <summary>The message suffix that tells the user which entry to edit when what is at fault was copied in:
+    /// <paramref name="item"/>'s <see cref="DataItem.ViaReference"/> when it has one; else, when <paramref name="clauseCopied"/>
+    /// (the subject of a TYPE or SAME AS clause, holding a clause that clause brought in), a suffix naming the subject; else empty.</summary>
     internal static string Via(DataItem item, bool clauseCopied) =>
         item.ViaReference is { Length: > 0 } via ? via
         : clauseCopied ? $" — part of the description '{item.DisplayName}' copies in through its TYPE or SAME AS clause"

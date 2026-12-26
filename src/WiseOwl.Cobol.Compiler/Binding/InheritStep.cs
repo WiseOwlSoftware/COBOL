@@ -9,16 +9,16 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The inheritance MERGE of a contained program: ISO §2023:13.18.27.4 GR1 ("A constant-name, data-name, file-name, report-name, or screen-name described using a
+/// The inheritance merge of a contained program: ISO §2023:13.18.27.4 GR1 ("A constant-name, data-name, file-name, report-name, or screen-name described using a
 /// GLOBAL clause is a global name") and GR2 (a program contained directly or indirectly within the program that describes
 /// a global name "may reference that name without describing it again"), with §2023:8.4.6.2.1 GR3's nearest-declaration rule.
 /// The containers are read nearest first, and a parent binds before its children, so each container is complete when its
 /// child reads it. Run by <c>UnitDataBinder.Bind</c> for every program unit, in two halves:
 /// <list type="bullet">
-/// <item><see cref="Seed"/>, BEFORE the unit's first data phase, because the unit's own data division reads it: the
+/// <item><see cref="Seed"/>, before the unit's first data phase, because the unit's own data division reads it: the
 /// containers' GLOBAL constant-names (compile-time substitutions), type declarations (<c>ExpandTypes</c>), file-names,
 /// record areas, reports and data roots, and the C# member names their GLOBAL roots occupy.</item>
-/// <item><see cref="Merge"/>, AFTER the unit's data phases and before its procedure division binds: the formals'
+/// <item><see cref="Merge"/>, after the unit's data phases and before its procedure division binds: the formals'
 /// omitted-argument guards, the GLOBAL bridges (the C# half of every inherited root) and the drop of an inherited
 /// constant a nearer data-name hides.</item>
 /// </list>
@@ -40,7 +40,7 @@ internal static class InheritStep
         int depth = 0;   // the containment distance, 1 for the parent
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
         {
-            // The container's GLOBAL constant-names: compile-time substitutions, so they join BEFORE
+            // The container's GLOBAL constant-names: compile-time substitutions, so they join before
             // this unit binds, and a local data-name shadows them after (Merge). Every container, nearest first (the
             // nearest global declaration wins): an intermediate program's own NON-global declaration of the name hides
             // nothing from the programs it contains.
@@ -76,7 +76,7 @@ internal static class InheritStep
     public static void Merge(BoundUnit unit, SourceElementKind kind, GroupChecking checking, ElementBinders binders, int editionYear)
     {
         var data = binders.Of(unit).Data;
-        // The formals' *-ARG-OMITTED guards, set BEFORE any contained program binds (a parent binds before
+        // The formals' *-ARG-OMITTED guards, set before any contained program binds (a parent binds before
         // its children), so the GLOBAL bridge below can carry a guarded root's presence member.
         OmittedArgumentBinder.MarkFormals(data.Linkage.Formals, kind, checking, editionYear);
 
@@ -87,7 +87,7 @@ internal static class InheritStep
             // (DataBinder.InheritContainerGlobalData, offered by Seed); what is left here is the C# half. Every container
             // member a reference to the root can render, from the one list the container's binder owns (spelling the per-residence arms here
             // would miss the carrier-resident formal and the BASED item's address pointer). A local root never collides with a bridge's member name:
-            // ReserveInheritedMemberNames ran in Seed. A SET keyed on the emitted member: two global roots
+            // ReserveInheritedMemberNames ran in Seed. A set keyed on the emitted member: two global roots
             // can name one member (the records of a GLOBAL FD share a Tier-B class's backing, a GLOBAL redefiner and its
             // anchor share one field) and a member declared twice is CS0102. The member names are unique along the
             // container chain (ReserveInheritedMemberNames), so equal names are the same member.

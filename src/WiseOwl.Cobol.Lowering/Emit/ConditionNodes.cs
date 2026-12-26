@@ -54,7 +54,7 @@ internal readonly struct ConditionNodes(EmitBuilder b)
     public EmitExpr S(string value) => K.S(value);
     /// <summary>A <c>char</c> constant.</summary>
     public EmitExpr C(char value) => b.Constant(Chr, value);
-    /// <summary>The value of a construct the compiler does not give a number, which fails loud when it is reached (<see cref="NumNodes.Loud"/>, §1.4).</summary>
+    /// <summary>The value of a construct the compiler does not give a number, which fails loud when it is reached (<see cref="NumNodes.Loud"/>).</summary>
     public EmitExpr Loud(EmitType type, string feature) => K.Loud(type, feature);
 
     // ── boolean composition ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────

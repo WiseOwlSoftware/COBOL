@@ -7,16 +7,15 @@ using WiseOwl.Cobol.Compiler.Oo;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The shared state of one group bind (rearch PHASE-06 Step 2): built by <see cref="CompilationGroupBinder.Bind"/>
-/// and handed to the <see cref="Compiler.Oo.OoDriver"/> + the per-unit binds so both sides of the driver's per-unit binds draw
-/// from the same uid-band sequence and fold the same compile-time TurnState, exactly as the fused
-/// <c>CallBindRunUnit</c> did with instance fields.</summary>
+/// <summary>The shared state of one group bind: built by <see cref="CompilationGroupBinder.Bind"/>
+/// and handed to the <see cref="Compiler.Oo.OoDriver"/> and to the per-unit binds, so that the class binds and the program binds draw
+/// from the same uid-band sequence and fold the same compile-time TurnState.</summary>
 internal sealed class BindSession
 {
     /// <summary>What the group's exception checking is and can be (<see cref="GroupChecking"/>).</summary>
     public required GroupChecking Checking { get; init; }
 
-    /// <summary>The group's POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4, §2023:7.3.25.3 SR5):
+    /// <summary>The group's position-ruled directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4, §2023:7.3.25.3 SR5):
     /// where each &gt;&gt;TURN / &gt;&gt;PUSH / &gt;&gt;POP was written, in the final line frame. Every unit's
     /// EC bind state receives it, so the one lexical-containment predicate
     /// can decide all three bans. Empty when the source carries none of the three.</summary>
@@ -98,7 +97,7 @@ internal sealed class BindSession
 
     /// <summary>The provider that reads <see cref="SearchSpace"/>: the resolver's second
     /// provider and the class table's importer (<see cref="Compiler.Oo.IOoImporter"/>). Built by <c>CompilationGroupBinder.Bind</c>
-    /// BEFORE the class table, which asks it for a class a specifier names that the group does not define (§2023:8.4 step 3).</summary>
+    /// before the class table, which asks it for a class a specifier names that the group does not define (§2023:8.4 step 3).</summary>
     internal required RepositoryIndexCache External { get; init; }
 
     /// <summary>The group's walk of the parse tree for storage-claim operands (<c>ADDRESS OF</c> heads, BY REFERENCE operands),
@@ -111,9 +110,9 @@ internal sealed class BindSession
     /// into; a null node gets a census of its own), &gt;&gt;REF-MOD-ZERO-LENGTH, &gt;&gt;COBOL-WORDS, the token retypes, the storage-claim
     /// walk, &gt;&gt;LEAP-SECOND at the element's first line (<paramref name="firstLine"/>) and the &gt;&gt;DEFINE timeline. A program unit
     /// (<c>UnitDataBinder.Bind</c>) and each OO element (<c>OoDriver</c>) both build their binder here and pass only what is
-    /// theirs as <paramref name="element"/>. The four initializers this replaced were kept in step by hand, and one missed
-    /// &gt;&gt;LEAP-SECOND: a method under it computed SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960") as 0.
-    /// A new session fact is added here once; nothing else constructs a data binder.</summary>
+    /// theirs as <paramref name="element"/>.
+    /// A new session fact is added here once, so that every element gets it (a method under &gt;&gt;LEAP-SECOND needs it as a program does);
+    /// nothing else constructs a data binder.</summary>
     internal DataBinder NewDataBinder(Antlr4.Runtime.RuleContext? censusElement, int firstLine, SourceElementFacts element) => new(Edition)
     {
         OoClasses = OoClasses,
@@ -143,7 +142,7 @@ internal sealed class BindSession
     private int _uidBand;
 
     /// <summary>Take the next disjoint 100k uid band (one per DataBinder, so nested-class struct/profile names
-    /// never shadow a container's, the band discipline of the fused pipeline's <c>_callUidBand</c>).</summary>
+    /// never shadow a container's).</summary>
     public int TakeUidBand()
     {
         int band = _uidBand;

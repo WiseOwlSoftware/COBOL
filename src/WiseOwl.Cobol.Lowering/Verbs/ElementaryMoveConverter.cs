@@ -20,13 +20,13 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// implicit COMPUTE reaches the rounding and the raising store through <see cref="Convert"/>'s explicit options, which no MOVE passes.</summary>
 internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer num)
 {
-    /// <summary>The CHARACTERS an elementary MOVE delivers to a character receiver: alphanumeric,
+    /// <summary>The characters an elementary MOVE delivers to a character receiver: alphanumeric,
     /// alphanumeric-edited, national, national-edited, numeric-edited (the GR5 alphanumeric-sender read aside) and
     /// boolean, whole item or reference-modified slice. ISO §2023:14.9.25.4 GR6a: "If the sending
     /// operand is described as being signed numeric, the operational sign is not moved; if the operational sign
     /// occupies a separate character position, that character is not moved and the size of the sending operand is
     /// considered to be one less than its actual size." GR6's own lead sentence performs the alphanumeric-to-national
-    /// conversion "before any alignment" (here the D-N4 character correspondence, so the characters are the
+    /// conversion "before any alignment" (here the two character sets correspond one for one, so the characters are the
     /// same), and the receiving half then aligns them. Written once so the receivers cannot disagree about the
     /// sign. The receiver is the figurative constant's context (§2023:8.3.3.6.4 GR1), so a HIGH-VALUE or LOW-VALUE sent to a national
     /// receiver of any width, a dynamic-length one included, is the national sequence's (GR6, GR7).</summary>
@@ -50,15 +50,15 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// (the module registrar's <c>MovedRecordBuilder.MovedRecord</c>) opens its family scope on it.</summary>
     internal EmitBuilder Builder => B;
 
-    /// <summary>The NUMERIC value a fill sends to a numeric or numeric-edited receiver, a digit-only <c>ALL "literal"</c> at every
+    /// <summary>The numeric value a fill sends to a numeric or numeric-edited receiver, a digit-only <c>ALL "literal"</c> at every
     /// edition, and at every edition a HIGH-VALUE, LOW-VALUE or QUOTE whose character is a digit (a PROGRAM COLLATING
     /// SEQUENCE can make LOW-VALUE "5"), the one place the repeated string becomes a number, so the receiver's category and the
     /// edition's rule are decided once (the figurative being the same
     /// repeated string of one character as the ALL literal); <see langword="null"/> for any other source, which
-    /// <c>MoveEmitter.FigurativeToNumericImageStore</c> then fills. §1985:VI.6.19.4 GR3 puts every figurative constant but ZERO and
+    /// the MOVE statement then stores as a fill image (<c>NumericMove.BuildFillImage</c>). §1985:VI.6.19.4 GR3 puts every figurative constant but ZERO and
     /// SPACE in category alphanumeric, so the 1985 arm below is the same for the figurative as for the ALL literal; a fill
     /// of a character that is no digit sends no number, and the value of a numeric item holding it is the implementor's.
-    /// The string is repeated to a length by §2023:8.3.3.6.4 GR2 and the digit string it makes is an unsigned INTEGER by the
+    /// The string is repeated to a length by §2023:8.3.3.6.4 GR2 and the digit string it makes is an unsigned integer by the
     /// move's own rule at every edition; the editions' texts differ in the length:
     /// <list type="bullet">
     /// <item>COBOL-85: the string is repeated "until the size of the resultant string is greater than or equal to the number of
@@ -66,7 +66,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// and a numeric-edited item every position of its picture, the decimal point and the insertion characters included;
     /// the figurative constant belongs to category alphanumeric (§1985:VI.6.19.4 GR3), and "data is moved as if the sending
     /// operand were described as an unsigned numeric integer" (§1985:VI.6.19.4 GR4 b 3), aligned "by decimal point"
-    /// (GR4 b), so the digits are an INTEGER, <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.00, exactly as the nonnumeric
+    /// (GR4 b), so the digits are an integer, <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.00, exactly as the nonnumeric
     /// literal "12121" does, and into <c>PIC ZZ9.99</c> the integer 121212 edits as 212.00.</item>
     /// <item>COBOL-2002 on: "the number of digits is the same as the number of digits in the receiving operand ... If the
     /// receiving item is not an integer, the number of digits includes both those to the right and the left of the decimal
@@ -79,7 +79,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// A numeric-edited receiver is edited in both (§2023:14.9.25.4 GR6), through the numeric arm that edits a numeric sender
     /// - the image of the repeated characters was never an edited value. Up to 18 digit positions fold to a native
     /// <c>long</c>; more (COBOL-2002+ wide receivers, ISO §2023:13.18.40.3 SR14, and a 1985 edited picture) decode through the one
-    /// deterministic digit decode (<c>FromAlphanumeric</c>, Int128).</summary>
+    /// deterministic digit decode (<c>NumericText.DigitMagnitude</c>, Int128).</summary>
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target) => FillNumber(ctx, source, target) is { } fill
         ? fill.Digits.Length <= NumValue.LongDigits
             ? new NumX(B.Constant(Long, long.Parse(fill.Digits, CultureInfo.InvariantCulture)), fill.Scale)
@@ -87,12 +87,12 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         : null;
 
     /// <summary>The unsigned digit string a fill sends to <paramref name="target"/> and the scale it is aligned at (<see cref="AllLiteralNumber"/>'s rule, whose
-    /// documentation states it), or <see langword="null"/> when the fill sends no number: the one decision the text rendering and the numeric MOVE's nodes
+    /// documentation states it), or <see langword="null"/> when the fill sends no number: the one decision this converter and the numeric MOVE's nodes
     /// (<see cref="NumericMove"/>) both read. Up to 18 digits are a <c>long</c>; more are decoded by <c>NumericText.DigitMagnitude</c>.</summary>
     internal static (string Digits, int Scale)? FillNumber(EmitContext ctx, BoundOperand source, DataItem target)
     {
         // Whether the fill sends a number, and its digits, are the bound fact (MoveClassifier.SendsNumber through
-        // FillNumberDigits); this renders it.
+        // FillNumberDigits); this repeats the digits to the width the edition gives.
         if (target.OperandPic is not { } pic || MoveClassifier.FillNumberDigits(source, target) is not { } literal) return null;
         bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
         bool edited = pic.Category is PicCategory.NumericEdited;
@@ -101,14 +101,14 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             ? edited ? pic.Length : pic.ZonedWidth
             : pic.IsFloatEdited ? pic.FloatSignificandDigits()
             : edited ? pic.DigitPositions : pic.Digits;
-        // The sender is an unsigned INTEGER at every edition, so its scale is 0 (§1985:VI.6.19.4 GR4b, §2002:14.8.24.3 GR4b,
+        // The sender is an unsigned integer at every edition, so its scale is 0 (§1985:VI.6.19.4 GR4b, §2002:14.8.24.3 GR4b,
         // §2014:14.9.24.3 GR6d.3, §2023:14.9.25.4 GR6d.3); the move aligns it by decimal point.
         return (EmitText.RepeatToWidth(literal, Math.Max(width, 1)), 0);
     }
 
-    /// <summary>True when a MOVE source carries a NUMERIC VALUE for the §2023:14.9.25.4 GR5 editing path into a
-    /// numeric-edited receiver: a numeric literal/expression, figurative ZERO, a numeric data item, OR a
-    /// numeric-EDITED data item (GR5 + GR6d.1, a numeric-edited sender is de-edited to its numeric value, which may be
+    /// <summary>True when a MOVE source carries a numeric value for the §2023:14.9.25.4 GR5 editing path into a
+    /// numeric-edited receiver: a numeric literal/expression, figurative ZERO, a numeric data item, or a
+    /// numeric-edited data item (GR5 + GR6d.1, a numeric-edited sender is de-edited to its numeric value, which may be
     /// signed, before being re-edited into the receiver mask). A plain alphanumeric source is not numeric: it moves
     /// as characters (the §2023:14.9.25.3 Table-16 unsigned-integer edit at the fall-through arm).</summary>
     private bool IsNumericOperand(BoundOperand source, DataItem target) => source switch
@@ -120,7 +120,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         _ => false,
     };
 
-    /// <summary>The receiving half of an elementary MOVE of CHARACTERS, the store of
+    /// <summary>The receiving half of an elementary MOVE of characters, the store of
     /// <paramref name="chars"/> (the sending operand's characters, a string, its operational sign
     /// already dropped, §2023:14.9.25.4 GR6a) into an elementary receiver of <paramref name="target"/>'s non-numeric
     /// description, at <paramref name="width"/> (an <c>int</c>: the PICTURE length, or an ANY LENGTH receiver's runtime length). One
@@ -129,20 +129,20 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// <list type="bullet">
     ///   <item>a dynamic-length receiver takes the characters whole (§2023:8.5.1.10.4, <see cref="ReceivingStore.DynamicCharacters"/>);</item>
     ///   <item>an alphanumeric-edited or national-edited one edits them by simple insertion (§2023:13.18.40.5 Table 7), the mask
-    ///     AND the item's EDITING rules from the one PicInfo;</item>
-    ///   <item>a NUMERIC-EDITED one reads them as an unsigned integer and edits it (§2023:14.9.25.4 GR5, NC104A MOVE-TEST-F1-39:
+    ///     and the item's editing rules from the one PicInfo;</item>
+    ///   <item>a numeric-edited one reads them as an unsigned integer and edits it (§2023:14.9.25.4 GR5, NC104A MOVE-TEST-F1-39:
     ///     "12345" → $12,345.00);</item>
-    ///   <item>an ALPHANUMERIC or NATIONAL one aligns them (§2023:14.6.8: left-justified, space-filled, a JUSTIFIED one
-    ///     right-justified, §2023:13.18.32; the national substrate is the character one under the D-N4 correspondence);</item>
-    ///   <item>a BOOLEAN one converts each character ('1' to boolean one, every other character to zero, determination
+    ///   <item>an alphanumeric or national one aligns them (§2023:14.6.8: left-justified, space-filled, a JUSTIFIED one
+    ///     right-justified, §2023:13.18.32; national characters are stored as alphanumeric ones are, one for one);</item>
+    ///   <item>a boolean one converts each character ('1' to boolean one, every other character to zero, determination
     ///     D-B5: §2023:14.6.8.6 transfers "after any necessary conversion" and no rule names the conversion
-    ///     of a character that is not a boolean one) and then pads and left-fills with boolean ZEROS (§2023:14.6.8.6;
+    ///     of a character that is not a boolean one) and then pads and left-fills with boolean zeros (§2023:14.6.8.6;
     ///     JUSTIFIED §2023:13.18.32.4 GR2), so DISPLAY of the item and the boolean operators over it agree.</item>
     /// </list>
-    /// <para>the BOOLEAN-RECEIVER store (<c>CobolBool.Store</c>) is the one every emitter that stores CHARACTERS into a boolean item asks (a storage-area store, a GR4 group
-    /// move or a READ, asks <c>ReceivingStore.StorageCharacters</c>, which converts through <c>CobolBool.FromCharacters</c>). The determination, word for word in
-    /// docs/DATA_MODEL_DESIGN.md D19 and docs/conformance D-B5, pinned by the doc AUDITS gate audit (<c>scripts/docchecks/design.py</c>):</para>
-    /// <para>Every store into a boolean item converts its characters. That includes a GR4 group move (the decoded
+    /// <para>The boolean-receiver store (<c>CobolBool.Store</c>) is the one every emitter that stores CHARACTERS into a boolean item asks (a storage-area store, a GR4 group
+    /// move or a READ, asks <c>ReceivingStore.StorageCharacters</c>, which converts through <c>CobolBool.FromCharacters</c>). The next paragraph is the determination, word for word as in
+    /// docs/conformance D-B5; the documentation audit (<c>scripts/docchecks/design.py</c>) checks that it stays so:</para>
+    /// <para>Every STORE into a boolean item converts its characters. That includes a GR4 group move (the decoded
     /// characters of a national or display receiver; a USAGE BIT receiver's bits are all valid) and a READ or RETURN into
     /// an elementary record area that no other description shares. A boolean item can still hold a character other than 0
     /// or 1 only through another description of the same storage, which no store into the item reaches: a group receiver
@@ -173,7 +173,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         }
     }
 
-    /// <summary>The image a GROUP sender gives a printable item. A report SOURCE identifier-1 "specifies the
+    /// <summary>The image a group sender gives a printable item. A report SOURCE identifier-1 "specifies the
     /// sending data item of the implicit MOVE statement" (§1985:XIII.3.18.3 SR2; §2023:13.18.53.4 GR1), and "any move that is
     /// not an elementary move is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that
     /// there is no conversion of data" (§1985:VI.6.19.4 GR5), so a group sender is never converted by the receiver's category:
@@ -197,7 +197,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// counter is computed according to the general rules for the COMPUTE statement with the ROUNDED phrase").
     /// A rounded implicit transfer is still this conversion (the receiver's PICTURE governs the store either
     /// way) so the mode is threaded rather than a second conversion written.</param>
-    /// <param name="raiseOnSizeError">The RAISING final transfer of that same implicit COMPUTE, when the statement that
+    /// <param name="raiseOnSizeError">The raising final transfer of that same implicit COMPUTE, when the statement that
     /// presents the item has EC-SIZE-TRUNCATION checking enabled: §2023:14.7.5's no-phrase rule 4 ("if the
     /// result of the arithmetic statement is a value further from zero than permitted for the associated resultant data
     /// item, the EC-SIZE-TRUNCATION exception condition is set to exist") and rule 5 (the PROHIBITED-inexact value). Each
@@ -221,10 +221,10 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         using var family = b.Family(EmitFamily.Move);
         var pic = target.OperandPic!;   // an elementary receiver's picture, or a bit / national group's as-if picture
         // The figurative's category is the receiver's character context, §2023:14.9.25.4 GR7 Table 17, i.e. its Table 2
-        // CLASS: a numeric-edited USAGE NATIONAL receiver makes HIGH-/LOW-VALUE NATIONAL.
+        // class: a numeric-edited USAGE NATIONAL receiver makes HIGH-/LOW-VALUE national.
         // A DYNAMIC LENGTH receiver (ISO §2023:8.5.1.10.4 / §2023:13.18.19): store the sender's DISPLAY image, replacing the
         // old content, with the new length = the sending length truncated on the right to the LIMIT and no padding
-        // (the minimum length is zero, §2023:13.18.19.4 GR1). A figurative constant OTHER THAN `ALL literal` has a
+        // (the minimum length is zero, §2023:13.18.19.4 GR1). A figurative constant other than `ALL literal` has a
         // sending length of one character (§2023:8.3.3.6.4 GR3b), so MOVE SPACE/ZERO/HIGH-VALUE/… each store a single
         // fill character (length 1), never length 0; a zero-length literal "" is a BoundStringLiteral whose characters
         // are "" (length 0, honoring §2023:14.9.25.4 GR2's NOT-SPACE-substituted rule for the dynamic-length receiver).
@@ -237,17 +237,17 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // A whole-width fill goes through the editor, never around it, when the receiver edits. §2023:8.3.3.6.4 GR2
         // and §2023:14.9.25.4 GR6 are two different steps and both apply: the figurative / ALL-literal source is first
         // repeated "until the size of the resultant string is greater than or equal to the number of character
-        // positions in the associated data item", and THEN the move performs "any editing specified for … the
+        // positions in the associated data item", and then the move performs "any editing specified for … the
         // receiving data item", so an insertion position still takes its own character, `MOVE SPACES TO
         // PIC XX/XX` yields `  /  ` (NIST NC223A INI-TEST-GF-1) and `MOVE ALL "X"` yields `XX/XX`. The two guards
         // below therefore share one predicate, PicInfo.IsCharacterEdited, and defer to the edited arm.
-        // The OTHER exception is figurative ZERO into a numeric-edited receiver, which is the numeric value 0
+        // The other exception is figurative ZERO into a numeric-edited receiver, which is the numeric value 0
         // edited into the mask ('ZZ9.99' shows '  0.00', not a zero-fill).
         if (source is BoundFigurative f && pic.Category is not PicCategory.Numeric
             && !(f.Kind is 'Z' && pic.Category is PicCategory.NumericEdited) && !pic.IsCharacterEdited
             && AllLiteralNumber(source, target) is null)   // a digit fill into a numeric-edited receiver is a value to edit
             // Category-aware fill: a national/boolean receiver's HIGH/LOW-VALUE reads its own sequence (the
-            // explicit national PCS extremes when declared, else the D-N3 pin) never the ALPHANUMERIC
+            // explicit national PCS extremes when declared, else the implementor's fixed national characters) never the alphanumeric
             // program collating sequence's extreme (§2023:8.3.3.6.4 GR6/GR7 over the national sequence).
             return Fill(MoveClassifier.FillFor(f, target), width());
         // ALL "literal" repeats the literal to the receiver width (ISO §2023:8.3.3.6.4 GR2). An ANY LENGTH
@@ -259,7 +259,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 ? LongText.Repeated(b, a.Literal, pic.Length)
                 : AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolString.Repeat, null, b.Constant(Text, a.Literal), runtimeWidth()), runtimeWidth(), justified: false);
 
-        // ⭐ The edited character categories (alphanumeric-edited and national-edited) take one arm, above the
+        // The edited character categories (alphanumeric-edited and national-edited) take one arm, above the
         // per-category switch, because §2023:13.18.40.5 Table 7 gives them one type of editing between them ("Simple
         // insertion") and nothing else. ISO §2023:14.9.25.4 GR6 makes the editing part of every valid elementary move,
         // and GR6 a) the alignment: "When an alphanumeric, alphanumeric-edited, national, or national-edited data item
@@ -271,7 +271,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             // A figurative or ALL-literal source supplies the fill §2023:8.3.3.6.4 GR2 computes (repeated to the
             // receiver's size) as the edit's sending characters, which the data positions then consume in
             // order while each insertion position takes its own character. The figurative fill is the
-            // CATEGORY-AWARE one, so a national-edited receiver's HIGH/LOW-VALUE reads the national sequence
+            // category-aware one, so a national-edited receiver's HIGH/LOW-VALUE reads the national sequence
             // (§2023:8.3.3.6.4 GR6/GR7), exactly as the whole-width guard above does.
             var edited = source switch
             {
@@ -284,7 +284,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
 
         switch (pic.Category)
         {
-            // A NUMERIC source moving to a numeric-edited receiver is edited into the receiver's picture
+            // A numeric source moving to a numeric-edited receiver is edited into the receiver's picture
             // (ISO §2023:14.9.25.4 GR6, "any editing specified for … the receiving data item"; GR6 a) alignment);
             // an alphanumeric source stays a plain character move.
             case PicCategory.NumericEdited when IsNumericOperand(source, target):
@@ -293,10 +293,10 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 // the value's own low-order digits and not its 34-digit image.
                 var sent = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
                 return Edited(target, unroundedCompute ? num.SidiMovedUnrounded(sent) : sent, rounding, raiseOnSizeError);
-            // An elementary ALPHANUMERIC source into a numeric-edited receiver is a legal move (§2023:14.9.25.3
+            // An elementary alphanumeric source into a numeric-edited receiver is a legal move (§2023:14.9.25.3
             // Table 16): the sending characters are treated as an unsigned integer and edited into the mask
             // (§2023:14.9.25.4 GR5, NC104A MOVE-TEST-F1-39: "12345" → $12,345.00), never a plain character copy.
-            // (A GROUP sender never reaches here, GR4 makes that a group move, no editing.)
+            // (A group sender never reaches here, GR4 makes that a group move, no editing.)
             // Every other sender into a numeric-edited, alphanumeric, national or boolean receiver is its characters
             // (a signed numeric source drops its operational sign, ISO §2023:14.9.25.4 GR6a) through the one receiving half.
             // Figurative ZERO into a boolean receiver already early-returned above as a '0' fill; the SR7-illegal
@@ -315,11 +315,11 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// <summary>A figurative constant's fill character repeated to <paramref name="width"/> positions (§2023:8.3.3.6.4 GR2).</summary>
     private EmitExpr Fill(char fill, EmitExpr width) => B.New(StringOfFill, B.Constant(CharType, fill), width);
 
-    /// <summary>A NUMERIC value edited into a NUMERIC-EDITED receiver (§2023:14.9.25.4 GR6). A floating-point numeric-edited receiver takes the sender's
+    /// <summary>A numeric value edited into a numeric-edited receiver (§2023:14.9.25.4 GR6). A floating-point numeric-edited receiver takes the sender's
     /// exact form, no alignment to a mask scale (it has none), and the transfer's mode rounds the significand to the mask's digits: TRUNCATION for a MOVE
     /// (§2023:14.6.8.4 GR2), the clause's own for the report's rounded implicit COMPUTE. A wide value reaches it with every digit (<see cref="NumericRenderer.ExactWhole"/>): a significand holds up to
-    /// 36 (§2023:13.18.40.3 SR15), past the SDIDI's 34. A fixed-point mask takes a scaled <c>Int128</c>: a NATIVE scaled sender passes at its own scale, the
-    /// formatter's own alignment being the MOVE's truncation (§2023:14.6.8.2); every other carrier (a float, a STANDARD-DECIMAL intermediate, an unsigned-wide
+    /// 36 (§2023:13.18.40.3 SR15), past the SDIDI's 34. A fixed-point mask takes a scaled <c>Int128</c>: a native scaled sender passes at its own scale, the
+    /// formatter's own alignment being the MOVE's truncation (§2023:14.6.8.2); every other carrier (a float, a standard-decimal intermediate, an unsigned-wide
     /// item) lands at the receiver's fraction scale (<see cref="PicInfo.ReceiverScale"/>, never <c>pic.Scale</c>: a masked item's point is in the mask) through the one
     /// edited landing (<see cref="NumericRenderer.EditedLandingNode"/>), unchecked for a MOVE, which keeps the low-order digits past the carrier and carries an unsigned
     /// item's full container range (DOC-A.1-179). The formatter's alignment only truncates, so a native sender whose fraction the receiver drops under any other
@@ -358,8 +358,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         return NumericMove.ImageOrThrow(b, ctx.Names, tryFormat, b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Text, detail)));
     }
 
-    /// <summary>A float receiver (COMP-1/2/float-*, D16) holds the algebraic value in a native float/double, no PICTURE, no scaled-integer store, no SIZE ERROR (an
-    /// arithmetic ±Inf is a valid value; §2023:14.6.8.3 GR1). §2023:14.6.13.2 dash-3: the source read is EC-DATA-NOT-FINITE-EXEMPT only when sending and receiving share
+    /// <summary>A float receiver (COMP-1/2/float-*) holds the algebraic value in a native float/double, no PICTURE, no scaled-integer store, no SIZE ERROR (an
+    /// arithmetic ±Inf is a valid value; §2023:14.6.8.3 GR1). §2023:14.6.13.2 dash-3: the source read is exempt from EC-DATA-NOT-FINITE only when sending and receiving share
     /// the same floating-point usage specification (a verbatim copy, endianness aside); a fixed source or a different float usage keeps the <c>CobolFloat.Sending</c> check.
     /// An implicit COMPUTE never lands here: its receiver is a printable item, and "only the DISPLAY or NATIONAL phrase may be specified in any USAGE clause associated
     /// with a report group item" (§2023:13.18.60.3 SR7), so no floating-point receiver exists.</summary>
@@ -371,7 +371,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         var carrier = new PrimitiveType(pic.IsSingle ? Primitive.Single : Primitive.Double);
         // A same-usage float MOVE is a copy, not a conversion. §2023:14.9.25.4 GR6c: "When the receiving data item is described with the same usage specification as
         // the sending operand, the data in the sending operand is transferred to the receiving data item without change", NOTE 3 names NaN representations as what that
-        // preserves. The algebraic path below widens a binary32 sender to binary64, which QUIETS a signaling NaN, so the copy reads the sender on its own carrier
+        // preserves. The algebraic path below widens a binary32 sender to binary64, which quiets a signaling NaN, so the copy reads the sender on its own carrier
         // (NumericRenderer.FloatCarrier) and re-encodes only the receiver's endianness, which is the one change GR6 c) permits.
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
@@ -442,11 +442,11 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             Capture is var (value, variable) ? b.Conditional(b.IsPattern(value, b.VarPattern(), variable), store, b.Default(store.Type)) : store;
     }
 
-    /// <summary>The sign of the sending operand of a NUMERIC store (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1), read from what the operand IS,
+    /// <summary>The sign of the sending operand of a numeric store (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1), read from what the operand is,
     /// never from the truncated value: a negative literal is negative at compile time; an image-carried sign holder's sign is the one its characters or its sign nibble carry, a
     /// negative zero's included (<c>ZonedImage.ImageIsNegative</c>, so a negative zero moved on stays negative); a floating-point item's is its content's, sign bit included
     /// (<c>NumericImage.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="DecimalFunctionRenderer.SelectedContent"/>); every other
-    /// sender's is its value's. The sender is READ once
+    /// sender's is its value's. The sender is read once
     /// (§2023:14.9.25.4 GR1, §1985:VI.6.19.4 GR2: a subscript, reference modifier or function-identifier "is evaluated only once"): the one read is captured and both the sign and the value
     /// read the capture (<paramref name="n"/> is rewritten to read it). An image sender's capture is its image, and its value is decoded from it by the one windowed
     /// reader the place's own numeric read uses (<see cref="NumericRenderer.WindowedNode"/>); any other sender's capture is its value.</summary>

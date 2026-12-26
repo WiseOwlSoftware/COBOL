@@ -39,13 +39,13 @@ internal enum StoreView
 /// <summary>
 /// The bound-tree store analysis: does a statement write through a Place rooted at a given
 /// <see cref="DataItem"/>? First client: the object-property reference desugar (ISO §2023:8.4.3.9.4 GR1-GR3,
-/// deep-dive D-P2), a reference is a receiving occurrence exactly when its synthesized temp is stored by
+/// where a reference is a receiving occurrence exactly when its synthesized temp is stored by
 /// the statement it desugared out of (GR2/GR3), so the SET accessor is invoked only then; a misclassified
 /// "sending" would skip a required SET (silently lost store), a misclassified "receiving" would run a
-/// side-effecting SET the spec says is not invoked, hence the walk is a TOTAL explicit taxonomy over every
-/// <c>BoundStatement</c> (119 nodes, 46 store-bearing; every store field verified against the emitter). It is the exhaustive
+/// side-effecting SET the spec says is not invoked, hence the walk is a total explicit taxonomy over every
+/// <c>BoundStatement</c>. It is the exhaustive
 /// generated <see cref="IBoundStatementVisitor{T}"/>, so a new bound-statement leaf is a
-/// compile error here, and its answer is a non-nullable <see cref="StoreKind"/>: every leaf classifies EVERY
+/// compile error here, and its answer is a non-nullable <see cref="StoreKind"/>: every leaf classifies every
 /// Place it carries, so there is no "outside the taxonomy" answer for a caller to stage (a leaf
 /// that answered null would let the property desugar turn it into COBOL0843, refusing an object or
 /// pointer property in every SET format although §2023:8.4.3.9.3 SR5/SR6 admit it wherever a data item of its
@@ -61,7 +61,7 @@ internal enum StoreView
 ///   the places its caller passes.
 /// - <see cref="Place.Item"/> is identity-compared: every Place wrapper (RefMod/alias/view) forwards
 ///   <c>Item</c> to the underlying item, so a windowed write through <c>RefModPlace</c> still classifies.
-/// - The child-statement recursion (<c>Kids</c>) is DEFENSIVELY total over conditional-phrase bodies (SIZE
+/// - The child-statement recursion (<c>Kids</c>) is defensively total over conditional-phrase bodies (SIZE
 ///   ERROR / AT END / INVALID KEY / ON EXCEPTION / ON OVERFLOW / AT EOP), IF/EVALUATE arms, inline-PERFORM
 ///   bodies, SEARCH arms, <c>BoundEcChecked.Inner</c> and <c>BoundSequence.Steps</c>. In practice a property
 ///   temp is statement-local: every nested statement is bound through its own <c>BindStatement</c> and so
@@ -98,7 +98,7 @@ public static class BoundStores
     /// <summary>Does <paramref name="s"/>, or any statement nested in it, store into an item
     /// <paramref name="matches"/> accepts? The second client (ISO §2023:14.9.49.3 SR11 "A USE BEFORE
     /// REPORTING procedure shall not alter the value of any control data item"): the same emitter-verified
-    /// classification, asked of a SET of items instead of one, through the PLACE of each store so a window or one occurrence is not the whole item.
+    /// classification, asked of a set of items instead of one, through the place of each store so a window or one occurrence is not the whole item.
     /// <para>A BY REFERENCE CALL argument and an INVOKE write-back are not stores here: whether the callee alters
     /// the argument is not decidable from this source element, and a syntax rule that fired on the possibility
     /// would reject a conforming program. The OO property desugar counts them (it must run the SET accessor after
@@ -210,7 +210,7 @@ public static class BoundStores
         }
     }
 
-    /// <summary>The per-node store classification (the former <c>StoreKindOf</c> switch, one arm per leaf):
+    /// <summary>The per-node store classification, one arm per leaf:
     /// the exhaustive <see cref="IBoundStatementVisitor{T}"/> over the bound statements, carrying the target
     /// <paramref name="item"/> so recursion is <c>child.Accept(this)</c>. <paramref name="view"/> says whether a statement that
     /// stores into selected items of the operand it names answers for the operand or for those items.</summary>
@@ -245,9 +245,8 @@ public static class BoundStores
         /// <summary>Does the statement store through the index-name receiver <paramref name="t"/>, which the query asks (only
         /// <see cref="StorePositionsOf"/> and <see cref="StorePositionsAmong"/> do; the item queries ask of data items)?</summary>
         private bool IndexHit(SetIndexTarget? t) => t is not null && matchesIndex is not null && matchesIndex(t);
-        /// <summary>The receiver of a bound <c>… INTO</c> implicit move (identifier-1 now rides
-        /// the move rather than the I-O node). Asked of the move's own target list, which is the same single
-        /// receiver the node held before the move was bound.</summary>
+        /// <summary>The receiver of a bound <c>… INTO</c> implicit move: identifier-1 is held by
+        /// the move, not the I-O node, so it is asked of the move's own target list.</summary>
         private bool IntoHit(BoundMove? m) => m is not null && m.Targets.Any(Hit);
         private bool ReceiversHit(IReadOnlyList<Receiver> rs) => rs.Any(r => Hit(r.Place));
 
@@ -284,7 +283,7 @@ public static class BoundStores
             ConnectorHit(file, FileConnectorStore.RecordArea, FileConnectorStore.Status, FileConnectorStore.Depending)
             || (sequential && ConnectorHit(file, FileConnectorStore.RelativeKey));
 
-        // The statements NESTED in this one, a conditional phrase's imperative statements, an IF or EVALUATE arm, an inline
+        // The statements nested in this one, a conditional phrase's imperative statements, an IF or EVALUATE arm, an inline
         // PERFORM body: each is a statement of its own. A found store dominates (the temp occurs exactly once). A direct query
         // (the debug triggers, X3.23-1985 USE FOR DEBUGGING general rule 7) asks the statement itself and never descends here.
         private StoreKind Kids(params IEnumerable<BoundStatement>?[] lists) => direct ? StoreKind.None : Steps(lists);
@@ -307,7 +306,7 @@ public static class BoundStores
         /// whole and reading none of them.</summary>
         private StoreKind WriteIfAny(IEnumerable<Place> targets) => targets.Any(Hit) ? StoreKind.Write : StoreKind.None;
 
-        // ── Pure control / read-only / model-routed statements (survey "pure" list) ─────────────────────
+        // ── Pure control / read-only / model-routed statements ─────────────────────
         public StoreKind Visit(BoundUnsupported n) => StoreKind.None;
         public StoreKind Visit(BoundDeferredToExpansion n) => StoreKind.None;   // the expansion's statement stores, not this
         public StoreKind Visit(BoundRejected n) => StoreKind.None;
@@ -398,7 +397,7 @@ public static class BoundStores
         public StoreKind Visit(BoundExceptionPerform n) => Kids(n.Imp1, n.FinallyBody);   // imp-2/3/4 are
         // appended pc-range paragraphs (analyzed at their own nodes); only imp-1 + FINALLY are inline here.
 
-        // ── Data movement / arithmetic (polarity per the survey: in-place vs WRITE-only) ────────────────
+        // ── Data movement / arithmetic (polarity: in-place vs write-only) ────────────────
         public StoreKind Visit(BoundMove n) => n.Targets.Any(Hit) ? StoreKind.Write : StoreKind.None;
         public StoreKind Visit(BoundAddTo n) => StoreOrKids(ReceiversHit(n.Targets), StoreKind.ReadWrite, n.SizeError?.OnError, n.SizeError?.NotOnError);
         public StoreKind Visit(BoundAddGiving n) => StoreOrKids(ReceiversHit(n.Targets), StoreKind.Write, n.SizeError?.OnError, n.SizeError?.NotOnError);
@@ -454,8 +453,8 @@ public static class BoundStores
         public StoreKind Visit(BoundAccept n) => Hit(n.Target) ? StoreKind.Write : StoreKind.None;
         // identifier-4 (POINTER) is read (GR4) and written back, so it is read-modify-write. identifier-3 (INTO) is
         // a receiving operand (§2023:14.9.43.3 SR10, "The data item referenced by identifier-3 is the receiving
-        // operand"), so a property WITH NO GET is legal there (§2023:8.4.3.9.3 SR3 asks for a GET only of a sending use;
-        // classifying INTO as read-modify-write demanded one the rule does not). It is receiving
+        // operand"), so a property with no get method is legal there (§2023:8.4.3.9.3 SR3 asks for a GET only of a sending use;
+        // classifying INTO as read-modify-write would demand one the rule does not). It is receiving
         // in part, though (GR7, below): WriteInPart takes the get method where the class has one.
         // STRING changes "only the portion of the data item referenced by identifier-3 that was referenced during the
         // execution" (§2023:14.9.43.4 GR7), so the item's earlier content outside that portion survives and the receiving
@@ -479,9 +478,9 @@ public static class BoundStores
                     : StoreKind.None;
 
         // ── File I/O (FILE STATUS / record-area stores route through FileModel, never the temp) ─────────
-        // The conditional-phrase recursion is TOTAL over the node's phrase bodies, so the sequential WRITE's
+        // The conditional-phrase recursion is total over the node's phrase bodies, so the sequential WRITE's
         // §2023:9.1.14 pair (bound under --permissive only) is walked exactly as BoundKeyedWrite's is;
-        // the two arms of one verb may not disagree about which bodies exist (feedback_two_arm_dispatch).
+        // the two arms of one verb may not disagree about which bodies exist.
         public StoreKind Visit(BoundWrite n) => StoreOrKids((n.FromMove is not null && Hit(n.Record)) || StatusHit([n.File]),
             StoreKind.ReadWrite, n.AtEop, n.NotAtEop,                  // FROM-move then read as the image
             n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);          // the --permissive pair

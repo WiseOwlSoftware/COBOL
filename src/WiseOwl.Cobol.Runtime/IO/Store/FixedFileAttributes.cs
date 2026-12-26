@@ -7,11 +7,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <summary>
 /// A physical file's §2023:9.1.6 FIXED FILE ATTRIBUTES as a value, and the §2023:14.9.27.4 GR10 comparison over them.
 /// <para>
-/// There is no catalog and no sidecar, owner decision, verbatim: <i>"Let's match
-/// GNUCobol's implementation in spirit. No sidecar of any type."</i> WiseOwl COBOL writes and reads nothing beside a
-/// data file (NTFS alternate data streams were considered and rejected with the `.cbattr` sidecar they would
-/// have replaced). A physical file's fixed file attributes are whatever its own bytes record, so this type is a
-/// VALUE and a comparison, never a store. The bytes that carry it for a RELATIVE or INDEXED file are
+/// There is no catalog, sidecar or NTFS alternate data stream for these attributes, in the manner of GnuCOBOL: a physical
+/// file's fixed file attributes are whatever its own bytes record, so this type is a value and a comparison, never a
+/// store. The bytes that carry it for a RELATIVE or INDEXED file are
 /// <see cref="RecordFraming"/>'s store header, because the header is the format.
 /// </para>
 /// <para>
@@ -21,8 +19,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// may vary depending on the organization or storage medium of the file", and the variation lives in the three
 /// overrides of <c>FileConnector.FixedAttributeConflict</c>, one per organization, each in the file where that
 /// organization's format lives. A fourth organization brings its own answer with it instead of needing a row in
-/// a switch here. The determination is documented in <c>docs/conformance</c> §7 row <c>DOC-A.1-129</c> and
-/// designed in <c>docs/FILES_DESIGN.md</c> D10.
+/// a switch here. The determination is documented in <c>docs/conformance</c> §7 row <c>DOC-A.1-129</c>.
 /// </para>
 /// </summary>
 /// <param name="Organization">The §2023:9.1.6 primary attribute, and only that: §2023:9.1.6 names exactly three
@@ -131,7 +128,7 @@ internal sealed record FixedFileAttributes(
     /// indexed files"), as a short stable fingerprint of the weights the sequence assigns, not of the
     /// alphabet-name that produced them. Two sequences that order every key value identically are the same
     /// fixed attribute however they were spelled, and two spellings of one name that weigh differently (a
-    /// LOCALE sequence under a different locale) are NOT, which is exactly the property GR10 needs, since what
+    /// LOCALE sequence under a different locale) are not, which is exactly the property GR10 needs, since what
     /// the physical file's index order depends on is the weights.
     /// <para>A null sequence is the native ordinal one (§2023:12.4.5.3 GR6, no applicable COLLATING SEQUENCE
     /// clause), reported as <c>NATIVE</c>. Nothing is caught here: a sequence bound to a locale that is not

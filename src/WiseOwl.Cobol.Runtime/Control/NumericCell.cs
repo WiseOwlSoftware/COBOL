@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// the compiler's).</summary>
 internal static class NumericCell
 {
-    /// <summary>Read any NATIVE NUMERIC carrier cell as its Int128-lane unscaled value, or null when the cell is
+    /// <summary>Read any native numeric carrier cell as its Int128-lane unscaled value, or null when the cell is
     /// not a native numeric (the carrier set is the four <c>PicInfo.Carrier</c> integer carriers;
     /// a <c>UInt128</c> value beyond <see cref="Int128.MaxValue"/> passes as its container bits, the same
-    /// contract the R10 store path uses, so the typed write below reinterprets it exactly).</summary>
+    /// contract a store uses, so the typed write below reinterprets it exactly).</summary>
     internal static Int128? ReadUnscaled(ManagedPointer p) => p switch
     {
         ManagedPointer<long> x => x.Value,

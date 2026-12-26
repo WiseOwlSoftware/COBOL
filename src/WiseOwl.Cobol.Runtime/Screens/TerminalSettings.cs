@@ -35,14 +35,14 @@ internal static class TerminalSettings
     /// <summary><c>TERM</c>: the operating system's name of the terminal's type; <c>dumb</c> is a terminal without color.</summary>
     public const string TermVariable = "TERM";
 
-    /// <summary>Whether the terminal is monochrome (row I6 of the design's section 2.14): <see cref="NoColorVariable"/> is set to
+    /// <summary>Whether the terminal is monochrome: <see cref="NoColorVariable"/> is set to
     /// anything, or <see cref="TermVariable"/> is <c>dumb</c>. The colors of a screen are then left out and its other
     /// attributes stay.</summary>
     internal static bool Monochrome() =>
         (Environment.GetEnvironmentVariable(NoColorVariable) ?? "").Length > 0
         || string.Equals(Environment.GetEnvironmentVariable(TermVariable), "dumb", StringComparison.Ordinal);
 
-    /// <summary>The size when no device reports one and the setting gives none (row I12 of the design's section 2.14).</summary>
+    /// <summary>The size when no device reports one and the setting gives none (docs/conformance, D-SCREEN-TERMINAL-SIZE).</summary>
     internal static readonly TerminalSize DefaultSize = new(24, 80);
 
     /// <summary>The most lines or columns a setting may give: three digits each, which is what a cursor locator of six

@@ -5,14 +5,13 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>How a class's name is read from what the parser wrote, before its table is asked
-/// .</summary>
+/// <summary>How a class's name is read from what the parser wrote, before its table is asked.</summary>
 internal enum NameReading
 {
     /// <summary>One word: the key of a context that is exactly one token, or of a <see cref="WrittenWord"/>.</summary>
     Word,
 
-    /// <summary>One word of a configuration-section class: read as <see cref="Word"/>, and a reference to it is a §2023:8.3.2.2 USE of
+    /// <summary>One word of a configuration-section class: read as <see cref="Word"/>, and a reference to it is a §2023:8.3.2.2 use of
     /// the word in the element it is written in (<see cref="NameClassOf.Use"/>). Written only in a context.</summary>
     ConfigurationWord,
 

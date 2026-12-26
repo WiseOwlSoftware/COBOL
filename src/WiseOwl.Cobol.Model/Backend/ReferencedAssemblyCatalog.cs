@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 /// <c>BackendOptions.RepositoryReferences</c>. The text is the catalogue's grammar (<c>CatalogSignature</c> in <c>WiseOwl.Cobol.Compiler.SourceGen</c>, read by
 /// <c>SignatureReader</c> in <c>WiseOwl.Cobol.Backend.Cil</c>): a type <c>[asm]Ns.Name</c>, <c>~</c> before a value type; a method
 /// <c>static|instance DECLARING::name`arity(PARAMETERS)RETURN</c>; a field <c>field static|instance DECLARING::name:TYPE</c>; a custom modifier <c>T modreq([asm]Ns.Name)</c>.
-/// <para>The file is read, never loaded (§15.1): its bytes are decoded once and no handle on it is kept. A member whose signature the grammar cannot state (a function
+/// <para>The file is read, never loaded: its bytes are decoded once and no handle on it is kept. A member whose signature the grammar cannot state (a function
 /// pointer, a pinned or multi-dimensional type, a typed reference) is left out, so a tree that names one finds no member and the IL emitter says so.</para>
 /// </summary>
 internal sealed class ReferencedAssemblyCatalog
@@ -118,7 +118,7 @@ internal sealed class ReferencedAssemblyCatalog
                 && (md.StringComparer.Equals(reference.Name, "ValueType") || md.StringComparer.Equals(reference.Name, "Enum"));
         }
 
-        /// <summary><c>[asm]Ns.Outer+Inner</c> of a type the assembly defines, <c>~</c> before it when <paramref name="isValueType"/>, a value-type encloser's segment marked.</summary>
+        /// <summary><c>[asm]Ns.Outer+Inner</c> of a type the assembly defines, <c>~</c> before it when <paramref name="isValueType"/>. No mark is written for an enclosing type.</summary>
         public string Definition(TypeDefinitionHandle handle, bool isValueType) => (isValueType ? "~" : "") + "[" + assembly + "]" + DefinitionName(handle);
 
         private string DefinitionName(TypeDefinitionHandle handle)

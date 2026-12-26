@@ -9,9 +9,9 @@ using Microsoft.CodeAnalysis.Operations;
 namespace WiseOwl.Cobol.Analyzers;
 
 /// <summary>A citation written for an edition is the one <c>EditionInfo.Cite</c> chooses at that edition (WOCA0004). <c>Cite(y1985, later, y2002, y2014)</c> gives COBOL-2002 <c>y2002 ?? later</c> and COBOL-2014
-/// <c>y2014 ?? y2002 ?? later</c>, so a COBOL-2002 rule passed only as <c>y1985</c> (the first edition that states it, for a construct
-/// COBOL-85 lacks) is printed at <c>--std 85</c> and never at <c>--std 2002</c>, where the 2023 rule prints instead: eleven calls of one
-/// change did so, and the 2002 net could not see it (a code held open by the sweep, or a message that also names a §2002 rule). The
+/// <c>y2014 ?? y2002 ?? later</c>, so a COBOL-2002 rule passed only as <c>y1985</c> (as for a construct COBOL-85 lacks, where
+/// COBOL-2002 is the first edition that states the rule) is printed at <c>--std 85</c> and never at <c>--std 2002</c>, where the 2023 rule
+/// prints instead. A test of the 2002 messages does not necessarily show this (a message may also name a §2002 rule). The
 /// rule: when any argument of a <c>Cite</c> or <c>CiteRule</c> call cites a rule of COBOL-2002 or COBOL-2014 (<c>§2002:</c>,
 /// <c>§2014:</c> in a constant string of the argument), the argument the call chooses at that edition cites that edition too. Only
 /// the constant text of an argument is read; a citation built at run time is the message's own business.</summary>

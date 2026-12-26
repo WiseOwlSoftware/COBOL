@@ -16,7 +16,8 @@ using Core = CobolParserCore;
 /// The report section's static rule facts and words: what a
 /// report group description entry is as written (its group type, whether it is a group, an absolute LINE or COLUMN clause in a
 /// run of entries, a LINE clause above it), the §1985:XIII.3.20.3 SR5 control-data relation and its words, the §2023:13.18.54.3
-/// SR4 f) group-type pairing and a group type in the standard's words. It reports nothing and holds no edition context: the
+/// SR4 f) group-type pairing, a group type in the standard's words, the words an expression writes, and the CONTROL operand's shape
+/// rules (which take the edition as a parameter). It reports nothing and holds no edition context: the
 /// report section's binder imports it with <c>using static</c>, and the procedure division's <c>ReportWriterBinder</c> and
 /// <c>DataBinder.ScreenReportSignClauses</c> name it, so neither phase depends on the declaration binder's type.
 /// </summary>
@@ -60,7 +61,7 @@ internal static class ReportGroupRules
         // shared byte can come only through a REDEFINES or a RENAMES: the question is the storage overlap the layout proves
         // (StorageExtent), never the shape of the REDEFINES chains. A RENAMES item is the storage its alias covers, and a
         // table element is every one of its occurrences (a table that redefines the control data item redefines part of
-        // it if ANY occurrence shares a byte). An extent the compiler cannot prove (a variable-length item) is not asked.
+        // it if any occurrence shares a byte). An extent the compiler cannot prove (a variable-length item) is not asked.
         if (StorageExtent.OfEveryOccurrence(item) is { } itemExtents && StorageExtent.OfItem(control) is { } controlExtent
             && itemExtents.Overlaps(controlExtent))
             return item.Renames is not null ? "is a renaming of part of the control data item"
@@ -170,7 +171,7 @@ internal static class ReportGroupRules
     /// built (<c>ReportEntryScreens.ScreenReportLineClauses</c>) both read it here.</summary>
     internal static ReportGroupKindModel GroupKindOf(Core.ReportGroupTypeContext t) => t.Start.Type switch
     {
-        // Decided by the phrase's FIRST token (and the word after REPORT / PAGE / CONTROL): `PAGE` is also a
+        // Decided by the phrase's first token (and the word after REPORT / PAGE / CONTROL): `PAGE` is also a
         // terminal of a control heading's OR PAGE phrase (§2023:13.18.57.2), so a test on `t.PAGE()` would classify
         // `CONTROL HEADING CX OR PAGE` as a page heading.
         CobolLexer.RH => ReportGroupKindModel.ReportHeading,
@@ -228,21 +229,16 @@ internal static class ReportGroupRules
     /// rule. Returns the diagnostic to raise and the clause of the message naming the rule
     /// violated, or null when the operand is legal. Each arm carries its own descriptor, so a rule from outside
     /// §2023:13.18.16.3 keeps its own citation instead of being folded into a clause list it does not belong to.
-    /// <para>Every arm was missing and each was measured before it was written: SR3 and SR5 compiled and ran
-    /// silently; SR7 and the INDEX shape compiled and then staged a runtime loud, a syntax rule demands a
-    /// compile-time rejection, and the emitter's loud is a backstop, not the verdict. Note the SR5/SR7 pair is
-    /// exactly the trap <c>feedback_validate_the_premise_not_only_the_rule</c> names: an occurs-DEPENDING table
-    /// does not make a group "variable-length" (§2023:8.5.1.12.1 defines that term over dynamic-length elementary
-    /// items and dynamic-CAPACITY tables), so SR7 does not reach the ODO shape and SR5 exists precisely because
-    /// it does not, two rules, two arms, and a screen written for only one of them would leave the other
-    /// open.</para>
-    /// <para>the SR3 arm RECOGNISES A TABLE WITH <see cref="DataItem.IsTable"/>, NOT <c>Occurs is not null</c>.
-    /// <see cref="DataItem.Occurs"/> is the FIXED physical capacity and is NULL
-    /// for a Format-4 dynamic-capacity table, so the first spelling missed both dynamic shapes (the operand that
-    /// is the dynamic table and the operand subordinate to one) and SR7 structurally cannot cover the first of
-    /// them (§2023:8.5.1.12.1 defines "variable-length group" over items subordinate to the group, so the table entry
-    /// itself is never one). Measured: both compiled clean and reached ReportWriterEmitter's runtime loud. This is
-    /// a table-RECOGNITION site, which is exactly what <c>IsTable</c>'s own doc-comment says it is for.</para></summary>
+    /// <para>A syntax rule demands a compile-time rejection, so every shape is refused here. The SR5 and SR7 rules
+    /// need separate arms: an occurs-depending table does not make a group "variable-length" (§2023:8.5.1.12.1 defines
+    /// that term over dynamic-length elementary items and dynamic-capacity tables), so SR7 does not reach the
+    /// occurs-depending shape and SR5 covers it.</para>
+    /// <para>The SR3 arm recognises a table with <see cref="DataItem.IsTable"/> (through
+    /// <see cref="DataItem.SubscriptLevels"/>), not with <c>Occurs is not null</c>. <see cref="DataItem.Occurs"/> is
+    /// the fixed physical capacity and is null for a Format-4 dynamic-capacity table, so that test would miss both the
+    /// operand that is the dynamic table and the operand subordinate to one. SR7 cannot cover the first of them:
+    /// "variable-length group" is defined over items subordinate to the group, so the table entry itself is never
+    /// one.</para></summary>
     internal static (DiagnosticDescriptor Code, string Clause)? ControlOperandShapeViolation(
         DataItem item, EditionInfo edition, bool occursAdmitted, bool indexAdmitted)
     {

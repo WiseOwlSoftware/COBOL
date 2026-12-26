@@ -11,11 +11,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// <see cref="ForComparison"/> answers the TWO-OPERAND question: "which of §2023:8.8.4.2's per-class comparison rules
 /// does this relation select?", where §2023:8.8.4.2.5 makes a numeric integer operand compared with an ALPHANUMERIC
 /// operand an alphanumeric comparison that §2023:8.8.4.2.7 collates. Folding the comparison question onto the SORT-key
-/// classifier dropped the program collating sequence from every <c>numeric-item &lt; SPACE</c> relation and turned
-/// NIST NC215A's SEQ-TEST-GF-6/-7 from PASS to FAIL*.</para></summary>
+/// classifier would drop the program collating sequence from every <c>numeric-item &lt; SPACE</c> relation (NIST
+/// NC215A's SEQ-TEST-GF-6/-7 test it).</para></summary>
 public static class CollatingSelection
 {
-    /// <summary>The one data-CATEGORY reading of a bound relation operand, literals carry their own tag
+    /// <summary>The one data-category reading of a bound relation operand, literals carry their own tag
     /// (<see cref="Bound.BoundStringLiteral.Category"/>); a reference-modified field is the unique item of its
     /// inner's class view (alphanumeric for the classic categories, ISO §2023:8.4.3.3.4 GR6, but national/boolean ref-mod
     /// stays national/boolean, GR1/GR5a); a plain field asks <c>DataItem.OperandPic</c>, never raw <c>Pic</c>, so a
@@ -25,23 +25,22 @@ public static class CollatingSelection
     /// <para>It is named here rather than in the renderer because the binder asks it too: §2023:14.9.13.3 SR3 admits a
     /// range's <c>IN alphabet-name-1</c> phrase only "when the literals or identifiers specified in the THROUGH
     /// phrase are of class alphabetic, alphanumeric, or national", and chooses the alphabet's own class from the
-    /// same reading. Two copies of a category reader is precisely the shape that handed a GROUP-USAGE NATIONAL
-    /// operand the alphanumeric weight table twice already.</para>
-    /// <para>one copy only, here. This name is the body of the OTHER category reader
-    /// (<see cref="OperandClass.OperandCategory"/>), which is total and declares itself the single definition, so a
-    /// shape added there is seen here. A second switch (literal / ref-mod / field arms, plus a STRING-ONLY arm for a function
-    /// result) answers null for every shape it does not carry, which <see cref="ForComparison"/> reads as the ALPHANUMERIC
-    /// arm. That is harmless for a RELATION (a numeric operand against an alphanumeric one is an alphanumeric comparison,
+    /// same reading. Two copies of a category reader would disagree, and a disagreement hands a GROUP-USAGE NATIONAL
+    /// operand the alphanumeric weight table.</para>
+    /// <para>The category itself comes from <see cref="OperandClass.OperandCategory"/>, which is total and is the single
+    /// definition, so a shape added there is seen here. A second switch (literal / ref-mod / field arms, plus a string-only arm for a function
+    /// result) would answer null for every shape it does not carry, which <see cref="ForComparison"/> reads as the ALPHANUMERIC
+    /// arm. That is harmless for a relation (a numeric operand against an alphanumeric one is an alphanumeric comparison,
     /// §2023:8.8.4.2.5, and two numeric operands never reach the string branch) and not harmless for the question a binder
     /// asks of a THROUGH range, where §2023:14.7.8's GR1 / GR2 split is the range's class: an arithmetic-expression-ended
     /// range (numeric by §2023:8.8.1.1) would answer ALPHANUMERIC, so <c>EVALUATE N WHEN A + 1 THRU B + 2 IN AL</c> would
-    /// sail past SR3 and be evaluated as a STRING range.</para>
-    /// <para>one arm is this reader's own, AND IT IS THE CLASS: a comparison is collated by
-    /// CLASS (§2023:8.8.4.2.9 compares "an operand of class national" under "the current national program collating
-    /// sequence") and Table 2 (§2023:8.5.2.1) puts a numeric-edited item "if usage is national" in class NATIONAL
+    /// get past SR3 and be evaluated as a string range.</para>
+    /// <para>One arm is this reader's own, and it is about class: a comparison is collated by
+    /// class (§2023:8.8.4.2.9 compares "an operand of class national" under "the current national program collating
+    /// sequence") and Table 2 (§2023:8.5.2.1) puts a numeric-edited item "if usage is national" in class national
     /// while its category stays numeric-edited, which the shared category reader keeps answering for the
-    /// category-worded rules. So that one operand answers National here; before, two <c>PIC Z9 USAGE NATIONAL</c>
-    /// items were compared under the ALPHANUMERIC program collating sequence.</para></summary>
+    /// category-worded rules. So that one operand answers National here, and two <c>PIC Z9 USAGE NATIONAL</c>
+    /// items are compared under the national program collating sequence.</para></summary>
     public static PicCategory? OperandCategory(Bound.BoundOperand o) =>
         OperandClass.OperandCategory(o) is var category
             && category is PicCategory.NumericEdited
@@ -49,7 +48,7 @@ public static class CollatingSelection
             ? PicCategory.National
             : category;
 
-    /// <summary>The §2023:14.7.8 CLASS OF A THROUGH RANGE, asked of both ends at once and written down once for the
+    /// <summary>The §2023:14.7.8 class of a THROUGH range, asked of both ends at once and written down once for the
     /// two clauses that print the phrase: "This specification applies to THROUGH phrases specified in the VALUE
     /// clause and the EVALUATE statement" (§2023:14.7.8 opening sentence), so one sentence governs both and one
     /// function answers for both.
@@ -61,13 +60,13 @@ public static class CollatingSelection
     public static CollatingClass ThroughRangeClass(Bound.BoundOperand low, Bound.BoundOperand high) =>
         ForComparison(OperandCategory(low), OperandCategory(high));
 
-    /// <summary>Which OF §2023:14.7.8'S two rules governs a through range, in one place for every site that asks,
+    /// <summary>Which of §2023:14.7.8's two rules governs a through range, in one place for every site that asks:
     /// true when the range is §2023:14.7.8 GR2's ("When the range of values is defined by alphanumeric or national
     /// literals, the range of values depends on the collating sequence used for evaluation of the range"), false
     /// when it is GR1's ("When the range of values is defined by numeric literals, the range of values
     /// includes literal-1, literal-2, and all algebraic values between literal-1 and literal-2", algebraic, no
     /// sequence, and no exception condition).
-    /// <para>The answer is the range's CLASS, not its operands' written form. GR2 names
+    /// <para>The answer is the range's class, not its operands' written form. GR2 names
     /// "literal-1"/"literal-2" because §2023:14.7.8 introduces the phrase with "A THROUGH phrase specifies a range of
     /// values, literal-1 through literal-2"; EVALUATE's range-expression has no literal-1 or literal-2 at all
     /// (§2023:14.9.13.2 prints literal-3/identifier-3/arithmetic-expression-3 THROUGH literal-4/identifier-4/
@@ -77,12 +76,10 @@ public static class CollatingSelection
     /// (its collating sequence, its IN alphabet-name sentence and its exception alike) inapplicable to every
     /// EVALUATE range, which is not a reading anything in the standard supports and is not the reading the
     /// alphabet arm of this compiler already takes.</para>
-    /// <para>three callers, one rule: the EVALUATE range's EC gate, the level-88 VALUE range's EC gate, and
-    /// <c>SpecialNamesBinder.TryResolveRangeAlphabet</c>'s §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31 screen. Before this they
-    /// were three separately-written tests and two of them disagreed: the EVALUATE gate demanded a
-    /// string-LITERAL pair while the level-88 gate asked the class, so <c>88 X VALUE "M" THRU "A"</c> raised
-    /// EC-RANGE-INVALID and <c>EVALUATE X WHEN WS-M THRU WS-A</c> over the identical values raised nothing
-    /// (measured on 861b6387).</para></summary>
+    /// <para>Three callers, one rule: the EVALUATE range's EC gate, the level-88 VALUE range's EC gate, and
+    /// <c>SpecialNamesBinder.TryResolveRangeAlphabet</c>'s §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31 screen. Because
+    /// they ask the class, not the operand form, <c>88 X VALUE "M" THRU "A"</c> and <c>EVALUATE X WHEN WS-M THRU WS-A</c>
+    /// over the same values raise EC-RANGE-INVALID alike.</para></summary>
     public static bool IsCollatedThroughRange(CollatingClass rangeClass) =>
         rangeClass is CollatingClass.Alphanumeric or CollatingClass.National;
 
@@ -124,7 +121,7 @@ public static class CollatingSelection
         // no sequence, and the shorter operand is boolean-zero extended. §2023:8.8.4.2.1 GR4 defines the comparison
         // only for two class-boolean operands and a class mix is bind-rejected (COBOL0844), so either side
         // answering boolean settles it. First, because an alphanumeric weight table that reorders '0' and '1'
-        // would otherwise invert a boolean test over the D-B1 character substrate.
+        // would otherwise invert a boolean test over the boolean characters.
         if (left is PicCategory.Boolean || right is PicCategory.Boolean) return CollatingClass.Boolean;
         // §2023:8.8.4.2.9: a national comparison is made "with respect to the collating sequence of characters
         // specified for the current national program collating sequence". Both mixed forms land here: §2023:8.8.4.2.6

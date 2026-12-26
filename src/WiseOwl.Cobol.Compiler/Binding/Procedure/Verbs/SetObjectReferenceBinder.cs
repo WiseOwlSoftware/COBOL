@@ -28,25 +28,24 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
         return false;
     }
 
-    /// <summary>SET Format 5 core (§2023:14.9.39; D-U7), shared by SetBinder's two arms of the one setToStatement
+    /// <summary>SET Format 5 core (§2023:14.9.39), shared by SetBinder's two arms of the one setToStatement
     /// rule: the NULL sender (BindSetToNull) and every other sender (BindSetTo, which classifies it; SELF and SUPER
     /// arrive there through the expression tier). Rules, all
-    /// COBOL0867: every target an object-reference item (SR8 :31298); SUPER sender rejected (SR9
-    /// :31300); SELF only inside a method, and a typed target requires the current class to conform
-    /// (SR12c :31353); a dataReference sender must be an object-reference item, and a typed target
-    /// requires a typed, conforming sender (SR12a2 :31341, universal-into-typed is outside SR12's closed
+    /// COBOL0867: every target an object-reference item (SR8); SUPER sender rejected (SR9);
+    /// SELF only inside a method, and a typed target requires the current class to conform
+    /// (SR12c); a dataReference sender must be an object-reference item, and a typed target
+    /// requires a typed, conforming sender (SR12a2, universal-into-typed is outside SR12's closed
     /// list: the narrowing tool is an object view); a UNIVERSAL target is unconstrained
     /// (SET universal TO typed is unconditionally legal). An unresolvable sender that names a CLASS of the
-    /// group is the SR13 factory-object form: the factory singleton reference (D11 makes it directly
-    /// emittable).</summary>
+    /// group is the SR13 factory-object form: the factory singleton reference, which is emitted directly.</summary>
     public BoundStatement OoBindSetObjectRef(
         IReadOnlyList<Core.DataReferenceContext> targetRefs,
         SetSender? sender, bool senderNull, bool senderSelf, bool senderSuper,
         string? senderText = null)
     {
-        // SET … TO object-reference (§2023:14.9.39 Format 5) is a COBOL-2002 introduction; the edition gate moved to the
+        // SET … TO object-reference (§2023:14.9.39 Format 5) is a COBOL-2002 introduction; the edition gate is in the
         // post-bind VersionConformancePass: it fires on the self-identifying BoundSetObjectRef
-        // node this convergence point (NULL/SELF/SUPER route + the data-sender re-route) produces.
+        // node this convergence point (NULL, SELF and data senders) produces.
         if (senderSuper)
         {
             using var atWord = ctx.Edition.At(sender?.Written);   // SR9 is about the SUPER word
@@ -67,12 +66,10 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             // text. EXCEPTION-OBJECT is class object (§2023:8.4.3.6.3 SR2), so it passes §2023:14.9.39.3 SR8's screen below and is
             // refused by the chokepoint's ResolveReceiving like every other receiving operand.
             // Three arms, and the order is the point: SR8 and "the name identifies nothing" are different
-            // rules and each is reported once, by itself. The former single `Resolve(t) is not { } tp || …`
-            // arm reported both for one operand: Resolve names the unidentified reference (COBOL1639) and
-            // SR8 was then stacked on top of it, so an undefined name drew a rule about a category nobody could
-            // read. Worse for an index-name: §2023:13.18.38.3 SR7 lists "the SET statement" among the five contexts
+            // rules and each is reported once, by itself, so an undefined name does not also draw a rule about a
+            // category. An index-name is asked first: §2023:13.18.38.3 SR7 lists "the SET statement" among the five contexts
             // where index-name-1 may be written, and an index-name is not a data reference, so the resolver
-            // cannot resolve one, `SET IX TO U` would produce a FALSE "'IX' is not defined" about a name the
+            // cannot resolve one, and `SET IX TO U` would otherwise draw a false "'IX' is not defined" about a name the
             // program's INDEXED BY phrase declares.
             // A counter register is a numeric data item with no place to probe (§2023:8.4.3.15.4 GR1): SR8 is the rule it breaks too.
             bool noPlace = t.Register() != SpecialRegister.None || host.Operand.IndexFieldOf(t) is not null;
@@ -100,19 +97,16 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             if (host.OoCurrentClass is not { } cur)
             {
                 using var atWord = ctx.Edition.At(sender?.Written);   // SR1 is about the SELF word
-                // inherited citation, re-derived. This cited §2023:14.9.39.3 SR12 c), which
-                // answers a different question: SR12 governs a receiver described with an object-class-name,
-                // and its c)3./c)4. are about factory-vs-instance placement of a method that exists. The
-                // rule that SELF needs a method at all is the identifier's own (§2023:8.4.3.8.3 SR1, "This
+                // The rule that SELF needs a method at all is the identifier's own (§2023:8.4.3.8.3 SR1, "This
                 // identifier format may be specified only in a method definition") and it is the rule this
-                // arm enforces, for every receiver description including the universal one SR12 never reaches.
+                // arm enforces, for every receiver description including the universal one that
+                // §2023:14.9.39.3 SR12, which governs receivers described with an object-class-name, never reaches.
                 return BoundRejected.Report(ctx.Edition,
                     DiagnosticArms.ObjectReferenceAssignmentNotConforming.SelfDefinedOnlyWithinMethodDefinition,
                     SetFormatSelection.Written(targetRefs));
             }
             // The receiver's §2023:13.18.60.2 description decides which rule governs a SELF sender, one arm per
-            // general-format alternative, and all four are present (the descriptor
-            // spells all of them, with the ONLY / FACTORY axes):
+            // general-format alternative (the descriptor spells all of them, with the ONLY / FACTORY axes):
             //   universal, SR8: unconstrained.
             //   interface-name, SR10 d)1./d)2.: the factory (in a factory method) or instance (in an instance
             //                    method) definition of the containing class shall implement int-1.
@@ -132,9 +126,8 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
         {
             // SR9 is the answer for a sender that is not a REFERENCE. Format 5 is selected
             // from the receiving list (§2023:14.9.39.2; SetFormatSelection), so `SET U TO 5` and `SET U TO N + 1`
-            // reach this bind with no sender identifier instead of silently declining a re-route and landing an
-            // object reference in the Format-1 arithmetic store, which is what made both compile clean and
-            // abort at run time. Identifier-4 "shall be an object reference"; a literal is not one.
+            // reach this bind with no sender identifier and are refused here, not stored by Format-1
+            // arithmetic. Identifier-4 "shall be an object reference"; a literal is not one.
             using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })
             {
@@ -179,9 +172,8 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                 else if (host.Operand.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is { } resolved) sp = resolved;
                 else return BoundRejected.Reported(ctx.Edition);   // the committed answer
                 // The receiver's description selects SR10 / SR12 / SR14 and the sender's answers it: one
-                // table, OoConformance.ObjectRefAssignmentMismatch. The former `ObjectClassName is not null`
-                // pre-guard is gone: the table returns null for a universal receiver itself (SR8), so the
-                // guard was a second, weaker copy of that rule.
+                // table, OoConformance.ObjectRefAssignmentMismatch, which returns null for a universal receiver
+                // itself (SR8).
                 string senderName = senderRef is null ? sender.Text : senderItem.CobolName ?? sender.Text;
                 // The receiver is named as written: an object property receiver (§2002:8.4.2.9.2 SR6,
                 // §2023:8.4.3.9.3 SR6) is screened through its compiler temporary, whose name no source spells.
@@ -196,8 +188,8 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                      && (host.OoClasses?.Names.Lookup(senderRef, sword, OoNameWant.Class) ?? default) is var named
                      && (named.Class is not null || named.IsFormal))
             {
-                // SR11 + SR13: the sender names a CLASS → the FACTORY OBJECT of that class (D11's singleton
-                // makes it a direct reference). Both rules fall out of the one table once the sender is
+                // SR11 + SR13: the sender names a class → the factory object of that class (a singleton, so a
+                // direct reference). Both rules fall out of the one table once the sender is
                 // written as the description that factory object actually has: the factory object of exactly
                 // object-class-name-1, i.e. FACTORY OF <sname> ONLY:
                 //   • SR13's "the data item shall be described with the FACTORY phrase" is the table's SR12 a)3.
@@ -211,10 +203,10 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                 // reference to the factory object of the class identified by object-class-name-1 is placed
                 // into each data item referenced by identifier-3 in the order specified") NOT SR13, whose
                 // own precondition ("the data item referenced by identifier-3 is described with an
-                // object-class-name") is FALSE for an interface-name or ACTIVE-CLASS receiver.  Which syntax
-                // rule governs is therefore READ off the receiver, never hard-coded.
+                // object-class-name") is false for an interface-name or ACTIVE-CLASS receiver. Which syntax
+                // rule governs is therefore read off the receiver, never hard-coded.
                 // A parameter-name declared CLASS as object-class-name-1 (§2023:11.3.4 GR6): the factory object
-                // of each expansion's actual, described the same way, the FACTORY and only axes are asked here, which
+                // of each expansion's actual, described the same way, the FACTORY and ONLY axes are asked here, which
                 // class it is in the expansion.
                 var scls = named.Class;
                 var senderDesc = scls is not null ? scls.Described(factory: true, only: true)
@@ -232,7 +224,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                 }
                 if (scls is null)
                 {
-                    // The receivers as written: the construct text reaches a message, and `SET … TO` named a
+                    // The receivers as written: the construct text reaches a message, and `SET … TO` would name a
                     // statement nobody wrote.
                     string construct = $"SET {SetFormatSelection.Written(targetRefs)} TO {sname}";
                     ctx.Edition.NoteExpansionDeferred(construct);
@@ -247,8 +239,8 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                 if (senderRef is not null && sniff is null && senderRef.dataReferenceSuffix().Length > 0
                     && host.Operand.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is null)
                     return BoundRejected.Reported(ctx.Edition);
-                // Name the receivers: the renderer transliterates U+2026, so this read
-                // `SET . TO 'WX'` (a statement nobody wrote) and the receivers are in hand.
+                // Name the receivers: the renderer transliterates U+2026, so an elided form would read
+                // `SET . TO 'WX'`, a statement nobody wrote.
                 return BoundRejected.Report(ctx.Edition,
                     DiagnosticArms.ObjectReferenceAssignmentNotConforming.SendingOperandObjectReferenceDataItem,
                     SetFormatSelection.Written(targetRefs), sender.Text);

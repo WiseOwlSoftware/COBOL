@@ -20,7 +20,7 @@ internal delegate EmitExpr TextBody(TextFunctionRenderer renderer, BoundIntrinsi
 
 /// <summary>How a function is lowered, one row per function in the recipe table (<see cref="FunctionRecipes"/>). Each runtime body is named
 /// through its <c>nameof</c>-anchored constant (<see cref="IntrinsicBody"/>, <see cref="DateBody"/>), so a renamed or deleted body fails the build
-/// and the reachability census sees each one a program can reach. The table is the lowering's: the catalog row names no runtime member.
+/// and the member-reference census sees each one a program reaches. The table is the lowering's: the catalog row names no runtime member.
 /// Closed: <see cref="IntrinsicRenderer"/> switches on it.</summary>
 internal closed record FunctionRecipe
 {
@@ -149,7 +149,7 @@ internal enum SdidiIntake
 /// (<see cref="Binary64Intake.WideLead"/>).</summary>
 internal sealed record Binary64Body(RuntimeBody Body, Binary64Intake Intake = Binary64Intake.Doubles, RuntimeBody? WideBody = null);
 
-/// <summary>How A BINARY64 body's arguments enter it.</summary>
+/// <summary>How a binary64 body's arguments enter it.</summary>
 /// <remarks>
 /// <para>The §2023:15.4.1 licence makes the returned value an implementor-defined approximation; it does not make
 /// the argument one. A body whose result for the narrowed substitute is not an approximation of
@@ -157,20 +157,20 @@ internal sealed record Binary64Body(RuntimeBody Body, Binary64Intake Intake = Bi
 /// <list type="bullet">
 ///   <item><see cref="SdidiLead"/>, the substitute is wrong only past binary64's RANGE, which only an
 ///         SDIDI reaches (10^±6144, §2023:8.8.1.5.2: a floating-point literal of a far exponent, a product past the Int128 window);
-///         a scaled operand is inside it, where the body's bounded condition number keeps binary64's RELATIVE
+///         a scaled operand is inside it, where the body's bounded condition number keeps binary64's relative
 ///         error the ordinary approximation. <c>Sqrt</c> (the native arm; the standard modes are
-///         <c>SqrtDec</c>'s) (§2023:15.84.4 RV4: the root of 10^−400 is the representable 10^−200.</item>
-///   <item><see cref="WideLead"/>) the body is ILL-CONDITIONED somewhere in its domain (its
-///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the RELATIVE error of a
+///         <c>SqrtDec</c>'s) (§2023:15.84.4 RV4): the root of 10^−400 is the representable 10^−200.</item>
+///   <item><see cref="WideLead"/>, the body is ill-conditioned somewhere in its domain (its
+///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the relative error of a
 ///         scaled operand's binary64 is amplified into the result, and every exact operand, scaled or SDIDI, is
 ///         taken exactly. <c>Sin</c> / <c>Cos</c> / <c>Tan</c> (§2023:15.82.4 RV1 / §2023:15.20.4 RV1 /
 ///         §2023:15.89.4 RV1) at every multiple of π/2 and at magnitude, reduced to a quadrant and residue on the
-///         exact carrier: SIN(3.14159265358979323) answered 1.22·10^−16 where the value is 8.46·10^−18,
-///         sin(1.0E40) answered +0.6468 where sin(10^40) is −0.5696, and sin(10^400) computed sin(+∞) = NaN;
-///         <c>Log</c> / <c>Log10</c> (§2023:15.55.4 RV1 / §2023:15.56.4 RV1) at 1 (LOG(1 + 10^−26) answered 0) and past the
+///         exact carrier: from the binary64 alone, SIN(3.14159265358979323) would be 1.22·10^−16 where the value is 8.46·10^−18,
+///         sin(1.0E40) +0.6468 where sin(10^40) is −0.5696, and sin(10^400) sin(+∞) = NaN;
+///         <c>Log</c> / <c>Log10</c> (§2023:15.55.4 RV1 / §2023:15.56.4 RV1) at 1 (LOG(1 + 10^−26) would be 0) and past the
 ///         range (log10(10^−400) is −400, not log10(+0.0) = −∞); <c>Acos</c> / <c>Asin</c> (§2023:15.8.4 RV1 /
-///         §2023:15.10.4 RV1) at ±1 (ACOS(1 − 10^−26) answered 0, not 1.414·10^−13); <c>Exp</c> / <c>Exp10</c>
-///         (§2023:15.34.1 / §2023:15.35.1 — condition number |x|: 150 ulps at EXP(700.12…)).</item>
+///         §2023:15.10.4 RV1) at ±1 (ACOS(1 − 10^−26) would be 0, not 1.414·10^−13); <c>Exp</c> / <c>Exp10</c>
+///         (§2023:15.34.1 / §2023:15.35.1, condition number |x|: 150 ulps at EXP(700.12…)).</item>
 /// </list>
 /// <para>The others take the binary64, each because its condition number is bounded by a constant on the whole domain, so the
 /// substitute's result is the approximation: ATAN (≤ 1), and SQRT for a scaled operand (½). A float operand is
@@ -180,15 +180,15 @@ internal sealed record Binary64Body(RuntimeBody Body, Binary64Intake Intake = Bi
 /// carrier instead of its binary64, so the rule is decided in one place on either lane.</para>
 /// <para>The equivalent expression of each <see cref="ExactList"/> body subtracts its arguments from one another, so narrowing each exact argument first is
 /// not an approximation of the returned value, its low digits cancel away: <c>Variance</c> (§2023:15.98.4 RV1, the
-/// deviations from FUNCTION MEAN: VARIANCE(100000000000000001 100000000000000002) answered 0, not 0.25),
+/// deviations from FUNCTION MEAN: VARIANCE(100000000000000001 100000000000000002) would be 0, not 0.25),
 /// <c>StandardDeviation</c> (§2023:15.86.4 RV1, SQRT of that: 0, not 0.5), <c>PresentValue</c> (§2023:15.74.4 RV1, a Σ of
-/// signed amounts: PRESENT-VALUE(0 100000000000000001 −100000000000000000) answered 0, not 1). Nor is a 34-digit
-/// evaluation of it: a mean off by δ adds exactly δ² to the variance, so the SDIDI body's mean made
-/// VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9, and 34-digit term quotients made
+/// signed amounts: PRESENT-VALUE(0 100000000000000001 −100000000000000000) would be 0, not 1). Nor is a 34-digit
+/// evaluation of it: a mean off by δ adds exactly δ² to the variance, so an SDIDI-evaluated mean would make
+/// VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9, and 34-digit term quotients would make
 /// PRESENT-VALUE (0, P, 1 − P) of a 36-digit P 0 for 1. Under native arithmetic the value is the expression's exact
-/// value rounded once (docs/conformance DOC-A.1-123, GnuCOBOL's by CLAUDE.md rule 1), on every lane: here for a fixed-point
+/// value rounded once (docs/conformance DOC-A.1-123, following GnuCOBOL), on every lane: here for a fixed-point
 /// list, through <see cref="DecimalFunctionRenderer.RenderDec"/>'s native arms for an SDIDI or wide argument.</para>
-/// <para>A list with a floating argument keeps the binary64 body, its EAE is evaluated in binary64, the
+/// <para>A list with a floating argument keeps the binary64 body, its equivalent expression is evaluated in binary64, the
 /// determination docs/conformance DOC-A.1-92b states for the exact family's floating arm. An SDIDI argument is
 /// claimed by the native SDIDI body (<see cref="FunctionCarrierLaw"/>) before the float family is reached.</para>
 /// </remarks>

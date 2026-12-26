@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public sealed class CellPointer(StorageCell cell, long offset, int generation) : ManagedPointer
 {
-    /// <summary>A pointer into the cell's CURRENT life.</summary>
+    /// <summary>A pointer into the cell's current life.</summary>
     [GeneratedCodeCallable]
     public CellPointer(StorageCell cell, long offset) : this(cell, offset, cell.Generation) { }
 

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// One method body of the emit tree, printed as IL (the plan's sections 2.1 to 2.3). The tree states structured control,
+/// One method body of the emit tree, printed as IL. The tree states structured control,
 /// typed values, places and exact members; this class and the expressions' emitter it calls (<see cref="IlExprEmitter"/>) lower them privately to the seam's instructions
 /// (<see cref="IlBodyBuilder"/>, which chooses every short form, sizes the branches and types the stack). It makes no code-generation decision of its own: every one is the tree's, so the IL and the C# printers cannot disagree about
 /// one. The rules it carries are the CLI's and C#'s for the same tree:
@@ -370,7 +370,8 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         return false;
     }
 
-    /// <summary>A jump on an <c>int</c>: the CLI's <c>switch</c> over the dense run of the values from the least (ECMA-335 III.3.66), every gap and value beyond it the default.</summary>
+    /// <summary>A jump on an <c>int</c>: the CLI's <c>switch</c> over the dense run of the values from the least (ECMA-335 III.3.66), every gap and value beyond it the default;
+    /// values too sparse for that (a run longer than three times their number, and than 8) are compared one by one instead.</summary>
     public bool Visit(Switch n)
     {
         var sections = n.Sections.Select(_ => _il.DefineLabel()).ToImmutableArray();
@@ -682,7 +683,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
     };
 
     /// <summary>A closure environment (<see cref="DisplayClassDecl"/>), as C# lowers one: its class is made where the statement stands (<see cref="IlLambdaHost.DefineEnvironment"/>),
-    /// its instance held in a local, and filled with the environment it was made in, <c>this</c> when its lambdas capture it, and each captured parameter's value (rule B21), before
+    /// its instance held in a local, and filled with the environment it was made in, <c>this</c> when its lambdas capture it, and each captured parameter's value, before
     /// its scope runs. A captured variable is a field of the instance (<see cref="CapturedPlace"/>).</summary>
     public bool Visit(DisplayClassDecl n)
     {

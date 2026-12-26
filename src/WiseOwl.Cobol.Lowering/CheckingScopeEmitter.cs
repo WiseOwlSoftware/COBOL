@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Lowering;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
-/// The ambient checking flags have one save and restore discipline. Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time bits of
+/// The ambient checking flags have one save and restore discipline. Enablement belongs to the source text of the executing statement (§2023:7.3.25.4 GR6), and the run-time bits of
 /// <c>CheckingFlags</c> are how a raise site deep in the runtime learns it. So every change to them is a scope with a saved value, never a set/reset pair: a statement guard saves, sets its own
-/// flags, and restores (<see cref="GateScope"/>); and wherever control reaches OTHER source statements while a guard's flags stand, those statements start from all-off
+/// flags, and restores (<see cref="GateScope"/>); and wherever control reaches other source statements while a guard's flags stand, those statements start from all-off
 /// (<see cref="CheckingBaseline"/>): a nested statement list, a procedure range run by a PERFORM / SORT / MERGE (<c>StatementEmitter.EmitProcedureRange</c>), a USE procedure or F3 handler
 /// (<c>__RunUse</c>), a method body (<see cref="MethodEmitter"/>), and a CALL / function activation (the runtime's <c>ProgramTable.CallProgram</c>). The emitter tracks statically whether any
 /// guard's flags are standing (<see cref="EcState.FlagsStanding"/>), so a statement list that no flag guard encloses (every paragraph, every EC-free program) emits nothing at all.
@@ -73,7 +73,7 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
     internal static EmitExpr RaiseIfEnabled(EmitBuilder b, CheckedCondition condition, EmitExpr detail) =>
         b.Call(RuntimeRefs.ExceptionState.RaiseIfEnabled, null, Condition(b, condition), detail);
 
-    /// <summary>A checking scope at the baseline (every flag off) around <paramref name="body"/>, code that runs OTHER source statements, but only when a statement guard's flags are
+    /// <summary>A checking scope at the baseline (every flag off) around <paramref name="body"/>, code that runs other source statements, but only when a statement guard's flags are
     /// statically standing here; otherwise the run-time state already is the baseline and the body's statements come back as they are. §2023:7.3.25.4 GR5/GR6 make each statement's
     /// enablement its own; §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL around imp-2..imp-5 is one instance of this scope, not a separate mechanism.</summary>
     internal ImmutableArray<EmitStmt> CheckingBaseline(Func<ImmutableArray<EmitStmt>> body)
@@ -110,9 +110,9 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
     /// <summary>The close of a checking baseline <see cref="PushedBaseline"/> opened: <c>ExceptionState.RestoreChecking(saved)</c>.</summary>
     internal static EmitStmt RestoredChecking(EmitBuilder b, Local saved) => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(saved))));
 
-    /// <summary>The EC region of a NESTED SOURCE statement list (an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
+    /// <summary>The EC region of a nested source statement list (an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
     /// imperative-statement-1 or the FINALLY phrase of an exception-checking PERFORM) around <paramref name="body"/>, which lowers the list. <see cref="EcState.Info"/> is the region of the
-    /// one statement being emitted (§2023:7.3.25.4 GR6 keys enablement on the statement's own source LINE), and every member of such a list is a statement of its own that went through
+    /// one statement being emitted (§2023:7.3.25.4 GR6 keys enablement on the statement's own source line), and every member of such a list is a statement of its own that went through
     /// <c>StatementBinder.BindStatement</c> and therefore carries its own <see cref="BoundEcChecked"/>, or carries none, because nothing is enabled at its line. Leaving the enclosing
     /// statement's region ambient would make "none" read as the enclosing region, so the region is cleared while the body lowers and put back after it.
     /// <para>§2023:14.9.28.4 GR14 puts imperative-statement-5 inside the implicit <c>PUSH ALL</c> + <c>TURN OFF ALL</c> window: the binder's GR14 floor binds the FINALLY body with EC-ALL off, and an

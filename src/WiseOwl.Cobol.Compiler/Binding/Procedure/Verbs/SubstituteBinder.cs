@@ -15,7 +15,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
     /// <summary>SUBSTITUTE (§2023:15.87), <c>argument-1 { [ANYCASE] [FIRST|LAST] argument-2 argument-3 } …</c>
     /// (§2023:15.87.2). argument-1 is the source; each following group is a replacement pair (argument-2 matched,
     /// argument-3 substituted) preceded by its own optional phrase keywords: ANYCASE (case fold, rule 5),
-    /// FIRST (first occurrence only, rule 3.a) or LAST (last only, rule 3.b), default replaces ALL occurrences.
+    /// FIRST (first occurrence only, rule 3.a) or LAST (last only, rule 3.b); the default replaces all occurrences.
     /// The keyword words arrive as bare-word arguments (<see cref="IntrinsicArgumentBinder.KeywordWordOf"/>); each pair's mode (bits
     /// 0=FIRST/1=LAST/2=ANYCASE) rides on <see cref="BoundIntrinsicCall.SubstituteModes"/>, and
     /// <see cref="BoundIntrinsicCall.Args"/> carries [source, from₁, to₁, from₂, to₂, …]. A table(ALL) argument, in any
@@ -24,7 +24,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
     {
         var operands = new List<BoundOperand>();   // [source, from₁, to₁, from₂, to₂, …], or [part₀, part₁, …] when flat
         var modes = new List<int>();               // one mode per completed pair
-        int pending = 0;                           // phrase flags accumulating for the NEXT pair
+        int pending = 0;                           // phrase flags accumulating for the next pair
         // The place in the format of the next argument, a table(ALL) of a fixed number of elements counted as the arguments it writes
         // out: 0 is argument-1, an odd number an argument-2, an even one an argument-3. Null once a run-time number of elements stands before it.
         long? next = 0;
@@ -33,7 +33,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
         // argument, never which argument the table stands at; docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md): its elements are
         // argument-1 and the pairs at run time, a from/to interleave over a runtime count, so the call
         // switches to the flat form: every operand is a part (a written operand, or an enumeration),
-        // and the flag list carries the keywords preceding each part, which attach to the pair the part's FIRST
+        // and the flag list carries the keywords preceding each part, which attach to the pair the part's first
         // element starts (§2023:15.3: "as if each table element … were specified", in order, the keywords precede
         // argument-2 of the pair an element opens). TextFunctions.SubstituteFlat takes the first element as argument-1,
         // pairs the rest, and takes each pair's mode from its argument-2 element. The §2023:15.87.2 shapes (an argument-2 without its
@@ -58,8 +58,8 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
                 return MalformedOrder(place == 0 ? $"{word} precedes argument-1" : $"{word} sits between argument-2 and argument-3");
             switch (word)
             {
-                // Positional per pair (AR-15.3-7): §2023:15.87.2 prints `[ANYCASE] [FIRST|LAST]`
-                // BEFORE each argument-2/argument-3 pair, in that written order; a keyword between argument-2 and
+                // Positional per pair: §2023:15.87.2 prints `[ANYCASE] [FIRST|LAST]`
+                // before each argument-2/argument-3 pair, in that written order; a keyword between argument-2 and
                 // argument-3 (the place asked above), a repeated one, or one in another order is refused.
                 case "ANYCASE":
                     if ((pending & 4) != 0) return MalformedOrder("ANYCASE is repeated");
@@ -94,13 +94,13 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
     }
 
     /// <summary>§2023:15.87.3 AR3 ("Neither argument-1 nor argument-2 shall be of zero length") for every pair's
-    /// ARGUMENT-2. Argument-1's half is the schema's <c>MinWidth(1)</c> predicate; the pairs' first members are
+    /// argument-2. Argument-1's half is the schema's <c>MinWidth(1)</c> predicate; the pairs' first members are
     /// the odd argument positions (argument-1 is position 0), which one variadic tail kind cannot single out, so they are
     /// walked here. Static widths only: a genuinely run-time width is the documented fail-open, and the runtime
     /// twin (<c>TextFunctions.Substitute</c>, §2023:15.87.4 RV1) answers it.</summary>
-    /// <remarks>one walk, both exits. It runs BEFORE <c>BindSubstitute</c>'s <c>if (flat)</c>
-    /// early return; placed below it, the moment any operand was a table(ALL) enumeration the whole rule would go unenforced and
-    /// <c>FUNCTION SUBSTITUTE(X3 "" "Q" T(ALL))</c> would bind clean on a statically known zero-length argument-2. The pair role of an operand is decidable exactly as far as the
+    /// <remarks>One walk serves both exits: <c>BindSubstitute</c> runs it from the flat (table(ALL)) return as well as the
+    /// ordinary one, so <c>FUNCTION SUBSTITUTE(X3 "" "Q" T(ALL))</c> is still refused on its statically known zero-length
+    /// argument-2. The pair role of an operand is decidable exactly as far as the
     /// element counts are static, so the walk advances a slot counter by each operand's static element count and
     /// stops at the first operand whose count is a run-time fact (an OCCURS DEPENDING or DYNAMIC ALL level);
     /// everything before it keeps its compile-time answer, which is strictly more than "all or nothing".</remarks>

@@ -17,7 +17,7 @@ internal static class CheckingFold
     public static UnitChecking Unit(GroupChecking checking, OnOffDirectiveState propagate, Core.ProgramUnitContext unit)
     {
         var turn = checking.Directives;
-        // §2023:14.8.4.1: the ACTIVATED-element mask is the TurnState folded at the unit's first post-Identification division
+        // §2023:14.8.4.1: the activated-element mask is the TurnState folded at the unit's first post-Identification division
         // header line ("which for activated runtime elements shall be before the Environment division").
         int divLine = unit.environmentDivision()?.Start.Line
             ?? unit.dataDivision()?.Start.Line
@@ -37,7 +37,7 @@ internal static class CheckingFold
     }
 
     /// <summary>The checking slice of a class definition's OBJECT or FACTORY half: what the group can enable, and no more. The
-    /// activated-element mask, the argument-mismatch gate and automatic propagation are each a METHOD's
+    /// activated-element mask, the argument-mismatch gate and automatic propagation are each a method's
     /// (<see cref="Method"/>), since the half activates nothing of its own.</summary>
     public static UnitChecking ClassHalf(GroupChecking checking) => UnitChecking.None with { Reach = checking.Reach };
 

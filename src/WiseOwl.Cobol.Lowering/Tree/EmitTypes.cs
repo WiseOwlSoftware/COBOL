@@ -245,7 +245,7 @@ public sealed record FieldRef(EmitType DeclaringType, string Name, EmitType Type
 /// <c>modreq(IsExternalInit)</c>, which <paramref name="InitOnly"/> states.</summary>
 public sealed record PropertyRef(EmitType DeclaringType, string Name, EmitType Type, MethodRef? Getter, MethodRef? Setter, bool InitOnly) : EmitValue;
 
-/// <summary>A local variable of a method body: a unique <paramref name="Id"/> within the unit (allocated by <see cref="EmitBuilder"/>) and a name from <c>CsNames</c>.</summary>
+/// <summary>A local variable of a method body: a unique <paramref name="Id"/> within the unit (allocated by <see cref="EmitBuilder"/>) and the name the C# printer writes it by.</summary>
 public sealed record Local(int Id, string Name, EmitType Type) : EmitValue;
 
 /// <summary>A local function of a method body, by unique <paramref name="Id"/> within the unit: what a <see cref="LocalFunctionDecl"/> declares and a
@@ -333,7 +333,7 @@ public static class EmitTypeText
     /// <summary>Whether the type is a primitive of <paramref name="kind"/>.</summary>
     public static bool Is(EmitType type, Primitive kind) => (type is NullableType n ? n.Inner : type) is PrimitiveType p && p.Kind == kind;
 
-    /// <summary>Whether a value of the type is a reference the tree may assign to <c>object</c> with no conversion: a string, an array, a type this module or the
-    /// runtime declares as a class is unknown here, so only the two sure cases (<c>string</c> and an array) are named.</summary>
+    /// <summary>Whether the type is surely a reference type, whose value the tree may assign to <c>object</c> with no conversion. Only <c>string</c> and arrays answer
+    /// true: whether a type this module or the runtime declares is a class is not known here.</summary>
     public static bool IsKnownReference(EmitType type) => type is ArrayType || Is(type, Primitive.String);
 }

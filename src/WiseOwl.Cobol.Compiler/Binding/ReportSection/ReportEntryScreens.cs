@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The RULES over the written REPORT GROUP entries: each is asked once per written entry over
+/// The rules over the written report group entries: each is asked once per written entry over
 /// one run between constant entries (<see cref="ReportEntryRuns"/>, the one cut), so the replay of a repeating entry (§2023:13.18.38.4 GR10) never
 /// multiplies them; and the two per-item screens the entry walk asks, <see cref="ScreenReportUsage"/> (§2023:13.18.60.3 SR7) and
 /// <see cref="ScreenReportEntryPicture"/>. The report section's binder holds it as <c>Screens</c>.
@@ -26,12 +26,12 @@ using WiseOwl.Cobol.Runtime;
 internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
     /// <summary>The REPORT section's entries for one RD, cut into runs at its constant entries: the one place the
-    /// cut is made, for the flat screens and for <see cref="BindReportSectionEntries"/> alike. ISO §2023:13.8.2 prints the
+    /// cut is made, for the flat screens and for <c>ReportEntryBinder.BindReportSectionEntries</c> alike. ISO §2023:13.8.2 prints the
     /// entries after a report description entry as <c>{ constant-entry | report-group-description-entry } …</c>, and a
     /// constant is a level-01 entry (§2023:13.10.2), so it ends the report group before it. Each run is the index range
     /// [Start, End) of <see cref="LevelNumberCst.ReportGroupEntries"/> and the constant entry that ends it (null for the last run).
-    /// Before the cut the screens read across a constant: `03 LINE PLUS 1. 01 K CONSTANT AS 3. 05 LINE PLUS 1.` drew a
-    /// spurious §2023:13.18.35.3 SR4 diagnostic, as if the second LINE entry were subordinate to the first.</summary>
+    /// Without the cut the screens would read across a constant: in `03 LINE PLUS 1. 01 K CONSTANT AS 3. 05 LINE PLUS 1.`
+    /// the second LINE entry would look subordinate to the first and draw a spurious §2023:13.18.35.3 SR4 diagnostic.</summary>
     internal static List<(int Start, int End, Core.ConstantEntryContext? Constant)> ReportEntryRuns(
         Core.ReportDescriptionEntryContext rd)
     {
@@ -78,7 +78,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
         }
     }
 
-    /// <summary>The VARYING clause's syntax RULES, asked once per written entry over the flat entry array: the <see cref="ScreenReportLineNesting"/> shape, so a §2023:13.18.38 subtree replay cannot multiply them.
+    /// <summary>The VARYING clause's syntax rules, asked once per written entry over the flat entry array: the <see cref="ScreenReportLineNesting"/> shape, so a §2023:13.18.38 subtree replay cannot multiply them.
     /// <list type="bullet">
     /// <item>§2023:13.18.64.3 SR1, "The entry containing the VARYING clause shall also contain an OCCURS clause or, if the
     /// VARYING clause appears in a report group description entry, a multiple LINE or multiple COLUMN clause."</item>
@@ -143,7 +143,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
         Edition.Error(DiagnosticArms.ReportDescriptionWithoutGroup.RdFollowedNoReportGroupDescription, model.DisplayName);
     }
 
-    /// <summary>The LINE clause's operand RULES (ISO §2023:13.18.35.3 SR3, SR5, SR7, SR8),
+    /// <summary>The LINE clause's operand rules (ISO §2023:13.18.35.3 SR3, SR5, SR7, SR8),
     /// screened once per written clause over the flat entry array: the <see cref="ScreenReportLineNesting"/>
     /// shape, so a §2023:13.18.38 Format 3 subtree replay cannot report one clause once per repetition. They read the
     /// RD's page model (bound before the groups, <c>BindReportDescriptionClauses</c>) and the group's TYPE, which
@@ -158,7 +158,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// length (§2023:13.18.39.4 GR2a) has no next page to begin (docs/conformance, the LINE NEXT PAGE block).</item>
     /// <item>SR7, "Within a given report group description, a NEXT PAGE phrase, if present, shall be specified
     /// only in the first LINE clause." (A multiple LINE clause's later operands are SR10a's, in
-    /// <see cref="MultipleLineOperands"/>, and are not reported twice.)</item>
+    /// <c>ReportEntryBinder.MultipleLineOperands</c>, and are not reported twice.)</item>
     /// <item>SR8, "The NEXT PAGE phrase may appear only in the description of a body group or a report
     /// footing."</item>
     /// </list></summary>
@@ -232,9 +232,9 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
         }
     }
 
-    /// <summary>The multiple COLUMN clause's RULES (ISO §2023:13.18.14.3 SR10), screened once per written
+    /// <summary>The multiple COLUMN clause's rules (ISO §2023:13.18.14.3 SR10), screened once per written
     /// clause over the flat entry array: the <see cref="ScreenReportLineClauses"/> shape, and the COLUMN arm of the
-    /// two-arm rule whose LINE arm (§2023:13.18.35.3 SR10 c)/d)) <see cref="MultipleLineOperands"/> already screens. "If more
+    /// two-arm rule whose LINE arm (§2023:13.18.35.3 SR10 c)/d)) <c>ReportEntryBinder.MultipleLineOperands</c> already screens. "If more
     /// than one integer-1 or integer-2 operand is specified the clause is referred to as a multiple COLUMN clause and
     /// the following additional rules apply: a) No OCCURS clause shall be specified in the same entry. b) All the
     /// occurrences of integer-1 shall be in increasing order of magnitude." Neither has a PRESENT WHEN excuse.</summary>
@@ -283,25 +283,21 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
         }
     }
 
-    /// <summary>The §2023:13.15.3 CLAUSE-PRESENCE RULES, screened once per written entry over the flat entry array,
+    /// <summary>The §2023:13.15.3 clause-presence rules, screened once per written entry over the flat entry array,
     /// the <see cref="ScreenReportLineNesting"/> shape, and for the same reason: they are
     /// properties of the entry as written, and the §2023:13.18.38 Format 3 subtree replay binds occurrences of it, so a
     /// screen inside <c>BindReportEntry</c> would report once per repetition.
     /// <list type="bullet">
     /// <item>SR10: "Every elementary entry with a COLUMN clause shall also contain either a SOURCE, VALUE or SUM
-    /// clause." It had no site, and the binder FABRICATED the missing operand: a figurative SPACE sender stood in
-    /// for the clause the programmer never wrote, so <c>03 COLUMN 1 PIC 999.</c> printed <c>000</c> (and at one
-    /// point aborted the run unit), while the PICTURE-less <c>03 COLUMN 1.</c> was refused only by accident, under
-    /// the SR12 PICTURE rule. The fabrication is deleted; this screen is what makes that sound.</item>
+    /// clause." The entry binder invents no operand for an entry that has none (a figurative SPACE sender would make
+    /// <c>03 COLUMN 1 PIC 999.</c> print <c>000</c>), so this screen is what reports such an entry.</item>
     /// <item>SR11, "The PICTURE, COLUMN, SOURCE, VALUE, SUM, and GROUP INDICATE clauses may be written only in
-    /// an elementary entry." A group entry's PICTURE and VALUE were silently discarded.</item>
-    /// <item>SR13, "A COLUMN clause shall be specified in each elementary entry that has a VALUE clause." A
-    /// column-less VALUE entry printed nothing, in silence.</item>
+    /// an elementary entry."</item>
+    /// <item>SR13, "A COLUMN clause shall be specified in each elementary entry that has a VALUE clause."</item>
     /// <item>SR15, "If BLANK WHEN ZERO or JUSTIFIED is specified, a COLUMN clause shall also be specified."</item>
     /// <item>§2023:13.18.28.3 SR1, "The GROUP INDICATE clause may be specified only within a detail report group
     /// description, in an elementary entry that also contains a COLUMN clause and a SOURCE or VALUE clause." Its
-    /// elementary half is SR11 above; the detail-group, COLUMN and SOURCE-or-VALUE halves had no site, so the
-    /// clause in a control heading, or on an entry that prints nothing, compiled in silence.
+    /// elementary half is SR11 above; the detail-group, COLUMN and SOURCE-or-VALUE halves are asked here.
     /// The group's TYPE is read from its level-01 entry, which precedes every subordinate entry.</item>
     /// <item>SR5, "The TYPE clause may be specified only in a level 1 entry and shall be specified in every level 1
     /// entry."</item>
@@ -404,7 +400,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
             {
                 // SOURCE, SUM and VALUE are the one brace of the entry format, at every edition (§2023:13.15.2; §1985:XIII.3.9.2),
                 // and "The VALUE clause must not conflict with other clauses in the data description of the item"
-                // (§1985:XIII.3.22.4 GR1): the entry takes one operand list, and a second clause was dropped in silence.
+                // (§1985:XIII.3.22.4 GR1): the entry takes one operand list, so a second clause is refused.
                 if (ReportEntryClauseTable.AlternativesWritten(written) is var several and not ReportEntryClause.None)
                     Edition.Error(DiagnosticArms.ReportEntryClausePresence.WritesSourceSumValueClausesAlternatives, where,
                         ReportEntryClauseTable.Words(several));
@@ -557,11 +553,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// two points a usage becomes known and nowhere else: of the USAGE clause as it is captured (which is the
     /// rule's own subject, and the only place a GROUP entry's clause is visible), and of the usage a printable
     /// item settles on, which may have been implied by its picture character-string (§2023:13.18.60.4 GR7/GR8) and so
-    /// never passed a clause. One rule, one message, two positions, never two spellings of the rule.
-    /// <para>The gate this replaced tested <c>Usage is not Display</c>, one alternative narrower than the rule,
-    /// and refused every legal NATIONAL report item at every edition under a §2023:13.15 citation that says nothing
-    /// of the kind; the nearest real text, §2023:13.18.14.4 GR3, is about the column/character correspondence.</para>
-    /// </summary>
+    /// never passed a clause. One rule, one message, two positions, never two spellings of the rule.</summary>
     internal void ScreenReportUsage(Usage usage, string reportName, string? entryName, string? written)
     {
         if (usage is Usage.Display or Usage.National) return;
@@ -574,7 +566,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// PICTURE), report a fault once, at the written entry.</summary>
     private readonly HashSet<Core.ReportGroupEntryContext> _reportPicturesScreened = [];
 
-    /// <summary>The RULES that need a REPORT entry's analysed PICTURE, asked once per written entry from every site
+    /// <summary>The rules that need a report entry's analysed PICTURE, asked once per written entry from every site
     /// that analyses one (the printable item, the SUM counter, the unprintable SOURCE entry):
     /// <list type="bullet">
     /// <item>ISO §2023:13.18.40.3 SR14: §2023:13.15.4 GR2 makes the PICTURE of a report group description entry

@@ -5,21 +5,21 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>
-/// A catalogued function's §15.x.3 argument schema: what each POSITION requires, what a variadic tail requires,
+/// A catalogued function's §15.x.3 argument schema: what each position requires, what a variadic tail requires,
 /// and the cross-argument rule the clause carries.
 /// </summary>
 /// <remarks>
-/// One kind per function cannot screen six functions.
+/// One kind per function cannot screen every function.
 /// FIND-STRING and the four formatted-* functions take mixed argument classes (an
-/// alphanumeric/national format string PLUS integer operands) so a single-kind row would have screened every
-/// position by the first one's class and rejected legal source.
+/// alphanumeric/national format string plus integer operands) so a single-kind row would screen every
+/// position by the first one's class and reject legal source.
 /// <para>The uniform case is a one-liner (<see cref="Uniform"/>): a schema whose <see cref="Positions"/> is empty and whose
 /// <see cref="Tail"/> carries the one kind.</para>
 /// </remarks>
 public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule Cross, string CrossClause)
 {
     /// <summary>The rule governing operand <paramref name="operand"/> (0-based, counting the operands the function's binder
-    /// hands the screen, a NAME position (<see cref="IsName"/>: STANDARD-COMPARE's ordering-name, a
+    /// hands the screen, a name position (<see cref="IsName"/>: STANDARD-COMPARE's ordering-name, a
     /// LOCALE function's locale-name) is consumed by that binder and is no operand), or null when the schema says nothing
     /// about it, a position past the declared ones with no variadic tail is unscreened, never screened by the previous
     /// position's class.</summary>
@@ -57,7 +57,7 @@ public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule 
         return Positions.Length + operand + 1;
     }
 
-    /// <summary>The argument list a table(all) writes, for every POSITION rule. "The effect is as if each table element associated
+    /// <summary>The argument list a table(all) writes, for every position rule. "The effect is as if each table element associated
     /// with that subscript position were specified" (§2023:15.3), so an operand over a fixed number of elements stands at that many
     /// positions and moves each later operand along: the third element of <c>TRIM (V (ALL))</c> is an argument-2, as V (3) written out
     /// is. Each position is an operand index of <see cref="At"/>. The elements past the declared positions are under one rule, the
@@ -113,10 +113,9 @@ public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule 
         ArgClass first = At(0)!.Value.Class;
         for (int i = 0; i < declared; i++)
             if (At(i)!.Value.Class == first) yield return i;
-        // The variadic tail is governed too: §2023:15.87.3 AR2's class agreement covers EVERY
-        // (argument-2, argument-3) pair (§2023:15.87.2 repeats the pair) but this enumerator stopped at the three
-        // declared positions, so from the second pair onward a national/alphanumeric mismatch bound clean.
-        // Any MatchArgument1 schema whose tail kind matches position 0's is extended the same way.
+        // The variadic tail is governed too: §2023:15.87.3 AR2's class agreement covers every
+        // (argument-2, argument-3) pair (§2023:15.87.2 repeats the pair), so the positions past the declared ones
+        // are included. Any MatchArgument1 schema whose tail kind matches position 0's is extended the same way.
         if (Tail is { } t && t.Class == first)
             for (int i = declared; i < argCount; i++)
                 yield return i;
@@ -167,11 +166,11 @@ public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule 
         string crossClause = "", string? noZeroLen = null) =>
         new([], new ArgRule(cls, clause, noZeroLen), cross, crossClause);
 
-    /// <summary>Per-POSITION classes, in written order, for a rule that constrains its ordinals differently: FIND-STRING's
-    /// two string operands plus an integer, the formatted-* family's format literal plus its numeric values, a NAME position
+    /// <summary>Per-position classes, in written order, for a rule that constrains its ordinals differently: FIND-STRING's
+    /// two string operands plus an integer, the formatted-* family's format literal plus its numeric values, a name position
     /// (<see cref="ArgClass.OrderingName"/>, <see cref="ArgClass.LocaleName"/>) where the general format prints one.
     /// <paramref name="tail"/> is the class for positions past the declared ones (a variadic tail), or null for none, and
-    /// NONE is the honest default: a position the clause does not describe is unscreened, never screened by whatever the
+    /// None is the honest default: a position the clause does not describe is unscreened, never screened by whatever the
     /// last declared position happened to be. A position whose rule is not a class rule (<see cref="ArgClass.Unscreened"/>,
     /// <see cref="ArgClass.NumericDataItem"/>) is declared all the same, so the positions after it keep their index and
     /// <c>IntrinsicArgumentClassDriftTests</c> can hold it to the bespoke screen that owns it.</summary>
@@ -181,20 +180,20 @@ public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule 
             tail is { } t ? new ArgRule(t, clause) : null, cross, crossClause);
 
     /// <summary>
-    /// The <see cref="ArgClass"/> members that are not operand classes at all (a §2023:15.3 argument TYPE that is a NAME,
+    /// The <see cref="ArgClass"/> members that are not operand classes at all (a §2023:15.3 argument type that is a name,
     /// consumed by the function's own bespoke binder and never present in the operand list <c>CheckArgumentClasses</c>
     /// screens) each with the type it models and the binder that resolves it. <see cref="IsName"/> reads this table, so
     /// <see cref="At"/> counts operands past a name position by the same fact the drift test holds.
     /// </summary>
     /// <remarks>
-    /// This exists so a new NAME CLASS cannot be a dead declaration (the PB1 trap in its general form).
+    /// This exists so a new name class cannot be a dead declaration.
     /// §2023:15.3 enumerates fourteen argument types and four of them, Keyword (7), Locale-name (8), Ordering-name
     /// (12), Type declaration (14), are not operands, so <see cref="IntrinsicArgumentRules.Admissible"/> can never have an arm for
     /// them: it answers "which CLASSES", and a name has none. <c>IntrinsicArgumentClassDriftTests</c> requires every
     /// member a schema uses to have either an <see cref="IntrinsicArgumentRules.Admissible"/> disposition or an entry here, and requires the
     /// named binder to exist.
-    /// <para>It is keyed on the CLASS, not on the function: the locale increments
-    /// add a locale-name position across four functions, and one row here covers all of them.</para>
+    /// <para>It is keyed on the class, not on the function: several functions have a locale-name position, and one
+    /// row here covers all of them.</para>
     /// </remarks>
     public static IReadOnlyDictionary<ArgClass, string> NonOperandArgumentKinds { get; } =
         new Dictionary<ArgClass, string>
@@ -211,7 +210,7 @@ public sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRule 
                 + "operand list, so no class screen applies to it",
         };
 
-    /// <summary>Is <paramref name="cls"/> a NAME position (<see cref="NonOperandArgumentKinds"/>): consumed by the function's
+    /// <summary>Is <paramref name="cls"/> a name position (<see cref="NonOperandArgumentKinds"/>): consumed by the function's
     /// own binder, never an operand?</summary>
     public static bool IsName(ArgClass cls) => NonOperandArgumentKinds.ContainsKey(cls);
 }

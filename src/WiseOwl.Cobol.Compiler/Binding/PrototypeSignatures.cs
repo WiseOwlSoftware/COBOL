@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The one "same signature" TEST over two prototypes. The standard writes that sentence
+/// The one "same signature" test over two prototypes. The standard writes that sentence
 /// twice, in adjacent syntax rules of one statement, over two carriers:
 /// <list type="bullet">
 /// <item>ISO §2023:14.9.39.3 SR20, "The function-prototypes associated with identifier-12 and identifier-13 shall
@@ -71,8 +71,7 @@ internal static class PrototypeSignatures
     /// <summary>True when two looked-up prototype signatures are both known and not <see cref="Same"/>. A side that is
     /// null names a prototype its tables do not hold (refused where it was declared) so the pair raises no signature
     /// fault of its own (one fault, one diagnostic). Every name-to-name signature screen of the SET, CALL and argument
-    /// binders asks this (it lived on <c>StatementBinder</c>, a binder <see cref="ProgramPointerStore"/>
-    /// cannot reach).</summary>
+    /// binders asks this, as does <see cref="ProgramPointerStore"/>.</summary>
     public static bool Differ(CalleeSignature? a, CalleeSignature? b) => a is not null && b is not null && !Same(a, b);
 
     /// <summary>What is wrong with storing a program-pointer into another (<see cref="ProgramPointerStore"/>).</summary>
@@ -102,7 +101,7 @@ internal static class PrototypeSignatures
         ByReference,
     }
 
-    /// <summary>The one §2023:14.9.39.3 SR22 verdict over A (receiving, sending) program-pointer pair: "If
+    /// <summary>The one §2023:14.9.39.3 SR22 verdict over a (receiving, sending) program-pointer pair: "If
     /// identifier-7 references a restricted program-pointer, identifier-8 shall be the predefined address NULL or shall reference a
     /// program-pointer and the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature." An
     /// unrestricted receiver meets no condition of it, so any program-pointer is stored; a restricted receiver needs a sender
@@ -173,12 +172,12 @@ internal static class PrototypeSignatures
     /// <item>for a typed restricted pointer, the type declaration its TYPE clause references (<see cref="PointerTypeOf"/>):
     /// §2023:8.13's "type declarations required for the description of parameters", which §2023:14.8.2.3.2's BY REFERENCE "of the
     /// same type" reads and the pair-mode relation does not;</item>
-    /// <item>for two groups that are not bit / national groups, their subordinate entries (row
-    /// SR-13.7.3-2): such a group's data description entry carries no PICTURE, USAGE or length of its own, so what
+    /// <item>for two groups that are not bit / national groups, their subordinate entries: such a group's data
+    /// description entry carries no PICTURE, USAGE or length of its own, so what
     /// describes it is the entries subordinate to it.
-    /// Before this half, <c>01 L-G. 05 PIC 9(2). 05 PIC X(2).</c> in a prototype and
-    /// <c>01 L-G. 05 PIC X(2). 05 PIC 9(2).</c> in its definition compared equal by width alone, and the caller
-    /// (checked against the prototype) handed the definition a group it reads with the fields swapped. The
+    /// Without this part, <c>01 L-G. 05 PIC 9(2). 05 PIC X(2).</c> in a prototype and
+    /// <c>01 L-G. 05 PIC X(2). 05 PIC 9(2).</c> in its definition would compare equal by width alone, and the caller
+    /// (checked against the prototype) would hand the definition a group it reads with the fields swapped. The
     /// structure is compared by §2023:8.5.3.1's essential characteristics
     /// (<see cref="StrongTypeModel.SameElementaryLayout"/>: each elementary item at the same relative position,
     /// of the same length, with the same eight clauses), the standard's own statement of when two group
@@ -259,7 +258,7 @@ internal static class PrototypeSignatures
     /// <summary>The spelling every signature identity begins with (<see cref="Identity(bool, CalleeSignature)"/>).</summary>
     public const string CanonicalPrefix = "SIG ";
 
-    /// <summary><see cref="Same"/> AS A KEY: the text two signatures share exactly when they are the same, the formal
+    /// <summary><see cref="Same"/> as a key: the text two signatures share exactly when they are the same, the formal
     /// count, each formal's mode (BY VALUE), OPTIONAL phrase and <see cref="DescriptionKey"/> by position, and the RETURNING
     /// item's presence and key (§2023:14.8.3.1's "if and only if"). Data-names and intermediate grouping are not in it (§2023:13.7.3
     /// SR2 matches descriptions, not names).</summary>
@@ -271,7 +270,7 @@ internal static class PrototypeSignatures
         return key.Append(signature.Returning is { } r ? "|RETURNING " + DescriptionKey(r) : "|NO RETURNING").ToString();
     }
 
-    /// <summary><see cref="SameDescription"/> AS A KEY, read from what the relation reads, the item's activation
+    /// <summary><see cref="SameDescription"/> as a key, read from what the relation reads, the item's activation
     /// description (<c>ItemDescriptions.Of</c>) by the arm <c>ActivationSignature.SignatureDifference</c> takes for it,
     /// and for a group that is not a bit or national group its elementary layout
     /// (<see cref="StrongTypeModel.ElementaryLayoutKey"/>):

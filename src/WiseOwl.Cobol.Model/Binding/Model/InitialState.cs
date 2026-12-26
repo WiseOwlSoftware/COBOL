@@ -10,7 +10,7 @@ public enum InitialStateKind
     /// <summary>The null of its class: an object reference (§2023:13.18.60.4), a data, program or function pointer (§2023:8.4.3.10) or a message tag
     /// (§2023:8.4.3.10.4 GR4; §2023:13.18.63.4 GR4).</summary>
     Null,
-    /// <summary>A run of spaces: alphanumeric, edited and national items (the national space is U+0020 under the D-N4 Latin-1 repertoire).</summary>
+    /// <summary>A run of spaces: alphanumeric, edited and national items (the national space is U+0020).</summary>
     Spaces,
     /// <summary>A run of boolean zeros.</summary>
     BooleanZeros,

@@ -12,34 +12,35 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one run unit's open unit of work on one physical
 /// file F, kept in three transient files in F's lock directory (<see cref="SidecarLockFiles.LockDirectoryOf"/>),
 /// <c>txn-&lt;id&gt;.live</c>, the holder, whose lock is the owner's liveness on every host; <c>txn-&lt;id&gt;.journal</c>, the
-/// RECORD, readable by every run unit while its owner lives; and <c>txn-&lt;id&gt;.before</c>, the BEFORE FILE a capture copies F
-/// into. F itself stays byte-identical to what a program with no transactions writes (2.2.2.4: a record sequential file plain
+/// record, readable by every run unit while its owner lives; and <c>txn-&lt;id&gt;.before</c>, the before file a capture copies F
+/// into. F itself stays byte-identical to what a program with no transactions writes (a record sequential file plain
 /// bytes, a line sequential file plain text).
-/// <para><b>Two phases (2.2.2.2).</b> In the BASE phase the state at the last COMMIT is <see cref="CommittedLength"/> L, F's
-/// length at the transaction's FIRST append, read then and never at the begin (2.2.2.3), and the first image of each record
+/// <para><b>Two phases.</b> In the BASE phase the state at the last COMMIT is <see cref="CommittedLength"/> L, F's
+/// length at the transaction's first append, read then and never at the begin, and the first image of each record
 /// rewritten that is not the transaction's own append. The first OPEN OUTPUT of an existing file or DELETE file captures F as
 /// it then stands (the before file) and ends the base phase: from then on the file is replaced and nothing more is journaled.
 /// A transaction whose first change is a creation is replaced from the start, with no before file (START <c>A</c>), and its
 /// rollback removes the file.</para>
-/// <para><b>The record (2.2.2.4), little-endian.</b> A header of <see cref="JournalHeaderBytes"/> bytes, magic <c>WOLJ</c>, the format
+/// <para><b>The record, little-endian.</b> A header of <see cref="JournalHeaderBytes"/> bytes, magic <c>WOLJ</c>, the format
 /// (4), the transaction id (8), the START (<c>P</c> present, <c>A</c> absent), three bytes of zero, a CRC-32C of the 20 before
 /// it, then RECORDS, each its kind byte, its payload and a CRC-32C of both: <c>L</c> (the length 8), at most one; <c>R</c>
 /// (ordinal 8, offset 8, length 4, the bytes), one per rewritten record of the base phase; <c>K</c> (<c>O</c> or <c>D</c>, the
 /// before file's length 8), at most one; and <c>D</c> (<c>C</c> committed, <c>O</c> open again after a reversal, <c>R</c>
-/// rolled back), the LAST whole one of which is the transaction's decision. A torn tail (a short record or a failed
+/// rolled back), the last whole one of which is the transaction's decision. A torn tail (a short record or a failed
 /// checksum) ends the records: each record is synced before the change it precedes, so F is as the records before it say.
 /// A torn header is litter with nothing to undo (R1: the header is synced before the first change).</para>
-/// <para><b>The write-ahead rules (2.2.2.5)</b>, held by <c>scripts/models/sequential_journal_model.py</c> at every operation
+/// <para><b>The write-ahead rules</b>, held by <c>scripts/models/sequential_journal_model.py</c> at every operation
 /// and by this class's unit witnesses over the fault-injecting <see cref="IHostMedium"/>: R1 the header and the lock directory
 /// synced before the first change (<see cref="Begin"/>); R2 an <c>R</c> record synced before its overwrite
 /// (<see cref="NoteImage"/>); R3 the <c>L</c> record synced before the first append and nothing for later ones
 /// (<see cref="NoteFirstAppend"/>); R4 the before file, its sync, the directory sync, then the <c>K</c> record and its sync,
 /// and only then F truncated or removed (<see cref="Capture"/>); R5 a refused sync of a record handed to the operating
-/// environment is fatal, the statement answers '30' and item 8's ROLLBACK follows (the caller's).</para>
+/// environment is fatal, the statement answers '30' and the fatal exception's ROLLBACK (§2023:14.6.13.1.3 GR8) follows
+/// (the caller's).</para>
 /// <para><b>Who runs what.</b> The owner, the registry of the run unit whose transaction it is, begins it, writes its
 /// records, commits it (<see cref="Commit"/>) and rolls it back (<see cref="Rollback"/>). ANY run unit's ENTRY STEP
 /// (<see cref="Enter"/>) at a writable OPEN, a DELETE FILE or a covered connector's first change reads every live
-/// transaction's holdings from its record and settles every dead one (2.2.2.8): litter deleted, a decided one retired, an open
+/// transaction's holdings from its record and settles every dead one: litter deleted, a decided one retired, an open
 /// one rolled back through the entering run unit's own handle on F. Every step that changes F or the journal's names runs under
 /// the entry mutex (<see cref="HostRegionLocks.EntryMutexByte"/>) the caller holds.</para>
 /// </summary>
@@ -73,7 +74,7 @@ internal sealed class SequentialJournal
     /// <summary>The bytes of a record's checksum.</summary>
     private const int ChecksumBytes = 4;
 
-    /// <summary>What F was at the transaction's first change (2.2.2.4's START).</summary>
+    /// <summary>What F was at the transaction's first change (the header's START byte).</summary>
     internal enum StartState : byte
     {
         /// <summary><c>P</c>: F was present; the base phase begins.</summary>
@@ -86,7 +87,7 @@ internal sealed class SequentialJournal
     /// <summary>A transaction's decision, as its last whole <c>D</c> record says (none: <see cref="Open"/>).</summary>
     internal enum Decision : byte
     {
-        /// <summary>No decision, or <c>O</c>: open again after a reversal (2.2.2.6 region 3).</summary>
+        /// <summary>No decision, or <c>O</c>: open again after a reversal (<see cref="Commit"/>).</summary>
         Open = (byte)'O',
 
         /// <summary><c>C</c>: committed; its retirement is owed.</summary>
@@ -96,7 +97,7 @@ internal sealed class SequentialJournal
         RolledBack = (byte)'R',
     }
 
-    /// <summary>The verb that captured F (2.2.2.4's <c>K</c> record).</summary>
+    /// <summary>The verb that captured F (the <c>K</c> record).</summary>
     internal enum CaptureVerb : byte
     {
         /// <summary><c>O</c>: an OPEN OUTPUT of an existing file.</summary>
@@ -114,7 +115,7 @@ internal sealed class SequentialJournal
     internal sealed record Contents(StartState Start, long? CommittedLength, IReadOnlyList<Image> Images, CaptureVerb? Capture,
         long CapturedLength, Decision Decision)
     {
-        /// <summary>The file is replaced: every byte of it is the transaction's own (2.2.2.2).</summary>
+        /// <summary>The file is replaced: every byte of it is the transaction's own.</summary>
         internal bool Replaced => Start == StartState.Absent || Capture is not null;
     }
 
@@ -134,8 +135,8 @@ internal sealed class SequentialJournal
         OfKeyedFile = ofKeyedFile;
     }
 
-    /// <summary>Whether the physical file is a RELATIVE or INDEXED file (2.2.2.14): the journal is then the second
-    /// client's, and records only what the keyed store cannot hold of itself, the creation (START <c>A</c>) and the capture
+    /// <summary>Whether the physical file is a RELATIVE or INDEXED file: the journal then serves the keyed engine,
+    /// its second client, and records only what the keyed store cannot hold of itself, the creation (START <c>A</c>) and the capture
     /// (<c>K</c>) of the verbs that replace or remove the whole file. Its owner's COMMIT and ROLLBACK reach the run unit's keyed
     /// transaction in the file too (<c>TransactionCoordinator.CommitKeyed</c>, <c>RollbackKeyed</c>). In the owner's memory only: a dead
     /// owner's journal is settled the same way whatever the organization, and the next writable OPEN's dead-owner step rolls back
@@ -151,15 +152,15 @@ internal sealed class SequentialJournal
     /// <summary>What F was at the first change.</summary>
     internal StartState Start { get; }
 
-    /// <summary>Whether the file is replaced: a creation, or a capture since (2.2.2.2).</summary>
+    /// <summary>Whether the file is replaced: a creation, or a capture since.</summary>
     internal bool Replaced { get; private set; }
 
-    /// <summary>L, the committed length the transaction's first append read (2.2.2.5 R3); null until it appends.</summary>
+    /// <summary>L, the committed length the transaction's first append read (R3); null until it appends.</summary>
     internal long? CommittedLength { get; private set; }
 
-    /// <summary>The UNACKNOWLEDGED COMMIT (2.2.2.6 region 3): the decision's sync was refused and so was its reversal, so the
-    /// transaction's fate on the medium is unknown. The only statements this run unit then runs on F are item 8's ROLLBACK and
-    /// the termination path's, each of which repeats the reversal first (<see cref="Rollback"/>).</summary>
+    /// <summary>The UNACKNOWLEDGED COMMIT (<see cref="Commit"/>): the decision's sync was refused and so was its reversal, so
+    /// the transaction's fate on the medium is unknown. The only statements this run unit then runs on F are the fatal
+    /// exception's ROLLBACK (§2023:14.6.13.1.3 GR8) and the termination path's, each of which repeats the reversal first (<see cref="Rollback"/>).</summary>
     internal bool Unacknowledged { get; private set; }
 
     /// <summary>The lock directory of the physical file at <paramref name="hostPath"/>.</summary>
@@ -172,7 +173,7 @@ internal sealed class SequentialJournal
     /// <summary>The directory F's own name lives in, synced when F is created or removed.</summary>
     private static string FileDirectoryOf(string hostPath) => Path.GetDirectoryName(Path.GetFullPath(hostPath))!;
 
-    /// <summary>Begin a transaction on <paramref name="hostPath"/> (2.2.2.3, 2.2.2.5 R1): the lowest id with neither a holder nor
+    /// <summary>Begin a transaction on <paramref name="hostPath"/> (R1): the lowest id with neither a holder nor
     /// a record (<see cref="DrawId"/>; the entry step just settled every dead one under the same hold), the holder published and
     /// held, the record created, the header written and synced, the lock directory synced, before the first byte of F changes or
     /// F is created. The caller holds the entry mutex and has run <see cref="Enter"/>. A refusal leaves no file behind and
@@ -214,7 +215,7 @@ internal sealed class SequentialJournal
         return new SequentialJournal(medium, Path.GetFullPath(hostPath), directory, id, start, holder, record, ofKeyedFile);
     }
 
-    /// <summary>The lowest non-negative id with neither a holder nor a record in <paramref name="directory"/> (2.2.2.4): a dead
+    /// <summary>The lowest non-negative id with neither a holder nor a record in <paramref name="directory"/>: a dead
     /// transaction's files were settled by the entry step just before, under the same hold of the entry mutex, so the smallest
     /// id is free once the directory is clean, and no mint is needed because the files are the transaction's entry.</summary>
     private static int DrawId(IHostMedium medium, string directory)
@@ -238,8 +239,8 @@ internal sealed class SequentialJournal
             ? id : null;
     }
 
-    /// <summary>R3: the first append writes L; no append writes more (2.2.2.5). <paramref name="length"/> is F's length read
-    /// through the writer's handle after the lock test found no other live transaction (2.2.2.3), so it is the committed length.
+    /// <summary>R3: the first append writes L; no append writes more. <paramref name="length"/> is F's length read
+    /// through the writer's handle after the lock test found no other live transaction, so it is the committed length.
     /// The <c>L</c> record is appended and synced before the record is written; a later append, or one in the replaced phase,
     /// writes nothing. Throws on a refusal (R5: '30', fatal).</summary>
     internal void NoteFirstAppend(long length)
@@ -253,12 +254,12 @@ internal sealed class SequentialJournal
     }
 
     /// <summary>Whether a REWRITE of the record numbered <paramref name="ordinal"/> at <paramref name="offset"/> needs its image
-    /// journaled (2.2.2.5 R2): the base phase only, a record that is not the transaction's own append (every offset before its
+    /// journaled (R2): the base phase only, a record that is not the transaction's own append (every offset before its
     /// first append, one below L after it), and the first REWRITE of that record only.</summary>
     internal bool NeedsImage(long ordinal, long offset) =>
         !Replaced && (CommittedLength is not { } committed || offset < committed) && !_imaged.Contains(ordinal);
 
-    /// <summary>R2: the image before the overwrite (2.2.2.5): the record's current <paramref name="bytes"/> at
+    /// <summary>R2: the image before the overwrite: the record's current <paramref name="bytes"/> at
     /// <paramref name="offset"/> appended as an <c>R</c> record and synced before the overwrite. The ordinal is claimed as soon as
     /// the record is handed over (it may be on the medium). Throws on a refusal (R5: '30', fatal; the overwrite never ran).</summary>
     internal void NoteImage(long ordinal, long offset, ReadOnlySpan<byte> bytes)
@@ -273,13 +274,13 @@ internal sealed class SequentialJournal
         _record!.Flush(flushToDisk: true);
     }
 
-    /// <summary>R4, the capture (2.2.2.5): under the entry mutex, with no other connector's handle on F, F's bytes are copied
+    /// <summary>R4, the capture: under the entry mutex, with no other connector's handle on F, F's bytes are copied
     /// through <paramref name="data"/> (the kept handle) into the before file, the before file synced, the lock directory synced,
     /// THEN the <c>K</c> record appended and synced, and only then may the caller truncate F (an OPEN OUTPUT) or remove it (a
     /// DELETE FILE). A COPY and never a rename: a handle follows the file it was opened on, so a rename would leave the file lock
-    /// on the before file and F's name unguarded (2.2.2.4). A refusal before the <c>K</c> is handed over deletes the before
+    /// on the before file and F's name unguarded. A refusal before the <c>K</c> is handed over deletes the before
     /// file (F is intact) and throws; one after it throws with the transaction replaced, since the record may be on the medium
-    /// (R5: fatal, item 8's rollback reads the before file, which holds what F still holds).</summary>
+    /// (R5: fatal; the ROLLBACK that follows reads the before file, which holds what F still holds).</summary>
     internal void Capture(CaptureVerb verb, FileStream data)
     {
         if (Replaced) return;
@@ -336,11 +337,11 @@ internal sealed class SequentialJournal
         record.Write(unit);
     }
 
-    /// <summary>COMMIT (2.2.2.6), in 2.2.1.10's three regions. (1) F synced through <paramref name="data"/> (null when F is absent:
+    /// <summary>COMMIT, in three regions. (1) F synced through <paramref name="data"/> (null when F is absent:
     /// a DELETE FILE removed it) (the caller flushed the writer's buffer) and F's directory synced, so a file the transaction
     /// created or removed is created or removed on the medium too; (2) the decision: <c>D C</c> appended and the record synced;
     /// (3) the retirement. A refusal before the decision is handed over is <see cref="CommitOutcome.Refused"/> (region 1: the
-    /// transaction is intact, the COMMIT is unsuccessful and item 8's ROLLBACK restores from the journal). A refused sync of the
+    /// transaction is intact, the COMMIT is unsuccessful and the ROLLBACK that follows restores from the journal). A refused sync of the
     /// handed-over decision (region 3) REVERSES it, <c>D O</c> appended and synced, and the caller then rolls back
     /// (<see cref="CommitOutcome.Reversed"/>), or, when the reversal is refused too, marks the transaction
     /// <see cref="Unacknowledged"/> and touches nothing (<see cref="CommitOutcome.Unacknowledged"/>). A decision synced is
@@ -376,13 +377,13 @@ internal sealed class SequentialJournal
         return CommitOutcome.Committed;
     }
 
-    /// <summary>The owner's ROLLBACK (2.2.2.7) under the entry mutex the caller holds: an unacknowledged COMMIT's reversal first
+    /// <summary>The owner's ROLLBACK under the entry mutex the caller holds: an unacknowledged COMMIT's reversal first
     /// (<see cref="Unacknowledged"/>: <c>D O</c> appended and synced, or nothing at all is touched), then the one idempotent
     /// sequence of <see cref="RollBack"/> from what the record says, through <paramref name="data"/>. Returns false when the
     /// medium refused a step: the rollback is owed, the transaction stays open and its holder held, and the next COMMIT,
     /// ROLLBACK or termination runs it again before anything else. <paramref name="restored"/>, when given, runs once a capture
-    /// has been restored and synced and BEFORE the decision <c>D R</c> (a keyed file's store adopts the restored file and rolls
-    /// back the transaction it holds, 2.2.2.14); it answers false when it is refused, and the rollback is then owed.</summary>
+    /// has been restored and synced and before the decision <c>D R</c> (a keyed file's store adopts the restored file and rolls
+    /// back the transaction it holds); it answers false when it is refused, and the rollback is then owed.</summary>
     internal bool Rollback(IJournalData data, Func<FileStream, bool>? restored = null)
     {
         if (Retired) return true;
@@ -398,13 +399,13 @@ internal sealed class SequentialJournal
             RollBack(_medium, HostPath, _directory, Id, contents, data, _record!, restored);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
-        // Rolled back: the record reads R, so a retirement the medium refuses is completed by the next entry (2.2.2.7 (3)).
+        // Rolled back: the record reads R, so a retirement the medium refuses is completed by the next entry.
         try { Retire(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         return true;
     }
 
-    /// <summary>The retirement (2.2.2.6 (3), 2.2.2.7 (4)): the before file, the record and the holder deleted in that order and
+    /// <summary>The retirement (the last step of COMMIT and of ROLLBACK): the before file, the record and the holder deleted in that order and
     /// the lock directory synced; the directory goes with its last file (<see cref="SidecarLockFiles.LockFileHolder"/>).</summary>
     private void Retire()
     {
@@ -430,7 +431,7 @@ internal sealed class SequentialJournal
     /// <summary>Whether the transaction is over: committed or rolled back and retired.</summary>
     internal bool Retired => _holder is null;
 
-    /// <summary>WITHDRAW a transaction whose first change did not happen (2.2.2.14): an OPEN under commit control
+    /// <summary>WITHDRAW a transaction whose first change did not happen: an OPEN under commit control
     /// began it for a creation or a capture and is unsuccessful with the file not affected (§2023:14.9.27.4 GR25: <i>"If the execution of
     /// the OPEN statement is unsuccessful, the file is not affected"</i>), refused before it created the file, a capture refused
     /// before its <c>K</c> was handed over, or a creation refused and undone. The file is as the journal's start says, so nothing
@@ -451,7 +452,7 @@ internal sealed class SequentialJournal
 
     // ── The rollback sequence, run by the owner or by whoever settles a dead owner's journal ─────────────────────────
 
-    /// <summary>The one ROLLBACK sequence (2.2.2.7), idempotent at every step, run by the owner (<see cref="Rollback"/>) or by the
+    /// <summary>The one ROLLBACK sequence, idempotent at every step, run by the owner (<see cref="Rollback"/>) or by the
     /// entering run unit for a dead owner (<see cref="Settle"/>): (1) a whole <c>K</c>, F is replaced by the before file, created
     /// if absent and truncated if present, through <paramref name="data"/>; a before file with no whole <c>K</c> is litter (F was
     /// never truncated, R4) and deleted; (2) START <c>P</c>, every image written back at its offset (one at or past F's end is
@@ -465,8 +466,8 @@ internal sealed class SequentialJournal
     /// counts another connector's appends that were released and never synced (an uncovered writer's CLOSE flushes, it does
     /// not sync); a power loss then takes them, and F ends shorter than L. None of the transaction's appends, which all lie
     /// past L, survived, so there is nothing to truncate, and a truncation to L would EXTEND F with zero bytes. Refusing
-    /// instead left the dead transaction unsettled for good: every later writable OPEN, DELETE FILE and covered first change
-    /// of the file answered '30' until an administrator removed the lock directory.</para></summary>
+    /// instead would leave the dead transaction unsettled for good: every later writable OPEN, DELETE FILE and covered first
+    /// change of the file would answer '30' until an administrator removed the lock directory.</para></summary>
     private static void RollBack(IHostMedium medium, string hostPath, string directory, int id, Contents contents, IJournalData data,
         FileStream record, Func<FileStream, bool>? restored = null)
     {
@@ -508,7 +509,7 @@ internal sealed class SequentialJournal
         record.Flush(flushToDisk: true);
     }
 
-    /// <summary>Read a record as it stands (2.2.2.4): null for a header that is short, of another magic or format, or whose
+    /// <summary>Read a record as it stands: null for a header that is short, of another magic or format, or whose
     /// checksum fails, litter with nothing to undo; otherwise its contents up to the first torn record.</summary>
     internal static Contents? ReadRecord(Stream record)
     {
@@ -560,7 +561,7 @@ internal sealed class SequentialJournal
                 Span<byte> head = stackalloc byte[20];
                 if (!Fill(reader, head)) return null;
                 // The length word is untrusted (a torn or damaged tail): it is judged in long arithmetic against what the record still
-                // holds, and against the largest array, BEFORE anything is allocated, so a wrapped or oversized word is a torn tail
+                // holds, and against the largest array, before anything is allocated, so a wrapped or oversized word is a torn tail
                 // (the records end here) and never an overflow, an out-of-memory or an allocation the record cannot fill.
                 int length = BinaryPrimitives.ReadInt32LittleEndian(head[16..]);
                 long unitLength = 1L + 20 + length + ChecksumBytes;
@@ -585,7 +586,7 @@ internal sealed class SequentialJournal
 
     // ── The entry step: live holdings read, dead transactions settled ───────────────────────────────────────────────
 
-    /// <summary>A live transaction's holdings as its record says them (2.2.2.3): the whole file once replaced (or while its
+    /// <summary>A live transaction's holdings as its record says them: the whole file once replaced (or while its
     /// header is not yet readable, a transaction being born, or a record this process may not read), the end of the file always,
     /// every rewritten record's offset, and every offset at or past L once it has appended. <see cref="Id"/> is the transaction's
     /// id in the lock directory (<see cref="NoId"/> when the directory itself cannot be listed): the lock test tells by it a
@@ -623,10 +624,10 @@ internal sealed class SequentialJournal
         /// <summary>The live transactions' holdings.</summary>
         internal IReadOnlyList<Holding> Live { get; } = live;
 
-        /// <summary>Whether any other transaction lives: it holds the end of the file, so a WRITE answers '51' (2.2.2.3).</summary>
+        /// <summary>Whether any other transaction lives: it holds the end of the file, so a WRITE answers '51'.</summary>
         internal bool Any => Live.Count > 0;
 
-        /// <summary>The '61' a writable OPEN or a DELETE FILE meets (2.2.2.8): any live transaction for an OPEN OUTPUT or a DELETE
+        /// <summary>The '61' a writable OPEN or a DELETE FILE meets: any live transaction for an OPEN OUTPUT or a DELETE
         /// FILE (<paramref name="exclusive"/>), a replaced one for any other writable OPEN; null when the OPEN may proceed.</summary>
         internal string? RefusesOpen(bool exclusive) =>
             Live.Any(h => exclusive || h.Whole) ? FileStatusCode.FileSharingConflict : null;
@@ -634,7 +635,7 @@ internal sealed class SequentialJournal
         /// <summary>Whether a READ not IGNORING LOCK or a REWRITE of the record at <paramref name="offset"/> meets a holding.</summary>
         internal bool HoldsRecordAt(long offset) => Live.Any(h => h.HoldsRecordAt(offset));
 
-        /// <summary>The lock test's answer (2.2.2.3: "held, '51' (RETRY applies)"): null when no holding <paramref name="held"/>
+        /// <summary>The lock test's answer (a held record is '51', and RETRY applies): null when no holding <paramref name="held"/>
         /// picks lives; otherwise the record operation conflict '51' (§2023:9.1.13.8 GR1), its holder outside the run unit, a holder a
         /// RETRY phrase waits for (§2023:14.7.9.3 GR1 to GR3), unless every such holding is the run unit's own transaction
         /// <paramref name="runUnitsOwn"/>, met through a connector no APPLY COMMIT clause names, which cannot end while the
@@ -653,12 +654,12 @@ internal sealed class SequentialJournal
         }
     }
 
-    /// <summary>The ENTRY STEP (2.2.2.8) on the physical file <paramref name="hostPath"/>: the lock directory listed for
+    /// <summary>The ENTRY STEP on the physical file <paramref name="hostPath"/>: the lock directory listed for
     /// transaction files, and for every id but <paramref name="ownId"/> (the caller's own transaction, when the caller is a
     /// connector under commit control): its holder held → a live transaction, whose holdings are read from its record; its
     /// holder free → settled from its record (<see cref="Settle"/>) under the entry mutex, <paramref name="mutex"/> when the
     /// caller holds it already, otherwise taken for that alone. A holder this process cannot observe, or a live record it cannot
-    /// read, holds the whole file: a refusal, never a silent proceed (2.2.2.7: '51' or '61' until the owner or an administrator
+    /// read, holds the whole file: a refusal, never a silent proceed ('51' or '61' until the owner or an administrator
     /// removes the directory). A file NOT under APPLY COMMIT pays one listing of a directory that usually does not exist.</summary>
     internal static Holdings Enter(IHostMedium medium, string hostPath, int? ownId, RegionLocks? mutex)
     {
@@ -742,7 +743,7 @@ internal sealed class SequentialJournal
         finally { taken?.Dispose(); }
     }
 
-    /// <summary>Settle a dead transaction (2.2.2.8), whoever runs it: no record, or a torn header → litter (the holder, a before
+    /// <summary>Settle a dead transaction, whoever runs it: no record, or a torn header → litter (the holder, a before
     /// file, the record: deleted); the decision <c>C</c> or <c>R</c> → the retirement completed; open → the rollback of
     /// <see cref="RollBack"/> through this run unit's own short-lived writable handle on F, then the retirement. The caller holds
     /// the entry mutex. Throws when the medium refuses a step: the journal stays and the next entry runs the same sequence.</summary>
@@ -771,8 +772,7 @@ internal sealed class SequentialJournal
     }
 
     /// <summary>The physical file as a dead owner's settle reaches it, a short-lived writable handle of the entering run unit,
-    /// opened for the purpose (2.2.2.7: <i>"the entering run unit's own writable handle, opened for the purpose, when the owner is
-    /// dead"</i>) and closed with the settle, and as the owner's own ROLLBACK reaches it once no covered connector holds the
+    /// opened for the purpose when the owner is dead and closed with the settle, and as the owner's own ROLLBACK reaches it once no covered connector holds the
     /// file (<c>TransactionCoordinator.RollbackSequential</c>), closed with that rollback whatever it did.</summary>
     internal sealed class AuxiliaryData(IHostMedium medium, string hostPath) : IJournalData, IDisposable
     {

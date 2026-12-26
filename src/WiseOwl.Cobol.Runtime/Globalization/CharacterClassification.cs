@@ -9,9 +9,9 @@ public enum LocalePhraseKind
 {
     /// <summary>The phrase is absent: the classification of the coded character set (GR5 e/j, GR6).</summary>
     None = 0,
-    /// <summary>A SPECIAL-NAMES locale-name (GR5 a/f): its L1-normalized tag travels.</summary>
+    /// <summary>A SPECIAL-NAMES locale-name (GR5 a/f): its locale tag, normalized per determination L1, travels.</summary>
     Named = 1,
-    /// <summary>The word LOCALE: the locale CURRENT at activation (GR5 b/g; §2023:14.6.6 GR2).</summary>
+    /// <summary>The word LOCALE: the locale current at activation (GR5 b/g; §2023:14.6.6 GR2).</summary>
     Current = 2,
     /// <summary>SYSTEM-DEFAULT (GR5 c/h).</summary>
     SystemDefault = 3,
@@ -20,7 +20,7 @@ public enum LocalePhraseKind
 }
 
 /// <summary>
-/// The CHARACTER CLASSIFICATION in effect for one runtime module (ISO §2023:12.3.6 OBJECT-COMPUTER; T5):
+/// The CHARACTER CLASSIFICATION in effect for one runtime module (ISO §2023:12.3.6 OBJECT-COMPUTER):
 /// the LC_CTYPE facts for alphanumeric characters and for national characters, each null
 /// when "the character classification associated with the computer's coded character set" applies (§2023:12.3.6.4 GR5
 /// e/j, GR6, the implementor's correspondence, §2023:15.57.4 RV4 / §2023:15.97.4 RV4). Resolved at the module's activation

@@ -19,7 +19,7 @@ internal static class ItemDescriptions
     /// SET conformance of §2023:14.8.2.3.3 / §2023:14.8.3.3 relate at run time: they are the class table's
     /// (<c>ActivationDescriptions.Of</c>).</summary>
     /// <param name="item">The data item described.</param>
-    /// <remarks>the description is the same whichever edition compiles the item: it crosses into elements compiled for others, and the edition of the
+    /// <remarks>The description is the same whichever edition compiles the item: it crosses into elements compiled for others, and the edition of the
     /// statement that compares two of them decides which facts it compares (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>).</remarks>
     public static ActivationDescription? Of(DataItem item)
     {
@@ -400,8 +400,8 @@ internal static class ItemDescriptions
     /// <summary>The one spelling of ISO §2023:9.3.6 match rule 3 e)'s clause identity of <paramref name="item"/> described
     /// by <paramref name="p"/> (its own PICTURE, or a bit / national group's as-if one), given the PICTURE and LENGTH
     /// texts. Invariant culture throughout: the key is compiled into the program and compared ordinally with a key
-    /// another compilation built, and a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212 under sv-SE
-    ///.</summary>
+    /// another compilation built, and a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) would print U+2212 under a
+    /// culture such as sv-SE.</summary>
     internal static string ClausesOf(DataItem? item, PicInfo p, string picture, string length)
     {
         string locale = p.LocaleEdit is { } le

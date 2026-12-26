@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>Where a text stands with respect to the AREAS of a fixed-form line. ANSI X3.23-1985 split
+/// <summary>Where a text stands with respect to the areas of a fixed-form line. ANSI X3.23-1985 split
 /// the program-text area into area A (positions 8-11, <see cref="FixedFormLine.AreaAWidth"/>) and area B (positions 12 to
 /// margin R) and placed every item by where it begins (an area-A item by the area it starts in, other text by the line it begins); ISO/IEC 1989:2002 removed the split (ISO §2023:6.3.1), so only
 /// a COBOL-85 reading asks.</summary>
@@ -45,11 +45,11 @@ public enum FixedFormArea
 }
 
 /// <summary>
-/// The AREA of a resultant position: the one composition of the compilation's resultant-line map
+/// The area of a resultant position: the one composition of the compilation's resultant-line map
 /// with the reference-format map of every text it read. An item's place in the resultant program decides it, because the
 /// syntactic correctness of the program "cannot be determined until all COPY and REPLACE statements have been completely
 /// processed" (§1985:XII.2.4 GR8): whether a token begins its line is a fact of the resultant lines, which its asker reads
-/// from the token stream, and the AREA it begins in is that of the place it was laid out at
+/// from the token stream, and the area it begins in is that of the place it was laid out at
 /// (<see cref="OriginSpan.LaidOutAt"/>), where the user wrote it, through COPY, REPLACE and the fixed-form logical
 /// conversion alike, except that a word of pseudo-text-2 a replacement places takes the area it was written in
 /// (§1985:XII.2.4 GR9: it "begins in the same area of the resultant program as it appears in pseudo-text-2") while
@@ -59,7 +59,7 @@ public enum FixedFormArea
 public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<string, ReferenceFormatMap> formats)
     : IMarginRCutLocator
 {
-    /// <summary>The RESULTANT-line → source-origin map of the pass these areas describe: built by the preprocessing chain (fixed-form
+    /// <summary>The resultant-line → source-origin map of the pass these areas describe: built by the preprocessing chain (fixed-form
     /// continuation joins, conditional compilation, COPY, REPLACE, the stages that change line counts), consulted by every
     /// user-facing position of the parse (<see cref="Pipeline.FrontendResult.LineMap"/> is this value).</summary>
     public SourceLineMap LineMap => lineMap;
@@ -93,9 +93,9 @@ public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<st
     public static int LastLineOf(IToken token)
         => token.Line + (token.Text is { } text ? text.AsSpan().Count('\n') : 0);
 
-    /// <summary>The tokens that begin their fixed-form line in AREA A: the indexes of the default-channel
+    /// <summary>The tokens that begin their fixed-form line in area A: the indexes of the default-channel
     /// tokens of <paramref name="tokens"/> (a filled stream, in text order) that no earlier program text precedes on their
-    /// resultant line (§1985:XII.2.4 GR8, as <see cref="PlacementAt"/> reads it) and that begin in area A. The PARSE asks it:
+    /// resultant line (§1985:XII.2.4 GR8, as <see cref="PlacementAt"/> reads it) and that begin in area A. The parse asks it:
     /// in the COBOL-85 reference format a text that begins its line in area A begins an area-A item or an entry, never the
     /// continuation of the entry before it, which goes on "in area B of the next nonblank line" (§1985:IV.7.3.3), so the
     /// parser's operand positions do not take such a token and a separator period forgotten before it is reported where it

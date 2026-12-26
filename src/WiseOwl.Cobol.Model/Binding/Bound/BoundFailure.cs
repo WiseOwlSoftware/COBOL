@@ -9,8 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// error), as an unbuilt shape (WiseOwl COBOL's gap, announced by that funnel as COBOL1756), or carried from another channel's
 /// node already on the ledger. The rule is written here once; each channel's error node (<see cref="BoundExprError"/>,
 /// <see cref="BoundOperandError"/>, <see cref="BoundBoolError"/>, <see cref="BoundConditionError"/>) wraps one and keeps a
-/// private constructor, so every channel has the same four factories and the same unbuilt mark. The four copies this
-/// replaced had drifted: the boolean channel had no Report or Unbuilt, and the condition node no unbuilt mark at all.</summary>
+/// private constructor, so every channel has the same four factories and the same unbuilt mark.</summary>
 public readonly record struct BoundFailure
 {
     /// <summary>What could not be bound: the text of the run-time guard.</summary>
@@ -46,7 +45,7 @@ public readonly record struct BoundFailure
         return TNode.Of(new(feature, unbuilt: true));
     }
 
-    /// <summary>The SAME failure carried into another value channel: already on the ledger, so not re-noted.</summary>
+    /// <summary>The same failure carried into another value channel: already on the ledger, so not re-noted.</summary>
     public static TNode Carry<TNode>(string feature, bool unbuilt) where TNode : IBoundErrorNode<TNode> =>
         TNode.Of(new(feature, unbuilt));
 }

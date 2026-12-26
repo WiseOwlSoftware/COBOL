@@ -8,21 +8,23 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckUsageDeclarations pass: row 5 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
+/// The CheckUsageDeclarations pass of the per-unit resolve pipeline (UsageResolved to UsageResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.60.3 USAGE declaration-PLACEMENT screen: SR14/SR15/SR4. Placed here, and not one pass earlier or later, for two reasons. It needs UsageInheritancePass to have settled §2023:13.18.60.4 GR1 group-usage inheritance, so an inherited pointer usage is screened exactly as a written one. And it must precede ClassifyRedefinesClasses, whose Tier-D backstop rejects a nested pointer/object leaf under REDEFINES with a message that names this rule as the missing screen: the declaration's own defect should be reported before the downstream machinery's defense against it. A plain syntax rule, so not the terminal VersionConformancePass, that pass is the edition gate.
+/// The §2023:13.18.60.3 USAGE declaration-placement screen: SR14/SR15/SR4. It runs here for two reasons. It needs UsageInheritancePass to have
+/// settled §2023:13.18.60.4 GR1 group-usage inheritance, so an inherited pointer usage is screened exactly as a written one. And it must precede
+/// ClassifyRedefinesClasses, which has its own backstop against a nested pointer or object leaf under REDEFINES: the declaration's own defect
+/// should be reported first. These are plain syntax rules, so not the terminal VersionConformancePass, which is the edition gate.
 /// </para>
 /// <para><b>The rule this pass enforces.</b></para>
-/// the §2023:13.18.60.3 USAGE DECLARATION-PLACEMENT screen: the syntax rules of the USAGE clause
+/// the §2023:13.18.60.3 USAGE declaration-placement screen: the syntax rules of the USAGE clause
 /// that restrict where a usage phrase may be written, as opposed to what a PICTURE may accompany it (SR3 / SR5 /
 /// SR12 / SR13 / SR20, enforced per entry in <c>PictureAnalyzer</c>) or what may REFERENCE the resulting item
 /// (SR10, enforced in <c>ArithmeticOperandScreen</c>), run as this declared pass (see <c>BindPipeline</c>).
 ///
 /// <para><b>Why this exists as its own pass.</b> Three rules of one clause, all with the same subject (a
-/// written data description entry) and not one of them was written down anywhere in the compiler. Measured on
-/// 41bf3492, every one of these compiled and ran:</para>
+/// written data description entry). Among the shapes they refuse:</para>
 /// <list type="bullet">
 ///   <item><c>01 G. 05 P USAGE POINTER.</c>, a pointer member of an ordinary group, SR14's headline case.</item>
 ///   <item><c>01 G USAGE POINTER. 05 A PIC X. 05 B PIC X.</c>, the same violation acquired through
@@ -33,15 +35,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 ///     fourth acquisition route.</item>
 ///   <item><c>01 PT IS TYPEDEF USAGE POINTER. 01 G. 05 A TYPE PT.</c>, the fifth, the TYPE twin of SAME AS
 ///     (§2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 state the same "as though … coded in place" effect). The template is
-///     a legal level-1 entry, so only the site breaks the rule; unscreened, it compiles clean and its
-///     group then fails at a CALL or a prototype pair with a carrier diagnostic (COBOL1688 / COBOL1513).</item>
+///     a legal level-1 entry, so only the site breaks the rule; unscreened, it would compile clean and its
+///     group would then fail at a CALL or a prototype pair with a carrier diagnostic (COBOL1688 / COBOL1513).</item>
 /// </list>
-///
-/// <para><b>The rule was verified against the printed page before the screen was written.</b> SR14's reading
-/// is restrictive enough to be exactly the shape the falsely-restrictive-OCR hazard produces, so PDF page 535
-/// (printed folio 505) was rendered at 300dpi and read as an image: the printed SR14 is character-for-character
-/// the transcription at <c>specs/ISO_COBOL_2023.md</c>. There is no OCR loss here and the rule really is this
-/// restrictive.</para>
 ///
 /// <para><b>SR14 omits INDEX; the neighbouring SR4 includes it.</b> Six usages there, five here: deliberate
 /// drafting, not an oversight. <c>05 IX USAGE INDEX.</c> inside an ordinary group is legal COBOL and stays legal;
@@ -61,7 +57,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// having level-number 77." SR14's evident subject is SUBORDINATION to a non-strong group; a 77 entry is defined
 /// by having no such relationship. The surveyed implementations agree: GnuCOBOL's testsuite uses
 /// <c>77 ptr USAGE POINTER.</c> throughout. The test is <see cref="Sr14PermittedLevel"/>, one named predicate,
-/// so the determination is a one-line change if the owner reads the letter the other way.</para>
+/// so the determination is a one-line change if the letter is read the other way.</para>
 ///
 /// <para><b>A syntax rule is a "shall", so the conforming response is a compile-time diagnostic</b>: the same
 /// posture as SR14's drafting twin §2023:13.18.57.3 SR6 (COBOL1532, a plain <c>Edition.Error</c> with no
@@ -69,13 +65,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// edition removed, which this is not. GnuCOBOL accepts the shape, but the follow-GnuCOBOL rule covers
 /// implementor-defined latitude, and a syntax rule is not latitude.</para>
 ///
-/// <para><b>Edition axis.</b> The MESSAGE-TAG phrase is a 2023 addition (VCR row 32) with a <c>Usage</c> member
-/// (<c>Usage.MessageTag</c>), so SR14's message-tag arm and SR21 (MESSAGE-TAG exclusivity) are
-/// live; below 2023 the entry draws the COBOL0900 introduction gate (usage-message-tag-2023) and
-/// these rules are reported beside it, as COBOL1958 is beside FUNCTION-POINTER's. For POINTER / OBJECT REFERENCE / PROGRAM-POINTER / FUNCTION-POINTER
-/// Annex E carries no note on §2023:13.18.60.3, but Annex E's scope is 2014→2023 only, so its silence is a missing
-/// observation, not evidence of no change, and these arms ship UNGATED (the un-narrowed reading) pending the ISO
-/// 2002/2014 texts. Ungated is the safe direction here: it enforces the rule the compiler can actually cite.</para>
+/// <para><b>Edition axis.</b> The MESSAGE-TAG phrase is a 2023 addition with a <c>Usage</c> member
+/// (<c>Usage.MessageTag</c>), so SR14's message-tag arm and SR21 (MESSAGE-TAG exclusivity) apply;
+/// below 2023 the entry draws the COBOL0900 introduction gate (usage-message-tag-2023) and
+/// these rules are reported beside it, as COBOL1958 is beside FUNCTION-POINTER's. The arms for POINTER / OBJECT REFERENCE /
+/// PROGRAM-POINTER / FUNCTION-POINTER are not gated by edition here; the phrase list a message quotes is the edition's own
+/// (<see cref="Sr14PhraseList"/>).</para>
 /// </remarks>
 internal sealed class CheckUsageDeclarationsPass : IBindPass
 {
@@ -98,10 +93,10 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// at level 1/77 or under a STRONG type declaration), SR15 (no USAGE OBJECT REFERENCE in the file section)
     /// and SR4 (none of six usages in or under a CONSTANT RECORD). One verdict per offending written entry.
     ///
-    /// <para>Runs over <see cref="DataForests.ConformanceForest"/>, NOT <see cref="DataForests.CompositionForest"/>. These are
+    /// <para>Runs over <see cref="DataForests.ConformanceForest"/>, not <see cref="DataForests.CompositionForest"/>. These are
     /// properties of the written clause list, and the forest choice is what makes the verdict once-per-source:
     /// it walks <see cref="ForestSlice.Roots"/> (which already holds the LINKAGE roots) + the TYPEDEF templates in <see cref="ForestSlice.TypeDeclarations"/>
-    /// and PRUNES the TYPE-clone subtrees, so <c>01 W IS TYPEDEF. 05 WP USAGE POINTER.</c> is rejected once at
+    /// and prunes the TYPE-clone subtrees, so <c>01 W IS TYPEDEF. 05 WP USAGE POINTER.</c> is rejected once at
     /// the template no matter how many <c>TYPE W</c> reference sites exist, the entry the programmer must
     /// change. A SAME AS copy is not pruned (<see cref="StrongTypeModel.TypeAnchor"/> keys on a TYPE clause,
     /// which a SAME AS subject does not carry), which is exactly right: <c>05 Q SAME AS P.</c> is its own
@@ -126,10 +121,10 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         foreach (var item in binder.Forests.ConformanceForest())
             ScreenNoting(binder, item, ScreenWrittenEntry);
 
-        // ── The COMPOSED-ENTRY half of §2023:13.18.22.3 SR4 AND §2023:13.18.5.3 SR1 ──────────────────
-        // Both rules are about an entry whose CLASS comes from one place and whose clause from another: `01 A TYPE PT
+        // ── The composed-entry half of §2023:13.18.22.3 SR4 and §2023:13.18.5.3 SR1 ──────────────────
+        // Both rules are about an entry whose class comes from one place and whose clause from another: `01 A TYPE PT
         // EXTERNAL.` writes the EXTERNAL clause at the site and takes class pointer from the type declaration PT
-        // (§2023:13.18.57.4 GR1), and the first loop above never sees A, ConformanceForest PRUNES every entry that carries
+        // (§2023:13.18.57.4 GR1), and the first loop above never sees A, ConformanceForest prunes every entry that carries
         // a TYPE clause, because the template was gated once. So the same two screens are asked, by the same code, of
         // each entry that directly carries a TYPE clause. Only a level-1 entry can write EXTERNAL or BASED, so the
         // entries reached here are the site entries and nothing is reported twice (the templates were judged above).
@@ -138,9 +133,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // the phrase at level 1, which SR14 permits, so the template passes; `01 G. 05 A TYPE PT.` then places it at
         // level 05 in an ordinary group, "as though the data description identified by type-name-1 had been coded in
         // place of the TYPE clause" (§2023:13.18.57.4 GR1): the level-05 spelling arm B refuses. SAME AS states that effect
-        // in the same words (§2023:13.18.49.4 GR1), and its copy was always screened (a SAME AS subject is a written entry),
-        // so the TYPE spelling was the one route by which a pointer- or object-class leaf reached a group that is not
-        // strongly typed: a shape that then failed far from its declaration, at a CALL or a prototype pair, under a
+        // in the same words (§2023:13.18.49.4 GR1), and its copy is screened by the first loop (a SAME AS subject is a written
+        // entry). Without this loop the TYPE spelling would let a pointer- or object-class leaf reach a group that is not
+        // strongly typed, a shape that would then fail far from its declaration, at a CALL or a prototype pair, under a
         // rule that is not the one it breaks. So arm B is asked of every written entry carrying a TYPE clause: a site
         // entry, or a TYPE entry written inside a template. Never of a clone a TYPE expansion composes beneath one
         // (its parent carries the TYPE clause): the entry the programmer must change is judged here or above.
@@ -148,7 +143,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // And so is every other rule the first loop asks of an entry's composed shape. The
         // pruning is a property of the forest, not of SR14, so each first-loop arm whose subject the TYPE clause can
         // compose is asked here too, through the same helper and in the same order: §2023:13.18.60.3 SR4 (the CONSTANT
-        // RECORD usages, `01 CR CONSTANT RECORD. 05 A TYPE IT.` with IT a USAGE INDEX type, asked FIRST, as above,
+        // RECORD usages, `01 CR CONSTANT RECORD. 05 A TYPE IT.` with IT a USAGE INDEX type, asked first, as above,
         // so the narrower rule names a CONSTANT RECORD pointer), then the EXTERNAL and BASED class rules, then
         // §2023:13.18.5.3 SR2 (`01 A TYPE VT BASED.`, a variable-length group), and last
         // §2023:13.18.60.3 SR14 arm B. §2023:13.18.60.3 SR15 is not here because its TYPE twin is a rule of its own
@@ -173,9 +168,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (ScreenConstantRecordUsage(binder, item, name)) return;
 
         // ── §2023:13.18.60.3 SR15 ─────────────────────────────────────────────────────────────────────────
-        // The direct declaration arm. Its SAME AS twin (§2023:13.18.49.3 SR6) has been enforced since the SAME
-        // AS landing while this one had no screen at all: the two-arm dispatch, with the arm that needs
-        // no indirection missing. DataItem.IsInFileSectionRecord is the twin's own root test, shared rather than
+        // The direct declaration arm; its SAME AS twin is §2023:13.18.49.3 SR6.
+        // DataItem.IsInFileSectionRecord is the twin's own root test, shared rather than
         // re-written. Reported independently of SR14: an FD record may legally be a level-1 elementary
         // item, so `01 R USAGE OBJECT REFERENCE C.` under an FD passes SR14 and violates only SR15.
         if (item.Pic is { Category: PicCategory.ObjectReference } && item.IsInFileSectionRecord)
@@ -186,10 +180,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
 
         // ── §2023:13.18.22.3 SR4 ──────────────────────────────────────────────────────────────────────────
         // "The EXTERNAL clause shall not be specified for a data item of class object or pointer."
-        // why it is here. `01 P USAGE POINTER EXTERNAL.` is barred by this rule, not by the byte-window
-        // residue diagnostic (COBOL1695 / the EXTERNAL twin): that one says "recognized but not yet
-        // implemented", a different verdict about a different thing, and a pointer-class leaf passes the
-        // byte-window gate. Without this screen the nonconforming shape would compile clean. It is the item's
+        // Why it is here: `01 P USAGE POINTER EXTERNAL.` is barred by this rule, and a pointer-class leaf passes the
+        // byte-window gate, so without this screen the nonconforming shape would compile clean. It is the item's
         // own class the rule names: a strongly-typed EXTERNAL group holding a pointer member is of class its type-name
         // (§2023:8.5.2.1), not pointer, and stays legal (SR5 only requires its type declaration to be external too).
         if (ScreenExternalClassItem(binder, item, name)) return;
@@ -221,7 +213,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // each acquires the usage at a level greater than 1 and SR14 is violated for each. The verdict is
         // reported once, at the entry carrying the clause the programmer must change, not once per leaf.
         // (Screened before arm B so the group's own header, which sheds its synthesized profile in
-        // ResolveIndexItems, is not silently skipped by a Pic test that cannot see the usage.)
+        // UsageInheritancePass, is not silently skipped by a Pic test that cannot see the usage.)
         // A usage the edition lacks is refused by its gate alone (DataDescriptionGates.UsageRefused).
         if (GroupPhrase(item) is { } phraseA && !item.FaultIsOfCopySource(d => GroupPhrase(d) is not null))
         {
@@ -233,7 +225,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // Arm B: an elementary item that carries one of SR14's usage phrases, however it acquired it. Both arms
         // READ the same SOURCE of truth, the phrase (Sr14PhraseOf: the written clause, else the resolved profile's
         // usage), never the resolved category: a usage the compiler refuses by name (MESSAGE-TAG,
-        // declined non-support) binds a recovery profile with no class, so a class-keyed arm B never saw
+        // declined non-support) binds a recovery profile with no class, so a class-keyed arm B would never see
         // `05 A USAGE MESSAGE-TAG.` inside an ordinary group while arm A reported its group spelling.
         ScreenSr14ElementaryPlacement(binder, item, name);
 
@@ -357,7 +349,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// description identified by data-name-1 had been coded in place", and §2023:13.18.49.3 SR7 limits data-name-1 to an
     /// elementary item or a level 1 group, so a copied member is subordinate to a level-1 group at the source and at the
     /// copy alike: its SR14 placement verdict is the SOURCE member's, and the source member is an entry of the same forest,
-    /// screened at its own position. Asking the clone too drew one COBOL1724 per copy at that same position for one written
+    /// screened at its own position. Asking the clone too would draw one COBOL1724 per copy at that same position for one written
     /// violation. A source legal under a strong type (<c>01 SV TYPE ST</c>) is copied with its TYPE identity,
     /// so its copy is pruned like any TYPE composition and stays legal. The subject of the SAME AS entry is a written entry
     /// and is still screened at its own placement, which is arm B's question; arm A's fault, a group that writes the phrase, lies in
@@ -376,15 +368,11 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// <summary>SR14's subject test: "an ELEMENTARY data item", which §2023:8.5.1.3.2 settles structurally: an entry
     /// with subordinates is a group, one without is elementary.
     ///
-    /// <para>NOT <see cref="DataItem.IsGroup"/>, and the difference is load-bearing rather than stylistic.
+    /// <para>Not <see cref="DataItem.IsGroup"/>, and the difference is load-bearing rather than stylistic.
     /// <c>IsGroup</c> is <c>Pic is null &amp;&amp; Children.Count > 0</c>, and <c>ParseUsage</c> synthesizes a
     /// pointer profile onto an entry BEFORE its subordinates are known, so <c>01 G USAGE POINTER. 05 A PIC X.</c>
     /// binds a header that is neither <c>IsGroup</c> nor honestly elementary, and an <c>IsGroup</c>-keyed screen
-    /// waves it through arm A and then blesses it in arm B as "a level-1 elementary pointer". Measured exactly
-    /// that way on the first build of this screen: every other shape rejected and the group-usage shape ran
-    /// clean. (<c>ResolveIndexItems</c> sheds that synthesized profile for a group header whose usage is INDEX or
-    /// OBJECT REFERENCE, but not for POINTER / PROGRAM-POINTER, a real modelling asymmetry, made unreachable on
-    /// conforming source by arm A rather than papered over, since the shape it describes is nonconforming.)</para>
+    /// would wave it through arm A and then accept it in arm B as "a level-1 elementary pointer".</para>
     /// </summary>
     private static bool Sr14Elementary(DataItem d) => d.Children.Count == 0;
 
@@ -436,9 +424,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER phrases", SR14 reads the same list without
     /// INDEX. Keeping them as two predicates is the whole guard against a future "unification" that would start
     /// rejecting legal <c>05 IX USAGE INDEX.</c>; the unit drift test asserts the difference is exactly INDEX.
-    /// <para>Both phrase readers now live on <see cref="ItemCategory"/>, because SR4's
-    /// population is also §2023:14.7.6 GR4's CLASS exclusion and §2023:13.16.3 SR24e's, and the CORRESPONDING binder
-    /// is outside <c>DataBinder</c>. This file keeps only what is about USAGE-CLAUSE placement.</para>
+    /// <para>Both phrase readers live on <see cref="ItemCategory"/>, because SR4's
+    /// population is also §2023:14.7.6 GR4's class exclusion and §2023:13.16.3 SR24e's, and the CORRESPONDING binder
+    /// is outside <c>DataBinder</c>. This file keeps only what is about USAGE clause placement.</para>
     /// <para>Reads the resolved class as well as the written clause, because SR4's reach is "in a data item
     /// described with the CONSTANT RECORD clause, or in any item subordinate to" it: an inherited usage inside
     /// that subtree is as much "specified in" it as a written one (§2023:13.18.60.4 GR1).</para></summary>

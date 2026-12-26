@@ -129,7 +129,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
             {
                 List<BoundStatement> steps = [.. host.Window.TakeOperandSteps(mark) ?? []];
                 steps.Add(host.Move.BindMoveOf(source, [conceptual], IntoScreenItem));
-                // The device form of a numeric item (row I4) is the MOVE of the conceptual item to its device item; a
+                // The device form of a numeric item is the MOVE of the conceptual item to its device item; a
                 // numeric-edited item appears as its own edited characters, and its device item holds the numeric form that
                 // stands for a field the operator did not change.
                 if (device is not null) steps.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [device], IntoScreenItem));
@@ -193,9 +193,9 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     /// <summary>The COMPUTE of a numeric transfer as an ACCEPT with EC-SIZE-TRUNCATION checking runs it. General rule 22 writes the
     /// COMPUTE without a SIZE ERROR phrase, so a value "further from zero than permitted for the associated resultant data item"
     /// sets EC-SIZE-TRUNCATION to exist under checking (§2023:14.7.5) and the receiving item is unchanged. The transfer runs
-    /// outside the statement, which raises the condition once the CRT status and the cursor locator are stored (row U13 of the
-    /// design), so here the COMPUTE takes the size error itself and records it in a temporary; the MOVE to an operand that
-    /// COMPUTE does not take follows only a COMPUTE without one.</summary>
+    /// outside the statement, which raises the condition once the CRT status and the cursor locator are stored, so here the
+    /// COMPUTE takes the size error itself and records it in a temporary; the MOVE to an operand that COMPUTE does not take
+    /// follows only a COMPUTE without one.</summary>
     private ScreenSizeChecked? SizeChecked(IReadOnlyList<BoundStatement> operandSteps, Func<SizeErrorPhrase?, BoundCompute> compute, BoundStatement? thenMove, string tag)
     {
         if (Temporary(PicInfo.BinaryItem(Usage.BinaryDouble, signed: true), "__SCR-SIZE-", "__scrSize", tag, justified: false, blankWhenZero: false) is not { } sizeError)
@@ -242,7 +242,6 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         return device.IsRecovery ? null : Temporary(device, "__SCR-DEV-", "__scrDev", tag, justified: false, blankWhenZero: false);
     }
 
-    /// <summary>A literal of the FROM clause; §2023:13.18.25.3 SR5 (from 2014) refuses a zero-length one.</summary>
     /// <summary>The literal of the VALUE clause: the one written, or the one a constant-name stands for (§2023:13.10.3 SR2,
     /// §2023:13.10.4 GR1).</summary>
     private BoundOperand? ValueLiteral(Core.ValueClauseOperandContext value) =>

@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 /// <summary>
-/// The CROSS-PHASE reporter of a reference to a report section entry: the
+/// The cross-phase reporter of a reference to a report section entry: the
 /// §2023:13.8.6.2.3 and §2023:13.15.3 SR7 refusal every other section's name lookup and the procedure division ask, with the
 /// COBOL-85 sum-counter arm (§1985:XIII.3.9.3 SR10d) and its entry-format rule words. <see cref="DataBinder"/> holds it as
 /// <see cref="DataBinder.ReportReferences"/>, so no other phase names the report section binder.
@@ -68,7 +68,7 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
     /// declares is false and sends the reader hunting a declaration that is right there. Returns true having
     /// reported; false when the written reference names no report entry, or when it reaches several
     /// <paramref name="dataItems"/> (§2023:8.4.2.2.3 SR1's ambiguity is then the verdict), leaving the caller's
-    /// own verdict. The order is the lookup's, NOT THIS METHOD'S: <c>SymbolTable.IdentifyDataName</c> leaves
+    /// own verdict. The lookup decides that order, not this method: <c>SymbolTable.IdentifyDataName</c> leaves
     /// no data item that a nearer report entry hides (<c>NameSet.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
     /// items an arm passes are already the ones that rank with the report entries, and several of them are the ambiguity
     /// whichever report entries spell the same.</summary>

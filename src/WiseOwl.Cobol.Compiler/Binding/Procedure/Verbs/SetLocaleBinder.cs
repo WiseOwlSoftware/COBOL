@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The SET Formats 11 and 12, the locale (ISO §2023:14.9.39.2; Annex A.4.9 item 9): one binder of the SET format families <see cref="SetBinder"/> dispatches to.
-/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// The grammar chose the format (<c>setLocaleStatement</c>) before this binder runs.</summary>
 internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><c>SET LOCALE {category… | USER-DEFAULT} TO {identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT}</c>
@@ -26,7 +26,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
     /// shall be an elementary data item of category data-pointer (SR27 → COBOL1668).</summary>
     internal BoundStatement BindSetLocale(Core.SetLocaleStatementContext sl)
     {
-        var words = sl.formatWord();                // [0] = LOCALE, [1..] = categories | USER-DEFAULT (formatWords)
+        var words = sl.formatWord();                // [0] = LOCALE, [1..] = categories | USER-DEFAULT (the formatWord list)
         bool setsUserDefault = false;
         var categories = LocaleCategorySet.None;
         // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4): USER-DEFAULT and the LC_ categories are
@@ -65,7 +65,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
                     return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleCategories.NotLocaleCategoryFirstOperandOne,
                         WrittenSource.Of(words[i]), WrittenSource.Of(words[i]));
                 }
-                // §2023:5.2.6.4, "any single alternative shall be specified only once": the SAME word twice is the violation
+                // §2023:5.2.6.4, "any single alternative shall be specified only once": the same word twice is the violation
                 // (LC_ALL beside LC_TIME is two different alternatives, redundant, legal).
                 bool duplicate = false;
                 for (int j = 1; j < i; j++) if (ctx.CobolWords.Is(words[j].GetText(), w)) duplicate = true;

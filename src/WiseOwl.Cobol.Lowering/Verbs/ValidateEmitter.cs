@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>The VALIDATE statement emitter (ISO/IEC 1989:2002 §14.8.46; §2023:14.9.50), as nodes of family
 /// <see cref="EmitFamily.InitializeAndValidate"/>. It lays out the five stages of §2023:14.9.50.4 GR4 as passes over the one element list the binder expanded
 /// (<see cref="BoundValidate.Steps"/>): "Each stage is executed for all the elements of the operand before each next stage", so a stage is a pass over every element and never a
-/// pass per element. Each stage's TEST is a bound condition the one condition renderer builds (<see cref="ConditionRenderer.Node"/>); the emitter owns only the internal indicator
+/// pass per element. Each stage's test is a bound condition the one condition renderer builds (<see cref="ConditionRenderer.Node"/>); the emitter owns only the internal indicator
 /// (GR5) and the order.
 /// <para>Stage two (input distribution) moves each DESTINATION clause's sending value, the item or the default stage one
 /// established in its temporary, and runs whether or not any exception checking is enabled: it changes the receivers.</para>
@@ -23,10 +23,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// one local, which kinds any of its occurrences took, which is all stage five asks ("If any of these internal indicators is set to invalid on format…"). An occurrence takes one
 /// kind at most (GR5: "An indicator is set to indicate an error only if it is in its initial valid state"): stage three checks an elementary occurrence only when its stage-one test
 /// holds ("An elementary item that is invalid on format does not undergo a content check"), asked again of the same content, which no stage changes (GR5, GR9), and stage four only
-/// when the occurrence is still valid ("a data item that is invalid on content does not undergo a relation check"): its indicator for an element outside every loop, stage three's
-/// answer recorded per occurrence for an element of a table, so a function a content check activates runs once. The statement changes no content of the operand (GR5: "the content
-/// of the invalid data item does not change"), so with the conditions' checking off, no condition that activates a function (§2023:8.4.3.2.4 GR1) and no DESTINATION clause among
-/// its elements it has no effect and builds nothing.</para>
+/// when the occurrence is still valid ("a data item that is invalid on content does not undergo a relation check"). Stage four learns that from the element's indicator for an element
+/// outside every loop, and from stage three's answer recorded per occurrence for an element of a table, so a function a content check activates runs once. The statement changes no
+/// content of the operand (GR5: "the content of the invalid data item does not change"), so when no exception condition it could raise is checked, no condition or VARYING counter
+/// activates a function (§2023:8.4.3.2.4 GR1), no VALIDATE-STATUS clause names an element of the operand and no element has a DESTINATION clause, it has no effect and builds
+/// nothing.</para>
 /// <para>An element a VALIDATE-STATUS clause names (<see cref="ValidateStatusMark"/>) has an indicator per occurrence besides: an <c>int</c> when it lies in no table, else a
 /// <c>Dictionary</c> keyed by its occurrence numbers (one <c>long</c>, or a value tuple of them outermost first), holding the kinds of every element at or below it at that occurrence
 /// (GR6 e: a group is invalid on a kind a subordinate is). Stage one reaching the occurrence makes it valid; an occurrence it does not reach keeps "a unique value signifying not
@@ -187,7 +188,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // is not met, and a condition stage one evaluates first may change the item), and every later stage reads what stage one held, whatever a
         // stage-two move or an activated function did to the DEPENDING item since. A table outside every loop is met at most once per stage and
         // holds one count; a table inside a loop is met once per occurrence of the loop and holds a list read back by a cursor, in walk order. A
-        // fixed count needs no hold, and with stage one the only stage none is needed. An occurs-depending table's count is the statement's own hold
+        // fixed count needs no hold, and no count is held when stage one is the only stage. An occurs-depending table's count is the statement's own hold
         // (ValidateLoop.Hold, which stage one fills where it meets the table), so the counts held here are the dynamic-capacity tables'.
         bool laterStages = distributes || runsContent || runsRelation;
         var counts = new Dictionary<ValidateLoop, Held>(ReferenceEqualityComparer.Instance);
@@ -366,7 +367,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     }
 
     /// <summary>Stage five, error indication (§2023:14.9.50.4 GR6e), over the internal indicators of the elements: each condition whose kind an
-    /// indicator holds is set to exist, in the order the rule names them, and the FIRST one raised alone selects the exception processing
+    /// indicator holds is set to exist, in the order the rule names them, and only the first one raised selects the exception processing
     /// (§2023:14.9.49.4 GR11; §2002:14.8.45.3 GR11: "The exception condition that is used to determine which USE statement to select is the first one
     /// that occurs in the order of evaluation of the statement that causes the exception to exist"). A later condition is set, and is the last exception
     /// status when the statement ends (§2023:14.6.13.1.1), but runs no declarative and no WHEN phrase, even when the first selects none. It is set after
@@ -563,7 +564,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     private static EmitType IndicatorsByOccurrence(int dimensions) => new GenericInstance(RuntimeRefs.Types.Dictionary_2, [KeyType(dimensions), Int]);
 
     /// <summary>The constructor of the value tuple of <paramref name="dimensions"/> occurrence numbers. A table is nested seven levels deep at most in the catalogue's tuples; a
-    /// deeper key would need the eighth element's nesting (<c>TRest</c>), which no VALIDATE-STATUS entry has reached, and it is refused rather than mis-keyed.</summary>
+    /// deeper key would need the eighth element's nesting (<c>TRest</c>), which is not built, so it is refused with an exception and never mis-keyed.</summary>
     private static CtorRef TupleConstructor(int dimensions) => dimensions switch
     {
         2 => RuntimeRefs.ValueTuple_2.New,
@@ -943,7 +944,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         }
     }
 
-    /// <summary>Stage one for one element: its format test, the first stage, so an occurrence that fails it was valid until now (GR5 NOTE: "An
+    /// <summary>Stage one for one element: its format test. It is the first stage, so an occurrence that fails it has its initial valid value when tested (GR5 NOTE: "An
     /// indicator is set to indicate an error only if it is in its initial valid state"). The default values it establishes (§2002:14.8.46.3 GR6 a,
     /// last paragraph) are held ahead of it (<see cref="BoundValidate.Defaults"/>).</summary>
     private sealed class FormatStage(ValidateEmitter owner, Dictionary<ValidateElement, Local> indicators) : IValidateElementStage

@@ -35,7 +35,7 @@ internal static class ClassHalfMembers
     }
 
     /// <summary>The factory half's singleton accessor (§2023:9.3.14.2: the factory object is "created before it is first referenced by a run unit" and "deleted after it is last
-    /// referenced by a run unit"): the CURRENT RUN UNIT's, created on first reference (<c>RunUnit.FactoryObject</c>), never a process-lifetime static. A factory with any
+    /// referenced by a run unit"): the current run unit's, created on first reference (<c>RunUnit.FactoryObject</c>), never a process-lifetime static. A factory with any
     /// superclass hides that superclass's accessor (a COBOL class's, or the runtime <c>__FACTORY_BASE</c>'s, which declares the same singleton).</summary>
     public static PropertyDecl FactoryInstance(EmitBuilder b, ClrTypeName factoryClr, bool hides)
     {

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// into the one pc sequence in source order, so a section is the <see cref="PcRange"/> [StartPc, EndPc]) and its
 /// own paragraph map for qualified procedure-name resolution (ISO §2023:8.4.2.2: <c>para OF section</c>, and the
 /// same-section implicit resolution of duplicated paragraph names).
-/// <para>A section with ZERO paragraphs is legal (ISO §2023:14.4.2, "a section header followed by zero, one, or more
+/// <para>A section with zero paragraphs is legal (ISO §2023:14.4.2, "a section header followed by zero, one, or more
 /// successive paragraphs"), and its range is <see cref="PcRange.IsEmpty"/>: there is no first statement to
 /// transfer to. That is a carried bit, never <c>EndPc &lt; StartPc</c> arithmetic: a legal inverted THRU range
 /// produces the same numbers (see <see cref="PcRange"/>).</para></summary>
@@ -54,12 +54,12 @@ internal sealed class SectionInfo(string name, int startPc, int headerLine, bool
     public void MarkBeforeReporting() => IsBeforeReporting = true;
 
     /// <summary>The section's pc range: empty until <see cref="CloseAt"/> records a collected paragraph, and
-    /// PERMANENTLY empty for a zero-paragraph section.</summary>
+    /// permanently empty for a zero-paragraph section.</summary>
     public PcRange Range { get; private set; } = PcRange.EmptyAt(startPc);
 
     /// <summary>The pc of §2023:14.9.14.4 GR7's "unnamed empty paragraph immediately following the last paragraph of the current
     /// section", where an EXIT SECTION of this section transfers control; null when the section has no such statement, and so
-    /// no use for the paragraph. It is the LAST pc of <see cref="Range"/>, because the return mechanisms of the SECTION come after it
+    /// no use for the paragraph. It is the last pc of <see cref="Range"/>, because the return mechanisms of the section come after it
     /// (its PERFORM, a SORT, MERGE or USE procedure that ends with it), and it is no part of the range of the section's last
     /// named paragraph, whose own return mechanism comes before it.</summary>
     public int? EndParagraphPc { get; private set; }
@@ -70,7 +70,7 @@ internal sealed class SectionInfo(string name, int startPc, int headerLine, bool
 
     public int StartPc => Range.Start;
     public int EndPc => Range.End;
-    /// <summary>Close the section at the LAST pc its paragraph collection reached. A section that collected
+    /// <summary>Close the section at the last pc its paragraph collection reached. A section that collected
     /// nothing passes <c>StartPc − 1</c> and stays empty (§2023:14.4.2): the one place the zero-paragraph case is
     /// decided, so no consumer has to recognize it from the numbers.</summary>
     public void CloseAt(int lastPc)

@@ -26,7 +26,7 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
     /// the period alone (<c>ReadingParsesFollowDriftTests</c>). ISO §2023:13.16.3 SR4: "If no entry-name clause
     /// is specified, it is as though the filler format of the entry-name clause were specified"; §2023:13.18.60.2 prints
     /// <c>[ USAGE IS ]</c> as optional, so <c>05 NATIONAL PIC N(3).</c> is a conforming unnamed USAGE NATIONAL item
-    /// wherever §2023:8.9 reserves NATIONAL, and there §2023:8.3.2.1 SR1) ("Reserved words shall not be used as user-defined
+    /// wherever §2023:8.9 reserves NATIONAL, and there §2023:8.3.2.1 SR1 ("Reserved words shall not be used as user-defined
     /// words") leaves the entry-name reading illegal. So the name reading is refused exactly when the lookahead is a
     /// reservation-gated word §2023:8.9 reserves at this edition AND the rest of the entry parses as its clauses; when it
     /// does not (`05 DEFAULT PIC X.`), the name reading stands and the funnel's COBOL0901 names the word.
@@ -79,7 +79,7 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
     }
 
     /// <summary>What statement does the word <paramref name="from"/> begin, as written (<see cref="CobolErrorStrategy"/>)? The question that tells a reserved verb written as an operand from one that
-    /// correctly begins the NEXT statement after an incomplete one (<c>MOVE W-X TO</c> then <c>RECEIVE FROM W-X GIVING W-Y
+    /// correctly begins the next statement after an incomplete one (<c>MOVE W-X TO</c> then <c>RECEIVE FROM W-X GIVING W-Y
     /// W-N</c>): the syntax error falls AT the verb either way, and only the statement reading tells them apart. A complete
     /// reading (<see cref="ReadingParses(int, IToken?)"/>) is the next statement, read as written, and the error is the
     /// missing receiver. A reading <see cref="StatementReading.Faulted"/> (the verb and one token or more, then the sentence's
@@ -119,8 +119,8 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
     /// (as in <c>ADD VALIDATE W-N TO W-N.</c>, <c>IF VALIDATE W-N = 1 …</c>). <c>MOVE W-X TO ADD 1 FROM
     /// W-Y.</c>: no reading of the sentence has a place for the FROM (<c>MOVE W-X TO X FROM W-Y.</c> is refused) so the
     /// stray word is the ADD statement's, and the ADD begins the next statement. A sentence the parse cannot place
-    /// (<paramref name="from"/> is outside any sentence) keeps the operand reading, the one this question was added to
-    /// narrow. Read-only.</summary>
+    /// (<paramref name="from"/> is outside any sentence) keeps the operand reading, which this question only ever
+    /// narrows. Read-only.</summary>
     private bool SentenceReadsWithOneOperandFor(IToken from, int taken)
     {
         IToken? first = null;
@@ -156,7 +156,7 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
     /// from <paramref name="from"/> it took before it stopped (<paramref name="stoppedAfter"/>): the refused token's
     /// position when the grammar refuses the tokens there (at the end of the sentence or at any token), or the length of the
     /// prefix that parsed when the token after it is one the rule is never followed by (<c>ADD 1</c> in <c>ADD 1 FROM
-    /// W-Y</c> item 3); -1 where it parsed, or the refusal names no token. The caller judges what the extent
+    /// W-Y</c>); -1 where it parsed, or the refusal names no token. The caller judges what the extent
     /// means (<see cref="ReadStatementAt"/>). <paramref name="stray"/> is true where it stopped at a token that follows
     /// the rule nowhere in the grammar (not the end of the sentence, not a token of the rule's <see cref="ParserGrammarFacts.FollowSet"/>).</summary>
     private bool ReadingParses(int rule, IToken? from, out int stoppedAfter, out bool stray)
@@ -209,8 +209,8 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
     /// <summary>The prediction DFA and context cache every <see cref="Reading"/> shares. ANTLR's adaptive prediction
     /// publishes DFA states and edges under the DFA's own lock and merges contexts under the cache's, which is how the
     /// generated parser shares its static DFA between parsers running on several threads; the readings take the same
-    /// route. Kept apart from the generated parser's static DFA, so the authoritative parse's prediction state is
-    /// exactly what it was when each reading had a private one.</summary>
+    /// route. Kept apart from the generated parser's static DFA, so the readings leave the authoritative parse's
+    /// prediction state untouched.</summary>
     private sealed class ProbeDfa
     {
         public readonly DFA[] Dfa;
@@ -256,9 +256,9 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
     /// <c>IDENTIFIER</c> in a copy, so it stands in the entry's <c>dataName</c>); else null. ISO §2023:8.3.2.1 SR1 and
     /// §1985:IV.4.2.2.1.3: a reserved word may not be a user-defined word, and a data-name is one.
     /// <para>The name slot of an entry is optional (§1985:VI.5.3.2 Format 1 brackets <c>data-name-1 | FILLER</c>; §2023:13.16.3
-    /// SR4), so a word that begins a clause is read as that clause: <c>01 CLASS PIC X.</c> parsed as the CLASS clause and died at
-    /// PIC, where a class-name was due, with a COBOL5506 that never named the word, while <c>01 MOVE PIC X.</c>, whose word begins
-    /// no clause, dies AT the word and has always drawn COBOL0901 (<c>OffendingPosition.EntryNameIsDue</c>). The
+    /// SR4), so a word that begins a clause is read as that clause: <c>01 CLASS PIC X.</c> parses as the CLASS clause and dies at
+    /// PIC, where a class-name is due, which alone would give a COBOL5506 that never names the word, whereas <c>01 MOVE PIC X.</c>,
+    /// whose word begins no clause, dies at the word and draws COBOL0901 (<c>OffendingPosition.EntryNameIsDue</c>). The
     /// question is the grammar's, never a list of the words that begin a clause, so a clause a format gains tomorrow is covered.
     /// A genuine fault elsewhere in the entry fails the re-read too, and its own report stands. <c>Through</c> is the stream index of
     /// the entry's separator period: the one fault covers the entry. Read-only.</para></summary>

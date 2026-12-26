@@ -34,7 +34,7 @@ internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext h
     /// re-views the previous view.</summary>
     internal BoundExpr OoBindObjectView(Core.ObjectViewContext ov)
     {
-        // The introduction gate fires on RECOGNITION in the VersionConformancePass parse arm (VisitObjectView).
+        // The edition that introduced the object-view is checked on the parse tree, by ExpressionConstructGate.CheckObjectView.
         var beforeSubject = host.Window.Mark;
         var term = ov.objectReferenceTerm();
         string written = WrittenSource.Of(term);
@@ -42,7 +42,7 @@ internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext h
             return unreserved;
 
         // §2023:8.4.3.5.3 SR1: "Identifier-1 shall be of class object; the predefined object references SUPER and NULL shall
-        // not be specified." Both are admitted by the grammar (the P3 superset parse) so they are refused by this rule.
+        // not be specified." The grammar, which parses a superset of the language, admits both, so they are refused by this rule.
         if (term.predefinedNull() is not null || term.selfAndSuper()?.SUPER() is not null)
         {
             using var atWord = ctx.Edition.At(term);   // the refusal is about the NULL / SUPER word

@@ -3,12 +3,12 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The one PER-OCCURS-LEVEL law of A TIER-B window: where a window into a Tier-B (string-canonical)
+/// <summary>The one per-OCCURS-level law of a Tier-B window: where a window into a Tier-B (string-canonical)
 /// class lives (its scope, the class backing or a dynamic-capacity table's element cell) and its displacements there. A
 /// reference's subscript levels are folded through <see cref="Cross"/> (<c>PlaceBuilder.WindowScopeOf</c>) and the bind-time
 /// group cursor applies it once per occurrence it enters (<c>ViewCursor.Indexed</c>: INITIALIZE, VALIDATE, the group MOVE of
 /// §2023:14.6.9.2, the strong-group comparison and a cell-backed group's leaf vector), so a resolved reference and a group walk
-/// cannot read the layout two ways, which is how the BIT unit once went missing from three window builders at once.
+/// cannot read the layout two ways.
 /// <see cref="ViewOf"/> is the step from a scope to the window of one item in it, for both.</summary>
 /// <param name="Cell">The scope's <c>StorageCell</c> path: the class's cell for a cell-backed class, an element
 /// cell once a dynamic-capacity level opened one; null for a plain REDEFINES class, which has none.</param>
@@ -40,7 +40,7 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     public IReadOnlyList<Position>? Occurrences { get; init; } = [];
 
     /// <summary>The one step across an OCCURS level, the scope at occurrence <paramref name="index"/> of
-    /// <paramref name="level"/>. A fixed level displaces the window by <see cref="FixedLevelTerm"/>, its BIT twin by the
+    /// <paramref name="level"/>. A fixed level displaces the window by <see cref="FixedLevelTerm"/>, its bit twin by the
     /// level's bit stride (`PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits; ALIGNED strides whole bytes,
     /// §2023:13.18.1.4 GR2), and, in a cell, the component ordinal by the level's components per occurrence
     /// (<see cref="CellComponents.PerOccurrence"/>), each term carrying <paramref name="bound"/>: the checks a reference's

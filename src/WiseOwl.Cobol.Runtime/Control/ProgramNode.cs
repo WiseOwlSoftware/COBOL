@@ -8,7 +8,7 @@ internal sealed class ProgramNode
 {
     public required string Path;        // containment path id (OutermostPath / ContainedPath), unique run-unit-wide
     public required string Name;        // program-name-1 / user-function-name-1 as written: what FUNCTION
-                                        // MODULE-NAME reports (§2023:15.65.4 RV4 determination, CONFORMANCE DOC-A.1-135)
+                                        // MODULE-NAME reports (§2023:15.65.4 RV4 determination, docs/conformance DOC-A.1-135)
                                         // and what a diagnostic names. Never the AS literal.
     public required string CallName;    // the name externalized to the operating environment (§2023:8.3.2.2 GRL2.2: the
                                         // PROGRAM-ID/FUNCTION-ID `AS literal-1` when one is written, else Name.
@@ -39,9 +39,9 @@ internal sealed class ProgramNode
     public bool ExternalsDescribed;     // its external descriptions are registered in this run unit (ExternalTable), where
                                         // they outlive a CANCEL as the external items do (§2023:14.9.5.4 GR8)
     public int FormalCount = -1;        // §2023:14.8.2.1: declared formals; -1 = not registered
-    public int RequiredCount;           // formals minus the TRAILING OPTIONAL run (the omissible tail)
+    public int RequiredCount;           // formals minus the trailing OPTIONAL run (the omissible tail)
     public bool ArgMismatchChecking;    // the activated half of GR3d's enabled-in-both gate (TURN at PD entry)
     public BoundaryItem? Returning;     // §2023:14.8.3.1: the RETURNING item's registered description (one that states nothing included); null = the header has none
     public BoundaryItem[]? Formals;     // §2023:14.8.2: each formal's registered description, in order; null = none stated
-    public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in REVERSE)
+    public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in reverse)
 }

@@ -23,12 +23,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>every scope is also seeded with <see cref="ImportedTypeNames"/>: the generated file imports
 /// <c>System</c> and the runtime's namespaces and names their types by simple name (<c>CobolString.Store(…)</c>,
 /// <c>HostLanding.LandText(…)</c>, <c>Int128</c>), and a member, field or parameter spelled like one of them shadows the
-/// type for every such reference in its scope, the CS errors that rejected legal COBOL.</para>
-/// <para>AND WITH <see cref="CSharpReservedKeywords"/>: a lowercase data-name such as <c>int</c> or
+/// type for every such reference in its scope, which would make the C# compiler reject legal COBOL.</para>
+/// <para>Every scope is likewise seeded with <see cref="CSharpReservedKeywords"/>: a lowercase data-name such as <c>int</c> or
 /// <c>double</c> is a legal COBOL word and a legal CLR name, but not a C# identifier. A name allocated here is therefore
 /// never a C# keyword, so it is the same text in the CLR metadata and in the generated C#, and it stays a valid
-/// identifier when a prefix or suffix is joined to it (<c>_redef_int_2</c>, <c>_scell_int_2</c>). The <c>@int</c> escape
-/// it replaced was a C#-only spelling stored on the model, and every name derived from it (<c>_redef_@int</c>) was
+/// identifier when a prefix or suffix is joined to it (<c>_redef_int_2</c>, <c>_scell_int_2</c>). An <c>@int</c> escape
+/// would be a C#-only spelling stored on the model, and a name derived from it (<c>_redef_@int</c>) would be
 /// refused by the C# compiler. A CIL backend loses nothing: <c>int_2</c> is an ordinary CLR name.</para>
 /// </summary>
 public static class CsNames
@@ -114,7 +114,7 @@ public static class CsNames
     public static bool IsIdentifierStartCharacter(char c) =>
         c < 0x80 ? char.IsAsciiLetter(c) || c == '_' : IsLetter(CharUnicodeInfo.GetUnicodeCategory(c));
 
-    /// <summary>Whether <paramref name="c"/> may CONTINUE a CLR name the module emits: a character that may begin one
+    /// <summary>Whether <paramref name="c"/> may continue a CLR name the module emits: a character that may begin one
     /// (<see cref="IsIdentifierStartCharacter"/>), a decimal digit (Nd), a connector punctuation (Pc), a combining mark
     /// (Mn, Mc) or a formatting character (Cf); the C# rule, and the CLS's for a character after the first, pinned to
     /// <c>SyntaxFacts.IsIdentifierPartCharacter</c> by <c>RoslynFreeSeamDriftTests</c>.</summary>
@@ -143,7 +143,7 @@ public static class CsNames
     }
 
     /// <summary>
-    /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for
+    /// Convert a COBOL word (or another name, such as an assembly simple name) to the base of a CLR name, the same for
     /// every backend: <see cref="IdentifierCharacters"/>, then a leading character an identifier cannot start with (a
     /// digit) gets an underscore prefix. The result may spell a C# keyword (<c>int</c>): a name a module declares is
     /// <see cref="Allocate"/>d from it in a scope that refuses one, and the base is a valid
@@ -163,18 +163,18 @@ public static class CsNames
     public static string WordIdentifier(string cobolWord) => Sanitize(CobolNames.UpperFold(cobolWord));
 
     /// <summary>The characters of a COBOL word as C# identifier characters, by an injective mapping: two
-    /// different words never give one identifier, so <c>METHOD-ID. A-B</c> and <c>METHOD-ID. A_B</c> (two COBOL words
-    /// since the underscore joined the word characters; ISO §2023:8.3.2.1) are two C# members, and modules <c>PAY-ROLL</c> and
+    /// different words never give one identifier, so <c>METHOD-ID. A-B</c> and <c>METHOD-ID. A_B</c> (two COBOL words,
+    /// the underscore being a word character; ISO §2023:8.3.2.1) are two C# members, and modules <c>PAY-ROLL</c> and
     /// <c>PAY_ROLL</c> two namespaces. The mapping, character by character:
     /// <list type="bullet">
     ///   <item>a hyphen is an underscore, the common case, so the generated program reads like its source, except a
-    ///     hyphen that is the FIRST character or is followed by a lowercase <c>u</c>, which is escaped like the next
+    ///     hyphen that is the first character or is followed by a lowercase <c>u</c>, which is escaped like the next
     ///     item (a COBOL word never begins with a hyphen, §2023:8.3.2.1, and an upper-folded word has no lowercase <c>u</c>;
     ///     a name kept as written, such as a lowercase data or paragraph name, does: <c>ws-user</c> is
     ///     <c>ws_u002D_user</c>, and so are the non-word strings <see cref="Sanitize"/> also maps, such as an assembly
     ///     name);</item>
     ///   <item>an underscore, and any character a C# identifier cannot hold, is written <c>_uXXXX_</c> by its code point
-    ///     (upper-case hex): an extended letter of Annex B that C# does not accept (KATAKANA middle DOT U+30FB, a
+    ///     (upper-case hex): an extended letter of Annex B that C# does not accept (KATAKANA MIDDLE DOT U+30FB, a
     ///     supplementary-plane letter, whose surrogates Roslyn refuses in an identifier);</item>
     ///   <item>every other character is kept as written.</item>
     /// </list>

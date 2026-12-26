@@ -18,12 +18,12 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     /// CLASSIFICATION is not a lexer token (a plain word at COBOL-85), so the clause is recognized by the text of
     /// its one REQUIRED word: printed folio 285 underlines CLASSIFICATION and leaves CHARACTER plain, making
     /// CHARACTER an optional word (§2023:5.2.3).
-    /// <para>A LEFT-EDGE predicate. It is not asserted after the CHARACTER token is matched,
+    /// <para>A left-edge predicate. It is not asserted after the CHARACTER token is matched,
     /// which would be sound only while CHARACTER is mandatory: a predicate reached mid-alternative does not steer
     /// prediction, it throws once the alternative has been committed to. With CHARACTER optional the rule can
     /// open on an ordinary word, so this reads both spellings from the left edge, <c>CHARACTER CLASSIFICATION
     /// …</c> and a bare <c>CLASSIFICATION …</c>.</para>
-    /// <para>it demands the clause CONTINUE: it steers the name slots, and <c>OBJECT-COMPUTER. CLASSIFICATION.</c> names a
+    /// <para>It demands that the clause continue: it steers the name slots, and <c>OBJECT-COMPUTER. CLASSIFICATION.</c> names a
     /// computer at COBOL-85, which has no such clause. From 2002 the word is a keyword at that position (§2023:8.10), and
     /// <see cref="CobolParserCoreBase.ExitRule"/> refuses the name the slot took. That shape check is
     /// the same one <see cref="localeClauseAhead"/> uses to keep off the '85 switch entry.</para></summary>
@@ -66,7 +66,7 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     private bool IsLocaleOperandWord(IToken? t) =>
         IsLocaleCategory(t) || t?.Type == CobolLexer.IDENTIFIER && parser.EditionWords.editionHasSetLocale();
 
-    /// <summary>SET LOCALE {LC_… | USER-DEFAULT} TO … (ISO §2023:14.9.39 Format 11), a LEFT-EDGE predicate
+    /// <summary>SET LOCALE {LC_… | USER-DEFAULT} TO … (ISO §2023:14.9.39 Format 11), a left-edge predicate
     /// (LT(1) is the SET token itself): true when LT(2) spells LOCALE, words follow it and TO follows them, the
     /// format's own keywords, plain words reserved 2002+ (§2023:8.9); below 2002 they are user words and a SET of a data
     /// item named LOCALE keeps its '85 reading. Where LOCALE is reserved no other SET format writes the word there, so a word
@@ -80,10 +80,10 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
         int i = 4;
         while (i <= 10 && IsLocaleOperandWord(TokenStream.LT(i))) i++;
         if (!parser.Words.Word(TokenStream.LT(i), "TO")) return false;
-        // Edition-gated only for the USER-DEFAULT-FIRST shape. `SET LOCALE LC_… TO x` has NO
+        // Edition-gated only for the USER-DEFAULT-first shape. `SET LOCALE LC_… TO x` has NO
         // COBOL-85 reading, LC_ALL … LC_TIME carry an underscore, which is not an '85 word character (§2023:8.3.2.1;
         // Constructs.UserWordUnderscore2002), so the shape is recognized at every edition and the one construct gate
-        // (set-locale-2002, VisitSetLocaleStatement) answers below 2002 with the explanatory introduction diagnostic
+        // (set-locale-2002, ProcedureConstructGate.CheckSetLocaleStatement) answers below 2002 with the explanatory introduction diagnostic
         // instead of "'LOCALE' is not defined". `SET LOCALE USER-DEFAULT TO x` IS a legal '85 Format-1 statement (two
         // receivers named LOCALE and USER-DEFAULT), so that shape keeps its '85 reading below 2002.
         // Keys on the written spelling deliberately: the escape is about lexical shape (an underscore is not an
@@ -92,7 +92,7 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     }
 
     /// <summary>SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT} (ISO §2023:14.9.39 Format 12), a
-    /// LEFT-EDGE predicate: scans past identifier-11 (a bounded token walk to the first TO before the statement's
+    /// left-edge predicate: scans past identifier-11 (a bounded token walk to the first TO before the statement's
     /// period) and answers true when the word after TO spells LOCALE and another word follows it. The format admits
     /// LC_ALL and USER-DEFAULT there; every other word is the binder's to refuse by name (COBOL1666).</summary>
     internal bool saveLocaleAhead()
@@ -111,8 +111,7 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     }
 
     /// <summary>PICTURE Format 2 (locale): the word after the picture character-string spells LOCALE (ISO
-    /// §2023:13.18.40.2 `PIC IS character-string-1 LOCALE [IS locale-name-1] SIZE IS integer-1`; live at
-    ///  T6).
+    /// §2023:13.18.40.2 `PIC IS character-string-1 LOCALE [IS locale-name-1] SIZE IS integer-1`).
     /// <para>Not edition-gated (the ORDER TABLE precedent, <c>orderTableClause</c>): no data description
     /// clause begins with a user-defined word, so at '85 a word LOCALE immediately after a PIC_STRING can begin
     /// nothing else, there is no legal '85 reading to protect (unlike <see cref="localeClauseAhead"/>'s
@@ -135,18 +134,16 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     /// <summary>
     /// True when a SPECIAL-NAMES entry is the §2023:12.3.7 <c>LOCALE locale-name-1 IS {external-locale-name-1 |
     /// literal-4}</c> clause: an <b>§2023:A.4.9 item 10</b> optional-locale element ("SPECIAL-NAMES paragraph: LOCALE
-    /// clause and LOCALE phrases in the ALPHABET clause"), which must be diagnosed as documented non-support
-    /// rather than fail as a parse error.
+    /// clause and LOCALE phrases in the ALPHABET clause").
     /// <para>Why a text predicate and not a lexer token. LOCALE <i>is</i> reserved at 2002+ (§2023:8.9;
     /// <c>reserved-words.json</c> r2002/r2014/r2023), so a token would be defensible, but the intrinsic side
     /// depends on it arriving as a bare word: <c>IntrinsicArgumentBinder.KeywordWordOf</c> detects
     /// <c>LOWER-CASE(x LOCALE …)</c> precisely because the phrase parses as ordinary space-separated arguments.
-    /// Tokenizing LOCALE would silently break that already-working diagnostic, so the reservation stays modelled
+    /// Tokenizing LOCALE would silently break that detection, so the reservation stays modelled
     /// where the rest of §2023:8.9 lives and this reads the word.</para>
-    /// <para>edition-gated deliberately. At COBOL-85 LOCALE is not reserved (r85 = false), so
-    /// <c>SPECIAL-NAMES. LOCALE IS FOO.</c> is a legal implementor-switch entry there and must keep parsing as
-    /// one. Below 2002 this returns false and the entry falls through to <c>implementorSwitchEntry</c> unchanged.
-    /// </para>
+    /// <para>This predicate is not edition-gated. At COBOL-85 LOCALE is not reserved (r85 = false), so
+    /// <c>SPECIAL-NAMES. LOCALE IS FOO.</c> is a legal implementor-switch entry there, and the shape check below keeps it
+    /// parsing as one.</para>
     /// <para>The shape check (a following word, then is or the value) is what keeps it off that 85 switch entry
     /// even when the predicate is reached: a bare <c>LOCALE IS FOO</c> has no locale-name and is not this clause.
     /// </para>
@@ -158,10 +155,10 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
         if (!parser.Words.Word(TokenStream.LT(at), "LOCALE")) return false;
         // LOCALE <locale-name> [IS] <external-locale-name | literal>: the second token is the locale-name, a word,
         // so the '85 implementor-switch shapes `LOCALE IS x` / `LOCALE ON|OFF STATUS …` (IS/ON/OFF are tokens) are
-        // excluded. NOT edition-gated since T1 (it was, because "SPECIAL-NAMES. LOCALE IS FOO." is a
-        // legal '85 switch entry, but that shape is excluded here by the word test, and `LOCALE FR IS "fr_FR"` has
-        // no '85 reading at all): recognizing the clause at every edition is what lets the one construct gate
-        // (special-names-locale-2002, VisitLocaleClause) answer below 2002 with the explanatory introduction
+        // excluded. Not edition-gated: "SPECIAL-NAMES. LOCALE IS FOO." is a legal '85 switch entry, but the word
+        // test excludes that shape here, and `LOCALE FR IS "fr_FR"` has no '85 reading at all. Recognizing the clause
+        // at every edition is what lets the one construct gate (special-names-locale-2002,
+        // EnvironmentConstructGate.CheckLocaleClause) answer below 2002 with the explanatory introduction
         // diagnostic instead of a parse error at the clause's own literal, the ORDER TABLE precedent.
         return TokenStream.LT(at + 1) is { } second
             && second.Type != CobolLexer.IS && second.Type != CobolLexer.ON && second.Type != CobolLexer.OFF

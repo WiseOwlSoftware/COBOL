@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// (name, file) pair, never per statement</b>, §2023:15.32.3 RV1 / §2023:15.30.3 RV1 key the 63-spaces/one-space answer on
 /// "the TURN directive … that enabled checking for THE EXCEPTION CONDITION associated with the last exception
 /// status": one condition enabled WITH LOCATION must not make a sibling condition's raise record location
-/// information (the former per-statement bool did exactly that).</param>
+/// information.</param>
 /// <param name="StatementName">The uppercase statement name (§2023:15.32.3 RV2, Table 12).</param>
 /// <param name="Location">The pre-rendered §2023:15.30.3 RV2 location string ("element; para[ OF section]; line").</param>
 public sealed record EcStatementInfo(
@@ -94,9 +94,9 @@ public interface IProfiledStatement
 /// The TURN decision is baked in at bind time (§2023:14.6.13.1.1: an exception condition is raised only when checking
 /// is enabled): <paramref name="Enabled"/> false + nonfatal ⇒ the statement is a no-op (§2023:14.6.13.1.4 first
 /// sentence, "execution continues as if the exception did not occur"); false + fatal ⇒ the implementor-defined
-/// §2023:14.6.13.1.3 GR8 case, this implementation terminates loudly (§1.4) through the runtime's one unchecked abort, which
+/// §2023:14.6.13.1.3 GR8 case, this implementation terminates loudly through the runtime's one unchecked abort, which
 /// names no condition (<c>ExceptionState.RaiseNotEnabled</c>). The RAISE identifier-1 (exception object)
-/// form binds loud until the OO wave.</summary>
+/// form is <see cref="BoundRaiseObject"/>.</summary>
 public sealed record BoundRaise(
     string EcName, bool Fatal, bool Enabled, bool WithLocation, string Location) : BoundStatement;
 
@@ -110,17 +110,16 @@ public sealed record BoundResume(int TargetPc) : BoundStatement;
 public sealed record BoundSetLastException : BoundStatement;
 
 /// <summary>The bound RAISING phrase of GOBACK / EXIT PROGRAM (ISO §2023:14.9.18.2 / §2023:14.9.14.2 Format 2): either a
-/// level-3 <paramref name="EcName"/> (with its catalog <paramref name="Fatal"/>ity and the bind-time TURN
-/// <paramref name="Enabled"/> decision at the statement's line) or <paramref name="IsLast"/> (RAISING LAST
-/// EXCEPTION, re-stages the current last exception status). The identifier (exception-object) form binds loud
-/// until the OO wave.</summary>
+/// level-3 <paramref name="EcName"/> (with its catalog <paramref name="Fatal"/>ity), <paramref name="IsLast"/> (RAISING LAST
+/// EXCEPTION, re-stages the current last exception status), or <paramref name="ObjectSource"/> (the identifier form, an
+/// exception object).</summary>
 public sealed record BoundRaising(string? EcName, bool IsLast, bool Fatal,
     Place? ObjectSource = null,
     // The RAISING statement's §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands, per-condition like BoundRaise's
     // (§2023:7.3.25.4 GR7 keys them on the TURN governing this name at this line). StatementName is the Table 12
     // name: GOBACK, or EXIT (EXIT PROGRAM / FUNCTION / METHOD are formats of the EXIT statement).
     bool WithLocation = false, string? StatementName = null, string? Location = null,
-    // The LAST leg's §2023:14.9.18.4 GR1b.3.a input: the containing source element's PROCEDURE DIVISION header RAISING
+    // The LAST arm's §2023:14.9.18.4 GR1b.3.a input: the containing source element's PROCEDURE DIVISION header RAISING
     // list. A level-3 EC-USER condition NOT in it propagates as EC-RAISING-NOT-SPECIFIED instead: decidable only
     // at run time, because the LAST arm's name is.
     IReadOnlyList<string>? PdRaising = null);
@@ -128,8 +127,7 @@ public sealed record BoundRaising(string? EcName, bool IsLast, bool Fatal,
 // of EcName / IsLast / ObjectSource is set. Objects are NOT TURN-gated (§2023:7.3.25 takes names only), so the
 // Fatal field is meaningless on this leg (the §2023:14.6.13.1.5 activator rules decide fatality).
 //
-// There is deliberately no `Enabled` field (and ExceptionCheckingProfileDriftTests keeps it
-// that way). §2023:14.9.18.4 GR1b asks whether checking is enabled in the ACTIVATING runtime element, and the
+// There is deliberately no `Enabled` field. §2023:14.9.18.4 GR1b asks whether checking is enabled in the ACTIVATING runtime element, and the
 // activator is not known when this node is bound: it is not even in the compilation group under separate
 // compilation. The enablement test lives at the activating statement, which carries its own
 // <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>; staging here is unconditional.

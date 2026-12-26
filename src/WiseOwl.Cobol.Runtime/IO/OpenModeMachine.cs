@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The OPEN mode of one file connector and the LOGIC-ERROR statuses it decides (ISO §2023:9.1.4, §2023:9.1.13.7; the <c>FileConnector</c> row).
+/// The OPEN mode of one file connector and the LOGIC-ERROR statuses it decides (ISO §2023:9.1.4, §2023:9.1.13.7).
 /// Every organization's
 /// connector owns one (<see cref="FileConnector.Modes"/>). It holds the three facts the open mode is made of: whether the
 /// connector is in an open mode, the mode it is in (or that an OPEN now executing attempts), and the mode the OPEN or CLOSE
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// </summary>
 internal sealed class OpenModeMachine
 {
-    /// <summary>True while the connector is in an open mode (ISO §2023:9.1.4): set by a success-family OPEN, cleared by ANY
+    /// <summary>True while the connector is in an open mode (ISO §2023:9.1.4): set by a success-family OPEN, cleared by any
     /// completed CLOSE (§2023:14.9.6.4 GR8; an unsuccessful close does not keep the open mode either, docs/conformance
     /// DOC-A.1-105). A failed OPEN never sets it.
     /// One bit with one job: the file position indicator's "optional file not present" state is the
@@ -79,7 +79,7 @@ internal sealed class OpenModeMachine
     /// OPEN that fails '41' on a file open in another mode, which meets both sentences of §1985:XIII.4.8.4 GR5b and GR5c ("for any
     /// file open in the output mode or in the process of being opened in the output mode"; §2023:14.9.49.4 GR6 the same). When
     /// only one of the two modes has a procedure it runs. When both have one the text names no order, and
-    /// CLAUDE.md rule 1's order gives GnuCOBOL's: the procedure of the mode the file is open in (its <c>cob_open</c> answers 41
+    /// this implementation follows GnuCOBOL: the procedure of the mode the file is open in (its <c>cob_open</c> answers 41
     /// before it records the attempted mode the error handler selects on; docs/conformance/3/D-USE-OPEN-MODE-BOTH.md).</summary>
     public int UseModeView(int declaredModes)
     {
@@ -87,12 +87,12 @@ internal sealed class OpenModeMachine
         return opened >= 0 && (declaredModes >> opened & 1) != 0 ? opened : OpenModeView;
     }
 
-    /// <summary>The open mode while the connector IS OPEN (ISO §2023:9.1.4), null otherwise.
+    /// <summary>The open mode while the connector is open (ISO §2023:9.1.4), null otherwise.
     /// Deliberately not <see cref="OpenModeView"/>: that view also answers with the mode an OPEN now
-    /// executing is ATTEMPTING (§2023:14.9.49.4 GR6b's "in the process of being opened"), which is what USE-declarative mode
-    /// scoping needs and is wrong for any rule that asks whether the connector IS OPEN in a given mode.
-    /// §2023:14.9.21.4 GR3 is such a rule -- "the INITIATE statement may be executed only if the corresponding
-    /// file connector is open in the extend mode or the output mode" -- and during an unsuccessful OPEN output's own
+    /// executing is attempting (§2023:14.9.49.4 GR6b's "in the process of being opened"), which is what USE-declarative mode
+    /// scoping needs and is wrong for any rule that asks whether the connector is open in a given mode.
+    /// §2023:14.9.21.4 GR3 is such a rule: "the INITIATE statement may be executed only if the corresponding
+    /// file connector is open in the extend mode or the output mode". During an unsuccessful OPEN output's own
     /// USE procedure the GR6b view answers "output", which would let an INITIATE proceed into a connector that is not open.</summary>
     public FileOpenMode? OpenModeIfOpen => IsOpen ? Mode : null;
 
@@ -107,7 +107,7 @@ internal sealed class OpenModeMachine
     /// in the input or I-O mode" (§2023:14.9.30.4 GR2, §2023:14.9.41.4 GR1).</item>
     /// <item>'48', item 8: a WRITE "referencing a file connector that is not open in the correct open mode": a) the extend or
     /// output mode under the sequential access mode, b) the I-O or output mode under the dynamic or random access mode. The
-    /// ACCESS MODE alone selects the arm: a random- or dynamic-access connector open in the extend mode is
+    /// access mode alone selects the arm: a random- or dynamic-access connector open in the extend mode is
     /// illegal source (§2023:14.9.27.3 SR2) but a reachable runtime state, and Table 20 leaves its WRITE cell blank.</item>
     /// <item>'49', item 9: "The execution of a DELETE RECORD or REWRITE statement is attempted referencing a file connector that
     /// is not open in the I-O mode" (§2023:14.9.35.4 GR3, §2023:14.9.10.4 GR1).</item>

@@ -7,13 +7,12 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  REPORT SECTION binding (ISO/IEC 1989:2023 §2023:13.8 report section / §2023:13.14 report description / §2023:13.15 report
-//  group description; REPORT_WRITER_DESIGN §3). Each RD becomes a ReportModel: page geometry with the
+//  The bound REPORT SECTION (ISO/IEC 1989:2023 §2023:13.8 report section / §2023:13.14 report description / §2023:13.15 report
+//  group description). Each RD becomes a ReportModel: page geometry with the
 //  §2023:13.18.39.4 GR3 defaults applied, the CONTROL hierarchy, and the report groups as LINE-clause-built line
 //  lists of printable fields. A printable item is carried as a synthetic DataItem (PicInfo + flags, never added
 //  to the storage forest, report groups are not data storage): the emitter then renders each SOURCE/VALUE
-//  through the one MOVE conversion path (ElementaryMoveConverter.Convert), which IS §2023:13.18.53.4 GR1's implicit MOVE.
-//  Legal-but-unimplemented clauses stage loud here (Edition.Error, COBOL0899), never silently dropped (§1.4).
+//  through the one MOVE conversion path (ElementaryMoveConverter.Convert), which is §2023:13.18.53.4 GR1's implicit MOVE.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 /// <summary>One report description entry (ISO §2023:13.14): identity, owning file (resolved post-build from the FD's

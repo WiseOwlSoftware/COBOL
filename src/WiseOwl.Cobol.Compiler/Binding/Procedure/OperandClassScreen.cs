@@ -55,8 +55,8 @@ internal enum OperandClasses
 /// statement and operand as the general format names them, the rule that closes it, the rule's own words for
 /// what it admits, the admitted set, and the diagnostic the position reports under.</summary>
 /// <remarks><para><see cref="Statement"/> is spelled without an ellipsis: the diagnostic renderer transliterates U+2026
-/// to ASCII, and a message opening "SET … TO" would print a statement nobody wrote
-/// (<c>SetDiagnosticNamesReceiversDriftTests</c>); the operand the program wrote is named in the message itself.</para>
+/// to ASCII, and a message opening "SET … TO" would print a statement nobody wrote; the operand the program wrote is
+/// named in the message itself.</para>
 /// <para><see cref="Rule1985"/> is the rule's 1985 citation where ANSI X3.23-1985 states it: a program compiled at
 /// <c>--std 85</c> reads it instead of <see cref="Rule"/>; null where the 1985 text has no such rule, and the
 /// 2023 citation then stands. <see cref="Rule2002"/> and <see cref="Rule2014"/> are the same rule in those editions'
@@ -86,7 +86,7 @@ internal sealed record OperandPosition(
 /// arithmetic-expression positions (§2023:8.8.1.1, <c>OperandContextRules</c>), the arithmetic resultants
 /// (<c>ArithmeticReceiverBinder.ScreenResultant</c>, whose numeric-edited axis §2023:8.8.1.1 does not have), the PERFORM … TIMES
 /// count and the STOP/GOBACK status operand (each admits a literal or a function as well, so it is screened on
-/// the bound shape by its own binder). DESIGN-binder-bound-tree.md §3.6 lists every position of both kinds.</para></summary>
+/// the bound shape by its own binder).</para></summary>
 internal static class OperandPositions
 {
     /// <summary>ISO §2023:14.9.17.3 SR1: GO TO … DEPENDING ON identifier-1.</summary>
@@ -107,7 +107,7 @@ internal static class OperandPositions
         Rule1985: "§1985:VI.6.22.3 SR2");
 
     /// <summary>ISO §2023:14.9.39.3 SR1: the SET Format-1 receiving identifier-1. An index-name-1
-    /// receiver is the brace's OTHER alternative and is not screened here.</summary>
+    /// receiver is the brace's other alternative and is not screened here.</summary>
     public static readonly OperandPosition SetIndexAssignmentReceiver = new(
         "SET TO (Format 1, index-assignment)", "identifier-1", "§2023:14.9.39.3 SR1",
         "a data item of class index or an integer data item",
@@ -131,7 +131,7 @@ internal static class OperandPositions
         OperandClasses.IntegerItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule2002: "§2002:14.8.27.2 SR6a", Rule2014: "§2014:14.9.27.2 SR6a",
         Rule1985: "§1985:VI.6.21.3 SR8a");
 
-    /// <summary>ISO §2023:14.9.51.3 SR14: WRITE … ADVANCING identifier-2. The brace's OTHER
+    /// <summary>ISO §2023:14.9.51.3 SR14: WRITE … ADVANCING identifier-2. The brace's other
     /// alternative, integer-1 (SR15, "positive or zero"), is a literal and is screened beside this row by
     /// <c>SequentialIoBinder.BindAdvancing</c> under the same diagnostic.</summary>
     public static readonly OperandPosition WriteAdvancingIdentifier = new(

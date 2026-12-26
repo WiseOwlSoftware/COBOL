@@ -35,7 +35,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// E.2 item 20 changed only the SORT/MERGE-procedure half of MERGE's rule, at 2023). The statement is reported
     /// and the bind continues, so one compile reports every violation it can see. The other two regions are the
     /// exception-checking PERFORM's (<c>ExceptionPerformBinder.CheckCrossStatementBans</c>, parse-tree) and the sort-merge
-    /// procedures' (<c>VersionConformancePass.GateSortMergeProcedures</c>, over the bound paragraphs).</summary>
+    /// procedures' (<c>ProcedureRangeRules.GateSortMergeProcedures</c>, over the bound paragraphs).</summary>
     internal void ScreenDeclarativePlacement(bool merge)
     {
         if (!ctx.Enclosing.InDeclarative) return;
@@ -47,7 +47,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// <summary>A refused SORT/MERGE takes its procedure ranges with it, so the statement is told apart from its cascade:
     /// a statement the binder refused after its sort-merge file was resolved is never a <see cref="BoundSort"/>/<see cref="BoundMerge"/>,
     /// so the ranges of its INPUT/OUTPUT PROCEDURE phrases are lost, and the legal RELEASE/RETURN written in them would be reported by
-    /// <c>VersionConformancePass.GateReleaseReturnRange</c> as outside every procedure. The refusal records the file and the ranges its
+    /// <c>ProcedureRangeRules.GateReleaseReturnRange</c> as outside every procedure. The refusal records the file and the ranges its
     /// phrases name, resolved quietly (the refusal is the statement's one error: a name that does not resolve was reported, or is the
     /// reason for the refusal, by the bind that refused). A phrase whose names do not resolve is recorded as unresolved.</summary>
     internal BoundStatement MarkRefusedSortMerge(BoundStatement bound, FileModel file,
@@ -71,17 +71,19 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// <summary>An SD with no record description entry is illegal source, not a compiler gap.
     /// §2023:13.4.6.3 SR2 ("One or more record description entries shall be associated with the sort-merge file
     /// description entry.") and <c>FileSectionBinder.BindFileSection</c> has already rejected it, COBOL1837. Were the three sort-family verbs to fall into their
-    /// <c>BoundUnsupported</c> arms instead, the ONLY
-    /// diagnostic a record-less SD ever drew would be <c>SORT 'S1' without an SD record — not implemented</c>
+    /// <c>BoundUnsupported</c> arms instead, the only
+    /// diagnostic a record-less SD would draw is <c>SORT 'S1' without an SD record — not implemented</c>
     /// (COBOL1756, a warning): the compiler apologising for the source's error and then aborting the run unit
     /// at the statement. The statement binds to a no-op here because the entry's own error already failed the
     /// compile; announcing a deferral on top of it would be a second, wrong diagnosis of the same fault.</summary>
     internal static bool RecordLessSd(FileModel file) => file.Records.Count == 0;
 
-    /// <summary>The SD's canonical record (the first 01, secondary 01s share its area via the synthesized
-    /// REDEFINES, ISO §2023:9.1.2), or null when absent / not image-capable (the sort store carries record images,
-    /// zoned, radix-2, BCD and the IEEE forms per the leaves' pinned byte representations; only a variable-length or pointer/object-leafed record keeps the record out
-    /// of the image store, every NUMERIC leaf kind is in the image, deferred, loud).
+    /// <summary>The SD's canonical record (the first 01; secondary 01s share its area via the synthesized
+    /// REDEFINES, ISO §2023:9.1.2), or null when there is none or the sort store cannot hold it. The store carries record
+    /// images, and every numeric leaf kind (zoned, radix-2, BCD, IEEE) has a fixed byte representation in the image, so the
+    /// record is usable when it is elementary, image-capable, variable-length with a current extent that composes, or
+    /// a group with managed slots (see <see cref="SortRecordCarriesSlots"/>). Otherwise the caller defers the statement
+    /// with a diagnostic.
     /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>)
     /// is admitted: the store carries its contiguous image (ISO §2023:8.5.1.11.2, RELEASE sends
     /// <c>CurrentImage()</c>) and RETURN decomposes it back (determination D-FRA, docs/conformance/3).</para></summary>
@@ -119,7 +121,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
         {
             // §2023:14.9.40.2 Format 1 / §2023:14.9.24.2 print `KEY { data-name-1 } …`, a qualified-data-name, never an
             // identifier: §2023:8.4.3.3.3's NOTE forbids the reference-modifier and §2023:14.9.40.3 SR6b the subscript. The one
-            // data-name-n screen refuses both BEFORE the resolver, which would otherwise hand back the base item
+            // data-name-n screen refuses both before the resolver, which would otherwise hand back the base item
             // with the modifier dropped and key the file on the whole field.
             using var atKey = ctx.Edition.At(dref);
             if (!ctx.Data.DataNameOperands.ScreenDataNameShape(dref, "SORT/MERGE key", rules == SortKeyRules.Merge
@@ -162,12 +164,12 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             // layout (§2023:14.9.40.3 SR6e's "same character positions" over the record image, whose basis is bytes)
             // so the length must be the key's BYTE extent too. ByteWidth IS ImageWidth for every leaf kind but
             // NATIONAL, whose position is two bytes (§2023:13.18.60.4 GR8; D-N1), so this read is byte-identical for
-            // every non-national key and is what stops a national key's window covering only its first half:
-            // with ImageWidth the three keys N"A"/N"B"/N"C" all collapsed onto the shared high byte U+0000 and
-            // compared EQUAL, which is a stable sort returning the release order.
+            // every non-national key and keeps a national key's window from covering only its first half:
+            // with ImageWidth, the three keys N"A"/N"B"/N"C" would all reduce to the shared high byte U+0000 and
+            // compare equal, and a stable sort would return the release order.
             int len = item.IsGroup ? Model.RecordLayout.AreaWidth(item) : item.ByteWidth;
             if (len <= 0) return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyNoCharacterImage.With(WrittenSource.Of(dref)));
-            // The KEY'S WINDOW IN ITS RECORD, and how far it can reach: FileKeyMatching.KeyWindowOf
+            // The key's window in its record, and how far it can reach: FileKeyMatching.KeyWindowOf
             // is the one answer the indexed key rules read too. A key a dynamic-length item or a dynamic-capacity
             // table precedes has no fixed position in the contiguous image the store holds (§2023:8.5.1.11.2), so it
             // carries its record's layout and is located per record at run time (D-KWV); it is not refused by
@@ -333,8 +335,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             // The ACCESS-MODE rule, BY NAME. §2023:12.4.5.5.2 SR1 ("The RANDOM clause shall not be
             // specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement") holds for
             // both phrases; §2023:14.9.40.3 SR12 / §2023:14.9.24.3 SR13 restate it for USING ("If file-name-2 references a
-            // relative or an indexed file, its access mode shall be sequential or dynamic"). The refusal does not say
-            // the keyed organizations are "the G5 slice" (a statement about the compiler) for every such file.
+            // relative or an indexed file, its access mode shall be sequential or dynamic").
             if (f.AccessMode == FileAccessMode.Random)
             {
                 string statementRule = giving ? ""
@@ -356,8 +357,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// occupy the same number of bytes as the prime record key for that file"; §2023:14.9.24.3 SR10 is the MERGE twin ("shall
     /// occupy the same byte positions in its record as the data item associated with the prime record key"). The records
     /// reach an indexed file in the sort's order, so only an ascending first key on the prime key's bytes writes them
-    /// in the prime key's order, without this screen, lifting the keyed-file refusal would turn an over-rejection into
-    /// an under-rejection. Returns false when a violation was reported.</summary>
+    /// in the prime key's order. Returns false when a violation was reported.</summary>
     internal bool ScreenIndexedGivingKey(IReadOnlyList<BoundSortMergeKey> keys, IReadOnlyList<NamedFile> givingFiles, bool merge)
     {
         if (keys.Count == 0) return true;
@@ -478,7 +478,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     private static Core.DataReferenceContext WrittenOf(FileModel file, IReadOnlyList<NamedFile> usingFiles, IReadOnlyList<NamedFile> givingFiles) =>
         usingFiles.Concat(givingFiles).First(f => ReferenceEquals(f.File, file)).Written;
 
-    /// <summary>The SAME-CLAUSE RULES OF THE SORT AND MERGE STATEMENTS, one screen, over the I-O-CONTROL
+    /// <summary>The SAME-clause rules of the SORT and MERGE statements, one screen, over the I-O-CONTROL
     /// membership <see cref="FileModel.SameClauses"/> records for every SAME format. §2023:14.9.40.3 SR10: "No pair of
     /// file-names in the same SORT statement may be specified in the same SAME SORT AREA or SAME SORT-MERGE AREA
     /// clause. File-names associated with the GIVING phrase shall not be specified in the same SAME AREA clause."
@@ -568,8 +568,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
                 EditionInfo.Designated(formatClause)));
             return null;
         }
-        // Each name reports itself. SORT's own private "unknown procedure" message folded
-        // into the one procedure-name resolution, which avoids a small lie: a caller reporting
+        // Each name reports itself, through the one procedure-name resolution: a caller reporting
         // procedureName(0) whichever of the two names failed would accuse the good name when the THRU name is bad.
         if (ctx.Table.ResolveProcedureOperand(names[0], phrase) is not { } first) return null;
         if (names.Length < 2) return first.Range;

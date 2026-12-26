@@ -23,11 +23,10 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <c>ImageInitializer</c>'s fall-through (the Tier-B image arm). One choke point serves all three, so none hardcodes
 /// <c>' '</c> / <c>'0'</c> / <c>0L</c> or bypasses the OPTIONS model: with <c>OPTIONS. INITIALIZE ALL TO X"5A".</c> a
 /// VALUE-less <c>PIC X(4)</c> is four X"5A" characters, not four SPACES. Every storage form added later inherits the
-/// background by construction, because there is exactly one choke point to route through, and a drift test asserts the
-/// two arms agree.</para>
+/// background by construction, because there is exactly one choke point to route through, and
+/// <c>InitialStateBackgroundDriftTests</c> pins the fill decoding and the no-clause baseline.</para>
 ///
-/// <para><b>Every storage position takes the fill, numeric items included</b> (
-/// overturning the former "a native-numeric carrier takes its zero" determination). §2023:14.6.2.3.2
+/// <para><b>Every storage position takes the fill, numeric items included.</b> §2023:14.6.2.3.2
 /// action 1 sets "the storage allocated for the implied or associated sections" to the specified-fill-character
 /// with no exception for numeric items, and §2023:13.18.63.4 GR4c's "undefined" latitude is the NO-clause baseline
 /// (§2023:11.9.10.4 GR6), not a license to ignore a clause the program wrote. So a VALUE-less fixed-point numeric item
@@ -37,7 +36,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// 0xFF), and a floating-point item's native carrier takes the value its fill bytes encode (it holds every IEEE bit
 /// pattern). A USAGE INDEX item's eight bytes take the fill byte, a NATIONAL-usage numeric item is promoted to its
 /// image like any other, and an OO method's LOCAL-STORAGE is walked under the method's own
-/// effective OPTIONS clause (<c>StorageFormPass</c> step 5b). Two carve-outs, each from a rule rather than from
+/// effective OPTIONS clause (<c>StorageFormPass</c>). Two carve-outs, each from a rule rather than from
 /// convenience:</para>
 /// <list type="bullet">
 ///   <item><b>Class object / message-tag / pointer take NULL, never the fill.</b> §2023:13.18.63.4 GR4c states this
@@ -50,7 +49,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 ///     position to occupy. A DISPLAY-form boolean item does take the fill: under D-B1 its storage is one
 ///     alphanumeric character per boolean position, which is exactly what the background sets.</item>
 /// </list>
-/// <para>Recorded in <c>docs/conformance</c> and <c>DATA_MODEL_DESIGN.md</c> D23.</para>
+/// <para>Recorded in <c>docs/conformance</c>.</para>
 /// </summary>
 internal sealed class InitialStateBackground(EmitContext ctx)
 {
@@ -65,11 +64,10 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     /// <para>GR5 b and d resolve through <c>FigurativeConstants.FillChar</c> (the compiler's one definition
     /// of the alphanumeric high and low value) and not through a second map written here. §2023:8.3.3.6.4 GR6 makes
     /// the high-value format "the character … that has the highest ordinal position in the program collating
-    /// sequence", so it is a PCS-dependent fact, not a constant. A private map would disagree:
-    /// a map spelling HIGH-VALUES as U+FFFF would differ from every other HIGH-VALUE in the
-    /// compiler, U+00FF under the native sequence, one rule, two places, two answers.</para>
+    /// sequence", so it is a PCS-dependent fact, not a constant. A private map that fixed HIGH-VALUES as one character would
+    /// differ from every other HIGH-VALUE in the compiler under a PROGRAM COLLATING SEQUENCE: one rule, two places, two answers.</para>
     ///
-    /// <para>GR5 a is NOT GR5 d. "If BINARY ZEROES is specified, a string of binary zeros is the
+    /// <para>GR5 a is not GR5 d. "If BINARY ZEROES is specified, a string of binary zeros is the
     /// specified-fill-character" is the literal zero byte; "If LOW-VALUES is specified, the alphanumeric low
     /// value character" is the collating-sequence minimum. They coincide under the native sequence and diverge
     /// under a PROGRAM COLLATING SEQUENCE whose lowest character is not NUL, so they take separate arms.</para>
@@ -121,14 +119,13 @@ internal sealed class InitialStateBackground(EmitContext ctx)
 
     /// <summary>The background seed for a VALUE-less elementary item, or null to fall back to the caller's own
     /// no-clause baseline: <see cref="PicInfo.InitialState"/> on the native-field axis, the category
-    /// zero/space expression on the Tier-B image axis. Both baselines stay exactly what they were.
+    /// zero/space expression on the Tier-B image axis.
     ///
-    /// <para>One METHOD, both axes: and deliberately not two same-bodied twins named for their callers.
+    /// <para>One method serves both axes, deliberately not two same-bodied twins named for their callers.
     /// The seed depends on the item and its PICTURE, never on which lane is asking: a character-formed item's
     /// background is the same run of fill characters whether it is read through its own typed field or through
-    /// the character area its REDEFINES class shares. Two entry points would have been two places for the rule
-    /// to drift apart, which is the exact defect this type exists to end (the fill was written
-    /// in three places and one of them disagreed).</para></summary>
+    /// the character area its REDEFINES class shares. Two entry points would be two places for the rule
+    /// to drift apart, which is what this type exists to prevent.</para></summary>
     public EmitExpr? Seed(EmitBuilder b, DataItem item, PicInfo pic)
     {
         if (FillFor(item) is not { } fill) return null;

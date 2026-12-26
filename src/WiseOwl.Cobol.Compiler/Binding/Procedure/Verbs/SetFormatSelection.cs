@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>What one operand of a SET statement IS, as the seventeen general formats of ISO §2023:14.9.39.2
-/// distinguish operands. One member per brace the printed formats write, so a format's admissibility is a SET of
-/// these and never a scalar "the category of operand zero".
+/// <summary>What one operand of a SET statement is, as the seventeen general formats of ISO §2023:14.9.39.2
+/// distinguish operands. One member per brace the printed formats write, so a format's admissibility is a set of
+/// these and never a single category taken from the first operand.
 /// <para>The members are properties of the item (§2023:8.5.2.1 Table 2's class and category, §2023:13.18.38's index-name,
 /// §2023:13.18.38.3 SR30's register), so the same classification answers for a receiving operand (which is what
 /// selects the format) and for a sending one, which §2023:14.9.39.2 constrains in each format's own sending brace
@@ -21,7 +21,7 @@ using Core = CobolParserCore;
 internal enum SetOperandKind
 {
     /// <summary>The reference identifies nothing resolvable here. Not a category verdict: the committing
-    /// resolution that follows reports it (the R30 probe contract), so selection ignores these operands rather
+    /// resolution that follows reports it, so selection ignores these operands rather
     /// than letting an undefined name pick (or veto) a format.</summary>
     Unclassified,
     /// <summary>An INDEXED BY index-name (§2023:13.18.38): index-name-1 (Format 1) / index-name-3 (Format 2).</summary>
@@ -57,9 +57,9 @@ internal enum SetOperandKind
 /// shared (and so must be told apart semantically) appear here; the formats a reserved word already
 /// discriminates (3 switch, 4 condition, 6 attribute, 11/12 locale, 13 last-exception, 15 content) are chosen in
 /// <c>SetBinder.BindSet</c> by their own alternative.
-/// <para>FORMAT 17 is one of them: <c>SET MT-A TO MT-B</c> / <c>SET MT-A TO NULL</c> select
-/// it by the message-tag operand's category, so the message-tag rules (§2023:14.9.39.3 SR35) speak, and no other format's
-/// screen does, a rule about a format the program is not.</para></summary>
+/// <para>Format 17 shares a shape too: <c>SET MT-A TO MT-B</c> / <c>SET MT-A TO NULL</c> select
+/// it by the message-tag operand's category, so the message-tag rules (§2023:14.9.39.3 SR35) apply, and no other
+/// format's screen does.</para></summary>
 internal enum SetFormat
 {
     /// <summary>Format 1: index-assignment.</summary>
@@ -80,7 +80,7 @@ internal enum SetFormat
     F14,
     /// <summary>Format 16: dynamic-length-elementary-data-item.</summary>
     F16,
-    /// <summary>Format 17: message-tag. The DATA half of the Annex A.3 item-4 asynchronous messaging facility,
+    /// <summary>Format 17: message-tag. The data half of the Annex A.3 item-4 asynchronous messaging facility,
     /// which this implementation provides (docs/conformance DOC-A.3-4).</summary>
     F17,
 }
@@ -99,35 +99,31 @@ internal enum SetDirections
     Any = To | UpDown,
 }
 
-/// <summary>The one place a SET statement's general FORMAT is chosen (ISO §2023:14.9.39.2).
+/// <summary>The one place a SET statement's general format is chosen (ISO §2023:14.9.39.2).
 /// <para>Several of §2023:14.9.39.2's seventeen printed formats share one token shape, so the format is a semantic
 /// question, and §2023:14.9.39.2 asks it of the whole receiving brace, every one of which is written
-/// <c>{ … } …</c> (one or more operands). Before this, each candidate format peeked at <c>receivers[0]</c> (and
-/// at the sender) on its own, so the same two operands gave a correct SR23 diagnostic in one order and a
-/// run-time crash in the other, and a statement no printed format admits fell through to Format 1/2 arithmetic.
-/// A scalar "the category of operand zero" would stand in for what the standard makes a
-/// SET-valued question (feedback_model_the_rule_shape_not_one_case).</para>
+/// <c>{ … } …</c> (one or more operands). Looking only at the first receiver (and at the sender) would make the
+/// verdict depend on operand order and let a statement no printed format admits fall through to Format 1/2
+/// arithmetic.</para>
 /// <para><b>The shape.</b> Classify every receiving operand once (<see cref="KindOf"/>), then pick the single
 /// row of <see cref="Formats"/> whose printed receiving brace admits all of them. When no row does, pick the
 /// nearest row (the first, in specificity order, that admits any of them) and the selected format's own
-/// syntax rule then refuses the operands it does not admit, BY NAME and in the format's own words. That is what
+/// syntax rule then refuses the operands it does not admit, by name and in the format's own words. That is what
 /// makes the two orders agree: <c>SET P1 WS-N UP BY 4</c> and <c>SET WS-N P1 UP BY 4</c> both select Format 10
 /// and both draw SR23 against WS-N. When nothing matches at all there is no format, and
 /// <see cref="ReportNoFormat"/> says so instead of executing the statement as Format 1/2.</para>
 /// <para><b>The sender does not select, except against Format 1's catch-all brace.</b> §2023:14.9.39.2 writes the
 /// format's identity into its receiving brace; the sending brace is then constrained by that format's own syntax
-/// rules (SR9 for Format 5, SR17/SR20/SR21 for the carriers). Routing on the sender is what let <c>SET U TO 5</c>
-/// (an object-reference receiver with a literal sender) escape every operand rule and abort at run time:
-/// the re-route's precondition was "the sender is exactly one bare data reference", so it
-/// declined, and nothing stood behind it. The one case where the sender still decides is the one where the
+/// rules (SR9 for Format 5, SR17/SR20/SR21 for the carriers). Routing on the sender would let <c>SET U TO 5</c>
+/// (an object-reference receiver with a literal sender) escape every operand rule. The one case where the sender
+/// does decide is the one where the
 /// receiving brace says nothing: Format 1's <c>identifier-1</c> admits any identifier, so a receiving list can
 /// select Format 1 while the sender is of a category Format 1's own sending brace cannot hold,
 /// <c>arithmetic-expression-1</c> takes numeric operands only (§2023:8.8.1.1) and SR2 makes <c>identifier-2</c> class
 /// index. A data item of class object, or of category data-pointer / program-pointer / function-pointer, is
 /// admitted as a sending operand by exactly one printed format each (Format 5, 7, 9, 8), so that is the format
-/// the statement is, and its own receiving rule refuses the receiver BY NAME. Before this,
-/// <c>SET N4 TO U</c> reached the ARITHMETIC screen and was reported as "'U' is not a numeric operand"
-/// (COBOL0844): true of §2023:8.8.1.1 and silent about §2023:14.9.39.3 SR8, which is the rule the program broke.
+/// the statement is, and its own receiving rule refuses the receiver by name: <c>SET N4 TO U</c> draws
+/// §2023:14.9.39.3 SR8, the rule the program broke, not an arithmetic-operand error about §2023:8.8.1.1.
 /// <see cref="SelectForTo"/> is that arm; <see cref="Select"/> stays the receiving-list-only answer.</para></summary>
 internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext host)
 {
@@ -151,11 +147,11 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     /// Formats 5, 7, 9 and 10 begin at 2002 (§2002:14.8.35.1 prints them; the registry rows
     /// <c>set-object-reference-2002</c>, <c>set-program-pointer-2002</c>, <c>pointer-arithmetic-2002</c>), Format 8 at
     /// 2014 (<c>set-function-pointer-2014</c>), Format 14 at 2014 (<c>occurs-dynamic-2014</c>: Annex E compares only
-    /// 2014 with 2023 and lists no SET Format 14), Formats 16 and 17 at 2023 (VERSION_CHANGE_REFERENCE row 60;
-    /// <c>usage-message-tag-2023</c>).</para>
+    /// 2014 with 2023 and lists no SET Format 14), Formats 16 and 17 at 2023 (the registry rows
+    /// <c>set-dyn-length-size-2023</c> and <c>usage-message-tag-2023</c>).</para>
     /// <see cref="Admits"/> stays the readable form the table is written in and the drift test reads.
     /// <para><see cref="SendsOnly"/> is the other half of the printed format: the operand kinds this format's
-    /// sending brace admits and Format 1's does NOT (§2023:8.8.1.1 numeric operands and SR2's class index). A kind
+    /// sending brace admits and Format 1's does not (§2023:8.8.1.1 numeric operands and SR2's class index). A kind
     /// named here is named by exactly one row, which is what makes a sender able to identify the format when the
     /// receiving list landed on Format 1's catch-all brace: <see cref="SelectForTo"/>.</para></summary>
     private readonly record struct Row(
@@ -212,8 +208,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
         return m;
     }
 
-    /// <summary>Ordered by SPECIFICITY (the register/carrier formats first, Format 1's catch-all
-    /// <c>identifier-1</c> brace LAST) because the nearest-row fallback reads it in order. A new amount- or
+    /// <summary>Ordered by specificity (the register/carrier formats first, Format 1's catch-all
+    /// <c>identifier-1</c> brace last) because the nearest-row fallback reads it in order. A new amount- or
     /// carrier-taking format is a row here and nothing else; <c>SetFormatSelectionDriftTests</c> pins that
     /// within one direction no kind is admitted by two rows, so the table can never become ambiguous.</summary>
     private static readonly Row[] Formats =
@@ -287,7 +283,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     /// answer decidable): the CAPACITY register first, it is implicitly defined at the OCCURS entry and is not
     /// a storage name (§2023:13.18.38.4 GR15), then an index-name, which is not a data item at all (§2023:13.18.38.3 SR7),
     /// then the item's own description.
-    /// <para>Pure. The probe is the R30 non-diagnosing form: a name that identifies nothing answers
+    /// <para>Pure. The probe does not diagnose: a name that identifies nothing answers
     /// <see cref="SetOperandKind.Unclassified"/> and the committing resolution the selected format performs
     /// reports it, so a typo is never re-reported here and never steers the format.</para></summary>
     public SetOperandKind KindOf(Core.DataReferenceContext dref)
@@ -366,7 +362,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     /// syntax rule is about to refuse the rest. Null when no printed format admits any of the operands: the
     /// residual arm, reported by <see cref="ReportNoFormat"/>.
     /// <para>Operands classified <see cref="SetOperandKind.Unclassified"/> are ignored: they carry no category
-    /// evidence. When EVERY operand is unclassified the direction's own catch-all is chosen (Format 1 for TO;
+    /// evidence. When every operand is unclassified the direction's own catch-all is chosen (Format 1 for TO;
     /// for UP/DOWN there is none but Format 2), so the statement still reaches a binder that reports the
     /// unresolved name.</para></summary>
     public static SetFormat? Select(IReadOnlyList<SetOperandKind> kinds, SetDirections dir, out bool exact)
@@ -392,14 +388,13 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     /// <para>Format 1's sending brace is <c>{ arithmetic-expression-1 | index-name-2 | identifier-2 }</c>:
     /// §2023:8.8.1.1 admits only numeric operands in an arithmetic expression and §2023:14.9.39.3 SR2 makes identifier-2
     /// "a data item of class index", so an item of class object or of category data-/program-/function-pointer
-    /// is admissible in NO Format-1 sending position, while each is named by exactly one other format's
-    /// sending brace (<see cref="Row.SendsOnly"/>). Without this the sender reached the arithmetic screen and
-    /// the user was told "'U' is not a numeric operand" (§2023:8.8.1.1) about a statement whose broken rule is
-    /// §2023:14.9.39.3 SR8 (the two OO reds that dropped this cluster from train 40).</para>
-    /// <para>only over Format 1. Every other row's receiving brace is category-specific, so its own sender
+    /// is admissible in no Format-1 sending position, while each is named by exactly one other format's
+    /// sending brace (<see cref="Row.SendsOnly"/>). So the statement draws that format's rule (§2023:14.9.39.3 SR8 for
+    /// <c>SET N4 TO U</c>), not an arithmetic-operand error (§2023:8.8.1.1).</para>
+    /// <para>Only over Format 1. Every other row's receiving brace is category-specific, so its own sender
     /// rule is already the one that speaks, and only a receiving list carrying real category evidence is
     /// narrowed: an all-unclassified list still reaches the binder that reports the undefined NAME, never
-    /// a rule about a category nobody could read.</para></summary>
+    /// a rule about a category that could not be determined.</para></summary>
     public SetFormat? SelectForTo(IReadOnlyList<SetOperandKind> kinds, SetSender sender, out bool exact)
     {
         var format = Select(kinds, SetDirections.To, out exact);
@@ -420,20 +415,17 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     }
 
     /// <summary>The receiving operands of a SET, as the programmer wrote them: the one place a SET
-    /// diagnostic spells its receiver list (the sweep that finished the elision family).
+    /// diagnostic spells its receiver list.
     /// <para>Every receiving brace in §2023:14.9.39.2 is written <c>{ … } …</c>, so every SET diagnostic about a
-    /// receiver is about a LIST, and nine call sites had each written their own
-    /// <c>string.Join(' ', refs.Select(r =&gt; $"'{r.GetText()}'"))</c>. The duplication was not the harm: the
-    /// harm was that five OTHER messages, holding the same list, opened <c>SET … TO</c> with a U+2026 instead,
-    /// and the diagnostic renderer transliterates U+2026 to ASCII, so the user read <c>SET . TO SELF</c>, a
-    /// statement nobody wrote. With one helper the naming is what a new arm reaches for, which is what makes
-    /// the next SET diagnostic name its receivers without anyone remembering to.</para></summary>
+    /// receiver is about a list. The diagnostic names the receivers rather than eliding them with U+2026, which the
+    /// diagnostic renderer transliterates to ASCII, leaving the user reading <c>SET . TO SELF</c>, a
+    /// statement nobody wrote.</para></summary>
     public static string Written(IReadOnlyList<Core.DataReferenceContext> receivers) =>
         string.Join(' ', receivers.Select(r => $"'{WrittenSource.Of(r)}'"));
 
-    /// <summary>COBOL2112: the residual arm §2023:14.9.39.2 needs and did not have: no printed general format's
+    /// <summary>COBOL2112: the residual arm of §2023:14.9.39.2: no printed general format's
     /// receiving brace admits these operands, so the statement is refused rather than executed as Format 1/2
-    /// arithmetic (<c>SET WS-N UP BY 4</c> over <c>PIC 9(4)</c> ran, and answered 5).</summary>
+    /// arithmetic (for example <c>SET WS-N UP BY 4</c> over <c>PIC 9(4)</c>).</summary>
     /// <param name="amount">The sending/amount operand as written. Never a U+2026 ellipsis: the diagnostic
     /// renderer transliterates it to ASCII, and the user then reads a statement nobody wrote.</param>
     public void ReportNoFormat(IReadOnlyList<Core.DataReferenceContext> receivers,
@@ -454,7 +446,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     /// <summary>COBOL2112 over the operands a selected format does not admit: the arm for the formats whose
     /// own binder screens only what it can resolve (Format 2's index-names). The carrier formats report their own SR through their own binder instead, which is why this is
     /// not called for them.</summary>
-    /// <returns>True when a receiver was reported (the FIRST the brace does not admit); false when the brace admits
+    /// <returns>True when a receiver was reported (the first the brace does not admit); false when the brace admits
     /// them all and nothing was reported.</returns>
     public bool ReportNotAdmitted(IReadOnlyList<Core.DataReferenceContext> receivers,
                                   IReadOnlyList<SetOperandKind> kinds, SetFormat format)
@@ -475,11 +467,11 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     /// ellipsis, Format 14's <c>data-name-2</c> and Format 16's <c>data-name-3</c> are each one operand (§2023:14.9.39.2),
     /// so the statement is not of that format, and the format's own rule about the operand (SR29, SR33) is broken by none of
     /// the other receivers: <c>SET N C TO IX</c> is an index assignment, in which N may stand.
-    /// <para>The operand at fault is the one that needs the FORMAT. A CAPACITY register "shall not be referenced as a
+    /// <para>The operand at fault is the one that needs the format. A CAPACITY register "shall not be referenced as a
     /// receiving item, except as the operand of a variable-table format SET statement" (§2023:13.18.38.3 SR32), so each register
     /// of the list is refused by that rule (COBOL6001), at the register. A dynamic-length item has no such rule of its own; the
     /// list is refused by its count (COBOL2112).</para>
-    /// <para>order-free. The selection chose this format as the nearest row for any list that holds one of its operands,
+    /// <para>Order-free. The selection chose this format as the nearest row for any list that holds one of its operands,
     /// in any position; the verdict never depends on where they stand.</para></summary>
     public void ReportNotSoleReceiver(IReadOnlyList<Core.DataReferenceContext> receivers,
                                       IReadOnlyList<SetOperandKind> kinds, SetFormat format)

@@ -20,7 +20,7 @@ public interface IBoundImplicitOperands
 /// <summary>
 /// A statement leaf that unconditionally transfers control out of the statement sequence it stands in (GO TO, EXIT PARAGRAPH, EXIT SECTION,
 /// EXIT PERFORM, NEXT SENTENCE, STOP RUN, GOBACK, EXIT METHOD): the emitter's <c>Visit</c> for it returns <c>true</c>. A debugging section a
-/// statement enclosing it owes AFTER that statement (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c) runs before the transfer
+/// statement enclosing it owes after that statement (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c) runs before the transfer
 /// (<c>DebugTriggerEmitter.LandBeforeTransfer</c>), because no code after the transfer is reached.
 /// <para>A transfer that depends on a run-time fact (GO TO DEPENDING ON, EXIT PROGRAM) is no such leaf: its emitter lands the same sections on the
 /// arm that jumps, so the arm that falls through reaches the ordinary after-statement fires.</para>

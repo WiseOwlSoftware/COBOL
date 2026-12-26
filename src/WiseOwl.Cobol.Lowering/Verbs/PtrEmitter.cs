@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The pointer statements and the address-identifiers as EMIT-TREE nodes (ISO §2023:14.9.39 Formats 7, 8, 9, 10 and 17, §2023:14.9.3, §2023:14.9.15, §2023:8.4.3.11 and
+/// The pointer statements and the address-identifiers as emit-tree nodes (ISO §2023:14.9.39 Formats 7, 8, 9, 10 and 17, §2023:14.9.3, §2023:14.9.15, §2023:8.4.3.11 and
 /// §2023:8.4.3.13; the PointersAndAllocation family). Every pointer value is the one <c>ManagedPointer</c>, <c>ProgramPointer</c> or
 /// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramRegistry</c> (EntryOf, FunctionAddressOf): the nodes only wire
 /// places to those members. A place reads and stores through <see cref="PlaceTree"/>.
@@ -32,7 +32,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     private bool Checking(string ecName) => ecState.Checks(ecName);
 
-    /// <summary>A construct the compiler gives no pointer value: <c>NotImplemented.Value&lt;ManagedPointer&gt;(feature)</c>, which fails loud when it is reached (§1.4).</summary>
+    /// <summary>A construct the compiler gives no pointer value: <c>NotImplemented.Value&lt;ManagedPointer&gt;(feature)</c>, which fails loud when it is reached.</summary>
     private EmitExpr LoudPointer(string feature) => B.Call(RuntimeRefs.NotImplemented.Value.On(Pointer), null, B.Constant(Text, feature));
 
     // ── The address-identifiers ─────────────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary>An <c>int</c> constant as the <c>long</c> a position's arithmetic takes (it prints as the bare digits).</summary>
     private EmitExpr WidenedInt(int value) => B.Convert(B.Constant(Int, value), Long, ConversionKind.NumericWiden);
 
-    /// <summary>The one VALUE OF A §2023:8.4.3.13 program-address-identifier: the program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time
+    /// <summary>The one value of a §2023:8.4.3.13 program-address-identifier: the program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time
     /// CONTENT of identifier-1 (§2023:8.4.3.13.4 GR1a), located through the run-unit program table. GR4's miss is EC-PROGRAM-NOT-FOUND with the predefined NULL as the value;
     /// <paramref name="callArgument"/> selects the CALL argument's delivery (<c>ProgramRegistry.EntryOfArgument</c>, §2023:14.9.4.4 GR3a: the CALL's own pre-transfer failure) over the
     /// ordinary operand's (<c>EntryOfOperand</c>, the fatal in-statement raise), and the checking state is this statement's compile-time TURN state.</summary>
@@ -95,7 +95,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         return b.Call(entry, null, UnitName(pa.NameLiteral, pa.NamePlace), b.Constant(Bool, Checking("EC-PROGRAM-NOT-FOUND")));
     }
 
-    /// <summary>The one VALUE OF A §2023:8.4.3.12 function-address-identifier, the twin of <see cref="ProgramAddress"/>: GR4's miss is EC-FUNCTION-NOT-FOUND with the predefined NULL
+    /// <summary>The one value of a §2023:8.4.3.12 function-address-identifier, the twin of <see cref="ProgramAddress"/>: GR4's miss is EC-FUNCTION-NOT-FOUND with the predefined NULL
     /// as the value, delivered as the CALL's own pre-transfer failure for a CALL argument and as the fatal in-statement raise for any other operand.</summary>
     public EmitExpr FunctionAddress(BoundFunctionAddress fa, bool callArgument)
     {

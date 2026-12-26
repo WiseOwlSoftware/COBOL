@@ -20,7 +20,7 @@ internal readonly record struct SymbolId(int Value)
 
 /// <summary>A candidate set an identification may answer instead of one symbol (a report-section name that reaches several entries,
 /// a CAPACITY register several tables name, a procedure-name several procedures carry): the entry of each candidate, in the order of
-/// its candidates. Listing step 7b records an occurrence when the set has exactly one member.</summary>
+/// its candidates. An occurrence is recorded for the listing only when the set has exactly one member.</summary>
 internal interface ICandidateEntries
 {
     /// <summary>Each candidate's entry, in the order of the candidates.</summary>
@@ -97,7 +97,7 @@ internal sealed class EntryStore
     /// <summary>The entry <paramref name="id"/>.</summary>
     internal NameEntry this[SymbolId id] => _entries[id.Value - 1];
 
-    /// <summary>Every entry, in the order entered.</summary>
+    /// <summary>The number of entries.</summary>
     internal int Count => _entries.Count;
 
     /// <summary>The entries <paramref name="element"/>'s table made (null: the compilation group tier's), in the order entered.</summary>
@@ -120,8 +120,8 @@ internal sealed class EntryStore
         public bool Classified { get; set; }
     }
 
-    // The one store of references (section 6.7.1: "there is no ledger beside it"): null unless the listing asked for the
-    // cross-reference, so a compilation without one allocates nothing here (section 9).
+    // The one store of references: null unless the listing asked for the cross-reference, so a compilation without one
+    // allocates nothing here.
     private List<Occurrence>? _occurrences;
     private Dictionary<SymbolPosition, OccurrenceId>? _byPosition;
     private Dictionary<object, OccurrenceId>? _linked;     // by the instance of the site the bound tree holds: a place, or an index-name receiver
@@ -156,7 +156,7 @@ internal sealed class EntryStore
     /// <summary>Record that the program wrote a reference to <paramref name="entry"/> at <paramref name="at"/>, of
     /// <paramref name="length"/> characters. One occurrence per written reference, keyed by where it is written: a site that
     /// identifies one written word twice (a probe and its resolution both committing, a funnel asked twice for a re-asked formal)
-    /// records it once (section 6.7.1), so the occurrence of a position is the first identification's. Nothing is recorded when the
+    /// records it once, so the occurrence of a position is the first identification's. Nothing is recorded when the
     /// group does not record references, for a name of no entry, or at no position.</summary>
     internal OccurrenceId Record(SymbolId entry, SymbolPosition at, int length)
     {
@@ -172,7 +172,7 @@ internal sealed class EntryStore
     internal OccurrenceId OccurrenceAt(SymbolPosition at) =>
         _byPosition is not null && _byPosition.TryGetValue(at, out var id) ? id : default;
 
-    /// <summary>Link the place instance a builder made for a written reference to its occurrence (section 6.7.1), so the statement
+    /// <summary>Link the place instance a builder made for a written reference to its occurrence, so the statement
     /// funnel finds the occurrence of each store position by walking from the stored place inward to the first linked
     /// instance. A place already linked (a builder may hand back a shared instance) is copied first: a new reference, equal by
     /// value, so value comparisons of places elsewhere are unchanged.</summary>
@@ -197,7 +197,7 @@ internal sealed class EntryStore
     }
 
     /// <summary>Link the index-name receiver node a binder made for a written index-name (an index-name's cell is held by its field
-    /// name, no place stands for it: section 6.7.1, "Store kind") to its occurrence, as <see cref="Link{T}"/> links a place. The node is
+    /// name, no place stands for it) to its occurrence, as <see cref="Link{T}"/> links a place. The node is
     /// made for the one reference, so it is never already linked.</summary>
     internal SetIndexTarget Link(SetIndexTarget target, OccurrenceId occurrence)
     {
@@ -233,7 +233,7 @@ internal sealed class EntryStore
         LinkedOccurrence(site) is { IsSet: true } id && id.Value > mark && !_occurrences![id.Value - 1].Classified;
 
     /// <summary>
-    /// The statement funnel's CLASSIFICATION: every occurrence appended since
+    /// The statement funnel's classification: every occurrence appended since
     /// <paramref name="mark"/> and not yet classified (a nested statement classified its own first) is
     /// <paramref name="statement"/>'s, written in it with its <paramref name="verb"/>; an occurrence whose linked place stands at
     /// one of <paramref name="storePositions"/> takes that position's kind (<c>Write</c> and <c>WriteInPart</c> written,
@@ -284,8 +284,8 @@ internal sealed class EntryStore
     /// store position's place is linked to its reference's occurrence; filled only when <see cref="VerifiesPairing"/>.</summary>
     internal IReadOnlyList<(SymbolPosition Statement, string Verb, string Operand)> UnpairedStorePositions => _unpaired;
 
-    /// <summary>Every occurrence, in the order recorded, with its entry: the completeness oracle's view (Conformance's
-    /// <c>ReferenceOccurrenceDriftTests</c>) and the finish's.</summary>
+    /// <summary>Every occurrence, in the order recorded, with its entry: the completeness oracle's view (the
+    /// <c>ReferenceOccurrenceDriftTests</c> unit test) and the finish's.</summary>
     internal IEnumerable<(SymbolId Entry, SymbolOccurrence Occurrence)> Occurrences()
     {
         foreach (var o in _occurrences ?? [])
@@ -295,8 +295,8 @@ internal sealed class EntryStore
 
 /// <summary>One entry: the table that made it (null for the group tier), its class, its name (the spelling the one comparer reads: the
 /// lexer's edition spelling, <c>CobolNames.EditionSpelling</c>), where it stands (the position the listing places it at; line 0 for a
-/// name the standard declares implicitly), the declaration's symbol, whose attributes the finish reads once the bind is finished
-/// (section 6.6), and the name as the declaring token wrote it, which a listing prints (<paramref name="Written"/>; the name itself
+/// name the standard declares implicitly), the declaration's symbol, whose attributes the finish reads once the bind is finished,
+/// and the name as the declaring token wrote it, which a listing prints (<paramref name="Written"/>; the name itself
 /// for every word the edition spells as written).</summary>
 internal readonly record struct NameEntry(SymbolTable? Element, NameClass Class, string Name, SymbolPosition At, object Symbol, string Written);
 

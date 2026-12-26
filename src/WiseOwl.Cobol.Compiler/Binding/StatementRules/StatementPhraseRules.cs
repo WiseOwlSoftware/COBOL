@@ -38,12 +38,9 @@ internal sealed class StatementPhraseRules(EditionContext edition)
             _ => sequential,
         }, later, y2002, y2014);
 
-    /// <summary>The one screen for the L1-L3 "phrase written where this statement's syntax rules forbid it"
-    /// leniency family. Three syntax rules across READ/REWRITE/DELETE say a phrase "shall not be
-    /// specified" in a particular access mode or organization, and all three were TOLERATED unconditionally with
-    /// a "CCVS-lenient" comment and no strict arm, so at <c>--std 2023</c> strict the compiler accepted source
-    /// the standard forbids, silently (measured, not assumed: a REWRITE with INVALID KEY on both a
-    /// sequential-organization and a relative-sequential-access file compiled clean and printed no diagnostic).
+    /// <summary>The one screen for the "phrase written where this statement's syntax rules forbid it"
+    /// leniency family: syntax rules across READ, REWRITE and DELETE say a phrase "shall not be
+    /// specified" in a particular access mode or organization.
     /// <para>The severity decision routes through <see cref="EditionContext.Removed"/>, the policy seam, which
     /// already carries documented-dialect-leniency gating as well as removed-construct gating: an ERROR under
     /// strict, a warning under <c>--permissive</c> with the bind unchanged, so the CCVS-85 corpus that motivated
@@ -72,26 +69,26 @@ internal sealed class StatementPhraseRules(EditionContext edition)
     /// keyword required subject to those conventions, so an unbracketed phrase line is mandatory: a grammar
     /// that writes it <c>phrase?</c> under-rejects, which is the falsely-PERMISSIVE twin of the transcription's
     /// falsely-restrictive OCR bias.
-    /// <para>This is a hard ERROR at every edition, deliberately NOT routed through
+    /// <para>This is a hard error at every edition, deliberately NOT routed through
     /// <see cref="EditionContext.Removed"/> the way its forbidden-phrase mirror is. That seam exists because the
     /// CCVS-85 corpus really does write the phrases §2023:14.9.30.3 SR6 forbids, and tolerating them leaves the bind
     /// unchanged. Nothing is lenient about the omission this screen catches: measured over
     /// <c>conformance-suite</c> and <c>tests/nist</c>, every RETURN in them writes its AT END, and a
-    /// permissive arm would keep alive exactly the wrong answer, control falling THROUGH a
+    /// permissive arm would keep alive exactly the wrong answer, control falling through a
     /// RETURN at end of data onto an undefined record area (§2023:14.9.34.4 GR3).</para>
     /// <para>It is screened here and not in the grammar on purpose. The grammar already produces a tree the
     /// binder can read, and a bind-time diagnostic can NAME the omitted phrase, the statement and the clause,
     /// where an ANTLR parse error can only report an unexpected token. Making the phrase mandatory in the
     /// grammar would also make the §2023:14.9.34.3 SR4 reversed spelling report as a token-level surprise. The
     /// grammar rule carries a comment pointing here; <c>RequiredFormatPhraseDriftTests</c> re-derives from the
-    /// transcription that RETURN's AT END is still the only §2023:14.9 CONDITIONAL-PHRASE line this applies to. The other
+    /// standard's text that RETURN's AT END is the only §2023:14.9 conditional-phrase line this applies to. The other
     /// callers are the unbracketed lines of SEND (§2023:14.9.38.2: END-SEND in both formats, Format 1's RETURNING;
-    /// <c>DeclinedFacilityBinder.ScreenSendRequiredPhrases</c>), found by the inverse class of
+    /// <c>MessagingBinder.ScreenSendRequiredPhrases</c>), found by the inverse class of
     /// <c>scripts/spec/audit_grammar_optional_words.py</c>, which a grammar rule's <c>audit:required-word</c> line
     /// answers by naming the member that screens the word.</para>
     /// <para>Returns true when the phrase was omitted, so a call site reads as a screen, not a branch. The
-    /// caller may still bind the statement (the compile has already failed.</para></summary>
-    /// <param name="omitted">Whether the phrase is absent) computed by the caller, which alone knows how its
+    /// caller may still bind the statement (the compile has already failed).</para></summary>
+    /// <param name="omitted">Whether the phrase is absent, computed by the caller, which alone knows how its
     /// own parse tree spells the phrase's presence.</param>
     /// <param name="phrase">The phrase as the format prints it, e.g. "AT END".</param>
     /// <param name="verb">The statement, e.g. "RETURN".</param>

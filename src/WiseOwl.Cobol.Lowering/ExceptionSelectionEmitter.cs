@@ -59,7 +59,7 @@ internal static class ExceptionSelectionEmitter
     /// mode's scope when it is "open in the input mode or in the process of being opened in the input mode" (§2023:14.9.49.4 GR6, b) to e) alike), so an OPEN refused '41' on a file open
     /// in another mode meets two modes; where both are declared the text names no order and the open mode's runs, as GnuCOBOL's does (docs/conformance/3/D-USE-OPEN-MODE-BOTH.md). Both
     /// selectors of the tier use this one selection, the USE Format-1 switch (<see cref="UseTierEmitter"/>) and a Format-3 PERFORM's WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND arms,
-    /// because §2023:14.9.28.4 GR17 makes the WHEN match the USE rule (a WHEN arm that tested the attempted OR the opened mode would run the first-written phrase). The file key is
+    /// because §2023:14.9.28.4 GR17 makes the WHEN match the USE rule (a WHEN arm that tested the attempted or the opened mode would run the first-written phrase). The file key is
     /// null for a non-I-O condition or a file-less EC-I-O RAISE.</summary>
     public static EmitExpr OpenModeTest(EmitBuilder b, FileOpenMode mode, int declaredModes, Func<EmitExpr> ec, Func<EmitExpr> file)
     {

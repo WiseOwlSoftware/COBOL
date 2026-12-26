@@ -31,16 +31,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         body.AddRange(io.Released.FromPhrase(b, wr.File, wr.Record, wr.FromMove is { } fromMove ? move.Emit(fromMove) : null, out var image));   // §2023:14.9.51.4 GR5, GR8
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O
         var name = FileOperands.Key(ctx, b, wr.File);
-        // One call for every WRITE shape. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11: the governed
-        // WRITE (single locking releases the connector's prior lock, WITH LOCK locks the record written) and
-        // both are ALL FILES rules, so the ADVANCING phrases are the statement's presentation shape and travel
-        // as an argument, never as a choice of runtime entry. A dispatch by print-control shape would use
-        // `WriteAdvancing`/`WriteBeforeAndAfter`, which have no lock or RETRY
-        // parameter, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` (one legal statement of
-        // §2023:14.9.51.2's Format 1, which prints the ADVANCING phrase, the retry-phrase and the WITH LOCK bracket
-        // together) would silently drop both phrases. Unconditional: the decision is made where the OPEN's own
-        // SHARING phrase is visible (§2023:9.1.15), and the runtime body governs every connector.
-        // Status lands on the connector either way.
+        // One runtime entry serves every WRITE shape. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11: the governed
+        // WRITE (single locking releases the connector's prior lock, WITH LOCK locks the record written). Those
+        // rules apply to every file, so the ADVANCING phrase is only the statement's presentation shape and travels
+        // as an argument, never as a choice of runtime entry: `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES`
+        // is one legal statement of §2023:14.9.51.2's Format 1, which prints the ADVANCING phrase, the retry-phrase and
+        // the WITH LOCK bracket together. Whether locking applies depends on the OPEN's own SHARING phrase
+        // (§2023:9.1.15), which the runtime sees, so this call is unconditional and the runtime body governs every
+        // connector. Status lands on the connector either way.
         var (retryKind, retryAmount) = io.Retry(b, wr.Retry);
         EmitExpr Length() => io.VaryingLength(b, wr.File) ?? b.Constant(Int, -1);
         // §2023:14.9.51.4 GR4: the released record is also available as a record of the other files of a SAME RECORD AREA
@@ -67,17 +65,16 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // header below: a declarative or a phrase body may operate on this same connector and move its status.
         // It reads the connector rather than capturing the entry's return value, that is exactly what §2023:9.1.14
         // means by "the I-O status of the file connector associated with the statement", and it keeps the
-        // snapshot independent of which runtime entry the write rendered. Emitted ONLY when the forbidden phrase
-        // is present, so the legal Format-1 WRITE renders byte-for-byte as before.
+        // snapshot independent of which runtime entry the write rendered. The snapshot is emitted only when a phrase
+        // needs it, so a WRITE with no such phrase carries no extra code.
         // The END-OF-PAGE phrases need the same snapshot, and for a stronger reason: they are
         // guarded on successful completion. §2023:14.9.51.4 GR27, "When an end-of-page condition occurs, the WRITE
         // statement is successful and then the following actions take place", and GR28, "If, during the
         // SUCCESSFUL EXECUTION of a WRITE statement with the NOT END-OF-PAGE phrase, the end-of-page condition
         // does not occur, then ... control is transferred to imperative-statement-2", so an unsuccessful write
-        // runs neither phrase. Without the guard the NOT arm runs on every unsuccessful write of a LINAGE file:
-        // a '48' write to a closed file, a '71' bad line-sequential character, and (the case that made it
-        // observable) the '90' LINAGE value-rule violation, on which the connector's per-write end-of-page flag
-        // is not even the failed write's own.
+        // runs neither phrase. Without the guard the NOT arm would run on every unsuccessful write of a LINAGE file:
+        // a '48' write to a closed file, a '71' bad line-sequential character, and the '90' LINAGE value-rule
+        // violation, on which the connector's per-write end-of-page flag is not even the failed write's own.
         Local? wst = null;
         if (wr.InvalidKey is not null || wr.AtEop is not null || wr.NotAtEop is not null)
         {
@@ -85,7 +82,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             body.Add(b.LocalDecl(wst, b.Call(RuntimeRefs.CobolFile.Status, null, name)));
         }
         if (io.EmitStoreFileStatus(wr.File) is { } statusStore) body.Add(statusStore);
-        // invalidKeyHandled stays FALSE even with the phrase present: §2023:9.1.14 item 2 suppresses exception
+        // invalidKeyHandled stays false even with the phrase present: §2023:9.1.14 item 2 suppresses exception
         // processing only "if the invalid key condition exists", and on a sequential organization it never can
         // (§2023:9.1.13.5 items 1-4 all name a relative or indexed file), so every unsuccessful status here is a
         // §2023:9.1.14 final-rule item 1 completion that the declarative must still see.
@@ -98,8 +95,8 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // after the status store and the hook (which sets GR27 a)'s condition and, with the phrase present,
         // dispatches nothing). The flag is read in the
         // `if` header before either body runs: a branch body may WRITE the same file again (SQ208M's footing loop
-        // inside the AT phrase), which clobbers the connector's per-write flag. The `__wst[0] == '0'` guard is
-        // GR27/GR28's "successful", see the snapshot above.
+        // inside the AT phrase), which clobbers the connector's per-write flag. The IoStatusClass.Successful guard
+        // (first status character '0') is GR27/GR28's "successful", see the snapshot above.
         if (wr.AtEop is not null || wr.NotAtEop is not null)
         {
             var success = IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!)));
@@ -119,8 +116,8 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// <summary>The ADVANCING phrase of one WRITE statement as the runtime's <c>WriteAdvance</c> descriptor
     /// (ISO §2023:14.9.51.2 Format 1, the print-control bracket). Two shapes, one argument: no phrase; or the one
     /// phrase, whose <c>-1</c> line count is ADVANCING PAGE and whose kind is the §2023:14.9.51.4 GR25 e)/f)
-    /// placement the binder already decided. There was a third arm for COBOL-2023's combined form carrying a
-    /// second amount; §2023:14.9.51.2 prints one operand and GR25 a) defines one advance, so the combination is a
+    /// placement the binder already decided. COBOL-2023's combined BEFORE and AFTER form has no second amount:
+    /// §2023:14.9.51.2 prints one operand and GR25 a) defines one advance, so the combination is a
     /// placement (present, then advance) and renders through the Before arm.</summary>
     private EmitExpr AdvanceArg(EmitBuilder b, BoundWrite wr) =>
         wr.Advancing is { } adv
@@ -129,7 +126,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             : b.Call(RuntimeRefs.WriteAdvance.get_None, null);
 
     /// <summary>The record-length argument of a sequential-organization REWRITE, §2023:13.18.43.4 GR13's number of
-    /// bytes in the record, which §2023:14.9.35.4 GR16 (record sequential: '44' unless it EQUALS the replaced record's)
+    /// bytes in the record, which §2023:14.9.35.4 GR16 (record sequential: '44' unless it equals the replaced record's)
     /// and GR17 b)/c) (line sequential: '44' when greater, space-filled when less) compare. The DEPENDING item's
     /// content when the file has one (GR13 a)); on a FIXED-length file the byte size of record-name-1 itself
     /// (GR13 b)), a compile-time constant in the same byte basis that sizes the file's records
@@ -137,17 +134,17 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// WRITE's whole-record-area rule, which is exactly what a shorter record-name-1 must not get here, and an image's character count is not a byte count for every record shape (a pointer-class
     /// record sends no character image); and −1 on a variable-length file without DEPENDING, whose image is the
     /// record at its current length (GR13 b)/c)).
-    /// <para>A VARIABLE-LENGTH record-name-1 in a FIXED-length file (D-FRA (vi), <see cref="FileModel.FixedFormRecords"/>)
+    /// <para>A variable-length record-name-1 in a fixed-length file (<see cref="FileModel.FixedFormRecords"/>)
     /// is the size it occupies in the fixed form, every member at its maximum, <see cref="RecordLayout.MaxRecordSize"/>
-    /// (the sum §2023:13.18.43.4 GR8b states), never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's FIXED run:
+    /// (the sum §2023:13.18.43.4 GR8b states), never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's fixed run:
     /// a REWRITE of a record that exactly fills the file's integer-1 bytes would be refused '44' as "3 bytes".</para>
-    /// <para>A record description shorter than a fixed-length file's record is refused '44' AT EVERY EDITION (determination D-FIXED-REWRITE-SIZE): the
+    /// <para>A record description shorter than a fixed-length file's record is refused '44' at every edition: the
     /// size compared is "the number of character positions specified in the record referenced by record-name-1" (§1985:VII.4.5.4 GR10; §2002:14.8.33.3
     /// GR16), the description's own.</para>
-    /// <para>the file phrase's implicit record is never sized as a record of the file (<see cref="ReleasedRecordEmitter.IsImplicitRecord"/>).
+    /// <para>The FILE phrase's implicit record is never sized as a record of the file (<see cref="ReleasedRecordEmitter.IsImplicitRecord"/>).
     /// §2023:14.9.35.4 GR9 makes <c>REWRITE FILE file-name-1 FROM x</c> the REWRITE of implicit-record-1, which has the description of
     /// identifier-1, the class, category, usage and length of a function's returned value (GR9 a)) or literal-1's (GR9 c)); its size
-    /// is that of the image the statement sends, at the item's CURRENT length where it has one: a function's returned value
+    /// is that of the image the statement sends, at the item's current length where it has one: a function's returned value
     /// (§2023:15.4), a reference-modified item (§2023:8.4.3.3.4 GR6), a dynamic-length item (§2023:8.5.1.10.4) and an OCCURS
     /// DEPENDING group (§2023:13.18.38.4 GR8) are held at run time. So the statement passes −1 and says that the image is the
     /// implicit record (<see cref="ReleasedRecordEmitter.ImplicitRecordArg"/>), and the runtime measures it, beside the DEPENDING
@@ -167,7 +164,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         if (rw.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandBeforeIo()); return body.ToImmutable(); }
         body.AddRange(io.Released.FromPhrase(b, rw.File, rw.Record, rw.FromMove is { } fromMove ? move.Emit(fromMove) : null, out var image));   // §2023:14.9.35.4 GR7, GR9
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O
-        // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12: EVERY sequential REWRITE routes through the governed
+        // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12: every sequential REWRITE routes through the governed
         // runtime entry, the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)
         // and the GR12 lock discipline. Unconditional, and the runtime body governs every
         // connector, opted in or not. The status lands on the connector either way.
@@ -205,8 +202,8 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     }
 
     /// <summary>The <c>int</c> of an ADVANCING line count (a literal or a numeric data-name), narrowed only through the saturating <c>CobolNum.Position32</c>, at compile time for
-    /// a literal and at run time for an identifier (<see cref="NumericRenderer.HostInt32Node"/>): a cast wrapped
-    /// a 10-digit count, and a literal past <c>int</c> was CS0221. A count past the carrier advances
+    /// a literal and at run time for an identifier (<see cref="NumericRenderer.HostInt32Node"/>): a plain cast would
+    /// wrap a 10-digit count, and a literal past <c>int</c> would not compile. A count past the carrier advances
     /// 2,147,483,647 lines: docs/conformance/3 "Integer operands and host carriers".</summary>
     private EmitExpr LinesExpr(EmitBuilder b, BoundOperand lines) => lines switch
     {

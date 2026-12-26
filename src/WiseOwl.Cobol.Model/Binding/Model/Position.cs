@@ -3,10 +3,10 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The typed position carrier (D10's second half):
+/// The typed position carrier:
 /// an integer-valued run-time address term, a subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>), a
 /// reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and the offsets and ordinals the place model
-/// computes from them. The binder builds STRUCTURE and the code generator renders it
+/// computes from them. The binder builds structure and the code generator renders it
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>); no position travels between the two as C# text.
 /// <para>The node set is the set of shapes that render directly as an ordinal, and the expression of literals alone whose value is
 /// known (<see cref="PositionLiteralExpression"/>). Every other arithmetic expression (a
@@ -110,7 +110,7 @@ public closed record Position
             case PositionItemRead { Item.Pic: { } pic } read:
                 // The carrier-bound fact PicInfo.UnscaledDigitBound states: a BinaryCapacity item owns its whole container
                 // range, values past its PICTURE digits legal, so the PICTURE alone undercounts it.
-                // Trailing P positions scale the VALUE the subscript reads by 10^P on top of the unscaled magnitude.
+                // Trailing P positions scale the value the subscript reads by 10^P on top of the unscaled magnitude.
                 bound = DigitsBound(read.Form == PositionReadForm.Digits
                     ? pic.Length
                     : Math.Max(pic.UnscaledDigitBound, pic.Digits) + pic.TrailingPScaling);
@@ -181,12 +181,12 @@ public enum PositionReadForm
     /// <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read(x, profile)</c>.</summary>
     RefMod,
 
-    /// <summary>A NON-numeric item the <c>--permissive</c> lane admits (COBOL0844): its digit characters decoded
+    /// <summary>A non-numeric item the <c>--permissive</c> lane admits (COBOL0844): its digit characters decoded
     /// as an unsigned integer, <c>CobolPosition.Digits(x)</c>.</summary>
     Digits,
 }
 
-/// <summary>A data item read as an ordinal position (the item's VALUE, never its unscaled storage).
+/// <summary>A data item read as an ordinal position (the item's value, never its unscaled storage).
 /// <paramref name="Path"/> is the item's structural access path; the profile is <paramref name="Item"/>'s.</summary>
 public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position
 {
@@ -223,7 +223,7 @@ public sealed record PositionBinary(Position Left, PositionOperator Op, Position
 /// <summary>A unary minus.</summary>
 public sealed record PositionNegate(Position Operand) : Position;
 
-/// <summary>A position that runs steps each time it is READ: the position twin of
+/// <summary>A position that runs steps each time it is read: the position twin of
 /// <c>BoundUdfEvaluatedExpr</c>. A clause operand's subscript is evaluated where its clause identifies the operand
 /// (§2002:14.5.4 for FILE STATUS and RELATIVE KEY, a LINAGE operand at each page, a CONTROL at each control break, an
 /// OCCURS DEPENDING ON object at each reference to its table), and that is no statement the subscript was written in. A
@@ -249,7 +249,7 @@ public enum LiteralOperands
     AnyNumeric,
 }
 
-/// <summary>An expression of numeric literals the direct walk does not READ (a division, a decimal or floating-point literal): what it is
+/// <summary>An expression of numeric literals the direct walk does not read (a division, a decimal or floating-point literal): what it is
 /// written with, kept beside <paramref name="Value"/>, where its value is read. The value is a constant when every arithmetic mode computes
 /// the same integer, and the read of the §2023:15.4 temporary otherwise, which applies §2023:8.4.2.3.4 GR1b's integrality rule.</summary>
 /// <param name="Value">The position that is read: a <see cref="PositionConstant"/> or the temporary's read.</param>

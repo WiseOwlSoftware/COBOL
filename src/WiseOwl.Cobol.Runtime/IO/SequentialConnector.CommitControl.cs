@@ -7,19 +7,21 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// A sequential file under apply COMMIT. §2023:9.1.18.2:
 /// <i>"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be specified"</i>,
-/// record sequential, line sequential and the print stream alike (2.2.2.10), so a covered connector's changes are its run
+/// record sequential, line sequential and the print stream alike, so a covered connector's changes are its run
 /// unit's transaction on the physical file (<see cref="SequentialJournal"/>, owned by the registry's
-/// <see cref="SequentialTransactions"/>), which COMMIT makes permanent and ROLLBACK, item 8 and an abnormal termination undo.
-/// <para><b>The kept handle (2.2.2.4, 2.2.2.9).</b> A covered connector takes one read-write host handle at its first OPEN after
+/// <see cref="SequentialTransactions"/>), which COMMIT makes permanent and which ROLLBACK, the unconditional ROLLBACK of a fatal
+/// exception (§2023:14.6.13.1.3 GR8) and an abnormal termination undo.
+/// <para><b>The kept handle.</b> A covered connector takes one read-write host handle at its first OPEN after
 /// the last COMMIT or ROLLBACK and keeps it, across its CLOSE (§2023:14.9.6.4 GR9: <i>"Except when the file is specified in an APPLY
 /// COMMIT clause, the file lock and any record locks associated with the file connector referenced by file-name-1 are released
 /// by the execution of the CLOSE statement"</i>) and across a re-OPEN, whose reader or writer is rebuilt over it, until the
 /// COMMIT (§2023:14.9.7.4 GR4) or ROLLBACK (§2023:9.1.15) releases it (<see cref="ReleaseKept"/>); a DELETE FILE closes it before the file
 /// is removed, and a creation opens it. The capture reads F through it and the restore writes F through it.</para>
-/// <para><b>The changes (2.2.2.2).</b> A WRITE appends (<see cref="JournalAppend"/>, R3), a REWRITE overwrites in place
-/// (<see cref="JournalImage"/>, R2), an OPEN OUTPUT of an existing file truncates and a DELETE FILE removes it (both capture,
-/// R4: <see cref="BeginCoveredOpen"/>, <c>DeleteFileStatement.Execute</c>), and a creation begins a transaction with no file at its
-/// start (START <c>A</c>).</para>
+/// <para><b>The changes.</b> A WRITE appends (<see cref="JournalAppend"/>, which journals the committed length at the first
+/// append), a REWRITE overwrites in place (<see cref="JournalImage"/> journals the record it replaces), an OPEN OUTPUT of an
+/// existing file truncates and a DELETE FILE removes it (both first capture the whole file: <see cref="BeginCoveredOpen"/>,
+/// <c>DeleteFileStatement.Execute</c>), and a creation begins a transaction with no file at its start
+/// (<see cref="SequentialJournal.StartState.Absent"/>).</para>
 /// </summary>
 internal sealed partial class SequentialConnector : IJournalData
 {
@@ -51,12 +53,12 @@ internal sealed partial class SequentialConnector : IJournalData
 
     /// <inheritdoc/>
     /// <remarks>A covered connector's one handle serves every mode of the transaction, so it is opened READ-WRITE whatever the
-    /// mode (2.2.2.4), an INPUT OPEN's included.</remarks>
+    /// mode, an INPUT OPEN's included.</remarks>
     private protected override bool WillTakeWritableHandle(FileOpenMode mode) => CommitControlled && (_held?.CanWrite ?? true);
 
     /// <inheritdoc/>
     /// <remarks>A kept handle on a physical file the path does not name is given back: the path names another file (made after
-    /// the kept one was removed or renamed away outside the run unit) or NONE (the kept one was removed or renamed away and nothing
+    /// the kept one was removed or renamed away outside the run unit) or none (the kept one was removed or renamed away and nothing
     /// made in its place), and the OPEN is an ordinary OPEN of the file at the path, or of none (the keyed
     /// twin, <c>KeyedConnector.RetireWhatWasKeptOfAnotherFile</c>, asks the same two cases). A kept handle adopted on an absent path
     /// would write the program's records to the unlinked file, where no reader of the path sees them. Unlike
@@ -72,8 +74,8 @@ internal sealed partial class SequentialConnector : IJournalData
 
     /// <inheritdoc/>
     /// <remarks>Nothing of the transaction lives in the handle (the journal is the registry's, <see cref="SequentialTransactions"/>),
-    /// so taking it back (<see cref="TakeHeld"/>, with the access and share mode it had) restores the file lock its share mode is,
-    /// and the Table 19 one is resumed beside it. An OPEN the probe let take its own handle leaves the
+    /// so taking it back (<see cref="TakeHeld"/>, with the access and share mode it had) restores the file lock that its share mode
+    /// expresses, and the Table 19 one is resumed beside it. An OPEN the probe let take its own handle leaves the
     /// kept state without one (<see cref="HeldStream"/> takes a new handle).</remarks>
     private protected override KeptHandleGiveBack? KeptGiveBack() =>
         _kept ? new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null) : null;
@@ -101,10 +103,11 @@ internal sealed partial class SequentialConnector : IJournalData
         _adoptedKept = false;
     }
 
-    /// <summary>The covered OPEN's journal step (2.2.2.2), under the entry mutex: an OPEN OUTPUT of an existing file begins the
-    /// transaction if none stands (START <c>P</c>) and captures the file while the transaction is in its base phase, the
-    /// truncation is the writer's, after it (<see cref="HeldWriteStream"/>); an OPEN that creates the file (OUTPUT of an absent
-    /// file, EXTEND or I-O of an absent OPTIONAL one) begins the transaction with no file at its start (START <c>A</c>). Throws
+    /// <summary>The covered OPEN's journal step, under the entry mutex: an OPEN OUTPUT of an existing file begins the
+    /// transaction if none stands (<see cref="SequentialJournal.StartState.Present"/>) and captures the file while the transaction
+    /// is in its base phase (not yet replaced); the truncation is the writer's, after the capture (<see cref="HeldWriteStream"/>).
+    /// An OPEN that creates the file (OUTPUT of an absent file, EXTEND or I-O of an absent OPTIONAL one) begins the transaction
+    /// with no file at its start (<see cref="SequentialJournal.StartState.Absent"/>). Throws
     /// on a refusal: the OPEN answers '30' with the file unaffected. A journal this OPEN begins is <see cref="FileConnector._begunByOpen"/>
     /// until the OPEN ends, withdrawn by an unsuccessful one that did not change the file (<see cref="AbandonOpen"/>).</summary>
     private void BeginCoveredOpen(FileOpenMode mode, bool exists)
@@ -122,7 +125,7 @@ internal sealed partial class SequentialConnector : IJournalData
 
     // ── The kept handle ─────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The covered OPEN's host handle (2.2.2.4): the handle its CLOSE kept, adopted when it was taken with this OPEN's
+    /// <summary>The covered OPEN's host handle: the handle its CLOSE kept, adopted when it was taken with this OPEN's
     /// share mode; otherwise a new READ-WRITE handle (READ alone for an INPUT OPEN the host refuses the write to, a later OPEN
     /// OUTPUT through it is then GR3's '37'), opened in <paramref name="mode"/>, which creates the file for a creation.</summary>
     private FileStream HeldStream(FileMode mode)
@@ -163,7 +166,7 @@ internal sealed partial class SequentialConnector : IJournalData
         return stream;
     }
 
-    /// <summary>The covered writer's stream over the kept handle (2.2.2.4): an OUTPUT re-open truncates it (after the capture,
+    /// <summary>The covered writer's stream over the kept handle: an OUTPUT re-open truncates it (after the capture,
     /// <see cref="BeginCoveredOpen"/>), an EXTEND re-open writes at its end, and a posture that admits another writer gets the
     /// repositioning stream (<see cref="HostFile.WriteStreamOf"/>, the one decision). The handle's host mode is the presence probe's:
     /// <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe (an OUTPUT, or an EXTEND of
@@ -184,7 +187,7 @@ internal sealed partial class SequentialConnector : IJournalData
         {
             held.SetLength(0);
             held.Position = 0;
-            _openChangedFile = true;   // the file's bytes are the OPEN's now: its journal stands for item 8's ROLLBACK
+            _openChangedFile = true;   // the OPEN has changed the file: its journal stands for a fatal exception's ROLLBACK
         }
         return HostFile.WriteStreamOf(mode == FileMode.Create ? FileMode.Open : mode, _heldShare, (_, _) => held);
     }
@@ -250,13 +253,14 @@ internal sealed partial class SequentialConnector : IJournalData
 
     // ── The changes ───────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The append's STEP (2.2.2.3, 2.2.2.5 R3), the last before a WRITE's bytes reach the writer. A covered connector
-    /// whose run unit has no transaction on the file begins one under the entry mutex, the entry step, the lock test (another
-    /// live transaction holds the end: '51') and the header, then the <c>L</c> record (<see cref="BeginAppending"/>); one
-    /// whose transaction stands writes <c>L</c> at its first append and nothing after. A connector whose file lock admits another
+    /// <summary>The append's journal step, the last before a WRITE's bytes reach the writer. A covered connector
+    /// whose run unit has no transaction on the file takes, under the entry mutex, the entry step and the lock test (another
+    /// live transaction holds the end: '51'), then begins the transaction (its journal header) and writes the <c>L</c> record,
+    /// the committed length (<see cref="BeginAppending"/>); one whose transaction stands writes <c>L</c> at its first append and
+    /// nothing after. A connector whose file lock admits another
     /// run unit's writer (<c>SHARING WITH ALL OTHER</c>) meets every other live transaction's END holding: '51'. Every lock test
     /// is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Returns the failing status, or null; throws on
-    /// a refusal (R5: '30'). <paramref name="release"/> is what the caller holds until its record is released to the operating
+    /// a refusal of the journal write (the statement answers '30'). <paramref name="release"/> is what the caller holds until its record is released to the operating
     /// environment (<see cref="UncoveredChangeGuard"/>), null when nothing is.</summary>
     private string? JournalAppend(out IDisposable? release)
     {
@@ -274,12 +278,12 @@ internal sealed partial class SequentialConnector : IJournalData
         return null;
     }
 
-    /// <summary>Every live transaction holds the end of the file (2.2.2.3), so every holding meets a WRITE.</summary>
+    /// <summary>Every live transaction holds the end of the file, so every holding meets a WRITE.</summary>
     private static readonly Func<SequentialJournal.Holding, bool> EveryHolding = static _ => true;
 
     /// <summary>The covered WRITE's first change, under the entry mutex its lock test holds (<see cref="JournalAppend"/>): the
     /// transaction begins and its <c>L</c> is read at this first append. Always null (no I-O status of its own); throws on a
-    /// refusal (R5: '30').</summary>
+    /// refusal of the journal write (the statement answers '30').</summary>
     private string? BeginAppending()
     {
         var journal = Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
@@ -303,12 +307,12 @@ internal sealed partial class SequentialConnector : IJournalData
         writer.Write(_lineEnd);
     }
 
-    /// <summary>The overwrite's STEP (2.2.2.3), before <see cref="OverwriteInPlace(Stream, long, ReadOnlySpan{byte}, string, bool)"/>
+    /// <summary>The overwrite's journal step, before <see cref="OverwriteInPlace(Stream, long, ReadOnlySpan{byte}, string, bool)"/>
     /// writes the record at <paramref name="anchor"/>: a covered connector whose run unit has no
     /// transaction begins one under the entry mutex (another live transaction holding the record: '51'). A
     /// connector whose file lock admits another run unit's writer meets every other live transaction's holding of the record:
     /// '51'. Every lock test is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Returns the failing
-    /// status, or null; throws on a refusal (R5: '30'). <paramref name="release"/> is <see cref="JournalAppend"/>'s.</summary>
+    /// status, or null; throws on a refusal of the journal write (the statement answers '30'). <paramref name="release"/> is <see cref="JournalAppend"/>'s.</summary>
     private string? JournalTestOfRecord(long anchor, out IDisposable? release)
     {
         release = null;
@@ -327,10 +331,10 @@ internal sealed partial class SequentialConnector : IJournalData
         return sharing ? JournalLockTest(journal.Id, HoldsTheRecord, underMutex: false) : null;
     }
 
-    /// <summary>The image of the record the overwrite replaces (2.2.2.5 R2): in the base phase of a covered connector's transaction
+    /// <summary>The image of the record the overwrite replaces: in the base phase of a covered connector's transaction
     /// the record's current <paramref name="length"/> bytes at <paramref name="anchor"/> are journaled and synced before they are
     /// overwritten, the first time the record is rewritten. After every refusal of the statement, because the image makes the
-    /// record the transaction's until it ends (2.2.2.3). Throws on a refusal (R5: '30').</summary>
+    /// record the transaction's until it ends. Throws on a refusal of the journal write (the statement answers '30').</summary>
     private void JournalImage(Stream stream, long anchor, int length)
     {
         if (!CommitControlled || Journal is not { } journal || !journal.NeedsImage(_readOrdinal, anchor)) return;
@@ -342,7 +346,7 @@ internal sealed partial class SequentialConnector : IJournalData
         journal.NoteImage(_readOrdinal, anchor, image);
     }
 
-    /// <summary>The READ'S STEP (2.2.2.3, 2.2.2.8): a READ not IGNORING LOCK through a connector whose file lock admits another
+    /// <summary>The READ's journal step: a READ not IGNORING LOCK through a connector whose file lock admits another
     /// run unit's writer (<c>SHARING WITH ALL OTHER</c>, the one posture under which another transaction can live beside it)
     /// meets every other live transaction's holding of the record it would make available (the whole file once replaced, a
     /// record it rewrote, one it appended) with '51' (§2023:9.1.13.8 GR1), and a dead one's is settled before the READ. The record
@@ -377,8 +381,8 @@ internal sealed partial class SequentialConnector : IJournalData
     /// (<c>FileConnector.EnterPhysicalFile</c>).</summary>
     private bool MeetsAnotherRunUnitsTransactions => HostFile.AdmitsAnotherWriter(HostShare) && HostPath.Length != 0 && _reader is not null;
 
-    /// <summary>The journal arm of the lock test, under the statement's RETRY phrase (2.2.2.3: <i>"held, '51' (RETRY
-    /// applies)"</i>; §2023:14.7.9.3 GR4b: a record operation conflict is attempted again as GR1 to GR3 specify, and an attempt the
+    /// <summary>The journal arm of the lock test, under the statement's RETRY phrase (a holding that is held refuses with '51';
+    /// §2023:14.7.9.3 GR4b: a record operation conflict is attempted again as GR1 to GR3 specify, and an attempt the
     /// holder permits makes the statement successful). Each attempt is one entry step (<see cref="SequentialJournal.Enter"/>,
     /// <paramref name="ownId"/> the connector's own transaction, which it never meets): a dead owner's transaction is settled,
     /// and a live one's holding that <paramref name="held"/> picks refuses the attempt (<see cref="SequentialJournal.Holdings.Conflict"/>:
@@ -388,7 +392,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// waiting statement never keeps another run unit's entry step out. Returns '51' (a RETRY's exhaustion status: '51', or
     /// FOREVER's '52' for the run unit's own holding), the status <paramref name="proceed"/> answered when the first change was
     /// refused (no conflict, so no RETRY), or null when the statement proceeds; throws on
-    /// a refusal (R5: '30').</summary>
+    /// a refusal of the journal write (the statement answers '30').</summary>
     private string? JournalLockTest(int? ownId, Func<SequentialJournal.Holding, bool> held, bool underMutex, Func<string?>? proceed = null) =>
         JournalLockTest(ownId, held, underMutex ? EntryMutexUse.ForTheAttempt : EntryMutexUse.None, proceed, out _);
 
@@ -435,11 +439,12 @@ internal sealed partial class SequentialConnector : IJournalData
         return status == FileStatusCode.Success ? null : status;
     }
 
-    /// <summary>The change of a connector no apply COMMIT names, under a file lock that admits another run unit's writer (2.2.2.3): its lock test AND its change are one step under the entry mutex, which
+    /// <summary>The change of a connector no APPLY COMMIT names, under a file lock that admits another run unit's writer: its
+    /// lock test and its change are one step under the entry mutex, which
     /// <paramref name="release"/> holds until the caller has released the record to the operating environment (§2023:14.9.51.4 GR12,
-    /// §2023:14.9.35.4 GR4). A test made outside it left a gap: another run unit's covered WRITE could begin its transaction and read
-    /// its committed length L between this test and this write, so the record landed at or past L, outside every holding, and
-    /// that transaction's ROLLBACK (or the settle after its death) truncated it away: a record of a connector with no transaction,
+    /// §2023:14.9.35.4 GR4). A test made outside it would leave a gap: another run unit's covered WRITE could begin its transaction and
+    /// read its committed length L between this test and this write, so the record would land at or past L, outside every holding, and
+    /// that transaction's ROLLBACK (or the settle after its death) would truncate it away: a record of a connector with no transaction,
     /// which GR19 (<i>"the added records follow the records present in the physical file when it was opened"</i>) and GR12 keep.
     /// Under the mutex a transaction begins either before the test, which then meets its END holding ('51', the RETRY phrase
     /// applying), or after the release, whose bytes its L then counts. A REWRITE is the same step: a transaction that begins
@@ -449,8 +454,7 @@ internal sealed partial class SequentialConnector : IJournalData
 
     /// <summary>The entry mutex of an uncovered change, through the endpoint this connector keeps for its life.
     /// An uncovered sharing writer takes the mutex around every record, and publishing and
-    /// retiring a lock file and its lock directory per record was about ten metadata operations each (SQ214A: 3 s alone, 19-30 s in
-    /// 24 copies on a loaded ReFS volume). The endpoint (<see cref="HostRegionLocks.KeptEntryMutex"/>) parks the byte each
+    /// retiring a lock file and its lock directory for each record would cost about ten metadata operations. The endpoint (<see cref="HostRegionLocks.KeptEntryMutex"/>) parks the byte each
     /// statement gives back, so the next hold is a rename and a listing; the guarantee is the same one (the byte is held
     /// exclusively from the lock test through the release of the record, and a parked byte is held by no one) and the CLOSE retires
     /// the parked file and the lock directory (<see cref="GiveUpEntryMutex"/>). Returns the endpoint with the byte held, or null
@@ -486,10 +490,10 @@ internal sealed partial class SequentialConnector : IJournalData
         public void Dispose() => endpoint.Release(HostRegionLocks.EntryMutexByte);
     }
 
-    // ── What the registry's COMMIT and ROLLBACK ask of the connector (2.2.2.6, 2.2.2.7) ──────────────────────────────
+    // ── What the registry's COMMIT and ROLLBACK ask of the connector ──────────────────────────────────────────────
 
     /// <summary>Release the writer's buffered records to the operating environment for the COMMIT, which syncs them. Throws on a
-    /// refusal: the COMMIT is refused in its first region (2.2.2.6), the transaction intact.</summary>
+    /// refusal: the COMMIT is refused before its decision is written, the transaction intact.</summary>
     internal void FlushForCommit() => _writer?.Flush();
 
     /// <summary>The writer's buffered records before a ROLLBACK, which removes them with the transaction's other appends:
@@ -524,7 +528,7 @@ internal sealed partial class SequentialConnector : IJournalData
     }
 
     /// <inheritdoc/>
-    /// <remarks>The file is about to be removed (a creation rolled back, START <c>A</c>). The OPEN that created it was executed since the
+    /// <remarks>The file is about to be removed (a creation rolled back, <see cref="SequentialJournal.StartState.Absent"/>). The OPEN that created it was executed since the
     /// last COMMIT, so the connector is closed by now (<see cref="FileConnector.OpenedSinceTheCommit"/>) and gives back everything
     /// its CLOSE kept: a handle, or a Table 19 column the host publishes through one, refuses the removal.</remarks>
     void IJournalData.Release()
@@ -533,7 +537,7 @@ internal sealed partial class SequentialConnector : IJournalData
         if (!Modes.IsOpen) GiveBackHeld();
     }
 
-    /// <summary>The connector that stayed OPEN across its run unit's ROLLBACK (2.2.2.7), its OPEN the one that stood at the last COMMIT: an
+    /// <summary>The connector that stayed OPEN across its run unit's ROLLBACK, its OPEN the one that stood at the last COMMIT: an
     /// OUTPUT or EXTEND writer's next WRITE lands at the restored end; an I-O or INPUT reader keeps its file position indicator
     /// and its last-read anchors, its buffer re-read from the restored file; a print file's logical page is restored from the
     /// snapshot the last COMMIT or the OPEN took.</summary>
@@ -554,10 +558,10 @@ internal sealed partial class SequentialConnector : IJournalData
         }
     }
 
-    // ── The open state a ROLLBACK restores (2.2.2.7) ──
+    // ── The open state a ROLLBACK restores ──
 
     /// <summary>The file position indicator (the next record's offset and the ordinal before it, the rest of a line longer than the
-    /// record, whether a START set it, an OPEN REVERSED's direction) the logical page, and the ordinal of the last record
+    /// record, whether a START set it, an OPEN REVERSED's direction), the logical page, and the ordinal of the last record
     /// released to the physical file (<see cref="OrganizationState"/>).</summary>
     private sealed record SavedState(long ReadPosition, string? Remainder, long ReadOrdinal, bool StartEstablished, bool Reversed,
         long ReversedRecordCount, bool ReversedInapplicable, PageState Page, long ReleasedOrdinal) : OrganizationState;
@@ -596,7 +600,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// <summary>The COMMIT made the file's state the one a later ROLLBACK restores, the logical page's included.</summary>
     internal void AfterCommit() => TakePageSnapshot();
 
-    // ── The logical page's snapshot (2.2.2.7) ────────────────────────────────────────────────────────────────────
+    // ── The logical page's snapshot ──────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The LINAGE page state (<see cref="LinageControl.State"/>) and the print stream's device line, as the bytes the
     /// last COMMIT or the OPEN left describe them, and whether the file ends in a line the first WRITE of an EXTEND still has to end

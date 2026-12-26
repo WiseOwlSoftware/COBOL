@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// crossing a UNIVERSAL object-reference dispatch, built from its data description entry for both sides, the caller's
 /// argument and RETURNING item (<c>UniversalInvokeBinder.OoBindUniversalInvoke</c>) and the method's formals and returning item
 /// (<c>UniversalDispatchEmitter.CobolInvokeCase</c>), so the two descriptions a run-time relation compares were derived by the
-/// same code. The relations themselves (§2023:9.3.6 match, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) are
+/// same code. The relations themselves (§2023:9.3.6 match, §2023:14.8.2 / §2023:14.8.3 conformance) are
 /// <see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>, in the runtime.
 /// <para>It is no string compared for equality, which could not express
 /// either relation: a group keyed like a <c>PIC X(n)</c> of its width would match one (§2023:9.3.6 3 e) says it does not), a
@@ -59,7 +59,7 @@ public static class ActivationDescriptions
     /// is, so a rendered description spells one name one way.</summary>
     private static string[]? Folded(IReadOnlyList<string>? names) => names?.Select(CobolNames.Fold).ToArray();
 
-    /// <summary>The description of a PLACE an activation names, an argument or a RETURNING item: a reference-modified
+    /// <summary>The description of a place an activation names, an argument or a RETURNING item: a reference-modified
     /// operand is the unique data item §2023:8.4.3.3.4 GR5 creates (<see cref="ItemDescriptions.OfReferenceModification"/>), any other place
     /// the item whose description it has (<see cref="ItemDescriptions.Of"/> of <see cref="Place.DescribedItem"/>: a level-66 alias has the
     /// renamed item's, §2023:13.18.45.4 GR1). Null for a place that describes no item and is not
@@ -92,7 +92,7 @@ public static class ActivationDescriptions
     /// <see cref="BoundNumericLiteral"/>, §2023:14.9.4.4 GR8, so a computed operand is never one: <c>(3)</c> is an expression);
     /// a figurative constant or an ALL literal an alphanumeric value of any category, ZERO also a numeric COMPUTE sender
     /// (§2023:8.8.1.1), and the §2023:14.9.25.3 SR5 / SR6 / SR7 senders read apart (SPACE; ZERO; an ALL literal of boolean
-    /// characters); a
+    /// characters); an
     /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes; a
     /// counter register the integer row, sent the same way;
     /// an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
@@ -109,7 +109,7 @@ public static class ActivationDescriptions
         BoundNumericLiteral n => Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(n).Heading),
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } ic } character =>
             Value(ActivationShape.Literal, CategoryName(ic.ResultCategory), MoveTable16.SenderPosition(character).Heading),
-        // A NUMERIC function's VALUE is a VALUE a MOVE sends, not an arithmetic expression: §2023:15.4 puts the returned
+        // A numeric function's value is a value a MOVE sends, not an arithmetic expression: §2023:15.4 puts the returned
         // value in "a temporary elementary data item", and a function-identifier is a MOVE sending operand (§2023:14.9.25.4 GR1: "identifier-1 ... is a function-identifier"), so §2023:14.8.2.2
         // rule 2's "the same as for a MOVE statement with the argument as the sending operand" admits it opposite a plain-group formal,
         // where its digits are what GR4's move stores (docs/conformance D-B4). It does not take the arithmetic expression's

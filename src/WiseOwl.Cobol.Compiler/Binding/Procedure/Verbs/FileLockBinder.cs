@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 /// verb binders thread into their bound nodes, READ/WRITE/REWRITE carry <c>Lock</c>+<c>Retry</c> (all
 /// organizations), DELETE RECORD / DELETE FILE carry <c>Retry</c> (§2023:14.9.10.4 GR6/GR15), which the emitters
 /// route through the runtime's governed entries (ReadShared/ReadKeyedShared/WriteShared/RewriteShared/
-/// DeleteShared). <c>BindRetry</c> stays a shared spine member on the host (OPEN consumes it directly).
+/// DeleteShared). <see cref="BindVerbRetry"/> is how the verb binders, OPEN included, bind a RETRY phrase.
 /// </summary>
 internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext host)
 {
@@ -28,9 +28,8 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     public BoundStatement BindUnlock(Core.UnlockStatementContext ul)
     {
         using var atFile = ctx.Edition.At(ul.fileName());
-        // UNLOCK is a COBOL-2002 introduction (§2023:14.9.47), parsed at ALL editions (superset grammar). The edition
-        // gate moved to the post-bind VersionConformancePass (rearch PHASE-03 Step 14b): it fires on the
-        // self-identifying BoundUnlock node this method produces, so the binder is edition-agnostic here.
+        // UNLOCK is a COBOL-2002 introduction (§2023:14.9.47), parsed at all editions (superset grammar). The
+        // version-conformance pass owns the edition gate, so the binder is edition-agnostic here.
         // The one file-name resolution step (§2023:8.4.2.1 through COBOL1639); a BoundUnsupported would
         // stage an undeclared file-name to a run-time loud with no compile-time word.
         if (!ctx.FileOperands.ResolveFile(ul.fileName(), "UNLOCK", out var file)) return BoundRejected.Reported(ctx.Edition);
@@ -56,14 +55,14 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     {
         if (lock_ is null) return FileRecordLock.None;
         // The lock-retention phrase is a COBOL-2002 introduction; its edition gate (RecordLockPhrase2002) fires on
-        // RECOGNITION in the VersionConformancePass parse-arm (VisitRecordLockPhrase, the verb named from the parent
-        // statement type); Step 14h.4a. This method keeps only the §2023:14.9.30/.51/.35 SR validation.
+        // recognition in the version-conformance pass (IoConstructGate, the verb named from the parent
+        // statement type). This method does only the §2023:14.9.30/.51/.35 SR validation.
         var kind = lock_.NO() is not null ? FileRecordLock.WithNoLock : FileRecordLock.WithLock;
         ScreenLockPhraseAgainstAutomatic(file, verb, kind == FileRecordLock.WithNoLock ? "WITH NO LOCK" : "WITH LOCK");
         return kind;
     }
 
-    /// <summary>Bind and validate the IGNORING LOCK alternative of READ's OTHER lock bracket: the printed
+    /// <summary>Bind and validate the IGNORING LOCK alternative of READ's other lock bracket: the printed
     /// <c>[ ADVANCING ON LOCK | IGNORING LOCK | retry-phrase ]</c> of ISO §2023:14.9.30.2, which §2023:5.2.6.1 makes an
     /// independent selection from the retention bracket. Enforces the two syntax rules that name the phrase:
     /// <list type="bullet">
@@ -115,7 +114,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// the one place that executes them is <c>RetryDiscipline.RetryLoop</c>.
     /// The three forms stay three: GR1's count is a bounded loop, GR2's timeout period is clamped to this
     /// implementation's maximum meaningful value of zero, and GR3's unbounded wait is the only one whose
-    /// failure is reported as the §2023:9.1.13.8 GR2 deadlock, collapsing any two of them upstream is the defect.</summary>
+    /// failure is reported as the §2023:9.1.13.8 GR2 deadlock, so no two of them may be collapsed here.</summary>
     private RetrySpec BindRetry(Core.RetryPhraseContext rp) =>
         rp.FOREVER() is not null ? new RetrySpec(FileRetryKind.Forever, null)
         : rp.SECONDS() is not null ? new RetrySpec(FileRetryKind.Seconds, host.Expr.BindExpr(rp.arithmeticExpression()))

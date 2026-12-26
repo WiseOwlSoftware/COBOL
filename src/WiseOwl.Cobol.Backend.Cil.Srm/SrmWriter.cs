@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// <item>the rows are planned first (<see cref="SrmRowPlan"/>), from the seam's order;</item>
 /// <item>the Module and Assembly rows, the assembly references in the seam's order, then <c>&lt;Module&gt;</c> and every
 /// type with its fields, methods (each body written in its final form by <see cref="SrmBodyEncoder"/>) and parameters,
-/// then the NestedClass, InterfaceImpl and MethodImpl rows in TypeDef order and the custom attributes
+/// then the PropertyMap, Property and MethodSemantics rows, the NestedClass, InterfaceImpl and MethodImpl rows in TypeDef order and the custom attributes
 /// (<see cref="IlAttributeBlob"/>, the one encoding both writers store); every reference row is made once per seam object (<see cref="SrmReferences"/>);</item>
 /// <item>when a PDB is asked for, the portable PDB (<see cref="SrmPdbEncoder"/>) and a debug directory that names it
 /// <see cref="IlFinishedModule.PdbFileName"/> (CodeView, PDB checksum and Reproducible entries);</item>

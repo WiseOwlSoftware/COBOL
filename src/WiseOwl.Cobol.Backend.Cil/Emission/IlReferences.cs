@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
 /// How the IL printer names a type or a member: an emit-tree
-/// <see cref="EmitType"/>, <see cref="MethodTarget"/>, <see cref="CtorRef"/> or <see cref="FieldRef"/> becomes the seam's reference.
+/// <see cref="EmitType"/>, <see cref="MethodTarget"/>, <see cref="CtorRef"/> or <see cref="FieldRef"/> becomes a reference of the IL model that the writers
+/// serialize (the writer seam: <see cref="IlType"/>, <see cref="IlMethod"/>, <see cref="IlField"/>).
 /// <list type="bullet">
 /// <item>A type or member this module declares (<see cref="ModuleType"/>) is the definition <see cref="IlEmitter"/> made from its <see cref="TypeDecl"/>.</item>
 /// <item>An object class or interface another assembly declares (a <see cref="ModuleType"/> of <see cref="EmitModule.OoTypes"/>, imported from the external repository) is a

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 /// <summary>The syntax rules of the OPEN statement (§2023:14.9.27.3).</summary>
 internal sealed class OpenRules(EditionContext edition)
 {
-    /// <summary>The one and only ENFORCEMENT OF ISO §2023:14.9.27.3 SR8, "When file-name-1 is not subject to an
+    /// <summary>The one and only enforcement of ISO §2023:14.9.27.3 SR8, "When file-name-1 is not subject to an
     /// APPLY COMMIT clause, then if the sharing phrase is omitted from the OPEN statement and the ALL phrase is
     /// specified in the SHARING clause of the file control entry for file-name-1 or if the ALL phrase is
     /// specified on the OPEN statement, the LOCK MODE clause shall be specified in the file control entry for
@@ -38,23 +38,22 @@ internal sealed class OpenRules(EditionContext edition)
     /// <summary>The one screen for the OPEN statement's per-file-name TAPE phrase, both alternatives of
     /// §2023:14.9.27.2's <c>[ REVERSED | WITH NO REWIND ]</c> bracket, over one table
     /// (<see cref="OpenTapePhraseRule"/>, one named row per phrase behind
-    /// <see cref="OpenTapePhraseRule.For"/>). Each phrase constrains the same two axes (the file's ORGANIZATION
-    /// and its group's OPEN MODE) so the table has a column per axis and the next tape phrase is a row, not a
+    /// <see cref="OpenTapePhraseRule.For"/>). Each phrase constrains the same two axes (the file's organization
+    /// and its group's open mode) so the table has a column per axis and the next tape phrase is a row, not a
     /// third pair of methods. Returns true when the phrase stands; false when it was reported and the caller
     /// shall drop it (both rules are screens, not branches: §2023:14.9.27.3's violations are reported and the
     /// statement still binds, so the run-time phrase effects only ever see combinations their general rules
     /// define).
     /// <para>NO REWIND's two rules are §2023:14.9.27.3 SR5, <i>"The NO REWIND phrase may be specified only for
     /// sequential files"</i>, the exact twin of the CLOSE rule §2023:14.9.6.3 SR1 that <c>BindClose</c> enforces as
-    /// COBOL1693, which is why the OPEN half went unchecked for so long, and SR6, <i>"The NO REWIND phrase
+    /// COBOL1693, and SR6, <i>"The NO REWIND phrase
     /// may be specified only when the INPUT or OUTPUT phrase is specified"</i>, which §2023:14.9.27.4 GR12a
     /// corroborates by naming only EXTEND as the mode that suppresses the positioning the phrase talks about.
-    /// SR5's predicate is ORGANIZATION, not access mode, §2023:9.1.7.2 puts record sequential and line sequential
+    /// SR5's predicate is organization, not access mode, §2023:9.1.7.2 puts record sequential and line sequential
     /// both under sequential organization, and it is what makes §2023:14.9.27.4 GR11 answerable: GR11 keys on the
     /// storage medium and a relative or indexed file is category (d) Non-sequential under §2023:14.9.6.4 GR2, a
     /// category for which §2023:14.9.27.4 defines no NO REWIND effect in either GR11 or GR12.</para>
-    /// <para>REVERSED's two rules come from the COBOL-85 general format this repository does not hold
-    /// (VERSION_CHANGE_REFERENCE row 7.12): the INPUT group only, and, one step narrower than its sibling,
+    /// <para>REVERSED's two rules come from the COBOL-85 general format: the INPUT group only, and, one step narrower than its sibling,
     /// record sequential organization only, because the phrase's whole effect is the backward retrieval
     /// §2023:14.9.30.4 GR21c defines and §2023:14.9.30.3 SR7 denies the backward walk to LINE SEQUENTIAL
     /// organization.</para></summary>
@@ -78,22 +77,23 @@ internal sealed class OpenRules(EditionContext edition)
         return true;
     }
 
-    /// <summary>The one screen for the OPEN statement's syntax rules that pair a group's OPEN MODE with a
-    /// property of the FILE, the two rules that had no site at all:
+    /// <summary>The one screen for the OPEN statement's syntax rules that pair a group's open mode with a
+    /// property of the file:
     /// <list type="bullet">
     /// <item>§2023:14.9.27.3 SR1, <i>"The OPEN statement for a report file shall not contain the INPUT phrase or the
     /// I-O phrase."</i> §2023:13.18.46.3 SR3 states the same boundary from the file's side ("the OPEN statement with the
     /// OUTPUT or EXTEND phrase").</item>
     /// <item>§2023:14.9.27.3 SR2, <i>"The EXTEND phrase shall be specified only if the access mode of the file
     /// connector referenced by file-name-1 is sequential and the LINAGE clause is not specified in the file
-    /// description entry for file-name-1."</i> one sentence, two conjuncts, and it keys on the ACCESS MODE, not the
+    /// description entry for file-name-1."</i> one sentence, two conjuncts, and it keys on the access mode, not the
     /// organization, so EXTEND stays legal on a relative or indexed file with ACCESS MODE IS SEQUENTIAL. Both
     /// conjuncts are reported when both fail: every rule a statement violates is reported.</item>
     /// </list>
     /// The rules that pair the TAPE phrase with the mode (SR5/SR6) are <see cref="CheckOpenTapePhrase"/>'s; SR8 is
     /// <see cref="CheckOpenSharingAllOther"/>'s; SR9 (<i>"The I-O phrase shall not be specified if the FORMAT clause is specified in the file
-    /// description entry for file-name-1"</i>, §2023:14.9.27.3 SR9; §2002:14.8.26.2 SR7) is the third screen below. The X3.23-1985 multiple file reel rules (§1985:VII.4.3.3 SR2,
-    /// §1985:VII.4.3.4 GR20d read the file's <see cref="FileModel.MultipleFileReels"/>. Pure: false when a rule was violated and reported; the
+    /// description entry for file-name-1"</i>, §2023:14.9.27.3 SR9; §2002:14.8.26.2 SR7) is screened here too, as are the
+    /// X3.23-1985 multiple file reel rules (§1985:VII.4.3.3 SR2, §1985:VII.4.3.4 GR20d), which read the file's
+    /// <see cref="FileModel.MultipleFileReels"/>. Pure: false when a rule was violated and reported; the
     /// statement still binds (a screen, not a branch, the compile has already failed).</summary>
     public bool CheckOpenModeForFile(FileModel file, FileOpenMode mode)
     {

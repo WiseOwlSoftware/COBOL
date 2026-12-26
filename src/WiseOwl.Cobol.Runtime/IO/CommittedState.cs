@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The state of a file connector at the last COMMIT, which A ROLLBACK restores.
+/// The state of a file connector at the last COMMIT, which a ROLLBACK restores.
 /// §2023:14.9.36.4 GR3: <i>"All files and data-items referenced in active APPLY COMMIT clauses are restored to the state they were in
 /// at the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been
 /// executed. This includes the setting of all file and record locks on those files."</i> Whether the file is open, in which mode and

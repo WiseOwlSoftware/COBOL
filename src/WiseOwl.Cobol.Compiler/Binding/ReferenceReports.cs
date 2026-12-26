@@ -12,9 +12,6 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// reference refused under one rule is still asked the next. A <see cref="ReferenceResolver"/> and its prober share one;
 /// the resolver's <see cref="ReferenceResolver.ReportOnce"/> is the one way to ask it, and a probe is never granted a
 /// report.
-/// <para>It replaced seven sets on three types (the resolver's <c>Diagnosed</c>, the qualification part's index-name,
-/// qualified-index gate and LINKAGE-leg sets, and the condition binder's three condition-name sets), the resolver's each
-/// with its own reader of the probe flag.</para>
 /// </summary>
 internal sealed class ReferenceReports
 {

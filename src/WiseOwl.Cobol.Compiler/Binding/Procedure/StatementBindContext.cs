@@ -214,22 +214,23 @@ internal sealed class StatementBindContext(DataBinder data)
     /// binding so INVOKE resolves classes/methods defined anywhere in the group. Null ⇔ empty group.</summary>
     internal OoClassTable? OoClasses { get; init; }
 
-    /// <summary>The CLASS whose method bodies this binder is binding (per-binder-instance configuration, set
-    /// once at construction by <c>Oo/OoDriver</c>, init-only since P9 Step 6; null in a program unit), the
+    /// <summary>The class whose method bodies this binder is binding (per-binder-instance configuration, set
+    /// once at construction by <c>Oo/OoDriver</c>; null in a program unit), the
     /// SELF/SUPER resolution root (§2023:8.4.3.8: SELF resolves on the current
-    /// class's chain, SUPER starts at its BASE; slice 3b).</summary>
+    /// class's chain, SUPER starts at its BASE).</summary>
     internal OoClassSymbol? OoCurrentClass { get; init; }
 
-    /// <summary>True when this binder binds the FACTORY roster (§2023:11.4; per-binder-instance configuration,
-    /// init-only since P9 Step 6): SELF/SUPER resolve over the FACTORY interface
+    /// <summary>True when this binder binds the FACTORY roster (§2023:11.4; per-binder-instance
+    /// configuration): SELF/SUPER resolve over the FACTORY interface
     /// (§2023:14.9.23.3 SR4f/h) and SELF|SUPER "NEW" binds the ACTIVE-CLASS creation form (§2023:16.2.1).</summary>
     internal bool OoInFactory { get; init; }
 
-    /// <summary>True while binding a statement inside a METHOD body: the D8 context switch (GOBACK → method
+    /// <summary>True while binding a statement inside a METHOD body: the context switch (GOBACK → method
     /// return; RAISE SELF / INVOKE SELF|SUPER placement, §2023:8.4.3.8; the CALL … AS NESTED context, §2023:14.9.4.3 SR13).
     /// <para>A named reading of the one bind-position probe, not a second derivation: it is
-    /// exactly <c>ctx.Enclosing.SourceElement is MethodDefinition</c>. Keeping it as its own
-    /// <c>CurrentMethodScope is not null</c> test is how the §2023:14.9.14.3 SR7 arm came to answer "is this a program
-    /// procedure division?" with a method/not-method bit and admit the other three §2023:14.2.2 SR10 elements.</para></summary>
+    /// exactly <c>ctx.Enclosing.SourceElement is MethodDefinition</c>. A rule that asks which source element this is
+    /// (the §2023:14.9.14.3 SR7 arm asks "is this a program procedure division?") must read
+    /// <see cref="BinderContext.SourceElement"/>: a method/not-method bit would admit the other three §2023:14.2.2 SR10
+    /// elements.</para></summary>
     internal bool InMethod => Ctx.SourceElement is SourceElementKind.MethodDefinition;
 }

@@ -7,10 +7,10 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// How the C# printer spells a TYPE (the tree states identity, the printer states spelling). A primitive is its C# keyword
+/// How the C# printer spells a type (the tree states identity, the printer states spelling). A primitive is its C# keyword
 /// (or <c>Int128</c> / <c>UInt128</c>, which the generated file's <c>using System;</c> brings in); a runtime type of the namespace the generated file imports
 /// (<c>WiseOwl.Cobol.Runtime</c>) is its simple name, every other runtime or base-library type is <c>global::</c>-qualified; a type the module declares is its qualified name, one another module declares its full name from <c>global::</c>; a generic
-/// instance is its definition's name over the arguments. These are the spellings the emitters wrote as text before the conversion, so a converted site prints as it did.
+/// instance is its definition's name over the arguments.
 /// </summary>
 internal static class CSharpTypeText
 {
@@ -26,7 +26,7 @@ internal static class CSharpTypeText
         ModuleType m => m.QualifiedName,
         ArrayType a => Of(a.Element) + "[]",
         ByRefType b => Of(b.Element),   // the keyword (ref, in, out) is the parameter's or the argument's, never the type's
-        // a nullable value type is T? (C#: Nullable<T>), the spelling the emitters wrote as text
+        // a nullable value type (C#: Nullable<T>) is spelled T?
         GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } }, Args: [var value] } => Of(value) + "?",
         GenericInstance g => Generic(g),
         NullableType n => Of(n.Inner) + "?",
@@ -40,8 +40,7 @@ internal static class CSharpTypeText
 
     /// <summary>The C# spelling of a namespace, or of a type's full name, that metadata names <paramref name="clrName"/>: every segment that is a C# reserved keyword is written
     /// <c>@</c>-escaped (the module <c>Cobol.class</c> is declared <c>namespace Cobol.@class;</c>). A module's namespace is the one emitted name not allocated in a scope that refuses a
-    /// keyword (<see cref="CsNames.ModuleNamespaceOf"/>), so its spelling is formed here, once, for the declaration, for an import and for a reference to a type of another module
-    /// .</summary>
+    /// keyword (<see cref="CsNames.ModuleNamespaceOf"/>), so its spelling is formed here, once, for the declaration, for an import and for a reference to a type of another module.</summary>
     public static string Namespace(string clrName) =>
         string.Join('.', clrName.Split('.').Select(static s => CsNames.CSharpReservedKeywords.Contains(s) ? "@" + s : s));
 

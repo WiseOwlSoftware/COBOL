@@ -10,28 +10,28 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// shall be as specified in ISO/IEC 9945:2009, Clause 7"): whether the currency string precedes the value
 /// (<c>*_cs_precedes</c>), where the space sits (<c>*_sep_by_space</c>, 0 none; 1 between the currency-and-sign
 /// unit and the value; 2 inside the currency/sign junction, else between the sign and the value), and the sign's
-/// position (<c>*_sign_posn</c>, 0 parentheses enclose quantity AND currency string; 1 sign before both; 2 after
+/// position (<c>*_sign_posn</c>, 0 parentheses enclose quantity and currency string; 1 sign before both; 2 after
 /// both; 3 immediately before the currency string; 4 immediately after it). Neither <c>sep_by_space</c> nor the
 /// <c>sign_posn</c> value semantics appear in ISO 1989 itself (the field table §2023:8.2.2 lists neither), they reach
-/// COBOL only through §2023:8.2.1's ISO 9945 reference, and were verified OPERATIONALLY: <see cref="Render"/> built
+/// COBOL only through §2023:8.2.1's ISO 9945 reference, and are verified operationally: <see cref="Render"/> built
 /// from them reproduces every .NET currency-pattern layout exactly (the static derivation below proves it at
 /// process start).</summary>
 public readonly record struct MonetaryConvention(bool CsPrecedes, int SepBySpace, int SignPosn);
 
 /// <summary>
-/// The one POSIX monetary layout renderer plus the derived .NET-pattern→convention tables (T6).
+/// The one POSIX monetary layout renderer plus the derived .NET-pattern→convention tables.
 /// <see cref="Render"/> is the single place the (cs_precedes, sep_by_space, sign_posn)
 /// cross-product is spelled out: <c>CobolLocaleEdit</c> renders THROUGH it and the derivation below proves .NET's
 /// own layouts against it, so the editor and the recognizer cannot disagree about what a convention looks like.
 /// <para>The tables are derived at runtime, in the static initializer, never hand-written and never generated at
 /// build time: a build-time table bakes the build host's <see cref="NumberFormatInfo"/> semantics into the assembly
-/// and can never fail on the RUN host, defeating the design's whole point ("a new ICU release that adds a pattern
-/// fails the test instead of silently mis-editing"). The derivation probes every pattern value the running .NET
-/// accepts (range DISCOVERED, never hard-coded, the documented 0..15 negative range is FALSE, this runtime accepts
+/// and can never fail on the run host, while the point is that a new ICU release that adds a pattern fails instead
+/// of silently mis-editing. The derivation probes every pattern value the running .NET
+/// accepts (the range is discovered, never hard-coded: the documented 0..15 negative range is wrong, this runtime accepts
 /// 0..16 and the culture luy-KE uses 16) with collision-free sentinels, searches the convention space in a pinned
 /// canonical order, and throws when no convention reproduces a layout, a future runtime that adds an
 /// inexpressible layout fails loudly at first monetary use instead of mis-editing.</para>
-/// <para>⚖ determination (docs/conformance): <c>p_sign_posn</c> = 1 flat, .NET's positive currency pattern carries
+/// <para>Determination (docs/conformance): <c>p_sign_posn</c> = 1 flat, .NET's positive currency pattern carries
 /// no sign slot (only 4 values, none placing a sign), so it yields a (cs_precedes, sep_by_space) pair and the sign
 /// position is undeterminable. It is not mirrored from the negative convention: the invariant culture's
 /// n_sign_posn is 0 (parentheses), and a mirrored positive would render <c>+1234.50</c> as <c>(¤1,234.50)</c>.</para>
@@ -41,12 +41,12 @@ public static class MonetaryPlacement
     /// <summary>The convention a picture is rendered with: a picture with no currency symbol includes no currency
     /// string (§2002:13.16.38.3 GR17, the same in 2023), so there is nothing for <c>sep_by_space</c> to separate and
     /// the space slots are dropped, which keeps the edited data right justified
-    /// (§2002:13.16.38.4 GR14). A picture WITH the currency symbol keeps the locale's convention even when the
+    /// (§2002:13.16.38.4 GR14). A picture with the currency symbol keeps the locale's convention even when the
     /// locale's currency string is empty.</summary>
     public static MonetaryConvention ForPicture(MonetaryConvention c, bool pictureHasCurrencySymbol)
         => pictureHasCurrencySymbol ? c : c with { SepBySpace = 0 };
 
-    /// <summary>Lay out one monetary rendering per the POSIX convention: the B.1 shape of the T6 derivation.
+    /// <summary>Lay out one monetary rendering per the POSIX convention.
     /// When <c>SignPosn</c> is 0 the parentheses are the sign and <paramref name="sign"/> is not used; when 3 or 4
     /// the sign is glued to the currency string and travels with it, which is what separates
     /// <c>sep_by_space</c> 1 (the space between the currency-and-sign unit and the value) from 2 (the space inside
@@ -83,7 +83,7 @@ public static class MonetaryPlacement
     }
 
     /// <summary>The convention for each <see cref="NumberFormatInfo.CurrencyNegativePattern"/> value this runtime
-    /// accepts (index = the pattern value; length = the DISCOVERED accepted range, 17 on .NET 10).</summary>
+    /// accepts (index = the pattern value; length = the discovered accepted range, 17 on .NET 10).</summary>
     public static ImmutableArray<MonetaryConvention> NegativeByPattern { get; }
 
     /// <summary>The (cs_precedes, sep_by_space) pair for each <see cref="NumberFormatInfo.CurrencyPositivePattern"/>
@@ -117,7 +117,7 @@ public static class MonetaryPlacement
                 if (negative) nfi.CurrencyNegativePattern = v;
                 else nfi.CurrencyPositivePattern = v;
             }
-            catch (ArgumentOutOfRangeException) { break; }   // the accepted range is DISCOVERED, never assumed
+            catch (ArgumentOutOfRangeException) { break; }   // the accepted range is discovered, never assumed
             string probe = (negative ? -1m : 1m).ToString("C", nfi);
             if (probe.Contains('P'))
                 throw new InvalidOperationException(
@@ -131,7 +131,7 @@ public static class MonetaryPlacement
 
     /// <summary>The canonical search: sign_posn ascending 0..4 (skipped for the signless positive side, which
     /// takes the determined constant 1), then sep_by_space ascending 0..2, then cs_precedes true then false,
-    /// FIRST convention whose <see cref="Render"/> reproduces the probe wins. The order is pinned by a unit test:
+    /// first convention whose <see cref="Render"/> reproduces the probe wins. The order is pinned by a unit test:
     /// several .NET layouts have more than one POSIX spelling (pattern 1 <c>-$n</c> is (1,0,1) and (1,0,3)) and a
     /// different order would silently change which one recognition prefers.</summary>
     private static MonetaryConvention Match(string probe, int pattern, bool negative)

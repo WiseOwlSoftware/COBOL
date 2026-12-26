@@ -3,22 +3,19 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The ISO §2023:8.4.2.2 candidate set of a qualifiable name reference, and it has no indexer (generalized over the name class). §2023:8.4.2.2.1 makes the number of survivors the whole answer
+/// <summary>The ISO §2023:8.4.2.2 candidate set of a qualifiable name reference, generic over the name class. It has no indexer. §2023:8.4.2.2.1 makes the number of survivors the whole answer
 /// ("uniqueness shall be established through qualification for each user-defined name explicitly referenced";
 /// §2023:8.4.2.2.3 SR1, "uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity
-/// of reference"): one survivor resolves, and zero or several is a resolution failure. Every DATA DIVISION resolver
-/// that returned a <c>List&lt;DataItem&gt;</c> invited its caller to read <c>[0]</c>, and three did (the report
-/// binder's CONTROL / SOURCE / SUM lookup, the OCCURS DEPENDING ON fallback and the file-control key and ASSIGN
-/// USING operands) so an ambiguous reference compiled clean and ran on whichever item was declared first. This type
-/// is the cure, as <c>ReferenceResolver.ProbeResult</c> is: the set can be counted and narrowed,
-/// and its one member read only when there is exactly one (<see cref="Single"/>). The first-declared member is
-/// reachable only through <c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>, the one ambiguity verdict, which
-/// grants it solely under <c>--permissive</c> (the procedure division's disposition).
+/// of reference"): one survivor resolves, and zero or several is a resolution failure. A resolver that returned a
+/// <c>List&lt;DataItem&gt;</c> would invite its caller to read <c>[0]</c>, and an ambiguous reference would then compile
+/// clean and run on whichever item was declared first. So this set can be counted and narrowed, and its one member
+/// read only when there is exactly one (<see cref="Single"/>). An ambiguous reference gets its first-declared member
+/// only through <c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>, the one ambiguity verdict, which grants it
+/// solely under <c>--permissive</c> (the procedure division's disposition).
 /// <para>One type for every name class SR1 covers, not one per class. SR1 is written about "each non unique
 /// user-defined name", so the data-name (<see cref="DataItem"/>) and index-name (<see cref="IndexDeclaration"/>)
-/// sets are the same type over different members and meet the same verdict measured the cost of
-/// the alternative: index-names had no candidate set at all, and two tables' <c>INDEXED BY IX</c> silently shared
-/// one cell.</para></summary>
+/// sets are the same type over different members and meet the same verdict, so two tables' <c>INDEXED BY IX</c>
+/// are counted like any other duplicate name.</para></summary>
 public readonly struct NameCandidates<T> where T : class
 {
     private readonly List<T>? _items;
@@ -31,7 +28,7 @@ public readonly struct NameCandidates<T> where T : class
     /// <summary>The survivors, the REPORT SECTION entries and the condition-names beside them, and <paramref name="dataItems"/> ordinary
     /// data items of the same spelling that a set of another name class counts: the report groups of a GENERATE, USE BEFORE REPORTING or
     /// UPON operand, whose homonym data item is one more declaration of the name and no member of the set
-    /// (<see cref="DataItemCount"/>).</summary>
+    /// (<see cref="WithDataItems"/>).</summary>
     private NameCandidates(List<T>? items, int reportEntries, int conditionNames, int dataItems)
     {
         _items = items;
@@ -42,7 +39,7 @@ public readonly struct NameCandidates<T> where T : class
 
     /// <summary>The survivors plus <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling in the same source
     /// element: names §2023:8.4.2.2.3 SR1 counts with the ordinary ones, which <see cref="Count"/> counts and no member stands for
-    /// (<see cref="ReportEntryCount"/>).</summary>
+    /// (<see cref="WithReportEntries"/>).</summary>
     internal NameCandidates(List<T> items, int reportEntries)
     {
         _items = items;

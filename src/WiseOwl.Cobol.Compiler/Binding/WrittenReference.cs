@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// <param name="ByIn">True for a qualifier written with the word IN rather than OF.</param>
 internal readonly record struct WrittenPart(ParserRuleContext Node, bool ByIn = false);
 
-/// <summary>A <c>dataReference</c> as written, the funnel's INPUT: its head word, then every qualifier, subscript list, reference
+/// <summary>A <c>dataReference</c> as written, the input of reference resolution: its head word, then every qualifier, subscript list, reference
 /// modifier and property object in the order the source spells them, before any name is looked up. An immutable value
 /// that <see cref="ReferenceResolver.ReadWritten"/> reads once; an unqualified, unsubscripted reference allocates nothing.
 /// <para>The <b>written</b> reference is a thing in its own right, and it is what a statement's own syntax

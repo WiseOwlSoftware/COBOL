@@ -13,7 +13,7 @@ internal static class NumericLanding
     /// branch, GR10's allocated record), and GR11 resolves every reference to the formal through that same
     /// linkage description, so the GR8 aliasing view owes the identical landing, one value at a time, rather
     /// than a raw reinterpretation of the caller's bits.
-    /// <para>The landing has two halves and both are load-bearing. (1) The scale alignment widens with store
+    /// <para>The landing has two halves and both are necessary. (1) The scale alignment widens with store
     /// semantics (<see cref="CobolNum.RescaleStoreCap"/>): §2023:14.7.5 case 3's overflow "after radix point
     /// alignment" is a receiver overflow, and with no SIZE ERROR phrase and checking off its documented
     /// disposition is the result's low-order digits (docs/conformance DOC-A.1-70), never the binary two's
@@ -22,11 +22,9 @@ internal static class NumericLanding
     /// <c>Rescale</c> to form 10^39 and wrap. (2) The digit-capacity conformance
     /// (<see cref="FixedPointStore.Store"/>) then reduces to the formal's picture, without it the
     /// <c>T.CreateTruncating</c> below is itself a BINARY truncation to the carrier, so an 18-digit argument
-    /// viewed through a <c>PIC S9(4)V99</c> formal would arrive as −9838.16 where the low-order digits are 5678.00.
-    /// The float lane's <see cref="FixedPointStore.Store"/> composition was already right in <see cref="NumericArgumentAdapter.NumValue"/>
-    /// and missing in <see cref="NumericArgumentAdapter.Num"/>, the two-arm shape this helper exists to make unrepeatable.</para></summary>
+    /// viewed through a <c>PIC S9(4)V99</c> formal would arrive as −9838.16 where the low-order digits are 5678.00.</para></summary>
     /// <remarks><paramref name="toScale"/> is the emitted formal's <c>PicInfo.Scale</c> and
-    /// <paramref name="receiver"/> is the profile emitted from the SAME <c>PicInfo</c>, whose
+    /// <paramref name="receiver"/> is the profile emitted from the same <c>PicInfo</c>, whose
     /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileValues</c>), so
     /// <see cref="FixedPointStore.Store"/>'s own internal rescale is the identity here and cannot re-introduce an
     /// unchecked widening behind this one. Keep them emitted from one <c>PicInfo</c>.</remarks>
@@ -42,12 +40,12 @@ internal static class NumericLanding
         FixedPointStore.Store(CobolFloat.ToScaledUnchecked(value, toScale, CobolRounding.Truncation),
                        toScale, receiver, CobolRounding.Truncation);
 
-    /// <summary>The EC-SIZE-CHECKED twin of <see cref="Land(Int128, int, int, in NumProfile)"/>: the SAME
+    /// <summary>The EC-SIZE-checked twin of <see cref="Land(Int128, int, int, in NumProfile)"/>: the same
     /// §2023:14.2.3 GR9/GR10 COMPUTE, with §2023:14.7.5's no-phrase rule 4 in force instead of DOC-A.1-70's low-order
-    /// digits. It exists only on the ACTIVATING side (<see cref="LandForFormal"/>): the
+    /// digits. It exists only on the activating side (<see cref="LandForFormal"/>): the
     /// crossing's COMPUTE is performed by the activating runtime element (GR9/GR10 say the allocated record is
     /// "allocated by the activating runtime element during the process of initiating the activation") so the
-    /// checking state that decides between the two dispositions is the ACTIVATING element's, and so are the
+    /// checking state that decides between the two dispositions is the activating element's, and so are the
     /// declaratives that see the raise. <c>toScale</c> is not a parameter here because it can only ever be
     /// <c>receiver.FractionScale</c> (the remark on the unchecked overload), and
     /// <see cref="FixedPointStore.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/> reads it from the
@@ -68,7 +66,7 @@ internal static class NumericLanding
     /// <summary>The value of one argument landed into a record of the formal's description (ISO §2023:14.2.3
     /// GR9/GR10's "COMPUTE statement without the ROUNDED phrase"), or null when the carrier is outside this
     /// ABI's numeric vocabulary: the drift boundary <c>CallAbiNumericCarrierDriftTests</c> pins, which the
-    /// callers turn into the §2023:14.9.4.4 GR12 omitted carrier rather than a reinterpretation of storage.
+    /// callers turn into a failed activation (<see cref="ArgumentAdoption.Unreadable{T}"/>) rather than a reinterpretation of storage.
     /// <para>One scalar landing for both sides of the boundary. The activating side
     /// (<see cref="LandForFormal"/>, which is where GR9/GR10 put the COMPUTE whenever the formal's description
     /// is knowable there) and the activated side (<see cref="NumericArgumentAdapter.NumValue"/>, the residual landing for a crossing
@@ -83,10 +81,10 @@ internal static class NumericLanding
                 checking ? LandChecked(rv, formalScale, formal) : Land(rv, formalScale, formal),
             { } np when NumericCell.ReadUnscaled(np) is { } nv =>
                 checking ? LandChecked(nv, a.Scale, formal) : Land(nv, a.Scale, formalScale, formal),
-            // An IMAGE-carried NUMERIC argument (a redefined item, a Tier-B window) is the COMPUTE's sending
-            // operand, so its VALUE is its carrier read through its own description: decoding it
-            // through the formal's profile read the argument's sign and scale as if they were the formal's. The
-            // carrier is the item's storage image (`CallArgumentNodes.BoundaryImage`), so the decode is
+            // An image-carried numeric argument (a redefined item, a window on shared storage) is the COMPUTE's sending
+            // operand, so its value is its carrier read through its own description: decoding it
+            // through the formal's profile would read the argument's sign and scale as if they were the formal's. The
+            // carrier is the item's storage image (`BoundaryImages.BoundaryImage`), so the decode is
             // the record-image codec's, of every byte form: a float one on its own lane.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
                 checking ? LandChecked(NumericImage.ParseImageFloat(sp.Value, fd), formalScale, formal)
@@ -147,12 +145,12 @@ internal static class NumericLanding
         };
     }
 
-    /// <summary>The ACTIVATING element's §2023:14.2.3 GR9/GR10 crossing: the caller-side half of
-    /// this ABI's numeric landing, emitted by <c>CallEmitter.ArgText</c> around the argument carrier it just
-    /// built, for every BY CONTENT / BY VALUE argument whose corresponding formal parameter is a fixed-point
+    /// <summary>The activating element's §2023:14.2.3 GR9/GR10 crossing: the caller-side half of
+    /// this ABI's numeric landing, emitted by <c>CallArgumentRenderer.LandedForFormal</c> around the argument carrier it
+    /// builds, for every BY CONTENT / BY VALUE argument whose corresponding formal parameter is a
     /// numeric item known at the CALL site.
     /// <para>Why the caller and not the callee. GR9 and GR10 both say the allocated record is "allocated by the
-    /// activating runtime element during the process of initiating the activation", and it is the ACTIVATING
+    /// activating runtime element during the process of initiating the activation", and it is the activating
     /// element that supplies the COMPUTE's sending operand, so every consequence of that COMPUTE is the
     /// activating element's: its <c>&gt;&gt;TURN EC-SIZE CHECKING</c> state decides whether a §2023:14.7.5 case-3
     /// overflow raises (enablement is a property of a compilation group, §2023:14.6.13.1.1), its USE declaratives
@@ -160,7 +158,7 @@ internal static class NumericLanding
     /// "if a fatal exception condition has not been raised", which a landing performed after the transfer cannot
     /// honour. A landing run callee-side would let an argument that overflowed the
     /// formal's description under checking arrive as DOC-A.1-70's low-order digits with no raise at all.</para>
-    /// <para>when the caller cannot. GR9's FIRST branch (a program with no program-specifier in
+    /// <para>When the caller cannot. GR9's first branch (a program with no program-specifier in
     /// the activating element's REPOSITORY paragraph and no NESTED phrase) allocates a record "of the same length
     /// as the argument" and moves it "without conversion", so there is no COMPUTE. A COMPUTE crossing whose formal
     /// the call site cannot know (a program-prototype whose details §2023:12.3.8.4 GR10c takes from the external
@@ -171,7 +169,7 @@ internal static class NumericLanding
     /// it is the identity: the carrier is the formal's, at the formal's scale, within the formal's capacity.</para>
     /// <para><paramref name="checking"/> is the CALL statement's own TURN state (decided at compile time on the
     /// compile-time lane, the same kernel selection the arithmetic store makes, and stated by the site on the
-    /// activation-boundary lane) so a unit with checking off lands as it always did.</para></summary>
+    /// activation-boundary lane), so a unit with checking off keeps the low-order digits without raising.</para></summary>
     /// <typeparam name="T">The formal's carrier (<c>PicInfo.Carrier</c>), so the callee's own adapter sees a
     /// same-carrier same-scale argument and aliases it (§2023:14.2.3 GR9's "treated … as if it were passed by
     /// reference") rather than converting it a second time.</typeparam>
@@ -196,12 +194,12 @@ internal static class NumericLanding
         T landed = T.CreateTruncating(v);
         // The allocated record is the argument from here on (GR9's last sentence), so the meta the ABI carries
         // becomes the record's own description, which is what makes the callee-side landing the identity.
-        // ⚡ The conforming case, same carrier, same scale, inside the formal's capacity, keeps the cell the
+        // The conforming case, same carrier, same scale, inside the formal's capacity, keeps the cell the
         // activating element has already allocated (the BY CONTENT / BY VALUE snapshot this CALL site built),
         // because the COMPUTE is the identity over it and a second cell would be pure garbage on the call path.
         // CobolArg is a readonly record struct, so the meta update itself allocates nothing either way.
-        // The formal's whole description, sign and byte form included: an image-carried formal
-        // reads the landed record through it, and the pair this replaced carried only (Digits, Scale).
+        // The meta is the formal's whole description, sign and byte form included: an image-carried formal
+        // reads the landed record through it.
         if (arg.Carrier is ManagedPointer<T> same && arg.Scale == formalScale && same.Value == landed)
             return arg with { Num = formal };
         return arg with { Carrier = ManagedPointer<T>.Cell(landed), Num = formal };

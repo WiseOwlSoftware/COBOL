@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 public readonly record struct AttributedNode(EmitFamily Family, string Kind, StatementSpan? Span);
 
 /// <summary>
-/// The one ATTRIBUTION walk of a module: every node of the tree that would be printed, with the family its own <see cref="EmitNode.Origin"/> names,
+/// The one attribution walk of a module: every node of the tree that would be printed, with the family its own <see cref="EmitNode.Origin"/> names,
 /// read through the generated description of each kind's state (<see cref="EmitShape"/>), never a pre-scan of the bound tree. <see cref="Admission"/> decides from it whether the
 /// IL emitter takes the module, and <see cref="EmitCensus"/> counts it, so the two cannot disagree on which nodes the tree holds.
 /// <para>The units are walked first, then the module's declaration.</para>
@@ -60,7 +60,7 @@ public static class EmitAttribution
 
         /// <summary>A child node is described; an <see cref="EmitValue"/> (a type, a member reference, a local, a label) is not: it states no origin, so it is no
         /// node of a family, and it holds only values and scalars, so no node lies under it. A program's tree holds a type under nearly every expression, and
-        /// describing each cost more than the nodes did.</summary>
+        /// describing each would cost more than describing the nodes.</summary>
         public void Child(string name, object? node)
         {
             if (node is not EmitNode n || _stopped) return;

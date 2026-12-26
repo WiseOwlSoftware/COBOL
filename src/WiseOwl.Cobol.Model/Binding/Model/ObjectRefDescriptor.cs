@@ -41,14 +41,10 @@ public enum ObjectRefKind
 /// (<see cref="Kind"/> × <see cref="Factory"/> × <see cref="Only"/> × <see cref="Name"/>), carried on
 /// <see cref="PicInfo.ObjectRef"/> for every category-<c>ObjectReference</c> item.
 /// <para>
-/// It replaced a single nullable <c>string? ObjectClassName</c>. That scalar could spell only
-/// "universal" (null) and "some name" (non-null): ACTIVE-CLASS and only had no grammar alternative and were
-/// rejected outright as legal COBOL-2002+ source, FACTORY OF was loud-staged, and the KIND was re-derived
-/// downstream by asking the class table twice, so every one of §2023:14.9.39.3's SET Format-5 rules that
-/// DISCRIMINATES on an unmodelled axis (SR10 b/c, SR11, SR12 a1/a3/b/c, SR13, SR14) had no expressible
-/// subject. Consumers now ask this descriptor instead of guessing, which is also what retires the
-/// "universal" test being spelled "no class name recorded": a test that is equally true of a factory, an
-/// interface or an ACTIVE-CLASS reference and so misdiagnosed them the moment they became declarable.
+/// All four axes are modelled because §2023:14.9.39.3's SET Format-5 rules discriminate on them (SR10 b/c, SR11,
+/// SR12 a1/a3/b/c, SR13, SR14), so consumers ask this descriptor. "Universal" in particular is the
+/// <see cref="ObjectRefKind.Universal"/> kind (<see cref="IsUniversal"/>), not the absence of a class name, which is
+/// equally true of other shapes.
 /// </para>
 /// <para>
 /// <b>The GR22 reading of each axis</b> (§2023:13.18.60.4 GR22, "It shall contain either null or a reference to an
@@ -65,7 +61,7 @@ public enum ObjectRefKind
 /// interface-name-1 for <see cref="ObjectRefKind.Interface"/>, object-class-name-1 for
 /// <see cref="ObjectRefKind.ObjectClass"/>, and, for <see cref="ObjectRefKind.ActiveClass"/>, the containing
 /// class when the entry is written in a factory definition, an instance definition, or a method definition of a
-/// class, and NULL when it is written in a method PROTOTYPE of an interface definition, which §2023:13.18.60.3 SR16 also
+/// class, and null when it is written in a method prototype of an interface definition, which §2023:13.18.60.3 SR16 also
 /// admits (a prototype is a method definition) and which has no class: the description is then owner-less
 /// (<see cref="ActiveClass"/>). Otherwise null only for <see cref="ObjectRefKind.Universal"/>. Carrying the containing class here is what lets §2023:14.9.39.3 SR12b.2
 /// ("the class containing the data item referenced by identifier-4 shall be the same class or a subclass of
@@ -92,11 +88,10 @@ public enum ObjectRefKind
 /// null for a universal description, a formal one, and one whose name resolved to
 /// nothing. A word is per source element and a class's emitted name per group, so what two separately compiled groups
 /// agree on is this identity: the readers that hold no class table
-/// (<c>PrototypeSignatures.Identity</c> over <c>ActivationDescriptions.Of(item, null)</c>, and <see cref="KeyText"/>) spell it. It is a
+/// (<c>ItemDescriptions.Of</c>, which signature identities are built from, and <see cref="KeyText"/>) spell it. It is a
 /// function of <paramref name="Name"/> over the group's one class table, so it is not part of the description's equality
 /// (<see cref="Equals(ObjectRefDescriptor)"/>): two descriptions of one class are one description whoever built them. The
-/// descriptor names the class by identity and never holds its symbol, because <c>Binding.Model</c> may not reference
-/// <c>Compiler.Oo</c> (the allowed edges of DESIGN-architecture-review §8.1).</param>
+/// descriptor names the class by identity and never holds its symbol.</param>
 /// <param name="ClrName">The type of the class or interface (<c>OoClassSymbol.ClrName</c>): null stands for the word's
 /// upper-case fold (<c>CsNames.WordIdentifier</c>), the type of a class of the compilation group; one imported from another assembly
 /// and the standard class BASE, which the runtime declares (§2023:16.1), state theirs. Like
@@ -151,9 +146,9 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
 
     /// <summary><c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> - GR22 e). <paramref name="containing"/>
     /// is the class the entry is written in: a factory definition, an instance definition, or a method definition of
-    /// a class (§2023:13.18.60.3 SR16). It is NULL for the one SR16 placement that has no class, a method PROTOTYPE of an
-    /// interface definition (a prototype is a method definition, §2023:10.6.1 NOTE): the description is OWNER-LESS there,
-    /// and rightly so, because the class whose object the phrase names is a property of the activation (GR22 e)), not
+    /// a class (§2023:13.18.60.3 SR16). It is null for the one SR16 placement that has no class, a method prototype of an
+    /// interface definition (a prototype is a method definition, §2023:10.6.1 NOTE): the description has no owning class there,
+    /// because the class whose object the phrase names is a property of the activation (GR22 e)), not
     /// of the description (§2023:9.3.8.2.3 GR2d compares only the phrase and the FACTORY presence).</summary>
     public static ObjectRefDescriptor ActiveClass(string? containing, bool factory = false)
         => new(ObjectRefKind.ActiveClass, containing, factory, false);
@@ -169,7 +164,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// being equally true of every other shape).</summary>
     public bool IsUniversal => Kind is ObjectRefKind.Universal;
 
-    /// <summary>The type a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>). Universal → <see cref="UniversalClrName"/> (D-U1).
+    /// <summary>The type a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>). Universal → <see cref="UniversalClrName"/>.
     /// Otherwise the class's own type (<see cref="ClrName"/>, or its word's: two spellings of one COBOL word are one class, §2023:8.1.3.2 GR3), and
     /// <see cref="NamingConvention.FactoryClassName"/> of it when FACTORY OF was written, because a factory object's emitted
     /// type is the sibling singleton class, not the instance class. ACTIVE-CLASS emits its
@@ -191,13 +186,13 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// <summary>True when <see cref="Class"/> is a carried class's interface (see <see cref="Carried"/>).</summary>
     private bool IsCarriedInterface => Carried && !Only && Kind is ObjectRefKind.ObjectClass or ObjectRefKind.ActiveClass;
 
-    /// <summary>The type of a universal object reference (D-U1): the runtime root every emitted class derives from.</summary>
+    /// <summary>The type of a universal object reference: the runtime root every emitted class derives from.</summary>
     public static ClrTypeName UniversalClrName { get; } = new("CobolObject", ModuleNamespace.Runtime);
 
-    /// <summary>True when the emitted C# type is an INTERFACE (<c>OoEmitter.EmitInterfaceUnit</c>), the one description
-    /// kind C# cannot convert to <see cref="UniversalClrName"/> without a cast (a class type converts up implicitly; an
-    /// interface type to a class type does not, CS0266), and so the one a covariant return needs the explicit
-    /// conversion for: §2023:9.3.8.2.3 GR5a admits ANY object reference where interface-2's returning item is
+    /// <summary>True when the emitted C# type is an interface (<c>InterfaceUnitEmitter.EmitInterfaceUnit</c>, or a carried
+    /// class's interface), the one description kind C# cannot convert to <see cref="UniversalClrName"/> without a cast (a class
+    /// type converts up implicitly; an interface type to a class type does not, CS0266), and so the one a covariant return needs
+    /// the explicit conversion for: §2023:9.3.8.2.3 GR5a admits any object reference where interface-2's returning item is
     /// universal.</summary>
     public bool IsClrInterface => Kind is ObjectRefKind.Interface || IsCarriedInterface;
 

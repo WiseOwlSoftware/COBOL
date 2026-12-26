@@ -103,17 +103,15 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindCont
     /// categories. §2023:14.9.20.4 GR4's "as though a series of implicit MOVE or SET statements" is what makes a rule
     /// about MOVE a rule about INITIALIZE.
     /// <para>The question is asked of <see cref="MoveTable16"/>, the same screen <c>MoveBinder</c> asks, so the
-    /// implicit MOVE and the explicit one the programmer could write instead cannot answer differently. Before
-    /// this, <c>MoveTable16</c> had four call sites and INITIALIZE was none of them while
-    /// <c>InitializeEmitter</c> synthesised its <c>BoundMove</c> directly, so every cell an explicit MOVE
-    /// refuses, <c>INITIALIZE … REPLACING</c> accepted and stored: a <c>PIC A(4)</c> item ended up holding
-    /// <c>0000</c>, which no conforming program can produce and a later class-ALPHABETIC test then reads as
-    /// false.</para>
-    /// <para>one message per REPLACING item, naming the first offending category, the same posture
+    /// implicit MOVE and the explicit one the programmer could write instead cannot answer differently. The emitter
+    /// synthesizes the implicit <c>BoundMove</c> directly, so without the screen here <c>INITIALIZE … REPLACING</c> would
+    /// accept and store what an explicit MOVE refuses: a <c>PIC A(4)</c> item could end up holding <c>0000</c>, which no
+    /// conforming program can produce and a later class-ALPHABETIC test reads as false.</para>
+    /// <para>One message per REPLACING item, naming the first offending category, the same posture
     /// §2023:14.9.20.3 SR3's check takes, since one item's category-name may be a SET (§2023:5.2.6.4) and a reader fixing
     /// the phrase fixes it once.</para>
-    /// <para>SR4's one EDITION-DEPENDENT MOVE rule is not asked here: §2023:14.9.25.3 SR5's figurative→numeric
-    /// prohibition has three EDITION rows, which are the post-bind <c>VersionConformancePass</c>'s. The written
+    /// <para>SR4's one edition-dependent MOVE rule is not asked here: §2023:14.9.25.3 SR5's figurative→numeric
+    /// prohibition has three edition rows, which are the post-bind <c>VersionConformancePass</c>'s. The written
     /// REPLACING phrase rides <see cref="BoundInitialize.Replacing"/> and <c>VersionConformancePass.GateInitialize</c>
     /// asks the same rows <c>GateMove</c> asks, per category, so <c>INITIALIZE g REPLACING NUMERIC
     /// DATA BY HIGH-VALUE</c> is COBOL0902 at 2023 exactly as the explicit MOVE is, without a second, edition-blind
@@ -121,17 +119,14 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindCont
     /// is <c>MoveValidity.FigurativeRefusal</c>'s flat refusal, not an edition row.</para></summary>
     private void CheckReplacingMoveValidity(InitializeCategorySet cats, BoundOperand value, string senderText)
     {
-        // SR4'S second paragraph is what this method implements, and it says "the OTHER categories".
-        // The MOVE question is not asked at all for the five categories SR4's FIRST paragraph
-        // routes to a SET (data-pointer, function-pointer, message-tag, object-reference and program-pointer)
-        // so a REPLACING phrase naming only those has no implicit MOVE to be valid. The per-category loop below
-        // already honoured that (Table16Receiver answers null for them); the SR1 CLASS screen did not, because
-        // it was hoisted above the loop as "asked once" back when the only class it could refuse was INDEX, and
-        // INDEX is not one of INITIALIZE's thirteen category-names. The moment SR1's screen gained its pointer
-        // and object arms, `INITIALIZE g REPLACING DATA-POINTER DATA BY PTR` (the exact shape SR4's first
-        // paragraph and §2023:14.9.20.4 GR4 describe, and which conformance:cases/14.9.20-INITIALIZE/pb415_initialize_replacing_set_form
-        // pins) was refused as an invalid MOVE. The hoist stays (one message per REPLACING item, §2023:5.2.6.4's
-        // category-name is a SET), guarded by the paragraph that owns it.
+        // SR4's second paragraph is what this method implements, and it says "the other categories".
+        // The MOVE question is not asked at all for the five categories SR4's first paragraph
+        // routes to a SET (data-pointer, function-pointer, message-tag, object-reference and program-pointer),
+        // so a REPLACING phrase naming only those has no implicit MOVE to be valid. The sender-class screen is asked
+        // once, above the per-category loop (one message per REPLACING item, §2023:5.2.6.4's
+        // category-name is a SET), so it needs the same guard as the loop (where Table16Receiver answers null
+        // for those five): without it `INITIALIZE g REPLACING DATA-POINTER DATA BY PTR`, the shape SR4's first
+        // paragraph and §2023:14.9.20.4 GR4 describe, would be refused as an invalid MOVE.
         bool anyMoveFormCategory = false;
         foreach (var cat in InitializeCategories.All)
             if (cats.Contains(cat) && !InitializeCategories.IsSetForm(cat)) { anyMoveFormCategory = true; break; }
@@ -144,7 +139,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindCont
         foreach (var cat in InitializeCategories.All)
         {
             if (!cats.Contains(cat) || InitializeCategories.Table16Receiver(cat) is not { } recvPos) continue;
-            // The whole chain, not a HAND-PICKED subset. Asking SR8 and SR10 and never
+            // The whole chain, not a hand-picked subset. Asking SR8 and SR10 and never
             // SR9 would let `INITIALIZE G REPLACING ALPHANUMERIC DATA BY VG` over a variable-length group VG compile
             // clean and abort the run unit. The receiving operand of SR4's MOVE is "an item of the specified
             // category": an elementary item with a Table-16 position and no data item, which SR9's reader

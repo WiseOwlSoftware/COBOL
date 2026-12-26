@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>The members one published record declares, by identity: the record emitter declares them and the host entry's <c>Call</c> calls them, so the two name one
-/// signature (rule B1 holds a call to the declaration). The types the surface is made of are here too, and the emitter's bodies read them.</summary>
+/// signature (the declaration checker holds a call to the declaration). The types the surface is made of are here too, and the emitter's bodies read them.</summary>
 /// <param name="Self">The published record, or a record nested in one.</param>
 internal sealed record PublishedRecordMethods(ModuleType Self)
 {

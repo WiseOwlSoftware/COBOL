@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The kind of one triple of a group's §2023:8.5.1.12 layout: a flat sequence of
-/// <c>(kind, chars, elementChars)</c> triples in CHARACTER positions, left to right, that <see cref="GroupCompatibility.Layout"/>
+/// <c>(kind, chars, elementChars)</c> triples in character positions, left to right, that <see cref="GroupCompatibility.Layout"/>
 /// derives from the group's atoms (REDEFINES subtrees dropped, scalar subordinate groups flattened, a table kept whole,
 /// consecutive fixed material merged). It answers the storage question (<see cref="GroupCompatibility.LaysOver"/>: can
 /// this description be laid over that area) and words a message (<see cref="GroupCompatibility.Describe"/>); the

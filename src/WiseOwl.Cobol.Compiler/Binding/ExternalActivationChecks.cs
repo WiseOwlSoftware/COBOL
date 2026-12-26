@@ -8,12 +8,12 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>Which EC-EXTERNAL conditions an activation can RAISE, asked of the compilation group (ISO §2023:14.8.4.1: checking "enabled in both the activating and
+/// <summary>Which EC-EXTERNAL conditions an activation can raise, asked of the compilation group (ISO §2023:14.8.4.1: checking "enabled in both the activating and
 /// activated runtime elements"). The run time compares an activated element's descriptions with those of every element described before it
 /// (<c>ExternalTable</c>), so a condition of two describers can be raised when an activation of one of them has it enabled in both halves:
 /// <list type="bullet">
 /// <item>the activated half is the element's own mask before its environment division (<see cref="UnitChecking.ExternalCheckMask"/>, <see cref="MethodChecking.ExternalCheckMask"/>);</item>
-/// <item>the ACTIVATING half is the checking state of the statement that activates it (<see cref="IProfiledStatement.CheckingProfile"/>): a CALL or a function activation by a
+/// <item>the activating half is the checking state of the statement that activates it (<see cref="IProfiledStatement.CheckingProfile"/>): a CALL or a function activation by a
 /// literal or a name activates the program of that name, one by an identifier may activate any, and an INVOKE any method of the group. An element cannot
 /// activate itself unless it is recursive.</item>
 /// </list>

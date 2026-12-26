@@ -22,16 +22,15 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// orders a constant entry before its references; §2023:13.10.3 SR4/SR5 forbid only circular dependence).</item>
 /// </list>
 /// The constructor is private: an environment is obtained from one of the three named contexts below, so a
-/// fold site cannot forget the national table or the word tables, a fold site that passes no national table
-/// (SPECIAL-NAMES, STOP, INVOKE, the boolean channel, OPTIONS) would fold a national
-/// HIGH-VALUE operand as U+00FF.
+/// fold site cannot forget the national table or the word tables (without the national table, a national
+/// HIGH-VALUE operand would fold as U+00FF).
 /// </summary>
 internal sealed class LiteralEnvironment
 {
     private readonly DataBinder? _data;
     private readonly AlphabetDef? _collate;
     private readonly AlphabetDef? _natCollate;
-    /// <summary>True inside the SPECIAL-NAMES paragraph, where §2023:12.3.7.4 GR10 makes HIGH-VALUE / LOW-VALUE the NATIVE
+    /// <summary>True inside the SPECIAL-NAMES paragraph, where §2023:12.3.7.4 GR10 makes HIGH-VALUE / LOW-VALUE the native
     /// extremes: "in the native national collating sequence, when the NATIONAL phrase is specified, or in the native
     /// alphanumeric collating sequence otherwise". Both native sequences are the 65,536 UTF-16 code units in code-unit
     /// order, so the phrase selects the same pair (<see cref="WiseOwl.Cobol.Runtime.NativeCollatingSequence"/>)
@@ -110,7 +109,7 @@ internal sealed class LiteralEnvironment
     public bool IsSymbolicCharacter(string word) => _data is not null
         && (_inSpecialNames ? _data.SpecialNames.IsSymbolicCharacterName(word) : _data.SpecialNames.NamesSymbolic(word));
 
-    /// <summary>The one character a bound symbolic-character stands for (§2023:12.3.7.4 GR11 b/c) WITH its category, or null
+    /// <summary>The one character a bound symbolic-character stands for (§2023:12.3.7.4 GR11 b/c) with its category, or null
     /// when <paramref name="word"/> names none that is bound: <c>National</c> is true for one declared
     /// <c>SYMBOLIC CHARACTERS FOR NATIONAL</c> (GR11c), a national figurative rather than an alphanumeric one. There is no
     /// value-only accessor, so no caller can drop the category. A resolution of the written

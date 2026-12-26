@@ -17,26 +17,18 @@ internal sealed class CorrespondingRules(EditionContext edition)
     /// items and shall not be described with level-number 66." The two spellings differ (only the arithmetic
     /// ones exclude level-66 and enumerate the admitted group kinds), so the message names the rule the caller
     /// is under rather than reciting all three at everyone.
-    /// <para>The admitted kinds are a set, and the screen asks the set. This read
-    /// <c>if (item.IsGroup) return true;</c> (a boolean where SR6 names four of the five group kinds) so a
-    /// <c>GROUP-USAGE BIT</c> group was admitted to ADD and SUBTRACT CORRESPONDING, and the statement then ran
-    /// as a silent no-op: §2023:14.7.6 GR3 requires both items of an implied pair to be numeric and every child of
-    /// a bit group is category boolean, which is precisely why SR6 leaves bit groups out. Measured at
-    /// <c>--std 2023</c>: <c>SUBTRACT CORRESPONDING SRC FROM DST</c> over two <c>GROUP-USAGE BIT</c> groups
-    /// compiled, ran and changed nothing. MOVE's SR12 admits every group kind (NOTE 5 under §2023:14.9.25.4 GR11
-    /// processes bit and national groups "as group items" for MOVE CORRESPONDING) so the fix is not a stricter
-    /// screen for all three verbs but the rule's own set, per verb.</para>
-    /// <para>AND the LEVEL-66 arm is SR6'S, NOT SR12'S. Its message quoted "shall not be described with
-    /// level-number 66" under whatever <c>clause</c> the caller passed, so a <c>MOVE CORRESPONDING</c> over a
-    /// RENAMES entry attributed to §2023:14.9.25.3 SR12 eight words SR12 does not contain: a citation that passes
-    /// <c>cite.py --check</c> on the arithmetic spelling and is false on the MOVE one. ("A RENAMES entry is not a group data item" is not an SR12 reason either: false
-    /// for the THROUGH form, which GR2 makes one.)</para>
-    /// <para>the LEVEL-66 case gets its own reason, and only where the rule gives one. The
-    /// arithmetic SR6 excludes level 66 BY NAME, asked of <see cref="Place.DenotedItem"/> so the non-THROUGH
+    /// <para>The admitted kinds are a set, and the screen asks the set rather than "is it a group". A
+    /// <c>GROUP-USAGE BIT</c> group admitted to ADD or SUBTRACT CORRESPONDING would run as a silent no-op:
+    /// §2023:14.7.6 GR3 requires both items of an implied pair to be numeric and every child of
+    /// a bit group is category boolean, which is why SR6 leaves bit groups out. MOVE's SR12 admits every group kind
+    /// (NOTE 5 under §2023:14.9.25.4 GR11 processes bit and national groups "as group items" for MOVE CORRESPONDING),
+    /// so each verb is asked for its own rule's set.</para>
+    /// <para>The level-66 case gets its own reason, and only where the rule gives one. The
+    /// arithmetic SR6 excludes level 66 by name, asked of <see cref="Place.DenotedItem"/> so the non-THROUGH
     /// alias (which resolves to data-name-2's place) cannot slip past it. MOVE's SR12 names no level number: a
     /// THROUGH alias is an alphanumeric group item (§2023:13.18.45.4 GR2) and is admitted, and a non-THROUGH alias is
     /// judged by data-name-2's attributes (GR1).</para>
-    /// <para>and the operand is A <see cref="Place"/>, NOT A <see cref="DataItem"/>, because SR12's second
+    /// <para>The operand is a <see cref="Place"/>, not a <see cref="DataItem"/>, because SR12's second
     /// half is about the reference. "…and shall not be reference-modified" cannot be asked of
     /// the resolved item: a reference modifier rides on the <see cref="RefModPlace"/> decorator and
     /// <c>PlaceDecorator.Item</c> answers with the inner item, so a ref-modified group would pass the group test
@@ -73,21 +65,21 @@ internal sealed class CorrespondingRules(EditionContext edition)
             edition.Error(DiagnosticArms.StatementOperandRule.CorrespondingOperandDescriptionD1D2Must, rule.Verb, refText, what);
             return false;
         }
-        // "DESCRIBED WITH LEVEL-NUMBER 66" Is an identity question, so it asks the denoted item.
+        // "Described with level-number 66" is an identity question, so it asks the denoted item.
         // The non-THROUGH alias resolves to data-name-2's own place (§2023:13.18.45.4 GR1), whose Item is data-name-2:
-        // asked of Item, `ADD CORRESPONDING ALIAS-OF-GROUP TO G` passed SR6's "shall not be described with
-        // level-number 66" because the entry it asked about was the 05, not the 66. DenotedItem is the entry the
-        // NAME denotes (Place.DenotesAs), for both RENAMES forms.
+        // asked of Item, `ADD CORRESPONDING ALIAS-OF-GROUP TO G` would pass SR6's "shall not be described with
+        // level-number 66" because the entry asked about would be the 05, not the 66. DenotedItem is the entry the
+        // name denotes (Place.DenotesAs), for both RENAMES forms.
         if (rule.ExcludesLevel66 && operand.DenotedItem?.Renames is not null)
         {
             edition.Error(DiagnosticArms.StatementOperandRule.CorrespondingOperandDescribedLevelNumber66, rule.Verb, refText,
                 EditionInfo.Designated(rule.ClauseAt(edition.Edition)));
             return false;
         }
-        // And where the rule does not NAME level 66, a LEVEL-66 entry is judged by what it is.
+        // And where the rule does not name level 66, a level-66 entry is judged by what it is.
         // MOVE's SR12 asks only for "group data items", and §2023:13.18.45.4 GR2 ("When the THROUGH phrase is
         // specified, data-name-1 defines an alphanumeric group item that includes all elementary items") makes a
-        // THROUGH alias exactly that; GroupKindsOf answers Alphanumeric for it. Refusing EVERY
+        // THROUGH alias exactly that; GroupKindsOf answers Alphanumeric for it. Refusing every
         // level-66 operand by name under SR12 would reject legal source, as SR12 names no level number. The
         // non-THROUGH alias takes data-name-2's attributes (GR1), so it is a group exactly when data-name-2 is.
         DataItem item = operand.Item;

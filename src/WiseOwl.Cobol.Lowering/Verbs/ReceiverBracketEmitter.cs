@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </list>
 /// <para>A size error ends the receiver's participation: §2023:14.7.7 GR4b leaves "only that data item … unchanged", so the
 /// SET does not run for a receiver whose store raised one (<paramref name="sizeErrorFlag"/>, the statement's flag).</para>
-/// <para>the same placement serves a data-item receiver whose identification evaluates something: a subscript or
+/// <para>The same placement serves a data-item receiver whose identification evaluates something: a subscript or
 /// reference modifier lowered to a §2023:15.4 temporary is that receiver's bracket, keyed on its written reference
 /// (<see cref="WrittenReceiverKey"/>) and opened by the same <see cref="Receive"/>, so a statement that identifies the receiver
 /// as it stores it (MOVE, the arithmetic statements, READ / RETURN … INTO) evaluates the subscript after the earlier stores of
@@ -148,7 +148,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
     }
 
     /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> would
-    /// return statements for it): a converted store that cannot place them keeps the text.</summary>
+    /// return statements for it).</summary>
     public bool HasBrackets(Place receiver) => Find(receiver).Count > 0;
 
     /// <summary><see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> for a SET-family receiver: an index-name is no data item and

@@ -4,15 +4,14 @@
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
-/// An immutable compile-time boolean value: a string of '0'/'1' positions (ISO/IEC 1989:2023 §2023:8.8.2; the D-B1
-/// substrate the runtime <c>CobolString</c>/<c>CobolBool</c> store category-boolean items on). VALUE equality is
+/// An immutable compile-time boolean value: a string of '0'/'1' positions (ISO/IEC 1989:2023 §2023:8.8.2; the same
+/// representation the runtime <c>CobolString</c>/<c>CobolBool</c> store category-boolean items in). Value equality is
 /// <b>length-sensitive</b> (§2023:7.3.8.3 GR2 constant-conditional comparison + §2023:7.3.11.3 SR2 redefinition, two
 /// boolean values are the same iff same length AND same bits), distinct from the runtime §2023:8.8.4.2.2 relation
 /// which right-extends the shorter operand.
 ///
 /// The fold operators mirror the runtime <see cref="T:WiseOwl.Cobol.Runtime.CobolBool"/> kernel exactly (the proven
-/// §2023:8.8.2 implementation; the algorithm, not the code, is shared, written before the Frontend referenced the
-/// Runtime assembly): a binary op combines positionwise left-to-right, right-zero-extending the shorter operand, result
+/// §2023:8.8.2 implementation; the algorithm, not the code, is shared): a binary op combines positionwise left-to-right, right-zero-extending the shorter operand, result
 /// length = the larger operand (rules 9/10); zero-length combines to zero-length (rule 9 NOTE 2); <see cref="Not"/>
 /// preserves length; a shift preserves the first operand's length (rule 8).
 ///

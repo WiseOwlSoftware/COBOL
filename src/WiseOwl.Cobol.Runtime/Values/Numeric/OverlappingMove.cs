@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary><b>ISO §2023:14.6.10 GR1 (an overlapping MOVE's receiver is written while its sender is still being READ)
-/// what WISEOWL COBOL does, written once</b> (docs/conformance/3 D-OVL2).
+/// <summary><b>ISO §2023:14.6.10 GR1 (an overlapping MOVE's receiver is written while its sender is still being read):
+/// what WiseOwl COBOL does, written once</b> (docs/conformance D-OVL2).
 /// <para>"When the data items are not described by the same data description entry, the result of the statement is
-/// undefined" (§2023:14.6.10 GR1; Annex A.2 item 36), so the result is the implementor's, and CLAUDE.md rule 1 settles it:
-/// follow GnuCOBOL. GnuCOBOL's <c>libcob</c> converts a numeric DISPLAY or alphanumeric sender into a numeric DISPLAY or
-/// PACKED-DECIMAL receiver IN PLACE: it clears the receiver, then writes it one digit (DISPLAY) or one digit pair
+/// undefined" (§2023:14.6.10 GR1; Annex A.2 item 36), so the result is the implementor's, and WiseOwl COBOL
+/// follows GnuCOBOL. GnuCOBOL's <c>libcob</c> converts a numeric DISPLAY or alphanumeric sender into a numeric DISPLAY or
+/// PACKED-DECIMAL receiver in place: it clears the receiver, then writes it one digit (DISPLAY) or one digit pair
 /// (PACKED-DECIMAL), left to right, taking each from the sender's bytes as the storage then holds them, so a position
 /// the receiver has already written is read back as the receiver's content, not the sender's. The result is not
 /// "the receiver is zero, then the sender is converted" (that is right only where the receiver lies at or to the
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// so the ordinary MOVE, which cannot overlap, never calls it. The sender's operational sign is read before the
 /// receiver is cleared and written back after the receiver is stored, exactly as <c>libcob</c> does, so a receiver
 /// that covers the sender's sign byte ends with the sign punched onto whatever that byte then holds.</para>
-/// <para>NOT adopted, with the reasons, in docs/conformance D-OVL2: numeric-edited receivers (the editing routine
+/// <para>Not adopted, with the reasons in docs/conformance D-OVL2: numeric-edited receivers (the editing routine
 /// interleaves its picture scan with reads of the sender and back-patches earlier positions) and PACKED-DECIMAL
 /// senders (the library's byte copy there is <c>memcpy</c> over overlapping storage, whose result depends on the C
 /// library's implementation, not on a rule).</para></summary>
@@ -91,8 +91,8 @@ public static class OverlappingMove
     }
 
     /// <summary>A PACKED-DECIMAL sender into a numeric DISPLAY receiver (<c>cob_move_packed_to_display</c>). The
-    /// sender is unpacked to a private buffer before anything is written, so its digits are a snapshot; its SIGN is
-    /// read from its last byte AFTER the receiver is stored, so a receiver that covers that byte supplies a sign
+    /// sender is unpacked to a private buffer before anything is written, so its digits are a snapshot; its sign is
+    /// read from its last byte after the receiver is stored, so a receiver that covers that byte supplies a sign
     /// nibble of its own (and a sender that was negative reads positive).</summary>
     [GeneratedCodeCallable]
     public static string PackedToDisplay(string sender, string receiver, int receiverAt, in NumProfile from, in NumProfile to)
@@ -235,8 +235,8 @@ public static class OverlappingMove
     /// <summary>A numeric DISPLAY operand laid in the arena: where its first stored byte is and what its profile says.</summary>
     private readonly record struct Zoned(int At, NumProfile P)
     {
-        /// <summary>The sign's layout. A binary minus keeps the geometry this lane has always given it (no
-        /// separate character, the sign position last).</summary>
+        /// <summary>The sign's layout. Here a binary minus is laid out with no
+        /// separate character and the sign position last.</summary>
         private ZonedLayout Layout => new(P.SignKind);
         public bool Separate => Layout.AlwaysSeparate;
         public bool Leading => Layout.Leading && P.SignKind is not NumericSign.BinaryMinus;

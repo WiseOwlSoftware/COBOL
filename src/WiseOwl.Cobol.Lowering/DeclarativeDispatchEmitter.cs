@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
-/// The USE MACHINERY OF A UNIT (ISO §2023:14.9.49): the members a program class, or an object-oriented method as its local functions, declares to run its
+/// The USE machinery of a unit (ISO §2023:14.9.49): the members a program class, or an object-oriented method as its local functions, declares to run its
 /// declaratives and its Format-3 PERFORM's handlers: the invoker <c>__RunUse</c>; the selectors <c>__EcDispatch</c> (the §2023:14.9.49.4 GR3c-g Format-3 selector) and
 /// <c>__EcObjDispatch</c> (GR14's Format-4 one); the after-verb hooks <c>__IoCheck</c> and <c>__IoCheckEc</c> (the §2023:9.1.13.1 status→EC bridge); and <c>__EcPerform</c> and
 /// <c>__RunF3</c> (§2023:14.9.28.4 GR17, GR19). A raise site calls them through <see cref="DispatchState.UseMachineryCall"/>.
@@ -71,7 +71,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// after an unsuccessful I-O status not covered by the statement's own AT END / INVALID KEY phrase, run at
     /// most one declarative, file-scoped first, then the open-mode scope incl. a file in the process of being
     /// opened).
-    /// <para>The one SELECTION-MACHINERY emitter for a program AND an OO method: a program's members are declarations of its class
+    /// <para>The one selection-machinery emitter for a program and an OO method: a program's members are declarations of its class
     /// (returned); a method whose own declaratives (§2023:14.2.2 SR10 admits them) or Format-3 PERFORM give it a selection scope passes <paramref name="method"/>, so every
     /// member below becomes a statement of the emitted method's body, returned in order (<see cref="EmitMethodUseMachinery"/>): the guard array a local, <c>__RunUse</c> and
     /// the selectors local functions (<see cref="LocalFunctionDecl"/>), capturing the method's locals (its LINKAGE / LOCAL-STORAGE data, which its USE procedures
@@ -101,8 +101,8 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         var guards = asLocal ? b.NewLocal(DispatchState.UseActiveField, Flags) : null;
         EmitPlace UseActive() => guards is { } local ? b.LocalAt(local) : Field(b, self, DispatchState.UseActiveField, Flags);
         // The exception-checking (Format-3) PERFORM handler bodies (imp-2/3/4) are appended pc-ranges invoked by the
-        // SAME __RunUse; each needs a __useActive slot above the declarative slots (§2023:14.9.28.4 GR17). H is 0 until the
-        // pc-range synthesis wave, so a non-F3-PERFORM unit's array is byte-identical.
+        // same __RunUse; each needs a __useActive slot above the declarative slots (§2023:14.9.28.4 GR17). f3Handlers is 0
+        // in a unit with no Format-3 PERFORM handlers, so its array has the declarative slots alone.
         if (plan.RunUse)
         {
             var size = b.NewArray(Bool, b.Constant(Int, decls.Count + f3Handlers));   // §2023:14.9.49.4 GR2 re-entrancy guards
@@ -209,7 +209,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         // so the one body serves both scopes. ecModel = the int RESUME-returning form (an EC-model group) vs the void form;
         // inMethod = the method-local form, whose EXIT/GOBACK signal is MethodReturn; useActive is the guard array, the program
         // class's field or the method's local.
-        // The guard is the RAISE site. §2023:14.9.49.4 GR2's sole normative content is
+        // The guard is the raise site. §2023:14.9.49.4 GR2's sole normative content is
         // the condition, not the decline: "During the execution of a USE procedure, if a statement raises an
         // exception condition that would cause the execution of a USE procedure that had previously been activated
         // and had not yet returned control to the activating entity, the EC-FLOW-USE exception condition is set to
@@ -223,7 +223,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         // Only a declarative id is a USE procedure. The ids at and above DispatchState.DeclCount
         // are the exception-checking PERFORM's imp-2/3/4 handler ranges, which share this array and this invoker but
         // are selected by §2023:14.9.28.4 GR17: they are not USE procedures and GR2 does not reach them. An OO method's
-        // method-local __RunUse is ALL handlers (DeclCount 0), so it emits the bare guard unchanged.
+        // method-local __RunUse is all handlers (DeclCount 0), so it emits the bare guard unchanged.
         Block EmitRunUseBody(ModuleType? self, Func<EmitPlace> useActive, bool ecModel, bool inMethod)
         {
             EmitExpr Id() => b.Load(b.ParamAt(0, "__id", Int));
@@ -241,7 +241,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
             // The void form belongs to an EC-FREE group (EmitUseMachinery picks it on !ecState.Active), and enabling
             // EC-FLOW-USE checking anywhere makes the group EC-active by construction: EcNameSetBinder.EcWrap binds a
             // BoundEcChecked for it, which is EcFeatures.HasChecked. So the void arm provably cannot need the raise,
-            // and skipping it there keeps a declarative-bearing EC-free program byte-identical (SSOT §18.16).
+            // and skipping it there keeps a declarative-bearing EC-free program byte-identical.
             int decls = ecModel ? ctx.Element.DeclCount : 0;
             bool handlers = ctx.Element.F3HandlerBasePc is not null;   // the id test is emitted only where handler slots exist; with none, every id is a declarative
             EmitExpr IsDeclarative(int count) => b.Binary(BinaryOp.Less, Id(), b.Constant(Int, count));
@@ -273,7 +273,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
             }
             if (ecModel)
             {
-                // The procedure's statements are OTHER source text than the statement whose raise selected it, and
+                // The procedure's statements are other source text than the statement whose raise selected it, and
                 // that statement's guard flags are still standing here, so the procedure starts from all-off and each
                 // of its statements sets only what its own line enables (§2023:7.3.25.4 GR6). This is also
                 // §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for the F3 handlers imp-2/3/4, which run here.
@@ -388,8 +388,8 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// USE statements are analyzed in SOURCE order within each tier, file+level-3, file+level-2, level-3,
     /// level-2, level-1 (EC-ALL), and the FIRST match runs (GR3: "no other declaratives are executed"). Level-2
     /// matching uses the catalog's longest-family-prefix predicate (so the open EC-USER-* names select
-    /// correctly). The GR3g outward-GLOBAL continuation is realized only on the I-O path (the existing F1
-    /// <c>__RunGlobalUse</c> walk): recorded in the deep-dive. The declaration is a program class's member or an OO method's
+    /// correctly). The GR3g outward-GLOBAL continuation is realized only on the I-O path (the F1
+    /// <c>__RunGlobalUse</c> walk). The declaration is a program class's member or an OO method's
     /// local function.</summary>
     private MethodDecl EmitDispatchSelector(IReadOnlyList<BoundDeclarative> decls)
     {
@@ -419,7 +419,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// <summary>Generate <c>__EcObjDispatch</c>: the Format-4 exception-OBJECT selector (ISO §2023:14.9.49.4
     /// GR14): a source-order scan ("A declarative is selected for execution by analyzing the USE statements in
     /// a source element in the order in which they are specified"), first match wins.
-    /// <para>GR14 IS A TWO-PASS rule, and the emitted code is two passes: a) scans the source element's USE
+    /// <para>GR14 is a two-pass rule, and the emitted code is two passes: a) scans the source element's USE
     /// statements in written order for an <i>object-class-name-1</i> entry matching the raised object's class
     /// or a subclass; only if none qualifies does "all of the USE statements in the source element are analyzed
     /// again" and b) scan for an <i>interface-name-1</i> entry the object's IMPLEMENTS clause references. A
@@ -430,7 +430,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// instance object of object-class-name-1 or of a subclass of object-class-name-1", one clause naming both
     /// object kinds, and a COBOL class is emitted as two disjoint C# hierarchies (the instance class and its
     /// sibling <c>__FACTORY_…</c> singleton, each rooted at its base's corresponding half), so its census is
-    /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>; testing only the instance name selected no
+    /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>; testing only the instance name would select no
     /// declarative for any factory exception object, silently. GR14 b)'s "described with an
     /// IMPLEMENTS clause that references interface-name-1" is §2023:11.8.4 GR2 (instance objects) / §2023:11.4.4 GR2
     /// (factory objects) as a closure, the direct IMPLEMENTS, plus anything an implemented interface inherits,
@@ -457,13 +457,13 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         return Declared(b, "__EcObjDispatch", [b.Stamp(new ParameterDecl("__obj", obj, Nullability.Nullable, null))], Int, b.Block([.. body]));
     }
 
-    /// <summary>One GR14 pass over the declaratives in source order. <paramref name="census"/> IS the pass:
+    /// <summary>One GR14 pass over the declaratives in source order. <paramref name="census"/> is the pass:
     /// it returns the emitted C# types the entry's operand selects when the entry belongs to this pass, and
     /// null when it belongs to the other one, the same null-means-skip shape the F3 <c>Tier</c> scans use, so
     /// the pass structure and the per-alternative census stay one decision each. A pass with no entries emits
     /// nothing (not even its banner) so a unit whose Format-4 declaratives are all class entries carries no
-    /// interface-pass scaffolding at all (measured: its whole selector is the GR14 a) banner, one <c>is</c>
-    /// test and the tail). Each entry's test is one type pattern per census class, joined by <c>or</c> (rule B13), each typed by
+    /// interface-pass scaffolding at all (its whole selector is the GR14 a) banner, one <c>is</c>
+    /// test and the tail). Each entry's test is one type pattern per census class, joined by <c>or</c>, each typed by
     /// <see cref="CarrierTypes.OfClass"/>: the object classes and interfaces of the compilation (the module's TypeDecls, or a type it only names, <see cref="EmitModule.OoTypes"/>), and the standard
     /// class BASE's halves, which are the runtime's types. <paramref name="run"/> returns declarative <c>i</c>'s selection, the
     /// <c>return __RunUse(…);</c> of the selector's placement.</summary>
@@ -486,8 +486,8 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// file/mode selection; the GR4b outward-GLOBAL walk) plus the §2023:9.1.13.1 status→EC raise (the per-statement
     /// <c>__mask</c> gates by name, checking is per-(name, file) at compile time), the F3 GR3c-g selection
     /// behind the F1 tiers, and the fatal-status default (status 3x/4x/7x/9x + enabled checking → abnormal
-    /// termination unless a RESUME redirected, §2023:9.1.13.1 / §2023:14.9.49.4 GR12c; checking off keeps today's
-    /// continue-on-error behavior, scout hazard H6), which a SORT/MERGE implicit transfer suppresses with
+    /// termination unless a RESUME redirected, §2023:9.1.13.1 / §2023:14.9.49.4 GR12c; with checking off the run unit
+    /// continues after the error), which a SORT/MERGE implicit transfer suppresses with
     /// <c>__verbRule</c> (§2023:14.6.13.1.3 GR2). Returns the resume action, -1 when a procedure completed
     /// normally, or -3 when none applied. The declaration is a program class's or class half's member, or an OO method's local function
     /// (<paramref name="inMethod"/>). The selection members it calls are the method's local functions where the method declares them
@@ -565,9 +565,9 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(2, "__invKey", Bool), IoStatusClass.InvalidKey(b, St())), b.Block(ReturnNormal())),
             "the statement's INVALID KEY phrase covers its family (§2023:9.1.13.1)"));
         body.Add(b.LocalDecl(selLocal, K(DispatchResult.NoHandler)));
-        // The F1 file/open-mode + F3 USE declarative tiers (§2023:14.9.49.4 GR3a-g/GR4b): byte-identical to a pre-F3
-        // build. With an exception-checking PERFORM active they run only when no WHEN matched (GR17: a matching
-        // WHEN ignores the USE); the frame is consulted FIRST, above these tiers.
+        // The F1 file/open-mode + F3 USE declarative tiers (§2023:14.9.49.4 GR3a-g/GR4b). With an exception-checking
+        // PERFORM active they run only when no WHEN matched (GR17: a matching
+        // WHEN ignores the USE); the frame is consulted first, above these tiers.
         // The F1 file-name and open-mode tiers come from the one UseTierEmitter that __IoCheck and
         // __RunGlobalUse also use, so the EC-model arm cannot drift from the plain one. `__sel == -3` is
         // this arm's own precondition (nothing selected yet), never an edition condition: both tiers are
@@ -601,7 +601,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         else body.AddRange(UseTiers());
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, Sel()), b.Block(b.Return(Sel()))), "RESUME redirected/suppressed (§2023:14.9.33)"));
         // §2023:14.6.13.1.3 GR3 sends a fatal EC-I-O condition on to "the following rules", so 6)'s automatic propagation
-        // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON.
+        // applies here exactly as in ConditionRaiseEmitter.Select: no procedure qualified (NoHandler) under >>PROPAGATE ON.
         if (ctx.Element.Propagation is { } propagation)
         {
             var unhandled = b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), NotVerbRule()), Fatal());
@@ -622,7 +622,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         var fatal = b.ObjectInit(b.New(RuntimeRefs.CobolFatalException.New, Ec(), detail), b.PropertyInit(RuntimeRefs.CobolFatalException.Dispatched, b.Constant(Bool, true)));
         body.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, En(), NotVerbRule()), Fatal()),
             b.Block(b.Commented(b.Throw(fatal), "§2023:9.1.13.1 fatal classes; §2023:14.6.13.1.3 GR5/#7 (dispatched above)"))));
-        // Normal = a qualifying procedure ran and completed normally; NoHandler = none qualified (HookNoProcedure). The two
+        // Normal = a qualifying procedure ran and completed normally; NoHandler = none qualified. The two
         // are the same to every explicit I-O statement (both fall through) but not to the SORT/MERGE implicit
         // transfers, whose rules turn on "an applicable USE procedure that completes normally" (§2023:14.9.24.4
         // GR7 a), GR12 a)/b)).
@@ -642,7 +642,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// emitted only for a unit that contains an F3 PERFORM (<see cref="ElementEmissionScope.UnitHasF3Perform"/>). It consults the ambient F3-frame stack first (GR17: a matching WHEN
     /// preempts, and ignores, the USE declaratives) and falls to <c>__EcDispatch</c> (or the no-declarative <c>NoHandler</c>) only when no frame handled the condition. Always a class
     /// member: it reaches a handler only through <see cref="ExceptionEngine.RunTopFrame"/> → the frame's Matcher (never <c>__RunF3</c> directly), so it is class-callable even when the F3
-    /// PERFORM (and hence <c>__RunF3</c>/<c>__RunUse</c>) is method-local (an OO method's F3 PERFORM, design SSOT §9.10). Emitted once per program (the interceptor) and once per class that has
+    /// PERFORM (and hence <c>__RunF3</c>/<c>__RunUse</c>) is method-local (an OO method's F3 PERFORM). Emitted once per program (the interceptor) and once per class that has
     /// any method-F3 (<see cref="ClassUnitEmitter"/>, gated on <c>bound.Ec.HasF3Perform</c>). The declaration is a program class's or class half's member, or an OO method's local
     /// function.</summary>
     public MethodDecl EmitEcPerformMember()
@@ -672,7 +672,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     }
 
     /// <summary>Generate <c>__RunF3</c> (the WHEN handler + WHEN COMMON composer, ISO §2023:14.9.28.4 GR19). SCOPE-PARAMETERIZED: a class member for a program's F3 PERFORM, a method-LOCAL
-    /// function for an OO method's F3 PERFORM (design SSOT §9.10, it calls <c>__RunUse</c>, which calls the method-local <c>__MDispatch</c>). Its sole caller is the frame Matcher, emitted inline
+    /// function for an OO method's F3 PERFORM (it calls <c>__RunUse</c>, which calls the method-local <c>__MDispatch</c>). Its sole caller is the frame Matcher, emitted inline
     /// where the F3 PERFORM statement is (so a method-local <c>__RunF3</c> is in scope). One return path for imp-2 AND imp-3: GR17 and GR19 hand control to GR20, and so does GR18 (its second
     /// sentence, whose cross-reference to the RAISE clause is the standard's misprint for GR20, which names "General rules 17, 18, and 19"; docs/conformance/3) - the composer returns
     /// <c>Normal</c> and the raise site's guard continues after the raiser (nonfatal) or terminates (fatal), whichever handler ran. The declaration is a program class's member or an OO

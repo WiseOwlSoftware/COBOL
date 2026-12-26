@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>One printable item (an entry with a COLUMN clause, ISO §2023:13.18.14): its column operands (one per
 /// repetition, a multiple COLUMN clause is a repeating entry, §2023:13.15.4 GR3), the synthetic
-/// <see cref="DataItem"/> carrying its PICTURE/JUSTIFIED/BLANK WHEN ZERO, its value-source operand LIST, the
+/// <see cref="DataItem"/> carrying its PICTURE/JUSTIFIED/BLANK WHEN ZERO, its value-source operand list, the
 /// GROUP INDICATE flag (§2023:13.18.28), its field-local PRESENT WHEN chain (the conditions below the line entry,
 /// the line's own chain already gates the whole line), and the entry's VARYING counters (§2023:13.18.64).</summary>
 public sealed class ReportFieldModel : IReportPresence
@@ -23,9 +23,9 @@ public sealed class ReportFieldModel : IReportPresence
     /// (<see cref="ReportRepetition"/>); the operands of a multiple COLUMN clause are <see cref="Columns"/>.</summary>
     public IReadOnlyList<ReportRepetition> Repetitions { get; init; } = [];
 
-    /// <summary>The VALUE / source operand LIST: one entry per written operand, never a scalar.
+    /// <summary>The VALUE / source operand list: one entry per written operand, never a scalar.
     /// ISO §2023:13.18.63.2 format 4 is <c>{ literal-1 } …</c> and §2023:13.18.53.2 is
-    /// <c>{ identifier-1 / arithmetic-expression-1 } …</c>: both clauses take an operand LIST, and the standard
+    /// <c>{ identifier-1 / arithmetic-expression-1 } …</c>: both clauses take an operand list, and the standard
     /// then writes the same two rules twice, §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 (a multi-operand clause
     /// requires a repeating entry and an operand count that matches its repetitions) and §2023:13.18.63.4 GR23 /
     /// §2023:13.18.53.4 GR4 ("successive operands are assigned to successive repeating printable items, horizontally

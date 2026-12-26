@@ -50,8 +50,7 @@ public closed class CobolParserCoreBase : Parser
     internal ProcedureNameReadings ProcedureNames { get; }
 
     /// <summary>
-    /// The targeted edition (rearch P2.7): the single source of the dialect year the parser's edition reads
-    /// consult (ending the pre-P2 triple-sourcing across the parser base, the frontend, and the compiler).
+    /// The targeted edition: the single source of the dialect year the parser's edition reads consult.
     /// Defaults to COBOL-85 (strict): the level the NIST CCVS corpus targets; the front end sets it explicitly,
     /// both axes, for every real parse.
     /// <para>The getter is the front end's. The parse reads the edition in <see cref="EditionWords"/>, the one set of predicates that
@@ -71,7 +70,7 @@ public closed class CobolParserCoreBase : Parser
     /// </summary>
     public CobolWordsMap CobolWords { get; set; } = CobolWordsMap.Empty;
 
-    /// <summary>The one place a context-sensitive word READ as a name is held to ISO §2023:8.10: "If a context-sensitive word is
+    /// <summary>The one place a context-sensitive word read as a name is held to ISO §2023:8.10: "If a context-sensitive word is
     /// used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated
     /// as a user-defined word". The grammar offers the word as a name in every name slot, so where the keyword reading of a
     /// construct does not parse the prediction takes the name: <c>COLUMN CENTER.</c> with a constant CENTER would be column 5. Every
@@ -164,12 +163,12 @@ public closed class CobolParserCoreBase : Parser
         ProcedureNames.Reset();
     }
 
-    /// <summary>A reserved word the report refused as a user-defined word is READ as one from here on:
+    /// <summary>A reserved word the report refused as a user-defined word is read as one from here on:
     /// the word is retyped <c>IDENTIFIER</c> in the token stream, exactly as the reservation gate retypes a word §2023:8.9 leaves
     /// free (<see cref="ReservationGateRewriter.Retype"/>), so the parse goes on with the name the user wrote there. One
     /// fault, one diagnostic: the report has named the word; what the source goes on to say (<c>RECEIVE = 1</c>, a condition
     /// whose whole left operand the word is) is parsed as written, and deleting the word could not repair it. The repair
-    /// belongs to the PASS that made it: the original type is kept and put back when the pass ends
+    /// belongs to the pass that made it: the original type is kept and put back when the pass ends
     /// (<see cref="RestoreWordsReadAsNames"/>), so the decision of the pass that follows (the gate's retype of a word the
     /// program declares, which looks for a keyword token) sees the source as written. False where the token cannot be retyped.</summary>
     internal bool ReadAsUserWord(IToken word)

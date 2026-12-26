@@ -20,14 +20,14 @@ internal enum StoreFormat
 
     /// <summary>Bytes that are not a paged store this build understands: a file some other tool wrote, a plain
     /// sequential file opened through a keyed description, or a store of an earlier format (the whole-store image of
-    /// format 5 included; no reader of it is kept, 2.2.1.3 decision 1). It is not a store this processor can interpret,
+    /// format 5 included, which this build does not read). It is not a store this processor can interpret,
     /// so GR10's answer is '39': loud, where reading it would be a silent misread.</summary>
     Foreign,
 
     /// <summary>A paged store one of whose three meta pages
     /// carries this format's magic but whose meta pages name no state (<see cref="MetaSlots.Basis"/>): the store's own format,
     /// damaged beyond what it can repair. It is not a fixed-attribute conflict ('39'); the adoption rule answers it with §2023:9.1.13.6 GR1's
-    /// '30' (2.2.1.6 R6 step 1).</summary>
+    /// '30'.</summary>
     Damaged,
 
     /// <summary>A paged store of the message control system (<see cref="StoreKind.Message"/>): the engine's own format, so a
@@ -38,7 +38,7 @@ internal enum StoreFormat
 
 /// <summary>A meta page of the paged keyed store: pages 0 and 1
 /// are the two committed slots, written alternately by promotions, and page 2 is the work slot, written by every
-/// statement that changes the file (2.2.1.6, 2.2.1.15). One encoder (<see cref="Encode"/>) and one decoder
+/// statement that changes the file. One encoder (<see cref="Encode"/>) and one decoder
 /// (<see cref="Decode"/>); <see cref="Describes"/> is the §2023:14.9.27.4 GR10 read of the attributes the file records.
 /// <para>The layout after the 32-byte page header: the magic <c>CBNFSTR</c> and the format version, the store's
 /// <see cref="StoreKind"/> (the organization byte <c>R</c>, <c>I</c> or <c>M</c>, then a file's §2023:9.1.6 attributes: record
@@ -76,10 +76,9 @@ internal sealed record MetaPage(
     /// <summary>The pages a newly created store holds: the three meta pages.</summary>
     public const uint MetaPages = 3;
 
-    /// <summary>The paged format's version, the byte after the magic. Versions 1 to 5 were the WHOLE-STORE image's
-    /// header (its magic at offset 0, where a paged store has its page header; deleted with its codec),
-    /// so the paged format takes 6 and a whole-store file is <see cref="StoreFormat.Foreign"/>: no reader of the old
-    /// format is kept (2.2.1.3 decision 1).</summary>
+    /// <summary>The paged format's version, the byte after the magic. Versions 1 to 5 belong to a whole-store image format
+    /// (its magic at offset 0, where a paged store has its page header), which this build does not read: a paged store is
+    /// version 6, and a whole-store file is <see cref="StoreFormat.Foreign"/>.</summary>
     public const byte FormatVersion = 6;
 
     /// <summary>The most segments a key descriptor may declare: the decoder's bound on a count it reads before trusting
@@ -115,7 +114,7 @@ internal sealed record MetaPage(
     /// <summary>Where the per-key descriptors begin.</summary>
     public const int KeysOffset = 169;
 
-    /// <summary>The flags byte's PROMOTING bit (2.2.1.6 R5).</summary>
+    /// <summary>The flags byte's PROMOTING bit (set while a promotion is under way).</summary>
     private const byte PromotingFlag = 0x01;
 
     /// <summary>The empty store's meta for <paramref name="kind"/>, what creation writes to all three slots
@@ -132,7 +131,7 @@ internal sealed record MetaPage(
         && TransactionsRoot.IsNone && HoldingsRoot.IsNone && AlternateRoots.All(root => root.IsNone);
 
     /// <summary>Whether the attributes' key descriptors fit the meta page. A declaration past the page's capacity is
-    /// refused at the OPEN with '39' (2.2.1.4; DOC-A.1-129).</summary>
+    /// refused at the OPEN with '39' (DOC-A.1-129).</summary>
     public static bool Fits(FixedFileAttributes attributes) => KeyBytes(attributes) <= PageHeader.PageSize - KeysOffset;
 
     /// <summary>The page this meta is written as at slot <paramref name="self"/>, sealed.</summary>
@@ -183,7 +182,7 @@ internal sealed record MetaPage(
     }
 
     /// <summary>The meta <paramref name="page"/> holds as slot <paramref name="self"/>, or null when it does not
-    /// VALIDATE (2.2.1.6 R6: its checksum, its kind, its <c>self</c>, the magic and version, and a layout this build
+    /// validate (its checksum, its kind, its <c>self</c>, the magic and version, and a layout this build
     /// writes), a torn, foreign or never-written slot.</summary>
     public static MetaPage? Decode(ReadOnlySpan<byte> page, uint self)
     {
@@ -247,7 +246,7 @@ internal sealed record MetaPage(
         && page[MagicOffset + Magic.Length] == FormatVersion;
 
     /// <summary>The committed meta among the decoded slots <paramref name="a"/> (page 0) and <paramref name="b"/>
-    /// (page 1): the valid slot with the higher generation (2.2.1.6 R6 step 1), page 0 on a tie (creation writes both
+    /// (page 1): the valid slot with the higher generation, page 0 on a tie (creation writes both
     /// at generation 0); null when neither validates.</summary>
     public static (MetaPage Meta, uint Slot)? Committed(MetaPage? a, MetaPage? b) => (a, b) switch
     {
@@ -320,8 +319,8 @@ internal sealed record MetaPage(
         // with an explicit length rather than a delimiter: a value carrying a NUL or a line ending is legal.
         // It is written as its exact UTF-16 code units. The meta page records what the
         // program declared, and §2023:12.4.5.3's OPEN comparison asks it back, so the encoding must be lossless over
-        // the whole repertoire (UTF-16, the alphanumeric AND national literal both). Latin-1 turned "€€" into
-        // "??", and the program could never reopen the file it had just written ('39'). An Encoding would also
+        // the whole repertoire (UTF-16, both the alphanumeric and the national literal). Latin-1 would turn "€€" into
+        // "??", and the program could not reopen the file it had just written ('39'). An Encoding would also
         // be lossy: it replaces a lone surrogate (a legal NX"D800" national literal) with U+FFFD.
         WriteCodeUnits(fs, k.Suppress);
         byte[] collation = Encoding.ASCII.GetBytes(k.Collation);

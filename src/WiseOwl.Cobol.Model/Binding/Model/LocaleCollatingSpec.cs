@@ -7,13 +7,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// A LOCALE-based collating sequence (ISO §2023:12.3.7.2 <c>ALPHABET … IS LOCALE [locale-name-2]</c>; §2023:8.8.4.2.11):
 /// the runtime <c>LocaleCollation</c> arm of the one
 /// <c>CobolCollation</c> carrier, the derived CLDR/UCA engine for the locale named here or, when
-/// <paramref name="LocaleName"/> is null, for the locale CURRENT at each use (§2023:12.3.7.4 GR7e: "*otherwise by the
-/// locale that is current at the time the collating sequence is used at runtime*").
+/// <paramref name="LocaleName"/> is null, for the locale CURRENT at each use (§2023:12.3.7.4 GR7e: "otherwise by the
+/// locale that is current at the time the collating sequence is used at runtime").
 /// </summary>
 /// <param name="Locale">The one "which locale" operand (<see cref="LocaleRef"/>): <see cref="LocaleRef.Current"/> for the
 /// phrase without a locale-name; the SPECIAL-NAMES locale-name (§2023:12.3.7.3 SR24) whose external identification binds
 /// the sequence for <c>IS LOCALE locale-name-2</c>, its normalized tag is what the emitted carrier holds, and its
-/// availability is decided at use (EC-LOCALE-MISSING; L1 item 4).</param>
+/// availability is decided at use (EC-LOCALE-MISSING).</param>
 /// <param name="IncompatibleRule">The rule of the edition in force that sets EC-LOCALE-INCOMPATIBLE for a comparison the sequence does
 /// not order, as the run-time message prints it, or null where it is COBOL-2023's, the text the runtime's <c>LocaleCollation</c>
 /// already writes: chosen by the binder, which knows the edition, and handed to the carrier's constructor.</param>

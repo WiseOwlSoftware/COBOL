@@ -32,11 +32,11 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// which §2023:12.3.8.3 restates for the specifier's scope (SR12 for <c>FUNCTION name INTRINSIC</c>, SR13 for
     /// <c>FUNCTION ALL INTRINSIC</c>); the membership is <see cref="IsRepositoryIntrinsic"/>. Reported once per
     /// word (a TYPE expansion re-registers a clone). Returns true when the word is reserved.
-    /// <para>The REPOSITORY sets are consulted at declaration time (FMT-15.43.2 / FMT-15.58.2), so a table named
+    /// <para>The REPOSITORY sets are consulted at declaration time (§2023:15.43.2 / §2023:15.58.2), so a table named
     /// HIGHEST-ALGEBRAIC is refused rather than read by the keyword-omitted reference `HIGHEST-ALGEBRAIC(A1)`. The check
     /// reaches every type (data-, condition-, index-, file-, paragraph- and section-names, an alphabet-name,
     /// a class-name, a symbolic-character, a program-name and a function-prototype-name).
-    /// <c>UserWordDeclarationDriftTests</c> keeps every §2023:8.3.2.2 type declared here.</para>
+    /// <c>UserWordDeclarationDriftTests</c> keeps <see cref="UserWordKind"/> equal to the §2023:8.3.2.2 list of types.</para>
     /// </summary>
     internal bool DeclareUserWord(string word, UserWordKind kind)
     {
@@ -75,9 +75,9 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// definition's own REPOSITORY paragraph. <c>OoExpansion</c> replaces every formal by its actual
     /// before the class table exists, so an expansion's binder sees only the actual, and the binder that binds the
     /// definition as itself (<c>OoDriver.BindParameterized</c>) declares its REPOSITORY entries but not
-    /// the USING clause's words. The formal's own spelling was therefore never asked §2023:12.3.8.3 SR12 ("Intrinsic-function-
-    /// name-1 shall not be specified as a user-defined word within the scope of this REPOSITORY paragraph") or SR13
-    /// (ALL), and <c>CLASS-ID. C USING SQRT.</c> under <c>FUNCTION ALL INTRINSIC</c> compiled. Only the INTRINSIC
+    /// the USING clause's words. This method therefore asks each formal's own spelling §2023:12.3.8.3 SR12 ("Intrinsic-function-
+    /// name-1 shall not be specified as a user-defined word within the scope of this REPOSITORY paragraph") and SR13
+    /// (ALL), which refuses <c>CLASS-ID. C USING SQRT.</c> under <c>FUNCTION ALL INTRINSIC</c>. Only the INTRINSIC
     /// specifiers are recorded here: the class- and interface-specifiers that declare the formals are those formals
     /// (§2023:11.3.3 SR8), so declaring them again as object-class-names would make one word two types of user-defined
     /// word (§2023:8.3.2.2).</summary>
@@ -93,7 +93,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// <summary>§1985:IV.4.2.2.1.1: a COPY statement's text-name and library-name are user-defined words, each of a disjoint set of
     /// its own, and "All user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these
     /// disjoint sets". The preprocessor resolves them, so they reach no declaration of the tree; they are
-    /// announced here, through the one funnel (<see cref="DeclareUserWord"/>), BEFORE any other declaration of the unit, so a
+    /// announced here, through the one funnel (<see cref="DeclareUserWord"/>), before any other declaration of the unit, so a
     /// data-name, an index-name, a paragraph-name or any other word spelled like one is the second declaration and is refused at
     /// its own place (COBOL2692), and a text-name that is also a library-name at the second of the two words.</summary>
     internal void DeclareCopyWords()
@@ -117,16 +117,14 @@ internal sealed class UserWordDeclarations(DataBinder data)
         data.Edition.Error(UserWordCensus.Conflict(word, first, kind, data.Edition.Edition));
     }
 
-    /// <summary>The one refusal of a second UNQUALIFIABLE declaration (ISO §2023:8.4.2.1): "In order to use a
+    /// <summary>The one refusal of a second unqualifiable declaration (ISO §2023:8.4.2.1): "In order to use a
     /// resource, a statement shall contain a reference that uniquely identifies that resource", and an alphabet-name, a
     /// class-name, a locale-name, an ordering-name, a dynamic-length-structure-name, a mnemonic-name, a switch's
     /// condition-name, a cd-name or a report-name has no qualifier to tell two declarations apart. The first declaration stands (every registry
     /// keeps it); the second is reported here, once per declaration, under one descriptor. Asked by
     /// <see cref="DeclareUserWord"/> for every kind in <see cref="UserWordKinds.DeclaredUnqualifiable"/> and, for a
     /// switch's condition-names (whose type is shared with the qualifiable level-88 entries), by
-    /// <c>BindImplementorNameEntry</c>. Before this each registry decided for itself: the ALPHABET, CLASS and switch
-    /// condition-name registries dropped the second silently (<c>TryAdd</c>, first wins) while LOCALE (COBOL1665) and
-    /// DYNAMIC LENGTH STRUCTURE each kept a private refusal. A contained program or a method may re-declare a word its
+    /// <c>BindImplementorNameEntry</c>. A contained program or a method may re-declare a word its
     /// container declares (§2023:8.4.6.1): each is a source element with a census of its own.</summary>
     internal void CheckUnqualifiableDeclaration(string word, UserWordKind kind)
     {
@@ -154,7 +152,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// user-defined word shall contain at least one basic letter or extended letter</i>". The lexer
     /// cannot ask it (a paragraph-name <c>1-2</c> is legal and a letterless word is the same IDENTIFIER token) so it
     /// is asked here, at the one declaration funnel, for every type not in <see cref="UserWordKinds.MayBeLetterless"/>:
-    /// <c>01 1-2 PIC X</c> compiled and ran. The rule and its words are <see cref="CobolWordRule.LetterViolation"/>'s, which the
+    /// without this check <c>01 1-2 PIC X</c> would compile. The rule and its words are <see cref="CobolWordRule.LetterViolation"/>'s, which the
     /// compiler directives ask of a compilation-variable-name.</summary>
     private void CheckLetter(string word, UserWordKind kind)
     {
@@ -205,7 +203,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// been undefined by the COBOL-WORDS directive, were specified"; a SUBSTITUTE literal-4 is replaced in the list by
     /// its literal-5 and an EQUATE literal-2 is added to it. So an UNDEFINE'd or SUBSTITUTE'd-away name is not
     /// a member, and a synonym is one exactly when its canonical intrinsic is.</item>
-    /// <item>The edition: the §2023:8.11 list is the targeted edition's, a name outside its function's D8 window is no
+    /// <item>The edition: the §2023:8.11 list is the targeted edition's, a name outside the edition window in which its function exists is no
     /// intrinsic-function-name there (Annex E.2 item 13: BASECONVERT, CONCAT, … are prohibited under ALL only from
     /// 2023).</item>
     /// </list></summary>
@@ -228,7 +226,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
 
     /// <summary>Is <paramref name="word"/> an intrinsic-function-name of this compilation, through &gt;&gt;COBOL-WORDS
     /// (an EQUATE / SUBSTITUTE synonym names its canonical intrinsic; an UNDEFINE'd or SUBSTITUTE'd-away name names
-    /// none: §2023:7.3.10.4 GR2-GR4) and inside its function's D8 edition window (the §2023:8.11 list is the targeted
+    /// none: §2023:7.3.10.4 GR2-GR4) and inside its function's edition window (the §2023:8.11 list is the targeted
     /// edition's)? The one answer the REPOSITORY membership and <c>IntrinsicBinder.KeywordOmittedFunction</c> both
     /// ask.</summary>
     internal bool TryIntrinsicOfThisCompilation(FunctionWord word, out IntrinsicSig sig)

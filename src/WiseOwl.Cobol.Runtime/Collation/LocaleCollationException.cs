@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// The one failure of LOCALE-COLLATION resolution: the collation DATA a locale resolves through
+/// The one failure of locale-collation resolution: the collation data a locale resolves through
 /// cannot be used, a site CLDR file (<c>WISEOWL_COBOL_CLDR_DIR</c>) or <c>.tailor</c> file (<c>WISEOWL_COBOL_COLLATION_DIR</c>) that
 /// is malformed, unreadable, written for another UCA version, or that asks for more than the builder can number.
 /// Every data problem on the resolution path raises this type, at the boundary where the data is read or applied:
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// and lists it in <see cref="Locale.ResolvedLocaleCollation.Unsupported"/>.
 /// <para>The consumers each turn it into their defined outcome, never a crash: <see cref="Locale.LocaleCollationResolver.ResolveLocale"/>
 /// records it as <see cref="Locale.ResolvedLocaleCollation.Failure"/> over the root order (the nearest available order);
-/// <see cref="Locale.LocaleCollationResolver.TryGetOrderingTable"/> answers false with its message (the compiler's COBOL1662
+/// <see cref="Locale.LocaleCollationResolver.TryGetOrderingTable"/> answers false and its message is on that resolution (the compiler's COBOL1662
 /// warning, EC-ORDER-NOT-SUPPORTED at run time, §2023:15.85.4 RV2); <see cref="Locale.LocaleCollationResolver.IsKnownLocale"/> answers
 /// false (the locale is not available in this operating environment); <see cref="Locale.LocaleManager.GetLocale"/>
 /// throws it to its host caller; and <see cref="CollationRuntime.Warmup"/> reports it as its Warning.</para>

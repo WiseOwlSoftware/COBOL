@@ -39,10 +39,10 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
                 clauses.IsAnyLength = false;
             }
             // §2023:13.16.3 SR17: with ANY LENGTH the only other clauses permitted are level-number, entry-name,
-            // PICTURE, USAGE, and VALUE, reject every other written clause loud, never a half-shaped item.
-            // Over the written clause set. An `||` chain of ten decode flags would
-            // still not see ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY,
-            // SAME AS, SELECT WHEN or the validation clauses: nine of the fourteen clauses SR17 excludes.
+            // PICTURE, USAGE, and VALUE, so every other written clause is rejected with a diagnostic, never leaving a half-shaped item.
+            // The test is over the written clause set, not over the decoded flags, which would miss clauses such as
+            // ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY, SAME AS, SELECT WHEN and the
+            // validation clauses.
             // COBOL-2002 permits NO VALUE: §2002:13.14.2 SR16 lists only level-number, entry-name, PICTURE and
             // USAGE; the VALUE clause joins the list from 2014 (§2014:13.16.2 SR17), DialectBehavior.AnyLengthAdmitsValue.
             else if ((clauses.Written & ~(DataClauseKind.AnyLength | AnyLengthCoPermitted)) is var alBad && alBad != DataClauseKind.None)
@@ -63,8 +63,7 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
     }
 
     /// <summary>DYNAMIC LENGTH declaration-shape validation (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014), and the item's maximum size.
-    /// Below COBOL-2014 the clause is its gate's alone (DataConstructGate.CheckDynamicLengthClause), as ANY LENGTH's is
-    /// .</summary>
+    /// Below COBOL-2014 the clause is its gate's alone (DataConstructGate.CheckDynamicLengthClause), as ANY LENGTH's is.</summary>
     internal void ApplyDynamicLength(DataItem item, EntryClauses clauses)
     {
         bool dynamicLengthWritten = clauses.IsDynamicLength;
@@ -127,14 +126,10 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
                 clauses.LengthLimitText, dynStructure.MaximumLength, dynStructure.Name);
             clauses.IsDynamicLength = false;
         }
-        // §2023:13.16.3 SR18: with DYNAMIC LENGTH the ONLY other clauses permitted are level-number, entry-name,
-        // PICTURE, USAGE, and VALUE, reject every other written clause loud, never a half-shaped item.
-        // Over the written clause set, the same constant SR17 uses: the two rules state
-        // identical permitted lists, and keeping them as two hand-maintained chains is exactly how they
-        // drifted apart (SR18's had fifteen flags to SR17's ten, and both were still short of ALIGNED,
-        // GROUP-USAGE, SELECT WHEN and the validation clauses). The written set also retires the `hasGlobal`
-        // and `hasProperty` locals, which existed only because GLOBAL and PROPERTY bind post-build and so
-        // escaped an allowlist keyed on decode flags.
+        // §2023:13.16.3 SR18: with DYNAMIC LENGTH the only other clauses permitted are level-number, entry-name,
+        // PICTURE, USAGE, and VALUE, so every other written clause is rejected with a diagnostic, never leaving a half-shaped item.
+        // The test is over the written clause set, with the same constant SR17 uses because the two rules state
+        // identical permitted lists. The written set also sees GLOBAL and PROPERTY, which bind post-build.
         else if ((clauses.Written & ~(DataClauseKind.DynamicLength | DataClauseKinds.LengthClauseCoPermitted))
                  is var dlBad && dlBad != DataClauseKind.None)
         {

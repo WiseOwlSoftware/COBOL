@@ -14,28 +14,23 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// ordered pairs of adjacent symbols an expression may contain) and the formation ORDER of an expression's
 /// operand, the identifier (§2023:8.4.2.3.2: qualifiers, then subscripts; §2023:8.4.3.1.2 Format 3: then the reference
 /// modifier). A sibling to <see cref="VersionConformancePass"/> and <c>FlagConformancePass</c>, run
-/// right after them in <c>CompilationGroupBinder</c>.
+/// after them by <see cref="ValidationSchedule.Run"/>.
 ///
-/// <para><b>Why a separate pass.</b> This is an orthogonal axis to both existing passes, on the
-/// <c>FlagConformancePass</c> precedent ("a SEPARATE pass, not a bolt-on, because flagging is an orthogonal axis
-/// to edition gating"). It is not EDITION gating: Tables 3 and 4 are formation rules with no <c>introducedIn</c>,
-/// the (unary, unary) pair is invalid in 1985, 2002, 2014 and 2023 alike, so folding it into
-/// <see cref="VersionConformancePass"/> would silently widen that pass's stated charter, under which "the two arms
-/// are disjoint: a Check for any one construct fires from EXACTLY one arm" describes construct EDITION checks. Nor
-/// is it directive-state flagging, and unlike a flag it is an ERROR. Giving non-edition syntax-rule conformance
-/// its own home is also what makes the NEXT such rule automatic instead of adding a fourth place to remember.</para>
+/// <para><b>Why a separate pass.</b> This is an orthogonal axis to both of those passes. It is not edition gating:
+/// Tables 3 and 4 are formation rules with no <c>introducedIn</c>, the (unary, unary) pair is invalid in 1985, 2002,
+/// 2014 and 2023 alike, so folding it into <see cref="VersionConformancePass"/> would widen that pass's charter,
+/// which is construct edition checks. Nor is it directive-state flagging, and unlike a flag it is an error. Giving
+/// non-edition syntax-rule conformance its own home also gives the next such rule a place to go.</para>
 ///
-/// <para><b>Why it is not dialect-gated.</b> The two-axes model gates LENIENCIES, and <c>--permissive</c> softens
-/// exactly one verdict: <c>ConstructAvailability.Removed</c> → Warning (<c>EditionSeverityPolicy</c>), the
-/// migration mode for constructs an edition removed. An invalid symbol pair was never legal at any edition, so it
-/// is not a removed construct and there is no permissive arm to write. Measured against
-/// <c>EditionSeverityPolicy.For</c> before choosing this shape; the contrary assumption would have
-/// produced a dialect flag nothing could ever set.</para>
+/// <para><b>Why it is not dialect-gated.</b> <c>--permissive</c> softens exactly one verdict:
+/// <c>ConstructAvailability.Removed</c> → Warning (<c>EditionSeverityPolicy</c>), the migration mode for constructs
+/// an edition removed. An invalid symbol pair was never legal at any edition, so it is not a removed construct and
+/// there is no permissive arm.</para>
 ///
 /// <para>The rule itself lives in the frontend (<see cref="ArithmeticFormationRules"/>) because the compile-time
 /// expression evaluator needs it during compiler-directive processing, before any compiler pass exists. This pass
 /// is only the compiler's invocation of it: once per parse tree, never once per binding site.
-/// <c>ArithmeticExpressionBinder</c> has some eight public entry points and a call at each would be a hand-maintained list
+/// <c>ArithmeticExpressionBinder</c> has several entry points and a call at each would be a hand-maintained list
 /// where a single traversal belongs. Riding <see cref="CursorFollowingVisitor"/> means the diagnostic cursor
 /// follows the walk, so the position comes from the same mechanism every other pass uses.</para>
 /// </summary>
@@ -92,7 +87,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         return true;
     }
 
-    /// <summary>The IDENTIFIER's formation order: every qualifier precedes the subscripts,
+    /// <summary>The identifier's formation order: every qualifier precedes the subscripts,
     /// §2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]` (Format 2 the condition-name twin), and a
     /// reference modifier follows the whole identifier (§2023:8.4.3.1.2 Format 3 `identifier-1 reference-modifier-1`). The
     /// grammar's <c>dataReferenceSuffix*</c> loop and <c>qualification</c>'s own <c>(subscriptPart | refModPart)*</c>

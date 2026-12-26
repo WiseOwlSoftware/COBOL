@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The parse trees the binders still READ of a clause whose model object is made, keyed by that object. The report section's
-/// descriptions and a VARYING clause's counters are made in the data phase, and their operands bind in the procedure phase through
+/// The parse trees the binders read after a clause's model object is made, keyed by that object. The report section's
+/// descriptions and a VARYING clause's counters, for example, are made in the data phase, and their operands bind in the procedure phase through
 /// the one expression, condition and identifier binders, which read what was written. The model object holds the facts every later
 /// phase asks (a position, the words written, whether a phrase is there) and no parse tree, so a back end that reads the model
 /// needs no parser; the tree stands here, where only a binder reaches it.

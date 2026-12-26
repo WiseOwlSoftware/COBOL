@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The compile-time half of <see cref="ModuleRepresentation"/>: a unit of the external repository whose module
 /// stores the sign of its items by the other <c>--sign-encoding</c> cannot run with a group that holds such items too, so the
-/// REPOSITORY entry that names it is refused here (REPO-14) and not first when the run unit registers the module. So is an expansion
-/// of a parameterized class another compilation published, which is compiled under the state its definition was published with (§10.5).
+/// REPOSITORY entry that names it is refused here (COBOL9742) and not first when the run unit registers the module. So is an expansion
+/// of a parameterized class another compilation published, which is compiled under the state its definition was published with.
 /// <para>It asks the group's data descriptions, which are what a source states; the module's own statement is read of its finished tree
 /// (<c>ModuleSignEncoding</c>) and counts the profiles its code makes as well. A pair that only the tree shows is refused by the registration.
 /// A prototype is no module of the run unit, so its entry's encoding says nothing of the element it describes.</para>

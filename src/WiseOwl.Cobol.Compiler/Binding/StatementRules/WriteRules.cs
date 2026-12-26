@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 /// <summary>The syntax rules of the WRITE statement's ADVANCING and END-OF-PAGE phrases (§2023:14.9.51.3).</summary>
 internal sealed class WriteRules(EditionContext edition)
 {
-    /// <summary>§2023:14.9.51.3 SR19 (the silent-drop bug class): the END-OF-PAGE / NOT END-OF-PAGE phrase requires
+    /// <summary>§2023:14.9.51.3 SR19: the END-OF-PAGE / NOT END-OF-PAGE phrase requires
     /// a LINAGE clause in the file's file description entry.</summary>
     public bool CheckWriteEopLinage(FileModel file)
     {

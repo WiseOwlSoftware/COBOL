@@ -9,8 +9,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// A separator period forgotten before an AREA-A opening is a fact of the token stream, not a predicate on every operand
-/// (which moved it off the grammar; which made it a rule). In the COBOL-85 reference
+/// Handles a separator period forgotten before an area-A opening, as a fact of the token stream. In the COBOL-85 reference
 /// format a sentence, entry, phrase or clause is continued "by starting subsequent line(s) in area B" (§1985:IV.7.2.2) and
 /// "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a token that begins its fixed-form line in
 /// area A is no more of what stands before it. Two arms, one per division whose text the areas govern:
@@ -21,16 +20,15 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// SECTION follows it) is the next paragraph's or section's name (§1985:IV.7.3.3, §1985:IV.7.3.2): <c>MOVE "B" TO A</c> then
 /// <c>P1.</c> has lost its period before P1.</item>
 /// </list>
-/// The parse does not refuse such a token at every operand position with a left-edge <c>{!nextEntryOpensHere()}?</c>, which
-/// would make every decision whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Here the stream
+/// The grammar does not refuse such a token with a left-edge predicate at every operand position, which would make every decision
+/// whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Instead the stream
 /// carries one virtual separator period immediately before the opening, so the entry or sentence ends there by the grammar's
 /// own rule, and the missing period is reported once (<see cref="Violations"/>), where the reference format says it is
 /// missing. A token of the virtual period is told by its empty span (<see cref="IsVirtual"/>); the error listener hears no
 /// syntax error AT it, because a position that wanted an operand and finds the virtual period is the one fault already
 /// reported. Nothing is inserted at an edition without areas (<see cref="CobolParserCoreBase.AreaAOpenings"/> is empty), so
 /// the stream there is the lexer's.
-/// <para>The token-level reading of "IN A SENTENCE". The parser asked inside the rule <c>sentence</c>; the stream asks the
-/// same fact from its tokens: the procedure division's body begins at the separator period that ends the division header, a
+/// <para>"In a sentence" is read from the tokens, since no parse rule is open yet: the procedure division's body begins at the separator period that ends the division header, a
 /// sentence ends only at a separator period, so every token whose previous program-text token is no period is inside one.
 /// The division is told by its header words (<c>PROCEDURE DIVISION</c> opens it; any other division header, or
 /// <c>END PROGRAM</c>, closes it).</para>

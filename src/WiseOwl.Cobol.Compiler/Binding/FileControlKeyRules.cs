@@ -11,33 +11,28 @@ using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
-/// The one TABLE of the file control ENTRY's KEY syntax RULES (ISO/IEC 1989:2023 §2023:12.4.5), screened by
+/// The one table of the file control entry's key syntax rules (ISO/IEC 1989:2023 §2023:12.4.5), screened by
 /// <see cref="FileControlKeyScreen"/> from <c>FileResolver.ResolveFiles</c> over every declared file once the data forest is indexed.
-/// <para>Why it exists. These rules are not enforced by <c>KeyedIoBinder.KeyedValidateFile</c>, which runs on the
-/// first keyed verb that names the file: an entry whose RECORD KEY and ALTERNATE RECORD KEY both sit under an
-/// OCCURS clause would then compile with zero diagnostics when the procedure division only OPENs and CLOSEs the
-/// file, and draw two errors the moment a READ is added. They are syntax rules of the
-/// ENTRY: the entry violates them whether or not a statement references the file, and §2023:4.2.2's mechanism has to
-/// be able to indicate it. The screen therefore lives with the entry, and the verbs keep only the rules that are
-/// genuinely stated about a STATEMENT.</para>
-/// <para>the ORGANIZATION COLUMN IS A SET (<see cref="FileKinds"/>), not a scalar. It began as one
-/// <see cref="FileOrganization"/> that meant two things at once (the format that carries a clause and the files
-/// a rule is in force over) which are the same for a rule stated inside a format and opposite for §2023:12.4.5.2 SR8
-/// and SR9, whose whole subject is a clause written where its format does not apply. Those two rules therefore
-/// need a row of their own, or they have no site: `SELECT F ASSIGN … RECORD KEY IS K.` (no ORGANIZATION clause, so record sequential by
-/// §2023:12.4.5.10.3 GR6) would compile clean and bind a key nothing reads.</para>
-/// <para>two arms of one sentence are two rows with one RULE-ID. §2023:12.4.5.12.3 SR2 and §2023:12.4.5.6.3 SR2 each
-/// join a category and a LOCATION with "within"; screening only the location arm lets a `PIC 9(5)` prime
-/// key build an index on an operand the standard forbids, silently. The inventory row is one, and
-/// it earns conforms only when every row carrying its id is live, so neither earns a verdict
-/// while the location arm stands alone.</para>
-/// <para>why A TABLE. The three key clauses state overlapping rule sets keyed by organization (§2023:12.4.5.12.3 and
+/// <para>Why it exists. These are syntax rules of the entry: the entry violates them whether or not a statement
+/// references the file (an entry whose RECORD KEY sits under an OCCURS clause is wrong even if the procedure
+/// division only OPENs and CLOSEs the file), and §2023:4.2.2's mechanism has to be able to indicate it. The screen
+/// therefore lives with the entry, and the verbs keep only the rules that are genuinely stated about a statement.</para>
+/// <para>The organization column is a set (<see cref="FileKinds"/>), not a scalar, because the format that carries a
+/// clause and the files a rule is in force over are the same for a rule stated inside a format and opposite for
+/// §2023:12.4.5.2 SR8 and SR9, whose whole subject is a clause written where its format does not apply. Those two
+/// rules need rows of their own: `SELECT F ASSIGN … RECORD KEY IS K.` (no ORGANIZATION clause, so record sequential
+/// by §2023:12.4.5.10.3 GR6) is refused by one of them.</para>
+/// <para>Two arms of one sentence are two rows with one rule id. §2023:12.4.5.12.3 SR2 and §2023:12.4.5.6.3 SR2 each
+/// join a category and a location with "within", so the location arm and the category arm are screened separately
+/// (the category arm refuses a `PIC 9(5)` prime key). The traceability inventory has one row for the rule, which
+/// counts as conforming only when every row carrying its id is live.</para>
+/// <para>Why a table. The three key clauses state overlapping rule sets keyed by organization (§2023:12.4.5.12.3 and
 /// §2023:12.4.5.6.3 state the identical OCCURS ban word for word, §2023:12.4.5.13.3 states it a third time for the relative
 /// key) and the shape where one member of such a set is written down is exactly the shape in which the missing
 /// members hide. One row per rule, one loop, one report site:
 /// adding the next key rule is a row, and <c>FileControlKeyRuleDriftTests</c> re-derives every row's rule text
-/// from <c>specs/ISO_COBOL_2023.md</c> so a row can neither carry an inherited clause number nor go stale.</para>
-/// <para>editions are a column, NOT A SWITCH. The RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses
+/// from the 2023 standard's text, so a row can neither carry an inherited clause number nor go stale.</para>
+/// <para>Editions are a column, not a switch. The RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses
 /// and their syntax rules all predate COBOL-85, and every edition prints most of them in the words <see cref="Rules"/> quotes,
 /// so a 2023 row is in force at every edition by default. Where an edition prints a rule differently, the rule is a row of
 /// its own whose <see cref="FileControlKeyRule.Window"/> is that edition alone and which restates the 2023 row it stands for
@@ -48,30 +43,27 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// for every edition: the rows the edition's window holds, less the 2023 rows a held row restates. The SORT-MERGE entry is
 /// one such case: below COBOL-2002 it is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2), one rule that answers every clause the
 /// 2002+ sort-merge rows would, so it is a 1985 row and those rows are windowed from 2002 (<see cref="FileModel.BeyondAssign"/>).</para>
-/// <para>⚖ the sibling sites. Entry rules that are decidable from the clauses alone (§2023:12.4.5.9.3 SR2, §2023:12.4.5.2 SR12) stay inline
+/// <para>The sibling sites. Entry rules that are decidable from the clauses alone (§2023:12.4.5.9.3 SR2, §2023:12.4.5.2 SR12) stay inline
 /// in <c>FileControlBinder.BindFileControl</c>, because they need nothing resolved and can report as the entry is read;
 /// §2023:12.4.5.5.2 SR2 (no DYNAMIC or RANDOM on a sequential file) needs the kind of file the file description entry decides and is
 /// <see cref="FileControlKeyScreen"/>'s own. This table holds the rules that need a resolved data item: a key clause names a data-name whose OCCURS
 /// ancestry, PICTURE and owning record description are unknown until the data forest is indexed. That is the
-/// whole criterion for which of the two a new entry rule joins, `FILES_DESIGN.md` D19.</para>
-/// <para>which format an ENTRY specifies is one TABLE too, and its home is <see cref="FileEntryFormats"/>:
+/// whole criterion for which of the two a new entry rule joins.</para>
+/// <para>Which format an entry specifies is one table too, and its home is <see cref="FileEntryFormats"/>:
 /// the §2023:12.4.5.2 SR8, SR9, SR11 and SR13 rows below ask it which format a written clause belongs to, and
 /// <see cref="FileControlKeyScreen"/> runs these rows and its required clauses over every entry.</para>
-/// <para>not here, deliberately: the DESCRIPTIVE rules of the same clauses, §2023:12.4.5.12.3 SR5 and §2023:12.4.5.6.3 SR6,
+/// <para>Not here, deliberately: the descriptive rules of the same clauses, §2023:12.4.5.12.3 SR5 and §2023:12.4.5.6.3 SR6,
 /// "Record-key-name-1 has the class and category of data-name-2", which state a property of the key, not an
 /// obligation on the source: the resolved key takes its class and category from data-name-2
 /// (<see cref="RecordKey.CategorySource"/>, which every consumer of a key's class reads), and SR2's "All
 /// occurrences of data-name-2 shall be of the same category", rows below, is what makes that one answer.
 /// Every
-/// other syntax rule of the three key clauses is a row, which is the point of the table, §2023:12.4.5.6.3 SR5 and SR7
-/// and §2023:12.4.5.12.3 SR4 became rows exactly that way, and SR3 and SR4 of the ALTERNATE
-/// RECORD KEY after them.</para>
-/// <para>ALSO NOT here, and the one place §2023:12.4.5.2 SR8 is written down twice: the COLLATING SEQUENCE clause is a
+/// other syntax rule of the three key clauses is a row, which is the point of the table.</para>
+/// <para>Also not here, and the one place §2023:12.4.5.2 SR8 is written down twice: the COLLATING SEQUENCE clause is a
 /// Format-1 clause too, and a file-level one on a non-indexed file is refused by
-/// <c>FileCollatingResolver.ResolveFileCollating</c> (COBOL1582), because that test is ALSO the guard that stops the
+/// <c>FileCollatingResolver.ResolveFileCollating</c> (COBOL1582), because that test is also the guard that stops the
 /// rest of that method, and splitting a guard from its report would leave the resolution running on an entry it
-/// has already refused. Its citation was §2023:12.4.5.7.1, the clause's descriptive General paragraph; it is SR8 and
-/// now says so. The traceability row `SR-12.4.5.2-8` names both sites.</para>
+/// has already refused. The traceability row `SR-12.4.5.2-8` names both sites.</para>
 /// </summary>
 internal static class FileControlKeyRules
 {
@@ -84,9 +76,9 @@ internal static class FileControlKeyRules
     internal static readonly ImmutableArray<FileControlKeyRule> Rules =
     [
         // ── Format 1 (indexed): the prime RECORD KEY ────────────────────────────────────────────────────────
-        // its REQUIREDNESS is not a row here: §2023:12.4.5.1 prints `RECORD KEY IS …` with no bracket, which is a rule
+        // Its requiredness is not a row here: §2023:12.4.5.1 prints `RECORD KEY IS …` with no bracket, which is a rule
         // of the general format and not of a key clause that was written, so it is RequiredClauses' row beside
-        // ASSIGN's and reports under COBOL5701. Every row below judges a key that IS written.
+        // ASSIGN's and reports under COBOL5701. Every row below judges a key that is written.
         new("SR-12.4.5.12.3-2", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR2",
             "within a record description entry associated with the file-name specified in this file control entry",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
@@ -96,10 +88,9 @@ internal static class FileControlKeyRules
         op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions",
         op.OperandFace, f.CobolName)),
 
-        // SR2's OTHER obligation. The sentence joins a category and a LOCATION with "within", and a rule read as
-        // one predicate gets one screen: the location half above alone would let a `PIC 9(5)` prime key build
-        // an index on an operand the standard forbids, silently. Two rows, one rule-id: the
-        // inventory row is conforms only when both are live.
+        // SR2's other obligation. The sentence joins a category and a location with "within": the location half
+        // above alone would let a `PIC 9(5)` prime key build an index on an operand the standard forbids.
+        // Two rows, one rule id.
         new("SR-12.4.5.12.3-2", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR2",
             "shall reference a data item of category alphanumeric or category national",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
@@ -108,7 +99,7 @@ internal static class FileControlKeyRules
             (_, op) => DiagnosticArms.FileKeyClauseRule.ReferenceDataItemCategoryAlphanumericCategory.With(op.ClauseFace, op.Written,
         ItemCategory.Face(op.Item!, op.Edition), op.OperandFace)),
 
-        // SR2's third obligation, its last sentence: kb/Work PB1099 Q1. Stated only of the SOURCE phrase's operands,
+        // SR2's third obligation, its last sentence. Stated only of the SOURCE phrase's operands,
         // and the reason SR5's "Record-key-name-1 has the class and category of data-name-2" names one category.
         new("SR-12.4.5.12.3-2", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR2",
             "All occurrences of data-name-2 shall be of the same category",
@@ -118,7 +109,7 @@ internal static class FileControlKeyRules
             (_, op) => DiagnosticArms.FileKeyClauseRule.FirstDataName2AllOccurrences.With(op.ClauseFace, op.Written,
         ItemCategory.Face(op.Item!, op.Edition), op.FirstSourceFace)),
 
-        // The OCCURS bans of the three KEY clauses are COBOL-2023'S WORDS, so the three rows are in force at
+        // The OCCURS bans of the three key clauses are COBOL-2023's words, so the three rows are in force at
         // 2023 alone. §2002:12.3.4.12.2 SR1, §2002:12.3.4.5.2 SR1 and §2002:12.3.4.13.2 SR1 each say only "may be qualified" (a
         // data-name-n at COBOL-2002 includes subscription if needed, §2002:5.1.3), so at 2002 the key names the occurrence its
         // integer-literal subscripts select and an unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript, which
@@ -146,8 +137,8 @@ internal static class FileControlKeyRules
             (_, op) => DiagnosticArms.FileKeyClauseRule.DynamicLengthElementaryItemVariableLength.With(op.ClauseFace, op.Written,
         op.OperandFace)),
 
-        // The MINIMUM-RECORD-SIZE rule. A RECORD KEY that a
-        // dynamic-length item precedes would compile clean, be sliced at its FIXED-run offset, and a READ … KEY
+        // The minimum-record-size rule. A RECORD KEY that a
+        // dynamic-length item precedes would otherwise be sliced at its fixed-run offset, and a READ … KEY
         // would return a different record. The reach is FileKeyMatching.KeyWindowOf's (the one answer SORT/MERGE's
         // §2023:14.9.40.3 SR6g reads too) so a key after a variable-length member is measured at its furthest byte.
         new("SR-12.4.5.12.3-4", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR4",
@@ -215,7 +206,7 @@ internal static class FileControlKeyRules
             (_, op) => DiagnosticArms.FileKeyClauseRule.DynamicLengthElementaryItemVariableLengthData.With(op.ClauseFace, op.Written,
         op.OperandFace)),
 
-        // SR4. The rule is stated about the ALTERNATE key and counts the prime key and every OTHER
+        // SR4. The rule is stated about the ALTERNATE key and counts the prime key and every other
         // alternate clause as the keys it may not coincide with, so two clauses naming the same item each violate it
         // (each coincides with the other) and a prime key is never itself a subject. Its closing sentence ("This
         // restriction does not apply in the case where either key is specified using the SOURCE phrase") is
@@ -223,7 +214,7 @@ internal static class FileControlKeyRules
         // coincide with.
         // "Leftmost byte position" is the position in the key's own record (FileKeyMatching.KeyWindowOf, the one
         // reader every key rule uses), so a key a variable-length member precedes is compared by its fixed-run
-        // position AND that fact.
+        // position and that fact.
         new("SR-12.4.5.6.3-4", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR4",
             "Data-name-1 shall not reference an item whose leftmost byte position corresponds to the leftmost byte position of the prime record key, or of another alternate record key",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
@@ -241,9 +232,9 @@ internal static class FileControlKeyRules
             (f, op) => BeyondMinimumMessage(f, op, "x", "ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.5.2 SR5", "§2023:12.4.5.6.3 SR5", y2014: "§2014:12.4.4.5.2 SR5") + "")),
 
         // SR7: the SUPPRESS WHEN literal-1. One numbered rule, three obligations, three rows with
-        // one rule-id: the operand's KIND, its category against data-name-1's, and an ALL literal's length. Nothing
-        // screened any of them, so SUPPRESS WHEN 5 / B"1" / ALL "AB" and a national literal on an alphanumeric key
-        // compiled clean. The operand is read once (FileResolver.ReadSuppressWhen, the literal-position chokepoint),
+        // one rule id: the operand's kind, its category against data-name-1's, and an ALL literal's length. They
+        // refuse SUPPRESS WHEN 5 / B"1" / ALL "AB" and a national literal on an alphanumeric key.
+        // The operand is read once (FileResolver.ReadSuppressWhen, the literal-position chokepoint),
         // so a constant-name, a symbolic-character and a concatenation expression arrive here as the literal they
         // stand for. A keyword figurative has no category of its own (§2023:8.3.3.6.4 GR1, it takes the context's), so
         // the category row asks only a literal.
@@ -285,10 +276,10 @@ internal static class FileControlKeyRules
         f.OrganizationFace(op.Edition))),
 
         // ── Format 2 (relative): the relative KEY clause ────────────────────────────────────────────────────
-        // the requirement is §2023:12.4.5.2 SR10, not §2023:12.4.5.13. The old site cited "§2023:12.4.5.13 — required for
-        // random/dynamic access"; §2023:12.4.5.13 has no syntax rules at all (they are in §2023:12.4.5.13.3, and none of
-        // the three requires the clause), and the RELATIVE KEY clause is bracketed in the §2023:12.4.5.1 Format 2
-        // diagram, so the format does not require it either. SR10 is the one sentence that does.
+        // The requirement is §2023:12.4.5.2 SR10, not §2023:12.4.5.13: §2023:12.4.5.13 has no syntax rules at all
+        // (they are in §2023:12.4.5.13.3, and none of the three requires the clause), and the RELATIVE KEY clause is
+        // bracketed in the §2023:12.4.5.1 Format 2 diagram, so the format does not require it either. SR10 is the one
+        // sentence that does.
         new("SR-12.4.5.2-10", "12.4.5.2", "ISO §2023:12.4.5.2 SR10",
             "The RELATIVE clause shall be specified if the DYNAMIC or RANDOM phrase of the ACCESS clause is specified",
             FileKinds.Relative, FileKeyRole.RelativeKey,
@@ -321,8 +312,7 @@ internal static class FileControlKeyRules
 
         // §2023:12.4.5.2 SR9 sentence 1, the twin of SR8 one format over: the RELATIVE KEY clause appears only in
         // §2023:12.4.5.1's Format 2, so writing it on a file that is not relative specifies Format 2 for a file the
-        // rule does not admit. `ORGANIZATION IS SEQUENTIAL … RELATIVE KEY IS R` compiled clean and bound a key
-        // no path ever read.
+        // rule does not admit: `ORGANIZATION IS SEQUENTIAL … RELATIVE KEY IS R` is refused here.
         new("SR-12.4.5.2-9", "12.4.5.2", "ISO §2023:12.4.5.2 SR9",
             "Format 2 shall be specified only for a relative file",
             FileKinds.AnyOrganization & ~FileKinds.Relative, FileKeyRole.RelativeKey,
@@ -331,15 +321,15 @@ internal static class FileControlKeyRules
             (f, op) => DiagnosticArms.FileKeyClauseRule.FileClauseAppearsOnlyRelativeFile.With(f.DisplayName, op.ClauseFace,
         f.OrganizationFace(op.Edition))),
 
-        // ── The ENTRY: §2023:12.4.5.2 SR8 / SR9's second sentence ───────────────────────────────────────────────
-        // every SORT-MERGE row is in force from COBOL-2002: the 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.2,
+        // ── The entry: §2023:12.4.5.2 SR8 / SR9's second sentence ───────────────────────────────────────────────
+        // Every SORT-MERGE row is in force from COBOL-2002: the 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.2,
         // §1985:XI.2.3.3 SR2), not Format 4, and its one rule is a row of Rules1985 that answers every clause these would.
         // One sentence, printed twice. "The associated file description entry shall not be a sort-merge file
         // description entry" closes both SR8 and SR9 verbatim, so both rows quote it and both report under the
-        // same code: the violation is not a key clause's, it is the ENTRY's, and the remedy is to describe the
+        // same code: the violation is not a key clause's, it is the entry's, and the remedy is to describe the
         // file with an FD or to stop writing the format's clauses. It cannot be an operand rule because the
         // format may be specified by the ORGANIZATION clause alone (`SD` + `ORGANIZATION IS INDEXED` with no
-        // key clause at all is a measured silent accept) which is why FileKeyRole.Entry exists.
+        // key clause at all), which is why FileKeyRole.Entry exists.
         new("SR-12.4.5.2-8", "12.4.5.2", "ISO §2023:12.4.5.2 SR8",
             "The associated file description entry shall not be a sort-merge file description entry",
             FileKinds.SortMerge, FileKeyRole.Entry,
@@ -360,12 +350,12 @@ internal static class FileControlKeyRules
             DiagnosticCatalog.FileControlFormatOnSortMerge)
         { Window = From2002 },
 
-        // ── The ENTRY: §2023:12.4.5.2 SR11 and SR13 ─────────────────────────────────────────────
-        // SR11 is SR8/SR9's twin one format over: Format 3 (sequential) is specified by a clause that ONLY Format 3
+        // ── The entry: §2023:12.4.5.2 SR11 and SR13 ─────────────────────────────────────────────
+        // SR11 is SR8/SR9's twin one format over: Format 3 (sequential) is specified by a clause that only Format 3
         // prints, ORGANIZATION IS LINE SEQUENTIAL or RECORD DELIMITER. Its second sentence is the SD arm (the same
         // sentence SR8 and SR9 close with, one code); its first is the organization arm, which only an indexed or
         // relative file can break. A SORT-MERGE file is left to the second sentence, and a REPORT file is one
-        // Format 3 is stated FOR ("a sequential file or a report file"), so it is exempt from the first.
+        // Format 3 is stated for ("a sequential file or a report file"), so it is exempt from the first.
         new("SR-12.4.5.2-11", "12.4.5.2", "ISO §2023:12.4.5.2 SR11",
             "The associated file description entry shall not be a sort-merge file description entry",
             FileKinds.SortMerge, FileKeyRole.Entry,
@@ -400,7 +390,7 @@ internal static class FileControlKeyRules
         { Window = From2002 },
     ];
 
-    /// <summary>What a SUPPRESS WHEN operand IS, in the words §2023:12.4.5.6.3 SR7 uses: the phrase its three rows
+    /// <summary>What a SUPPRESS WHEN operand is, in the words §2023:12.4.5.6.3 SR7 uses: the phrase its three rows
     /// print.</summary>
     private static string SuppressWhenFace(SuppressWhenOperand? s) => s switch
     {
@@ -427,7 +417,7 @@ internal static class FileControlKeyRules
 
     /// <summary>The key (the prime record key, or another alternate record key clause) whose leftmost byte
     /// position is the position of <paramref name="op"/>'s item (§2023:12.4.5.6.3 SR4), rendered for the message, else
-    /// null. Positions are compared as <see cref="FileKeyMatching.KeyWindow"/>'s record offset PLUS whether a
+    /// null. Positions are compared as <see cref="FileKeyMatching.KeyWindow"/>'s record offset plus whether a
     /// variable-length member precedes the key: two keys can only share a fixed-run offset by overlapping or by one
     /// following a zero-width dynamic-length member, and in the second case they are not at one position.
     /// The prime key is asked first so an alternate that coincides with both hears about the one SR4 names first.</summary>
@@ -464,14 +454,14 @@ internal static class FileControlKeyRules
     /// must not reference a group item that contains a variable occurrence data item" (§1985:IX.2.7.3 SR3 for the RECORD KEY,
     /// §1985:IX.2.5.3 SR3 for the ALTERNATE RECORD KEY), a group holding an OCCURS DEPENDING ON table, which the 2023 rules do
     /// not forbid. A different rule, so its own rows, in force below COBOL-2002 only (the group's window) and
-    /// re-derived from <c>specs/ANSI_COBOL_1985.md</c> by <c>FileControlKeyRuleDriftTests</c>. The 1985 SOURCE phrase does not
+    /// re-derived from the 1985 standard's text by <c>FileControlKeyRuleDriftTests</c>. The 1985 SOURCE phrase does not
     /// exist, so every operand is a data-name-1.</summary>
     internal static readonly ImmutableArray<FileControlKeyRule> Rules1985 = In(Cobol85,
     [
         // SR2 of both KEY clauses, the 1985 PRINTING: "Data-name-1 must reference a data item of the category
         // alphanumeric within a record description entry associated with the file-name to which the … clause is subordinate",
         // two obligations (a category and a location), so two rows each, as §2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2. They
-        // REPLACE those rows below COBOL-2002 (Supersedes), so a key outside the file's records, or a sum counter named as a key
+        // replace those rows below COBOL-2002 (Supersedes), so a key outside the file's records, or a sum counter named as a key
         // (§1985:XIII.3.9.3 SR10d makes it a data-name), is refused under the rule its edition's text prints. COBOL-85 has no
         // national category, so the category row asks for alphanumeric alone.
         new("1985-SR-IX.2.7.3-2", "IX.2.7.3", "ANSI §1985:IX.2.7.3 SR2",
@@ -522,7 +512,7 @@ internal static class FileControlKeyRules
             (_, op) => op.Item is { IsGroup: true } g && RecordTree.HasOdoBeneath(g),
             (_, op) => DiagnosticArms.FileKeyClauseRule.GroupItemContainsVariableOccurrenceDataItem.With(op.ClauseFace, op.Written)),
 
-        // The OCCURS ban of the three KEY clauses, the 1985 PRINTING. COBOL-85 has no rule that an operand "shall not
+        // The OCCURS ban of the three key clauses, the 1985 printing. COBOL-85 has no rule that an operand "shall not
         // be subject to any OCCURS clauses"; it has §1985:IV.4.3.8.2.3 SR4, "Each table element reference must be subscripted except
         // when such reference appears" in four contexts that are none of these clauses, and the clauses' formats write no subscript. One
         // rule, so one designation (ClauseOperandRules1985.TableElementSubscripted) and three rows, each restating its 2023 row (which
@@ -545,8 +535,8 @@ internal static class FileControlKeyRules
             (f, op) => DiagnosticArms.FileKeyClauseRule.MustNotDefinedWithinRecordDescription.With(op.ClauseFace, op.Name, f.DisplayName,
         ClauseOperandRules1985.RelativeKeyNotInRecord.Citation)),
 
-        // The KEY RULES COBOL-85 prints with its own numbers: the same obligations as §2023:12.4.5.6.3 SR4 and
-        // SR5 and §2023:12.4.5.12.3 SR4, in the indexed module's wording ("character position"), each REPLACING its 2023 row below
+        // The key rules COBOL-85 prints with its own numbers: the same obligations as §2023:12.4.5.6.3 SR4 and
+        // SR5 and §2023:12.4.5.12.3 SR4, in the indexed module's wording ("character position"), each replacing its 2023 row below
         // COBOL-2002.
         new("1985-SR-IX.2.5.3-4", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR4",
             "must not reference an item whose leftmost character position corresponds to the leftmost character position of the prime record key or of any other alternate record key",
@@ -571,7 +561,7 @@ internal static class FileControlKeyRules
             (f, op) => BeyondMinimumMessage(f, op, "x", "ANSI §1985:IX.2.7.3 SR4", "character positions"))
         { Supersedes = "SR-12.4.5.12.3-4" },
 
-        // The FORMAT-LEVEL RULES (§2023:12.4.5.2 SR8, SR9, SR10) have no numbered COBOL-85 rule: the 1985 file control entry of
+        // The format-level rules (§2023:12.4.5.2 SR8, SR9, SR10) have no numbered COBOL-85 rule: the 1985 file control entry of
         // each organization prints the clauses it takes (§1985:IX.2.3.2 the RECORD KEY and ALTERNATE RECORD KEY clauses of the indexed
         // entry, §1985:VIII.2.3.2 and §1985:VIII.2.4.2 the RELATIVE KEY clause of the relative entry), so a clause written in the entry
         // of an organization that does not print it breaks the general format, and an ACCESS RANDOM or DYNAMIC relative file prints
@@ -623,7 +613,7 @@ internal static class FileControlKeyRules
             DiagnosticCatalog.FileControlFormat3OnKeyedFile)
         { Supersedes = "SR-12.4.5.2-11" },
 
-        // The 1985 SORT-MERGE ENTRY IS SELECT AND ASSIGN ONLY. §1985:XI.2.3.2 prints
+        // The 1985 sort-merge entry is SELECT and ASSIGN only. §1985:XI.2.3.2 prints
         // `SELECT file-name-1 ASSIGN TO {implementor-name-1 | literal-1} …` and §1985:XI.2.3.3 SR2 says "Since file-name-1
         // represents a sort or merge file, only the ASSIGN clause is permitted to follow file-name-1 in the FILE-CONTROL
         // paragraph.": Format 4's OPTIONAL and [ORGANIZATION IS] SEQUENTIAL are COBOL-2002's. One rule answers every clause an
@@ -644,7 +634,7 @@ internal static class FileControlKeyRules
     private static FileControlKeyRule Of1985(Rule1985 rule, string supersedes, Func<FileModel, FileKeyOperand, DiagnosticMessage> message) =>
         Restating(supersedes, $"1985-SR-{rule.Clause}-{rule.Ordinal}", rule.Clause, rule.Citation, rule.RuleText, message);
 
-    /// <summary>A row that restates A 2023 row in another edition's WORDS takes its subject from that row: the file
+    /// <summary>A row that restates a 2023 row in another edition's words takes its subject from that row: the file
     /// kinds it is screened on, the clause it is stated about, its precondition and its violated predicate are the
     /// <paramref name="supersedes"/> row's, which is what "the same obligation under the other edition's numbering and wording"
     /// means, so the two cannot drift; only the id, the citation, the quoted rule and the message are the edition's own.</summary>
@@ -657,7 +647,7 @@ internal static class FileControlKeyRules
         { Supersedes = supersedes };
     }
 
-    /// <summary>The OCCURS BANS AT COBOL-2014. The 2014 text prints "Data-name-1 and data-name-2 shall not be subscripted"
+    /// <summary>The OCCURS bans at COBOL-2014. The 2014 text prints "Data-name-1 and data-name-2 shall not be subscripted"
     /// for the RECORD KEY and ALTERNATE RECORD KEY clauses (§2014:12.4.4.11.2 SR1, §2014:12.4.4.5.2 SR1) and "Data-name-1 shall not be
     /// subscripted" for RELATIVE KEY (§2014:12.4.4.12.2 SR1), which the capture refuses where it is written; the 2023 words "shall not be subject to any OCCURS clauses" are not in it. A key that
     /// names a table element is then an unsubscripted table element reference, which §2014:8.4.1.2.2 SR5 refuses, so each 2023 OCCURS
@@ -678,7 +668,7 @@ internal static class FileControlKeyRules
     /// entry subordinate to it that specifies the variable-table format of the OCCURS clause is a variable-length data item"
     /// (§2002:13.16.36.3 GR8), where §2014:8.5.1.8 narrows it to a dynamic-capacity table or a dynamic-length elementary item.
     /// So at COBOL-2002 alone a group holding an OCCURS DEPENDING ON table is refused, and <see cref="Rules"/>' IsDynamicLength
-    /// test (which a 2002 program cannot meet) is no screen of it. Re-derived from <c>specs/ISO_COBOL_2002.md</c> by
+    /// test (which a 2002 program cannot meet) is no screen of it. Re-derived from the 2002 standard's text by
     /// <c>FileControlKeyRuleDriftTests</c>.</summary>
     internal static readonly ImmutableArray<FileControlKeyRule> Rules2002 = In(Cobol2002,
     [

@@ -12,18 +12,13 @@ namespace WiseOwl.Cobol.Editions;
 /// "optionally followed by the COBOL character space … The compiler directive indicator shall be treated as
 /// though it were followed by a space if no space is specified after the indicator"; SR3/SR4, a directive "may be
 /// followed only by space characters and an optional inline comment". That is one fact about every directive
-/// line, and it is written once, not as <c>TextManipulationRun.SplitDirective</c> plus
-/// a hand-rolled <c>trimmed[2..].TrimStart()</c> in each of the PROPAGATE, LEAP-SECOND, REF-MOD-ZERO-LENGTH,
-/// COBOL-WORDS, TURN and flag stages, and an end-anchored regex in the reference-format normalizer.
-/// A copy that knows nothing about the inline comment would reject <c>&gt;&gt;PROPAGATE ON *> on</c> and not recognize
-/// <c>&gt;&gt;SOURCE FORMAT FIXED *> switch</c> at all: the following segment would be read in the wrong reference
-/// format and the error would surface on a line the user had not written wrong.</para>
+/// line, and it is written once here. A stage that split the line itself and ignored the inline comment would reject
+/// <c>&gt;&gt;PROPAGATE ON *> on</c>, or miss <c>&gt;&gt;SOURCE FORMAT FIXED *> switch</c> and read the following
+/// segment in the wrong reference format.</para>
 ///
 /// <para>A trailing period is not tolerated. SR3/SR4 admit space characters and an inline comment after the
-/// directive and nothing else; the reference-format regex does not allow <c>&gt;&gt;SOURCE FORMAT FREE.</c>, which
-/// every operand-checking stage rejects on its own directive. One rule, one place:
-/// the period reaches <see cref="CompilerDirectiveCatalog.CheckOperand"/> as part of the operand and is
-/// diagnosed there.</para>
+/// directive and nothing else, so the period of <c>&gt;&gt;SOURCE FORMAT FREE.</c> stays in the operand, reaches
+/// <see cref="CompilerDirectiveCatalog.CheckOperand"/> and is diagnosed there.</para>
 /// </summary>
 /// <param name="Word">The compiler-directive word as written with its basic letters upper-cased (§2023:7.3.3 SR6 / §2023:8.12;
 /// <see cref="CobolKeywords.Spelling"/>): a directive word is a keyword, matched on the basic letters alone, so a word
@@ -94,7 +89,7 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
     /// that may be used anywhere the separator space is used": so <c>&gt;&gt;COBOL-WORDS EQUATE "DISPLAY", WITH
     /// "SHOW"</c> and <c>&gt;&gt;TURN EC-SIZE; CHECKING ON</c> write the operands their space-only spellings write. That is
     /// one fact about every directive operand, so it is read once, here, beside the indicator and the inline comment, and
-    /// not by each operand tokenizer (every one of which split on the space alone and rejected the legal spelling).
+    /// not by each operand tokenizer, so a tokenizer that splits on the space alone accepts the legal spelling.
     /// <para>Only a comma or semicolon that is followed by a space is a separator (a comma inside a numeric literal
     /// <c>1,5</c> or glued to a word is not), the characters of a character-string are untouched (§2023:8.3.3.2.3 SR3: a doubled
     /// quotation symbol stays inside), and a comma or semicolon that ends the operand stays where it is, §2023:7.3.3 SR3

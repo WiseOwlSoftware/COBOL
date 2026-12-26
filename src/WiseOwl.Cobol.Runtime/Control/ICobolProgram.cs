@@ -5,8 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The uniform program ABI every compiled program class implements (the typed analog of the
-/// rejected byte <c>Entry(ManagedPointer[])</c>). <see cref="Call"/> activates the program as a CALLed program
+/// The uniform program ABI every compiled program class implements. <see cref="Call"/> activates the program as a CALLed program
 /// (positional formal mapping, §2023:14.2.3 GR2); <see cref="Activate"/> runs it as the run-unit main program;
 /// <see cref="CloseFiles"/> closes this program's file connectors (CANCEL §2023:14.9.5.4 GR9 implicit CLOSE).
 /// </summary>
@@ -24,7 +23,7 @@ public interface ICobolProgram : INonfatalSelector
     void Activate();
 
     /// <summary>Register this element's external descriptions and run the §2023:14.8.4 conformance check
-    /// (ISO §2023:14.9.4.4 GR3e). It is an ACTIVATION-ATTEMPT step, not part of the activated element's execution:
+    /// (ISO §2023:14.9.4.4 GR3e). It is an activation-attempt step, not part of the activated element's execution:
     /// GR3e precedes GR3g's "control is transferred to the called program", and a violation makes "the program
     /// call ... not successful", so the activation boundary calls it BEFORE <see cref="Call"/>, which is what
     /// lets the boundary mark everything escaping <see cref="Call"/> as post-transfer (GR3i). A unit with no
@@ -62,9 +61,9 @@ public interface ICobolProgram : INonfatalSelector
     /// place a dispatch AT (RAISE, an I-O status, an ON OVERFLOW-less STRING) never needs it; a condition detected
     /// inside the runtime (an untranslatable code unit deep in an expression, a dynamic table growing under a
     /// receiving subscript, an inverted THRU range, a dynamic-length resize) has no statement-level node to hang
-    /// a dispatch on, and before this channel existed it set the last exception status and returned, so its
-    /// declarative never ran (kb/Work PB367b).</para>
-    /// <para>The DEFAULT is "no qualifying declarative": an element with no Format-3 selection machinery answers
+    /// a dispatch on, and without this channel it would set the last exception status and return, so its
+    /// declarative would never run.</para>
+    /// <para>The default is "no qualifying declarative": an element with no Format-3 selection machinery answers
     /// it without emitting anything, which is what keeps the zero-scaffolding invariant true for every program
     /// that declares no USE AFTER EXCEPTION CONDITION declarative and every non-COBOL implementation of this
     /// interface.</para></summary>

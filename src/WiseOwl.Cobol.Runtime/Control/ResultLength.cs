@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// whose result temporary has data-name-1 outside the group makes one of these for the activation and passes it with the activation; every activated element whose
 /// RETURNING item ends in a table of a varying number of occurrences answers the one it is handed, wherever its own data-name-1 is. An answer therefore belongs to its activation: a nested, a
 /// recursive or an abandoned activation has another one or none. One that was not answered states that the element's RETURNING item has one length, the maximum.</para>
-/// <para>the answer is the part not in use, counted from the end. The table is the group's trailing storage (§2023:13.18.38.3 SR22), and what precedes it can be
+/// <para>The answer is the part not in use, counted from the end. The table is the group's trailing storage (§2023:13.18.38.3 SR22), and what precedes it can be
 /// divided differently on the two sides, or have no fixed length (§2023:8.5.1.12), so the unused part is what both can measure from their own table alone. A dynamic-capacity
 /// table has no maximum; its capacity is the count of the occurs-depending table it corresponds to (§2023:8.5.1.12.3).</para>
 /// </summary>

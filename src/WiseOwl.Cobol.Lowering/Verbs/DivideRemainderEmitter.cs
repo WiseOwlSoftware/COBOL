@@ -30,16 +30,16 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     private EmitExpr Flag(bool value) => B.Constant(Bool, value);
 
     /// <summary><c>DIVIDE … GIVING q REMAINDER r</c> (ISO §2023:14.9.12.4 GR6 and GR7): the remainder is defined from the
-    /// INTERMEDIATE quotient truncated into identifier-3's shape (<see cref="SubsidiaryShapeOf"/>) - even when the stored
+    /// intermediate quotient truncated into identifier-3's shape (<see cref="SubsidiaryShapeOf"/>) - even when the stored
     /// quotient is ROUNDED - as <c>remainder = dividend − (subsidiary quotient × divisor)</c>; the subtraction aligns
     /// scales exactly. The quotient stores with its own rounding (recomputed at the receiver's mode when not truncation),
     /// formed by the very <see cref="ArithmeticEmitter.FinalQuotient"/> the statement without REMAINDER stores.
-    /// <para>One kernel per lane, and the SDIDI lane's is the SDIDI'S. GR1 makes the quotient "the
+    /// <para>Each lane has its own kernel, and the SDIDI lane's is the SDIDI's. GR1 makes the quotient "the
     /// result of the arithmetic expression (dividend / divisor)" under standard-decimal arithmetic and GR7 makes the
     /// remainder "(dividend - (subsidiary-quotient * divisor))", both SDIDI expressions, and GR6 c) derives the
     /// subsidiary quotient from that quotient by truncation. The SDIDI lane forms the quotient, the subsidiary quotient and the remainder on
     /// <c>CobolDec</c>, from the operands as they are (<see cref="NumericRenderer.DecOperandNode"/> lifts each); the native
-    /// lane keeps the exact Int128 kernel for two scaled operands and a FIXED-POINT identifier-3, whose intermediate range
+    /// lane keeps the exact Int128 kernel for two scaled operands and a fixed-point identifier-3, whose intermediate range
     /// is checked (§2023:14.7.5 case 5), and divides a binary64 or SDIDI operand as it is (<see cref="CarriedSubsidiaryQuotient"/>).
     /// A floating-point identifier-3 (a float item, a floating-point numeric-edited item) has no fixed
     /// scale for that kernel to truncate at, so in every mode it takes <see cref="CarriedSubsidiaryQuotient"/>.</para></summary>
@@ -48,7 +48,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             var shape = SubsidiaryShapeOf(d.Quotient.Place);
-            // The senders render FOR the quotient receiver (its scale governs the intermediate, GR6c/GR7) - by the one
+            // The senders render for the quotient receiver (its scale governs the intermediate, GR6c/GR7) - by the one
             // context rule, ArithmeticEmitter.RcvFor, so a floating-point numeric-edited identifier-3 is flagged as such and
             // a nested quotient in an operand is not cut at its mask's working-scale hint.
             var rcv = arith.RcvFor(d.Quotient, ise) with { Rounding = CobolRounding.Truncation, Rounded = false };
@@ -98,7 +98,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         BinaryFloat,
     }
 
-    /// <summary>IDENTIFIER-3'S shape under TRUNCATION - the one description of what "the same number of digits and the same
+    /// <summary>Identifier-3's shape under truncation, the one description of what "the same number of digits and the same
     /// decimal point location as the data item referenced by identifier-3" (ISO §2023:14.9.12.4 GR6c) means for each form of
     /// identifier-3. <see cref="SubsidiaryForm.FixedPoint"/> carries <see cref="Scale"/> (the receiver-scale rule,
     /// <see cref="NumericStoreEmitter.ScaleOf"/>): the quotient truncated at identifier-3's decimal point location. It carries no digit cap.
@@ -119,12 +119,12 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         { } pic => new(SubsidiaryForm.FixedPoint, pic, NumericStoreEmitter.ScaleOf(p)),
     };
 
-    /// <summary>The 1985 subsidiary quotient has IDENTIFIER-3'S presence or absence of a SIGN. §1985:VI.6.11.4 GR6
+    /// <summary>The 1985 subsidiary quotient has identifier-3's presence or absence of a sign. §1985:VI.6.11.4 GR6
     /// forms the remainder from "an intermediate field ... which contains the same number of digits, the same decimal point
     /// location, and the same presence or absence of a sign as the quotient (identifier-3)", so for an UNSIGNED identifier-3
     /// the quotient the remainder is formed from is the one that item holds: the absolute value
     /// (§1985:VI.6.19.4, an unsigned receiver takes the magnitude). <c>DIVIDE -11 BY 3 GIVING PIC 9 REMAINDER</c> gives
-    /// -11 - 3 x 3 = -20. §2002:14.8.11.3 GR6c (and §2023:14.9.12.4 GR6c) made the subsidiary quotient always SIGNED, "the same value
+    /// -11 - 3 x 3 = -20. §2002:14.8.11.3 GR6c (and §2023:14.9.12.4 GR6c) make the subsidiary quotient always signed, "the same value
     /// for the remainder regardless of the presence or absence of a sign in the receiving operand" (§2002:F.1), so the
     /// subsidiary is left as formed from 2002 on and for a signed identifier-3 at 1985. The one edition test lives here, applied
     /// to the subsidiary of every lane (native, carried, fixed-point and exact), which is scaled Int128, SDIDI or exact.</summary>
@@ -140,7 +140,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         return subsidiary with { Node = abs };
     }
 
-    /// <summary>The native lane of <see cref="EmitDivideRemainder"/> for a FIXED-POINT identifier-3: two scaled senders
+    /// <summary>The native lane of <see cref="EmitDivideRemainder"/> for a fixed-point identifier-3: two scaled senders
     /// (an unsigned-wide read funnels through Widen) divide in the exact Int128 kernel, and the subsidiary quotient is a
     /// direct kernel call at exactly the receiver scale, not the renderer's working-scale promotion, which yields the
     /// quotient at the dividend's higher scale and poisons the remainder multiply. A sender on the binary64 or SDIDI
@@ -164,7 +164,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         var dividendHeld = arith.Snapshot(NumericRenderer.DeU(dividendX), out var dividend);
         var divisorHeld = arith.Snapshot(NumericRenderer.DeU(divisorX), out var divisor);
         // The subsidiary quotient is the quotient truncated at the GIVING receiver's scale (ISO §2023:14.9.12.4 GR6c);
-        // SubsidiaryShape says why it carries no digit cap). It is also the stored quotient under TRUNCATION.
+        // (SubsidiaryShape says why it carries no digit cap). It is also the stored quotient under TRUNCATION.
         var qt = NewLocal(ctx.Names.Next(NameStems.Quotient), Wide);
         EmitExpr Quotient(CobolRounding mode) => K.Divide(dividend.Node, dividend.Scale, divisor.Node, divisor.Scale, qs, mode);
         var truncated = B.LocalDecl(qt, Quotient(CobolRounding.Truncation));
@@ -176,22 +176,22 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         return [.. steps, dividendHeld, divisorHeld, truncated];
     }
 
-    /// <summary>The quotient of <see cref="EmitDivideRemainder"/> for the STANDARD-DECIMAL lane, for a
-    /// floating-point identifier-3 in every mode, and for a NATIVE sender that is a binary64 (a
+    /// <summary>The quotient of <see cref="EmitDivideRemainder"/> for the standard-decimal lane, for a
+    /// floating-point identifier-3 in every mode, and for a native-lane sender that is a binary64 (a
     /// FLOAT-LONG item, a float function's returned value) or an SDIDI value (a NUMVAL value): the
     /// quotient is the same division the statement without REMAINDER performs, <see cref="ArithmeticEmitter.FinalQuotient"/> as the final
-    /// transfer into identifier-3 (§2023:14.9.12.4 GR1): under standard-decimal "the result of the arithmetic expression
+    /// transfer into identifier-3 (§2023:14.9.12.4 GR1: under standard-decimal, "the result of the arithmetic expression
     /// (dividend / divisor)"), and the subsidiary quotient is that quotient truncated into identifier-3's shape
     /// (§2023:14.9.12.4 GR6c): "a subsidiary quotient is developed that is signed and derived from the quotient by
     /// truncation of digits at the least significant end and that has the same number of digits and the same decimal
-    /// point location as the data item referenced by identifier-3"; <see cref="SubsidiaryShapeOf"/>). A quotient on the
+    /// point location as the data item referenced by identifier-3" (<see cref="SubsidiaryShapeOf"/>). A quotient on the
     /// SDIDI or binary64 carrier is formed once and the store rounds it by the receiver's mode; one the division already
     /// landed at identifier-3's scale is formed again at the receiver's mode when that is not TRUNCATION.
     /// <para>The stored quotient is never derived from the subsidiary one (§2023:14.9.12.4 GR6b) forms and stores the quotient;
     /// 6) c) only feeds the remainder). A floating-point identifier-3 stores the quotient with all its digits and
     /// exponent, and its subsidiary quotient is the shape arm's (<see cref="FloatEditedSubsidiary"/>,
     /// <see cref="BinaryFloatSubsidiary"/>).</para>
-    /// <para>no sender is quantized before the division. The native lane does not land such a sender
+    /// <para>No sender is quantized before the division. The native lane does not land such a sender
     /// truncated at the receiver's float working scale first, because the ROUNDED decision would then see a value already cut:
     /// <c>DIVIDE FL BY 1 GIVING Q ROUNDED MODE AWAY-FROM-ZERO REMAINDER R</c> with FL = 0.12340000000001 must store 0.1235,
     /// as the same statement without REMAINDER does (§2023:14.7.4.3 GR3), not 0.1234, and <c>DIVIDE 0.09 BY FB GIVING Q
@@ -229,7 +229,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // the remainder still stored, DOC-A.1-70) has the remainder 6, not 99999999994. The subsidiary quotient is the exact
         // quotient truncated at the scale (every integer digit), an exact value, so `subsidiary × divisor` (a 45-digit product of a
         // 15-digit quotient and a 30-digit divisor, or 42 digits and 1000) and the dividend's subtraction keep every digit, as GnuCOBOL's
-        // cob_div_quotient / cob_div_remainder do (CLAUDE.md rule 1 for §2023:8.8.1.3's latitude).
+        // cob_div_quotient / cob_div_remainder do (the implementor's latitude of §2023:8.8.1.3).
         NumX subsidiary;
         if (shape.Form == SubsidiaryForm.FixedPoint && TakesExactSubsidiary(dividend, divisor))
             run.Add(arith.Snapshot(num.ExactSubsidiaryQuotient(dividend, divisor, shape.Scale), out subsidiary));
@@ -260,7 +260,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     private bool TakesExactSubsidiary(NumX dividend, NumX divisor) =>
         !num.StandardDecimal && dividend.Carrier is not Binary64Carrier && divisor.Carrier is not Binary64Carrier && (dividend.Carrier is WideCarrier or ExactCarrier || divisor.Carrier is WideCarrier or ExactCarrier);
 
-    /// <summary>The subsidiary quotient for a FIXED-POINT identifier-3: the quotient truncated at its scale (no digit cap,
+    /// <summary>The subsidiary quotient for a fixed-point identifier-3: the quotient truncated at its scale (no digit cap,
     /// <see cref="SubsidiaryShape"/>).</summary>
     private ImmutableArray<EmitStmt> FixedPointSubsidiary(NumX truncated, bool ise, SubsidiaryShape shape, out NumX subsidiary)
     {
@@ -298,7 +298,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         return [declaration];
     }
 
-    /// <summary>The subsidiary quotient for a BINARY floating-point identifier-3 (ISO §2023:14.9.12.4 GR6c): the quotient as the
+    /// <summary>The subsidiary quotient for a binary floating-point identifier-3 (ISO §2023:14.9.12.4 GR6c): the quotient as the
     /// item holds it under truncation, which is the one transfer of an arithmetic value into a floating-point resultant,
     /// <c>FloatResultant</c> under implied TRUNCATION (§2023:14.7.4.3 GR10): "rounded to the nearest value nearer to zero that can
     /// be represented in the resultant identifier") - the very landing the item's own store performs when the statement

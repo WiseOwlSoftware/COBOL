@@ -57,31 +57,31 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 /// §2023:14.6.6 GR9, "Upon return of control from another COBOL runtime element, the locale in effect for each locale
 /// category at the time of exit from the returning runtime element becomes the current locale for that category",
 /// so a callee's SET is not unwound (the callee restores, per the NOTE). Nothing else may hold current-locale state
-/// (one mechanism; <c>LocaleManager</c> and the <c>IS LOCALE</c> collating sequence read this).
-/// <para><b>⚖ Determination L2:</b> the user default locale is the environment variable
+/// (<c>LocaleManager</c> and the <c>IS LOCALE</c> collating sequence read this).
+/// <para><b>Determination L2:</b> the user default locale is the environment variable
 /// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process's <see cref="CultureInfo.CurrentCulture"/>, else the root; the SYSTEM
-/// default is <c>WISEOWL_COBOL_SYSTEM_LOCALE</c>, else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
+/// default is <c>WISEOWL_COBOL_SYSTEM_LOCALE</c>,else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
 /// read once, when the state is created (L3, a foreign <c>CurrentCulture</c> switch is never observed; §2023:8.2.1:
 /// a default switched by a non-COBOL module "is not utilized by COBOL unless a SET statement is executed"). §2023:8.2.1:
 /// "The capability of setting the system default locale from COBOL is not provided", <see cref="SystemDefault"/>
 /// has no setter; the user default is set by SET LOCALE USER-DEFAULT TO … (§2023:14.9.39.4 GR22).</para>
 /// <para><b>The state model</b> (§2023:14.6.6): r1, at activation the user default becomes current for every category
-/// (a COPY: a later change of the user default does not move categories already current); r3, a SET switches only
+/// (a copy: a later change of the user default does not move categories already current); r3, a SET switches only
 /// the named categories; §2023:14.9.39.4 GR25, each stays until another SET names it. Values are per-category
 /// (<see cref="LocaleValue"/>) because a saved locale (GR26) snapshots a state whose categories may differ.</para>
-/// <para><b>⚖ determination L4, the saved-locale pointer is a managed handle:</b> SET format 12 allocates a
+/// <para><b>Determination L4, the saved-locale pointer is a managed handle:</b> SET format 12 allocates a
 /// <see cref="SavedLocalePointer"/> (an immutable snapshot, owned by this state, numbered monotonically) and stores it
-/// in the data-pointer; format 11 through a pointer accepts only a live handle of this run unit's state, NULL, an
+/// in the data-pointer; format 11 through a pointer accepts only a live handle of this run unit's state: NULL, an
 /// <c>ADDRESS OF</c> pointer or another run unit's handle is EC-LOCALE-INVALID-PTR and the statement is unsuccessful
-/// (GR21). Invariant 1: no address into a byte image.</para>
+/// (GR21). The handle is never an address into a byte image.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class LocaleState
 {
-    /// <summary>The environment variable naming the user default locale (Q2).</summary>
+    /// <summary>The environment variable naming the user default locale.</summary>
     public const string UserDefaultVariable = "WISEOWL_COBOL_USER_LOCALE";
 
-    /// <summary>The environment variable naming the system default locale (Q2).</summary>
+    /// <summary>The environment variable naming the system default locale.</summary>
     public const string SystemDefaultVariable = "WISEOWL_COBOL_SYSTEM_LOCALE";
 
     private LocaleValue _current;
@@ -176,7 +176,7 @@ public sealed class LocaleState
 
     /// <summary><c>SET identifier TO LOCALE LC_ALL</c> (GR26, "the current locale is saved and a reference to the
     /// saved locale is placed into the pointer data item") / <c>… TO LOCALE USER-DEFAULT</c> (GR27, the user
-    /// default is saved): a NEW handle over an immutable snapshot, owned by this state.</summary>
+    /// default is saved): a new handle over an immutable snapshot, owned by this state.</summary>
     [GeneratedCodeCallable]
     public SavedLocalePointer Save(bool userDefault) =>
         new(this, _nextHandle++, userDefault ? UserDefault : _current);

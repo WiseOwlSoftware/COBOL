@@ -13,18 +13,17 @@ using Core = CobolParserCore;
 /// this the answer FUNCTION EXCEPTION-STATEMENT must give: "The names of the statements are given in Table 12,
 /// Procedural statements, in the column labeled 'Statement name'."
 ///
-/// <para><b>the SPELLED-TOKEN axis is the wrong axis, and not only for the row that exposed it</b> (the first token gave <c>GO</c> where Table 12 requires <c>GO TO</c>).
-/// No token repair can work: TO is an
+/// <para><b>The spelled tokens cannot give the name.</b> TO is an
 /// optional word (<c>goToStatement : GO TO? …</c>), so <c>GO PARA.</c> is a GO TO statement whose tokens never
-/// contain TO, both the "first token is GO" special case and a longest-token-match against the name set return
-/// GO for it. The parse rule is the kind, and the mechanical camelCase→spaced-uppercase projection of the rule
-/// name matches the Table 12 row for every regular rule (<c>goTo</c> → <c>GO TO</c> falls out of the general
-/// mechanism), so a newly added statement rule gets a correct name automatically.</para>
+/// contain TO: both a "first token is GO" special case and a longest-token-match against the name set return
+/// GO for it, where Table 12 requires GO TO. The parse rule is the kind, and the mechanical camelCase→spaced-uppercase
+/// projection of the rule name matches the Table 12 row for every regular rule (<c>goTo</c> → <c>GO TO</c> falls out of the
+/// general mechanism), so a newly added statement rule gets a correct name automatically.</para>
 ///
-/// <para>The exception map carries only rules whose NAME differs from their Table 12 row: finer-grained formats
-/// (§2023:14.9.10.1, DELETE FILE is a format of the DELETE statement; §2023:14.9.37, SEARCH ALL is Format 2 of the
-/// SEARCH statement) and the Wave-H facility arms, whose rule names carry disambiguating prefixes/suffixes the
-/// statement name does not. Rules with no 2023 Table 12 row at all (ALTER · ENABLE · DISABLE · PURGE · ENTRY · ENTER · USE · NEXT SENTENCE
+/// <para>The exception map (<see cref="StatementNames.OfRule"/>'s) carries only rules whose name differs from their Table 12 row:
+/// finer-grained formats (§2023:14.9.10.1, DELETE FILE is a format of the DELETE statement; §2023:14.9.37, SEARCH ALL is Format 2
+/// of the SEARCH statement) and the facility statements (communication, messaging, VALIDATE, COMMIT, ROLLBACK), whose rule names
+/// carry disambiguating prefixes or suffixes the statement name does not. Rules with no 2023 Table 12 row at all (ALTER · ENABLE · DISABLE · PURGE · ENTRY · ENTER · USE · NEXT SENTENCE
 /// · the 2023 inline method invocation) keep their projected names as this implementation's documented answer:
 /// strictly-conforming source cannot observe them (&gt;&gt;TURN is 2002+ and those statements were removed in
 /// 2002, never raise, or bind loud), and a name is strictly better than a wrong sibling's name if one ever

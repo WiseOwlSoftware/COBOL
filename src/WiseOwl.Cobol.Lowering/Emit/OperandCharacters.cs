@@ -10,9 +10,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// The characters of a bound operand, AS EMIT-TREE nodes: the one reader of what an
+/// The characters of a bound operand, as emit-tree nodes: the one reader of what an
 /// operand's characters are, for DISPLAY, MOVE to a character receiver, the text relations, STRING, UNSTRING, INSPECT and an intrinsic function's character argument. One job,
-/// the operand's character TEXT: the record-area channel is <see cref="RecordAreaImage"/>'s, the storage-representation codec <see cref="PlaceTree.StorageImage"/>'s, and
+/// the operand's character text: the record-area channel is <see cref="RecordAreaImage"/>'s, the storage-representation codec <see cref="PlaceTree.StorageImage"/>'s, and
 /// DISPLAY's GR1 device form asks <see cref="DeviceImage"/>. Every place is read through <see cref="PlaceTree"/> and every runtime member named through <c>RuntimeRefs</c>.
 /// <list type="bullet">
 /// <item>A numeric field's image is its sign-carrying DISPLAY image (<c>ZonedImage.FormatDisplay</c>), or with <c>deSign</c> its unsigned magnitude digits: §2023:14.9.25.4 GR6a, "If
@@ -163,7 +163,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
     /// <summary>The place family's scope around the nodes an operand's characters are (EmitBuilder: a renderer that makes another family's decision opens that family's scope).</summary>
     private EmitBuilder.FamilyScope Own() => B.Family(EmitFamily.PlaceAccess);
 
-    /// <summary>DISPLAY'S GR1 device form of one operand (§2023:14.9.11.4 GR1, "Any conversion of data required between literal-1 or the data item referenced by identifier-1 and
+    /// <summary>DISPLAY's GR1 device form of one operand (§2023:14.9.11.4 GR1, "Any conversion of data required between literal-1 or the data item referenced by identifier-1 and
     /// the device is defined by the implementor"; DOC-A.1-56): under <see cref="NumericDisplayForm.Decimal"/> a fixed-point elementary item shows its value with the decimal point
     /// at its scale and a signed item's leading sign (<c>DeviceNumber.DisplayDecimal</c>, in the program's decimal separator), and a numeric function's returned value the temporary its
     /// function describes (<see cref="FunctionDeviceText"/>, DOC-A.1-92). Every other operand, and every operand under <see cref="NumericDisplayForm.Digits"/>, is
@@ -180,7 +180,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
         return AsTransferString(op, context);
     }
 
-    /// <summary>The item-92 text of a numeric function-identifier's value, whatever shape the binder left it in (the call, or a fold's arithmetic sum). A value on the exact wide
+    /// <summary>The DOC-A.1-92 text of a numeric function-identifier's value, whatever shape the binder left it in (the call, or a fold's arithmetic sum). A value on the exact wide
     /// intermediate settles here into the text of its every digit; the separator is the evaluating unit's (§2023:12.3.7.4 GR14a), as a literal operand's is; a binary64 result keeps
     /// <c>CobolFloat.Display</c>'s form. <paramref name="deSign"/> is honoured (§2023:14.9.25.4 GR6a carries no implementor latitude).</summary>
     private EmitExpr NumericValueText(BoundExpr expr, bool deSign)
@@ -240,8 +240,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
             : b.Call(RuntimeRefs.CobolFile.LastReadLength, null, key);
     }
 
-    /// <summary>The "compared as text?" predicate: the former <c>IsString</c> switch, with the
-    /// four <c>_ => false</c> leaves now explicit.</summary>
+    /// <summary>The "compared as text?" predicate behind <see cref="IsString"/>, with an explicit answer for every operand kind.</summary>
     private sealed class IsStringVisitor : IBoundOperandVisitor<bool>
     {
         public bool Visit(BoundStringLiteral n) => true;
@@ -258,7 +257,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
         public bool Visit(BoundCurrentRecord n) => true;
         // An intrinsic result compares by its §2023:15.2 function type: alphanumeric functions are class/category
         // alphanumeric (IF107A's `IF FUNCTION CURRENT-DATE >= TEMP1` is a STRING comparison); a boolean
-        // function's '0'/'1' image compares as text likewise (§2023:8.8.4.3 over the D-B1 substrate);
+        // function's '0'/'1' image compares as text likewise (§2023:8.8.4.3, a boolean value being held as its '0'/'1' characters);
         // numeric/integer functions stay numeric operands. A computed operand that is not an intrinsic is not text.
         public bool Visit(BoundComputedOperand n) => n.Expr is BoundIntrinsicCall ic && ic.ResultCategory.IsComparedAsText();
         public bool Visit(BoundFigurative n) => false;

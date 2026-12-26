@@ -14,10 +14,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// "References to an external object from different programs using separate descriptions of the object are
 /// always to the same object" (§1985:II.6.2.2.2) and the entries under an external record agree only in the record-name and the size
 /// (§1985:X.4.5.4 GR2), so an item another program calls by another name, or reaches through a REDEFINES of the record, is the same
-/// external data item when it occupies the same characters. While the identity was one dotted string, the record <c>AS "A.B.C"</c>
-/// and item C of the record <c>AS "A.B"</c> both spelled <c>A.B.C@0:4</c>, and two RELATIVE KEY items in two records were taken for one.
-/// <para><see cref="Key"/> is the value's encoding for a carrier that holds a string (the run-time descriptor <c>OoEmitter</c>
-/// emits, the PADDING segment of <c>FileEntryIdentity</c>): each name is written with its length before it, so the encoding is
+/// external data item when it occupies the same characters. The parts stay apart because one dotted string would let the record
+/// <c>AS "A.B.C"</c> and item C of the record <c>AS "A.B"</c> both spell <c>A.B.C@0:4</c>.
+/// <para><see cref="Key"/> is the value's encoding for a carrier that holds a string (the run-time descriptor
+/// <c>ExternalDescriptionEmitter</c> emits, the PADDING segment of <c>FileEntryIdentity</c>): each name is written with its length before it, so the encoding is
 /// injective and string equality of two keys is equality of the values; no separator inside a name can move a boundary.</para></summary>
 public readonly record struct ExternalDataItemIdentity(string Record, int? Offset, int Width)
 {

@@ -10,24 +10,22 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;COBOL-WORDS</c> directive stage (ISO §2023:7.3.10; Annex D.12; Annex E.3.3 item 12;
-/// greenfield-only, the legacy pipeline keeps consuming the word via
-/// <see cref="TextManipulationRun"/>): parses each surviving
+/// The WiseOwl COBOL <c>&gt;&gt;COBOL-WORDS</c> directive stage (ISO §2023:7.3.10; Annex D.12; Annex E.3.3 item 12):
+/// parses each surviving
 /// <c>&gt;&gt;COBOL-WORDS { EQUATE l1 WITH l2 | UNDEFINE l3 | SUBSTITUTE l4 BY l5 | RESERVE l6 }</c> line of the
-/// FINAL preprocessed text into a <see cref="CobolWordsOp"/>, edition-gates the directive word (a COBOL-2023
-/// addition, the introduction gate routed through the one <see cref="ConstructRegistry"/>), enforces the
-/// text-stage syntax rules SR1/SR2/SR5, and blanks the line (line-count preserving, the <c>&gt;&gt;TURN</c> H3
-/// discipline). The resulting <see cref="CobolWordsMap"/> is the per-group override layer the lexer-applied
+/// final preprocessed text into a <see cref="CobolWordsOp"/>, enforces the text-stage syntax rules SR1/SR2/SR5,
+/// and blanks the line (line-count preserving, as the <c>&gt;&gt;TURN</c> stage does). The edition gate (the directive
+/// is a COBOL-2023 addition) is applied where directives are recognized, not here. The resulting
+/// <see cref="CobolWordsMap"/> is the per-group override layer that the lexer-applied
 /// <c>CobolWordsRewriter</c> and the compiler's <see cref="ReservedWordSet"/> / intrinsic
 /// resolution consult. SR3/SR4 (the reserved/context/intrinsic category of each word) are validated later in the
-/// compiler, where all three registries are reachable. Design SSOT:
-/// <c>docs/rearchitecture/DESIGN-cobol-words-directive.md</c>.
+/// compiler, where all three registries are reachable.
 /// </summary>
 public static class CobolWordsDirectiveProcessor
 {
     private const string Keyword = "COBOL-WORDS";   // 11 characters
 
-    /// <summary>Process <paramref name="lines"/>: edition-gate each <c>&gt;&gt;COBOL-WORDS</c> line, parse its
+    /// <summary>Process <paramref name="lines"/>: parse each <c>&gt;&gt;COBOL-WORDS</c> line's
     /// option, enforce SR1/SR2/SR5, and consume the directive lines (<see cref="DirectiveLines"/>). Returns the composed override map (empty when
     /// no directive is present). Line-count preserving.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22),
@@ -38,7 +36,7 @@ public static class CobolWordsDirectiveProcessor
     /// §2023:7.3.11.4 GR1 lets a compilation-variable-name defined before a directive stand in any of its literal slots
     /// where a literal of the name's category is permitted, and each literal of this directive is alphanumeric
     /// (§2023:7.3.10.3 SR2).</para>
-    /// <para>The third result is <c>FirstUnitLine</c>: the 1-based line on which the group's first compilation unit
+    /// <para>The second result is <c>FirstUnitLine</c>: the 1-based line on which the group's first compilation unit
     /// begins, <see cref="int.MaxValue"/> when none does, §2023:7.3.10.3 SR1's boundary, decided here because this is the one
     /// stage that holds what decides it: a unit's header may be spelled with a word the group's own
     /// <c>&gt;&gt;COBOL-WORDS EQUATE</c> made a synonym (<c>IDENT DIVISION.</c>, §2023:7.3.10.4 GR2), and only the entries in
@@ -58,7 +56,7 @@ public static class CobolWordsDirectiveProcessor
         if (own.Count == 0) return (CobolWordsMap.Empty, CompilationUnitStart.FirstLine(lines.Text));
         var ops = new List<CobolWordsOp>();
         // SR5 (§2023:7.3.10.3 / D.12.1): a COBOL word may be contained in a literal of at most one directive in the
-        // group (the modified word AND its substitute both count). First occurrence wins; a repeat is the error.
+        // group (the modified word and its substitute both count). First occurrence wins; a repeat is the error.
         var seenWords = new Dictionary<string, int>(CobolNames.Comparer);
         bool sawFirstIdDivision = false;
         int firstUnitLine = int.MaxValue;
@@ -68,7 +66,7 @@ public static class CobolWordsDirectiveProcessor
         for (int i = 0; i < lines.LineCount; i++)
         {
             string trimmed = lines[i].TrimSpacesStart();
-            // SR1 boundary: the FIRST IDENTIFICATION DIVISION ends the region where COBOL-WORDS is legal, and its
+            // SR1 boundary: the first IDENTIFICATION DIVISION ends the region where COBOL-WORDS is legal, and its
             // header is optional (§2023:11.2.1), so the boundary is the one unit-start test, asked of the
             // line as the group's own synonyms read it: `IDENT DIVISION.` after `>>COBOL-WORDS EQUATE
             // "IDENTIFICATION" WITH "IDENT"` is the identification division header.
@@ -96,11 +94,11 @@ public static class CobolWordsDirectiveProcessor
             if (!sawFirstIdDivision) state.AdvanceTo(i + 1);   // the PUSH/POP written before this directive
 
             int at = line.Column;
-            var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the SOURCE position of the directive
+            var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the source position of the directive
 
-            // The introduction gate (§2023:7.3.10 is a COBOL-2023 addition, Annex E.3.3 item 12) already fired at
+            // The introduction gate (§2023:7.3.10 is a COBOL-2023 addition, Annex E.3.3 item 12) has fired at
             // the one directive-recognition point: CompilerDirectiveCatalog, from the cobol-words-directive-2023
-            // row's directiveWords. This stage parses; it does not re-decide the edition.
+            // row's directiveWords. This stage parses; it does not decide the edition.
 
             // §2023:7.3.10.3 SR1 (a COBOL-WORDS directive after the first IDENTIFICATION DIVISION is illegal) is judged by
             // the one placement screen, from the row's directivePlacement data (DirectiveSiteProcessor.
@@ -123,7 +121,7 @@ public static class CobolWordsDirectiveProcessor
                 ops.Add(op);
             }
 
-            lines.Consume(line);   // blank, never delete: line-count preserving (the >>TURN H3 discipline)
+            lines.Consume(line);   // blank, never delete: line-count preserving
         }
         if (!sawFirstIdDivision) state.AdvanceToEnd();   // no unit at all: the state at the end of the text
         return (ops.Count == 0 ? CobolWordsMap.Empty : new CobolWordsMap(ops), firstUnitLine);
@@ -150,7 +148,7 @@ public static class CobolWordsDirectiveProcessor
     }
 
     /// <summary>How a word in a literal slot is read. <paramref name="DefinitionOf"/> reads the DEFINE timeline
-    /// (<see cref="CompilationVariableTimeline.StandingAt"/>); null is the SYNTAX-ONLY parse of <see cref="CheckOperand"/>, where a word
+    /// (<see cref="CompilationVariableTimeline.StandingAt"/>); null is the syntax-only parse of <see cref="CheckOperand"/>, where a word
     /// is a name by its shape and by <paramref name="IsReservedName"/>, and no definition is looked up.</summary>
     private readonly record struct NameReading(Func<string, CompilationVariableEvent?>? DefinitionOf, Func<string, bool>? IsReservedName);
 
@@ -315,9 +313,8 @@ public static class CobolWordsDirectiveProcessor
 
     /// <summary>SR4 (frontend half): the fresh word (literal-2/5/6) is a well-formed user-defined word per
     /// §2023:8.3.2.1 / §2023:8.3.2.2, the word shape (word characters, the extended letters included, neither hyphen nor
-    /// underscore first or last) and at least one basic or extended letter (, this admitted only
-    /// letters, digits and hyphens, so the 2002 underscore was refused, and counted a digit as the letter §2023:8.3.2.2
-    /// asks for). (Whether it is nonetheless reserved/context/intrinsic, the SR4 category bar, is checked in the
+    /// underscore first or last) and at least one basic or extended letter (a digit does not count as the letter).
+    /// (Whether it is nonetheless reserved/context/intrinsic, the SR4 category bar, is checked in the
     /// compiler.)</summary>
     private static bool UserWord(string word, DiagnosticBag diag, SourceLocation loc)
     {
@@ -342,8 +339,8 @@ public static class CobolWordsDirectiveProcessor
         return ok;
     }
 
-    /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;COBOL-WORDS</c> operand, what ISO §2023:7.2.1 asks of a directive
-    /// whose line is in an OMITTED conditional-compilation branch ("syntactically correct in the initial source text and
+    /// <summary>The syntax-only check of one <c>&gt;&gt;COBOL-WORDS</c> operand, what ISO §2023:7.2.1 asks of a directive
+    /// whose line is in an omitted conditional-compilation branch ("syntactically correct in the initial source text and
     /// library text"): the option, its arity and join word, and each literal's form (SR2) and, for the
     /// fresh word, its user-word shape (SR4). Reports COBOL1623. Nothing is applied. Returns the operation of a well-formed
     /// operand, holding its written words alone, for the compiler to ask SR3 and SR4's word categories of; null when refused.

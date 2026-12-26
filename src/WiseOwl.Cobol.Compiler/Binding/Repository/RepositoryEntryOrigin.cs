@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// <summary>An entry of the external repository: the assembly at <paramref name="Path"/> (module version id
 /// <paramref name="Mvid"/>) that publishes the unit <paramref name="Kind"/> <paramref name="ExternalizedName"/>,
 /// whose assembly simple name is <paramref name="AssemblyName"/>. Its program or function is compiled elsewhere, so a CALL through it describes its
-/// operands for the run-time check (§2023:4.2). <paramref name="SignEncoding"/> is the over-punch convention its module states, or null when it holds
+/// operands for the run-time check. <paramref name="SignEncoding"/> is the over-punch convention its module states, or null when it holds
 /// no item with an over-punched sign (<c>ModuleRepresentation</c>).</summary>
 internal sealed record RepositoryEntryOrigin(string Path, Guid Mvid, RepositoryUnitKind Kind, string ExternalizedName, string AssemblyName,
     SignEncoding? SignEncoding) : RepositoryOrigin

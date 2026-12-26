@@ -40,7 +40,7 @@ public enum CarrierKind
     Unstored,
 }
 
-/// <summary>The type an elementary item's value is held in, as a fact (plan finding F7). The binder decides it
+/// <summary>The type an elementary item's value is held in, as a fact. The binder decides it
 /// once (<see cref="PicInfo.Carrier"/>, <see cref="DataItem.Carrier"/>); the lowering's tree states it as a type (<c>CarrierTypes</c>), and the
 /// type-identity key and the host surface read <see cref="KeyText"/>.</summary>
 /// <remarks>Closed: the one constructor is private, so a carrier is built only through the static scalar members and
@@ -81,10 +81,9 @@ public readonly record struct Carrier
             ? throw new ArgumentException("an object-reference carrier needs a class; default(ClrTypeName) names none", nameof(cls))
             : new(CarrierKind.ObjectReference, cls);
 
-    /// <summary>The type-identity key text: one frozen, compiler-owned switch, independent of every printer. Its spellings are the
-    /// ones the key carried before the carrier was a fact; §2023:14.8.2.2 compares keys across separately compiled programs, so a
-    /// spelling here is a wire contract (its spellings are those of the former
-    /// <c>PicInfo.Carrier</c>). An object reference's carrier says that it is one and no more: the type that holds it is named per compilation group
+    /// <summary>The type-identity key text: one frozen, compiler-owned switch, independent of every printer. §2023:14.8.2.2 compares
+    /// keys across separately compiled programs, so a spelling here is a wire contract and must not change.
+    /// An object reference's carrier says that it is one and no more: the type that holds it is named per compilation group
     /// (§2023:8.3.2.2), so the class is the key's through <see cref="ObjectRefDescriptor.KeyText"/> alone.</summary>
     public string KeyText => Kind switch
     {

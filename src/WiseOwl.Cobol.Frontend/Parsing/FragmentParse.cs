@@ -7,38 +7,26 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ The one fragment re-parse. A place that must isolate a run of SOURCE TEXT re-parses it through an isolated
-/// fragment entry rule rather than growing a second expression compiler: today the compile-time directive expression
-/// (<see cref="DirectiveExpressionFragment"/>). (The D2 keyword-omitted argument list and the D18 subscript /
-/// reference-modifier segment are parse nodes of the main tree,
-/// bound where they are parsed, not fragments.) Each needs the same five steps (lex the text, prime the lexer
-/// for its region, normalize the token stream, parse at an edition, and return null on any syntax error) and
-/// each had its own copy. The first four are now the whole parse's own, <see cref="CobolTokenStream"/>.
+/// The one fragment re-parse. A place that must isolate a run of source text re-parses it through an isolated
+/// fragment entry rule rather than growing a second expression compiler: the compile-time directive expression
+/// (<see cref="DirectiveExpressionFragment"/>) does so. The text takes these steps: lex, prime the lexer for its
+/// region, normalize the token stream, parse at an edition, and return null on any syntax error. The first four are
+/// those of the whole parse, <see cref="CobolTokenStream"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The copies disagreed, and both DISAGREEMENTS were defects. Exactly one of the
-/// three applied <see cref="ZeroTokenRewriter"/>, which is what turns a figurative <c>ZERO</c> adjacent to an
-/// arithmetic operator into the <c>ZERO_ARITH</c> token <c>arithmeticExpression</c> can match (§2023:8.8.1.1 admits
-/// "the figurative constant ZERO" as an arithmetic operand). The two that did not:
+/// <see cref="ZeroTokenRewriter"/> turns a figurative <c>ZERO</c> adjacent to an arithmetic operator into the
+/// <c>ZERO_ARITH</c> token <c>arithmeticExpression</c> can match (§2023:8.8.1.1 admits "the figurative constant ZERO"
+/// as an arithmetic operand). Without it, <c>ZERO + 1</c> does not parse, and in an argument list
+/// <c>MIN(ZERO + 5, 2)</c> would end one argument at <c>ZERO</c> and begin another at <c>+ 5</c>, a silent wrong
+/// answer (§2023:8.4.3.2.3 SR2 makes it the same reference as <c>FUNCTION MIN(ZERO + 5, 2)</c>).
 /// </para>
-/// <list type="bullet">
-/// <item><b>Subscript / ref-mod</b>, <c>E(ZERO + 1)</c> could not parse, so the D18 route returned null and the
-/// reference aborted at run time on legal source. The queue entry blamed a missing arm in
-/// the subscript token renderer's switch; had already widened that switch's <c>default:</c> to route
-/// everything unrenderable here, so the arm was not the cause (this omission was.</item>
-/// <item><b>Keyword-omitted arguments</b>) <c>MIN(ZERO + 5, 2)</c> returned <b>0</b> while
-/// <c>FUNCTION MIN(ZERO + 5, 2)</c> returned 2, because the un-rewritten <c>ZERO</c> ended one argument and
-/// <c>+ 5</c> began another. A silent wrong answer, and §2023:8.4.3.2.3 SR2 makes the two spellings the same reference
-///.</item>
-/// </list>
 /// <para>
-/// <paramref name="rewriteZero"/> is an explicit argument, NOT A DEFAULT, so a new fragment has to answer the
-/// question rather than inherit an answer by omission, which is exactly how the two defects above arose. It is
-/// safe for an argument-list fragment despite §2023:8.4.3.2.3 SR6: the rewriter keys on adjacency to an arithmetic
-/// operator or a plain paren, and a fragment's text is the content between its delimiters, so a bare <c>ZERO</c>
-/// argument has no adjacent operator and keeps the figurative identity §2023:8.3.3.6.4 GR4 requires the binder to
-/// resolve by the function's §2023:15.3 argument type (the rule).
+/// <c>rewriteZero</c> is an explicit argument, not a default, so a new fragment has to answer the question rather than
+/// inherit an answer by omission. It is safe for an argument-list fragment despite §2023:8.4.3.2.3 SR6: the rewriter
+/// keys on adjacency to an arithmetic operator or a plain paren, and a fragment's text is the content between its
+/// delimiters, so a bare <c>ZERO</c> argument has no adjacent operator and keeps the figurative identity
+/// §2023:8.3.3.6.4 GR4 requires the binder to resolve by the function's §2023:15.3 argument type.
 /// </para>
 /// </remarks>
 public static class FragmentParse
@@ -56,8 +44,8 @@ public static class FragmentParse
     /// synonym or de-reserved word (ISO §2023:7.3.10.4) are the same tokens here as there.</param>
     /// <param name="trailingSeparatorIsError">The fragment is a compiler-directive operand that ends its line:
     /// the lexer hides a ';' with no space after it (<c>SEMICOLON</c>, so SeparatorRule can see it), and nothing
-    /// in the grammar then notices one that ends the text, so <c>&gt;&gt;IF 1 = 1;</c> parsed while the comma twin
-    /// <c>&gt;&gt;IF 1 = 1,</c> was a syntax error. §2023:7.3.3 SR3 lets a compiler directive be followed only by space
+    /// in the grammar then notices one that ends the text, so without this flag <c>&gt;&gt;IF 1 = 1;</c> would parse
+    /// while the comma twin <c>&gt;&gt;IF 1 = 1,</c> is a syntax error. §2023:7.3.3 SR3 lets a compiler directive be followed only by space
     /// characters and an optional inline comment, and a semicolon is none: with this set a trailing one is a syntax error,
     /// as the comma is.</param>
     /// <param name="wordsFreeAt">The edition whose §2023:8.9 reservations decide the fragment's user-defined words, when the
@@ -123,7 +111,7 @@ public static class FragmentParse
         return flag.HasError ? null : tree;
     }
 
-    /// <summary>Re-parse SOURCE TEXT that already went through text manipulation as a compilation unit, under the words map and
+    /// <summary>Re-parse source text that already went through text manipulation as a compilation unit, under the words map and
     /// the edition it was written under: the entry for a parameterized definition a skeleton published to the external repository.
     /// It is the whole-group parse of the frontend in miniature: the lexer is
     /// primed with the <c>&gt;&gt;COBOL-WORDS</c> decisions, the figurative ZERO next to a sign is settled, and the §2023:8.9 reservation

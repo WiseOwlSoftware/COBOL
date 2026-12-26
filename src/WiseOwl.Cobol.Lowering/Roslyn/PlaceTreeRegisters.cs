@@ -94,7 +94,7 @@ internal sealed partial class PlaceTree
         _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
     };
 
-    /// <summary>The <c>long</c> <c>CobolReport.SetPageCounter</c> takes, of a value of the register's integer carrier (<see cref="StoredType"/>): <c>(long)(value)</c>.</summary>
+    /// <summary>The <c>long</c> <c>CobolReport.SetPageCounter</c> takes, of a value of the register's integer carrier: <c>(long)(value)</c>.</summary>
     private EmitExpr PageCounterValue(EmitExpr value) => value.Type switch
     {
         PrimitiveType { Kind: Primitive.Int64 } => value,

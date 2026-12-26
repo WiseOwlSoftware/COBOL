@@ -21,15 +21,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 ///
 /// <para><b>How a source element reaches it.</b> Like every class, only through its REPOSITORY paragraph
 /// (§2023:8.4.6.4; §2023:11.3.3 SR2 for INHERITS): a class-specifier <c>CLASS BASE</c> requires "information in the
-/// external repository for the class" (§2023:12.3.8.3 SR6, and the implementation's own standard class is always
+/// external repository for the class" (§2023:12.3.8.3 SR6), and the implementation's own standard class is always
 /// there. How a specifier and that information choose the class "is implementor-defined" (§2023:12.3.8.4 GR6): a class
-/// DEFINED under the same name is the one the specifier means, whether the compilation group defines it or the external repository
+/// defined under the same name is the one the specifier means, whether the compilation group defines it or the external repository
 /// holds it, so a program means one class whether its units are compiled together or apart; the standard class answers only a name no
 /// program's definition claims (<c>ObjectClassNames</c>). Its identity, the externalized name a repository record and a run-time
 /// description name it by, is <see cref="BaseIdentity"/>, which no program's class can have (<see cref="ReservedIdentityPrefix"/>), so a
 /// record that names the standard class names it whatever class BASE a program defines beside it.</para>
 ///
-/// <para><b>What it is NOT.</b> It is never in <c>OoClassTable.Classes</c> (it has no source, binds no
+/// <para><b>What it is not.</b> It is never in <c>OoClassTable.Classes</c> (it has no source, binds no
 /// data and emits nothing) so every pass over the group's definitions is unaffected. It is reached only through
 /// a base link (<see cref="OoClassSymbol.Base"/>), which is how its methods join a subclass's factory and instance
 /// interfaces (§2023:9.3.9: "The subclass has all the methods defined for the inherited class definition"). A class

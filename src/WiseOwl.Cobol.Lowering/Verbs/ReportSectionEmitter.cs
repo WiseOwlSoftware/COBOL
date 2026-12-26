@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The REPORT SECTION (ISO/IEC 1989:2023 §2023:13.14, §2023:13.18; REPORT_WRITER_DESIGN §4), as emit-tree nodes of the family
+/// The REPORT SECTION (ISO/IEC 1989:2023 §2023:13.14, §2023:13.18), as emit-tree nodes of the family
 /// <see cref="EmitFamily.ReportScreenCommunicationSections"/>: per report an engine instance field (<c>__RPT_n</c>, a <c>CobolReport</c>), constructed in
 /// <c>__Activate</c> (or an OO class half's constructor) after the file registration (<see cref="EmitReportConstruction"/>): the engine with its §2023:13.18.39.4 geometry, each group
 /// with its compose table, and the CODE clause. The clauses are types of their own: a line's compose method is <see cref="ReportLineEmitter"/>'s, a group's presence probe
@@ -79,7 +79,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
     }
 
     /// <summary>The per-instance report-engine construction (inside <c>__Activate</c>'s once-per-instance block, right after the file registration, or an OO class
-    /// half's constructor, hazard: the report FD must be registered BEFORE the engine's first write, REPORT_WRITER_DESIGN §4): the engine with its
+    /// half's constructor; the report FD must be registered before the engine's first write): the engine with its
     /// §2023:13.18.39.4 geometry, each group with its compose table, the CODE clause (§2023:13.18.12), the CONTROL get/set delegates (§2023:13.18.16) and the
     /// SUM counters (§2023:13.18.54).</summary>
     public ImmutableArray<EmitStmt> EmitReportConstruction()
@@ -125,7 +125,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
     }
 
     /// <summary>The CODE clause (§2023:13.18.12): the characters every logical record of this report begins with (GR1). A
-    /// literal is a constant; an identifier is READ by the engine at each body group (GR3, the value is used
+    /// literal is a constant; an identifier is read by the engine at each body group (GR3, the value is used
     /// until the next evaluation), through the one boundary image read the CONTROL operands use.</summary>
     private EmitStmt Code(ReportModel r, ReportCodeModel code)
     {
@@ -144,7 +144,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
     }
 
     /// <summary>One report group's construction: <c>var __rg = new ReportGroup(kind, name, level, lines)</c>, its presence probe, its OR PAGE and NEXT GROUP, and its
-    /// registration with the engine. A conditioned line carries its slot in the group's presence snapshot, which the engine takes once per presentation, BEFORE any
+    /// registration with the engine. A conditioned line carries its slot in the group's presence snapshot, which the engine takes once per presentation, before any
     /// LINE processing (§2023:13.18.41.4 GR2); an unconditional line takes the three-argument construction. A line that seeds or steps from a §2023:13.18.38.4
     /// GR12c/GR12d step anchor adds the anchor pair, which then forces the slot argument to be written out even when it is −1. A first line whose LINE clause
     /// carries the NEXT PAGE phrase (§2023:13.18.35.2 Format 1) adds it.</summary>

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// canonical decomposition mappings and combining classes of the UCD version the table was generated from) so the
 /// engine's notion of canonical equivalence never depends on the Unicode version of the host's ICU. (That dependence
 /// is not hypothetical: a Windows-bundled ICU that predates Unicode 16 leaves U+1ADB and U+10D6A unordered, and the
-/// CLDR conformance test then fails on this host while passing on a newer one.)
+/// CLDR conformance test then fails on such a host while passing on a newer one.)
 /// <para>The engine normalizes only when it must (UTS #10 S1.1): a text with a non-starter may need canonical
 /// reordering and its precomposed bases must decompose so their marks take part in it; at
 /// <see cref="CollationStrength.Identical"/> the tie-break compares NFD forms, so any decomposable character counts.
@@ -18,9 +18,9 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// <see cref="CollationTable.Rebuild"/> closes every tailored table, whichever front-end built it).</para>
 /// <para>NFD here means: replace every code point by its full canonical decomposition (Hangul syllables through the
 /// arithmetic L V T mapping), then stable-sort every maximal run of non-starters by combining class (The Unicode
-/// Standard §2023:3.11, Canonical Ordering Algorithm). No composition step (collation never needs NFC.</para>
-/// <para>The working arrays are pooled, so a normalization allocates nothing but the string it returns) and not even
-/// that in the span form, which a comparison uses (a table-driven NFD would cost 394 B on accented text
+/// Standard, section 3.11, Canonical Ordering Algorithm). No composition step (collation never needs NFC).</para>
+/// <para>The working arrays are pooled, so a normalization allocates nothing but the string it returns, and not even
+/// that in the span form, which a comparison uses (an allocating table-driven NFD would cost 394 B on accented text
 /// against the host's 32 B).</para>
 /// </summary>
 internal static class Normalizer

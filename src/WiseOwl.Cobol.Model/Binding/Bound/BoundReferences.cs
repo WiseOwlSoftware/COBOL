@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>
 /// The data references a bound statement makes itself, read off the tree with no per-node list (X3.23-1985 USE FOR DEBUGGING
 /// general rule 5: a debugging section runs "for every statement that explicitly references identifier-1"; rule 7: a statement
-/// nested in it is a statement of its own). <see cref="BoundStores"/> is the TOTAL taxonomy of the
+/// nested in it is a statement of its own). <see cref="BoundStores"/> is the total taxonomy of the
 /// storing positions, one arm per statement leaf; this is the same question over every position, sending ones included, and it
 /// is answered by the one structural fact every bound node shares (it is an immutable record whose fields hold its operands)
-/// read by the generated walk of that state (<see cref="BoundOperandWalk"/>, DESIGN-architecture-review §8.5 (b)),
+/// read by the generated walk of that state (<see cref="BoundOperandWalk"/>),
 /// so a new statement leaf, a new operand shape and a new place kind are covered the day they are added, with no arm to forget.
 /// This class is the reference policy over that walk only: which value is a reference, which is no reference of its own, and
 /// which nested statement is entered; which values a node holds (its tuples and lists entered element by element) is the
@@ -29,8 +29,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// statement is made of (<see cref="BoundSequence"/>'s operand-evaluation steps, <see cref="BoundImplicitSeries"/>'s members,
 /// the EC, activation, receiver-bracket and debug wrappers) are entered: they are the statement. The implicit move of a verb's FROM
 /// or INTO phrase (a single <see cref="BoundMove"/> field) is entered too: it is the verb's own operand.</para>
-/// <para>The walk is static recursion over parameters and holds no state: the bound tree's layer carries no field of type
-/// <see cref="object"/> (<c>BackendContractDriftTests</c>), and the graph it reads is a tree, so it needs no visited set.</para>
+/// <para>The walk is static recursion over parameters and holds no state, and the graph it reads is a tree, so it needs
+/// no visited set.</para>
 /// </summary>
 internal static class BoundReferences
 {

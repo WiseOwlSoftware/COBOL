@@ -108,7 +108,7 @@ public static class CobolDynString
     /// set to 0 and the nonfatal EC-STORAGE-NOT-AVAIL is raised; GR37's second sentence, "truncated to the nearest
     /// integer", is applied as TRUNCATION toward zero and nothing is raised for the discarded fraction, the
     /// standard's own TRUNCATION rounding mode is defined by the same words (§2023:14.7.4.3 GR10 "rounded to the nearest
-    /// value nearer to zero"; docs/conformance/7, the SET SIZE OF determination). GR38: a value above
+    /// value nearer to zero"; docs/conformance determination D-SET-SIZE-TRUNCATION). GR38: a value above
     /// <paramref name="maxSize"/> (the §2023:8.5.1.10.1 maximum size of data-name-3) is clamped to that maximum and the
     /// same nonfatal EC-STORAGE-NOT-AVAIL is raised. The stored value is identical whether or not checking is on;
     /// checking only governs the observable exception status and the §2023:14.6.13.1.4 #3 declarative.
@@ -194,7 +194,7 @@ public static class CobolDynString
             "SET SIZE: the evaluated length is not a nonnegative number, exceeds the item's maximum size, or needs storage "
             + "that is not available (ISO §2023:14.9.39.4 GR37 and GR38, Format 16)");
 
-    /// <summary>GR37: GR39 once the leg is known: length 0 (GR37), the maximum (GR38), or the truncated whole
+    /// <summary>GR39 once the leg is known: length 0 (GR37), the maximum (GR38), or the truncated whole
     /// part; shrinking drops the trailing positions, growing adds spaces (GR39) unless the host cannot hand over the
     /// storage (GR38 third sentence).</summary>
     private static string Resize(string? current, Leg leg, long whole, int maxSize, out bool notAvailable)
@@ -203,7 +203,7 @@ public static class CobolDynString
         notAvailable = leg != Leg.InRange;
         // 0 ≤ whole ≤ maxSize ≤ MaxLength on the in-range leg, so the narrowing is exact: GR37's toward-zero
         // truncation of a non-integer value, and nothing else. This is the whole point of MaxSizeOf: the bound is
-        // applied BEFORE any narrowing, on the value as written.
+        // applied before any narrowing, on the value as written.
         int n = leg switch { Leg.NotNonnegative => 0, Leg.AboveMaximum => maxSize, _ => (int)whole };
         if (n <= current.Length) return current[..n];                    // shrink: drop the trailing positions
         try

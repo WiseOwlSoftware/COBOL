@@ -46,7 +46,7 @@ internal sealed class SortStore(SortMemory memory)
     /// "no store" is "no statement executing".</summary>
     public ProcedurePhase Phase;
     /// <summary>The statement's §2023:14.9.40.4 GR17 registration: set by
-    /// <c>CobolSort.RegisterFormat1Sort</c> for EVERY format 1 SORT, null for a MERGE, whose rules (§2023:14.9.24.4) carry no
+    /// <c>CobolSort.RegisterFormat1Sort</c> for every format 1 SORT, null for a MERGE, whose rules (§2023:14.9.24.4) carry no
     /// such sentence. Its presence is what makes the store an active format 1 SORT to <see cref="SortFileTable.ActiveFormat1Sort"/>.</summary>
     public Format1SortRegistration? Format1;
     /// <summary>§2023:14.9.34.4 GR3's latch: the at end condition has occurred for this file in the current output
@@ -67,7 +67,7 @@ internal sealed record Format1SortRegistration(object? UseScope, long Ordinal);
 
 /// <summary>The run unit's sort-merge file stores, keyed by COBOL file-name (the owner is
 /// <see cref="RunUnit.SortFiles"/>). A sort-merge file's store exists only while a SORT/MERGE statement of this run
-/// unit executes (ISO §2023:14.9.40.4 GR9 phases; §9 sort-merge file model), and the -active rules (§2023:14.9.40.4 GR10 / GR13,
+/// unit executes (ISO §2023:14.9.40.4 GR9 phases), and the -active rules (§2023:14.9.40.4 GR10 / GR13,
 /// §2023:14.9.24.4 GR8) name the procedures of "an executing SORT/MERGE statement", a statement of the same run unit:
 /// "A run unit is an independent entity that may be executed without communicating with, or being coordinated with,
 /// any other run unit except that it may communicate via messages with other run units, process files, and set and
@@ -151,7 +151,7 @@ internal sealed class SortFileTable
     /// (<paramref name="name"/>) has ended in EXIT PROGRAM or GOBACK, see <see cref="CobolSort.UseProcedureExited"/>.</summary>
     internal void TerminateOnActivationReturn(string name) => _exitTerminated = name;
 
-    /// <summary>§2023:14.9.40.4 GR17 AT AN ACTIVATION'S RETURN: when a USE procedure of the returning
+    /// <summary>§2023:14.9.40.4 GR17 at an activation's return: when a USE procedure of the returning
     /// element ended in EXIT PROGRAM or GOBACK, a completion that is not normal (§2023:14.6.13.1.2 GR1), while a format 1
     /// SORT whose range activated the element was active, that statement is terminated now, in the activator: the
     /// return has done what a return does (the BY REFERENCE copy-out, the RETURNING delivery), and the
@@ -159,7 +159,7 @@ internal sealed class SortFileTable
     /// that is not normal. Asked by every emitted activating site AFTER the return has been picked up completely - the
     /// RETURNING delivery and the propagation pickup of a <c>GOBACK ... RAISING</c> the same activation staged
     /// (§2023:14.9.18.4 GR1b)): a CALL or function activation and an INVOKE (both
-    /// <c>CallEmitter.EmitActivationReturned</c>), and the host boundary (<c>ProgramTable.CallFromHost</c>).</summary>
+    /// <c>ActivationReturnEmitter.EmitActivationReturned</c>), and the host boundary (<c>ProgramTable.CallFromHost</c>).</summary>
     internal void AfterActivationReturn() => TerminateAfterActivation(TakeActivationReturnTermination());
 
     /// <summary>The request belongs to the activation that left it: the file-name of the SORT

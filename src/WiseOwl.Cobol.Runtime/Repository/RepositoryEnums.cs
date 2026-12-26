@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 // `Member = value` under CobolRepositoryAttribute.CurrentSchemaVersion, and RepositoryVocabularyDriftTests is red on a value
 // moved or a member renamed, added or removed until that version is raised with it.
 // The one translation between the compiler's enums and these is
-// the compiler's RepositoryVocabulary, which a drift test holds total over every member of every compiler enum (§17.2).
+// the compiler's RepositoryVocabulary, which a drift test holds total over every member of every compiler enum.
 // The two the runtime already has are used as they are: SignEncoding, and ObjectReferenceKind (whose None replaces a null kind).
 
 /// <summary>The kind of a published unit: what an entry of the assembly's
@@ -42,9 +42,9 @@ public enum RepositoryUnitKind
     ParameterizedInterface = 7,
     /// <summary>An expansion of a parameterized definition.</summary>
     Expansion = 8,
-    /// <summary>Reserved (§2023:4.6): a CLR type a COBOL unit may name.</summary>
+    /// <summary>Reserved: a CLR type a COBOL unit may name.</summary>
     ClrType = 9,
-    /// <summary>Reserved (§2023:4.6): a CLR method a COBOL unit may invoke.</summary>
+    /// <summary>Reserved: a CLR method a COBOL unit may invoke.</summary>
     ClrMethod = 10,
 }
 

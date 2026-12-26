@@ -14,8 +14,8 @@ internal enum ClassOperandRule
     /// specified if the category of the data item referenced by identifier-1 is boolean, numeric, or
     /// numeric-edited." alphabet-name-1 is not in this rule's list, which is why the alphabet-name
     /// alternative carries its own <see cref="ClassConditionModel.AlphabetName"/> kind rather than being folded
-    /// onto the class-name one (it was: one kind served both, so broadening SR4 from its boolean half to the
-    /// rule as written would have rejected `IF NUM-ITEM IS SOME-ALPHABET`, which SR4 does not name).</summary>
+    /// onto the class-name one (one kind serving both would make SR4 reject `IF NUM-ITEM IS SOME-ALPHABET`,
+    /// which SR4 does not name).</summary>
     NotBooleanNumericOrNumericEdited,
 
     /// <summary>§2023:8.8.4.4.3 SR5: "BOOLEAN shall not be specified if the category of the data item referenced by
@@ -36,12 +36,12 @@ internal enum ClassOperandRule
     /// <summary>§2023:8.8.4.4.3 SR6, "If FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE, or NEAREST-TO-ZERO is specified,
     /// identifier-1 shall reference a data item whose category is numeric." A POSITIVE requirement, unlike SR3-SR5
     /// and SR8: an alphanumeric group and a reference-modified slice (category alphanumeric, §2023:8.4.3.3.4 GR6c)
-    /// break it, the operand's category is asked, never its base item's.</summary>
+    /// break it: the operand's category is asked, never its base item's.</summary>
     NumericCategory,
 
     /// <summary>§2023:8.8.4.4.3 SR7, "If the FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, or
     /// FLOAT-NOT-A-NUMBER-SIGNALING phrase is specified, identifier-1 shall reference a data item described with a
-    /// standard floating-point usage." STANDARD, §2023:3.166's FLOAT-BINARY-32/-64/-128 and §2023:3.167's
+    /// standard floating-point usage." Standard means §2023:3.166's FLOAT-BINARY-32/-64/-128 and §2023:3.167's
     /// FLOAT-DECIMAL-16/-34, read from <see cref="UsageFamilies"/>, so FLOAT-SHORT / FLOAT-LONG / FLOAT-EXTENDED /
     /// COMP-1 / COMP-2 break it, exactly as they break the SET Format 15 twin, §2023:14.9.39.3 SR32.</summary>
     StandardFloatUsage,

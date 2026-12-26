@@ -11,16 +11,16 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
-/// Placement (a): an expansion in an assembly of its own (ISO §2023:9.3.12). An
-/// expansion whose code names no class or interface of the expanding group is compiled apart: "as its OWN compilation — the skeleton's
-/// recorded source under its recorded state, the referenced assemblies as references — into <c>&lt;externalized name&gt;.dll</c> beside
-/// the group's output". That is exactly what this does: the expansion's text (the skeleton's tokens with the header renamed and each
+/// An expansion placed in an assembly of its own (ISO §2023:9.3.12). An
+/// expansion whose code names no class or interface of the expanding group is compiled apart, as its own compilation: the skeleton's
+/// recorded source under its recorded state, with the referenced assemblies as references, into <c>&lt;externalized name&gt;.dll</c> beside
+/// the group's output. The expansion's text (the skeleton's tokens with the header renamed and each
 /// formal replaced by its actual, <see cref="ExpansionOrigin.Text"/>) goes through <see cref="CompilerDriver.Compile"/> as a source of
 /// its own, preceded by the directive lines that state its <see cref="CompileState"/>, so the one pipeline binds and emits it under the
 /// edition, options, words and directive folds the skeleton was published under (not the expanding group's) and the module it
 /// produces carries the expansion's identity and key like any other (<c>[CobolUnit(Kind = Expansion)]</c>).
 /// <para>The search space is the group's, plus each expansion written before this one (an actual may itself be an expansion), so the
-/// classes the text names are found where the group finds them. The file is deterministic for one text and one search space (§7.6); an
+/// classes the text names are found where the group finds them. The file is deterministic for one text and one search space; an
 /// existing file of this name and key never reaches here: the placement pass imported it.</para>
 /// </summary>
 internal static class ExpansionAssemblies
@@ -137,7 +137,7 @@ internal static class ExpansionAssemblies
     /// specified on the continued line and on each continuation line", and "A pair of quotation symbols indicating a single quotation symbol
     /// within a literal shall be specified on the same line". So a continuation indicator never follows the opening delimiter directly: a
     /// continuation line opens with the quotation symbol and then a whole content unit (one character, or a doubled quotation symbol, at
-    /// most two positions, which always fits), and a literal whose FIRST content unit does not fit the line it opens on is moved, prefix
+    /// most two positions, which always fits), and a literal whose first content unit does not fit the line it opens on is moved, prefix
     /// letters and all, to a line of its own, where it does.</para></summary>
     internal static string FreeForm(string text)
     {

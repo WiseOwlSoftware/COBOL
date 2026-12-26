@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Listing;
 /// constructor, each <c>init</c> accessor and so every <c>with</c> expression ask the request's rules
 /// (<see cref="PageLengthProblem"/>, <see cref="PageWidthProblem"/>, <see cref="FormatsProblem"/>, <see cref="SectionsProblem"/>) and throw
 /// <see cref="ArgumentException"/> on a problem.
-/// <para>The DESTINATION, <see cref="OutputBase"/> with <see cref="Formats"/>, is one choice with one rule over the pair
+/// <para>The destination, <see cref="OutputBase"/> with <see cref="Formats"/>, is one choice with one rule over the pair
 /// (<see cref="FormatsProblem"/>), so the two are set together: by the constructor or by <see cref="WithDestination"/>, never by
-/// an <c>init</c> of either alone. An accessor of one could only judge the pair against the OTHER's value before the change, so a
+/// an <c>init</c> of either alone. An accessor of one could only judge the pair against the other's value before the change, so a
 /// <c>with</c> expression that changed both was refused or accepted by the order its two assignments were written.</para>
 /// </summary>
 /// <param name="OutputBase">Where the listing goes: <c>BASE</c> plus each format's extension (<see cref="ListingOutput.Extension"/>);
@@ -76,8 +76,8 @@ public sealed record ListingRequest(string? OutputBase = null, int PageLength = 
     /// <summary>The default (and widest fully used) page width.</summary>
     public const int DefaultPageWidth = 132;
 
-    /// <summary>The narrowest page: the source columns need 97, and the heading's instant and page number 40 (what yields when the first heading line does not fit).
-    /// </summary>
+    /// <summary>The narrowest page: the source columns need 97, and the first heading line's instant and page number, which never
+    /// give way when that line does not fit (<c>TextListingRenderer.IdentificationLine</c>), need about 40.</summary>
     public const int MinimumPageWidth = 100;
 
     /// <summary>The widest page.</summary>

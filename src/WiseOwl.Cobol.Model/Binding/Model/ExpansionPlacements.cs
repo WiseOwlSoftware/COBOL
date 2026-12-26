@@ -10,12 +10,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>Where an expansion lives.</summary>
 internal enum ExpansionWhere
 {
-    /// <summary>In the group's assembly: it is made here and emitted here, with its identity and key published (placement (b)).</summary>
+    /// <summary>In the group's assembly: it is made here and emitted here, with its identity and key published.</summary>
     InGroup,
     /// <summary>In an assembly of the search space that already holds an expansion of this name and key: the group emits nothing for its
     /// own copy and names the existing types (<see cref="ExpansionPlacement.HoldingFile"/>).</summary>
     Imported,
-    /// <summary>In an assembly of its own, written beside the group's output by a compilation of its own (placement (a)); the group
+    /// <summary>In an assembly of its own, written beside the group's output by a compilation of its own; the group
     /// names its types there as it does an imported expansion's.</summary>
     OwnAssembly,
 }
@@ -64,7 +64,7 @@ internal sealed record ExpansionPlacements(IReadOnlyDictionary<ClrTypeName, Expa
     /// <summary>A group with no parameterized definition and no expansion: nearly every group.</summary>
     public static readonly ExpansionPlacements None = new(new Dictionary<ClrTypeName, ExpansionPlacement>(), []);
 
-    /// <summary>The expansions to be written to assemblies of their own (placement (a)), in dependency order: an expansion before any
+    /// <summary>The expansions to be written to assemblies of their own, in dependency order: an expansion before any
     /// expansion that names it.</summary>
     public IReadOnlyList<ExpansionToWrite> ToWrite { get; init; } = [];
 

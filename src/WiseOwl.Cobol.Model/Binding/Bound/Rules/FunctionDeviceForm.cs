@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// GnuCOBOL 3.2.0 gives each function's temporary; docs/conformance DOC-A.1-92). One column, so the next function is
 /// automatic: <see cref="Value"/> is right for every function whose temporary GnuCOBOL derives from the value alone
 /// (<c>DeviceNumber.DeviceFunctionText</c>), and a function that is anything else says so on its row.
-/// <c>FunctionDeviceFormDriftTests</c> pins the set of rows that say so.</summary>
+/// <c>DocumentedFactsDriftTests</c> records the set of rows that say so.</summary>
 public enum FunctionDeviceForm
 {
     /// <summary>The temporary is described by the returned value alone (<c>cob_alloc_field</c>): ordinary integer and

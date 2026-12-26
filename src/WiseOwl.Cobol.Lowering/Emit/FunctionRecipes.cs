@@ -11,7 +11,7 @@ using static WiseOwl.Cobol.Lowering.Emit.FunctionNodes;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>The recipe OF EVERY FUNCTION (<see cref="FunctionRecipe"/>): the one place that says which runtime bodies a function has and how
+/// <summary>The recipe of every function (<see cref="FunctionRecipe"/>): the one place that says which runtime bodies a function has and how
 /// their arguments enter them. <see cref="IntrinsicRenderer.RenderNum"/> executes the carrier <see cref="FunctionCarrierLaw"/> chose against a
 /// <see cref="NumericRecipe"/>, <see cref="IntrinsicRenderer.RenderStringNode"/> a <see cref="CharacterRecipe"/>.</summary>
 /// <remarks>The table is refused when it is built if a recipe's bodies are not the columns the function's <see cref="NumericProfile"/> declares
@@ -278,7 +278,7 @@ internal static class FunctionRecipes
         // ── Characters measured, tested and searched ──────────────────────────────────────────────────────────
         IntrinsicFunction.Length => Int128Only(static (r, ic) => r.Length(ic)),
         IntrinsicFunction.ByteLength => Int128Only(static (r, ic) => r.ByteLength(ic)),
-        IntrinsicFunction.Ord => Int128Only(static (r, ic) => new NumX(Body(IntrinsicBody.Ord, [r.Texts.Str(ic.Args[0]), .. r.Settings.Collate(ic)]), 0)),   // §2023:15.70: PCS-relative ordinal (H5: weights only when flagged)
+        IntrinsicFunction.Ord => Int128Only(static (r, ic) => new NumX(Body(IntrinsicBody.Ord, [r.Texts.Str(ic.Args[0]), .. r.Settings.Collate(ic)]), 0)),   // §2023:15.70: PCS-relative ordinal (weights only when flagged)
         IntrinsicFunction.FindString => Int128Only(static (r, ic) => r.FindString(ic)),
         IntrinsicFunction.TestNumval => Int128Only(static (r, ic) => r.TestNumval(ic)),
         IntrinsicFunction.TestNumvalC => Int128Only(static (r, ic) => r.TestNumvalC(ic)),
@@ -317,14 +317,12 @@ internal static class FunctionRecipes
         IntrinsicFunction.Reverse => Characters(static (r, ic) => Body(IntrinsicBody.Reverse, r.Texts.Str(ic.Args[0]))),                       // §2023:15.78
         IntrinsicFunction.Char => Characters(static (r, ic) => ic.CharPositions is int positions
             ? Body(IntrinsicBody.Char, r.Numbers.ArgInt(ic.Args[0]), Int(positions))                    // §2002:15.13.2 AR2: a bounded identity PCS's extent
-            : Body(IntrinsicBody.Char, [r.Numbers.ArgInt(ic.Args[0]), .. r.Settings.Collate(ic)])),              // §2023:15.15: PCS-relative (H5 conditional weights)
+            : Body(IntrinsicBody.Char, [r.Numbers.ArgInt(ic.Args[0]), .. r.Settings.Collate(ic)])),              // §2023:15.15: PCS-relative (conditional weights)
         IntrinsicFunction.CharNational => Characters(static (r, ic) =>                          // §2023:15.16: the NATIONAL PCS ordinal (native UTF-16 order,
             Body(IntrinsicBody.CharNational, [r.Numbers.ArgInt(ic.Args[0]), .. r.Settings.Collate(ic)])),        //   or __COLLATE_NAT under a non-native ALPHABET … FOR NATIONAL)
         IntrinsicFunction.CurrentDate => Characters(static (_, _) => DateB(DateBody.CurrentDate)),   // §2023:15.21, the runtime clock
         // WHEN-COMPILED is the compilation timestamp (§2023:15.99.3 RV2), a constant in the generated source,
-        // captured once per compilation on ProgramEmitter, not per process. (The legacy's
-        // runtime-clock placeholder also passes IF142A's plausibility checks; the constant is the
-        // spec-correct form, scout brief §4.4.)
+        // captured once per compilation (EmitContext.WhenCompiledStamp), not per process.
         IntrinsicFunction.WhenCompiled => Characters(static (r, _) => Txt(r.Settings.WhenCompiledStamp)),
         IntrinsicFunction.Concat => Characters(static (r, ic) =>                                // §2023:15.18: concatenate all argument images (2023);
             Body(IntrinsicBody.Concat, r.Texts.StrArgList(ic, admitNumeric: true))),                  //   r1 admits class NUMERIC → the admitting list
@@ -348,7 +346,7 @@ internal static class FunctionRecipes
                 ?? throw new InvalidOperationException("a MODULE-NAME call bound with no keyword (ModuleNameBinder.BindModuleName binds one)"))))),
         IntrinsicFunction.StandardCompare => Characters(static (r, ic) => r.StandardCompare(ic)),
         // The LOCALE functions (§2023:15.51, §2023:15.54): the bound LocaleRef travels as the named locale's
-        // L1-normalized tag (null ⇒ the locale current for the category at use, §2023:14.6.6 GR7/r8); the runtime
+        // normalized tag (null ⇒ the locale current for the category at use, §2023:14.6.6 GR7/r8); the runtime
         // resolves availability (EC-LOCALE-MISSING) and content (EC-LOCALE-INVALID) at use.
         IntrinsicFunction.LocaleCompare => Characters(static (r, ic) => LocaleB(LocaleBody.Compare, r.Texts.Str(ic.Args[0]), r.Texts.Str(ic.Args[1]), r.Settings.LocaleTagArg(ic))),
         IntrinsicFunction.LocaleDate => Characters(static (r, ic) => LocaleB(LocaleBody.Date, r.Texts.Str(ic.Args[0]), r.Settings.LocaleTagArg(ic))),
@@ -369,7 +367,7 @@ internal static class FunctionRecipes
         IntrinsicFunction.ExceptionStatement => Characters(static (r, _) => EcB(EcBody.Statement,          // §2023:15.32.3 RV1 and RV2 (63), §2002:15.27.2 RV1 and RV2 (31)
             Int(r.Settings.ExceptionStatementLength))),
         // §2023:15.28.4 / §2023:15.29.4: the no-argument form (r1) reads the last-exception register; the 2023
-        // file-connector-argument form (r2) reads the named connector, the SAME FileKeyExpr the file verbs use.
+        // file-connector-argument form (r2) reads the named connector, by the same key (UseTierEmitter.FileKey) the file verbs use.
         IntrinsicFunction.ExceptionFile => Characters(static (r, ic) => ic.FileArg is { } file
             ? EcB(EcBody.File, r.Settings.FileKey(file)) : EcB(EcBody.File)),
         IntrinsicFunction.ExceptionFileN => Characters(static (r, ic) => ic.FileArg is { } file

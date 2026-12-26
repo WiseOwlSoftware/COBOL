@@ -5,7 +5,7 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource: the operand as written, for a message
+using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -22,10 +22,10 @@ internal static class IntegerOperandRules
     private static Classifier All(IntegerSlot slot) => (_, _) => slot;
     private static readonly Classifier Nonzero = All(IntegerSlot.Default);
 
-    /// <summary>Every grammar rule that writes <c>integerLiteral</c>, classified. Enumerated from the generated
-    /// parser by <c>IntegerOperandSlotDriftTests</c> in both directions: a rule missing here, or a row naming a
-    /// rule that does not write <c>integerLiteral</c>, is red. Only the ZERO-PERMITTED and NOT-GOVERNED rows
-    /// carry a decision; a <see cref="Nonzero"/> row records that the rule was read and found silent.</summary>
+    /// <summary>Every grammar rule that writes <c>integerLiteral</c>, classified. A rule the table does not name takes
+    /// §2023:5.5 SR1's nonzero default (<see cref="Classify"/>). Only the zero-permitted and not-governed rows and the
+    /// classifier methods carry a decision; a <see cref="Nonzero"/> row records that the rule was read and found
+    /// silent.</summary>
     internal static readonly IReadOnlyDictionary<Type, Classifier> Slots = new Dictionary<Type, Classifier>
     {
         // ── IDENTIFICATION / ENVIRONMENT ────────────────────────────────────────────────────────────────────
@@ -123,13 +123,13 @@ internal static class IntegerOperandRules
     /// <see cref="int"/>, because its value is meaningful at any magnitude and is carried at full width:
     /// <list type="bullet">
     /// <item>a statement's repeat count (§2023:14.9.28 PERFORM integer-1 TIMES) and line count (§2023:14.9.51 WRITE
-    /// ADVANCING integer-1 LINES), carried to run time through the one narrowing
-    /// <c>WiseOwl.Cobol.Runtime.HostInteger</c>;</item>
+    /// ADVANCING integer-1 LINES), carried to run time through the saturating <c>CobolNum.Position</c> (TIMES, a
+    /// <see cref="long"/>) and <c>CobolNum.Position32</c> (ADVANCING, an <see cref="int"/>);</item>
     /// <item>the DYNAMIC LENGTH clause's LIMIT integer-1, read as an <see cref="Int128"/> and bounded by
     /// §2023:8.5.1.10.1 ("The maximum size of a dynamic-length elementary item is smallest of") against the implementor maximum.</item>
     /// </list>
     /// Every other rule's operand is bound through <see cref="HostValue"/>. A rule added here must read its
-    /// operand wide; <c>IntegerOperandSlotDriftTests</c> holds the set.</summary>
+    /// operand wide.</summary>
     internal static readonly IReadOnlySet<Type> FullValueSlots = new HashSet<Type>
     {
         typeof(Core.PerformTimesContext),
@@ -181,9 +181,8 @@ internal static class IntegerOperandRules
     /// or CLASS literal phrase (whose digits <c>SpecialNamesBinder.IntegerLiteralDigits</c> extracts). The value saturates at
     /// <see cref="HostIntegers.HostLimit"/>, which no character set reaches (UCS-4, the largest, has 0x110000 − 0x800), so a
     /// saturated ordinal is out of range exactly when the literal is and the clause's range rule (never a "not an
-    /// integer" answer) reports it. A second, private saturating reader for the
-    /// literal phrases, beside an <c>int.TryParse</c>, would be two decoders for one rule, the two-arm shape;
-    /// <c>SpecialNamesOrdinalReaderDriftTests</c> holds it to this one.</summary>
+    /// integer" answer) reports it. A second, private saturating reader for the literal phrases would be two decoders
+    /// for one rule.</summary>
     /// <param name="integerText">The literal's text: decimal digits, optionally signed.</param>
     internal static int HostValue(string integerText) =>
         HostIntegers.TryHostValue(integerText, out int v) ? v : HostIntegers.HostLimit;
@@ -194,7 +193,7 @@ internal static class IntegerOperandRules
     /// operand) report it in the same words, quoting the integer as the source wrote it.</summary>
     /// <param name="where">The construct, as the site names it.</param>
     /// <param name="subject">What the integer is, e.g. <c>the integer operand 77777777777</c>.</param>
-    /// <param name="dialectLevel">The edition in force: §1985:I.1.7 states the same allowance for COBOL-85.</param>
+    /// <param name="edition">The edition in force: §1985:I.1.7 states the same allowance for COBOL-85.</param>
     internal static DiagnosticMessage BeyondLimit(string where, string subject, EditionInfo edition) =>
         DiagnosticArms.IntegerOperandBeyondLimit.ExceedsImplementationLimitIntegerNSizes.With(where, subject, $"{HostIntegers.HostLimit:N0}");
 

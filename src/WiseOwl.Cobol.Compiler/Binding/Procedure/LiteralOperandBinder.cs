@@ -24,33 +24,28 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// own fallback: a numeric literal for <see cref="LiteralOperand"/>, a named error for an intrinsic argument,
     /// the expression path for a comparison operand.
     /// <para>
-    /// Why this is extracted. This chain existed in three hand-maintained copies (here, in
-    /// <c>IntrinsicArgumentBinder.NonNumericOperand</c>, and inline in <c>ConditionBinder</c>'s comparison-operand binder)
-    /// and that duplication is the defect DA3 reported. A hexadecimal-alphanumeric literal was simply missing from
-    /// one copy, so <c>IF G = X"6162"</c> (conforming source) staged loud as a "comparison operand" at run time
-    /// while the same literal worked in a MOVE. Three copies of one dispatch guarantee that the next literal form
-    /// added will be wired into two of them; one copy makes the next form a one-line change.
+    /// Every operand position maps through this one method, so a literal form is admitted in all of them or in none
+    /// (a hexadecimal-alphanumeric literal in <c>IF G = X"6162"</c> is the same operand as in a MOVE), and adding a
+    /// literal form is a one-line change.
     /// </para></summary>
     public BoundOperand? NonNumericLiteralOperand(Core.NonNumericLiteralContext? nn)
     {
         if (nn is null) return null;
         using var _ = ctx.Edition.At(nn);   // a refusal of this literal stands at the literal
         // A concatenation expression folds to its equivalent single literal at compile time (ISO §2023:8.8.3.3
-        // GR3, "equivalent to a literal of the same class and value"): no BoundConcat node, no emitter leg;
-        // the folded value rides the same operand shapes the plain literals produce.
+        // GR3, "equivalent to a literal of the same class and value"): there is no bound node or emitter path for
+        // concatenation; the folded value takes the same operand shapes the plain literals produce.
         if (nn.concatenationExpression() is { } ce) return ConcatOperand(ce);
         if (nn.figurativeConstant() is { } fig) return FigurativeOperand(fig);
-        // DA3: X"…" is an ALPHANUMERIC literal, not a separate species: §2023:8.3.3.2 Format 2 IS the
-        // hexadecimal-alphanumeric FORMAT of the alphanumeric literal, and §2023:8.3.3.2.1 makes every format of it "of
-        // the class and category alphanumeric" (both cite.py-verified). So it belongs wherever an alphanumeric
-        // literal belongs: a relation condition (§2023:8.8.4.2.1 constrains only that not both operands be
-        // literals, so a literal on one side is admitted; there is no "§8.8.4.1.1" in the standard
-        // (cite.py --check); the both-literals half is
-        // RelationConditionRules.CheckRelationHasNonLiteralOperand's), MOVE, STRING, an
-        // intrinsic argument. CobolLiteral.DecodeHex is the one hex codec (landed by DA1 for the §2023:12.3.7 ALPHABET
-        // path); the one QuotedLiteral reader decodes through it.
-        // National N"…" (§2023:8.3.3.5) / boolean B"…" (§2023:8.3.3.4) literals, live: the introduction
-        // gate rides every occurrence (0900 below 2002); the length rule (COBOL0814) is LiteralScreen's, for
+        // X"…" is an alphanumeric literal, not a separate kind: §2023:8.3.3.2 Format 2 is the
+        // hexadecimal-alphanumeric format of the alphanumeric literal, and §2023:8.3.3.2.1 makes every format of it "of
+        // the class and category alphanumeric". So it belongs wherever an alphanumeric literal belongs: a relation
+        // condition (§2023:8.8.4.2.1 requires only that not both operands be literals, so a literal on one side is
+        // admitted; RelationConditionRules.CheckRelationHasNonLiteralOperand refuses two), MOVE, STRING, an
+        // intrinsic argument. CobolLiteral.DecodeHex is the one hex decoder (the §2023:12.3.7 ALPHABET path uses it
+        // too), and the one QuotedLiteral reader decodes through it.
+        // For national N"…" (§2023:8.3.3.5) and boolean B"…" (§2023:8.3.3.4) literals, the introduction gate
+        // applies to every occurrence (0900 below 2002), and the length rule (COBOL0814) is LiteralScreen's, for
         // every class and position. The lexer already restricts a BOOLLIT's content to [01]+ (CobolLexer.g4).
         if (QuotedLiteral.In(nn) is { } literal) return QuotedLiteralOperand(literal, ctx.Edition);
         if (nn.predefinedNull() is { } pn) return RefusePredefinedNull(pn);
@@ -123,8 +118,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
         NullAdmittingOperand(lit.nonNumericLiteral()) ?? NumericLiteralOperand(lit.GetText()).PlacedAt(lit);
 
     /// <summary>The §2023:8.4.3.10.3 SR1 refusal: the one diagnostic for NULL written in a slot the rule does not list.
-    /// It replaced the per-statement NULL arms (the STOP/GOBACK status, DISPLAY, MOVE screens),
-    /// each of which re-stated the rule for its own verb while every verb without an arm ran NULL as LOW-VALUE. The
+    /// No verb binder states the rule for itself, so a verb cannot forget it and run NULL as LOW-VALUE. The
     /// text is <see cref="PredefinedNullRule"/>'s, shared with the positions outside the operand model.</summary>
     internal BoundOperandError RefusePredefinedNull(Core.PredefinedNullContext pn)
     {
@@ -136,19 +130,18 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// <summary>Bind a §2023:8.8.3 concatenation expression as a literal operand: fold to the equivalent single
     /// literal (§2023:8.8.3.3 GR2/GR3, the one ConcatFolder chokepoint enforces the §2023:8.8.3.2 SRs) and produce the
     /// same bound shape the equivalent plain literal would have produced ("may be used anywhere a literal of
-    /// that class may be used"). The introduction gate (concat-operator-2002 → 0900 below 2002) rides the
-    /// VersionConformancePass parse arm on recognition, not this bind path.</summary>
+    /// that class may be used"). The introduction gate (concat-operator-2002, 0900 below 2002) is applied by the
+    /// parse-tree edition gate on recognition, not on this bind path.</summary>
     public BoundStringLiteral ConcatOperand(Core.ConcatenationExpressionContext ce)
     {
         return ConcatFolder.StringLiteral(ConcatFolder.Fold(ce, ctx.Edition, ctx.Data.LiteralEnv), ctx.Edition);
     }
 
     /// <summary>Bind a quoted literal (<see cref="QuotedLiteral"/>): its decoded value in its class's category
-    /// (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1). An <c>N"…"</c> national literal (ISO §2023:8.3.3.5): the content repertoire is the FULL national
+    /// (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1). An <c>N"…"</c> national literal (ISO §2023:8.3.3.5): the content repertoire is the full national
     /// character set, one UTF-16 char per position (D-N1, §2023:8.1.2 NOTE 2), including characters above U+00FF: the
-    /// alphanumeric↔national correspondence (Annex A.1 item 33, the TOTAL UTF-16 identity, both directions)
-    /// is live through FUNCTION DISPLAY-OF / NATIONAL-OF (§2023:15.26/§2023:15.66), so the former staged-loud Latin-1-only
-    /// guard is lifted (P10 national wave). The §2023:8.3.3.5.3 SR1 length and SR5 grouping rules are the literal's
+    /// alphanumeric↔national correspondence (Annex A.1 item 33, the total UTF-16 identity, both directions)
+    /// is provided through FUNCTION DISPLAY-OF / NATIONAL-OF (§2023:15.26/§2023:15.66). The §2023:8.3.3.5.3 SR1 length and SR5 grouping rules are the literal's
     /// own and LiteralScreen asks them of every literal token, never a binder funnel. A <c>B"…"</c> boolean
     /// literal (ISO §2023:8.3.3.4): SR2 ('0'/'1' only) is lexer-enforced, and the §2023:8.3.3.4.3 SR1 length rule is
     /// LiteralScreen's.</summary>
@@ -161,11 +154,8 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// multi-character figurative, ISO §2023:8.3.3.6 Format 6) → <see cref="BoundAllLiteral"/>; <c>ALL ZEROS</c> etc.
     /// are the single-character figurative repeated to width, identical to the bare word.</summary>
     /// <remarks>
-    /// The HEXLIT arm was the fifth site of the hexadecimal-literal defect, and the one the
-    /// grammar had been ready for all along: <c>figurativeConstant</c> lists <c>ALL HEXLIT</c>, and this method
-    /// tested only <c>STRINGLIT</c>, so <c>MOVE ALL X"41" TO X</c> parsed and then died at RUN time with
-    /// "figurative constant 'ALLX\"41\"'". §2023:8.3.3.2 makes a hexadecimal literal one form of an ALPHANUMERIC
-    /// literal, so Format 6's literal-1 admits it and the two arms are the same case.
+    /// §2023:8.3.3.2 makes a hexadecimal literal one form of an alphanumeric literal, so Format 6's literal-1 admits
+    /// it and <c>MOVE ALL X"41" TO X</c> is the same case as <c>ALL "A"</c>.
     /// </remarks>
     public BoundOperand FigurativeOperand(Core.FigurativeConstantContext fig)
     {
@@ -184,13 +174,11 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// for a reader that is not the constant's reporting site (<see cref="PeekNonNumericLiteralOperand"/>).</summary>
     private BoundOperand? FigurativeOperand(Core.FigurativeConstantContext fig, EditionContext? report)
     {
-        // One arm for every LITERAL-1 KIND: §2023:8.3.3.6.3 SR2 admits an alphanumeric (plain or
-        // hexadecimal), boolean or national literal-1, and the category rides on the literal's class through
-        // ConcatFolder.AllLiteral. Two arms of four were written here: `ALL B"1"` (the grammar had the token) parsed and
-        // died at RUN time exactly as `ALL X"41"` once did (the PB4 shape, one arm later, under the remark that
-        // records it) and `ALL N"…"` had no grammar arm at all. Literal-1 in every written shape (a quoted literal,
-        // a §2023:8.8.3 concatenation expression, a constant-name) folds through the one reader, which
-        // reports §2023:8.3.3.6.3 SR2 and the concatenation's §2023:8.8.3.2 rules.
+        // One path for every kind of literal-1: §2023:8.3.3.6.3 SR2 admits an alphanumeric (plain or
+        // hexadecimal), boolean or national literal-1, and the category follows the literal's class through
+        // ConcatFolder.AllLiteral. Literal-1 in every written shape (a quoted literal, a §2023:8.8.3 concatenation
+        // expression, a constant-name) folds through the one reader, which reports §2023:8.3.3.6.3 SR2 and the
+        // concatenation's §2023:8.8.3.2 rules.
         if (ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, report) is { } literal1)
             return ConcatFolder.AllLiteral(literal1, ctx.Edition);
         // Format 7: ALL symbolic-character-1 (§2023:8.3.3.6.2; §2023:12.3.7.4 GR11): the one-character
@@ -237,7 +225,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase." The grammar has a distinct
     /// <c>ALL zeroWord</c> alternative, so <c>zeroWord()</c> alone also answers true for <c>ALL ZERO</c>. The ALL
     /// test is part of the rule, and the numeric-restricted literal positions of CALL §2023:14.9.4.3 SR23
-    /// and INVOKE §2023:14.9.23.3 SR16 ask it here. The ALL half has an EDITION edge (VCR Table 7 row 7.28): at 85 the word ALL before ZERO is redundant, so the arithmetic operand does not ask this
+    /// and INVOKE §2023:14.9.23.3 SR16 ask it here. The ALL half depends on the edition: at 85 the word ALL before ZERO is redundant, so the arithmetic operand does not ask this
     /// strict test, <see cref="ArithmeticOperandScreen.ZeroOperand"/> routes <c>ALL ZERO</c> through
     /// <see cref="FigurativeAssociation.GateAllZeroAsNumeric"/>; the CALL and INVOKE positions are
     /// COBOL-2002 constructs, where this strict test and the gate agree.</summary>
@@ -300,7 +288,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
         : null;
 
     /// <summary>The bound operand <paramref name="alias"/> stands for: the same shape the equivalent written literal
-    /// produces (the <see cref="ConcatOperand"/> precedent) (a numeric constant through <see cref="NumericLiteralOperand"/>,
+    /// produces, as <see cref="ConcatOperand"/> does (a numeric constant through <see cref="NumericLiteralOperand"/>,
     /// whose digit capacity the constant entry and the evaluator ask, not this site) and a
     /// symbolic-character as <see cref="SymbolicOperand"/>, the bare figurative.</summary>
     internal BoundOperand AliasOperand(LiteralAlias alias) =>
@@ -329,19 +317,16 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
         if (NumericLiteral.IsFloatingPointForm(text)
             && SpecialNamesBinder.FloatingFormIssue(text, ctx.Edition.Edition.Year) is NumericLiteral.FloatingLiteralIssue.None)
         {
-            // One range, in every arithmetic mode. The
-            // literal IS its exact §2023:8.3.3.3.3 rule-5 value wherever it appears, carried on the SDIDI lane
-            // (NumericRenderer.LiteralNum), so the implementor-defined range r3 asks for is that carrier's:
-            // decimal128's. Screening the literal against IEEE binary64 would reject
-            // `IF 1.0E+400 > X`: a hard error on source the identical program compiles under
-            // ARITHMETIC IS STANDARD-DECIMAL. Nothing about the literal differs
-            // between those two modes, and §2023:14.9.2.4 GR4 / §2023:14.9.44.4 GR4 exclude only operands "described with
-            // usage" binary-*/float-* (never a literal) so the binary64 bound was screening the value against
-            // the carrier of a lane it need not enter.
+            // One range, in every arithmetic mode. The literal is its exact §2023:8.3.3.3.3 rule-5 value wherever it
+            // appears, carried as a decimal128 value (NumericRenderer.LiteralNum), so the implementor-defined range r3
+            // asks for is that carrier's: decimal128's. Screening the literal against IEEE binary64 would reject
+            // `IF 1.0E+400 > X`, source the identical program compiles under ARITHMETIC IS STANDARD-DECIMAL. Nothing
+            // about the literal differs between those two modes, and §2023:14.9.2.4 GR4 / §2023:14.9.44.4 GR4 exclude
+            // only operands "described with usage" binary-*/float-* (never a literal).
             // (The VALUE-clause range check is a different rule and keeps its binary64/binary32 bound:
             // §2023:13.18.63.3 SR2 asks for "permissible values within the range indicated by the PICTURE clause or
-            // the USAGE clause" of the item being initialized (cite.py-verified verbatim; the elided "the
-            // PICTURE clause or" is what makes the rule cover a fixed-point subject too), DataBinder's FitsBinaryFloat screen, which is where that belongs.)
+            // the USAGE clause" of the item being initialized, so it covers a fixed-point subject too; ValueLiteralScreen,
+            // through NumericLiteral.FitsBinaryFloat, is where that belongs.)
             bool inRange = NumericLiteral.TryParseExact(text, out var sig, out int exp10);
             if (inRange)
                 try { CobolDec.FromParsed(sig, exp10, CobolRounding.NearestEven); }

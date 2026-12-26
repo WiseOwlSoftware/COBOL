@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Listing.Text;
 
 /// <summary>One printed row of a text listing section.</summary>
 /// <param name="Text">The row as printed (trailing spaces are dropped on output).</param>
-/// <param name="PageBreakBefore">A page starts before this row (DESIGN-listing.md section 4.5's answer, or a section start).</param>
+/// <param name="PageBreakBefore">A page starts before this row (the builder's answer for its line, <see cref="ListingLine.PageBreakBefore"/>).</param>
 /// <param name="Program">The name of the program the row belongs to, or null for a row that belongs to none: the page
 /// heading names the program of the page's first row that has one (§1985:VI.3.3.4 GR1, §1985:X.3.1.4 GR1).</param>
 /// <remarks>A value: a listing of every section prints tens of thousands of rows (the object code), each passing through the
@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Listing.Text;
 public readonly record struct ListingRow(string Text, bool PageBreakBefore, string? Program);
 
 /// <summary>
-/// The one PAGINATOR of the text listing: it turns rows into pages. A page starts before a
+/// The one paginator of the text listing: it turns rows into pages. A page starts before a
 /// row marked <see cref="ListingRow.PageBreakBefore"/> (a '/' comment line, §1985:IV.7.2.4; a new outermost program) and
 /// when the page is full; each page opens with its heading; every page after the first begins with a form feed (U+000C);
 /// every line ends in LF. A page length of 0 paginates only at the marked rows.
-/// <para>STREAMED: the rows are read as they are produced and each page is written to the writer when it closes,
+/// <para>Streamed: the rows are read as they are produced and each page is written to the writer when it closes,
 /// so the paginator holds one page of rows, never the section or the listing.</para>
 /// </summary>
 public static class PageComposer

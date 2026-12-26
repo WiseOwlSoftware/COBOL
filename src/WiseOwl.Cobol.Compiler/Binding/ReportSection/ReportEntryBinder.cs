@@ -17,7 +17,7 @@ using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntr
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The walk of one RD'S report group entries: the entries in source order, the constant
+/// The walk of one RD's report group entries: the entries in source order, the constant
 /// entries bound where they stand (§2023:13.8.2), and the one replay of a repeating entry (§2023:13.18.38.4 GR10, "it causes the entry to define
 /// integer-2 distinct report items"; GR11), with the repetition readers, the lines and printable fields it opens, the group's TYPE and the
 /// unprintable item; the SUM counters are sealed after the last run. It shares the driver's <see cref="ReportControlOperands"/>,
@@ -102,8 +102,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             // of two rules each screened at the one place it belongs, not a third rule to write down here.
             // Pinned by conformance-suite/cases/13.18.63-VALUE/pb558-condition-name-in-report-section, all four editions.
             //
-            // Without that domain the walk would drop an 88 entry in silence, and a later
-            // `IF condition-name` would compile and then abort at RUN time.
+            // The level-number rule matters here: the walk has no level-88 arm, so an 88 entry that reached it would be
+            // dropped in silence, and a later `IF condition-name` would compile and then abort at run time.
             // The entry's subtree: itself plus every following entry of a higher level number (§2023:13.15, the
             // level-number hierarchy). It is what a repeating entry replays.
             int subtreeEnd = i + 1;
@@ -137,8 +137,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     }
 
     /// <summary>Bind one report group description entry into the build state (see <see cref="BindReportEntries"/>
-    /// for the walk and <see cref="BindReportGroups"/> for the line-building rule).</summary>
-    /// <param name="ge">The entry.</param>
+    /// for the walk and <c>ReportSectionBinder.BindReportGroups</c> for the line-building rule).</summary>
+    /// <param name="at">The entry and where it stands: the report's entries, its index among them and the report's names.</param>
     /// <param name="anchorKey">The entry whose identity keys this placement's step anchors, the same context,
     /// except that a repeating entry's own replayed copies must share one anchor per placement.</param>
     /// <param name="ownOccurs">This entry's own §2023:13.15.4 GR3 repetition vehicle when it is a live repeating
@@ -159,7 +159,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             string? entryName = ge.dataName().NameOrNull();
             // A level-01 entry that repeats (the multiple LINE clause, the only vehicle a level-01 entry may carry:
             // §2023:13.18.38.3 SR1a refuses its OCCURS) is still one report group (one name, one TYPE, one set of lines)
-            // whose report lines the replay multiplies (§2023:13.18.35.4 GR9). Only the FIRST repetition
+            // whose report lines the replay multiplies (§2023:13.18.35.4 GR9). Only the first repetition
             // opens the group, so a GENERATE names exactly one group (a replay that added one per operand would make
             // ReportGroupResolution find the name twice in one RD: a false COBOL1920).
             bool opensGroup = level == 1 && ordinal == 0;
@@ -215,9 +215,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             // One clause, many groups: ISO §2023:13.18.54.3 SR1, "The whole clause is referred to as
             // a SUM clause even though the SUM keyword may appear more than once", and §2023:13.18.54.4 GR1 gives the
             // ENTRY one counter. The grammar's reportSumClause holds every `SUM … [UPON …]` group of the clause
-            // (reportSumGroup) and its one RESET and one rounded-phrase, so each group becomes a term of the counter;
-            // keeping a single group silently discarded the rest: `SUM WS-A UPON DET SUM WS-B UPON DET2` totalled
-            // WS-B alone.
+            // (reportSumGroup) and its one RESET and one rounded-phrase, so each group becomes a term of the counter:
+            // `SUM WS-A UPON DET SUM WS-B UPON DET2` totals both.
             Core.ReportSumClauseContext? sumClause = null;
             ReportPresentWhen? ownCond = null;
 
@@ -451,7 +450,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 // No operand, no printable item. An entry with a COLUMN clause and no SOURCE,
                 // VALUE or SUM operand is either an ISO §2023:13.15.3 SR10 violation ScreenReportEntryClausePresence
                 // already refused, or one whose written operands were each refused at their own clause. No
-                // figurative SPACE sender is FABRICATED here in place of the missing operand: that would be the
+                // figurative SPACE sender is fabricated here in place of the missing operand: that would be the
                 // compiler inventing source the programmer did not write, and it would print `000` under PIC 999.
                 if (sumClause is null && sourceOps.Count == 0 && valueRaws.Count == 0)
                 {
@@ -482,9 +481,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 // character-string (§2023:13.18.60.4 GR7/GR8: "The implicit or explicit USAGE DISPLAY clause…", "The
                 // implicit or explicit USAGE NATIONAL clause…"). A usage this entry or an enclosing group entry
                 // wrote was already screened at its clause, which is the rule's own subject, so re-asking here
-                // would report one violation twice. Same rule, same message, one text: ScreenReportUsage. The
-                // gate this replaced admitted DISPLAY alone and refused the NATIONAL half of the rule under a
-                // §2023:13.15 citation that does not say it.
+                // would report one violation twice. Same rule, same message, one text: ScreenReportUsage.
                 if (usageText is null && inheritedUsage is null)
                     Screens.ScreenReportUsage(pic.Usage, model.DisplayName, entryName, picText is null ? null : $"PICTURE {picText}");
                 // §2023:13.18.52.3 SR1's report bullet ("a numeric report group description entry whose picture
@@ -515,26 +512,18 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     Edition.Error(DiagnosticArms.ClauseSubjectCategory.RdEntry, model.DisplayName, entryName ?? "FILLER", justifiedFault);
                     justified = false;
                 }
-                // §2023:13.18.63.3 SR6 names FORMAT 4 ("literals in formats 1, 2, and 4 of the VALUE clause may be
-                // numeric") so a report-section printable item's numeric literal rides the SAME COBOL-2023
-                // introduction (Annex E.3.3 item 43) as its format-1 and format-2 siblings. It did not: the
-                // report entry's VALUE operands never pass through the data-division literal funnel (they are
-                // collected by ExtractValueOperandList and stored as FieldValueSource), so
-                // `10 COLUMN 1 PIC ZZ9.99 VALUE 10.` compiled clean at --std 85 and printed the 2023 edited image
-                // ` 10.00`, while `01 X PIC ZZ9.99 VALUE 10.` was refused there.
-                // And it is not the only ALL-FORMATS rule the report arm skipped:
-                // §2023:13.18.63.3 SRs 1-9 open "ALL FORMATS", so SR2's range ("all literals in the VALUE clause shall
-                // be numeric and shall be permissible values within the range indicated by the PICTURE clause"),
-                // SR3's sign and SR4/SR5's class bind a format-4 literal exactly as a format-1 one. Measured
-                // before: `03 COLUMN 1 PIC 9(2) VALUE 12345.` printed `45` and `PIC 9(2) VALUE -3` printed `03`
-                // (silent truncation at every edition) and `PIC 9(2) VALUE "AB"` leaked Roslyn CS0103 against the
-                // generated C#. So each operand now takes the funnel every other format's literal takes (SR6's
-                // edition gate included, which is why the narrower call that stood here is gone), and the text it
-                // returns (the --permissive rewrite, or a fixed-point subject's expansion of a floating-point
-                // literal) is what the printable item stores. The subject is an elementary item: a printable item
-                // is one (§2023:13.18.14), and its size is its PICTURE's, written or §2023:13.15.3 SR14-implied.
-                // Per operand, once the picture is settled: a multi-operand format-4 clause (§2023:13.18.63.3 SR35)
-                // screens each of its literals.
+                // A format-4 literal is screened by the same reader as the literals of the other VALUE formats. These
+                // operands do not pass through the data-division path (they are collected as operand text and stored as
+                // FieldValueSource), so they are screened here. §2023:13.18.63.3 SRs 1-9 open "ALL FORMATS", so SR2's
+                // range ("all literals in the VALUE clause shall be numeric and shall be permissible values within the
+                // range indicated by the PICTURE clause"), SR3's sign and SR4/SR5's class bind a format-4 literal
+                // exactly as a format-1 one. SR6 names format 4 ("literals in formats 1, 2, and 4 of the VALUE clause
+                // may be numeric"), so a report printable item's numeric literal has the same COBOL-2023 edition gate
+                // (Annex E.3.3 item 43). The text the screen returns (the --permissive rewrite, or a fixed-point
+                // subject's expansion of a floating-point literal) is what the printable item stores. The subject is an
+                // elementary item: a printable item is one (§2023:13.18.14), and its size is its PICTURE's, written or
+                // implied by §2023:13.15.3 SR14. Each operand is screened once the picture is settled: a multi-operand
+                // format-4 clause (§2023:13.18.63.3 SR35) screens each of its literals.
                 for (int vr = 0; vr < valueRaws.Count; vr++)
                     valueRaws[vr] = _d.ValueLiterals.ScreenValueLiteral(pic, valueRaws[vr],
                         $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'",
@@ -560,13 +549,11 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 };
                 item.Uid = uid;
                 entry.Describe(item);   // what the entry's data-name names, unless a SUM clause made it its counter's
-                // The collected image fact: compose wants the printable CHARACTER image. The IMAGE-FORM question,
-                // so the one predicate that asks it (PicInfo.IsCharacterFormNumeric): §2023:13.18.60.3 SR7 admits USAGE
-                // NATIONAL for a report group item and SR12 a numeric picture with it, and a printable item is
-                // composed into the line and stored nowhere else, so the carriage concern that keeps the data
-                // division's whole-group promotion DISPLAY-only does not arise here. The DISPLAY-only shape that
-                // stood here sent `05 COLUMN 1 PIC 9(3) USAGE NATIONAL SOURCE N` to the line as a long, and the
-                // backend refused the generated C# (CS1503) at every edition.
+                // Composing a line needs the printable item's character image, so a numeric item is forced into image form.
+                // The test is PicInfo.IsCharacterFormNumeric, which is not limited to USAGE DISPLAY:
+                // §2023:13.18.60.3 SR7 admits USAGE NATIONAL for a report group item and SR12 a numeric picture with
+                // it. A printable item is composed into the line and stored nowhere else, so the carriage concern that
+                // keeps the data division's whole-group promotion DISPLAY-only does not arise here.
                 if (pic.IsCharacterFormNumeric)
                     _d.State.ImageForcedItems.Add(item);
                 // The operand LIST (§2023:13.18.63.2 format 4 / §2023:13.18.53.2, both clauses write `{ operand } …`).
@@ -823,10 +810,10 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // subtree. "The STEP phrase shall be specified if the entry: a) contains an absolute LINE clause, or
         // b) has an entry with an absolute LINE clause subordinate to it, or c) contains an absolute COLUMN
         // clause, or d) is subordinate to an entry with a LINE clause and has an entry with an absolute COLUMN
-        // clause subordinate to it." a) ∪ b) IS "an absolute LINE clause anywhere in the subtree", so those two
-        // collapse; c) and d) do NOT: c) asks about the entry's own clause and d) adds the GR12b qualifier
-        // "being itself subordinate to an entry with a LINE clause". Reading c/d as one subtree scan refused
-        // `03 LINE PLUS 1 OCCURS 3 TIMES.` over a subordinate `05 COLUMN 1`: a vertically repeating entry
+        // clause subordinate to it." a) ∪ b) is "an absolute LINE clause anywhere in the subtree", so those two
+        // collapse; c) and d) do not: c) asks about the entry's own clause and d) adds the GR12b qualifier
+        // "being itself subordinate to an entry with a LINE clause". Reading c and d as one subtree scan would
+        // refuse `03 LINE PLUS 1 OCCURS 3 TIMES.` over a subordinate `05 COLUMN 1`: a vertically repeating entry
         // whose repetitions are spread by the LINE clause and whose column is the same in each, which is
         // exactly GR10c, and conforming source.
         if (step is null)
@@ -848,9 +835,10 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
 
         // Data-name-1 is a qualified-data-name, screened. ISO §2023:13.18.38.3 SR2 (all formats):
         // "Data-name-1 and data-name-2 shall not be subscripted." The grammar's shared dataReference admits a
-        // subscript, and the bare KeyReference capture used here dropped it in silence, `DEPENDING ON WS-TE (2)`
-        // bound to the unsubscripted name and printed the wrong number of repetitions. ClauseDataName is the one
-        // data-name-n capture the data-division OCCURS clause, the FD clauses and the file-control keys share.
+        // subscript, so the capture must see it rather than bind the unsubscripted name. ClauseDataNameSubscripted
+        // is the data-name-n capture for clause operands, which the other data-name clauses share; it keeps the
+        // subscript only in an edition that admits one here (SubscriptedClauseOperand.OccursDependingOn) and refuses
+        // it otherwise.
         WrittenDataName? dn = null;
         IReadOnlyList<int> dSubscripts = [];
         Core.DataReferenceContext? dWritten = null;
@@ -944,8 +932,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     /// LINE or COLUMN numbers … specified in the corresponding report section entries", and the replayed
     /// relative line reproduces exactly that against LINE-COUNTER. That is also the whole of a multiple LINE
     /// clause's §2023:13.18.35.4 GR9 equivalence, whose "unequal vertical intervals" are its several operands.</para>
-    /// </summary>
-    /// <para>the NEXT PAGE phrase (ISO §2023:13.18.35.2 Format 1) is a flag on the group's first line,
+    /// <para>The NEXT PAGE phrase (ISO §2023:13.18.35.2 Format 1) is a flag on the group's first line,
     /// never a kind: <c>integer-1 ON NEXT PAGE</c> is an absolute line and the bare <c>ON NEXT PAGE</c> operand a
     /// relative one, so every placement rule below and in the engine stays the phrase-less rule, and the phrase
     /// adds exactly what §2023:13.18.35.4 GR4a ("no page fit test takes place and the page fit is declared
@@ -958,6 +945,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     /// FIRST DETAIL integer whatever integer-2 says, and a report footing on a page by itself starts at its
     /// §2023:13.18.57.4 GR7f upper limit, the HEADING integer. The only place an integer-2 is read is a later
     /// occurrence of a repeated bare clause, which advances one line (<see cref="BareNextPageInterval"/>).</para>
+    /// </summary>
     private ReportLineModel RepeatedLine(
         Core.ReportLineOperandContext op, int operand, bool groupFirstLine, Core.ReportGroupEntryContext anchorKey,
         ReportGroupBuild st)

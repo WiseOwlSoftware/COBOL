@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// (<see cref="ExternalRecordDescriptor.Disagreement"/>) both checks ask. Two checks read it:
 /// the compile-time agreement of the descriptions in one compilation group (<c>ExternalRecordDescriptionRules</c>,
 /// COBOL7735) and the run-time registration each describer makes at its activation entry
-/// (<see cref="DescribedBy"/>, rendered by <c>OoEmitter.ExternalDescribes</c> and compared by
+/// (<see cref="DescribedBy"/>, rendered by <c>ExternalDescriptionEmitter.ExternalDescribes</c> and compared by
 /// <c>ExternalTable.Describe</c>, EC-EXTERNAL-FORMAT-CONFLICT), so "the same description" means one thing at compile time and at
 /// run time.
 /// <para>The facts are the rule's: the records "must define the same number of standard data format characters"
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// §2014:13.18.22.3 GR4, §2023:13.18.22.4 GR6), and for a strongly typed record "the same corresponding external strong type
 /// declarations and the same presence or absence of the CONSTANT RECORD clause" (§2023:14.8.4.3). The record-name half of
 /// each rule is the key the descriptions are grouped by, the externalized name (§2023:13.18.22.4 GR5).</para>
-/// <para>an EXTERNAL FILE's records are EXTERNAL records each of its own name. "The data contained in all record description
+/// <para>An EXTERNAL file's records are EXTERNAL records, each of its own name. "The data contained in all record description
 /// entries subordinate to that file description entry is external" (GR4b), and the name externalized for a record is "the
 /// data-name format of the entry-name clause" (GR5), so an entry R1 of 10 bytes and an entry R2 of 100 are two external data
 /// records in one storage area, each compared with the other elements' record of its name and never with the area: an element

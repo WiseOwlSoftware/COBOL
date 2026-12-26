@@ -3,25 +3,25 @@
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// What a host decides about a RUN unit's 2023 messaging: host configuration like
+/// What a host decides about a run unit's 2023 messaging: host configuration like
 /// <see cref="RunUnit.Clock"/> (<see cref="RunUnit.HostConfiguration"/>), so two run units of one process can differ. A member left unset reads its
 /// environment variable when it is first asked, never before: a run unit that sends no message reads none.
 /// <list type="bullet">
 /// <item><see cref="Directory"/>: the MCS directory (<see cref="Mcs.McsDirectory.Resolve(string?)"/> reads <c>WISEOWL_COBOL_MCS</c> when this is null or empty).</item>
 /// <item><see cref="ServedName"/>: the server name this run unit serves (<c>WISEOWL_COBOL_MCS_SERVER</c>), or null when it serves none.</item>
 /// <item><see cref="NotifyPath"/>: the notify socket of the requestor that started this server (<c>WISEOWL_COBOL_MCS_NOTIFY</c>), connected to once the
-/// listener is published (design 5.4.5).</item>
-/// <item><see cref="Time"/>: the time source a CONTINUE AFTER deadline is armed on (design 5.4.4). It is never the run unit's <see cref="RunUnit.Clock"/>,
+/// listener is published.</item>
+/// <item><see cref="Time"/>: the time source a CONTINUE AFTER deadline is armed on. It is never the run unit's <see cref="RunUnit.Clock"/>,
 /// which <c>WISEOWL_COBOL_CLOCK</c> may freeze: a frozen clock must not stop a deadline.</item>
 /// <item><see cref="Definitions"/>: what <c>mcs.json</c> defines for a normalized server name (<see cref="ServerDefinitions"/>).</item>
 /// </list>
 /// </summary>
 public sealed class MessagingSettings
 {
-    /// <summary>The variable that makes a run unit serve a name (design 5.5).</summary>
+    /// <summary>The variable that makes a run unit serve a name.</summary>
     internal const string ServerVariable = "WISEOWL_COBOL_MCS_SERVER";
 
-    /// <summary>The variable that names the notify socket of the requestor that started this server (design 5.4.5).</summary>
+    /// <summary>The variable that names the notify socket of the requestor that started this server.</summary>
     internal const string NotifyVariable = "WISEOWL_COBOL_MCS_NOTIFY";
 
     private string? _served, _notify;

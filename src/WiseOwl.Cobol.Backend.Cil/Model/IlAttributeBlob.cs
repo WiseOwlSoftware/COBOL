@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 /// stores these bytes as they are: the SRM writer through <c>MetadataBuilder.GetOrAddBlob</c>, the Cecil writer through
 /// <c>new CustomAttribute(ctor, blob)</c> (Cecil's own encoder would load an enumeration's assembly to learn its underlying type).
 /// <para>The blob is the prolog 0x0001, the fixed arguments, the named-argument count and the named arguments. A fixed argument is written
-/// untagged, as its constructor parameter's type states it; a named argument is field (0x53) or PROPERTY (0x54), its FieldOrPropType
+/// untagged, as its constructor parameter's type states it; a named argument is field (0x53) or property (0x54), its FieldOrPropType
 /// written from its value's own kind (an array SZARRAY then its element's), its name, then its value. The attribute has passed
 /// <see cref="IlModuleValidator"/>: one fixed argument per constructor parameter, each agreeing with it; every value boxed as its kind and
 /// fitting it; no boxed <c>object</c> and no array of arrays, which II.23.3 cannot state.</para>

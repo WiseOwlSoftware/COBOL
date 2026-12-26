@@ -11,14 +11,14 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// generated raise sites are themselves gated by the compile-time TurnState. <c>SET LAST EXCEPTION TO OFF</c>
 /// (SET Format 13, §2023:14.9.39) maps to <see cref="Clear"/>.
 /// One instance per run unit, owned by <see cref="RunUnit"/> ("a last exception
-/// status exists for the entire run unit" makes the run unit the correct owner); the static
-/// <see cref="ExceptionState"/> shim keeps the emitted surface unchanged pre-G8.
+/// status exists for the entire run unit" makes the run unit the correct owner); generated code reaches it
+/// through the static facade <see cref="ExceptionState"/>.
 /// </summary>
 public sealed class ExceptionEngine
 {
     /// <summary>The run unit's engine, linked to the run unit's one activation record (<see cref="ModuleStack"/>)
-    /// so a staged <c>GOBACK / EXIT … RAISING</c> condition can name the activation it was staged FOR
-    /// (§2023:14.9.18.4 GR1b; Arm B).</summary>
+    /// so a staged <c>GOBACK / EXIT … RAISING</c> condition can name the activation it was staged for
+    /// (§2023:14.9.18.4 GR1b).</summary>
     public ExceptionEngine(IActivationIdentity activations) => _activations = activations;
 
     private readonly IActivationIdentity _activations;
@@ -46,7 +46,7 @@ public sealed class ExceptionEngine
 
     /// <summary>EXCEPTION-OBJECT (§2023:8.4.3.6), the run unit's one predefined object reference (GR2):
     /// references the current exception object, null when none (GR1). Implicitly UNIVERSAL (§2023:8.4.3.6.3 SR2):
-    /// typed <see cref="CobolObject"/> per the D-U1 universal model. Set by RAISE identifier-1, by
+    /// typed <see cref="CobolObject"/>, as a universal object reference is. Set by RAISE identifier-1, by
     /// the GR1b2 activator-side pickup, and (GR15) it already holds the object when an F4 declarative
     /// enters; nulled by every named raise (§2023:14.9.29.4 GR1): one that is raised, i.e. whose checking is
     /// enabled (§2023:14.6.13.1.1; an un-raised RAISE nulls nothing).</summary>
@@ -70,13 +70,12 @@ public sealed class ExceptionEngine
     // ── The ambient statement context (§2023:15.32.3 RV2 / §2023:15.30.3 RV2). The (Table-12 statement
     // name, location) pair is a property of the RAISING STATEMENT, so it travels ambiently: the emitted
     // checked-statement wrapper enters it (with the set of names whose enabling TURN carried WITH LOCATION,
-    // the pair is per-CONDITION, §2023:15.32.3 RV1 / kb/Work R06) and restores the prior context on exit, and
+    // the pair is per-condition, §2023:15.32.3 RV1) and restores the prior context on exit, and
     // every raise site that calls the 2-argument Set, SEARCH's range conditions, CONTINUE AFTER, the
     // nonfatal ambient gates, the runtime string/storage sites, picks the pair up without threading it.
-    // Before this channel, only the sites an emitter could hand literals to answered r2; every other site
-    // returned 63 spaces under WITH LOCATION (the F3 defect family). ──────────────────────────────────────────
+    // ──────────────────────────────────────────────────────────────────────────────────────────────
 
-    // The context lives IN the checking state (CheckingFlags.Statement), so it has the flags' scope: a checking
+    // The context lives in the checking state (CheckingFlags.Statement), so it has the flags' scope: a checking
     // baseline (PushAllCheckingOff, an activation, a USE procedure, a PERFORMed range) starts other source text with
     // no context, and its restore brings the activating statement's back.
 
@@ -95,7 +94,7 @@ public sealed class ExceptionEngine
 
     /// <summary>Record a raised non-I-O exception condition (§2023:14.6.13.1.1: sets the last exception status;
     /// EXCEPTION-OBJECT is set to null, §2023:14.9.29.4 GR1). With no explicit pair, the §2023:15.32.3 RV2 / §2023:15.30.3 RV2
-    /// operands come from the ambient statement context, and only when the raised NAME is one the enabling
+    /// operands come from the ambient statement context, and only when the raised name is one the enabling
     /// TURN covered WITH LOCATION at this statement (r1 answers spaces for the rest).</summary>
     public void Set(string name, bool fatal, string? statement = null, string? location = null)
     {
@@ -116,14 +115,14 @@ public sealed class ExceptionEngine
         if (fatal) MarkFatalInDeclaratives();
     }
 
-    // ── The declarative activation record (§2023:14.6.13.1.2 GR1; Task B) ──────────────────────
+    // ── The declarative activation record (§2023:14.6.13.1.2 GR1) ──────────────────────────────
     // "Normal completion of a declarative procedure": a declarative does not complete normally when an EXIT PROGRAM, GOBACK,
     // RESUME or STOP of its own source unit is executed during it. That is the whole of GR1 at COBOL-2002 and COBOL-2014
     // (§2002:14.5.12.1.1 GR1, §2014:14.6.12.1.1 GR1, which also list EXIT FUNCTION and EXIT METHOD); COBOL-2023 adds "or a
     // fatal exception occurs within the scope of the declarative". A statement that ends the declarative leaves through its
     // own signal. What the declarative survives leaves no trace in its control flow and lands here: the fatal exception, a
     // RESUME that §2023:14.9.33.4 GR1 made a CONTINUE, and a RESUME that ended another declarative run during this one. The
-    // scope is DYNAMIC (a declarative may PERFORM procedures and CALL programs), so the record is run-unit state, a stack of
+    // scope is dynamic (a declarative may PERFORM procedures and CALL programs), so the record is run-unit state, a stack of
     // the declaratives now executing. The edition is each declarative's own: a run unit can mix them.
 
     private readonly List<(object Owner, bool FatalCounts, bool NotNormal)> _declaratives = [];
@@ -224,16 +223,14 @@ public sealed class ExceptionEngine
 
     private StagedCondition? _propagated;
 
-    // ── A staged condition names the activation it was staged for (Arm B) ──────────────────────
-    // §2023:14.9.18.4 GR1b raises the condition "in the ACTIVATING runtime element if checking for that exception
+    // ── A staged condition names the activation it was staged for ──────────────────────────────
+    // §2023:14.9.18.4 GR1b raises the condition "in the activating runtime element if checking for that exception
     // condition is enabled in the activating runtime element": one element, the one the returning element
-    // returns to. Before this, the slot was run-unit-wide and anonymous, and "who takes it" was left to whichever
-    // pickup ran next: an activator that emitted no pickup (an EC-free group, zero scaffolding) left it standing,
-    // and the next EC-active pickup anywhere in the run unit took it, running a declarative for a condition that
-    // was never raised (a separately compiled EC-free main INVOKEs a raising method; a later EC-active program's
-    // INVOKE of a method that raises nothing then ran its declarative). A CALL site hid the hole only because the
-    // registry discarded behind every pickup-free CALL; an INVOKE is a direct .NET call with no such chokepoint.
-    // So the rule is written here, once, for every activation mechanism: staging records the activating
+    // returns to. The slot is run-unit-wide, so without an owner a condition that an activator with no pickup (an
+    // EC-free group, which has no scaffolding) left standing would be taken by the next EC-active pickup anywhere in
+    // the run unit, running a declarative for a condition that was never raised there. An INVOKE is a direct .NET
+    // call with no common point that could discard it. So the rule is written here, once, for every activation
+    // mechanism: staging records the activating
     // activation's identity (ModuleStack.ActivatingActivation, the frame beneath the returning element's own), and
     // a pickup takes the condition only when it runs IN that activation (ModuleStack.CurrentActivation). A staging
     // no pickup in its activator ever takes is simply never raised, which is GR1 b) for an unchecked activator.
@@ -252,7 +249,7 @@ public sealed class ExceptionEngine
     /// raised in the activating runtime element if checking for that exception condition is enabled in the
     /// activating runtime element") and <see cref="TakeRaisedPropagation"/> is where both happen.
     ///
-    /// <para>This does NOT CALL <see cref="Set"/>: that would make the returning element update the
+    /// <para>This does not call <see cref="Set"/>: that would make the returning element update the
     /// run unit's last exception status for a condition §2023:14.6.13.1.1 raises only "if checking for [it] is
     /// enabled", in the OTHER element. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands the RAISING statement contributes
     /// travel WITH the staged condition and are applied by the raise, so they still reach the
@@ -328,7 +325,7 @@ public sealed class ExceptionEngine
         {
             // An OBJECT status re-propagates the OBJECT (GR1b3a's second sentence → the §2023:14.6.13.1.5 rules), item 1
             // admits it only when the PD-header RAISING phrase names its class or an interface it implements; the
-            // static discharge of RAISING identifier-1 (D-EO5: the declared class is checked at bind, SR4/SR5)
+            // static discharge of RAISING identifier-1 (the declared class is checked at bind, SR4/SR5)
             // cannot reach LAST, whose object's class is known only here.
             if (objectApplicable) { _propagatedObject = (true, ExceptionObject, StagingFor); _propagated = null; }
             else SetPropagating(OoException, ExceptionCatalog.IsFatal(OoException));
@@ -373,13 +370,13 @@ public sealed class ExceptionEngine
 
     private const string OoException = "EC-OO-EXCEPTION";
 
-    /// <summary>The ACTIVATOR-SIDE conversion of a propagated exception OBJECT no declarative took, ISO §2023:14.6.13.1.5
+    /// <summary>The activator-side conversion of a propagated exception OBJECT no declarative took, ISO §2023:14.6.13.1.5
     /// EXIT/GOBACK item 4: "Otherwise, execution of the EXIT or GOBACK statement in the activated element is as if
     /// EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase, instead of an exception object." The pickup
     /// has just taken the object; this re-stages the named condition for this activation, so the pickup's one named
     /// arm (<see cref="TakeRaisedPropagation"/>) takes it through §2023:14.9.18.4 GR1b, raised only "if checking for
     /// that exception condition is enabled in the activating runtime element", exactly as the named arm of every
-    /// other GOBACK … RAISING does. The staging is for the CURRENT activation, unlike
+    /// other GOBACK … RAISING does. The staging is for the current activation, unlike
     /// <see cref="SetPropagating"/>'s (which names the running element's activator): the activator is the element
     /// running now.</summary>
     public void ConvertObjectPropagationToNamed()
@@ -390,7 +387,7 @@ public sealed class ExceptionEngine
 
     private static string[] Names(string[]? names) => names ?? [];
 
-    /// <summary>The ACTIVATOR-SIDE RAISE of a staged <c>GOBACK / EXIT … RAISING</c> condition: ISO §2023:14.9.18.4
+    /// <summary>The activator-side raise of a staged <c>GOBACK / EXIT … RAISING</c> condition: ISO §2023:14.9.18.4
     /// GR1 b), written in the one element the rule names. Take the staged condition; raise it here only if
     /// checking for that condition is enabled in this element at this statement
     /// (<paramref name="activatorChecking"/> is the activating statement's §2023:7.3.25 profile); when it is, update
@@ -454,7 +451,7 @@ public sealed class ExceptionEngine
     public CheckingFlags PushAllCheckingOff()
     {
         var saved = _checking;
-        _checking = default;   // TURN OFF ALL: every flag, including any added after this was written
+        _checking = default;   // TURN OFF ALL: every flag the value holds
         return saved;
     }
 
@@ -478,7 +475,7 @@ public sealed class ExceptionEngine
     /// otherwise carries to the run-unit boundary for #7's abnormal termination.</para>
     /// <para><b>A nonfatal condition</b> records the last exception status and runs the §2023:14.6.13.1.4 #3 selection, the half a runtime
     /// raise site must not skip: "If checking for that exception condition is enabled, processing of the statement is
-    /// INTERRUPTED and one of the following occurs in the order specified … 3) If there is an applicable USE
+    /// interrupted and one of the following occurs in the order specified … 3) If there is an applicable USE
     /// statement in the source unit that specifies the exception-name associated with the exception condition …
     /// the associated declarative is executed … 4) Execution of the statement continues as specified in the
     /// rules for that statement." #3 and #4 are alternatives, so the outcome is decided by whether a declarative
@@ -532,7 +529,7 @@ public sealed class ExceptionEngine
     }
 
     /// <summary>Where control goes after a nonfatal condition was processed, the one rule, read by every raise site: the emitted
-    /// selections (<c>EcEmitter.Select</c>) and the run time's own (<see cref="RaiseIfEnabled"/>). <paramref name="selected"/> is the
+    /// selections (<c>ConditionRaiseEmitter.Select</c>) and the run time's own (<see cref="RaiseIfEnabled"/>). <paramref name="selected"/> is the
     /// selection's result; the answer is <see cref="DispatchResult.ResumeNext"/> where the statement is left, as RESUME AT NEXT STATEMENT
     /// leaves it, <see cref="DispatchResult.NoValue"/> where the operand being evaluated has no value, a result of <see cref="DispatchResult.FinishesStatement"/> where it goes on, and a RESUME AT procedure-name as it came.
     /// <list type="bullet">
@@ -663,7 +660,7 @@ public sealed class ExceptionEngine
     /// <summary>True while the executing activation is a COBOL-85 runtime element: the running activation's
     /// <see cref="ActivationContext.IsCobol85"/>, pushed with its frame by the activation boundary (<c>ProgramTable</c>) from
     /// <see cref="ICobolProgram.Edition"/>, so a CALLed element of another edition answers by its own text. It is a property of
-    /// the element's EDITION, never checking state: no PUSH ALL clears it and no TURN sets it (COBOL-85 has no exception
+    /// the element's edition, never checking state: no PUSH ALL clears it and no TURN sets it (COBOL-85 has no exception
     /// conditions), which is why it is not a <see cref="CheckingFlags"/> field. Its readers are the run-time answers that differ by
     /// edition, and only those: <see cref="ArgumentError(string)"/> (what a broken argument rule does), <see cref="RefModViolation"/>
     /// (a reference modification out of range terminates without naming an exception condition) and <see cref="EditionRule"/>
@@ -676,13 +673,13 @@ public sealed class ExceptionEngine
     /// (<see cref="CitingInForce"/>).</summary>
     public int Edition => _activations.Running.Edition;
 
-    /// <summary>A run-time message in the executing element's EDITION, asked by the constructors of the exceptions a run unit
+    /// <summary>A run-time message in the executing element's edition, asked by the constructors of the exceptions a run unit
     /// can end with (<see cref="CobolFatalException"/>, <see cref="CobolImplementorFatalException"/>, <see cref="CobolCallException"/>),
     /// so a site names the 2023 rule once and no path misses the choice: at COBOL-2002 and COBOL-2014 each citation becomes that
     /// edition's (<see cref="IsoCitations.InForce"/>). The run-time twin of the compiler's <c>EditionInfo.CitingInForce</c>.</summary>
     internal string CitingInForce(string message) => IsoCitations.InForce(Edition, message);
 
-    /// <summary>The rule a run-time message cites, in the executing element's EDITION: <paramref name="rule1985"/>,
+    /// <summary>The rule a run-time message cites, in the executing element's edition:<paramref name="rule1985"/>,
     /// a rule of ANSI X3.23-1985 or of its 1989 intrinsic-function amendment, printed bare in its edition form
     /// (<c>§1989:A.2.14.3 AR1</c>, <c>§1985:IV.4.3.8.4.4 GR4</c>), when the activation is a COBOL-85 element (<see cref="IsCobol85"/>),
     /// otherwise <paramref name="later"/> as the site writes it (its <c>ISO </c> designation included), a 2023 rule that
@@ -693,7 +690,7 @@ public sealed class ExceptionEngine
     /// <c>RuntimeMessageEditionDriftTests</c> refuses a breach message of a 1989 function that cites a later clause directly.</summary>
     public string EditionRule(string rule1985, string later) => IsoCitations.Choose(Edition, rule1985, later);
 
-    /// <summary>The one answer to an intrinsic argument whose VALUE breaks its FUNCTION's argument rules: every
+    /// <summary>The one answer to an intrinsic argument whose value breaks its FUNCTION's argument rules: every
     /// run-time value check of every intrinsic function (a negative FACTORIAL argument, a date out of range, a zero divisor, an
     /// integer argument that is not an integer, a text the function cannot read ...) calls this, or one of its two text twins,
     /// and nothing else decides what the breach does.
@@ -743,20 +740,17 @@ public sealed class ExceptionEngine
     /// <summary>The TEXT twin of <see cref="ArgumentError(string)"/>: raise EC-ARGUMENT-FUNCTION identically
     /// (same fatal path, same checking gate) and, checking off, hand back a <b>zero-length value</b> as the
     /// result of the function reference instead of the numeric zero.</summary>
-    /// <remarks><para>one mechanism, one place. The numeric half of "raise, then substitute"
-    /// has always lived in exactly one place: <see cref="ArgumentError(string)"/>'s own <c>return 0</c>. The
-    /// text half did not: every string-returning guard raised in one statement and wrote its own substitute in
-    /// the next, and two statements that must agree eventually do not. <c>ConversionFunctions.BooleanOfInteger</c>
-    /// answered the one-position boolean <c>"0"</c> where its sibling <c>ConversionFunctions.BaseConvert</c>
-    /// answered the zero-length value, for the same documented determination. Raise and substitute are one
-    /// expression here, so the pair cannot drift.</para>
-    /// <para>this method does not decide that the answer is zero LENGTH, the CALL site's citation does, and
+    /// <remarks><para>One mechanism, one place. The numeric half of "raise, then substitute"
+    /// is <see cref="ArgumentError(string)"/>'s own <c>return 0</c>; this is the text half. Raise and substitute are one
+    /// expression here, so a string-returning guard cannot raise in one statement and write a different substitute
+    /// in the next.</para>
+    /// <para>This method does not decide that the answer is zero length, the call site's citation does, and
     /// the two provenances are different obligations that must each be cited on their own:</para>
     /// <list type="bullet">
     /// <item>the STANDARD itself mandates it, §2023:15.87.4 RV1, "the returned value is of zero length"; or</item>
     /// <item>the standard hands the result to the implementor (§2023:15.3 AR14, §2023:15.4) and docs/conformance
     /// writes the determination down, row <c>DOC-A.1-90</c>, whose zero-length class is every function whose
-    /// returned LENGTH is itself derived from the rejected argument, and row <c>DOC-A.1-93</c>, a returned
+    /// returned length is itself derived from the rejected argument, and row <c>DOC-A.1-93</c>, a returned
     /// value past the documented maximum (<c>TextFunctions.ReturnedValueMaximum</c>).</item>
     /// </list>
     /// <para>So a rejected text function does not automatically come here. Its sibling
@@ -770,24 +764,24 @@ public sealed class ExceptionEngine
         return ArgumentSubstitute.ZeroLength;
     }
 
-    /// <summary>The OTHER text twin of <see cref="ArgumentError(string)"/>: raise EC-ARGUMENT-FUNCTION
+    /// <summary>The other text twin of <see cref="ArgumentError(string)"/>: raise EC-ARGUMENT-FUNCTION
     /// identically, same fatal path, same checking gate, and, checking off, hand back
-    /// <paramref name="positions"/> <b>SPACES</b>, docs/conformance row <c>DOC-A.1-90</c>'s general clause
+    /// <paramref name="positions"/> <b>spaces</b>, docs/conformance row <c>DOC-A.1-90</c>'s general clause
     /// for an alphanumeric or national result ("the zero value of the type the function returns").</summary>
-    /// <remarks><para>this method does not decide either the class or the LENGTH, the CALL site's citation
+    /// <remarks><para>This method does not decide either the class or the length, the call site's citation
     /// does, which is why <paramref name="positions"/> has no default. Row DOC-A.1-90 settles the class by
-    /// asking what determines the returned item's LENGTH:</para>
+    /// asking what determines the returned item's length:</para>
     /// <list type="bullet">
     /// <item>the rejected argument determines it, nothing survives, so the answer is the zero-length value and
     /// the site belongs at <see cref="ArgumentErrorZeroLength(string)"/> instead;</item>
-    /// <item>the FUNCTION fixes it, <c>CHAR</c> / <c>CHAR-NATIONAL</c> return exactly one character position
+    /// <item>the function fixes it,<c>CHAR</c> / <c>CHAR-NATIONAL</c> return exactly one character position
     /// (§2023:15.15.4 / §2023:15.16.4), so one space;</item>
-    /// <item>something else that survives the rejection fixes it, the LOCALE, for <c>LOCALE-DATE</c>,
+    /// <item>something else that survives the rejection fixes it, the locale, for <c>LOCALE-DATE</c>,
     /// <c>LOCALE-TIME</c> and <c>LOCALE-TIME-FROM-SECONDS</c> (§2023:15.52.4 / §2023:15.53.4 / §2023:15.54.4 RV3, "the
     /// length of the returned value depends on the format indicated in the locale"). Rejecting argument-1 does
     /// not disturb the locale, so the zero-length class does not reach these and the general clause does. The
     /// locale's format is a culture pattern (determination L10) whose rendered width varies with the VALUE as
-    /// well as the format, so no single "the length the locale would have produced" exists once the value is
+    /// well as the format, so no single "length the locale would have produced" exists once the value is
     /// rejected; the standard's own answer for an alphanumeric function whose length is content-derived and
     /// whose content is absent is <b>one alphanumeric space character</b> (§2023:15.30.3 RV1), and row DOC-A.1-90
     /// adopts it here.</item>
@@ -810,16 +804,16 @@ public sealed class ExceptionEngine
 
     /// <summary>Raise EC-BOUND-REF-MOD for a reference-modification whose leftmost-position or length is out of
     /// range: a zero-length result (unless the REF-MOD-ZERO-LENGTH directive is in effect), a specified negative
-    /// length (never relaxable, review C14), a leftmost &lt; 1, or a position outside the data item (ISO §2023:8.4.3.3.4
-    /// item 5b/5c, spec :7085-7089; Table 13 Fatal). This never returns. When checking is enabled the condition is
+    /// length (never relaxable), a leftmost &lt; 1, or a position outside the data item (ISO §2023:8.4.3.3.4
+    /// item 5b/5c; Table 13 Fatal). This never returns. When checking is enabled the condition is
     /// raised first (<see cref="RaiseIfEnabled"/>: set, then <see cref="CobolFatalException"/> for the statement
     /// guard's USE dispatch, else the run unit's termination per §2023:14.6.13.1.3 #5/#7). When checking is OFF it throws
     /// the stop that raises NO condition (<see cref="UncheckedAbort"/>: a <see cref="CobolFatalException"/> would
     /// let an enclosing statement's guard set the status and run a USE declarative for a condition that does not exist):
     /// §2023:8.4.3.3.4 GR5c makes the range a `shall`, and the standard names
-    /// no outcome for the violated `shall` with checking not enabled, so the owner's rule (lenient
-    /// wherever the standard names the outcome, loud abort wherever it names none) decides, and kb/Work R60
-    /// (part 2) confirmed it: the unchecked run unit terminates with a runtime error and never clamps or
+    /// no outcome for the violated `shall` with checking not enabled, so this implementation's rule (lenient
+    /// wherever the standard names the outcome, loud abort wherever it names none) decides:
+    /// the unchecked run unit terminates with a runtime error and never clamps or
     /// pads (a reference modification that addresses storage no item owns has no result to return). It is the
     /// twin of <c>CobolPtr.Deref</c>'s unconditional throw.
     /// <para>A COBOL-85 activation (<see cref="IsCobol85"/>) has no exception conditions, so none is named or raised: the 1985 rule
@@ -863,7 +857,7 @@ public sealed class ExceptionEngine
         | (IsChecked(CheckedCondition.SizeUnderflow) ? SizeChecks.Underflow : SizeChecks.None)
         | (IsChecked(CheckedCondition.SizeTruncation) ? SizeChecks.Truncation : SizeChecks.None);
 
-    /// <summary>The current activation's ACTIVATING-element EC-FLOW-APPLY-COMMIT checking (Table 13: "Invocation of a
+    /// <summary>The current activation's activating-element EC-FLOW-APPLY-COMMIT checking (Table 13: "Invocation of a
     /// runtime element with an APPLY COMMIT clause in effect by a runtime element for which commit and rollback is not
     /// permitted"): the running activation's <see cref="ActivationContext.ActivatorApplyCommit"/>, latched by the activation
     /// boundary from <see cref="CheckedCondition.FlowApplyCommit"/> before the activated element's checking scope opens and pushed with
@@ -872,8 +866,8 @@ public sealed class ExceptionEngine
     internal bool ActivatorFlowApplyCommit => _activations.Running.ActivatorApplyCommit;
 
     /// <summary>Raise EC-RANGE-PERFORM-VARYING when a PERFORM VARYING (or AFTER) initializes an index-name from a
-    /// data-item FROM operand whose value is NOT POSITIVE (&lt;= 0) at the time of initialization (ISO §2023:14.9.28.4 GR3,
-    /// spec :29222; Table 13 Fatal). The <paramref name="value"/> is the data item's value (GR3 tests the data item,
+    /// data-item FROM operand whose value is not positive (&lt;= 0) at the time of initialization (ISO §2023:14.9.28.4 GR3;
+    /// Table 13 Fatal). The <paramref name="value"/> is the data item's value (GR3 tests the data item,
     /// not the post-conversion index). Same fatal throw/dispatch contract as <see cref="RefModViolation"/>.</summary>
     public void PerformVaryingIndexError(long value, string detail)
     {
@@ -883,7 +877,7 @@ public sealed class ExceptionEngine
     // ── §2023:14.7.6 last paragraph, the CORRESPONDING deferral ────────────────────────────────────────────────────
     // "For any statement with the CORRESPONDING phrase, if any of the implied statements would set the
     // EC-DATA-INCOMPATIBLE exception condition to exist, the EC-DATA-INCOMPATIBLE exception condition is set to
-    // exist AFTER ALL OF THE IMPLIED STATEMENTS ARE COMPLETED." A fatal raise inside pair 1 would abandon pairs
+    // exist after all of the implied statements are completed." A fatal raise inside pair 1 would abandon pairs
     // 2..n, which is precisely what that sentence forbids, so inside the region the raise is latched instead,
     // the implied statements all run (with the undefined results §2023:14.6.13.2 GR2 permits), and the emitter
     // raises once on the way out. This is the same discipline §2023:14.7.6's SIZE ERROR paragraph already gets from
@@ -913,11 +907,11 @@ public sealed class ExceptionEngine
         return pending;
     }
 
-    /// <summary>The ACTIVATING element's EC-EXTERNAL half (§2023:14.8.4.1), as <see cref="ExternalChecks"/> bits: read
+    /// <summary>The activating element's EC-EXTERNAL half (§2023:14.8.4.1), as <see cref="ExternalChecks"/> bits: read
     /// from the statement guard's checking flags by every activation boundary (a CALL or function activation in
     /// <c>ProgramTable.CallProgram</c>, a method activation in <c>ExternalStore.DescribeAtMethodActivation</c>)
-    /// BEFORE the activated element's own checking scope opens. The flags are a saved-and-restored scope, so the half can never leak into a later statement, which is why this replaced the pending
-    /// CALL-site mask register that every failure path had to remember to zero.</summary>
+    /// before the activated element's own checking scope opens. The flags are a saved-and-restored scope, so the
+    /// half cannot leak into a later statement.</summary>
     public int ExternalActivatingMask =>
         (IsChecked(CheckedCondition.ExternalFormatConflict) ? (int)ExternalChecks.FormatConflict : 0)
         | (IsChecked(CheckedCondition.ExternalDataMismatch) ? (int)ExternalChecks.DataMismatch : 0)
@@ -932,18 +926,17 @@ public sealed class ExceptionEngine
     private readonly List<PerformFrame> _perform = new();
 
     // ── A when phrase sees the conditions of its own activation, and only those ─────────────────
-    // §2023:14.9.28.4 GR17's scope word is "during the execution of imperative-statement-1": DYNAMIC within the
+    // §2023:14.9.28.4 GR17's scope word is "during the execution of imperative-statement-1": dynamic within the
     // activation, so a raise in a paragraph PERFORMed from imp-1 is selected exactly like one written in it (GR1's
-    // range; §2023:9.1.12 GR1 "an ACTIVE PERFORM statement"; §2023:14.6.13.1.4 GR2 "the EXECUTED statement"). It stops at the
+    // range; §2023:9.1.12 GR1 "an active PERFORM statement"; §2023:14.6.13.1.4 GR2 "the executed statement"). It stops at the
     // activation boundary, because the condition does: an exception status indicator "exists for each function,
     // method, or program" (§2023:14.6.13.1.1), and a condition reaches the activator only by propagation (GOBACK / EXIT
     // … RAISING, §2023:14.9.18.4 GR1b; PROPAGATE ON, §2023:14.6.13.1.3 GR6), raised again "in the activating runtime
     // element" with the CALL or INVOKE as its statement (§2023:14.9.33.4 GR2a.2), where this walk, now in the
     // activator, finds the WHEN. The boundary is the run unit's one activation record (ModuleStack), which every
     // activation mechanism pushes (CALL, function activation, nested CALL, every method), so no mechanism can
-    // forget it. It replaced a frame-depth floor raised only by a method that itself held an exception-checking
-    // PERFORM: a CALLed program or an ordinary method whose raise sites consulted the frame stack (any unit holding
-    // one such PERFORM emits them) ran the activator's WHEN inside the callee. Enablement stays lexical and is a
+    // forget it. A callee whose raise sites consult the frame stack therefore never runs the activator's WHEN
+    // inside itself. Enablement stays lexical and is a
     // separate question: GR14's implicit TURN is a directive written before imp-1's first statement (§2023:7.3.25.4 GR6).
 
     /// <summary>Push the interceptor frame the emitted Format-3 PERFORM installs around imperative-statement-1
@@ -1003,30 +996,28 @@ public sealed class ExceptionEngine
 /// values, and <see cref="ExceptionEngine.ArgumentErrorZeroLength(string)"/> /
 /// <see cref="ExceptionEngine.ArgumentErrorSpaces(string, int)"/> are the raise-and-substitute expressions
 /// built over them.
-/// <para>A guard never spells its own SUBSTITUTE. That is not style: while raise and substitute were two
-/// statements, <c>BooleanOfInteger</c> answered <c>"0"</c> where <c>BaseConvert</c> answered the zero-length
-/// value for the same determination, and the three LOCALE functions answered a zero-length value where
-/// row DOC-A.1-90's own words give spaces, both silent, both in a user's program. The two members
+/// <para>A guard never spells its own substitute. That is not style: separately written substitutes can disagree
+/// with each other or with row DOC-A.1-90, silently, in a user's program. The two members
 /// below exist so a site that has already raised (a <c>bool</c> screening predicate whose callers substitute
 /// differently by return type, <c>NumericTimeForm.SecondsOutOfStandardForm</c>, <c>DateTimeFunctions.OffsetOutOfRange</c>)
 /// still reads the class rather than writing a literal.</para>
 /// </summary>
 public static class ArgumentSubstitute
 {
-    /// <summary>Row DOC-A.1-90's zero-length class: the returned LENGTH is itself derived from the rejected
+    /// <summary>Row DOC-A.1-90's zero-length class: the returned length is itself derived from the rejected
     /// argument, so nothing survives the rejection to size a result. Also the value §2023:15.87.4 RV1 states
     /// outright for SUBSTITUTE, that site shares the mechanism, not the determination.</summary>
     public static string ZeroLength => string.Empty;
 
     /// <summary>Row DOC-A.1-90's general alphanumeric/national clause ("the zero value of the type the
-    /// function returns") at the <paramref name="positions"/> the CALL site derives (see
-    /// <see cref="ExceptionEngine.ArgumentErrorSpaces(string, int)"/>; one position for every site today).</summary>
+    /// function returns") at the <paramref name="positions"/> the call site derives (see
+    /// <see cref="ExceptionEngine.ArgumentErrorSpaces(string, int)"/>).</summary>
     public static string Spaces(int positions) => positions == 1 ? " " : new string(' ', positions);
 }
 
 /// <summary>
 /// The static facade over the run unit's <see cref="ExceptionEngine"/> (the emitted surface, generated raise
-/// sites and the EXCEPTION-* function plumbing call these; kept name-stable pre-G8).
+/// sites and the EXCEPTION-* function plumbing call these).
 /// Every member forwards to <c>RunUnit.Current.Exceptions</c>.
 /// </summary>
 [GeneratedCodeCallable]

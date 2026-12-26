@@ -26,10 +26,10 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
 {
     /// <summary>
     /// Every named data item of this source element and every GLOBAL one a container offered, keyed by data-name → the items
-    /// of that name (the closing slice of step 6b). COBOL
+    /// of that name. COBOL
     /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a multimap: a single-valued
     /// table would silently drop all but the last. The element's own entries first, in declaration order, then the
-    /// inherited items as <see cref="InheritGlobalItem"/> joins them. A METHOD's own data-names are its <see cref="MethodTier"/>'.
+    /// inherited items as <see cref="SymbolTable.InheritGlobalItem"/> joins them. A method's own data-names are in its <see cref="MethodTier"/>.
     /// </summary>
     private readonly Dictionary<CobolName, List<DataItem>> _dataNames = [];
 
@@ -70,11 +70,11 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>The entry of the data-name or the condition-name a reference identified, the one candidate of its set
-    /// (<see cref="IdentifyDataName(WrittenQualifiedName, bool)"/>, <see cref="IdentifyConditionName"/>): its declaration's
-    /// (<see cref="EnterDataItem"/>, <see cref="EnterConditionName"/>; an inherited GLOBAL item is the container's own object, so it
+    /// (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>, <see cref="SymbolTable.IdentifyConditionName"/>): its declaration's
+    /// (<see cref="EnterDataItem"/>, <see cref="ConditionNames.EnterConditionName"/>; an inherited GLOBAL item is the container's own object, so it
     /// answers the container's entry). A member a TYPE clause's copy lapses to (§2023:8.4.2.2.1 SR4) stands in a type declaration,
     /// whose entries are its own. Asked when an occurrence is recorded (a set of one), never by the lookup itself, as
-    /// <see cref="IndexEntryOf"/> is (section 9); a candidate whose declaration entered nothing fails loudly.</summary>
+    /// <see cref="IndexNames.IndexEntryOf"/> is; a candidate whose declaration entered nothing fails loudly.</summary>
     internal SymbolId DataEntryOf(object candidate) =>
         candidate is DataItem or Condition88 && entries.EntryOf(candidate) is { IsSet: true } id ? id
         : throw new InvalidOperationException($"SymbolTable identified a data-name or condition-name candidate ({candidate}) whose "
@@ -110,11 +110,11 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>Whether the SCREEN SECTION declared any name (so a caller asks nothing of an element that has none).</summary>
     internal bool HasScreenNames => _screenNames.Count != 0;
 
-    /// <summary>The one question "IS THIS WORD A DATA-NAME THIS SOURCE ELEMENT ITSELF DEFINES?": the test behind every rule
+    /// <summary>The one question "is this word a data-name this source element itself defines?": the test behind every rule
     /// that reads "shall not be defined elsewhere in the source element" (§2023:13.18.38.3 SR30 for a CAPACITY register,
     /// §2023:13.18.64.3 SR2 for a report VARYING counter) and behind the report section's "also declared in ordinary storage"
     /// screens (§2023:8.4.2.1). A container's GLOBAL data-name is inherited into the table before the resolve passes run
-    /// (<see cref="InheritGlobalItem"/>), but it is defined in another source element: this element's own declaration of the
+    /// (<see cref="SymbolTable.InheritGlobalItem"/>), but it is defined in another source element: this element's own declaration of the
     /// spelling hides it (§2023:8.4.6.2.1 GR3), so it can neither duplicate nor be duplicated by it. Asking whether the table holds
     /// the spelling at all refuses a legal program.</summary>
     internal bool DeclaresOwnDataName(string name) =>
@@ -143,9 +143,8 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>Resolve a DATA-name in <paramref name="scope"/>: the method overlay first (§2023:8.4.6.2.1 rule 3a),
-    /// else the unit's global multimap. False when the name is unknown in both. (← <c>LookupData</c> /
-    /// <c>LookupDataInScopeOf</c>, the anchor-root-vs-active-method decision is now the caller's explicit
-    /// <see cref="Scope"/>.) A method that declares the spelling in another name class (a condition-name, an
+    /// else the unit's global multimap. False when the name is unknown in both. Whether the anchor root's method or the
+    /// active method applies is the caller's choice of <see cref="Scope"/>. A method that declares the spelling in another name class (a condition-name, an
     /// index-name, a CAPACITY register, a constant-name, <see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) makes the object's data-name of it
     /// inaccessible (§2023:11.7.4 GR5 "the use of that word in this method refers to the declaration in this method"), so
     /// the lookup is false rather than the object's item.</summary>
@@ -183,9 +182,9 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         return false;
     }
 
-    /// <summary>ISO §2023:8.4.6.2.1 GR3: the NEAREST-DECLARING-ELEMENT rule for data-names and condition-names
+    /// <summary>ISO §2023:8.4.6.2.1 GR3: the nearest-declaring-element rule for data-names and condition-names.
     /// It is the data-name twin of the index-name table's depth tiers (<see cref="IndexNameTable.Candidates"/>). A
-    /// contained program's name set holds its own names AND every container's global names (rule 1), so after the
+    /// contained program's name set holds its own names and every container's global names (rule 1), so after the
     /// reference's qualifiers have been applied over that whole set (rule 1: "the normal rules for qualification …
     /// are applied until one or more items is identified"), a plural survivor set is narrowed to the survivors
     /// declared in the nearest source element: "a) If the name is declared in source element B, the item in source
@@ -214,7 +213,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>Every data description entry of this unit that declares a data-name (levels 01-49, 66 and 77; never a constant
-    /// entry, a condition-name or FILLER), keyed by that name, and by the data-name-3 its CAPACITY IN phrase defines (§2023:13.18.38.3 SR30), each list in the order the entries were declared, BEFORE any of
+    /// entry, a condition-name or FILLER), keyed by that name, and by the data-name-3 its CAPACITY IN phrase defines (§2023:13.18.38.3 SR30), each list in the order the entries were declared, before any of
     /// them binds: how a constant entry that measures an item described after it finds the entry to bind first (the entry order of
     /// <c>DataBinder.EntryOrder.cs</c>). A table keyed by a COBOL name, so the symbol table's;
     /// its values are places in the source, never a symbol.</summary>

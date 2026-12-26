@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <paramref name="RawText"/> (re-quoted: X'2A' is "*") do not carry: OPTIONS INITIALIZE's one-byte
 /// hexadecimal-alphanumeric fill (§2023:11.9.10.3 SR1) and CURRENCY SIGN's no-hexadecimal operands (§2023:12.3.7.3 SR26).
 /// It is NOT <paramref name="Specification"/>: <c>AS KX</c> specifies the word KX,
-/// what SR9 compares, and writes KX's literal-1, what the form rules ask. One field serving both made
+/// what SR9 compares, and writes KX's literal-1, what the form rules ask. A single field for both would make
 /// <c>INITIALIZE … TO KY</c> (KY AS KX AS X'2A') ask the form of the word "KX" and refuse it, and
 /// <c>PICTURE SYMBOL KY</c> (KY AS KX AS X'23') miss the hexadecimal literal.</para></summary>
 public sealed record ConstantDef(

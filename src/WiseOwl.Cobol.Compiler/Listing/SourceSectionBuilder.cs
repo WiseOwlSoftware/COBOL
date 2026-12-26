@@ -87,7 +87,7 @@ internal static class ListingLineKinds
 }
 
 /// <summary>
-/// The source section's lines in LISTING ORDER: the main source's physical lines in order and,
+/// The source section's lines in listing order: the main source's physical lines in order and,
 /// after the last physical line of a COPY statement, that inclusion's lines (recursively), each one level deeper. Every line's
 /// text and kind is the front end's (<see cref="ReferenceFormatMap.PhysicalText"/>, <see cref="ReferenceFormatMap.KindAt"/>):
 /// nothing here reads a column of a line.

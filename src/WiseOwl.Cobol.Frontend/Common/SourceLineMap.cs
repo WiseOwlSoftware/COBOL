@@ -52,7 +52,7 @@ public readonly record struct SourcePoint(SourceOrigin Origin, int Column);
 /// not the text the user wrote, the fixed-form logical conversion drops positions 1-7 and joins a continuation line's
 /// text onto the latest logical line (§2023:6.5), COPY splices library text into a line, REPLACE substitutes text of another
 /// length (§2023:7.2), so a resultant line maps to its source as a list of stretches, each at its own physical line and
-/// column, and the LINE that names the piece (<see cref="Origin"/>) is the origin of its FIRST stretch.
+/// column, and the line that names the piece (<see cref="Origin"/>) is the origin of its first stretch.
 /// The spans are born where the reference format reads the physical lines and carried by <see cref="OriginWriter"/>
 /// through every later stage; <see cref="Locate"/> is the one place a resultant column becomes a physical one.
 /// </summary>
@@ -85,7 +85,7 @@ public sealed class LineOrigin
     /// resultant text, which holds an empty piece in its place, the lines of a false <c>&gt;&gt;IF</c> or <c>&gt;&gt;WHEN</c>
     /// branch (ISO §2023:7.3.16.4 GR 3). The compiler never read what the line holds, so a question about the line is asked of
     /// nothing: a diagnostic that explains a syntax error by the text of a line (<c>IMarginRCutLocator</c>) skips it. The
-    /// stage that omits a line BORN-marks its origin (<see cref="AsOmitted"/>) and every stage after carries it with the origin
+    /// stage that omits a line marks its origin there (<see cref="AsOmitted"/>) and every stage after carries it with the origin
     /// (<see cref="From"/>), so a new kind of omission is one call at the stage that drops, and no reader keeps a list.</summary>
     public bool Omitted => _fate == LineFate.Omitted;
 
@@ -125,7 +125,7 @@ public sealed class LineOrigin
     }
 
     /// <summary>The diagnostic location of 0-based resultant <paramref name="column"/> of this piece: the file, line
-    /// AND column the user edits.</summary>
+    /// and column the user edits.</summary>
     public SourceLocation Locate(int column)
     {
         var at = PointAt(column);
@@ -222,7 +222,7 @@ public sealed class SourceLineMap
         line >= 1 && line <= _origins.Length ? _origins[line - 1].Spans : [];
 
     /// <summary>The stretch that holds 0-based resultant <paramref name="column"/> of resultant line <paramref name="line"/>
-    /// (1-based), rebased to start there (<see cref="LineOrigin.PointAt"/>): its origin AND the place it was laid out at
+    /// (1-based), rebased to start there (<see cref="LineOrigin.PointAt"/>): its origin and the place it was laid out at
     /// (<see cref="OriginSpan.LaidOutAt"/>); null when the line is outside the map.</summary>
     public OriginSpan? PointAt(int line, int column) =>
         line >= 1 && line <= _origins.Length ? _origins[line - 1].PointAt(column) : null;
@@ -319,7 +319,7 @@ public sealed class MappedText
 /// line pieces. Every character written keeps the physical position it came from: a slice of a
 /// mapped input carries the input's spans, rebased to the column it lands on, and text a stage writes itself (a REPLACE
 /// replacement, a COPY statement left in place) stands at the one position of the text it replaces (<see cref="OriginSpan.Placed"/>). An output line piece is
-/// named by the origin of the FIRST content written into it, so a COPY statement's leading text, the copybook's lines,
+/// named by the origin of the first content written into it, so a COPY statement's leading text, the copybook's lines,
 /// and the trailing remainder each keep their own file, line and column: the splice points of
 /// <c>ExpandCopiesOneLevel</c> and the replacements of <c>ApplyReplacements</c>.</summary>
 public sealed class OriginWriter

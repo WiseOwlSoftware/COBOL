@@ -7,8 +7,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <see cref="EmitBuilder.Family"/>, is the innermost open family scope when the node is constructed, so cross-family use is recorded by the
 /// code that makes the decision. Two bytes, so a node carries it for free.
 /// <para>The values are the construct families of <see cref="EmitFamilies"/>, the one table of what each family owns and how far it is converted.
-/// They are the CIL back ends' former families with <c>OtherData</c> split into its nine data families, <c>ControlFlow</c> into four, and Conditions, IntrinsicFunctions,
-/// PlaceAccess and NumericExpressions added: families of a decision no one statement states.</para>
+/// Conditions, IntrinsicFunctions, PlaceAccess and NumericExpressions are families of a decision no one statement states.</para>
 /// </summary>
 public enum EmitFamily : ushort
 {

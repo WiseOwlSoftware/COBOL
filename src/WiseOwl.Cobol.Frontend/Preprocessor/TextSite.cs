@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (null when it held neither a tab nor a supplementary-plane character, so an index is a position) lead back to the
 /// character positions the file holds. The one place an index of that text becomes a physical column: a diagnostic's
 /// (<see cref="Col"/>) and a resultant line's origin spans (<see cref="Spans"/>), so the two can never disagree, and
-/// the one column unit is the CHARACTER POSITION (<see cref="CharacterPositions"/>).
+/// the one column unit is the character position (<see cref="CharacterPositions"/>).
 /// </summary>
 internal readonly record struct TextSite(int Line, int Index, ColumnMap? Columns)
 {

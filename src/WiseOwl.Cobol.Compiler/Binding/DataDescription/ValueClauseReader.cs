@@ -35,21 +35,21 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
         }
         else
         {
-            // Format 1 (data-item), the ONLY format that prints neither VALUES nor ARE. The report
-            // section's Format-4 list has its own binder (ReportSectionBinder), so this arm is
+            // Format 1 (data-item), the only format that prints neither VALUES nor ARE. The report
+            // section's Format-4 list is read by ExtractValueOperandList, not here, so this arm is
             // Format 1 outright.
             CheckValueConnective(value, pairedConnective: false, clauses.Where);
             clauses.RawValue = ExtractValue(value, clauses.Where);
             // Format 1 takes exactly one literal (§2023:13.18.63.2); a bare multi-literal list (no FROM) is
             // Format 2 or (report section) Format 4, never a Format-1 data item: ExtractValue glues it
-            // today (GetText over the collapsed valueItem). Flag it here, reject it loudly below once the clause list is decoded.
+            // (GetText over the collapsed valueItem). Flag it here; RefuseLiteralList rejects it once the clause list is read.
             var vi0 = value.valueItem().FirstOrDefault();
             if (vi0?.valueClauseRange() is null && (vi0?.valueClauseOperand().Length ?? 0) > 1)
                 clauses.ValueIsLiteralList = true;
         }
     }
 
-    /// <summary>The LITERAL-LIST reject (ISO §2023:13.18.63.2): a Format-1 (data-item) VALUE takes exactly one literal;
+    /// <summary>The literal-list reject (ISO §2023:13.18.63.2): a Format-1 (data-item) VALUE takes exactly one literal;
     /// a list needs Format 2's FROM (subscript) phrase. Reported, binding nothing.</summary>
     internal void RefuseLiteralList(EntryClauses clauses)
     {
@@ -64,9 +64,9 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
     /// this takes <paramref name="pairedConnective"/> rather than re-deriving the format, and why the grammar
     /// keeps the superset alternative: a parse rule cannot see a level-number.
     /// <para>Format 1 (data-item) prints "<c>VALUE IS literal-1</c>": VALUE underlined, IS not, and neither
-    /// VALUES nor are appears. Formats 2, 3 and 4 print a two-line required choice, "<c>VALUE IS</c>" over
+    /// VALUES nor ARE appears. Formats 2, 3 and 4 print a two-line required choice, "<c>VALUE IS</c>" over
     /// "<c>VALUES ARE</c>", and §2023:5.2.6.3 makes a brace choice exactly one of its alternatives, so VALUE pairs
-    /// with is and VALUES with ARE, and the cross-product spellings are printed by nothing. §2023:13.18.63.3 SR17
+    /// with IS and VALUES with ARE, and the cross-product spellings are printed by nothing. §2023:13.18.63.3 SR17
     /// ("<i>The words VALUE and VALUES are equivalent</i>") is what admits VALUES at all, and it is a FORMAT 2
     /// rule that Format 3 reaches through SR24 and Format 4 through SR34; Format 1 applies neither.</para>
     /// <para>§2023:13.18.63.3 SR39 states the identical pairing for Format 5, the one format that detaches the
@@ -89,18 +89,17 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
             : DiagnosticArms.ValueConnectiveNotPrinted.ValueClauseWrittenNoGeneralFormatClause, where, written);
     }
 
-    /// <summary>The one §2023:13.18.63.3 SR33 phrase SET: the VALUE-clause phrases that exist only in format 3
+    /// <summary>The one §2023:13.18.63.3 SR33 phrase set: the VALUE-clause phrases that exist only in format 3
     /// (condition-name) or format 5 (content-validation), named for the diagnostic, or null when the clause
-    /// carries none of them. A SET, not three hand-written conditions, because SR33 names formats and the
+    /// carries none of them. One set, not separate hand-written conditions, because SR33 names formats and the
     /// grammar admits every format through one rule (formats 3 and 5 share their literal / THROUGH list): a
-    /// phrase added to that rule tomorrow is screened by adding one line here, which is the difference between
-    /// this rule staying true and its next arm being invisible the way these three were.
+    /// phrase added to that rule is screened by adding one line here.
     /// <para>The phrases, and where the standard puts each: the THROUGH phrase and <c>IN alphabet-name-1</c>
     /// appear in formats 3 and 5 and in no other (§2023:13.18.63.2); <c>WHEN SET TO FALSE IS literal-4</c> is
     /// format 3's alone (§2023:13.18.63.4 GR20 is its only general rule); <c>{IS INVALID | ARE VALID}</c> is format
     /// 5's alone.</para>
     /// <para>The VALID / INVALID arm answers for a content-validation phrase written on an entry of another level: SR33
-    /// governs formats 3 AND 5.</para></summary>
+    /// governs formats 3 and 5.</para></summary>
     private static string? ConditionOnlyPhraseOf(Core.ValueClauseContext value) =>
         value.valueItem().Any(vi => vi.valueClauseRange() is not null) ? "the THROUGH phrase"
         : value.IN() is not null ? "the IN alphabet-name phrase"
@@ -108,7 +107,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
         : value.validateValidPhrase() is not null ? "the VALID / INVALID phrase"
         : null;
 
-    /// <summary>A report group description entry's VALUE clause is FORMAT 4 AND NO OTHER: "Condition-name and content-validation formats
+    /// <summary>A report group description entry's VALUE clause is format 4 and no other: "Condition-name and content-validation formats
     /// shall not be specified in the report section" (§2023:13.18.63.3 SR30, §2014:13.18.63.2 SR25, §2002:13.16.61.2 SR22), and the entry's
     /// format names the report-section format (§2023:13.15.2), which leaves out the table format too. The 1985 clause prints
     /// <c>VALUE IS literal-1</c> alone (§1985:XIII.3.22.2). One grammar rule reads every format, so the phrase is refused here. A phrase whose own
@@ -132,8 +131,8 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
         return true;
     }
 
-    /// <summary>Extract the first VALUE operand's raw source text (literal or figurative constant). THRU ranges /
-    /// 88-levels are later. The emitter (<c>FieldEmitter</c>) interprets the text (including figurative constants
+    /// <summary>Extract the first VALUE operand's raw source text (literal or figurative constant). THRU ranges and
+    /// level-88 entries are read elsewhere. The emitter (<c>ValueInitializer</c>) interprets the text (including figurative constants
     /// such as ZERO/SPACE) against the item's category and width. A numeric literal is normalized to the
     /// canonical dot-decimal form (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14a).</summary>
     private string? ExtractValue(Core.ValueClauseContext value, string where)
@@ -145,7 +144,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
         // equivalent single literal's raw text (GetText would glue the operand tokens, `"AB" & "CD"` →
         // `"AB"&"CD"`, and the emitter's decode would mis-read the value), §2023:13.10.3 SR2 / §2023:13.10.4 GR1 a
         // constant-name to its literal, §2023:12.3.7.4 GR11 a symbolic-character to its ALL literal. The fold
-        // happens here, once, so the whole raw-text VALUE pipeline (ValidateValueCategory, FieldEmitter,
+        // happens here, once, so the whole raw-text VALUE pipeline (ValidateValueCategory,
         // ValueInitializer) sees an ordinary literal. The one call stands in for a five-way
         // "does the operand need folding" test, which would be a second copy of the reader's own chain.
         var ops = item.valueClauseOperand();
@@ -170,10 +169,10 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
     /// literal identically.
     /// <para>It does not glue. <see cref="ExtractValue"/>'s multi-operand tail returns
     /// <c>item.GetText()</c>, the operand tokens run together, which is exactly what the Format-1 caller wants
-    /// (it rejects that shape, COBOL1585) and exactly wrong for Format 4: `VALUE "XX" "YY"` reached the
-    /// emitter as the raw text <c>"XX""YY"</c>, whose doubled quote the literal decoder then read as an escaped
-    /// one, so a legal report entry printed <c>XX"YY</c>.</para>
-    /// <para>NULL when the clause is not a bare literal list at all (a THRU range, §2023:13.18.63.3 SR30 keeps the
+    /// (it rejects that shape, COBOL1585) and exactly wrong for Format 4: `VALUE "XX" "YY"` would reach the
+    /// emitter as the raw text <c>"XX""YY"</c>, whose doubled quote the literal decoder reads as an escaped
+    /// one, so a legal report entry would print <c>XX"YY</c>.</para>
+    /// <para>Null when the clause is not a bare literal list at all (a THRU range, §2023:13.18.63.3 SR30 keeps the
     /// condition-name and content-validation formats out of the report section, or a Format-2 table phrase,
     /// which <see cref="Core.ValueClauseContext.valueClauseTablePhrase"/> carries) or when any operand failed the
     /// literal-position screen and has been reported: nothing is stored rather than a partial list.</para></summary>
@@ -200,7 +199,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
     /// each phrase's literal list (raw operand text, concat/constant folded, the Format-1 currency) plus its FROM
     /// (subscript-1 …) and optional TO (subscript-2 …) integer subscripts. The subscripts are split by the TO
     /// token's position (FROM's precede it, TO's follow).
-    /// <para>NULL when any operand is not a literal position: it has been reported (the table
+    /// <para>Null when any operand is not a literal position: it has been reported (the table
     /// arm reports it as Format 1 does) and the whole clause binds nothing, because dropping one
     /// literal from a phrase would shift its §2023:13.18.63.3 SR19-SR22 subscript correspondence.</para></summary>
     private List<TableValueSpec>? BuildTableValueSpecs(Core.ValueClauseTablePhraseContext[] phrases, string where)
@@ -223,15 +222,14 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
             foreach (var sub in ph.valueTableSubscript())
             {
                 if (TableValueSubscript(sub, where) is not { } read) { subscriptsRead = false; continue; }
-                // SATURATE rather than fall to 0 on an out-of-int literal, through the one integer-literal reader:
+                // Saturate rather than fall to 0 on an out-of-int literal, through the one integer-literal reader:
                 // the saturated value is out of range for any real table, so the §2023:13.18.63.3
                 // SR20/SR21 screen still finds it, and the screen quotes the subscript as written (FromWritten /
                 // ToWritten), never the saturated number, which the program does not contain.
-                // The saturation floor is int.MinValue, NOT 0. §2023:13.18.63.3 SR19 admits a
-                // SIGNED integer numeric literal here (§2023:5.5 SR2a → §2023:8.3.3.3.2 SR2), so a negative subscript is
-                // now a bindable value that §2023:8.4.2.3.4 GR2 ("The value of a subscript shall be a positive
-                // integer") rejects downstream. A long.TryParse here saturated a 20-to-31-digit NEGATIVE subscript
-                // to int.MaxValue, and the screen then quoted a positive number back.
+                // §2023:13.18.63.3 SR19 admits a signed integer numeric literal here
+                // (§2023:5.5 SR2a → §2023:8.3.3.3.2 SR2), so a negative subscript is a bindable value that
+                // §2023:8.4.2.3.4 GR2 ("The value of a subscript shall be a positive integer") rejects downstream.
+                // The reader saturates a negative literal outside the int range at int.MinValue, so it stays negative.
                 int v = HostIntegers.TryHostValue(read.Value, out int n) ? n : int.MaxValue;
                 if (sub.Start.TokenIndex < toIdx) { from.Add(v); fromWritten.Add(read.Written); }
                 else { to!.Add(v); toWritten!.Add(read.Written); }

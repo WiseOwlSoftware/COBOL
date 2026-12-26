@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.16.3 SR9 VALUE-implied PICTURE (DataBinder.ImpliedPicture.cs). FIRST, and the placement is the design. SR9 implies the clause for the entry the programmer wrote, and §2023:13.18.57.4 GR3 then says "when the description of type-name-1 includes an implicit PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the subject of the entry", so the template must own its implied PICTURE before ExpandTypes copies its description, exactly as it owns a written one. Run after the copy, the template would have no PICTURE to hand over and the subject's own VALUE literal would imply one instead: `01 U TYPEDEF VALUE "ABCD". 01 W TYPE U VALUE "Q".` binds W as PIC X(1) where GR3 makes it PIC X(4). An entry whose description is still a pending TYPE / SAME AS reference is not picture-less in SR9's sense (IsPictureLessLeaf) (its PICTURE is the referenced description's) so it waits for the copy. BEFORE UsageInheritancePass as well, so that from this point on the entry is indistinguishable from one whose source wrote `PICTURE X(n)`: §2023:13.18.60.4 GR1 inheritance, the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screens, SIGN inheritance and every later pass apply to it through their existing single sites.
+/// The §2023:13.16.3 SR9 VALUE-implied PICTURE (DataBinder.ImpliedPicture.cs). It runs first, and the placement is the design. SR9 implies the clause for the entry the programmer wrote, and §2023:13.18.57.4 GR3 then says "when the description of type-name-1 includes an implicit PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the subject of the entry", so the template must own its implied PICTURE before ExpandTypes copies its description, exactly as it owns a written one. Run after the copy, the template would have no PICTURE to hand over and the subject's own VALUE literal would imply one instead: `01 U TYPEDEF VALUE "ABCD". 01 W TYPE U VALUE "Q".` binds W as PIC X(1) where GR3 makes it PIC X(4). An entry whose description is still a pending TYPE / SAME AS reference is not picture-less in SR9's sense (IsPictureLessLeaf) (its PICTURE is the referenced description's) so it waits for the copy. It runs before UsageInheritancePass as well, so that from this point on the entry is indistinguishable from one whose source wrote `PICTURE X(n)`: §2023:13.18.60.4 GR1 inheritance, the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screens, SIGN inheritance and every later pass apply to it through their existing single sites.
 /// </para>
 /// </remarks>
 internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
@@ -72,7 +72,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         // is what makes this pass idempotent: an entry that already has a PICTURE (written or
         // usage-synthesized) fails it.
         if (!item.IsPictureLessLeaf) return;
-        // FORMAT 1 ONLY. SR9's grant is worded "specified in the DATA-ITEM FORMAT of the VALUE clause",
+        // Format 1 only. SR9's grant is worded "specified in the DATA-ITEM FORMAT of the VALUE clause",
         // which is §2023:13.18.63.2 Format 1 (`VALUE IS literal-1`): DataItem.RawValue. The Format-2 (table)
         // carrier, DataItem.TableValues, is a different format and SR9 does not reach it, so a picture-less
         // `OCCURS … VALUES ARE "AB" FROM (1)` stays SR8's rejection.
@@ -89,7 +89,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         // alphanumeric arm's introduction.
         ConstructRegistry.Check(binder.Edition.Edition, binder.Edition.Sink, Constructs.ValueImpliedPicture2002, where);
 
-        // The SAME CALL BindEntry makes for a written PICTURE, argument for argument: the entry's own
+        // The same call BindEntry makes for a written PICTURE, argument for argument: the entry's own
         // usage and its own SIGN clause, `explicitUsage` = "this entry wrote a USAGE clause". A usage the
         // entry acquires from a GROUP is applied once, by UsageInheritancePass's ApplyEffectiveUsage, exactly
         // as it is for a written PICTURE; passing the inherited usage here as well would screen it twice and

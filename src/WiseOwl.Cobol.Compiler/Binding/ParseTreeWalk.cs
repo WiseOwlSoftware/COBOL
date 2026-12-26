@@ -6,10 +6,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The one depth-first walk of a parse subtree the binder asks for by node. A recursive
 /// <c>yield</c> iterator (<c>foreach (var d in Walk(child)) yield return d;</c>) hands every node up through one
-/// <c>MoveNext</c> per level above it and allocates one iterator per interior node: O(nodes x depth) calls and, over the
-/// corpus, a fifth of the binder's allocation (the former pointer-scan walk, <c>PtrDescendants</c>, alone was 22.7%). This walk keeps its own
-/// stack, so a node costs one push and one pop whatever its depth, and the tree under a node is not touched until the
-/// walk reaches it.
+/// <c>MoveNext</c> per level above it and allocates one iterator per interior node: O(nodes x depth) calls and a large
+/// share of allocation. This walk keeps its own stack, so a node costs one push and one pop whatever its depth, and the
+/// tree under a node is not touched until the walk reaches it.
 /// <para>Document (pre-)order, as the source reads: a node before its children, children left to right. A walk that must
 /// know where a subtree ends (<see cref="StorageClaimScan"/> records the span of operands under a region) keeps an explicit
 /// stack of its own; one that only needs the nodes asks here.</para></summary>

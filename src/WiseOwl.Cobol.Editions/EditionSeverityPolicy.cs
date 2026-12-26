@@ -6,9 +6,8 @@ namespace WiseOwl.Cobol.Editions;
 /// <summary>
 /// The single strict/permissive severity decision for edition gating. Every
 /// removed / reserved / obsolete / not-yet-introduced emit site asks here, never a local
-/// <c>if (permissive)</c>. This is exactly the decision the old <c>EditionContext.Removed</c> seam and the
-/// obsolete/introduction arms of <see cref="ConstructRegistry.Check"/> made; centralizing it lets the binder,
-/// the validator, and both frontend preprocessor gates share one policy (feedback_one_mechanism_per_job).
+/// <c>if (permissive)</c>. Because it is stated once, the binder, the validator and the frontend preprocessor
+/// gates share one policy.
 /// </summary>
 public static class EditionSeverityPolicy
 {

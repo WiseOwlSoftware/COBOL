@@ -28,8 +28,8 @@ public sealed record FrontendOptions
     /// </summary>
     public int DialectLevel { get; init; } = 85;
 
-    /// <summary>The strict/permissive severity axis (the P2.7 flip) as it applies to PREPROCESSOR-level
-    /// removal gates (the W3 VCR 2/4/94 threading): removed = error strict / warning permissive.
+    /// <summary>The strict/permissive severity setting as it applies to preprocessor-level removal gates:
+    /// a removed feature is an error when strict and a warning when permissive.
     /// Defaults strict, matching <c>EditionContext</c>.</summary>
     public bool Permissive { get; init; }
 

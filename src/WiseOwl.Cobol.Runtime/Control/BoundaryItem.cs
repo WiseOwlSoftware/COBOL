@@ -3,9 +3,9 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The description of a boundary item that both sides of A RUN-TIME-LOCATED CALL can state: the
+/// The description of a boundary item that both sides of a run-time-located CALL can state: the
 /// facts <see cref="CobolArg"/> carries for the activating element's storage (<see cref="CobolArg.Num"/>, a numeric item's
-/// whole PICTURE, SIGN and USAGE, , <see cref="CobolArg.Length"/>, its storage length, and
+/// whole PICTURE, SIGN and USAGE, <see cref="CobolArg.Length"/>, its storage length, and
 /// <see cref="CobolArg.Description"/>, its whole §2023:14.8.2 description) and the same facts an activated unit registers for
 /// its own RETURNING item and for each of its formals (<see cref="ProgramTable.Register"/>), so §2023:14.9.4.4 GR3d has
 /// something to compare at call initiation when the callee is located by name at run time. One description, and two
@@ -36,7 +36,7 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
     /// <see cref="Landing"/> only, and is never compared (the check runs only when both sides enable it).</summary>
     public bool IsStated => Num is not null || Length != CobolArg.Unstated || Description is not null;
 
-    /// <summary>ISO §2023:14.2.3 GR9's second regime and GR10 AT A RUN-TIME-LOCATED CALL, and a computed by content value in the first: the argument
+    /// <summary>ISO §2023:14.2.3 GR9's second regime and GR10 at a run-time-located CALL, and a computed by content value in the first: the argument
     /// <paramref name="arg"/> landed into "a data item with the same description and the same number of bytes as the formal
     /// parameter" (by "a COMPUTE statement without the ROUNDED phrase" when this formal is numeric, by "otherwise, a MOVE
     /// statement" when it is a non-numeric elementary item) so the activated element reads the allocated record "as if it

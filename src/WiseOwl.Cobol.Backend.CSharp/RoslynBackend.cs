@@ -76,7 +76,7 @@ public sealed class RoslynBackend : TreePrinterBackend
 
         // A group with a main program is an executable; one without is a library: no
         // Main, no runtimeconfig.json, reached through its host entries and the sibling probe. BoundCompilation.MainUnit is
-        // the one answer, which EmitMain read too.
+        // the one answer, which the lowering's EmitMain reads too.
         bool library = program.MainUnit is null;
         // The portable PDB beside the assembly holds each COBOL statement's sequence point.
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
@@ -92,7 +92,7 @@ public sealed class RoslynBackend : TreePrinterBackend
             written.Add(Path.GetFullPath(options.OutputPath));
             if (pdbPath is not null) written.Add(Path.GetFullPath(pdbPath));
             using (PhaseTimings.Begin(CompilePhase.Write))
-                written.AddRange(AssemblyPackager.Package(options.OutputPath, library));   // Packaging off Compile
+                written.AddRange(AssemblyPackager.Package(options.OutputPath, library));   // packaging is done here, not inside Compile
         }
         return new BackendArtifact(result.Success, Neutral(result.Diagnostics, options.DocumentRoot), csPath,
             result.Success ? options.OutputPath : null,
@@ -159,9 +159,9 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <summary>
     /// Compile <paramref name="csharpSource"/> to an assembly of <paramref name="outputKind"/> (a console application
     /// for a group with a main program, a library otherwise) at <paramref name="outputDllPath"/>.
-    /// Pure C#→assembly since P7 Step 2: the packaging side effects (runtimeconfig + runtime deploy) live in
-    /// <see cref="AssemblyPackager"/>, invoked by <see cref="Emit"/> on success, the only writes here are the
-    /// assembly itself and the failed-emit cleanup.
+    /// Pure C#→assembly: the packaging side effects (runtimeconfig and runtime deploy) live in
+    /// <see cref="AssemblyPackager"/>, which <see cref="PrintModule"/> invokes on success. The only writes here are the
+    /// assembly, its PDB when one is asked for, and the failed-emit cleanup of their temporaries.
     /// </summary>
     /// <param name="pdbPath">Where the portable PDB is written beside the assembly, or null for none. The
     /// assembly names it by its file name alone, so the assembly's bytes do not depend on the directory it is written to.</param>
@@ -222,10 +222,10 @@ public sealed class RoslynBackend : TreePrinterBackend
                 // three are escalated, not surfaced with the rest.
                 .WithSpecificDiagnosticOptions(ImportedTypeCollisions));
 
-        // §7.5's file protocol: the assembly is emitted to a temporary beside the output and renamed over it, so a
-        // compilation or a running program reading the output directory (a repository directory, §7.4) never sees a
-        // partial assembly, and a failed Emit, which leaves a partial/0-byte file, the swept phantom-RUNERR class
-        // (ST133A/ST134A/SQ203A), deletes only its temporary and leaves the previous build in place.
+        // The output file protocol (OutputFileProtocol): the assembly is emitted to a temporary beside the output and renamed over it, so a
+        // compilation or a running program reading the output directory (a repository directory) never sees a
+        // partial assembly, and a failed Emit, which leaves a partial or 0-byte file, deletes only its temporary and
+        // leaves the previous build in place.
         // The PDB follows the same protocol: written to its own temporary in the same emit, renamed over its target after the assembly.
         compileSpan.Dispose();
         using var emitSpan = PhaseTimings.Begin(CompilePhase.RoslynEmit);
@@ -270,12 +270,12 @@ public sealed class RoslynBackend : TreePrinterBackend
         };
 
     /// <summary>
-    /// The reference set: the framework's REFERENCE assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
+    /// The reference set: the framework's reference assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
     /// the targeting pack the compiler deploys, so the emitted assembly references <c>System.Runtime</c> and a .NET
     /// host project can build against it) and the WiseOwl COBOL runtime the program is deployed with.
     /// Cached for the process lifetime, both are stable per process, and building the set does ~160
     /// <see cref="MetadataReference.CreateFromFile(string)"/> calls; the in-process test battery compiles thousands
-    /// of times per run (rearchitecture P0 step 2). Every file of it is there and whole, or the set is not built: the two
+    /// of times per run. Every file of it is there and whole, or the set is not built: the two
     /// paths are checked (<see cref="CompilerDeploymentException"/>), and the runtime is never left out of the set, which
     /// would compile every program to an error on every runtime name.
     /// </summary>

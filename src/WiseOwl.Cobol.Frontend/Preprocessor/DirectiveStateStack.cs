@@ -172,7 +172,7 @@ public sealed class DirectiveStateStack
         foreach (var state in saved) stack.Push(state);
     }
 
-    /// <summary>Apply every op of the replayed program written on a line BEFORE <paramref name="line"/>: call it
+    /// <summary>Apply every op of the replayed program written on a line before <paramref name="line"/>: call it
     /// before acting on a directive at <paramref name="line"/>, so a PUSH saves the state its predecessors built
     /// and a POP restores before the next directive is read.</summary>
     public void AdvanceTo(int line)
@@ -185,7 +185,7 @@ public sealed class DirectiveStateStack
 }
 
 /// <summary>
-/// A carrier over a mutable value the stage snapshots by copy: the shape of a SEQUENTIAL stage's state (the
+/// A carrier over a mutable value the stage snapshots by copy: the shape of a sequential stage's state (the
 /// reference format, the compilation-variable table, the running flag options).
 /// </summary>
 public sealed class DirectiveValueCarrier<T>(Func<T> save, Action<T> restore) : IDirectiveStateCarrier
@@ -198,9 +198,9 @@ public sealed class DirectiveValueCarrier<T>(Func<T> save, Action<T> restore) : 
 }
 
 /// <summary>
-/// The LINE-SCOPED directive events one stage collects (raw, in line order, each tagged with the directive row it
-/// belongs to) for every directive whose state is a fold over its events (TURN, REF-MOD-ZERO-LENGTH, FLAG-02,
-/// FLAG-14). Collecting is ALL a stage does: the PUSH/POP history is applied by <see cref="ToTimeline"/>, which
+/// The line-scoped directive events one stage collects (raw, in line order, each tagged with the directive row it
+/// belongs to) for every directive whose state is a fold over its events (TURN, DEFINE, PROPAGATE,
+/// REF-MOD-ZERO-LENGTH, LEAP-SECOND and the flag directives). Collecting is all a stage does: the PUSH/POP history is applied by <see cref="ToTimeline"/>, which
 /// replays the op program through the one <see cref="DirectiveStateStack"/> (<see cref="DirectiveTimeline{T}"/>).
 /// </summary>
 public sealed class DirectiveEventLog<T>
@@ -218,12 +218,12 @@ public sealed class DirectiveEventLog<T>
 
 /// <summary>
 /// A directive's line-ordered events plus, per event, the line of the POP that revoked it (or
-/// <see cref="int.MaxValue"/>): what the binder's compile-time directive states fold over. It IS
-/// the event list (<see cref="IReadOnlyList{T}"/>), so a consumer that only enumerates is unchanged; a fold asks
+/// <see cref="int.MaxValue"/>): what the binder's compile-time directive states fold over. It is
+/// the event list (<see cref="IReadOnlyList{T}"/>), so a consumer that only enumerates sees just the events; a fold asks
 /// <see cref="InEffectAt"/> in addition to its own line test.
 ///
-/// <para>For such a directive "the state" at a line is the fold of the events in effect there, so SAVING it is
-/// remembering how many of the row's events were in effect, and RESTORING it is revoking every one recorded since:
+/// <para>For such a directive "the state" at a line is the fold of the events in effect there, so saving it is
+/// remembering how many of the row's events were in effect, and restoring it is revoking every one recorded since:
 /// an event is revoked at the POP line, and from that line on it is as though it had never been written, which is
 /// exactly §2023:7.3.20.4 GR1's "the state … shall be restored". The events are never reordered or synthesized.</para>
 ///
@@ -264,7 +264,7 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
     /// <summary>Replay <paramref name="program"/> over <paramref name="entries"/> through one
     /// <see cref="DirectiveStateStack"/>, each row's events carried by its own carrier: a PUSH saves how many of
     /// the row's events are in effect, a POP revokes those recorded since, at the POP's line (§2023:7.3.22.4 GR1/GR2,
-    /// §2023:7.3.20.4 GR1/GR3). Every op written BEFORE an event's line applies before it (the stages' own
+    /// §2023:7.3.20.4 GR1/GR3). Every op written before an event's line applies before it (the stages' own
     /// <c>AdvanceTo</c> discipline); the ops after the last event apply too.</summary>
     internal static DirectiveTimeline<T> Replay(IReadOnlyList<Entry> entries, IReadOnlyList<DirectiveStackOp> program)
     {
@@ -312,7 +312,7 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
     public int RevokedAt(int index) => _revokedAt?[index] ?? int.MaxValue;
 
     /// <summary>The fold of a single-valued ON/OFF directive at a construct on <paramref name="siteLine"/>: the most
-    /// recent event written strictly BEFORE the site (a directive occupies its own line and applies to the text that
+    /// recent event written strictly before the site (a directive occupies its own line and applies to the text that
     /// follows it, the <c>&gt;&gt;TURN</c> GR5 discipline) and still in effect there (<see cref="InEffectAt"/>, a
     /// POP-revoked event is gone). False when no such event exists: the directive is unspecified at the site, and
     /// each caller applies its own default. The REF-MOD-ZERO-LENGTH and PROPAGATE states are this fold,

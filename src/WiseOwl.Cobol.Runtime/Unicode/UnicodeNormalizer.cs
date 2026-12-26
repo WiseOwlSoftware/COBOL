@@ -52,7 +52,7 @@ public static class UnicodeNormalizer
 
     /// <summary>The <paramref name="form"/> of <paramref name="input"/>.
     /// <para>NFD is the collation table's own decomposition (host-independent, <see cref="NfdUnicodeVersion"/>);
-    /// a text that is already its own NFD is returned BY REFERENCE, unchanged and without allocating.</para>
+    /// a text that is already its own NFD is returned by reference, unchanged and without allocating.</para>
     /// <para>NFC is the host's composition. On a host that cannot normalize (<see cref="IsNfcAvailable"/> false) the
     /// input is returned unchanged. Ill-formed UTF-16 (an unpaired surrogate) is also returned unchanged rather than
     /// throwing: NFD passes such a code unit through as itself, and this keeps the two forms consistent.</para></summary>
@@ -72,7 +72,7 @@ public static class UnicodeNormalizer
     /// <summary>Is <paramref name="input"/> already in <paramref name="form"/>: i.e. would
     /// <see cref="Normalize"/> return it unchanged? For NFD this is decided by the collation table's data (and
     /// answered without allocating for the common text that holds no decomposable character and no combining mark);
-    /// for NFC it is the host's answer, and TRUE on a host that cannot normalize (there, NFC is the identity).</summary>
+    /// for NFC it is the host's answer, and true on a host that cannot normalize (there, NFC is the identity).</summary>
     /// <exception cref="ArgumentNullException"><paramref name="input"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
     public static bool IsNormalized(string input, UnicodeNormalizationForm form)
@@ -107,7 +107,7 @@ public static class UnicodeNormalizer
     /// decomposable character). The value of this helper is (a) an NFC-normalized comparison for a caller whose
     /// semantics are stated in composed form, and (b) an explicit, host-visible normalization step, so that what
     /// the comparison saw is the text the caller can also print, log or store.</para>
-    /// <para>Consequently it returns the same SIGN as <see cref="Collator.Root"/>'s comparison on the
+    /// <para>Consequently it returns the same sign as <see cref="Collator.Root"/>'s comparison on the
     /// unnormalized texts for every canonically equivalent pair (asserted by
     /// <c>UnicodeNormalizerTests.CompareNormalized_AgreesWithTheEngine_OnACorpus</c>).</para></summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>

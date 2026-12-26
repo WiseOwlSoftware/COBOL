@@ -57,8 +57,8 @@ internal sealed record ClausePlacementRule(
     /// <see cref="ClausePlacementKind.Residence"/> row, in words for the diagnostic, or null when it does not.
     /// The one residence test: <c>EntryClausePlacement.ScreenClausePlacement</c> asks it of a written clause and
     /// <c>TypeExpansion.ScreenComposedBased</c> of a BASED clause a TYPE or SAME AS clause composed into the entry, so
-    /// the two arms cannot hold different halves of one sentence (the SECTION half of SR16 is asked
-    /// by neither). <paramref name="section"/> is null for an entry no section describes (a compiler temporary).</summary>
+    /// the two arms cannot hold different halves of one sentence (SR16's level half and its section half are both
+    /// asked here). <paramref name="section"/> is null for an entry no section describes (a compiler temporary).</summary>
     public string? ResidenceFault(int level, EntrySection? section, bool isTypeDeclaration)
     {
         if (ResidenceLevels is { } admitted ? !admitted.Contains(level) : level != 1)

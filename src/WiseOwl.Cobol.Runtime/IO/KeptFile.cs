@@ -29,7 +29,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
     StoreTable? Table, RestoringTreesFactory Restoring, IKeyOrder HoldingsOrder)
 {
-    /// <summary>The ROLLBACK of a capture restored the physical file this state was kept on from its before file (2.2.2.14):
+    /// <summary>The ROLLBACK of a capture restored the physical file this state was kept on from its before file:
     /// the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
     /// (<see cref="KeyedStore.AdoptRestored"/>) through <paramref name="through"/>, the handle the journal restored it through:
     /// the kept one, or (a DELETE FILE gave that back to remove the file) one opened for the restore.</summary>
@@ -64,11 +64,11 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// <summary>The run unit's transaction on the physical file, 0 while none.</summary>
     internal ulong OpenTransaction => Store.Transaction;
 
-    /// <summary>COMMIT the run unit's transaction on this file (§2023:14.9.7.4 GR3; 2.2.1.10), under the store mutex through
+    /// <summary>COMMIT the run unit's transaction on this file (§2023:14.9.7.4 GR3), under the store mutex through
     /// the kept endpoint (a kept handle given back early has none, and the body runs as a NO OTHER file's does).</summary>
     internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Restoring, HoldingsOrder));
 
-    /// <summary>ROLLBACK the run unit's transaction on this file (§2023:14.9.36.4 GR3; 2.2.1.10), under the store mutex through
+    /// <summary>ROLLBACK the run unit's transaction on this file (§2023:14.9.36.4 GR3), under the store mutex through
     /// the kept endpoint.</summary>
     internal StoreStatus RollbackTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Rollback(Restoring, HoldingsOrder));
 
@@ -89,7 +89,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
         finally { kept.Close(); }
     }
 
-    /// <summary>The one GIVING back of everything a CLOSE under commit control kept, §2023:9.1.15, <i>"the file lock is removed by
+    /// <summary>The one giving back of everything a CLOSE under commit control kept, §2023:9.1.15, <i>"the file lock is removed by
     /// the COMMIT statement"</i>; §2023:9.1.18.5, at the run unit's end <i>"all file and record locks are then released"</i>; and an
     /// <c>OPEN OUTPUT</c>, which creates the file anew: all the record locks the connector holds on the physical file, out of this
     /// run unit's table as well as off the host, by <see cref="LockOwner"/>, so a lock the host could not publish (a table entry

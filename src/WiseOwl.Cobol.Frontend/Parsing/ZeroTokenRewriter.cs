@@ -26,18 +26,17 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// ZERO in a slot that takes only an arithmetic expression (<c>SET IX UP BY ZERO</c>, ISO §2023:8.8.1.1), is the parse's to
 /// find: it fails at the figurative ZERO there, and <see cref="ZeroSignReading"/> then reads it as ZERO_ARITH.
 ///
-///
 /// <para>
 /// One grouping paren is not an ARITHMETIC context; a pair around the ZERO alone is. A plain
-/// <c>LPAREN</c>/<c>RPAREN</c> (GROUPING-PAREN-ONLY: the FNARG_ and ref_ twins below never enclose a condition)
+/// <c>LPAREN</c>/<c>RPAREN</c> (the grouping paren; the FNARG_ and ref_ twins below never enclose a condition)
 /// also groups a CONDITION (§2023:8.8.4.9: a complex condition's truth value is the same
-/// "whether parenthesized or not"), and adjacency cannot tell that '(' from an arithmetic one. The paren arms used
-/// to rewrite a ZERO beside either paren, so <c>IF (WS-A = ZERO)</c> and <c>IF (ZERO = WS-A)</c> bound the numeric
+/// "whether parenthesized or not"), and adjacency cannot tell that '(' from an arithmetic one. Rewriting a ZERO
+/// beside either paren would make <c>IF (WS-A = ZERO)</c> and <c>IF (ZERO = WS-A)</c> bind the numeric
 /// literal 0 where the unparenthesized relation binds the figurative constant: over a <c>PIC X(3) VALUE "000"</c>
-/// item the bare relation answered EQUAL and the parenthesized one NOT EQUAL, a silent wrong branch against
+/// item the bare relation would answer EQUAL and the parenthesized one NOT EQUAL, a silent wrong branch against
 /// §2023:8.3.3.6.4 GR4 (the zero format is the value 0 or the character '0' "depending on context") and GR2's NOTE 1
 /// (the figurative is associated with the item it is "compared with"); and <c>IF (WS-N IS ZERO)</c>, whose ZERO is
-/// the sign condition's keyword, did not parse at all. Inside an arithmetic paren the ZERO's other neighbour is an
+/// the sign condition's keyword, would not parse at all. Inside an arithmetic paren the ZERO's other neighbour is an
 /// arithmetic operator (which its own arm rewrites) or the matching ')': only <c>( ZERO )</c> leaves the parens
 /// as the ZERO's whole context, and only there is the paren the deciding fact (§2023:8.8.1.1: "an arithmetic expression
 /// enclosed in parentheses"). A ZERO with a paren on one side and anything else on the other is a relation
@@ -45,19 +44,19 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// figurative identity.
 /// </para>
 /// <para>
-/// The paren arms mean <b>ARITHMETIC</b> parens, and that holds because a FUNCTION
+/// The paren arms mean arithmetic parens, and that holds because a FUNCTION
 /// argument list is delimited by <c>FNARG_LPAREN</c>/<c>FNARG_RPAREN</c>, retyped by the lexer from the paren
 /// stack it already maintains (ISO §2023:8.4.3.2.3 SR6, that '(' is always the argument list, never a grouping
 /// paren). They are deliberately absent from the two sets below, so a bare <c>ZERO</c> argument keeps its
 /// figurative identity all the way to the binder, where the function's own §2023:15.3 argument type decides whether
-/// it is the numeric value 0 or the character '0' (§2023:8.3.3.6.4 GR4, "depending on context"). Before that, this
-/// pass answered the question itself, using adjacency, which cannot know the function: <c>LOWER-CASE(ZERO)</c>
-/// arrived as class numeric and was rejected as illegal.
+/// it is the numeric value 0 or the character '0' (§2023:8.3.3.6.4 GR4, "depending on context"). This pass cannot
+/// answer that by adjacency, which does not know the function: rewriting the ZERO of <c>LOWER-CASE(ZERO)</c> would
+/// make it class numeric and so illegal.
 /// </para>
 /// <para>
-/// Do NOT re-add a general LPAREN/RPAREN arm "for safety": a grouping paren inside an argument list is still
-/// a plain LPAREN, so <c>FUNCTION ABS((ZERO))</c> and <c>FUNCTION MAX((ZERO + 1) 2)</c> continue to rewrite
-/// exactly as before. The two token types are what separates the two meanings; nothing here needs to.
+/// Do not add a general LPAREN/RPAREN arm "for safety": a grouping paren inside an argument list is
+/// a plain LPAREN, so <c>FUNCTION ABS((ZERO))</c> and <c>FUNCTION MAX((ZERO + 1) 2)</c> are rewritten by the
+/// arms above. The two token types are what separates the two meanings; nothing here needs to.
 /// </para>
 /// <para>
 /// The REFERENCE parens <c>REF_LPAREN</c>/<c>REF_RPAREN</c> are absent for the same reason: the '('
@@ -128,8 +127,8 @@ public static class ZeroTokenRewriter
         for (int i = 0; i < tokens.Count; i++)
         {
             var token = tokens[i];
-            // All three §2023:8.9 spellings of the figurative zero (§2023:8.3.3.6.2 format 1): they are distinct tokens since
-            // and interchangeable exactly here, where the word IS the figurative constant.
+            // All three §2023:8.9 spellings of the figurative zero (§2023:8.3.3.6.2 format 1): they are distinct tokens,
+            // interchangeable exactly here, where the word IS the figurative constant.
             if (!IsFigurativeZero(token))
                 continue;
             if (AZeroWrittenAtIsArithmetic(tokens, i))
@@ -201,7 +200,7 @@ public static class ZeroTokenRewriter
     /// The ZERO is the whole content of a grouping paren pair, <c>( ZERO )</c>: an arithmetic expression enclosed in
     /// parentheses (§2023:8.8.1.1), which no condition can be, so the pair is an arithmetic context by itself. One paren
     /// alone is not, because it may group a condition (the class remarks).
-    /// GROUPING-PAREN-ONLY: the FNARG_ and ref_ twins are excluded deliberately (the class remarks).
+    /// Grouping parens only: the FNARG_ and ref_ twins are excluded deliberately (the class remarks).
     /// </summary>
     private static bool IsParenthesizedAlone(int prevType, int nextType) =>
         prevType == CobolLexer.LPAREN && nextType == CobolLexer.RPAREN;

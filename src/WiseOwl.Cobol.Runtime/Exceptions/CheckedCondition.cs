@@ -300,7 +300,7 @@ public enum CheckedCondition
     /// <summary>EC-SORT-MERGE-ACTIVE: a MERGE, RETURN or format 1 SORT within the range of a SORT's input procedure, or a MERGE, RELEASE or format 1
     /// SORT within the range of a SORT or MERGE output procedure (§2023:14.9.40.4 GR10, GR13, §2023:14.9.24.4 GR8). When the SORT or MERGE
     /// itself raised one of the EC-SORT-MERGE conditions, §2023:14.6.13.1.3 GR2 leaves the disposition to that verb's rules
-    /// (<c>EcEmitter.VerbDisposes</c>). Unchecked, as for its three neighbours: the statement proceeds as <c>CobolSort</c> documents.</summary>
+    /// (<c>EcCheckingEmitter.VerbDisposes</c>). Unchecked, as for its three neighbours: the statement proceeds as <c>CobolSort</c> documents.</summary>
     SortMergeActive,
 
     /// <summary>EC-SORT-MERGE-FILE-OPEN: a USING or GIVING file already open when its phase of the SORT commences or when the MERGE starts

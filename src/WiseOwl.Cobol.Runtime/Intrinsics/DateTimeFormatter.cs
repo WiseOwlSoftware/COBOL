@@ -23,9 +23,8 @@ internal static class DateTimeFormatter
                 $"'{format}' is not a valid ISO 1989 date/time format (§2023:15.3; CONFORMANCE.md row DOC-A.1-90)");
         bool isUtc = parsed.IsUtc, hasDate = parsed.HasDate, hasTime = parsed.HasTime;
 
-        // The seconds value arrives as Int128 unscaled + scale (the former `long` parameter
-        // silently wrapped a wide-PICTURE argument's unscaled form, fabricating an in-range time from a legal
-        // value). A scale beyond 18 is first reduced exactly (truncation, a format's fraction field is at most
+        // The seconds value arrives as Int128 unscaled + scale, because a `long` would silently wrap a wide-PICTURE
+        // argument's unscaled form and fabricate an in-range time from a legal value. A scale beyond 18 is first reduced exactly (truncation, a format's fraction field is at most
         // 18 's' wide, docs/conformance item 202, so nothing renderable is lost): that bounds the decimal split's
         // divisor at 10^18 (a long) and the post-validation value at < 86,400 × 10^18 ≈ 8.6e22, inside
         // decimal's 28-digit significand, so the split below is exact.
@@ -39,7 +38,7 @@ internal static class DateTimeFormatter
         // The leap second is second 60 of its minute, never a second of the next day. Under
         // >>LEAP-SECOND ON a value in [86 400, 86 401) is the day's leap second (§2023:7.3.17.4 GR4), the time 23:59:60
         // (§2023:15.3.3.3: the seconds subfield is below 61). It is set aside as the second it extends, 23:59:59 plus its
-        // fraction, BEFORE the §2023:15.40.4 RV2 / §2023:15.41.4 RV2 UTC adjustment, so the modular day roll below never reads
+        // fraction, before the §2023:15.40.4 RV2 / §2023:15.41.4 RV2 UTC adjustment, so the modular day roll below never reads
         // it as 00:00 of the next day; the adjusted minute (an offset is whole minutes, so its second is still 59)
         // shows it as second 60 again.
         bool leap = leapSecond && secs >= 86400m;
@@ -50,11 +49,10 @@ internal static class DateTimeFormatter
             secs -= offsetMinutes * 60m;
             while (secs < 0) { secs += 86400m; day--; }
             while (secs >= 86400m) { secs -= 86400m; day++; }
-            // §2023:15.40.4 RV2's adjustment can carry the DATE across the integer-date-form range: argument-2 was
-            // validated 1..3,067,671 (§2023:15.5.2) BEFORE the roll, and the rolled day is what the date fields
-            // render (3, 067, 671 with a westward offset threw a raw ArgumentOutOfRangeException
-            // out of the epoch arithmetic below, and day 0 emitted year 1600, violating §2023:15.3.1.3 "greater than
-            // 1600"). A rolled date outside the form is EC-ARGUMENT-FUNCTION and the §2023:15.3 default, exactly
+            // §2023:15.40.4 RV2's adjustment can carry the date across the integer-date-form range: argument-2 was
+            // validated 1..3,067,671 (§2023:15.5.2) before the roll, and the rolled day is what the date fields
+            // render (unchecked, 3,067,671 with a westward offset would fault in the epoch arithmetic below, and day 0
+            // would emit year 1600, violating §2023:15.3.1.3 "greater than 1600"). A rolled date outside the form is EC-ARGUMENT-FUNCTION and the §2023:15.3 default, exactly
             // as an out-of-range argument-2 is; a TIME-ONLY format never reads the day, so it rolls freely.
             if (hasDate && !IntegerDateForm.Contains(day))
                 return Exceptions.ExceptionState.ArgumentErrorZeroLength(

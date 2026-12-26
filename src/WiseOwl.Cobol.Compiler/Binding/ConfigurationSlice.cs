@@ -64,17 +64,16 @@ public sealed class ConfigurationSlice
 
     /// <summary>The resolved NATIONAL PROGRAM COLLATING SEQUENCE (ISO §2023:12.3.6.4 GR9, alphabet-name-2 / the FOR
     /// NATIONAL form), or null when none is specified / the named alphabet is an identity sequence (NATIVE, UCS-4,
-    /// the native UTF-16 code-unit order, D-N3). Drives NATIONAL relation and condition-name comparisons (GR11 /
+    /// the native UTF-16 code-unit order). Drives NATIONAL relation and condition-name comparisons (GR11 /
     /// §2023:8.8.4.2.9), CHAR-NATIONAL/ORD-over-national (§2023:15.16.4 / §2023:15.70.4 RV2), and the national HIGH-/LOW-VALUE
-    /// characters (§2023:12.3.7.4 GR8/GR9). National SORT/MERGE keys (GR13 / §2023:14.9.40.4 GR5b) cannot yet exist (D-N2
-    /// refuses national leaves in FD/SD records and the table-sort national key is staged loud) so no key
-    /// consumer reads this yet.</summary>
+    /// characters (§2023:12.3.7.4 GR8/GR9). It also orders the national keys of a SORT or MERGE statement that names no national
+    /// alphabet of its own (GR13 / §2023:14.9.40.4 GR5b).</summary>
     public AlphabetDef? NationalCollating { get; internal set; }
 
     /// <summary>DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14, the decimal and grouping separator characters EXCHANGE
     /// functionality in numeric literals [GR14a] and PICTURE character-strings / edited insertion [GR14b]).
-    /// Version-invariant 85→2023 (no VERSION_CHANGE_REFERENCE row). Set BEFORE any literal or PICTURE binds:
-    /// SPECIAL-NAMES is walked at the top of <c>DataBinder.Bind</c>.</summary>
+    /// Version-invariant 85→2023. Set before any data description literal or PICTURE binds: <c>DataBinder.BindDeclarations</c>
+    /// walks SPECIAL-NAMES ahead of the data division's sections.</summary>
     public bool DecimalPointIsComma { get; internal set; }
 
     /// <summary>The character a numeric literal of this program writes its decimal separator with (ISO §2023:12.3.7.4 GR14a):
@@ -95,11 +94,10 @@ public sealed class ConfigurationSlice
     /// r21: two clauses may not bind equivalent symbols to different strings. Completed by
     /// <see cref="FinalizeCurrencySigns"/> at the end of the SPECIAL-NAMES walk; a contained program inherits the
     /// container's set whole (<c>ConfigurationStep.Produce</c>, §2023:12.3.4 GR1).
-    /// This is not a scalar pair (AR-15.68.3-3): <c>CurrencyPicSymbol</c>/<c>CurrencyString</c>
-    /// would hold one symbol and one string per unit, a second clause would silently overwrite the first, the implied '$'
-    /// would die the moment any clause bound another symbol (a legal <c>PIC $$,$$9.99</c> under <c>CURRENCY SIGN "#"</c>
-    /// would be COBOL0808), and a multi-character string would be refused outright (COBOL0896, "not yet supported",
-    /// deferral debt). Every PICTURE consumer now asks this set which symbol a mask uses (<c>PictureAnalyzer</c>
+    /// This is a set, not one symbol and one string per unit: with a scalar pair a second clause would overwrite the first, the
+    /// implied '$' would be lost as soon as any clause bound another symbol (a legal <c>PIC $$,$$9.99</c> under
+    /// <c>CURRENCY SIGN "#"</c> would be refused), and one string could not describe several symbols. Every PICTURE consumer asks
+    /// this set which symbol a mask uses (<c>PictureAnalyzer</c>
     /// records it on <c>PicInfo.CurrencyString</c> after canonicalizing the mask's symbol to '$'), and NUMVAL-C's
     /// §2023:15.68.3 AR3 default is <see cref="SoleCurrencyString"/>.
     /// </summary>
@@ -159,7 +157,7 @@ public sealed class ConfigurationSlice
     /// clause or a containing unit's, §2023:12.3.5.4 GR1). Seeded by <see cref="ConfigurationStep.Produce"/> from the one decision,
     /// <see cref="Frontend.Parsing.DebuggingModeUnits"/>, consumed by the declaratives binder to decide the USE FOR DEBUGGING posture: with the switch the
     /// debugging section is compiled AND its procedure-trigger leg is modeled (fires; the DEBUG-ITEM register
-    /// resolves), without it the section is comment-treated (VCR Table 7 rows 7.9/7.17).</summary>
+    /// resolves), without it the section is treated as a comment.</summary>
     public bool DebuggingModeDeclared { get; internal set; }
 
 
@@ -172,14 +170,14 @@ public sealed class ConfigurationSlice
     internal HashSet<StandardWord> RepositoryIntrinsics { get; } = [];
 
     /// <summary>True when the unit's REPOSITORY specifies <c>FUNCTION ALL INTRINSIC</c> (§2023:12.3.8.4 GR14): the word
-    /// FUNCTION may be omitted for EVERY §2023:8.11 intrinsic-function-name in this scope (SR2/GR13). Read only through
+    /// FUNCTION may be omitted for every §2023:8.11 intrinsic-function-name in this scope (SR2/GR13). Read only through
     /// <c>UserWordDeclarations.IsRepositoryIntrinsic</c> (the membership that applies GR14's >>COBOL-WORDS clauses and the edition)
     /// which the SR13 user-word prohibition (<c>UserWordDeclarations.DeclareUserWord</c>) asks too.</summary>
     internal bool RepositoryAllIntrinsic { get; set; }
 
     /// <summary>The configuration facts a backend reads (<see cref="ConfigurationFacts"/>), copied from this slice when the unit's
     /// <see cref="DataBindResult"/> is made (<c>DataBinder.Result</c>): the OPTIONS model, the CHARACTER
-    /// CLASSIFICATION, the two PROGRAM COLLATING SEQUENCEs, DECIMAL-POINT IS COMMA and the externalized names of the
+    /// CLASSIFICATION, the two PROGRAM COLLATING SEQUENCEs, DECIMAL-POINT IS COMMA, the currency strings and the externalized names of the
     /// programs the program-specifiers name, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
     /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>

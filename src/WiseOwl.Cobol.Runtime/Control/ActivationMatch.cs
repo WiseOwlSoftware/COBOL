@@ -22,8 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// description half) and <see cref="ArgumentConformance.ParameterViolation"/> without GR7 c)'s universal-only ANY LENGTH
 /// ban, one relation, read at two times, so the two lanes cannot answer one argument differently. What the typed lane refuses
 /// is decided by §2023:14.9.23.3 SR5c's conformance alone: a conforming argument that does not match is legal source, and the
-/// typed statement raises EC-OO-METHOD when it runs (<see cref="NoMatchingMethod"/>), the answer the universal switch gives
-/// .</para>
+/// typed statement raises EC-OO-METHOD when it runs (<see cref="NoMatchingMethod"/>), the answer the universal switch gives.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class ActivationMatch
@@ -44,11 +43,11 @@ public static class ActivationMatch
 
     /// <summary>The description half of ISO §2023:9.3.6 match rule 3, the one copy both INVOKE lanes ask:
     /// the universal switch at run time (<see cref="Matches"/>) and the
-    /// typed binder at compile time, where every description is static (§2023:14.9.23.4 GR7b) locates the method by §2023:9.3.6
-    /// for every INVOKE). Rules 3 a), 3 b), 3 c), 3 d) 1.: 3. and 3 e); 3 d) 4./5. is the value half, which
+    /// typed binder at compile time, where every description is static (§2023:14.9.23.4 GR7b locates the method by §2023:9.3.6
+    /// for every INVOKE). Rules 3 a), 3 b), 3 c), 3 d) 1. to 3. and 3 e); 3 d) 4./5. is the value half, which
     /// <see cref="Matches"/> asks of the run-time object and the typed lane answers by §2023:14.8.2.3.2 rule 4. Null when
     /// <paramref name="argument"/> matches <paramref name="formal"/>, else the reason.
-    /// <para>3 e) is a CLAUSE-LIST identity, so a group, which has no PICTURE clause, matches only a formal that has none either, and
+    /// <para>3 e) is a clause-list identity, so a group, which has no PICTURE clause, matches only a formal that has none either, and
     /// the unique data item reference modification creates, an elementary item of its category, usage and length
     /// (docs/conformance D-RM1), matches an elementary formal described as that item is and no alphanumeric group. Its ANY LENGTH item is read
     /// through §2023:14.8.2.3.2 "Additionally" d) / e) (docs/conformance D-RM1 b)): an ANY LENGTH formal's length is
@@ -70,7 +69,7 @@ public static class ActivationMatch
         if ((formal.Shape is ActivationShape.ObjectReference) != (argument.Shape is ActivationShape.ObjectReference))
             return $"the argument ({argument}) and the formal parameter ({formal}) are not of the same class and "
                 + $"category (ISO {clauses.MethodMatch} GRL3.3c)";
-        // 3 d) 1., 3.: the same description; an ACTIVE-CLASS formal's 4./5. is the value half (see Matches).
+        // 3 d) 1. to 3.: the same description; an ACTIVE-CLASS formal's 4./5. is the value half (see Matches).
         if (formal.Shape is ActivationShape.ObjectReference)
             return formal.ObjectKind is ObjectReferenceKind.ActiveClass
                    || ActivationClauses.SameObjectReferenceDescription(argument, formal)
@@ -98,7 +97,7 @@ public static class ActivationMatch
         throw ExceptionState.Violation(CheckedCondition.OoMethod,
             $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b): {reason}");
 
-    /// <summary>The match of a reference-modified argument whose length is a run-time VALUE with a parameter that every method of the name describes alike
+    /// <summary>The match of a reference-modified argument whose length is a run-time value with a parameter that every method of the name describes alike
     /// (§2023:9.3.6 match rule 3 e)): it matches when the slice has the <paramref name="matching"/> positions of the parameter, else no method does. Where the methods
     /// can differ the object's class asks <see cref="MethodInvocation.ForSlice"/>. A pair whose length is unknown at compile time is refused there
     /// (§2023:14.9.23.3 SR5c), so this runs only for source compiled with the conformance checking off.</summary>
@@ -111,7 +110,7 @@ public static class ActivationMatch
     internal static string SliceDifference(int positions, int matching) =>
         $"the reference-modified argument has {positions} positions and the formal parameter has {matching}";
 
-    /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
+    /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's value: the class "specified in the
     /// invocation" is the class of the object the method is invoked on (§2023:9.3.6: "it is the class of the actual object
     /// referenced at runtime"), so a non-FACTORY ACTIVE-CLASS formal needs an object of exactly that class and a FACTORY
     /// one that class's factory object. A NULL reference references no object of any class; it is admitted, as SET
@@ -149,14 +148,14 @@ public static class ActivationMatch
             : null;
     }
 
-    /// <summary>The CRITERIA of an exact match over two descriptions (§2023:9.3.6, 1) to 3)). They are the identities match rule 3 c) to e) states for an argument passed by reference, so that
+    /// <summary>The criteria of an exact match over two descriptions (§2023:9.3.6, 1) to 3)). They are the identities match rule 3 c) to e) states for an argument passed by reference, so that
     /// relation is asked, with one difference: rule 3 e) reads the ANY LENGTH clause of a parameter as one that takes an argument of any length (docs/conformance D-RM1 a)), because an
     /// argument passed by reference would else have no such parameter to match. Criterion 3 only prefers one of several methods that match, and asks "the same ANY LENGTH ... clauses"
     /// as it says: an item without the clause is described otherwise than a parameter with it.</summary>
     public static bool DescribedAlike(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
         argument.AnyLength == formal.AnyLength && MatchViolation(argument, formal with { ByValue = false }, clauses) is null;
 
-    /// <summary>Whether the argument <paramref name="argument"/>, passed by content or by VALUE, meets <paramref name="formal"/> in the step of the SEARCH it is in
+    /// <summary>Whether the argument <paramref name="argument"/>, passed by content or by VALUE, meets <paramref name="formal"/> in the step of the search it is in
     /// (§2023:9.3.6 steps 1 to 5; <see cref="CobolInvokeArg.Step"/>): it is passed as the parameter is specified (match rules 4 a) and 5 a)), an omitted one has an OPTIONAL parameter
     /// (4 b) and 5 b), which is an exact match), the SET or MOVE is valid (<see cref="ContentMatchViolation"/>), and in steps 1 and 2 the two are described alike
     /// (<see cref="DescribedAlike"/>). In steps 3 and 4 a literal is not truncated (<paramref name="capacity"/>). An ACTIVE-CLASS parameter is met by an object of the class the method is

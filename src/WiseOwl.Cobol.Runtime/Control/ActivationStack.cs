@@ -9,8 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The run unit's execution stack: the one runtime resource an activation needs that the host can run out of
-/// (
-/// docs/conformance DOC-A.1-14, DOC-A.1-89, DOC-A.1-102).
+/// (docs/conformance DOC-A.1-14, DOC-A.1-89, DOC-A.1-102).
 /// <para>Every COBOL activation (a CALL, a user-defined function reference, an INVOKE or an inline method invocation)
 /// is a chain of .NET frames on the thread that runs the run unit, so the depth a RECURSIVE program can reach is the
 /// stack that thread has. Two things follow, and both live here:</para>
@@ -18,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <item>The run unit's main program runs on a thread of its own whose stack is sized for COBOL activation frames
 /// (<see cref="RunUnitThreadStackBytes"/>; <see cref="RunOnRunUnitThread"/>, called by
 /// <see cref="ProgramTable.RunMain"/>), never on the host's default stack (about 1 MB for a Windows main thread), where a
-/// self-CALLing program died at a depth of about 250.</item>
+/// self-CALLing program dies at a depth of about 250.</item>
 /// <item>Each activation asks <see cref="IsAvailable"/> before control is transferred. ISO §2023:14.9.4.4 GR3c: "If the
 /// program is located but the resources necessary to execute the program are not available, the EC-PROGRAM-RESOURCES
 /// exception condition is set to exist, the program call is not successful"; §2023:8.4.3.2.4 GR6c says the same of a
@@ -34,8 +33,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static class ActivationStack
 {
     /// <summary>The stack the run unit's thread is given: 384 MiB of reserved address space, which the operating system
-    /// commits only as deep as the run unit actually goes. Chosen from measurement (the table is in
-    /// DESIGN-runtime-library §2.1): the target is the depth GnuCOBOL 3.2 reaches on its default 8 MB stack with a
+    /// commits only as deep as the run unit actually goes. Chosen from measurement: the target is the depth GnuCOBOL 3.2 reaches on its default 8 MB stack with a
     /// minimal self-CALLing program (74,687 activations, after which it dies of SIGSEGV), reached by the same program
     /// under its most expensive frame shape here, <c>&gt;&gt;TURN EC-ALL CHECKING ON</c>, about 3.9 kb per activation
     /// on the JIT's first-tier frames, which a deep recursion mostly runs in. Measured at this size: 104,585 activations

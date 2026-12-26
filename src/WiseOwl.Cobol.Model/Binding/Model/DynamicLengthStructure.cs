@@ -47,7 +47,7 @@ public enum DynamicLengthPrefix
 public sealed record DynamicLengthStructure(
     string Name, DynamicLengthPrefix Prefix, bool Delimited, string? PhysicalStructureName)
 {
-    /// <summary>The structure's definition as a KEY: what lays the item
+    /// <summary>The structure's definition as a key: what lays the item
     /// out (the PREFIXED phrase, the DELIMITED phrase, the physical structure) and never its name. A
     /// dynamic-length-structure-name is a word of its source element, so two separately compiled groups name one layout
     /// two ways; every relation that asks whether two DYNAMIC LENGTH clauses are the same (the §2023:8.5.3.1 profile, §2023:9.3.6 3 e)'s

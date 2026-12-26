@@ -56,7 +56,7 @@ public sealed class EmitBuilder
 
     // ── identities ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A new local with the next id of the unit; <paramref name="name"/> is the name <c>CsNames.Allocate</c> gave it.</summary>
+    /// <summary>A new local with the next id of the unit; <paramref name="name"/> is the name the C# printer writes it by.</summary>
     public Local NewLocal(string name, EmitType type) => new(Identity(ref _nextLocal), name, type);
 
     /// <summary>A new label with the next id of the unit.</summary>
@@ -127,7 +127,7 @@ public sealed class EmitBuilder
     /// <summary>The argument at <paramref name="position"/> of a construction by <paramref name="ctor"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B20).</summary>
     public OmittedArgument Omitted(CtorRef ctor, int position) =>
         new(EmitTypeText.Substitute(ctor.ParameterTypes[position], EmitTypeText.ArgumentsOf(ctor.DeclaringType), [])) { Origin = Current };
-    /// <summary>An array of its elements.</summary>
+    /// <summary>A read-only span of its elements (<see cref="Tree.SpanInit"/>).</summary>
     public SpanInit SpanInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
 
     public ArrayInit ArrayInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
@@ -182,7 +182,7 @@ public sealed class EmitBuilder
     public IsNull IsNull(EmitExpr operand, bool negated = false) => new(operand, negated) { Origin = Current };
     /// <summary>A STRING concatenation, its constant operands folded once: each run of adjacent string constants is one constant of their characters in order, and a
     /// concatenation of constants alone is that constant, so every back end prints the characters the program can know at compile time as one literal (C#'s own folding of
-    /// <c>"a" + "b"</c>, ECMA-334 12.23, which the C# printer's <c>+</c> chain left to Roslyn and the IL emitter's <c>String.Concat</c> did at every execution).
+    /// <c>"a" + "b"</c>, ECMA-334 12.23: Roslyn folds a printed <c>+</c> chain itself, and the IL emitter's <c>String.Concat</c> would otherwise join them at every execution).
     /// A null constant is no string's characters and is not folded; a lone operand stays a concatenation of one.</summary>
     public EmitExpr Concat(params ImmutableArray<EmitExpr> parts)
     {

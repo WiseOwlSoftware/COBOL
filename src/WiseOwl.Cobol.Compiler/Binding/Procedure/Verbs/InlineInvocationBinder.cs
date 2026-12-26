@@ -34,10 +34,10 @@ using Core = CobolParserCore;
 /// are no post-ops. Registration order gives §2023:8.4.3.1.4 GR1's left-to-right component order for free: a
 /// nested invocation registers while its consumer's arguments bind.</para>
 ///
-/// <para><b>Where SR1 is enforced.</b> Format 4 was added to exactly the operand rules that already admit
+/// <para><b>Where SR1 is enforced.</b> The grammar admits Format 4 in exactly the operand rules that admit
 /// <c>functionCall</c> (§2023:8.4.3.1.2 Format 1), whose exclusion §2023:8.4.3.2.3 SR1 words identically, and no purely
 /// receiving rule admits either: <c>InlineMethodInvocationOperandDriftTests</c> keeps that true of the .g4. But
-/// four of those rules are MIXED-ROLE: the arithmetic TO / FROM / BY / INTO operand is a receiver in Format 1 and
+/// four of those rules are mixed-role: the arithmetic TO / FROM / BY / INTO operand is a receiver in Format 1 and
 /// a sender in Format 2, so there the rule is a BIND-time check, the one
 /// <c>ArithmeticOperandRole</c> classification every arithmetic verb's Format-1 screen asks (pinned by <c>ArithmeticOperandRoleDriftTests</c>). This binder still never has to re-derive it.</para>
 /// </summary>
@@ -49,8 +49,8 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
     /// (<c>IntrinsicBinder.OperandOf</c> → <see cref="BoundFieldOperand"/>) already serves it.</summary>
     public BoundExpr OoBindInlineInvocation(Core.InlineMethodInvocationContext imi)
     {
-        // The introduction gate fires on RECOGNITION in the VersionConformancePass parse arm
-        // (VisitInlineMethodInvocation → Check(InlineMethodInvocation2002)), never here: a below-2002 inline
+        // The introduction gate fires on recognition in the version-conformance pass
+        // (OoConstructGate.CheckInlineMethodInvocation), never here: a below-2002 inline
         // invocation is an edition violation independent of whether its method resolves.
         var beforeInvocation = host.Window.Mark;
         var target = imi.objectReferenceAtom();
@@ -58,8 +58,8 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
         // below as a computed receiver: its SR2 screens are the view's own (§2023:8.4.3.5.3), asked of its description.
         var term = target.objectReferenceTerm();
 
-        // §2023:8.4.3.4.3 SR2, screened BEFORE resolution because both rejected shapes are receiver shapes and the
-        // general format admits them syntactically (the P3 superset parse: `objectReferenceAtom` is INVOKE's own
+        // §2023:8.4.3.4.3 SR2, screened before resolution because both rejected shapes are receiver shapes and the
+        // general format admits them syntactically (the superset parse: `objectReferenceAtom` is INVOKE's own
         // receiver rule, see CobolOO.g4).
         if (term?.predefinedNull() is not null)
         {

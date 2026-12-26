@@ -4,12 +4,11 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The SORT/MERGE/RELEASE/RETURN bound nodes (the binder half moved to
-// Binding/Procedure/Verbs/SortBinder.cs; these types stay here, the emitter, BoundStores,
-// UsageCollectionPass, and the source-generated visitor key on this namespace).
+// The SORT/MERGE/RELEASE/RETURN bound nodes, made by Binding/Procedure/Verbs/SortBinder.cs and consumed by the
+// emitter, BoundStores, UsageCollectionPass and the source-generated visitor.
 
 /// <summary>One sort/merge key (ISO §2023:14.9.40.4 GR1/GR2, significance is statement order, direction is the nearest
-/// preceding ASCENDING/DESCENDING word): its BYTE window within the SD record image (<paramref name="Offset"/>,
+/// preceding ASCENDING/DESCENDING word): its byte window within the SD record image (<paramref name="Offset"/>,
 /// <paramref name="Length"/>, compile-time, §2023:14.9.40.3 SR6a/SR6e: the same byte positions are the key in every
 /// record of the file; a national position occupies two of those bytes, §2023:13.18.60.4 GR8 / D-N1) and its
 /// <paramref name="Class"/>, which selects the comparator: a NUMERIC key compares algebraically by decoded value
@@ -69,10 +68,10 @@ public sealed record BoundSort(
 /// <summary><c>SORT data-name-2 …</c> (ISO §2023:14.9.40 Format 2, COBOL-2002+): the in-place table sort over the typed
 /// element array (the one sanctioned divergence from the image store: Format 2 operates on
 /// the typed array directly with a typed comparer). <paramref name="Keys"/> are element-relative member chains; an
-/// empty chain is the table element itself (GR23). <paramref name="Count"/> is the table's CURRENT occurrence count
+/// empty chain is the table element itself (GR23). <paramref name="Count"/> is the table's current occurrence count
 /// (GR20, "determined by the rules in the OCCURS clause": the fixed integer, an OCCURS DEPENDING data-name-1, or a
 /// dynamic-capacity table's current capacity), and only those occurrences are sorted and placed back (GR24). <paramref name="Table"/> is carried (not its type name) because the element's storage type is finalized
-/// by the POST-bind whole-group analysis (StoreAsImage): the emitter reads <c>Table.Carrier</c> then.
+/// by the post-bind whole-group analysis (StoreAsImage): the emitter reads <c>Table.Carrier</c> then.
 /// <para><paramref name="Storage"/> is where the table's elements live (<see cref="TableSortStorage"/>): the typed
 /// element array a plain table is, or the byte area a table inside a REDEFINES class shares with the other views
 /// (§2023:13.18.44.4 GR1). The statement's two halves (§2023:14.9.40.4 GR19's key comparison and GR24's placing back) are the same
@@ -126,7 +125,7 @@ public sealed record BoundTableSortKey(bool Descending, IReadOnlyList<DataItem>?
 
 /// <summary><c>MERGE file-name-1 …</c> (ISO §2023:14.9.24): a k-way merge of the pre-sorted <paramref name="Using"/>
 /// streams, equal keys keep USING-file order, all of one file's records before the next file's (GR4a/GR4b),
-/// written to every <paramref name="Giving"/> file (GR12, each receives the FULL merged result) or pulled by
+/// written to every <paramref name="Giving"/> file (GR12, each receives the full merged result) or pulled by
 /// RETURN in the <paramref name="OutputProcedure"/> (GR8/GR9). Collating per GR5 (identical to SORT GR5). The
 /// record length is <paramref name="File"/>'s <see cref="FileModel.RecordWidth"/>, as for <see cref="BoundSort"/>.</summary>
 public sealed record BoundMerge(

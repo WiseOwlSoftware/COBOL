@@ -25,11 +25,11 @@ public static class CobolTiming
 
     // One suspension rule, one overload per carrier. The interval is the value of an
     // arithmetic expression, and the emitter hands it over on the carrier it evaluated on: the scaled Int128, the
-    // unsigned-wide UInt128, the SDIDI CobolDec or binary64 (the NumXCarrier family). Each overload takes the sign
+    // unsigned-wide UInt128, the SDIDI CobolDec or binary64. Each overload takes the sign
     // (GR1 a-c) and the milliseconds (GR1's implicit COMPUTE without ROUNDED, m = 3) from the value in its own
     // domain, exactly, and narrows through the carrier's saturating reader (CobolNum.PositionOf). A value
     // past the long range therefore stays "greater than the maximum meaningful value" and is replaced by it, where
-    // an emitter-side (long) cast, or the low-order-digits landing a store may take (CobolDec.ToUnscaled), wrapped a
+    // an emitter-side (long) cast, or the low-order-digits landing a store may take (CobolDec.ToUnscaled), would wrap a
     // huge interval into a short or a zero suspension. The value is evaluated once.
 
     /// <summary>
@@ -81,8 +81,8 @@ public static class CobolTiming
     [GeneratedCodeCallable]
     public static bool ContinueAfter(CobolDec seconds, bool checkLessThanZero) => Continue(IntervalMilliseconds(seconds), checkLessThanZero);
 
-    // The interval rule, split from the suspension so its other reader shares it (DESIGN-message-control.md section 0 Q5, section 5.4.4). CONTINUE AFTER
-    // arithmetic-expression-1 SECONDS of a RECEIVE evaluates its interval by this rule and not by a second copy: GR1's sign test, its truncation to whole milliseconds
+    // The interval rule, split from the suspension so its other reader shares it. The CONTINUE AFTER
+    // arithmetic-expression-1 SECONDS phrase of a RECEIVE evaluates its interval by this rule and not by a second copy: GR1's sign test, its truncation to whole milliseconds
     // and its replacement of a value above the maximum meaningful value. An interval is -1 for a value below zero (GR1 a-c), else 0 to MaxMilliseconds. The
     // non-finite dispositions of ContinueAfter(double, bool) are the rule's too.
 

@@ -23,7 +23,7 @@ public sealed class ExpansionToken : CommonToken
     /// <summary>The expansion this token is part of.</summary>
     public DiagnosticRegion Region { get; }
 
-    /// <summary>⭐ True when the client wrote this token, not the skeleton: the actual that stands where a formal stood, the name the
+    /// <summary>True when the client wrote this token, not the skeleton: the actual that stands where a formal stood, the name the
     /// header and the END header are renamed to, and the externalized-name phrase of the EXPANDS entry or of an actual's specifier.
     /// The client's text is a text of the group's own written tree, which the group's screens already walked, so
     /// the screens of an expansion's text skip it (<see cref="ClientWrittenTokens"/>): one fault of the client's is one report, at the
@@ -35,7 +35,7 @@ public sealed class ExpansionToken : CommonToken
     /// (<c>RecordedVariables</c>, ISO §2023:7.3.11.4 GR1).</summary>
     public int Ordinal { get; init; }
 
-    /// <summary>⭐ The CURSOR <paramref name="token"/> stands at: its line and column, and the <see cref="Region"/> of the expansion it
+    /// <summary>The cursor <paramref name="token"/> stands at: its line and column, and the <see cref="Region"/> of the expansion it
     /// belongs to when it is a token of one. Unset for null. Every reporter that positions a sink at a token
     /// asks this, so a diagnostic about an expansion's text is attributed the same whichever screen raised it.</summary>
     public static DiagnosticCursor CursorOf(IToken? token) =>

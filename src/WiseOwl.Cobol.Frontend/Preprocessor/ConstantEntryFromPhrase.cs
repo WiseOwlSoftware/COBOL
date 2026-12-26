@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// an entry twice, and both readings ask this one recognizer:
 /// <list type="bullet">
 /// <item>STEP 2b substitutes the compilation variable's value into the entry (§2002:7.1, "substitution of compilation-variable
-/// values into constant entries"; §2014:7.2; §2023:7.2.1), BEFORE the REPLACE statements of step 3 are applied, so the FROM
+/// values into constant entries"; §2014:7.2; §2023:7.2.1), before the REPLACE statements of step 3 are applied, so the FROM
 /// operand is no longer a text-word REPLACE can match (<see cref="SubstitutedOperands"/>). The binder reads the value in force
 /// where the entry stands, which is the value step 2 met in encounter order (<c>ConstantOperandEvaluator.BindConstantFrom</c>).</item>
 /// <item>The entry is one of the elements that "shall be syntactically correct in the initial source text and library text"

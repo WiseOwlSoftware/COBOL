@@ -15,13 +15,13 @@ internal enum OoDefinition { Class, Factory, Instance, Interface, Method }
 /// <summary>
 /// The one home of the OO ENVIRONMENT-DIVISION placement rules. Which parts of an
 /// environment division each kind of OO definition may carry is one table, keyed by (definition kind × element),
-/// judged once per definition, never a per-site check that covers one arm (before this, only the METHOD arm was
-/// screened, and it tested the whole division instead of the sections the standard forbids):
+/// judged once per definition, never a per-site check that covers one definition kind only, and judged by the sections
+/// and paragraphs the standard forbids rather than by the whole division:
 /// <list type="bullet">
 /// <item><b>§2023:12.3.3 SR2</b>, a method definition carries no CONFIGURATION SECTION (a bare ENVIRONMENT DIVISION
 /// header is legal: §2023:10.6.1 prints <c>[ environment-division ]</c> and §2023:12.2.1 makes both sections optional).</item>
 /// <item><b>§2023:12.3.3 SR3</b>, a factory or instance definition carries no SOURCE-COMPUTER, OBJECT-COMPUTER or
-/// REPOSITORY paragraph (an accepted one was silently inert).</item>
+/// REPOSITORY paragraph (an accepted one would be silently inert).</item>
 /// <item><b>§2023:12.4.3 SR1</b>, the INPUT-OUTPUT SECTION belongs to a factory or instance definition only: not a
 /// method, not the class definition's own environment division, not an interface.</item>
 /// <item><b>§2023:12.3.7.3 SR1</b>, the class definition's outer level writes neither the CURSOR nor the CRT STATUS clause.</item>
@@ -100,7 +100,7 @@ internal static class OoEnvironmentRules
         }
     }
 
-    /// <summary>An unrecognized clause is refused BY NAME elsewhere (ClosedFormatPass, COBOL1970), so it is not
+    /// <summary>An unrecognized clause is refused by name elsewhere (ClosedFormatPass, COBOL1970), so it is not
     /// reported twice here.</summary>
     private static bool AdmittedInSpecialNames(OoDefinition kind, Core.SpecialNameEntryContext e) =>
         e.unrecognizedClause() is not null

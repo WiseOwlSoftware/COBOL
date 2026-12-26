@@ -17,7 +17,7 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
 
     /// <summary>Bind MERGE (ISO §2023:14.9.24): SD operand (SR, file-name-1 shall be described in an SD), keys
     /// (GR3, required; transitive ASC/DESC, statement-order significance), COLLATING (GR5 ≡ SORT GR5), the
-    /// REQUIRED ≥2-file USING (the general format), and GIVING / OUTPUT PROCEDURE (GR8/GR12). INPUT PROCEDURE
+    /// required USING of at least two files (the general format), and GIVING / OUTPUT PROCEDURE (GR8/GR12). INPUT PROCEDURE
     /// does not exist for MERGE (general format, the grammar has no such phrase).</summary>
     public BoundStatement BindMerge(Core.MergeStatementContext m)
     {
@@ -89,9 +89,9 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
         if (!_phrases.ScreenMultipleFileReels(file, usingFiles, givingFiles)) return BoundRejected.Reported(ctx.Edition);         // §1985:XI.4.1.3 SR6
         if (!_phrases.ScreenIndexedGivingKey(keys, givingFiles, merge: true)) return BoundRejected.Reported(ctx.Edition);         // SR10
         if (!_phrases.ScreenTransferRecordSizes(file, usingFiles, givingFiles, merge: true)) return BoundRejected.Reported(ctx.Edition);   // SR3, SR12
-        // VCR 27 (2014→2023): a MERGE newly PROHIBITED inside another MERGE's output procedure / a file-SORT's input
-        // or output procedure (§2023:14.9.24; Annex E.2 item 20) is the ≥2023 static diagnostic COBOL1572, a
-        // procedure-range cross-pass in VersionConformancePass.GateSortMergeProcedures (the paragraph-pc ranges are
+        // From 2023 a MERGE is prohibited inside another MERGE's output procedure and inside a file SORT's input
+        // or output procedure (§2023:14.9.24; Annex E.2 item 20): the static diagnostic COBOL1572, from the
+        // procedure-range pass ProcedureRangeRules.GateSortMergeProcedures (the paragraph-pc ranges are
         // available on this BoundMerge/BoundSort). Below 2023 the runtime EC-SORT-MERGE-ACTIVE raise in
         // CobolSort.Init covers the dynamic case when checking is enabled.
         return new BoundMerge(file, keys, collating, [.. usingFiles.Select(f => f.File)], [.. givingFiles.Select(f => f.File)], outputProc, _phrases.SortVaryingOf(file), ctx.SourceLine(m));

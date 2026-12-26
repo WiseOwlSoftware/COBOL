@@ -4,9 +4,9 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>One report line: its LINE clause, its printable fields in declaration order, and its effective
-/// PRESENT WHEN chain (ISO §2023:13.18.41 Format 1), every condition on the entry that opened the line AND on its
+/// PRESENT WHEN chain (ISO §2023:13.18.41 Format 1), every condition on the entry that opened the line and on its
 /// ancestors up to the 01 (GR2b: an absent ancestor makes every subordinate absent, so the line is present iff
-/// ALL chain conditions are true). Conditions are captured as written at data bind and bound through the
+/// all chain conditions are true). Conditions are captured as written at data bind and bound through the
 /// one <c>ConditionBinder</c> when the procedure phase runs (<c>ReportWriterBinder.BindReportGroupClauses</c>).</summary>
 public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IReportPresence
 {
@@ -33,10 +33,10 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     public int RelativeBase { get; init; }
 
     /// <summary>The line's LINE clause carries the NEXT PAGE phrase (ISO §2023:13.18.35.2 Format 1, <c>integer-1 ON
-    /// NEXT PAGE</c>, or the bare <c>ON NEXT PAGE</c> operand). Set on the FIRST occurrence only: §2023:13.18.35.3 SR7
+    /// NEXT PAGE</c>, or the bare <c>ON NEXT PAGE</c> operand). Set on the first occurrence only: §2023:13.18.35.3 SR7
     /// allows the phrase only in the group's first LINE clause, and SR10a only with a multiple LINE clause's first
     /// operand, so a later occurrence of the same clause places as the phrase-less form. The engine reads it on
-    /// the group's first PRESENT line (§2023:13.18.35.4 GR4a / GR5a).</summary>
+    /// the group's first present line (§2023:13.18.35.4 GR4a / GR5a).</summary>
     public bool NextPage { get; init; }
 
     /// <summary>The PRESENT WHEN condition chain (01 → line entry) as written (§2023:13.18.41).</summary>
@@ -51,8 +51,8 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     /// presence probe declares nothing.</summary>
     public IReadOnlyList<ReportVaryingUse> PresentCounters { get; set; } = [];
 
-    /// <summary>The OCCURS … DEPENDING presence tests this LINE inherits (ISO §2023:13.18.38.4 GR13), outermost
-    /// repeating entry first: empty unless the line lies inside a VERTICALLY repeating entry with the
+    /// <summary>The OCCURS … DEPENDING presence tests this line inherits (ISO §2023:13.18.38.4 GR13), outermost
+    /// repeating entry first: empty unless the line lies inside a vertically repeating entry with the
     /// DEPENDING phrase. GR13 makes such an OCCURS "have the same effect as an OCCURS clause with no TO or
     /// DEPENDING phrases and with an integer-2 equal to the current value of data-name-1", so a repetition past
     /// that count does not exist, on the vertical axis that means its whole report line is absent, not blank.

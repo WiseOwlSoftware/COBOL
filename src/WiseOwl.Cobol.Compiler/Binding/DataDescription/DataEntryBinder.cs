@@ -85,7 +85,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         var pic = clauses.PictureText is not null ? AnalyzePicture(clauses, usage, usageOfGroup) : _d.UsageClauses.PictureOfUsage(usage);
         var pending = _d.UsageClauses.PendingOf(clauses, usage, pic);
         pic = ScreenPicture(clauses, usage, pic);
-        // The VALUE-CLAUSE literal SCREEN: one funnel, every format (see ScreenValueLiteral). The format-2
+        // The VALUE clause literal screen: one funnel, every format (see ScreenValueLiteral). The format-2
         // (table) literals ride the same call from ScreenTableValueLiterals, per occurrence, and the
         // subject the SR4/SR5/SR10 sentences are written against travels with the literal,
         // here an elementary item, whose size is null for a DYNAMIC LENGTH / ANY LENGTH subject (its PICTURE
@@ -198,7 +198,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             item.DeferTableBounds();
             _d.Demand.DeferTableBounds(item, occurs);
         }
-        // The Format 2 (table) VALUE's ALL-FORMATS literal screen (§2023:13.18.63.3 SR2/SR3 + SR16's pull-in). The
+        // The Format 2 (table) VALUE's all-formats literal screen (§2023:13.18.63.3 SR2/SR3 + SR16's pull-in). The
         // clause's geometry (SR18-SR23) and its §2023:13.18.63.4 GR12-GR16 resolution are the post-forest
         // ResolveTableValues pass: they read the entry's OCCURS ancestors, which do not exist yet here.
         _d.ValueLiterals.ScreenTableValueLiterals(item, clauses.Where);

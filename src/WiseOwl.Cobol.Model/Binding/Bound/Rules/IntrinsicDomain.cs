@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>The rational VALUE domain a §15.x.3 "The value of argument-1 shall be …" rule states for a §2023:15.4.1
+/// <summary>The rational value domain a §15.x.3 "The value of argument-1 shall be …" rule states for a §2023:15.4.1
 /// binary64-family row. §2023:15.3 AR14
 /// makes a value outside it EC-ARGUMENT-FUNCTION, and the renderer screens it on the exact operand before the
 /// binary64 conversion (<c>NumericArguments.DomainScaled</c> / <c>DomainDec</c> / <c>DomainReal</c>), because a

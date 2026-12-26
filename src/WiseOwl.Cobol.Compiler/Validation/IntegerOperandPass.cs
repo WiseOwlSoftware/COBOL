@@ -18,9 +18,8 @@ using Core = CobolParserCore;
 /// <c>integer-n</c> and is nonzero by default, with no code per clause. What IS per clause is only the exception
 /// (the handful of associated rules that expressly permit zero) and those live in one table,
 /// <see cref="IntegerOperandRules.Slots"/>, keyed by the grammar rule that spells the operand, each entry citing
-/// its rule. A new grammar rule that writes <c>integerLiteral</c> is screened automatically, and
-/// <c>IntegerOperandSlotDriftTests</c> fails until it is classified, so the exception question is asked of every
-/// new site rather than remembered.</para>
+/// its rule. A new grammar rule that writes <c>integerLiteral</c> is screened automatically, as nonzero unless the
+/// table says otherwise.</para>
 ///
 /// <para>Without this pass nothing screens the site: <c>05 E PIC X OCCURS 0 TIMES.</c> would be accepted, lowered, and
 /// reach the user as two Roslyn CS0029 errors naming generated C#. It runs pre-bind beside

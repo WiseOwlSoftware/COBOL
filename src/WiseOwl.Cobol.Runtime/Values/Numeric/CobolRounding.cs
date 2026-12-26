@@ -4,11 +4,6 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The eight ISO/IEC 1989:2023 ROUNDED MODE rounding methods (§2023:14.9.4 / §2023:11.9.6).
-///
-/// The numeric values are deliberately identical to the legacy <c>PicRuntime.Round*</c> integer
-/// constants so that the data-model migration can cast between the two without a lookup table while
-/// both numeric pipelines coexist (the byte path keyed off the int constant, the typed path keyed off
-/// this enum). The mapping is therefore the identity cast; see <c>PicRuntime.RoundTruncation</c> et al.
 /// </summary>
 [GeneratedCodeCallable]
 public enum CobolRounding
@@ -58,9 +53,8 @@ internal enum MagnitudeStep
 /// <c>CobolExact</c>'s quotient), the standard-decimal rounding of a dropped digit run (<c>CobolDec.Round34Wide</c>,
 /// <c>DecUnscaled.TransferWide</c>, <c>DecUnscaled.RoundFromRemainder</c>) and the floating-point resultant's choice between two
 /// binary32 or binary64 neighbours (<c>FloatResultant</c>), and the lanes differ only in how they measure where the value
-/// lies against the half-way point between the two neighbours. Before it the table was written four times and the copies
-/// had drifted: the standard-decimal digit walk (<c>Round34Wide</c>) rounded every mode but TRUNCATION and NEAREST-EVEN as
-/// NEAREST-AWAY-FROM-ZERO.</summary>
+/// lies against the half-way point between the two neighbours. The table is written once because copies of it can drift
+/// apart.</summary>
 internal static class RoundingRule
 {
     /// <summary>The <paramref name="mode"/> restated on the magnitude of a value of sign <paramref name="negative"/>.
@@ -97,8 +91,8 @@ internal static class RoundingRule
     /// <summary>The decision for a nonzero remainder <paramref name="absRem"/> of a division by the positive
     /// <paramref name="divisor"/>, over any integer carrier. The half-way test compares the remainder with its complement
     /// <c>divisor − |rem|</c>, never <c>2·|rem|</c> with the divisor: <c>|rem| &lt; divisor</c>, so the
-    /// complement cannot overflow on any carrier, where doubling the remainder wrapped NEGATIVE on <see cref="Int128"/>
-    /// once the divisor passed 2^126.</summary>
+    /// complement cannot overflow on any carrier, where doubling the remainder would wrap negative on <see cref="Int128"/>
+    /// once the divisor passes 2^126.</summary>
     internal static bool Bumps<T>(CobolRounding mode, bool negative, bool truncatedIsOdd, T absRem, T divisor)
         where T : System.Numerics.INumber<T> =>
         Bumps(StepOf(mode, negative), truncatedIsOdd, absRem.CompareTo(divisor - absRem));

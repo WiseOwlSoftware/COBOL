@@ -24,9 +24,9 @@ internal readonly record struct NotPhraseNodes(EmitExpr? Success, bool Complemen
 /// The one rendering of a statement's conditional phrase and its not phrase.
 /// ON SIZE ERROR, ON OVERFLOW, INVALID KEY, AT END, ON EXCEPTION and their NOT twins all follow one rule: the conditional
 /// phrase's imperative runs when the statement's condition holds, the NOT phrase's when the statement completes
-/// successfully AND no handled nonfatal condition interrupted it (§2023:14.6.13.1.4 GR3). No verb emitter writes the
+/// successfully and no handled nonfatal condition interrupted it (§2023:14.6.13.1.4 GR3). No verb emitter writes the
 /// <c>if (on) { … } else …</c> shape itself: separate copies would compose the NOT test differently and one could lose its
-/// gate. A verb says what its tests ARE (the phrase's condition, a
+/// gate. A verb says what its tests are (the phrase's condition, a
 /// <see cref="NotPhraseNodes"/>) and this class renders them; <c>ConditionalPhraseDriftTests</c> refuses a NOT phrase's
 /// body emitted anywhere else.
 /// </summary>
@@ -56,7 +56,7 @@ internal static class ConditionalPhrase
             ? Imperative(statements, notPhrase)
             : [b.If(test, b.Block(Imperative(statements, notPhrase)))];
 
-    /// <summary>§2023:14.6.13.1.4 3) FOR EVERY STATEMENT: <paramref name="not"/> behind the test that no nonfatal condition of the statement, of an operand it evaluated or of
+    /// <summary>§2023:14.6.13.1.4 3) for every statement:<paramref name="not"/> behind the test that no nonfatal condition of the statement, of an operand it evaluated or of
     /// its own operation, has been handled by a procedure (<see cref="IStatementSink.NothingHandled"/>). Added here, where every NOT phrase is rendered, so no verb can omit it.</summary>
     private static NotPhraseNodes Gated(EmitBuilder b, IStatementSink statements, NotPhraseNodes not) =>
         statements.NothingHandled() is not { } nothingHandled ? not

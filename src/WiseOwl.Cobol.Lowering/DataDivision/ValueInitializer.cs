@@ -167,8 +167,8 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// through this method, is right.</para></summary>
     public EmitExpr InitializerFrom(DataItem item, string? effRaw, SeedRecipe recipe = SeedRecipe.InitialState)
     {
-        // The one category/width reader (DataItem.OperandPic, D20), never raw `Pic`, which is NULL for every
-        // GROUP. An elementary item reads identically (OperandPic IS Pic there), and the two group shapes the
+        // The one category/width reader (DataItem.OperandPic), never raw `Pic`, which is null for every
+        // group. An elementary item reads identically (OperandPic IS Pic there), and the two group shapes the
         // standard admits as VALUE-clause receivers arrive described rather than crashing: a bit / national group
         // through its §2023:13.18.29.4 GR1b/GR2b as-if PICTURE 1(m) / N(m), an ordinary group through the VALUE
         // clause's own rule for that subject, §2023:13.18.63.3 SR4. §2023:14.9.39.4 GR6 places a
@@ -183,7 +183,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // defines the initial length (MOVE-like, §2023:13.18.63.4 GR7; stored truncated on the right to the LIMIT, no
         // padding); absent a VALUE the initial length is zero (§2023:8.6.4 second sentence, never a fixed-width fill).
         // A figurative VALUE other than `ALL literal` has length one (§2023:8.3.3.6.4 GR3b, FigurativeInitializer fills
-        // pic.Length = 1 for the single-symbol X/N picture), so it initializes to a single fill character, NOT "".
+        // pic.Length = 1 for the single-symbol X/N picture), so it initializes to a single fill character, not "".
         if (item.IsDynamicLength)
         {
             // §2023:13.4.4 GR1: "A data-item format or table format VALUE clause specified in the file
@@ -257,7 +257,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         }
 
         // A NUMERIC-EDITED item's NUMERIC VALUE is one question with one answer, asked BEFORE the
-        // figurative arm, which would otherwise zero-fill a ZERO the 2023 edition treats as the literal zero (VCR 35).
+        // figurative arm, which would otherwise zero-fill a ZERO the 2023 edition treats as the literal zero.
         if (NumericEditedValueSeed(b, item, pic, raw) is { } editedSeed) return editedSeed;
 
         // A BOOLEAN item's VALUE is one question with one answer: its declared boolean positions, the
@@ -275,7 +275,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // A numeric-edited item's NUMERIC VALUE was composed above (NumericEditedValueSeed); an alphanumeric
         // literal stores verbatim (§2023:13.18.63.3 SR7 / NOTE 3: the programmer supplies the edited form).
         // National VALUE stores like alphanumeric on the char substrate (§2023:13.18.63.3 SR5, the N"…" literal,
-        // already prefix-stripped by DecodeCobolString).
+        // whose prefix CobolLiteral.Decode strips).
         return pic.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National
             ? SeedNodes.StrStore(b, SeedNodes.Text(b, CobolLiteral.Decode(raw)), pic.Length)
             : null;
@@ -316,10 +316,9 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// literals in the VALUE clause of an alphanumeric group item shall not exceed the size of the group item."
     /// That one sentence gives both halves this needs: the literal's category is alphanumeric, and the bound is
     /// the size of the GROUP item, which is <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>.
-    /// <para>NOT §2023:8.8.4.2.1. That clause does say an alphanumeric group item is "treated as an elementary
+    /// <para>Not §2023:8.8.4.2.1. That clause does say an alphanumeric group item is "treated as an elementary
     /// alphanumeric data item", but its sentence opens "For comparison": it is the comparison rule, and a
-    /// VALUE store is not a comparison. It was inherited from the SET emitter's comment when the private
-    /// recipe there was deleted, and re-deriving it is what caught that.</para>
+    /// VALUE store is not a comparison.</para>
     /// <para>The bit / national group case is not here: those carry a real as-if PICTURE (§2023:13.18.29.4 GR1b/GR2b)
     /// that <see cref="DataItem.OperandPic"/> already answers, and duplicating it would be a second width
     /// rule.</para></summary>
@@ -334,8 +333,8 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// the boolean character '0'", and GR2 repeats the string "until the size of the resultant string is greater
     /// than or equal to the number of character positions in the associated data item".</item>
     /// <item>A Format-6 <c>ALL literal-1</c> (§2023:8.3.3.6.2, where ALL is REQUIRED) is the literal repeated to the
-    /// item's positions by that same GR2, the arm the bit-carrier lane did not have, so
-    /// <c>VALUE ALL B"1"</c> came back all zeros through a REDEFINES alias and all ones without one.</item>
+    /// item's positions by that same GR2, in every lane, so <c>VALUE ALL B"1"</c> is all ones
+    /// through a REDEFINES alias as well as without one.</item>
     /// <item>A plain boolean literal zero-pads on the right (§2023:13.18.63.3 SR10; §2023:14.6.8.6).</item>
     /// </list>
     /// The USAGE is not this method's business: whether those positions are then PACKED is
@@ -345,7 +344,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         ?? AllLiteralValue(b, raw, pic)
         ?? SeedNodes.BoolStore(b, SeedNodes.Text(b, CobolLiteral.Decode(raw)), pic.Length);
 
-    /// <summary>The characters of a non-numeric item's <c>ALL literal</c> VALUE repeated to its width, or null when <paramref name="raw"/> is none: the one reader of A FORMAT-6
+    /// <summary>The characters of a non-numeric item's <c>ALL literal</c> VALUE repeated to its width, or null when <paramref name="raw"/> is none: the one reader of a Format-6
     /// <c>ALL literal-1</c> VALUE (ISO §2023:8.3.3.6.2 Format 6, where ALL is REQUIRED; §2023:8.3.3.6.4 GR2: the literal repeated to the associated item's size), or null when the item is
     /// numeric (§2023:8.3.3.6.3 SR3 forbids a multi-character literal-1 there; a digit-only ALL on a numeric
     /// item is the numeric recipe's). It is asked by this initializer, by the boolean carrier AND by
@@ -358,7 +357,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
             : null;
 
     /// <summary>If <paramref name="raw"/> is a figurative constant, its initializer given the receiver's category
-    /// and width; otherwise null (ISO §2023:8.3.3.6; native HIGH/low = U+FFFF/U+0000, owner R52): a number's zero, else the fill repeated to the width.</summary>
+    /// and width; otherwise null (ISO §2023:8.3.3.6; native HIGH/low = U+FFFF/U+0000): a number's zero, else the fill repeated to the width.</summary>
     public EmitExpr? FigurativeInitializer(EmitBuilder b, string raw, PicInfo pic)
     {
         if (FigurativeFill(raw, pic) is not { } fill) return null;
@@ -374,7 +373,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
 
     /// <summary>The figurative KIND of a VALUE text, Formats 1-5, where the word <c>ALL</c> is OPTIONAL
     /// (ISO §2023:8.3.3.6.2), or null when it is not one of those (a Format-6 <c>ALL literal-1</c> is the literal
-    /// path below). The one detector shared by <see cref="FigurativeInitializer"/>, the VCR 35 numeric-edited
+    /// path below). The one detector shared by <see cref="FigurativeInitializer"/>, the numeric-edited
     /// figurative-ZERO branch, and the §2023:13.18.63.4 GR5 group-area rule
     /// (<see cref="GroupArea.Of"/>, internal for that third rider); it reads the
     /// operand through <see cref="FigurativeConstants.Classify"/>, the one classifier the SET store and the

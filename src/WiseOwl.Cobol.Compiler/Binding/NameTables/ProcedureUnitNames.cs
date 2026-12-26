@@ -38,7 +38,7 @@ internal sealed class ProcedureUnitNames
     /// <paramref name="word"/>, in source order (none: empty): what a REPOSITORY entry of that word may name. The word reaches the
     /// group through the repository's providers as text (<see cref="IRepositoryProvider"/>), so this is the one keyed answer to which
     /// units carry it; the provider reads it in §2023:12.3.8.4 GR10's and GR11's own order (a) then b)) and never compares a unit's
-    /// word itself (listing step 6b-r5 review round 1).</summary>
+    /// word itself.</summary>
     internal IReadOnlyList<BoundUnit> Named(string word, bool functions) =>
         _units.TryGetValue((functions, NameKeys.Key(word)), out var list) ? list : [];
 }

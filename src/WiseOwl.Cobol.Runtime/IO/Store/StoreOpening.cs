@@ -9,11 +9,11 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal static class StoreOpening
 {
     /// <summary><c>OPEN OUTPUT</c>'s creation (§2023:14.9.27.4 GR18, <i>"After the creation of the file, the file contains no
-    /// records"</i>), a promotion of the empty store with one durable write that decides it (2.2.1.16's creation rows):
+    /// records"</i>), a promotion of the empty store with one durable write that decides it:
     /// the three meta pages are read (kept to undo a refusal) and the empty store's generation N is placed above every
-    /// stamp the previous store can have issued (the fence's bound, R2); the empty meta at N is written into the slot that
+    /// stamp the previous store can have issued (the same bound the OPEN's fence uses); the empty meta at N is written into the slot that
     /// does not hold the previous store's committed meta and synced (the commit point) then page 2 (synced too over a file longer
-    /// than the meta pages), the other slot (in a file of no bytes: page 2, synced, then the slots), the one TRUNCATION to three pages, and a sync. A death before the commit write was handed over leaves the previous file;
+    /// than the meta pages), the other slot (in a file of no bytes: page 2, synced, then the slots), the one truncation to three pages, and a sync. A death before the commit write was handed over leaves the previous file;
     /// after it, the empty store. A refusal is §2023:14.9.27.4 GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: the
     /// pages written so far get their previous bytes back and the file its previous length IN BYTES, a previous file need
     /// not be a whole number of pages (a format-5 whole store, any foreign file), then one more sync ('30').
@@ -22,8 +22,8 @@ internal static class StoreOpening
     /// length its previous value (the undo's own sync refused leaves those bytes what every reader reads, the medium's state
     /// unknown as at every refused sync); true when the creation landed ('00', <paramref name="store"/> the created store), when
     /// the final sync after the truncation was refused (nothing left to undo, '30'), and when the medium refused the UNDO too,
-    /// then the file is neither the previous store nor certainly the created one ('30'; R6 decides what the next OPEN adopts:
-    /// the empty store at N while the commit slot holds it). A caller that keeps state over the previous store (a CLOSE under
+    /// then the file is neither the previous store nor certainly the created one ('30'; the next OPEN's adoption rule decides
+    /// what it adopts: the empty store at N while the commit slot holds it). A caller that keeps state over the previous store (a CLOSE under
     /// commit control's, <c>KeyedConnector.Recreate</c>) ends it exactly when this is true.</para></summary>
     public static StoreStatus Create(IPageMedium medium, StoreKind kind, bool coherent, IKeyOrder holdingsOrder,
         out PagedFile? store, out bool replaced, int cachePages)
@@ -50,7 +50,7 @@ internal static class StoreOpening
             ? MetaPage.SlotB : MetaPage.SlotA;
         var written = new List<uint>((int)MetaPage.MetaPages);
         uint other = target == MetaPage.SlotA ? MetaPage.SlotB : MetaPage.SlotA;
-        // IN A FILE OF NO BYTES PAGE 2 IS THE FIRST WRITE, AND THE COMMIT point: the file has the length of a store at once, and
+        // In a file of no bytes page 2 is the first write, and the commit point: the file has the length of a store at once, and
         // two blank slots before an empty page 2 are what no file cut short holds, so an interrupted creation is still the empty store
         // (MetaSlots) where a file cut short is '30'.
         uint[] order = length == 0 ? [MetaPage.WorkSlot, target, other] : [target, MetaPage.WorkSlot, other];
@@ -65,8 +65,8 @@ internal static class StoreOpening
         }
         if (!io.TrySetLength(MetaPage.MetaPages * (long)PageHeader.PageSize))
             return UndoCreation(io, written, before, length, out replaced);
-        // Past the TRUNCATION the file is the created store, durable or not: nothing is left to undo, so a refused final sync
-        // answers '30' with the file replaced (the medium's state unknown, 2.2.1.16's last-sync row).
+        // Past the truncation the file is the created store, durable or not: nothing is left to undo, so a refused final sync
+        // answers '30' with the file replaced (the medium's state unknown).
         replaced = true;
         if (!io.TrySync()) return StoreStatus.PermanentError;
         creator.Meta = meta;
@@ -95,13 +95,14 @@ internal static class StoreOpening
         return StoreStatus.PermanentError;
     }
 
-    /// <summary>OPEN an existing store: 2.2.1.6 R6's adoption rule, run by the caller under the store mutex, and through
+    /// <summary>OPEN an existing store: the adoption rule, run by the caller under the store mutex, and through
     /// a writable handle its fence. Pages 0, 1 and 2 are read and validated; the committed meta C is the valid committed
     /// slot with the higher generation G, or page 2 standing in for a newer slot that is lost (<see cref="MetaSlots.Basis"/>;
     /// '30' when the three pages name no state, nothing written); the work slot is a DESCENDANT
     /// (base G), the promotion source (base below G, generation G) or foreign; a DESCENDANT whose every <c>fresh</c> page
     /// verifies is adopted, anything else gives C. A writable store then promotes the adopted meta at
-    /// F = G + 4 097 (above every stamp a history based on G can have issued, R2) with its retirement, which also reclaims
+    /// F = G + 4 097, or one above the highest claim seen if that is greater (above every stamp a history based on G can have
+    /// issued), with its retirement, which also reclaims
     /// a rejected DESCENDANT's readable ledger; an INPUT store adopts in memory and writes nothing.
     /// <para>A store of the other family is not adopted: <paramref name="messageStore"/>
     /// says which family the caller opens (the message control system's <c>M</c> store, or a keyed file's <c>R</c> or <c>I</c>
@@ -118,7 +119,7 @@ internal static class StoreOpening
             pages[p] = new byte[PageHeader.PageSize];
             if (!io.TryReadRaw(p, pages[p])) return StoreStatus.PermanentError;
         }
-        // R6 STEP 1 (MetaSlots): a store whose newest committed slot is lost is opened from page 2, never from the older slot,
+        // The adoption rule's first step, naming the committed meta (MetaSlots): a store whose newest committed slot is lost is opened from page 2, never from the older slot,
         // and one with two of its three meta pages unreadable is '30'.
         var slots = MetaSlots.Of(pages);
         var work = slots.Work;
@@ -136,7 +137,7 @@ internal static class StoreOpening
         RejectedDescendant? rejected = null;
         if (workClass == WorkSlotClass.Descendant)
         {
-            // A refused read is no verdict on the work slot (R6 step 3 rejects what fails to verify): '30', nothing written.
+            // A refused read is no verdict on the work slot (only what fails to verify is rejected): '30', nothing written.
             var load = LoadOf(Ledger.Load(opened, work!.LedgerRoot, out var ledger));
             if (load == Load.Loaded) load = FreshPagesVerify(io, ledger!);
             // Page 2 standing in for a lost slot has no other state to fall back on: the older slot is an older store.
@@ -163,7 +164,7 @@ internal static class StoreOpening
     }
 
     /// <summary>What reading a meta's ledger tree or verifying its <c>fresh</c> pages found: whole; a page that did not
-    /// verify or a body that did not decode (damaged: R6 step 3 rejects it); or a read the medium refused, no verdict on
+    /// verify or a body that did not decode (damaged: the adoption rule rejects it); or a read the medium refused, no verdict on
     /// the page at all, so its OPEN answers '30' and decides nothing from it.</summary>
     private enum Load
     {
@@ -179,7 +180,7 @@ internal static class StoreOpening
         _ => Load.Damaged,
     };
 
-    /// <summary>R6 step 3: every <c>fresh</c> page of a DESCENDANT's ledger verifies against the ledger's generation,
+    /// <summary>The check before a DESCENDANT is adopted: every <c>fresh</c> page of its ledger verifies against the ledger's generation,
     /// <see cref="Load.Damaged"/> at the first that does not, <see cref="Load.Refused"/> at a read the medium refused.</summary>
     private static Load FreshPagesVerify(PageIo io, Ledger ledger)
     {

@@ -38,7 +38,7 @@ internal static class ProgramIdParagraphBinder
         // stand-in for a character the edition does not fold).
         string written = CobolWordRule.WrittenSpelling(nameWord, name);
         bool isFunction = pid is null && fid is not null;
-        // A signature-only prototype unit, a FUNCTION-ID prototype (M2-UDF-3) or a §2023:11.10.2 Format-2 PROGRAM-ID
+        // A signature-only prototype unit, a FUNCTION-ID prototype or a §2023:11.10.2 Format-2 PROGRAM-ID
         // prototype (§2023:11.10.4 GR6, program-prototype-name-1 identifies the prototype, literal-1
         // its externalized name, which the AS arm below already reads for either paragraph). One grammar node,
         // `prototypePhrase`, answers for both kinds. The COBOL-2002 introduction gates are
@@ -128,20 +128,20 @@ internal static class ProgramIdParagraphBinder
         if (common && parent is null)
             edition.Error(DiagnosticArms.CommonProgramNotContained.CommonMaySpecifiedOnlyContainedProgram, written);
 
-        // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
+        // §2023:8.6.6 "Functions and methods are always recursive" / §2023:9.4 "a user defined
         // function always possesses the recursive attribute and may call itself": implicit, never the
-        // explicit PROGRAM-ID attribute, so it rides AFTER the 0885/0886 gates. Registering Recursive here
+        // explicit PROGRAM-ID attribute, so it is set after the INITIAL / RECURSIVE gates above. Registering Recursive here
         // is what keeps ProgramTable's §2023:14.9.4.4 GR3f re-entry rejection (EC-PROGRAM-RECURSIVE-CALL) from
-        // firing on a function's self-activation and selects the per-activation instance model (D3/D4).
+        // firing on a function's self-activation and selects the per-activation instance model.
         if (isFunction) recursive = true;
-        // §2023:11.10.4 GR4: "The RECURSIVE clause specifies that the program AND ANY PROGRAMS
-        // CONTAINED WITHIN IT are recursive": the attribute inherits down the containment tree (parents are
+        // §2023:11.10.4 GR4: "The RECURSIVE clause specifies that the program and any programs
+        // contained within it are recursive": the attribute inherits down the containment tree (parents are
         // built before their children, so one parent read cascades transitively). The inherited attribute is
         // what SR5 reads of a container ("a recursive program"), so an INITIAL containee of a recursive
         // container is the nonconforming source SR5 refuses above, never a legal program carrying both
         // attributes. This is what lets the legal
         // R→C→R→C cycle through GR3f's re-entry check and lets a contained program call itself (§2023:8.4.6.3 SR1's "in
-        // the program itself"), both drew EC-PROGRAM-RECURSIVE-CALL / NOT-FOUND without it.
+        // the program itself"), both would draw EC-PROGRAM-RECURSIVE-CALL / NOT-FOUND without it.
         if (parent is { Recursive: true }) recursive = true;
 
         string baseName = "_PRG_" + CsNames.WordIdentifier(name);

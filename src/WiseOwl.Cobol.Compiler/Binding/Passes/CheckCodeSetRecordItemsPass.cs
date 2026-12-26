@@ -7,11 +7,11 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The CheckCodeSetRecordItems pass: row 12 of the per-unit resolve pipeline (SignResolved to SignResolved).
+/// The CheckCodeSetRecordItems pass: a pass of the per-unit resolve pipeline (SignResolved to SignResolved).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.13.3 SR3 a)/b) CODE-SET record screen: §2023:13.18.52.3 SR3's twin. Placed here, immediately after InheritSignClauses, and the placement is the fix: SR3 asks whether a record item is "described with the SIGN IS SEPARATE clause" and "described as usage display", and both facts can arrive by group inheritance (§2023:13.18.52.4 GR1 for the sign, §2023:13.18.60.4 GR1 for the usage) so the screen must run no earlier than the last pass that can supply one. Run from BindFileSection it would read the entry-bind default trailing over-punch and refuse a legal record whose group carried SIGN IS SEPARATE. Nothing later is needed: it reads declared shape only, and ExpandTypes (the first pass) has already composed the leaves of a record described with TYPE or SAME AS.
+/// The §2023:13.18.13.3 SR3 a)/b) CODE-SET record screen: §2023:13.18.52.3 SR3's twin. It runs after InheritSignClauses because SR3 asks whether a record item is "described with the SIGN IS SEPARATE clause" and "described as usage display", and both facts can arrive by group inheritance (§2023:13.18.52.4 GR1 for the sign, §2023:13.18.60.4 GR1 for the usage), so the screen must run no earlier than the last pass that can supply one. Run from BindFileSection it would read the entry-bind default trailing over-punch and refuse a legal record whose group carried SIGN IS SEPARATE. Nothing later is needed: it reads declared shape only, and ExpandTypes (the first pass) has already composed the leaves of a record described with TYPE or SAME AS.
 /// </para>
 /// <para>
 /// The CODE-SET clause's record-description screen, <b>ISO §2023:13.18.13.3 SR3 a) and b)</b>: <i>"if alphabet-name-1
@@ -35,16 +35,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <item>and the record's leaves themselves, because a record described with TYPE or SAME AS has none until
 /// <c>ExpandTypes</c> has composed them (§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1).</item>
 /// </list>
-/// <para>Run from inside <c>BindFileSection</c>, the screen read the entry-bind default <c>SignKind</c>, trailing
-/// over-punch, for every leaf, and so refused the legal <c>01 R. 05 G SIGN IS LEADING SEPARATE. 10 N PIC S9(4).</c>
-/// under a CODE-SET FD with COBOL1672, while the compiler's own storage model gave N a separate sign character.
+/// <para>Run from inside <c>BindFileSection</c>, the screen would read the entry-bind default <c>SignKind</c>, trailing
+/// over-punch, for every leaf, and so refuse the legal <c>01 R. 05 G SIGN IS LEADING SEPARATE. 10 N PIC S9(4).</c>
+/// under a CODE-SET FD with COBOL1672, while the compiler's own storage model gives N a separate sign character.
 /// A screen that reads an effective description fact must run no earlier than the pass that settles it; placing it
 /// at <see cref="PassPhase.SignResolved"/> is what makes that true by construction rather than by care, and the
 /// pipeline's phase contract (<c>BindPipeline.ValidateDag</c>) asserts it at startup.</para>
 ///
-/// <para><b>What stayed behind.</b> Everything in <c>BindCodeSetClause</c> that reads the clause rather than the
+/// <para><b>What the FD still does.</b> Everything in <c>BindCodeSetClause</c> that reads the clause rather than the
 /// records (SR1/SR2 alphabet resolution and class and the GR2/GR6 medium decision) still runs at the FD, because those
-/// facts are complete the moment the clause is read. Only the selected CLASS travels, on <see cref="FileModel.CodeSetRecordClass"/>, and
+/// facts are complete the moment the clause is read. Only the selected class travels, on <see cref="FileModel.CodeSetRecordClass"/>, and
 /// <see cref="FileModel.CodeSetBothAlphabets"/> carries SR3's "not both alphabets" fact here: that sentence is lifted for a file whose records
 /// have SELECT WHEN clauses, which the FD does not know until its records are read, so <c>Run</c> refuses it.</para>
 ///
@@ -101,7 +101,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         }
     }
 
-    /// <summary>Where A UCS-4 OR UTF-8 medium is provided (docs/conformance/2/DOC-A.3-27.md; §2023:A.3 item 27 leaves it to the implementor).
+    /// <summary>Where a UCS-4 or UTF-8 medium is provided (docs/conformance/2/DOC-A.3-27.md; §2023:A.3 item 27 leaves it to the implementor).
     /// A national item has another size on such a medium than in the record area, so the conversion takes a record whose items are all national and
     /// converts it whole. A record that also holds items of other usages (SELECT WHEN clauses, a file with no record description entry, a report file)
     /// would have its other items at places on the medium that depend on the entry, the one that is to be found by reading one of them, so it is refused. A
@@ -127,7 +127,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
     private static bool HoldsNationalItemsOnly(DataItem it) =>
         it.Children.Count > 0 ? it.Children.All(HoldsNationalItemsOnly) : it.Pic is { Usage: Usage.National };
 
-    /// <summary>A REPORT FILE'S DATA IS THE FILE'S DATA AT COBOL-85. §1985:VII.3.4.3 SR1 ("If the CODE-SET clause
+    /// <summary>At COBOL-85 a report file's data is the file's data. §1985:VII.3.4.3 SR1 ("If the CODE-SET clause
     /// is specified for a file, all data in that file must be described as USAGE IS DISPLAY and any signed numeric data must be
     /// described with the SIGN IS SEPARATE clause") is not limited to record description entries, and the Report Writer file
     /// description entry takes every clause but REPORT from the Sequential I-O module (§1985:XIII.3.2.4 GR3). A report file has no

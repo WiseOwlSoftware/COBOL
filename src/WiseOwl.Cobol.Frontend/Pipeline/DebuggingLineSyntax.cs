@@ -40,10 +40,11 @@ internal static class DebuggingLineSyntax
     }
 
     /// <summary>§1985:VI.7.3: "The content of a debugging line must be such that a syntactically correct program is formed with or
-    /// without the debugging lines being considered as comment lines." The stream parsed clean as it stands, so one direction holds;
-    /// the other is parsed here (this method: the lines <paramref name="sourceLines"/> are source, their unit declares WITH
-    /// DEBUGGING MODE, and the program is parsed again with them hidden as comment lines; <see cref="ReportBreakingTheProgramAsSource"/>:
-    /// the lines of a unit without the mode, read as source). A program that then fails to parse is COBOL7061 at the last debugging line
+    /// without the debugging lines being considered as comment lines." The stream parsed clean as it stands, so one direction holds,
+    /// and this method parses the other: the lines <paramref name="sourceLines"/> are source (their unit declares WITH
+    /// DEBUGGING MODE), and the program is parsed again with them hidden as comment lines.
+    /// (<see cref="ReportBreakingTheProgramAsSource"/> handles the lines of a unit without the mode, reading them as source.)
+    /// A program that then fails to parse is COBOL7061 at the last debugging line
     /// before the first syntax error (the one whose change left what the error found), or at the first when none precedes it.</summary>
     internal static OtherDebuggingReading? ReportBreakingTheProgram(CobolParserCore.CompilationUnitContext tree, IList<IToken> tokens,
         List<IToken> sourceLines, TokenRetypes retypes,
@@ -91,7 +92,7 @@ internal static class DebuggingLineSyntax
 
     /// <summary>§1985:VI.7.3, the other direction of "with or without": the stream parsed clean with the
     /// <paramref name="hiddenLines"/> (the debugging lines of a unit without WITH DEBUGGING MODE, which are comment lines) as
-    /// they stand; here <paramref name="text"/> is lexed again with every debugging line SOURCE
+    /// they stand; here <paramref name="text"/> is lexed again with every debugging line read as source
     /// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), and a program that then fails to parse is COBOL7061 at the last
     /// hidden line before the first syntax error, or at the first when none precedes it. A source that holds an embedded
     /// precompiler block is not asked: its parse is not the program's.</summary>
@@ -115,7 +116,7 @@ internal static class DebuggingLineSyntax
             return null;
         var hiddenOn = hiddenLines.Select(t => t.Line).ToHashSet();
         // The screens source text gets, into a bag nothing reads: any error is a source-level refusal the line's being source causes.
-        // Only an error ON a hidden line is that line's doing: one on a plain line is the program's own, reported by the main
+        // Only an error on a hidden line is that line's doing: one on a plain line is the program's own, reported by the main
         // pass, and must not blame a valid debugging line.
         int screenLine = lexErrors.FirstLineWhere(hiddenOn.Contains) ?? int.MaxValue;
         void Note(ScreenViolation v) { if (hiddenOn.Contains(v.Token.Line)) screenLine = Math.Min(screenLine, v.Token.Line); }

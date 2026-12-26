@@ -42,9 +42,9 @@ internal readonly record struct StackSlot(StackKind Kind, IlType? Type = null)
 }
 
 /// <summary>
-/// The STACK-TYPE rules of the body builder (the plan's CIL0002): what each instruction pops and pushes, by verification type, for the
+/// The stack-type rules of the body builder (a broken one is <see cref="IlStackTypeException"/>, CIL0002): what each instruction pops and pushes, by verification type, for the
 /// walk of control flow <see cref="IlBodyBuilder.Build"/> makes. It checks the rules that catch a printer's mistakes (ECMA-335 III.1.5): a binary numeric operation's operands
-/// (Table 2), a comparison's and a conditional branch's (Tables 4 and 5), a shift's (Table 6), a conversion's operand (Table 8), and what is stored to a local, an argument, a
+/// (Table 2), a comparison's and a conditional branch's (Table 4), a shift's (Table 6), a conversion's operand (Table 8), and what is stored to a local, an argument, a
 /// field or through a pointer, passed to a parameter or returned (III.1.8.1.2.3, assignment compatibility, read at the stack's granularity: <c>bool</c>, <c>char</c> and every
 /// integer of four bytes or fewer are <c>int32</c>). A value type is compatible with <c>int32</c> and <c>int64</c>, because the seam does not say which named value types are
 /// enums. It is a model of the verifier's type rules, not the verifier: ILVerify still verifies every written image in the tests.
@@ -86,7 +86,8 @@ internal static class IlStackTypes
         var (v, t) => v == t,
     };
 
-    /// <summary>The stack type at a join of two paths (III.1.7.5): the same, or <see cref="StackKind.ObjectRef"/> for two object references.</summary>
+    /// <summary>Whether two paths may join with these stack types in one slot (III.1.7.5): either is unknown, both are of one kind (and, for value types, one
+    /// type), or each is assignable to the other.</summary>
     public static bool Merges(StackSlot a, StackSlot b) =>
         a.Kind == StackKind.Unknown || b.Kind == StackKind.Unknown || (a.Kind == b.Kind && (a.Kind != StackKind.ValueType || SameType(a.Type!, b.Type!)))
         || Assignable(a, b) && Assignable(b, a);
@@ -100,7 +101,7 @@ internal static class IlStackTypes
             && x.Arguments.Zip(y.Arguments, static (l, r) => l is IlGenericParameterType || r is IlGenericParameterType || SameType(l, r)).All(static same => same);
 
     /// <summary>The result of a binary numeric operation (Table 2), or null when the operands are not ones it accepts. <paramref name="pointerArithmetic"/> admits the
-    /// managed-pointer rows of <c>add</c> and <c>sub</c>.</summary>
+    /// managed-pointer rows of <c>add</c> and <c>sub</c> (and of <c>add.ovf.un</c> and <c>sub.ovf.un</c>).</summary>
     public static StackSlot? Binary(StackSlot a, StackSlot b, bool pointerArithmetic)
     {
         if (a.Kind == StackKind.Unknown || b.Kind == StackKind.Unknown) return StackSlot.Unknown;
@@ -120,8 +121,8 @@ internal static class IlStackTypes
         };
     }
 
-    /// <summary>Whether two operands may be compared (Table 4 for <c>ceq</c> and <c>beq</c>, Table 5 for the ordering ones, which also allow object references only to
-    /// <c>ceq</c>, <c>beq</c>, <c>bne.un</c> and <c>cgt.un</c>).</summary>
+    /// <summary>Whether two operands may be compared (Table 4). <paramref name="equality"/> is true for <c>ceq</c>, <c>beq</c>, <c>bne.un</c> and <c>cgt.un</c>,
+    /// the only instructions here that may compare two object references.</summary>
     public static bool Comparable(StackSlot a, StackSlot b, bool equality) => (a.Kind, b.Kind) switch
     {
         (StackKind.Unknown, _) or (_, StackKind.Unknown) => true,

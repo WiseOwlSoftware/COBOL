@@ -37,7 +37,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         };
 
     /// <summary>Wrap <paramref name="bound"/> in <see cref="BoundEcChecked"/> when the TurnState enables any
-    /// exception-name RELEVANT to its kind at this statement's line (§2023:7.3.25.4 GR6); otherwise return it
+    /// exception-name relevant to its kind at this statement's line (§2023:7.3.25.4 GR6); otherwise return it
     /// untouched: the zero-scaffolding gate. The relevant set is the statement kind's raise points
     /// (the implemented families; names this implementation does not yet raise bind no wrapper, the
     /// §2023:14.6.13.1.1 unimplemented-element license).
@@ -83,11 +83,11 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // else a statement pairs with its file (StatementRaiseDeclarations.KeySequenceRaise).
         if (inModes.Count > 0 || enabled.Any(e => e.File is not null || e.Ec.StartsWith("EC-I-O", StringComparison.Ordinal))) ctx.EcState.IoChecked = true;
         // §2023:15.32.3 RV3: the recorded name comes from Table 12's 'Statement name' column, resolved from the
-        // statement KIND (the parse rule), the first TOKEN gave GO where Table 12 requires GO TO, and no token
-        // can repair it because TO is an optional word (`GO PARA.` never spells one).
+        // statement kind (the parse rule), not from its first token: that would give GO where Table 12 requires GO TO,
+        // and TO is an optional word (`GO PARA.` never spells one).
         // WITH LOCATION is resolved per (name, file) pair: §2023:15.32.3 RV1 keys the answer on the TURN option of
         // the condition that was raised, so one WITH LOCATION directive must not contaminate the statement's
-        // other enabled conditions (the former statement-level Any() did exactly that).
+        // other enabled conditions.
         var info = new EcStatementInfo(
             [.. enabled.Select(e => (e.Ec, e.File,
                 ctx.EcState.Turn.WithLocation(e.Ec, e.File, line)))],
@@ -96,15 +96,15 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             Identification = identification,
             EnabledInModes = inModes,
         };
-        // The wrapper distributes over an IMPLICIT-STATEMENT series, it does not enclose it. A multi-operand
-        // CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE / VALIDATE *is* a separate statement per operand
+        // The wrapper distributes over an implicit-statement series, it does not enclose it. A multi-operand
+        // CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE / VALIDATE is a separate statement per operand
         // (ISO §2023:14.9.6.4 GR10, §2023:14.9.15.4 GR2, §2023:14.9.20.4 GR3, §2023:14.9.21.4 GR5, §2023:14.9.27.4 GR20, §2023:14.9.46.4 GR4,
         // §2023:14.9.50.4 GR3), and each of those seven rules names the resumption point of a declarative's RESUME …
         // NEXT STATEMENT as "the next implicit … statement, if any": the §2023:14.9.33.4 GR2a) escape ("unless
         // general rules associated with the applicable statement specify otherwise"). The checked wrapper is the
         // statement site the `-2` action falls out of, so one wrapper around the whole series would put the
-        // landing past the LAST operand: measured as a silent wrong answer on INITIALIZE.
-        // Each member gets the SAME EcStatementInfo (one written statement, one >>TURN scope, one Table-12 name
+        // landing past the last operand: a silent wrong answer.
+        // Each member gets the same EcStatementInfo (one written statement, one >>TURN scope, one Table-12 name
         // and one §2023:15.30.3 RV2 location) because they are one statement's implicit expansion, not seven.
         return bound is BoundImplicitSeries ser
             ? new BoundImplicitSeries([.. ser.Members.Select(m => (BoundStatement)new BoundEcChecked(m, info))])

@@ -47,7 +47,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// <summary>A word a &gt;&gt;COBOL-WORDS directive withdrew is named beside the syntax error it may cause (ISO §2023:7.3.10.4 GR3, GR4). After <c>&gt;&gt;COBOL-WORDS UNDEFINE "DISPLAY"</c> the word DISPLAY "shall no
     /// longer be reserved or restricted in any way", and any syntax requiring it "shall not be available for use in this
     /// compilation group": <c>DISPLAY "X"</c> is a user-defined word and a literal, not a statement, and the bare COBOL0001
-    /// at the literal said nothing of the directive that made it so. The withdrawn word stands at the offending token or
+    /// at the literal says nothing of the directive that makes it so. The withdrawn word stands at the offending token or
     /// right before it (the statement it would begin failed at its first operand), the evidence the margin-R note reads
     /// too; <see cref="CobolWordsMap.RemovedBy"/> names the directive, as COBOL5776 does for an intrinsic function name.
     /// Reported once per directive, as a warning beside the error, at the directive.</summary>
@@ -74,7 +74,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// compiler directing statements are the COPY and REPLACE statements (§2023:7.2.2.2;
     /// <see cref="CobolWordsMap.CompilerDirectingStatementWords"/>), found and applied in Steps 1 to 3 of §2023:7.2.1, before the
     /// directive's actions in Step 4. After <c>EQUATE "COPY" WITH "CPY"</c> the line <c>CPY BOOK.</c> is no COPY statement:
-    /// CPY is a synonym for a word that begins no statement of the compilation stage, and the syntax error at BOOK said "a
+    /// CPY is a synonym for a word that begins no statement of the compilation stage, and the syntax error at BOOK says "a
     /// period may be missing" of a sentence that has its period. The error stands (the source is not legal); the synonym
     /// stands at the offending token or right before it, the evidence <see cref="NoteWithdrawnWord"/> reads too, and
     /// <see cref="CobolWordsMap.DirectingStatementSynonymOf"/> names the directive. Reported once per directive, as a warning
@@ -100,15 +100,15 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// program text and the reference format drops it). The error is the cut's effect in three shapes, each with its evidence
     /// in the token stream, and only where the cut text may have been program text (<see cref="MarginRCut"/>):
     /// <list type="bullet">
-    /// <item>the offending token ends the program text of its line AT margin R and the cut text begins right there
+    /// <item>the offending token ends the program text of its line at margin R and the cut text begins right there
     /// (<see cref="LocatedMarginRCut.EndsAtMarginR"/>): a word the margin cut in two, <c>END-SEN</c> for <c>END-SEND</c>;</item>
-    /// <item>the token BEFORE the offending one is the last of a physical line that was cut and the offending token stands on
+    /// <item>the token before the offending one is the last of a physical line that was cut and the offending token stands on
     /// a later line: the statement the line began ended early and the parse failed at the next one, <c>STOP</c> after a
     /// <c>CALL</c> whose last arguments lay past margin R;</item>
     /// <item>a line between the two tokens holds text only past margin R: its program-text area is blank, so it reads as blank
     /// and a statement written there vanished wholly. A line between the tokens that holds program text and
     /// yet no token is one a later stage consumed (a directive, a COPY statement), and a line the compiler never read is
-    /// likewise no cut's effect, however little program text it holds: one a text stage OMITTED (a false
+    /// likewise no cut's effect, however little program text it holds: one a text stage omitted (a false
     /// conditional-compilation branch, ISO §2023:7.3.16.4 GR 3: "all lines of text-1 are omitted from the resultant text", which
     /// <see cref="IMarginRCutLocator.MarginRCutAt"/> answers null for) or a debugging line compiled without debugging mode
     /// (<see cref="DebuggingLineRewriter.AbsentLines"/>). Neither is asked about.</item>
@@ -134,7 +134,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
         // margin R reads as blank, and a statement written there vanishes wholly. A line that holds program
         // text and yet stands tokenless is one a stage after the reference format consumed (a directive, a COPY statement),
         // so it is not asked about. Nor is a line the compiler never read, which holds no program text either:
-        // one a text stage OMITTED (a false >>IF branch; the locator answers null for it, LineOrigin.Omitted) or a
+        // one a text stage omitted (a false >>IF branch; the locator answers null for it, LineOrigin.Omitted) or a
         // debugging line without debugging mode (a comment line: the rewriter's decision, read from the token stream).
         // The column is immaterial: the question is of the line.
         var absentDebugging = previous.Line + 1 < offending.Line && recognizer is Parser { TokenStream: { } stream }

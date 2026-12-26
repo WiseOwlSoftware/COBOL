@@ -13,7 +13,7 @@ internal static class LocaleEditedPicture
     /// The symbol alphabet is exactly <c>{ '+', cs, 'Z', '9', '.' }</c> (§2023:13.18.40.4 GR18
     /// defines meanings for exactly those five) and Table 11's non-adjacent precedence closes to the shape
     /// <c>[+] [cs] Z{a} 9{b} [ '.' Z{c} 9{d} ]</c> with fraction Z's only when no 9 precedes (row Z's 9 column is
-    /// BLANK: no '9' may precede ANY 'Z', so all Z's form one leading run over the digit sequence). DECIMAL-POINT
+    /// blank: no '9' may precede any 'Z', so all Z's form one leading run over the digit sequence). DECIMAL-POINT
     /// is comma is inert here, §2023:12.3.7.4 GR14: "The DECIMAL-POINT IS COMMA clause has no effect on the editing or
     /// de-editing of a data item described with the locale format of the PICTURE clause" (its NOTE 3: the character
     /// written for the decimal separator "is always the period"); SR13's swap is printed under FORMAT 1. ',' is not
@@ -22,7 +22,7 @@ internal static class LocaleEditedPicture
     /// §2023:13.18.40.5 GR9) and §2023:13.18.40.5 GR14 reconciles the two at each edit. Violations are COBOL1673 with the
     /// sub-rule named; the item recovers at the SIZE length (the compile has failed). The returned PicInfo: category
     /// numeric-edited (GR16), Length = integer-1 (GR17, never the mask width), Digits/Scale/DigitPositions from
-    /// character-string-1, EditMask NULL, <see cref="PicInfo.LocaleEdit"/> carrying the canonical picture.</summary>
+    /// character-string-1, no edit mask, <see cref="PicInfo.LocaleEdit"/> carrying the canonical picture.</summary>
     internal static PicInfo AnalyzeLocaleEdited(string picture, string expanded, char cs, Usage usage,
         bool explicitUsage, EditionContext edition, string where, bool blankWhenZero, LocaleEditSpec locale2,
         bool hasEditingPhrase)

@@ -21,10 +21,10 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
 /// through <see cref="ReadEmitter.OutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.ImageInto"/>, left-justified and space-filled as a group
 /// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="NumericStoreEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
-/// <item>the exception condition is the runtime's, the selection the site's. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
+/// <item>The exception condition is the runtime's, the selection the site's. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
 /// <see cref="IProfiledStatement.CheckingProfile"/> enables it; the site then takes the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 path over the raised name
 /// (<see cref="ConditionRaiseEmitter.Select"/>, the shape of the GOBACK … RAISING pickup, whose name is also chosen at run time) unless the statement's ON EXCEPTION
-/// phrase takes it (§2023:14.6.13.1.3 GR1 and §2023:14.6.13.1.4 GR1). Whether the statement is successful, and so which phrase runs, never depends on checking (D-MCS-CHECK, Q8).</item>
+/// phrase takes it (§2023:14.6.13.1.3 GR1 and §2023:14.6.13.1.4 GR1). Whether the statement is successful, and so which phrase runs, never depends on checking (docs/conformance D-MCS-CHECK).</item>
 /// </list>
 /// </summary>
 internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises,
@@ -66,7 +66,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
     }
 
     /// <summary>RECEIVE (§2023:14.9.31.4): the message, its length and its sender land even when the statement is unsuccessful with a message in hand (a reply that
-    /// raised, a message longer than identifier-1, §0 Q6, Q7).</summary>
+    /// raised, a message longer than identifier-1).</summary>
     public ImmutableArray<EmitStmt> Emit(BoundReceiveMessage n)
     {
         var tree = ctx.Tree!;
@@ -101,7 +101,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             received.Add(seqIo.ImageInto(b, n.Into, Image(), storesIntoOwnItem: false));
         else
             received.Add(tree.Places.Write(n.Into, b.Call(RuntimeRefs.AsyncMessaging.TagOf, null, Image(), Slots())));
-        // "The slots follow" (design section 4.4): a token names a tag of the sending run unit, so each tag the store decoded is resolved against the
+        // The slots follow the image: a token names a tag of the sending run unit, so each tag the store decoded is resolved against the
         // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
         if (MessagingEmitterFacts.HoldsTags(n.Into))
             received.Add(tree.Places.WriteGroupLeaves(n.Into, b.Call(RuntimeRefs.AsyncMessaging.Resolved, null, tree.Places.GroupLeaves(n.Into), Slots())));
@@ -122,14 +122,14 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         return body.ToImmutable();
     }
 
-    /// <summary>The image, the extent table and the slots of identifier-1 as the message (design section 4.4): a record area's, or a value's operand text.</summary>
+    /// <summary>The image, the extent table and the slots of identifier-1 as the message: a record area's, or a value's operand text.</summary>
     private (EmitExpr Image, EmitExpr Extents, EmitExpr Slots) SentMessage(EmitBuilder b, BoundOperand from)
     {
         var tree = ctx.Tree!;
         if (from is BoundFieldOperand { Place: var place })
         {
             // A strongly-typed group holding a message tag sends its transfer image (DataItem.TransferImageCapable): the sender's storage positions, a tag's as its token,
-            // and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against (design section 4.4).
+            // and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against.
             var image = place.Item.IsGroup && !place.ImageCapable && place.TransferImageCapable
                 ? tree.Places.StorageImage(place, transfer: true, "SEND FROM")
                 : RecordAreaImage.Expr(tree, place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
@@ -147,7 +147,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
 
     private static EmitExpr Checking(EmitBuilder b, IProfiledStatement n) => b.Constant(Str, n.CheckingProfile.Encoded);
 
-    /// <summary>The raise (when the runtime set a condition), then the phrase pair chosen by the outcome (§0 Q8).</summary>
+    /// <summary>The raise (when the runtime set a condition), then the phrase pair chosen by the outcome (docs/conformance D-MCS-CHECK).</summary>
     private ImmutableArray<EmitStmt> EmitOutcome(EmitBuilder b, Local m, IReadOnlyList<BoundStatement>? onException, IReadOnlyList<BoundStatement>? notOnException)
     {
         var outcome = ImmutableArray.CreateBuilder<EmitStmt>();

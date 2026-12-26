@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// The LOCALE intrinsic functions of ISO/IEC 1989:2023 Annex A.4.9 items 2-5:
 /// <see cref="Compare"/> (§2023:15.51 LOCALE-COMPARE), <see cref="Date"/> (§2023:15.52 LOCALE-DATE),
 /// <see cref="Time"/> (§2023:15.53 LOCALE-TIME), <see cref="TimeFromSeconds"/> (§2023:15.54 LOCALE-TIME-FROM-SECONDS). Each
-/// takes the bound <c>localeTag</c> of an optional locale-name-1 (null = the locale CURRENT for the category,
+/// takes the bound <c>localeTag</c> of an optional locale-name-1 (null = the current locale for the category,
 /// §2023:14.6.6 GR7 LC_COLLATE for the comparison, r8 LC_TIME for the three time functions) and resolves it at USE:
 /// an unavailable named locale is EC-LOCALE-MISSING (§2023:15.51.4 RV3 / §2023:15.52.4 RV1 / §2023:15.53.4 RV1 / §2023:15.54.4 RV1;
 /// checking-gated per §2023:14.6.13.1.1, the root locale's answer standing when checking is off); an available locale
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// is EC-LOCALE-INVALID (§2023:8.2.1 "invalid or incomplete", the invariant format standing). The three time functions
 /// render only through the locale's <see cref="TimeFacts"/> (the LC_TIME snapshot): no culture string
 /// reaches a result except through determination L12's normalization.
-/// <para>LOCALE-COMPARE IS the locale-based relation comparison (<see cref="LocaleCollation"/>, §2023:15.51.4 RV2's
+/// <para>LOCALE-COMPARE is the locale-based relation comparison (<see cref="LocaleCollation"/>, §2023:15.51.4 RV2's
 /// trailing-space truncation is §2023:8.8.4.2.11 sentence 1 verbatim; r4 the cultural ordering) plus the sign→character
 /// map of r5; it is deliberately not a second comparison implementation.</para>
 /// </summary>
@@ -26,17 +26,17 @@ namespace WiseOwl.Cobol.Runtime;
 public static class CobolLocale
 {
     /// <summary>The substituted result of a rejected <c>LOCALE-DATE</c> / <c>LOCALE-TIME</c> /
-    /// <c>LOCALE-TIME-FROM-SECONDS</c> IS <b>one space</b>, NOT A ZERO-LENGTH VALUE: the number
+    /// <c>LOCALE-TIME-FROM-SECONDS</c> is <b>one space</b>, not a zero-length value: the number
     /// of character positions the three §2023:15.3 AR14 guards below hand back when EC-ARGUMENT-FUNCTION checking
     /// is off. The class and the length are decided here, once, and the guards cite this member.
-    /// <para>⚖ The derivation, from docs/conformance row <c>DOC-A.1-90</c>, which settles the class by asking
+    /// <para>The derivation, from docs/conformance row <c>DOC-A.1-90</c>, which settles the class by asking
     /// what determines the returned item's LENGTH. For these three functions §2023:15.52.4 / §2023:15.53.4 / §2023:15.54.4 rule
     /// 3 answer it identically ("The length of the returned value depends on the format indicated in the
     /// locale") so the length derives from the LOCALE, which rejecting argument-1 leaves entirely intact. The
     /// row's zero-length class is every function whose returned length derives from the rejected argument, and
     /// by its own words it therefore does not reach here; the row's general clause does, and for an alphanumeric
     /// result (§2023:15.52.1 / §2023:15.53.1 / §2023:15.54.1: "The function type is alphanumeric") that is SPACES.</para>
-    /// <para>⚖ Why one space rather than the width the locale would have produced: determination L10 renders
+    /// <para>Why one space rather than the width the locale would have produced: determination L10 renders
     /// d_fmt / t_fmt as the culture's own patterns (<c>LocaleFacts.DateFormat</c>, <c>LocaleFacts.TimeFormat</c>),
     /// whose rendered width varies with the VALUE as well as with the format (under <c>fr-FR</c>'s
     /// <c>dd/MM/yyyy</c> it is 10, under <c>en-US</c>'s <c>M/d/yyyy</c> it is 8 for 1 February and 10 for
@@ -44,7 +44,7 @@ public static class CobolLocale
     /// exactly that shape itself, at §2023:15.30.3 RV1 for EXCEPTION-LOCATION, an alphanumeric function whose
     /// length is "based on its contents" (rule 2) returns "one alphanumeric space character" when the contents
     /// are absent, and the row adopts that answer here.</para>
-    /// <para>Do NOT "simplify" this back to <c>return "";</c>. Zero length and one space are indistinguishable
+    /// <para>Do not "simplify" this to <c>return "";</c>. Zero length and one space are indistinguishable
     /// through a MOVE (§2023:14.6.8.5 space-fills the receiver from a zero-length sender), so a MOVE golden cannot tell them apart;
     /// they differ under DISPLAY (§2023:14.9.11.4 GR1 transfers
     /// nothing for a zero-length operand) and under FUNCTION LENGTH (§2023:15.50.4 RV3), and
@@ -152,11 +152,11 @@ public static class CobolLocale
         return TimeFacts.Of(facts).FormatTime(hh, mm, ss, fraction);
     }
 
-    // ── UPPER-CASE / LOWER-CASE (§2023:15.97 / §2023:15.57; A.4.9 items 13 / 6; T5) ───────────────────────────────────────
+    // ── UPPER-CASE / LOWER-CASE (§2023:15.97 / §2023:15.57; A.4.9 items 13 / 6) ───────────────────────────────────────────
 
     /// <summary>UPPER-CASE with a LOCALE phrase (§2023:15.97.4 RV2, "the correspondence of lowercase to uppercase letters is
     /// determined from locale category LC_CTYPE in the locale associated with locale-name-1"): the named locale's
-    /// culture case mapping. ⚖ determination L9: the mapping is simple (one code unit to one, <see cref="TextInfo"/>),
+    /// culture case mapping. Determination L9: the mapping is simple (one code unit to one, <see cref="TextInfo"/>),
     /// which §2023:15.97.4 RV5 admits and ISO 9945's LC_CTYPE toupper is; a letter without an uppercase correspondence is
     /// unchanged (r6). EC-LOCALE-MISSING / EC-LOCALE-INVALID as the other LOCALE functions.</summary>
     [GeneratedCodeCallable]
@@ -168,8 +168,8 @@ public static class CobolLocale
 
     /// <summary>UPPER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.97.4 RV3, a locale in effect for character
     /// classification; §2023:12.3.6.4 GR7a): <paramref name="facts"/> null is the coded character set's correspondence,
-    /// the implementor's (r4), <see cref="string.ToUpperInvariant"/>, exactly what the function without any locale
-    /// did before T5. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="TextFunctions.UpperCase(string)"/>).</summary>
+    /// the implementor's (r4), <see cref="string.ToUpperInvariant"/>, the same mapping the function without any locale
+    /// uses. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="TextFunctions.UpperCase(string)"/>).</summary>
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, LocaleFacts? facts)
     {
@@ -205,7 +205,7 @@ public static class CobolLocale
     /// the sequence itself at use (<see cref="LocaleCollation.Resolve"/>).</summary>
     private static LocaleCollation Sequence(string localeTag, string fn) => new(localeTag);
 
-    /// <summary>The facts of a function's locale, locale-name-1's when given, else the locale CURRENT for the category
+    /// <summary>The facts of a function's locale, locale-name-1's when given, else the current locale for the category
     /// (§2023:14.6.6 GR7/r8), through the one §2023:8.2.1 gate (<see cref="LocaleFacts.Require"/>): EC-LOCALE-MISSING for an
     /// unavailable named locale (the rule each function states, §2023:15.51.4 RV3, §2023:15.52.4 RV1, §2023:15.53.4 RV1, §2023:15.54.4 RV1;
     /// §2023:15.97.4 RV2 / §2023:15.57.4 RV2 name the locale without restating the condition), the root's answer standing when

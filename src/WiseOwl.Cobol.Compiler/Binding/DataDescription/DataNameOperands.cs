@@ -26,7 +26,7 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// written on the operand is discarded here. That is why it is not the entry point for a <i>data-name-n</i>
     /// operand: <see cref="ClauseDataName"/> is, and it refuses those spellings first, so the
     /// drop is unreachable for every clause whose rules make them illegal; dropping them
-    /// would ACCEPT illegal source instead of rejecting it (a reference-modified RECORD
+    /// would accept illegal source instead of rejecting it (a reference-modified RECORD
     /// KEY). A clause that expressly permits a ref-mod (§2023:13.18.16.3 SR4's CONTROL operand and its §2023:13.18.57.3
     /// SR10 / §2023:13.18.54.3 SR8 twins) must not use this helper alone either: it binds as if the operand were
     /// unmodified, which is a silent wrong answer. Those three go through
@@ -59,8 +59,7 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// word plus its IN/OF qualifiers (<see cref="KeyReference"/>), screened first by
     /// <see cref="ScreenDataNameShape"/> against the shapes a data-name-n operand does not take: a special register, a
     /// reference-modifier, and a subscript the clause's own rule refuses.
-    /// <para>Not every clause operand goes through here, and the exceptions are principled rather than
-    /// historical: §2023:13.18.16.3 SR4's CONTROL operand and its §2023:13.18.57.3 SR10 / §2023:13.18.54.3 SR8 twins expressly
+    /// <para>Not every clause operand goes through here: §2023:13.18.16.3 SR4's CONTROL operand and its §2023:13.18.57.3 SR10 / §2023:13.18.54.3 SR8 twins expressly
     /// permit a reference-modifier, so the data-name-n screen would reject source their own rules allow. Those
     /// three capture with <see cref="KeyReference"/> and apply their own operand rules.</para>
     /// </summary>
@@ -74,7 +73,7 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         return KeyReference(dref);
     }
 
-    /// <summary>The capture of A data-name-n operand whose clause admits a subscript in some edition:
+    /// <summary>The capture of a data-name-n operand whose clause admits a subscript in some edition:
     /// <see cref="ClauseDataName"/>, except that where the operand's row admits a subscript at the edition in force
     /// (<paramref name="operand"/>, <see cref="SubscriptedClauseOperand"/>; data-name-n is a user-defined word "including
     /// qualification and subscripting if needed", §2023:5.2.4) a subscript written on the operand is kept, as the integer
@@ -107,7 +106,20 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         return new WrittenDataName(written);
     }
 
-    /// <summary>The shapes a <i>data-name-n</i> operand may not be written in. Where a general
+    /// <summary><see cref="OperandSubscriptRule(EditionInfo, string, string, string, string)"/> at this element's edition.</summary>
+    internal string OperandSubscriptRule(string y1985, string y2002, string y2014, string y2023) =>
+        OperandSubscriptRule(Edition.Edition, y1985, y2002, y2014, y2023);
+
+    /// <summary>A clause operand's own subscript rule, in the edition in force: each edition's argument is the
+    /// clause's own sentence on a subscript quoted with its rule, or empty where that edition's clause has none beyond the
+    /// data-name-n operand rule the screen states itself. The operands differ in whether they may lie under an OCCURS at all: a
+    /// file clause's may not (§2023:12.4.5.8.3 SR1), an OCCURS KEY data-name-2 does by definition and is only not written subscripted
+    /// (§2023:13.18.38.3 SR2), so no one sentence is true of all of them. Each edition states its rule, never
+    /// another edition's: the 2002 and 2014 sentences differ from the 2023 ones in words and in which clauses refuse at all.</summary>
+    internal static string OperandSubscriptRule(EditionInfo edition, string y1985, string y2002, string y2014, string y2023) =>
+        edition.Cite(y1985, y2023, y2002: y2002, y2014: y2014);
+
+    /// <summary>The one data-name-n screen: the shapes a <i>data-name-n</i> operand may not be written in. Where a general
     /// format prints <c>data-name-n</c>, the reference is a user-defined word "including qualification and subscripting if
     /// needed" (ISO §2023:5.2.4), whose NOTE takes reference modification out of it. The grammar feeds
     /// these clauses the general <c>dataReference</c> nonterminal, which is shared with every procedure-division
@@ -128,30 +140,14 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// restricted to identifiers, where data-name-n is used in a general format or syntax rule, then
     /// reference-modification is not permitted."</i></item>
     /// </list>
-    /// <para>it is one screen for all of them because it is one obligation ("this operand is not a
-    /// qualified-data-name") and the alternative fails: a capture that keeps the FIRST cobolWord
-    /// and discards the rest would record the FILE NAME for <c>LINAGE IS LINAGE-COUNTER OF LPF LINES</c> as the
-    /// data-name and die at OPEN naming a word the programmer never wrote as a data item, while
-    /// <c>LINAGE IS T-LINES (2) LINES</c> would drop the subscript and crash the same way. The
-    /// key clauses' own silent drop of a subscript or ref-mod is the same sentence and ends
-    /// here too. The screen is <see cref="ScreenDataNameShape"/>, and each caller states its own clause's rule about a subscript
-    /// (<see cref="OperandSubscriptRule(string, string, string, string)"/>).</para></summary>
-    internal string OperandSubscriptRule(string y1985, string y2002, string y2014, string y2023) =>
-        OperandSubscriptRule(Edition.Edition, y1985, y2002, y2014, y2023);
-
-    /// <summary>A clause operand's own subscript rule, in the edition in force: each edition's argument is the
-    /// clause's own sentence on a subscript quoted with its rule, or empty where that edition's clause has none beyond the
-    /// data-name-n operand rule the screen states itself. The operands differ in whether they may lie under an OCCURS at all: a
-    /// file clause's may not (§2023:12.4.5.8.3 SR1), an OCCURS KEY data-name-2 does by definition and is only not written subscripted
-    /// (§2023:13.18.38.3 SR2), so no one sentence is true of all of them. Each edition states its rule, never
-    /// another edition's: the 2002 and 2014 sentences differ from the 2023 ones in words and in which clauses refuse at all
-    /// (kb/Work PB6984's per-clause table).</summary>
-    internal static string OperandSubscriptRule(EditionInfo edition, string y1985, string y2002, string y2014, string y2023) =>
-        edition.Cite(y1985, y2023, y2002: y2002, y2014: y2014);
-
-    /// <summary>The one data-name-n screen, asked of the element's binder (it reads the element's constant-names),
-    /// so a procedure-division operand written where a general format prints <i>data-name-n</i> is refused by
-    /// the same screen: the SORT (§2023:14.9.40.2, both formats) and MERGE (§2023:14.9.24.2) KEY phrases print
+    /// <para>It is one screen for all of them because it is one obligation ("this operand is not a
+    /// qualified-data-name"). A capture that keeps the first cobolWord and discards the rest would record the file name
+    /// for <c>LINAGE IS LINAGE-COUNTER OF LPF LINES</c> as the data-name and fail at OPEN naming a word the programmer
+    /// never wrote as a data item, and would silently drop the subscript of <c>LINAGE IS T-LINES (2) LINES</c> or of
+    /// a key clause operand.</para>
+    /// <para>The screen is asked of the element's binder (it reads the element's constant-names), and a
+    /// procedure-division operand written where a general format prints <i>data-name-n</i> is refused by
+    /// it too: the SORT (§2023:14.9.40.2, both formats) and MERGE (§2023:14.9.24.2) KEY phrases print
     /// <c>KEY { data-name-1 } …</c>, and §2023:8.4.3.3.3's NOTE and §2023:14.9.40.3 SR14b) (<i>"Key data names shall not
     /// be subscripted"</i>) are the same obligation this screen discharges for the file clauses. Those keys are screened before they reach the one
     /// reference resolver (Format 1) or <see cref="KeyReference"/> (Format 2), and both keep
@@ -159,8 +155,8 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// characters of K.
     /// <para><paramref name="subscriptRule"/> is the caller's own rule about a subscript, quoted after the general
     /// sentence: the operands differ in whether they may lie under an OCCURS at all (a file clause's may not; a
-    /// table SORT key and a REDEFINES data-name-2 may, they are only not written subscripted), so one fixed sentence
-    /// was false for two of the four callers.</para>
+    /// table SORT key and a REDEFINES data-name-2 may, they are only not written subscripted), so no one fixed sentence
+    /// would be true of every caller. Callers build it with <see cref="OperandSubscriptRule(string, string, string, string)"/>.</para>
     /// <para><paramref name="subscriptedOperand"/> is the operand's row of <see cref="SubscriptedClauseOperand"/> when its clause
     /// admits a subscript in some edition; null for an operand no edition's rule lets carry one.</para></summary>
     internal bool ScreenDataNameShape(Core.DataReferenceContext dref, string clauseFace,
@@ -201,7 +197,7 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         // the modifier off the qualification), so every clause screen counts a written reference the same way.
         var sfx = ReadOperandSuffixes(dref);
         bool subscripted = sfx.Subscripts > 0, refModified = sfx.RefMods > 0;
-        // A data-name-n is a user-defined word "INCLUDING QUALIFICATION AND SUBSCRIPTING IF NEEDED" (§2002:5.1.3,
+        // A data-name-n is a user-defined word "including qualification and subscripting if needed" (§2002:5.1.3,
         // §2023:5.2.4), and each clause's own rule decides whether it keeps the subscript in the edition in force:
         // the caller names its row (subscriptedOperand), the subscript is then screened for the form the clause needs,
         // and the item it selects after resolution (ScreenOperandOccurrence).
@@ -216,8 +212,8 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
             if (refModified) ReportReferenceModified(dref, clauseFace, edition, term);
             return !literalOnly && !refModified;
         }
-        // The 1985 rule is the data-name definition itself; the Identifier definition this arm once
-        // quoted was the pre-Amendment wording of §1985:III.2 p124, and it defines the other term.
+        // The 1985 rule is the data-name definition itself, not the Identifier definition of §1985:III.2, which defines
+        // the other term.
         // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
         if (subscripted)
             edition.Error(DiagnosticArms.ClauseOperandNotADataName.WrittenSubscriptClauseGeneralFormatPrints, clauseFace,
@@ -311,21 +307,19 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         return dref.cobolWord()?.Name();
     }
 
-    /// <summary>⭐ One operand of a FILE's data-name clause, resolved: FILE status, relative KEY,
-    /// record … DEPENDING on, and each LINAGE operand. Every one of these clauses prints <i>data-name-n</i>, so
+    /// <summary>One operand of a FILE's data-name clause, resolved: FILE STATUS, RELATIVE KEY,
+    /// RECORD … DEPENDING ON, and each LINAGE operand. Every one of these clauses prints <i>data-name-n</i>, so
     /// every one of them means a qualified-data-name resolved by ISO §2023:8.4.2.2, and the number of survivors is the
     /// answer: §2023:8.4.2.2.1 (<i>"uniqueness shall be established through qualification for each user-defined name
     /// explicitly referenced"</i>) and §2023:8.4.2.2.3 SR1 repeats it. Exactly one resolves; zero or several is a
     /// resolution failure reported here.
-    /// <para>The first-match lookup this replaces was the same line in four places:
-    /// <c>ByName.TryGetValue(n, out var l) &amp;&amp; l.Count &gt; 0 ? l[0] : null</c>, which answered an ambiguous
-    /// reference with the first declaration in source order and an undeclared one with silence. On the LINAGE
-    /// clause that was a measured silent wrong answer (<c>LINAGE IS SZ LINES</c> with two SZs built the whole
-    /// page model on the first), and on the other three it was never probed at all.</para>
+    /// <para>A first-match lookup by name would not do: it answers an ambiguous reference with the first declaration in
+    /// source order (<c>LINAGE IS SZ LINES</c> with two SZs would build the whole page model on the first) and an
+    /// undeclared one with silence.</para>
     /// <para>It reports under the same descriptor as the procedure division's own unidentified reference
     /// (COBOL1639): the rule broken is §2023:8.4.2.1/§2023:8.4.2.2, not a rule of the clause, and a user who mis-qualifies
     /// a name in a WRITE and in a LINAGE clause has broken one rule and should read one verdict.</para>
-    /// <para>it is the one resolver of every FILE clause's data-name operand: the record keys' and their SOURCE
+    /// <para>It is the one resolver of every FILE clause's data-name operand: the record keys' and their SOURCE
     /// operands' (<c>FileResolver.ResolveFiles</c>) and ASSIGN USING's (<c>FileResolver.ResolveAssignUsing</c>) call it and do not
     /// repeat this sequence by hand: a copy that omits the capture-refusal ask lets an operand refused at capture
     /// (<c>ASSIGN USING WS-NAME (1:4)</c>, COBOL2024) draw a second verdict from SR7's row (COBOL1810, "no such data item is

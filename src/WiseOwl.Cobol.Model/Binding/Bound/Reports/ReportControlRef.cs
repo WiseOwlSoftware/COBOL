@@ -9,17 +9,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 /// One operand of the CONTROL clause as written (ISO §2023:13.18.16.3): the data-name, its IN/OF qualifier words in
 /// written order (§2023:8.4.2.2), and (SR4) the optional reference modification, whose leftmost-position and length
 /// are integer literals.
-/// <para>The same written reference is how two other clauses NAME a CONTROL level, so the "is this one of the
+/// <para>The same written reference is how two other clauses name a CONTROL level, so the "is this one of the
 /// CONTROL clause's operands" test is written down once, here: §2023:13.18.57.3 SR10, "Data-name-1
 /// and data-name-2 may be qualified and reference-modified. If data-name-1 or data-name-2 is reference-modified,
 /// leftmost-position and length shall be integer literals. Each data-name-1, data-name-2, and FINAL, if
 /// specified, shall be the same as one of the operands of the CONTROL clause of the corresponding report
 /// description entry.", and §2023:13.18.54.3 SR8, the same sentence for SUM … RESET ON data-name-3. All three sites
-/// previously kept only the base word (TYPE, RESET) or the base word plus qualifiers (CONTROL) and compared by
-/// NAME, so <c>CX(1:3)</c> and <c>CX(4:3)</c> were the same operand and the minor control footing silently bound
-/// to the major level, the three-arm form of this repo's two-arm-dispatch defect.</para>
+/// use this one test over the whole written reference: comparing by base word, or by base word and qualifiers, would make
+/// <c>CX(1:3)</c> and <c>CX(4:3)</c> the same operand and bind the minor control footing to the major level.</para>
 /// <para>Equality is over the written reference, which is what SR6 makes unique ("Data-name-1 shall be unique in
-/// any given CONTROL clause"), and unique it must be TEXTUALLY, because SR6's own second sentence permits two
+/// any given CONTROL clause"), and unique it must be textually, because SR6's own second sentence permits two
 /// operands to "refer to the same physical data item or to overlapping data items", so the referenced item
 /// cannot be what distinguishes them.</para>
 /// </summary>

@@ -16,12 +16,11 @@ using Core = CobolParserCore;
 /// <list type="bullet">
 /// <item><b>§2023:10.6.2 SR4 a)-f)</b>, the body of a prototype (<see cref="ScreenBody"/>, COBOL2272). Called by
 /// <c>ProgramIdParagraphBinder.Bind</c> for a PROGRAM-ID or FUNCTION-ID prototype and by <c>OoClassTable</c> for an
-/// interface's method prototypes. Every prototype kind gets all of them, not only the method arm's two of the six
-/// restrictions, and not the data division checked against only three of its five non-linkage sections, so a FUNCTION
-/// prototype carrying WORKING-STORAGE or procedure statements is refused instead of compiling clean while its
+/// interface's method prototypes. Every prototype kind gets all of them, so a FUNCTION
+/// prototype carrying WORKING-STORAGE or procedure statements is refused rather than compiling clean while its
 /// statements silently vanish (a prototype emits no body).</item>
-/// <item><b>§2023:10.6.1's source-unit formats</b> are not here any more: every unit kind, the two prototype kinds and
-/// the program and function definitions, is screened by the one table in <see cref="SourceUnitShape"/>
+/// <item><b>§2023:10.6.1's source-unit formats</b> are screened elsewhere: every unit kind, the two prototype kinds and
+/// the program and function definitions, by the one table in <see cref="SourceUnitShape"/>
 /// (COBOL2274).</item>
 /// <item><b>§2023:10.6.2 SR1</b>, prototypes precede every other source unit of the compilation group
 /// (<see cref="ScreenOrder"/>, COBOL2273).</item>
@@ -42,7 +41,7 @@ internal static class PrototypeUnitRules
     /// asks only the restrictions no method rule covers: a) the ARITHMETIC clause, e) the LOCAL-STORAGE SECTION (a method
     /// definition's own section, refused in a prototype by SR4 e) alone) and f) the procedure body. b) and c) restrict
     /// paragraphs of a section the method rule refuses whole, and d) and the rest of e) are that rule's own sections, so
-    /// asking them here too drew two errors for one section.</para></summary>
+    /// asking them here too would draw two errors for one section.</para></summary>
     internal static void ScreenBody(string what, Core.OptionsParagraphContext? options,
         Core.EnvironmentDivisionContext? environment, Core.DataDivisionContext? data,
         Core.ProcedureDivisionContext? procedure, bool methodPrototype, EditionContext edition)

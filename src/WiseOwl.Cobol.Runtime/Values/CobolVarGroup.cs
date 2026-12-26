@@ -3,10 +3,10 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The activation-boundary carrier of a VARIABLE-LENGTH group (ISO §2023:8.5.1.12).
+/// The activation-boundary carrier of a variable-length group (ISO §2023:8.5.1.12).
 /// <para>A fixed-length group crosses a CALL / INVOKE boundary as one string (its record image) because
 /// §2023:14.2.3 GR8: the formal "occupies the same storage area as the argument" and that storage has a fixed
-/// window. A VARIABLE-LENGTH group has no such window, so a flat string cannot be inverted: the receiver
+/// window. A variable-length group has no such window, so a flat string cannot be inverted: the receiver
 /// cannot tell where a dynamic member's content ends and the next fixed member begins. This carrier is the
 /// §2023:8.5.1.12 model made into a wire form, and nothing more:</para>
 /// <list type="bullet">
@@ -16,17 +16,17 @@ namespace WiseOwl.Cobol.Runtime;
 /// which compatible groups have the same relative positions. So both sides lay this string out identically as
 /// far as their fixed material agrees, and any tail difference is the §2023:14.8.2.2 rule-1 size latitude, absorbed
 /// by the ordinary width window.</item>
-/// <item><see cref="Components"/>, each variable-length component's CURRENT content, in declaration order:
+/// <item><see cref="Components"/>, each variable-length component's current content, in declaration order:
 /// a dynamic-length elementary item's characters, a dynamic-capacity table's occurrences concatenated at its
 /// current capacity. §2023:8.5.1.12.2's positional correspondence puts the two sides' components in the same order,
 /// one for one, which is why an ordinal array is a faithful carrier and not an encoding trick. The receiving
 /// table recovers its capacity by dividing by its own element width, legitimate because §2023:8.5.1.12.3 makes
 /// corresponding tables match only when "the byte length of their elements is equal".</item>
 /// </list>
-/// <para>nesting is flattened by the emitted composer, because §2023:8.5.1.12 is stated over relative byte positions
+/// <para>Nesting is flattened by the emitted composer, because §2023:8.5.1.12 is stated over relative byte positions
 /// and is blind to the declaration tree: a nested variable-length group contributes its own fixed run and its
 /// own dynamic components inline, and <see cref="Slice"/> hands it back exactly that window on the way in.</para>
-/// <para>one shape is not flattened, A dynamic-capacity table whose elements are themselves VARIABLE-LENGTH groups.
+/// <para>One shape is not flattened: a dynamic-capacity table whose elements are themselves variable-length groups.
 /// Its occurrence count is a run-time quantity and each occurrence holds components of its own, so
 /// splicing the occurrences' components into this list would make the ordinal of every later component depend on the
 /// table's current capacity, and the positional correspondence the ordinal list rests on would be lost. The table is
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// "Correspondingly numbered elements … according to the rules of the MOVE statement" (each occurrence a group MOVE
 /// of its own) and §2023:14.6.9.3 compares it element by element, so the element carriers are exactly what both
 /// operations take.</para>
-/// <para>not a general-purpose serializer, and never persisted: it exists only between the argument
+/// <para>It is not a general-purpose serializer, and is never persisted: it exists only between the argument
 /// evaluation and the formal's copy-in (and back at the copy-out), the same lifetime the string image has.</para>
 /// </summary>
 /// <param name="Fixed">The group's image with the variable-length components collapsed to zero width.</param>
@@ -42,8 +42,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// content, and for a dynamic-capacity table of variable-length group elements its occurrences' own carriers, and for a
 /// table of storage the element a statement creates in it. One list, so a structural operation (<see cref="Slice"/>,
 /// <see cref="Concat"/>, <see cref="SplitTail"/>, <see cref="JoinTail"/>) moves every fact of a component together and a
-/// fact added to <see cref="VarComponent"/> rides each of them without a change (before it three parallel
-/// arrays were rebuilt in lockstep at each).</param>
+/// fact added to <see cref="VarComponent"/> rides each of them without a change.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixed, [property: GeneratedCodeCallable] VarComponent[] Components)
@@ -81,7 +80,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// <summary>The space-filled element of the receiving table at component <paramref name="i"/> (<see cref="VarComponent.Blank"/>), or null.</summary>
     private CobolVarGroup? BlankAt(int i) => (uint)i < (uint)Components.Length ? Components[i].Blank : null;
 
-    /// <summary>Component <paramref name="i"/>'s occurrence carriers when it is a NESTED component (a carried
+    /// <summary>Component <paramref name="i"/>'s occurrence carriers when it is a nested component (a carried
     /// dynamic-capacity table of variable-length group elements) else null.</summary>
     public CobolVarGroup[]? ElementsAt(int i) => HasDyn(i) ? Components[i].Elements : null;
 
@@ -89,7 +88,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// dynamic-capacity table of storage, else null.</summary>
     public Func<int, CobolVarGroup>? CreatedAt(int i) => HasDyn(i) ? Components[i].Created : null;
 
-    /// <summary>The components of a host RECORD's carrier: <paramref name="count"/> fresh components for
+    /// <summary>The components of a host record's carrier: <paramref name="count"/> fresh components for
     /// the emitted <c>__Var</c> of a published record to land its members into, the write-back's own
     /// (<paramref name="written"/>, the carrier the record last read) when it carried exactly that many, so a component no
     /// member presents (FILLER) keeps what was read, else each carried empty. A value: no component states a creation.</summary>
@@ -103,7 +102,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
         return components;
     }
 
-    /// <summary>The occurrence carriers a NESTED receiver stores: component <paramref name="i"/>'s
+    /// <summary>The occurrence carriers a nested receiver stores: component <paramref name="i"/>'s
     /// <see cref="ElementsAt"/>, or the empty list when the component was carried empty (a sender whose table had no
     /// occurrence, §2023:14.6.9.2's recreation at capacity zero). The caller asks <see cref="HasDyn"/> first: an absent
     /// component is §2023:14.6.9.4's space fill. Every carrier of a nested table is built with its occurrence carriers
@@ -128,7 +127,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// truncated on the right at <paramref name="maxSize"/>, never padded (ISO §2023:8.5.1.10.4), or, for a formal's
     /// copy-in (<paramref name="storage"/>), the whole content, because the formal occupies the
     /// argument's storage (§2023:14.2.3 GR8) and no member LIMIT applies to that store. <paramref name="national"/> decodes
-    /// a NATIONAL component's UTF-16BE image to its characters first (<see cref="NationalImage.FromStorage"/>), so
+    /// a national component's UTF-16BE image to its characters first (<see cref="NationalImage.FromStorage"/>), so
     /// <paramref name="maxSize"/> counts positions and a store never cuts a position's pair; a receiver
     /// that holds the image itself (a cell's slot) passes false and its maximum in image characters.</summary>
     [GeneratedCodeCallable]
@@ -139,13 +138,13 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     }
 
     /// <summary>Store component <paramref name="i"/> into the dynamic-capacity table <paramref name="table"/> of elements
-    /// <paramref name="elementWidth"/> image characters wide. A carried component RECREATES the table from its occurrences
+    /// <paramref name="elementWidth"/> image characters wide. A carried component recreates the table from its occurrences
     /// (ISO §2023:14.6.9.2; the capacity is the carried length over OUR element width, legitimate because
     /// §2023:8.5.1.12.3 matches corresponding tables only "when the byte length of their elements is equal"). A component
     /// the sender did not carry is in the receiving group's excess part: §2023:14.9.25.4 GR9b sends it to
     /// §2023:14.6.9.4, where "the current capacity of the dynamic table is unaffected, and each element of the dynamic
     /// table is space-filled". Those elements and the ones a recreation adds up to the minimum capacity are filled
-    /// in the element's own <paramref name="unit"/>, so a NATIONAL element holds the national
+    /// in the element's own <paramref name="unit"/>, so a national element holds the national
     /// space (the pair 00, 20), never the byte 0x20 twice, which is U+2020. <paramref name="store"/>
     /// distributes one occurrence's image into a freshly seeded element.</summary>
     [GeneratedCodeCallable]
@@ -156,7 +155,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
         else table.SpaceFillElements(blank, store);
     }
 
-    /// <summary>Store component <paramref name="i"/> (a NESTED component, a table whose elements are variable-length
+    /// <summary>Store component <paramref name="i"/> (a nested component, a table whose elements are variable-length
     /// groups) into <paramref name="table"/>: carried, the table is recreated from the sender's
     /// occurrence carriers, each stored into its element by <paramref name="store"/> (§2023:14.6.9.2: "Correspondingly
     /// numbered elements are moved according to the rules of the MOVE statement"), the FROM minimum filled from the space-filled
@@ -181,7 +180,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
         else table.SpaceFillElements(blank, (element, carrier) => store(element, carrier, state));
     }
 
-    /// <summary>The window a NESTED variable-length group occupies inside this carrier:
+    /// <summary>The window a nested variable-length group occupies inside this carrier:
     /// <paramref name="fixedWidth"/> character positions of <see cref="Fixed"/> starting at
     /// <paramref name="fixedAt"/> (space-padded when the sender's fixed run was shorter, the same store rule
     /// every image distribution uses), and <paramref name="dynCount"/> components starting at
@@ -220,22 +219,22 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
         return new CobolVarGroup(fixedRun.ToString(), [.. components]);
     }
 
-    /// <summary>This carrier with the group's TRAILING fixed material cut off the fixed run and appended as one
+    /// <summary>This carrier with the group's trailing fixed material cut off the fixed run and appended as one
     /// more variable-length component. The group's OCCURS DEPENDING table is the trailing storage
     /// of its record (§2023:13.18.38.3 SR22) and rides the fixed run of the activation-boundary carrier, where
-    /// §2023:14.8.2.2 gives it the maximum length; in a RECORD's contiguous layout it is the last variable-length
+    /// §2023:14.8.2.2 gives it the maximum length; in a record's contiguous layout it is the last variable-length
     /// component instead, because the record's own length (not a constant) says how many occurrences it holds.
     /// <paramref name="tailAt"/> is where the table starts in the fixed run.</summary>
     public CobolVarGroup SplitTail(int tailAt) =>
         new(CobolString.Store(Fixed, tailAt), [.. Components, new VarComponent(Fixed.Length > tailAt ? Fixed[tailAt..] : "")]);
 
-    /// <summary>The inverse of <see cref="SplitTail"/>: the LAST component rejoins the fixed run at
+    /// <summary>The inverse of <see cref="SplitTail"/>: the last component rejoins the fixed run at
     /// <paramref name="tailAt"/>.</summary>
     public CobolVarGroup JoinTail(int tailAt) =>
         Components.Length == 0 ? this
         : new(CobolString.Store(Fixed, tailAt) + Components[^1].Content, Components[..^1]);
 
-    /// <summary>A FIXED-length group's record image as a carrier in its own shape: no components, the whole image its
+    /// <summary>A fixed-length group's record image as a carrier in its own shape: no components, the whole image its
     /// fixed run.</summary>
     public static CobolVarGroup OfImage(string image) => new(image, []);
 

@@ -6,9 +6,8 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 
 using Core = CobolParserCore;
 
-/// <summary>The small stringly-typed helpers the binder repeats over the highest-churn leaf rules
-/// (<c>cobolWord</c>, <c>integerLiteral</c>): the named replacements for the raw <c>GetText()</c> /
-/// <c>int.Parse(GetText())</c> idioms (rearchitecture phase 04, Group C).</summary>
+/// <summary>The small stringly-typed helpers the binder repeats over the name leaf rules
+/// (<c>cobolWord</c>, <c>dataName</c>): named replacements for the raw <c>GetText()</c> idiom.</summary>
 public static class CstExtensions
 {
     /// <summary>The user-defined-word text of a <c>cobolWord</c> (a data-name, qualifier, index-name, …).</summary>

@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>
-/// One table of names a configuration section declares, whose every reference is a §2023:8.3.2.2 USE,
-/// one class's of the nine <see cref="ConfigurationNames"/> holds. The types of user-defined word ISO §2023:8.4.6.1
+/// One table of names a configuration section declares, whose every reference is a §2023:8.3.2.2 use:
+/// the table of one class of those <see cref="ConfigurationNames"/> holds. The types of user-defined word ISO §2023:8.4.6.1
 /// lists as "<i>declared within a configuration section</i>" (alphabet-name, class-name, a SPECIAL-NAMES condition-name,
 /// dynamic-length-structure-name, locale-name, mnemonic-name, ordering-name, symbolic-character) "<i>may be referenced only by
 /// statements and entries either in that source element that contains a configuration section or in any source element

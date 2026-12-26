@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// Annex A.3 items 17/19 documented non-support, refused at declaration (COBOL1564), so no receiver of those
 /// usages reaches this code.</para>
 /// <para>every value is spelled as a bit pattern, never as a CLR constant or a negation. <c>double.NaN</c> is
-/// 0xFFF8000000000000 (its sign bit is SET) so GR34's "otherwise the sign is positive" would have to be
+/// 0xFFF8000000000000 (its sign bit is set) so GR34's "otherwise the sign is positive" would have to be
 /// written <c>-double.NaN</c> and would then depend on how a constant negation folds; and the CLR has no
 /// signaling-NaN constant at all, because every managed arithmetic path quiets one.</para>
 /// <para>and a bit pattern is not enough on its own. An inline
@@ -28,20 +28,20 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// binary64), and <c>IeeeSpecialsTests</c> asserts the stored image, not the expression.</para></summary>
 internal static class IeeeSpecials
 {
-    /// <summary>The TABLE: the interchange-format bits of <paramref name="which"/> for the receiver's carrier,
-    /// and the ONLY place they are written (binary32 in the low 32 bits). The emitter spells them through
+    /// <summary>The table: the interchange-format bits of <paramref name="which"/> for the receiver's carrier,
+    /// and the only place they are written (binary32 in the low 32 bits). The emitter spells them through
     /// <c>CobolFloat.FromBinary32Bits</c> / <c>FromBinary64Bits</c>, an opaque runtime call, never an inline constant (see
     /// <c>CobolFloat.FromBinary32Bits</c> for why a JIT constant quiets the binary32 signaling NaN), so the
     /// emitted value is these bits by construction, and a test decodes them (is it a NaN? is the quiet bit where
     /// GR34/GR35 require? is the sign GR3x's?) instead of string-matching emitted text.
     /// <para>ISO/IEC 60559:2020 Clause 3: a NaN has the biased exponent all ones and a nonzero significand; the
-    /// LEADING significand bit distinguishes them, SET is quiet, clear is signaling (and a signaling NaN needs
+    /// leading significand bit distinguishes them, set is quiet, clear is signaling (and a signaling NaN needs
     /// some other significand bit nonzero, so the payload is the minimal 1).</para>
     /// <code>
     ///   binary32  quiet +  0x7FC00000           signaling +  0x7F800001
     ///   binary64  quiet +  0x7FF8000000000000   signaling +  0x7FF0000000000001
     /// </code>
-    /// <para>The payload is A.1 item 176's implementor-defined value: ZERO for the quiet form (the canonical NaN
+    /// <para>The payload is A.1 item 176's implementor-defined value: zero for the quiet form (the canonical NaN
     /// every IEEE implementation produces) and one for the signaling form (the smallest payload that keeps the
     /// significand nonzero). Both are published in docs/conformance/7, DOC-A.1-176.</para></summary>
     /// <param name="single">True for binary32 (<c>float</c>, USAGE FLOAT-BINARY-32), false for binary64.</param>

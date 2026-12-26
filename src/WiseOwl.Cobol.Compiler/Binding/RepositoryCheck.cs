@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// definition or prototype, and every class and interface definition of the group is compared, over the decoded record, against
 /// <list type="number">
 /// <item>(a) the previous build of this output, the file callers were compiled against, read once before the new build
-///   replaces it (§7.5); one of another schema, runtime major or call ABI is REPO-12 and is not compared; and</item>
+///   replaces it;one of another schema, runtime major or call ABI is REPO-12 and is not compared; and</item>
 /// <item>(b) every entry of the search space that publishes a unit of the same externalized name
 ///   (<see cref="RepositoryIndexCache.Publishing"/>), whether or not a specifier of the group names it: a definition that differs from a
 ///   published prototype, a prototype that differs from a published definition, a definition of a name another output publishes.</item>
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// is externalized to the operating environment shall identify the same kind of entity or item" (§2023:8.3.2.2). An expansion's own staleness is <see cref="ExpansionPlacementPass"/>'s.
 /// <para>A difference is REPO-9, a warning: a signature change is a normal event, this compilation is the update, and §2023:10.6.2
 /// SR2 / SR3's "shall" is scoped to one compilation group. The cost is one prefetched read of the previous output when it
-/// exists, one listing of the search space, and the records of the entries that publish a compared name (§16).</para>
+/// exists, one listing of the search space, and the records of the entries that publish a compared name.</para>
 /// </summary>
 internal static class RepositoryCheck
 {
@@ -159,7 +159,7 @@ internal static class RepositoryCheck
     }
 
     /// <summary>The kind of unit an index row or a record describes, a definition and its prototype alike, or null for a kind the check
-    /// does not compare: an expansion and a parameterized definition (§10.5).</summary>
+    /// does not compare: an expansion and a parameterized definition.</summary>
     private static RepositoryFamily? FamilyOf(RepositoryUnitKind kind) => kind switch
     {
         RepositoryUnitKind.Program or RepositoryUnitKind.ProgramPrototype => RepositoryFamily.Program,

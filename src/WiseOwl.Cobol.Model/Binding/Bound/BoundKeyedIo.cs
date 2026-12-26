@@ -6,9 +6,8 @@ using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The keyed (RELATIVE/INDEXED) I/O bound nodes (the binder half moved to
-// Binding/Procedure/Verbs/KeyedIoBinder.cs; these types stay here, the VersionConformancePass edition
-// gates fire on their shape, and the source-generated visitor keys on this namespace).
+// The keyed (RELATIVE/INDEXED) I/O bound nodes, made by Binding/Procedure/Verbs/KeyedIoBinder.cs. The edition gates
+// (IoConstructGate) test the parse tree, not these nodes.
 
 /// <summary>The <c>INVALID KEY</c> / <c>NOT INVALID KEY</c> phrase pair of a keyed I/O statement (ISO §2023:9.1.14):
 /// the INVALID imperative runs exactly when the invalid key condition exists (an I-O status in the <c>2x</c>
@@ -21,11 +20,7 @@ public sealed record KeyedInvalidKey(
 /// or explicit NEXT phrase or a PREVIOUS phrase results in a sequential read: otherwise, the read is a random
 /// read and the rules for format 2 apply." The direction phrase and the FORMAT are one fact, and this enum is
 /// that fact: a Format-1 forward walk, a Format-1 backward walk, or the Format-2 random retrieval by key value.
-/// <para>One enum for both READ nodes. It was <c>KeyedReadKind</c>, reachable only from
-/// <see cref="BoundKeyedRead"/>, while the sequential-organization <c>BoundRead</c> had no direction member at
-/// all, so <c>READ … PREVIOUS</c> on a SEQUENTIAL file bound as a forward read and the COBOL0900 edition
-/// gate, which keyed on this enum, never fired. Both nodes carry it now, and
-/// <c>BoundIoPhraseConsumptionDriftTests</c> holds every READ phrase to a member the emitter reads; the edition
+/// <para>One enum for both READ nodes, <see cref="BoundKeyedRead"/> and <see cref="BoundRead"/>; the edition
 /// gate keys on the parse fact (<c>IoConstructGate.CheckReadDirection</c>).</para>
 /// <para><see cref="Random"/> is unreachable on a sequential-organization file: §2023:12.4.5.5.2 SR2 ("The DYNAMIC
 /// and RANDOM phrases shall not be specified for a sequential file") leaves only ACCESS MODE SEQUENTIAL, and
@@ -39,7 +34,7 @@ public enum KeyedStartMode { First, Last, Key }
 /// <summary><c>READ file [NEXT|PREVIOUS] [INTO x] [KEY IS k] [AT END …|INVALID KEY …]</c> on a RELATIVE or INDEXED
 /// file (ISO §2023:14.9.30). <paramref name="KeyIndex"/> is the key of reference for a Format-2 read: −1 = the prime
 /// record key (GR31) / the relative key (GR29), ≥0 = the i-th ALTERNATE RECORD KEY (GR30). The emitter renders the
-/// SSOT status-first shape: store the status, branch AT END on <c>'1'</c> (10/14,
+/// status-first shape: store the status, branch AT END on <c>'1'</c> (10/14,
 /// §2023:9.1.13.4), INVALID KEY on <c>'2'</c> (§2023:9.1.13.5), success phrases on <c>'0'</c>.</summary>
 public sealed record BoundKeyedRead(
     FileModel File, ReadKind Kind, int KeyIndex, BoundMove? IntoMove,
@@ -91,10 +86,9 @@ public sealed record BoundKeyedDelete(FileModel File, KeyedInvalidKey? InvalidKe
     public RetrySpec? Retry { get; init; }
 }
 
-/// <summary><c>DELETE FILE file [ON EXCEPTION …]</c> (ISO §2023:14.9.10 Format 2, COBOL-2023, grammar-gated
-/// <c>{is2023()}?</c>): removes the physical file. An open connector → '41' (GR13); an absent file is a
-/// successful completion with status '05' (GR14, the legacy returned '35'; the spec wins); insufficient
-/// authority → '37' (GR16).</summary>
+/// <summary><c>DELETE FILE file [ON EXCEPTION …]</c> (ISO §2023:14.9.10 Format 2, COBOL-2023, edition-gated by
+/// <c>IoConstructGate</c>): removes the physical file. An open connector → '41' (GR13); an absent file is a
+/// successful completion with status '05' (GR14); insufficient authority → '37' (GR16).</summary>
 public sealed record BoundKeyedDeleteFile(
     FileModel File, IReadOnlyList<BoundStatement>? OnException, IReadOnlyList<BoundStatement>? NotOnException) : BoundStatement
 {
@@ -103,10 +97,7 @@ public sealed record BoundKeyedDeleteFile(
     public RetrySpec? Retry { get; init; }
 
     /// <summary>The OVERRIDE phrase (§2023:14.9.10.4 GR18 second sentence, "If the OVERRIDE phrase is specified, the
-    /// file attributes are not checked"). The phrase parsed before this carrier existed and the binder dropped
-    /// it, so GR18's distinction had no representation below the parse tree; with WiseOwl COBOL's validated
-    /// fixed-file-attribute set empty (Annex A.1 item 50) the observable behaviour was right by
-    /// coincidence and would have gone silently wrong the moment anything was validated.</summary>
+    /// file attributes are not checked").</summary>
     public bool Override { get; init; }
 }
 

@@ -26,7 +26,7 @@ public static class ExternalItem
 
         /// <summary>The name of the run-unit storage this EXTERNAL record lies in: for a record of an <c>FD … IS EXTERNAL</c> file the
         /// file's record-area cell (<see cref="FileModel.ExternalAreaName"/>), which every describer of the file shares whatever it
-        /// names its records (§2023:13.18.22.4 GR4b, and GR5 externalizes the FILE name); otherwise the record's own externalized
+        /// names its records (§2023:13.18.22.4 GR4b, and GR5 externalizes the file name); otherwise the record's own externalized
         /// name (<see cref="extension(DataItem).ExternalizedRecordName"/>). Read by <see cref="extension(DataItem).ExternalItemIdentity(IReadOnlyList{int})"/>, so an item of
         /// an external file's record is the same corresponding external data item (§2023:14.8.4.2) in every program describing the
         /// file.</summary>
@@ -45,15 +45,15 @@ public static class ExternalItem
         /// <para>The names of the groups between the record and the item are no part of it. Each program describes
         /// the subordinate entries of an external record its own way, so long as the record-name and the size agree
         /// (§1985:X.4.5.4 GR2; §2023:13.18.22.4 GR1 speaks only of a runtime element "that describes the same record as external"), so a group named GA in one program and GB in
-        /// another is no difference in the item: while the whole dotted name path was the identity, <c>EXT-KEYS.GA.REL-KEY</c> and
-        /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. No name below the record is part of it either: the rule speaks of "that same external data item"
+        /// another is no difference in the item: <c>EXT-KEYS.GA.REL-KEY</c> and <c>EXT-KEYS.GB.REL-KEY</c> at the same characters
+        /// are one external data item. No name below the record is part of it either: the rule speaks of "that same external data item"
         /// (§1985:VIII.2.4.4 GR8) and "References to an external object from different programs using separate descriptions of the
         /// object are always to the same object" (§1985:II.6.2.2.2), so the item is the storage (record, offset, width), and a program that
         /// names the same characters <c>RRN</c>, or reaches them through a REDEFINES of the record, names the same item. The usage and
         /// class are no part of it: the descriptions may differ (§1985:X.4.5.4 GR2), and the width alone says the storage is the same.</para>
         /// Read by the external file connector rules (<c>ExternalFileConnectorRules</c>), the entry identity
-        /// (<c>FileEntryIdentity</c>) and the emitted external descriptor (<c>OoEmitter</c>), so the compile-time and
-        /// the run-time agreement ask one identity. It is a VALUE whose parts stay apart (<see cref="ExternalDataItemIdentity"/>): an <c>AS literal-1</c> record name may hold any character, so no joined string is one.</summary>
+        /// (<c>FileEntryIdentity</c>) and the emitted external descriptor (<c>ExternalDescriptionEmitter</c>), so the compile-time and
+        /// the run-time agreement ask one identity. It is a value whose parts stay apart (<see cref="ExternalDataItemIdentity"/>): an <c>AS literal-1</c> record name may hold any character, so no joined string is one.</summary>
         public ExternalDataItemIdentity? ExternalItemIdentity() => item.ExternalItemIdentity([]);
 
         /// <summary>The EXTERNAL record whose storage this item occupies: this item's own record when that record has the

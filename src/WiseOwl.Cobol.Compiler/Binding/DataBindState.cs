@@ -8,8 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The data-binding state of one bound unit (
-/// step 1 of the <see cref="DataBinder"/> extract): the facts the data pipeline produces, in the two shapes the code has.
+/// The data-binding state of one bound unit: the facts the data pipeline of its <see cref="DataBinder"/> produces, in the two shapes the code has.
 /// <list type="bullet">
 /// <item>A value slice is a record of the facts one producer writes, frozen when its producer is done and read only after
 /// it. Two slices have a second, late door that the PROCEDURE binders use for the compiler temporaries they mint
@@ -23,7 +22,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// registers (<see cref="Implicit"/>) and the report scope (<see cref="Reports"/>), each with the one writer its summary names
 /// and read-only views for everyone else.</item>
 /// <item>A fact set (<see cref="FactSet{T}"/>) accumulates across phases and is append-only, with an ordered read: the
-/// four below, each with its declared appending phases.</item>
+/// <see cref="FactSet{T}"/> properties below, each with its declared appending phases.</item>
 /// </list>
 /// The procedure-bind state is not here: it is <see cref="ProcedureBindState"/>, which no data phase reads and which never
 /// joins the bound unit's result.
@@ -75,7 +74,7 @@ public sealed class DataBindState
     /// <summary>What the entry walk kept of each screen description entry for the procedure phase.</summary>
     internal ScreenSection.ScreenEntries ScreenEntries { get; } = new();
 
-    /// <summary>The highest <see cref="PassPhase"/> whose producing pass has completed on this unit's forest (the P6 Step-6
+    /// <summary>The highest <see cref="PassPhase"/> whose producing pass has completed on this unit's forest (the
     /// completion gate). Advanced by <c>DataBinder.BindResolve</c> (the per-unit prefix) and by <c>CompilationGroupBinder.Bind</c> (the
     /// group tail, which marks every binder of the group after each group pass); never regresses.</summary>
     internal PassPhase Watermark { get; private set; }
@@ -86,12 +85,10 @@ public sealed class DataBindState
         if (produced > Watermark) Watermark = produced;
     }
 
-    /// <summary>The ALWAYS-ON completion gate: assert <paramref name="required"/> has been produced on this unit before
-    /// <paramref name="fact"/> is read/run, a mis-ordered pass in a production compiler is a silent miscompile, exactly when
-    /// the loud throw matters most. Cost is a per-pass-entry integer compare (immaterial). Was
-    /// <c>[Conditional("DEBUG")]</c> at first landing: CI's RELEASE test leg stripped the call sites and failed the
-    /// throw-expecting WatermarkTests ("no exception was thrown"), proving the Debug-only design created a whole
-    /// Release-divergence class for zero real saving.</summary>
+    /// <summary>The always-on completion gate: assert <paramref name="required"/> has been produced on this unit before
+    /// <paramref name="fact"/> is read/run, since a mis-ordered pass in a production compiler is a silent miscompile, exactly when
+    /// the loud throw matters most. Cost is a per-pass-entry integer compare (immaterial). It runs in every build configuration,
+    /// not only DEBUG, so a Release build cannot diverge.</summary>
     internal void Require(PassPhase required, string fact)
     {
         if (Watermark < required)

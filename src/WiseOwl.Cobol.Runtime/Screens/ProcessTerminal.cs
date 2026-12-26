@@ -25,7 +25,7 @@ internal sealed class ProcessTerminal : ITerminal
         if (runUnit.Terminal is NoTerminal) runUnit.Terminal = new ProcessTerminal();
     }
 
-    /// <summary>The device of section 5.2's table for this process and its settings.</summary>
+    /// <summary>The device for this process and its settings.</summary>
     private static ITerminal Choose()
     {
         TerminalSize size = TerminalSettings.Size();

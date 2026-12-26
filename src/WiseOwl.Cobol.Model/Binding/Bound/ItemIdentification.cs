@@ -45,11 +45,11 @@ internal static class ItemIdentification
     /// of a formal that may be omitted (EC-PROGRAM-ARG-OMITTED).
     /// <para>A reference modification is range-tested at run time whatever its positions. ISO §2023:8.4.3.3.4 GR5c: "The sum of leftmost-position and length minus the value one shall be less than or
     /// equal to the number of positions in the data item referenced by identifier-1", and every read and splice of a
-    /// <see cref="RefModPlace"/> tests it when it executes (<c>StrRefMod</c> / <c>StrSpliceInto</c>), raising
+    /// <see cref="RefModPlace"/> tests it when it executes (<c>CobolString.RefMod</c> / <c>CobolString.SpliceInto</c>), raising
     /// EC-BOUND-REF-MOD. Integer-literal positions are no exception: over a DYNAMIC LENGTH or ANY LENGTH identifier-1
-    /// the number of positions is the item's current one, so <c>MOVE DL(1:5) TO T(I)</c> with DL holding two
-    /// characters failed the sender's test only after the receiver's subscript, and over a fixed-size item a literal
-    /// out of range binds (with its warning) where EC-BOUND-REF-MOD checking is on
+    /// the number of positions is the item's current one, so in <c>MOVE DL(1:5) TO T(I)</c> with DL holding two
+    /// characters the sender's test fails, and it has to fail before the receiver's subscript is evaluated; and over a fixed-size item a
+    /// literal out of range binds (with its warning) where EC-BOUND-REF-MOD checking is on
     /// (<c>RefModBinder.LiteralRefModRangeViolation</c>). Answering "can this test fail?" would restate that
     /// screen here; a test that cannot fail costs the hoist one block-scoped local, so the answer is the rule's,
     /// true.</para></summary>
@@ -65,9 +65,9 @@ internal static class ItemIdentification
     /// superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall
     /// fall within the bounds from integer-1 through integer-2", is tested by the table step itself
     /// (<see cref="OdoReferenceCheck"/>), and an OCCURS DYNAMIC element is located against the table's current capacity
-    /// (§2023:8.5.1.9.3), so <c>MOVE N (I) TO O (1)</c> over an occurs-depending O raised the receiver's EC-BOUND-ODO before
-    /// the sender's EC-BOUND-SUBSCRIPT while Freeze, which leaves a bare literal alone, answered "nothing".
-    /// <para>One arm per Place KIND, no discard: a new kind is a
+    /// (§2023:8.5.1.9.3). Freeze leaves a bare literal alone, so without this question <c>MOVE N (I) TO O (1)</c> over an occurs-depending O
+    /// would answer "nothing" for the receiver and raise its EC-BOUND-ODO before the sender's EC-BOUND-SUBSCRIPT.
+    /// <para>One arm per Place kind, no discard: a new kind is a
     /// compile error here, never a silent "nothing evaluates".</para></summary>
     private static bool EvaluatesBesidesItsAddress(Place place) => place switch
     {
@@ -142,14 +142,14 @@ internal static class ItemIdentification
         RedefViewPlace v => FreezeView(v, hoist),
         // The decorations that carry an address of their own: the slice, and the occurs-depending wrapper whose inner
         // is the addressed storage. A reference modifier is evaluated AFTER its identifier's subscripts (§2023:14.6.4
-        // steps 6/7), so the inner is frozen first.
+        // steps 6 and 7), so the inner is frozen first.
         RefModPlace r => FreezeRefMod(r, hoist),
         OdoGroupPlace o => o with { Inner = Freeze(o.Inner, hoist) },
         // The other decorations (a table(ALL) enumeration, a storage-form view) answer a question about the operand, not
         // its address.
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace => place,
-        // The kinds with no run-time address fragment of their own. One arm per Place KIND, no discard: a new kind that carries a run-time subscript is a compile error here,
-        // where a discard returned it unfrozen and IdentifiesAtRunTime answered false for it.
+        // The kinds with no run-time address fragment of their own. One arm per Place kind, no discard: a new kind that carries a run-time
+        // subscript is a compile error here, where a discard would return it unfrozen and IdentifiesAtRunTime would answer false for it.
         RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace
             or ExceptionObjectPlace => place,
     };
@@ -158,9 +158,9 @@ internal static class ItemIdentification
     /// The cell a class lives in is a run-time address fragment too. The root that names it is a
     /// member the activation machinery RE-SEATS: a method's per-activation cell (LOCAL-STORAGE claimed onto a cell) and an
     /// area formal's data-address pointer are instance members saved and re-seeded at every activation of the method
-    /// (§2023:8.6.4), and a BASED item's cell follows its pointer. A place that rendered the root at each access therefore
-    /// followed it: an INVOKE of the same method, while the argument's view was still live as the formal of the
-    /// activated element, redirected the view to the inner activation's storage, although ISO §2023:14.2.3 GR8 makes the
+    /// (§2023:8.6.4), and a BASED item's cell follows its pointer. A place that rendered the root at each access would therefore
+    /// follow it: an INVOKE of the same method, while the argument's view is still live as the formal of the
+    /// activated element, would redirect the view to the inner activation's storage, although ISO §2023:14.2.3 GR8 makes the
     /// formal occupy "the same storage area as the argument", the area identified when the statement began (§2023:14.6.4 7;
     /// §2023:14.9.23.4 GR7a / §2023:14.9.4.4 GR3a). So the cell is held in a statement-local, and the backing (the cell's image,
     /// <c>Ref</c>, in every cell-backed class) and every coding that names the same cell are re-anchored on it. A

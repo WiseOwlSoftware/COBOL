@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The OCCURS DEPENDING table a variable-length group holds as its TRAILING storage: ISO
+/// The OCCURS DEPENDING table a variable-length group holds as its trailing storage: ISO
 /// §2023:13.18.38.3 SR22 lets the table's subject be followed within its record only by entries subordinate to it, so the
 /// table is the last thing of every group that contains it. One geometry serves both readers of it:
 /// <list type="bullet">
@@ -12,20 +12,20 @@ namespace WiseOwl.Cobol.Runtime;
 /// take it beside their component layout and cut the run to the operand's count;</item>
 /// <item>the contiguous layout of a record (<see cref="CobolContiguousLayout"/>, a declared group's generated
 /// <c>__contiguous</c> and a cell's alike), which must know the table to split a record read back: a table of
-/// elements of a FIXED image (<see cref="Comps"/> zero) is the layout's last component, one element per unit, so the
-/// record's own length says how many occurrences it holds; a table of VARIABLE-LENGTH elements (<see cref="Comps"/>
+/// elements of a fixed image (<see cref="Comps"/> zero) is the layout's last component, one element per unit, so the
+/// record's own length says how many occurrences it holds; a table of variable-length elements (<see cref="Comps"/>
 /// above zero) contributes <see cref="Comps"/> components per occurrence, and the record's extent table says how many
 /// occurrences it holds by how many components it describes (<see cref="CountFrom"/>).</item>
 /// </list>
 /// <c>default</c> (<see cref="Present"/> false) is a group that holds no such table.
 /// </summary>
-/// <param name="Elem">One occurrence's width OF THE GROUP'S FIXED RUN in the table's unit: character positions (a
+/// <param name="Elem">One occurrence's width of the group's fixed run in the table's unit: character positions (a
 /// dynamic-capacity table inside an element reserves its one-element extent in the window and none in the run; a
 /// dynamic-length item occupies none), or bits for a table counted in bits (<paramref name="PositionsPerCharacter"/>).</param>
 /// <param name="Max">The table's maximum occurrence count (OCCURS … TO integer-2).</param>
 /// <param name="Comps">How many variable-length components (dynamic-length items, dynamic-capacity tables) one
 /// occurrence holds - zero for an element of a fixed image. A table's components are numbered per
-/// occurrence (<c>CellComponents</c>; <c>GroupImageCodec.VarParts</c>' flattening), and the table is the LAST thing of
+/// occurrence (<c>CellComponents</c>; <c>GroupImageCodec.VarParts</c>' flattening), and the table is the last thing of
 /// the group, so they are its last <c>Max * Comps</c> components and the occurrences beyond the count contribute none
 /// of them.</param>
 /// <param name="Lead">For a table counted in bits: how many bits of the fixed material before the table share the
@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// places a bit item "at the next bit position in storage", so an occurrence may share a byte and the table's
 /// characters are the ceiling of its bits (§2023:15.50.4 RV9). The compiler's <c>OdoModel.FixedImageTail</c> is the one
 /// producer of a tail of this shape, from the one geometry <c>OdoModel.GeometryOf</c>.</param>
-/// <param name="Trailing">The filler, in the table's unit, that pads the LAST occurrence out to the stride
+/// <param name="Trailing">The filler, in the table's unit, that pads the last occurrence out to the stride
 /// <paramref name="Elem"/>: zero but for a table counted in bits whose occurrences stride whole bytes (an ALIGNED subject
 /// or member, ISO §2023:13.18.1.4 GR2 "applies to each occurrence of that item"). §2023:8.5.1.6.3 generates
 /// filler only "as needed to advance alignment to a required natural boundary for the next item", and the last
@@ -66,13 +66,13 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// <summary>How many trailing characters of the group's maximum image lie beyond <paramref name="count"/>
     /// occurrences, the current extent of the group is its maximum image less this suffix (ISO §2023:13.18.38.4 GR8:
     /// only the part the DEPENDING item names is used). A count outside 0..<see cref="Max"/> is clamped, as the
-    /// declared group's <c>__odo</c> argument already is (<c>TableOdoExtent</c>, EC-BOUND-ODO).</summary>
+    /// declared group's <c>__odo</c> argument already is (<see cref="CobolTable.OdoExtent"/>, EC-BOUND-ODO).</summary>
     [GeneratedCodeCallable]
     public int CutAt(int count) => Present ? Width - CharactersAt(Math.Clamp(count, 0, Max)) : 0;
 
-    /// <summary>The table's unit as the LAST component of a record layout (<see cref="CobolContiguousLayout"/>'s
+    /// <summary>The table's unit as the last component of a record layout (<see cref="CobolContiguousLayout"/>'s
     /// <c>Odo</c>; determination D-FRA (ix)): one element per unit for a table counted in characters, so the record's
-    /// length says its count; one CHARACTER per unit for a table counted in bits, whose occurrences have no character
+    /// length says its count; one character per unit for a table counted in bits, whose occurrences have no character
     /// boundary of their own.</summary>
     public int RecordUnit => PerCharacter == 1 ? Elem : 1;
 
@@ -86,19 +86,19 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// keep their content. Both strings are the same run, whose trailing <see cref="Width"/> characters hold the table
     /// (§2023:13.18.38.3 SR22). A table counted in bits is spliced at the bit (<see cref="CobolBits.WriteWindow"/>): its
     /// first unused occurrence may start inside a character.
-    /// <para>What a BIT table's splice keeps is the unused occurrences and nothing else.
+    /// <para>What a bit table's splice keeps is the unused occurrences and nothing else.
     /// No table of these groups is a CORRESPONDING table (§2023:8.5.1.12.2: two tables correspond only when one of them is a
     /// dynamic-capacity table), so §2023:14.9.25.4 GR9a moves every character position, "the content of each character position
     /// that is not occupied by a corresponding table", exactly as GR4 does. What the move leaves to the implementor is the
     /// content of the occurrences past the count: §2023:13.18.38.4 GR7 calls it "undefined" and 8) a) leaves those occurrences out
-    /// of the operation. The implementor's choice (the splice's choice since, exercised by
+    /// of the operation. The implementor's choice (exercised by the conformance program
     /// <c>pb3030_bit_odo_run_continuation</c>; the fixed-length lane makes the other one, GR4's whole characters) is that they stay the receiver's, from the first unused occurrence to the
     /// end of the table at its maximum extent
     /// (<see cref="CobolTable.TrimmedExtent"/>) or of the receiver's current characters, whichever ends first. The
-    /// implicit filler that completes the characters AFTER the maximum extent (§2023:8.5.1.6.3 rule 4: "as needed to increase the
+    /// implicit filler that completes the characters after the maximum extent (§2023:8.5.1.6.3 rule 4: "as needed to increase the
     /// number of bits to fill an integral number of characters") occupies no table, so when it lies inside the characters the
     /// receiver uses it is the sender's, exactly as a count at the maximum moves it: a splice that kept the receiver's bits
-    /// all the way to the end dropped it at every smaller count. The characters past the current extent are the
+    /// all the way to the end would drop it at every smaller count. The characters past the current extent are the
     /// receiver's own, whole.</para></summary>
     [GeneratedCodeCallable]
     public string KeepUnused(string received, string current, int count)

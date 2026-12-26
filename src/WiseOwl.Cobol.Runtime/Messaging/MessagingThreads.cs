@@ -5,8 +5,8 @@ using System.Net.Sockets;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// The one start of a thread the transport owns. Every accept loop, link pump and bell read blocks
-/// on a socket, and none may wait on the thread pool: a run unit's own blocking work, or a host's, can hold every pool thread, and the pool adds one only about every half
+/// The one start of a thread the messaging runtime owns. Every accept loop, link pump, bell read and pipe drain of a started server blocks
+/// on a socket or a pipe, and none may wait on the thread pool: a run unit's own blocking work, or a host's, can hold every pool thread, and the pool adds one only about every half
 /// second, so a SEND whose Hello waits for a pool thread to accept it waits for as many injections as threads were blocked ahead of it. Nor may their IO be the pool's:
 /// the runtime completes an asynchronous socket operation on a pool thread (on Windows the IO poller queues each completion there). So these threads are dedicated,
 /// they block in the socket's synchronous calls, and they are background threads that never hold a process open.
@@ -28,7 +28,7 @@ internal static class MessagingThreads
 
     /// <summary>Whether <paramref name="caught"/> is one of the ways a socket's life ends: the peer reset or the OS refused (<see cref="IOException"/>,
     /// <see cref="SocketException"/>), this side's close (<see cref="ObjectDisposedException"/>, <see cref="OperationCanceledException"/>), or a frame that does not decode
-    /// (<see cref="InvalidDataException"/>; design 6 closes such a link). Every other exception is a fault (the type's remarks).</summary>
+    /// (<see cref="InvalidDataException"/>; its link is closed). Every other exception is a fault (the type's remarks).</summary>
     private static bool IsStreamEnd(Exception caught) =>
         caught is IOException or SocketException or ObjectDisposedException or OperationCanceledException or InvalidDataException;
 

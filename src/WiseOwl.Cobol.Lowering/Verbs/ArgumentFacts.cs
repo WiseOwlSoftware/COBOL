@@ -22,7 +22,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
 
     private EmitBuilder B => Tree.Builder;
 
-    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies
+    /// <summary>The area of a BY REFERENCE argument for any kind of activation: a whole formal of the current source element passes on the area it occupies
     /// (<see cref="ElementEmissionScope.WholeFormalArea"/>, §2023:14.2.3 GR8), a carrier-resident program formal its kept argument area, a carrier-resident BY REFERENCE method
     /// formal its area parameter (<see cref="PlaceTree.MethodParameter"/>), an area formal its own data-address pointer when that is a <c>CellPointer</c> (<c>as</c>: a pointer
     /// to no cell is no area), and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
@@ -117,7 +117,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     }
 
     /// <summary><paramref name="built"/> cloned with its storage <paramref name="length"/>
-    /// (unless unstated) and its <paramref name="description"/> (the <c>ActivationDescription</c> node, or null): the .NET host entry's argument.</summary>
+    /// (unless unstated) and its <paramref name="description"/> (the <c>ActivationDescription</c> node, or null): a CALL's argument and the .NET host entry's.</summary>
     public static EmitExpr Described(EmitBuilder b, EmitExpr built, EmitExpr? length, EmitExpr? description)
     {
         var facts = ImmutableArray.CreateBuilder<PropertyInit>(2);
@@ -129,7 +129,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     /// <summary>A length known at compile time as <see cref="Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/> takes it: null when it is unstated.</summary>
     public static EmitExpr? StatedLength(EmitBuilder b, int length) => length == CobolArg.Unstated ? null : b.Constant(new PrimitiveType(Primitive.Int32), length);
 
-    /// <summary>The one presence fact as a node (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. The program arm tests its null carrier; the method arm
+    /// <summary>The one presence fact as a node (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. A program's formal is tested for its null carrier; a method's
     /// reads its presence parameter, the one the method being built declared (<see cref="PlaceTree.MethodPresence"/>).</summary>
     public EmitExpr Omitted(OmittedProbe probe) => probe switch
     {

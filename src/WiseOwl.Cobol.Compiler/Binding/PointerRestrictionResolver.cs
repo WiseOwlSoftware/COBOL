@@ -11,7 +11,7 @@ internal static class PointerRestrictionResolver
     /// <summary>Give every restricted program- or function-pointer in the group its two restrictions, the prototype its
     /// TO phrase names (<see cref="DataBinder.ResolveRestrictedPrototypes"/>; the identity rules read its externalized
     /// name) and what it may contain, the identity of that prototype's signature (ISO §2023:13.18.60.4 GR25 /
-    /// GR26; <see cref="PrototypeSignatures.StampContentRestrictions"/>), once the REPOSITORY tables exist and BEFORE any
+    /// GR26; <see cref="PrototypeSignatures.StampContentRestrictions"/>), once the REPOSITORY tables exist and before any
     /// signature is compared, any body binds or any description is built (the §2023:10.6.2 SR2 / SR3 prototype pairs and the
     /// §2023:9.3.8.2.3 method conformance checks run after it: before it, a TO phrase is the word as written,
     /// not the externalized name of the prototype it names). It covers every forest that declares one (each program

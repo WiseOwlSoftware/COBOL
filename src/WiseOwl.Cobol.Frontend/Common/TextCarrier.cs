@@ -17,8 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// line's program text. COPY REPLACING and REPLACE match over that text as if the indicator were absent (the COPY rule of
 /// COBOL-85), and the lexer reads the carrier as the hidden <c>DEBUG_LINE</c> marker (<c>CobolLexer.g4</c>, whose spelling
 /// <see cref="Text"/> must equal: every <c>DebuggingLineRewriterTests</c> case finds its line by that token), which
-/// <c>DebuggingLineRewriter</c> then keeps (the unit's SOURCE-COMPUTER says WITH DEBUGGING MODE) or hides as a comment
-///.</item>
+/// <c>DebuggingLineRewriter</c> then keeps (the unit's SOURCE-COMPUTER says WITH DEBUGGING MODE) or hides as a comment.</item>
 /// <item><see cref="CommentEntry"/>: a COBOL-85 comment-entry candidate the logical conversion cannot place
 /// (docs/conformance D-CE2); <c>CommentEntryCarrier</c> is the codec of its body.</item>
 /// <item><see cref="CopyNote"/>: the compiler's own note in place of a COPY statement that brought in no text.</item>
@@ -35,8 +34,8 @@ public sealed class TextCarrier
     public static readonly TextCarrier CommentEntry = new((char)0xFDD1, "ENTRY ", bodyIsProgramText: false);
 
     /// <summary>The one-line note the compiler writes in place of a COPY statement that brought in no library text (not found,
-    /// circular, unreadable, unparsable): its body is the compiler's message, inert. A note spelled with the plain
-    /// <c>*&gt;</c> was a floating comment the COBOL-85 gate refused as the 2002 indicator.</summary>
+    /// circular, unreadable, unparsable): its body is the compiler's message, inert. It is a carrier because a note
+    /// spelled with the plain <c>*&gt;</c> is a floating comment, which the COBOL-85 gate refuses as the 2002 indicator.</summary>
     public static readonly TextCarrier CopyNote = new((char)0xFDD2, "COPY ", bodyIsProgramText: false);
 
     /// <summary>Every carrier, the set a scanner skips (<see cref="At"/>).</summary>

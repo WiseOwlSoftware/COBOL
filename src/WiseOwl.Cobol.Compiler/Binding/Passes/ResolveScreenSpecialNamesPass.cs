@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// Names the data items of the SPECIAL-NAMES clauses CURSOR and CRT STATUS (ISO §2023:12.3.7.3 SR4, SR29, SR30) once the unit's
-/// data division is bound. The rules are <see cref="ScreenSpecialNameClauses.Resolve"/>'s; this row schedules them beside the other
+/// data division is bound. The rules are <see cref="ScreenSpecialNameClauses.Resolve"/>'s; this pass schedules them beside the other
 /// clause operands that name a data item (<see cref="ResolveFilesPass"/>).
 /// </summary>
 internal sealed class ResolveScreenSpecialNamesPass : IBindPass

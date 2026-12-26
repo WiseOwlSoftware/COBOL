@@ -70,12 +70,12 @@ internal static partial class NumericLanes
         return @base == NumericLane.Binary64 || exponent == NumericLane.Binary64 ? NumericLane.Binary64 : NumericLane.Approximation;
     }
 
-    /// <summary>Does an argument keep significance (the coordinator's ruling "exactness where exact, significance where
-    /// not"): an argument at a §2023:15.3 type 10 (numeric) position of a function whose value a floating-point receiver takes (COMP-1,
+    /// <summary>Does an argument keep significance? The rule is "exactness where exact, significance where
+    /// not": an argument at a §2023:15.3 type 10 (numeric) position of a function whose value a floating-point receiver takes (COMP-1,
     /// COMP-2, every float usage, and a floating-point numeric-edited item: <c>ReceiverContext.IsFloatingPoint</c>), or nested in one. Its
     /// operations stay exact (the fixed family's lanes: an all-fixed-point argument is never taken onto binary64 by the receiver), and a
     /// quotient that may not terminate is the final quotient on the SDIDI (<see cref="QuotientIsFinal"/>): 34 significant digits at every
-    /// magnitude, where a fixed working scale (the receiver has none to give) cut <c>1 / T</c> at 3E24 to 3.333333E-25 and
+    /// magnitude, where a fixed working scale (the receiver has none to give) would cut <c>1 / T</c> at 3E24 to 3.333333E-25 and
     /// <c>1 / C / C</c> to 0. An argument at a type 6 (integer) position does not: its value is an integer the type 6 classifier proved
     /// exact under the nested quotient (<c>LaneContext.Argument</c>), which an SDIDI quotient past 34 digits would round.</summary>
     internal static bool ArgumentKeepsSignificance(bool floatingPointReceiver, bool integerPosition) =>
@@ -114,11 +114,11 @@ internal static partial class NumericLanes
         return m.IsOne && twos <= CobolNum.NestedQuotientGuardDigits && fives <= CobolNum.NestedQuotientGuardDigits;
     }
 
-    /// <summary>The one question "IS THIS CARRIER AN INTEGER BY ITS VALUE" (a value rule, not a spelling rule): an Int128-lane value whose scale is 0 or NEGATIVE holds an integer (a P-scaled item, PIC 99P, is its unscaled digits
+    /// <summary>The one question "is this carrier an integer by its value" (a value rule, not a spelling rule): an Int128-lane value whose scale is 0 or negative holds an integer (a P-scaled item, PIC 99P, is its unscaled digits
     /// times a power of ten). The renderer's exact power asks it of its exponent, the bind-time carrier prediction states a leaf's
     /// integrality by it, and the type 6 classifier passes it to <see cref="Power"/>, so the three cannot disagree on which power is
-    /// exact. Before it the renderer asked for scale 0 exactly, so <c>3 ** U</c> over <c>U PIC 99P VALUE 40</c> took the binary64
-    /// approximation and stored 12157665459056929000 for 12157665459056928801.</summary>
+    /// exact. Asking for scale 0 exactly would send <c>3 ** U</c> over <c>U PIC 99P VALUE 40</c> to the binary64
+    /// approximation, which stores 12157665459056929000 for 12157665459056928801.</summary>
     internal static bool IsIntegerByValue(NumericLane lane, int carrierScale) => lane == NumericLane.Scaled && carrierScale <= 0;
 
     /// <summary>Is the lane binary64 (a float item's content or an engine's approximation)?</summary>
@@ -137,7 +137,7 @@ internal static partial class NumericLanes
 
     private static NumericLane Lifted(NumericLane lane) => lane == NumericLane.Approximation ? NumericLane.Sdidi : lane;
 
-    // ── The EXACT-LANE digit law ────────────────────────────────────────────────────────────────────────
+    // ── The exact-lane digit law ────────────────────────────────────────────────────────────────────────
     // Which exact carrier an operation over two exact operands takes (the Int128 lane, its 256-bit wide form, or the run-time-scaled
     // exact form), and the scale, digit bound and precision of the result, written once. The bound lane walk (LaneOf) reads it over the
     // facts of bound nodes; the code generator (NumericRenderer.CombineAdditive, Multiply, Divide, Power) reads it over the facts of the
@@ -240,7 +240,7 @@ internal static partial class NumericLanes
     }
 }
 
-/// <summary>The facts of an EXACT-LANE value the digit law reads and answers: its carrier
+/// <summary>The facts of an exact-lane value the digit law reads and answers: its carrier
 /// (<see cref="NumericLane.Scaled"/>, <see cref="NumericLane.Wide"/>, or <see cref="NumericLane.Exact"/> for the run-time-scaled form,
 /// whose scale and bound only the run time knows), its scale, its digit bound as stated (0 = none, <see cref="NumericLanes.DigitBound"/>
 /// reads the carrier's), and its fraction precision (null = its scale; <c>NumX.Precision</c>).</summary>

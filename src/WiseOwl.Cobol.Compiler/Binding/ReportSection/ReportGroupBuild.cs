@@ -15,13 +15,9 @@ internal sealed class ReportGroupBuild
     public ReportGroupModel? Group;
     public ReportLineModel? Line;
     /// <summary>The entry scope stack: one frame per entry on the current level path. It carries the
-    /// PRESENT WHEN condition (§2023:13.18.41.4 GR2b) AND the frame entry's repetition count (§2023:13.15.4 GR3), so
+    /// PRESENT WHEN condition (§2023:13.18.41.4 GR2b) and the frame entry's repetition count (§2023:13.15.4 GR3), so
     /// §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 can read "the repeating entry, and any number of successive
     /// repeating entries at higher levels" off the stack instead of a hand-maintained special case.</summary>
-    /// <para>The frame also carries the entry's effective usage (ISO §2023:13.18.60.4 GR1, "If the USAGE
-    /// clause is specified or implied at a group level, it applies only to each elementary item in the
-    /// group"), so a printable item inherits the usage written on a group entry above it instead of the
-    /// clause being discarded.</para>
     public readonly List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> Chain = [];
     /// <summary>Stack frames whose conditions the CURRENT line already carries.</summary>
     public int LineChainDepth;
@@ -33,11 +29,11 @@ internal sealed class ReportGroupBuild
     /// a multiple COLUMN clause, whose occurrences are its placements).</summary>
     public readonly List<(Core.ReportGroupEntryContext Entry, IReadOnlyList<ReportVaryingModel> Counters,
         ReportRepetitionFrame? Frame)> Varying = [];
-    /// <summary>The step-anchor register ids, keyed by (entry, COLUMN-operand index): one per printable
+    /// <summary>The step-anchor register ids, keyed by (entry, COLUMN-operand index, undisplaced ordinals): one per printable
     /// placement of a repeating entry whose base column is relative (see <see cref="ReportColumnKindModel"/>).</summary>
     public readonly Dictionary<(Core.ReportGroupEntryContext Entry, int Operand, string Undisplaced), int> Anchors = [];
     /// <summary>The vertical twin, keyed the same way over LINE operands: one slot per report LINE of a
-    /// STEP'd vertically repeating entry whose line is relative (§2023:13.18.38.4 GR12c/GR12d). Separate from
+    /// vertically repeating entry with a STEP phrase whose line is relative (§2023:13.18.38.4 GR12c/GR12d). Separate from
     /// <see cref="Anchors"/> because the two live in different storage: a column anchor is compose-local to
     /// one line, a line anchor spans the whole group presentation and belongs to the engine.</summary>
     public readonly Dictionary<(Core.ReportGroupEntryContext Entry, int Operand, string Undisplaced), int> LineAnchors = [];
@@ -115,7 +111,7 @@ internal sealed class ReportGroupBuild
     /// enclosing entry's, outermost first, each with the occurrence of its declaring entry the placement lies in
     /// (GR3). An enclosing entry's occurrence is its replay's ordinal; this entry's own, when it repeats through a
     /// multiple COLUMN clause as well, is counted per placement (the emitter adds the placement index), after the
-    /// replay ordinal's columns. The one reader a printable field and an unprintable SOURCE entry share.</summary>
+    /// replay ordinal's columns. Lines, SUM counters, printable fields and unprintable SOURCE entries all read it here.</summary>
     internal static List<ReportVaryingUse> VaryingUsesOf(Core.ReportGroupEntryContext ge, int columnCount, ReportGroupBuild st)
     {
         var uses = new List<ReportVaryingUse>();

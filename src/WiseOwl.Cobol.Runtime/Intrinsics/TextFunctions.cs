@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static class TextFunctions
 {
     /// <summary>The returned length of <c>CHAR</c> and <c>CHAR-NATIONAL</c>: one character position, fixed by
-    /// the FUNCTION (§2023:15.15.4 / §2023:15.16.4 each return "the character in ordinal position argument-1"), never by
+    /// the function (§2023:15.15.4 / §2023:15.16.4 each return "the character in ordinal position argument-1"), never by
     /// the argument. That is what puts a rejected CHAR / CHAR-NATIONAL in docs/conformance row
     /// <c>DOC-A.1-90</c>'s general "spaces" clause rather than in its zero-length class, and it is the length
     /// the four §2023:15.15.3 / §2023:15.16.3 guards hand to <see cref="Exceptions.ExceptionEngine.ArgumentErrorSpaces"/>
@@ -30,8 +30,8 @@ public static class TextFunctions
     /// §2023:15.4: "If the length of the returned value exceeds the maximum length specified by the implementor
     /// for a returned value, an EC-ARGUMENT-FUNCTION exception condition is set to exist." The maximum is the
     /// carrier's own ceiling, <see cref="CobolDynString.MaxLength"/> (a returned value is a .NET
-    /// <see cref="string"/>), the determination row <c>DOC-A.1-62</c> already makes for a dynamic-length item: the
-    /// owner's rule-1 precedence takes GnuCOBOL's answer where the standard leaves the choice, and GnuCOBOL 3.2
+    /// <see cref="string"/>), the determination row <c>DOC-A.1-62</c> already makes for a dynamic-length item: where the
+    /// standard leaves the choice, WiseOwl COBOL takes GnuCOBOL's answer, and GnuCOBOL 3.2
     /// returns a 10,000-position UPPER-CASE, REVERSE, CONCAT and SUBSTITUTE whole. It is not the 8,191-position
     /// literal maximum (§2023:8.3.3.4.3 SR1, <c>CobolLiteral.MaxLiteralPositions</c>): that bounds what source text can
     /// write, and a returned value is sized by run-time data.</summary>
@@ -69,7 +69,7 @@ public static class TextFunctions
         {
             // EC-ARGUMENT-FUNCTION raise point (the string-result twin of the long sites): the raise when
             // checking is on; otherwise docs/conformance row DOC-A.1-90's general clause, one space, CHAR's
-            // returned length is fixed by the FUNCTION at one character position (§2023:15.15.4), not by the rejected
+            // returned length is fixed by the function at one character position (§2023:15.15.4), not by the rejected
             // argument, so the row's zero-length class does not reach here.
             return Exceptions.ExceptionState.ArgumentErrorSpaces(
                 $"CHAR argument {n} outside the collating sequence of {positions} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 AR2")})", CharPositions);
@@ -83,12 +83,11 @@ public static class TextFunctions
     /// native code unit (GR7 1.3), and the §2023:15.15.3 AR2 domain is the sequence's own
     /// <see cref="AlphanumericCollation.PositionCount"/> ("greater than zero and less than or equal to the
     /// number of positions").</summary>
-    /// <remarks>the one collation reader A body that
-    /// dropped the native-ordinal fallback ORD keeps (CHAR(255) under an ALSO collapse would return the EC
-    /// default, CHAR(257) two positions low, CHAR and ORD would not be inverses), scanned <c>weights[]</c> for the
-    /// LOWEST-coded member of a shared position (CHAR(1) = 'A' where literal-1 'C' is owed), or bounded the
-    /// domain by the 256-entry block (255 refused, 65,536 admitted, inverted on both ends) would be wrong.
-    /// <see cref="AlphanumericCollation.CharAt"/> and <see cref="AlphanumericCollation.Weight"/> are exact
+    /// <remarks>One collation reader serves CHAR and ORD. A body that dropped the native-ordinal fallback ORD keeps
+    /// (CHAR(255) under an ALSO collapse would return the EC default, CHAR(257) two positions low, and CHAR and ORD
+    /// would not be inverses), scanned <c>weights[]</c> for the lowest-coded member of a shared position (CHAR(1) =
+    /// 'A' where literal-1 'C' is owed), or bounded the domain by the 256-entry block (255 refused, 65,536 admitted,
+    /// inverted on both ends) would be wrong. <see cref="AlphanumericCollation.CharAt"/> and <see cref="AlphanumericCollation.Weight"/> are exact
     /// inverses by construction, which is what makes ORD∘CHAR the identity the golden asserts.</remarks>
     [GeneratedCodeCallable]
     public static string Char(long n, CobolCollation collation)
@@ -104,12 +103,12 @@ public static class TextFunctions
     }
 
     /// <summary>CHAR-NATIONAL (§2023:15.16.4): the character in ordinal position <paramref name="n"/> (1-based) of
-    /// the NATIVE national collating sequence, UTF-16 code-unit order (one char per national position, D-N1;
+    /// the native national collating sequence, UTF-16 code-unit order (one char per national position, D-N1;
     /// position n is code unit n−1). This parameterless body serves every identity national program collating
     /// sequence (none declared, NATIVE, UCS-4, the §2023:8.5.1.4 codepoint≡code-unit equivalence); a non-native
     /// <c>ALPHABET … FOR NATIONAL</c> literal phrase routes to the <see cref="NationalCollation"/> overload.
     /// An out-of-range ordinal violates §2023:15.16.3 AR2: EC-ARGUMENT-FUNCTION, with the §2023:15.3 default
-    /// one-space result when checking is off. The result is CLASS NATIONAL (§2023:15.16.1): the catalog row's
+    /// one-space result when checking is off. The result is of class national (§2023:15.16.1): the catalog row's
     /// National category carries that.</summary>
     [GeneratedCodeCallable]
     public static string CharNational(long n)
@@ -123,8 +122,8 @@ public static class TextFunctions
         return ((char)c).ToString();
     }
 
-    /// <summary>CHAR-NATIONAL under a NON-native national program collating sequence (§2023:15.16.4; the emitted
-    /// <c>__COLLATE_NAT</c> table): the character at position n−1, a shared (ALSO) position returns the FIRST
+    /// <summary>CHAR-NATIONAL under a non-native national program collating sequence (§2023:15.16.4; the emitted
+    /// <c>__COLLATE_NAT</c> table): the character at position n−1, a shared (ALSO) position returns the first
     /// character defined for it (rule 2, deterministic per implementor item 22).</summary>
     [GeneratedCodeCallable]
     public static string CharNational(long n, CobolCollation national)
@@ -140,9 +139,9 @@ public static class TextFunctions
 
     /// <summary>ORD (§2023:15.70.4): the 1-based ordinal position of the argument's (single) character in the
     /// alphanumeric program collating sequence (r1), native: char code + 1. The inverse of CHAR. A NATIONAL
-    /// argument (§2023:15.70.3 admits category national) reads the NATIONAL program collating sequence instead
+    /// argument (§2023:15.70.3 admits category national) reads the national program collating sequence instead
     /// (r2), this same parameterless body is the r2 value for every identity national sequence (none declared,
-    /// NATIVE, UCS-4, D-N3 code-unit order); a non-native <c>ALPHABET … FOR NATIONAL</c> sequence routes to
+    /// NATIVE, UCS-4, code-unit order); a non-native <c>ALPHABET … FOR NATIONAL</c> sequence routes to
     /// the <see cref="NationalCollation"/> overload below, and the binder never routes a national argument to
     /// the alphanumeric-weights overload (its 256-entry domain would alias national characters).</summary>
     [GeneratedCodeCallable]
@@ -152,9 +151,9 @@ public static class TextFunctions
 
     /// <summary>ORD under a NON-identity collating sequence, the one <see cref="CobolCollation"/> carrier
     /// (§2023:15.70.4 RV1 for the alphanumeric program collating sequence, r2 for the national one; a LOCALE sequence
-    /// answers through its materialized positions, DESIGN-locale-facility L7): the character's collating position
+    /// answers through its materialized positions): the character's collating position
     /// + 1. ALSO members share one position; a character past a table's positioned block continues the sequence per
-    /// §2023:12.3.7.4 GR7 1.3 (the PB3 arithmetic, living in the one <see cref="AlphanumericCollation.Weight"/> reader
+    /// §2023:12.3.7.4 GR7 1.3 (that arithmetic lives in the one <see cref="AlphanumericCollation.Weight"/> reader
     /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/>).</summary>
     [GeneratedCodeCallable]
     public static long Ord(string s, CobolCollation collation) => OrdArgumentViolation(s) is { } bad
@@ -359,7 +358,7 @@ public static class TextFunctions
     }
 
     /// <summary>FIND-STRING (§2023:15.37.4): the 1-based character position of argument-2 (<paramref name="needle"/>)
-    /// within argument-1 (<paramref name="hay"/>). With <paramref name="last"/> the LAST occurrence is sought
+    /// within argument-1 (<paramref name="hay"/>). With <paramref name="last"/> the last occurrence is sought
     /// (rule 1); <paramref name="skip"/> is argument-3: the number of matches to ignore before determining the
     /// position returned (rule 2, counted from the first occurrence, or from the last when <paramref name="last"/>);
     /// <paramref name="anycase"/> folds case per LOWER-CASE without a LOCALE argument (rule 4) - under the module's
@@ -367,15 +366,14 @@ public static class TextFunctions
     /// argument-2 (rule 5), or no remaining match (rule 3), returns 0. An occurrence is any character position at
     /// which argument-2 matches a substring of argument-1 (§2023:15.37.4 RV1, a plain substring match, overlapping
     /// occurrences included; §2023:15.37 defines no consumption/advance and never references INSPECT's scanning).</summary>
-    /// <remarks><paramref name="skip"/> IS <c>Int128</c> because ARGUMENT-3 IS TOTAL.
+    /// <remarks><paramref name="skip"/> is <c>Int128</c> because argument-3 is total.
     /// §2023:15.37.3 AR3 is the whole argument rule, "argument-3 shall be an integer data item or integer literal",
     /// and places no constraint on the value, while §2023:15.37.4 RV2/r3 answer for every integer: ignore that many
     /// matches, and return 0 when none is left. So argument-3 must not cross <c>NumericArguments.IntegerArg</c>,
-    /// the §2023:15.3 landing for the partial integer functions, that landing answered an argument past
-    /// <c>long</c> with the checking-off default 0, i.e. "ignore no matches", and returned the FIRST match
-    /// where rule 3 requires zero; under <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c> it terminated the
-    /// run unit on conforming source. kb/Work R08 removed the same narrowing one level down (an <c>(int)</c>
-    /// cast inside this body) and left the <c>Int128</c>→<c>long</c> one at the intake.</remarks>
+    /// the §2023:15.3 landing for the partial integer functions: that landing answers an argument past
+    /// <c>long</c> with the checking-off default 0, i.e. "ignore no matches", and would return the first match
+    /// where rule 3 requires zero; under <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c> it would terminate the
+    /// run unit on conforming source.</remarks>
     [GeneratedCodeCallable]
     public static long FindString(string hay, string needle, bool last, Int128 skip, bool anycase,
                                   LocaleFacts? classification = null)
@@ -397,7 +395,7 @@ public static class TextFunctions
         return positions[last ? positions.Count - 1 - s : s] + 1;                // rule 1 (first/LAST) + rule 2 (ignore skip), 1-based
     }
 
-    /// <summary>The occurrences of one STRING in another, for FIND-STRING and for the FIRST and LAST of SUBSTITUTE: every 0-based
+    /// <summary>The occurrences of one string in another, for FIND-STRING and for the FIRST and LAST of SUBSTITUTE: every 0-based
     /// position at which <paramref name="sought"/> matches a substring of <paramref name="text"/>, leftmost first, an occurrence that
     /// overlaps another included. Under ANYCASE both strings are the folded ones.</summary>
     private static List<int> Occurrences(string text, string sought)
@@ -427,23 +425,22 @@ public static class TextFunctions
     [GeneratedCodeCallable]
     public static string Trim(string s, long mode, params ReadOnlySpan<string> chars)
     {
-        // SEQUENTIAL folds, never a set union (§2023:15.96.4 RV5, "each argument-2 is processed completely in the
+        // Sequential folds, never a set union (§2023:15.96.4 RV5, "each argument-2 is processed completely in the
         // order that they are specified"; its NOTE: TRIM(a b c) ≡ TRIM(TRIM(a b) c), and TRIM("aabbcc" "c" "b")
-        // is "aa"). The former one-pass s.Trim(set) removed interleavings the nesting cannot reach:
-        // TRIM("bcab" "c" "b") is "ca" per the rule, the inner fold strips nothing ('c' guards neither edge),
-        // where the union gave "a" (the §15 close-out's find). The NOTE's own example agrees
-        // under both readings, which is why a NOTE-derived golden would have passed over the defect.
+        // is "aa"). A one-pass s.Trim(set) would remove interleavings the nesting cannot reach:
+        // TRIM("bcab" "c" "b") is "ca" per the rule, since the inner fold strips nothing ('c' guards neither edge),
+        // where the union gives "a". The NOTE's own example agrees under both readings, so it cannot test this.
         // r3's antecedent is syntactic, "When no argument-2 is specified" (§2023:15.96.3 AR3), and an empty
-        // `chars` array is exactly that syntactic fact, which is why it may be decided here: IntrinsicRenderer's
-        // "Trim" arm emits no `chars` at all for the one-argument form, and the table(ALL) lane cannot deliver an
+        // `chars` array is exactly that syntactic fact, which is why it may be decided here: TextFunctionRenderer.Trim
+        // emits no `chars` at all for the one-argument form, and the table(ALL) lane cannot deliver an
         // empty list (IntrinsicArguments.AllArgs raises EC-ARGUMENT-FUNCTION on an enumeration over no occurrences).
         // Nothing else reaches this branch. r3 a) and b) are one fold because the typed-native model stores a
         // national item as UTF-16 code units, one per national character position, so the national space IS
         // U+0020 and a separate constant would be a second mechanism (AR-15.96.3-3).
-        // (r3 is not decided on an `any` flag computed AFTER every zero-length argument-2
-        // is filtered out: that would re-apply r3's default where its antecedent is FALSE,
+        // (r3 is not decided on an `any` flag computed after every zero-length argument-2
+        // is filtered out: that would re-apply r3's default where its antecedent is false, and
         // `FUNCTION TRIM(X DYN-ITEM)` over an empty ANY LENGTH / DYNAMIC LENGTH argument-2 would silently trim
-        // SPACES, a value the source never asked for.)
+        // spaces, a value the source never asked for.)
         if (chars.Length == 0) return TrimOne(s, mode, ' ');
         string r = s;
         foreach (string c in chars)
@@ -513,8 +510,8 @@ public static class TextFunctions
     {
         // §2023:15.85.3 AR6 is an argument rule, decided on the VALUE of a specified argument-4: a data
         // item holding 0 or a negative integer violates "shall be a positive nonzero integer" and sets
-        // EC-ARGUMENT-FUNCTION - it is neither "unspecified" (the old 0 sentinel silently compared at level 4) nor a
-        // level the table does not define (r2's EC-ORDER-NOT-SUPPORTED, which a NEGATIVE one raised instead). The
+        // EC-ARGUMENT-FUNCTION - it is neither "unspecified" (which compares at level 4) nor a
+        // level the table does not define (r2's EC-ORDER-NOT-SUPPORTED). The
         // result is DOC-A.1-90's fixed one-character class: one space.
         if (level is <= 0)
             return Exceptions.ExceptionState.ArgumentErrorSpaces(

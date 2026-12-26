@@ -34,7 +34,7 @@ public sealed record SourceStatement(string Verb, ResultantPoint At);
 /// program of its first line, §1985:VI.3.3.4 GR1 and §1985:X.3.1.4 GR1), the DATE-COMPILED paragraphs whose comment-entry
 /// the listing replaces (§1985:VI.3.4.4 GR1), and the head of every comment-entry paragraph (which settles a
 /// <see cref="Preprocessor.PhysicalLineKind.CommentEntryCandidate"/> line), and every statement with its verb (the listing's
-/// statement count and verb counts, section 6.8). Read off the parse tree the parser built,
+/// statement count and verb counts). Read off the parse tree the parser built,
 /// recovered or not, so a listing of a program that does not parse still names its programs. Collected only when the
 /// compilation asks for a listing (<see cref="FrontendOptions.RecordsListing"/>).
 /// </summary>
@@ -54,8 +54,7 @@ public sealed class SourceUnitFacts
     public required IReadOnlyList<SourceStatement> Statements { get; init; }
 
     /// <summary>Whether the parse recovered from a syntax error (the front end's own verdict on the pass the tree is of): the
-    /// recovery may have skipped source, so a unit or statement the source holds may be missing from these facts
-    /// .</summary>
+    /// recovery may have skipped source, so a unit or statement the source holds may be missing from these facts.</summary>
     public required bool Recovered { get; init; }
 
     /// <summary>Read the facts off <paramref name="tree"/>, which the parse built with recovery when <paramref name="recovered"/>.</summary>

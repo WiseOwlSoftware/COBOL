@@ -4,14 +4,10 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The one power-of-ten source for the runtime: the type-shaped views over
-/// constant tables. Replaces the six identical multiply-loop copies that recomputed
-/// these compile-time constants on every numeric store/rescale/format (<c>CobolNum.Pow10/Pow10Wide</c>,
-/// <c>CobolDec.Pow10</c>, the date and intrinsic functions, <c>CobolFloat.Pow10</c>).
-/// Every value is the exact power (the tests recompute each with BigInteger.Pow), so it is
-/// bit-identical to what the cumulative ×10 loops produced. An OUT-OF-TABLE exponent is a loud failure, never A VALUE:
+/// constant tables, which every numeric store, rescale and format reads rather than recomputing.
+/// Every value is the exact power (the tests recompute each with BigInteger.Pow). An out-of-table exponent is a loud failure, never a value:
 /// a fallback loop would silently wrap the Int128 past 10^38 and
-/// answer 1 for a negative exponent, so a caller that forgot a bound (the codomain clamp
-/// at a trailing-P receiver's scale of -2 asks for 10^39) would compute with a plausible wrong power. A caller that can
+/// answer 1 for a negative exponent, so a caller that forgot a bound would compute with a plausible wrong power. A caller that can
 /// legitimately reach an out-of-table exponent handles that case itself, where the scale is known.
 /// </summary>
 internal static class Pow10
@@ -71,17 +67,17 @@ internal static class Pow10
     }
 
     /// <summary>5^<paramref name="n"/> as an <see cref="Int128"/> (n in 0..54, 5^54 &lt; 2^126, the widest power
-    /// of five the carrier holds; an out-of-table n throws, as <see cref="AsWide"/> does). This is 10^n's odd COFACTOR
+    /// of five the carrier holds; an out-of-table n throws, as <see cref="AsWide"/> does). This is 10^n's odd cofactor
     /// (10^n = 5^n·2^n), which is what an exact binary64 expansion needs: a double is ±m·2^e, so
     /// m·10^n = m·5^n·2^(e+n) turns a decimal rescaling into one integer multiply and one shift with no rounding
     /// anywhere (<c>CobolFloat.TryExactScaled</c>).
     /// <para>There is deliberately no <c>double</c> view here. A 10^n-as-double table
     /// would exist only to scale a binary64 before landing it in a fixed-point receiver, and that multiply is exactly
     /// the defect to avoid: past 2^53 the product is rounded, so the landing would answer with a value the sender
-    /// never held. (Such a table is doubly unfit, built by a cumulative ×10 recurrence, its entries past
+    /// never held. (Built by a cumulative ×10 recurrence, such a table would be unfit twice over: its entries past
     /// 10^22 are not even the correctly-rounded powers of ten.) A caller that wants 10^n as a double is either
     /// converting a scaled value (<c>CobolFloat.ScaledToDouble</c>, whose own exact-power table is bounded at
-    /// 10^22 for that reason) or reintroducing.</para></summary>
+    /// 10^22 for that reason) or reintroducing that defect.</para></summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="n"/> is outside 0..54.</exception>
     public static Int128 FiveAsWide(int n)
     {

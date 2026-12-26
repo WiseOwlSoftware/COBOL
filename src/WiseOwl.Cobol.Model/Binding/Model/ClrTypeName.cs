@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The NAME OF A CLASS'S OR AN INTERFACE'S TYPE, as metadata names it: its simple name and the module that declares it, two facts and never one text. How a
+/// <summary>The name of a class's or an interface's type, as metadata names it: its simple name and the module that declares it, two facts and never one text. How a
 /// back end refers to it (C#: <c>global::Cobol.@class.LEDGER</c>; IL: a TypeRef) is that back end's. A CLR name is no COBOL word, so it is compared ordinally and has a type of its own, never a
 /// string.</summary>
 public readonly record struct ClrTypeName

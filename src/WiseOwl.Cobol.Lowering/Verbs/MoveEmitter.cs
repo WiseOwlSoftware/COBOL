@@ -9,22 +9,22 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
-/// <summary>The MOVE-family emitter (a real collaborator over the per-unit
-/// <see cref="EmitContext"/>, extracted from the orchestrator partial): the pure per-kind MOVE renderer
-/// (the dispatch travels on <c>BoundMove.Kinds</c>). Its elementary stores take their conversion from
+/// <summary>The MOVE-family emitter (a collaborator over the per-unit
+/// <see cref="EmitContext"/>): the pure per-kind MOVE renderer
+/// (the dispatch travels on <c>BoundMove.Stores</c>). Its elementary stores take their conversion from
 /// <paramref name="converter"/>, the one MOVE conversion law Report Writer's synthetic print items, INITIALIZE's implicit stores and the
 /// activation boundary share.</summary>
 internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places,
     ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, ElementaryMoveConverter converter)
 {
-    /// <summary>Render one MOVE, a pure per-store renderer since P7 Step 7: the dispatch travels on the node
+    /// <summary>Render one MOVE, store by store: the dispatch travels on the node
     /// (<see cref="BoundMove.Stores"/>, classified once by <see cref="MoveClassifier"/> at construction, ISO
     /// §2023:14.9.25.4 GR4's elementary-vs-group decision incl. the sender side, NC105A MOVE-TEST-F1-16/-17/-20/-36/-38);
     /// the emitter re-derives nothing.
     /// <para>The sender is read per target off the store, never off <c>m.Source</c>: §2023:14.9.25.4 GR2/GR3
     /// substitute the figurative constant SPACE / ZERO for a zero-length literal-1 per receiving operand
     /// (excluding a dynamic-length one), so one statement can legitimately store two different senders.
-    /// Rendering <c>m.Source</c> here is the defect that shape prevents.</para>
+    /// Rendering <c>m.Source</c> for every receiver would be wrong.</para>
     /// <para>It returns the statements of every receiver's store, in order.</para></summary>
     public ImmutableArray<Tree.EmitStmt> Emit(BoundMove m)
     {
@@ -47,7 +47,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         var target = m.Targets[i];
         var (source, kind, origin) = m.Stores[i];
         var overlap = m.Stores[i].Overlap;
-        // The sending operand is evaluated BEFORE this receiver is identified (ISO §2023:14.9.25.4 GR1,
+        // The sending operand is evaluated before this receiver is identified (ISO §2023:14.9.25.4 GR1,
         // identifier-1's reference modifier, subscript or function-identifier is evaluated "immediately before data is
         // moved to the first of the receiving operands", and "Item identification for identifier-2 is performed
         // immediately before the data is moved to the respective data item"), so every store below is ordered
@@ -58,12 +58,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // evaluation or subscripting associated with identifier-2 is evaluated immediately before the data is moved to the respective data item").
         // The classification asks the receiver as bound.
         var identified = debug.IdentifiedAtStore(target);
-        // ISO §2023:14.9.25.4 GR1's ZERO-LENGTH-ITEM clause ("If identifier-1 is a zero-length item, it is as
+        // ISO §2023:14.9.25.4 GR1's zero-length-item clause ("If identifier-1 is a zero-length item, it is as
         // if literal-1 were specified as a zero-length literal") which lands in the GR2/GR3 substitution the
         // store above already carries for a written literal. Whether the sending item is zero-length is a
         // runtime state (§2023:8.5.1.10), so this is the one arm of the rule that must be a runtime test; the
-        // classifier decides WHEN one is needed and over which sending place (ZeroLengthItemMove reads the length once).
-        // Both arms are the statement's own dispatch. GR1's substitution changes the move's KIND (a
+        // classifier decides when one is needed and over which sending place (ZeroLengthItemMove reads the length once).
+        // Both arms are the statement's own dispatch. GR1's substitution changes the move's kind (a
         // group sender becomes a literal one, so GR4's first sentence makes the zero-length arm an
         // elementary move while the non-zero arm stays the group move) and the zero arm's
         // kind is whatever the substituted figurative dispatches to against this receiver: the image fill
@@ -100,7 +100,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
 
     private TreeEmission RequiredTree() => ctx.RequiredTree("MoveEmitter");
 
-    /// <summary>The store of one receiving operand by its bound KIND, as nodes of family Move (the dispatch travels on the node, <see cref="BoundMove.Stores"/>, classified
+    /// <summary>The store of one receiving operand by its bound kind, as nodes of family Move (the dispatch travels on the node, <see cref="BoundMove.Stores"/>, classified
     /// once by <see cref="MoveClassifier"/>): a group receiver is <see cref="GroupMove.BuildGroup"/>'s by the arm <see cref="GroupRoute"/> decides, a group sender into an
     /// elementary receiver <see cref="GroupMove.BuildToElementary"/>'s, an alphanumeric fill into a numeric receiver <see cref="NumericMove.BuildFillImage"/>'s, and every
     /// elementary conversion <see cref="ElementaryStore"/>'s. A place with no tree is the <see cref="PlaceTree.UnbuiltPlaceException"/> its builder throws.</summary>
@@ -137,7 +137,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// (<see cref="PlaceTree.Write"/>) is §2023:14.6.8's alignment, left-justified, space filled (boolean-zero filled, §2023:14.6.8.6), truncated on the right, and a
     /// figurative constant or <c>ALL literal-1</c> fills every position of the slice (§2023:8.3.3.6.4 GR2: "the string of characters is repeated character by character until
     /// the size of the resultant string is greater than or equal to the number of character positions in the associated data item"), its fill character read from the
-    /// slice's CLASS. Every other sender is <see cref="ElementaryMoveConverter.SendingCharacters(BoundOperand, Place)"/>: the characters every elementary character
+    /// slice's class. Every other sender is <see cref="ElementaryMoveConverter.SendingCharacters(BoundOperand, Place)"/>: the characters every elementary character
     /// receiver takes, so §2023:14.9.25.4 GR6 a)'s sign rule is written once for the whole item and the slice alike.</summary>
     private Tree.EmitStmt SliceStore(TreeEmission tree, RefModPlace slice, BoundOperand source, bool senderFirst)
     {
@@ -199,7 +199,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     }
 
     /// <summary>The loop of <paramref name="head"/> as one <see cref="Tree.For"/> of family Move: <c>for (long v = 1, vn = bound; v &lt;= vn; v = v + 1)</c>, each pass
-    /// <paramref name="body"/>, the element MOVE's nodes when every store of it is one, else the one hatch of its text.</summary>
+    /// <paramref name="body"/>, the element MOVE's nodes.</summary>
     private static Tree.For ElementLoop(ElementLoopHead head, System.Collections.Immutable.ImmutableArray<Tree.EmitStmt> body)
     {
         var b = head.Builder;
@@ -299,7 +299,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // correspond one to one and the move is the leaf vector (every reference SET, every other item its content)
         // through the one composer, which reads and writes a record struct and a group in a storage cell alike (a
         // cell-backed operand: an area formal, a group passed BY REFERENCE, a function's result temporary).
-        // It precedes GR9's composer: a VARIABLE-LENGTH strong group with a reference leaf has no
+        // It precedes GR9's composer: a variable-length strong group with a reference leaf has no
         // current-extent carrier, and two groups of one type are GR9 a)'s "groups of equal length" whose every position,
         // dynamic-length item and table corresponds, the vector moves each one (a dynamic-capacity table as its
         // occurrences, §2023:14.6.9.2), so the binder's element moves, which skip a pair of identical descriptions, add none.
@@ -311,8 +311,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // GR4's plain group move is explicitly the OTHER case ("Any move that is not an elementary move, AND
         // DOES NOT REFERENCE A VARIABLE-LENGTH GROUP, is treated exactly as if it were an alphanumeric to
         // alphanumeric elementary move"), so this test precedes every GR4 path below, including
-        // AlignedLeafPairs, which for two identically-laid-out variable-length groups produced the RIGHT answer
-        // by accident and thereby hid the hole (the shape a first test covers).
+        // AlignedLeafPairs, which for two identically laid out variable-length groups would give the right answer
+        // only by accident.
         if (MoveClassifier.VariableLengthGroupSender(source, target) is not null) return new(GroupMoveArm.VariableLength);
         if (!target.Item.IsCharacterImage)
         {
@@ -320,9 +320,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // §2023:14.9.25.4 GR4, both operands treated as elementary alphanumeric). When the source is a group
             // whose flattened leaf layout is positionally identical to the receiver's (same usage / digits /
             // scale / sign / width leaf-by-leaf, NC107A's all-COMP U5 → U9), that representation copy is
-            // exactly a memberwise leaf copy, kept FIRST: under the digit-image representation both paths are
+            // exactly a memberwise leaf copy, tried first: under the digit-image representation both paths are
             // correct (GR4's representation copy ≡ memberwise copy for identical layouts), but the memberwise
-            // path skips the encode/decode round trip and is the locked NC107A shape.
+            // path skips the encode/decode round trip and is the shape NIST NC107A exercises.
             // C#'s receiver-first order is unobservable there: AlignedLeafPairs admits no OCCURS on
             // either ancestor chain, so no leaf carries a subscript or an occurs-depending length, and the one run-time
             // step left to either side, an omitted formal's guard, raises the same condition on both.
@@ -338,8 +338,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // consideration for the individual items, over the implementor digit-image representation). A pointer
             // or message-tag leaf decodes its positions as the token a file carried: a group with one is strongly typed
             // (§2023:13.18.60.3 SR14), so its only sender of another description is the record a READ INTO implies
-            // (§2023:14.9.30.3 SR2, DataItem.IsImpliedRecord). Only the genuinely incapable receiver (a VARIABLE-LENGTH
-            // group or a group with an object-reference leaf) stays loud (§1.4).
+            // (§2023:14.9.30.3 SR2, DataItem.IsImpliedRecord). Only a receiver that has no record image (a variable-length
+            // group or a group with an object-reference leaf) stays loud.
             if (!target.RecordImageCapable)   // the operand's capability: a dynamic-table element has an image
                 return new(GroupMoveArm.Island);
         }
@@ -348,8 +348,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
 
     /// <summary>Why a GR9 operand's §2023:8.5.1.12 components cannot be composed by this implementation: a named
     /// shape, never the generic Tier-C string, because the generic one blames "a dynamic-length /
-    /// dynamic-capacity member" and a FIXED group operand has none (that would be a misattribution).
-    /// Both residues are the pre-existing current-extent boundary published as docs/conformance DOC-A.1-57, not
+    /// dynamic-capacity member" and a fixed group operand has none (that would be a misattribution).
+    /// Both residues are the current-extent boundary published as docs/conformance DOC-A.1-57, not
     /// something GR9 introduces.</summary>
     internal static string VarShapeReason(DataItem g, string role) =>
         VariableLengthCompatibility.IsVariableLength(g)

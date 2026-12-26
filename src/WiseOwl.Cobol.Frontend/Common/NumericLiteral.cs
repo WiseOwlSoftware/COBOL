@@ -63,7 +63,7 @@ public readonly record struct NumericLiteralParts(char? Sign, string Digits, int
 ///
 /// This algorithm lives in the Frontend, not inline in <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, so both the compiler binder (which keeps emitting COBOL0895 with its own descriptor) AND the
 /// compile-time expression evaluator (which routes the issue to a frontend code) share one normalization rule,
-/// no second, drifting normalizer (singular-pattern).
+/// with no second normalizer to drift from it.
 /// </summary>
 public static class NumericLiteral
 {
@@ -197,7 +197,7 @@ public static class NumericLiteral
     /// <summary>The ISO §2023:8.3.3.3.3 SR2/SR3/SR4 form check of a canonical floating-point literal text (which shall
     /// satisfy <see cref="IsFloatingPointForm"/>). SR2's "shall include a decimal point" is the lexer's shape
     /// (a point-less <c>1E10</c> is a user-defined word, §2023:8.3.2.1), and so is the point's position: the significand
-    /// is the fixed-point DEC_BODY, whose point is never the rightmost character (§2023:8.3.3.3.2 SR3),
+    /// is the fixed-point DEC_BODY, whose point is never the rightmost character (§2023:8.3.3.3.2 SR3, so
     /// <c>3.E2</c> is no token of this shape); the digit counts and the zero form are checked
     /// here, the one place, since both the expression funnel and the VALUE funnel normalize through it.
     /// <paramref name="wideLimits"/> is the edition's: the 36-digit significand and four-digit exponent from COBOL-2014
@@ -218,7 +218,7 @@ public static class NumericLiteral
     /// <summary>True when the numeric literal's value (fixed-point or floating-point form) is representable in the
     /// IEEE binary64 (<paramref name="single"/>: binary32) range, finite, and not a nonzero value that rounds to
     /// zero (below the smallest subnormal). The implementor-defined exponent range of ISO §2023:8.3.3.3.3 SR3 for a
-    /// literal that evaluates in a binary floating-point form: a procedure-division floating-point literal (D16,
+    /// literal that evaluates in a binary floating-point form: a procedure-division floating-point literal (which is
     /// binary64) and a VALUE on a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 item.</summary>
     public static bool FitsBinaryFloat(string text, bool single = false)
     {
@@ -270,16 +270,15 @@ public static class NumericLiteral
     /// kind of pair, because ISO §2023:8.3.3.3.3 GR5 makes its value "the algebraic product of the value of its
     /// significand and the quantity derived by raising ten to the power of the exponent", an exact scaled
     /// integer, never an approximation.
-    /// <para>Never a TEXT expansion. The pair comes from <see cref="TryParseExact"/>'s (significand,
+    /// <para>Never a text expansion. The pair comes from <see cref="TryParseExact"/>'s (significand,
     /// power of ten). Expanding the value to digit text would build a string as long as the literal's decade
     /// bound allows, and that bound is decimal128's (COBOL1661, enforced on the literal at bind):
-    /// thousands of characters for one argument. The scale simply goes NEGATIVE instead (<c>1.0E+300</c> is 1
+    /// thousands of characters for one argument. The scale simply goes negative instead (<c>1.0E+300</c> is 1
     /// at scale −300) which <c>CobolNum.Rescale</c> already carries (it is the same negative scale a PICTURE-P
     /// trailing-scaled item uses).</para>
     /// <para>The pair is normalized toward a non-negative scale while the unscaled magnitude still fits
-    /// <see cref="Int128"/>, so <c>1.5E+3</c> decomposes exactly as <c>1500</c> does. That is the visible form of
-    /// owner decision D-B's invariant (a literal's notation never changes the VALUE it contributes) now true
-    /// on the argument lane as well.</para>
+    /// <see cref="Int128"/>, so <c>1.5E+3</c> decomposes exactly as <c>1500</c> does: a literal's notation never
+    /// changes the value it contributes, on the argument lane as elsewhere.</para>
     /// <para>It lives here, in the layer every compiler layer reaches, because the code generator's operand rendering
     /// (<c>EmitText.UnscaledLit</c>, the CALL argument lane) and the bind-time lane prediction (<c>FunctionValueLane</c>)
     /// read the same pair: a literal's digit bound is asked of one decomposition.</para>
@@ -354,8 +353,8 @@ public static class NumericLiteral
             return false;
         // The significand's written sign survives the expansion: "If the significand is signed, the floating-point
         // numeric literal is considered to be signed" (§2023:8.3.3.3.3 SR2), and the SR3 test downstream
-        // (ValueLiteralScreen.ValidateNumericValue) reads the sign off the text, so dropping a '+' made +1.5E+0 an unsigned
-        // literal (sibling arm).
+        // (ValueLiteralScreen.ValidateNumericValue) reads the sign off the text, so dropping a '+' would make +1.5E+0 an
+        // unsigned literal.
         string digits = p.Digits;
         int newScale = p.Scale - exp;                     // digits × 10^-scale × 10^exp = digits × 10^-(scale - exp)
         string body;

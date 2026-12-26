@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// argument-1"), not equivalent arithmetic expressions, so the value is the implementor's (§2023:15.4.1, last paragraph). An exact argument is not
 /// narrowed first: <see cref="QuarterTurnReduction"/> reduces the decimal itself, and an arc function near ±1 takes its argument's exact gap from 1. A
 /// wide value whose content is a binary64 (a float item's) takes the binary64 body.</para>
-/// <para>no body tests a domain. ACOS's and ASIN's (§2023:15.8.3 AR2, §2023:15.10.3 AR2) is decided by the screens of
+/// <para>No body tests a domain. ACOS's and ASIN's (§2023:15.8.3 AR2, §2023:15.10.3 AR2) is decided by the screens of
 /// <see cref="NumericArguments"/>, on the exact operand, before the value reaches the body; a test here, on the double, would raise for a legal argument
 /// rounded onto a bound.</para>
 /// </remarks>
@@ -168,7 +168,7 @@ public static class TrigonometricFunctions
     public static double Acos(double x) => Math.Acos(x);     // §2023:15.8.4 RV1: arccos in [0, π]
 
     /// <summary>§2023:15.8 ACOS of an exact argument: past |x| = ½ it is 2·asin(√((1 − |x|)/2)) (π minus that for a
-    /// negative x) over the exact 1 − |x| — at ±1 the arccosine is ill-conditioned, and ACOS(1 − 10^−26) is
+    /// negative x) over the exact 1 − |x|: at ±1 the arccosine is ill-conditioned, and ACOS(1 − 10^−26) is
     /// 1.414·10^−13, where the arccosine of its binary64, 1.0, is 0. <c>null</c> = rejected by §2023:15.8.3 r2.</summary>
     [GeneratedCodeCallable]
     public static double Acos(CobolDec? x)
@@ -194,7 +194,7 @@ public static class TrigonometricFunctions
         return v.Sign > 0 ? fromOne : (PiHi - fromOne) + PiLo;
     }
 
-    /// <summary>arccos |x| for ½ &lt; |x| ≤ 1 as 2·asin(√((1 − |x|)/2)), with 1 − |x| formed on the exact carrier —
+    /// <summary>arccos |x| for ½ &lt; |x| ≤ 1 as 2·asin(√((1 − |x|)/2)), with 1 − |x| formed on the exact carrier:
     /// the half-angle identity, well conditioned in 1 − |x| where arccos is not in x.</summary>
     private static double AcosOfMagnitude(CobolDec v) =>
         AcosOfGap(CobolDec.Sub(NumericArguments.OneDec, v with { Sig = Int128.Abs(v.Sig) }, CobolRounding.NearestEven).ToDouble());
@@ -203,7 +203,7 @@ public static class TrigonometricFunctions
         AcosOfGap(CobolWide.Sub(CobolWide.Up(NumericArguments.OneWide, scale), CobolWide.Abs(v)).ToDouble(scale));
 
     /// <summary>arccos of the magnitude 1 − <paramref name="fromOne"/> as 2·asin(√(fromOne/2)): the half-angle identity over the
-    /// gap to 1, which <paramref name="fromOne"/> carries at binary64's RELATIVE precision (formed on the exact carrier).</summary>
+    /// gap to 1, which <paramref name="fromOne"/> carries at binary64's relative precision (formed on the exact carrier).</summary>
     private static double AcosOfGap(double fromOne) => 2 * Math.Asin(Math.Sqrt(fromOne / 2));
 
     /// <summary>π as a double-double.</summary>

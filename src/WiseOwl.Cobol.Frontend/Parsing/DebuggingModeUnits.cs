@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>The one answer to "IS THIS SOURCE UNIT IN WITH DEBUGGING MODE?": the units whose mode is on, as
+/// <summary>The one answer to "is this source unit in WITH DEBUGGING MODE?": the units whose mode is on, as
 /// <see cref="DebuggingLineRewriter"/> decided it (the only decider). The rewriter must decide before the parse
 /// (which debugging lines and USE FOR DEBUGGING sections reach the parser depends on it), reads the SOURCE-COMPUTER paragraph
 /// of each unit from the tokens and applies §2023:12.3.5.4 GR1 ("All clauses of the SOURCE-COMPUTER paragraph apply to the source unit in
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// again; §1985:XV.2.1.3 GR2 (without the mode a USE FOR DEBUGGING section is compiled as comment lines) is then
 /// the same decision in the lines, the sections and the declarative binder.
 /// <para>A unit is named by the character offset of its header token (<c>PROGRAM-ID</c>, <c>FUNCTION-ID</c>, <c>CLASS-ID</c>,
-/// <c>INTERFACE-ID</c>, <c>METHOD-ID</c>) in the text the parse read; carrying a debugging line's carrier blanked keeps every offset.
+/// <c>INTERFACE-ID</c>, <c>METHOD-ID</c>) in the text the parse read; blanking a debugging line's carrier keeps every offset.
 /// Carried on the tree beside <see cref="TokenRetypes"/> (<c>CompilationUnitContext.DebuggingModeUnits</c>).</para></summary>
 public sealed record DebuggingModeUnits(IReadOnlySet<int> HeaderOffsets)
 {

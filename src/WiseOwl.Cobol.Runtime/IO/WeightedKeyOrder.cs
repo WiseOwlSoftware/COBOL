@@ -4,10 +4,10 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>The WEIGHTED key order: the channel bytes decoded to the native character set, the medium's one byte per
+/// <summary>The weighted key order: the channel bytes decoded to the native character set, the medium's one byte per
 /// character position, then the CODE-SET conversion's input rule (§2023:13.18.13.4 GR6a), then the storage-byte law
-/// (<see cref="FileCharacterSet.FromChannel"/>), and compared under the key's collating sequence (§2023:12.4.5.7.4) exactly as
-/// <c>IndexedConnector.KeyCompare</c> compares today: native ordinal with no sequence; a locale sequence through its
+/// (<see cref="FileCharacterSet.FromChannel"/>), and compared under the key's collating sequence (§2023:12.4.5.7.4):
+/// native ordinal with no sequence; a locale sequence through its
 /// materialized keys, which its collator's key cache builds once per distinct value; any other declared
 /// sequence by its weights. A file with a CODE-SET clause and no COLLATING SEQUENCE takes this order with no collation,
 /// because its channel byte order is the coded set's and not the native one. <paramref name="keyLength"/> is the key's

@@ -10,18 +10,18 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// §2023:6.5: "Source text and library text in fixed-form reference format are logically converted to free-form
 /// reference format before the application of replacing and conditional compilation actions" (cite-checked). The
 /// conversion decides whether a line opens a COBOL-85 comment-entry paragraph from the division the text stands in, and
-/// where that division depends on a stage that runs AFTER it (a <c>&gt;&gt;IF</c> group whose branches disagree on the
+/// where that division depends on a stage that runs after it (a <c>&gt;&gt;IF</c> group whose branches disagree on the
 /// division, a <c>&gt;&gt;COBOL-WORDS</c> directive that respells <c>DIVISION</c>) it does not guess: it carries the
 /// candidate (<see cref="CommentEntryCarrier"/>), an inert slot of the logical text, and this stage decides it.
-/// <para><b>It runs where the answer is exact: on the text every stage has finished with, after conditional compilation
+/// <para><b>It runs where the answer is exact: on the text the other stages have finished with, after conditional compilation
 /// (the omitted branches are gone and the selected one is all that is left), COPY and REPLACE (library text is in place,
 /// replacing has been applied) and the <c>&gt;&gt;COBOL-WORDS</c> stage, whose word map it reads the words through
-/// (<see cref="DivisionCursor"/>).</b> That is the order GnuCOBOL, the implementation CLAUDE.md rule 1 names where the
-/// standard is silent, works in: it preprocesses (COPY, REPLACE, <c>&gt;&gt;IF</c>) and only then scans the identification
-/// division's paragraphs, and 2023 has no comment-entry at all. TextStages.Preprocess places it.</para>
-/// <para>A candidate that proves to be PROGRAM TEXT was hidden from exactly the stages that should have read it (its COPY and
+/// (<see cref="DivisionCursor"/>).</b> GnuCOBOL works in the same order: it preprocesses (COPY, REPLACE,
+/// <c>&gt;&gt;IF</c>) and only then scans the identification division's paragraphs; the standard does not settle it,
+/// since 2023 has no comment-entry at all. <c>TextStages.Preprocess</c> places this stage.</para>
+/// <para>A candidate that proves to be program text was hidden from exactly the stages that should have read it (its COPY and
 /// REPLACE statements, the replacing over its words, its directives), so the resolver does not leave it converted late: it
-/// names the earliest such candidate of the text (<see cref="Resolution.ProgramText"/>) and <c>Frontend</c> runs the text
+/// names the earliest such candidate of the text (<see cref="Resolution.ProgramText"/>) and <c>TextStages.Run</c> runs the text
 /// stages again with that candidate read as the program text it is (<see cref="CommentEntryPins"/>), to a fixed point. Only
 /// the earliest is named because only it was decided on a text no pin still to come can change: the candidates after it
 /// were decided with it hidden, and a COPY statement in its paragraph may bring in the IDENTIFICATION DIVISION a later one
@@ -43,7 +43,7 @@ internal static class CommentEntryResolver
     /// <param name="Text">The text with every carried candidate written as the conversion would have written it, had it known
     /// the division.</param>
     /// <param name="ProgramText">The line, in its inclusion, that opens the earliest candidate of the text that is program text;
-    /// null when none is, the fixed point <c>Frontend</c> iterates to.</param>
+    /// null when none is, the fixed point <c>TextStages.Run</c> iterates to.</param>
     public readonly record struct Resolution(MappedText Text, CommentEntryPin? ProgramText);
 
     /// <summary>Decide every carried candidate of <paramref name="text"/> and write it as the conversion would have, had it

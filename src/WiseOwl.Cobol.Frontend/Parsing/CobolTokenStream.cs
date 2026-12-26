@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ The one PREPARATION of a token stream and its parser. Every reading of COBOL source text, the
+/// The one preparation of a token stream and its parser. Every reading of COBOL source text, the
 /// whole group's parse (<c>GroupParse.LexAndParseOnce</c>), its reading of the debugging lines as source
 /// (<c>DebuggingLineSyntax.ReportBreakingTheProgramAsSource</c>), the fragment re-parse
 /// (<see cref="FragmentParse.Parse"/>), a recorded skeleton's re-parse (<see cref="FragmentParse.ParseUnit"/>) and the
@@ -17,16 +17,16 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <list type="number">
 /// <item><b>Lex</b> (<see cref="Lexer"/>): the lexer is primed with the compile's word decisions at the edition
 /// (<see cref="TokenRetypes.PrimeLexer"/>: the <c>&gt;&gt;COBOL-WORDS</c> plan, the reserved words that are no subscript
-/// trigger, the Annex C spelling) BEFORE any tokenization, then the reading's own lexer setup (a fragment's region prime),
+/// trigger, the Annex C spelling) before any tokenization, then the reading's own lexer setup (a fragment's region prime),
 /// and it reports only to the reading's error listener, never to ANTLR's console listener.</item>
-/// <item><b>The debugging lines</b>, FIRST of the rewriters (<see cref="DebuggingLineRewriter"/>: every later reader must
+/// <item><b>The debugging lines</b>, first of the rewriters (<see cref="DebuggingLineRewriter"/>: every later reader must
 /// see only the lines that are source); the step may ask for the text to be lexed again.</item>
 /// <item><b>ZERO beside an arithmetic operator</b> (<see cref="ZeroTokenRewriter"/>), when the reading asks.</item>
 /// <item><b>The §2023:8.9 reservation gate's retype</b> (<see cref="TokenRetypes.Rewrite"/> for a stream of the whole source
 /// text, <see cref="TokenRetypes.RewriteSlice"/> for a fragment of it).</item>
 /// </list>
 /// A reading chooses which debugging-line step, whether ZERO is rewritten and which retype applies, each an explicit
-/// argument, never a default, because the fragment copies that once inherited an answer by omission were both defects
+/// argument, never a default, so that a fragment copy cannot inherit an answer by omission
 /// (<see cref="FragmentParse"/>), but it never chooses the order.
 /// <para>Because every reading passes here, the token-stream and parse-tree differential observes them here
 /// (<see cref="IReadingObserver"/>): each lexer's errors, each prepared stream and each parser's trees.</para>
@@ -79,7 +79,7 @@ public static class CobolTokenStream
     /// <summary>The filled, normalized token stream of <paramref name="text"/> (the class summary's steps, in their order),
     /// and the text it was lexed from, <paramref name="text"/> itself, or the text the debugging-line step blanked.</summary>
     /// <param name="errors">The lexer error listener of each lex: called once per lex, so a reading that lexes again keeps
-    /// the LAST lexer's errors, which alone describe the text the parse reads.</param>
+    /// the last lexer's errors, which alone describe the text the parse reads.</param>
     public static (CommonTokenStream Tokens, string Text) Prepare(string text, EditionInfo edition, TokenRetypes retypes,
         Func<IAntlrErrorListener<int>> errors, DebuggingLineStep debuggingLines, bool rewriteZero, Retype retype,
         Action<CobolLexer>? setup = null)
@@ -114,14 +114,14 @@ public static class CobolTokenStream
         return parser;
     }
 
-    /// <summary>⭐ The one whole-group PARSE pass: one parse of the whole stream from token 0, the pass every
+    /// <summary>The one whole-group parse pass: one parse of the whole stream from token 0, the pass every
     /// round of the §2023:8.9 gate loop runs (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, its only caller), so the
     /// group's own parse, its copies (an EXEC's classification, a debugging-line direction) and a recorded skeleton's re-parse
-    /// (<see cref="FragmentParse.ParseUnit"/>) recover from an error the same way and feed the gate the same offenders. When the
-    /// pass was written per caller, the skeleton's copy recovered under ANTLR's default strategy and so could free a different
-    /// word than the defining group's parse did. Fast SLL prediction first, with a <see cref="BailErrorStrategy"/> so an
+    /// (<see cref="FragmentParse.ParseUnit"/>) recover from an error the same way and feed the gate the same offenders: a
+    /// copy of the pass with a different error strategy could free a different word than the defining group's parse.
+    /// Fast SLL prediction first, with a <see cref="BailErrorStrategy"/> so an
     /// ambiguity throws rather than hangs; on failure full LL prediction under <see cref="CobolErrorStrategy"/>, the
-    /// AUTHORITATIVE pass, which alone reports to <paramref name="listener"/> and <paramref name="witness"/>.</summary>
+    /// authoritative pass, which alone reports to <paramref name="listener"/> and <paramref name="witness"/>.</summary>
     /// <param name="listener">The reading's diagnosing listener, or null for a reading that only asks whether the text parses.</param>
     /// <param name="witness">The gate's offender witness for this pass.</param>
     private static CobolParserCore.CompilationUnitContext ParsePass(CobolParserCore parser, ITokenStream tokens,
@@ -132,11 +132,10 @@ public static class CobolTokenStream
         parser.RemoveErrorListeners();
         // The SLL pass is speculative and must not diagnose. SLL is an approximation of LL:
         // it can fail on input full LL prediction accepts, and when it fails the LL pass below re-derives every
-        // diagnostic from token 0, so a listener attached across both passes reported each real syntax error
+        // diagnostic from token 0, so a listener attached across both passes would report each real syntax error
         // twice (once with ANTLR's own wording from BailErrorStrategy's inherited ReportError, once with
-        // CobolErrorStrategy's), and reported a FALSE error whenever SLL was merely the weaker predictor. The
-        // listeners are therefore attached to the AUTHORITATIVE pass only. Measured on `IF X = 1 END-IF`: two
-        // errors at the same (8,12) before, one after.
+        // CobolErrorStrategy's), and would report a false error whenever SLL is merely the weaker predictor. The
+        // listeners are therefore attached to the authoritative pass only.
         try
         {
             parser.Interpreter.PredictionMode = PredictionMode.SLL;
@@ -148,7 +147,7 @@ public static class CobolTokenStream
             // SLL bailed on a genuine parse ambiguity/mismatch (BailErrorStrategy throws ParseCanceledException,
             // wrapping a RecognitionException): retry with full LL prediction and the diagnostic-collecting error
             // strategy. A NON-parse exception (a predicate/lexer-action bug) propagates instead of being silently
-            // retried under LL, where it would surface as a misleading generic syntax error. (Rearch P1.)
+            // retried under LL, where it would surface as a misleading generic syntax error.
             tokens.Seek(0);
             parser.Reset();
             parser.Interpreter.PredictionMode = PredictionMode.LL;

@@ -41,7 +41,7 @@ internal static class KeySearch
             : prefix ? order.ComparePrefix(stored, _key) : order.Compare(stored, _key);
     }
 
-    /// <summary>A partial key's PRIMARY-LEVEL bound (<see cref="IKeyOrder.BoundOf"/>).</summary>
+    /// <summary>A partial key's primary-level bound (<see cref="IKeyOrder.BoundOf"/>).</summary>
     public readonly struct BoundProbe(IKeyOrder order, int[] bound) : IProbe
     {
         public int Against(byte[] stored) => order.CompareBound(stored, bound);

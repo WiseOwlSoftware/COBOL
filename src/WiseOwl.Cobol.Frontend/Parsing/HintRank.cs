@@ -14,8 +14,8 @@ internal enum HintRank
     /// <summary>A structural diagnosis: the cause named from the parser state or the ATN.</summary>
     Structural = 0,
 
-    /// <summary>A guess that adds to a structural diagnosis rather than restating it (8's KEY phrase after INDEXED BY, 13's
-    /// misplaced scope terminator).</summary>
+    /// <summary>A guess that adds to a structural diagnosis rather than restating it (13's misplaced scope
+    /// terminator).</summary>
     Adjunct = 5,
 
     /// <summary>A guess from the token's kind or its neighbours.</summary>

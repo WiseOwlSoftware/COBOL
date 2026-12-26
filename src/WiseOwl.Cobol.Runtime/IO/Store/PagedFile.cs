@@ -5,9 +5,13 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <summary>The page layer of the keyed store engine:
 /// pages over an <see cref="IPageMedium"/>, the three meta slots, stamped pointers, the generation
 /// ledger, the reservation, the claim, promotion into the alternate committed slot with its retirement, the restart of a
-/// promotion from its PROMOTING flag, and the OPEN's adoption rule with its fence. Every rule of 2.2.1.6 (R1-R6) is
+/// promotion from its PROMOTING flag, and the OPEN's adoption rule with its fence. The store's crash-consistency rules are
 /// enforced in this type and its owned engines and nowhere else; the trees and the connectors
-/// are its callers.
+/// are its callers. The rules: a page that either committed slot's tree or page 2's tree references is never written over;
+/// every page allocated since the committed generation is listed in the ledger with its state; every pointer is stamped with
+/// the generation of the write it names and a read through it verifies the page; a freed committed page is not reused before
+/// the promotion that makes its freeing durable; a promotion copies page 2 into the alternate committed slot between two
+/// syncs and can be restarted; and an OPEN adopts page 2's state only when every page it changed verifies.
 /// <para>One facade, four engines: the store keeps its state (the meta,
 /// the ledger, the active statement) and the changing statement, its reservation (<see cref="Reserve"/>), its claim
 /// (<see cref="Begin"/>) and its completion with the bookkeeping pages (<see cref="Complete"/>), and owns
@@ -16,24 +20,25 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// the UNACKNOWLEDGED rollback) and <see cref="StoreOpening"/> (creation and the OPEN's adoption rule). The store's callers
 /// reach every operation through this type.</para>
 /// <para>A store is one run unit's view of one physical file. Two run units are two stores over one medium; the caller
-/// serializes them with the store mutex (2.2.1.7), a coherent store (every sharing mode but NO OTHER) runs every
+/// serializes them with the store mutex, a coherent store (every sharing mode but NO OTHER) runs every
 /// statement and its OPEN inside it, and reads page 2 at each statement's entry.</para>
-/// <para>every generation is claimed before anything carries it (2.2.1.6 R3's corollary): the store keeps the highest
-/// generation it has claimed or seen (<see cref="StoreMints.Stamp"/>, with the two other mints), the next claim is one above
-/// it and above page 2's generation, and a coherent store writes the claim to page 2 before its first page write. A
-/// promotion promotes the work meta at a fresh claim P (the fence at P = G + 4 097) so every claim of the history a base P
-/// begins lies in (P, P + <see cref="GenerationCeiling"/>], whatever was refused or died before it.</para></summary>
+/// <para>Every generation is claimed before anything carries it, so no page is ever written twice with the same
+/// generation: the store keeps the highest generation it has claimed or seen (<see cref="StoreMints.Stamp"/>, with the two
+/// other mints), the next claim is one above it and above page 2's generation, and a coherent store writes the claim to
+/// page 2 before its first page write. A promotion promotes the work meta at a fresh claim P (the OPEN's fence takes
+/// P = G + 4 097 over the committed generation G, or higher if a claim already seen requires it) so every claim of the
+/// history a base P begins lies in (P, P + <see cref="GenerationCeiling"/>], whatever was refused or died before it.</para></summary>
 internal sealed class PagedFile
 {
-    /// <summary>R2's generation ceiling, a format constant: every claim of a history whose base is B lies in
+    /// <summary>The generation ceiling, a format constant: every claim of a history whose base is B lies in
     /// (B, B + <see cref="GenerationCeiling"/>]; a statement whose claim would pass it promotes first.</summary>
     public const ulong GenerationCeiling = 4096;
 
-    /// <summary>R5's ledger checkpoint: a ledger past this many pages promotes at the next statement.</summary>
+    /// <summary>The ledger checkpoint: a ledger past this many pages promotes at the next statement.</summary>
     public const int LedgerCheckpoint = 1024;
 
-    /// <summary>The format's capacity: 32-bit page numbers address 2^32 pages of 4 096 bytes (2.2.1.3 decision 6,
-    /// 2.2.1.9). A statement whose reservation would grow the file past it answers <see cref="StoreStatus.Boundary"/>.</summary>
+    /// <summary>The format's capacity: 32-bit page numbers address 2^32 pages of 4 096 bytes.
+    /// A statement whose reservation would grow the file past it answers <see cref="StoreStatus.Boundary"/>.</summary>
     public const ulong FormatPages = 1ul << 32;
 
     private readonly bool _writable;
@@ -66,7 +71,7 @@ internal sealed class PagedFile
     /// <summary>Whether the store is coherent (every sharing mode but NO OTHER): its every statement reads page 2 at entry.</summary>
     internal bool Coherent => _coherent;
 
-    /// <summary>The ORDER OF the UNDO AND HOLDINGS trees (<see cref="HoldingsKeyOrder"/>): the file's own
+    /// <summary>The order of the UNDO and HOLDINGS trees (<see cref="HoldingsKeyOrder"/>): the file's own
     /// key orders, handed in by whoever opens it, because this layer retires a transaction (the OPEN's fence, the restart
     /// rule, a COMMIT's retirement) with no connector in reach, and a tree is read by the order it was built under.</summary>
     public IKeyOrder HoldingsOrder { get; }
@@ -78,7 +83,7 @@ internal sealed class PagedFile
     public IReadOnlyDictionary<uint, LedgerEntry> LedgerEntries => _ledger.Entries;
 
     /// <summary>Every page of the FREE tree the store's meta names, read by a walk of the tree (an audit; no statement
-    /// reads more of the FREE tree than the batch its reservation takes, R2).</summary>
+    /// reads more of the FREE tree than the batch its reservation takes).</summary>
     public IReadOnlyCollection<uint> FreePages
     {
         get
@@ -101,10 +106,10 @@ internal sealed class PagedFile
     /// <summary>The release ordinal (§2023:14.9.51.4 GR40) the next statement that mints one takes: the higher of the meta's
     /// <c>release mint</c> and what this store has claimed (<see cref="Begin"/> advances it by the statement's
     /// <c>ordinals</c>, before its first page write, and it never decreases: an ordinal a refused or dead statement drew
-    /// is never issued again, 2.2.1.3 decision 4).</summary>
+    /// is never issued again).</summary>
     public ulong ReleaseMint => Math.Max(Mints.Release, Meta.ReleaseMint);
 
-    /// <summary>The lowest transaction id a first change under commit control may draw (2.2.1.10): the
+    /// <summary>The lowest transaction id a first change under commit control may draw: the
     /// higher of the meta's <c>transaction mint</c> and what this store has claimed, never 0 (<c>committing</c> 0 means
     /// "no COMMIT"). The draw takes the id's liveness byte and skips a held one; <see cref="Begin"/> claims it.</summary>
     public ulong TransactionMint => Math.Max(1, Math.Max(Mints.Transaction, Meta.TransactionMint));
@@ -156,15 +161,15 @@ internal sealed class PagedFile
     /// and the pages those edits stopped referencing (<see cref="StatementBound.Of"/> reads both from the trees), minting
     /// <paramref name="ordinals"/> release ordinals and, when <paramref name="drawnTransaction"/> is not 0, claiming the
     /// transaction id a first change under commit control drew by taking its liveness byte (<c>transaction mint</c> :=
-    /// at least the id + 1, 2.2.1.10: an id is claimed before anything carries it). Its entry
+    /// at least the id + 1: an id is claimed before anything carries it). In order: its entry
     /// (<see cref="Enter"/>, unless the caller already ran it for this statement, <paramref name="entered"/>, to read the
-    /// trees its edits change); the ceiling and the ledger checkpoint (a promotion first, R2 and R5: it moves no data
+    /// trees its edits change); the ceiling and the ledger checkpoint (a promotion first: it moves no data
     /// tree's root); its reservation, the ledger's <c>released</c> pages, then one batch of the lowest FREE-tree pages,
     /// then growth, sized to the statement's pages plus the FREE-tree and ledger pages it rewrites (the ledger's own
     /// sized by every page the statement writes, releases or leaves over), so nothing is allocated once the ledger is
     /// being written; and its claim, in memory, and for a coherent store on page 2 with the roots, base and
-    /// generation unchanged, before its first page write (2.2.1.7). The reservation is taken BEFORE the claim: one that
-    /// would grow the file past the format's 2^32 pages is the boundary (2.2.1.9), and a torn FREE-tree page '30', both
+    /// generation unchanged, before its first page write. The reservation is taken before the claim: one that
+    /// would grow the file past the format's 2^32 pages is the boundary, and a torn FREE-tree page '30', both
     /// answered with nothing claimed or written.</summary>
     public StoreStatus Begin(StatementBound bound, out PageStatement? statement, int ordinals = 0, ulong drawnTransaction = 0, bool entered = false)
     {
@@ -188,7 +193,7 @@ internal sealed class PagedFile
     }
 
     /// <summary>Complete <paramref name="s"/>: the FREE tree and then the ledger are written from the reservation, and
-    /// page 2 LAST, with the claim as its generation (2.2.1.6 R1-R3). A refusal anywhere leaves page 2 naming the previous
+    /// page 2 last, with the claim as its generation. A refusal anywhere leaves page 2 naming the previous
     /// statement's tree, untouched, and the store's memory as it was but for the claim, which stays raised.</summary>
     internal StoreStatus Complete(PageStatement s)
     {
@@ -238,7 +243,7 @@ internal sealed class PagedFile
 
     /// <summary>Write statement <paramref name="s"/>'s FREE tree, when its reservation took FREE pages or a retirement
     /// moved pages into it (path-copied: its new pages are listed <c>fresh</c>, the pages it replaces <c>released</c> or
-    /// <c>freed</c> by the ledger's rule), and then its ledger, settled and written LAST. Nothing is allocated here:
+    /// <c>freed</c> by the ledger's rule), and then its ledger, settled and written last. Nothing is allocated here:
     /// every page is the next of the reservation.</summary>
     internal static bool WriteBookkeeping(PageStatement s, out PagePointer freeRoot, out PagePointer ledgerRoot)
     {
@@ -262,7 +267,7 @@ internal sealed class PagedFile
             ledger.Set(page.Page, page.Generation, LedgerState.Freed);
     }
 
-    /// <summary>R2's reservation for a statement of <paramref name="bound"/>: the <c>released</c> pages of
+    /// <summary>The reservation for a statement of <paramref name="bound"/>: the <c>released</c> pages of
     /// <paramref name="ledger"/> (reusable by a statement later than the one that released them), then one batch of the
     /// lowest pages of the FREE tree <paramref name="free"/> (deleted from it in memory: its pending edit is the
     /// statement's FREE-tree change), then growth from <paramref name="pageCount"/>. The size is settled with the pages
@@ -270,7 +275,7 @@ internal sealed class PagedFile
     /// it: each page reserved, each page the statement's trees and the FREE tree's edit stop referencing ('30' for a torn
     /// FREE-tree page). The reservation is the bound (an upper bound: the pages a statement really takes are fewer), and
     /// where growth would pass the format's 2^32 pages <paramref name="boundaryAt"/> says which of the two things the
-    /// boundary (2.2.1.9) is: <see cref="BoundaryAt.Reservation"/>, a changing statement's, answered here with nothing
+    /// boundary is: <see cref="BoundaryAt.Reservation"/>, a changing statement's, answered here with nothing
     /// claimed or written, or <see cref="BoundaryAt.Take"/>, a retirement's, whose reservation lists the pages past the
     /// format's last as <see cref="PageOrigin.Beyond"/> and is refused only if the retirement writes one of them.</summary>
     internal static StoreStatus Reserve(StatementBound bound, Ledger ledger, BTree free, ulong pageCount, BoundaryAt boundaryAt,

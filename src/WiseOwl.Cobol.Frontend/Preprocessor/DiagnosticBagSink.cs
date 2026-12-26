@@ -9,16 +9,16 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// The one adapter from an <see cref="EditionDiagnostic"/> (what <see cref="ConstructRegistry.Check"/> produces)
-/// to the frontend's <see cref="DiagnosticBag"/>, in one of two forms: anchored at one source location, or CURSORED.
+/// to the frontend's <see cref="DiagnosticBag"/>, in one of two forms: anchored at one source location, or cursored.
 ///
 /// <para>It is the only such adapter: the COBOL-WORDS, flag, LEAP-SECOND and REF-MOD-ZERO-LENGTH directive processors
 /// keep no private sink of their own, because none runs its own copy of the edition gate. The gate sits at the
 /// single point where a <c>&gt;&gt;</c> word is recognized,
-/// which leaves one caller and one adapter. The severity mapping is the registry's, never a local decision: an
+/// which leaves one adapter. The severity mapping is the registry's, never a local decision: an
 /// <see cref="DiagnosticSeverity.Error"/> verdict is an error and anything else a warning, with the strict/permissive
 /// choice already made by <see cref="EditionSeverityPolicy"/> upstream.</para>
 ///
-/// <para>The CURSORED form serves a stage that reports at many positions: it keeps the diagnostic
+/// <para>The cursored form serves a stage that reports at many positions: it keeps the diagnostic
 /// cursor (<see cref="IDiagnosticSink.Cursor"/>, set through <c>sink.At(line, column)</c>) and locates each report
 /// through <c>locate</c>, the resultant-text position the walker names, as the physical file, line and column the user
 /// edits (<see cref="SourceLineMap.Locate(int, int, string)"/>). Both forms share the one mapping in

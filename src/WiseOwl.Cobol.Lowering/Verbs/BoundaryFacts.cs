@@ -44,12 +44,12 @@ internal static class BoundaryFacts
             ? width
             : CobolArg.Unstated;
 
-    /// <summary>The FIXED CHARACTER LENGTH a place's text-carried storage has across the activation boundary
+    /// <summary>The fixed character length a place's text-carried storage has across the activation boundary
     /// (<see cref="CobolArg.Length"/>), <see cref="CobolArg.Unstated"/> when it has none. One
     /// answer for both ends of a RETURNING crossing, the activating element's receiver
     /// (<see cref="CallArgumentRenderer.ReturningArg"/>) and the activated unit's registration (<c>ProgramEmitter</c>), measured in
     /// the unit <see cref="BoundaryImages.BoundaryImage"/> measures the image in (<see cref="BoundaryImageWidth"/>), so the two
-    /// sides cannot disagree about what a "length" counts. Only the TEXT crossing has one: a native cell, a
+    /// sides cannot disagree about what a "length" counts. Only the text crossing has one: a native cell, a
     /// managed slot and a variable-length group carry their own description. A DYNAMIC LENGTH item's length is a
     /// run-time value and an ANY LENGTH item takes the other side's (§2023:14.8.3.3 rules 4 and 5).</summary>
     public static int BoundaryLength(Place p) =>
@@ -69,21 +69,11 @@ internal static class BoundaryFacts
     /// <summary>True when a place's storage crosses the CALL boundary as a character image (string carrier):
     /// groups, Tier-B windows, zoned-image leaves, alphanumeric / numeric-edited items. Every native
     /// fixed-point leaf crosses as its own carrier (<c>long</c> / <c>ulong</c> / <c>Int128</c> /
-    /// <c>UInt128</c>): the former <c>Digits &gt; 18</c> leg routed the wide tiers onto a string
-    /// crossing whose write half was never implemented (the generated C# assigned a string to the native field
-    /// and did not compile) and whose read half was the picture-digit image (lossy for a BinaryCapacity item's
-    /// beyond-picture container values), while the callee side built a <c>ManagedPointer&lt;long&gt;</c> cell
-    /// its own carrier-typed reads could not use. One predicate, both sides, native and value-exact.
-    /// <para>And the float leaf joined them. R12's argument was about the four FIXED-POINT
-    /// carriers and left <c>p.Item.Pic is { IsFloat: true }</c> on the character route, where a binary64 value
-    /// decoded through the receiver's zoned profile (<c>CobolArgAdapt.NumValue</c>'s string arm calls
-    /// <c>ZonedImage.ParseDisplay</c>): a numeric item read as digit characters it was never written as. The
-    /// float lane's own carrier is <c>double</c>/<c>float</c>, <c>CallCellCarrier</c> already answers with it
-    /// (<c>DataItem.Carrier</c>), and <c>CobolArgAdapt.ReadRealCell</c> is the callee half, so the same
-    /// R12 sentence now covers all six carriers rather than four. A float reaching a CHARACTER formal has no
-    /// arm on either side and takes the OMITTED (loud) carrier: §2023:14.8.2.3.2 requires the same category and
-    /// usage for a BY REFERENCE pairing and §2023:14.8.2.3.3's MOVE rules give a float sender no alphanumeric
-    /// receiver, so that pairing is a conformance violation to report, never a crossing to invent.</para>
+    /// <c>UInt128</c>), and every floating-point leaf crosses as <c>double</c> or <c>float</c> (<c>DataItem.Carrier</c>).
+    /// One predicate for both sides, so the crossing is native and value-exact.
+    /// <para>A float paired with a character formal is not a pairing the standard allows: §2023:14.8.2.3.2 requires the same
+    /// category and usage for a BY REFERENCE pairing and §2023:14.8.2.3.3's MOVE rules give a float sender no alphanumeric
+    /// receiver, so it is a conformance violation to report, never a crossing to invent.</para>
     /// </summary>
     public static bool CallPlaceIsString(Place p) =>
         // A string-carried item (the one carrier decision): both ABI sides are C# strings, char-correct. A
@@ -103,20 +93,20 @@ internal static class BoundaryFacts
     /// <see cref="BoundaryImages.BoundaryImage"/>). A redefinition view over one crosses the same way: its
     /// window's coding is the elementary alphabet (<see cref="BitWindow"/> boolean positions, <see cref="NationalWindow"/>
     /// national positions), so the view's value is exactly what <c>PlaceTree.Read</c> /
-    /// <c>PlaceTree.Write</c> read and store, excluding it sent a national group's 2m storage bytes against a
-    /// formal that counts m positions.</summary>
+    /// <c>PlaceTree.Write</c> read and store. Crossing it as its storage would send a national group's 2m storage bytes
+    /// against a formal that counts m positions.</summary>
     public static bool IsAsIfGroupCrossing(Place p) => p.Item.IsAsIfElementary;
 
     /// <summary>The full-allocation place of a boundary operand (§2023:14.2.3 GR8): an occurs-depending wrapper unwrapped.</summary>
     public static Place FullAllocation(Place p) => p is OdoGroupPlace o ? o.Inner : p;
 
-    /// <summary>The character width of a formal's TEXT crossing, the unit <see cref="BoundaryImages.BoundaryImage"/> measures it
+    /// <summary>The character width of a formal's text crossing, the unit <see cref="BoundaryImages.BoundaryImage"/> measures it
     /// in: a bit / national group's as-if position count, else its record image width. One
     /// answer for the CALL callee's carrier window and the INVOKE argument / copy-out windows.
     /// <para>An elementary <c>USAGE BIT</c> item crosses as its boolean positions too, exactly as a bit
     /// group does: <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> is its OCCUPANCY (<c>ceil(n/8)</c> storage characters,
-    /// <c>BitLayout.Characters</c>), so a <c>PIC 1(8) USAGE BIT</c> RETURNING item stated length 1 and the delivery fitted
-    /// its eight-position result to one position: the caller read all zeros.</para></summary>
+    /// <c>BitLayout.Characters</c>), which is not its number of positions: measured by it, a <c>PIC 1(8) USAGE BIT</c> RETURNING
+    /// item would state length 1 and the delivery would fit its eight-position result to one position.</para></summary>
     public static int BoundaryImageWidth(DataItem item) =>
         item.IsAsIfElementary ? item.AsIfPic!.Length
         : BitLayout.IsBitLeaf(item) ? item.Pic!.Length

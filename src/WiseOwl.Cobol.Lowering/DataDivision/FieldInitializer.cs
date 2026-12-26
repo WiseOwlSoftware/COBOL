@@ -23,15 +23,15 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// grows by one at each OCCURS entry, so at any leaf it is exactly the tuple §2023:13.18.63.3 SR20 keys a Format 2
     /// (table) VALUE by, and <see cref="DataItem.ValueAt"/> can answer "what initializes THIS occurrence" without
     /// the caller knowing which entry in the chain wrote the clause. Threading it is what lets a
-    /// table VALUE live on an entry subordinate to the OCCURS (SR18) and span several dimensions (GR12's
-    /// odometer); before it, both were refused.</para></summary>
+    /// table VALUE live on an entry subordinate to the OCCURS (§2023:13.18.63.3 SR18) and span several dimensions (the
+    /// odometer of §2023:13.18.63.4 GR12).</para></summary>
     /// <param name="recipe">The rule this seed is composed by (<see cref="SeedRecipe"/>): the initial state
     /// everywhere except inside a dynamic-capacity table that writes INITIALIZED.</param>
     public EmitExpr FieldInit(DataItem item, Subscripts outer = default, SeedRecipe recipe = SeedRecipe.InitialState)
     {
         if (item.ResidentCarrier is FormalCarrier.Result) return vals.ResultCarrier(item);
         recipe = ValueInitializer.RecipeFor(item, recipe);
-        // A DYNAMIC-capacity table (§2023:13.18.38 Format 4, D9): an out-of-line CobolDynTable seeded per occurrence with
+        // A DYNAMIC-capacity table (§2023:13.18.38 Format 4): an out-of-line CobolDynTable seeded per occurrence with
         // the same one-occurrence initializer the fixed path repeats. Opens
         // at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when a table VALUE applies; TO is the
         // expected capacity. The INITIALIZED phrase chooses the recipe of every occurrence (ValueInitializer.DynTableNew).
@@ -40,8 +40,8 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
                 valuesSeedInitialState: true, outer);
         // A fixed table is built at run time from its occurrence runs: one element composed per
         // run period (TableValueRuns, one uniform run when no table VALUE is in the subtree), never one array-literal
-        // element per occurrence. The literal grew with the element count whether or not a VALUE was written: a
-        // 1000 x 1000 table emitted 20 MB of C# and took 35 s and 1.9 GB to compile.
+        // element per occurrence. Such a literal grows with the element count whether or not a VALUE is written, so
+        // a large table (1000 x 1000) would emit megabytes of C# and take far longer and far more memory to compile.
         if (item.Occurs is { } n)
             return OccurrenceRunEmit.Array(new EmitBuilder(), item.ElementTreeType(), n, TableValueRuns.Of(item, outer, n),
                 o => ElementInit(item, outer.With(o), recipe), outer.Count);

@@ -18,17 +18,18 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// alternatives and unreadable at three. So the grammar writes <c>(a | b | c)*</c> and the ONLY-ONCE half is
 /// read here, once, by every format that has such a group.</para>
 ///
-/// <para><b>Why it is a type and not an <c>if</c> at the verb</b>. The GOBACK
-/// tail was written <c>(raisingPhrase | statusPhrase)?</c> (an ordered at-most-ONE stack) so four legal
-/// spellings were refused as syntax errors. Relaxing that one rule to <c>*</c> and writing "if both, error" at
-/// the GOBACK binder would make the NEXT figure with choice indicators need its own second copy. §2023:14.9.18.2 is
-/// not the only such figure; §2023:14.9.20.2's category-name brace, §2023:13.18.13.2's FOR ALPHANUMERIC / FOR NATIONAL
-/// pair and §2023:12.3.6.2's SOURCE-COMPUTER clauses each read the same rule, and each wrote it out again. A ClauseCardinalities row whose figure sits in choice indicators (the OBJECT-COMPUTER paragraph, ClauseList.ChoiceIndicators) counts for itself and reports through the count overload below, so the rule keeps one message and one code.</para>
+/// <para><b>Why it is a type and not an <c>if</c> at the verb</b>. A grammar rule that stacks the alternatives of such a
+/// figure as at most one, in a fixed order, refuses legal spellings as syntax errors; a rule relaxed to <c>*</c> with "if
+/// both, error" written at one verb's binder makes every other figure with choice indicators need its own copy. GOBACK's
+/// (§2023:14.9.18.2) is not the only such figure: §2023:14.9.20.2's category-name brace, §2023:13.18.13.2's FOR
+/// ALPHANUMERIC / FOR NATIONAL pair and §2023:12.3.6.2's SOURCE-COMPUTER clauses read the same rule. A ClauseCardinalities
+/// row whose figure sits in choice indicators (the OBJECT-COMPUTER paragraph, ClauseList.ChoiceIndicators) counts for itself
+/// and reports through the count overload below, so the rule keeps one message and one code.</para>
 /// </summary>
 internal static class ChoiceIndicators
 {
     /// <summary>Take the one occurrence of a choice-indicator alternative that a general format admits, and
-    /// diagnose a repeat (§2023:5.2.6.4, "any single alternative may be specified only once"). Returns the FIRST
+    /// diagnose a repeat (§2023:5.2.6.4, "any single alternative may be specified only once"). Returns the first
     /// occurrence so binding continues on a shape the rest of the binder can read; null when the alternative
     /// was not specified at all, which the enclosing bracket makes legal, and which is why this returns a
     /// nullable rather than demanding one.</summary>
@@ -39,15 +40,15 @@ internal static class ChoiceIndicators
     /// <param name="alternative">The alternative as the figure names it ("the RAISING phrase").</param>
     /// <param name="clause">The 2023 clause whose general format this is ("14.9.18.2"), so the message cites the
     /// figure as well as §2023:5.2.6.4.</param>
-    /// <param name="clause2014">REQUIRED, never defaulted: the 2014 locator of the same general format ("14.9.17.1"), or
+    /// <param name="clause2014">Required, never defaulted: the 2014 locator of the same general format ("14.9.17.1"), or
     /// <c>null</c>, written at the call, where the alternative begins at 2023.</param>
-    /// <param name="clause2002">REQUIRED, never defaulted: the 2002 locator of the same general format ("14.8.17.1"), or
+    /// <param name="clause2002">Required, never defaulted: the 2002 locator of the same general format ("14.8.17.1"), or
     /// <c>null</c>, written at the call, where the alternative begins later. An edition without the format names the
-    /// clause of the first edition that has it ("An edition with no such rule" (a)).</param>
-    /// <param name="construct">REQUIRED, never defaulted: the construct-catalogue row the edition gate reports the
+    /// clause of the first edition that has it.</param>
+    /// <param name="construct">Required, never defaulted: the construct-catalogue row the edition gate reports the
     /// alternative under; <c>null</c>, written at the call, where the alternative is in force at every edition. See the count overload
     /// for why a repeat of a construct the edition refuses is not also reported here.</param>
-    /// <param name="clause1985">REQUIRED, never defaulted: the 1985 locator of the same general format
+    /// <param name="clause1985">Required, never defaulted: the 1985 locator of the same general format
     /// ("X.3.1.2") where COBOL-85 has one; <c>null</c>, written at the call, where the alternative begins later. COBOL-85 then
     /// has no clause to cite and the message names §2023's, printed with its own standard (<see cref="EditionInfo.Designated"/>),
     /// never a 1985 locator composed from the later clause number, which no 1985 text holds.</param>
@@ -94,14 +95,14 @@ internal static class ChoiceIndicators
                 ChoiceOnceSentence(edition.Edition));
     }
 
-    /// <summary>The one reader of the for alphanumeric / for national choice pair. Five general
+    /// <summary>The one reader of the FOR ALPHANUMERIC / FOR NATIONAL choice pair. Five general
     /// formats print <c>{ | FOR ALPHANUMERIC IS x-1 | FOR NATIONAL IS x-2 | }</c> (a brace with choice indicators)
     /// as the alternative to a positional <c>IS x-1 [x-2]</c> form: the PROGRAM COLLATING SEQUENCE and CHARACTER
     /// CLASSIFICATION clauses (§2023:12.3.6.2), the file control entry's file-level COLLATING SEQUENCE clause
     /// (§2023:12.4.5.7.2 Format 1), the SORT/MERGE COLLATING SEQUENCE phrase (§2023:14.9.40.2 / §2023:14.9.24.2) and the CODE-SET
     /// clause (§2023:13.18.13.2). Each walking its FOR phrases itself would report a repeat under its own
-    /// message (some a bare string) and let the LAST repeat win in silence.
-    /// A repeat is §2023:5.2.6.4's violation, read by <see cref="AtMostOnce{T}"/>; the FIRST phrase of each class is
+    /// message and could let the last repeat win in silence.
+    /// A repeat is §2023:5.2.6.4's violation, read by <see cref="AtMostOnce{T}"/>; the first phrase of each class is
     /// returned, so binding continues on the first as written.</summary>
     /// <param name="edition">The one diagnostic sink.</param>
     /// <param name="forPhrases">The FOR phrases as parsed (the grammar's <c>+</c> superset), in written order.</param>
@@ -136,7 +137,7 @@ internal static class ChoiceIndicators
     /// <param name="statement">The clause as the user wrote it, for the message.</param>
     /// <param name="clause">The subclause whose general format prints the pair.</param>
     /// <param name="construct">The construct row the edition gate reports the FOR phrases under.</param>
-    /// <returns>The alphabet-name WORDS as written, so each is identified through the symbol table where it stands.</returns>
+    /// <returns>The alphabet-name words as written, so each is identified through the symbol table where it stands.</returns>
     public static (ParserRuleContext? Alphanumeric, ParserRuleContext? National) AlphabetPair<T>(EditionContext edition, T[] forPhrases,
         Func<T, bool> isNational, Func<T, ParserRuleContext> alphabetOf, IReadOnlyList<ParserRuleContext> isForm,
         string statement, PairClause clause, ConstructDialectStatus construct) where T : ParserRuleContext

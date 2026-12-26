@@ -8,8 +8,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// The validation schedule, in its two phases (docs/rearchitecture/DESIGN-architecture-review.md §8.1 layer 10 and DESIGN-architecture-review §8.3's
-/// <c>CompilationGroupBinder</c> row). <see cref="Screen"/> is the pre-bind phase: the seven syntax screens that read only the raw parse tree, the edition, the directive sites and the logical
+/// The validation schedule, in its two phases. <see cref="Screen"/> is the pre-bind phase: the seven syntax screens that read only the raw parse tree, the edition, the directive sites and the logical
 /// conversion's record of each line, run in
 /// one fixed order before the group is bound. They run first because a malformed structure (a level-number outside its section's set,
 /// a zero integer-n, a conditional statement as an imperative operand) would otherwise reach the binder and fail there, preempting
@@ -24,16 +23,16 @@ public static class ValidationSchedule
     /// before it binds, so that no walk of its own is made for it.</summary>
     internal static void Screen(CobolParserCore.CompilationUnitContext tree, EditionContext edition, IReadOnlyList<DirectiveSite> directiveSites, WhenPhraseNames whenNames)
     {
-        // The level-number screen (ISO §2023:13.18.33.3): run FIRST, before any binding. It is a pure syntax rule
+        // The level-number screen (ISO §2023:13.18.33.3): run first, before any binding. It is a pure syntax rule
         // (a token plus the entry's section ancestry) and needs nothing the binder produces, while a level-number
         // outside its section's permitted set makes the storage tree it heads meaningless: `78 K VALUE 5.` would
-        // bind as a memberless group nested under the preceding entry and survive to a RUN-time abort. Screening
+        // bind as a memberless group nested under the preceding entry and survive to a run-time abort. Screening
         // first means the user sees the level-number error instead of that cascade, and no bind-time failure on the
         // malformed structure can preempt it. The post-bind passes run after binding only because they consume the bound
         // model; this one has no such reason to wait.
         // One fused walk for the four raw-tree screens (LevelNumberPass, AreaPlacementPass, IntegerOperandPass, ProcedureFormatPass):
         // they are independent of one another and of the binder, so the tree is walked once, each screen reporting into a
-        // lane of its own, and the lanes are replayed below in the order the four separate walks reported in (FusedRuleWalk).
+        // lane of its own, and the lanes are replayed below screen by screen (FusedRuleWalk).
         var level = LevelNumberPass.For(edition);
         var area = AreaPlacementPass.For(edition);
         var integer = IntegerOperandPass.For(edition);
@@ -66,12 +65,12 @@ public static class ValidationSchedule
         // PUSH ALL / POP ALL (§2023:7.3.22.3 SR3, §2023:7.3.20.3 SR3), FLAG-02 / FLAG-14 (§2023:7.3.14.3 SR1,
         // §2023:7.3.15.3 SR1) between clauses and statements; LEAP-SECOND / PROPAGATE outside every compilation unit
         // (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1); a PUSH/POP naming one inherits its rule (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Each
-        // rule is data on the directive's the construct catalogue row; a pure position rule over the tree and the directive
+        // rule is data on the directive's construct catalogue row; a pure position rule over the tree and the directive
         // sites, with no tree walk unless the source has a site the pass judges.
         DirectivePlacementPass.Run(tree, directiveSites, edition);
     }
     /// <summary>The edition gate as the terminal pass of the group tail (<c>CompilationGroupBinder.GroupTail</c>): the two-arm
-    /// <see cref="VersionConformancePass"/>. The parse-tree arm fires every syntactic introduction, removal and phrase gate on RECOGNITION; the
+    /// <see cref="VersionConformancePass"/>. The parse-tree arm fires every syntactic introduction, removal and phrase gate on recognition; the
     /// bound-tree arm fires the genuinely semantic gates. It reports through the session's edition sink, so the bind's result carries every
     /// edition diagnostic for both a full compile and a <c>CheckOnly</c> verdict.</summary>
     internal static GroupBindPass EditionGate { get; } = new("VersionConformancePass", PassPhase.StorageComputed, PassPhase.EditionConformanceChecked,
@@ -95,8 +94,8 @@ public static class ValidationSchedule
         // site; the rule itself is the shared frontend ArithmeticFormationRules, which the compile-time
         // expression evaluator invokes on its own trees.
         // One fused walk of every text for the two post-bind raw-tree screens (this one and ClosedFormatPass),
-        // each reporting into a lane of its own: the screens between them (the literal and word-character token screens)
-        // keep their positions, and each lane is replayed at its screen's original place below.
+        // each reporting into a lane of its own: the literal and word-character token screens run between them,
+        // and each lane is replayed at its screen's place in the order below.
         var formation = ExpressionFormationPass.For(edition);
         var closedScreen = ClosedFormatPass.For(edition);
         var postBind = FusedRuleWalk.Run(edition, group.Texts, [formation, closedScreen]);
@@ -105,7 +104,7 @@ public static class ValidationSchedule
         // The literal-syntax pass (ISO §2023:8.3.3.2.3 SR1/SR6, §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1/SR5), a sibling on the
         // same footing: the length and hexadecimal-grouping rules are properties of the literal TOKEN, whatever
         // position it is written in, so they are asked once per token of the raw tree rather than once per
-        // consuming funnel (which is how VALUE / CONSTANT / ALL / concatenation-operand literals escaped them).
+        // consuming funnel (a check per funnel would miss VALUE, CONSTANT, ALL and concatenation-operand literals).
         // Over every text the group compiles (GroupBindContext.Texts), the text of an expansion of a skeleton read from the
         // repository too, whose tokens name their DiagnosticRegion so a report is attributed as the group's other screens attribute it.
         foreach (var text in group.Texts)
@@ -113,7 +112,7 @@ public static class ValidationSchedule
 
         // The word-character screen (ISO §2023:8.3.2.1, §2023:8.1.3.2 GR4, Annex B.3): the character half of the COBOL-word rule is a
         // property of the word TOKEN, whatever position it is written in, so it is asked once per word of the tree rather
-        // than once per name slot. A compilation whose frontend reported ANY error (a failed parse, or a parse beside a
+        // than once per name slot. A compilation whose frontend reported any error (a failed parse, or a parse beside a
         // separator, PICTURE or preprocessor error) never reaches the binder and was screened by the frontend over the
         // lexer's whole stream (the same body), so this is the clean frontend's half. Each text of the group is screened as
         // a compilation of its own, so the once-per-word rule is per text (a word an expansion's text raises is not hidden by the same word in
@@ -121,14 +120,12 @@ public static class ValidationSchedule
         foreach (var text in group.Texts)
             WordCharacterScreen.RunOnTree(text, edition.Edition, edition, edition.ClientWritten);
 
-        // The closed-general-format pass (ISO §2023:4.2.2): a third sibling on the same footing, and the one that
-        // ends the grammar's last total sink. `genericClause : IDENTIFIER (IDENTIFIER|literal)*` was reached from
-        // six sites spanning eight closed general formats and swallowed any word run the format did not define,
-        // at every edition and every strictness; it now spells the error production at every site (`unrecognizedClause`,
-        // or `unrecognizedDataClause` in the data division) and this pass
+        // The closed-general-format pass (ISO §2023:4.2.2): a third sibling on the same footing. The grammar reads
+        // a word run that a closed general format does not define through an error production (`unrecognizedClause`,
+        // or `unrecognizedDataClause` in the data division), and this pass
         // refuses each instance by name, naming the format and its § from ClosedFormats.ByContext (COBOL1941
         // for §2023:13.16.2, 1970 for the clause-list formats, 1971 for the paragraph-list ones). Runs at every
-        // edition: there is no edition below which the sink cannot fire.
+        // edition.
         edition.Replay(postBind[^1]);   // ClosedFormatPass
     }
 }

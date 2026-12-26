@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The I-O status a COBOL-85 program is told (the conformance
-/// statement's section 3.13). The connectors keep their CONDITION in the runtime's one vocabulary,
+/// statement's section 3.13). The connectors keep their condition in the runtime's one vocabulary,
 /// <see cref="FileStatusCode"/>; at <c>--std 85</c> <see cref="FileConnector.ProgramStatus"/> reports it through
 /// <see cref="Report"/>, so the FILE STATUS item never receives a value the 1985 text does not list. 1985 gives, for each
 /// I-O module, "a list of the values placed in the I-O status for the previously named conditions" (§1985:VII.1.3.5,

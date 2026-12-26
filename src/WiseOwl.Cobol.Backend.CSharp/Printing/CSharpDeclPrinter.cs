@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
 /// The C# printer's declarations: a <see cref="TypeDecl"/> as the C# type it states, member by member, each in the
-/// order the declaration holds them (<see cref="TypeDecl.Members"/>: declaration order, which C# reads; a run of members still written as text replays in place). The tree states what a declaration IS (kind, access, interfaces, explicit implementation,
+/// order the declaration holds them (<see cref="TypeDecl.Members"/>: declaration order, which C# reads). The tree states what a declaration IS (kind, access, interfaces, explicit implementation,
 /// initializer); this class states how C# spells it: an access keyword, <c>static</c>, <c>readonly</c> and <c>sealed</c> by the member's own state, an explicit implementation as
 /// <c>Interface.Member</c> with no access, a nullable annotation as <c>?</c>, a get-only property as <c>{ get { … } }</c>, a constructor by its type's simple name. A record struct prints as <c>record struct</c>, whose
 /// <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c> and equality operators the C# compiler synthesizes. A body prints through

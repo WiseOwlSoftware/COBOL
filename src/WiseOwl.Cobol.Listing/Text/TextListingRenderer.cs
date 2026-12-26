@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Listing.Text;
 /// <para>A source row, at the default width 132: columns 1-6 the listing line number, column 8 the inclusion depth (blank
 /// at 0, 1-9, '+' beyond), column 9 the marker (<see cref="MarkerOf"/>), columns 11-16 the physical line number in its
 /// file, columns 18-97 the line as written (a fixed-form line's 80 positions; anything longer wraps onto rows marked '+').
-/// Columns 100-132 are the embedded margin of later steps.</para>
+/// Columns 100-132 are the embedded margin (<see cref="WithMargin"/>).</para>
 /// <para>Under a printed line, each diagnostic placed on it: a caret row under its column when the
 /// line is printed whole as written (<see cref="CaretRow"/>), then <c>==&gt; severity CODE (col n): message</c> from the source
 /// text's column, wrapped at the page width (<see cref="DiagnosticRows"/>). After the source section, on a page of its own, the
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Listing.Text;
 /// <para>Under a line a replacing action changed (marked 'R'), its compiled text in rows marked 'R' (<see cref="ReplacedRows"/>);
 /// after a DISPLAY directive's line, whether or not that line is printed, each transfer to the listing as
 /// <c>DISPLAY: text</c> (<see cref="DisplayRows"/>).</para>
-/// <para>The sections are printed in <see cref="ListingSections.Order"/>, each starting a page (section 7.1), each visited through
+/// <para>The sections are printed in <see cref="ListingSections.Order"/>, each starting a page, each visited through
 /// <see cref="IListingSectionVisitor{T}"/>. This class composes the pages and prints the source section and the diagnostics
 /// summary; each other section's rows are its own class's
 /// (<see cref="OptionsText"/>, <see cref="ProgramMapText"/>, <see cref="StatisticsText"/>, <see cref="DataMapText"/>,
@@ -65,7 +65,7 @@ public static class TextListingRenderer
 
     /// <summary>The text listing's rows of each produced section: the source section's here, the
     /// diagnostic summary's here, each other section's its own class's. A page outside the source section names the first
-    /// outermost program (section 6.1).</summary>
+    /// outermost program.</summary>
     private sealed class Sections(ListingDocument document, ListingRequest request) : IListingSectionVisitor<IEnumerable<ListingRow>>
     {
         private readonly string? _firstProgram = document.Programs.FirstOrDefault(p => p.Depth == 0)?.Name;
@@ -256,7 +256,7 @@ public static class TextListingRenderer
 
     /// <summary>The summary of every diagnostic: the counts by severity, then each diagnostic in listing
     /// order, its listing line (or '-') and its file, line and column ahead of its words, then the table of flagged constructs by
-    /// edition (section 6.11, <see cref="FlaggedConstructText.Rows"/>).</summary>
+    /// edition (<see cref="FlaggedConstructText.Rows"/>).</summary>
     public static IEnumerable<string> SummaryRows(ListingDocument document, int width)
     {
         yield return CountsText(document.Diagnostics);
@@ -401,7 +401,7 @@ public static class TextListingRenderer
 
     /// <summary>The file-line column of a source row: the line's physical line in its file, printed only where it says something the
     /// listing number does not. Until a program's first inclusion the two are the same number, and printing it twice on every line
-    /// read as a duplicate; after an inclusion, and on every line of one, they differ and the column names the line
+    /// would read as a duplicate; after an inclusion, and on every line of one, they differ and the column names the line
     /// in the file the programmer edits.</summary>
     public static string FileLineColumn(ListingLine line) =>
         line.FileLine == line.Number ? "" : line.FileLine.ToString(CultureInfo.InvariantCulture);

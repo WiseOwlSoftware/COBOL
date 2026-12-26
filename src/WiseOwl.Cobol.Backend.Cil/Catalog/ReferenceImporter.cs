@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 /// reflection object is read: a lowering holds <see cref="TypeEntry"/> and <see cref="MemberEntry"/> values, a runtime member's
 /// entry exists only when the runtime marks it <c>[GeneratedCodeCallable]</c> (so a member removed or re-shaped there stops the
 /// compiler's build), and a base-library member's only when the manifest names a member the references define.
-/// <para><b>Assembly identity.</b> A reference names the REFERENCE assembly the compiled program binds against
+/// <para><b>Assembly identity.</b> A reference names the reference assembly the compiled program binds against
 /// (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>, and the runtime at <see cref="AssemblyPackager.RuntimePath"/>) by the
 /// simple name its entry states (the generator compiled against the same reference assemblies). An assembly of the external repository
 /// (<c>BackendOptions.RepositoryReferences</c>) is named at the identity its own file states, as Roslyn
@@ -113,7 +113,7 @@ internal sealed class ReferenceImporter
         return definition;
     }
 
-    /// <summary><paramref name="definition"/> Over <paramref name="arguments"/>, which must be exactly as many as the arity the entry's
+    /// <summary><paramref name="definition"/> over <paramref name="arguments"/>, which must be exactly as many as the arity the entry's
     /// text states (the <c>`n</c> suffixes of the type and of every type that encloses it; none for a non-generic type). A short or
     /// missing list would make a reference whose parent is the open definition, which the module validator cannot tell from a
     /// legal one when the signature names no <c>!n</c>, and the program would fail only when it ran.</summary>

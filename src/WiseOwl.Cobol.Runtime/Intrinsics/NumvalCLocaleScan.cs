@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// never names; §2023:8.2.1's ISO 9945 import) plus leading/trailing (r5b.7). The only obligation is one digit
 /// (r5b.7). Grouping separators stand between digits, never right of <c>mon_decimal_point</c> (§2023:8.2.2 /
 /// §2023:15.68.4 RV2), and where <c>mon_grouping</c> puts them (r5b.6 names the field): none at all, or
-/// every one (⚖ determination, <see cref="MonetaryFacts.GroupingAdmits"/>). ⚖ Documented determinations: the
+/// every one (a determination, <see cref="MonetaryFacts.GroupingAdmits"/>). Documented determinations: the
 /// fraction-digit count is not constrained by <c>frac_digits</c>, §2023:15.68.1 names "the grouping separator and
 /// the decimal separator permitted" and r5b.5 is a permission;
 /// argument-1 is compared with the snapshot under the one L12 equivalence (<see cref="LocaleFacts.TryFoldLocaleChar"/>:

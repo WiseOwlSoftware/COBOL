@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// subtags dropped.</item>
 /// </list>
 /// What the tag means is someone else's: an external identification's POSIX spelling (<c>.codeset</c>, <c>@modifier</c>,
-/// <c>C</c>) is <see cref="LocaleIdentification.Normalize"/>'s (DESIGN-locale-facility L1), the extension's collation keys
+/// <c>C</c>) is <see cref="LocaleIdentification.Normalize"/>'s (determination L1), the extension's collation keys
 /// are <see cref="Collation.Cldr.CldrLocaleTag"/>'s, and availability is the collation engine's
 /// (<see cref="Collation.Locale.LocaleCollationResolver.IsKnownLocale"/>). Immutable; <see cref="Parse"/> never throws.
 /// </summary>

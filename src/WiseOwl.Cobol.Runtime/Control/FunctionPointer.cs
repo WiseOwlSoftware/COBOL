@@ -3,14 +3,14 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The function-pointer carrier (ISO §2023:13.18.60.4 GR26 / §2023:8.5.2.x category function-pointer):
+/// The function-pointer carrier (ISO §2023:13.18.60.4 GR26, category function-pointer):
 /// "A data description entry that specifies the USAGE FUNCTION-POINTER clause specifies a function-pointer data
 /// item, also called a function-pointer, that may contain the address of a function." GR26 leaves alignment,
 /// size and representation implementor-defined, this implementation's representation is the function's
 /// externalized function-name, which is exactly what §2023:8.4.3.12.4 GR2 makes the address of a COBOL function
 /// ("For a COBOL function, the address is that of the function identified by the externalized function-name in
 /// its FUNCTION-ID paragraph"), resolved and activated through the one run-unit <see cref="ProgramTable"/>
-/// exactly as a program-pointer is (the singular-pattern rule; never a second lookup path). The default value
+/// exactly as a program-pointer is (there is one lookup path for both). The default value
 /// is the predefined NULL address (§2023:8.4.3.10.4 GR2, no function has a null name).
 /// <para>The program-pointer twin, deliberately a separate type. §2023:8.4.3.10.4 keeps the four predefined NULL
 /// addresses apart by category, §2023:14.9.39.3 SR20/SR21 forbid mixing the two categories in one SET, and

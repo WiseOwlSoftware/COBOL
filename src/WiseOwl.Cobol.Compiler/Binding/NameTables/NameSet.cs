@@ -44,7 +44,7 @@ internal enum NameSetClass
     All = (1 << 14) - 1,
 }
 
-/// <summary>The NAME set of one source element: §1985:X.1.3.8.2 GR1's set of names across every class, as one ordered list of rows.
+/// <summary>The name set of one source element: §1985:X.1.3.8.2 GR1's set of names across every class, as one ordered list of rows.
 /// Each row is a
 /// <see cref="NameSetClass"/> flag and the arm that answers, from that class's table, the declarations of a spelling it holds, in
 /// both views (as declared, and as a reference in a scope can name it); <see cref="NearestInNameSet"/> walks the rows in their order,
@@ -107,7 +107,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
             if (referencedIn is { } scope)
             {
                 // The index-name lookup itself (§2023:8.4.2.2.2 Format 3), which has weighed a nearer declaration of every other class.
-                // One that the written qualifiers reach NONE of is still the declaration a refusal words ("declared, but not under the
+                // One that the written qualifiers reach none of is still the declaration a refusal words ("declared, but not under the
                 // given qualifiers"), but the reference does not name it: it ranks behind every other class (int.MaxValue), so a
                 // qualified `RELF OF X` that only a container's GLOBAL level-88 satisfies is not hidden by an own `INDEXED BY RELF`
                 // (§2023:8.4.6.2.1 GR1: qualification is applied over the whole set before GR3 ranks it).
@@ -199,14 +199,14 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     private ReportScope Reports => reports;
     private InheritedGlobals Inherited => inherited;
 
-    /// <summary>The one resolver of §1985:X.1.3.8.2 across NAME classes (§2023:8.4.6.2.1 is its successor). GR1:
+    /// <summary>The one resolver of §1985:X.1.3.8.2 across name classes (§2023:8.4.6.2.1 is its successor). GR1:
     /// "The set of names to be used for determination of a referenced object consists of all names which are defined in program B
     /// and all global names which are defined in program A and in any programs which directly or indirectly contain program A. Using
     /// this set of names, the normal rules for qualification and any other rules for uniqueness of reference are applied until one or
     /// more objects is identified." GR3a: "If the name is declared in program B, the object in program B is the referenced object",
     /// whatever class it is declared as (§1985:X.1.3.8: a reference "even when it is a different type of user-defined word, is to the
     /// object which that program describes"). So the question every lookup asks of its own nearest tier, "is the spelling declared
-    /// NEARER, in another class?", is one question over the whole set: the nearest declaration of <paramref name="name"/> of the
+    /// nearer, in another class?", is one question over the whole set: the nearest declaration of <paramref name="name"/> of the
     /// <paramref name="classes"/> asked, that the written <paramref name="qualifiers"/> reach, as a fact (its kind, its depth, its
     /// entry's line, and for a constant whether its entry was refused), or null when the set holds none.
     /// <para>One enumeration, two views of it. With <paramref name="referencedIn"/> null the answer ranks every
@@ -216,7 +216,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// resolved before them (<see cref="SymbolTable.NearerNameOfAnotherClassHides"/>), the inherited names a nearer declaration hides
     /// (<see cref="Declarations.DeclaredNearerThan"/>), and the refusals that say what hides a name
     /// (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>, <see cref="Declarations.ReportNameHiddenBy"/>). With a
-    /// scope, it ranks only what a reference written in that scope can still NAME, each class read through its own lookup there (the
+    /// scope, it ranks only what a reference written in that scope can still name, each class read through its own lookup there (the
     /// method tier of an index-name and a condition-name, §2023:11.7.4 GR5; a hidden GLOBAL file or report is no answer; an index-name
     /// its qualifiers reach none of ranks behind every other class): <see cref="Declarations.OtherThanData"/>'s question, asked of
     /// <see cref="ReferenceableOtherThanData"/> only. Each class is one row holding both views, so a class added here is ranked against

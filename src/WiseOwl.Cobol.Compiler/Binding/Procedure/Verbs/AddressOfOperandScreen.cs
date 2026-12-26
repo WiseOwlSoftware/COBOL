@@ -14,11 +14,11 @@ using Core = CobolParserCore;
 /// The one §2023:8.4.3.11.3 operand screen of a data-address-identifier (<c>ADDRESS OF identifier-1</c>, ISO §2023:8.4.3.11):
 /// every surface that takes the identifier (the SET Format-7 sender, the CALL and INVOKE argument, the relation
 /// operand) reaches it through <c>AddressIdentifierBinder.BindDataAddress</c>, so each prohibited operand is refused once, with the
-/// rule it breaks, and a new surface cannot forget one. Before it, the binder checked only
-/// that the operand's record was cell-backed, and every one of these shapes yielded a live pointer: to an object
-/// reference, into a strongly-typed record, into a CONSTANT RECORD (a BASED view could then write the constant), to
-/// a dynamic-length string, and into an object's own working storage.
-/// <para>One arm per syntax rule, each on the resolved operand, what the item IS, never how it was spelled:
+/// rule it breaks, and a new surface cannot forget one. A check that the operand's record is cell-backed is not
+/// enough: without this screen a program could take a live pointer to an object reference, into a strongly-typed
+/// record, into a CONSTANT RECORD (a BASED view could then write the constant), to a dynamic-length string, or into
+/// an object's own working storage.
+/// <para>One arm per syntax rule, each on the resolved operand, what the item is, never how it was spelled:
 /// <list type="bullet">
 ///   <item>SR1 (second sentence), "shall not be defined in the working-storage or file section of an object or a
 ///         factory object" → <see cref="DiagnosticCatalog.AddressOfObjectData"/>. (Its first sentence, the four
@@ -78,7 +78,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             ok = false;
         }
 
-        // 2002 SR4 / 2014 SR5 (no 2023 counterpart): a strongly-typed GROUP item shall be defined with its own TYPE clause
+        // 2002 SR4 / 2014 SR5 (no 2023 counterpart): a strongly-typed group item shall be defined with its own TYPE clause
         // referencing a STRONG declaration, so a group merely subordinate to a strong record is refused. 2023 drops the
         // rule: its GR2 types such a group by position (StrongTypeModel.AddressOfRestriction).
         if (!DialectBehaviors.IsActive(DialectBehavior.AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause, ctx.Edition.DialectLevel)
@@ -141,7 +141,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
     /// <summary>What §2023:8.4.3.11.3 SR6 calls <paramref name="item"/> when it forbids its address (a dynamic-length
     /// elementary item, an element of a dynamic-capacity table, an item subordinate to one, or an item subordinate
     /// to a group that contains a dynamic-length elementary item) or null. Read literally: the 01 group that
-    /// CONTAINS a dynamic-length item is itself none of the four (it is not subordinate to anything), and the rule
+    /// contains a dynamic-length item is itself none of the four (it is not subordinate to anything), and the rule
     /// names the dynamic-length elementary item, so a group holding only a dynamic-capacity table beside other
     /// items does not bar those siblings.</summary>
     private static string? DynamicCapacityKind(DataItem item)

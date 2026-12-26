@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 internal static class PublishedRecordShape
 {
-    /// <summary>Whether a host entry publishes a record for <paramref name="group"/>. A fixed group always: an OCCURS
+    /// <summary>Whether a host entry publishes a record for <paramref name="group"/>. No group with an ANY LENGTH member; otherwise a fixed group always: an OCCURS
     /// DEPENDING ON table is held (its storage is the maximum allocation, ISO §2023:8.5.1.8, the image the CALL lane's text
     /// crossing carries), and so is a pointer or object reference (its managed slot, <see cref="HoldsSlots"/>). A
     /// VARIABLE-LENGTH group (<see cref="HoldsComponents"/>) whenever the CALL lane carries it, its current extent
@@ -24,8 +24,8 @@ internal static class PublishedRecordShape
     /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>), as the CALL lane's variable-length carrier (<c>CobolVarGroup</c>, <see cref="PublishedRecordMethods.Var"/>)
     /// or, when it also holds a pointer or object reference, as the CALL lane's cell AREA holding the references and the
     /// components together (<see cref="PublishedRecordMethods.Area"/>).
-    /// <para><b>There is no GR13 restriction</b> (ISO §2023:14.2.3 GR13) obliges the implementor to state
-    /// restrictions, not to have one): a group holding both a variable-length component and a pointer or object-reference
+    /// <para><b>There is no restriction under ISO §2023:14.2.3 GR13</b> (which obliges the implementor to state
+    /// any restrictions, not to have one): a group holding both a variable-length component and a pointer or object-reference
     /// member publishes an entry: the COBOL boundary has a crossing form for it
     /// (<c>ActivationCrossing.LeafCarried</c>, <c>StorageCell.CopyArea</c>) and the record emitter composes the area. The record
     /// builds the area itself, the description's own fresh cell (<c>DataEmitter.FreshArea</c>, so the tables it holds are
@@ -104,7 +104,7 @@ internal static class PublishedRecordShape
     internal static int Width(DataItem group) => group.ByteWidth;
 
     /// <summary>The tree type a host value of <paramref name="type"/> has, and whether it is a reference annotated possibly null (an object reference, whose NULL is its
-    /// initial state, §2023:13.18.63.4 GR4): the host-type table of DESIGN-external-repository §4.3, by the binder's <see cref="HostSurface"/>. A group's is its published record's,
+    /// initial state, §2023:13.18.63.4 GR4): the host types of the binder's <see cref="HostSurface"/>. A group's is its published record's,
     /// which its caller names.</summary>
     internal static (EmitType Type, bool NullableReference) HostTreeType(HostType type, DataItem description) => type.Kind switch
     {

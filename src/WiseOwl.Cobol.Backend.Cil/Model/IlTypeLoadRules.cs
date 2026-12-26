@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>
-/// The TYPE-LOAD RULES: what the runtime's loader checks of a type the module defines, checked when the module is finished
+/// The type-load rules: what the runtime's loader checks of a type the module defines, checked when the module is finished
 /// (<see cref="IlModuleValidator"/> runs them last), so a lowering defect that makes a type the loader refuses fails the compile on both CIL writers, as Roslyn's
 /// refusal of the same type (CS0535, CS0534, CS0738) fails it on the C# back end, and never ships as a program that dies with a <c>TypeLoadException</c> before
 /// its first statement.

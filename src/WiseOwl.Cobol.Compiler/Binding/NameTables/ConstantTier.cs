@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>The constant-names of one source element: the binder's own element (a program, a function, or
-/// a class's object, factory or interface definition: <c>ConstantNames._ownConstants</c>), or one METHOD
+/// a class's object, factory or interface definition: <c>ConstantNames._ownConstants</c>), or one method
 /// (held by its <see cref="MethodTier"/>). A method definition is a source unit of its own, and so a source element (§2023:3.164,
 /// "source unit excluding any contained source units"), which "may use identical user-defined words to name items
 /// independent of the use of these user-defined words by other source elements" (§2023:8.4.6.1). A method's constant-name is
@@ -24,7 +24,7 @@ internal sealed class ConstantTier
     /// several), declared before any of them binds.</summary>
     internal Dictionary<CobolName, List<DeclaredConstant>> Declared { get; } = [];
 
-    /// <summary>The words a METHOD's data division defines as anything but a constant-name: its data-names,
+    /// <summary>The words a method's data division defines as anything but a constant-name: its data-names,
     /// condition-names, index-names and type-names, but not the names inside a type declaration, which "may be
     /// referenced only as subordinate items of groups defined using the type-name" (§2023:13.18.58.4 GR1) and so hide
     /// nothing. §2023:11.7.4 GR5 makes each hide a word of the same spelling in the containing object or

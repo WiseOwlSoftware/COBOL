@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// The IL PRINTER: the emit tree the C# printer prints,
+/// The IL printer: the emit tree the C# printer prints,
 /// printed instead as the writer-neutral <see cref="IlModule"/> both CIL writers (Cecil, SRM) write. It reads only the tree: every code-generation decision is the lowering's, made
 /// once, so the two back ends agree by construction. It has no refusal logic: <see cref="Admission.Decide"/> decides, before it runs, whether the module is one it prints, and a node
 /// no admitted family builds is a defect that throws (the back end reports it as <c>CIL0003</c>).
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// static <c>Main</c>.</para>
 /// <para>What the seam does not state, the IL emitter cannot write, and each is a named deviation from the Roslyn image: a constant
 /// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a parameter's default value is no Constant row. A property is its getter and the
-/// Property row that names it, as C# writes it. A parameter or return-value attribute is refused, loudly.</para>
+/// Property row that names it, as C# writes it. Parameter and return-value attributes are written on their Param rows.</para>
 /// </summary>
 internal static class IlEmitter
 {
@@ -85,7 +85,7 @@ internal static class IlEmitter
     }
 
     /// <summary>
-    /// The ASSEMBLY'S <c>DebuggableAttribute</c>, as the C# compiler writes it for the configuration the C# back end compiles under
+    /// The assembly's <c>DebuggableAttribute</c>, as the C# compiler writes it for the configuration the C# back end compiles under
     /// (<c>RoslynBackend.Compile</c>: <c>OptimizationLevel.Release</c>, the only one the CLI selects): <c>DebuggingModes.IgnoreSymbolStoreSequencePoints</c>, so the JIT
     /// optimizes and takes its sequence points from the IL rather than from a symbol store, and a debugger attached to either image sees the same code. A Debug
     /// configuration would add <c>Default | DisableOptimizations | EnableEditAndContinue</c>; the CLI has none.
@@ -303,7 +303,7 @@ internal static class IlEmitter
             return made;
         }
 
-        /// <summary>An AUTO-PROPERTY as roslyn lowers one (ECMA-334 clause 15.7.4; ECMA-335 II.22.34, II.22.28): the private backing field <c>&lt;Name&gt;k__BackingField</c>
+        /// <summary>An auto-property as Roslyn lowers one (ECMA-334 clause 15.7.4; ECMA-335 II.22.34, II.22.28): the private backing field <c>&lt;Name&gt;k__BackingField</c>
         /// marked <c>CompilerGenerated</c>, the getter <c>get_Name</c> that loads it and the setter <c>set_Name(T value)</c> that stores it, each <c>CompilerGenerated</c> (and the
         /// getter of a struct's instance property <c>IsReadOnly</c>, as C# makes an auto getter of a struct readonly), and the Property row naming both. No body names the field
         /// (the node's rule): a body reaches the property through its accessors, which <see cref="IlReferences.Declare(IlTypeDef, string, ImmutableArray{EmitType}, IlMethodDef)"/>
@@ -377,7 +377,7 @@ internal static class IlEmitter
             };
         }
 
-        /// <summary>A covariant return's OVERRIDE (ECMA-335 II.10.3.4; the lowering of C# 9's covariant returns): an override returning a type derived from the overridden
+        /// <summary>A covariant return's override (ECMA-335 II.10.3.4; the lowering of C# 9's covariant returns): an override returning a type derived from the overridden
         /// method's return is a slot of its own, so a MethodImpl names the slot it overrides and <c>PreserveBaseOverridesAttribute</c> keeps a call through the base's slot
         /// reaching the most derived override.</summary>
         private void CovariantOverride(IlTypeDef def, IlMethodDef made, MethodRef? overridden, EmitType returns)

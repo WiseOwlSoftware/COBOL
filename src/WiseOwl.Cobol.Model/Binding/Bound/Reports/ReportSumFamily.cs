@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 /// per OCCURS level; SR5, "Each table element reference shall be subscripted"), which is why the family's
 /// <see cref="Register"/> carries a synthetic ancestor chain with one <see cref="DataItem.Occurs"/> per extent: the
 /// ordinary arity screen, <see cref="DataItem.SubscriptLevels"/> and the table(ALL) argument read it unchanged.
-/// The single-register model this replaced shared one counter among a multiple COLUMN entry's printable items and
-/// refused every subscripted reference "not defined".</para>
+/// A single shared register would give a multiple COLUMN entry's printable items one counter between them and
+/// leave a subscripted reference with nothing to select.</para>
 /// <para>The counter ids of a family are one contiguous block, row-major over <see cref="Extents"/>, reserved when
 /// the family is first seen: an occurrence's id is <see cref="BaseId"/> + its linear coordinate. Contiguity is
 /// what lets a run-time subscript select the counter by arithmetic: the replay binds sibling entries between the
@@ -30,7 +30,7 @@ public sealed class ReportSumFamily : ReportEntryFamily
     /// <summary>The id of occurrence (1, 1, …): the first counter of this family's block.</summary>
     public required int BaseId { get; init; }
 
-    /// <summary>The IMPLICITLY-DEFINED data item the counter is (ISO §2023:13.18.54.4 GR1, "a conceptual data item
+    /// <summary>The implicitly defined data item the counter is (ISO §2023:13.18.54.4 GR1, "a conceptual data item
     /// that behaves as a data item of the category numeric"), carrying the GR1 profile
     /// (<see cref="PicInfo.SumCounterItem"/>) and, for a repeating entry, the synthetic OCCURS chain of
     /// <see cref="Extents"/>. It is engine state, not storage: kept off the symbol table's data-names and the forest roots, and
@@ -46,12 +46,13 @@ public sealed class ReportSumFamily : ReportEntryFamily
     /// <summary>The COBOL-2002 PICTURE-shape introduction gate (a <c>Constructs.*</c> id) this counter's PICTURE
     /// carries: a floating-point numeric-edited (symbol E) or national-edited picture, from the one
     /// <c>PicInfo.ConstructId</c>. The SUM-counter scale-derivation <c>Analyze</c> (GR1) is a
-    /// distinct call off <c>ConformanceForest</c>, so this preserves its gate for the post-bind
-    /// <c>VersionConformancePass</c> GateData report-Sums walk (else the 0900 below 2002 is dropped on
-    /// this error path). Null when the picture is version-invariant (the normal numeric case).</summary>
+    /// distinct call off <c>ConformanceForest</c>, so this carries its gate to the post-bind
+    /// <c>VersionConformancePass</c> GateData report-Sums walk (without it the COBOL0900 below 2002 would be dropped on
+    /// this path). Null when the picture is version-invariant (the normal numeric case).</summary>
     public string? SkeletonGate { get; init; }
     /// <summary>The exact where-string the SUM-counter <c>Analyze</c> used (<c>RD '…' SUM counter '…'</c>): replayed
-    /// verbatim by GateData when <see cref="SkeletonGate"/> fires, so the 0900 is byte-identical to the former site.</summary>
+    /// verbatim by GateData when <see cref="SkeletonGate"/> fires, so the COBOL0900 message names the counter as that
+    /// analysis does.</summary>
     public string SkeletonWhere { get; init; } = "";
 
     /// <summary>The id of the occurrence at <paramref name="coordinates"/> (zero-based, outermost first, one per

@@ -50,9 +50,9 @@ public sealed partial class SpecialNamesBinder
     /// <summary>One <c>CLASS class-name-1 [FOR {ALPHANUMERIC | NATIONAL}] IS {literal-5 [THROUGH literal-6]}…
     /// [IN alphabet-name-4]</c> clause (ISO §2023:12.3.7.2): expand each value item to its member characters, a
     /// multi-character literal lists each character; a THRU pair contributes the contiguous native-collating range
-    /// between the two single characters, ASCENDING OR DESCENDING (§2023:12.3.7.4 GR12, NC174A's <c>"D" THROUGH "A"</c>
+    /// between the two single characters, ascending or descending (§2023:12.3.7.4 GR12: <c>"D" THROUGH "A"</c>
     /// equals <c>"A" THRU "D"</c>).
-    /// <para>The for phrase is READ once, here, and every §2023:12.3.7.3 SR17 rule keys on that one reading. Were it
+    /// <para>The for phrase is read once, here, and every §2023:12.3.7.3 SR17 rule keys on that one reading. Were it
     /// ignored, the whole class-dependent half of SR17 (b1/c1 the IN alphabet's
     /// class, b3/c3 each noninteger literal's class, b4/c4 one character under THROUGH) would go unenforced:
     /// <c>CLASS C IS N"0" THRU N"9"</c> and <c>CLASS C FOR NATIONAL IS 1 THRU 5 IN an-alphanumeric-alphabet</c>
@@ -63,7 +63,7 @@ public sealed partial class SpecialNamesBinder
     private void SwitchBindClass(Core.ClassDefinitionClauseContext cd)
     {
         // CLASS … FOR ALPHANUMERIC/NATIONAL: the FOR phrase edition gate is VersionConformancePass
-        // EnvironmentConstructGate.CheckClassDefinitionClause (14g.4, recognition).
+        // EnvironmentConstructGate.CheckClassDefinitionClause.
         using var _ = Edition.At(cd);
         string name = cd.cobolWord(0).GetText();
         _host.Words.DeclareUserWord(cd.cobolWord(0), UserWordKind.ClassName);   // §2023:8.3.2.2: the one declaration funnel
@@ -189,7 +189,7 @@ public sealed partial class SpecialNamesBinder
             _host.Words.DeclareUserWord(names[i], UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2
             // integer-1 is an INTEGERLIT, unsigned digits by the grammar (§2023:5.5 SR1), or an integer constant-name
             // (§2023:13.10.3 SR2, read by the same reader), so only its magnitude can be wrong. It is not read with `int.TryParse` and a failure `continue`: an ordinal too long
-            // for an int would bind nothing and draw no diagnostic, and the name would then surface as "not defined" at
+            // for an int would then bind nothing and draw no diagnostic, and the name would surface as "not defined" at
             // its first use. It is an integer-n, so it is read by the one integer-n
             // reader, the very one the ALPHABET and CLASS literal phrases read their ordinals through
             // (LiteralPhraseOperand), which saturates at int.MaxValue: a saturated value is out
@@ -228,7 +228,7 @@ public sealed partial class SpecialNamesBinder
     /// with the first integer-1; SR16 c: one to one between their occurrences). An ordinal is an
     /// <c>integer-n</c>, so an integer constant-name may stand for it (§2023:13.10.3 SR2) and every ordinal is
     /// read through the one integer-n reader.
-    /// <para>The names and the ordinals are written as WORDS side by side, and a constant-name is the same kind of token
+    /// <para>The names and the ordinals are written as words side by side, and a constant-name is the same kind of token
     /// as the next symbolic-character-1, so the parser cannot tell them apart (<c>symbolicCharacterEntry</c> parses an
     /// entry as literals, as <c>IS|ARE</c> then operands, or as words only, and its first alternative ends at the last
     /// literal, so a constant-name ordinal after a literal one opens a NEW entry). The entry is therefore not a unit of

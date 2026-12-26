@@ -10,16 +10,16 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// The renderer of a runtime <see cref="CobolCollation"/> carrier from its bound description: the one place that knows which runtime arm an <see cref="AlphabetDef"/> of either class
 /// becomes, an <see cref="AlphanumericCollation"/> / <see cref="NationalCollation"/>
 /// for a literal-phrase table (positions + the §2023:15.15.4 RV2 representative array + NextFree + the §2023:12.3.7.4 GR8/GR9
-/// extremes), a <see cref="LocaleCollation"/> for the LOCALE phrase. The program emitter renders the PROGRAM COLLATING
-/// SEQUENCE once as <c>__COLLATE</c> / <c>__COLLATE_NAT</c>; the SORT/MERGE and indexed-file emitters render a
-/// statement or file alphabet that is not the PCS inline. Nothing else spells a carrier's constructor.
+/// extremes), a <see cref="LocaleCollation"/> for the LOCALE phrase. <see cref="ObjectComputerEmit"/> declares the PROGRAM COLLATING
+/// SEQUENCE once per type as <c>__COLLATE</c> / <c>__COLLATE_NAT</c>, and renders a
+/// statement or file alphabet that is not that sequence inline. No other code builds a carrier node.
 /// </summary>
 internal static class CollationEmit
 {
     /// <summary>The carrier constructor, over the two components every alphabet definition reduces to (the
     /// §2023:12.3.7.4 GR7 k table or the LOCALE arm) and the one bit that chooses the runtime class (a node, <see cref="New(CollatingTable?, LocaleCollatingSpec?, bool)"/>). A second caller
     /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record, §2023:14.7.8 GR2's
-    /// <c>IN alphabet-name-1</c> phrase) is what made the duplication a drift hazard instead of a curiosity.
+    /// <c>IN alphabet-name-1</c> phrase) makes a second copy of the construction a drift hazard.
     /// <para>Its in-process twin is <c>CollatingTable.Collation(national)</c>, which constructs the same carrier
     /// as an object rather than as a node, for the compile-time orderings a syntax rule needs (§2023:13.18.63.3 SR27).
     /// The constructor's argument list is therefore stated in two places and only two; a change

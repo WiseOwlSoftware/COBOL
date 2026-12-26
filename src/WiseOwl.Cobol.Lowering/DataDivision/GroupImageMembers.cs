@@ -9,7 +9,8 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <summary>
 /// The whole-group image members of a record struct as nodes: <c>AsImage()</c>, <c>FromImage(string)</c> and a national group's <c>AsNat()</c> and
 /// <c>FromNat(string)</c>, built by <see cref="StructScope"/> as <see cref="MethodDecl"/>s a record struct's <see cref="TypeDecl"/> holds, member by member of the group's physical fields
-/// (<see cref="PhysicalModel"/>). A bit group's faces are <see cref="BitImageCodec"/>'s. The variable-length group's members stay <see cref="GroupImageCodec"/>'s text.
+/// (<see cref="PhysicalModel"/>). A bit group's faces are <see cref="BitImageCodec"/>'s. The variable-length group's members are <see cref="GroupImageCodec"/>'s too, in
+/// <c>GroupVarMembers.cs</c>.
 /// </summary>
 internal sealed partial class GroupImageCodec
 {
@@ -51,13 +52,13 @@ internal sealed partial class GroupImageCodec
     }
 
     /// <summary>A NATIONAL GROUP's elementary face (ISO §2023:13.18.29.4 GR2b, "a national group is treated as though it were an elementary data item of usage national and class and
-    /// category national described with PICTURE N(m), where m is the length of the group"; D20): <c>AsNat()</c> is the group's m national CHARACTER positions and <c>FromNat</c> stores m of
+    /// category national described with PICTURE N(m), where m is the length of the group"): <c>AsNat()</c> is the group's m national CHARACTER positions and <c>FromNat</c> stores m of
     /// them back. The BYTE form stays <c>AsImage()</c>/<c>FromImage()</c> (the record / REDEFINES / file image), exactly as it does for a bit group: two faces of one composition, so they
     /// cannot disagree.
     /// <para>Derived from the image, never a second walk over the children: §2023:13.18.29.3 SR3 requires that "all elementary items subordinate to the subject of the entry shall be
     /// explicitly or implicitly described as usage national", so every byte pair of a national group's image is a national character position and the two faces are exactly
-    /// <c>NationalImage.Bytes</c> and its inverse. That is why this needs no <c>BitImageCodec.BitAreaOf</c> analogue: the bit face exists because §2023:8.5.1.6.3 lets same-level bit items
-    /// SHARE a byte, and national positions never share one.</para>
+    /// <c>NationalImage.Bytes</c> and its inverse. That is why this needs no analogue of <see cref="BitImageCodec.BitMembers"/>'s member walk: the bit face composes its members because §2023:8.5.1.6.3 lets same-level bit items
+    /// share a byte, and national positions never share one.</para>
     /// <para>The receiving side fits in positions before serializing (<c>CobolString.Store</c> then <c>NatBytes</c>): padding the BYTES with 0x20 would manufacture U+2020 characters
     /// instead of the national spaces §2023:14.9.25.4's national move requires, the identical trap <c>NationalImage.StoreWindow</c> documents.</para></summary>
     private static IEnumerable<EmitMember> NatMembers(StructScope s, DataItem group)
@@ -95,7 +96,7 @@ internal sealed partial class GroupImageCodec
         // positions. Reached through the AsImage of a TransferImageCapable group; FromImage inverts it for a token leaf and is never emitted over an object leaf.
         if (f.SlotLeaf is { } slot) return SlotImage(s, f, slot);
         // A NATIONAL leaf images as its BYTES: two per character position, high-order first (ISO §2023:13.18.60.4 GR8 leaves the size to the implementor, D-N1 pins two, UTF-16BE),
-        // through the one serializer NationalImage.Bytes. It is a transform over the carrier's own CHARACTER image, not an alternative to it (design D-N7): the USAGE decides only how a
+        // through the one serializer NationalImage.Bytes. It is a transform over the carrier's own CHARACTER image, not an alternative to it (D-N7): the USAGE decides only how a
         // character is serialized, so §2023:13.18.60.3 SR12's national-form numeric is its zoned digit run in national characters.
         return f.NatLeaf is not null ? SeedNodes.NatBytes(s.B, CarrierImage(s, f)) : CarrierImage(s, f);
     }
@@ -198,7 +199,7 @@ internal sealed partial class GroupImageCodec
         }
         // The inverse of AsImageNode's national arm: decode the UTF-16BE byte pairs back to the leaf's character positions through NationalImage.ReadWindow, the inverse
         // NationalImage.Bytes names, never a second decoder. A pair the image is too short to hold decodes as the NATIONAL space, which is exactly §2023:14.9.30.4 GR15's fill for a national
-        // record area. The carrier decoder then turns those characters into the carrier (design D-N7): a string for the category-national/national-edited/boolean forms, the native
+        // record area. The carrier decoder then turns those characters into the carrier (D-N7): a string for the category-national/national-edited/boolean forms, the native
         // fixed-point value for §2023:13.18.60.3 SR12's national-form NUMERIC.
         if (f.NatLeaf is { } nat)
         {

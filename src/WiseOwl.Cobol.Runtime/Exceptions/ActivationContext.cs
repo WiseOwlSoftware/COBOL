@@ -5,9 +5,8 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <summary>
 /// The facts that belong to one activation: carried by the activation's own frame of the run unit's one
 /// activation record (<c>ModuleStack</c>, through <see cref="IActivationIdentity.Running"/>), so an activation boundary
-/// pushes one value with the frame it already pushes and the frame's pop restores the activator's. Before, each fact was a
-/// settable property of <see cref="ExceptionEngine"/> that every boundary saved and restored by hand, and the boundaries
-/// carried different subsets; a fact added here reaches every boundary at once.
+/// pushes one value with the frame it already pushes and the frame's pop restores the activator's. A fact added here
+/// therefore reaches every boundary at once.
 /// <list type="bullet">
 /// <item><see cref="Selector"/>: the runtime element whose declaratives §2023:14.6.13.1.4 #3 selects over for a nonfatal
 /// condition raised at a runtime site (§2023:14.9.49.4 GR3, GR4a: "the source element that contains the statement that
@@ -19,10 +18,10 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// answers <see cref="DispatchResult.NoHandler"/> by the interface default, so installing it unconditionally is correct.</item>
 /// <item><see cref="Edition"/>: the edition the activated element, a program, a function or a method, was compiled for, so a run-time answer that differs by edition
 /// answers by its text and a run-time message cites its rules.</item>
-/// <item><see cref="ActivatorExternalMask"/>: the ACTIVATING element's EC-EXTERNAL half (§2023:14.8.4.1), as
+/// <item><see cref="ActivatorExternalMask"/>: the activating element's EC-EXTERNAL half (§2023:14.8.4.1), as
 /// <see cref="ExternalChecks"/> bits, latched at the activation boundary before the activated element's checking scope
-/// opens; the activated element's external-item registrations AND it with their own half.</item>
-/// <item><see cref="ActivatorApplyCommit"/>: the ACTIVATING element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3,
+/// opens; the activated element's external-item registrations combine it (bitwise AND) with their own half.</item>
+/// <item><see cref="ActivatorApplyCommit"/>: the activating element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3,
 /// GR4), which the activation of an APPLY COMMIT clause raises under.</item>
 /// </list>
 /// A method activation inherits what its prologue does not install (its frame is pushed with the running context), and the

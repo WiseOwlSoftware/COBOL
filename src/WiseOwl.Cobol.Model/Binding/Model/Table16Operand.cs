@@ -6,12 +6,12 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One operand's position in ISO §2023:14.9.25.3 Table 16: the axes the table actually keys on, which are
-/// finer than <see cref="PicCategory"/>. Alphabetic and alphanumeric-edited are separate rows/COLUMNS there but
+/// finer than <see cref="PicCategory"/>. Alphabetic and alphanumeric-edited are separate rows/columns there but
 /// share <see cref="PicCategory.Alphanumeric"/> here, and the numeric row splits on integer-vs-noninteger.</summary>
 /// <param name="Category">The §2023:8.5.2.1 category.</param>
-/// <param name="IsAlphabetic">PIC A (Table 16's Alphabetic row/column.</param>
-/// <param name="IsEdited">Carries an edit mask) the Alphanumeric-edited and National-edited rows, which Table 16
-/// prints separately from their plain categories. Both COLUMNS pair the edited form with the plain one
+/// <param name="IsAlphabetic">PIC A (Table 16's Alphabetic row and column).</param>
+/// <param name="IsEdited">Carries an edit mask: the Alphanumeric-edited and National-edited rows, which Table 16
+/// prints separately from their plain categories. Both columns pair the edited form with the plain one
 /// ("Alphanumeric-edited, Alphanumeric" and "National, National-edited"), which is why only the rows read this.</param>
 /// <param name="IsNonInteger">A numeric operand with digits right of the decimal point, Table 16 splits the
 /// numeric row into Integer and Noninteger and they differ in three columns.</param>
@@ -51,13 +51,13 @@ public readonly record struct Table16Operand(
         new(p.Category, p.IsAlphabetic, p.EditMask is not null || p.LocaleEdit is not null,
             p.Category is PicCategory.Numeric && (p.IsFloat || p.Scale > 0), IsRefused: p.IsRecovery, IsIndex: p.Usage is Usage.Index);
 
-    /// <summary>The Table-16 position of a PLACE, the entry every MOVE/INVOKE crossing must use, because a
+    /// <summary>The Table-16 position of a place, the entry every MOVE/INVOKE crossing must use, because a
     /// reference-modified view carries only part of the inner item's finer flags: §2023:8.4.3.3.4
     /// GR6 gives the unique data item "the same class, category, and usage as that defined for identifier-1"
     /// except the exhaustive lettered rewrites, alphanumeric-edited → alphanumeric, national-edited → national,
     /// numeric / numeric-edited → alphanumeric or national, so a view is never edited and never numeric (
     /// <c>MOVE AE-ITEM(1:2) TO a-boolean</c> is alphanumeric → boolean "Yes", refused), but it is
-    /// still ALPHABETIC over a PIC A item and BOOLEAN over a boolean one (GR2's
+    /// still alphabetic over a PIC A item and boolean over a boolean one (GR2's
     /// "as if redefined … alphanumeric" governs the ref-mod operation, not the result, the 85 lineage kept the
     /// two rules apart, so <c>MOVE A-ITEM(1:2) TO a-boolean</c> and <c>MOVE B4(1:1) TO PIC 9</c> are the "No"
     /// cells their unsliced twins are). The category routes through the one GR6 reader
@@ -70,13 +70,13 @@ public readonly record struct Table16Operand(
     };
 
     /// <summary>The antecedent of ISO §2023:14.9.25.3 SR8 ("a data item described with usage binary-char, binary-short, binary-long, or
-    /// binary-double") the one reading of it, which the universal crossing's description carries too
+    /// binary-double"): the one reading of it, which the universal crossing's description carries too
     /// (<see cref="ItemDescriptions"/>, <see cref="ActivationDescription.BinaryWidth"/>).</summary>
     public static bool IsBinaryWidth(DataItem item) =>
         item.Pic is { } p && UsageFamilies.IsFixedWidthBinary(p.Usage);
 
-    /// <summary>The <c>--permissive</c> reading of a position: the leniencies GnuCOBOL and this
-    /// compiler's earlier releases extended, a NUMERIC-typed function treated as the Integer row (its literal
+    /// <summary>The <c>--permissive</c> reading of a position: the leniencies GnuCOBOL
+    /// extends: a numeric-typed function treated as the Integer row (its literal
     /// text moves to a character receiver) and a reference-modified view read as plain alphanumeric (an alphabetic
     /// slice loses its row). Never the strict axis; the caller warns when only this reading admits the move.</summary>
     public static Table16Operand Lenient(Table16Operand op, bool isFunction, bool isRefModView) =>

@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
-/// <summary>⭐ One row per OPEN TAPE phrase: the two alternatives of ISO §2023:14.9.27.2's per-file-name
-/// <c>[ REVERSED | WITH NO REWIND ]</c> bracket, each stating its own ORGANIZATION rule and its own OPEN MODE
-/// rule AS DATA, so <see cref="OpenRules.CheckOpenTapePhrase"/> is a lookup rather than a chain of
+/// <summary>One row per OPEN tape phrase: the two alternatives of ISO §2023:14.9.27.2's per-file-name
+/// <c>[ REVERSED | WITH NO REWIND ]</c> bracket, each stating its own organization rule and its own open mode
+/// rule as data, so <see cref="OpenRules.CheckOpenTapePhrase"/> is a lookup rather than a chain of
 /// per-phrase methods. The two phrases' rules differ on both axes, NO REWIND admits either sequential kind
 /// (§2023:9.1.7.2) and INPUT or OUTPUT (§2023:14.9.27.3 SR5/SR6), REVERSED admits record sequential only and INPUT only,
 /// which is exactly why a shared screen has to carry the difference as a row. A third tape phrase is a row
@@ -48,8 +48,7 @@ internal readonly record struct OpenTapePhraseRule(
             Iso2002: "ISO §2002:14.8.26.2 SR5", Iso2014: "ISO §2014:14.9.26.2 SR5"),
         DiagnosticCatalog.OpenNoRewindOrganization, DiagnosticCatalog.OpenNoRewindOpenMode);
 
-    /// <summary>COBOL-85's REVERSED: narrower than its sibling on both axes (VERSION_CHANGE_REFERENCE row
-    /// 7.12): RECORD sequential organization only, because the phrase's whole effect is the backward retrieval
+    /// <summary>COBOL-85's REVERSED: narrower than its sibling on both axes: record sequential organization only, because the phrase's whole effect is the backward retrieval
     /// §2023:14.9.30.4 GR21c defines over a record number and §2023:14.9.30.3 SR7 denies to LINE SEQUENTIAL; and the
     /// INPUT group only, because the other three modes have no READ for a retrieval direction to govern. A file made line
     /// sequential by its RECORD DELIMITER IS LINE-SEQUENTIAL clause (<see cref="FileModel.LineSequentialByDelimiter"/>) is

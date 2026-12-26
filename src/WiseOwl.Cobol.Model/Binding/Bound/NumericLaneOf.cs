@@ -83,7 +83,7 @@ internal static partial class NumericLanes
 {
     private static readonly ConditionalWeakTable<BoundExpr, Dictionary<LaneContext, NodeLane>> Memo = new();
 
-    /// <summary>The lane of a numeric node, one pure function of the bound node (the coordinator's ruling):
+    /// <summary>The lane of a numeric node, one pure function of the bound node:
     /// the code generator asserts every rendered operation's carrier lies in it (<c>NumericRenderer.AssertLane</c>, an internal compiler
     /// error otherwise), the type 6 classifier bounds each intermediate's exactness by every lane in it, and the bind-time prediction of a
     /// function's value reads its arguments' <see cref="NodeLane.Intake"/>. Computed once per node and context. It states
@@ -193,7 +193,7 @@ internal static partial class NumericLanes
     /// is unknown.</summary>
     private static NodeLane PlaceLane(Place p, bool tableAllOperand, LaneContext ctx)
     {
-        // The lanes READ no storage decision (StoreAsImage is laid out after binding): a numeric item's read states its description's
+        // The lanes read no storage decision (StoreAsImage is laid out after binding): a numeric item's read states its description's
         // scale and digit bound whether storage holds it as a field or an image (NumericRenderer.WindowedNode states them too); an edited
         // item is de-edited onto the SDIDI or the Int128 lane by how it is stored, so both are allowed. The intake reads the decision
         // (ItemIntake).
@@ -245,7 +245,7 @@ internal static partial class NumericLanes
     /// <summary><c>NumericRenderer.CombineCore</c> under NATIVE arithmetic as the intake reads its result, by the one lane rule
     /// (<see cref="Combine"/>) over the operands' intake carriers: a binary64 that is the engine's own
     /// approximation is lifted to the SDIDI beside operands that are not float items; an SDIDI operand takes the operation onto the SDIDI
-    /// unless a binary64 is also present (D16: the float lane keeps precedence); otherwise the operation is exact, an integer when both
+    /// unless a binary64 is also present (the float lane keeps precedence); otherwise the operation is exact, an integer when both
     /// operands are and it is no quotient. A quotient the context makes final (<see cref="QuotientIsFinal"/>) is the SDIDI's, an
     /// approximation that keeps significance; an SDIDI quotient whose divisor may not terminate is an approximation of its own; and the
     /// result carries the marks of its operands (<see cref="Marked"/>).</summary>
@@ -268,8 +268,8 @@ internal static partial class NumericLanes
     /// <summary>The marks of a value computed from <paramref name="inputs"/>: an SDIDI result is an
     /// approximation (and keeps significance) when any input is one, through every node kind (a binary operation, a negation, a power;
     /// a function, in <see cref="FunctionValueLane.Of"/>), so the delivery to a floating-point receiver
-    /// (<see cref="FunctionValueLane.DeliversByNearest"/>) sees it however it was reached: <c>ABS ((A / 3 * 3) ** 2)</c> lost the mark at
-    /// the power and landed 48.99999999999999 by truncation.</summary>
+    /// (<see cref="FunctionValueLane.DeliversByNearest"/>) sees it however it was reached: if the power dropped the mark,
+    /// <c>ABS ((A / 3 * 3) ** 2)</c> would land 48.99999999999999 by truncation.</summary>
     private static IntakeCarrier Marked(IntakeCarrier result, params IntakeCarrier[] inputs) =>
         result.Lane != NumericLane.Sdidi ? result
         : result with

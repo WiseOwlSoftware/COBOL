@@ -89,9 +89,9 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
 
     /// <summary>Emit the X3.23-1985 debug trigger runner (VCR Table 7 row 7.17): space-fill DEBUG-ITEM, set
     /// DEBUG-LINE/DEBUG-NAME/DEBUG-CONTENTS for the triggering occurrence, then run the debugging declarative body
-    /// over the bounded pc range. Guarded by the OBJECT-TIME switch (<c>RunUnit.DebugMode</c>, default ON, the CCVS
+    /// over the bounded pc range. Guarded by the object-time switch (<c>RunUnit.DebugMode</c>, default on, the CCVS
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
-    /// <see cref="DispatchState.DebugCauseNodes"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
+    /// <see cref="DispatchState.DebugCauseNodes"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted only for a debug-active program.</summary>
     public IEnumerable<EmitMember> Runner(EmitBuilder b, ModuleType self)
     {
         var cause = RuntimeRefs.Types.DebugCause;

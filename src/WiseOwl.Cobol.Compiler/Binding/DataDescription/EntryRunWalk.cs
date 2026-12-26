@@ -41,7 +41,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// <summary>That template's level-1 entry: its level-66 entries ride it (ISO §2023:13.18.58.4 GR1).</summary>
     private DataItem? _templateRoot;
 
-    /// <summary>The ENTRY A LEVEL-88 entry immediately follows: ISO §2023:13.16.3 SR24's own subject, and not
+    /// <summary>The entry a level-88 entry immediately follows: ISO §2023:13.16.3 SR24's own subject, and not
     /// the top of <see cref="_open"/>. The two coincide for every entry that opens or extends the level hierarchy and diverge
     /// for the entries that never enter the stack: a level-66 RENAMES alias (SR24 exclusion b) and a CONSTANT
     /// entry (§2023:13.10, which describes no data item). The stack's top would walk back past those to an unrelated
@@ -105,7 +105,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         return true;
     }
 
-    /// <summary>One place a record description ends short of the next LEVEL-1 data entry. A constant entry
+    /// <summary>One place a record description ends short of the next level-1 data entry. A constant entry
     /// is a separate alternative of the section's entry list (ISO §2023:13.5.2: constant-entry beside
     /// record-description-entry), not a data description entry, so it ends the record before it; the entry after it
     /// begins a new record description, whose first entry "shall have level-number 1" (§2023:13.11.1). Leaving the level
@@ -149,9 +149,8 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// <summary>Where <paramref name="entry"/> stands.
     /// <para>The level-number arrives PRE-SCREENED: LevelNumberPass ran over the whole parse tree before any
     /// binding and rejected every value outside the set §2023:13.18.33.3 permits for this entry's section, so
-    /// it is 1-49, 66, 77 or 88 in a compile that reaches emit. Do
-    /// NOT re-decide the set here, there are four grammar arms that spell a level-number and only one of
-    /// them is this one (LevelNumberArmDriftTests holds the list honest).</para>
+    /// it is 1-49, 66, 77 or 88 in a compile that reaches emit. Do not re-decide the set here: several grammar arms
+    /// spell a level-number and this is only one of them.</para>
     /// <para>A refused level-number states no place, and the entry keeps one. An entry that describes an elementary item,
     /// or that has no entry below it, stands beside its neighbours: it opens no level and closes none. The header of
     /// subordinate entries stands where the entry written after it can be subordinate to it, or that entry and all that follow would be judged
@@ -221,9 +220,9 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// <para>A RENAMES inside a TYPEDEF template is part of the type (§2023:13.18.58.4 GR1: "Subordinate data
     /// description entries, condition-name entries, and RENAMES clauses are part of the type declaration"),
     /// so it rides the template's root exactly as a record's level-66 entries ride the record, and
-    /// ExpandType clones it onto every item the type is applied to (CloneRenamesOnto) (the level-88 arm's
-    /// twin.</para>
-    /// <para>The alias IS "the entry describing the item" for a level-88 entry written after it) and
+    /// ExpandType clones it onto every item the type is applied to (CloneRenamesOnto), the twin of the level-88
+    /// arm.</para>
+    /// <para>The alias is "the entry describing the item" for a level-88 entry written after it, and
     /// ISO §2023:13.16.3 SR24b then excludes it. The record it belongs to is the one this walk last opened: §2023:13.18.45.3 SR2.</para></summary>
     private void BindLevel66(Core.DataDescriptionEntryContext entry)
     {
@@ -257,7 +256,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
                 ? UserWordKind.RecordName : UserWordKind.DataName);
     }
 
-    /// <summary>Bind the entry and link its item, its description OPEN meanwhile: a constant the entry references that measures it or one of its
+    /// <summary>Bind the entry and link its item, its description open meanwhile: a constant the entry references that measures it or one of its
     /// ancestors (the stack items of a lower level) is the §2023:13.10.3 SR4 cycle (IsBeingDescribed / IsDescriptionOpen).</summary>
     private DataItem BindInPlace(Core.DataDescriptionEntryContext entry, Place place)
     {
@@ -336,7 +335,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// root the item there or join it to that item's members, with the hierarchy rules each placement asks.</summary>
     private void AttachToHierarchy(DataItem item, bool standsBeside)
     {
-        // Level 77 is an independent elementary item (ISO §2023:13.18.38): always top-level, like 01, regardless of its
+        // Level 77 is an independent elementary item (ISO §2023:8.5.1.3.2): always top-level, like 01, regardless of its
         // numeric value. Treat it as level 1 for the nesting pop so it attaches as a root, never nested under an
         // open subordinate item just because 77 > that item's level (which would mis-qualify every later reference).
         int nestLevel = item.Level == 77 ? 1 : item.Level;
@@ -354,7 +353,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         // A METHOD's record or type declaration is the method's from here on: every name
         // declared under it joins the method's own scope (NameScopeOf), never the class's.
         if (_d.Oo.BindingMethod is { } owner) _d.Oo.RootOwner[item] = owner;
-        // A TYPEDEF entry is a type declaration (ISO §2023:13.18.58; D17): a named level-01 template that
+        // A TYPEDEF entry is a type declaration (ISO §2023:13.18.58): a named level-01 template that
         // allocates no storage, declared by TypeNames.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and off ByName).
         _rootIsTemplate = item.IsTypedef;
         _templateRoot = item.IsTypedef ? item : null;

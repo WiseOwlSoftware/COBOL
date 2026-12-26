@@ -15,15 +15,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// compared. The operand that contains the elementary item that is greater than the corresponding elementary item
 /// is determined to be the greater operand. Two strongly-typed group operands are determined to be equal if all
 /// pairs of corresponding elementary items are equal."</para>
-/// <para>why a lowering and not an image. The relation is not emitted as one whole-group character-image
-/// comparison, which is element order only when every leaf's character image happens to order like its value: a
-/// float leaf's image orders by its sign/exponent characters (<c>-5 &lt; 3</c> would answer GE), a SIGNED DISPLAY leaf's
+/// <para>Why a lowering and not an image: the relation is not emitted as one whole-group character-image
+/// comparison, which is element order only when every leaf's character image happens to order like its value. A
+/// float leaf's image orders by its sign/exponent characters (<c>-5 &lt; 3</c> would answer GE), a signed DISPLAY leaf's
 /// overpunch does not order algebraically (it would need staging as COBOL0899), a pointer leaf has no image at all
 /// (the run unit would abort), and a collating sequence with equal weights makes image-unequal leaves element-equal.
 /// Each elementary pair is instead a <see cref="BoundRelational"/> over the two leaves' own places, so every leaf
 /// kind compares by the same rule an explicit relation between those two items uses (§2023:8.8.4.2.4 numeric,
 /// §2023:8.8.4.2.7/.9 alphanumeric/national under the collating sequence, §2023:8.8.4.2.8 boolean, §2023:8.8.4.2.16 pointer),
-/// the NEXT leaf kind is automatic, because there is nothing here that knows about kinds.</para>
+/// and a new leaf kind is handled automatically, because nothing here knows about kinds.</para>
 /// <para>The lexicographic order is composed from each pair's strict relation and its equality:
 /// <c>A &lt; B ⟺ a₁ &lt; b₁ ∨ (a₁ = b₁ ∧ (a₂ &lt; b₂ ∨ (a₂ = b₂ ∧ …)))</c>, terminating in FALSE for a strict
 /// operator and TRUE for <c>&lt;=</c> / <c>&gt;=</c> ("equal if all pairs … are equal"), built in halves
@@ -72,7 +72,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         int leftTables = _nextTable, rightTables = _nextTable;
         if (!Walk(lc, lc, present: null, ll, ref leftTables, ref unbuilt) || !Walk(rc, rc, present: null, rl, ref rightTables, ref unbuilt)) return null;
         _nextTable = Math.Max(leftTables, rightTables);
-        // "the CORRESPONDING elementary item": §2023:8.5.3.1 makes two type declarations equivalent when "for each
+        // "the corresponding elementary item": §2023:8.5.3.1 makes two type declarations equivalent when "for each
         // elementary item in one type declaration there is a corresponding elementary item in the other type
         // declaration, starting at the same relative byte or bit position", a correspondence of elementary items by
         // position, not of the declarations' group structure (two equivalent declarations in different source
@@ -145,7 +145,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// that part of the table area that is specified by the value of the data item referenced by data-name-1 at the
     /// start of the operation will be used" (a) outside the group, b) inside it and sending, a comparison operand
     /// is never receiving). One count answers for both operands: data-name-1 outside the group is one item for every
-    /// group of the type; inside it, §2023:13.18.38.3 SR20 places it BEFORE the table ("shall not occupy a byte position
+    /// group of the type; inside it, §2023:13.18.38.3 SR20 places it before the table ("shall not occupy a byte position
     /// within the range of the first byte position defined by the data description entry containing the OCCURS
     /// clause and the last byte position defined by the record description entry") and SR22 lets nothing but the
     /// table's own subordinates follow the table, so the two counts were already compared, as elementary items, and

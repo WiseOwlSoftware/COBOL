@@ -47,7 +47,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
         // one more directive (an encounter of the driver, a written format directive of the normalizer).
         IReadOnlyList<KeyedDirectiveOp> implicitOps = [];
         var formatOps = ImplicitFormatOps.None;
-        // The FIRST pass that did not parse, whose errors are the answer when no run settles.
+        // The first pass that did not parse, whose errors are the answer when no run settles.
         (DiagnosticBag Diagnostics, FrontendResult Result)? firstFailure = null;
         // A line that the format in force and the other one both read, the second as an END-PERFORM (EndPerformLocator), is read as the
         // first; a reading that is no legal text is taken back to the last such line before its failure, which is then the phrase, and so
@@ -90,7 +90,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 { OmittedCobolWords = encounters.OmittedCobolWords };
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
                 || encounters.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0);
-            // The ops are wanted even when the parse reported errors: the state an op restores is what MISREADS the text after it
+            // The ops are wanted even when the parse reported errors: without the state an op restores, the text after it is misread
             // (a handler's >>SOURCE FORMAT left in force turns the lines that follow END-PERFORM into syntax errors), so the very
             // error that stops the parse is often the symptom of the missing op. The text read in the wrong format may also
             // parse, as other statements than the ones written. So the tokens say whether a phrase was misread, and place the ops

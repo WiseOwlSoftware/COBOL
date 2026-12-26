@@ -34,7 +34,7 @@ public static class DateTimeFunctions
     public static string CurrentDate() => Format21(RunUnit.Current.Clock.Now());
 
     // ── The four 1989 integer-date conversions (§2023:15.22 / §2023:15.24 / §2023:15.46 / §2023:15.47) ─────────────
-    // one PROLEPTIC gregorian day count, and the year's upper bound is the edition's. From 2002 the
+    // one proleptic Gregorian day count, and the year's upper bound is the edition's. From 2002 the
     // integer date form ends at 9999-12-31 (§2023:15.5.2: a value "shall be less than or equal to the value of FUNCTION
     // INTEGER-OF-DATE (99991231), which is 3,067,671"; §2023:15.46.3 AR1a "greater than 1600 and less than 10000"; the
     // 2002 text words both the same). The 1989 intrinsic function module bounds the year below only: §1989:A.2.16.3 AR1
@@ -117,15 +117,14 @@ public static class DateTimeFunctions
     /// digits equal argument-1: r2a when <c>MOD(maximum-year,100) ≥ argument-1</c>, else r2b. Defaults:
     /// argument-2 omitted = 50 (r3 of §2023:15.100.3); argument-3 omitted = the year at execution time
     /// (§2023:15.100.3 AR5, <c>FUNCTION NUMVAL(FUNCTION CURRENT-DATE(1:4))</c>), read from the injectable
-    /// <see cref="RunUnit.Clock"/> (the <paramref name="baseYear"/> 0 sentinel, 0 is outside the legal
-    /// 1601..9999, so unambiguous). Argument rules (§2023:15.100.3): argument-1 nonnegative &lt; 100 (r1, 0 IS
+    /// <see cref="RunUnit.Clock"/> by the overloads that take no argument-3. Argument rules (§2023:15.100.3): argument-1 nonnegative &lt; 100 (r1, 0 is
     /// legal); argument-3 in 1601..9999 (r4); argument-2+argument-3 in 1700..9999 (r6). Violations →
     /// EC-ARGUMENT-FUNCTION (§2023:15.3, default 0). maximum-year ≥ 1700, so truncating division ≡ the rule's
     /// FUNCTION INTEGER (floor).</summary>
-    // OMITTED-NESS is the arity, never a VALUE. A single signature carrying a
-    // `baseYear == 0` sentinel would resolve it to the clock year BEFORE the r4 range test, so a program that
+    // Whether an argument is omitted is told by the arity, never by a value. A single signature carrying a
+    // `baseYear == 0` sentinel would resolve it to the clock year before the r4 range test, so a program that
     // wrote 0 (an r4 violation that must set EC-ARGUMENT-FUNCTION) would be silently windowed against the
-    // execution year instead. The renderer emits exactly the arguments present, so the arity is compile-time
+    // execution year instead. The renderer emits exactly the arguments present, so the arity is a compile-time
     // fact: the one-argument overload omits argument-2 and argument-3, and the two-argument overload argument-3 (argument-3 defaults per §2023:15.100.3 AR5 to the year of
     // FUNCTION CURRENT-DATE, read from the one injectable clock), and the three-argument overload validates
     // argument-3 exactly as written.
@@ -143,7 +142,7 @@ public static class DateTimeFunctions
     private const long DefaultWindowOffset = 50;
 
     /// <summary>The one windowing core (§2023:15.100.4 RV2). Argument rules (§2023:15.100.3): argument-1 nonnegative
-    /// &lt; 100 (r1, 0 IS legal); argument-3 in 1601..9999 (r4), validated as given, the omitted default is
+    /// &lt; 100 (r1, 0 is legal); argument-3 in 1601..9999 (r4), validated as given, the omitted default is
     /// supplied by the caller's arity, never inferred from a value; argument-2+argument-3 in 1700..9999 (r6).
     /// Violations → EC-ARGUMENT-FUNCTION (§2023:15.3, documented default 0, never a legal returned value, since
     /// every legal window puts the result above 1600, which is what lets the delegating wrappers detect the
@@ -189,7 +188,7 @@ public static class DateTimeFunctions
             return Exceptions.ExceptionState.ArgumentError($"DATE-TO-YYYYMMDD argument-1 {date} is not a positive integer less than 1000000 (§2023:15.23.3 AR1)");
         long y = YearToYyyyAt(date / 10000, off, baseYear);   // §2023:15.23.4 RV1 delegation
         // an errored delegation returns the documented default whole: the core's 0 is
-        // never a legal windowed year, and composing mmdd onto it manufactured a value out of an evaluation
+        // never a legal windowed year, and composing mmdd onto it would manufacture a value out of an evaluation
         // that raised EC-ARGUMENT-FUNCTION.
         return y == 0 ? 0 : y * 10000 + date % 10000;
     }
@@ -213,8 +212,8 @@ public static class DateTimeFunctions
         if (day is < 1 or > 99999)
             return Exceptions.ExceptionState.ArgumentError($"DAY-TO-YYYYDDD argument-1 {day} is not a positive integer less than 100000 (§2023:15.25.3 AR1)");
         long y = YearToYyyyAt(day / 1000, off, baseYear);     // §2023:15.25.4 RV1 delegation
-        // The errored delegation returns the documented default whole (see DateToYyyymmddAt, the probe
-        // measured SUMHIGH-OFF=0000365, a manufactured value, where the documented default is 0).
+        // The errored delegation returns the documented default whole (see DateToYyyymmddAt: adding nnn to the core's 0
+        // would manufacture a value where the documented default is 0).
         return y == 0 ? 0 : y * 1000 + day % 1000;
     }
 
@@ -224,7 +223,7 @@ public static class DateTimeFunctions
     /// (3) else the day subfield is not valid for the month of the year, Gregorian leap rules (r1c);
     /// (0) else valid (r1d). Codes confirmed by the informative D.31.3.8.</summary>
     /// <remarks>
-    /// <b>the PARAMETER IS <c>Int128</c> because this function is TOTAL over the integers</b>
+    /// <b>The parameter is <c>Int128</c> because this function is total over the integers.</b>
     /// §2023:15.90.3 AR1 is the whole argument rule, "Argument-1 shall be an integer", and it places no
     /// constraint on the VALUE; r1a is a catch-all ("less than 16 010 000 or greater than 99 999 999"), so
     /// every integer, however large, has a defined verdict. §2023:15.3's closing paragraph sets
@@ -234,8 +233,8 @@ public static class DateTimeFunctions
     /// purpose.
     /// <para>So this body must never sit behind <c>NumericArguments.IntegerArg</c>, the §2023:15.3 landing for the
     /// partial integer functions (§2023:15.5.2's date forms, FACTORIAL's unrepresentable results): the landing
-    /// answers an out-of-<c>long</c> argument with the checking-off default 0 (which lands right back in
-    /// r1a's lower half and gave the RIGHT code 1 by pure coincidence) and under
+    /// answers an out-of-<c>long</c> argument with the checking-off default 0 (which falls in
+    /// r1a's lower half and so gives the right code 1 only by coincidence) and under
     /// <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c> terminates the run unit on conforming source.
     /// The declared carrier is the totality claim; <c>IntrinsicCarrierAgreementDriftTests</c> holds the
     /// renderer's intake to it.</para>
@@ -259,7 +258,7 @@ public static class DateTimeFunctions
     /// day is not 1..365/366 for the year, Gregorian leap rules (r1b); (0) else valid (r1c). Codes confirmed
     /// by the informative D.31.3.9.</summary>
     /// <remarks><c>Int128</c> for the same reason as <see cref="TestDateYyyymmdd"/>: §2023:15.91.3 AR1 constrains
-    /// nothing but integer-ness and §2023:15.91.4 RV1a is the catch-all, so the function is TOTAL and a narrowing
+    /// nothing but integer-ness and §2023:15.91.4 RV1a is the catch-all, so the function is total and a narrowing
     /// intake in front of it is a defect. Past r1a the value is seven digits.</remarks>
     [GeneratedCodeCallable]
     public static long TestDayYyyyddd(Int128 day)
@@ -314,18 +313,18 @@ public static class DateTimeFunctions
             ? Exceptions.ArgumentSubstitute.ZeroLength
             : DateTimeFormatter.EmitFormatted(format, 1, secUnscaled, secScale, offsetMinutes, leapSecond);
 
-    /// <summary>The MEMBERSHIP-PRESERVING landing of a binary64 seconds argument, scale 9, the
+    /// <summary>The membership-preserving landing of a binary64 seconds argument, scale 9, the
     /// FORMATTED-CURRENT-DATE nanosecond convention. §2023:7.3.17.4 GR4/GR5 make a standard numeric time form "greater
     /// than or equal to zero and less than 86,401 / 86,400", so the screen's verdict is a fact about the exact
-    /// value, and a landing that rounds toward ZERO changes it: a COMP-2 −1.0E−10 truncated to 0 BEFORE the screen
-    /// saw it and was formatted as midnight, while the same value in a fixed-point item (and COMBINED-DATETIME's
-    /// own binary64 body) was refused, the two-arm shape. This landing rounds toward negative infinity, so a
+    /// value, and a landing that rounds toward zero would change it: a COMP-2 −1.0E−10 truncated to 0 before the screen
+    /// saw it would be formatted as midnight, while the same value in a fixed-point item (and in COMBINED-DATETIME's
+    /// own binary64 body) is refused. This landing rounds toward negative infinity, so a
     /// negative value lands negative and every bound the screen compares against (0, 86 400, 86 401, all
     /// representable at scale 9) is crossed by the landed value exactly when it is crossed by the exact one;
     /// for a value in the form it is the truncation it always was. NaN is in no time form (neither comparison
     /// holds) and lands out of it; ±∞ and every magnitude of 10^19 or more saturate by sign out of it, exactly
     /// as <see cref="SecondsOfDec"/> does: the same bound, so the two carriers cannot answer differently.
-    /// The saturation is this function's own SCREEN, not the landing's: the value is "out of the
+    /// The saturation is this function's own screen, not the landing's: the value is "out of the
     /// time form" and the caller asks for that membership answer (the function's argument error, §2023:15.3), so a
     /// sentinel is the right result here; <see cref="CobolFloat.ToScaledIntermediate"/>, the landing every other
     /// intermediate consumer takes, raises past the carrier because it has no such question to answer.</summary>
@@ -353,9 +352,8 @@ public static class DateTimeFunctions
     /// shall be less than or equal to 1439." The NOTE explains the bound, 1439 minutes is 23 hours 59 minutes,
     /// one minute short of a day.
     /// <para>A run-time check, unlike its §2023:15.40.3 AR6 / §2023:15.41.3 AR5 sibling (COBOL1633, bind time): the
-    /// offset is an ordinary numeric argument, so its VALUE is generally not known until execution. It was
-    /// enforced nowhere: an offset of 5000 minutes formatted a nonsense zone with no exception condition, which
-    /// is the fabricated-value failure mode, not mere over-acceptance.</para></summary>
+    /// offset is an ordinary numeric argument, so its value is generally not known until execution. Without the check
+    /// an offset of 5000 minutes would format a nonsense zone with no exception condition.</para></summary>
     private static bool OffsetOutOfRange(string fn, string argName, long offsetMinutes, string cite)
     {
         if (offsetMinutes is >= -1439 and <= 1439) return false;    // an omitted offset arrives as 0 (never Math.Abs: long.MinValue)
@@ -374,7 +372,7 @@ public static class DateTimeFunctions
         if (!IntegerDateForm.Contains(integerDate))
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"FORMATTED-DATETIME argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; CONFORMANCE.md row DOC-A.1-90)");
-        // Both predicates have already raised; these arms owe only the substituted result, and they READ row
+        // Both predicates have already raised; these arms owe only the substituted result, and they read row
         // DOC-A.1-90's zero-length class rather than spelling a literal.
         if (NumericTimeForm.SecondsOutOfStandardForm("FORMATTED-DATETIME", "argument-3", secUnscaled, secScale, leapSecond)) return Exceptions.ArgumentSubstitute.ZeroLength;
         if (OffsetOutOfRange("FORMATTED-DATETIME", "argument-4", offsetMinutes, "§2023:15.40.3 AR5")) return Exceptions.ArgumentSubstitute.ZeroLength;
@@ -436,7 +434,7 @@ public static class DateTimeFunctions
     /// character at which an error can be determined.</summary>
     /// <para>`dateRepresentable` is deliberately ignored. §2023:15.92.1 tests validity "according to the specified
     /// format", §2023:15.3.1.7's subfield rules are all satisfied by e.g. "9999W526", and §2023:15.92.4 requires any non-zero
-    /// answer to be "the ordinal character position at which the first error … was detected", no CHARACTER of that
+    /// answer to be "the ordinal character position at which the first error … was detected", no character of that
     /// value is in error, so there is no position to report and the answer is 0.</para>
     [GeneratedCodeCallable]
     public static long TestFormattedDatetime(string format, string data, bool leapSecond = false)
@@ -479,14 +477,12 @@ public static class DateTimeFunctions
     /// <para>The argument is not bounded in its fraction digits, so no compile-time working scale may stand in
     /// front of it. §2023:15.17.3 AR2 requires only that argument-2 "shall be in standard numeric time
     /// form", and §2023:15.5.5 defines that form by magnitude alone: "a numeric value representing seconds past
-    /// midnight", greater than or equal to zero and less than 86,400 (86,401 under &gt;&gt;LEAP-SECOND ON). With
-    /// no Dec body this function fell through to the exact Int128 arm, whose landed intake truncated an SDIDI
-    /// argument at max(receiver scale, 6): measured under <c>ARITHMETIC IS STANDARD-DECIMAL</c> with
-    /// <c>WS-S PIC 9(5)V9(8) VALUE 3661.12345678</c>, <c>COMBINED-DATETIME(1, WS-S)</c> displayed
-    /// 1.0366112345678 while <c>COMBINED-DATETIME(1, WS-S + 0)</c> (the same value through a §2023:15.3 type-10
-    /// arithmetic expression) displayed 1.03661123456, and §2023:15.4.1 RV1's relation condition (its NOTE 2)
-    /// <c>function-identifier = equivalent-arithmetic-expression</c>, which "will evaluate to true", evaluated
-    /// FALSE.</para>
+    /// midnight", greater than or equal to zero and less than 86,400 (86,401 under &gt;&gt;LEAP-SECOND ON). Without
+    /// a Dec body the function would take the exact Int128 arm, whose landed intake truncates an SDIDI
+    /// argument at max(receiver scale, 6): under <c>ARITHMETIC IS STANDARD-DECIMAL</c>,
+    /// <c>COMBINED-DATETIME(1, WS-S)</c> and <c>COMBINED-DATETIME(1, WS-S + 0)</c> (the same value through a
+    /// §2023:15.3 type-10 arithmetic expression) could then differ, and §2023:15.4.1 RV1's relation condition (its
+    /// NOTE 2) <c>function-identifier = equivalent-arithmetic-expression</c>, which "will evaluate to true", would not.</para>
     /// <para>The division is by a power of ten, so it is exact on a decimal carrier at every argument scale, and the addition rounds: the date
     /// 150000 beside 86399.99999999999999999999999999 seconds needs 37 digits, so the value is 150000.864. It
     /// is written as the EAE's own <c>/ 100000</c> rather than as an exponent shift so the body reads as the rule
@@ -506,11 +502,11 @@ public static class DateTimeFunctions
     /// legitimately be a floating-point item, which is why this body is needed even though argument-1 is an
     /// integer date. The exact twin, <see cref="CombinedDatetime"/>, expresses the same expression as a scale shift
     /// (<c>date × 10^(scale+5) + secUnscaled</c> read at scale+5), and the two agree by construction.
-    /// <para>And it asks the one §2023:15.17.3 SCREEN, like its two exact-carrier twins. This body
-    /// without an argument rule, a COMP-2 argument-2 of 86400 would compute a fabricated 1.8639999999999 in
-    /// silence where the identical VALUE in a fixed-point item terminates the run unit with
-    /// EC-ARGUMENT-FUNCTION: a rule about a VALUE answering differently for each carrier, which is the one-rule-per-carrier
-    /// shape. The substituted result is §2023:15.3's documented default 0, the one both other carriers return, and
+    /// <para>It asks the one §2023:15.17.3 screen, like its two exact-carrier twins. Without an argument rule
+    /// in this body, a COMP-2 argument-2 of 86400 would compute a fabricated 1.8639999999999 in
+    /// silence where the identical value in a fixed-point item terminates the run unit with
+    /// EC-ARGUMENT-FUNCTION: a rule about a value must not answer differently for each carrier.
+    /// The substituted result is §2023:15.3's documented default 0, the one both other carriers return, and
     /// the LEAP-SECOND state reaches here for the same reason it reaches them: §2023:7.3.17.4 GR4/GR5 is what sets
     /// the bound.</para>
     /// </remarks>
@@ -521,17 +517,14 @@ public static class DateTimeFunctions
             : integerDate + (seconds / 100000.0);
 
     /// <summary>
-    /// The SAME §2023:15.17.3 screen on the BINARY64 carrier: the third arm of a two-arm question.
+    /// The same §2023:15.17.3 screen on the binary64 carrier.
     /// </summary>
     /// <remarks>
-    /// <para>It had none at all. Measured under native arithmetic with <c>F USAGE COMP-2 VALUE 86400</c>:
-    /// <c>FUNCTION COMBINED-DATETIME(1, F)</c> computed 1.8639999999999 and set no exception condition, while
-    /// the identical VALUE in a <c>PIC 9(5)V9(8)</c> item terminated the run unit with EC-ARGUMENT-FUNCTION in
-    /// the same program under the same armed directive. §2023:15.17.3 AR2 is a rule about the argument's VALUE ("in
+    /// <para>§2023:15.17.3 AR2 is a rule about the argument's value ("in
     /// standard numeric time form", which §2023:15.5.5 defines by magnitude) so the USAGE of the item holding it
-    /// cannot decide whether §2023:15.3's "incorrect value for that argument" applies. A float argument is legal
-    /// (§2023:15.17.3 AR2 constrains the value, not the class, and a COMP-2 item is class numeric), so the arm stays;
-    /// what it lacked was the rule.</para>
+    /// cannot decide whether §2023:15.3's "incorrect value for that argument" applies: a COMP-2 item holding 86400 is
+    /// refused like the same value in a fixed-point item. A float argument is legal
+    /// (§2023:15.17.3 AR2 constrains the value, not the class, and a COMP-2 item is class numeric).</para>
     /// <para>A non-finite operand is screened here rather than passed on: neither §2023:15.5.2's integer date form
     /// nor §2023:15.5.5's standard numeric time form is a range that contains an infinity or a NaN, and screening
     /// first also keeps the two conversions below total.</para>
@@ -553,9 +546,9 @@ public static class DateTimeFunctions
 
     /// <summary>The §2023:15.17.3 argument screen, asked once for all three carriers (the exact Int128 lane, the SDIDI,
     /// and binary64 via CombinedDatetimeOutOfRangeReal): r1 bounds argument-1 to the §2023:15.5.2 integer date
-    /// form and r2 requires argument-2 in standard numeric time form. Both are VALUE rules, so a
+    /// form and r2 requires argument-2 in standard numeric time form. Both are value rules, so a
     /// violation is EC-ARGUMENT-FUNCTION with the §2023:15.3 documented default 0, and the guard prologue mirrors
-    /// FormattedDatetime's (the one-of-two-callers shape).</summary>
+    /// FormattedDatetime's.</summary>
     private static bool CombinedDatetimeOutOfRange(long integerDate, CobolDec seconds, bool leapSecond)
     {
         if (!IntegerDateForm.Contains(integerDate))

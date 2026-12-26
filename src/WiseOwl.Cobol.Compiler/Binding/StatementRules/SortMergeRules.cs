@@ -31,8 +31,8 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
     /// <summary>ISO §2023:14.9.34.3 SR1: "File-name-1 shall be described by a sort-merge file description entry in
     /// the data division." The RETURN twin of <see cref="CheckReleaseRecord"/>. The
     /// "not declared at all" case is not this rule and never reaches here: it is
-    /// <see cref="FileOperandResolution.ResolveFile"/>'s §2023:8.4.2.1 verdict, and conflating the two told a user whose file simply had
-    /// an FD that the name was undefined.</summary>
+    /// <see cref="FileOperandResolution.ResolveFile"/>'s §2023:8.4.2.1 verdict; conflating the two would tell a user whose file simply has
+    /// an FD that the name is undefined.</summary>
     public bool CheckReturnFile(FileModel file)
     {
         if (file.IsSortMerge) return true;
@@ -56,7 +56,7 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
         return message;
     }
 
-    /// <summary>The one §2023:13.4.6.3 SR4 SCREEN, asked of every input-output statement's own operands,
+    /// <summary>The one §2023:13.4.6.3 SR4 screen, asked of every input-output statement's own operands,
     /// <i>"A record description entry associated with file-name-1 shall not be specified in an
     /// input-output statement other than following the word FROM or the word INTO."</i> The input-output statements
     /// are the edition's own set (<see cref="InputOutputStatementForms"/>): from 2002 the eight statements
@@ -115,7 +115,7 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
     }
 
     /// <summary>The citation of the SR4 text in force at the edition being compiled: the rule is SR4 of §2002:13.3.5.2,
-    /// of §2014:13.4.5.2 and of §2023:13.4.6.3, in the same words (each --checked); §1985 has none
+    /// of §2014:13.4.5.2 and of §2023:13.4.6.3, in the same words; §1985 has none
     /// (<see cref="ScreenSortMergeRecordReferences"/> asks nothing below 2002).</summary>
     private string SortMergeRecordRuleCite
     {

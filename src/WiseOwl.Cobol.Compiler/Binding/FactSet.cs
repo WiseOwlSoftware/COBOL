@@ -12,7 +12,7 @@ public interface IAppends<in T>
     void Add(T fact);
 }
 
-/// <summary>The MID-BIND read of a <see cref="FactSet{T}"/>: "recorded so far". A fact recorded by an earlier statement's
+/// <summary>The mid-bind read of a <see cref="FactSet{T}"/>: "recorded so far". A fact recorded by an earlier statement's
 /// bind is visible to a later statement's and one recorded later is not, because the binder appends and reads in the
 /// order it binds; that statement-order visibility is the contract of this view, and a reader that needs the complete set
 /// holds <see cref="IReads{T}"/> instead.</summary>
@@ -31,7 +31,7 @@ public interface IReads<T> : IReadOnlyCollection<T>
     bool Contains(T fact);
 }
 
-/// <summary>One APPEND-ONLY fact set of <see cref="DataBindState"/>: facts that accumulate across bind phases,
+/// <summary>One append-only fact set of <see cref="DataBindState"/>: facts that accumulate across bind phases,
 /// which no single-producer value slice can hold. It admits no removal and no reset, so a fact once recorded stays
 /// recorded; each view (<see cref="IAppends{T}"/>, <see cref="IReadsEarly{T}"/>, <see cref="IReads{T}"/>) is the one
 /// thing its holder may do with the set.</summary>
@@ -66,8 +66,7 @@ public sealed class FactSet<T> : IAppends<T>, IReadsEarly<T>, IReads<T>
     /// <inheritdoc/>
     public int Count => _facts.Count;
 
-    /// <summary>The facts, in the underlying <see cref="HashSet{T}"/>'s enumeration order, unchanged from before the set
-    /// had views.</summary>
+    /// <summary>The facts, in the underlying <see cref="HashSet{T}"/>'s enumeration order.</summary>
     public HashSet<T>.Enumerator GetEnumerator() => _facts.GetEnumerator();
 
     IEnumerator<T> IEnumerable<T>.GetEnumerator() => _facts.GetEnumerator();

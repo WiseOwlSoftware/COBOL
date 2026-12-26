@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// at the left byte (§2023:13.18.55.4 GR4) and ends on the right byte (GR5) of the boundary it occupies, and the bare form's
 /// positioning (GR3) is that same one. But they are three different clauses, and §2023:8.5.3.1 compares clauses: "Each pair
 /// of corresponding elementary items shall have the same ALIGNED, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE,
-/// SIGN, SYNCHRONIZED, and USAGE clauses". A single bool made <c>SYNC LEFT</c> and <c>SYNC RIGHT</c> the same type
-/// declaration, so a CALL passing one to a formal of the other compiled clean.</para></summary>
+/// SIGN, SYNCHRONIZED, and USAGE clauses". A single bool would make <c>SYNC LEFT</c> and <c>SYNC RIGHT</c> the same type
+/// declaration, so a CALL passing one to a formal of the other would compile clean.</para></summary>
 public enum SynchronizedPhrase
 {
     /// <summary><c>SYNCHRONIZED</c> with neither phrase (§2023:13.18.55.4 GR3).</summary>

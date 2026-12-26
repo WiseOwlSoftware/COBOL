@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <summary>
 /// The <c>&gt;&gt;COBOL-WORDS</c> category rules (ISO §2023:7.3.10.3 SR3 and SR4): the existing
 /// word of a directive (literal-1, -3 and -4) shall be a reserved word, a context-sensitive word or an intrinsic function
-/// name, and the NEW word (literal-2, -5 and -6) shall be none of those. The frontend's directive stage enforces the
+/// name, and the new word (literal-2, -5 and -6) shall be none of those. The frontend's directive stage enforces the
 /// text-stage rules SR1, SR2 and SR5 (<c>CobolWordsDirectiveProcessor</c>); these two need the three word registries,
 /// which only the compiler reaches (§2023:8.11's list is <see cref="IntrinsicCatalog"/>), so they are judged here.
 /// <para><b>They need no parse tree, so they run beside the parse, never inside a pass that needs one</b>
@@ -66,19 +66,18 @@ internal static class CobolWordsCategoryPass
             : $"the new word '{word}' is a reserved / context-sensitive / "
               + "intrinsic-function word and cannot be a user-defined word (ISO §2023:7.3.10.3 SR4)";
 
-    /// <summary>The population SR3 AND SR4 speak of, in one place: "a reserved word, a
-    /// context-sensitive word, or an intrinsic function name", §2023:8.9, §2023:8.10 and §2023:8.11 as the COBOL-2023 text lists them,
-    /// because the directive is a COBOL-2023 introduction (<see cref="CobolWordsMap.DirectiveEdition"/>) and no other
-    /// edition ever asks, AND the reserved words this implementation adds as nonstandard extensions (§2023:4.2.10 GR3), the
+    /// <summary>The population SR3 and SR4 speak of, in one place: "a reserved word, a
+    /// context-sensitive word, or an intrinsic function name". It is §2023:8.9, §2023:8.10 and §2023:8.11 as the COBOL-2023 text
+    /// lists them, because the directive is a COBOL-2023 introduction (<see cref="CobolWordsMap.DirectiveEdition"/>) and no other
+    /// edition ever asks, and also the reserved words this implementation adds as nonstandard extensions (§2023:4.2.10 GR3, the
     /// register's <see cref="NonstandardExtension.ReservedWords"/>). A word the compiler reserves is a reserved word
-    /// (§2023:8.3.2.1 SR1), whoever's list holds it: §2023:7.3.10.1 and D.12.1 give the directive to a programmer so a program written
-    /// to an implementor's extension, and D.12.3 so a change of compiler that adds reserved words conflicting with existing
-    /// code, may free or respell them.
-    /// <para>Two guesses would disagree with the standard in opposite directions: an SR3 test that accepts
-    /// anything the lexer tokenizes or ANY edition's §2023:8.9 row carries (so <c>UNDEFINE "AUTHOR"</c>, a word reserved in 1985
-    /// and gone from §2023:8.9, would compile), and an SR4 test that rejects anything the lexer tokenizes (so <c>RESERVE "AUTHOR"</c>, a
-    /// fresh word, would be refused). The lexer's vocabulary is what this compiler TOKENIZES, which is not a population of the
-    /// standard; the §2023:8.9 flag is the 2023 list itself (<c>ReservedWordsDriftTests</c>), the §2023:8.10 table is the 2023 list
+    /// (§2023:8.3.2.1 SR1), whoever's list holds it: §2023:7.3.10.1 and D.12.1 give the directive to a programmer to conform the
+    /// compiler's words to an implementor's existing extensions, and D.12.3 to free a word that a change of compiler has made
+    /// reserved and that existing code uses. So the extension words can be freed or respelled.
+    /// <para>The population is narrower than what the compiler tokenizes. A word reserved in 1985 and gone from §2023:8.9, such as
+    /// <c>AUTHOR</c>, is not in it: <c>UNDEFINE "AUTHOR"</c> is refused and <c>RESERVE "AUTHOR"</c>, a fresh word, is accepted.
+    /// The lexer's vocabulary is not a population of the
+    /// standard. The §2023:8.9 flag is the 2023 list itself (<c>ReservedWordsDriftTests</c>), the §2023:8.10 table is the 2023 list
     /// (every row, whatever edition introduced it: <c>ContextSensitiveWordEntry.Introduced</c> serves the diagnostics'
     /// edition-aware naming, not this test), an intrinsic function is a name of the edition inside its window
     /// (<see cref="IntrinsicSig.IsDefinedAt"/>), and the extension words are the register's rows, so the next

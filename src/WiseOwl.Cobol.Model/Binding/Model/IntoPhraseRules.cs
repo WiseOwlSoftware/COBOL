@@ -22,9 +22,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para><b>The one difference, and why it is one field rather than two.</b> Both of READ's rules admit a
 /// record-less description entry and both of RETURN's require a record; that is not two coincidences but one
 /// fact about the description entry each verb reads: §2023:13.4.5.3 SR3 permits an FD with no record description
-/// entries (which is why <c>MaterializeImpliedRecord</c> exists, FILES design D18), while
+/// entries (which is why <c>MaterializeImpliedRecord</c> exists), while
 /// §2023:13.4.6.3 SR2 requires at least one under an SD and the binder already rejects an SD without one. So
-/// <see cref="AdmitsRecordLessEntry"/> is a property of the ENTRY KIND, carried once and read by both rules.</para>
+/// <see cref="AdmitsRecordLessEntry"/> is a property of the entry kind, carried once and read by both rules.</para>
 ///
 /// <para><b>What is not on this row.</b> The second sentence of SR2 / SR3 (<i>"shall be a strongly-typed group
 /// item of the same type as identifier-1"</i>) is the same predicate over the same pair that §2023:14.9.25.3 SR2
@@ -67,14 +67,14 @@ public sealed record IntoPhraseRules(
     public ImplicitMovePhrase PhraseAt(int dialectLevel, FileOrganization organization) =>
         new(Statement, MoveRule.At(dialectLevel, organization));
 
-    /// <summary>Arm b) of the admissibility rule from COBOL-2002 (§2023:14.9.30.3 SR1 b, §2023:14.9.34.3 SR2b.</summary>
+    /// <summary>Arm b) of the admissibility rule from COBOL-2002 (§2023:14.9.30.3 SR1 b, §2023:14.9.34.3 SR2b).</summary>
     private const string ArmB2023 =
         "\"describe an alphanumeric group item or an elementary item of category alphanumeric or category national\"";
 
-    /// <summary>Arm b) in COBOL-85 (§1985:VII.4.4.4 GR7 b and its twins, §1985:XI.4.3.4 GR5b.</summary>
+    /// <summary>Arm b) in COBOL-85 (§1985:VII.4.4.4 GR7 b and its twins, §1985:XI.4.3.4 GR5b).</summary>
     private const string ArmB1985 = "\"describe a group item or an elementary alphanumeric item\"";
 
-    /// <summary>The record-area COUNT this verb's admissibility arm a) and strong-receiver rule admit: 1, or
+    /// <summary>The record-area count this verb's admissibility arm a) and strong-receiver rule admit: 1, or
     /// 0 and 1 where the description entry may be record-less. Read by both rules, never re-derived.</summary>
     public bool AdmitsRecordCount(int count) => count == 1 || (count == 0 && AdmitsRecordLessEntry);
 

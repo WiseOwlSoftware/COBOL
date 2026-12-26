@@ -10,13 +10,13 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⭐ The three DIRECTIVE-FRAGMENT parse funnels, and the screens every fragment passes.
+/// The three directive-fragment parse funnels, and the screens every fragment passes.
 /// A directive operand is lexed apart from the unit, so no tree walk of the unit reaches it. Every fragment the
 /// text-manipulation stage parses comes through one of these three, and each asks the same two things of it: is it syntactically
 /// a fragment (COBOL1619 when not), and is every literal in it sound (the literal's own §2023:8.3.3 rules). A fragment that fails
 /// either has no value and is returned as null: the "already reported" result every caller keeps. Each asks the edition
 /// gates of the literals' formats and of the operators too, in every branch (<see cref="ScreenFragment"/>); a gate leaves
-/// the value intact. A fourth parse site calls a funnel, never <see cref="DirectiveExpressionFragment"/>.
+/// the value intact. Any further parse site calls a funnel, never <see cref="DirectiveExpressionFragment"/> directly.
 /// </summary>
 internal sealed class DirectiveFragmentScreen(EditionInfo edition, FlagState.Scan flagScan, CompilationVariableTable variables,
     DirectiveDiagnostics diag)

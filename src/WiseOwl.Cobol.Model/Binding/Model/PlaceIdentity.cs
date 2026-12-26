@@ -3,9 +3,10 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// Whether two bound places are one storage reference, compared structurally. Asked where a rule names the same data item
-/// written twice: two intrinsic-function arguments that are one value (<c>IntrinsicArgumentRules</c>), and a START statement's
-/// data-name-1 against the RELATIVE KEY clause's subscripted item (§2002:14.8.37.2 SR5), whose subscript may be read at run time.
+/// Whether two bound places are one storage reference, compared structurally. Asked where a rule must know that the same data
+/// item is written twice: the type 6 integer screen, comparing the operands of an arithmetic expression (<c>TypeSixClassifier</c>),
+/// and a START statement's data-name-1 against the RELATIVE KEY clause's subscripted item (§2002:14.8.37.2 SR5), whose
+/// subscript may be read at run time.
 /// </summary>
 internal static class PlaceIdentity
 {

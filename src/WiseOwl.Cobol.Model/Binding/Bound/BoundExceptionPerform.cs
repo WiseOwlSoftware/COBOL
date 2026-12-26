@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 // WiseOwl.Cobol.Compiler.Binding.Bound namespace so the source-generated exhaustive visitor + StatementChildren key on them:
 // BoundExceptionPerform is a BoundStatement leaf (forces a Visit arm on every IBoundStatementVisitor). The handler
 // bodies imp-2/3/4 (WHEN / WHEN OTHER / WHEN COMMON) are not held here: they are appended synthetic pc-range
-// paragraphs (referenced by pc), run via the reused __RunUse (the pc-RANGE interceptor); so this node's
+// paragraphs (referenced by pc), run via the reused __RunUse (the pc-range interceptor); so this node's
 // only statement-bearing children (walked by StatementChildren / UsageCollectionPass) are the inline parts, imp-1
 // and FINALLY (imp-5). BoundExceptionMatch / BoundExceptionSelector are not statement-bearing (pc + operand data only).
 
