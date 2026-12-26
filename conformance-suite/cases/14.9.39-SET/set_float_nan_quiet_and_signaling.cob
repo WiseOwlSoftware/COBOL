@@ -2,7 +2,7 @@
       *> id: set_float_nan_quiet_and_signaling
       *> rules: [GR-14.9.39.4-34, GR-14.9.39.4-35,
       *>    2014-GR-14.9.35.3-34, 2014-GR-14.9.35.3-35,
-      *>    SR-14.9.39.3-32]
+      *>    SR-14.9.39.3-32, 2014-SR-14.9.35.2-32]
       *> accept: {from: 2014}
       *> requires: [A.3-17]
       *> source-format: fixed
@@ -18,6 +18,9 @@
       *> either kind, F for a finite number; a dot where the condition
       *> is false. The items start at 1, which is finite. SIGN NEGATIVE
       *> changes the sign alone.
+      *> §2014:14.9.35.2 SR32: identifier-14 "shall reference a data
+      *> item described with a standard floating-point usage", here
+      *> FLOAT-BINARY-32 and FLOAT-BINARY-64.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E05.
        DATA DIVISION.

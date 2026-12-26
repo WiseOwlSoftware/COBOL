@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_sequential_access_sequences
-*> rules: [GR-12.4.5.5.3-2, GR-9.1.8.1-p2]
-*> accept: {from: 2023}
+*> rules: [GR-12.4.5.5.3-2, GR-9.1.8.1-p2, 2002-GR-9.1.8-p2, 2014-GR-9.1.8-p2]
+*> accept: {from: 2002}
 *> requires: [A.3-34]
 *> source-format: free
 *>---
@@ -15,6 +15,8 @@
 *> through a connector with random access and read through one with sequential access: the relative records 5 2 9
 *> come as 2 5 9, and the indexed records by the prime key as 1 2 3 and, after START on the alternate key, by that
 *> key, whose values run against the prime key, as 3 2 1. The keys are digits, which every sequence orders alike.
+*> §2002:9.1.8, §2014:9.1.8: "any of the three access modes may be used to access the file regardless of the access
+*> mode used to create the physical file": both files are created in random and read in sequential mode.
 *> Fails if the order of the writing is used for a relative or an indexed file, if a sequential file is put in
 *> order, or if the key of reference is not followed.
 IDENTIFICATION DIVISION.
