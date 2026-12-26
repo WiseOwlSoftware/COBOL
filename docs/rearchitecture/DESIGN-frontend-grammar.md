@@ -2198,7 +2198,10 @@ join the table the same way, which is the table doing its job: a tenth format is
   . So: `dataName`'s `reservedGatedWord` alternative carries
   `noHeaderWrittenHere()`, and `01 LOCAL-STORAGE SECTION.` stops at the word rather than naming an entry after it;
   `OffendingPosition.WritesAHeader` keeps `ClosedFormatResidue` from reading the two words as a clause (`01 A` then
-  `MAIN SECTION.` is a plain COBOL0001 at SECTION, as `MAIN SECTION.` after a complete entry is at MAIN) and keeps
+  `MAIN SECTION.` is a plain COBOL0001 at SECTION, as `MAIN SECTION.` after a complete entry is at MAIN). The foreign-run
+  check comes before it: a run that begins before the header's opening word (`OffendingPosition.HeaderOpening`) is a run
+  the header merely ended and is named, and one that begins at that word is the header's own name (`PIC X MAIN SECTION.`,
+  `RunIsTheHeadersName`), a structure fault. `WritesAHeader` also keeps
   `EntryNameIsDue` from reading the first as a name (`01 FILE SECTION.`, COBOL0001 at FILE). Hint 14 and the slot ask one
   question, `OffendingPosition.PeriodIsMissingBeforeTheEntrySlot`: a period, the word and the one after it read on
   (`01 LINKAGE SECTION FOO.` is COBOL0307 at LINKAGE, and FOO is the next report). A sentence's reading ends at the header's

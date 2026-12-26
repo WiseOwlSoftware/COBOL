@@ -359,11 +359,12 @@ then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's
 "the name of a message server run unit", no data item). The screens, in order:
 
 1. The name shape of every data-name operand (`DataNameOperands.ScreenDataNameShape`, COBOL2024), as today.
-2. SEND SR1: literal-1 is alphanumeric or national.
+2. SEND SR1: literal-1 is alphanumeric or national. A constant-name after TO is screened as literal-1 (§2023:13.10.4 GR1).
 3. SEND SR4, RECEIVE SR1: RETURNING data-name-1, TO data-name-2 and RECEIVE data-name-1 are message-tag items.
 4. RECEIVE SR3: data-name-2 is an integer numeric item.
-5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SelfAndDescendantsOf`) asks for each
-   forbidden clause (`MessagingBinder.ForbiddenClause`). A depending-on item outside identifier-1 is found from the
+5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SubordinatesOf`) asks for each
+   forbidden clause (`MessagingBinder.ForbiddenClause`). A reference-modified identifier-1 asks only the own entry of its base item
+   (§2023:8.4.3.3.4 GR5, GR6), and a function or method value has no data description entry and is not walked. A depending-on item outside identifier-1 is found from the
    table's `OccursSpec` (`Binding/Model/OdoModel.cs`). RECEIVE's CONSTANT RECORD arm is the receiving funnel's, not the
    walk's: a RECEIVE writes identifier-1, so `ResolveReceiving` has already
    refused every item of a CONSTANT RECORD (COBOL1548, §2023:13.18.15.3 SR2) before the walk sees a place, and an arm in the
