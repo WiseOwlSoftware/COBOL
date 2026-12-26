@@ -2,9 +2,9 @@
  "rule-id": "DOC-A.4.7-2",
  "rule-digest": "084132649bb3",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#A.4.7; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#PreflightReadLock",
+ "code-location": "docs/CONFORMANCE.md#A.4.7; src/WiseOwl.Cobol.Runtime/IO/Sharing/ConnectorShare.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#PreflightReadLock",
  "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1_read_lock_mode_governs; conformance:cases/9.1.15-Sharing-mode/pb683_open_sharing_read_only",
  "editions": "2014,2023",
- "notes": "Claimed; the 51 of the second connector is the record lock.",
+ "notes": "Claimed; the 51 of the second connector is the record lock. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#PreflightReadLock (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "enumerates": "none"
 }

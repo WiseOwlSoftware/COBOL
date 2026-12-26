@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.47.3-8",
  "rule-digest": "d35a2596f7ba",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReleasePriorRecordLocks",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#ReleasePriorRecordLocks",
  "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-8; conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5579_relative_write_rewrite_2002; conformance:cases/14.9.51-WRITE/GR-14_9_51_4-10",
- "notes": "§2014:14.9.47.3 GR8. Manual single record locking: a WRITE that fails with 22 releases the lock (FREE1 00), and so does a successful WRITE WITH LOCK, which then holds only the new record (HELD3 51). Automatic locking: pb5579 L2, GR-14_9_51_4-10."
+ "notes": "§2014:14.9.47.3 GR8. Manual single record locking: a WRITE that fails with 22 releases the lock (FREE1 00), and so does a successful WRITE WITH LOCK, which then holds only the new record (HELD3 51). Automatic locking: pb5579 L2, GR-14_9_51_4-10. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReleasePriorRecordLocks (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

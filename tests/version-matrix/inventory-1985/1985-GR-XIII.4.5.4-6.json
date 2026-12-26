@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-XIII.4.5.4-6",
  "rule-digest": "8612801d7aa2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ValidateFixedFileAttributes; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ValidateFixedFileAttributes; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/Store/FixedFileAttributes.cs#Conflicts",
  "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict",
- "notes": "§1985:XIII.4.5.4 GR6 \"If during the execution of an OPEN statement a file attribute conflict ...\". Observed at 85: checked by the suite case alone, run at 85 (status 39). The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.27.4-10, GR-9.1.13.6-7).",
+ "notes": "§1985:XIII.4.5.4 GR6 \"If during the execution of an OPEN statement a file attribute conflict ...\". Observed at 85: checked by the suite case alone, run at 85 (status 39). The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.27.4-10, GR-9.1.13.6-7). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
