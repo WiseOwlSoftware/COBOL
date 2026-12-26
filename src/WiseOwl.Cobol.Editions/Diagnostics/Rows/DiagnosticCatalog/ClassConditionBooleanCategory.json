@@ -8,12 +8,28 @@
     "ISO §2023:8.8.4.4.3 SR5: \"BOOLEAN shall not be specified if the category of the data item referenced by ",
     "identifier-1 is numeric or numeric-edited.\""
   ],
-  "citation": "ISO §2023:8.8.4.4.3 SR5",
   "no1985Reason": "No1985Boolean",
   "doc": [
     "BOOLEAN was specified in a class condition over a numeric or numeric-edited operand. ISO",
     "§2023:8.8.4.4.3 SR5: \"BOOLEAN shall not be specified if the category of the data item referenced by",
     "identifier-1 is numeric or numeric-edited.\" One category short of SR4's list (which also names boolean),",
     "because a BOOLEAN class test over a category-boolean item is the ordinary case."
+  ],
+  "arms": [
+    {
+      "name": "BooleanNotSpecifiedIfCategoryData",
+      "template": [
+        "{0}: BOOLEAN shall not be specified if the category of the data item referenced by identifier-1 is numeric or ",
+        "numeric-edited ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.3.2 SR4",
+          "later": "§2023:8.8.4.4.3 SR5",
+          "y2002": "§2002:8.8.4.1.3.2 SR4",
+          "y2014": "§2014:8.8.4.1.3.2 SR5"
+        }
+      ]
+    }
   ]
 }

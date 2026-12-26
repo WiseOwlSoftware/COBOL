@@ -9,7 +9,6 @@
     "is passed BY CONTENT (§2023:14.9.23.4 GR6a.2); through a universal object reference every argument is BY ",
     "REFERENCE (SR6), so there it cannot cross at all."
   ],
-  "citation": "ISO §2023:14.9.23.3 SR10",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL4269 — factory or instance object data passed BY REFERENCE in an INVOKE. It was",

@@ -9,7 +9,6 @@
     "RETURNING phrase of the get property method shall be the same as the data description of the item ",
     "specified as the USING parameter of the set property method.\""
   ],
-  "citation": "ISO §2023:8.4.3.9.3 SR7",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2727 — the get and set property methods of ONE property disagree about the property's data",

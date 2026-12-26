@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-sum-addend-not-numeric`
-- **Rule:** ISO [§2023:13.18.54.3](../../../standard/2023/clause-13-18-54/#13-18-54-3) / [§2023:13.18.54.4](../../../standard/2023/clause-13-18-54/#13-18-54-4) / [§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4)
+- **Rule:** ISO [§2023:13.18.54.3 SR5](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr5) / [§2023:8.4.3.3.4 GR6c](../../../standard/2023/clause-8-4/#8-4-3-3-4-gr6) / [§2023:13.18.54.4 GR3](../../../standard/2023/clause-13-18-54/#13-18-54-4-gr3)
 - **At `--std 85`:** [§1985:IV.4.3.8.4.4 GR5](../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr5) / [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1)
 
 [§2023:13.18.54.3 SR5](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr5): "If the addend is identifier-1, it shall specify a numeric data item not defined in the report section." The addend's content is added into the sum counter by the implicit ADD of [§2023:13.18.54.4 GR3](../../../standard/2023/clause-13-18-54/#13-18-54-4-gr3), which has no meaning for a group item or a non-numeric category. A REFERENCE-MODIFIED addend fails the same rule for a reason worth spelling out: [§2023:8.4.3.3.4 GR6c](../../../standard/2023/clause-8-4/#8-4-3-3-4-gr6) makes the unique data item reference modification creates "class and category alphanumeric" unless the usage is national, so no reference-modified spelling can be the numeric data item SR5 requires. (The SUBSCRIPTED spelling is legal and supported — identifier-1 is [§2023:8.4.3.1.2 Format 2](../../../standard/2023/clause-8-4/#8-4-3-1-2)'s qualified-data-name-with-subscripts.)

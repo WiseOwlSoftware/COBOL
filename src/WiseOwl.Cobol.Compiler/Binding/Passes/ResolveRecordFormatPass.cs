@@ -72,7 +72,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             bool misqualified = operand.Qualifiers.Count > 0 && binder.Symbols.IdentifySelectWhenCondition(record, new WrittenDataName(operand.Name)).Count > 0;
             if (misqualified)
                 edition.Error(DiagnosticArms.SelectWhenClauseViolation.SelectWhen, sw.Written,
-                    NameResolution.MisqualifiedConditionText(operand.Written, operand.SpelledName, operand.QualifiersAsWritten ?? operand.Qualifiers, edition.Edition));
+                    NameResolution.MisqualifiedCondition(operand.Written, operand.SpelledName, operand.QualifiersAsWritten ?? operand.Qualifiers,
+                        edition.Edition).In(edition.Edition));
             else
                 edition.Error(DiagnosticArms.SelectWhenClauseViolation.NotNameLevel88EntrySelect, sw.Written, operand.Written,
                     RecordFormatCitations.SelectWhen(edition.DialectLevel, "SR3"));

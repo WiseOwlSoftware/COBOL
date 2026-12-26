@@ -9,7 +9,6 @@
     "pointer.\" §2023:14.9.1.3 SR3: \"Identifier-2 shall not reference a data item of class alphabetic, boolean, index, ",
     "message-tag, object, or pointer.\""
   ],
-  "citation": "ISO §2023:14.9.1.3 SR1, SR3",
   "rule1985": "§1985:VI.5.14.3 SR5 / §1985:VI.6.5.4 GR6",
   "doc": "COBOL0818 — an ACCEPT receiver its format excludes.",
   "arms": [
@@ -22,6 +21,42 @@
           "later": "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3",
           "y2002": "§2002:14.8.1.3 GR6 / §2002:14.8.1.2 SR3",
           "y2014": "§2014:14.9.1.3 GR6 / §2014:14.9.1.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "AcceptReceiverDeviceFormatExcludes",
+      "template": "ACCEPT receiver '{0}' is {1}, which the device format excludes ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.3 SR5",
+          "later": "§2023:14.9.1.3 SR1",
+          "y2002": "§2002:14.8.1.2 SR1",
+          "y2014": "§2014:14.9.1.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "AcceptReceiverTemporalFormatExcludes",
+      "template": "ACCEPT receiver '{0}' is {1}, which the temporal format excludes ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.3 SR5",
+          "later": "§2023:14.9.1.3 SR3; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6",
+          "y2002": "§2002:14.8.1.2 SR3; §2002:14.8.24.2 SR2 via §2002:14.8.1.3 GR6",
+          "y2014": "§2014:14.9.1.2 SR3; §2014:14.9.24.2 SR2 via §2014:14.9.1.3 GR6"
+        }
+      ]
+    },
+    {
+      "name": "AcceptReceiverTemporalFormatExcludes2",
+      "template": "ACCEPT receiver '{0}' is {1}, which the temporal format excludes ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.3 SR5",
+          "later": "§2023:14.9.1.3 SR3",
+          "y2002": "§2002:14.8.1.2 SR3",
+          "y2014": "§2014:14.9.1.2 SR3"
         }
       ]
     }

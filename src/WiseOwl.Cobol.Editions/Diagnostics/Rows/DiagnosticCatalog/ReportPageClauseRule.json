@@ -9,7 +9,6 @@
     "zero. Wherever specified, they shall be in ascending order, with equality allowed.\" The order is HEADING, ",
     "FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING, then the page limit."
   ],
-  "citation": "ISO §2023:13.18.39.3 SR5/SR6",
   "rule1985": "§1985:XIII.3.8.3 SR2 / §1985:XIII.3.8.3 SR4 / §1985:XIII.3.8.3 SR5 / §1985:XIII.3.8.3 SR6 / §1985:XIII.3.8.3 SR7",
   "doc": [
     "COBOL2744 — a PAGE clause whose integers break §2023:13.18.39.3 SR5 or SR6: integer-1 (the page limit)",

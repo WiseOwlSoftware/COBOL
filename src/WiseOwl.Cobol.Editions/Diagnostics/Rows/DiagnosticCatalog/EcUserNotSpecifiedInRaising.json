@@ -9,7 +9,7 @@
     "EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header of the ",
     "source element in which this GOBACK statement is contained.\""
   ],
-  "citation": "ISO §2023:14.9.18.3 SR2; §2023:14.9.14.3 SR3; §2023:14.6.13.1.6 Table 13",
+  "citation": "ISO §2023:14.9.18.3 SR2 / §2023:14.9.14.3 SR3",
   "no1985Reason": "No1985Exception",
   "doc": "COBOL0717 — ec user not specified in raising.",
   "arms": [

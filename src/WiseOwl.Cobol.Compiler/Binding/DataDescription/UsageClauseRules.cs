@@ -45,8 +45,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         if (clauses.PictureText is null || !UsageFamilies.IsPictureless(usage.Usage)) return false;
         clauses.PictureText = null;
         if (usage.Refused) return false;
-        (DiagnosticDescriptor rule, string text) = Sr8PicturelessVerdict(Edition.Edition, usage.Usage);
-        Edition.Error(rule, $"{clauses.Where}: {text}");
+        Edition.Error(Sr8PicturelessVerdict(Edition.Edition, usage.Usage, clauses.Where));
         return true;
     }
 
@@ -339,14 +338,12 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
             // An edition older than the phrase prints it on no usage, so its message sends the program to none (kb/Work PB7772).
             if (!ConstructRegistry.IsAvailable(Edition.Edition, rule.Construct))
             {
-                Edition.Error(rule.Refusal, $"{entryWhere}: the USAGE clause of COBOL-{Edition.DialectLevel} has no {rule.Words} "
-                    + $"({Edition.Edition.CiteRule("§1985:VI.5.14.2", "§2023:13.18.60.2", y2002: "§2002:13.16.58.1", y2014: "§2014:13.18.60.1")} general format); "
-                    + $"it is a COBOL-{ConstructRegistry.Row(rule.Construct).IntroducedIn} introduction");
+                Edition.Error(DiagnosticArms.UsageSignPhraseScope.UsageClauseCobolNoGeneralFormat.For(rule.Refusal), entryWhere,
+                    Edition.DialectLevel, rule.Words, ConstructRegistry.Row(rule.Construct).IntroducedIn);
                 return false;
             }
-            Edition.Error(rule.Refusal, $"{entryWhere}: the {rule.Words} is written only with {rule.AdmittedOn}, "
-                + $"not USAGE {usageText} ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1", "§2023:13.18.60.2", y2014: "§2014:13.18.60.1")} general format; "
-                + $"{rule.Rule(Edition.Edition)})");
+            Edition.Error(DiagnosticArms.UsageSignPhraseScope.WrittenOnlyNotUsageGeneralFormat.For(rule.Refusal), entryWhere, rule.Words,
+                rule.AdmittedOn, usageText, rule.Rule(Edition.Edition));
             return false;
         }
 
@@ -363,40 +360,25 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     /// call sites differ only in WHOSE clause they name, never in the verdict, which is what GR1 requires: the
     /// two spellings describe one item. Guard every call with <see cref="UsageFamilies.IsPictureless"/> — the
     /// float family is a named arm and the fall-through throws, so a usage outside the set is a crash, never a wrong message.</para></summary>
-    internal static (DiagnosticDescriptor Rule, string Text) Sr8PicturelessVerdict(EditionInfo edition, Usage usage) => usage switch
+    internal static DiagnosticMessage Sr8PicturelessVerdict(EditionInfo edition, Usage usage, string where, string origin = "") => usage switch
     {
-        Usage.ObjectReference => (DiagnosticCatalog.PictureWithObjectReferenceUsage,
-            $"PICTURE may not be specified with USAGE OBJECT REFERENCE ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")} — an "
-            + "object-reference item is picture-less)"),
-        _ when UsageFamilies.IsFixedWidthBinary(usage) => (DiagnosticCatalog.PictureWithFixedWidthBinaryUsage,
-            "PICTURE may not be specified with a fixed-width binary usage "
-            + $"(BINARY-CHAR/-SHORT/-LONG/-DOUBLE) — the item is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
-        Usage.ProgramPointer or Usage.FunctionPointer => (DiagnosticCatalog.UsageClauseCompatibility,
-            $"PICTURE may not be specified with USAGE {UsageFamilies.UsageWord(usage)} — the item "
-            + $"is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
-        Usage.Pointer => (DiagnosticCatalog.UsageClauseCompatibility,
-            "PICTURE may not be specified with USAGE POINTER — a data-pointer item is picture-less "
-            + $"({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
-        Usage.Index => (DiagnosticCatalog.UsageClauseCompatibility,
-            "PICTURE may not be specified with USAGE INDEX — an index data item is picture-less, and "
-            + "its content is an occurrence number rather than a pictured value ("
-            + edition.CiteRule("§1985:VI.5.14.3 SR6; §1985:VI.5.9.3 SR5", "§2023:13.16.3 SR8; §2023:13.18.60.4 GR10",
-                y2002: "§2002:13.14.2 SR8; §2002:13.16.58.3 GR9",
-                y2014: "§2014:13.16.2 SR8; §2014:13.18.60.3 GR9") + ")"),
+        Usage.ObjectReference => DiagnosticArms.PictureWithObjectReferenceUsage.PictureMayNotSpecifiedUsageObject.With(where, origin),
+        _ when UsageFamilies.IsFixedWidthBinary(usage) => DiagnosticArms.PictureWithFixedWidthBinaryUsage.PictureMayNotSpecifiedFixedWidth.With(where,
+        origin),
+        Usage.ProgramPointer or Usage.FunctionPointer => DiagnosticArms.UsageClauseCompatibility.PictureMayNotSpecifiedUsageItem.With(where,
+        UsageFamilies.UsageWord(usage), origin),
+        Usage.Pointer => DiagnosticArms.UsageClauseCompatibility.PictureMayNotSpecifiedUsagePointer.With(where, origin),
+        Usage.Index => DiagnosticArms.UsageClauseCompatibility.PictureMayNotSpecifiedUsageIndex.With(where, origin),
         // §2023:13.16.3 SR8 names message-tag in the same sentence as the float usages, so it reaches this screen on
         // BOTH paths (its own clause, and the usage a group hands down — §2023:13.18.60.4 GR1), and before this arm the
         // fall-through below told the programmer their message-tag item was floating-point.
-        Usage.MessageTag => (DiagnosticCatalog.UsageClauseCompatibility,
-            "PICTURE may not be specified with USAGE MESSAGE-TAG — a message-tag item is picture-less "
-            + "(ISO §2023:13.16.3 SR8; §2023:13.18.60.4 GR9)"),
+        Usage.MessageTag => DiagnosticArms.UsageClauseCompatibility.PictureMayNotSpecifiedUsageMessage.With(where, origin),
         // The float family is a NAMED arm and the fall-through refuses, so a picture-less usage added tomorrow
         // is a crash in the drift test that enumerates Usage, never a message naming the wrong family.
         Usage.Float or Usage.Double or Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
             or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
-            or Usage.FloatDecimal16 or Usage.FloatDecimal34 => (DiagnosticCatalog.PictureWithFloatingPointUsage,
-            "PICTURE may not be specified with a floating-point usage "
-            + $"({edition.Choose("COMP-1/COMP-2", "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*", y2002: "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED", y2014: "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*")}) — a "
-            + $"floating-point item is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")}; {edition.Cite("§2023:13.18.60.2", "§2023:13.18.60.2", y2002: "§2002:13.16.58.1", y2014: "§2014:13.18.60.1")})"),
+            or Usage.FloatDecimal16 or Usage.FloatDecimal34 => DiagnosticArms.PictureWithFloatingPointUsage.PictureMayNotSpecifiedFloatingPoint.With(where,
+        origin),
         _ => throw new ArgumentOutOfRangeException(nameof(usage), usage,
             "Sr8PicturelessVerdict was asked about a usage with no verdict of its own — guard the call with "
             + "UsageFamilies.IsPictureless and give the new picture-less usage an arm"),

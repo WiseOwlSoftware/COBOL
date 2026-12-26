@@ -97,16 +97,12 @@ public sealed partial class SpecialNamesBinder
         // rules 2-3 and §2023:8.3.3.3.3 SR2/SR3 say 36 and four; each message cites its own edition's rule.
         bool wideLimits = DialectBehaviors.IsActive(DialectBehavior.FloatingLiteralWideLimits, Edition.Edition.Year);
         if (FloatingFormIssue(norm, Edition.Edition.Year) is var fissue && fissue != Frontend.Common.NumericLiteral.FloatingLiteralIssue.None)
-            Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': " + fissue switch
+            Edition.Error(fissue switch
             {
-                Frontend.Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => $"the significand shall be from 1 to "
-                    + $"{(wideLimits ? Frontend.Common.NumericLiteral.WideSignificandDigits : Frontend.Common.NumericLiteral.NarrowSignificandDigits)} digits in length "
-                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2 SR2", "§2023:8.3.3.3.3 SR2", "§2014:8.3.1.2.2.2 SR2")})",
-                Frontend.Common.NumericLiteral.FloatingLiteralIssue.ExponentDigits => $"the exponent shall have a maximum of "
-                    + $"{Edition.Edition.CiteFrom2002("three", "four", "four")} digits "
-                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", "§2014:8.3.1.2.2.2 SR3")})",
-                _ => "when all the digits of the significand are zero, all the digits of the exponent shall be zero and neither part shall have a negative sign "
-                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2 SR4", "§2023:8.3.3.3.3 SR4", "§2014:8.3.1.2.2.2 SR4")})",
+                Frontend.Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => DiagnosticArms.FloatingLiteral.SignificandFrom1DigitsLength.With(text,
+                wideLimits ? Frontend.Common.NumericLiteral.WideSignificandDigits : Frontend.Common.NumericLiteral.NarrowSignificandDigits),
+                Frontend.Common.NumericLiteral.FloatingLiteralIssue.ExponentDigits => DiagnosticArms.FloatingLiteral.ExponentMaximumFourDigits.With(text),
+                _ => DiagnosticArms.FloatingLiteral.WhenAllDigitsSignificandZeroAll.With(text),
             });
         return norm;   // canonical dot-decimal; a diagnosed literal is normalized too so downstream decode stays well-formed
     }
@@ -303,7 +299,7 @@ public sealed partial class SpecialNamesBinder
         }
         if (e.Unavailable(Edition.Edition) is { } why)
         {
-            Edition.Error(DiagnosticCatalog.UnavailableImplementorName, why);
+            Edition.Error(why);
             return;
         }
         // The mnemonic-name's row, for the one procedure-side reader (Procedure.MnemonicRegistry, through SymbolTable.Identify): the
@@ -337,7 +333,7 @@ public sealed partial class SpecialNamesBinder
         if (alnumWord is not null)
         {
             if (CollatingAlphabetFault(Edition.Edition, WrittenAlphabet(alnumWord), national: false) is { } fault)
-                Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", alnumWord.GetText(),
+                Edition.Error(CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", alnumWord.GetText(),
                     national: false, fault, Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4", "§2023:12.3.6.3 SR1", "§2002:12.2.5.2 SR1", "§2014:12.3.5.2 SR1")));
             else if (_host.Symbols.Identify(alnumWord, NameClasses.Alphabet, report: true)?.Symbol is { } def)
                 Cfg.CollatingSequence = def;
@@ -345,7 +341,7 @@ public sealed partial class SpecialNamesBinder
         if (natWord is not null)
         {
             if (CollatingAlphabetFault(Edition.Edition, WrittenAlphabet(natWord), national: true) is { } fault)
-                Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE FOR NATIONAL",
+                Edition.Error(CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE FOR NATIONAL",
                     natWord.GetText(), national: true, fault, Edition.Edition.CiteRuleFrom2002("§2002:12.2.5.2 SR2", "§2023:12.3.6.3 SR2", "§2014:12.3.5.2 SR2")));
             else if (_host.Symbols.Identify(natWord, NameClasses.NationalAlphabet, report: true)?.Symbol is { } def)
                 Cfg.NationalCollating = def.NonIdentity;   // null for NATIVE/UCS-4 — the identity fast path (D-N3)

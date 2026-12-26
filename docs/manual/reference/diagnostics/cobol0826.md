@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `invoke-base-class-method-rule`
-- **Rule:** ISO [§2023:16.2](../../../standard/2023/clause-16/#16-2); [§2023:14.9.23.4 GR8](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr8)
+- **Rule:** ISO [§2023:16.2](../../../standard/2023/clause-16/#16-2) / [§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1) / [§2023:14.9.23.4 GR8](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr8)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 An INVOKE of a method of the standard class BASE passes arguments the method does not take, omits the RETURNING item the method requires, or names a RETURNING item of the wrong kind. [§2023:16.2](../../../standard/2023/clause-16/#16-2) specifies the formal interfaces of the standard BASE class, and [§2023:14.9.23.4 GR8](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr8): "If a RETURNING phrase is specified, the result of the activated method is placed into identifier-4."

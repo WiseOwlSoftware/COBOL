@@ -6,7 +6,7 @@
       "id": "perform-times-count-not-integer",
       "severity": "error",
       "title": "The PERFORM … TIMES count is not an integer. ISO §2023:14.9.28.3 SR2: \"Each identifier shall reference a numeric elementary item described in the data division. Identifier-1 shall be an integer.\" — an integer data item (category numeric, no fraction digits, not USAGE INDEX), an integer literal, or a function-identifier whose type is integer (§2023:15.2 type 5). Write an integer count.",
-      "rule": "ISO §2023:14.9.28.3 SR2",
+      "rule": "ISO §2023:14.9.28.3 SR2 / §2023:15.2",
       "rule1985": "§1985:VI.6.21.3 SR4"
     }
   ]

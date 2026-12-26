@@ -14,7 +14,6 @@
     "inherited methods of one name shall not be FINAL, and §2002:11.2.2 SR7 — two inherited methods of one name whose ",
     "prototypes no one method conforms to require a method of that name in the class. The site names the rule it caught."
   ],
-  "citation": "ISO §2023:11.3.3 SR3/SR4/SR5/SR6/SR7 / §2023:11.6.3 SR3/SR6 / §2002:11.2.2 SR7",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2791 — an INHERITS clause breaks one of its syntax rules on the inherited name:",
@@ -165,6 +164,48 @@
           "later": "§2002:11.2.2 SR7",
           "y2002": null,
           "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromNamesClassItself2Not",
+      "template": [
+        "class '{0}': INHERITS FROM '{1}' names the class itself; {2}-2 shall not be the name of the class declared by this ",
+        "class definition ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR3",
+          "later": "§2023:11.3.3 SR3",
+          "y2002": "§2002:11.2.2 SR3",
+          "y2014": "§2014:11.3.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromInheritsFromChain2",
+      "template": [
+        "class '{0}': INHERITS FROM '{1}', which inherits from '{0}' (the chain {2}); {3}-2 shall not inherit from {3}-1 ",
+        "directly or indirectly ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR4",
+          "later": "§2023:11.3.3 SR4",
+          "y2002": "§2002:11.2.2 SR4",
+          "y2014": "§2014:11.3.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromClassExpands",
+      "template": "parameterized class '{0}': INHERITS FROM '{1}', a class that expands '{0}'{cite0}",
+      "citations": [
+        {
+          "y1985": "; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly (ISO §2002:11.2.2 SR4)",
+          "later": "{2}",
+          "y2002": "; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly (ISO §2002:11.2.2 SR4)",
+          "y2014": "{2}"
         }
       ]
     }

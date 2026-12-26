@@ -57,9 +57,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         // SR1, second sentence.
         if (ctx.Data.Oo.IsObjectData(item))
         {
-            Report(DiagnosticCatalog.AddressOfObjectData, text,
-                "is defined in the working-storage or file section of an object or a factory object, so it shall not "
-                + $"be the identifier-1 of ADDRESS OF ({Rule("SR1")})");
+            ctx.Edition.Error(DiagnosticArms.AddressOfObjectData.OperandDefinedWorkingStorageFileSection, text);
             ok = false;
         }
 
@@ -67,25 +65,19 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         // the same four sections, and COBOL 2002's communication section is not one of them.
         if (item.Section is EntrySection.Communication)
         {
-            Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                "is defined in the communication section, which is not one of the file, working-storage, local-storage "
-                + "or linkage sections its identifier-1 shall reference (ISO §2002:8.4.2.11.2 SR1)");
+            ctx.Edition.Error(DiagnosticArms.AddressOfOperandKind.OperandDefinedCommunicationSectionNotOne, text);
             ok = false;
         }
 
         // SR2, both halves.
         if (item.Pic?.Category is PicCategory.ObjectReference)
         {
-            Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is an object reference, so it shall not be the identifier-1 of ADDRESS OF ({Rule("SR2")})");
+            ctx.Edition.Error(DiagnosticArms.AddressOfOperandKind.OperandObjectReferenceNotIdentifier1, text);
             ok = false;
         }
         else if (!item.IsGroup && StrongTypeModel.StrongRoot(item) is { } strong && !ReferenceEquals(strong, item))
         {
-            Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is an elementary item subordinate to the strongly-typed group item '{strong.DisplayName}', so it shall "
-                + "not be the identifier-1 of ADDRESS OF — the address of the group is the restricted data-pointer "
-                + $"{ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.11.3 GR2", "§2023:8.4.3.11.4 GR2", y2014: "§2014:8.4.2.11.3 GR2")} defines ({Rule("SR2")})");
+            ctx.Edition.Error(DiagnosticArms.AddressOfOperandKind.OperandElementaryItemSubordinateStronglyTyped, text, strong.DisplayName);
             ok = false;
         }
 
@@ -96,33 +88,24 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             && item.IsGroupEntry && !item.StrongType
             && StrongTypeModel.StrongRoot(item) is { } owner)
         {
-            Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is a strongly-typed group item subordinate to '{owner.DisplayName}' and defined "
-                + (item.TypeDeclaration is { } weak
+            ctx.Edition.Error(DiagnosticArms.AddressOfOperandKind.OperandStronglyTypedGroupItemSubordinate, text, owner.DisplayName,
+                item.TypeDeclaration is { } weak
                     ? $"with a TYPE clause referencing '{weak.DisplayName}', a type declaration without the STRONG phrase"
-                    : "without a TYPE clause of its own")
-                + ", so it shall not be the identifier-1 of ADDRESS OF; identifier-1 shall be defined with a TYPE clause "
-                + "referencing a type declaration described with the STRONG phrase "
-                + ctx.Edition.Edition.Cite("(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2014:8.4.2.11.2 SR5)"));
+                    : "without a TYPE clause of its own");
             ok = false;
         }
 
         // SR3.
         if (item.IsWithinConstantRecord)
         {
-            Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                "is described with, or is subordinate to an item described with, the CONSTANT RECORD clause, so it "
-                + "shall not be the identifier-1 of ADDRESS OF — a pointer could write the constant "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.11.2 SR3", "§2023:8.4.3.11.3 SR3")})");
+            ctx.Edition.Error(DiagnosticArms.AddressOfOperandKind.OperandDescribedSubordinateItemDescribedConstant, text);
             ok = false;
         }
 
         // SR6.
         if (DynamicCapacityKind(item) is { } kind)
         {
-            Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is {kind}, so it shall not be the identifier-1 of ADDRESS OF "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.11.2 SR7", "§2023:8.4.3.11.3 SR6")})");
+            ctx.Edition.Error(DiagnosticArms.AddressOfOperandKind.OperandNotIdentifier1Address, text, kind);
             ok = false;
         }
 
@@ -136,23 +119,20 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             switch (start.Fault)
             {
                 case ParameterConformance.BitStartFault.NonLiteralRefMod:
-                    Report(DiagnosticCatalog.AddressOfBitAlignment, text,
-                        "is a bit item whose reference-modification leftmost position or length is not a fixed-point numeric "
-                        + $"literal or an arithmetic expression of such literals without exponentiation ({EditionInfo.Designated(rule.Clause)} a))");
+                    ctx.Edition.Error(DiagnosticArms.AddressOfBitAlignment.OperandBitItemWhoseReferenceModification, text,
+                        EditionInfo.Designated(rule.Clause));
                     ok = false;
                     break;
                 case ParameterConformance.BitStartFault.NonLiteralSubscript:
-                    Report(DiagnosticCatalog.AddressOfBitAlignment, text,
-                        "is a bit item whose subscripts are not fixed-point numeric literals or arithmetic "
-                        + $"expressions of such literals without exponentiation ({EditionInfo.Designated(rule.Clause)} a))");
+                    ctx.Edition.Error(DiagnosticArms.AddressOfBitAlignment.OperandBitItemWhoseSubscriptsNot, text,
+                        EditionInfo.Designated(rule.Clause));
                     ok = false;
                     break;
                 default:
                     if (start.Bits is { } bits && bits % BitLayout.BitsPerCharacter != 0)
                     {
-                        Report(DiagnosticCatalog.AddressOfBitAlignment, text,
-                            $"is a bit item that starts at bit {bits} of its record, so it is not aligned on a byte "
-                            + $"boundary ({EditionInfo.Designated(rule.Clause)} b) and {rule.AlignmentClause})");
+                        ctx.Edition.Error(DiagnosticArms.AddressOfBitAlignment.OperandBitItemStartsAtBit, text, bits,
+                            EditionInfo.Designated(rule.Clause), rule.AlignmentClause);
                         ok = false;
                     }
                     break;
@@ -186,7 +166,4 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             if (child.IsDynamicLength || (child.IsGroup && ContainsDynamicLengthElementary(child))) return true;
         return false;
     }
-
-    private void Report(DiagnosticDescriptor code, string operandText, string what) =>
-        ctx.Edition.Error(code, $"ADDRESS OF '{operandText}': the operand {what}");
 }

@@ -12,7 +12,6 @@
     "— the capacity of the structure's PREFIXED length field (ISO §2023:12.3.7.4 GR18: 65535 for SHORT PREFIXED, ",
     "32767 for SIGNED SHORT PREFIXED), bounded by the implementor maximum."
   ],
-  "citation": "ISO §2023:13.18.19.3 SR2 / SR4",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2258 — a DYNAMIC LENGTH clause's dynamic-length-structure-name-1 that corresponds to no",

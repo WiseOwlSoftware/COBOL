@@ -163,10 +163,14 @@ ABABA
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
 - [COBOL1548](../../../../reference/diagnostics/cobol1548/) (error): A constant-name, a symbolic-character or a data item of a CONSTANT RECORD shall not be specified as a receiving operand…
+- [COBOL1639](../../../../reference/diagnostics/cobol1639/) (error): A statement or clause references a name that no declaration in the source element defines, or that the written…
 - [COBOL1648](../../../../reference/diagnostics/cobol1648/) (error): The literal-1 of the figurative constant ALL literal-1 is a zero-length literal.
 - [COBOL1762](../../../../reference/diagnostics/cobol1762/) (error): A CALL … USING literal argument is passed BY VALUE but is not a numeric literal.
 - [COBOL1902](../../../../reference/diagnostics/cobol1902/) (error): A VALUE clause operand is not a literal.
+- [COBOL1906](../../../../reference/diagnostics/cobol1906/) (error): An ALPHABET clause specified with a literal phrase violates one of ISO §2023:12.3.7.3 SR14's sub-rules (the message…
+- [COBOL2107](../../../../reference/diagnostics/cobol2107/) (error): An EVALUATE range-expression (`WHEN a THROUGH b`) has an inadmissible operand.
 - [COBOL2418](../../../../reference/diagnostics/cobol2418/) (error): A figurative-constant spelling was written where the general format names a different spelling as its keyword.
 - [COBOL2491](../../../../reference/diagnostics/cobol2491/) (error): The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or…
 - [COBOL7558](../../../../reference/diagnostics/cobol7558/) (error): STOP is followed by a word that is not RUN and names no symbolic-character.

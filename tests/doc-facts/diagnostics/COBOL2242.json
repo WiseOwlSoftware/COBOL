@@ -6,7 +6,7 @@
       "id": "alphabet-through-with-also",
       "severity": "error",
       "title": "An ALPHABET clause literal-phrase entry specifies both a THROUGH (THRU) phrase and an ALSO phrase. ISO §2023:12.3.7.2 prints the two inside one pair of brackets as alternatives — literal-1 [ {THROUGH|THRU} literal-2 | {ALSO literal-3}… ] — and §2023:5.2.6.2: \"Brackets, [ ], enclosing a portion of a general format indicate that the syntax element contained within the brackets or one of the alternatives contained within the brackets may be explicitly specified\". §2023:12.3.7.4 GR7 places a THROUGH run on ascending positions and an ALSO group on ONE shared position, so a merged entry has no meaning: write the range and the equivalences as separate entries.",
-      "rule": "ISO §2023:12.3.7.2; §2023:5.2.6.2",
+      "rule": "ISO §2023:12.3.7.2 / §2023:5.2.6.2",
       "rule1985": "§1985:VI.4.5.2"
     }
   ]

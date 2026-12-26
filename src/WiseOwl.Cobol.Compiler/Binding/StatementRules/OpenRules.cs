@@ -64,17 +64,15 @@ internal sealed class OpenRules(EditionContext edition)
         var rule = OpenTapePhraseRule.For(phrase);
         if (!rule.AdmitsOrganization(file))
         {
-            edition.Error(rule.OrganizationCode,
-                $"OPEN '{file.DisplayName}' {rule.Phrase} — the phrase may be specified only for "
-                + $"{rule.OrganizationFace} files ({rule.OrganizationClauseIn(edition.Edition)})");
+            edition.Error(DiagnosticArms.OpenNoRewindOrganization.OpenPhraseMaySpecifiedOnlyFiles.For(rule.OrganizationCode).With(file.DisplayName,
+                rule.Phrase, rule.OrganizationFace, rule.OrganizationClauseIn(edition.Edition)));
             return false;
         }
         if (!rule.Modes.Contains(mode))
         {
-            edition.Error(rule.OpenModeCode,
-                $"OPEN {OpenModeFace(mode)} '{file.DisplayName}' {rule.Phrase} — the phrase may be specified only "
-                + $"when the {string.Join(" or ", rule.Modes.Select(OpenModeFace))} phrase is specified "
-                + $"({rule.OpenModeClauseIn(edition.Edition)})");
+            edition.Error(DiagnosticArms.OpenNoRewindOpenMode.OpenPhraseMaySpecifiedOnlyWhen.For(rule.OpenModeCode).With(OpenModeFace(mode),
+                file.DisplayName, rule.Phrase, string.Join(" or ", rule.Modes.Select(OpenModeFace)),
+                rule.OpenModeClauseIn(edition.Edition)));
             return false;
         }
         return true;

@@ -41,7 +41,7 @@ public static class OoConformance
                 string where = $"class '{cls.DisplayName}', method '{m.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}'";
                 foreach (var err in MethodConformanceMismatches(table, edition.Edition, m, baseM,
                              $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
-                    edition.Error(DiagnosticCatalog.OverrideSignatureMismatch, $"{where}: {err}; {edition.Edition.CiteRule("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", y2002: "§2002:11.6.2 SR9", y2014: "§2014:11.7.2 SR9")}");
+                    edition.Error(DiagnosticArms.OverrideSignatureMismatch.Message2, where, err);
             }
     }
 

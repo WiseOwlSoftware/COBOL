@@ -6,7 +6,7 @@
       "id": "clause-operand-subscript-not-literal",
       "severity": "error",
       "title": "A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one. COBOL-2002 admits a subscripted data-name-n (§2002:5.1.3 \"including qualification and subscription if needed\"). A record key names one place in the record: its location shall be the same as when the file was created (§2002:12.3.4.12.3 GR3), so each of its subscripts is an integer literal. FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON, PADDING CHARACTER, LINAGE, CONTROL, OCCURS DEPENDING ON and SAME AS take any subscript. Write each subscript as an integer literal.",
-      "rule": "ISO §2023:5.2.4; ISO §2023:13.18.51.3 SR4; ISO §2002:5.1.3; ISO §2002:12.3.4.12.3 GR3; ISO §2002:12.3.4.5.3 GR3",
+      "rule": "ISO §2023:5.2.4 / §2023:13.18.51.3 SR4 / §2002:5.1.3 / §2002:12.3.4.12.3 GR3 / §2002:12.3.4.5.3 GR3",
       "no1985Rule": "COBOL-85 admits no subscript on a clause's data-name-n at all (§1985:III.2, Data-Name: \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal."
     }
   ]

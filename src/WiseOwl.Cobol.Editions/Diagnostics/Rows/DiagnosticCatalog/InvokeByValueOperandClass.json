@@ -10,7 +10,7 @@
     "or boolean operand is therefore rejected. CLASS, not category (§2023:8.5.2.1 Table 2): a numeric-edited item is ",
     "class ALPHANUMERIC when its usage is display, so it is excluded however numeric it looks."
   ],
-  "citation": "ISO §2023:14.9.23.3 SR15 / §2023:8.5.2.1 Table 2",
+  "citation": "§2023:8.5.2.1 Table 2",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2741 — an INVOKE … USING BY VALUE identifier-5 (or a bare identifier whose corresponding formal is",

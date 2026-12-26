@@ -8,7 +8,6 @@
     "§2023:13.18.2.3 SR3 (contained program or method): \"a formal parameter with the BY REFERENCE phrase\", or \"the ",
     "returning item\"; SR4 (function): \"a formal parameter with the BY REFERENCE phrase\"."
   ],
-  "citation": "ISO §2023:13.18.2.3 SR3, SR4",
   "no1985Reason": "No1985Dynamic",
   "doc": "COBOL5979 — any length subject not in header.",
   "arms": [

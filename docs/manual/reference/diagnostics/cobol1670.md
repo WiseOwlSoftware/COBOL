@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `symbolic-characters-clause`
-- **Rule:** ISO [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) / [§2023:12.3.7.3 SR16](../../../standard/2023/clause-12/#12-3-7-3-sr16) / [§2023:8.3.3.6.3 SR4](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr4)
+- **Rule:** ISO [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) / [§2023:8.3.3.6.3 SR4](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr4) / [§2023:12.3.7.3 SR16](../../../standard/2023/clause-12/#12-3-7-3-sr16) / [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2)
 - **At `--std 85`:** [§1985:VI.4.5.3 SR10](../../../standard/1985/section-vi-4/#vi-4-5-3-sr10) / [§1985:VI.4.5.3 SR7](../../../standard/1985/section-vi-4/#vi-4-5-3-sr7) / [§1985:VI.4.5.3 SR8](../../../standard/1985/section-vi-4/#vi-4-5-3-sr8) / [§1985:VI.4.5.3 SR9](../../../standard/1985/section-vi-4/#vi-4-5-3-sr9)
 
 A SYMBOLIC CHARACTERS clause violates one of ISO [§2023:12.3.7.3 SR16](../../../standard/2023/clause-12/#12-3-7-3-sr16)'s sub-rules (the message names which): a) a given symbolic-character-1 may be specified only once within the paragraph's SYMBOLIC CHARACTERS clauses; b/c) the names pair with the integers by position, one-to-one; e/f) the ordinal position shall exist in the native character set of the clause's class or, under IN, in the character set referenced by alphabet-name-3, which shall define a set of that class. (A LOCALE alphabet under IN is COBOL1669 — SR16 g.)

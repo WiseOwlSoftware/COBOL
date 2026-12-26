@@ -9,7 +9,6 @@
     "factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of an ",
     "implementation'. The limit is documented in the conformance statement, section 3 'Integer operands and host carriers'."
   ],
-  "citation": "ISO §2023:4.5",
   "rule1985": "§1985:I.1.7",
   "doc": [
     "COBOL2427 — an <c>integer-n</c> the compiler binds into its model (a table size, a record or",
@@ -18,5 +17,22 @@
     "<c>integerLiteral</c> except the statement counts carried to run time at full value (PERFORM TIMES,",
     "WRITE ADVANCING). Before it, the report writer's and LINAGE's <c>int.Parse</c> took the compiler down with",
     "an unhandled <c>OverflowException</c>."
+  ],
+  "arms": [
+    {
+      "name": "ExceedsImplementationLimitIntegerNSizes",
+      "template": [
+        "{0}: {1} exceeds this implementation's limit of {2} for an integer-n that sizes, counts or positions something the ",
+        "compiler lays out (WiseOwl COBOL's conformance statement, section 3, 'Integer operands and host carriers'). {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:I.1.7: \"Standard COBOL specifies no upper limit on such things as the number of statements in a program and the number of operands permitted in certain statements\" — the limits of an implementation",
+          "later": "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
+          "y2002": "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
+          "y2014": "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation"
+        }
+      ]
+    }
   ]
 }

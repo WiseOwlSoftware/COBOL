@@ -14,7 +14,6 @@
     "operand; syntax rule 9, which types the phrase's literals, enumerates only literal-1, literal-2 and ",
     "literal-3. Write `EDITING T IS \":\"`, not `EDITING \"T\" IS \":\"`."
   ],
-  "citation": "ISO §2023:13.18.40.2 Format 1 / §2023:13.18.40.3 SR8",
   "no1985Reason": "No1985PictureEditing",
   "doc": [
     "COBOL2149 — a PICTURE EDITING phrase whose character-1 is written as a quoted literal",

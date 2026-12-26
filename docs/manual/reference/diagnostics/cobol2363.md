@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `not-a-subscript`
-- **Rule:** ISO [§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2) · [§2023:8.4.2.3.3 SR6](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr6) · [§2023:8.4.3.3.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr4)
+- **Rule:** ISO [§2023:8.4.2.3.3 SR6](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr6), SR7 / [§2023:8.4.3.3.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr4) / [§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2)
 - **At `--std 85`:** [§1985:IV.4.3.8.4.3 SR2](../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr2) / [§1985:IV.4.3.8.2.3 SR7](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr7) / [§1985:IV.4.3.8.2.2](../../../standard/1985/section-iv/#iv-4-3-8-2-2)
 
 Something that is not a subscript is written in a subscript or reference-modifier position. ISO [§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2): a subscript is ALL, arithmetic-expression-1, or index-name-1 optionally followed by + or - and integer-1; [§2023:8.4.2.3.3 SR6](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr6): "The subscript ALL may be used only" when the subscripted identifier is an intrinsic function argument, or as the rightmost or only subscript of a table in a SORT statement's table format; [§2023:8.4.3.3.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr4): "Leftmost-position and length shall be arithmetic expressions."

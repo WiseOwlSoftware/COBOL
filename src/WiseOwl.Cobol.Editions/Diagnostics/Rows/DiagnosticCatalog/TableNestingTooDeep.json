@@ -9,7 +9,6 @@
     "\"as long as the number of subscripts required does not exceed seven\", and §2023:8.4.2.3.3 SR3 states the same ",
     "limit: \"This allows a maximum of seven subscripts to be specified.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR10 / §2023:8.4.2.3.3 SR3",
   "rule1985": "§1985:VI.1.3.4",
   "doc": [
     "COBOL2646 — a table is nested under seven others, so a reference to it would need eight",

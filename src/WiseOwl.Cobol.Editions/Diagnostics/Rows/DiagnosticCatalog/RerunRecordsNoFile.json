@@ -10,7 +10,6 @@
     "follows it with OF file-name-2, which is not in brackets: the RECORDS phrase counts the records of ",
     "file-name-2, so file-name-2 is required (OF is an optional word)."
   ],
-  "citation": "X3.23-1985 RERUN clause general format (§1985:VII.2.12.2)",
   "comment": [
     "`RERUN ON SYSRR EVERY 100 RECORDS.` compiled clean at --std 85, because the grammar transcribed the",
     "RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by IoControlBinder.ScreenRerunClauses at every edition:",

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `evaluate-object-negation-not-permitted`
-- **Rule:** ISO [§2023:14.9.13.2](../../../standard/2023/clause-14-9-13/#14-9-13-2) (selection-object)
+- **Rule:** ISO [§2023:14.9.13.2](../../../standard/2023/clause-14-9-13/#14-9-13-2)
 - **At `--std 85`:** [§1985:VI.6.13.2](../../../standard/1985/section-vi-6/#vi-6-13-2)
 
 NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object. ISO [§2023:14.9.13.2](../../../standard/2023/clause-14-9-13/#14-9-13-2) prints the bracketed NOT on five selection-object alternatives only — "The bracketed `NOT` applies only to the first five alternatives, exactly as stacked": identifier-2, literal-2, arithmetic-expression-2, boolean-expression-2 and range-expression. ANY, TRUE and FALSE take no NOT. `WHEN NOT ANY` could never be selected; for `WHEN NOT TRUE` against a TRUE/FALSE subject write the other word (`WHEN FALSE`). A NOT that begins a condition (`WHEN NOT A &gt; B`) or a partial expression (`WHEN NOT &gt; 5`, `WHEN NOT NUMERIC`) is not this NOT and is admitted.

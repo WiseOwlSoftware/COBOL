@@ -99,8 +99,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     // none of the four kinds of §1985:XV.3.2.2 (an index-name, a condition-name, a report-name...). An operand it
                     // resolves silently and no arm above classifies is a defect of this resolver, never of the program.
                     else if (!ReportUnresolvedDebugOperand(dr, section))
-                        ctx.Edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage(
-                            $"the USE FOR DEBUGGING operand '{nm}' of declarative section '{section.Name}'"));
+                        ctx.Edition.Error(DiagnosticArms.UnreportedRefusal.UseDebuggingOperandDeclarativeSectionRefused, nm, section.Name);
                 }
             }
         }

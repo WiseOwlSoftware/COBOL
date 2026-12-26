@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `perform-until-exit-placement`
-- **Rule:** ISO [§2023:14.9.28.3 SR8](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr8)
+- **Rule:** ISO [§2023:14.9.28.4 GR1](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr1) / [§2023:14.9.28.3 SR8](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr8)
 - **At `--std 85`:** The UNTIL EXIT phrase of the PERFORM statement is not in ANSI X3.23-1985, whose PERFORM has no EXIT phrase, so there is no 1985 rule to cite; the phrase begins in COBOL-2023.
 
 The UNTIL EXIT phrase is specified in a PERFORM statement with, or under, a PERFORM statement with the VARYING phrase or a TEST BEFORE or TEST AFTER phrase. [§2023:14.9.28.3 SR8](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr8): "The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase."

@@ -11,7 +11,6 @@
     "an alphanumeric or national data item.\" An argument or returning item with no crossing form is refused with ",
     "them."
   ],
-  "citation": "ISO §2023:14.9.23.3 SR6, SR7, SR8",
   "no1985Reason": "No1985Oo",
   "doc": "COBOL0866 — an INVOKE through a universal object reference, or by a dynamic method name.",
   "arms": [

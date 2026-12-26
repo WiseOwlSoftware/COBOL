@@ -4,7 +4,7 @@
   "id": "inline-invocation-no-returning",
   "severity": "error",
   "title": "The method of an inline method invocation declares no RETURNING item.",
-  "citation": "ISO §2023:8.4.3.4.1 / §2023:8.4.3.4.4 GR1 b) / §2023:14.8.3.1",
+  "citation": "§2023:14.8.3.1",
   "no1985Reason": "No1985Oo",
   "doc": [
     "An inline method invocation names a method whose procedure division header declares no",

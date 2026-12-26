@@ -10,7 +10,7 @@
     "interface-name, literal-1 shall be the name of a method contained in the interface referenced by that ",
     "interface-name.\""
   ],
-  "citation": "ISO §2023:14.9.23.3 SR3, SR4",
+  "citation": "§2023:14.9.23.3 SR4",
   "no1985Reason": "No1985Oo",
   "doc": "COBOL0825 — the invoked class or interface defines no such method.",
   "arms": [

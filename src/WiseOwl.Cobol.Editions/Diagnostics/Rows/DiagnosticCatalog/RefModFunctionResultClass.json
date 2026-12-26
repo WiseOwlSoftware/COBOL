@@ -13,7 +13,7 @@
     "arguments IS an alphanumeric function and is legal here. --permissive does NOT relax it: unlike a ",
     "removed-construct leniency there is no defined value to fall back on."
   ],
-  "citation": "ISO §2023:8.4.3.3.3 SR2 / §2023:15.2",
+  "citation": "§2023:15.2",
   "rule1985": "§1985:IV.4.3.8.3.3 SR2",
   "comment": [
     "1629 — reference-modifying a FUNCTION result whose function is not alphanumeric/boolean/national (ISO",

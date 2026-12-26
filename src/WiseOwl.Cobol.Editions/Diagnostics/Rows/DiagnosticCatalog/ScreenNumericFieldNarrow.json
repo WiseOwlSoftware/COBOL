@@ -10,7 +10,7 @@
     "position, so such a value appears as asterisks. No value is lost. A numeric-edited PICTURE, the SIGN SEPARATE clause or ",
     "more integer positions give every value a place."
   ],
-  "citation": "ISO §2023:14.9.1.4 GR14 / §2023:14.9.1.4 GR22",
+  "citation": "ISO §2023:14.9.1.4 GR14",
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9796 (warning): a numeric screen item whose field cannot show all its values.",
   "arms": [

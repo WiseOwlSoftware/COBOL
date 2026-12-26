@@ -143,12 +143,12 @@ public static class TurnDirectiveProcessor
         {
             if (!ExceptionNameRule.TryGet(w, ">>TURN", edition, out currentInfo, out var unknown))
             {
-                diagnostics.ReportError(unknown.Descriptor.Code, unknown.Message, position.OperandWord(k), default);
+                diagnostics.ReportError(unknown.Descriptor.Code, unknown.In(edition), position.OperandWord(k), default);
                 return false;
             }
             if (directiveExists && ExceptionNameRule.Window(currentInfo, dialectLevel, ">>TURN") is { } later)
             {
-                diagnostics.ReportError(later.Descriptor.Code, later.Message, position.OperandWord(k), default);
+                diagnostics.ReportError(later.Descriptor.Code, later.In(edition), position.OperandWord(k), default);
                 return false;
             }
             return true;

@@ -4,7 +4,6 @@
   "id": "externalized-name-not-unique",
   "severity": "error",
   "title": "Two entries in one source element externalize the same name.",
-  "citation": "ISO §2023:13.18.22.3 SR2",
   "rule1985": "§1985:X.4.5.3 SR2",
   "doc": [
     "Two entries of one source element externalize the same name. §2023:13.18.22.3 SR2: \"In the same",

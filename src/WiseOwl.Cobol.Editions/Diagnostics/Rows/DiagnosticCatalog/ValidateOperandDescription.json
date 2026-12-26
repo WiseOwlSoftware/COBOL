@@ -8,7 +8,6 @@
     "clause. §2023:14.9.50.3 SR4: \"Identifier-1 shall not reference a 66-level entry.\" SR5: \"Identifier-1 shall ",
     "not be described with the ANY LENGTH clause.\""
   ],
-  "citation": "ISO §2023:14.9.50.3 SR4 / SR5",
   "no1985Reason": "No1985Validate",
   "doc": [
     "COBOL4779 — §2023:14.9.50.3 SR4 and SR5: a VALIDATE operand that is a 66-level entry or is described",

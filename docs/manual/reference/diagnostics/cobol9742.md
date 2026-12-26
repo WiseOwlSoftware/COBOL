@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `repository-entry-representation`
-- **Rule:** ISO [§2023:13.18.52.4 GR4](../../../standard/2023/clause-13-18-52/#13-18-52-4-gr4); [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)
+- **Rule:** ISO [§2023:13.18.52.4 GR4](../../../standard/2023/clause-13-18-52/#13-18-52-4-gr4) / [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of usage DISPLAY or NATIONAL whose sign is not SEPARATE. The option chooses the characters such a sign is stored in, which ISO [§2023:13.18.52.4 GR4](../../../standard/2023/clause-13-18-52/#13-18-52-4-gr4) leaves to the implementor, and the elements of a run unit read each other's storage, so each would read another value in the other's items. Compile both with one --sign-encoding.

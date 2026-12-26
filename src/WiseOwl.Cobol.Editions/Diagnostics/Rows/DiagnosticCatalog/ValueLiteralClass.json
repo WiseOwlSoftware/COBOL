@@ -13,7 +13,7 @@
     "would store them, and §2023:13.18.63.4 GR5's area deposit is over the operand's CHARACTERS, which a numeric ",
     "literal has none of — the measured result was a group seeded with SPACES."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR2 / SR4 / SR6 / SR13",
+  "citation": "§2023:13.18.63.3 SR4 / SR6 / SR13",
   "rule1985": "§1985:VI.5.15.4 GR1a / §1985:VI.5.15.4 GR1b / §1985:VI.5.15.6 GR3 / §1985:XIII.3.22.4 GR1a / §1985:XIII.3.22.4 GR1b",
   "comment": [
     "§2023:13.18.63.3 SR2 (\"If the category of the subject of the entry is numeric, all literals in the VALUE",

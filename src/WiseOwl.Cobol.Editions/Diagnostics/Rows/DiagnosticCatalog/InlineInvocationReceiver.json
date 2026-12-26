@@ -4,7 +4,7 @@
   "id": "inline-invocation-receiver",
   "severity": "error",
   "title": "An inline method invocation's receiver or method-name literal is excluded by §2023:8.4.3.4.3.",
-  "citation": "ISO §2023:8.4.3.4.3 SR2 / §2023:8.4.3.4.2",
+  "citation": "ISO §2023:8.4.3.4.3 SR2",
   "no1985Reason": "No1985Oo",
   "doc": [
     "An inline method invocation's receiver (ISO §2023:8.4.3.4.2's <c>{object-class-name-1 |",

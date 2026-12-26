@@ -7,7 +7,21 @@
     "The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry (§2023:13.18.57, ",
     "§2023:13.18.60.4 GR23, §2023:13.18.58)."
   ],
-  "citation": "ISO §2023:13.18.57; §2023:13.18.60.4 GR23; §2023:13.18.58",
+  "citation": "ISO §2023:13.18.57 / §2023:13.18.60.4 GR23",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL5999 — type name undefined."
+  "doc": "COBOL5999 — type name undefined.",
+  "arms": [
+    {
+      "name": "Message2",
+      "template": "{0}: {1} ({2} / {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.56",
+          "later": "§2023:13.18.58",
+          "y2002": "§2002:13.16.56",
+          "y2014": "§2014:13.18.58"
+        }
+      ]
+    }
+  ]
 }

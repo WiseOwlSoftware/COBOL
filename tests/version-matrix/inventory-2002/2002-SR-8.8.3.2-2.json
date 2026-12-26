@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.3.2-2",
  "rule-digest": "7afc57a77cf3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#ResultLengthViolation; src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold; src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold",
  "test-ref": "conformance:cases/8.8.3@2002-CONCATENATION-EXPRESSIONS/2002-SR-8_8_3_2-2",
  "notes": "§2002:8.8.3.2 SR2. The citing case shows 160 accepted; no 2002 case showed 161 refused. ResultLengthViolation uses the 160-position limit below 2014 and reports COBOL1545 at the data description entry (line 5) at --std 2002; the 160-position control runs (DONE)."
 }

@@ -12,5 +12,30 @@
     "diagnostic at compile time."
   ],
   "citation": "ISO §2023:14.8.2 / §2023:14.9.4.3 / §2023:14.9.39.3",
-  "no1985Rule": "The check is made only when the callee's formal parameters are known at compile time, for AS NESTED or a program prototype (2002 constructs refused at --std 85); the 1985 CALL statement has no compile-time callee signature, and its storage-description rules are general rules of execution, §1985:X.5.2.4 GR13/GR14, not a syntax rule of the CALL general format (§1985:X.5.2.2)."
+  "no1985Rule": "The check is made only when the callee's formal parameters are known at compile time, for AS NESTED or a program prototype (2002 constructs refused at --std 85); the 1985 CALL statement has no compile-time callee signature, and its storage-description rules are general rules of execution, §1985:X.5.2.4 GR13/GR14, not a syntax rule of the CALL general format (§1985:X.5.2.2).",
+  "arms": [
+    {
+      "name": "FormalParameterStronglyTypedGroupObject",
+      "template": [
+        "{0} argument {1}: formal parameter '{2}' is a strongly-typed group with an object-reference or pointer leaf; the ",
+        "argument conforms ({3} — both of the same type), but {4}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ArgumentDoesNotConformFormalParameter",
+      "template": "{0} argument {1} ('{2}') does not conform to formal parameter '{3}': {4}",
+      "citations": []
+    },
+    {
+      "name": "ArgumentDoesNotConformFormalParameterVia",
+      "template": "{0} argument {1} ('{2}') does not conform to formal parameter '{3}': {4} ({5} via {6})",
+      "citations": []
+    },
+    {
+      "name": "ArgumentDoesNotConformFormalParameter2",
+      "template": "{0} argument {1} ({2}) does not conform to formal parameter '{3}' {4}: {5} ({6} via {7})",
+      "citations": []
+    }
+  ]
 }

@@ -8,7 +8,7 @@
     "description entry shall be a level 1 entry.\" (§2023:13.15.3 SR4); §2023:13.18.33.4 GR1 says the same of the first ",
     "entry in each report group."
   ],
-  "citation": "ISO §2023:13.15.3 SR4 / §2023:13.18.33.4 GR1",
+  "citation": "§2023:13.18.33.4 GR1",
   "rule1985": "§1985:XIII.3.9.3 SR4a",
   "doc": [
     "COBOL2772 — a report group description entry stands before any level-1 entry of its RD.",

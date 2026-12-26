@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `sd-file-io-statement`
-- **Rule:** ISO [§2023:13.4.6.3 SR3](../../../standard/2023/clause-13-4/#13-4-6-3-sr3), [§2023:14.9.47.3 SR1](../../../standard/2023/clause-14-9-47/#14-9-47-3-sr1)
+- **Rule:** ISO [§2023:13.4.6.3 SR3](../../../standard/2023/clause-13-4/#13-4-6-3-sr3), SR4 / [§2023:14.9.47.3 SR1](../../../standard/2023/clause-14-9-47/#14-9-47-3-sr1)
 - **At `--std 85`:** [§1985:XI.3.2.3 SR3](../../../standard/1985/section-xi/#xi-3-2-3-sr3)
 
 An input-output statement names a sort-merge (SD) file. ISO [§2023:13.4.6.3 SR3](../../../standard/2023/clause-13-4/#13-4-6-3-sr3): "File-name-1 shall not be specified in an input-output statement." — CLOSE, DELETE, DELETE FILE, OPEN, READ, REWRITE, START, UNLOCK and WRITE all reject it at compile time (UNLOCK's own clause restates the rule, ISO [§2023:14.9.47.3 SR1](../../../standard/2023/clause-14-9-47/#14-9-47-3-sr1): "File-name-1 shall not refer to a sort file or a merge file.").

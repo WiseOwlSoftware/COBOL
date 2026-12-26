@@ -245,7 +245,7 @@ internal static class OoClassTableBuilder
                 // A name refused there that the group defines is inherited all the same: the refusal is reported, and the interface the
                 // programmer wrote is the recovery (ObjectClassNames.DefinedInterface).
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
-                        $"interface '{isym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope.Code,
+                        $"interface '{isym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope,
                         edition.Edition.CiteRuleFrom2002("§2002:11.5.2 SR2", "§2023:11.6.3 SR2", y2014: "§2014:11.6.2 SR2")) is var inherited
                     && (inherited.Interface ?? (inherited.IsFormal ? null : table.Names.DefinedInterface(inh))) is { } b)
                 {
@@ -364,7 +364,7 @@ internal static class OoClassTableBuilder
                 // paragraph of this source element" — an INSTANCE of §2023:8.4.6.4, so it resolves through the ONE
                 // funnel and NOT through this table's group-wide Find.
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), written[k], OoNameWant.Class,
-                        $"class '{sym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
+                        $"class '{sym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope,
                         edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR2", "§2023:11.3.3 SR2", y2014: "§2014:11.3.2 SR2")).Class
                     is not { } baseSym)
                 {
@@ -404,13 +404,12 @@ internal static class OoClassTableBuilder
         {
             int written = linkedAt[(sym, through)];
             using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(written));   // the name in the INHERITS clause
-            edition.Error(DiagnosticCatalog.InheritsClauseRule, chain.Count == 1
+            edition.Error(chain.Count == 1
                 ? InheritedExpansionOfItself(sym, written)
-                  ?? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; {edition.Edition.ObjectClassName}-2 "
-                  + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})"
-                : $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}', which inherits from '{sym.DisplayName}' (the chain "
-                  + $"{string.Join(" -> ", chain)}); {edition.Edition.ObjectClassName}-2 shall not inherit from {edition.Edition.ObjectClassName}-1 "
-                  + $"directly or indirectly ({edition.Edition.CiteRule("§2023:11.3.3 SR4", "§2023:11.3.3 SR4", y2002: "§2002:11.2.2 SR4", y2014: "§2014:11.3.2 SR4")})");
+                  ?? DiagnosticArms.InheritsClauseRule.InheritsFromNamesClassItself2Not.With(sym.DisplayName, through.DisplayName,
+                edition.Edition.ObjectClassName)
+                : DiagnosticArms.InheritsClauseRule.InheritsFromInheritsFromChain2.With(sym.DisplayName, through.DisplayName,
+                string.Join(" -> ", chain), edition.Edition.ObjectClassName));
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
 
@@ -418,7 +417,7 @@ internal static class OoClassTableBuilder
         // parameter does): the fault is the definition's, and the message names the definition. COBOL-2002 has the rule in words, the
         // second sentence of §2002:11.2.2 SR4; the later editions have no such sentence, and there the class the expansion declares
         // (§2023:12.3.8.4 GR5) names itself (§2023:11.3.3 SR3). Null when the class is no such expansion.
-        string? InheritedExpansionOfItself(OoClassSymbol sym, int written)
+        DiagnosticMessage? InheritedExpansionOfItself(OoClassSymbol sym, int written)
         {
             if (sources.ExpansionOf(sym)?.Skeleton is not { } skeleton) return null;
             var definition = ((Core.ClassDefinitionContext)skeleton.Ctx).classIdParagraph();
@@ -427,9 +426,7 @@ internal static class OoClassTableBuilder
                 return null;
             string later = $", so '{sym.DisplayName}' would inherit from itself; {edition.Edition.ObjectClassName}-2 shall not be the name of the class declared "
                 + $"by this class definition ({edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR3", "§2023:11.3.3 SR3", y2014: "§2014:11.3.2 SR3")})";
-            return $"parameterized class '{skeleton.Name}': INHERITS FROM '{named.GetText()}', a class that expands '{skeleton.Name}'"
-                + edition.Edition.CiteFrom2002("; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or "
-                    + "indirectly (ISO §2002:11.2.2 SR4)", later, y2014: later);
+            return DiagnosticArms.InheritsClauseRule.InheritsFromClassExpands.With(skeleton.Name, named.GetText(), later);
         }
 
         // ⛔ THE EMITTED BASES AND THE CARRIED CLASSES: each class of several superclasses derives its emitted
@@ -568,7 +565,7 @@ internal static class OoClassTableBuilder
                     continue;
                 }
                 var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
-                    $"parameterized class '{name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
+                    $"parameterized class '{name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope,
                     edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR2", "§2023:11.3.3 SR2", y2014: "§2014:11.3.2 SR2")).Class;
                 if (resolvedBase is null) sym?.NoteInheritanceRefused();
                 // A written class is the skeleton's superclass exactly as it is an ordinary class's (§2023:9.3.9): the search
@@ -613,7 +610,7 @@ internal static class OoClassTableBuilder
                     // not refused again as conforming to no such interface wherever it is used (kb/Work PB7362).
                     if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
                             OoNameWant.Interface, $"class '{sym.DisplayName}' ({where}): IMPLEMENTS",
-                            DiagnosticCatalog.InterfaceNameNotInScope.Code, citation) is var implemented
+                            DiagnosticCatalog.InterfaceNameNotInScope, citation) is var implemented
                         && (implemented.Interface ?? (implemented.IsFormal ? null : table.Names.DefinedInterface(iref.GetText()))) is { } isym)
                     {
                         // A REPEATED interface-name is legal and changes nothing: §2023:11.8.2/§2023:11.4.2

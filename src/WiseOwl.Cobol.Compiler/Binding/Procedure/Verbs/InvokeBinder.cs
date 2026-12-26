@@ -73,7 +73,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // universal one through the dynamic path, exactly as a data-name receiver of the same description.
         Place? computedReceiver = null;
         if (host.OoIdentifier.OoBindComputedObjectReference(target) is { } computed
-            && (computedReceiver = host.OoIdentifier.OoObjectReferenceTemporary(computed, target, WrittenSource.Of(target), DiagnosticCatalog.InvokeReceiverNotObjectReference.Code,
+            && (computedReceiver = host.OoIdentifier.OoObjectReferenceTemporary(computed, target, WrittenSource.Of(target), DiagnosticCatalog.InvokeReceiverNotObjectReference,
                 "identifier-1 shall be an object reference (ISO §2023:14.9.23.3 SR1)")) is null)
             return BoundRejected.Reported(ctx.Edition);
         // The plain term — null for an inline invocation or an object-view, both of which are computed above.

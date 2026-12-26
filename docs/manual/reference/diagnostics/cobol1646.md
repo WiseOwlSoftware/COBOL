@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `perform-times-count-not-integer`
-- **Rule:** ISO [§2023:14.9.28.3 SR2](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr2)
+- **Rule:** ISO [§2023:14.9.28.3 SR2](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr2) / [§2023:15.2](../../../standard/2023/clause-15/#15-2)
 - **At `--std 85`:** [§1985:VI.6.21.3 SR4](../../../standard/1985/section-vi-6/#vi-6-21-3-sr4)
 
 The PERFORM … TIMES count is not an integer. ISO [§2023:14.9.28.3 SR2](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr2): "Each identifier shall reference a numeric elementary item described in the data division. Identifier-1 shall be an integer." — an integer data item (category numeric, no fraction digits, not USAGE INDEX), an integer literal, or a function-identifier whose type is integer ([§2023:15.2](../../../standard/2023/clause-15/#15-2) type 5). Write an integer count.

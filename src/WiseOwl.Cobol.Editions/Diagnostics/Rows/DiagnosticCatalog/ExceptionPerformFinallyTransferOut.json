@@ -9,7 +9,6 @@
     "control out of the PERFORM statement within imperative-statement-5.\" EXIT PERFORM is the way to leave the ",
     "FINALLY phrase early."
   ],
-  "citation": "ISO §2023:14.9.28.4 GR16",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL2927 — a statement that transfers control OUT of an exception-checking (Format-3) PERFORM is",

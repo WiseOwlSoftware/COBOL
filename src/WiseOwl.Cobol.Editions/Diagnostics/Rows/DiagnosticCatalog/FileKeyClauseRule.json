@@ -21,7 +21,7 @@
     "(§2023:8.4.3.14 / §2023:13.18.34.4 GR7a) names a file description entry the same way and lands here too. ",
     "The site names the rule it caught."
   ],
-  "citation": "ISO §2023:12.4.5.1 / §2023:12.4.5.2 / §2023:12.4.5.12.3 / §2023:12.4.5.6.3 / §2023:12.4.5.13.3 / §2023:8.4.3.14 / §2023:8.4.6.2.1 / §2023:13.18.34",
+  "citation": "§2023:8.4.3.14 / §2023:13.18.34",
   "rule1985": "§1985:II.6.2.1 / §1985:IV.4.3.8.2.3 SR4 / §1985:IX.2.3.2 / §1985:IX.2.5.3 SR2 / §1985:IX.2.5.3 SR3 / §1985:IX.2.5.3 SR4 / §1985:IX.2.5.3 SR5 / §1985:IX.2.7.3 SR2 / §1985:IX.2.7.3 SR3 / §1985:IX.2.7.3 SR4 / §1985:VII.2.6.3 GR3 / §1985:VII.3.7.4 GR9 / §1985:VIII.2.3.2 / §1985:VIII.2.4.2 / §1985:VIII.2.4.3 SR2 / §1985:VIII.2.4.3 SR3 / §1985:X.1.3.8.2 GR1",
   "doc": [
     "COBOL0863 — the FILE-CONTROL KEY-CLAUSE band: a RECORD KEY, ALTERNATE RECORD KEY or RELATIVE",
@@ -69,6 +69,561 @@
         "the entry of '{1}' has none ({2})"
       ],
       "citations": []
+    },
+    {
+      "name": "ReferenceDataItemWithinRecordDescription",
+      "template": "{0} {1} {2}; {3} shall reference a data item within a record description entry associated with '{4}' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.12.3 SR2",
+          "later": "§2023:12.4.5.12.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ReferenceDataItemCategoryAlphanumericCategory",
+      "template": "{0} {1} is {2}; {3} shall reference a data item of category alphanumeric or category national ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.12.3 SR2",
+          "later": "§2023:12.4.5.12.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FirstDataName2AllOccurrences",
+      "template": "{0} {1} is {2}, but the first data-name-2 {3}; all occurrences of data-name-2 shall be of the same category ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.12.3 SR2",
+          "later": "§2023:12.4.5.12.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubjectOccursClauseNot",
+      "template": "{0} {1} is subject to an OCCURS clause; {2} shall not be ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.12.3 SR1",
+          "later": "§2023:12.4.5.12.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DynamicLengthElementaryItemVariableLength",
+      "template": [
+        "{0} {1} is a dynamic-length elementary item, which is a variable-length data item (ISO {cite0}); {2} shall not ",
+        "reference one (ISO {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.5.1.8",
+          "later": "§2023:8.5.1.11.1",
+          "y2002": "§2014:8.5.1.8",
+          "y2014": "§2014:8.5.1.8"
+        },
+        {
+          "y1985": "§2002:12.3.4.12.2 SR3",
+          "later": "§2023:12.4.5.12.3 SR3",
+          "y2002": "§2002:12.3.4.12.2 SR3",
+          "y2014": "§2014:12.4.4.11.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "FileClauseAppearsOnlyIndexedFile",
+      "template": [
+        "file '{0}' has a {1} clause, which appears only in the indexed file control entry (ISO {cite0}), but this file is ",
+        "{2}; Format 1 shall be specified only for an indexed file (ISO {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.1 Format 1",
+          "later": "§2023:12.4.5.1 Format 1",
+          "y2002": "§2002:12.3.4.1 Format 1",
+          "y2014": "§2014:12.4.4.1 Format 1"
+        },
+        {
+          "y1985": "§2002:12.3.4.2 SR9",
+          "later": "§2023:12.4.5.2 SR8",
+          "y2002": "§2002:12.3.4.2 SR9",
+          "y2014": "§2014:12.4.4.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "DefinedWithinRecordDescriptionEntryAssociated",
+      "template": "{0} {1} {2}; {3} shall be defined within a record description entry associated with '{4}' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR2",
+          "later": "§2023:12.4.5.6.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DefinedDataItemCategoryAlphanumericNational",
+      "template": "{0} {1} is {2}; {3} shall be defined as a data item of category alphanumeric or national ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR2",
+          "later": "§2023:12.4.5.6.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FirstDataName2AllOccurrencesData",
+      "template": "{0} {1} is {2}, but the first data-name-2 {3}; all occurrences of data-name-2 shall be of the same category ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR2",
+          "later": "§2023:12.4.5.6.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubjectOccursClauseNot2",
+      "template": "{0} {1} is subject to an OCCURS clause; {2} shall not be ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR1",
+          "later": "§2023:12.4.5.6.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DynamicLengthElementaryItemVariableLengthData",
+      "template": [
+        "{0} {1} is a dynamic-length elementary item, which is a variable-length data item (ISO {cite0}); {2} shall not ",
+        "reference one (ISO {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.5.1.8",
+          "later": "§2023:8.5.1.11.1",
+          "y2002": "§2014:8.5.1.8",
+          "y2014": "§2014:8.5.1.8"
+        },
+        {
+          "y1985": "§2002:12.3.4.5.2 SR3",
+          "later": "§2023:12.4.5.6.3 SR3",
+          "y2002": "§2002:12.3.4.5.2 SR3",
+          "y2014": "§2014:12.4.4.5.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "BeginsAtSameBytePositionData",
+      "template": [
+        "{0} '{1}' begins at the same byte position as {2}; data-name-1 shall not reference an item whose leftmost byte ",
+        "position corresponds to the leftmost byte position of the prime record key, or of another alternate record key ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR4",
+          "later": "§2023:12.4.5.6.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SuppressWhenLiteral1AlphanumericLiteral",
+      "template": [
+        "{0} '{1}': SUPPRESS WHEN {2} is {3}; literal-1 shall be an alphanumeric literal, a national literal, or a figurative ",
+        "constant ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR7",
+          "later": "§2023:12.4.5.6.3 SR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SuppressWhenLiteral1SameCategory",
+      "template": "{0} '{1}': SUPPRESS WHEN {2} is {3}, but '{1}' is {4}; literal-1 shall be of the same category as {5} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR7",
+          "later": "§2023:12.4.5.6.3 SR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SuppressWhenAllLiteralCharactersLong",
+      "template": [
+        "{0} '{1}': SUPPRESS WHEN {2} is an ALL literal {3} characters long; if ALL literal is specified, the literal shall be ",
+        "one character long ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.6.3 SR7",
+          "later": "§2023:12.4.5.6.3 SR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FileClauseAppearsOnlyIndexedFileControl",
+      "template": [
+        "file '{0}' has an {1} clause, which appears only in the indexed file control entry (ISO {cite0}), but this file is ",
+        "{2}; Format 1 shall be specified only for an indexed file (ISO {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.1 Format 1",
+          "later": "§2023:12.4.5.1 Format 1",
+          "y2002": "§2002:12.3.4.1 Format 1",
+          "y2014": "§2014:12.4.4.1 Format 1"
+        },
+        {
+          "y1985": "§2002:12.3.4.2 SR9",
+          "later": "§2023:12.4.5.2 SR8",
+          "y2002": "§2002:12.3.4.2 SR9",
+          "y2014": "§2014:12.4.4.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "RelativeFileAccessNoClauseRelative",
+      "template": [
+        "relative file '{0}' is ACCESS {1} but has no {2} clause; the RELATIVE clause shall be specified if the DYNAMIC or ",
+        "RANDOM phrase of the ACCESS clause is specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.2 SR10",
+          "later": "§2023:12.4.5.2 SR10",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubjectOccursClauseDataName1",
+      "template": "{0} '{1}' is subject to an OCCURS clause; data-name-1 shall not be ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.13.3 SR1",
+          "later": "§2023:12.4.5.13.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UnsignedIntegerWithoutSymbolP",
+      "template": "{0} '{1}' shall be an unsigned integer without the symbol 'P' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.13.3 SR2",
+          "later": "§2023:12.4.5.13.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NotDefinedWithinRecordDescriptionFile",
+      "template": "{0} '{1}' shall not be defined within a record description of file '{2}' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.13.3 SR3",
+          "later": "§2023:12.4.5.13.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FileClauseAppearsOnlyRelativeFile",
+      "template": [
+        "file '{0}' has a {1} clause, which appears only in the relative file control entry (ISO {cite0}), but this file is ",
+        "{2}; Format 2 shall be specified only for a relative file (ISO {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.1 Format 2",
+          "later": "§2023:12.4.5.1 Format 2",
+          "y2002": "§2002:12.3.4.1 Format 2",
+          "y2014": "§2014:12.4.4.1 Format 2"
+        },
+        {
+          "y1985": "§2002:12.3.4.2 SR10",
+          "later": "§2023:12.4.5.2 SR9",
+          "y2002": "§2002:12.3.4.2 SR10",
+          "y2014": "§2014:12.4.4.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "IndexedFileContainsVariableLengthRecords",
+      "template": [
+        "{0} {1} {2}, but indexed file '{3}' contains variable-length records with minimum size {4}; the key shall be ",
+        "contained within the first {5} {6} of the record, where {5} equals the minimum record size ({7})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "MustReferenceDataItemWithinRecord",
+      "template": "{0} {1} {2}; {3} must reference a data item within a record description entry associated with '{4}' (ANSI {cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.7.3 SR2",
+          "later": "§1985:IX.2.7.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "MustReferenceDataItemCategoryAlphanumeric",
+      "template": "{0} {1} is {2}; {3} must reference a data item of the category alphanumeric (ANSI {cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.7.3 SR2",
+          "later": "§1985:IX.2.7.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "MustDefinedWithinRecordDescriptionEntry",
+      "template": "{0} {1} {2}; {3} must be defined within a record description entry associated with '{4}' (ANSI {cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.5.3 SR2",
+          "later": "§1985:IX.2.5.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "MustDefinedDataItemCategoryAlphanumeric",
+      "template": "{0} {1} is {2}; {3} must be defined as a data item of the category alphanumeric (ANSI {cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.5.3 SR2",
+          "later": "§1985:IX.2.5.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "GroupItemContainsVariableOccurrenceData",
+      "template": [
+        "{0} {1} is a group item that contains a variable occurrence data item (a table with OCCURS DEPENDING ON); it must not ",
+        "be (ANSI {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.7.3 SR3",
+          "later": "§1985:IX.2.7.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "GroupItemContainsVariableOccurrenceDataItem",
+      "template": [
+        "{0} {1} is a group item that contains a variable occurrence data item (a table with OCCURS DEPENDING ON); it must not ",
+        "be (ANSI {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.5.3 SR3",
+          "later": "§1985:IX.2.5.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubjectOccursClauseNamingTableElement",
+      "template": [
+        "{0} {1} is subject to an OCCURS clause, so naming it is a table element reference, which must be subscripted, and {2} ",
+        "is written without a subscript ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SubjectOccursClauseNamingTableElementReference",
+      "template": [
+        "{0} '{1}' is subject to an OCCURS clause, so naming it is a table element reference, which must be subscripted, and ",
+        "data-name-1 is written without a subscript ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "MustReferenceUnsignedIntegerDataItem",
+      "template": "{0} '{1}' must reference an unsigned integer data item whose description does not contain the PICTURE symbol 'P' ({2})",
+      "citations": []
+    },
+    {
+      "name": "MustNotDefinedWithinRecordDescription",
+      "template": "{0} '{1}' must not be defined within a record description of file '{2}' ({3})",
+      "citations": []
+    },
+    {
+      "name": "BeginsAtSameCharacterPositionData",
+      "template": [
+        "{0} '{1}' begins at the same character position as {2}; data-name-1 must not reference an item whose leftmost ",
+        "character position corresponds to the leftmost character position of the prime record key or of any other alternate ",
+        "record key (ANSI {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.5.3 SR4",
+          "later": "§1985:IX.2.5.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FileClauseGeneralFormatPrintsOnly",
+      "template": [
+        "file '{0}' has a {1} clause, which the general format prints only in the indexed file control entry (ANSI {cite0}), ",
+        "but this file is {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.3.2",
+          "later": "§1985:IX.2.3.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FileClauseGeneralFormatPrintsOnlyIndexed",
+      "template": [
+        "file '{0}' has an {1} clause, which the general format prints only in the indexed file control entry (ANSI {cite0}), ",
+        "but this file is {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IX.2.3.2",
+          "later": "§1985:IX.2.3.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FileClauseGeneralFormatPrintsOnlyRelative",
+      "template": [
+        "file '{0}' has a {1} clause, which the general format prints only in the relative file control entry (ANSI {cite0}), ",
+        "but this file is {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VIII.2.3.2",
+          "later": "§1985:VIII.2.3.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RelativeFileAccessNoClauseGeneral",
+      "template": [
+        "relative file '{0}' is ACCESS {1} but has no {2} clause; the general format of the ACCESS MODE clause prints RELATIVE ",
+        "KEY IS data-name-1 with RANDOM and DYNAMIC (ANSI {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VIII.2.4.2",
+          "later": "§1985:VIII.2.4.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubjectOccursClauseNamingTableElementReferenceSubscripted",
+      "template": [
+        "{0} {1} is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and ",
+        "{2} is written without a subscript ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.1.2.2 SR5",
+          "later": "§2014:8.4.1.2.2 SR5",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "GroupItemContainsVariableTableOccurs",
+      "template": [
+        "{0} {1} is a group item that contains a variable-table OCCURS clause (OCCURS DEPENDING ON), so it is a ",
+        "variable-length data item and shall not be referenced ({cite0} and {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.12.2 SR3",
+          "later": "§2002:12.3.4.12.2 SR3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:13.16.36.3 GR8",
+          "later": "§2002:13.16.36.3 GR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "GroupItemContainsVariableTableOccursClause",
+      "template": [
+        "{0} {1} is a group item that contains a variable-table OCCURS clause (OCCURS DEPENDING ON), so it is a ",
+        "variable-length data item and shall not be referenced ({cite0} and {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.5.2 SR3",
+          "later": "§2002:12.3.4.5.2 SR3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:13.16.36.3 GR8",
+          "later": "§2002:13.16.36.3 GR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
     }
   ]
 }

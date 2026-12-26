@@ -24,7 +24,7 @@ A strongly-typed group item may not appear in a class condition.
 
 - **Severity:** error
 - **Reported by:** the descriptor `strong-compare-mismatch`
-- **Rule:** ISO [§2023:8.8.4.2.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr1)
+- **Rule:** ISO [§2023:8.8.4.2.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr1) / [§2023:8.5.3.3](../../../standard/2023/clause-8-5/#8-5-3-3)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A strongly-typed group may be compared only with a group of the same type.

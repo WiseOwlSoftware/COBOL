@@ -64,13 +64,13 @@ internal sealed class ReferenceUniqueness(DataBinder data)
                 + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"",
             y2014: "ISO §2014:8.4.1.1.2 SR1: \"For each nonunique user-defined name that is explicitly referenced, uniqueness "
                 + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"");
-        string msg = $"{clauseFace} '{written}'".TrimStart() + $" does not uniquely identify {what} — {homonyms} ({rule})"
-            + (wording is { Remedy: var remedy } ? "; " + remedy : "");
         var code = wording?.Code ?? DiagnosticCatalog.UndefinedReference;
+        var message = DiagnosticArms.UndefinedReference.DoesNotUniquelyIdentify.For(code).With((clauseFace + $" '{written}'").TrimStart(), what, homonyms,
+            rule, wording is { Remedy: var remedy } ? "; " + remedy : "");
         if (verdict is null)
-            Edition.Error(code, msg);
+            Edition.Error(message);
         else
-            Edition.Warning(code, msg + "; --permissive resolves to the first declaration");
+            Edition.Warning(DiagnosticArms.UndefinedReference.PermissiveResolvesFirstDeclaration.For(code), message.In(Edition.Edition));
         return verdict;
     }
 

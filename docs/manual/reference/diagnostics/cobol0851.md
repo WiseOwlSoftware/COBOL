@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `occurs-depending-object-undefined`
-- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1); [§2023:13.18.38.2 Format 2](../../../standard/2023/clause-13-18-38/#13-18-38-2)
+- **Rule:** ISO [§2023:8.4.2.2.1](../../../standard/2023/clause-8-4/#8-4-2-2-1) / [§2023:13.18.38](../../../standard/2023/clause-13-18-38/#13-18-38) / [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1); [§2023:13.18.38.2 Format 2](../../../standard/2023/clause-13-18-38/#13-18-38-2)
 - **At `--std 85`:** [§1985:IV.4.3.8](../../../standard/1985/section-iv/#iv-4-3-8) / [§1985:IV.4.3.8.1 SR3](../../../standard/1985/section-iv/#iv-4-3-8-1-sr3) / [§1985:VI.5.8](../../../standard/1985/section-vi-5/#vi-5-8)
 
 The data-name-1 of an OCCURS DEPENDING ON phrase names no data item that the reference uniquely identifies: it is not defined (or not under the given qualifiers), or it is declared as something other than a data item. [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): a statement "shall contain a reference that uniquely identifies that resource"; [§2023:13.18.38.2](../../../standard/2023/clause-13-18-38/#13-18-38-2) format 2 names data-name-1 as the object of DEPENDING ON.

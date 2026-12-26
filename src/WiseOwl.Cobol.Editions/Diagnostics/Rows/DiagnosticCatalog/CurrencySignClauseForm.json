@@ -11,7 +11,7 @@
     "shall be neither a figurative constant nor a hexadecimal literal.\" At COBOL-85 the literal is a nonnumeric ",
     "literal and not a figurative constant (§1985:VI.4.5.3 SR12; §1985:VI.4.5.4 GR11)."
   ],
-  "citation": "ISO §2023:12.3.7.3 SR18, SR26; §2023:12.3.7.2; §2023:7.3.10.4",
+  "citation": "§2023:12.3.7.3 SR18 / §2023:12.3.7.2 / §2023:7.3.10.4",
   "rule1985": "§1985:VI.4.5.3 SR12 / §1985:VI.4.5.4 GR11",
   "doc": "COBOL0892 — currency sign clause form.",
   "arms": [
@@ -43,6 +43,31 @@
           "y2014": "§2014:12.3.6.2 SR26"
         }
       ]
+    },
+    {
+      "name": "FigurativeConstantSymbolicCharacter",
+      "template": "CURRENCY SIGN {0}: {1} shall be {2} — this is a figurative constant, the symbolic-character '{3}' ({4})",
+      "citations": []
+    },
+    {
+      "name": "AlphanumericLiteralConsistingSingleCharacterNational",
+      "template": [
+        "CURRENCY SIGN {0}: {1} shall be an alphanumeric literal consisting of a single character — this is a national literal ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR22",
+          "later": "§2002:12.2.6.2 SR22",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CurrencySign",
+      "template": "CURRENCY SIGN {0}: {1} shall be {2} — this is {3} ({4})",
+      "citations": []
     }
   ]
 }

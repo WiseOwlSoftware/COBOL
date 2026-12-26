@@ -15,7 +15,6 @@
     "a termination status are none of these. SET a pointer or ",
     "object-reference data item TO NULL and use that item instead."
   ],
-  "citation": "ISO §2023:8.4.3.10.3 SR1",
   "no1985Reason": "No1985Pointer",
   "comment": [
     "The ONE §2023:8.4.3.10.3 SR1 context screen for the predefined NULL. It replaced the per-statement",

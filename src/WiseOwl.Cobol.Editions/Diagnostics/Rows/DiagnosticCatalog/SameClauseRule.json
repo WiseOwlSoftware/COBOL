@@ -14,7 +14,7 @@
     "sort-merge-area clauses (SR10), is wholly contained in each. The file description entries and record ",
     "description entries of files sharing a record area do not include the GLOBAL clause (§2023:13.18.27.3 SR2)."
   ],
-  "citation": "ISO §2023:12.4.6.4.3 SR2, SR3, SR5-SR10; §2023:12.4.6.4.4 GR1, GR2; §2023:13.18.27.3 SR2",
+  "citation": "ISO §2023:12.4.6.4.3 SR2, SR3, SR5-SR10",
   "rule1985": "§1985:VII.2.13.2 / §1985:VII.2.13.3 SR1 / §1985:VII.2.13.3 SR2 / §1985:VII.2.13.3 SR3a / §1985:VII.2.13.3 SR3b / §1985:VII.2.13.3 SR3c / §1985:VII.2.13.4 GR1 / §1985:X.4.6.3 SR3 / §1985:XI.2.5.2 / §1985:XI.2.5.3 SR1 / §1985:XI.2.5.3 SR2 / §1985:XI.2.5.3 SR4 / §1985:XI.2.5.3 SR5a / §1985:XI.2.5.3 SR5b / §1985:XI.2.5.3 SR5c / §1985:XI.2.5.4 GR1 / §1985:XI.2.5.4 GR2 / §1985:XIII.2.4.3 SR2",
   "doc": [
     "COBOL2738 — an I-O-CONTROL SAME clause violates one of its syntax rules: fewer than",
@@ -240,6 +240,16 @@
           "y2014": "§2014:12.4.6.2 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\""
         }
       ]
+    },
+    {
+      "name": "NamedFormatClauseKindBars",
+      "template": "{0}: {1} '{2}' is named in a {3} format clause, which its kind bars ({4}: {5})",
+      "citations": []
+    },
+    {
+      "name": "NamedMoreThanOneFormatClause",
+      "template": "{0}: {1} '{2}' is named in more than one {3} format clause ({4}: {5})",
+      "citations": []
     }
   ]
 }

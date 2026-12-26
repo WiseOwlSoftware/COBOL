@@ -11,7 +11,7 @@
     "dynamic-length-structure-name that the same paragraph already declares, so no reference could uniquely ",
     "identify one layout (ISO §2023:8.4.2.1)."
   ],
-  "citation": "ISO §2023:12.3.7.3 SR32 / §2023:8.4.2.1",
+  "citation": "§2023:8.4.2.1",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2257 — a SPECIAL-NAMES DYNAMIC LENGTH STRUCTURE clause this implementation refuses: it names",

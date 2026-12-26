@@ -4,7 +4,7 @@
   "id": "pointer-operand-shape",
   "severity": "error",
   "title": "A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET statement's pointer formats (ISO §2023:14.9.39), the ADDRESS OF / LENGTH OF special registers (§2023:8.4.3.11, §2023:8.4.3.13), the pointer and message-tag relation conditions (§2023:8.8.4.2.16, §2023:8.8.4.2.14), the ALLOCATE statement's RETURNING operand (§2023:14.9.3), or the target-type restriction a RESTRICTED data-pointer (Annex D.9.2.2) puts on all of them. The site names the rule it caught.",
-  "citation": "ISO §2023:14.9.39 / §2023:14.9.15.3 / §2023:8.4.3.10.3 / §2023:8.4.3.11 / §2023:8.4.3.13 / §2023:8.8.4.2 / §2023:14.9.3 / Annex D.9.2.2",
+  "citation": "§2023:14.9.15.3 / §2023:8.4.3.10.3 / §2023:8.4.3.13 / §2023:8.8.4.2 / §2023:14.9.3 / Annex D.9.2.2",
   "rule1985": "§1985:VI.6.23.2 / §1985:VI.6.23.3 SR2",
   "doc": [
     "COBOL0869 — the POINTER / ADDRESS OPERAND band: what may be written where a pointer,",

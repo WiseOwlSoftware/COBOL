@@ -16,5 +16,31 @@
     "are not fixed-point numeric literals (or all-literal expressions without exponentiation), or which is not",
     "aligned on a byte boundary (§2023:8.4.3.11.3 SR4). The ADDRESS OF twin of the CALL, INVOKE and",
     "function bit-alignment codes: the address of a bit must be statically a byte's."
+  ],
+  "arms": [
+    {
+      "name": "OperandBitItemWhoseReferenceModification",
+      "template": [
+        "ADDRESS OF '{0}': the operand is a bit item whose reference-modification leftmost position or length is not a ",
+        "fixed-point numeric literal or an arithmetic expression of such literals without exponentiation ({1} a))"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OperandBitItemWhoseSubscriptsNot",
+      "template": [
+        "ADDRESS OF '{0}': the operand is a bit item whose subscripts are not fixed-point numeric literals or arithmetic ",
+        "expressions of such literals without exponentiation ({1} a))"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OperandBitItemStartsAtBit",
+      "template": [
+        "ADDRESS OF '{0}': the operand is a bit item that starts at bit {1} of its record, so it is not aligned on a byte ",
+        "boundary ({2} b) and {3})"
+      ],
+      "citations": []
+    }
   ]
 }

@@ -9,7 +9,6 @@
     "interface-names, and a class and an interface are different kinds of entity that cannot share an ",
     "externalized name."
   ],
-  "citation": "ISO §2023:8.4.6.4 / §2023:8.3.2.2",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL0820 — two OO definitions of the compilation group declare one name: two",

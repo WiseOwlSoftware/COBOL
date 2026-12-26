@@ -12,7 +12,7 @@
     "described with the CONSTANT RECORD clause (SR13); and the subject's required alignment shall be the same as ",
     "the alignment of data-name-2 (SR15)."
   ],
-  "citation": "ISO §2023:13.18.44.3 SR1, SR2, SR3, SR10, SR13, SR15",
+  "citation": "§2023:13.18.44.3 SR1",
   "rule1985": "§1985:VI.5.10.3 SR1 / §1985:VI.5.10.3 SR11 / §1985:VI.5.10.3 SR2 / §1985:VI.5.10.3 SR3 / §1985:VI.5.10.3 SR4",
   "doc": [
     "COBOL2739 — a REDEFINES clause violates one of its ENTRY-level syntax rules: not the",

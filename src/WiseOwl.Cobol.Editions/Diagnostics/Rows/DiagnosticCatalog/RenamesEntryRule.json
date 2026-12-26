@@ -10,7 +10,6 @@
     "entry (SR5) nor to an entry within a CONSTANT RECORD (SR6); and data-name-3 does not begin before ",
     "data-name-2 and ends after it (SR11)."
   ],
-  "citation": "ISO §2023:13.18.45.3 SR2, SR3, SR5, SR6, SR11",
   "rule1985": "§1985:VI.5.11.3 SR2 / §1985:VI.5.11.3 SR3 / §1985:VI.5.11.3 SR4 / §1985:VI.5.11.3 SR8",
   "doc": [
     "COBOL2740 — a RENAMES entry violates one of its entry-level syntax rules: it does not",

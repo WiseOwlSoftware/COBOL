@@ -14,7 +14,7 @@
     "the statement rather than build a program that can only terminate. Correct the literal, or enable ",
     "checking (>>TURN EC-BOUND-REF-MOD CHECKING ON) to have the run unit raise the condition at run time."
   ],
-  "citation": "ISO §2023:8.4.3.3.4 5) b)/c) / §2023:14.6.13.1.3 8)",
+  "citation": "§2023:14.6.13.1.3 8)",
   "rule1985": "§1985:IV.4.3.8.4.4 GR4a / §1985:IV.4.3.8.4.4 GR4b",
   "doc": [
     "COBOL2670 — a reference modification whose leftmost-position and/or length are integer LITERALS",
@@ -28,6 +28,42 @@
       "name": "ControlOperand",
       "template": "RD '{0}': CONTROL operand '{1}': {2}",
       "citations": []
+    },
+    {
+      "name": "LeftmostPositionNotPositionPositionItem",
+      "template": "{0}: leftmost-position {1} is not a position of the {2}-position item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.4 GR4a",
+          "later": "§2023:8.4.3.3.4 GR5b",
+          "y2002": "§2002:8.4.2.3.3 GR5b",
+          "y2014": "§2014:8.4.2.3.3 GR5b"
+        }
+      ]
+    },
+    {
+      "name": "ZeroLengthNotPositiveNonzeroInteger",
+      "template": "{0}: a zero length is not a positive nonzero integer ({rule0}{1}",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.4 GR4b",
+          "later": "§2023:8.4.3.3.4 GR5c",
+          "y2002": "§2002:8.4.2.3.3 GR5c",
+          "y2014": "§2014:8.4.2.3.3 GR5c"
+        }
+      ]
+    },
+    {
+      "name": "ReferenceModificationExtendsPastPositionItem",
+      "template": "{0}: the reference modification ({1}:{2}) extends past the {3}-position item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.4 GR4b",
+          "later": "§2023:8.4.3.3.4 GR5c",
+          "y2002": "§2002:8.4.2.3.3 GR5c",
+          "y2014": "§2014:8.4.2.3.3 GR5c"
+        }
+      ]
     }
   ]
 }

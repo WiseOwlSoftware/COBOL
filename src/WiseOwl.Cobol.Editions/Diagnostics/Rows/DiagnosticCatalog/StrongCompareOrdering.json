@@ -8,7 +8,6 @@
     "may be compared only for equality or inequality — an ordering relation on such a group is a syntax ",
     "error."
   ],
-  "citation": "ISO §2023:8.8.4.2.3 SR4",
   "no1985Reason": "No1985Type",
   "comment": [
     "COBOL1535 — the strong-group ordering rule (§2023:8.8.4.2.3 SR4). It once also named the staged",

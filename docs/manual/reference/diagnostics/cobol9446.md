@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `content-validation-rule`
-- **Rule:** ISO [§2023:13.18.11.3 SR1](../../../standard/2023/clause-13-18-11/#13-18-11-3-sr1) / [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2) / [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) / [§2002:13.16.11.2 SR1](../../../standard/2002/clause-13-16-11/#13-16-11-2-sr1) / [§2002:13.16.61.2 SR27](../../../standard/2002/clause-13-16-61/#13-16-61-2-sr27)
+- **Rule:** ISO [§2023:13.18.11.3 SR1](../../../standard/2023/clause-13-18-11/#13-18-11-3-sr1) / [§2023:13.18.63.3 SR37](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr37) / [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2) / [§2002:13.16.11.2 SR1](../../../standard/2002/clause-13-16-11/#13-16-11-2-sr1) / [§2002:13.16.61.2 SR27](../../../standard/2002/clause-13-16-61/#13-16-61-2-sr27)
 - **At `--std 85`:** The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A CLASS clause or a content-validation entry breaks a rule of its own: [§2002:13.16.11.2 SR1](../../../standard/2002/clause-13-16-11/#13-16-11-2-sr1) — the subject of the entry shall be of class alphabetic, alphanumeric, or national; [§2002:13.16.61.2 SR27](../../../standard/2002/clause-13-16-61/#13-16-61-2-sr27) — the VALID phrase and the INVALID phrase shall not both be specified for the same conditional variable; or [§2002:13.16.61.1](../../../standard/2002/clause-13-16-61/#13-16-61-1) — the content-validation-entry format has no WHEN SET TO FALSE phrase.

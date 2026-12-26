@@ -11,7 +11,6 @@
     "(depending on the phrase used)\" the device is repositioned to the next page, and with both words ",
     "written there is no phrase to depend on."
   ],
-  "citation": "ISO §2023:14.9.51.3 SR17",
   "no1985Rule": "Writing both BEFORE and AFTER on one WRITE is a COBOL-2023 addition refused at 85 by construct write-before-and-after-advancing-2023 (COBOL0900); the 1985 WRITE general format, §1985:VII.4.7.2, prints BEFORE and AFTER as the alternatives of one brace before a single ADVANCING phrase, so the pair with PAGE cannot be written.",
   "doc": [
     "COBOL1910 — §2023:14.9.51.3 SR17, the ONE rule that restricts the COBOL-2023 combined",

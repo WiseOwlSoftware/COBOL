@@ -9,7 +9,7 @@
     "the implementor, and the elements of a run unit read each other's storage, so each would read another value in the other's items. ",
     "Compile both with one --sign-encoding."
   ],
-  "citation": "ISO §2023:13.18.52.4 GR4; §2023:8.13",
+  "citation": "§2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL9742 — REPO-14: a unit of the external repository, or an expansion compiled under its definition's state, stores the sign of",

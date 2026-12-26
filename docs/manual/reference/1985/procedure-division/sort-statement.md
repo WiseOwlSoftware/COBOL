@@ -317,7 +317,9 @@ WEST100D1
 - [COBOL1615](../../../../reference/diagnostics/cobol1615/) (error): A MERGE statement is specified in imperative-statement-1 of an exception-checking PERFORM.
 - [COBOL1617](../../../../reference/diagnostics/cobol1617/) (error): A file-format SORT statement is specified in imperative-statement-1 of an exception-checking PERFORM.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
+- [COBOL1837](../../../../reference/diagnostics/cobol1837/) (error): ISO §2023:13.4.5.3 syntax rule 7 (indexed): "For an indexed file, one or more record description entries shall be…
 - [COBOL2700](../../../../reference/diagnostics/cobol2700/) (error): A SORT or MERGE statement appears where its syntax rules do not allow it.
+- [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not…
 <!-- /generated:diagnostics -->
 
 ## Proven by

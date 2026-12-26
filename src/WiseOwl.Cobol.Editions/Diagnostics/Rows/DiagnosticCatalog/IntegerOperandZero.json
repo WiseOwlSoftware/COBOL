@@ -11,7 +11,6 @@
     "(§2023:13.18.38.3 SR16 / SR28), RECORD integer-2 / integer-4 (§2023:13.18.43.3 SR7 / SR8), WRITE ADVANCING ",
     "(§2023:14.9.51.3 SR15)."
   ],
-  "citation": "ISO §2023:5.5 1)",
   "rule1985": "§1985:III.2",
   "doc": [
     "ISO §2023:5.5 SR1 — an <c>integer-n</c> operand of a general format is written as zero where no associated",

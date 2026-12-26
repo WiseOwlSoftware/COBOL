@@ -19,7 +19,7 @@
     "user-defined-word position: §2023:8.8.4.4.2 offers exactly two there — alphabet-name-1 ",
     "and class-name-1 — so a word that declares neither identifies no resource."
   ],
-  "citation": "ISO §2023:8.4.2.1 / §2023:8.4.2.2 / §2023:8.4.3.9 / §2023:8.4.6.2.1 / §2023:14.9.22.2",
+  "citation": "§2023:8.4.3.9",
   "rule1985": "§1985:IV.4.2.2.1.1 / §1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:IV.4.3.8.1 SRL2.1 / §1985:VI.6.3.1.4 / §1985:VI.6.18.3 SR3 / §1985:VII.2.12.4 GR2 / §1985:X.1.3.8.2 GR3a / §1985:XIII.3.3.3 SR3",
   "arms": [
     {
@@ -534,6 +534,213 @@
           "later": "§2023:8.9 does not reserve the word at this edition",
           "y2002": "§2002:8.9 does not reserve the word at this edition",
           "y2014": "§2014:8.9 does not reserve the word at this edition"
+        }
+      ]
+    },
+    {
+      "name": "EachNonUniqueUserDefinedName",
+      "template": [
+        "'{0}' does not uniquely identify its item — it is the name of a constant-name (ISO {cite0}) and of {1} ({cite1} ",
+        "exception 3 lets them share a spelling), and a constant-name cannot be qualified: \"For each non unique user-defined ",
+        "name that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers that precludes ",
+        "any ambiguity of reference\" (ISO {cite2}; {cite3} rule 1)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        },
+        {
+          "y1985": "§2002:8.3.1.1.1",
+          "later": "§2023:8.3.2.2",
+          "y2002": "§2002:8.3.1.1.1",
+          "y2014": "§2014:8.3.1.1.1"
+        },
+        {
+          "y1985": "§2002:8.4.1.1.2 SR1",
+          "later": "§2023:8.4.2.2.3 SR1",
+          "y2002": "§2002:8.4.1.1.2 SR1",
+          "y2014": "§2014:8.4.1.1.2 SR1"
+        },
+        {
+          "y1985": "§2002:8.4.1.1",
+          "later": "§2023:8.4.2.2.1",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "ConditionNamesDataNamesRecordNamesOneDisjointSet",
+      "template": [
+        "'{0}' does not uniquely identify a data item — {1} data declaration{2} and {3} condition-name{4} of '{5}' match{6} ",
+        "({cite0}: condition-names, data-names and record-names are one disjoint set, and {rule1} — qualification shall ",
+        "establish uniqueness; qualify the reference to single one out)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.1.1",
+          "later": "§1985:IV.4.2.2.1.1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.1",
+          "later": "§2023:8.4.2.2",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "MnemonicNameSpecialNamesDeclaresNot",
+      "template": [
+        "'{0}' is the mnemonic-name of the {1} '{2}' that SPECIAL-NAMES declares, not a data item, so this reference ",
+        "identifies no data item ({3})."
+      ],
+      "citations": []
+    },
+    {
+      "name": "ReferenceIdentifiesNoDataItem",
+      "template": "'{0}' {1}, so this reference identifies no data item ({2}).",
+      "citations": []
+    },
+    {
+      "name": "PropertyNameRepositoryParagraphDeclaresObject",
+      "template": [
+        "'{0}' identifies no data item: '{1}' is a property-name the REPOSITORY paragraph declares, and an object property is ",
+        "written '{1} OF' its object or class ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.9.1",
+          "later": "§2023:8.4.3.9.2",
+          "y2002": "§2002:8.4.2.9.1",
+          "y2014": "§2014:8.4.2.9.1"
+        }
+      ]
+    },
+    {
+      "name": "PropertyNameRepositoryParagraphDeclaresNo",
+      "template": [
+        "'{0}' identifies no data item: '{1}' is a property-name the REPOSITORY paragraph declares, and no object or class ",
+        "that '{2}' names has that property ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.9.2 SR3, SR4",
+          "later": "§2023:8.4.3.9.3 SR3, SR4",
+          "y2002": "§2002:8.4.2.9.2 SR3, SR4",
+          "y2014": "§2014:8.4.2.9.2 SR3, SR4"
+        }
+      ]
+    },
+    {
+      "name": "SwitchStatusConditionNameWrittenAlone",
+      "template": [
+        "'{0}' is the condition-name of the {1} status of the switch '{2}' that SPECIAL-NAMES declares, and '{3}' is no ",
+        "reference to it: a switch-status condition-name is written alone, with no qualifier or subscript ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.3.1.4",
+          "later": "§2023:8.4.4.2",
+          "y2002": "§2002:8.4.3.1",
+          "y2014": "§2014:8.4.3.1"
+        }
+      ]
+    },
+    {
+      "name": "ConditionNameStatusSwitchSpecialNames",
+      "template": [
+        "'{0}' is the condition-name of the {1} status of the switch '{2}' that SPECIAL-NAMES declares, not a data item, so ",
+        "this reference identifies no data item ({3})."
+      ],
+      "citations": []
+    },
+    {
+      "name": "NotDefinedNoDeclarationSourceElementGives",
+      "template": [
+        "'{0}' is not defined — no declaration in this source element gives the name '{1}', so the statement's reference ",
+        "identifies no resource ({2}). Check the spelling, or declare the item."
+      ],
+      "citations": []
+    },
+    {
+      "name": "DoesNotUniquelyIdentifyDataItem",
+      "template": [
+        "'{0}' does not uniquely identify a data item — {1} declarations share the name{2} and no qualification distinguishes ",
+        "them ({rule0} — qualification shall establish uniqueness)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.1",
+          "later": "§2023:8.4.2.2",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "DoesNotUniquelyIdentifyDataItemDeclarations",
+      "template": [
+        "'{0}' does not uniquely identify a data item — {1} declarations of '{2}'{3} match the written qualifiers ({rule0} — ",
+        "qualification shall establish uniqueness; write further qualifiers to single one out)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.1",
+          "later": "§2023:8.4.2.2",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "DoesNotUniquelyIdentifyDataItemDeclared",
+      "template": [
+        "'{0}' does not uniquely identify a data item — '{1}' is declared, but not under the given qualifier{2} ({3}) ({rule0} ",
+        "— qualification shall establish uniqueness)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.1",
+          "later": "§2023:8.4.2.2",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "ConditionNameLevel88EntryIdentifies",
+      "template": "'{0}' is a condition-name (a level-88 entry), which identifies no data item, and this reference requires one ({1}).",
+      "citations": []
+    },
+    {
+      "name": "DoesNotUniquelyIdentify",
+      "template": "{0} does not uniquely identify {1} — {2} ({3}){4}",
+      "citations": []
+    },
+    {
+      "name": "PermissiveResolvesFirstDeclaration",
+      "template": "{0}; --permissive resolves to the first declaration",
+      "citations": []
+    },
+    {
+      "name": "ConditionNameQualifiedOnlyConditionalVariable",
+      "template": [
+        "'{0}' does not identify a condition-name — '{1}' is declared as a condition-name, but none is subordinate to the ",
+        "given qualifier{2} ({3}): a condition-name is qualified only by its conditional variable and that variable's ",
+        "containing groups, innermost first ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.4",
+          "later": "§2023:13.16.3 SR23; §2023:8.4.2.2.3 SR4, SR5",
+          "y2002": "§2002:13.14.2 SR21; §2002:8.4.1.1.2 SR4",
+          "y2014": "§2014:13.16.2 SR23; §2014:8.4.1.1.2 SR4, SR5"
         }
       ]
     }

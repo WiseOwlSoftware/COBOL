@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `alphabet-code-set-branch`
-- **Rule:** ISO [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) general format
+- **Rule:** ISO [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2)
 - **At `--std 85`:** The FOR ALPHANUMERIC / FOR NATIONAL branches and the UCS-4/UTF-8/UTF-16 coded-set phrases are 2002 constructs, refused at --std 85 by COBOL0900; the 1985 ALPHABET clause has one branch, STANDARD-1 \| STANDARD-2 \| NATIVE \| implementor-name-2 \| literal phrase ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2)), so no branch rule can be broken.
 
 A coded character set is named in the wrong branch of the ALPHABET clause: the national coded character sets only after FOR NATIONAL, STANDARD-1 and STANDARD-2 (ISO/IEC 646) only in the FOR ALPHANUMERIC branch.

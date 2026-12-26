@@ -18,7 +18,6 @@
     "report section.\" The value added is that of the entry's sum counter, or of the operand of its SOURCE or ",
     "VALUE clause (§2023:13.18.54.4 GR6), so an entry with none of the three has no value to add."
   ],
-  "citation": "ISO §2023:13.18.54.3 SR4",
   "rule1985": "§1985:XIII.3.19.3 SR1",
   "doc": [
     "COBOL2730 — a SUM addend written as data-name-1 (a report section item, §2023:13.18.54.3 SR4) breaks the",

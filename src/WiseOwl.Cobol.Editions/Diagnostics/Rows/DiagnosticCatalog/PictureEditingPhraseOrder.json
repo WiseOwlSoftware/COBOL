@@ -14,7 +14,6 @@
     "character-string-1. §2023:13.18.40.6's sentence giving 'es' the precedence of 'cs' is applied to every symbol ",
     "but another currency-like one, so Annex D.24's `PIC IS L9999.99F` is accepted."
   ],
-  "citation": "ISO §2023:13.18.40.3 SR25",
   "no1985Reason": "No1985PictureEditing",
   "doc": [
     "COBOL1984 — the two EDITING phrases of a two-extended-symbol PICTURE are not for the string's",

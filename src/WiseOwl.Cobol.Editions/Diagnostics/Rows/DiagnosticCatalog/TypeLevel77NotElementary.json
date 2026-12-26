@@ -9,5 +9,15 @@
   ],
   "citation": "ISO §2023:13.18.57.3 SR7",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL1536 — type level 77 not elementary."
+  "doc": "COBOL1536 — type level 77 not elementary.",
+  "arms": [
+    {
+      "name": "Level77ItemReferencingRequiresElementary",
+      "template": [
+        "'{0}': a level-77 item referencing {1} '{2}' requires an elementary {3} — a level-77 item is an independent ",
+        "elementary item ({4})"
+      ],
+      "citations": []
+    }
+  ]
 }

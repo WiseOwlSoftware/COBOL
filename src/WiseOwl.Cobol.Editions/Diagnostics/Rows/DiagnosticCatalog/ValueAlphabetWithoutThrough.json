@@ -12,7 +12,7 @@
     "by §2023:8.8.4.5.3 GR2's ordinary relation rules under the PROGRAM collating sequence, which the IN phrase ",
     "does not reach. Either add the THROUGH phrase the alphabet is meant to order, or drop the IN phrase."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR31 / §2023:14.7.8 / §2023:8.8.4.5.3",
+  "citation": "§2023:14.7.8 / §2023:8.8.4.5.3",
   "no1985Rule": [
     "The IN alphabet-name phrase of a condition-name's VALUE clause is not in ANSI X3.23-1985, whose condition-name ",
     "VALUE clause has no such phrase (§1985:VI.5.15.2), so there is no 1985 rule to cite (the phrase begins in COBOL-2002",

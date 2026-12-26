@@ -144,14 +144,9 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
 
     /// <summary>§2023:13.16.3 SR17's refusal, of an entry that writes ANY LENGTH (<see cref="DataEntryBinder.BindEntry"/>) or takes it from a SAME AS clause
     /// (<see cref="ScreenComposedLengthClause"/>); <paramref name="fault"/> names the clause that may not stand beside it.</summary>
+    // The empty text at COBOL-85 is never printed: ANY LENGTH's own edition gate refuses the clause there.
     private void RefuseAnyLengthCompany(string entryWhere, string fault) =>
-        Edition.Error(DiagnosticCatalog.AnyLengthOtherClauses, $"{entryWhere}: with the ANY LENGTH clause the only other clauses "
-            + Edition.Edition.Cite(
-                "",   // unreachable: ANY LENGTH's own edition gate refuses it at COBOL-85
-                "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17)",
-                y2002: "permitted are level-number, entry-name, PICTURE, and USAGE (ISO §2002:13.14.2 SR16)",
-                y2014: "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2014:13.16.2 SR17)")
-            + $"; {fault}");
+        Edition.Error(DiagnosticArms.AnyLengthOtherClauses.AnyLengthClauseOnlyOtherClauses, entryWhere, fault);
 
     /// <summary>§2023:13.16.3 SR18's refusal, the DYNAMIC LENGTH twin of <see cref="RefuseAnyLengthCompany"/>.</summary>
     private void RefuseDynamicLengthCompany(string entryWhere, string fault) =>

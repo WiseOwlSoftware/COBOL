@@ -47,25 +47,23 @@ internal static class PrototypeUnitRules
         Core.EnvironmentDivisionContext? environment, Core.DataDivisionContext? data,
         Core.ProcedureDivisionContext? procedure, bool methodPrototype, EditionContext edition)
     {
-        void Refuse(ParserRuleContext at, string rule, string requirement)
+        void Refuse(ParserRuleContext at, DiagnosticMessage message)
         {
             using var _ = edition.At(at);
-            edition.Error(DiagnosticCatalog.PrototypeBody,
-                $"{what}: {requirement} ({edition.Edition.CiteRule("§2023:10.6.2 SR4", "§2023:10.6.2 SR4", y2002: "§2002:10.5.2 SR5", y2014: "§2014:10.6.2 SR4")} {rule})");
+            edition.Error(message);
         }
 
         // a) "The identification division shall not contain an ARITHMETIC clause."
         foreach (var clause in options?.optionsClause() ?? [])
             if (clause.arithmeticClause() is { } arithmetic)
-                Refuse(arithmetic, "a)", "a prototype's identification division shall not contain an ARITHMETIC clause");
+                Refuse(arithmetic, DiagnosticArms.PrototypeBody.PrototypeIdentificationDivisionNotContainArithmetic.With(what));
 
         if (!methodPrototype && environment?.configurationSection() is { } configuration)
             foreach (var paragraph in configuration.configurationParagraph())
             {
                 // b) "The environment division shall not contain an object-computer paragraph."
                 if (paragraph.objectComputerParagraph() is { } objectComputer)
-                    Refuse(objectComputer, "b)", "a prototype's environment division shall not contain an "
-                        + "OBJECT-COMPUTER paragraph");
+                    Refuse(objectComputer, DiagnosticArms.PrototypeBody.PrototypeEnvironmentDivisionNotContainObject.With(what));
                 // c) "The only clauses that may be specified in the SPECIAL-NAMES paragraph are the ALPHABET
                 //    clause, the CURRENCY clause, the DECIMAL-POINT clause, the LOCALE clause, and the
                 //    SYMBOLIC-CHARACTERS clause." (§2023:10.6.2 SR4c; §2014:10.6.2 SR4c and §2002:10.5.2 SR5c list
@@ -74,12 +72,11 @@ internal static class PrototypeUnitRules
                 //    (ClosedFormatPass, COBOL1970), so it is not reported twice here.
                 foreach (var entry in paragraph.specialNamesParagraph()?.specialNameEntry() ?? [])
                     if (!AdmittedInPrototype(entry, edition))
-                        Refuse(entry, "c)", "the only clauses a prototype's SPECIAL-NAMES paragraph may specify are CURRENCY, "
-                            + "DECIMAL-POINT and LOCALE, and from COBOL-2023 ALPHABET and SYMBOLIC CHARACTERS");
+                        Refuse(entry, DiagnosticArms.PrototypeBody.OnlyClausesPrototypeSpecialNamesParagraph.With(what));
             }
         // d) "The environment division shall not contain an input-output section."
         if (!methodPrototype && environment?.inputOutputSection() is { } io)
-            Refuse(io, "d)", "a prototype's environment division shall not contain an INPUT-OUTPUT SECTION");
+            Refuse(io, DiagnosticArms.PrototypeBody.PrototypeEnvironmentDivisionNotContainInput.With(what));
 
         // e) "The data division may contain only a linkage section."
         if (data is not null)
@@ -88,14 +85,13 @@ internal static class PrototypeUnitRules
                          (data.localStorageSection(), OoDataSection.LocalStorage), (data.reportSection(), OoDataSection.Report),
                          (data.screenSection(), OoDataSection.Screen)])
                 if (section is not null && !(methodPrototype && OoDefinitionRules.RefusedBy(OoDefinition.Method, kind) is not null))
-                    Refuse(section, "e)", "a prototype's data division may contain only a LINKAGE SECTION");
+                    Refuse(section, DiagnosticArms.PrototypeBody.PrototypeDataDivisionMayContainOnly.With(what));
 
         // f) "The procedure division shall contain only a procedure division header."
         if (procedure is not null
             && (procedure.declarativePart().Length > 0 || procedure.sentence().Length > 0
                 || procedure.paragraphDefinition().Length > 0 || procedure.sectionDefinition().Length > 0))
-            Refuse(procedure, "f)", "a prototype's procedure division shall contain only a procedure division "
-                + "header — no declaratives, sections, paragraphs or statements");
+            Refuse(procedure, DiagnosticArms.PrototypeBody.PrototypeProcedureDivisionContainOnlyProcedure.With(what));
     }
 
     private static bool AlphabetAndSymbolicAdmitted(EditionContext edition) =>

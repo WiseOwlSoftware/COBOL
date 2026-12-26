@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `constant-record-rule`
-- **Rule:** ISO [§2023:13.18.15.3](../../../standard/2023/clause-13-18-15/#13-18-15-3) / [§2023:13.16.3](../../../standard/2023/clause-13-16/#13-16-3) / [§2023:13.18.38.3](../../../standard/2023/clause-13-18-38/#13-18-38-3)
+- **Rule:** ISO [§2023:13.16.3 SR3](../../../standard/2023/clause-13-16/#13-16-3-sr3), SR6, SR13 / [§2023:13.18.38.3 SR19](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr19), SR33 / [§2023:13.18.15.3 SR1](../../../standard/2023/clause-13-18-15/#13-18-15-3-sr1)
 - **At `--std 85`:** The CONSTANT entry and constant records are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A CONSTANT RECORD clause violates a structural rule: WS/LS sections only (SR1); level-01 only, no REDEFINES, and no ANY LENGTH / BASED / BLANK WHEN ZERO / SYNCHRONIZED / TYPEDEF on the record or any subordinate ([§2023:13.16.3 SR3](../../../standard/2023/clause-13-16/#13-16-3-sr3)/SR6/SR13); no format 2 OCCURS or DEPENDING phrase in a subordinate item and no dynamic-capacity table on the record's items ([§2023:13.18.38.3 SR19](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr19)/SR23/SR33).

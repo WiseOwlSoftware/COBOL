@@ -8,7 +8,7 @@
     "or default value cannot be reached, counted or held): validating only the part of the operand that is ",
     "built would report as valid a record the standard calls invalid, so the statement is refused."
   ],
-  "citation": "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
+  "citation": "ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
   "no1985Reason": "No1985Validate",
   "doc": [
     "COBOL7363 — a VALIDATE operand holding an element the VALIDATE facility does not yet reach",

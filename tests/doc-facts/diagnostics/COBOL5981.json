@@ -6,7 +6,7 @@
       "id": "any-length-call-argument",
       "severity": "error",
       "title": "A CALL statement's argument or returning item is described with the ANY LENGTH clause. §2023:14.9.4.3 SR11: \"Identifier-2 and identifier-3 shall not be described with the ANY LENGTH clause.\"; SR18: \"Identifier-4 shall not be described with the ANY LENGTH clause.\"",
-      "rule": "ISO §2023:14.9.4.3 SR11, SR18",
+      "rule": "ISO §2023:14.9.4.3 / §2023:14.9.4.3 SR11, SR18",
       "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
     }
   ]

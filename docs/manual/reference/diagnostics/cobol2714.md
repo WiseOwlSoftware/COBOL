@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-clause-name-rule`
-- **Rule:** ISO [§2023:13.18.46.3 SR1](../../../standard/2023/clause-13-18-46/#13-18-46-3-sr1)/SR2; [§2023:13.14.3 SR1](../../../standard/2023/clause-13-14/#13-14-3-sr1)
+- **Rule:** ISO [§2023:13.18.46.3 SR1](../../../standard/2023/clause-13-18-46/#13-18-46-3-sr1), SR2 / [§2023:13.14.3 SR1](../../../standard/2023/clause-13-14/#13-14-3-sr1)
 - **At `--std 85`:** [§1985:XIII.3.3.3 SR1](../../../standard/1985/section-xiii/#xiii-3-3-3-sr1) / [§1985:XIII.3.3.3 SR2](../../../standard/1985/section-xiii/#xiii-3-3-3-sr2) / [§1985:XIII.3.5.3 SR1](../../../standard/1985/section-xiii/#xiii-3-5-3-sr1)
 
 A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject of a report description entry (ISO [§2023:13.18.46.3 SR1](../../../standard/2023/clause-13-18-46/#13-18-46-3-sr1)), may appear in only one REPORT clause (SR2), and every report description entry shall be named by one and only one REPORT clause ([§2023:13.14.3 SR1](../../../standard/2023/clause-13-14/#13-14-3-sr1)).

@@ -8,7 +8,6 @@
     "object used to invoke a method (the INVOKE statement or an inline invocation) or as the object in an ",
     "object-property identifier. Write SELF to name the object the method is executing on."
   ],
-  "citation": "ISO §2023:8.4.3.8.3 SR3",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2900 — SUPER written as an operand that is neither the object an INVOKE statement or inline",

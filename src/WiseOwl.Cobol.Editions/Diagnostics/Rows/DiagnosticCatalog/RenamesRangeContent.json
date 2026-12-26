@@ -10,7 +10,6 @@
     "This code names the class, variable-length (a dynamic-length elementary item or dynamic-capacity table, ",
     "§2023:8.5.1.11.1) and occurs-depending arms; the strongly-typed arms report COBOL1532."
   ],
-  "citation": "ISO §2023:13.18.45.3 SR8",
   "rule1985": "§1985:VI.5.11.3 SR6",
   "doc": [
     "COBOL2561 — an item within a level-66 RENAMES range has a shape §2023:13.18.45.3 SR8 bars.",

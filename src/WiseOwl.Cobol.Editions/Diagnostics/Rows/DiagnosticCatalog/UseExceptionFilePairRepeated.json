@@ -8,7 +8,6 @@
     "§2023:14.9.49.3 SR14: \"The same pair of exception-name-2 and file-name-2 shall not be specified in more than one USE ",
     "statement within the same procedure division.\""
   ],
-  "citation": "ISO §2023:14.9.49.3 SR14",
   "no1985Reason": "No1985Exception",
   "doc": "COBOL0716 — use exception file pair repeated.",
   "arms": [

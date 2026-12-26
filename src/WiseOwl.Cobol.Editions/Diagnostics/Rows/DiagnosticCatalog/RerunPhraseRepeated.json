@@ -10,7 +10,6 @@
     "the same file-name-2.\" Syntax rule 5: \"Only one RERUN clause containing the CLOCK-UNITS phrase may be ",
     "specified.\" A RECORDS phrase and an END OF REEL/UNIT phrase may name the same file-name-2."
   ],
-  "citation": "X3.23-1985 RERUN clause syntax rules 4 and 5 (§1985:VII.2.12.3)",
   "comment": "Two RERUN clauses counting the records of one file, or two CLOCK-UNITS clauses, compiled clean at --std 85.",
   "arms": [
     {

@@ -8,7 +8,6 @@
     "a variable-length group.\" A variable-length group is §2023:8.5.1.12.1's — a group with a dynamic-length ",
     "elementary item or a dynamic-capacity table subordinate to it; an occurs-depending group is not one."
   ],
-  "citation": "ISO §2023:13.18.5.3 SR2",
   "no1985Reason": "No1985Pointer",
   "doc": [
     "COBOL2560 — the subject of a BASED entry is a dynamic-length elementary item or a variable-length",

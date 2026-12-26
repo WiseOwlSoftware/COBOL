@@ -7,7 +7,6 @@
     "SUPER in a method of a class that inherits from more than one class shall be qualified: object-class-name-1 OF SUPER ",
     "names the superclass whose methods the search includes."
   ],
-  "citation": "ISO §2023:8.4.3.8.3 SR5",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL8990 — an unqualified SUPER in a method of a class whose INHERITS clause names more than one class",

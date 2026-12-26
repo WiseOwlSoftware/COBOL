@@ -9,7 +9,6 @@
     "( leftmost-position : [ length ] ). Empty parentheses are the zero-argument form of a function-identifier ",
     "(§2023:8.4.3.2.2 brackets argument-1 inside them), which a data-name is not."
   ],
-  "citation": "ISO §2023:8.4.2.3.2; §2023:8.4.3.3.2; §2023:8.4.3.2.2",
   "rule1985": "§1985:IV.4.3.8.2.2 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.3.2",
   "doc": [
     "A data reference followed by EMPTY parentheses. The grammar's subscript capture admits",

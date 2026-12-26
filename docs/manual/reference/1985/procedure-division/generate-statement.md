@@ -198,7 +198,9 @@ GRAND  750
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1699](../../../../reference/diagnostics/cobol1699/) (error): ISO §2023:13.18.16.3 syntax rule 2: "Data-name-1 shall not be defined in the report section."; syntax rule 3…
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
+- [COBOL2046](../../../../reference/diagnostics/cobol2046/) (error): §2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail.
 - [COBOL9506](../../../../reference/diagnostics/cobol9506/) (error): GENERATE report-name requires a CONTROL clause in the report description.
 - [COBOL9507](../../../../reference/diagnostics/cobol9507/) (error): GENERATE names a report group that is not a DETAIL group.
 <!-- /generated:diagnostics -->

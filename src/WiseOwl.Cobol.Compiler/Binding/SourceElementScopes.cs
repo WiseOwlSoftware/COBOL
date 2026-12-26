@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -84,7 +83,7 @@ internal sealed class SourceElementScopes
         if (CensusOf(site) is not { } elementWords) return false;
         if (elementWords.Record(name, kind, _edition.Edition) is not { } first) return true;
         using (_edition.At(written ?? site as Antlr4.Runtime.ParserRuleContext))   // at the word, where the caller holds it
-            _edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
+            _edition.Error(UserWordCensus.Conflict(name, first, kind, _edition.Edition));
         return true;
     }
 

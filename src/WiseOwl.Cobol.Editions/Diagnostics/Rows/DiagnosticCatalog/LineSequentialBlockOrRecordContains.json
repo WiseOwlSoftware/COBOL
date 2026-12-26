@@ -11,7 +11,6 @@
     "(§2023:9.1.7.2). The variable-length RECORD IS VARYING clause is not a RECORD CONTAINS clause and remains ",
     "available (§2023:14.9.51.4 GR22 describes a line sequential file whose RECORD clause has the DEPENDING phrase)."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR4",
   "no1985Reason": "No1985LineSequential",
   "arms": [
     {

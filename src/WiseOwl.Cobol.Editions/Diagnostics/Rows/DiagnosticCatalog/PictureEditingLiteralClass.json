@@ -15,7 +15,6 @@
     "and an alphanumeric literal in `PIC NNTNN EDITING T IS \":\"`. SR9's second sentence — 50 ",
     "characters — is COBOL1594."
   ],
-  "citation": "ISO §2023:13.18.40.3 SR9",
   "no1985Reason": "No1985PictureEditing",
   "doc": [
     "COBOL1955 — a PICTURE EDITING phrase's literal is written in the wrong LITERAL CLASS for the",

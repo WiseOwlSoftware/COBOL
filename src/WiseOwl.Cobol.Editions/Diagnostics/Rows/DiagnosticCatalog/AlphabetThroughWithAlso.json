@@ -12,7 +12,6 @@
     "positions and an ALSO group on ONE shared position, so a merged entry has no meaning: write the range ",
     "and the equivalences as separate entries."
   ],
-  "citation": "ISO §2023:12.3.7.2; §2023:5.2.6.2",
   "rule1985": "§1985:VI.4.5.2",
   "doc": [
     "One ALPHABET literal-phrase entry writes BOTH a THROUGH range and ALSO operands.",

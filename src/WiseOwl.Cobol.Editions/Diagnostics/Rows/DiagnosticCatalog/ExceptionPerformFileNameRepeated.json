@@ -10,7 +10,6 @@
     "the scope of a format 3 PERFORM statement unless all such instances are specified in conjunction with an ",
     "exception-name.\""
   ],
-  "citation": "ISO §2023:14.9.28.3 SR14",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1599 — §2023:14.9.28.3 SR14: a file-name is specified more than once across the WHEN phrases of",

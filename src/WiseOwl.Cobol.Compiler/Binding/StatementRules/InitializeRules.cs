@@ -24,15 +24,10 @@ internal sealed class InitializeRules(EditionContext edition)
     /// <summary>ISO §2023:14.9.20.2 + §2023:5.2.6.3 — the VALUE phrase's <c>{ ALL | category-name }</c> is a BRACE, and
     /// "one of the alternatives contained within the braces shall be explicitly specified or is implicitly
     /// selected": neither is implicitly selected here, so a bare <c>TO VALUE</c> is not conforming source: the clause
-    /// carries no "note 2" that admits it. The binder recovers as ALL after this diagnostic, so one statement yields one message.</summary>
+    /// carries no "note 2" that admits it. The binder recovers as ALL after this diagnostic, so one statement yields one message.
+    /// The VALUE phrase is COBOL-2002's: COBOL-85 names the edition that introduced it.</summary>
     public void CheckInitializeValueChoicePresent() =>
-        edition.Error(DiagnosticCatalog.InitializeValueChoiceMissing,
-            "INITIALIZE TO VALUE requires ALL or a category-name before VALUE ("
-            // The VALUE phrase is COBOL-2002's: COBOL-85 names the edition that introduced it (P2.3a(a)).
-            + edition.Edition.CiteFrom2002("ISO §2002:14.8.19.1 — the braced choice is mandatory, §2002:5.1.5.2",
-                "ISO §2023:14.9.20.2 — the braced choice is mandatory, §2023:5.2.6.3",
-                "ISO §2014:14.9.19.1 — the braced choice is mandatory, §2014:5.2.5.2")
-            + ")");
+        edition.Error(DiagnosticArms.InitializeValueChoiceMissing.InitializeValueRequiresAllCategoryName);
 
     /// <summary>ISO §2023:14.9.20.3 SR3 — "for each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or
     /// PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be

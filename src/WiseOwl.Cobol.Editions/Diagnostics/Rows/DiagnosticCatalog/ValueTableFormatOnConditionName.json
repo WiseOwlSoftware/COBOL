@@ -10,7 +10,7 @@
     "§2014:13.18.63.2 SR10). The table format describes the initial values of table elements and associates no value with ",
     "a condition."
   ],
-  "citation": "ISO §2023:13.16.2; ISO/IEC 1989:2002 §13.16.61.2 SR9; ISO/IEC 1989:2014 §13.18.63.2 SR10",
+  "citation": "ISO/IEC 1989:2002 §13.16.61.2 SR9 / ISO/IEC 1989:2014 §13.18.63.2 SR10",
   "no1985Reason": "No1985TableValue",
   "doc": [
     "COBOL7987 — a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,",

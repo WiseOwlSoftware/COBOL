@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `dynamic-capacity-table-in-file-section`
-- **Rule:** ISO [§2023:8.5.1.9.1](../../../standard/2023/clause-8-5/#8-5-1-9-1)
+- **Rule:** ISO [§2023:8.5.1.9.1 SR3](../../../standard/2023/clause-8-5/#8-5-1-9-1-sr3)
 - **At `--std 85`:** The OCCURS DYNAMIC phrase (a dynamic-capacity table) is not in ANSI X3.23-1985, whose OCCURS clause describes fixed-capacity and DEPENDING ON tables only ([§1985:VI.5.8](../../../standard/1985/section-vi-5/#vi-5-8)), so there is no 1985 rule to cite (the facility begins in COBOL-2014).
 
 An OCCURS DYNAMIC table is defined in the file section. [§2023:8.5.1.9.1](../../../standard/2023/clause-8-5/#8-5-1-9-1): a dynamic-capacity table "may be defined in any place, other than the file section, in which a fixed-capacity table may be defined".

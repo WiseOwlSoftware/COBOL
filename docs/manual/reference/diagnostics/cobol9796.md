@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** warning
 - **Reported by:** the descriptor `screen-numeric-field-narrow`
-- **Rule:** ISO [§2023:14.9.1.4 GR14](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr14) / [§2023:14.9.1.4 GR22](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22)
+- **Rule:** ISO [§2023:14.9.1.4 GR22](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22) / [§2023:14.9.1.4 GR14](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr14)
 - **At `--std 85`:** ANSI X3.23-1985 has no Screen Section ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).
 
 A numeric screen item has values its field cannot show. The field has the character positions of the PICTURE, and the item appears as an argument of NUMVAL (ISO [§2023:14.9.1.4 GR22](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22)): with the decimal separator when it has decimal places, and with a minus sign when it is negative. An assumed decimal point, a P, or a sign that is not SIGN SEPARATE has no character position, so such a value appears as asterisks. No value is lost. A numeric-edited PICTURE, the SIGN SEPARATE clause or more integer positions give every value a place.

@@ -9,7 +9,6 @@
     "group item, there shall not be an item subordinate to that group item that is an object reference described ",
     "with the ACTIVE-CLASS phrase.\""
   ],
-  "citation": "ISO §2023:14.9.23.3 SR13",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2728 — an INVOKE argument or RETURNING item is a group item with a subordinate object reference",

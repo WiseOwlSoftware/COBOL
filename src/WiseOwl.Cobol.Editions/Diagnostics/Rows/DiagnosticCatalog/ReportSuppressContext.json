@@ -4,7 +4,6 @@
   "id": "report-suppress-context",
   "severity": "error",
   "title": "A SUPPRESS statement may appear only in a USE BEFORE REPORTING procedure.",
-  "citation": "ISO §2023:14.9.45.3 SR1",
   "rule1985": "§1985:XIII.4.6.3 SR1",
   "comment": [
     "SUPPRESS PRINTING (§2023:14.9.45) syntax-rule violation: the statement may appear ONLY in a USE BEFORE",

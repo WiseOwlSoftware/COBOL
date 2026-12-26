@@ -6,7 +6,7 @@
       "id": "report-record-shorter-than-code",
       "severity": "error",
       "title": "The RECORD clause of a report file gives a record shorter than the CODE clause's characters of one of its reports: the CODE characters are placed in the first positions of every logical record and are included in the logical record size, so the record cannot hold them.",
-      "rule": "ISO §2023:13.18.12.4 GR1, GR2; §1985:XIII.3.6.4 GR1, GR2"
+      "rule": "ISO §2023:13.18.12.4 GR1 / §2023:13.18.12.4 GR2 / §1985:XIII.3.6.4 GR1, GR2"
     }
   ]
 }

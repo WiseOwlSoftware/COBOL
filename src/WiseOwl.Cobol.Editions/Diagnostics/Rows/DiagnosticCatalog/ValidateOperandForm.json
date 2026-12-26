@@ -9,7 +9,6 @@
     "described in the file, linkage, local-storage, or working-storage section. Identifier-1 shall not be ",
     "reference-modified.\""
   ],
-  "citation": "ISO §2023:14.9.50.3 SR1",
   "no1985Reason": "No1985Validate",
   "doc": [
     "COBOL4777 — §2023:14.9.50.3 SR1: a VALIDATE operand that is reference-modified or is not a data item",

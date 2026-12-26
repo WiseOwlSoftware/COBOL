@@ -8,7 +8,6 @@
     "corresponding report description entry must include no more than one detail report group.\" (COBOL-2002 and later ",
     "have no such limit, §2023:14.9.16.3 SR2.)"
   ],
-  "citation": "§1985:XIII.3.20.3 SR6",
   "doc": [
     "COBOL6823 — GENERATE report-name names a report whose description holds more than one detail report group, at a",
     "dialect that allows the summary form only for a report with at most one. §1985:XIII.3.20.3 SR6: \"When a",

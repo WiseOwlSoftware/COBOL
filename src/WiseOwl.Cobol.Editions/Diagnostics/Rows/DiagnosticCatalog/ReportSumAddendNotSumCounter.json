@@ -8,7 +8,6 @@
     "counter.\" The identifier names a SOURCE or VALUE entry. (COBOL-2002 and later add the operand of such an entry, ",
     "§2023:13.18.54.4 GR6.)"
   ],
-  "citation": "§1985:XIII.3.19.3 SR1",
   "doc": [
     "COBOL6764 — a SUM identifier-1 that names a SOURCE or VALUE entry of the report section, at a dialect whose",
     "identifier-1 of the report section shall be a sum counter. §1985:XIII.3.19.3 SR1: \"If identifier-1",

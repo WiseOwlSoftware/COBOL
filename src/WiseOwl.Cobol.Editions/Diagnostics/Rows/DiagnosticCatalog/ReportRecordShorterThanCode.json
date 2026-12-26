@@ -8,7 +8,7 @@
     "characters are placed in the first positions of every logical record and are included in the logical record size, so the ",
     "record cannot hold them."
   ],
-  "citation": "ISO §2023:13.18.12.4 GR1, GR2; §1985:XIII.3.6.4 GR1, GR2",
+  "citation": "§2023:13.18.12.4 GR2 / §1985:XIII.3.6.4 GR1, GR2",
   "doc": [
     "COBOL7441 — a report file whose RECORD clause gives a record shorter than the RD's CODE characters.",
     "The CODE characters are placed in the first positions of each logical record (§1985:XIII.3.6.4 GR1; §2023:13.18.12.4 GR1) and count in",

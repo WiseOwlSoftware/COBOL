@@ -8,7 +8,6 @@
     "EDITING phrase is specified, the character identified by character-1 shall appear at least once in ",
     "character-string-1.\""
   ],
-  "citation": "ISO §2023:13.18.40.3 SR10",
   "no1985Reason": "No1985PictureEditing",
   "doc": "COBOL1593 — picture editing character absent.",
   "arms": [

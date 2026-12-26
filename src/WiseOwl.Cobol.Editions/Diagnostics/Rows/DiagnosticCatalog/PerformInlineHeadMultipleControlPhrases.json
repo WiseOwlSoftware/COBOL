@@ -10,7 +10,7 @@
     "varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further ",
     "condition, nest one inline PERFORM inside another."
   ],
-  "citation": "ISO §2023:4.2.2 / §2023:14.9.28.2 Format 2",
+  "citation": "ISO §2023:4.2.2",
   "rule1985": "§1985:VI.6.21.2",
   "doc": [
     "COBOL2117 — an inline PERFORM carries more than one loop-control phrase. §2023:14.9.28.2 Format 2",

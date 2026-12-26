@@ -17,7 +17,7 @@
     "sequence outside it — so a character range ordered by a LOCALE alphabet takes only the unconditional ",
     "first sentence."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR27 / §2023:13.18.63.4 GR20 / §2023:14.7.8",
+  "citation": "§2023:13.18.63.4 GR20 / §2023:14.7.8",
   "no1985Rule": [
     "The WHEN SET TO FALSE phrase of the VALUE clause is not in ANSI X3.23-1985, whose condition-name entries have ",
     "no FALSE value (§1985:VI.5.15.2), so there is no 1985 rule to cite (the phrase begins in COBOL-2002",

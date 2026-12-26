@@ -99,7 +99,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     {
         // The argument rules are the function's, so an edition that lacks the function has none to ask (kb/Work PB9223).
         if (IntrinsicAvailability.Refuses(sig, ctx.Edition)) return System.Collections.Frozen.FrozenSet<int>.Empty;
-        List<(DiagnosticCursor At, string Where, bool Coercible)>? violations = null;
+        List<(DiagnosticCursor At, DiagnosticMessage Where, bool Coercible)>? violations = null;
         var refused = ArgumentViolations(sig, args, (where, coercible) => (violations ??= []).Add((ctx.Edition.Cursor, where, coercible)));
         if (violations is null) return refused;
         // --permissive accepts the CALL where it accepts every violation of it; beside one it does not relax, the sentence would promise a
@@ -109,12 +109,13 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         {
             using var _ = ctx.Edition.At(at);
             if (!coercible)
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, where);
+                ctx.Edition.Error(where);
             else if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticArms.IntrinsicArgumentClass.AcceptedUnderPermissiveExistingCoercion, where);
+                ctx.Edition.Warning(DiagnosticArms.IntrinsicArgumentClass.AcceptedUnderPermissiveExistingCoercion, where.In(ctx.Edition.Edition));
+            else if (accepted)
+                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.PermissiveAcceptsCoercionExtension, where.In(ctx.Edition.Edition));
             else
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
-                    accepted ? $"{where}. --permissive accepts it as a coercion extension" : where);
+                ctx.Edition.Error(where);
         }
         return refused;
     }
@@ -122,7 +123,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// <summary>Tells <paramref name="report"/> each argument rule the call <paramref name="sig"/>(<paramref name="args"/>) breaks, and
     /// whether the <c>--permissive</c> coercion covers it, with the edition context at the argument that breaks it.</summary>
     /// <returns>As <see cref="CheckArgumentClasses"/>.</returns>
-    private IReadOnlySet<int> ArgumentViolations(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, Action<string, bool> report)
+    private IReadOnlySet<int> ArgumentViolations(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, Action<DiagnosticMessage, bool> report)
     {
         // §2023:15.3's trailing block: "A variable-length group shall be referenced as an
         // argument to a function only when explicitly permitted in the function definition." Exactly TWO
@@ -142,9 +143,10 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
                 using var _ = ctx.Edition.On(operand);
                 if (operand is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && LengthBinder.IsVariableLengthGroup(g))
-                    Report($"FUNCTION {sig.Name} argument-{schema?.NumberOf(i) ?? i + 1} ('{g.DisplayName}') is a variable-length "
-                        + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
-                        + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
+                    Report(DiagnosticArms.IntrinsicArgumentClass.FunctionArgumentVariableLengthGroupAdmits.With(sig.Name,
+                        schema?.NumberOf(i) ?? i + 1, g.DisplayName, IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3"),
+                        IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7"),
+                        IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6")));
             }
 
         // ⛔ Driven by the SPEC-VERIFIED table, the function's one argument schema (an unaudited per-function hint would declare
@@ -168,8 +170,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
             if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && rule.NoZeroLengthClause is { } zlClause && operand is BoundStringLiteral { IsZeroLength: true })
-                Report($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Id, zlClause))} "
-                    + "does not admit");
+                Report(DiagnosticArms.IntrinsicArgumentClass.FunctionArgumentZeroLengthLiteralDoes.With(sig.Name, schema.NumberOf(i),
+                    EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Id, zlClause))));
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
             // each its own rule with its own clause; the class kind below is the last of them, not the only one.
             // A "shall be a data item" violation is about the operand's SHAPE (a literal or an expression written where
@@ -190,14 +192,15 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
                     && IntrinsicArgumentRules.PredicateViolation(p, operand, OperandWidth.KnownWidth(operand), ctx.Edition.Edition, sig.Id) is { } pWhy)
                 {
                     bool coercible = IntrinsicArgumentRules.IsCoercible(p, rule, operand);
-                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible);
+                    Emit(DiagnosticArms.IntrinsicArgumentClass.FunctionArgument.With(sig.Name, schema.NumberOf(i), pWhy), coercible);
                     notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly
                         || (!coercible && p.Kind is (ArgPredicateKind.DataItemOrLiteralOnly or ArgPredicateKind.IntegerDataItemOrLiteralOnly));
                 }
             if (notADataItem) { refusedPositions.Add(i); continue; }
             if (classViolation is not { } why) continue;
             refusedPositions.Add(i);
-            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", operand,
+            ReportClass(DiagnosticArms.IntrinsicArgumentClass.FunctionArgument2.With(sig.Name, schema.NumberOf(i), why,
+                IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)), operand,
                 // A date and time format is read when the program is compiled, so no coercion gives it another class.
                 isRead: i == 0 && DateTimeFormatArgument.Of(sig.Id) is not null);
         }
@@ -205,7 +208,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
         if (IntrinsicArgumentRules.CrossViolation(schema, written, refusedPositions, ctx.Edition.Edition, sig.Id) is ({ } disagreeing, { } cross))
             using (ctx.Edition.On(disagreeing))
-                Report($"FUNCTION {sig.Name} {cross}");
+                Report(DiagnosticArms.IntrinsicArgumentClass.Function.With(sig.Name, cross));
 
         // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments
         // shall be usage national, otherwise all arguments shall be usage display", and r3 "If argument-1 or
@@ -222,12 +225,12 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         // class violation stays an error — the same IsDigitDecodable question the §2023:8.8.1.1 operand screen asks
         // (ArithmeticExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
         // Roslyn (CS1503: ManagedPointer to Int128).
-        void ReportClass(string where, BoundOperand operand, bool isRead = false) =>
+        void ReportClass(DiagnosticMessage where, BoundOperand operand, bool isRead = false) =>
             Emit(where, !isRead && OperandClass.IsDigitDecodable(operand));
 
-        void Report(string where) => Emit(where, coercible: true);
+        void Report(DiagnosticMessage where) => Emit(where, coercible: true);
 
-        void Emit(string where, bool coercible) => report(where, coercible);
+        void Emit(DiagnosticMessage where, bool coercible) => report(where, coercible);
 
         return refusedPositions;
     }
@@ -239,7 +242,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// item, and a signed or fractional numeric literal, are rejected. Each violation is reported with its operand, so
     /// the --permissive coercion is offered only for an operand that holds characters (a pointer or object argument
     /// stays an error whose text does not advertise --permissive; <c>ReportClass</c>).</summary>
-    private void CheckConcatArgs(IReadOnlyList<(BoundOperand Operand, int Position)> args, Action<string, BoundOperand> report)
+    private void CheckConcatArgs(IReadOnlyList<(BoundOperand Operand, int Position)> args, Action<DiagnosticMessage, BoundOperand> report)
     {
         bool anyNational = args.Any(a => OperandUsage.StaticUsageOf(a.Operand) is Usage.National);
         foreach (var (a, i) in args)
@@ -252,8 +255,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             if (IntegerArgumentRules.NumericFunctionResult(a) is not null)
             {
                 if (IntegerArgumentRules.UnsignedIntegerViolation(a, ctx.Edition.Edition) is { } fnWhy)
-                    report($"FUNCTION CONCAT argument-{i + 1} {fnWhy}; " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3") + " requires a numeric argument "
-                        + "to be an unsigned integer", a);
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentRequiresNumericArgument.With(i + 1, fnWhy,
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                 continue;
             }
             // r3 first: a numeric argument's own usage/sign/scale conditions.
@@ -271,16 +274,17 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             {
                 if (nUsage is not (Usage.Display or Usage.National))
                 {
-                    report($"FUNCTION CONCAT argument-{i + 1} is a numeric item of usage {nUsage}; " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3") + " "
-                        + "requires a numeric argument to be usage display or national", a);
+                    string usage = nUsage.ToString();
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemUsage.With(i + 1, usage,
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
                 // An integer BY VALUE, not by spelling: a P-scaled item (PIC 99P, scale below 0) holds an
                 // integer, so this is the one question NumericLanes.IsIntegerByValue asks of a fixed-point description's scale.
                 if (nSigned || !NumericLanes.IsIntegerByValue(NumericLane.Scaled, nScale))
                 {
-                    report($"FUNCTION CONCAT argument-{i + 1} is a {(nSigned ? "signed" : "non-integer")} numeric item; "
-                        + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3") + " requires a numeric argument to be an unsigned integer", a);
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemRequires.With(i + 1,
+                        nSigned ? "signed" : "non-integer", IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
                 // A numeric DISPLAY or NATIONAL item satisfies r3 and goes on to r2's usage family below, like any other argument.
@@ -289,8 +293,8 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             {
                 if (!NumericLiteral.IsUnsignedForm(nl.Text) || !NumericLiteral.IsIntegerLiteralForm(nl.Text))
                 {
-                    report($"FUNCTION CONCAT argument-{i + 1} is the numeric literal {nl.Text}; " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3") + " "
-                        + "requires a numeric argument to be an unsigned integer", a);
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericLiteralRequires.With(i + 1, nl.Text,
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
                 // An unsigned integer literal satisfies r3 and goes on to r2's usage family below: a numeric literal's implied
@@ -299,12 +303,13 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             }
             // r2: the usage family.
             if ((a is BoundNumericLiteral ? Usage.Display : OperandUsage.StaticUsageOf(a)) is not { } u) continue;   // fail open
+            string named = u.ToString();
             if (u is not (Usage.Display or Usage.National))
-                report($"FUNCTION CONCAT argument-{i + 1} is of usage {u}; " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2") + " requires every argument "
-                    + "to be usage national or every argument to be usage display", a);
+                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageRequiresEvery.With(i + 1, named,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2")), a);
             else if (anyNational && u is Usage.Display)
-                report($"FUNCTION CONCAT argument-{i + 1} is usage display while another argument is usage national; "
-                    + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2") + " — if any argument is usage national, all arguments shall be usage national", a);
+                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageDisplayWhile.With(i + 1,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2")), a);
         }
     }
 

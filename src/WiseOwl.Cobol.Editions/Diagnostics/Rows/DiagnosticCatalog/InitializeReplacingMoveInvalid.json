@@ -14,7 +14,7 @@
     "group happens to contain an item of that category. An INITIALIZE REPLACING pair is accepted exactly ",
     "when the MOVE a programmer would write by hand is."
   ],
-  "citation": "ISO §2023:14.9.20.3 / §2023:14.9.20.4 / §2023:14.9.25.3",
+  "citation": "§2023:14.9.20.4 / §2023:14.9.25.3",
   "rule1985": "§1985:VI.6.17.3 SR2, SR5",
   "doc": [
     "COBOL2031 — §2023:14.9.20.3 SR4's MOVE half: the implicit MOVE the REPLACING phrase names would not",

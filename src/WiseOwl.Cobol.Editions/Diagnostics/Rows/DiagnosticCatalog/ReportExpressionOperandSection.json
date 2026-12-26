@@ -13,7 +13,6 @@
     "section of the data division other than the report section.\" The two clauses draw the line in ",
     "different places and each is enforced against its own rule."
   ],
-  "citation": "ISO §2023:13.18.53.3 / §2023:13.18.54.3",
   "rule1985": "§1985:XIII.3.18.3 SR1 / §1985:XIII.3.19.2",
   "doc": [
     "COBOL2144 — an identifier inside a report value clause's arithmetic-expression operand that",

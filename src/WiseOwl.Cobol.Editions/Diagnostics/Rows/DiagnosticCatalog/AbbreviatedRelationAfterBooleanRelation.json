@@ -12,7 +12,6 @@
     "succeeding relation that omits its subject, or its subject and relational operator, has nothing it may ",
     "inherit. Write the subject and the operator in full."
   ],
-  "citation": "ISO §2023:8.8.4.12.3 SR1",
   "no1985Reason": "No1985Boolean",
   "comment": [
     "The first syntax rule of §2023:8.8.4.12.3, decided on the relation's CATEGORY where the abbreviation",

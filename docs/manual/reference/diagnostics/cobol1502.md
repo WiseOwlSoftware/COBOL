@@ -15,7 +15,8 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `intrinsic-function-not-yet-introduced`
-- **Rule:** ISO §15; Annex E
+- **Rule:** ISO [§2023:15.96](../../../standard/2023/clause-15/#15-96) / §15; Annex E
+- **At `--std 85`:** The intrinsic function this rule governs is not in ANSI X3.23-1985 or its 1989 amendment, so their text has no rule of it; at --std 85 the intrinsic edition gate refuses it.
 
 An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition added is not a word of the earlier one.
 <!-- /generated:summary -->

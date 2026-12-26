@@ -83,7 +83,7 @@ internal sealed class PropertyObjectBinder(BinderContext ctx, StatementBindConte
 
     /// <summary>The receiver a computed property object is: the temporary it references, which shall be an object reference.</summary>
     private PropertyReceiver? ComputedPropertyObject(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written, string text) =>
-        host.OoIdentifier.OoObjectReferenceTemporary(bound, written, text, DiagnosticCatalog.PropertyObject.Code,
+        host.OoIdentifier.OoObjectReferenceTemporary(bound, written, text, DiagnosticCatalog.PropertyObject,
                 "identifier-1 of an object property shall be an object reference (ISO §2023:8.4.3.9.3 SR2)") is { } temp
             ? new(InvokeForm.Instance, temp, null, null, false)
             : null;

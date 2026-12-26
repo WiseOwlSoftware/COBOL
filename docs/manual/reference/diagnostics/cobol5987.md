@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `special-names-literal-class`
-- **Rule:** ISO [§2023:12.3.7.3 SR10](../../../standard/2023/clause-12/#12-3-7-3-sr10)
+- **Rule:** ISO [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) / [§2023:12.3.7.3 SR10](../../../standard/2023/clause-12/#12-3-7-3-sr10) / [§2023:13.10.4 GR1](../../../standard/2023/clause-13-10/#13-10-4-gr1) / [§2023:8.8.3.3 GR1](../../../standard/2023/clause-8-8/#8-8-3-3-gr1)
 - **At `--std 85`:** Literal-4 and literal-9 are the operands of the LOCALE and ORDER TABLE clauses (the only callers of TryClauseTextLiteral), both 2002 constructs (special-names-locale-2002, order-table-2002); the 1985 SPECIAL-NAMES general format ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2)) has neither clause.
 
 An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national literal. [§2023:12.3.7.3 SR10](../../../standard/2023/clause-12/#12-3-7-3-sr10): "Literal-4 and literal-9 shall be alphanumeric or national literals."

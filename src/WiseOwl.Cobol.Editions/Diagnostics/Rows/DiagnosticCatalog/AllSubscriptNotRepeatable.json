@@ -12,7 +12,6 @@
     "SUM, MEAN, MEDIAN, MIDRANGE, RANGE, ORD-MAX, ORD-MIN, VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE, CONCAT, ",
     "SUBSTITUTE, TRIM's argument-2). Write the occurrence you mean."
   ],
-  "citation": "ISO §2023:15.3 (the ALL subscript)",
   "rule1985": "§1989:A.2.2",
   "arms": [
     {

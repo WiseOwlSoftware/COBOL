@@ -8,7 +8,6 @@
     "data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, ",
     "object, or pointer.\""
   ],
-  "citation": "ISO §2023:14.2.2 SR2",
   "no1985Reason": "No1985Arguments",
   "doc": "COBOL1553 — by value formal class.",
   "arms": [

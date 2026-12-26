@@ -47,15 +47,13 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
     /// where its clause carries one (UNLOCK: §2023:14.9.47.3 SR1, "File-name-1 shall not refer to a sort file or a
     /// merge file."), named beside §2023:13.4.6.3 so the message cites both. Returns the message (for the caller's
     /// BoundUnsupported placeholder), or null for a non-SD file.</summary>
-    public string? ScreenSortMergeFile(FileModel file, string verb, string? verbRule = null)
+    public DiagnosticMessage? ScreenSortMergeFile(FileModel file, string verb, string? verbRule = null)
     {
         if (!file.IsSortMerge) return null;
-        string msg = $"{verb} may not name the sort-merge file '{file.DisplayName}' — an SD file-name may "
-            + "appear only in SORT/MERGE/RELEASE/RETURN ("
-            + edition.Edition.CiteRule("§1985:XI.3.2.3 SR3", "§2023:13.4.6.3 SR3/SR4", y2002: "§2002:13.3.5.2 SR3/SR4", y2014: "§2014:13.4.5.2 SR3/SR4")
-            + (verbRule is null ? ")" : $"; {verbRule})");
-        edition.Error(DiagnosticCatalog.SortMergeFileInIoStatement, msg);
-        return msg;
+        var message = DiagnosticArms.SortMergeFileInIoStatement.MayNotNameSortMergeFile.With(verb, file.DisplayName,
+            verbRule is null ? ")" : $"; {verbRule})");
+        edition.Error(message);
+        return message;
     }
 
     /// <summary>⛔ THE ONE §2023:13.4.6.3 SR4 SCREEN, ASKED OF EVERY INPUT-OUTPUT STATEMENT'S OWN OPERANDS —

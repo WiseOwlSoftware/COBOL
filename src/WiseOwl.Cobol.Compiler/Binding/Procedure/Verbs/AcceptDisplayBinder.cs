@@ -40,7 +40,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         if (DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
                 + " Format 1 (device)",
                 "Format 3 (screen), whose operand is screen-name-1") is { } shape)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
+            return BoundRejected.Report(ctx.Edition, shape);
 
         // END-ACCEPT: the explicit scope terminator is a COBOL-2002 introduction (ISO §2023:14.9.1 general formats; the
         // 1985 ACCEPT has none). The edition gate (EndAccept2002) moved to the post-bind VersionConformancePass
@@ -85,13 +85,11 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             : null;
         if (excluded is not null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.DisplayName}' is {excluded}, which "
-                + (temporal ? "the temporal format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5",
-                                  "§2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : ""),
-                                  "§2002:14.8.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2002:14.8.24.2 SR2 via §2002:14.8.1.3 GR6" : ""),
-                                  "§2014:14.9.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2014:14.9.24.2 SR2 via §2014:14.9.1.3 GR6" : "")) + ")"
-                            : "the device format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5", "§2023:14.9.1.3 SR1",
-                                  "§2002:14.8.1.2 SR1", "§2014:14.9.1.2 SR1") + ")"));
+            return BoundRejected.Report(ctx.Edition, !temporal
+                ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverDeviceFormatExcludes
+                : StrongTypeModel.IsStrongGroup(rItem)
+                    ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes
+                    : DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes2, rItem.DisplayName, excluded);
         }
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12 —
@@ -264,15 +262,11 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     /// declare: one of a containing program's GLOBAL screen record at an edition whose gate refuses the screen section,
     /// where no record is bound to inherit. The statement-format shape COBOL2269, the parse layer's code for an unowned
     /// phrase.</summary>
-    private string? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
+    private DiagnosticMessage? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
         Antlr4.Runtime.ParserRuleContext? operand, string format1, string screenFormat) =>
         phrases.ChildCount > 0 && ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.Exception) is { } phrase
-            ? $"{verb} {ConditionalPhrases.KindOf(phrase).Words}: "
-              + (operand is null ? "the operand" : $"'{WrittenSource.Of(operand)}'")
-              + " is not declared in the SCREEN SECTION, "
-              + $"so this is {format1}, which prints no exception phrase — only {screenFormat}, "
-              + "prints [NOT] ON EXCEPTION — and the phrase may be syntactically associated with no statement open here "
-              + $"({ctx.Edition.Edition.CiteRule("§1985:IV.6.4.3", "§2023:14.5.3.3", y2002: "§2002:14.4.2.2 p2", y2014: "§2014:14.5.2.2 p2")})"
+            ? DiagnosticArms.StatementFormatShape.NotDeclaredScreenSectionPrintsNo.With(verb, ConditionalPhrases.KindOf(phrase).Words,
+        operand is null ? "the operand" : $"'{WrittenSource.Of(operand)}'", format1, screenFormat)
             : null;
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
@@ -290,7 +284,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         if (DeviceFormatPhrase(display.conditionalPhrases(), "DISPLAY", display.dataReference(0),
                 ctx.Edition.Edition.CiteRule("§1985:VI.6.10.2", "§2023:14.9.11.2", y2002: "§2002:14.8.10.1", y2014: "§2014:14.9.10.1")
                 + " Format 1 (device)", "Format 2 (screen), whose one operand is screen-name-1") is { } shape)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
+            return BoundRejected.Report(ctx.Edition, shape);
 
         var ops = new List<BoundOperand>();
         using var shown = ctx.Data.Procedure.ShowsValues.Push(true);

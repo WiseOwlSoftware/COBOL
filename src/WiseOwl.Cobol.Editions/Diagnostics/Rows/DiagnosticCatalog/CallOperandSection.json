@@ -58,6 +58,11 @@
           "y2014": null
         }
       ]
+    },
+    {
+      "name": "ReferencesRequires",
+      "template": "{0} '{1}' references {2}; {3} requires {4}{5}",
+      "citations": []
     }
   ]
 }

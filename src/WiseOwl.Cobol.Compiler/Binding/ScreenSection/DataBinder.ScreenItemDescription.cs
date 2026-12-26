@@ -4,7 +4,6 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
-using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -110,9 +109,9 @@ public sealed partial class DataBinder
         // and the PICTURE contradict each other, so the description is a refused one. Beside the LOCALE phrase of the PICTURE
         // the clause is refused by the entry's own rule (§2023:13.17.3 SR9, ScreenSectionBinder), and that is the one report.
         if (ownSign is not null && pic is not { LocaleEdit: not null }
-            && ClauseSubjectRules.SignClauseElementaryDefect(pic, written, "screen description entry", Edition.Edition, reportGroup: false) is { } defect)
+            && ClauseSubjectRules.SignClauseElementaryDefect(where, pic, written, "screen description entry", Edition.Edition, reportGroup: false) is { } defect)
         {
-            Edition.Error(DiagnosticCatalog.SignClauseSubject, $"{where}: {defect}");
+            Edition.Error(defect);
             return PicInfo.Recovery(pic!.Length);
         }
         return pic is not null && ownSign is null && inheritedSign is { } inherited ? DescriptionInheritance.WithInheritedSign(pic, inherited) : pic;

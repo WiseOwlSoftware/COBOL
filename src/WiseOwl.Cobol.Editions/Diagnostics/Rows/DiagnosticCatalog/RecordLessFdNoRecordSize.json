@@ -14,7 +14,6 @@
     "of bytes described for a record in that file\" — and this file describes none. A report file is ",
     "exempt: §2023:13.4.5.3 SR8 forbids it record description entries and §2023:13.18.43.3 SR1 excludes it by name."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR3 / §2023:13.18.43.3 SR1",
   "no1985Rule": "The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception (§1985:VII.3.2.3 SR3 'One or more record description entries must follow the file description entry', likewise VIII.3.2.3 SR3 and IX.3.2.3 SR3), so at 85 a record-less FD is refused first under COBOL1837 (FileDescriptionRecordRequired) and no RECORD-clause size rule arises.",
   "doc": [
     "COBOL1836 — the size half. §2023:14.9.30.4 GR6's implied record description is \"of the maximum size",

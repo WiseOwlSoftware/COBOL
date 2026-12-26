@@ -12,5 +12,12 @@
     "category (d), for which neither GR11 nor GR12 defines a NO REWIND effect."
   ],
   "citation": "ISO §2023:14.9.27.3",
-  "rule1985": "§1985:VII.4.3.2"
+  "rule1985": "§1985:VII.4.3.2",
+  "arms": [
+    {
+      "name": "OpenPhraseMaySpecifiedOnlyFiles",
+      "template": "OPEN '{0}' {1} — the phrase may be specified only for {2} files ({3})",
+      "citations": []
+    }
+  ]
 }

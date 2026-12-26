@@ -10,7 +10,6 @@
     "makes a numeric to alphabetic move and a numeric to boolean move invalid. Describe the entry as numeric, ",
     "numeric-edited, alphanumeric or national."
   ],
-  "citation": "ISO §2023:13.18.54.3 SR2",
   "rule1985": "§1985:XIII.3.19.3 SR1",
   "doc": [
     "COBOL2750 — a report group entry that contains a SUM clause whose PICTURE category cannot receive a",

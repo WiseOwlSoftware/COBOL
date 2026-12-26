@@ -9,7 +9,6 @@
     "source element, as is a file-name described by a second FD or SD. ISO §2023:8.4.2.1: \"In order to use a resource, a statement shall contain a reference that ",
     "uniquely identifies that resource\"; no qualifier can tell the two declarations apart. Rename one of them."
   ],
-  "citation": "ISO §2023:8.4.2.1",
   "rule1985": "§1985:IV.4.3.8",
   "doc": [
     "COBOL4250 — a SECOND declaration, in one source element, of a name that cannot be qualified:",

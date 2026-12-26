@@ -7,7 +7,6 @@
     "Two EDITING phrases of one PICTURE clause specify the same character-1. §2023:13.18.40.3 SR11: \"If more than one ",
     "EDITING phrase is specified in one PICTURE clause, no two instances of character-1 shall be the same character.\""
   ],
-  "citation": "ISO §2023:13.18.40.3 SR11",
   "no1985Reason": "No1985PictureEditing",
   "doc": "COBOL1592 — picture editing character repeated.",
   "arms": [

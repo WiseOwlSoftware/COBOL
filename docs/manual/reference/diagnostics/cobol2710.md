@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-column-beyond-page-width`
-- **Rule:** ISO [§2023:13.18.14.3 SR6](../../../standard/2023/clause-13-18-14/#13-18-14-3-sr6)
+- **Rule:** ISO [§2023:13.18.14.3 SR6](../../../standard/2023/clause-13-18-14/#13-18-14-3-sr6) / [§2023:13.18.39.4 GR5](../../../standard/2023/clause-13-18-39/#13-18-39-4-gr5)
 - **At `--std 85`:** ANSI X3.23-1985 gives a report no page width: its PAGE clause ([§1985:XIII.3.8](../../../standard/1985/section-xiii/#xiii-3-8)) states the page's length in lines and its COLUMN NUMBER clause ([§1985:XIII.3.11](../../../standard/1985/section-xiii/#xiii-3-11)) bounds no column, so there is no 1985 rule to cite; the width begins in COBOL-2002.
 
 A COLUMN clause operand exceeds the page width. ISO [§2023:13.18.14.3 SR6](../../../standard/2023/clause-13-18-14/#13-18-14-3-sr6): "Neither integer-1 nor integer-2 shall exceed the page width." The page width is integer-2 of the PAGE clause ([§2023:13.18.39.2](../../../standard/2023/clause-13-18-39/#13-18-39-2), "COLUMNS") or, when that is omitted, 999 ([§2023:13.18.39.4 GR5](../../../standard/2023/clause-13-18-39/#13-18-39-4-gr5)). Lower the column, or widen the page with `PAGE … integer-2 COLUMNS`.

@@ -8,7 +8,6 @@
     "§2023:12.4.5.9.3 SR2: \"The MULTIPLE phrase shall not be specified for a file described with sequential organization ",
     "or sequential access mode.\""
   ],
-  "citation": "ISO §2023:12.4.5.9.3 SR2",
   "no1985Reason": "No1985Locking",
   "doc": "COBOL1512 — lock multiple on sequential file.",
   "arms": [

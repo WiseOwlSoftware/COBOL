@@ -13,7 +13,6 @@
     "specified program-prototype-name\" (§2023:13.18.60.4 GR25), so the program the CALL activates through it has ",
     "the pointer's signature, and the AS phrase shall describe that one."
   ],
-  "citation": "ISO §2023:14.9.4.3 SR14",
   "no1985Reason": "No1985Function",
   "comment": [
     "The CALL side of the restricted program-pointer (§2023:13.18.60.4 GR25). The pointer's own",

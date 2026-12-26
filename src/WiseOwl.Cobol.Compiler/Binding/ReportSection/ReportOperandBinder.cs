@@ -430,21 +430,17 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         if (product > 1 && admissible.Contains(written)) return;
         if (!Edition.Edition.ReportEntryMayRepeat)
         {
-            Edition.Error(code, $"{where}: the {clause} clause of a report group description entry names one operand ({written} written) ({rule})");
+            Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseReportGroupDescriptionEntryNames.For(code), where, clause, written,
+                rule);
             return;
         }
         if (product <= 1)
         {
-            Edition.Error(code, $"{where}: a {clause} clause with more than one operand ({written} written) requires "
-                + $"the entry to be a repeating entry or to be subordinate to a repeating entry ({rule}); this entry "
-                + "has no repetition — a multiple COLUMN clause, a multiple LINE clause or an OCCURS clause "
-                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.13.3 GR3", "§2023:13.15.4 GR3", y2014: "§2014:13.15.3 GR3")})");
+            Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseMoreThanOneOperandWritten.For(code), where, clause, written, rule);
             return;
         }
-        Edition.Error(code, $"{where}: a {clause} clause with more than one operand shall have as many operands "
-            + $"as the entry has repetitions, or that number multiplied by the repetitions of successive higher "
-            + $"repeating entries ({rule}) — {written} operands against "
-            + $"{string.Join(" / ", admissible.Distinct())} admissible");
+        Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseMoreThanOneOperandMany.For(code), where, clause, rule, written,
+            string.Join(" / ", admissible.Distinct()));
     }
 
     /// <summary>THE §2023:13.15.4 GR3 REPETITION COUNT of one report group description entry: "An entry that contains

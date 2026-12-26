@@ -8,7 +8,6 @@
     "identifier-1 shall be a permissible category as a receiving operand in a MOVE statement where the sending operand has the ",
     "same PICTURE clause as the subject of the entry.\" §2023:13.18.61.3 SR1 says the same of the USING clause."
   ],
-  "citation": "ISO §2023:13.18.56.3 SR1 / §2023:13.18.61.3 SR1",
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9786: the operand of TO or USING is no legal MOVE receiver for the item.",
   "arms": [

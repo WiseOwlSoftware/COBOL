@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `program-attribute-containment`
-- **Rule:** ISO [§2023:11.10.3 SR5](../../../standard/2023/clause-11/#11-10-3-sr5) / SR6
+- **Rule:** ISO [§2023:11.10.3 SR5](../../../standard/2023/clause-11/#11-10-3-sr5), SR6
 - **At `--std 85`:** Both arms need a recursive program (the RECURSIVE attribute, a 2002 addition refused at 85 by construct gate program-id-recursive-2002, COBOL0885); the 1985 PROGRAM-ID paragraph prints only the COMMON and INITIAL attributes and its syntax rules state no containment restriction on INITIAL ([§1985:X.3.1.3](../../../standard/1985/section-x/#x-3-1-3)).
 
 A program's INITIAL or RECURSIVE clause conflicts with a program that contains it. ISO [§2023:11.10.3 SR5](../../../standard/2023/clause-11/#11-10-3-sr5): "The INITIAL clause shall not be specified if any program that directly or indirectly contains this program is a recursive program." SR6: "The RECURSIVE clause shall not be specified if any program that directly or indirectly contains this program is an initial program." The recursive attribute a program inherits from its container ([§2023:11.10.4 GR4](../../../standard/2023/clause-11/#11-10-4-gr4)) counts as recursive for SR5.

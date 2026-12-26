@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `null-receiving`
-- **Rule:** ISO [§2023:8.4.3.7.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-7-3-sr1); [§2023:8.4.3.10.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-10-3-sr1)
+- **Rule:** ISO [§2023:8.4.3.7.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-7-3-sr1) / [§2023:8.4.3.10.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-10-3-sr1)
 - **At `--std 85`:** Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 NULL is specified as a receiving operand. ISO [§2023:8.4.3.7.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-7-3-sr1): "NULL shall not be specified as a receiving operand." The predefined object reference NULL references no object, and the predefined address NULL is only ever a sending operand ([§2023:8.4.3.10.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-10-3-sr1)). Write the item that is to receive NULL as the receiver: SET item TO NULL.

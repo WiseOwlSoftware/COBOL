@@ -7,7 +7,6 @@
     "A USE statement's FILE phrase names an exception-name that does not begin with EC-I-O. §2023:14.9.49.3 SR13: ",
     "\"Exception-name-2 shall be an exception-name beginning with 'EC-I-O'.\""
   ],
-  "citation": "ISO §2023:14.9.49.3 SR13",
   "no1985Reason": "No1985Exception",
   "doc": "COBOL0715 — use file exception name not io.",
   "arms": [

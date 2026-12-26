@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `repository-program-specifier`
-- **Rule:** ISO [§2023:12.3.8.3 SR1](../../../standard/2023/clause-12/#12-3-8-3-sr1)/SR2
+- **Rule:** ISO [§2023:12.3.8.3 SR1](../../../standard/2023/clause-12/#12-3-8-3-sr1) / [§2023:12.3.8.3 SR2](../../../standard/2023/clause-12/#12-3-8-3-sr2)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A REPOSITORY specifier's declaration rules (ISO [§2023:12.3.8.3](../../../standard/2023/clause-12/#12-3-8-3), ALL SPECIFIERS) — asked of the class, interface, program, property and user-defined-function specifiers alike. Rule 1: "If any object-class-name-1, interface-name-2, program-prototype-name-1, function-prototype-name-1, intrinsic-function-name-1 or property-name-1 is specified more than once in the REPOSITORY paragraph, all the specifications for that name shall be identical." Rule 2: "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals or national literals and shall be neither figurative constants nor zero-length literals."

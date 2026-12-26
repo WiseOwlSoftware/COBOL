@@ -10,7 +10,6 @@
     "— \"a space indicates an invalid combination\". Most often this is a value object written against a ",
     "TRUE/FALSE subject, whose only permissible objects are a condition, TRUE/FALSE, or ANY."
   ],
-  "citation": "ISO §2023:14.9.13.3 SR10 (Table 15)",
   "rule1985": "§1985:VI.6.13.3 SR6a / §1985:VI.6.13.3 SR6b",
   "comment": [
     "A SYNTAX RULE violation, so a compile-time diagnostic — and that is the whole point of the entry:",

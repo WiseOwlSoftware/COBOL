@@ -122,8 +122,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         foreach (var rule in rules)
             if (ClassConditionModel.Violates(rule, facts))
             {
-                var (code, clause, text) = ClassConditionModel.Wording(rule, ctx.Edition.Edition);
-                ctx.Edition.Error(code, $"the {alt.Spelling} class condition over '{OperandName(op)}': {text} ({clause})");
+                ctx.Edition.Error(ClassConditionModel.Wording(rule, $"the {alt.Spelling} class condition over '{OperandName(op)}'", ctx.Edition.Edition));
                 return;
             }
     }

@@ -4,7 +4,6 @@
   "id": "inline-invocation-returning-shape",
   "severity": "error",
   "title": "The RETURNING item of an inline-invoked method is ANY LENGTH or ACTIVE-CLASS.",
-  "citation": "ISO §2023:8.4.3.4.3 SR4",
   "no1985Reason": "No1985Oo",
   "doc": [
     "§2023:8.4.3.4.3 SR4: \"The data item referenced in the RETURNING phrase of the invoked method's",

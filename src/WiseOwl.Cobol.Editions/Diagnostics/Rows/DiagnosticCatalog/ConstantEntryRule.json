@@ -9,7 +9,7 @@
     "required SR2; non-literal / exponentiation / division-by-zero in the compile-time expression SR7, ",
     "per §2023:7.3.6.2)."
   ],
-  "citation": "ISO §2023:13.10.2 / §2023:13.10.3 / §2023:13.10.4 / §2023:5.5 / §2023:8.4.2.2.3 / §2023:7.3.6.2",
+  "citation": "§2023:7.3.6.2",
   "rule1985": "§1985:III.2",
   "comment": [
     "COBOL1547/1548/1549 — constant entries + CONSTANT RECORD, one code per rule family (§2023:13.10 /",
@@ -542,6 +542,11 @@
           "y2014": "§2014:13.18.40.2 SR6"
         }
       ]
+    },
+    {
+      "name": "InConstantExpression",
+      "template": "{0}",
+      "citations": []
     }
   ]
 }

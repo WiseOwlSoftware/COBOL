@@ -6,23 +6,33 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticCatalog
 {
+    /// <summary>COBOL0819 — move shape invalid.</summary>
+    public static readonly DiagnosticDescriptor MoveShapeInvalid = new(
+        "COBOL0819", "move-shape-invalid", DiagnosticSeverity.Error,
+        "A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: \"For all "
+        + "other cases not described in Syntax rules 8 and 9, table 16, Validity of types of MOVE statements, specifies the "
+        + "validity of the move.\"",
+        "ISO §2023:15.2 GR4 / §2023:8.4.3.3.4 GR6 / §2023:8.4.3.2.3 SR11"
+        + " / §2023:14.9.25.3 SR10 / Table 16",
+        Rule1985: "§1985:VI.6.19.4 GR3a / §1985:VI.6.19.4 GR3b / §1985:VI.6.19.4 GR3c / §1989:A.2.3 / §1985:IV.4.3.8.4.4 GR5");
+
     /// <summary>COBOL1501 — intrinsic function unknown.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionUnknown = new(
         "COBOL1501", "intrinsic-function-unknown", DiagnosticSeverity.Error,
         "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC "
         + "specifier lists one (an intrinsic-function-name is a word of the 8.11 list, §2023:8.3.2.6). §2023:15.6 summarizes the "
         + "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.",
-        "ISO §2023:15.6",
+        "ISO §2023:15.6 / §2023:8.3.2.6 / §2023:8.11",
         Rule1985: "§1989:A.2.4");
 
-    /// <summary>COBOL1514 — convert function rule.</summary>
-    public static readonly DiagnosticDescriptor ConvertFunctionRule = new(
-        "COBOL1514", "convert-function-rule", DiagnosticSeverity.Error,
-        "FUNCTION CONVERT breaks one of its argument rules. §2023:15.19.3 rule 3: \"The source-format shall be different from "
-        + "the destination-format.\"; rule 8: \"When the source-format is ANY, the destination-format shall be ANUM HEX or "
-        + "NAT HEX.\"; rule 9: \"When the destination-format is BYTE, the source-format shall be HEX.\"; rules 1, 4, 5, 6 and "
-        + "7 constrain argument-1.",
-        "ISO §2023:15.19.2; §2023:15.19.3 rules 1, 3-9",
+    /// <summary>COBOL1502 — intrinsic function not yet introduced.</summary>
+    public static readonly DiagnosticDescriptor IntrinsicFunctionNotYetIntroduced = new(
+        "COBOL1502", "intrinsic-function-not-yet-introduced", DiagnosticSeverity.Error,
+        "An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the "
+        + "edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition "
+        + "added is not a word of the earlier one.",
+        "ISO §2023:15.96"
+        + " / §15; Annex E",
         No1985Rule: No1985LaterIntrinsic);
 
     /// <summary>COBOL1515 — module name nested outside nested program.</summary>
@@ -41,7 +51,8 @@ public static partial class DiagnosticCatalog
         + "function or numeric function\" (ISO §2023:15.43.3 AR1, §2023:15.58.3 AR1, §2023:15.83.3 AR1): a FUNCTION RESULT, a "
         + "literal, an arithmetic expression, a group item, a reference-modified item or an index — or it specifies a "
         + "floating-point usage the ARITHMETIC mode in effect excludes (rules 2 and 3).",
-        "ISO §2023:15.43.3; §2023:15.58.3; §2023:15.83.3",
+        "ISO §2014:15.39.2 AR2 / §2014:15.54.2 AR2"
+        + " / §2023:15.43.3; §2023:15.58.3; §2023:15.83.3",
         No1985Rule: "It is reported only for the HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC and SMALLEST-ALGEBRAIC functions, which are not in the 1989 intrinsic function module (its list of functions, §1989:A.2.4, which \"summarizes the functions that are available\", has none of them), so the COBOL1502 function-introduction gate refuses them at 85 first.");
 
     /// <summary>COBOL1517 — formatted date format not literal.</summary>
@@ -132,18 +143,9 @@ public static partial class DiagnosticCatalog
         + "§2023:14.6.13.1.1 open-family suffixes are unbounded) — this name and any other sharing its first 31 "
         + "characters are indistinguishable through that one function. Checking, declarative selection, and "
         + "WHEN matching use the full name.",
-        "ISO §2023:15.33.3 r1 / §2023:8.3.2.1 / §2023:14.6.13.1.1",
+        "ISO §2023:15.33.3"
+        + " / §2023:8.3.2.1 / §2023:14.6.13.1.1",
         No1985Rule: No1985Exception);
-
-    /// <summary>COBOL1642 — base convert argument rule.</summary>
-    public static readonly DiagnosticDescriptor BaseConvertArgumentRule = new(
-        "COBOL1642", "base-convert-argument-rule", DiagnosticSeverity.Error,
-        "An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1 or 2: argument-1 \"shall be a usage display or national "
-        + "data item or literal, and, if the base specified in argument-2 is less than 11, shall also be an unsigned "
-        + "integer data item or literal\"; the bases are positive nonzero integers in the range 2 to 16 and unequal; and a "
-        + "literal argument-1 under a literal base holds only \"digits in the range appropriate to the base indicated by argument-2\".",
-        "ISO §2023:15.12.3 rules 1 and 2",
-        No1985Rule: No1985LaterIntrinsic);
 
     public static readonly DiagnosticDescriptor NumvalCAmbiguousCurrency = new(
         "COBOL1644", "numval-c-ambiguous-currency", DiagnosticSeverity.Error,
@@ -164,20 +166,8 @@ public static partial class DiagnosticCatalog
         + "subscript stands for every occurrence, so it belongs only where the format is `{ argument } …` (MAX, MIN, "
         + "SUM, MEAN, MEDIAN, MIDRANGE, RANGE, ORD-MAX, ORD-MIN, VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE, CONCAT, "
         + "SUBSTITUTE, TRIM's argument-2). Write the occurrence you mean.",
-        "ISO §2023:15.3 (the ALL subscript)",
+        "ISO §2023:15.3",
         Rule1985: "§1989:A.2.2");
-
-    // §2023:15.43.4 RV1 / §2023:15.58.4 RV1 — the well-formedness of a floating-point numeric-edited argument-1 of
-    // HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC: its extreme shall pass an IN-ARITHMETIC-RANGE test, i.e. lie within the
-    // intermediate data item's range for the arithmetic mode in effect (§2023:8.8.4.4.4 GR3l).
-    public static readonly DiagnosticDescriptor AlgebraicFloatEditedRange = new(
-        "COBOL1660", "algebraic-float-edited-range", DiagnosticSeverity.Error,
-        "FUNCTION HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC: the floating-point numeric-edited argument-1's data description "
-        + "entry shall be such that its value farthest from zero (all-nines significand at the maximum exponent) would "
-        + "pass an IN-ARITHMETIC-RANGE test under the arithmetic mode in effect — the intermediate data item cannot hold "
-        + "it (ISO §2023:15.43.4 r1 / §2023:15.58.4 r1; §2023:8.8.4.4.4 GR3l). Narrow the exponent, or change ARITHMETIC.",
-        "ISO §2023:15.43.4 r1 / §2023:15.58.4 r1",
-        No1985Rule: No1985Float);
 
     public static readonly DiagnosticDescriptor StandardCompareArgument = new(
         "COBOL1663", "standard-compare-argument", DiagnosticSeverity.Error,

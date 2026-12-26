@@ -247,7 +247,7 @@ public sealed class ReportItemReferenceTests
 
         var reporters = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Where(f => File.ReadAllText(f).Contains("DiagnosticCatalog.ReportItemReference", StringComparison.Ordinal))
+            .Where(f => File.ReadAllText(f).Contains("DiagnosticArms.ReportItemReference.", StringComparison.Ordinal))
             .ToList();
         // Every reporter is a file of the report section's binder, and one is.
         Assert.NotEmpty(reporters);

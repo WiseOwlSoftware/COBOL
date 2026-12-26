@@ -4,12 +4,11 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>An arm (<see cref="DiagnosticArm"/>) reports what a site that composes the message itself reports: the text, the clause of each
+/// <summary>An arm (<see cref="DiagnosticArm"/>) reports its text with the values of the site, the clause of each
 /// edition, the descriptor and the severity.</summary>
 public sealed class DiagnosticArmTests
 {
@@ -27,23 +26,37 @@ public sealed class DiagnosticArmTests
 
     [Theory]
     [MemberData(nameof(Editions))]
-    public void AnArm_ReportsWhatTheComposedMessageReports(int year)
+    public void AnArm_ReportsTheTextAndTheClauseOfEachEdition(int year)
     {
-        Assert.Equal(Reported(year, (e, m) => e.Error(DiagnosticCatalog.InheritsClauseRule, m)),
-            Reported(year, (e, _) => e.Error(NamedTwice, "C", "B", 2)));
-        Assert.Equal(Reported(year, (e, m) => e.Warning(DiagnosticCatalog.InheritsClauseRule, m)),
-            Reported(year, (e, _) => e.Warning(NamedTwice, "C", "B", 2)));
-        Assert.Equal(Reported(year, (e, m) => BoundRejected.Report(e, DiagnosticCatalog.InheritsClauseRule, m)),
-            Reported(year, (e, _) => BoundRejected.Report(e, NamedTwice, "C", "B", 2)));
-        Assert.Equal(Reported(year, (e, m) => BoundFailure.Report<BoundExprError>(e, DiagnosticCatalog.InheritsClauseRule, m, "a class")),
-            Reported(year, (e, _) => BoundFailure.Report<BoundExprError>(e, NamedTwice, "a class", "C", "B", 2)));
+        var error = (DiagnosticCatalog.InheritsClauseRule, DiagnosticSeverity.Error, Composed(EditionInfo.Of(year), "C", "B", 2));
+        AssertReported(error, year, e => e.Error(NamedTwice, "C", "B", 2));
+        AssertReported(error, year, e => e.Error(NamedTwice.With("C", "B", 2)));
+        AssertReported(error, year, e => BoundRejected.Report(e, NamedTwice, "C", "B", 2));
+        AssertReported(error, year, e => BoundRejected.Report(e, NamedTwice.With("C", "B", 2)));
+        AssertReported(error, year, e => BoundFailure.Report<BoundExprError>(e, NamedTwice, "a class", "C", "B", 2));
+        var warning = error with { Item2 = DiagnosticSeverity.Warning };
+        AssertReported(warning, year, e => e.Warning(NamedTwice, "C", "B", 2));
+        AssertReported(warning, year, e => e.Warning(NamedTwice.With("C", "B", 2)));
     }
 
-    private static Diagnostic Reported(int year, Action<EditionContext, string> report)
+    /// <summary>A message two diagnostics share keeps its text and takes the other's code, id and descriptor.</summary>
+    [Theory]
+    [MemberData(nameof(Editions))]
+    public void AnArmReportedAsAnotherDiagnostic_KeepsItsText(int year)
+    {
+        var other = DiagnosticCatalog.UndefinedReference;
+        var expected = (other, DiagnosticSeverity.Error, Composed(EditionInfo.Of(year), "C", "B", 2));
+        AssertReported(expected, year, e => e.Error(NamedTwice.For(other), "C", "B", 2));
+        AssertReported(expected, year, e => e.Error(NamedTwice.With("C", "B", 2).For(other)));
+    }
+
+    private static void AssertReported((Editions.Diagnostics.DiagnosticDescriptor Descriptor, DiagnosticSeverity Severity, string Message) expected, int year, Action<EditionContext> report)
     {
         var context = new EditionContext(year);
-        report(context, Composed(context.Edition, "C", "B", 2));
-        return Assert.Single(context.Records);
+        report(context);
+        var reported = Assert.Single(context.Records);
+        Assert.Equal((expected.Descriptor.Code, expected.Severity, expected.Message, expected.Descriptor),
+            (reported.Code, reported.Severity, reported.Message, reported.Descriptor));
     }
 
     [Fact]

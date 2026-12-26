@@ -10,5 +10,12 @@
     "talks about."
   ],
   "citation": "ISO §2023:14.9.27.3",
-  "rule1985": "§1985:VII.4.3.2"
+  "rule1985": "§1985:VII.4.3.2",
+  "arms": [
+    {
+      "name": "OpenPhraseMaySpecifiedOnlyWhen",
+      "template": "OPEN {0} '{1}' {2} — the phrase may be specified only when the {3} phrase is specified ({4})",
+      "citations": []
+    }
+  ]
 }

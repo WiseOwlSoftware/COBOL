@@ -440,7 +440,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                 _edition.Error(DiagnosticArms.RepositoryEntryUnreadable.FileReplacedWhileCompilationReadCompile, reason);
                 break;
             case RepositoryReadFailure.OtherSchemaVersion:
-                _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew, $"{reason} ({InformationRule})");
+                _edition.Error(DiagnosticArms.RepositoryEntryVersionSkew.OtherSchemaVersion, reason, InformationRule);
                 break;
             default:
                 _edition.Error(DiagnosticArms.RepositoryEntryMalformed.Message2, reason);

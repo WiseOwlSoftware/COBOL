@@ -214,6 +214,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - [COBOL1501](../../../../reference/diagnostics/cobol1501/) (error): FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier…
 - [COBOL1627](../../../../reference/diagnostics/cobol1627/) (error): An intrinsic-function argument is not of the class its argument rule requires.
 - [COBOL1645](../../../../reference/diagnostics/cobol1645/) (error): A table(ALL) argument is written to an intrinsic function whose general format does not repeat an argument.
+- [COBOL2513](../../../../reference/diagnostics/cobol2513/) (error): The second operand of a boolean shift operator (B-SHIFT-L / B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC) is not an integer…
 <!-- /generated:diagnostics -->
 
 ## Proven by

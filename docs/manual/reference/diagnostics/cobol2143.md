@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-sum-rounded-without-column`
-- **Rule:** ISO [§2023:13.18.54.3](../../../standard/2023/clause-13-18-54/#13-18-54-3) / [§2023:13.18.54.4](../../../standard/2023/clause-13-18-54/#13-18-54-4)
+- **Rule:** ISO [§2023:13.18.54.4 GR4](../../../standard/2023/clause-13-18-54/#13-18-54-4-gr4) / [§2023:13.18.54.3](../../../standard/2023/clause-13-18-54/#13-18-54-3)
 - **At `--std 85`:** The ROUNDED phrase of the SUM clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 [§2023:13.18.54.3 SR3](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr3): "The ROUNDED phrase may be specified in the SUM clause only if the COLUMN clause is specified for the subject of the entry." The phrase governs [§2023:13.18.54.4 GR4](../../../standard/2023/clause-13-18-54/#13-18-54-4-gr4)'s delivery of the sum counter to the printable item, and an entry with no COLUMN clause defines no printable item ([§2023:13.18.14](../../../standard/2023/clause-13-18-14/#13-18-14)), so the phrase would have nothing to round.

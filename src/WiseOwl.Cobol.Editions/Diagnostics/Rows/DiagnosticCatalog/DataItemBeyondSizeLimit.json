@@ -10,7 +10,6 @@
     "unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of ",
     "an implementation'. The limit is documented in the conformance statement, section 3 D-ITEM-SIZE."
   ],
-  "citation": "ISO §2023:4.5",
   "rule1985": "§1985:I.1.7",
   "doc": [
     "COBOL7641 — a data item is past this implementation's limit on the size of one data item, elementary or group",

@@ -23,7 +23,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
     {
         using var atReceiver = ctx.Edition.At(writtenReceiver);
         if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses, sender, receiver, OoConformance.SetRules(ctx.Edition.Edition)) is not { } werr) return true;
-        ctx.Edition.Error(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming, $"{statement}: {werr}");
+        ctx.Edition.Error(DiagnosticArms.ObjectReferenceAssignmentNotConforming.SetStatement, statement, werr);
         return false;
     }
 

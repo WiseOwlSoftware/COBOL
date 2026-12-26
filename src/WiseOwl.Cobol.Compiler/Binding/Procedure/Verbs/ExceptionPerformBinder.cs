@@ -266,12 +266,12 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
     /// column, and two offending statements in one PERFORM would be one de-duplicated report. A new ban is one more call, and positions
     /// itself.</summary>
     private void Ban<TStmt>(IEnumerable<IParseTree> region, Func<TStmt, bool> offends,
-        DiagnosticDescriptor rule, string message) where TStmt : Antlr4.Runtime.ParserRuleContext
+        DiagnosticArm rule) where TStmt : Antlr4.Runtime.ParserRuleContext
     {
         foreach (var stmt in region.SelectMany(r => ParseTreeWalk.Descendants(r).OfType<TStmt>()).Where(offends))
         {
             using var at = ctx.Edition.At(stmt);
-            ctx.Edition.Error(rule, message);
+            ctx.Edition.Error(rule);
         }
     }
 
@@ -298,24 +298,14 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         // construct stack (ctx.Enclosing.InExceptionCheckingPerform). Splitting it would leave sentence 1 with no home
         // at all: an EXIT PERFORM outside every PERFORM would compile clean and emit a bare `break;` that spins the
         // pc dispatcher forever. A rule written down in two places is how one of the two ends up empty.
-        Ban<Core.InitiateStatementContext>(regionB, s => s.reportName().Length > 1,
-            DiagnosticCatalog.ExceptionPerformInitiateMultiReport, "an INITIATE naming more than one report-name shall not "
-            + "appear within an exception-checking PERFORM (ISO §2023:14.9.21.3 SR3)");
-        Ban<Core.TerminateStatementContext>(regionB, s => s.reportName().Length > 1,
-            DiagnosticCatalog.ExceptionPerformTerminateMultiReport, "a TERMINATE naming more than one report-name shall not "
-            + "appear within an exception-checking PERFORM (ISO §2023:14.9.46.3 SR3)");
-        Ban<Core.ValidateFacilityStatementContext>(regionB, s => s.dataReference().Length > 1,
-            DiagnosticCatalog.ExceptionPerformValidateMultiIdentifier, "a VALIDATE naming more than one identifier shall not "
-            + "appear within an exception-checking PERFORM (ISO §2023:14.9.50.3 SR6)");
+        Ban<Core.InitiateStatementContext>(regionB, s => s.reportName().Length > 1, DiagnosticArms.ExceptionPerformInitiateMultiReport.InitiateNamingMoreThanOneReport);
+        Ban<Core.TerminateStatementContext>(regionB, s => s.reportName().Length > 1, DiagnosticArms.ExceptionPerformTerminateMultiReport.TerminateNamingMoreThanOneReport);
+        Ban<Core.ValidateFacilityStatementContext>(regionB, s => s.dataReference().Length > 1, DiagnosticArms.ExceptionPerformValidateMultiIdentifier.ValidateNamingMoreThanOneIdentifier);
 
         // ── Region A (imperative-statement-1 only) ──
         // XS-DELETE-FILE-MULTI (§2023:14.9.10.3 SR4) went LIVE with the Format-2 grammar.
-        Ban<Core.DeleteFileStatementContext>(regionA, s => s.fileName().Length > 1,
-            DiagnosticCatalog.ExceptionPerformDeleteFileMulti, "a DELETE FILE naming more than one file-name shall not "
-            + "appear in imperative-statement-1 of an exception-checking PERFORM (ISO §2023:14.9.10.3 SR4)");
-        Ban<Core.CloseStatementContext>(regionA, s => s.closeFilePhrase().Length > 1,
-            DiagnosticCatalog.ExceptionPerformCloseMultiFile, "a multi-file CLOSE shall not appear in imperative-statement-1 "
-            + "of an exception-checking PERFORM (ISO §2023:14.9.6.3 SR3)");
+        Ban<Core.DeleteFileStatementContext>(regionA, s => s.fileName().Length > 1, DiagnosticArms.ExceptionPerformDeleteFileMulti.DeleteFileNamingMoreThanOne);
+        Ban<Core.CloseStatementContext>(regionA, s => s.closeFilePhrase().Length > 1, DiagnosticArms.ExceptionPerformCloseMultiFile.MultiFileCloseNotAppearImperative);
         // ⛔ §2023:14.9.20.3 SR2 AND §2023:14.9.27.3 SR3 COUNT THE METAVARIABLE'S OCCURRENCES, NOT REPEATED VALUES.
         // "Identifier-1 shall be specified only once" and "An OPEN statement that
         // specifies file-name-1 more than once" speak of the FORMAT TERM, which the general format repeats with
@@ -328,33 +318,21 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         // the operands' parse TEXT for duplicates would let `INITIALIZE N M` and `OPEN OUTPUT F1 F2` compile,
         // and one item spelled two ways (`N OF G` / `N IN G`) would slip past even the duplicate reading. A
         // duplicate is still rejected: it is one case of "more than once".
-        Ban<Core.InitializeStatementContext>(regionA, s => s.initializeOperandList().receivingIdentifier().Length > 1,
-            DiagnosticCatalog.ExceptionPerformInitializeMulti, "an INITIALIZE naming more than one identifier-1 shall not "
-            + "appear in imperative-statement-1 of an exception-checking PERFORM (ISO §2023:14.9.20.3 SR2)");
-        Ban<Core.MergeStatementContext>(regionA, _ => true,
-            DiagnosticCatalog.ExceptionPerformMerge, "MERGE shall not appear in imperative-statement-1 of an "
-            + "exception-checking PERFORM (ISO §2023:14.9.24.3 SR1)");
+        Ban<Core.InitializeStatementContext>(regionA, s => s.initializeOperandList().receivingIdentifier().Length > 1, DiagnosticArms.ExceptionPerformInitializeMulti.InitializeNamingMoreThanOneIdentifier);
+        Ban<Core.MergeStatementContext>(regionA, _ => true, DiagnosticArms.ExceptionPerformMerge.MergeNotAppearImperativeStatement1);
         // Counted over EVERY open-mode group: the outer ellipsis repeats the whole group, so file-name-1 is
         // specified more than once whenever the statement names two file-names in any groups (see above).
-        Ban<Core.OpenStatementContext>(regionA, s => s.openClause().Sum(oc => oc.openFileSpec().Length) > 1,
-            DiagnosticCatalog.ExceptionPerformOpenMulti, "an OPEN naming more than one file-name shall not appear in "
-            + "imperative-statement-1 of an exception-checking PERFORM (ISO §2023:14.9.27.3 SR3)");
+        Ban<Core.OpenStatementContext>(regionA, s => s.openClause().Sum(oc => oc.openFileSpec().Length) > 1, DiagnosticArms.ExceptionPerformOpenMulti.OpenNamingMoreThanOneFile);
         // ⛔ SR3 IS PRINTED UNDER THE `FORMAT 1` HEADING (§2023:14.9.40.3: SR3-SR12 are Format 1, SR13-SR15 Format 2), so the
         // ban is on the FILE-format SORT; a table SORT is legal here and no other rule restricts where it may appear.
         // The parse node is shared by both formats and the split is semantic (SortBinder.IsFileFormat).
-        Ban<Core.SortStatementContext>(regionA, s => SortBinder.IsFileFormat(ctx, s),
-            DiagnosticCatalog.ExceptionPerformFileSort, "SORT shall not appear in imperative-statement-1 of an "
-            + "exception-checking PERFORM (ISO §2023:14.9.40.3 SR3)");
+        Ban<Core.SortStatementContext>(regionA, s => SortBinder.IsFileFormat(ctx, s), DiagnosticArms.ExceptionPerformFileSort.SortNotAppearImperativeStatement1);
 
         // ── Region C (WHEN phrases) ──
-        Ban<Core.GoToStatementContext>(whenBodies, _ => true,
-            DiagnosticCatalog.ExceptionPerformGoToInWhen, "GO TO shall not appear in a WHEN phrase of an exception-checking "
-            + "PERFORM (ISO §2023:14.9.17.3 SR3)");
+        Ban<Core.GoToStatementContext>(whenBodies, _ => true, DiagnosticArms.ExceptionPerformGoToInWhen.GoNotAppearWhenPhraseException);
 
         // ── Region D (imperative-statement 2..5) ──
-        Ban<Core.RaiseStatementContext>(regionD, _ => true,
-            DiagnosticCatalog.ExceptionPerformRaiseOutsideImp1, "RAISE shall appear only in imperative-statement-1 of an "
-            + "exception-checking PERFORM (ISO §2023:14.9.29.3 SR4)");
+        Ban<Core.RaiseStatementContext>(regionD, _ => true, DiagnosticArms.ExceptionPerformRaiseOutsideImp1.RaiseAppearOnlyImperativeStatement1);
 
         // ── Region E (imperative-statement-5, the FINALLY phrase) ──
         // §2023:14.9.28.4 GR16: "There shall be no statements that include a transfer of control out of the PERFORM

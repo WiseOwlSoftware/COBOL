@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `debugging-procedure-referenced`
-- **Rule:** [§1985:XV.3.2.3 SR3](../../../standard/1985/section-xv/#xv-3-2-3-sr3) / SR5
+- **Rule:** [§1985:XV.3.2.3 SR3](../../../standard/1985/section-xv/#xv-3-2-3-sr3), SR5
 
 A procedure-name defined within a debugging section is referenced by a statement outside the set of debugging sections, or names a subject of a USE FOR DEBUGGING statement. [§1985:XV.3.2.3 SR3](../../../standard/1985/section-xv/#xv-3-2-3-sr3): "Statements appearing outside of the set of debugging sections must not reference procedure-names defined within the set of debugging sections." (with no PERFORM exception), and SR5: "Procedure-names defined within debugging sections must not appear within USE FOR DEBUGGING statements." A debugging section is entered only by the debugging facility (general rule 3), so nothing else may name its procedures.
 <!-- /generated:summary -->

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `invoke-operand-section`
-- **Rule:** ISO [§2023:14.9.23.3 SR9](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr9)/SR11
+- **Rule:** ISO [§2023:8.4.3.7](../../../standard/2023/clause-8-4/#8-4-3-7) / [§2023:8.4.3.10](../../../standard/2023/clause-8-4/#8-4-3-10) / [§2023:14.9.23.3 SR9](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr9)/SR11
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 An INVOKE argument passed BY REFERENCE shall be an address-identifier or reference a data item defined in the file, working-storage, local-storage, or linkage section (ISO [§2023:14.9.23.3](../../../standard/2023/clause-14-9-23/#14-9-23-3) syntax rule 9), and the RETURNING item shall reference such a data item (rule 11). A special register (PAGE-COUNTER, EXCEPTION-OBJECT) is not one; an object property is admitted by [§2023:8.4.3.9.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr5)/SR6. A keyword-less argument that is not such an item is passed BY CONTENT instead ([§2023:14.9.23.4 GR6a.2](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr6)) — except through a universal object reference, where BY REFERENCE is the only mode (SR6).

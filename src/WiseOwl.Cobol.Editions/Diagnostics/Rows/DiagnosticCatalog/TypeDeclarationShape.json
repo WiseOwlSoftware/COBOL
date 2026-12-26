@@ -4,7 +4,7 @@
   "id": "type-declaration-shape",
   "severity": "error",
   "title": "A TYPEDEF entry or a TYPE reference is malformed (ISO §2023:13.18.58 TYPEDEF, §2023:13.18.57.3 TYPE, §2023:8.5.3.1 / §2023:8.5.3.3 type declarations and strong typing) — a type declaration at the wrong level or under another entry, an unnamed (FILLER) one, TYPEDEF combined with a clause it excludes, or an ELEMENTARY type definition carrying the STRONG phrase, which §2023:8.5.3.1 forbids. The site names the rule it caught.",
-  "citation": "ISO §2023:13.18.58 / §2023:13.18.57.3 / §2023:8.5.3.1 / §2023:8.5.3.3 / §2023:13.16.3 SR15",
+  "citation": "§2023:13.18.57.3",
   "no1985Reason": "No1985Type",
   "doc": [
     "COBOL1529 — the TYPE DECLARATION band: the shape a TYPEDEF entry and a TYPE reference must",

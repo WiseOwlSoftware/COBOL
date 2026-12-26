@@ -17,7 +17,7 @@
     "entries must follow the file description entry.\", so every file description entry that is not a report ",
     "file's is refused here when no record description entry follows it."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR7 / §2023:13.4.6.3 SR2 / §1985:VII.3.2.3 SR3 / §1985:VIII.3.2.3 SR3 / §1985:IX.3.2.3 SR3",
+  "citation": "§1985:VII.3.2.3 SR3 / §1985:VIII.3.2.3 SR3 / §1985:IX.3.2.3 SR3",
   "doc": [
     "COBOL1837 — the description half: the two entry kinds whose own syntax rules withdraw the",
     "§2023:13.4.5.3 SR3 permission, and every file description entry at --std 85, where the permission does not",

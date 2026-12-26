@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `assign-literal-shape`
-- **Rule:** ISO [§2023:12.4.5.2 SR4](../../../standard/2023/clause-12/#12-4-5-2-sr4)
+- **Rule:** ISO [§2023:12.4.5.2 SR4](../../../standard/2023/clause-12/#12-4-5-2-sr4) / [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) / [§2023:13.10.4 GR1](../../../standard/2023/clause-13-10/#13-10-4-gr1)
 - **At `--std 85`:** [§1985:IV.4.2.2.2.1](../../../standard/1985/section-iv/#iv-4-2-2-2-1) / [§1985:VII.2.3.3 SR3](../../../standard/1985/section-vii/#vii-2-3-3-sr3) / [§1985:VIII.2.3.3 SR3](../../../standard/1985/section-viii/#viii-2-3-3-sr3) / [§1985:IX.2.3.3 SR3](../../../standard/1985/section-ix/#ix-2-3-3-sr3) / [§1985:XIII.2.3.3 SR3](../../../standard/1985/section-xiii/#xiii-2-3-3-sr3) / [§1985:XI.2.3.3](../../../standard/1985/section-xi/#xi-2-3-3)
 
 The literal-1 of an ASSIGN clause is not admissible. ISO [§2023:12.4.5.2 SR4](../../../standard/2023/clause-12/#12-4-5-2-sr4): "Literal-1 shall be an alphanumeric literal and shall be neither a figurative constant nor a zero-length literal." The hexadecimal-alphanumeric literal and a concatenation expression of alphanumeric operands are alphanumeric literals ([§2023:8.3.3.2.2](../../../standard/2023/clause-8-3/#8-3-3-2-2); [§2023:8.8.3.3 GR3](../../../standard/2023/clause-8-8/#8-8-3-3-gr3)), so they are admitted; a national or boolean literal, a figurative constant and the zero-length literal are not.

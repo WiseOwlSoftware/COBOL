@@ -9,7 +9,6 @@
     "(category numeric, no fraction digits, not USAGE INDEX), an integer literal, or a function-identifier whose ",
     "type is integer (§2023:15.2 type 5). Write an integer count."
   ],
-  "citation": "ISO §2023:14.9.28.3 SR2",
   "rule1985": "§1985:VI.6.21.3 SR4",
   "arms": [
     {

@@ -16,7 +16,6 @@
     "SORT omits only its OWN level (SR5 e), SR6 — a rightmost ALL says the same): it writes one subscript for ",
     "each ENCLOSING table, so this diagnostic is raised for a subject that writes more or fewer than that."
   ],
-  "citation": "ISO §2023:8.4.2.3.3 SR3",
   "rule1985": "§1985:IV.4.3.8.2.3 SR2",
   "doc": [
     "COBOL2097 — §2023:8.4.2.3.3 SR3: the reference writes a number of subscripts other than the number",
@@ -57,6 +56,21 @@
           "later": "§2023:8.4.2.3.3 SR3",
           "y2002": "§2002:8.4.1.2.2 SR3",
           "y2014": "§2014:8.4.1.2.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "TableElementDescribedUnderOccursClause",
+      "template": [
+        "{0} '{1}': '{2}' is a table element described under {3} OCCURS clause{4}, and the reference writes {5} subscript{6}; ",
+        "each table element reference shall be subscripted, one subscript for each OCCURS clause, outermost first ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.2.3 SR2, SR4",
+          "later": "§2023:8.4.2.3.3 SR3, SR5",
+          "y2002": "§2002:8.4.1.2.2 SR3, SR5",
+          "y2014": "§2014:8.4.1.2.2 SR3, SR5"
         }
       ]
     }

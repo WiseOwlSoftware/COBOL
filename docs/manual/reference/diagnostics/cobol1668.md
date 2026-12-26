@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `set-locale-pointer-category`
-- **Rule:** ISO [§2023:14.9.39.3 SR27](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr27) / SR28
+- **Rule:** ISO [§2023:14.9.39.3 SR27](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr27), SR28
 - **At `--std 85`:** Locales (the LOCALE clause of SPECIAL-NAMES, SET LOCALE, locale-based PICTURE editing) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 The identifier of SET LOCALE … TO identifier-10 (ISO [§2023:14.9.39.3 SR27](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr27)) or of SET identifier-11 TO LOCALE (SR28) shall reference an elementary data item of category data-pointer (USAGE POINTER) — the saved-locale handle of [§2023:14.9.39.4 GR26](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr26)/GR27 is a pointer value, stored and read only through such an item.

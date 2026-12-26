@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `table-value-to-subscript-invalid`
-- **Rule:** ISO [§2023:13.18.63.3 SR21](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr21)
+- **Rule:** ISO [§2023:13.18.63.4 GR14](../../../standard/2023/clause-13-18-63/#13-18-63-4-gr14) / [§2023:13.18.63.3 SR21](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr21)
 - **At `--std 85`:** The Format 2 (table) VALUE clause, VALUE ... FROM ... TO, is not in ANSI X3.23-1985: its VALUE clause has a format for a data item and one for a condition-name, so the 1985 text has no rule of it.
 
 A subscript-2 of a Format 2 VALUE TO phrase exceeds the maximum number of occurrences of its OCCURS clause, or names a table element before the one subscript-1 names. [§2023:13.18.63.3 SR21](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr21): "The specification of subscript-2 in one TO phrase shall be such that the table element associated with subscript-2 is the same occurrence or a successive occurrence of the table element associated with the corresponding subscript-1."

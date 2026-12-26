@@ -112,8 +112,8 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // earlier error satisfies; this is the per-statement answer. TAKEN, like the two ledgers beside it: a nested
         // statement already answered for its own refusals, so they are never this statement's.
         if (ctx.Edition.TakeRefusalsSince(refusalMark) && !drewError && deferred is null)
-            ctx.Edition.Error(DiagnosticCatalog.UnreportedRefusal,
-                EditionContext.UnreportedRefusalMessage($"a {s.Start.Text.ToUpperInvariant()} statement"));
+            ctx.Edition.Error(DiagnosticArms.UnreportedRefusal.StatementRefusedWithoutDiagnosticNamingRule,
+                s.Start.Text.ToUpperInvariant());
         // An UNBUILT operand is the operand-level BoundUnsupported: announced (below) unless the statement drew an
         // error, and always taken off the ledger here so an enclosing statement does not answer for it again.
         string? unbuiltOperand = ctx.Edition.TakeUnbuiltSince(unbuiltMark);

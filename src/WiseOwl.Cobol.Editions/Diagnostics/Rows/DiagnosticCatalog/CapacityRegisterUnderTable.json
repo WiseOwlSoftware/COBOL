@@ -15,7 +15,7 @@
     "table\") — only naming and then referencing its register is not. Drop the CAPACITY phrase from the ",
     "nested table and read its current capacity with FUNCTION LENGTH over the subscripted inner table."
   ],
-  "citation": "ISO §2023:13.18.38.3 SR30/SR31 · §2023:8.4.2.3.3 SR3/SR5",
+  "citation": "ISO §2023:13.18.38.3 SR30/SR31",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2126 — a CAPACITY register whose table is itself subordinate to a table: §2023:13.18.38.3 SR30",

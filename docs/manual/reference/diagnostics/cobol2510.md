@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `composed-based-placement`
-- **Rule:** ISO [§2023:13.18.57.4 GR1](../../../standard/2023/clause-13-18-57/#13-18-57-4-gr1) · [§2023:13.18.49.4 GR1](../../../standard/2023/clause-13-18-49/#13-18-49-4-gr1) · [§2023:13.16.3 SR5](../../../standard/2023/clause-13-16/#13-16-3-sr5)/SR13/SR16
+- **Rule:** ISO [§2023:13.18.57.4 GR1](../../../standard/2023/clause-13-18-57/#13-18-57-4-gr1) / [§2023:13.18.49.4 GR1](../../../standard/2023/clause-13-18-49/#13-18-49-4-gr1) / [§2023:13.16.3 SR5](../../../standard/2023/clause-13-16/#13-16-3-sr5)/SR13/SR16
 - **At `--std 85`:** Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A TYPE or SAME AS clause brings a BASED clause (from the description of type-name-1 or data-name-1) into a data description entry where the BASED clause may not be specified: ISO [§2023:13.16.3 SR16](../../../standard/2023/clause-13-16/#13-16-3-sr16) — only in the linkage, working-storage and local-storage sections, at level-number 1 or 77; SR5 — not in the same entry as the EXTERNAL clause; SR13 — not in the same entry as the CONSTANT RECORD clause. The site names the rule it caught.

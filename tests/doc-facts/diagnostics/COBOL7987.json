@@ -6,7 +6,7 @@
       "id": "value-table-format-on-condition-name",
       "severity": "error",
       "title": "A condition-name entry's VALUE clause is written in the table format. §2023:13.16.2 Format 3: \"88 condition-name-1 value-clause\", \"where value-clause is described in 13.18.63, VALUE clause (condition-name format)\"; COBOL 2002 and 2014 say it as a syntax rule, \"Formats 1 and 2 shall not be specified in a condition-name entry\" (§2002:13.16.61.2 SR9, §2014:13.18.63.2 SR10). The table format describes the initial values of table elements and associates no value with a condition.",
-      "rule": "ISO §2023:13.16.2; ISO/IEC 1989:2002 §13.16.61.2 SR9; ISO/IEC 1989:2014 §13.18.63.2 SR10",
+      "rule": "ISO §2023:13.16.2 / ISO/IEC 1989:2002 §13.16.61.2 SR9 / ISO/IEC 1989:2014 §13.18.63.2 SR10",
       "no1985Rule": "The Format 2 (table) VALUE clause, VALUE ... FROM ... TO, is not in ANSI X3.23-1985: its VALUE clause has a format for a data item and one for a condition-name, so the 1985 text has no rule of it."
     }
   ]

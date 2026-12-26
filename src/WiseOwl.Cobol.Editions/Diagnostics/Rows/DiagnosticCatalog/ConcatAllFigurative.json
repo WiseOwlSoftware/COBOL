@@ -7,7 +7,6 @@
     "Neither operand of a concatenation expression shall be a figurative constant that begins with the ",
     "word ALL."
   ],
-  "citation": "ISO §2023:8.8.3.2 SR1",
   "no1985Reason": "No1985Concat",
   "arms": [
     {

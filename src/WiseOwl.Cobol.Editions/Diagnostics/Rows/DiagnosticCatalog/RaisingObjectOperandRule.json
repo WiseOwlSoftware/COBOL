@@ -40,6 +40,53 @@
       "name": "Identifier1NotUniversalObjectReference",
       "template": "{0} '{1}': identifier-1 shall not be a UNIVERSAL object reference ({2})",
       "citations": []
+    },
+    {
+      "name": "NoClassInterfaceRaisingPhraseProcedure",
+      "template": [
+        "{0}: no class or interface the RAISING phrase of the procedure division header of the containing source element ",
+        "specifies can be the one '{1}' names in an expansion — it shall be specified there ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "InterfaceConformInterfaceSpecifiedRaisingPhrase",
+      "template": [
+        "{0}: its interface '{1}' shall conform to an interface specified in the RAISING phrase of the procedure division ",
+        "header of the containing source element — interface conformance per {rule0}, and ({2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.8.2.3",
+          "later": "§2023:9.3.8.2.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RaisingPhraseProcedureDivisionHeaderSpecifies",
+      "template": [
+        "{0}: the RAISING phrase of the procedure division header specifies '{1}', and the FACTORY phrase is {2}specified in ",
+        "the description of identifier-1 — its presence or absence shall be the same in both ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ItselfSpecifiedRaisingPhraseProcedureDivision",
+      "template": [
+        "{0}: {1} shall itself be specified in the RAISING phrase of the procedure division header of the containing source ",
+        "element ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SuperclassSpecifiedRaisingPhraseProcedureDivision",
+      "template": [
+        "{0}: {1} (or a superclass) shall be specified in the RAISING phrase of the procedure division header of the ",
+        "containing source element ({2})"
+      ],
+      "citations": []
     }
   ]
 }

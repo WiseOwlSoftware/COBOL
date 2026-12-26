@@ -9,7 +9,6 @@
     "\"a group item whose data description has at least one dynamic-length elementary item or ",
     "dynamic-capacity table as a subordinate item\" (ISO §2023:8.5.1.12.1)."
   ],
-  "citation": "ISO §2023:13.18.44.3 SR17",
   "no1985Reason": "No1985Dynamic",
   "comment": [
     "The §2023:13.18.44.3 SR17 REDEFINES screen (the decision-free half). SR17 is a",

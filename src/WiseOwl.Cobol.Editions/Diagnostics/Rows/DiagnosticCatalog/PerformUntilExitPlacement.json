@@ -9,7 +9,6 @@
     "specified in a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the ",
     "TEST BEFORE or TEST AFTER phrase.\""
   ],
-  "citation": "ISO §2023:14.9.28.3 SR8",
   "no1985Rule": [
     "The UNTIL EXIT phrase of the PERFORM statement is not in ANSI X3.23-1985, whose PERFORM has no EXIT phrase, so",
     " there is no 1985 rule to cite; the phrase begins in COBOL-2023."

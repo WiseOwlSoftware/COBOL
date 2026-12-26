@@ -11,7 +11,6 @@
     "writing it specifies Format 1, and §2023:12.4.5.2 SR8 — \"Format 1 shall be specified only for an indexed ",
     "file\" — is the sentence that forbids it elsewhere."
   ],
-  "citation": "ISO §2023:12.4.5.7.3 SR3-SR8 / §2023:12.4.5.2 SR8",
   "no1985Rule": [
     "The file-control COLLATING SEQUENCE clause (file-level and key-level) is not in ANSI X3.23-1985: the file control ",
     "entry has no such clause, and \"for an indexed file, the collating sequence associated with the native character set ",

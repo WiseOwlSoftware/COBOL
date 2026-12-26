@@ -30,19 +30,14 @@ public readonly record struct BoundFailure
         return TNode.Of(new(feature, unbuilt: false));
     }
 
-    /// <summary>Report <paramref name="message"/> under <paramref name="rule"/> and return the refusal — the operand twin of
-    /// <see cref="BoundRejected.Report(EditionContext, Editions.Diagnostics.DiagnosticDescriptor, string)"/>.</summary>
-    public static TNode Report<TNode>(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
-        string message, string feature) where TNode : IBoundErrorNode<TNode>
+    /// <summary>Report the message <paramref name="arm"/> states, with the site's <paramref name="values"/>, and return the refusal — the
+    /// operand twin of <see cref="BoundRejected.Report(EditionContext, Editions.Diagnostics.DiagnosticArm, ReadOnlySpan{object?})"/>.</summary>
+    public static TNode Report<TNode>(EditionContext edition, Editions.Diagnostics.DiagnosticArm arm, string feature,
+        params ReadOnlySpan<object?> values) where TNode : IBoundErrorNode<TNode>
     {
-        edition.Error(rule, message);
+        edition.Error(arm, values);
         return Refused<TNode>(edition, feature);
     }
-
-    /// <summary>The same for the message an arm states, with the site's <paramref name="values"/>.</summary>
-    public static TNode Report<TNode>(EditionContext edition, Editions.Diagnostics.DiagnosticArm arm, string feature,
-        params ReadOnlySpan<object?> values) where TNode : IBoundErrorNode<TNode> =>
-        Report<TNode>(edition, arm.Descriptor, arm.Render(edition.Edition, values), feature);
 
     /// <summary>A legal shape WiseOwl COBOL has not built — announced by the statement funnel (COBOL1756).</summary>
     public static TNode Unbuilt<TNode>(EditionContext edition, string feature) where TNode : IBoundErrorNode<TNode>

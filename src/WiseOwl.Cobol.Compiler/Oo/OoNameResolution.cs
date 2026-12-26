@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
@@ -33,7 +34,7 @@ internal static class OoNameResolution
     /// <param name="code">The REFERENCING construct's own diagnostic code: each site keeps the code its goldens pin.</param>
     /// <param name="ruleCitation">The referencing construct's own syntax rule, e.g. <c>"ISO §2023:14.9.49.3 SR16/SR17"</c>.</param>
     internal static OoNameResult Resolve(ObjectClassNames names, EditionContext edition, RuleContext? site, ParserRuleContext written,
-        OoNameWant want, string where, string code, string ruleCitation)
+        OoNameWant want, string where, DiagnosticDescriptor code, string ruleCitation)
     {
         var found = names.Lookup(site, written, want);
         if (found.Ok || found.IsFormal) return found;
@@ -46,7 +47,7 @@ internal static class OoNameResolution
         // as an EXPANDS operand.
         if (names.ParameterizedGround(edition.Edition, site, name, nameWritten, ruleCitation) is { } ground)
         {
-            edition.Error(code, $"{where} '{nameWritten}': {ground}");
+            edition.Error(DiagnosticArms.ObjectClassNameNotResolvable.Parameterized.With(where, nameWritten, ground).For(code));
             return default;
         }
 
@@ -64,21 +65,22 @@ internal static class OoNameResolution
         string notDeclared = "it is not the name of the containing class or interface definition and is not "
             + "declared in the REPOSITORY paragraph of this source element or a containing one "
             + $"({ruleCitation}; {EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", y2014: "§2014:8.4.5.3"))})";
-        edition.Error(code, names.WhyUnresolved(name, want) switch
+        edition.Error(names.WhyUnresolved(name, want) switch
         {
             // The standard class is reached exactly like a written one — through a REPOSITORY class-specifier
             // (§2023:12.3.8.3 SR6: name the missing entry, which is the whole fix.
             OoNameUnresolved.StandardClassNotDeclared =>
-                $"{where} '{nameWritten}': '{nameWritten}' is the standard class BASE ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:16.1", "§2023:16.1", y2014: "§2014:16.1"))}), but {notDeclared} — "
-                + $"add `CLASS {nameWritten}` to the REPOSITORY paragraph",
+                DiagnosticArms.ObjectClassNameNotResolvable.StandardClassBaseAddClassRepository.For(code).With(where, nameWritten,
+            notDeclared),
             OoNameUnresolved.StandardInterfaceNotDeclared =>
-                $"{where} '{nameWritten}': '{nameWritten}' is an interface of the standard class BASE ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:16.1", "§2023:16.2", y2014: "§2014:16.2"))}), but {notDeclared} — "
-                + $"add `INTERFACE {nameWritten}` to the REPOSITORY paragraph",
+                DiagnosticArms.ObjectClassNameNotResolvable.InterfaceStandardClassBaseAddInterface.For(code).With(where, nameWritten,
+            notDeclared),
             OoNameUnresolved.DefinedNotDeclared =>
-                $"{where} '{nameWritten}': {kind} of that name is defined in this compilation group, but {notDeclared}",
+                DiagnosticArms.ObjectClassNameNotResolvable.NameDefinedCompilationGroup.For(code).With(where, nameWritten, kind,
+            notDeclared),
             OoNameUnresolved.NotDefined =>
-                $"{where} '{nameWritten}': no {kind[(kind.IndexOf(' ') + 1)..]} of that name is defined in this compilation "
-                + $"group ({ruleCitation})",
+                DiagnosticArms.ObjectClassNameNotResolvable.NoNameDefinedCompilationGroup.For(code).With(where, nameWritten,
+            kind[(kind.IndexOf(' ') + 1)..], ruleCitation),
             var other => throw new System.Diagnostics.UnreachableException(other.ToString()),
         });
         return default;

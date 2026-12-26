@@ -7,7 +7,6 @@
     "The data-name-3 of a CAPACITY IN phrase duplicates another data-name or capacity register. §2023:13.18.38.3 SR30: ",
     "\"Data-name-3 shall not be defined elsewhere in the source element.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR30",
   "no1985Reason": "No1985Dynamic",
   "doc": "COBOL1523 — capacity register name duplicated.",
   "arms": [

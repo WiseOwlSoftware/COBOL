@@ -10,7 +10,6 @@
     "(§2023:8.4.2.2.2) is written by a procedure-name that REFERS to a paragraph (§2023:14.4.1: \"a paragraph-name (that may ",
     "be qualified)\"). Write the bare name in the header and qualify the references."
   ],
-  "citation": "ISO §2023:14.2.1; §2023:14.4.1; §2023:8.4.2.2.2",
   "rule1985": "§1985:IV.6.4.1.4.2",
   "comment": [
     "procedureName (word [OF|IN word]) is the one production of the two header slots AND every",

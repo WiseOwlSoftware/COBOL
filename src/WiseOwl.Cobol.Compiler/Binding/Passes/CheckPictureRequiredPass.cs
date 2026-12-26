@@ -102,17 +102,10 @@ internal sealed class CheckPictureRequiredPass : IBindPass
                 if (present == DataClauseKind.None) continue;
                 int n = item.Children.Count;
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(rule.Code, $"data item '{item.DisplayName}': the {DataClauseKinds.Name(present)} "
-                    + $"clause may be specified only at the elementary level ({EditionInfo.Designated(rule.RuleIn(binder.Edition.Edition))}) — this entry has {n} "
-                    + $"subordinate {(n == 1 ? "entry" : "entries")}, so it is not an elementary item ("
-                    + binder.Edition.Edition.Cite("§1985:III.2: an elementary item is a data item \"described as not being further logically subdivided\"",
-                        "§2023:8.5.1.3.1: the elementary items are the subdivisions \"not further subdivided\"",
-                        y2002: "§2002:8.5.1.2: the elementary items are the subdivisions \"not further subdivided\"",
-                        y2014: "§2014:8.5.1.2: the elementary items are the subdivisions \"not further subdivided\"")
-                    + "). Remove "
-                    + (present == DataClauseKind.Picture && item.PictureText is { } pt
-                        ? $"PICTURE {pt}" : $"the {DataClauseKinds.Name(present)} clause")
-                    + " from this entry, or remove the subordinate entries");
+                binder.Edition.Error(DiagnosticArms.DataClausePlacement.ClauseMaySpecifiedOnlyAtElementary.For(rule.Code),
+                    item.DisplayName, DataClauseKinds.Name(present), EditionInfo.Designated(rule.RuleIn(binder.Edition.Edition)), n,
+                    n == 1 ? "entry" : "entries", present == DataClauseKind.Picture && item.PictureText is { } pt
+                        ? $"PICTURE {pt}" : $"the {DataClauseKinds.Name(present)} clause");
             }
         }
 

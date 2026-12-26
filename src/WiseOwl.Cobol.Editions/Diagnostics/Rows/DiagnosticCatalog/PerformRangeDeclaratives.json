@@ -4,7 +4,6 @@
   "id": "perform-range-declaratives",
   "severity": "error",
   "title": "A PERFORM THRU range crosses the declaratives boundary or two declarative sections.",
-  "citation": "ISO §2023:14.9.28.3",
   "rule1985": "§1985:VI.6.21.3 SR11 / §1985:VI.6.21.4 GR7",
   "doc": [
     "A <c>PERFORM procedure-name-1 THRU procedure-name-2</c> range has one end in the DECLARATIVES",

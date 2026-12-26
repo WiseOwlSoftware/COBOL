@@ -8,7 +8,7 @@
     "identifier-10 or locale-name-1 shall be specified in the TO phrase (ISO §2023:14.9.39.3 SR25) — the user default ",
     "is set FROM a named or saved locale (§2023:14.9.39.4 GR22), never from itself or the system default."
   ],
-  "citation": "ISO §2023:14.9.39.3 SR25 / §2023:14.9.39.4 GR22",
+  "citation": "§2023:14.9.39.4 GR22",
   "no1985Reason": "No1985Locale",
   "arms": [
     {

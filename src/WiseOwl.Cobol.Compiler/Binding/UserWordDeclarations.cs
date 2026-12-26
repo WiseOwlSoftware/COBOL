@@ -113,7 +113,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     private void CheckOneTypePerWord(string word, UserWordKind kind)
     {
         if (data.WordCensus.Record(word, kind, data.Edition.Edition) is not { } first) return;
-        data.Edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(word, first, kind, data.Edition.Edition));
+        data.Edition.Error(UserWordCensus.Conflict(word, first, kind, data.Edition.Edition));
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A SECOND UNQUALIFIABLE DECLARATION (ISO §2023:8.4.2.1): "In order to use a
@@ -158,9 +158,9 @@ internal sealed class UserWordDeclarations(DataBinder data)
     private void CheckLetter(string word, UserWordKind kind)
     {
         if (UserWordKinds.MayBeLetterless.Contains(kind)
-            || CobolWordRule.LetterViolation(word, kind.Spelling(data.Edition.Edition), data.Edition.Edition) is not { } violation
+            || CobolWordRule.LetterViolation(word, kind.Spelling(data.Edition.Edition)) is not { } violation
             || !data.Symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, word)) return;
-        data.Edition.Error(DiagnosticCatalog.UserWordWithoutLetter, violation);
+        data.Edition.Error(violation);
     }
 
     /// <summary>Declare the unit's OWN name — the program-name of a PROGRAM-ID paragraph or the user-function-name of

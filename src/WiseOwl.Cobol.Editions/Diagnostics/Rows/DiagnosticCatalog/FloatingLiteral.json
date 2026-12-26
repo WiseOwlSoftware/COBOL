@@ -11,7 +11,6 @@
     "FLOAT-BINARY-64 item, the binary32 range for FLOAT-SHORT / FLOAT-BINARY-32; a floating-point numeric-edited ",
     "VALUE keeps the exact value."
   ],
-  "citation": "ISO §2023:8.3.3.3.3 SR2/SR3/SR4/r3",
   "no1985Reason": "No1985Float",
   "comment": [
     "§2023:8.3.3.3.3 SR2/SR3/SR4 — the floating-point literal's form — and r3's implementor-defined exponent",
@@ -59,6 +58,51 @@
           "later": "§2023:8.3.3.3.3 SR3",
           "y2002": "§2002:8.3.1.2.2.2 SR3",
           "y2014": "§2014:8.3.1.2.2.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "SignificandFrom1DigitsLength",
+      "template": "floating-point numeric literal '{0}': the significand shall be from 1 to {1} digits in length ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR2",
+          "later": "§2023:8.3.3.3.3 SR2",
+          "y2002": "§2002:8.3.1.2.2.2 SR2",
+          "y2014": "§2014:8.3.1.2.2.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "ExponentMaximumFourDigits",
+      "template": "floating-point numeric literal '{0}': the exponent shall have a maximum of {cite0} digits ({rule1})",
+      "citations": [
+        {
+          "y1985": "three",
+          "later": "four",
+          "y2002": "three",
+          "y2014": "four"
+        },
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR3",
+          "later": "§2023:8.3.3.3.3 SR3",
+          "y2002": "§2002:8.3.1.2.2.2 SR3",
+          "y2014": "§2014:8.3.1.2.2.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "WhenAllDigitsSignificandZeroAll",
+      "template": [
+        "floating-point numeric literal '{0}': when all the digits of the significand are zero, all the digits of the exponent ",
+        "shall be zero and neither part shall have a negative sign ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR4",
+          "later": "§2023:8.3.3.3.3 SR4",
+          "y2002": "§2002:8.3.1.2.2.2 SR4",
+          "y2014": "§2014:8.3.1.2.2.2 SR4"
         }
       ]
     }

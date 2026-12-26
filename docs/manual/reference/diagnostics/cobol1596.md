@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `picture-editing-for-symbols`
-- **Rule:** ISO [§2023:13.18.40.3 SR12](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) b)
+- **Rule:** ISO [§2023:13.18.40.3 SR12b](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) / [§2023:13.18.40.3 SR12](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) b)
 - **At `--std 85`:** The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 With a FOR (extended editing sign control) EDITING phrase the PICTURE character-string holds a symbol other than character-1, 9, the decimal point, the currency symbol, P, V or Z. [§2023:13.18.40.3 SR12](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) b): "Character-string-1 shall contain character-1 and only the symbols '9', '.', the currency symbol, 'P', 'V', or 'Z'."

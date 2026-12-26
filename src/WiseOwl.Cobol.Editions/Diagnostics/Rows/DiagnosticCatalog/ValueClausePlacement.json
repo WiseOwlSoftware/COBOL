@@ -12,7 +12,7 @@
     "entry that contains the CONSTANT RECORD clause.\" Initialize the redefined entry instead; a level-88 ",
     "entry under a REDEFINES entry and the format 1 VALUEs that give a CONSTANT RECORD its content remain legal."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR12 / SR16 / SR25",
+  "citation": "§2023:13.18.63.3 SR16 / SR25",
   "rule1985": "§1985:VI.5.10.3 SR9",
   "doc": [
     "COBOL2406 — a VALUE clause written where §2023:13.18.63.3 forbids its PLACEMENT:",

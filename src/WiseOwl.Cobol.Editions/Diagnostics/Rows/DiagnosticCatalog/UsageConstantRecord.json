@@ -9,7 +9,6 @@
     "RECORD clause, or in any item subordinate to a data item described with the CONSTANT RECORD ",
     "clause.\" (SIX phrases — INDEX is in THIS rule's list and NOT in SR14's.)"
   ],
-  "citation": "ISO §2023:13.18.60.3 SR4",
   "no1985Reason": "No1985Constant",
   "arms": [
     {

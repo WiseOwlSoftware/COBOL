@@ -20,5 +20,15 @@
     "<c>[FACTORY OF] object-class-name-1 [ONLY]</c> — and only the third carries FACTORY and ONLY together.",
     "The grammar cannot separate an interface-name from an object-class-name (both are one user-defined word),",
     "so it parses the superset and the binder makes this rejection once the name resolves."
+  ],
+  "arms": [
+    {
+      "name": "NamesInterfaceThosePhrasesBelong1",
+      "template": [
+        "{0} names the interface '{1}' with {2} — those phrases belong to the {3}-1 alternative of the general format; the ",
+        "interface-name-1 alternative carries neither ({4})"
+      ],
+      "citations": []
+    }
   ]
 }

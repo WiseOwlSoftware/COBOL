@@ -12,7 +12,6 @@
     "since §2023:8.4.2.3.3 SR2 permits a subscript only for an item with an OCCURS clause and §2023:8.4.3.3.3 SR5's ",
     "NOTE bars reference modification wherever a general format writes data-name-n."
   ],
-  "citation": "ISO §2023:13.18.54.3 / §2023:13.18.54.4 / §2023:14.9.16.3",
   "rule1985": "§1985:XIII.3.19.3 SR2",
   "doc": [
     "COBOL2046 — an <c>UPON</c> operand that is not the name of a detail, or is qualified by",

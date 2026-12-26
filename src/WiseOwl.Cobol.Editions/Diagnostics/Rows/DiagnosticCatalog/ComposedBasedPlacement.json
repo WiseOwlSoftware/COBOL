@@ -10,7 +10,7 @@
     "as the EXTERNAL clause; SR13 — not in the same entry as the CONSTANT RECORD clause. The site names the ",
     "rule it caught."
   ],
-  "citation": "ISO §2023:13.18.57.4 GR1 · §2023:13.18.49.4 GR1 · §2023:13.16.3 SR5/SR13/SR16",
+  "citation": "§2023:13.16.3 SR5/SR13/SR16",
   "no1985Reason": "No1985Pointer",
   "doc": [
     "COBOL2510 — a TYPE or SAME AS clause COMPOSES a BASED clause into an entry that may not carry one.",

@@ -14,7 +14,7 @@
     "TALLYING-and-REPLACING / CONVERTING), where GR7 replaces its characters and GR20 makes format 4 ",
     "execute as a format 2 over the same identifier-1. Move the function result into a data item first."
   ],
-  "citation": "ISO §2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1 (with §2023:14.9.22.4 GR1/GR7/GR20 for INSPECT's per-format split)",
+  "citation": "§2023:8.4.3.4.3 SR1 (with §2023:14.9.22.4 GR1/GR7/GR20 for INSPECT's per-format split)",
   "rule1985": "§1985:IV.4.3.8.3.3 SR3a",
   "comment": [
     "The INSPECT half. Deliberately NOT an INSPECT-specific code: §2023:8.4.3.2.3 SR1 is ONE rule about",
@@ -104,6 +104,27 @@
         },
         {
           "y1985": "§1985:IV.4.3.8.3.3 SR3a",
+          "later": "§2023:8.4.3.2.3 SR1",
+          "y2002": "§2002:8.4.2.2.2 SR1",
+          "y2014": "§2014:8.4.2.2.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "FunctionIdentifierWrittenWithoutWordFunction",
+      "template": [
+        "'{0}' is a function-identifier written without the word FUNCTION ({rule0}), and a function-identifier shall not be ",
+        "specified as a receiving operand ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.2.2 SR2",
+          "later": "§2023:8.4.3.2.3 SR2",
+          "y2002": "§2002:8.4.2.2.2 SR2",
+          "y2014": "§2014:8.4.2.2.2 SR2"
+        },
+        {
+          "y1985": "§2002:8.4.2.2.2 SR1",
           "later": "§2023:8.4.3.2.3 SR1",
           "y2002": "§2002:8.4.2.2.2 SR1",
           "y2014": "§2014:8.4.2.2.2 SR1"

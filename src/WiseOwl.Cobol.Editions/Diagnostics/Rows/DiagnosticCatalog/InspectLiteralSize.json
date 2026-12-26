@@ -11,7 +11,7 @@
     "the data item referenced by identifier-5 must be equal to the size of literal-1 or the data item referenced by ",
     "identifier-3.\", SR8 and SR9 (from 2002 a mis-sized identifier is the run-time EC-RANGE-INSPECT-SIZE instead)."
   ],
-  "citation": "ISO §2023:14.9.22.3 SR7, SR9; §1985:VI.6.18.3 SR7, SR8, SR9",
+  "citation": "§2023:14.9.22.3 SR9 / §1985:VI.6.18.3 SR7, SR8, SR9",
   "doc": "COBOL0846 — inspect literal size.",
   "comment": [
     "⛔ COBOL5996 (`char-function-argument-not-integer`) LIVED HERE AND IS GONE, and this comment stands where it did",

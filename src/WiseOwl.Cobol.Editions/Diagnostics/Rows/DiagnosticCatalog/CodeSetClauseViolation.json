@@ -12,7 +12,7 @@
     "code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and ",
     "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only."
   ],
-  "citation": "ISO §2023:13.18.13.3; §2023:13.18.52.3 SR2/SR3; Annex A §2023:A.3 item 27",
+  "citation": "§2023:13.18.52.3 SR2",
   "rule1985": "§1985:VII.3.4.3 SR1 / §1985:VII.3.4.3 SR2 / §1985:C.3",
   "arms": [
     {

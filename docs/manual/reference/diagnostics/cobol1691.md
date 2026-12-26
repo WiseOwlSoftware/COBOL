@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `accept-variable-length-group`
-- **Rule:** ISO [§2023:14.9.1.3](../../../standard/2023/clause-14-9-1/#14-9-1-3)
+- **Rule:** ISO [§2023:14.9.1.3 SR6](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr6)
 - **At `--std 85`:** Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them.
 
 An ACCEPT receiver references a variable-length group: a group with a DYNAMIC LENGTH elementary item or a dynamic-capacity table subordinate to it at any depth (ISO [§2023:8.5.1.12](../../../standard/2023/clause-8-5/#8-5-1-12)). "Neither identifier-1 nor identifier-2 shall reference a variable-length group" — both the device and the temporal format exclude it.

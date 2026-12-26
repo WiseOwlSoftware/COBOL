@@ -10,7 +10,7 @@
     "(§2023:13.18.22.3 SR5). In COBOL-2002 and COBOL-2014 the EXTERNAL clause shall not be specified for a ",
     "strongly-typed group item at all (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4)."
   ],
-  "citation": "ISO §2023:13.18.22.3 SR5 / §2023:13.18.22.4 GR2/GR3",
+  "citation": "§2023:13.18.22.4 GR3",
   "no1985Reason": "No1985Type",
   "arms": [
     {

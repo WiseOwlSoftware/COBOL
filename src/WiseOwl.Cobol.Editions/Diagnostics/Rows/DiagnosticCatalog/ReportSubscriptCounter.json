@@ -8,7 +8,6 @@
     "§2023:8.4.2.3.3 SR8: \"In the report section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER ",
     "identifiers may be used as a subscript.\" Subscript with a data item described outside the report section."
   ],
-  "citation": "ISO §2023:8.4.2.3.3 SR8",
   "rule1985": "§1985:XIII.1.2.4",
   "doc": [
     "COBOL2751 — a report section subscript that is a sum counter or the LINE-COUNTER or PAGE-COUNTER",

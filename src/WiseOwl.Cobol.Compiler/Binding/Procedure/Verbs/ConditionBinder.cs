@@ -598,7 +598,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
     /// <summary>For a position that admits ONLY a condition-name (SET Format 4's condition-name-1): when
     /// <paramref name="dref"/>'s word IS a declared level-88 condition-name but <see cref="ConditionOf"/> found
     /// none under the written qualifiers, report that through the ONE wording
-    /// (<see cref="NameResolution.MisqualifiedConditionText"/>) and answer true; otherwise report nothing and
+    /// (<see cref="NameResolution.MisqualifiedCondition"/>) and answer true; otherwise report nothing and
     /// answer false, leaving the caller's own not-a-condition-name verdict. The word's level-88s
     /// may also be HIDDEN rather than misqualified (ISO §2023:8.4.6.2.1 GR3a): by a nearer data item or a nearer report
     /// entry, and the report then names THAT item.</summary>
@@ -622,8 +622,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // A report entry of a NEARER source element is the referenced item the same way, and the
         // report-item refusal names it.
         else if (!ctx.Data.ReportReferences.ReportEntryReferenceRefused(default, $"'{text}'", name, qualifiers))
-            ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                NameResolution.MisqualifiedConditionText(text, name, qualifiers, ctx.Edition.Edition));
+            ctx.Edition.Error(NameResolution.MisqualifiedCondition(text, name, qualifiers, ctx.Edition.Edition));
         return true;
     }
 

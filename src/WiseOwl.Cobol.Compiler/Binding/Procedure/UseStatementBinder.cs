@@ -91,7 +91,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             var r = Compiler.Oo.OoNameResolution.Resolve(ctx.Data.OoClasses!.Names, ctx.Edition, use, use.cobolWord(),
                 Compiler.Oo.OoNameWant.Either,
                 $"declarative section '{sectionName}': USE AFTER EXCEPTION OBJECT",
-                DiagnosticCatalog.UseExceptionObjectName.Code,
+                DiagnosticCatalog.UseExceptionObjectName,
                 EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:14.8.45.2 SR16/SR17", "§2023:14.9.49.3 SR16/SR17", y2014: "§2014:14.9.45.2 SR16/SR17")));
             if (!r.Ok) return null;
             // The bound operand carries the RESOLVED SYMBOL, never a C# type name: how many emitted types one

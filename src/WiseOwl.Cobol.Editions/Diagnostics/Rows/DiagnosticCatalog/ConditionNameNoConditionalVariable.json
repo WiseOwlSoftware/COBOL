@@ -11,7 +11,6 @@
     "variable has nothing to test, so it is refused at compile time rather than bound to whatever entry ",
     "happens to precede it."
   ],
-  "citation": "ISO §2023:13.16.3 SR24",
   "rule1985": "§1985:VI.5.3.4 GR2",
   "doc": [
     "COBOL1977 — a level-88 entry with no conditional variable: it does not immediately follow a",

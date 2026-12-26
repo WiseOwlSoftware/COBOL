@@ -26,6 +26,11 @@
       "name": "IndexDataItem",
       "template": "{0} is an index data item ({1})",
       "citations": []
+    },
+    {
+      "name": "MayNotReferenced",
+      "template": "'{0}' may not be referenced {1}: {2}",
+      "citations": []
     }
   ]
 }

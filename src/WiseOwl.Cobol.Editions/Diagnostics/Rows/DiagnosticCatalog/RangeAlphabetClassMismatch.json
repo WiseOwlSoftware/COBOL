@@ -12,7 +12,6 @@
     "UTF-16, whose collating-sequence column in §2023:12.3.7.4 Table 6 is empty — defines no sequence of either ",
     "class and is refused here for the same reason."
   ],
-  "citation": "ISO §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31",
   "no1985Reason": "No1985InAlphabet",
   "doc": [
     "COBOL1999 — §2023:14.9.13.3 SR3 sentence 2 / §2023:13.18.63.3 SR31 sentence 2: the CLASS of the alphabet",

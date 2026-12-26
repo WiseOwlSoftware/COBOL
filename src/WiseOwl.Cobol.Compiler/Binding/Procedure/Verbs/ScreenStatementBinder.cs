@@ -291,8 +291,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
                 if (NotAnUnsignedIntegerItem(operand) is { } why)
                 {
                     using var atOperand = ctx.Edition.At(identifier);
-                    ctx.Edition.Error(descriptor, $"{statement}, {word} '{WrittenSource.Of(identifier)}': the operand of the {word} phrase "
-                        + $"{why}. {identifiers} shall be unsigned integer data items ({rule.Cite(ctx.Edition.Edition)})");
+                    ctx.Edition.Error(DiagnosticArms.AcceptScreenPositionOperand.OperandPhraseUnsignedIntegerDataItems.For(descriptor),
+                        statement, word, WrittenSource.Of(identifier), why, identifiers, rule.Cite(ctx.Edition.Edition));
                     failed = true;
                     continue;
                 }

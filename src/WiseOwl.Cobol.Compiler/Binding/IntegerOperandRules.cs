@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource — the operand as written, for a message
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -249,7 +250,7 @@ internal static class IntegerOperandRules
     /// integer" for an 11-digit literal, and each site would then take ANOTHER branch: an integer constant-name would be
     /// refused as "not an INTEGER constant-name", a reference-modification literal as "not an integer literal", a
     /// 31-digit CURRENCY SIGN literal as not numeric. A site whose integer sizes or positions something the compiler
-    /// lays out asks for <c>saturated</c> and raises COBOL2427 (<see cref="BeyondLimitMessage"/>) — handing the
+    /// lays out asks for <c>saturated</c> and raises COBOL2427 (<see cref="BeyondLimit"/>) — handing the
     /// saturated bound on would have the layout allocate it.</summary>
     internal static bool TryHostValue(string text, out int value) => TryHostValue(text, out value, out _);
 
@@ -307,16 +308,8 @@ internal static class IntegerOperandRules
     /// <param name="where">The construct, as the site names it.</param>
     /// <param name="subject">What the integer is, e.g. <c>the integer operand 77777777777</c>.</param>
     /// <param name="dialectLevel">The edition in force: §1985:I.1.7 states the same allowance for COBOL-85 (kb/Work PB4950).</param>
-    internal static string BeyondLimitMessage(string where, string subject, int dialectLevel) =>
-        $"{where}: {subject} exceeds this implementation's limit of {HostLimit:N0} for an integer-n that sizes, "
-        + "counts or positions something the compiler lays out (WiseOwl COBOL's conformance statement, section 3, 'Integer operands and host "
-        + "carriers'). "
-        + EditionInfo.Of(dialectLevel).Cite(
-            "§1985:I.1.7: \"Standard COBOL specifies no upper limit on such things as the number of statements in a program and "
-            + "the number of operands permitted in certain statements\" — the limits of an implementation",
-            "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
-            y2002: "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
-            y2014: "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation");
+    internal static DiagnosticMessage BeyondLimit(string where, string subject, EditionInfo edition) =>
+        DiagnosticArms.IntegerOperandBeyondLimit.ExceedsImplementationLimitIntegerNSizes.With(where, subject, $"{HostLimit:N0}");
 
     /// <summary>The slot of <paramref name="operand"/>, from the grammar rule that spells it. A rule the table
     /// does not name takes §2023:5.5 SR1's default — the drift test keeps that from being silent.</summary>

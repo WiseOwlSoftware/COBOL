@@ -9,5 +9,12 @@
   ],
   "citation": "ISO §2023:14.9.1.3 SR5",
   "no1985Reason": "No1985Screen",
-  "doc": "COBOL9812: the LINE or COLUMN identifier of an ACCEPT screen statement (§2023:14.9.1.3 SR5)."
+  "doc": "COBOL9812: the LINE or COLUMN identifier of an ACCEPT screen statement (§2023:14.9.1.3 SR5).",
+  "arms": [
+    {
+      "name": "OperandPhraseUnsignedIntegerDataItems",
+      "template": "{0}, {1} '{2}': the operand of the {1} phrase {3}. {4} shall be unsigned integer data items ({5})",
+      "citations": []
+    }
+  ]
 }

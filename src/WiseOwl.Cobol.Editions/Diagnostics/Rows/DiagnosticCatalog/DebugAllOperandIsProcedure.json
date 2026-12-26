@@ -10,7 +10,7 @@
     "data item (ISO §2023:8.4.2.1). A procedure is a debug subject by the plain operand, USE FOR DEBUGGING ON ",
     "procedure-name, or with every procedure by ALL PROCEDURES."
   ],
-  "citation": "ISO §2023:14.4.1; ISO §2023:8.4.2.1",
+  "citation": "ISO §2023:8.4.2.1",
   "rule1985": "§1985:XV.3.2.2",
   "comment": [
     "The ALL operand of the X3.23-1985 USE FOR DEBUGGING names a procedure, where the facility's",

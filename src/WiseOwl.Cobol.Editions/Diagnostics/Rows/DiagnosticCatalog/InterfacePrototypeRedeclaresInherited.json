@@ -7,7 +7,6 @@
     "An interface's method prototype has the same method resolution signature as a method prototype it inherits. ",
     "ISO §2023:11.7.3 SR4b; the OVERRIDE phrase is forbidden in a prototype (SR2)."
   ],
-  "citation": "ISO §2023:11.7.3 SR4b",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2761 — an interface's method PROTOTYPE redeclares one it inherits. ISO §2023:11.7.3",
