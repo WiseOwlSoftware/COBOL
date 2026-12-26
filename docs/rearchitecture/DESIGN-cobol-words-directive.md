@@ -231,7 +231,7 @@ is the user-word token type.
   (`VersionConformancePass`) and the parser (`EditionWordPredicates.UserWordViolationOf`) read the written word from the
   source extent (`WrittenSource.Of(IToken)`), never from `Text`; and the parser reads what a keyword token denotes from
   `CobolWordsRewriter.CanonicalWordOf` (the one place), since resolving the already-canonical text again reads a SUBSTITUTEd
-  original as withdrawn; the parser's own syntax-error sentences (`ParseErrorDiagnoses.BuildMessage`) quote the written word
+  original as withdrawn; the parser's own syntax-error sentences (`ParseErrorReport.BuildMessage`) quote the written word
   too. A word a
   directive WITHDREW is named through `Editions.Diagnostics.WithdrawnWordNote` (`Cause`, `OfSyntax`; the syntax-error note, the
   DECIMAL-POINT and CURRENCY PICTURE SYMBOL clause binders; the operation itself carries no message prose): under UNDEFINE the syntax that requires it is not available (GR3), under

@@ -4,94 +4,16 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Cst;          // ClosedFormats — the ONE table of closed general formats (0g)
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>⛔ THE DIAGNOSES OF A SYNTAX ERROR: what the parse at the offending token
-/// (<see cref="OffendingPosition"/>) says the source meant, as hints of COBOL-level codes, and the report they make
-/// (<see cref="BuildMessage"/>). The error strategy (<see cref="CobolErrorStrategy"/>) asks it at its one report path and
-/// keeps the recovery; nothing here moves the parser.</summary>
+/// (<see cref="OffendingPosition"/>) says the source meant, as hints of COBOL-level codes, which
+/// <see cref="ParseErrorReport"/> composes into the report. The error strategy (<see cref="CobolErrorStrategy"/>) asks it at its
+/// one report path and keeps the recovery; nothing here moves the parser.</summary>
 internal static class ParseErrorDiagnoses
 {
-    /// <summary>
-    /// Structured diagnostic hint with a COBOL-level code and its rank (<see cref="HintRank"/>); a lower rank sorts first.
-    /// <para>A hint is STRUCTURAL (<see cref="HintRank.Structural"/> or above it) when it names the cause from the parser
-    /// state or the ATN, and a GUESS when it infers one from a token's kind or its neighbours. A guess that a structural
-    /// diagnosis would contradict or restate is an arm that yields to a structural hint (<see cref="HintArm.YieldsToAStructuralHint"/>:
-    /// <c>GO TO DEPENDING ON X.</c> read "at least one procedure-name is required. A period may be missing");
-    /// one that adds to it does not (the OCCURS KEY phrase after INDEXED BY, hint 8, completes the closed-format refusal of 0g).</para>
-    /// <para><paramref name="Subject"/>: the token the refusal is ABOUT where that is not the offending token, because the
-    /// fault was written earlier and the offending token only ended it (the opening word of a foreign word run a reserved
-    /// word ended); the report stands there and names it.</para>
-    /// <para><paramref name="LeavesNoTail"/>: the refusal says an element is INCOMPLETE and the offending token opens the
-    /// next one (a reserved word where an operand is due), so the recovery has no operand's tail to discard
-    /// (<see cref="OrphansItsTail"/>).</para>
-    /// <para><paramref name="Args"/>: the arguments of the descriptor's message template. The hint's sentence is the
-    /// descriptor's own, composed once by <see cref="Diagnostics.DiagnosticDescriptor.Format"/>; no site types it again (a
-    /// copy of the template kept equal to it only by hand). A twin whose template is <c>{0}</c> passes the
-    /// sentence it composed.</para>
-    /// <para><paramref name="StandsAlone"/>: the sentence is the whole report. The generic sentence would say that the subject
-    /// is unexpected, and it is not: what is missing is written nowhere.</para>
-    /// <para><paramref name="Unclosed"/>: the statement the refusal says is not closed, and the terminator it lacks; one written after
-    /// the period that ended the statement is that fault's own (<see cref="RecoveryLedger.NoteUnclosed"/>).</para>
-    /// </summary>
-    internal readonly record struct DiagnosticHint(Diagnostics.DiagnosticDescriptor Descriptor, HintRank Rank, object?[]? Args = null,
-        IToken? Subject = null, bool LeavesNoTail = false, bool StandsAlone = false, (ParserRuleContext Statement, string Terminator)? Unclosed = null)
-    {
-        public string Code => Descriptor.Code;
-
-        public string Message => Descriptor.Format(Args ?? []);
-
-        public bool IsStructural => Rank <= HintRank.Structural;
-    }
-
-    /// <summary>Has a structural hint named the cause (<see cref="DiagnosticHint.IsStructural"/>)?</summary>
-    internal static bool HasStructuralHint(List<DiagnosticHint> hints) => hints.Exists(h => h.IsStructural);
-
-
-    // ── Message construction ──
-
-
-    /// <summary>The report of a fault at <paramref name="token"/>: the generic sentence of its <paramref name="kind"/>, and
-    /// the first two hints of distinct codes in rank order after it, filed under the first one's code; with no hint,
-    /// the generic COBOL0001 sentence alone.</summary>
-    internal static ParseError BuildMessage(IToken token, ErrorKind kind, List<DiagnosticHint> hints)
-    {
-        // ⛔ The word the SOURCE wrote: a >>COBOL-WORDS synonym of a word the lexer has a token for carries its original's
-        // Text (CobolWordsRewriter.Plan.Apply, ISO §2023:7.3.10.4 GR2, GR4), and a sentence naming SECTION where the source
-        // wrote SECT names a word the programmer never wrote there.
-        string written = Truncate(WrittenSource.Of(token), 40);
-        string baseMsg = kind switch
-        {
-            ErrorKind.NoViableAlternative => $"cannot parse construct near '{written}'",
-            ErrorKind.InputMismatch => $"unexpected '{written}'",
-            ErrorKind.MissingToken => $"missing token before '{written}'",
-            ErrorKind.UnwantedToken => $"unexpected '{written}'",
-            _ => "syntax error"
-        };
-
-        if (hints.Count == 0)
-            return new ParseError(Diagnostics.DiagnosticDescriptors.COBOL0001.Code, baseMsg);
-
-        // Deduplicate by code prefix (first 8 chars), sort by rank, cap at 2
-        var seen = new HashSet<string>();
-        var filtered = new List<DiagnosticHint>();
-        foreach (var h in hints.OrderBy(h => h.Rank))
-        {
-            string prefix = h.Code.Length >= 8 ? h.Code[..8] : h.Code;
-            if (seen.Add(prefix) && filtered.Count < 2)
-                filtered.Add(h);
-        }
-
-        string code = filtered[0].Code;
-        string hintText = string.Join(" ", filtered.Select(h => h.Message));
-        return new ParseError(code, filtered[0].StandsAlone ? hintText : $"{baseMsg}. {hintText}");
-    }
-
-    // ── COBOL-specific heuristics ──
-
     /// <summary>The sentence for a word this implementation reserves for a nonstandard extension (ISO §2023:4.2.10 GR3),
     /// docs/CONFORMANCE.md D-RW1) that the source wrote as a user-defined word: which reservation refuses it, and the
     /// synonym as written. It ends without a full stop, for the caller's tail.
@@ -104,11 +26,11 @@ internal static class ParseErrorDiagnoses
         bool isSynonym = !CobolKeywords.Same(written, reserved);
         var synonymBy = isSynonym && recognizer is CobolParserCoreBase { CobolWords: { IsEmpty: false } words }
             ? words.SynonymBy(written) : null;
-        string rule = EditionOf(recognizer).Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9");
+        string rule = FaultTokenFacts.EditionOf(recognizer).Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9");
         return $"{reserved} is a word this implementation reserves for a nonstandard extension ({EditionInfo.Designated(rule)}; WiseOwl COBOL's conformance statement, D-RW1)"
             + (synonymBy is { Action: WiseOwl.Cobol.Editions.CobolWordsAction.Substitute }
-                ? $"; {synonymBy.AsWritten} replaces it with '{Truncate(written, 40)}' (ISO §2023:7.3.10.4 GR4), so '{Truncate(written, 40)}' is that reserved word and no user-defined word"
-                : isSynonym ? $" and '{Truncate(written, 40)}' is its synonym here (ISO §2023:7.3.10.4 GR2), so neither is a user-defined word"
+                ? $"; {synonymBy.AsWritten} replaces it with '{FaultTokenFacts.Truncate(written, 40)}' (ISO §2023:7.3.10.4 GR4), so '{FaultTokenFacts.Truncate(written, 40)}' is that reserved word and no user-defined word"
+                : isSynonym ? $" and '{FaultTokenFacts.Truncate(written, 40)}' is its synonym here (ISO §2023:7.3.10.4 GR2), so neither is a user-defined word"
                             : ", so it is no user-defined word");
     }
 
@@ -178,7 +100,7 @@ internal static class ParseErrorDiagnoses
         var fault = new Fault(recognizer, at, token, predictionFailedAt, stream, prev, expected, ruleStack);
         var hints = new List<DiagnosticHint>();
         foreach (var arm in Arms)
-            if (!(arm.YieldsToAStructuralHint && HasStructuralHint(hints)))
+            if (!(arm.YieldsToAStructuralHint && ParseErrorReport.HasStructuralHint(hints)))
                 arm.Contribute(fault, hints);
         return hints;
     }
@@ -310,7 +232,7 @@ internal static class ParseErrorDiagnoses
         var recognizer = fault.Recognizer;
         var at = fault.At;
         if (at.EmptyBlockOwner() is { } stmtName)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural, [EmptyBlockMessage(stmtName, EditionOf(recognizer))]));
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural, [EmptyBlockMessage(stmtName, FaultTokenFacts.EditionOf(recognizer))]));
     }
 
     // ⛔ 0b. THE WHEN OTHER PHRASE — BOTH OF ITS RULES, SEPARATED BY LOOKAHEAD.
@@ -360,7 +282,7 @@ internal static class ParseErrorDiagnoses
             // statement. A parse that took the WHEN as the group's next selection phrase and died at the OTHER (`WHEN 1
             // WHEN OTHER …`) did so because the group has no statement yet, its required imperative-statement-1.
             if (bodyPresent && at.Carried is null && placement == PhrasePlacement.InPlace && token.TokenIndex == otherIndex && owner is not null)
-                hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural, [EmptyBlockMessage(StatementNames.Owning(owner), EditionOf(recognizer))]));
+                hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural, [EmptyBlockMessage(StatementNames.Owning(owner), FaultTokenFacts.EditionOf(recognizer))]));
             else if (!(bodyPresent && (at.Carried is not null || placement is PhrasePlacement.InPlace or PhrasePlacement.Unread)))
                 hints.Add(bodyPresent
                     ? new(Diagnostics.DiagnosticDescriptors.COBOL2073, HintRank.Structural,
@@ -375,7 +297,7 @@ internal static class ParseErrorDiagnoses
                     : new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural,
                         ["The WHEN OTHER phrase carries an imperative-statement INSIDE its bracket, so writing the "
                         + "phrase obliges the statement: brackets license omitting the whole phrase, never emptying "
-                        + "it (" + EditionOf(recognizer).CiteRule("§1985:IV.2.1.4, with §1985:VI.6.13.2",
+                        + "it (" + FaultTokenFacts.EditionOf(recognizer).CiteRule("§1985:IV.2.1.4, with §1985:VI.6.13.2",
                             "§2023:5.2.6.2, with §2023:14.9.13.2 / §2023:14.9.28.2 Format 3",
                             y2002: "§2002:5.1.5.1, with §2002:14.8.12.1", y2014: "§2014:5.2.5.1, with §2014:14.9.12.1") + ")."]));
         }
@@ -422,7 +344,7 @@ internal static class ParseErrorDiagnoses
     // COBOL1719 names the pairs the grammar admits.
     private static void ExpressionPair(Fault fault, List<DiagnosticHint> hints)
     {
-        if (ExpressionSymbolPairs.InvalidPairMessage(fault.Stream, fault.Token, EditionOf(fault.Recognizer)) is { } pairMsg)
+        if (ExpressionSymbolPairs.InvalidPairMessage(fault.Stream, fault.Token, FaultTokenFacts.EditionOf(fault.Recognizer)) is { } pairMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL1719, HintRank.Structural, [pairMsg]));
     }
 
@@ -438,7 +360,7 @@ internal static class ParseErrorDiagnoses
             || !expected.Contains(open.Type == CobolLexer.FNARG_LPAREN ? CobolLexer.FNARG_RPAREN : CobolLexer.REF_RPAREN)
             || ExpressionSymbolPairs.IsClosedLater(fault.Stream, fault.Token))
             return;
-        string after = TokenSpan.PreviousDefault(fault.Stream, open.TokenIndex) is { } before ? $" after '{Truncate(WrittenSource.Of(before), 40)}'" : "";
+        string after = TokenSpan.PreviousDefault(fault.Stream, open.TokenIndex) is { } before ? $" after '{FaultTokenFacts.Truncate(WrittenSource.Of(before), 40)}'" : "";
         hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural,
             [$"The left parenthesis{after} has no right parenthesis: expected ')'. Parentheses \"may appear only in balanced pairs of left and right parentheses\" ("
                 + CiteRuleAt(fault.Recognizer, "§1985:IV.4.2.1 SR4", "§2023:8.3.5 SR4", "§2002:8.3.2 SR4", "§2014:8.3.2 SR4") + ")"]));
@@ -451,7 +373,7 @@ internal static class ParseErrorDiagnoses
         if (fault.Token.Type is CobolLexer.EQUALS or CobolLexer.NOTEQUAL or CobolLexer.LTEQUAL or CobolLexer.GTEQUAL or CobolLexer.LT
                 or CobolLexer.GT or CobolLexer.EQUAL or CobolLexer.GREATER or CobolLexer.LESS or CobolLexer.IS or CobolLexer.NOT
                 or CobolLexer.AND or CobolLexer.OR
-            && !HasStructuralHint(hints)
+            && !ParseErrorReport.HasStructuralHint(hints)
             && ExpressionSymbolPairs.OpenParenthesisAround(fault.Stream, fault.Token) is { Type: CobolLexer.FNARG_LPAREN } open
             && !IsInlineArgumentList(fault.Stream, open))
         {
@@ -514,7 +436,7 @@ internal static class ParseErrorDiagnoses
         var stream = fault.Stream;
         if (FollowsAPeriodInTheProcedureDivision(fault, token)) return;   // 0l's
         if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token,
-                new(EditionOf(recognizer), ((CobolParserCoreBase)recognizer).ScreenNames),
+                new(FaultTokenFacts.EditionOf(recognizer), ((CobolParserCoreBase)recognizer).ScreenNames),
                 (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014)) is { } phraseMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [phraseMsg]));
     }
@@ -560,9 +482,9 @@ internal static class ParseErrorDiagnoses
         var recognizer = fault.Recognizer;
         var at = fault.At;
         var predictionFailedAt = fault.PredictionFailedAt;
-        if (ClosedFormatResidue(recognizer, at, predictionFailedAt) is { Format: var closedFormat }
+        if (ClosedFormatResidues.ClosedFormatResidue(recognizer, at, predictionFailedAt) is { Format: var closedFormat }
             && !at.EndsARunBeforeTheNextSentence)
-            hints.Add(KeyPhraseAfterIndexedBy(fault) ?? ResidueRefusal(recognizer, at, closedFormat));
+            hints.Add(KeyPhraseAfterIndexedBy(fault) ?? ClosedFormatResidues.ResidueRefusal(recognizer, at, closedFormat));
     }
 
     /// <summary>The residue word that is the OCCURS clause's own KEY phrase, written after its INDEXED BY phrase: every format of the
@@ -580,7 +502,7 @@ internal static class ParseErrorDiagnoses
             if (t.Type == CobolLexer.INDEXED) indexedSeen = true;
             else if (t.Type == CobolLexer.OCCURS)
                 return !indexedSeen ? null : new(Diagnostics.DiagnosticDescriptors.COBOL0100, HintRank.Structural,
-                    [WrittenSource.Of(fault.Token), EditionInfo.Designated(EditionOf(fault.Recognizer).Cite(
+                    [WrittenSource.Of(fault.Token), EditionInfo.Designated(FaultTokenFacts.EditionOf(fault.Recognizer).Cite(
                         "§1985:VI.5.8.2", "§2023:13.18.38.2", "§2002:13.16.36.1", "§2014:13.18.38.1"))]);
         }
         return null;
@@ -596,7 +518,7 @@ internal static class ParseErrorDiagnoses
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2173, HintRank.Structural,
                 ["Both general formats of the MOVE statement put the whole sending specification directly after "
                 + "the verb — Format 1 is 'MOVE { identifier-1 | literal-1 } TO { identifier-2 } …' and Format 2 "
-                + EditionOf(recognizer).Cite(
+                + FaultTokenFacts.EditionOf(recognizer).Cite(
                     "is 'MOVE { CORRESPONDING | CORR } identifier-1 TO identifier-2' — so no format admits a "
                     + "CORRESPONDING phrase after a sending operand (§1985:VI.6.19.2).",
                     "is 'MOVE { CORRESPONDING | CORR } identifier-3 TO identifier-4' — so no format admits a "
@@ -673,12 +595,12 @@ internal static class ParseErrorDiagnoses
         {
             CobolLexer.DOT => "the period that ends its sentence",
             TokenConstants.EOF => "the end of the source",
-            _ => $"the '{Truncate(WrittenSource.Of(ender), 40)}' of the statement around it",
+            _ => $"the '{FaultTokenFacts.Truncate(WrittenSource.Of(ender), 40)}' of the statement around it",
         };
         return new(Diagnostics.DiagnosticDescriptors.COBOL2996, HintRank.Structural,
             [$"This {required.StatementName} statement is not closed: no {required.Word} is written before {before}. Its general format prints "
              + $"{required.Word} outside brackets, and only what stands in brackets may be omitted "
-             + $"({EditionInfo.Designated(EditionOf(fault.Recognizer).BracketRule)})."],
+             + $"({EditionInfo.Designated(FaultTokenFacts.EditionOf(fault.Recognizer).BracketRule)})."],
             Subject: opened.Start, LeavesNoTail: leavesNoTail, StandsAlone: true, Unclosed: (opened, required.Word));
     }
 
@@ -725,10 +647,10 @@ internal static class ParseErrorDiagnoses
                 [$"The {endedStatement} statement ends before this token: no general format of {endedStatement} "
                 + "prints it after what is written, and no missing period would let it begin the next sentence. "
                 // The later sentence is word for word the 2002 and 2014 one (§2002:5.1, §2014:5.2); its citation is chosen inside.
-                + EditionOf(recognizer).Choose(
+                + FaultTokenFacts.EditionOf(recognizer).Choose(
                     "Clauses must be written in the sequence given in the general formats (§1985:IV.2.1).",
                     "The words, phrases, clauses, punctuation, and operands in each general format shall be written in the "
-                    + $"compilation group in the sequence given in the general format ({EditionInfo.Designated(EditionOf(recognizer).FormatSequenceRule)}).")]));
+                    + $"compilation group in the sequence given in the general format ({EditionInfo.Designated(FaultTokenFacts.EditionOf(recognizer).FormatSequenceRule)}).")]));
     }
 
     // ⛔ 0i. THE KIND WRITTEN IS NOT A KIND THE POSITION EXPECTS. Read from the parse AT the
@@ -754,12 +676,12 @@ internal static class ParseErrorDiagnoses
         // refused by no kind: hint 14 names the missing period.
         if (!at.EntrySlotYields && !at.OpensTheNextEntry && ParserGrammarFacts.ScopeTerminator(token.Type) is null
             && at.Admitted() is { } admitted
-            && admitted.TakenOnlyAt(EditionPlace.LackedBy(EditionOf(recognizer)))
-                   .Or(ConditionalPhraseAssociation.WordsNotPrinted(recognizer.Context, fault.Stream, fault.Prev, EditionOf(recognizer))) is var unprinted
+            && admitted.TakenOnlyAt(EditionPlace.LackedBy(FaultTokenFacts.EditionOf(recognizer)))
+                   .Or(ConditionalPhraseAssociation.WordsNotPrinted(recognizer.Context, fault.Stream, fault.Prev, FaultTokenFacts.EditionOf(recognizer))) is var unprinted
             && AdmittedKinds.Refusal(token, admitted.Tokens, unprinted, admitted.Words, admitted.WordChangesNothing, ParserGrammarFacts.StatementBlockStart,
                    at.APeriodLetsTheSentenceFollow, theEditionPrints,
                    (constantNamesPrinted || !admitted.WordsStandForLiterals) && !unprinted.Contains(CobolLexer.IDENTIFIER),
-                   at.ClosedConstructCouldTake, EditionOf(recognizer),
+                   at.ClosedConstructCouldTake, FaultTokenFacts.EditionOf(recognizer),
                    token.Type == CobolLexer.DOT ? StatementOpenAtAPeriod(recognizer) : null, out bool anOperandIsDue) is { } kindMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [kindMsg], LeavesNoTail: anOperandIsDue));
         // ⛔ A LITERAL WHERE THE NEXT SENTENCE WOULD BEGIN: the parser's own position has left the
@@ -768,7 +690,7 @@ internal static class ParseErrorDiagnoses
         // word there may be a paragraph-name whose period is missing, which hint 14 says; it is not asked.
         else if (token.Type != CobolLexer.IDENTIFIER && at.SentenceMayBeginAt()
                  && AdmittedKinds.Refusal(token, ParserGrammarFacts.StatementBlockStart, new(), [], _ => false, ParserGrammarFacts.StatementBlockStart,
-                        () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, EditionOf(recognizer), null, out _) is { } sentenceMsg)
+                        () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, FaultTokenFacts.EditionOf(recognizer), null, out _) is { } sentenceMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [sentenceMsg]));
     }
 
@@ -797,7 +719,7 @@ internal static class ParseErrorDiagnoses
     {
         var token = fault.Token;
         var ruleStack = fault.RuleStack;
-        if (IsInRule(ruleStack, "specialNamesParagraph") && !IsIdentifier(token) && !IsLiteral(token))
+        if (IsInRule(ruleStack, "specialNamesParagraph") && !IsIdentifier(token) && !FaultTokenFacts.IsLiteral(token))
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0305, HintRank.WeakGuess));
     }
 
@@ -819,7 +741,7 @@ internal static class ParseErrorDiagnoses
     {
         var token = fault.Token;
         var ruleStack = fault.RuleStack;
-        if (ParseErrorDiagnoses.UnownedScopeTerminator(token.Type, ruleStack) is { } terminator)
+        if (ScopeTerminatorOwnership.UnownedScopeTerminator(token.Type, ruleStack) is { } terminator)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0306, HintRank.Adjunct,
                 [terminator.Word, terminator.StatementName, WhyUnowned(fault, terminator)]));
     }
@@ -923,7 +845,7 @@ internal static class ParseErrorDiagnoses
             || prev.Type == CobolLexer.BY && TokenSpan.PreviousDefault(fault.Stream, prev.TokenIndex) is { Type: CobolLexer.INDEXED };
         if (afterIndexed)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0310, HintRank.Guess,
-                [EditionInfo.Designated(EditionOf(fault.Recognizer).Cite("§1985:VI.5.8.2", "§2023:13.18.38.2", "§2002:13.16.36.1", "§2014:13.18.38.1"))]));
+                [EditionInfo.Designated(FaultTokenFacts.EditionOf(fault.Recognizer).Cite("§1985:VI.5.8.2", "§2023:13.18.38.2", "§2002:13.16.36.1", "§2014:13.18.38.1"))]));
     }
 
     // 19. FILE CONTROL / SELECT context errors — a GUESS, suppressed by a structural diagnosis as 7 is.
@@ -932,7 +854,7 @@ internal static class ParseErrorDiagnoses
         var token = fault.Token;
         var ruleStack = fault.RuleStack;
         if (IsInRule(ruleStack, "fileControlParagraph") &&
-            !IsIdentifier(token) && !IsLiteral(token) &&
+            !IsIdentifier(token) && !FaultTokenFacts.IsLiteral(token) &&
             token.Type is not (CobolLexer.SELECT or CobolLexer.ASSIGN or CobolLexer.FILE_CONTROL))
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0312, HintRank.Guess));
     }
@@ -956,150 +878,9 @@ internal static class ParseErrorDiagnoses
     {
         if (recognizer.Context.RuleIndex is CobolParserCore.RULE_statement or CobolParserCore.RULE_paragraphDefinition
             && recognizer.CurrentToken is { Type: not CobolLexer.DOT } verb && ParserGrammarFacts.StatementOpeners.Contains(verb.Type)
-            && ReservedWords.Find(verb.Text)?.IsReservedAt(EditionOf(recognizer).Year) == true)
+            && ReservedWords.Find(verb.Text)?.IsReservedAt(FaultTokenFacts.EditionOf(recognizer).Year) == true)
             return verb.Text.ToUpperInvariant();
         return StatementNames.OpenAround(recognizer.Context);
-    }
-
-    // ── A reserved word or a literal at a closed general format's error production ──
-
-    /// <summary>The closed general format whose error production stands where <paramref name="token"/> — a RESERVED
-    /// word, or a literal the production does not open with (in the data division's form, one that begins with an
-    /// unsigned integer: <c>01 X PIC X 1,5.</c>) — failed the parse, with the form of the
-    /// production that stands there, or null.
-    /// <para><b>A WORD the production does open with, where the prediction failed AT it.</b>
-    /// <paramref name="predictionFailedAt"/> says an adaptive prediction found no viable alternative at
-    /// <paramref name="token"/>, the decision's FIRST token (<see cref="IsPredictionFailedAt"/>). An IDENTIFIER the
-    /// production could open with fails there only when a TEXT-PREDICATED clause of the same list was the decision's
-    /// sole syntactic survivor and its predicate refused the word: ANTLR evaluates the predicates of an SLL accept
-    /// state and throws NoViableAlt at the decision's start token when none holds. <c>OBJECT-COMPUTER. XYZ FOO IS
-    /// 12.</c> is the shape: the run <c>FOO</c> cannot continue at the reserved IS, so only
-    /// <c>{segmentLimitAhead()}? IDENTIFIER IS? integerLiteral</c> survives, and FOO is not SEGMENT-LIMIT. The word is
-    /// then exactly what the production would have refused by name: no clause of the list opens with it. The
-    /// after-period exclusion below does not apply to it: the decision's own lookahead already tried every path out of
-    /// the list, its period included, and none took the tokens written.</para>
-    /// <para><b>The position, from the ATN.</b> ANTLR's own full-context simulation (<see cref="ResimulationWalk"/>) re-runs
-    /// the parser from its current ATN state and its real invocation stack over the tokens between the parser's current
-    /// token and <paramref name="token"/> — the ones a failed adaptive prediction looked past (a decision that read k
-    /// tokens before it failed reports the k-th, with the decision's first token still current). If a configuration
-    /// at <paramref name="token"/> holds a call of the error production (either form) on its stack, the rule making
-    /// that call is the closed format's alternative list
-    /// (<see cref="ClosedFormats.OfRule"/>): an IDENTIFIER there would have been taken by the error production and
-    /// refused by name, and a reserved word or a literal it cannot hold is the same residue. The integer that may be
-    /// the next entry's level-number is the after-period exclusion below, met in the data division's lists (<c>01 X
-    /// PIC X 05 Y …</c>), where the missing period stands; the integer that heads a comma decimal (<c>1,5</c>) is no
-    /// level-number and is refused here, quoted whole.
-    /// So is the list whose call of the production the PARSER is still inside, a frame of the parser's own stack
-    /// (<c>SOURCE-COMPUTER. XYZ WIBBLE GLOBAL.</c>: the run WIBBLE ended at GLOBAL) — the innermost
-    /// list of all, since the word continues that run.
-    /// Where two lists are open at once (<c>SPECIAL-NAMES. GLOBAL.</c> could continue the paragraph's entries or start
-    /// a configuration-section paragraph) the INNERMOST wins: the word is written inside it. Nothing is keyed on a
-    /// word or a rule name, so a closed format added to the grammar inherits this. Semantic predicates are not
-    /// evaluated (it names the format of a source that has already failed; it never decides a parse).</para>
-    /// <para><b>A missing separator period is NOT this.</b> A clause list such a format writes ends at a separator
-    /// period, and a word that could begin what FOLLOWS that period (<c>PROCEDURE DIVISION</c>, the next <c>SD</c>,
-    /// <c>WORKING-STORAGE SECTION</c> after <c>01 X PIC X</c> with its period forgotten) is far likelier the start of
-    /// the next construct than a stray clause — so the walk also collects, at each period edge it reaches in the
-    /// parser's own context, the tokens that may come after the period, and a word among them is left to the
-    /// missing-period guess (hint 14).</para></summary>
-    internal static Residue? ClosedFormatResidue(Parser recognizer, OffendingPosition at, bool predictionFailedAt)
-    {
-        var atn = recognizer.Atn;
-        var token = at.Token;
-        bool refusedWord = predictionFailedAt && token.Type == CobolLexer.IDENTIFIER;
-        if (!(refusedWord || CobolKeywordTokens.IsReservedWord(token) || IsLiteral(token)))
-            return null;
-        // ⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE, NOT A CLAUSE IT DOES NOT PRINT:
-        // `01 MOVE PIC X.` writes MOVE where §2023:13.16.3 SR4 puts the entry-name, so the fault is §2023:8.3.2.1
-        // 1)'s (the reserved-word report, or the extension word's own hint) and "not a clause of the data description
-        // entry" would send the reader to the wrong rule.
-        if (!refusedWord && at.EntryNameIsDue && recognizer is CobolParserCoreBase parser && parser.EditionWords.ReservedAsAName(token)) return null;
-        var stream = (ITokenStream)recognizer.InputStream;
-        // The residue is named only where the parse gave up near the parser: a closed construct carried forward, or a
-        // prediction that failed past the bound, is not the place a clause list stands (ResimulationWalk.MaxResimulatedTokens).
-        if (at.CarriedForward || at.Lookahead > ResimulationWalk.MaxResimulatedTokens || at.Walk is not { } walk) return null;
-        // ⛔ A WORD THE CLAUSE JUST WRITTEN COULD HAVE TAKEN IS THAT CLAUSE'S, NOT A FOREIGN ONE: in
-        // `OCCURS 0 TO TIMES` the clause is complete at the 0 and the TO is a word OF it, so naming the TO "not a clause"
-        // blames the wrong word; the missing integer-2 (ISO §2023:13.18.38.2) is the fault, and the carried report names it.
-        if (at.ClosedConstructTakes()) return null;
-        // ⛔ A FOREIGN RUN IS REFUSED WHATEVER ENDED IT: `01 B PIC 9 VALEU 5.` may be a missing period
-        // before a level-number, but VALEU is no clause in that reading either, and ClosedFormatPass (which a unit with a
-        // parse error never reaches) would name it. The missing period is then the report's second reading, the recovery's.
-        if (at.LocaleClauseRun is not null) return null;   // a clause the paragraph prints, whose locale-name is the fault
-        if (at.ResidueRun is { } run && ClosedFormats.Of(run.Parent?.GetType()) is { } runFormat && !at.RunIsTheHeadersName(run))
-            return new Residue(runFormat, run.RuleIndex);
-        // ⛔ AN ENTRY UNDER A FOREIGN PARAGRAPH HEADER IS THE HEADER'S FAULT: `SPECIAL-NAME.` then `DECIMAL-POINT IS COMMA.` — the
-        // closed paragraph list (§2023:12.3.2) does not print SPECIAL-NAME, and DECIMAL-POINT is an entry of that paragraph, so the
-        // header is named (OffendingPosition.ForeignParagraphRun), as ClosedFormatPass names it when no entry follows.
-        if (at.ForeignParagraphRun is { } header && ClosedFormats.Of(header.Parent?.GetType()) is { } headerFormat)
-            return new Residue(headerFormat, header.RuleIndex);
-        // ⛔ A SECTION OR DIVISION HEADER WRITTEN WHERE A CLAUSE LIST STANDS IS A STRUCTURE FAULT, WHATEVER ITS FIRST WORD:
-        // "'SECTION' is not a clause ... for 'MAIN'" reads the header's two words as a name and a clause.
-        // A foreign run that BEGINS BEFORE the header's opening word is named above all the same: the header
-        // merely ended it, refuses a run whatever ended it.
-        if (at.WritesAHeader) return null;
-        // ⛔ A HEADER'S OPENING WORD IS NO CLAUSE EITHER, BUT IT ENDS A RUN THE SAME WAY: in `01 W-A PIC X VALEU`
-        // then `LINKAGE SECTION.` the run VALEU is named above whatever ended it; a header word that ends no run is the
-        // generic diagnosis's (HeaderWords).
-        if (ParserGrammarFacts.HeaderWords.Contains(token.Type)) return null;
-        int k = at.Lookahead;
-        var probe = walk.Probe();
-        // A token that may begin what follows the period is the missing period's, unless it HEADS a longer literal: the
-        // comma decimal `1,5` begins with INTEGERLIT, but it is one character-string (a comma that no space follows is
-        // no separator, ISO §2023:8.3.5 SR2), never a level-number — the data division's run cannot hold it.
-        // A word refused where its prediction failed is exempt (above).
-        // A token that begins its fixed-form line in area A begins what follows the period whatever the walk collects: the
-        // reference format says so (OffendingPosition.OpensAreaA).
-        bool beginsWhatFollows = at.OpensAreaA
-                                 || probe.AfterPeriod.Contains(token.Type)
-                                    && TokenSpan.NumericLiteralWidth(stream, k) <= 1;
-        return probe.Format is { } format && (refusedWord || !beginsWhatFollows)
-            ? new Residue(format, probe.Production)
-            : null;
-    }
-
-    /// <summary>The refusal of <paramref name="at"/> as a closed format's residue (the 0g hint, and a run's own report): the
-    /// row's code and sentence, naming the foreign run's OPENING word where the token ends a run
-    /// (<see cref="OffendingPosition.ResidueRunOpening"/>) and the token itself otherwise. A run's tail
-    /// belongs to the refusal (<see cref="DiagnosticHint.LeavesNoTail"/> false), a lone residue has none.</summary>
-    internal static DiagnosticHint ResidueRefusal(Parser recognizer, OffendingPosition at, ClosedFormat closedFormat)
-    {
-        var run = at.ResidueRunOpening ?? (at.ResidueRun is null ? at.ForeignParagraphRun?.GetChild(0) as ParserRuleContext : null);
-        // ⛔ A RESERVED WORD WHERE COMPUTER-NAME-1 STANDS IS THE NAME WRITTEN AS SOMETHING THAT IS NONE:
-        // `OBJECT-COMPUTER. GLOBAL.` and `SOURCE-COMPUTER. MERGE.` are refused here, before any error production can take the
-        // word, so the parse layer asks the one reading of the slot and says what ClosedFormatPass says of a literal there
-        // (COBOL7654), not that the word is a stray clause or paragraph.
-        // A user word there is not asked: the paragraph's own computerName would have taken it, so the parse refused it for what
-        // follows it (`OBJECT-COMPUTER. FOO IS 12.`, a clause shape with no clause word), which is the clause list's refusal.
-        if (run is null && at.Token.Type != CobolLexer.IDENTIFIER
-            && ClosedFormats.ComputerNameSlotAt(recognizer.Context, at.Token) is { } paragraph)
-            return new(new Diagnostics.DiagnosticDescriptor(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ComputerNameNotASystemName.Code, "{0}"), HintRank.Structural,
-                [ClosedFormats.ComputerNameRefusal(WrittenResidueItem(recognizer, at.Token), paragraph, EditionOf(recognizer),
-                    reserved: true) + "."], null, LeavesNoTail: true);
-        return new(new Diagnostics.DiagnosticDescriptor(closedFormat.Diagnostic.Code, "{0}"), HintRank.Structural,   // the catalogue code, single-sourced as every twin's is
-            [closedFormat.Refusal(run is not null ? WrittenSource.Of(run) : WrittenResidueItem(recognizer, at.Token), at.OwnerName(),
-                EditionOf(recognizer)) + "."], run?.Start, LeavesNoTail: run is null);
-    }
-
-    /// <summary>A closed format's residue: the format whose list stands there, and the error production's form
-    /// (<c>unrecognizedClause</c> or <c>unrecognizedDataClause</c>) that list calls.</summary>
-    internal readonly record struct Residue(ClosedFormat Format, int Production);
-
-    /// <summary>The residue item as written from <paramref name="token"/>: the token's own text, or the whole literal it
-    /// heads when the literal spans more tokens (the comma decimals <c>1,5</c> and <c>,5</c>), so the parse layer's
-    /// refusal quotes a literal whole, as <c>ClosedFormatPass</c> quotes a run's opening.</summary>
-    private static string WrittenResidueItem(Parser recognizer, IToken token)
-    {
-        var stream = (ITokenStream)recognizer.InputStream;
-        for (int k = 1; k <= ResimulationWalk.MaxResimulatedTokens; k++)
-        {
-            var at = stream.LT(k);
-            if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) break;
-            if (at.TokenIndex != token.TokenIndex) continue;
-            int width = TokenSpan.NumericLiteralWidth(stream, k);
-            return width > 1 ? stream.GetText(at, stream.LT(k + width - 1)) : WrittenSource.Of(token);
-        }
-        return WrittenSource.Of(token);
     }
 
     // ── The GO TO general-format complement ──
@@ -1119,7 +900,7 @@ internal static class ParseErrorDiagnoses
     /// </list></summary>
     private static string? GoToComplementMessage(Parser recognizer, IToken token, ITokenStream stream)
     {
-        var edition = EditionOf(recognizer);
+        var edition = FaultTokenFacts.EditionOf(recognizer);
         for (RuleContext? c = recognizer.Context; c is not null; c = c.Parent)
             if (c is CobolParserCore.GoToStatementContext g)
                 return GoToFormats.DiagnoseWrittenShape(g.procedureName().Length, g.DEPENDING() is not null, edition);
@@ -1184,7 +965,7 @@ internal static class ParseErrorDiagnoses
                     return $"{verb} CORRESPONDING names exactly one receiving item: Format "
                         + (verb == "MOVE" ? "2" : "3") + $" is '{verb} {{ CORRESPONDING | CORR }} identifier {joiner} identifier' and no "
                         + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!, y2002!, y2014!) + "), so "
-                        + (token.Type == CobolLexer.COMMA ? "a comma and a further receiver are" : $"'{Truncate(token.Text ?? "", 40)}' is not")
+                        + (token.Type == CobolLexer.COMMA ? "a comma and a further receiver are" : $"'{FaultTokenFacts.Truncate(token.Text ?? "", 40)}' is not")
                         + $" a second receiver; write one {verb} CORRESPONDING statement per receiving group. "
                         + "Where the word begins the next sentence, the period before it is missing.";
             }
@@ -1219,7 +1000,7 @@ internal static class ParseErrorDiagnoses
             return (keyed is CobolParserCore.SearchAllStatementContext ? "SEARCH ALL" : "SEARCH")
                 + " KEY:" + formats + "neither has a KEY phrase — the key of a SEARCH ALL is declared by the "
                 + "ASCENDING/DESCENDING KEY phrase of identifier-1's OCCURS clause ("
-                + EditionOf(recognizer).CiteByChain("§2023:14.9.37.3 SR7",
+                + FaultTokenFacts.EditionOf(recognizer).CiteByChain("§2023:14.9.37.3 SR7",
                     y2002: "§2002:14.8.34.2 SR5",
                     y2014: "§2014:14.9.34.2 SR5") + "), and the "
                 + "Format-2 WHEN phrase names it. Remove the phrase.";
@@ -1414,19 +1195,11 @@ internal static class ParseErrorDiagnoses
     /// <summary>The words of the edition in force, <see cref="EditionInfo.Cite"/>'s choice (kb/Work PB4950, PB7495): every edition's
     /// arm is required, so a syntax diagnostic cites the rule of the edition the program is compiled under.</summary>
     private static string CiteAt(Parser recognizer, string y1985, string later, string? y2002, string? y2014) =>
-        EditionOf(recognizer).Cite(y1985, later, y2002, y2014);
+        FaultTokenFacts.EditionOf(recognizer).Cite(y1985, later, y2002, y2014);
 
     /// <summary><see cref="CiteAt"/> as a message prints it, the standard named by <c>EditionInfo.Designated</c>.</summary>
     private static string CiteRuleAt(Parser recognizer, string y1985, string later, string? y2002, string? y2014) =>
-        EditionOf(recognizer).CiteRule(y1985, later, y2002, y2014);
-
-    /// <summary>⛔ THE ONE EDITION READ OF THE ERROR STRATEGY (kb/Work PB4950): the edition the parse is diagnosed for,
-    /// through <see cref="CobolParserCoreBase.Edition"/>. This strategy is installed only on a COBOL parser, so a recognizer
-    /// that is not one is an internal error, never a silent later-edition default.</summary>
-    private static EditionInfo EditionOf(Parser recognizer) => recognizer is CobolParserCoreBase parser
-        ? parser.Edition
-        : throw new InvalidOperationException(
-            $"CobolErrorStrategy diagnosed a {recognizer.GetType().Name}, which is no COBOL parser and has no edition to cite");
+        FaultTokenFacts.EditionOf(recognizer).CiteRule(y1985, later, y2002, y2014);
 
     /// <summary>The COBOL2418 message when the parser failed ON one spelling of a figurative family at a
     /// position whose general format names a DIFFERENT spelling of that family as its keyword; null otherwise.
@@ -1508,33 +1281,6 @@ internal static class ParseErrorDiagnoses
     private static bool IsIdentifier(IToken token)
         => token.Type == CobolLexer.IDENTIFIER;
 
-    /// <summary>A token that is a whole literal by itself: a <c>residueLiteral</c> token or the unsigned integer, which
-    /// together are every single-token alternative of <c>nonNumericLiteral</c> and <c>numericLiteralCore</c>
-    /// (ClosedFormatDriftTests holds the equality). Read from the ATN once. It is not STRINGLIT, INTEGERLIT and
-    /// DECIMALLIT alone, which would make a national, boolean, hexadecimal or floating-point literal "no literal" to every hint
-    /// below.</summary>
-    internal static bool IsLiteral(IToken token) => ParserGrammarFacts.WholeLiterals.Contains(token.Type);
-
     private static bool IsInRule(string[]? ruleStack, string ruleName)
         => ruleStack?.Any(r => CobolNames.Same(r, ruleName)) == true;
-
-    private static string Truncate(string? text, int max)
-    {
-        if (text == null) return "<EOF>";
-        return text.Length <= max ? text : text[..max] + "...";
-    }
-
-    // ── The explicit scope terminators: ParserGrammarFacts.ScopeTerminators ──
-
-    /// <summary>The explicit scope terminator (ISO §2023:14.5.3.2) a token TYPE is when no open statement owns it: keyed on
-    /// the type and on the statement rules the ATN says can match it, never on the word's spelling, so
-    /// END-SEARCH closes both SEARCH rules and a word that closes no statement (END-OF-PAGE, a user word spelled END-…)
-    /// is no terminator at all. Null where the type is no terminator, an open rule (<paramref name="openRules"/>, the
-    /// position's <see cref="OffendingPosition.OpenRules"/>) owns it, or the open rules are unknown. The one question
-    /// hint 13 (COBOL0306) and the §2023:8.9 decision (<c>CobolErrorStrategy.ReservedWordUse</c>) ask.</summary>
-    internal static ScopeTerminatorInfo? UnownedScopeTerminator(int tokenType, string[]? openRules)
-        => ParserGrammarFacts.ScopeTerminator(tokenType) is { } terminator && openRules is not null
-           && !openRules.Any(terminator.Statements.Contains)
-            ? terminator
-            : null;
 }
