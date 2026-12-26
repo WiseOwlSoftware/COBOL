@@ -705,6 +705,21 @@ internal sealed partial class PlaceTree
         { Subscript: { } subscript } => _b.Call(RequirePositiveSubscript, null, ToOccurrence(PositionOf(subscript))),
     };
 
+    /// <summary>The value <paramref name="value"/>, a <c>long</c>, after the tests of the bounds of <paramref name="p"/> as a sending operand, in the order of its
+    /// identification, with no access of its storage: a subscript of a dynamic-capacity table is tested against the current capacity (§2023:8.5.1.9.2).</summary>
+    public EmitExpr AfterBoundsTests(Place p, long value)
+    {
+        EmitExpr result = LongConstant(value);
+        foreach (var test in ItemIdentification.BoundsTests(p))
+        {
+            var made = test is { DynamicTable: { } table, Subscript: { } subscript }
+                ? _b.Call(Displacement, null, ToOccurrence(PositionOf(subscript)), Capacity(Walk(table, AccessDir.Sending)), LongConstant(1))
+                : BoundsTest(test);
+            result = _b.Call(RuntimeRefs.CobolTable.AfterTest, null, result, ToLong(made));
+        }
+        return result;
+    }
+
     /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
     private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : _b.Call(StringLength, SliceBase(r));
 
