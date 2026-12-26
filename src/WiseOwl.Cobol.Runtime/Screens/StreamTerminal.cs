@@ -8,11 +8,12 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// file, a service, or a host's own reader and writer. Its keys are the key stream of a reader (<see cref="KeyStreamDecoder"/>);
 /// its size is the one it is given, because no device reports one (section 5.5). With no writer it draws nothing: the virtual
 /// screen is the whole screen, and a device DISPLAY of the program keeps its own lines on standard output. With a writer it
-/// writes the control sequences that show the screen (<see cref="VtWriter"/>) to it.
+/// writes the control sequences that show the screen to it (<see cref="ScreenDevice"/>); when the writer is
+/// <see cref="Console.Out"/>, a device DISPLAY is drawn on the screen.
 /// </summary>
 /// <remarks>
-/// <para>A carriage return of the reader is Enter when it arrives, and the line feed after it is dropped at the terminal's
-/// next read of a key.</para>
+/// <para>A reader that is <see cref="Console.In"/> is read by the screen ACCEPT and the device ACCEPT statements of the program from
+/// one position (<see cref="LineEndReader.Of"/>).</para>
 /// <para>A writer that fails or is closed is a device that failed: showing throws <see cref="IOException"/>, which is the
 /// statement's CRT status 9002 (row I7 of the design's section 2.14). A reader that fails or is closed is the end of the
 /// input.</para>
@@ -20,8 +21,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 public sealed class StreamTerminal : ITerminal
 {
     private readonly KeyStreamDecoder? _keys;
-    private readonly VtWriter? _writer;
-    private bool _entered;
+    private readonly ScreenDevice? _device;
 
     /// <summary>A terminal over a reader and a writer. A null <paramref name="input"/> is no keyboard: ACCEPT of a screen completes
     /// with CRT status 9001. A null <paramref name="output"/> is no screen device: nothing is written.
@@ -31,7 +31,7 @@ public sealed class StreamTerminal : ITerminal
         ArgumentOutOfRangeException.ThrowIfLessThan(size.Lines, 1, nameof(size));
         ArgumentOutOfRangeException.ThrowIfLessThan(size.Columns, 1, nameof(size));
         _keys = input is null ? null : new KeyStreamDecoder(input);
-        _writer = output is null ? null : new VtWriter(output, color);
+        _device = output is null ? null : new ScreenDevice(this, output, color);
         Size = size;
     }
 
@@ -42,15 +42,10 @@ public sealed class StreamTerminal : ITerminal
     public bool HasKeyboard => _keys is not null;
 
     /// <inheritdoc/>
-    public void EnterScreenMode(VirtualScreen screen)
-    {
-        if (_entered) return;
-        _entered = true;
-        OnDevice(writer => writer.Begin(Size));
-    }
+    public void EnterScreenMode(VirtualScreen screen) => _device?.Enter(screen, Size);
 
     /// <inheritdoc/>
-    public void Present(VirtualScreen screen) => OnDevice(writer => writer.Present(screen));
+    public void Present(VirtualScreen screen) => _device?.Present(screen);
 
     /// <inheritdoc/>
     public TerminalKey? ReadKey()
@@ -66,33 +61,8 @@ public sealed class StreamTerminal : ITerminal
     }
 
     /// <inheritdoc/>
-    public void Bell() => OnDevice(static writer => writer.Bell());
-
-    private void OnDevice(Action<VtWriter> show)
-    {
-        if (_writer is null) return;
-        try
-        {
-            show(_writer);
-        }
-        catch (ObjectDisposedException e)
-        {
-            throw new IOException("the terminal's writer is closed", e);
-        }
-    }
+    public void Bell() => _device?.Bell();
 
     /// <inheritdoc/>
-    public void LeaveScreenMode()
-    {
-        if (!_entered) return;
-        _entered = false;
-        try
-        {
-            _writer?.End();
-        }
-        catch (Exception e) when (e is IOException or ObjectDisposedException)
-        {
-            // The writer's stream is closed (the reader of the pipe ended): there is no device to give back.
-        }
-    }
+    public void LeaveScreenMode() => _device?.Leave();
 }

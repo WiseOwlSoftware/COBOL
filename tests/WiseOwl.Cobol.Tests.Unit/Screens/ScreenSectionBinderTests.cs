@@ -544,14 +544,18 @@ public sealed class ScreenSectionBinderTests
     }
 
     /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: a numeric item with decimal places after an assumed
-    /// decimal point, or with a sign and no SIGN SEPARATE, has values its field shows as asterisks; the program is legal.</summary>
+    /// decimal point, or with a sign and no SIGN SEPARATE, has values its field shows as asterisks; the program is legal.
+    /// The message gives the character positions of the field: a separate sign has one that "is not a digit
+    /// position" (§2023:13.18.52.4 GR6 a).</summary>
     [Theory]
-    [InlineData("PIC 9(3)V99 USING WS-N")]
-    [InlineData("PIC S9(3) USING WS-S")]
-    public void ANumericItemWhoseFieldCannotShowEveryValueDrawsAWarning(string clauses)
+    [InlineData("PIC 9(3)V99 USING WS-N", 5)]
+    [InlineData("PIC S9(3) USING WS-S", 3)]
+    [InlineData("PIC S9(3)V99 SIGN IS TRAILING SEPARATE USING WS-S", 6)]
+    public void ANumericItemWhoseFieldCannotShowEveryValueDrawsAWarning(string clauses, int positions)
     {
         var result = Check(2023, Data, $"01 S1.\n  02 F1 {clauses}.");
         Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
-        Assert.Contains(result.Diagnostics.Warnings(), w => w.Code == "COBOL9796");
+        Assert.Contains(result.Diagnostics.Warnings(), w => w.Code == "COBOL9796"
+            && w.Message.Contains($"the field of {positions} character positions", StringComparison.Ordinal));
     }
 }

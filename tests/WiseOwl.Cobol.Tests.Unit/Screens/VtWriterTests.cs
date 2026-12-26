@@ -616,7 +616,7 @@ public sealed class VtWriterTests
 
         terminal.LeaveScreenMode();
 
-        Assert.Throws<IOException>(() => terminal.Present(screen));   // a statement that draws still meets the failure
+        Assert.Throws<IOException>(() => terminal.EnterScreenMode(screen));   // the next screen statement still meets the failure
     }
 
     /// <summary>Row I7: a device that fails is an <see cref="IOException"/> to the statement that shows on it (CRT status 9002),
@@ -641,6 +641,46 @@ public sealed class VtWriterTests
 
         var closed = new StreamTerminal(null, written, Small);
         Assert.Throws<IOException>(() => closed.EnterScreenMode(screen));
+    }
+
+    /// <summary>Row I13: the text of a device DISPLAY reaches the screen by the terminal's writer being standard output, whatever the
+    /// terminal. A terminal over another writer is a device of its own, and standard output is left as it is. Leaving gives standard
+    /// output back.</summary>
+    [Fact]
+    public void WhatAProgramDisplays_IsDrawnOnTheScreen_WhenTheTerminalsWriterIsStandardOutput()
+    {
+        TextWriter was = Console.Out;
+        try
+        {
+            var written = new StringWriter();
+            Console.SetOut(written);
+            TextWriter standardOutput = Console.Out;
+            var screen = new VirtualScreen(Small);
+            var terminal = new StreamTerminal(null, standardOutput, Small);
+            terminal.EnterScreenMode(screen);
+            screen.CursorLine = 2;
+            screen.CursorColumn = 3;
+            Console.Out.Write("TEXT");
+            Assert.Equal("\n  TEXT", screen.ToText());
+            var shows = new Ecma48Screen(Small, CellsOf);
+            shows.Write(written.ToString());
+            AssertShows(screen, shows);
+            terminal.LeaveScreenMode();
+            Assert.Same(standardOutput, Console.Out);
+
+            var otherScreen = new VirtualScreen(Small);
+            var other = new StreamTerminal(null, new StringWriter(), Small);
+            other.EnterScreenMode(otherScreen);
+            Assert.Same(standardOutput, Console.Out);
+            Console.Out.Write("LINE");
+            Assert.EndsWith("LINE", written.ToString(), StringComparison.Ordinal);
+            Assert.Equal("", otherScreen.ToText());
+            other.LeaveScreenMode();
+        }
+        finally
+        {
+            Console.SetOut(was);
+        }
     }
 
     private sealed class ClosingWriter : StringWriter

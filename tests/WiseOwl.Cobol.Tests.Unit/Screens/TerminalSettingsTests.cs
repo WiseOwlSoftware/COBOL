@@ -147,6 +147,39 @@ public sealed class TerminalSettingsTests
         finally { Console.SetIn(was); }
     }
 
+    /// <summary>The process's standard input has one position, whoever reads it: the terminals of two run units that take turns, a
+    /// terminal a host gives <see cref="Console.In"/>, and a device ACCEPT. A character one terminal read past the Escape key and the
+    /// line feed of a carriage return it gave as Enter are the next reader's.</summary>
+    [Fact]
+    public void EveryReaderOfStandardInput_ContinuesWhereTheOneBeforeStopped()
+    {
+        TextReader was = Console.In;
+        try
+        {
+            Console.SetIn(new StringReader("A\u001Bfirst line\r\nB\rsecond line\nC\u001BD\r\nthird line\r\n"));
+            ITerminal one = new ProcessTerminal();
+            Assert.Equal(TerminalKey.Of('A'), one.ReadKey());
+            Assert.Equal(new TerminalKey(TerminalKeyKind.Escape), one.ReadKey());
+            Assert.Equal("first line", Console.In.ReadLine());
+            one.LeaveScreenMode();
+
+            ITerminal two = new ProcessTerminal();
+            Assert.Equal(TerminalKey.Of('B'), two.ReadKey());
+            Assert.Equal(new TerminalKey(TerminalKeyKind.Enter), two.ReadKey());
+            Assert.Equal("second line", Console.In.ReadLine());
+            Assert.Equal(TerminalKey.Of('C'), one.ReadKey());
+            Assert.Equal(new TerminalKey(TerminalKeyKind.Escape), one.ReadKey());
+
+            ITerminal host = new StreamTerminal(Console.In, null, new TerminalSize(4, 20));
+            Assert.Equal(TerminalKey.Of('D'), host.ReadKey());
+            Assert.Equal(new TerminalKey(TerminalKeyKind.Enter), two.ReadKey());
+            Assert.Equal("third line", Console.In.ReadLine());
+            Assert.Null(host.ReadKey());
+            Assert.Null(Console.In.ReadLine());
+        }
+        finally { Console.SetIn(was); }
+    }
+
     [Fact]
     public void AProcessEntry_KeepsTheTerminalAHostAssigned()
     {
