@@ -37,13 +37,13 @@ public static class FinancialFunctions
 
     /// <summary>§2023:15.9 ANNUITY of exact arguments: the value of the expression, formed in the decimal intermediate
     /// (<see cref="AnnuityExact"/>, which screens the domain), rounded once to the family's binary64. <c>ANNUITY (0.1 1)</c> is
-    /// 0.1 / (1 − 1 / 1.1) = 1.1 and a truncating store of it into <c>9.9</c> shows 1.1, where the binary64 of each step gave the value below.</summary>
+    /// 0.1 / (1 − 1 / 1.1) = 1.1 and a truncating store of it into <c>9.9</c> shows 1.1, where the binary64 of each step gives a value just below 1.1.</summary>
     [GeneratedCodeCallable]
     public static double Annuity(CobolRounding mode, CobolExact rate, CobolDec periods) =>
         NumericResults.NarrowResult(AnnuityExact(mode, rate, periods), "ANNUITY");
 
-    /// <summary>e^y − 1 for a y that carries binary64's RELATIVE precision (Kahan's formulation: u = e^y rounds, and
-    /// (u − 1)·y / ln u cancels that rounding) — the <see cref="NumericFunctions.LogOnePlus"/> twin.</summary>
+    /// <summary>e^y − 1 for a y that carries binary64's relative precision (Kahan's formulation: u = e^y rounds, and
+    /// (u − 1)·y / ln u cancels that rounding), the <see cref="NumericFunctions.LogOnePlus"/> twin.</summary>
     private static double ExpMinusOne(double y)
     {
         double u = Math.Exp(y);

@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class CobolPtr
 {
-    /// <summary>Dereference a BASED item's implicit pointer (ISO §2023:13.18.5): GR3 — a reference while the pointer is NULL is
-    /// <c>EC-DATA-PTR-NULL</c> (Fatal); GR4 — an address that is not one of storage (a freed cell, a non-window carrier, or an offset
+    /// <summary>Dereference a BASED item's implicit pointer (ISO §2023:13.18.5): GR3, a reference while the pointer is NULL is
+    /// <c>EC-DATA-PTR-NULL</c> (Fatal); GR4, an address that is not one of storage (a freed cell, a non-window carrier, or an offset
     /// with fewer than <paramref name="positions"/> positions of the cell after it) is <c>EC-BOUND-PTR</c> (Fatal).
-    /// <para>GR4 speaks of the ADDRESS, not of the size of the description: an item may be described wider than the storage at its address, and
+    /// <para>GR4 speaks of the address, not of the size of the description: an item may be described wider than the storage at its address, and
     /// a reference to a part of it that lies in the storage is good. So <paramref name="positions"/> is one position for a description of fixed
     /// positions, and the cell judges the positions each reference takes (<see cref="StorageCell.Window"/> and its siblings). A description with
     /// dynamic-length items or dynamic-capacity tables asks for its whole fixed run: those components have no position that could be judged.</para>
@@ -56,12 +56,12 @@ public static class CobolPtr
             string ended = DanglingDetail(w.Cell.LastEnd);
             throw ExceptionState.Violation(CheckedCondition.BoundPtr, ended);
         }
-        // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point. The obvious
-        // `w.Offset + positions > w.Cell.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
-        // pointer value, because DOC-A.1-216 makes every representable address a legal data-pointer VALUE and
-        // defers the failure to exactly this test. Measured before the fix: two `SET P UP BY 9223372036854775807`s
-        // produced a window that passed this bound and read position 0 of a 4-character cell. Written this way the
-        // test is exact for EVERY `long` offset with no wide arithmetic on a path every based read takes:
+        // The subtraction is on the cell side, and that is the whole point. The obvious
+        // `w.Offset + positions > w.Cell.Length` wraps at 2^63, and an offset that high is a reachable
+        // pointer value, because DOC-A.1-216 makes every representable address a legal data-pointer value and
+        // defers the failure to exactly this test: two `SET P UP BY 9223372036854775807`s would otherwise
+        // produce a window that passes this bound and reads position 0 of a 4-character cell. Written this way the
+        // test is exact for every `long` offset with no wide arithmetic on a path every based read takes:
         // `Length` is an `int` and `positions` is not negative, so their difference cannot
         // overflow `long`, and a negative difference correctly fails every offset.
         if (w.Offset < 0 || w.Offset > (long)w.Cell.Length - positions) throw OutsideStorage(w.Offset, positions, w.Cell.Length);

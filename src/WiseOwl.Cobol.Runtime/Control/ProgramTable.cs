@@ -78,9 +78,10 @@ public sealed class ProgramTable
         ClassPath(externalizedName) + (factory ? "/FACTORY" : "/OBJECT");
 
     /// <summary>Register one program unit (emitted once per unit at run-unit start, containers before containees).
-    /// <para>⛔ A unit's static items have "one copy in a run unit" (§2023:8.6.4), so they belong to this registration, never to the generated class: for a
-    /// RECURSIVE-and-not-INITIAL unit with static WS storage or unit-scoped file connectors the registrar creates one storage object, <paramref name="factory"/> gives it to
-    /// the instance of every activation, and <paramref name="staticReset"/> returns it to the initial state, which <see cref="CancelNode"/> asks (§2023:14.9.5.4 GR3 /
+    /// <para>A unit's static items have "one copy in a run unit" (§2023:8.6.4), so they belong to this registration, never to the generated class: for a
+    /// RECURSIVE-and-not-INITIAL unit with static WS storage, unit-scoped file connectors or screen records the registrar creates one storage
+    /// object, <paramref name="factory"/> gives it to the instance of every activation, and <paramref name="staticReset"/> returns it to the initial
+    /// state, which <see cref="CancelNode"/> asks (§2023:14.9.5.4 GR3 /
     /// §2023:14.6.2.3.2 cases 2 and 3). Case 1, the first activation in a run unit, is the new object. Any other unit's static items are its one instance's.</para></summary>
     /// <param name="externalizedName">The PROGRAM-ID / FUNCTION-ID <c>AS literal-1</c> value (§2023:11.10.4 GR1 /
     /// §2023:11.5.4 GR1), the name CALL, CANCEL and the program-address-identifier resolve. OMITTED (null) when the
@@ -488,7 +489,7 @@ public sealed class ProgramTable
             // RECURSIVE (incl. every FUNCTION, §2023:8.6.6): per-activation instance, the instance
             // carries the AUTOMATIC data (LOCAL-STORAGE, §2023:13.6.4 GR1), the formal carriers, and the PERFORM
             // control state (§2023:14.6.2.2), each in initial state per activation; the unit's WORKING-STORAGE is
-            // STATIC data (§2023:13.5.4 GR1) in the storage object the factory holds — ONE copy in last-used state (§2023:14.6.2.3.3)
+            // static data (§2023:13.5.4 GR1) in the storage object the factory holds: one copy in last-used state (§2023:14.6.2.3.3)
             // shared across all concurrent and successive activations of this run unit, untouched by this fresh instance.
             // An INITIAL program's contained programs re-initialize too (ISO §2023:11.10.4 GR3). Their CANCEL comes first: a contained program that an abnormally
             // ended activation left with an open file is closed here, and the CLOSE stores its I-O status into a GLOBAL item of its container, which must not be an item of the
@@ -876,13 +877,13 @@ public sealed class ProgramTable
         // indirectly contains the items", the instance's storage ends here (contained programs already did, above),
         // and a pointer taken into it is not a valid address of storage (§2023:8.6.5; §2023:13.18.5.4 GR4).
         n.Instance?.EndStorage(StorageEnd.Cancelled);
-        n.Instance = null;   // GR3 — the next CALL finds the initial state (GR8: the external store untouched)
-        // A RECURSIVE unit's WS is STATIC data in the unit's storage object (§2023:13.5.4 GR1) — dropping the instance does not
+        n.Instance = null;   // GR3, the next CALL finds the initial state (GR8: the external store untouched)
+        // A RECURSIVE unit's WS is static data in the unit's storage object (§2023:13.5.4 GR1), dropping the instance does not
         // touch it; its reset reassigns every static WS field/index cell to its initializer
-        // so the next CALL finds the §2023:14.6.2.3.2 initial state (GR3; also case 2 — an INITIAL container's
+        // so the next CALL finds the §2023:14.6.2.3.2 initial state (GR3; also case 2, an INITIAL container's
         // activation cascades here via CancelContained). EXTERNAL data stays untouched (GR8: it lives on
         // the run unit's ExternalStore, never in this object).
-        // ⛔ OUTSIDE the instance check: the activation-slot restore leaves the cached
+        // Outside the instance check: the activation-slot restore leaves the cached
         // instance NULL once every activation of a recursive unit has returned, so the GR3 reset must not hide
         // behind it, a dangling depth-1 instance would mask it (recursive_ws's CANCEL
         // then re-call would find WS-CTR=03 where §2023:14.9.5.4 GR3 derives 0). On a never-called unit the reset is an

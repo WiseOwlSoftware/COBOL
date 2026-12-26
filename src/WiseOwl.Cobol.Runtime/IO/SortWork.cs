@@ -111,7 +111,7 @@ internal sealed class SortWork : IDisposable
         _orderPrev = -1;
     }
 
-    /// <summary>Release one record. A release after the sequence phase — possible only with EC-FLOW-RELEASE unchecked —
+    /// <summary>Release one record. A release after the sequence phase (possible only with EC-FLOW-RELEASE unchecked)
     /// releases to no phase and is not returned (D-SWK (e)): false.</summary>
     public bool Add(in StoredFrame frame)
     {

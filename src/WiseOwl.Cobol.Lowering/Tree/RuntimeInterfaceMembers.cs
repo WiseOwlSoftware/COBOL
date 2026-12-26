@@ -71,7 +71,7 @@ internal static class RuntimeInterfaceMembers
         return named.All(m => m.IsDefined(typeof(IsReadOnlyAttribute), inherit: false));
     }
 
-    /// <summary>The members <paramref name="type"/> declares ITSELF (its bases' are theirs), or null when the runtime has no such interface.</summary>
+    /// <summary>The members <paramref name="type"/> declares itself (its bases' are theirs), or null when the runtime has no such interface.</summary>
     public static ImmutableArray<InterfaceMember>? Declared(TypeRef type) => s_declared.GetOrAdd(Key(type), _ => Resolve(type) is { IsInterface: true } t ? Members(t) : null);
 
     /// <summary>The keys of every interface <paramref name="type"/> inherits (its bases, transitively), or null when the runtime has no such interface.</summary>

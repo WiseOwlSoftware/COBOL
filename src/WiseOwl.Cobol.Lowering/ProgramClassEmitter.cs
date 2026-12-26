@@ -87,12 +87,12 @@ internal sealed class ProgramClassEmitter
                     b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, o.Field, o.Parameter.Type, false)), b.Load(b.ParamAt(i, o.Parameter.Name, o.Parameter.Type)))))]))));
             // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
             members.Add(Field("__asCalled", flag));
-            // The guard's storage duration IS the connector's scope: §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
-            // enters the INITIAL state (for a non-INITIAL unit's static data that is cases 1 to 3), and §2023:14.6.2.3.3 keeps them LAST-USED otherwise. A RECURSIVE unit's
-            // fresh per-activation instances therefore share ONE registration (its guard is in the unit's static storage), while an INITIAL
-            // or canceled unit re-registers per fresh instance.
+            // The guard's storage duration is the connector's scope: §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
+            // enters the INITIAL state (for a non-INITIAL unit's static data that is cases 1 to 3), and §2023:14.6.2.3.3 keeps them last-used otherwise. A RECURSIVE unit's
+            // fresh per-activation instances therefore share one registration (its guard is in the unit's static storage, whose __Reset returns it
+            // to false on the initial-state cases), while an INITIAL or canceled unit re-registers per fresh instance.
             if (data.Files.Declared.Count > 0 && !data.UnitStaticWs) members.Add(Field(MemberNames.FilesRegisteredField, flag));
-            // The report ENGINES are per-INSTANCE objects with their own per-INSTANCE guard (riding the sometimes static registration
+            // The report engines are per-instance objects with their own per-instance guard (riding the sometimes static registration
             // guard would let a RECURSIVE unit's second activation skip the block and NRE on a null __RPT_n). One guard per scope.
             if (data.Reports.Declared.Count > 0) members.Add(Field("__reportsConstructed", flag));
             // The screen engines likewise: one per instance, because their callbacks read the instance's data. The attribute settings an engine reads are the
@@ -111,7 +111,7 @@ internal sealed class ProgramClassEmitter
             // the physical model again for every program (DeepNestingTests pins one model per program).
             var dataEmitter = new DataEmitter(_owner.Current.Ctx);
             members.AddRange(dataEmitter.Emit());
-            // BASED bridges + ADDRESS-OF cells — the ONE renderer the OO type-half shares.
+            // BASED bridges + ADDRESS-OF cells: the one renderer the OO type-half shares.
             foreach (var member in ObjectCellEmitter.PointerBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);
 
             if (data.HasStaticStorage) members.Add(StaticStorage.Declaration(_owner.Current.Ctx, b, unit, self, dataEmitter) with { BlankLinesBefore = 1 });
@@ -334,14 +334,14 @@ internal sealed class ProgramClassEmitter
         };
         var byRef = new ByRefType(type, EmitRefKind.Ref);
         EmitPlace target = b.FieldAt(receiver, new FieldRef(declaring, name, type, false));
-        // a declaration carries a reference type's possibly-null annotation as its nullability, never inside its type (D10): an object-reference field (held as possibly null,
+        // a declaration carries a reference type's possibly-null annotation as its nullability, never inside its type: an object-reference field (held as possibly null,
         // StorageTypes.ElementTreeType) is aliased as `ref T?` the way RecordStructEmitter declares the field itself
         var (declared, nullability) = type is NullableType { Inner: var reference } ? (new ByRefType(reference, EmitRefKind.Ref), Nullability.Nullable)
             : (byRef, bridge.Kind == CallBridgeKind.ArgumentArea ? Nullability.Nullable : Nullability.Oblivious);
         return b.Stamp(new PropertyDecl(name, declared, nullability, false, Visibility.Private, b.Block(b.Return(b.AddressOf(target)))));
     }
 
-    /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, the class
+    /// <summary>The one reading of a <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, the class
     /// that declares it, and the receiver it is read through: the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), and for a
     /// static item the static storage of the last (<c>__outer.__statics</c>; a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
     private static (BoundUnit Container, ModuleType Declaring, EmitExpr Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b)

@@ -291,8 +291,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return ReportLengthOperand(reportEntries.Hits, baseName, phrase, written, where);
         // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
         // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
-        // A QUALIFIED reference may reach a container's GLOBAL item although an entry of this element still to come answers it too, the
-        // nearer of the two (§2023:8.4.6.2.1 GR1, GR3), so an item of a container is asked as no item found.
+        // A qualified reference that reaches a container's GLOBAL item may also be answered by an entry of this element still to come, the
+        // nearer of the two (§2023:8.4.6.2.1 GR1, GR3), so an item of a container is treated like no item found.
         string[] words = [baseName, .. qualifiers];
         bool unresolvedHere() => item is null || owner.IsDescribedInContainer(item);
         string? laterWord = unresolvedHere() ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;

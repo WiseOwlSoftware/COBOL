@@ -107,12 +107,12 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
             // ANNUITY's rate as its exact value and its period count as an SDIDI integer; a floating rate or count takes the binary64 body.
             case Binary64Intake.ExactThenDec when !numbers.AnyRealArgument(ic):
                 return Body(method, num.IntermediateModeNode, numbers.ExactValueArg(ic, 0), numbers.DecArg(ic, 1));
-            // A body of one exact argument handed an argument expression past the Int128 carrier takes the EXACT WIDE value, not its
+            // A body of one exact argument handed an argument expression past the Int128 carrier takes the exact wide value, not its
             // 34-digit image (see WideLeadArg).
             case Binary64Intake.WideLead when WideLeadArg(ic) is { } wide:
                 return Body(body.WideBody!.Value, wide);
             case Binary64Intake.Doubles or Binary64Intake.WideLead or Binary64Intake.ExactList or Binary64Intake.ExactThenDec:
-                // A table(ALL) argument enumerates at run time (ISO §2023:15.3) — the list becomes ONE array.
+                // A table(ALL) argument enumerates at run time (ISO §2023:15.3): the list becomes one array.
                 return Body(method, lists.ArgArray(ic, 0, NumNodes.Dbl, numbers.DblOf) is { } array ? [array]
                     : [.. Enumerable.Range(0, ic.Args.Count).Select(i => i == 0 ? LeadArg(ic, body.Intake) : numbers.Dbl(ic, i))]);
             default:

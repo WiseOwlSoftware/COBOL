@@ -170,8 +170,8 @@ public sealed class SymbolTable
 
     /// <summary>The condition-name twin of <see cref="NearestDeclaringData"/>: the nearest declaring source element's
     /// condition-names, or none when a declaration of the spelling is declared nearer
-    /// (<see cref="NearestInNameSet"/>). The CAPACITY register is the one class not asked
-    /// here: it has ONE lookup, which judges the written reference, and
+    /// (<see cref="NameTables.NameSet.DeclaredNearerInNameSet"/>). The CAPACITY register is the one class not asked
+    /// here: it has one lookup, which judges the written reference, and
     /// <c>ConditionBinder.ConditionOf</c> asks that one of a condition-name. The caller's own verdict then says what the name is
     /// declared as.</summary>
     private List<Condition88> NearestDeclaringConditions(List<Condition88> candidates, string name, IReadOnlyList<string> qualifiers)
@@ -196,7 +196,7 @@ public sealed class SymbolTable
     }
 
     /// <summary>Whether an unqualified data-name reference names any data item: <see cref="NameTables.DataNames.TryResolve"/>'s set narrowed
-    /// by <see cref="NearestDeclaringData"/> (ISO §2023:8.4.6.2.1 GR3), with no qualifier to apply, the nearest declaring
+    /// by <see cref="NearestDeclaringData"/> (ISO §2023:8.4.6.2.1 GR3; with no qualifier to apply, the nearest declaring
     /// source element's items are the whole set, and a report entry of a nearer one hides them all). False when the
     /// word names no data item here, or only items a nearer report entry hides. A caller that picks among the
     /// candidates by kind (the FUNCTION-POINTER of §2023:8.4.3.2.3 SR4, a dynamic-capacity table) filters this set, never the
@@ -208,8 +208,8 @@ public sealed class SymbolTable
         return NearestDeclaringData(items, name, []).Count != 0;
     }
 
-    /// <summary>⛔ THE ONE HIDE OF A CONTAINER'S GLOBAL NAME, OF ANY CLASS (ISO §2023:8.4.6.2.1 GR3; §1985:X.1.3.8.2 GR3): is the
-    /// spelling, reached by the written <paramref name="qualifiers"/>, declared as anything in a source element NEARER than
+    /// <summary>The one hide of a container's GLOBAL name, of any class (ISO §2023:8.4.6.2.1 GR3; §1985:X.1.3.8.2 GR3): is the
+    /// spelling, reached by the written <paramref name="qualifiers"/>, declared as anything in a source element nearer than
     /// <paramref name="depth"/>, the containment distance of the element that declares the inherited name (1 = the direct container)?
     /// "a) If the name is declared in source element B, the item in source element B is the referenced item. b) ... 1. The item in
     /// source element A if the name is declared in source element A. 2. The item in the containing source element if the name is not
@@ -217,7 +217,7 @@ public sealed class SymbolTable
     /// own lookup (the constant-names, symbolic-characters, file-names, report-names, type-names, index-names, CAPACITY registers,
     /// record-key-names and data-names here, a container's sum counter in <c>CounterResolver</c>, a GLOBAL screen in <c>ScreenNames</c>),
     /// so the answer never depends on when it is asked: an entry of this element still to bind declares its name already
-    /// (<see cref="Words"/>). At EQUAL depth nothing is nearer and the asking class keeps the reference. A METHOD's own names are the one
+    /// (<see cref="Words"/>). At equal depth nothing is nearer and the asking class keeps the reference. A method's own names are the one
     /// tier nearer still, asked at reference time (<see cref="OoDataBinder.ActiveMethodDeclares"/>).</summary>
     internal bool NearerNameHides(string name, IReadOnlyList<string> qualifiers, int depth) =>
         NameSet.DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All);

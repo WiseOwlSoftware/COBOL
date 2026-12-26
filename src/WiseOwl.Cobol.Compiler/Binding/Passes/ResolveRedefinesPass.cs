@@ -101,7 +101,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     }
 
     /// <summary>Decides <paramref name="alias"/> ahead of the pass, for a constant entry's length phrase that measures it
-    /// (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>, which has completed and linked its record).</summary>
+    /// (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>, which has completed and linked the region the alias is read from).</summary>
     internal static void DecideAliasAhead(DataBinder binder, DataItem alias)
     {
         RenamesWindowTiler? tiler = null;
@@ -110,7 +110,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
 
     /// <summary>Resolves <paramref name="ren"/> once (<see cref="RenamesInfo.Describes"/>). An alias this refuses reports why while it is
     /// decided, and goes on the refusal ledger then, so a reference to it is that report's consequence
-    /// (<c>ReferenceResolver.ItemFailure</c>; kb/Work PB7440).</summary>
+    /// (<c>ReferenceResolver.ItemFailure</c>).</summary>
     private static void DecideAlias(DataBinder binder, DataItem root, DataItem ren, ref RenamesWindowTiler? tiler)
     {
         if (ren.Renames!.Describes is not null) return;
@@ -169,7 +169,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         bool operandsOk = ScreenRenamesOperand(binder, root, ren, info.From, "data-name-2");
         if (info.Thru is { } thruOperand) operandsOk &= ScreenRenamesOperand(binder, root, ren, thruOperand, "data-name-3");
         if (!operandsOk) return false;
-        // §2023:13.18.45.3 SR8 — WHAT THE RANGE MAY HOLD, asked before either form binds: a
+        // §2023:13.18.45.3 SR8: what the range may hold, asked before either form binds: a
         // refused range never reaches the no-THRU forwarding or the tiler, which would otherwise model the
         // alias as a fixed window over storage that has no fixed extent.
         if (RenamesRangeFault(binder.Edition.Edition, root, info.From, info.Thru) is { } rangeFault)
@@ -190,9 +190,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
         tiler ??= new RenamesWindowTiler(root);
         long areaStart = tiler.ExtentOf(info.From).Start, areaEnd = tiler.ExtentOf(info.Thru).End;
         long areaBits = areaEnd - areaStart + 1;
-        // §2023:13.18.45.3 SR11 — data-name-3 neither begins before data-name-2 nor ends at or before its end.
+        // §2023:13.18.45.3 SR11: data-name-3 neither begins before data-name-2 nor ends at or before its end.
         if (!ScreenRenamesWindowOrder(binder, ren, info, tiler.ExtentOf)) return false;
-        // §2023:13.18.45.3 SR10 — "The area described by data-name-2 THROUGH data-name-3 shall define an integral
+        // §2023:13.18.45.3 SR10: "The area described by data-name-2 THROUGH data-name-3 shall define an integral
         // number of bytes". Only a USAGE BIT item can make it fractional: §2023:8.5.1.6.3 packs
         // same-level bit items into shared bytes, so `A PIC 1(3) USAGE BIT` THRU `B PIC 1(2) USAGE BIT` is a
         // 5-bit area. Without a bit leaf every extent is whole bytes by construction. An area that begins inside a byte defines no byte whole either, however many bits it spans: `B PIC 1(4)`

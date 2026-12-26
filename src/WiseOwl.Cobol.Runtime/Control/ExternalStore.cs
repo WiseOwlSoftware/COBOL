@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The static facade over the run unit's <see cref="ExternalTable"/> (the emitted surface, generated programs
-/// call <c>ExternalStore.Cell(name, create)</c>). Forwards to
+/// call <c>ExternalStore.Cell(name, width, create)</c>). Forwards to
 /// <c>RunUnit.Current.External</c>.
 /// </summary>
 [GeneratedCodeCallable]

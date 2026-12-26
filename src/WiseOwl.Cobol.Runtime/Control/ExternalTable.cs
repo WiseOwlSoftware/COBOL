@@ -35,8 +35,8 @@ public sealed class ExternalTable
     internal void NoteDescribed(string describer) => _describedHalves.Add(describer);
 
     /// <summary>The run-unit cell for <paramref name="name"/>, created by <paramref name="create"/> on
-    /// first reference and never again (ISO §2023:14.6.2.3.2 — external data takes its initial state once per run unit). The cell
-    /// is the ONE shared-storage shape (<see cref="StorageCell"/>), so ADDRESS OF an EXTERNAL item needs no
+    /// first reference and never again (ISO §2023:14.6.2.3.2, external data takes its initial state once per run unit). The cell
+    /// is the one shared-storage shape (<see cref="StorageCell"/>), so ADDRESS OF an EXTERNAL item needs no
     /// special case.
     /// <para>The area is as wide as the widest description that refers to it. Runtime elements may describe one external record with different sizes
     /// when checking for EC-EXTERNAL-FORMAT-CONFLICT is not enabled (§2023:14.8.4.3); each then sees the one area through its own description of

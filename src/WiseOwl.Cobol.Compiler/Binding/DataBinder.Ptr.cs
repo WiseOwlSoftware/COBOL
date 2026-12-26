@@ -27,8 +27,8 @@ public sealed partial class DataBinder
     /// to exist because the actual data no longer exists, as specified 8.6.4", so every cell-backed record's storage
     /// duration (§2023:8.6.4) decides which event ends the cell, and this is the one place the three are told apart:
     /// <list type="bullet">
-    /// <item><see cref="CellLifetime.Static"/> — a RECURSIVE unit's static WORKING-STORAGE
-    /// (<see cref="StorageTierSlice.StaticAddressableCells"/>): one copy, re-seeded IN PLACE by the reset of the unit's static storage at a CANCEL, which
+    /// <item><see cref="CellLifetime.Static"/>, a RECURSIVE unit's static WORKING-STORAGE
+    /// (<see cref="StorageTierSlice.StaticAddressableCells"/>): one copy, re-seeded in place by the reset of the unit's static storage at a CANCEL, which
     /// ends the old life (<c>StorageCell.Reinitialize</c>).</item>
     /// <item><see cref="CellLifetime.Activation"/>, LOCAL-STORAGE and non-formal LINKAGE (a program's, a method's) and a compiler temporary of a method's or a clause operand's code:
     /// "persists while that instance of the runtime element is in active state", so the cell ends at the activation's exit,

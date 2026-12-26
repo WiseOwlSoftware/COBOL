@@ -225,16 +225,16 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// nearer, in another class?", is one question over the whole set: the nearest declaration of <paramref name="name"/> of the
     /// <paramref name="classes"/> asked, that the written <paramref name="qualifiers"/> reach, as a fact (its kind, its depth, its
     /// entry's line, and for a constant whether its entry was refused), or null when the set holds none.
-    /// <para>⛔ ONE ENUMERATION, TWO VIEWS OF IT. With <paramref name="referencedIn"/> null the answer ranks every
-    /// declaration of the set AS DECLARED: a declaration that its own nearer declaration hides is still in the set at its own depth
-    /// (whatever hides it is nearer still, so no "nearer than" answer changes). Every narrowing asks it so — the data-name and
+    /// <para>One enumeration, two views of it. With <paramref name="referencedIn"/> null the answer ranks every
+    /// declaration of the set as declared: a declaration that its own nearer declaration hides is still in the set at its own depth
+    /// (whatever hides it is nearer still, so no "nearer than" answer changes). Every narrowing asks it so: the data-name and
     /// condition-name tiers (<c>SymbolTable.NearestDeclaringData</c>, <c>SymbolTable.NearestDeclaringConditions</c>), the inherited names
     /// a nearer declaration hides (<see cref="SymbolTable.NearerNameHides"/>), and the refusals that say what hides a name
     /// (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>, <see cref="Declarations.ReportNameHiddenBy"/>). With a
     /// scope, it ranks only what a reference written in that scope can still name, each class read through its own lookup there (the
     /// method tier of an index-name and a condition-name, §2023:11.7.4 GR5; a hidden GLOBAL file or report is no answer; an index-name
     /// its qualifiers reach none of ranks behind every other class): <see cref="Declarations.OtherThanData"/>'s question, asked of
-    /// <see cref="ReferenceableOtherThanData"/> only. Each class is ONE row holding both views, so a class added here is ranked against
+    /// <see cref="ReferenceableOtherThanData"/> only. Each class is one row holding both views, so a class added here is ranked against
     /// every other class in both at once, and no class pair is remembered by hand. In the declared view the element's own words count
     /// from before their entries bind (<see cref="DeclaredWords"/>), so the answer is the same while the divisions bind and after; an
     /// unqualified question only, since what qualifies an entry is known when it binds. At a tie the first row keeps the answer (at one

@@ -101,8 +101,8 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
         // the reference. When the written qualifiers reach no index-name, indexDepth is int.MaxValue, so any
         // declaration of another class they reach takes the reference: §1985:X.1.3.8.2 GR1, "Using this set of names, the normal
         // rules for qualification and any other rules for uniqueness of reference are applied", qualifies over the whole set
-        // before any class claims it, so an own `INDEXED BY X` never refuses `X OF G` that a container's GLOBAL `G` reaches
-        //. Only when nothing else is reached does the empty set stand, for the index-name refusal.
+        // before any class claims it, so an own `INDEXED BY X` never refuses `X OF G` that a container's GLOBAL `G` reaches.
+        // Only when nothing else is reached does the empty set stand, for the index-name refusal.
         if (nearerHides(key.Word, qualifiers, indexDepth)) return null;
         return types.WithLapsedTypeIndexes(key, indexes, d => qualifies(d, qualifiers), null);
     }

@@ -76,10 +76,10 @@ public sealed class RenamesInfo
     /// length phrase that measures the item.</summary>
     internal bool? Describes { get; set; }
 
-    /// <summary>The STORAGE parts the THRU span covers, in record storage order: each part is one
-    /// leaf of the record — a REDEFINES view's leaf as readily as the redefined entry's, since either reads the
-    /// storage — and the range of its STORAGE BITS inside the window (a whole leaf is (0, all its bits); a
-    /// boundary that falls inside a leaf — a FROM / THRU that is a partial redefinition of it — makes a partial
+    /// <summary>The storage parts the THRU span covers, in record storage order: each part is one
+    /// leaf of the record, a REDEFINES view's leaf as readily as the redefined entry's, since either reads the
+    /// storage, and the range of its storage bits inside the window (a whole leaf is (0, all its bits); a
+    /// boundary that falls inside a leaf, a FROM / THRU that is a partial redefinition of it, makes a partial
     /// part). The tiling advances by what each part covers, so no bit is covered twice, and the bits between two parts are the implicit
     /// filler of §2023:8.5.1.6.3, which no leaf describes.</summary>
     public List<RenamesSpanPart> Span { get; } = [];

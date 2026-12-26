@@ -151,19 +151,19 @@ internal sealed record Binary64Body(RuntimeBody Body, Binary64Intake Intake = Bi
 
 /// <summary>How a binary64 body's arguments enter it.</summary>
 /// <remarks>
-/// <para>The §2023:15.4.1 licence makes the RETURNED value an implementor-defined approximation; it does not make
-/// the ARGUMENT one. ⛔ ONE RULE (docs/conformance DOC-A.1-92b): where a function's value over exact arguments can be a decimal number, the
+/// <para>The §2023:15.4.1 licence makes the returned value an implementor-defined approximation; it does not make
+/// the argument one. One rule (docs/conformance DOC-A.1-92b): where a function's value over exact arguments can be a decimal number, the
 /// returned value is the binary64 nearest it, because the value is shown by its shortest decimal and a truncating store of the binary64
 /// next to 1.1 shows 1.0. <c>Annuity</c> (<see cref="ExactThenDec"/>), <c>Sqrt</c>, <c>Exp10</c> of an integer, the list bodies of
 /// <see cref="ExactList"/> and the native power (<c>CobolPower.Binary64</c>) keep it; the other functions of the family are irrational but at
 /// isolated arguments, where their bodies are exact.</para>
 /// <para>A body whose result for the narrowed substitute is not an approximation of
-/// its result for the real argument takes argument-1 on its EXACT carrier, through a <c>CobolDec</c> overload of the body:</para>
+/// its result for the real argument takes argument-1 on its exact carrier, through a <c>CobolDec</c> overload of the body:</para>
 /// <list type="bullet">
-///   <item><see cref="WideLead"/> of <c>Sqrt</c> (the native arm; the standard modes are <c>SqrtDec</c>'s) — §2023:15.84.4 RV4: the root of
+///   <item><see cref="WideLead"/> of <c>Sqrt</c> (the native arm; the standard modes are <c>SqrtDec</c>'s), §2023:15.84.4 RV4: the root of
 ///         0.053824 is 0.232, where the root of its binary64 is the binary64 below; and the root of 10^−400 is the representable 10^−200.</item>
-///   <item><see cref="WideLead"/> of the others — the body is ILL-CONDITIONED somewhere in its domain (its
-///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the RELATIVE error of a
+///   <item><see cref="WideLead"/> of the others, the body is ill-conditioned somewhere in its domain (its
+///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the relative error of a
 ///         scaled operand's binary64 is amplified into the result, and every exact operand, scaled or SDIDI, is
 ///         taken exactly. <c>Sin</c> / <c>Cos</c> / <c>Tan</c> (§2023:15.82.4 RV1 / §2023:15.20.4 RV1 /
 ///         §2023:15.89.4 RV1) at every multiple of π/2 and at magnitude, reduced to a quadrant and residue on the
@@ -175,8 +175,9 @@ internal sealed record Binary64Body(RuntimeBody Body, Binary64Intake Intake = Bi
 ///         (§2023:15.34.1 / §2023:15.35.1, condition number |x|: 150 ulps at EXP(700.12…)).</item>
 /// </list>
 /// <para>ATAN takes the binary64: its condition number is at most 1 on the whole domain and its value is irrational but at 0, so the
-/// substitute's result IS the approximation. A float operand IS its binary64 and keeps the double body. <c>WholeRangeBodiesDriftTests</c> holds the values each arm owes.</para>
-/// <para>⛔ A function with a domain still passes the ONE argument-domain screen (§2023:15.3 AR14): its
+/// substitute's result is the approximation. A float operand is its binary64 and keeps the double body. <c>WholeRangeBodiesDriftTests</c>
+/// holds the values each arm owes.</para>
+/// <para>A function with a domain still passes the one argument-domain screen (§2023:15.3 AR14): its
 /// operand is <c>NumericArguments.DomainDecAdmitted</c>, <c>DomainDec</c>'s predicate returning the admitted
 /// carrier instead of its binary64, so the rule is decided in one place on either lane.</para>
 /// <para>The equivalent expression of each <see cref="ExactList"/> body subtracts its arguments from one another, so narrowing each exact argument first is
@@ -202,7 +203,8 @@ internal enum Binary64Intake
     /// <summary>COMBINED-DATETIME's date and seconds as their binary64, and the LEAP-SECOND state.</summary>
     CombinedDatetime,
     /// <summary>Argument-1 exact when it is on the SDIDI or scaled (lifted exactly by <c>CobolDec.From</c>): the body is ill-conditioned
-    /// somewhere, so the narrowing's relative error is amplified into the result, or its value is a decimal number the narrowed argument's is not; and the exact WIDE intermediate too (<c>WideCarrier</c>, an
+    /// somewhere, so the narrowing's relative error is amplified into the result, or its value is a decimal number the narrowed argument's
+    /// is not; and the exact wide intermediate too (<c>WideCarrier</c>, an
     /// argument expression of 39 to 77 digits), through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
     /// name, every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
     /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> are here because
