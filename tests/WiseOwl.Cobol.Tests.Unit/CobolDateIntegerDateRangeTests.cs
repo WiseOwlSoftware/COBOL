@@ -38,6 +38,47 @@ public sealed class CobolDateIntegerDateRangeTests
         Assert.Equal(MaxIntegerDate, DateTimeFunctions.IntegerOfFormattedDate("YYYYMMDD", "99991231"));
     }
 
+    /// <summary>The four conversions between the integer date form and the standard and Julian date forms agree with
+    /// <see cref="DateTime"/>, the Gregorian calendar of §2023:15.5.1, on every integer date of §2023:15.5.2.</summary>
+    [Fact]
+    public void TheFourConversions_AgreeWithTheGregorianCalendar_OnEveryIntegerDate()
+    {
+        DateTime date = Epoch;
+        for (long n = 1; n <= MaxIntegerDate; n++)
+        {
+            long standard = date.Year * 10000L + date.Month * 100 + date.Day, julian = date.Year * 1000L + date.DayOfYear;
+            if (DateTimeFunctions.DateOfInteger(n) != standard || DateTimeFunctions.DayOfInteger(n) != julian
+                || DateTimeFunctions.IntegerOfDate(standard) != n || DateTimeFunctions.IntegerOfDay(julian) != n)
+            {
+                Assert.Fail($"integer date {n} is {standard} and {julian}: DATE-OF-INTEGER {DateTimeFunctions.DateOfInteger(n)}, DAY-OF-INTEGER "
+                    + $"{DateTimeFunctions.DayOfInteger(n)}, INTEGER-OF-DATE {DateTimeFunctions.IntegerOfDate(standard)}, INTEGER-OF-DAY {DateTimeFunctions.IntegerOfDay(julian)}");
+            }
+            if (n < MaxIntegerDate) date = date.AddDays(1);
+        }
+        Assert.Equal(new DateTime(9999, 12, 31), date);
+    }
+
+    /// <summary>The 1989 module's form has no last year (§1989:A.2.16.3 AR1 a. bounds the year below only), and the calendar repeats
+    /// every 400 years of 146,097 days: from the last 400 years <see cref="DateTime"/> has, each later date is the same month
+    /// and day, or day of year, 400 years on.</summary>
+    [Theory]
+    [InlineData(400, 146_097L)]
+    [InlineData(4000, 1_460_970L)]
+    public void PastYear9999_TheConversionsRepeatEvery400Years(int years, long days)
+    {
+        long first = (new DateTime(9600, 1, 1) - Epoch).Days + 1;
+        for (long n = first; n <= MaxIntegerDate; n++)
+        {
+            DateTime date = Epoch.AddDays(n - 1);
+            long year = date.Year + years, standard = year * 10000 + date.Month * 100 + date.Day, julian = year * 1000 + date.DayOfYear;
+            if (DateTimeFunctions.DateOfInteger(n + days, unbounded: true) != standard || DateTimeFunctions.DayOfInteger(n + days, unbounded: true) != julian
+                || DateTimeFunctions.IntegerOfDate(standard, unbounded: true) != n + days || DateTimeFunctions.IntegerOfDay(julian, unbounded: true) != n + days)
+            {
+                Assert.Fail($"integer date {n + days} is {standard} and {julian} in the 1989 module's form");
+            }
+        }
+    }
+
     /// <summary>The two-day window, named exactly. W52-5 is the last representable week date; 6 and 7 are not.
     /// (The fix-queue's own earlier row cited only day 7 — recomputing the boundary showed it is two days.)</summary>
     [Theory]

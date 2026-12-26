@@ -88,8 +88,8 @@ public sealed class UsageDeclarationPlacementDriftTests
         // The member exists and this row is its verdict.
         // SR14 names MESSAGE-TAG FIRST in its five-phrase list, so the phrase arm carries it. The usage binds
         // (its PicInfo is the MessageTag category), so the class arm sees it as well, and
-        // SR21 ("If the MESSAGE-TAG phrase is specified, no other usage phrase shall be specified in the same
-        // data description entry") is enforced as COBOL2158 (MessageTagUsageExclusive).
+        // SR21 ("If MESSAGE-TAG is specified, no other usage clauses shall be specified in the data description
+        // entry.") is enforced as COBOL2158 (MessageTagUsageExclusive).
         ["MessageTag"] = "MESSAGE-TAG",
     };
 

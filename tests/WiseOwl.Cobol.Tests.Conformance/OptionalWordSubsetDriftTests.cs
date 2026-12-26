@@ -642,7 +642,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // INHERITS (§2023:11.3.2). PDF p294 / folio 264: INHERITS carries a rule (95.0%) and FROM's box 140.01–168.09
     // carries none. ⛔ FROM sits inside the optional `[ INHERITS FROM … ]` group, the shape
     // audit_grammar_optional_words.py reports — and that audit reads the private PDF and
-    // runs in no gate, so this row is the mechanical guard the gates run. §2023:11.3.4 GR1 gives the subclass its
+    // runs in no gate, so this row is the mechanical guard the gates run. §2023:11.3.4 GR2 with §2023:9.3.9 gives the subclass its
     // superclass's methods, so the inherited MIX must answer in both spellings.
     private const string InheritsFromWord = """
            IDENTIFICATION DIVISION.

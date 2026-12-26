@@ -122,14 +122,15 @@ public sealed class CobolExactIntrinsicsTests
     {
         string nines = new('9', 31);
         CobolExact a = Fixed(10000), h = CobolExact.From(Int128.Parse(nines, CultureInfo.InvariantCulture), 31);
-        CobolDec Of(string digits, int scale) => CobolExact.From(Int128.Parse(digits, CultureInfo.InvariantCulture), scale).Image;
-        CobolDec sum = Of("10000" + nines, 31);
-        Assert.Equal(0, CobolDec.Compare(sum, StatisticalFunctions.SumWhole(a, h).Image));
-        Assert.True(CobolDec.Compare(StatisticalFunctions.SumExact(Away, a, h).Image, sum) > 0);   // the rounded body is the 34-digit image, 10001
-        Assert.Equal(0, CobolDec.Compare(Of("9999" + new string('0', 30) + "1", 31), StatisticalFunctions.RangeWhole(a, h).Image));
-        CobolDec half = Of("50004" + new string('9', 30) + "5", 32);
-        Assert.Equal(0, CobolDec.Compare(half, StatisticalFunctions.MidrangeWhole(a, h).Image));
-        Assert.Equal(0, CobolDec.Compare(half, StatisticalFunctions.MedianWhole(a, h).Image));
+        CobolExact Of(string digits, int scale) => CobolExact.From(Int128.Parse(digits, CultureInfo.InvariantCulture), scale);
+        // Each whole value is compared as itself, never through its 34-digit image: every expected value has 35 or 36 digits.
+        CobolExact sum = Of("10000" + nines, 31);
+        Assert.Equal(0, CobolExact.Compare(sum, StatisticalFunctions.SumWhole(a, h)));
+        Assert.Equal(1, CobolExact.Compare(CobolExact.FromDec(StatisticalFunctions.SumExact(Away, a, h).Image), sum));   // the rounded body is 10001
+        Assert.Equal(0, CobolExact.Compare(Of("9999" + new string('0', 30) + "1", 31), StatisticalFunctions.RangeWhole(a, h)));
+        CobolExact half = Of("50004" + new string('9', 30) + "5", 32);
+        Assert.Equal(0, CobolExact.Compare(half, StatisticalFunctions.MidrangeWhole(a, h)));
+        Assert.Equal(0, CobolExact.Compare(half, StatisticalFunctions.MedianWhole(a, h)));
     }
 
     /// <summary>⛔ EVERY ARGUMENT AN SDIDI WITH A POSITIVE EXPONENT aligns at the NEGATIVE common scale, exactly.

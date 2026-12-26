@@ -317,10 +317,13 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
     }
 
     /// <summary>A host that refuses the flush alone, from the nth sync on, under a run unit that meets an EXISTING store holding messages (§7): the fence of the writable open its first
-    /// statement runs, every promotion and the close are each the refused sync at some n. Each statement answers 00, 92 or 93; the messages the store held are whole after it, none lost
-    /// or duplicated, the counts true; and the next run unit uses the store.</summary>
-    [Fact]
-    public void HostRefusingEverySyncFromTheNth_OverAStoreHoldingMessages_KeepsThemWhole()
+    /// statement runs, the promotion of a seeding (when the definitions changed) and each sync of the close is the first refused one at some n. Each statement answers 00, 92 or 93; the
+    /// messages and the device output the store held are there once each; a SEND that answered 00 is there once and one that answered 92 is not; the counts are true; and the next run
+    /// unit uses the store.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HostRefusingEverySyncFromTheNth_OverAStoreHoldingMessages_KeepsThemWhole(bool seeding)
     {
         bool refused = false;
         using var fault = new MediumFault();
@@ -328,6 +331,7 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
         {
             string directory = Prepared();
             var before = Messages(directory);
+            Define(directory, seeding);
             var statuses = new List<string>();
             fault.RefuseSyncsFrom = from;
             using (var s = new Session(directory))
@@ -335,18 +339,28 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
                 statuses.Add(InputStatus(s.Control.AcceptMessageCount(InputArea("Q"))));
                 for (int i = 0; i < 40; i++) statuses.Add(Sent(s.Control, i % 2 == 0 ? "DQ" : "DEV", "N" + i));
             }
+            int refusedHere = fault.RefusedSyncs;
             fault.RefuseSyncsFrom = null;
             Assert.All(statuses, status => Assert.Contains(status, new[] { "00", "92", "93" }));
             McsInspector.AssertCountsEqualARecount(directory);
             var held = Messages(directory);
-            foreach (var (line, count) in before) Assert.True(held.GetValueOrDefault(line) >= count, $"sync refusal from {from} lost or tore '{line}'");
-            Probe(directory);
+            foreach (var (line, count) in before)
+                Assert.True(held.GetValueOrDefault(line) == count, $"sync refusal from {from}: '{line}' is held {held.GetValueOrDefault(line)} times, not {count}");
+            Probe(directory);                                            // cuts a refused statement's tail from the device
+            string[] delivered = File.ReadAllLines(System.IO.Path.Combine(directory, "DEV.out"));
+            Assert.Single(delivered, "OLD");
+            for (int i = 0; i < 40; i++)
+            {
+                int found = i % 2 == 0 ? held.Where(m => m.Key.EndsWith("=N" + i, StringComparison.Ordinal)).Sum(m => m.Value) : delivered.Count(l => l == "N" + i);
+                string status = statuses[i + 1];
+                Assert.True(status == "93" ? found <= 1 : found == (status == "00" ? 1 : 0), $"sync refusal from {from}: SEND {i} answered {status} and its message is there {found} times");
+            }
             using (var s = new Session(directory))
                 Assert.Equal("00", Sent(s.Control, "DEV", "AFTER"));
             McsInspector.AssertCountsEqualARecount(directory);
-            if (statuses.All(status => status == "00")) break;
+            if (refusedHere == 0) break;                                 // the run unit, its close included, made fewer than n syncs
             refused = true;
-            Assert.True(from < 200, "the statements never completed");
+            Assert.True(from < 200, "the run unit's syncs never ended");
         }
         Assert.True(refused, "the matrix refused no sync");
     }

@@ -86,17 +86,30 @@ public sealed class CobolDecDivisionTests
     [InlineData("100", 0, "4", 0, "25E0")]
     [InlineData("1200", 0, "3", 0, "400E0")]                  // trailing zeros of the INTEGER quotient stay: its exponent is already the preferred one
     [InlineData("5", 2, "5", 0, "1E2")]                       // 5E2 / 5 = 1E2: preferred exponent 2 - 0
-    [InlineData("1", 0, "3", 0, "3333333333333333333333333333333333E-34")]   // inexact: all 34 digits
-    [InlineData("2", 0, "3", 0, "6666666666666666666666666666666667E-34")]
-    public void AnExactQuotient_IsHeldAtThePreferredExponent_AnInexactOneFillsTheDigits(
+    public void AnExactQuotient_IsHeldAtThePreferredExponent_InEitherReduction(
         string dividend, int dividendExp, string divisor, int divisorExp, string expected)
     {
         var q = CobolDec.Div(Dec(dividend, dividendExp), Dec(divisor, divisorExp), CobolRounding.NearestAwayFromZero);
         Assert.Equal(expected, $"{q.Sig}E{q.Exp}");
-        // Round-to-odd (the native lane's SDIDI quotient) reduces the same exact value the same way; the inexact ones
-        // differ only in the last digit (odd), so they are compared by value below.
-        var odd = CobolDec.DivToOdd(Dec(dividend, dividendExp), Dec(divisor, divisorExp));
-        if (!expected.EndsWith("E-34")) Assert.Equal(expected, $"{odd.Sig}E{odd.Exp}");
+        var odd = CobolDec.DivToOdd(Dec(dividend, dividendExp), Dec(divisor, divisorExp));   // the native lane's quotient: no digit is dropped
+        Assert.Equal(expected, $"{odd.Sig}E{odd.Exp}");
+    }
+
+    /// <summary>An inexact quotient fills the 34 digits. Rounded to nearest its last digit follows the digit after it; reduced by
+    /// round-to-odd its first 33 digits are the exact quotient's, and the 34th is the exact quotient's digit when that is odd and the
+    /// odd digit above it when it is even. 5/9 and 4/7 tell the two reductions apart in each direction.</summary>
+    [Theory]
+    [InlineData("1", "3", "3333333333333333333333333333333333", "3333333333333333333333333333333333")]    // ...3|33
+    [InlineData("2", "3", "6666666666666666666666666666666667", "6666666666666666666666666666666667")]    // ...6|66
+    [InlineData("5", "9", "5555555555555555555555555555555556", "5555555555555555555555555555555555")]    // ...5|55
+    [InlineData("4", "7", "5714285714285714285714285714285714", "5714285714285714285714285714285715")]    // ...4|28
+    [InlineData("-4", "7", "-5714285714285714285714285714285714", "-5714285714285714285714285714285715")]
+    public void AnInexactQuotient_FillsTheDigits_ToNearestAndToOdd(string dividend, string divisor, string nearest, string odd)
+    {
+        var q = CobolDec.Div(Dec(dividend, 0), Dec(divisor, 0), CobolRounding.NearestAwayFromZero);
+        Assert.Equal(nearest + "E-34", $"{q.Sig}E{q.Exp}");
+        var o = CobolDec.DivToOdd(Dec(dividend, 0), Dec(divisor, 0));
+        Assert.Equal(odd + "E-34", $"{o.Sig}E{o.Exp}");
     }
 
     [Fact]

@@ -460,12 +460,20 @@ public sealed class CliParserTests
 
         int status = Program.RunGuarded(["check-batch", "m.tsv"], () =>
         {
-            ThrowWrapped();
+            Parallel.For(0, 1, _ => FaultingEntry.Run());
             return 0;
         }, error);
 
         Assert.Equal(70, status);
-        Assert.Contains("WiseOwl.Cobol.Tests.Unit.CliParserTests", error.ToString());
+        Assert.Contains($"internal compiler error: {typeof(FaultingEntry).FullName} threw AggregateException", error.ToString());
+    }
+
+    /// <summary>The pass that throws, a type of its own, so its name in the report is the inner exception's and not that of the caller
+    /// of the loop.</summary>
+    private static class FaultingEntry
+    {
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        internal static void Run() => throw new InvalidOperationException("entry fault");
     }
 
     /// <summary>A file of the compiler's own deployment that is missing or not whole (a runtime a stopped build leaves empty) is no
@@ -502,13 +510,6 @@ public sealed class CliParserTests
         Assert.Equal(Program.InternalErrorExitCode, status);
         Assert.Contains("internal compiler error", error.ToString());
         Assert.Contains("the pass fell over", error.ToString());
-    }
-
-    /// <summary>What a parallel loop does with an entry's throw: it surfaces as the one inner exception of an <see cref="AggregateException"/>.</summary>
-    private static void ThrowWrapped()
-    {
-        try { throw new InvalidOperationException("entry fault"); }
-        catch (InvalidOperationException e) { throw new AggregateException(e); }
     }
 
     /// <summary>A command that finishes passes its own status through the guard unchanged.</summary>
