@@ -321,7 +321,8 @@ check. WRITE has no `ConflictOnLockedRecord` leg, and the ground is NOT §2023:1
 says only that RETRY controls WRITE "for the case where resources needed to write a record are locked by another
 run unit", which cannot arise in a single-run-unit model. What rules WRITE out of §2023:9.1.13.8 GR1 is that its '51'
 is "an attempt to ACCESS a record" and the WRITE general rules define no '51' leg (GR33/GR42 state the invalid-key
-checks ignore record locks).
+checks ignore record locks). A WRITE WITH LOCK can still be refused the lock it sets (GR11, §2023:12.4.5.9.4 GR8): that is '51' and
+the RETRY phrase applies (GR16), as for a REWRITE (`FileConnector.RecordLockAttempt`).
 The §2023:12.4.5.9.4 GR7 lock-CEILING statuses '53'/'54' are the one conflict a statement that REQUESTS a new lock (READ,
 WRITE and REWRITE with a lock phrase) can meet. They are record operation conflict conditions on §2023:9.1.13.8's own
 heading, so §2023:14.7.9.3 GR4 engages on them, and `GovernedStatement.LockCeilingRefusal` — the one place

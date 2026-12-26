@@ -784,6 +784,15 @@ lock) and every organization's WRITE and REWRITE asks it once (`RefusedAtCommit(
 first changes the file or its store: the sequential record, line and print arms, `RelativeConnector.Write`/`Replace`,
 `IndexedConnector.Write`/`Rewrite`. A new organization or arm inherits the order by calling it at its commit point.
 
+**The lock itself is taken there too, before the change.** §2023:12.4.5.9.4 GR8 makes the setting of a record lock part of the
+statement's operation, so a WRITE or REWRITE WITH LOCK that answers success holds the lock, and one that cannot have it is
+unsuccessful (`51`, the RETRY phrase applying) with the file unchanged. After the ceiling the organization makes the attempt
+(`FileConnector.RecordLockAttempt`) on the record it is about to change; `GovernedStatement.RequestedLock` keeps the lock when the
+statement succeeds and gives it back when it does not. A keyed statement is inside the store mutex; one that waited for the
+lock evaluates its conditions again. A sequential WRITE makes the attempt in its append step (`SequentialConnector.EnterAppend`),
+which keeps every other run unit's writer out, so the ordinal of the record is known before the record is in the file.
+Two run units that compete at that instant are `WriteWithLockCompetitionTests`.
+
 **The SEQUENTIAL organization publishes its record locks the same way.** Its `RecordLocks` endpoint is made for
 the handle beneath its reader or writer (`FileConnector.FileLock`, read through `HostFile.FileOf`), writable exactly
 when the host granted that handle write access, and three facts make the published lock guard the
