@@ -18473,6 +18473,12 @@
     "why": "The SAME AREA clause names F1 and F2, sequential files whose file description entries have no REPORT clause, so no report file."
    }
   },
+  "l1c16-io-control-before-file-control-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The SAME RECORD AREA clause names F2 and F3, sequential files whose file description entries have no REPORT clause, so no report file."
+   }
+  },
   "same-file-name-1-not-in-file-control-control": {
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
