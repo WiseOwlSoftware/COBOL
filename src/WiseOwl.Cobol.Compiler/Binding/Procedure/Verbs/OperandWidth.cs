@@ -36,7 +36,7 @@ internal static class OperandWidth
         BoundFieldOperand { Place.Item: { } refused } when DataItem.HasRefusedDescription(refused) => null,
         // A group's width is static exactly when nothing beneath it varies at run time — the §2023:15.50.4 RV7
         // dynamic guards plus an ODO subordinate's varying current length (§2023:13.18.38.4 GR7/GR8).
-        BoundFieldOperand { Place.Item: { IsGroup: true } g } => IntrinsicBinder.HasRuntimeLength(g) ? null : g.ImageWidth,
+        BoundFieldOperand { Place.Item: { IsGroup: true } g } => LengthBinder.HasRuntimeLength(g) ? null : g.ImageWidth,
         BoundFieldOperand { Place.Item: { } item } => item.ImageWidth,
         BoundAllLiteral a => a.NoValue ? null : a.Literal.Length,   // §2023:8.3.3.6.4 GR3c — a length-unspecified context takes the literal once
         BoundFigurative => 1,                    // §2023:8.3.3.6.4 GR3b — a bare figurative is ONE character

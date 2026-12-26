@@ -46,7 +46,7 @@ public enum ArgClass
 
     /// <summary>"a data item of category numeric or numeric-edited" (§2023:15.43.3 AR1, §2023:15.58.3 AR1; SMALLEST-ALGEBRAIC's
     /// §2023:15.83.3 AR1 says "of category numeric") — the ALGEBRAIC family: a CATEGORY rule that
-    /// <c>IntrinsicBinder.BindAlgebraicFold</c> enforces in full, so there is no class screen; the operand is a numeric data
+    /// <c>AlgebraicLimitBinder.BindAlgebraicFold</c> enforces in full, so there is no class screen; the operand is a numeric data
     /// item whose PICTURE alone the function reads (§2002:15.33.3 RV1), so it is no arithmetic operand and
     /// FLAG-NATIVE-ARITHMETIC never asks it.</summary>
     NumericDataItem,

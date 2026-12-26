@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.39.2-1",
  "rule-digest": "0da39b1a856d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TypeNameArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TypeNameArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb1060_address_identifier_evaluate_argument; conformance:cases/8.4.3.2-Function-identifier/suite14_address_identifier_as_operand",
  "notes": "§2002:15.39.2 AR1: \"Argument-1 shall be an alphanumeric, national, or boolean literal; a data item of any class or category; a based entry; or a type-name\". Observed at --std 2002: types, based entries, data items and literals are measured, a numeric literal is refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.50.3-1).",
  "next": {

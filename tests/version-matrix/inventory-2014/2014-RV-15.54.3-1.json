@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.54.3-1",
  "rule-digest": "71bb5e901068",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindAlgebraicFold; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#BindAlgebraicFold; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
  "test-ref": "conformance:cases/15.54@2014-LOWEST-ALGEBRAIC-function/2014-RV-15_54_3-1; conformance:cases/14.6.13.2-Incompatible-data/pb66_float_edited_algebraic_and_checking; conformance:cases/15.43.4-Returned-value-rules/pb66-algebraic-float-edited-range; conformance:cases/15.39@2014-HIGHEST-ALGEBRAIC-function/pb9182_standard_mode_algebraic_range; conformance:cases/15.54@2014-LOWEST-ALGEBRAIC-function/pb9182-standard-mode-range-lowest; conformance:cases/15.58-LOWEST-ALGEBRAIC-function/pb9182_lowest_algebraic_unsigned_float_edited",
  "notes": "§2014:15.54.3 RV1. Native arithmetic: a floating-point edited item whose negative extreme is in range is accepted (pb66_float_edited_algebraic_and_checking), one out of range is refused (2014-RV-15_54_3-1, pb66-algebraic-float-edited-range), and an unsigned one is not asked (pb9182_lowest_algebraic_unsigned_float_edited). ARITHMETIC IS STANDARD: the range is that of the standard intermediate data item, 10^1000 - 10^968 (§2014:8.8.1.3.1.1): -9E+999 is accepted, -99999.9E+999 refused (kb/Work PB9182). retired-witness: conformance:cases/_unassigned/pb194_standard_mode_algebraic_range (the entry of its program is beyond the range of the standard intermediate data item and is refused)"
 }

@@ -394,7 +394,7 @@ must NOT be rejected) and the `pb58-*` negatives (one per rule instance).
 
 ### FUNCTION LENGTH (§2023:15.50) and BYTE-LENGTH (§2023:15.14): one fold per function, its arms enumerated from the RULE BRANCHES, and ONE builder for a group whose length is a runtime value.
 
-`IntrinsicBinder.BindLengthFamily` serves BOTH functions (`argument-1 [PHYSICAL]` — §2023:15.50.2 / §2023:15.14.2 — the
+`LengthBinder.BindLengthFamily` serves BOTH functions (`argument-1 [PHYSICAL]` — §2023:15.50.2 / §2023:15.14.2 — the
 keyword consumed by name; a bare word that names a level-1 TYPEDEF is a type-name argument, §2023:15.50.3 AR1 /
 §2023:15.14.3 AR1, resolved by `SymbolTable.Identify(word, NameClass.TypeName, report)` because a typedef lives off the data-name namespace) and hands the
 operand to `BindLengthFold` (ONE fold for both functions, its unit positions or bytes), whose arms are the returned-value rules in order, never a list of
@@ -698,7 +698,7 @@ use; a packed argument's bytes, a binary one's, a SIGN SEPARATE one's extra posi
 the bytes), never re-derived from the `NumProfile`, which does not say a national position is two bytes. `OfLiteral` the literal's digits plus a sign position when one was written, `OfDigits` the fixed 8 or 7, `OfValue` the 4-byte or 8-byte
 binary item or the DISPLAY digits `CobolNum.ReturnedValueProfile` derives (its `storageBytes` out value, because the profile's `Digits` is the
 position count DISPLAY pads to, 9 or 20), `OfFloat` 8. The binder sends the argument of a numeric or integer function to the runtime
-(`IntrinsicBinder.FunctionResultLength`) and the renderer's first arm reads the field (`FunctionDeviceText.Field`: `Length` for LENGTH, `ByteLength` for BYTE-LENGTH), before any float-lane
+(`LengthBinder.FunctionResultLength`) and the renderer's first arm reads the field (`FunctionDeviceText.Field`: `Length` for LENGTH, `ByteLength` for BYTE-LENGTH), before any float-lane
 routing: a LENGTH of `SQRT(...)` is the 8 bytes of a binary64, never the lane's concern. GnuCOBOL's 38- to 96-digit temporary for a binary64
 and its GMP digit estimate are not copied (DOC-A.1-92). `LENGTH(FUNCTION LENGTH(X))` is the folded literal's own field, 1 byte for 5.
 
