@@ -61,7 +61,6 @@ internal static class ClosedFormatResidues
         // 1)'s (the reserved-word report, or the extension word's own hint) and "not a clause of the data description
         // entry" would send the reader to the wrong rule.
         if (!refusedWord && at.EntryNameIsDue && recognizer is CobolParserCoreBase parser && parser.EditionWords.ReservedAsAName(token)) return null;
-        var stream = (ITokenStream)recognizer.InputStream;
         // The residue is named only where the parse gave up near the parser: a closed construct carried forward, or a
         // prediction that failed past the bound, is not the place a clause list stands (ResimulationWalk.MaxResimulatedTokens).
         if (at.CarriedForward || at.Lookahead > ResimulationWalk.MaxResimulatedTokens || at.Walk is not { } walk) return null;
@@ -70,8 +69,8 @@ internal static class ClosedFormatResidues
         // blames the wrong word; the missing integer-2 (ISO §2023:13.18.38.2) is the fault, and the carried report names it.
         if (at.ClosedConstructTakes()) return null;
         // A foreign run is refused whatever ended it: `01 B PIC 9 VALEU 5.` may be a missing period
-        // before a level-number, but VALEU is no clause in that reading either, and ClosedFormatPass (which a unit with a
-        // parse error never reaches) would name it. The missing period is then the report's second reading, the recovery's.
+        // before a level-number, but VALEU is no clause in that reading either, and ClosedFormatPass (which judges
+        // no entry that holds a fault) would name it. The missing period is then the report's second reading, the recovery's.
         if (at.LocaleClauseRun is not null) return null;   // a clause the paragraph prints, whose locale-name is the fault
         if (at.ResidueRun is { } run && ClosedFormats.Of(run.Parent?.GetType()) is { } runFormat && !at.RunIsTheHeadersName(run))
             return new Residue(runFormat, run.RuleIndex);
@@ -89,17 +88,14 @@ internal static class ClosedFormatResidues
         // then `LINKAGE SECTION.` the run VALEU is named above whatever ended it; a header word that ends no run is the
         // generic diagnosis's (HeaderWords).
         if (ParserGrammarFacts.HeaderWords.Contains(token.Type)) return null;
-        int k = at.Lookahead;
         var probe = walk.Probe();
-        // A token that may begin what follows the period is the missing period's, unless it heads a longer literal: the
-        // comma decimal `1,5` begins with INTEGERLIT, but it is one character-string (a comma that no space follows is
-        // no separator, ISO §2023:8.3.5 SR2), never a level-number, the data division's run cannot hold it.
+        // A token that may begin what follows the period is the missing period's, unless it is an integer no entry's
+        // level-number can be (OffendingPosition.IsNoLevelNumber: `123`), which the data division's run cannot hold.
         // A word refused where its prediction failed is exempt (above).
         // A token that begins its fixed-form line in area A begins what follows the period whatever the walk collects: the
         // reference format says so (OffendingPosition.OpensAreaA).
         bool beginsWhatFollows = at.OpensAreaA
-                                 || probe.AfterPeriod.Contains(token.Type)
-                                    && TokenSpan.NumericLiteralWidth(stream, k) <= 1;
+                                 || probe.AfterPeriod.Contains(token.Type) && !at.IsNoLevelNumber;
         return probe.Format is { } format && (refusedWord || !beginsWhatFollows)
             ? new Residue(format, probe.Production)
             : null;
@@ -121,31 +117,14 @@ internal static class ClosedFormatResidues
         if (run is null && at.Token.Type != CobolLexer.IDENTIFIER
             && ClosedFormats.ComputerNameSlotAt(recognizer.Context, at.Token) is { } paragraph)
             return new(new Diagnostics.DiagnosticDescriptor(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ComputerNameNotASystemName.Code, "{0}"), HintRank.Structural,
-                [ClosedFormats.ComputerNameRefusal(WrittenResidueItem(recognizer, at.Token), paragraph, FaultTokenFacts.EditionOf(recognizer),
+                [ClosedFormats.ComputerNameRefusal(WrittenSource.Of(at.Token), paragraph, FaultTokenFacts.EditionOf(recognizer),
                     reserved: true) + "."], null, LeavesNoTail: true);
         return new(new Diagnostics.DiagnosticDescriptor(closedFormat.Diagnostic.Code, "{0}"), HintRank.Structural,   // the catalogue code, single-sourced as every twin's is
-            [closedFormat.Refusal(run is not null ? WrittenSource.Of(run) : WrittenResidueItem(recognizer, at.Token), at.OwnerName(),
+            [closedFormat.Refusal(run is not null ? WrittenSource.Of(run) : WrittenSource.Of(at.Token), at.OwnerName(),
                 FaultTokenFacts.EditionOf(recognizer)) + "."], run?.Start, LeavesNoTail: run is null);
     }
 
     /// <summary>A closed format's residue: the format whose list stands there, and the error production's form
     /// (<c>unrecognizedClause</c> or <c>unrecognizedDataClause</c>) that list calls.</summary>
     internal readonly record struct Residue(ClosedFormat Format, int Production);
-
-    /// <summary>The residue item as written from <paramref name="token"/>: the token's own text, or the whole literal it
-    /// heads when the literal spans more tokens (the comma decimals <c>1,5</c> and <c>,5</c>), so the parse layer's
-    /// refusal quotes a literal whole, as <c>ClosedFormatPass</c> quotes a run's opening.</summary>
-    private static string WrittenResidueItem(Parser recognizer, IToken token)
-    {
-        var stream = (ITokenStream)recognizer.InputStream;
-        for (int k = 1; k <= ResimulationWalk.MaxResimulatedTokens; k++)
-        {
-            var at = stream.LT(k);
-            if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) break;
-            if (at.TokenIndex != token.TokenIndex) continue;
-            int width = TokenSpan.NumericLiteralWidth(stream, k);
-            return width > 1 ? stream.GetText(at, stream.LT(k + width - 1)) : WrittenSource.Of(token);
-        }
-        return WrittenSource.Of(token);
-    }
 }

@@ -28,13 +28,32 @@ internal sealed class OffendingPosition
     private bool _carriedAsked;
 
     /// <summary>The position of <paramref name="token"/>, where the parser reported it;
-    /// <paramref name="predictionFailedAt"/> says a prediction failed at it (<c>CobolErrorStrategy.IsPredictionFailedAt</c>).</summary>
+    /// <paramref name="predictionFailedAt"/> says a prediction failed at it (<c>CobolErrorStrategy.IsPredictionFailedAt</c>). A token that
+    /// begins a comma decimal is read as that whole literal (<see cref="TokenSpan.CommaDecimalAt"/>).</summary>
     public OffendingPosition(Parser recognizer, IToken token, bool predictionFailedAt = false)
-        => (_recognizer, Token, PredictionFailedAt) = (recognizer, token, predictionFailedAt);
+    {
+        (_recognizer, Token, LastTokenIndex, PredictionFailedAt) = (recognizer, token, token.TokenIndex, predictionFailedAt);
+        if (TokenSpan.CommaDecimalAt((ITokenStream)recognizer.InputStream, token) is var (literal, last) && literal.TokenIndex == token.TokenIndex)
+            (Token, LastTokenIndex) = (literal, last);
+    }
 
     private OffendingPosition(Parser recognizer, IToken token, ResimulationWalk walk, ParserRuleContext closed)
         : this(recognizer, token)
         => (_walk, _walked, CarriedForward, _carriedAsked, _closed) = (walk, true, true, true, closed);
+
+    /// <summary>⛔ THE POSITION OF A LITERAL THE PARSE CUT IN TWO: the place of <paramref name="literal"/>, a comma decimal whose
+    /// integer the parser took for a whole operand before it died at the comma (<c>OCCURS 1,5 TIMES</c>). The literal is one
+    /// character-string, so the fault is the literal at its own first character, where the parser no longer stands: the innermost
+    /// construct that began before the literal is re-simulated from its start to there. Null where that walk cannot reach the
+    /// literal.</summary>
+    public static OffendingPosition? OfACutLiteral(Parser recognizer, IToken literal)
+    {
+        var owner = LastClosedConstruct(recognizer.Context, literal.TokenIndex) ?? recognizer.Context;
+        while (owner is not null && owner.Start.TokenIndex >= literal.TokenIndex) owner = owner.Parent as ParserRuleContext;
+        return owner is not null && ResimulationWalk.Over(recognizer, owner, before: literal) is { } walk
+            ? new(recognizer, literal, walk, owner)
+            : null;
+    }
 
     /// <summary>The construct the parser closed early whose re-simulation found the token, for a position carried
     /// forward (<see cref="CarryForward"/>); null otherwise.</summary>
@@ -45,6 +64,9 @@ internal sealed class OffendingPosition
 
     /// <summary>The token the report names.</summary>
     public IToken Token { get; }
+
+    /// <summary>The index of the stream's last token of <see cref="Token"/>: its own, or the last of the comma decimal it is.</summary>
+    public int LastTokenIndex { get; }
 
     /// <summary>The name of the statement the recovery left whose format prints the token after a statement it holds,
     /// or null; set by <c>CobolErrorStrategy</c>, whose recovery ledger holds the records
@@ -94,7 +116,7 @@ internal sealed class OffendingPosition
     {
         var stream = (ITokenStream)_recognizer.InputStream;
         if (ClosedJustBefore() is not var (closed, _, walk) || !walk.Consume(Token.Type)) return null;
-        for (var t = TokenSpan.NextDefault(stream, Token.TokenIndex); t is { Type: not TokenConstants.EOF }; t = TokenSpan.NextDefault(stream, t.TokenIndex))
+        for (var t = TokenSpan.NextDefault(stream, LastTokenIndex); t is { Type: not TokenConstants.EOF }; t = TokenSpan.NextDefault(stream, t.TokenIndex))
         {
             if (!walk.Takes(t.Type)) return new(_recognizer, t, walk, closed);
             if (t.Type == CobolLexer.DOT || !walk.Consume(t.Type)) break;
@@ -181,9 +203,24 @@ internal sealed class OffendingPosition
     /// (<see cref="ResidueRun"/>, <see cref="APeriodLetsTheSentenceFollow"/>): the run's period is forgotten and the token
     /// is the next entry's?</summary>
     public bool EndsARunBeforeTheNextSentence
-        => ResidueRun is not null && APeriodLetsTheSentenceFollow()
-           // The comma decimal `1,5` heads a longer literal and is no level-number.
-           && TokenSpan.NumericLiteralWidth((ITokenStream)_recognizer.InputStream, Lookahead) <= 1;
+        => ResidueRun is not null && APeriodLetsTheSentenceFollow();
+
+    /// <summary>⛔ IS THE TOKEN AN INTEGER THAT NO ENTRY'S LEVEL-NUMBER CAN BE? In the data division an integer follows a separator
+    /// period only as the next entry's level-number, "expressed as a one-digit or two-digit number" (ISO §2023:8.3.2.2.13;
+    /// <see cref="LevelNumberCst.IsWrittenAsALevelNumber"/>), so <c>123</c> never does. No forgotten period stands before such a
+    /// token: it is an operand or a residue of the entry it is written in. False outside the data division, where an integer after
+    /// a period is a paragraph-name of any length.</summary>
+    public bool IsNoLevelNumber
+    {
+        get
+        {
+            if (Token.Type != CobolLexer.INTEGERLIT) return false;
+            for (RuleContext? c = _recognizer.Context; c is not null; c = c.Parent)
+                if (c.RuleIndex == CobolParserCore.RULE_dataDivision)
+                    return !LevelNumberCst.IsWrittenAsALevelNumber(Token.Text);
+            return false;
+        }
+    }
 
     /// <summary>The run's opening item (the <c>residueOpening</c> or <c>residueInteger</c> node), the word
     /// <c>ClosedFormatPass</c> refuses by name at bind, so the parse layer names the same one; null without a run.</summary>
@@ -194,8 +231,9 @@ internal sealed class OffendingPosition
             : null;
 
     /// <summary>Could the construct the parser completed just before the token have gone on with it
-    /// (<see cref="ClosedJustBefore"/>'s re-simulation takes the token)? False where no construct was closed there.</summary>
-    public bool ClosedConstructTakes() => ClosedJustBefore() is var (_, _, walk) && walk.Takes(Token.Type);
+    /// (<see cref="ClosedJustBefore"/>'s re-simulation takes the token where a general format prints it, not as the opening of a
+    /// residue run)? False where no construct was closed there.</summary>
+    public bool ClosedConstructTakes() => ClosedJustBefore() is var (_, _, walk) && walk.TakesInAFormat(Token.Type);
 
     /// <summary>Every token the construct the parser completed just before the token could still take (its
     /// re-simulation's expected set, <see cref="ClosedJustBefore"/>); null where no construct was closed there.</summary>
@@ -517,8 +555,9 @@ internal sealed class OffendingPosition
     public bool IsUnfinished(ParserRuleContext own) => Walk?.IsUnfinished(own) != false;
 
     /// <summary>Would a separator period let the sentence that starts at the token follow: does the parse at the
-    /// token take a period, the token and the rest of the sentence up to its separator period (at most
-    /// <see cref="ResimulationWalk.MaxResimulatedTokens"/> tokens of it), or a period, the word before the token and then the same?
+    /// token take a period and the head of that sentence (<see cref="SentenceHeadFrom"/>), or a period, the word before the token
+    /// and then the same? The head alone is asked: a fault further on in the sentence is the sentence's own, and it does
+    /// not write the period (<c>MAIN</c> then <c>IF (A &lt; 9 DISPLAY "Y" END-IF.</c>).
     /// The second reading is the header a missing period ran into the statement before it: in <c>MOVE 1 TO A</c>
     /// then <c>S2 SECTION.</c> the S2 is a second receiving operand, and the parse dies at SECTION, which no period
     /// lets follow, while <c>. S2 SECTION</c> is the next section. A period the position merely admits (<c>05
@@ -533,29 +572,30 @@ internal sealed class OffendingPosition
     /// paragraph header the source does not hold.</summary>
     public bool APeriodLetsTheSentenceFollow()
     {
-        if (Walk is not { } walk || Token.Type == TokenConstants.EOF) return false;
+        if (IsNoLevelNumber || Walk is not { } walk || Token.Type == TokenConstants.EOF) return false;
         var stream = (ITokenStream)_recognizer.InputStream;
         var before = TokenSpan.PreviousDefault(stream, Token.TokenIndex);
         if (before is { Type: CobolLexer.IDENTIFIER } && !CobolCharacterRepertoire.IsWordAtSomeEdition(CobolWordRule.WrittenText(before)))
             return false;
-        var sentence = SentenceTypesFrom(stream, Token);
+        var sentence = SentenceHeadFrom(stream, Token);
         return walk.TakesAll([CobolLexer.DOT, .. sentence])
                || before is not null && walk.TakesAll([CobolLexer.DOT, before.Type, .. sentence]);
     }
 
-    /// <summary>The token types of the sentence that starts at <paramref name="first"/>: from it through the
-    /// separator period that ends it, or <see cref="ResimulationWalk.MaxResimulatedTokens"/> tokens, or the end of the input. A section
-    /// or division header ends at the word that closes it (<see cref="ParserGrammarFacts.ClosesAHeader"/>):
-    /// <c>LINKAGE SECTION FOO.</c> holds a fault of its own after the header, and that fault does not unwrite the
-    /// header or the period before it, which the report names first (the fault after it is the next report).</summary>
-    private static int[] SentenceTypesFrom(ITokenStream stream, IToken first)
+    /// <summary>The types of the two tokens the sentence, entry or header that starts at <paramref name="first"/> begins with, fewer where
+    /// one is a separator period, closes a header (<see cref="ParserGrammarFacts.ClosesAHeader"/>) or is the input's last. Two,
+    /// the measure of <see cref="PeriodIsMissingBeforeTheEntrySlot"/> and of <see cref="UnitTailDiscard.Resumes"/>: the first alone cannot
+    /// tell the start of a sentence from a phrase of the statement before it. Three where the first is an integer, which a phrase may
+    /// hold too: <c>80 COLS 10 LINES.</c> is a PAGE clause's phrases in the wrong order, and <c>10 LINES</c> begins an entry only with the
+    /// LINE clause's operand after it.</summary>
+    private static int[] SentenceHeadFrom(ITokenStream stream, IToken first)
     {
-        var types = new List<int> { first.Type };
-        for (var next = first; types[^1] != CobolLexer.DOT && !ParserGrammarFacts.ClosesAHeader(types[^1])
-               && types.Count < ResimulationWalk.MaxResimulatedTokens
-               && TokenSpan.NextDefault(stream, next.TokenIndex) is { Type: not TokenConstants.EOF } following; next = following)
-            types.Add(following.Type);
-        return [.. types];
+        List<int> head = [first.Type];
+        int measure = first.Type == CobolLexer.INTEGERLIT ? 3 : 2;
+        for (var last = first; head.Count < measure && last.Type != CobolLexer.DOT && !ParserGrammarFacts.ClosesAHeader(last.Type)
+               && TokenSpan.NextDefault(stream, last.TokenIndex) is { Type: not TokenConstants.EOF } next; last = next)
+            head.Add(next.Type);
+        return [.. head];
     }
 
     /// <summary>The statement the parser completed just before the token, when it cannot take the token,

@@ -239,6 +239,12 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// new character-string (§2023:8.3.5). A left-edge predicate, so it steers prediction.</summary>
     internal bool tokensAreContiguous(int count) => TokensAreContiguousFrom(1, count);
 
+    /// <summary>Does the comma decimal <c>,45</c> begin here: a comma, its digits directly after it, and no integer directly before
+    /// it? The comma of <c>1,45</c> is inside the one character-string its integer begins (§2023:8.3.5 SR2: a comma that no space
+    /// follows is no separator), so where a clause took that integer for its operand the comma begins no literal.</summary>
+    internal bool leadingCommaDecimalAhead() =>
+        TokensAreContiguousFrom(1, 2) && TokenSpan.IntegerHeadOfTheCommaDecimalAt(TokenStream, TokenStream.LT(1)) is null;
+
     /// <summary>Is the next character-string a signed integer literal, a '+' or '-' with the integer's digits directly after
     /// it (§2023:8.3.3.3.2 SR2: a sign "shall appear as the leftmost character of the literal")? The <c>integerLiteral</c>
     /// rule parses such a sign only so that the one integer-n screen refuses it by its rule. The predicate
