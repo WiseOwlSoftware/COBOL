@@ -345,7 +345,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-119 conformance-suite test(s) name a rule of this entry in their header:
+121 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
@@ -403,10 +403,12 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-2`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-5`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-SR-VI_6_21_3-2`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/e85-perform-test-after-until-repeats`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_01`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_02`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/pb7030_perform_through_test_forms_85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-after-condition-true-at-once-85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-after-variable-changed-in-the-range-85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-varying-with-after`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-varying-with-after-control`

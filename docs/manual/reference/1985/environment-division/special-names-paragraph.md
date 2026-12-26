@@ -329,7 +329,7 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-136 conformance-suite test(s) name a rule of this entry in their header:
+139 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3-Configuration-section/nested_special_names_inheritance`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/alphabet-character-twice-in-one-literal`
@@ -380,6 +380,8 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-SR-VI_4_5_3-2`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-SR-VI_4_5_3-7`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-SR-VI_4_5_3-7-control`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/alphabet-ordinal-beyond-native-in-a-later-entry`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/alphabet-ordinal-beyond-native-in-a-later-entry-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_02`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_03`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_04`
@@ -393,6 +395,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/high_value_of_shared_position_1985`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/low_value_in_the_class_clause_1985`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-currency-sign-twice-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-currency-sign-twice-85-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5173_currency_sign_e_at_85`
