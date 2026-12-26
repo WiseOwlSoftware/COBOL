@@ -46,6 +46,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
                 // The CANONICAL word decides the category (GR2/GR4); a de-reserved word resolves to null and
                 // is not a category at all (GR3) - the diagnostic below then names it, as it should. A category
                 // is a keyword: a word written with an extended letter is none.
+                using var atCategory = ctx.Edition.At(words[i]);
                 string w = ctx.CobolWords.Resolve(words[i].GetText()) ?? "";
                 LocaleCategorySet cat = w switch
                 {

@@ -76,6 +76,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // WriteInPart (§2023:14.9.43.4 GR7; §2023:8.4.3.3.4 GR5): the statement stores a PART of the item and keeps the rest, so
             // the get method supplies the kept portion where the class has one; a class WITH NO GET is not refused,
             // for the position is a receiving one (§2023:14.9.43.3 SR10) and SR3 speaks of a sending use only.
+            using var atReference = ctx.Edition.At(op.Written);
             bool needGet = op.GetsBefore(kind);
             bool needSet = kind != StoreKind.None;
             string where = $"'{op.PropName}' OF '{op.ReceiverName}'";
@@ -307,6 +308,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // below-2002 INVOKE named no edition at all), and BoundInvoke is equally the bound form of a synthesized
         // property get/set and of NEW / SELF-NEW, none of which is "the INVOKE statement".
         var target = inv.invokeTarget().objectReference();
+        using var atReceiver = ctx.Edition.At(target);
         // identifier-1 written as a function-identifier or an inline invocation: bound ONCE, here, to
         // the temporary item it references, which then IS the receiver — a typed one through the instance path, a
         // universal one through the dynamic path, exactly as a data-name receiver of the same description.
@@ -371,6 +373,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // the two classes it is.
             if (computedName is null && (msrc is null || !ItemCategory.IsAlphanumericOrNational(msrc, ctx.Edition.Edition)))
             {
+                using var atName = ctx.Edition.At(identifier2);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     $"INVOKE: identifier-2 ('{WrittenSource.Of(identifier2)}') shall reference an alphanumeric or national data "
                     + "item (ISO §2023:14.9.23.3 SR8)");
@@ -433,6 +436,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     internal Place? OoObjectReferenceTemporary(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written,
                                                string code, string rule)
     {
+        using var atReference = ctx.Edition.At(written);
         if (bound is BoundExprError) return null;
         if (IntrinsicBinder.TemporaryItemOf(bound) is { Item.Pic.Category: PicCategory.ObjectReference } temp)
             return temp;
@@ -948,6 +952,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
                     $"{verb} without RETURNING — the method {m.DisplayName} of the standard class BASE returns an object "
                     + "reference, and the INVOKE shall specify RETURNING to receive it (ISO §2023:16.2; §2023:14.9.23.4 GR8)");
+            using var atReturning = ctx.Edition.At(retRef);
             if (host.Expr.ResolveReceiving(retRef) is not { } rp)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             if (rp.Item.Pic is not { Category: PicCategory.ObjectReference })
@@ -1243,6 +1248,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // (ParameterConformance.ReturningConformanceReason): an object reference conforms "as if
             // a SET statement were performed" (rule 1; rule 2's ACTIVE-CLASS sender is described by the INVOCATION),
             // everything else keeps the strict description check.
+            using var atReturning = ctx.Edition.At(retRef);
             string? rerr = host.Params.ReturningConformanceViolation(m.Binding!.Returning!, rp, invokedWith);
             if (rerr is not null && host.Params.ChecksConformance)
             {
@@ -1316,6 +1322,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// CALL's SR7/SR8 ask, from <see cref="ParameterConformance"/>. False having reported.</summary>
     private bool OoScreenReturning(Place rp, Core.DataReferenceContext retRef, string? methodName)
     {
+        using var atItem = ctx.Edition.At(retRef);
         string subject = methodName is null ? "INVOKE RETURNING item" : $"INVOKE \"{methodName}\" RETURNING item";
         if (!host.Params.ScreenSection(rp, retRef, DiagnosticCatalog.InvokeOperandSection, subject,
                 StorageSectionRule.InvokeReturning(ctx.Edition.Edition), addressAdmitted: false))
@@ -1368,6 +1375,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private BoundInvokeArg? OoBindInvocationArg(InvocationArg arg, OoFormal oof, string methodName,
                                                 string verb, ObjectRefDescriptor invokedWith)
     {
+        using var atArgument = ctx.Edition.At(arg.Written);
         var formal = oof.Item;
         void Err(string msg) => ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentNotConforming, $"{verb} \"{methodName}\": {msg}");
         string ContentRefusal(string argument, string why) => $"BY CONTENT argument '{argument}' does not conform to formal '{formal.DisplayName}': {why} "
@@ -2142,8 +2150,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// INITIALIZE … REPLACING OBJECT-REFERENCE (<c>PointerStoreScreen.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4) both
     /// ask it, so the two statements cannot answer differently. <paramref name="statement"/> is the text the message
     /// opens with. True when the pair conforms; otherwise COBOL0867 is reported and false returned.</summary>
-    internal bool ScreenObjectRefAssignment(PicInfo sender, PicInfo receiver, string statement)
+    internal bool ScreenObjectRefAssignment(PicInfo sender, PicInfo receiver, Core.DataReferenceContext? writtenReceiver, string statement)
     {
+        using var atReceiver = ctx.Edition.At(writtenReceiver);
         if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses, sender, receiver, OoConformance.SetRules(ctx.Edition.Edition)) is not { } werr) return true;
         ctx.Edition.Error(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming, $"{statement}: {werr}");
         return false;
@@ -2170,7 +2179,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // node this convergence point (NULL/SELF/SUPER route + the data-sender re-route) produces.
         if (senderSuper)
         {
-            using var atWord = ctx.Edition.At(sender?.Predefined);   // SR9 is about the SUPER word
+            using var atWord = ctx.Edition.At(sender?.Written);   // SR9 is about the SUPER word
             // ⛔ NAME THE RECEIVERS: `targetRefs` is in hand, and a message
             // opening `SET … TO SUPER` would be transliterated by the diagnostic renderer to `SET . TO SUPER`.
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
@@ -2182,6 +2191,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         bool unresolved = false;
         foreach (var t in targetRefs)
         {
+            using var atReceiver = ctx.Edition.At(t);
             // ⛔ NO EXCEPTION-OBJECT ARM HERE. §2023:8.4.3.6.3 SR1 is one row of the receiving
             // chokepoint's form table (ReceivingOperandForms); this loop does not write it a second time, with its own
             // text. EXCEPTION-OBJECT is class object (§2023:8.4.3.6.3 SR2), so it passes §2023:14.9.39.3 SR8's screen below and is
@@ -2220,7 +2230,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             if (host.OoCurrentClass is not { } cur)
             {
-                using var atWord = ctx.Edition.At(sender?.Predefined);   // SR1 is about the SELF word
+                using var atWord = ctx.Edition.At(sender?.Written);   // SR1 is about the SELF word
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                     // ⛔ INHERITED CITATION, RE-DERIVED. This cited §2023:14.9.39.3 SR12 c), which
                     // answers a DIFFERENT question: SR12 governs a receiver described with an OBJECT-CLASS-NAME,
@@ -2242,9 +2252,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // SR12 c)3./c)4. and SR14 b)1./b)2. are the SAME sentence about the SAME axis: SELF is the factory
             // object inside a factory method and an instance object inside an instance one, so the receiver's
             // FACTORY presence shall equal host.OoInFactory.
-            foreach (var tp in targets)
+            foreach (var (tp, at) in targets.Zip(written))
                 foreach (string why in SelfSenderRefusals(tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal, cur))
+                {
+                    using var atReceiver = ctx.Edition.At(at);
                     ctx.Edition.Error(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming, $"SET '{tp.Item.DisplayName}' TO SELF: {why}");
+                }
         }
         else if (!senderNull)
         {
@@ -2253,6 +2266,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // reach this bind with no sender identifier instead of silently declining a re-route and landing an
             // object reference in the Format-1 arithmetic store — which is what made both COMPILE CLEAN and
             // abort at run time. Identifier-4 "shall be an object reference"; a literal is not one.
+            using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
@@ -2280,7 +2294,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 var universal = PicInfo.ObjectReferenceItem(ObjectRefDescriptor.Universal);
                 bool conforms = true;
                 for (int i = 0; i < targets.Count; i++)
-                    conforms &= ScreenObjectRefAssignment(universal, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(written[i])}' TO '{senderText}'");
+                    conforms &= ScreenObjectRefAssignment(universal, targets[i].Item.Pic!, written[i], $"SET '{WrittenSource.Of(written[i])}' TO '{senderText}'");
                 return conforms && !unresolved ? new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true } : BoundRejected.Reported(ctx.Edition);
             }
             // Probe, then RESOLVE to commit, because a probe's Place is unscreened and must never enter the
@@ -2307,7 +2321,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // The receiver is named as WRITTEN: an object property receiver (§2002:8.4.2.9.2 SR6,
                 // §2023:8.4.3.9.3 SR6) is screened through its compiler temporary, whose name no source spells.
                 for (int i = 0; i < targets.Count; i++)
-                    ScreenObjectRefAssignment(spic, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(written[i])}' TO '{senderName}'");
+                    ScreenObjectRefAssignment(spic, targets[i].Item.Pic!, written[i], $"SET '{WrittenSource.Of(written[i])}' TO '{senderName}'");
                 src = sp;
             }
             // SR13's class-name-1 sender is a source reference and takes the §2023:8.4.6.4 scope. It is a name alone: a
@@ -2340,8 +2354,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 var scls = named.Class;
                 var senderDesc = scls is not null ? scls.Described(factory: true, only: true)
                     : ObjectRefDescriptor.FormalParameter(sname, isInterface: false, factory: true, only: true);
-                foreach (var tp in targets)
+                foreach (var (tp, at) in targets.Zip(written))
                 {
+                    using var atReceiver = ctx.Edition.At(at);
                     var rdesc = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
                     if (OoConformance.ClassNameSenderMismatch(host.OoClasses!, senderDesc, scls?.DisplayName ?? sname, rdesc, ctx.Edition.Edition) is { } reason)
                     {

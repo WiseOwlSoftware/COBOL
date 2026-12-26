@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -32,6 +33,17 @@ public sealed class DirectiveLines
 
         /// <summary>The 0-based index of the compiler-directive indicator in the line, the column a diagnostic names.</summary>
         public int Column => CompilerDirectiveLine.IndicatorIndex(Text);
+
+        /// <summary>Where the directive and the words of its operand stand in the source: the lines of the text as
+        /// <paramref name="lineMap"/> maps them, or the text itself without a map.</summary>
+        public DirectivePosition PositionIn(SourceLineMap? lineMap, string sourcePath)
+        {
+            int line = Line, index = Index, indicator = Column;
+            return new(Locate(0), Parsed, Locate);
+
+            SourceLocation Locate(int offset) => lineMap?.Locate(line, indicator + offset, sourcePath)
+                ?? new SourceLocation(sourcePath, 0, index, indicator + offset);
+        }
     }
 
     private readonly string _text;

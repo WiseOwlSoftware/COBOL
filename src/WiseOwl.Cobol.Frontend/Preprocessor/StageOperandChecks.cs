@@ -51,18 +51,19 @@ public static class StageOperandChecks
     public const string Driver = nameof(ConditionalCompilationProcessor);
 
     /// <summary>A check-only entry: the directive word, its operand, the targeted dialect level, and where to report.</summary>
-    private delegate void Check(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc,
+    private delegate void Check(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, DirectivePosition position,
         OmittedDirectives omitted);
 
     private static readonly IReadOnlyDictionary<string, Check> ByOwner = new Dictionary<string, Check>
     {
-        [nameof(TurnDirectiveProcessor)] = (_, operand, dialectLevel, bag, loc, _) =>
-            TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, loc),
-        [nameof(FlagDirectiveProcessor)] = (word, operand, dialectLevel, bag, loc, _) =>
-            FlagDirectiveProcessor.CheckOperand(word, operand, EditionInfo.Of(dialectLevel), bag, loc),
-        [nameof(CobolWordsDirectiveProcessor)] = (_, operand, _, bag, loc, omitted) =>
+        [nameof(TurnDirectiveProcessor)] = (_, operand, dialectLevel, bag, position, _) =>
+            TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, position),
+        [nameof(FlagDirectiveProcessor)] = (word, operand, dialectLevel, bag, position, _) =>
+            FlagDirectiveProcessor.CheckOperand(word, operand, EditionInfo.Of(dialectLevel), bag, position),
+        [nameof(CobolWordsDirectiveProcessor)] = (_, operand, _, bag, position, omitted) =>
         {
-            if (CobolWordsDirectiveProcessor.CheckOperand(operand, bag, loc, omitted.IsReservedName) is { } op) omitted.NoteCobolWords(op, loc);
+            if (CobolWordsDirectiveProcessor.CheckOperand(operand, bag, position.At, omitted.IsReservedName) is { } op)
+                omitted.NoteCobolWords(op, position.At);
         },
     };
 
@@ -72,12 +73,12 @@ public static class StageOperandChecks
     /// <summary>Ask the stage that owns <paramref name="word"/>'s operand to syntax-check it, reporting to
     /// <paramref name="diagnostics"/>. A no-op for a word whose row declares no stage operand, and for one the driver
     /// itself parses. <paramref name="omitted"/> receives what a later stage judges.</summary>
-    public static void CheckOmitted(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc,
+    public static void CheckOmitted(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, DirectivePosition position,
         OmittedDirectives omitted)
     {
         if (CompilerDirectiveCatalog.Find(word)?.DirectiveOperand is { Form: DirectiveOperandForm.Stage, Owner: { } owner }
             && owner != Driver
             && ByOwner.TryGetValue(owner, out var check))
-            check(word, operand, dialectLevel, diagnostics, loc, omitted);
+            check(word, operand, dialectLevel, diagnostics, position, omitted);
     }
 }

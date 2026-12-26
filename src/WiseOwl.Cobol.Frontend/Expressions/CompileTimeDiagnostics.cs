@@ -37,7 +37,11 @@ public enum CtDiagCode
 public interface ICtDiagnostics
 {
     /// <summary>Report one compile-time expression diagnostic (already fully formed by the evaluator).</summary>
-    void Report(CtDiagCode code, string message);
+    /// <param name="code">The rule broken.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="about">The word of the expression the report is about, as written, which a consumer that holds the expression as text
+    /// stands on; empty for a report about the expression.</param>
+    void Report(CtDiagCode code, string message, string about = "");
 }
 
 /// <summary>Per-consumer operand wording + citation so a shared diagnostic cites the section that actually governs

@@ -86,6 +86,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
             // ⛔ SR11 — THE DECLARATIVES CONSTRAINT ON THE COMPOSED RANGE. It is checked HERE,
             // where BOTH ends are resolved and both still carry their owning sections, because the composition
             // below throws the sections away and leaves a pc pair no later pass can ask the question of.
+            using var atThru = ctx.Edition.At(names[1]);
             if (!ctx.Validation.CheckDeclarativesRange(
                     first, thru, ProcedureNameShape.AsWritten(names[0]), ProcedureNameShape.AsWritten(names[1]), "PERFORM"))
                 return BoundRejected.Reported(ctx.Edition);
@@ -246,6 +247,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
     /// iterate its unscaled digits, and a function count would run once.</summary>
     private BoundOperand CountOperand(Core.PerformTimesContext t)
     {
+        using var atCount = ctx.Edition.At(t);
         BoundOperand op =
             t.integerLiteral() is { } lit ? new BoundNumericLiteral(lit.Digits())
             // A constant-name is integer-1, and meets the rules its literal meets there (§2023:13.10.4 GR1).

@@ -336,7 +336,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             temp, receiver.Form, receiver.Receiver, receiver.Interface?.ClrName ?? receiver.Class!.ClrName,
             get, set, name, objWritten, prelude, receiver.Interface)
         {
-            Searched = receiver.Class, GetOfOtherSuperclass = getElsewhere, SetOfOtherSuperclass = setElsewhere,
+            Written = dref, Searched = receiver.Class, GetOfOtherSuperclass = getElsewhere, SetOfOtherSuperclass = setElsewhere,
         });
         return (temp, null);
     }

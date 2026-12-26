@@ -222,6 +222,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// </list></summary>
     internal void CheckArgument(DataItem formal, BoundCallArg arg, int position, ActivationSite site)
     {
+        using var atArgument = ctx.Edition.On(arg);
         if (arg.Omitted) return;
         // ⛔ A CARRIER RESIDUE, NOT A CONFORMANCE RULE. Two strong groups of one type
         // CONFORM (§2023:14.8.2.2 — OoConformance decides it for every lane). A group with a pointer or object-reference leaf has
@@ -505,6 +506,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     internal bool ScreenSection(Place p, WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext written,
         DiagnosticDescriptor code, string subject, StorageSectionRule rule, bool addressAdmitted)
     {
+        using var atOperand = ctx.Edition.At(written);
         if (SectionDataItem.NonSectionKind(ctx.Edition.Edition, p) is not { } kind || ctx.Refs.ObjectProperties.IsObjectPropertyReference(written))
             return true;
         ctx.Edition.Error(code,
@@ -531,6 +533,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// requirement come from <see cref="BitAlignmentRule.For"/>.</param>
     internal void ScreenBitAlignment(Place p, DiagnosticDescriptor code, string subject, BitAlignmentStatement statement)
     {
+        using var atOperand = ctx.Edition.On(p);
         var rule = BitAlignmentRule.For(statement, ctx.Edition.Edition.Year);
         var start = BitStartOf(p, rule);
         switch (start.Fault)

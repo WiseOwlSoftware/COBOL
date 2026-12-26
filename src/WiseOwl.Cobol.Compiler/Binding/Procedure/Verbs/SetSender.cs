@@ -35,6 +35,9 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
     /// method invocation, an object-view or SELF / SUPER — rather than a literal or an arithmetic expression.</summary>
     public bool IsIdentifierOperand => Ref is not null || Bound is not null || Predefined is not null;
 
+    /// <summary>Where the sender is written: a rule about it stands there (<see cref="WrittenPositions"/>).</summary>
+    public ParserRuleContext? Written { get; init; } = Syntax ?? Ref;
+
     /// <summary>The sender is SELF (§2023:8.4.3.8). §2023:14.9.39.3 names it in its own rules (SR10 d), SR12 c), SR14 b) — the
     /// SELF sender against each receiving description), so it is carried by name and never bound to a temporary.</summary>
     public bool IsSelf => Predefined is Core.SelfAndSuperContext p && p.SELF() is not null;
@@ -59,7 +62,8 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
     public CobolClass? IdentifierClass => Operand is { } o ? IntrinsicArgumentRules.ClassOf(o) : null;
 
     /// <summary>A sender that is not an identifier at all: a literal or an arithmetic expression.</summary>
-    public static SetSender OfExpression(string text) => new(text, null, null, null);
+    public static SetSender OfExpression(Core.ArithmeticExpressionContext expression) =>
+        new(WrittenSource.Of(expression), null, null, null) { Written = expression };
 
     /// <summary>A bare data reference sender, still to be resolved by the format that takes it.</summary>
     public static SetSender OfReference(Core.DataReferenceContext dref) => new(WrittenSource.Of(dref), dref, null, null);
@@ -98,9 +102,9 @@ internal sealed class SetSenders(BinderContext ctx, StatementBinder host)
         // An inline invocation or an object-view (Formats 4 and 5) references a temporary item, bound once here.
         if (SoleOperand.OoIdentifier(amount) is { } ooId)
             return Identified(ooId, host.Oo.OoBindOoIdentifier(ooId));
-        if (OoBinder.OoExtractBareReference(amount) is not { } dref) return SetSender.OfExpression(text);
+        if (OoBinder.OoExtractBareReference(amount) is not { } dref) return SetSender.OfExpression(amount);
         // A counter register references a temporary integer item (§2023:8.4.3.14.4 GR1): a number no data reference resolves.
-        if (dref.Register() != SpecialRegister.None) return SetSender.OfExpression(text);
+        if (dref.Register() != SpecialRegister.None) return SetSender.OfExpression(amount);
         // `object-class-name-1 OF SUPER` parses as a data reference and is the predefined object reference (§2023:8.4.3.8.2).
         if (ctx.Refs.ObjectProperties.QualifiedSuperClass(dref) is not null)
             return new SetSender(text, null, null, dref, dref);

@@ -73,6 +73,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
 
     private string? ConstantIntegerOperand(Antlr4.Runtime.ParserRuleContext operand, Core.CobolWordContext written, string where)
     {
+        using var atOperand = edition.At(written);
         string word = written.GetText();
         string what = "the OCCURS bound";
         if (WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.OwnerOf(operand) is not Core.OccursClauseContext)

@@ -177,7 +177,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
                 {
                     ops.Add(BoundExceptionSelector.ForFile(f));
                     overlay.Add(("EC-I-O", f));
-                    census.Add(new(null, f, fn.Start));
+                    census.Add(new(null, f, fn.Start, fn.Start));
                 }
             return (null, ops);
         }
@@ -198,7 +198,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
                 {
                     ops.Add(selector);
                     overlay.Add((selector.Ec!, selector.File));
-                    census.Add(new(selector.Ec, selector.File, at));
+                    census.Add(new(selector.Ec, selector.File, at, item.cobolWord().Start));
                 });
         return (null, ops);
     }
@@ -212,10 +212,10 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     }
 
     /// <summary>One WHEN operand as the SR14/SR15 census counts it: the exception-name (the catalog's own spelling) and/or the
-    /// file its file-name identified, and the token a repeat is reported at (the operand itself, not the PERFORM that contains
-    /// it). Two file-names are the same file-name when they identify the same file, so the census keeps the file, not its
+    /// file its file-name identified, the token a repeated file-name is reported at and the one a repeated exception-name is
+    /// (<paramref name="NameAt"/>): the operand itself, not the PERFORM that contains it. Two file-names are the same file-name when they identify the same file, so the census keeps the file, not its
     /// spelling: the comparison of written names is the symbol table's (docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
-    private readonly record struct WhenOperandSite(string? Ec, FileModel? File, Antlr4.Runtime.IToken At);
+    private readonly record struct WhenOperandSite(string? Ec, FileModel? File, Antlr4.Runtime.IToken At, Antlr4.Runtime.IToken NameAt);
 
     /// <summary>PF3-SR14 (COBOL1599) — a file-name shall not appear more than once across the WHEN phrases
     /// unless every instance is paired with an exception-name (§2023:14.9.28.3 SR14). PF3-SR15 (COBOL1600) — an
@@ -228,7 +228,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         foreach (var g in census.Where(c => c.File is not null).GroupBy(c => c.File!))   // the file, by identity
             if (FirstOffender(g, inst => inst.Count <= 1 || inst.All(c => c.Ec is not null)) is { } offender)
             {
-                using var at = ctx.Edition.At(offender);
+                using var at = ctx.Edition.At(offender.At);
                 ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFileNameRepeated, $"file-name '{CobolNames.UpperFold(g.Key.CobolName)}' is specified in more than one WHEN phrase "
                     + "without an exception-name pairing (ISO §2023:14.9.28.3 SR14)");
             }
@@ -241,7 +241,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
             if (FirstOffender(g, inst => inst.Count <= 1 || (inst.All(c => c.File is not null)
                     && inst.Select(c => c.File!).Distinct().Count() == inst.Count)) is { } offender)
             {
-                using var at = ctx.Edition.At(offender);
+                using var at = ctx.Edition.At(offender.NameAt);
                 ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformExceptionNameRepeated, $"exception-name '{g.Key.ToUpperInvariant()}' is specified more than once without a "
                     + "distinct file-name (ISO §2023:14.9.28.3 SR15)");
             }
@@ -252,12 +252,12 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     /// SR14 and SR15 only grow more violated as instances are added, so a group is illegal exactly when it has an
     /// offender. "The second instance" is not the offender: in WHEN EC-I-O FILE F1 / FILE F2 / FILE F1 the second is
     /// legal and the third breaks SR15. Null when the whole group obeys the rule.</summary>
-    private static Antlr4.Runtime.IToken? FirstOffender(IEnumerable<WhenOperandSite> instances,
+    private static WhenOperandSite? FirstOffender(IEnumerable<WhenOperandSite> instances,
         Func<IReadOnlyList<WhenOperandSite>, bool> legal)
     {
         var ordered = instances.OrderBy(c => c.At.TokenIndex).ToList();
         for (int n = 2; n <= ordered.Count; n++)
-            if (!legal(ordered.GetRange(0, n))) return ordered[n - 1].At;
+            if (!legal(ordered.GetRange(0, n))) return ordered[n - 1];
         return null;
     }
 

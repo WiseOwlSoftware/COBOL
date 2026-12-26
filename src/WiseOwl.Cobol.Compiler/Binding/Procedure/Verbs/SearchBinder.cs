@@ -200,6 +200,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// increments that item in step with the search index.</summary>
     public BoundStatement BindSearch(Core.SearchStatementContext s)
     {
+        using var atTable = ctx.Edition.At(s.dataReference());
         if (Identifier1(s.dataReference(), "SEARCH", out var bail, out var written) is not { } table) return bail;
 
         string searchIx = table.Indexes[0].Cell;   // the table's OWN first declaration
@@ -215,6 +216,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                 _ = host.Expr.ResolveReceiving(varying);
                 return BoundRejected.Reported(ctx.Edition);
             }
+            using var atVarying = ctx.Edition.At(v);
             if (host.Expr.IndexTargetOf(v) is { } vix)
             {
                 if (table.Indexes.Any(d => d.Cell == vix.IndexField)) (searchIx, varyingIndex) = (vix.IndexField, vix);   // same table (GR3 c) 1.)
@@ -289,6 +291,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// Format-2 lowering.</para></summary>
     public BoundStatement BindSearchAll(Core.SearchAllStatementContext s)
     {
+        using var atTable = ctx.Edition.At(s.dataReference());
         if (Identifier1(s.dataReference(), "SEARCH ALL", out var bail, out var written) is not { } table) return bail;
 
         // The Format-2 operand rules (ISO §2023:14.9.37.3 SR7–SR13). Screened BEFORE the WHEN phrases
