@@ -338,7 +338,7 @@ public static class CompilerDriver
         var feWarnings = diagnostics.Diagnostics.Where(d => !d.IsError).Select(d => d.ToString()!).ToList();
 
         // Phase 2 — BIND under the targeted EDITION, then emit typed-native C#. The Binder phase
-        // (BinderDriver.Bind, P6) runs the DECLARED manifest whose NAMED TERMINAL pass is the
+        // (CompilationGroupBinder.Bind, P6) runs the DECLARED manifest whose NAMED TERMINAL pass is the
         // ONE version-conformance funnel (P3's two-arm pass — the SOLE edition gate: its parse-tree arm fires the
         // syntactic introduction/removal/phrase gates + the §2023:8.9 reserved-word funnel on RECOGNITION, its
         // bound-tree arm the genuinely-semantic gates), so the returned BoundCompilation already carries EVERY
@@ -412,7 +412,7 @@ public static class CompilerDriver
         Binding.Model.BoundCompilation bound;
         try
         {
-            var binder = new Binding.BinderDriver();
+            var binder = new CompilationGroupBinder();
             using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);
             bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs);   // Phase 2a — BIND (terminal = conformance pass)
             // §1985:VI.7.3 under the binder's syntax rules: each other reading of the debugging lines whose parse was clean, bound

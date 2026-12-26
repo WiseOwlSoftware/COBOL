@@ -80,7 +80,7 @@ public sealed record CallExternalBacking(string BackingClrName, string CellClrNa
 /// record-name are ONE kind; a file connector is the other. §2023:8.3.2.2 requires "all instances of a given name that
 /// is externalized to the operating environment" to "identify the same kind of entity or item", so these two kinds
 /// and the definition kinds (program, function, class, interface) are all distinct kinds of one namespace
-/// (<c>BinderDriver.CheckDefinitionNameUniqueness</c>).</summary>
+/// (<c>CompilationGroupRules.CheckDefinitionNameUniqueness</c>).</summary>
 internal enum ExternalizedSubjectKind { DataItem, File }
 
 /// <summary>One EXTERNAL file connector or record of a source element, as the externalized-name namespace sees it
@@ -626,7 +626,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <c>ExternalStore</c> keys by. The FD-record cells (<see cref="FileRegistryKey.ExternalRecordAreaPrefix"/> keys) are the FILE's name, never a name of their
     /// own, so they are not subjects. Two consumers read it and no one else builds the population: the
     /// in-element uniqueness screen above (§2023:13.18.22.3 SR2) and the group-wide externalized-name namespace
-    /// (<c>BinderDriver.CheckDefinitionNameUniqueness</c>, §2023:8.3.2.2 — "all instances of a given name that is
+    /// (<c>CompilationGroupRules.CheckDefinitionNameUniqueness</c>, §2023:8.3.2.2 — "all instances of a given name that is
     /// externalized … shall identify the same kind of entity or item"), whose list item 1 already feeds it.</summary>
     internal IEnumerable<ExternalizedSubject> ExternalizedSubjects()
     {

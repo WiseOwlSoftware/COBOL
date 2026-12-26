@@ -184,7 +184,7 @@ like `FlagState`/`OnOffDirectiveState`.
   region, the SUBSCRIPT trigger — reads the word the directive made of it (resolves the frozen-lex hazards, §6).
   `Frontend` exposes `CobolWordsMap` and primes every lexer of the group (the main parse and every fragment
   re-parse) with it.
-- **`WiseOwl.Cobol.Compiler`** — `BinderDriver.Bind` receives the map; `VersionConformancePass` consults a
+- **`WiseOwl.Cobol.Compiler`** — `CompilationGroupBinder.Bind` receives the map; `VersionConformancePass` consults a
   **composed** `ReservedWordSet` (replacing the hard-coded `ReservedWordSet.Default` at `ParseArm._reservedWords`)
   so RESERVE rejects (COBOL0901) and UNDEFINE/SUBSTITUTE-lit4 do not reject. `VersionConformancePass.Run`
   also runs the **SR3/SR4 semantic validation** of the map (needs all three registries — `ReservedWords`
@@ -341,7 +341,7 @@ the EFFECTIVE word:
 
 `DirectiveResults.CobolWordsMap` (built in `Preprocess`, applied in `LexAndParse`, exposed as
 `FrontendResult.Directives`, the one directive-output record) → `CompilerDriver` →
-`BinderDriver.Bind(..., directives)` → the bind session's `CobolWords`, which `VersionConformancePass.Run` reads (the
+`CompilationGroupBinder.Bind(..., directives)` → the bind session's `CobolWords`, which `VersionConformancePass.Run` reads (the
 composed set + SR3/SR4 validation) and `IntrinsicBinder` reads. Empty map ⇒ every consumer is
 a no-op and output is byte-identical (the zero-overhead invariant).
 

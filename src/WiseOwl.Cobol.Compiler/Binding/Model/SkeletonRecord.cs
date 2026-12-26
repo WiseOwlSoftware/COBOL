@@ -35,7 +35,7 @@ internal sealed record CompileState(int Edition, bool Permissive, SignEncoding S
     /// <summary>Does <paramref name="other"/> bind a source the way this state does? Every member but <see cref="FlagExtensions"/>, which
     /// only adds warnings. The ONE answer for both questions that need it: whether an expansion of a skeleton read from the repository may
     /// be compiled in a group's own assembly (<c>ExpansionPlacementPass</c>), and whether the group's screens of that text say what the
-    /// skeleton's own compilation said (<c>BinderDriver.Bind</c>).</summary>
+    /// skeleton's own compilation said (<c>CompilationGroupBinder.Bind</c>).</summary>
     public bool BindsAs(CompileState other) => this with { FlagExtensions = false } == other with { FlagExtensions = false };
 }
 

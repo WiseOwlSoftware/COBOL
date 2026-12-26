@@ -111,7 +111,7 @@ trigger axis (user directive-state vs `--std`), always Warning, and two of its d
 at all (b, c are frontend-only). Bolting per-case `if (flagState.IsOnAt…)` onto VCP's `GateStatement` switch
 would dilute that pass's documented single-responsibility ("sole owner of edition gating", the two-arm
 disjointness invariant) and its "one policy = `ConstructRegistry.Check` funnel" identity. `FlagConformancePass`
-is a sibling post-bind pass in `WiseOwl.Cobol.Compiler/Validation`, invoked from `BinderDriver` right after the
+is a sibling post-bind pass in `WiseOwl.Cobol.Compiler/Validation`, invoked from `CompilationGroupBinder` right after the
 `BindPipeline.GroupTail()` loop with `(GroupBindContext, FlagState, sink)`.
 
 **D2 — a PARSE-TREE visitor (the source-line reason), reusing the generated ANTLR base visitor.** The flag fold
@@ -193,10 +193,10 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
 2. **THREAD + FOLD** — `FlagState` (`WiseOwl.Cobol.Frontend/Preprocessor`): `Build(events)` + `IsOnAt(int siteLine,
    FlagOption)` folding "last toggle strictly before the site wins, default OFF" per option, with ALL fan-out
    and `ALL OFF` reset. Threaded `parsed.Directives` (the ONE `DirectiveResults` record) →
-   `CompilerDriver` (`new BinderDriver().Bind(tree, edition, parsed.Directives, …)`) →
-   `BinderDriver` (`FlagState.Build(flagEvents)`), carried on `BindSession` alongside `RefModZeroLength`.
+   `CompilerDriver` (`new CompilationGroupBinder().Bind(tree, edition, parsed.Directives, …)`) →
+   `CompilationGroupBinder` (`FlagState.Build(flagEvents)`), carried on `BindSession` alongside `RefModZeroLength`.
 3. **EMIT** — `FlagConformancePass.Run(group, flagState, sink)` invoked right after `VersionConformancePass.Run`
-   in `BinderDriver`, per-option detector methods emitting
+   in `CompilationGroupBinder`, per-option detector methods emitting
    `sink.Report(FlagOptions.Warning(option, where))` gated by
    `flagState.IsOnAt(node.Line, option)`.
 
@@ -266,7 +266,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     (a FACTORY or OBJECT declares files too; kb/Work PB5932): `OoDriver.RecordMethodElements` records it keyed by the method's
     definition. A contained program has its own state, which `ProcedureBindPass.BindUnitProcedure` records keyed by its
     IDENTIFICATION DIVISION node, the one node a contained program shares with the synthetic `programUnit` its binder is
-    built over (`BinderDriver.Reparent` adopts the children).
+    built over (`SourceUnitForest.Reparent` adopts the children).
 * **Incr 4 — the new-analysis options.**
   * **e/f I-O-STATUS-04/07 (DONE)** — one shared detector (`FlagConformancePass.FileStatus.cs`) flags a reference to
     a FILE-STATUS item that tests for '04'/'07', in every place a condition compares: a **relation** (a

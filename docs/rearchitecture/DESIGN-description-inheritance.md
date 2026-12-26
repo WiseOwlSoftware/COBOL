@@ -371,7 +371,7 @@ that references itself, a SAME AS chain back to its subject, a constant whose va
 its own detector.
 
 Readers inside the binder ask `Describer.Of(item)`. After bind, `item.Effective` is set for every item of the bound
-compilation; `BinderDriver` asserts it before lowering starts, and a read of an unset `Effective` throws. It never
+compilation; `CompilationGroupBinder` asserts it before lowering starts, and a read of an unset `Effective` throws. It never
 returns a default.
 
 ### 4.4 Ownership and dependency direction

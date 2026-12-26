@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -64,7 +65,7 @@ internal static class StorageFormEquivalence
         return (divergences, true);
     }
 
-    /// <summary>Bind one .cob file through the FULL <c>BinderDriver.Bind</c> path (the group tail runs
+    /// <summary>Bind one .cob file through the FULL <c>CompilationGroupBinder.Bind</c> path (the group tail runs
     /// <c>StorageFormPass</c>); null when the frontend fails.</summary>
     private static List<DataBindResult>? Bind(string path, int dialect, string? nistTestName)
     {
@@ -83,7 +84,7 @@ internal static class StorageFormEquivalence
         if (tree is null || diags.HasErrors) return null;
 
         var edition = new EditionContext(dialect, permissive: false);
-        var bound = new BinderDriver().Bind(tree, edition, parsed.Directives);
+        var bound = new CompilationGroupBinder().Bind(tree, edition, parsed.Directives);
         return [.. bound.Units.Select(u => u.Data)
             .Concat(bound.ClassUnits.SelectMany(c => new[] { c.Data, c.FactoryData }))];
     }
@@ -213,7 +214,7 @@ internal static class StorageFormEquivalence
 /// <summary>
 /// The StorageForm agreement gate (a prove-then-delete gate): every
 /// elementary item is classified and its <see cref="StorageForm"/> agrees with the one carrier decision
-/// (<see cref="StorageFormEquivalence"/>). Drives the FULL <c>BinderDriver.Bind</c> path (whose group tail runs
+/// (<see cref="StorageFormEquivalence"/>). Drives the FULL <c>CompilationGroupBinder.Bind</c> path (whose group tail runs
 /// <c>StorageFormPass</c>: the promotion and the classification), NOT the bare
 /// <c>DataBinder.Bind</c>, which skips the middle-end passes.
 /// <para>This class holds the CRAFTED cases only; the corpus-wide sweep is the partitioned

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-183",
  "rule-digest": "52ed5fcb340c",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-183; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-183; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/CompilationGroupBinder.cs#CompilationGroupBinder",
  "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/A.1-Implementor-defined-language-element-list/pb1522_replace_before_parameterized_expansion",
  "notes": "§2014:A.1 item 183. Both MATCH at 2014; expansion ahead of REPLACE would fail pb1522."
 }

@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// §2023:8.4.6.4 REPOSITORY scope of each element (<see cref="RepositoryScopeFor"/>), the §2023:8.3.2.2 user-word census of each
 /// element (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>, <see cref="CensusOf(OoMethodSymbol)"/>) and the reference-use
 /// recorder (<see cref="RecordReferenceUse"/>). The bind session makes one per compilation, before the class table
-/// (<c>BinderDriver.CollectUnits</c>), so a program-only group reaches it without the OO table, and a change to the non-OO
+/// (<c>SourceUnitForest.Collect</c>), so a program-only group reaches it without the OO table, and a change to the non-OO
 /// §2023:8.3.2.2 rule edits this file alone. The class table registers its one OO question, which method a method definition
 /// declares (<see cref="LocateMethodsBy"/>), when it is made.
 /// </summary>
@@ -93,7 +93,7 @@ internal sealed class SourceElementScopes
     /// (<see cref="RecordReferenceUse"/>) record into the same object whatever order they run in. A method's is its
     /// symbol's (<see cref="CensusOf(OoMethodSymbol)"/>), found through the class table's method question
     /// (<see cref="LocateMethodsBy"/>). Every other element's is kept here by its parse node: a program's (outermost or
-    /// contained, the node its identification division hangs from: <c>BinderDriver.BindUnitData</c> passes that division), an
+    /// contained, the node its identification division hangs from: <c>UnitDataBinder.Bind</c> passes that division), an
     /// interface's, a class definition's, and its factory and instance definitions', each its own: the class definition's
     /// environment division and CLASS-ID declare their words in the class's census alone, and the factory and
     /// instance binders inherit those names, never re-declare them (<c>OoDriver.BindClassData</c>).

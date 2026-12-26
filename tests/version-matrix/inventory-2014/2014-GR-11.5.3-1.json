@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.5.3-1",
  "rule-digest": "d2ad067dd464",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name_2014; conformance:cases/11.4@2002-FUNCTION-ID-paragraph/2002-GR-11_4_3-1-2",
  "notes": "§2014:11.5.3 GR1; same words as the twins. Arms: user-function-name-1 names the function: pb303_as_externalized_name_2014 (FN=1989 changes). literal-1 is the externalized name: 2002-GR-11_4_3-1-2 (REPOSITORY FUNCTION TWICE AS \"DBLEXT\"; with the definition's AS removed the run fails, so 0042 changes). pb303_as_externalized_name and GR-11_5_4-1 do not show the literal arm: they still pass with the AS removed (word lookup)."
 }

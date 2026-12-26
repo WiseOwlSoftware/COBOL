@@ -866,7 +866,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     and `IsRefused` on a bound literal (`BoundStringLiteral`, `BoundAllLiteral`). The rest are views of that one marker, not
     records of their own: `DataItem.HasRefusedDescription` is the subtree walk the size rules ask, `Table16Operand.IsRefused`
     is either marker seen from Table 16, and the operand classifiers answer "not statically decidable" for either. A rule
-    that reads a refused description fails open; the net is the end of the group bind (`BinderDriver.Bind`): a group that
+    that reads a refused description fails open; the net is the end of the group bind (`CompilationGroupBinder.Bind`): a group that
     recorded no error and still holds a refused description draws COBOL2362.
   - *The reference face* — what a reference to the declaration answers. ONE ledger on `EditionContext`, keyed by the
     declaration's IDENTITY (reference equality): `NoteEntryRefusalReported(entry)` at the one site that reports the refusal,

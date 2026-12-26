@@ -148,7 +148,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private OoBinder? _ooBinder;
     internal OoBinder Oo => _ooBinder ??= new OoBinder(Ctx, this);
 
-    /// <summary>The binder's public EC entry point (BinderDriver / the OO bind half configure the compilation
+    /// <summary>The binder's public EC entry point (CompilationGroupBinder / the OO bind half configure the compilation
     /// group's checking + this unit's PROGRAM-ID per bound unit); the state lands on <c>ctx.EcState</c>.</summary>
     internal void ConfigureEc(GroupChecking checking, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
         string programName) => Ec.ConfigureEc(checking, sites, programName);
@@ -167,11 +167,11 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// program-name literal"). Set by every maker of a statement binder that binds a procedure division, a class body's included.</summary>
     internal Func<ExternalizedProgramName, BoundUnit?>? ProgramReached { get; set; }
 
-    /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by BinderDriver.</summary>
+    /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by CompilationGroupBinder.</summary>
     public bool UnitRecursive { get; set; }
 
     /// <summary>The kind of source element this binder's PROCEDURE DIVISION belongs to (ISO §2023:14.2.2 SR10) — the
-    /// input every EXIT / GOBACK placement rule needs. Set by <c>BinderDriver</c> from the unit's
+    /// input every EXIT / GOBACK placement rule needs. Set by <c>CompilationGroupBinder</c> from the unit's
     /// facts; stored on the <see cref="BinderContext"/> so the ONE placement
     /// probe (<c>ctx.Enclosing</c>) owns it rather than a second per-verb copy. A method body binds on a CLASS
     /// unit's binder and overrides this through the entered method scope.</summary>
@@ -179,7 +179,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
 
     /// <summary>The USE declaratives of the programs that contain this unit, nearest first — the cross-program half
     /// of an applicable USE AFTER STANDARD EXCEPTION procedure (§1985:VII.4.6.4 GR1). Set by
-    /// <c>BinderDriver</c> beside <see cref="UnitKind"/>; stored on the <see cref="BinderContext"/> that reads it.</summary>
+    /// <c>CompilationGroupBinder</c> beside <see cref="UnitKind"/>; stored on the <see cref="BinderContext"/> that reads it.</summary>
     internal Func<IEnumerable<BoundDeclarative>>? ContainerUses { get => Ctx.ContainerUses; set => Ctx.ContainerUses = value; }
 
     /// <summary>True when the unit being bound is a nested (contained) program — set from <c>BoundUnit.Parent</c>

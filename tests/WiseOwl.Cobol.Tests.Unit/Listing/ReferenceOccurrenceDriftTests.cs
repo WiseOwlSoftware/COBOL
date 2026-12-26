@@ -137,7 +137,7 @@ public sealed class ReferenceOccurrenceDriftTests
         Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
         Assert.NotNull(tree);
         var edition = new EditionContext(options.Edition.Year, options.Edition.Permissive) { RecordsReferences = true, VerifiesStorePairing = true };
-        var binder = new BinderDriver();
+        var binder = new CompilationGroupBinder();
         binder.Bind(tree!, edition, parsed.Directives);
         var store = binder.Session.Elements.Entries;
         var occurrences = store.Occurrences().Select(o => (o.Occurrence, store[o.Entry].Class, store[o.Entry].Name)).ToList();

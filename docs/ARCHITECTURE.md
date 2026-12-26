@@ -50,7 +50,7 @@ source.cob
                  (src/WiseOwl.Cobol.Frontend; entry WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver)
   → LexParse     ANTLR lexer and parser → parse tree (WiseOwl.Cobol.Frontend.Parsing)
   → Bind         bound tree: every name resolved, every data item typed (no byte offsets)
-                 (WiseOwl.Cobol.Compiler.Binding; BinderDriver)
+                 (WiseOwl.Cobol.Compiler; CompilationGroupBinder over WiseOwl.Cobol.Compiler.Binding)
   → Validate     the edition gate: VersionConformancePass (WiseOwl.Cobol.Compiler.Validation)
   → Lower        WiseOwl.Cobol.Lowering.Lowerer → EmitModule, the one back-end-neutral emit tree
                  (run once per compile by TreePrinterBackend; docs/rearchitecture/DESIGN-emit-tree.md)

@@ -15,7 +15,7 @@ internal static class SourceElementKinds
     /// admits one and the parser accepts its paragraphs, measured: a prototype carrying <c>EXIT PROGRAM</c>
     /// reaches <c>BindExit</c> (and is refused there by §2023:10.6.2 SR4f) — COBOL2272 — before any placement
     /// rule matters). A PROGRAM prototype classifies the same way, because §2023:11.10.2 Format 2
-    /// is writable and <c>BinderDriver.MakeUnit</c> reads <c>IsPrototype</c> off the shared <c>prototypePhrase</c>.</para></summary>
+    /// is writable and <c>ProgramIdParagraphBinder.Bind</c> reads <c>IsPrototype</c> off the shared <c>prototypePhrase</c>.</para></summary>
     internal static SourceElementKind Of(BoundUnit unit) => unit.IsFunction
         ? (unit.IsPrototype ? SourceElementKind.FunctionPrototype : SourceElementKind.FunctionDefinition)
         : (unit.IsPrototype ? SourceElementKind.ProgramPrototype : SourceElementKind.Program);

@@ -607,7 +607,7 @@ internal static class OoClassTableBuilder
 
         // OVERRIDE / FINAL resolution is NOT done here: a roster is complete only once its class's data has bound,
         // because the accessors a PROPERTY clause defines (§2023:13.18.42.4 GR1/GR2) are a fact of the BOUND data — see
-        // ResolveOverrides, which BinderDriver runs after every class's data binds.
+        // ResolveOverrides, which CompilationGroupBinder runs after every class's data binds.
 
         // IMPLEMENTS capture (§2023:11.8.2 — the OBJECT/FACTORY paragraph headers). §2023:11.8.3 SR1 (OBJECT) and
         // §2023:11.4.3 SR1 (FACTORY) are the SAME sentence — "Interface-name-1 shall be the name of an interface

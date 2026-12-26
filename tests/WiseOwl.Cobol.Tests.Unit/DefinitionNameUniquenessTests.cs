@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>
 /// PROVEN TO FAIL before being trusted: deleting either loop of
-/// <c>BinderDriver.CheckDefinitionNameUniqueness</c> turns its own REJECT cases red, and widening loop (2) from
+/// <c>CompilationGroupRules.CheckDefinitionNameUniqueness</c> turns its own REJECT cases red, and widening loop (2) from
 /// the outermost program's subtree to the whole group turns <c>TwoContainersMayEachContainOneName</c> red.
 /// </para>
 /// </remarks>

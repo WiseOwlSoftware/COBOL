@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.20.3-5",
  "rule-digest": "1a6ce210c83d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#EnabledAtHeader; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#Fold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#EnabledAtHeader; src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#Fold",
  "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn04_on_enables_following; conformance:cases/7.3.25-TURN/pb1381_turn_at_procedure_header; conformance:cases/7.3.25-TURN/pb963_turn_file_name_arms; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn06_off_disables_following; conformance:cases/14.9.16-GENERATE/pb8294_nonfatal_condition_in_a_source_clause",
  "notes": "§2014:7.3.20.3 GR5. Following statements (g2trn04 handler line vanishes), headers (pb1381), file-name restriction (pb963), enabled until OFF (g2trn06)."
 }

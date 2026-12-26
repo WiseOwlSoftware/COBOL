@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <see cref="PrototypeNames.FunctionSpecifiersInScope"/>, <see cref="PrototypeNames.NamesContainingDefinition"/>, and the one write per
 /// resolution, <see cref="PrototypeNames.ProgramPrototypesResolved"/> and <see cref="PrototypeNames.FunctionPrototypesResolved"/>); this
 /// pass searches the compilation group's REPOSITORY through <see cref="RepositoryResolver"/> and reports REPO-1 (§2023:12.3.8.3 SR10,
-/// SR14) and COBOL2969 at the specifier. Asked by <c>BinderDriver.ResolvePointerRestrictions</c> and again where the element's
+/// SR14) and COBOL2969 at the specifier. Asked by <c>PointerRestrictionResolver.Resolve</c> and again where the element's
 /// procedure division binds (<c>ProcedureBindPass.BindUnitProcedure</c>, <c>OoDriver.BindClassBody</c>), with the same inputs; each call
 /// makes the table's prototypes anew. The two resolutions are two entries because their callers interleave them with other work.
 /// </summary>

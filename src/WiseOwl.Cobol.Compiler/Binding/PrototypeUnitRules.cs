@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// method prototypes" (§2023:10.6.2 SR4) — so they are screened once here and every prototype-bearing construct asks:
 /// <list type="bullet">
 /// <item><b>§2023:10.6.2 SR4 a)–f)</b> — the BODY of a prototype (<see cref="ScreenBody"/>, COBOL2272). Called by
-/// <c>BinderDriver.MakeUnit</c> for a PROGRAM-ID or FUNCTION-ID prototype and by <c>OoClassTable</c> for an
+/// <c>ProgramIdParagraphBinder.Bind</c> for a PROGRAM-ID or FUNCTION-ID prototype and by <c>OoClassTable</c> for an
 /// interface's method prototypes. Every prototype kind gets all of them, not only the method arm's two of the six
 /// restrictions, and not the data division checked against only three of its five non-linkage sections — so a FUNCTION
 /// prototype carrying WORKING-STORAGE or procedure statements is refused instead of compiling clean while its
@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// (<see cref="ScreenOrder"/>, COBOL2273).</item>
 /// </list>
 /// §2023:10.6.2 SR2 / SR3 (the prototype-and-definition signature pair) live beside the tables that pair them,
-/// <c>BinderDriver.CheckPrototypeSignaturePairs</c>, because they need the bound LINKAGE descriptions.
+/// <c>CompilationGroupRules.CheckPrototypeSignaturePairs</c>, because they need the bound LINKAGE descriptions.
 /// </summary>
 internal static class PrototypeUnitRules
 {

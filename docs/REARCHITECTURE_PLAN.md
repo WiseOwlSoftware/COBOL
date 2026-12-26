@@ -218,7 +218,7 @@ Every later phase leverages them instead of hand-rolling; this ordering changes 
 | Exec | Work |
 |------|------|
 | **A** | **Source-generated exhaustive bound-tree visitor.** `WiseOwl.Cobol.Compiler.SourceGen` is a Roslyn incremental generator (`BoundVisitorGenerator` + `[BoundNode]` + generated `Accept<T>`/`IBound*Visitor<T>` + `BoundStatementTree.StatementChildren`); the walkers, the emitter dispatch and the renderers use it. |
-| **B** | **`BinderDriver` → immutable `BoundCompilation`:** the declared `GroupTail` manifest with the `VersionConformancePass` as the NAMED terminal pass; one DAG + DEBUG watermark gate; sealed `IReadOnly` binder collections; the ONE scope-aware `SymbolTable` (`TryResolve`/`TryResolveIndex`/`IndexCellOf` over explicit `Scope`, per binder). |
+| **B** | **`CompilationGroupBinder` → immutable `BoundCompilation`:** the declared `GroupTail` manifest with the `VersionConformancePass` as the NAMED terminal pass; one DAG + DEBUG watermark gate; sealed `IReadOnly` binder collections; the ONE scope-aware `SymbolTable` (`TryResolve`/`TryResolveIndex`/`IndexCellOf` over explicit `Scope`, per binder). |
 | **C** | **Unified data model:** collected facts feed `StorageFormPass`; readers use `Storage`/`RecordLayout` (SR8 enforced, COBOL1539); `Binding/Model/` + `PlaceDecorator` + `StrongTypeModel` + `PictureAnalyzer`. |
 | **D** | **Both god classes dissolved;** structural `Place`; FUNCTION-arg grammar; no IntrinsicRenderer static channel. |
 | **E** | **The inline edition gates are folded into the two-arm `VersionConformancePass`** (each row in the version matrix); the canonical §1.1 gating-exception ledger is in `DESIGN-version-conformance-pipeline.md`. |
@@ -298,7 +298,7 @@ file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
   register, RENAMES alias) from real stored ones. *(SURVEY-xcut-data-model-coherence.md)*
 - **R5 — Encapsulation: pillars adequate, 4 refinements** *(→ PHASE-06/07/09).* The plan's `BinderContext` +
   `SymbolTable` + immutable `BoundCompilation` (deleting `MarkStoreAsImage`) fix all three worst offenders (emitter
-  mutating `DataItem`; the bind pipeline living inside the emitter, now `BindPipeline` run by `BinderDriver`; the public-dictionary
+  mutating `DataItem`; the bind pipeline living inside the emitter, now `BindPipeline` run by `CompilationGroupBinder`; the public-dictionary
   blackboard). Refinements: (a) the P6 `OoBindCallbacks` seam temporarily re-introduces an emitter→binder callback —
   P9 removes it; (b) the settable `DataBinder.OoClasses` handshake is a write channel not in the
   Step-5 sealing list; (c) `WholeGroupReferenced` needs a named `UsageCollectionPass` owner, not the resolver's
@@ -1055,7 +1055,7 @@ lowering **privately**, and the tree it prints is the SAME emit tree the C# prin
 | Concern | AS-IS location |
 |---|---|
 | The `CodeGenBackend` seam (CIL adds a sibling impl) | `Compiler/Backend/CodeGenBackend.cs`; `Backend.CSharp/RoslynBackend.cs:16` (`RoslynBackend : CodeGenBackend`; refs cached `:95-98`) |
-| Bind/emit split (P6-extracted) | `Binding/BinderDriver.cs` → `BoundCompilation`; `Backend.CSharp/RoslynBackend.cs` lowers it through `Lowerer.Lower` and prints it (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`; no bind-host facade remains) |
+| Bind/emit split (P6-extracted) | `CompilationGroupBinder.cs` → `BoundCompilation`; `Backend.CSharp/RoslynBackend.cs` lowers it through `Lowerer.Lower` and prints it (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`; no bind-host facade remains) |
 | `Place.Read()/Write()` C# strings (P7 Step 11 removes) | `Binding/Model/Place.cs:22-25` + every subtype |
 | C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `Binding/Bound/BoundTree.cs:238` (`BoundIndexRef.IndexField`), `:1749` (`SetIndexTarget.IndexField`), `:1843` (`BoundSearch.IndexField`); `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak |
 | Shared `WriteRuntimeConfig` JSON (share with CIL) | `Compiler/Backend/AssemblyPackager.cs:40-54` |

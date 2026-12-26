@@ -17,7 +17,7 @@ internal sealed record ElementBinding(DataBinder Data, ReferenceResolver Refs);
 /// reads, so they carry the frozen <see cref="DataBindResult"/> and never a binder; the binding phases, which need each element's
 /// <see cref="DataBinder"/> and <see cref="ReferenceResolver"/> (a container's GLOBAL names, the repository's signatures, the
 /// statement walk, the group tail), ask this table, which <see cref="BindSession.Binders"/> holds for the length of one bind.
-/// A unit is added when its data division binds (<c>BinderDriver.BindUnitData</c>), a class's two halves when its data binds
+/// A unit is added when its data division binds (<c>UnitDataBinder.Bind</c>), a class's two halves when its data binds
 /// (<c>OoDriver.BindClassData</c>, and for a parameterized skeleton <c>OoDriver.BindParameterized</c>).
 /// </summary>
 internal sealed class ElementBinders
