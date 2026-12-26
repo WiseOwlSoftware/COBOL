@@ -281,7 +281,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBinder hos
         // shape again: a group takes its §2023:8.5.2.1 category (an alphanumeric group alphanumeric, a national group
         // national, a bit group boolean), and a ref-mod view takes GR6's rewrites —
         // the pre-7b split crashed MAX(G1 G2) at run time ("no numeric render recipe").
-        BoundFieldOperand => IntrinsicResultType.OperandCategory(op) is PicCategory.Alphanumeric or PicCategory.NumericEdited
+        BoundFieldOperand => OperandClass.OperandCategory(op) is PicCategory.Alphanumeric or PicCategory.NumericEdited
             or PicCategory.National or PicCategory.Boolean,
         // A nested intrinsic with a STRING-class result — alphanumeric, national OR boolean (§2023:15.2 types 1/2/4; the
         // boolean image is its '0'/'1' string, D-B1) — is a string operand.
@@ -298,10 +298,10 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBinder hos
     /// <summary>Can this operand present a NUMERIC class and a character one both — i.e. does it take its class
     /// from the context rather than bringing one (§2023:8.3.3.6.4 GR4)? True for the figurative ZERO and nothing else
     /// the binder can build today.</summary>
-    /// <remarks>Derived from <see cref="IntrinsicArgumentRules.CandidateClasses"/> rather than testing
+    /// <remarks>Derived from <see cref="OperandClass.CandidateClasses"/> rather than testing
     /// <c>Kind == 'Z'</c>, so the §2023:8.3.3.6.4 GR1/GR4–GR8 reading lives in ONE table and a change there cannot
     /// leave this dispatch behind (<c>feedback_one_rule_one_place</c>).</remarks>
     private static bool IsClassNeutralOperand(BoundOperand op) =>
-        IntrinsicArgumentRules.CandidateClasses(op) is { Length: > 1 } candidates
+        OperandClass.CandidateClasses(op) is { Length: > 1 } candidates
         && candidates.Contains(CobolClass.Numeric);
 }

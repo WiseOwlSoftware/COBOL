@@ -309,7 +309,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     private static BoundCondition WithSpaces(Place item, RelationalOperator op, bool spacesFirst)
     {
         BoundOperand field = new BoundFieldOperand(item), spaces = new BoundFigurative('S');
-        if (IntrinsicArgumentRules.ClassOfItem(item.Item) is CobolClass.Boolean or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer
+        if (OperandClass.ClassOfItem(item.Item) is CobolClass.Boolean or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer
             || RelationComparability.Breach(field, spaces) is not null)
             return Constant(op == (spacesFirst ? RelationalOperator.Less : RelationalOperator.Greater));
         return spacesFirst ? new BoundRelational(spaces, op, field) : new BoundRelational(field, op, spaces);

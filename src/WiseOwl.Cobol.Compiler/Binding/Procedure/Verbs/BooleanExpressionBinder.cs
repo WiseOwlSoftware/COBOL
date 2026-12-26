@@ -393,12 +393,12 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
 
     /// <summary>True when a bound relation operand is of CLASS boolean. §2023:8.8.4.2.1 calls a relation "involving operands of
     /// class boolean" a boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.
-    /// Asked of THE ONE category reader (<see cref="IntrinsicResultType.OperandCategory"/>, total over boolean expressions,
+    /// Asked of THE ONE category reader (<see cref="OperandClass.OperandCategory"/>, total over boolean expressions,
     /// boolean literals, boolean items and their reference-modified views, bit groups (§2023:13.18.29.4 GR1a) and boolean-result
     /// functions), never re-derived here. Figurative ZERO answers no category there, which is right: it is boolean
     /// only BY CONTEXT (§2023:8.3.3.6.4 GR4: <c>N = ZERO</c> over a numeric item is a general relation, <c>B = ZERO</c> a boolean
     /// one), so it does not make a relation boolean by itself.</summary>
-    internal static bool IsBooleanClassOperand(BoundOperand o) => IntrinsicResultType.OperandCategory(o) is PicCategory.Boolean;
+    internal static bool IsBooleanClassOperand(BoundOperand o) => OperandClass.OperandCategory(o) is PicCategory.Boolean;
 
     /// <summary>True when a boolean expression has a boolean operator of its own — the discriminator
     /// between a genuine boolean expression and a bare operand parsed through the booleanExpression rule. The

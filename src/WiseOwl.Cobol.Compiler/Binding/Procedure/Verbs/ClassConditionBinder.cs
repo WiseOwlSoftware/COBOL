@@ -84,7 +84,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // fail open over them, and `IF FUNCTION UPPER-CASE(A) IS NEAREST-TO-ZERO` would reach a renderer that has no
         // numeric description to test. The one reader already answers them (numeric for a register, the §2023:15.2
         // type for a function), and the renderer asks the same reader, so the two halves cannot disagree.
-        PicCategory? category = IntrinsicResultType.OperandCategory(op);
+        PicCategory? category = OperandClass.OperandCategory(op);
         Usage? usage = op switch
         {
             BoundFieldOperand { Place: RefModPlace rm } => rm.Inner.Item.OperandPic?.Usage,

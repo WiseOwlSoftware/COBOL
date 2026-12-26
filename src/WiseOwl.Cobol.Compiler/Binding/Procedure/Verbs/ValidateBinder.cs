@@ -410,7 +410,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (!IsCharacterClass(subject))
                 ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
                     $"{name} has a CLASS clause and is of class "
-                    + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? IntrinsicArgumentRules.Name(c) : "none of the classes")}; "
+                    + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? OperandClass.Name(c) : "none of the classes")}; "
                     + "the subject of the entry shall be of class alphabetic, alphanumeric, or national "
                     + $"({Rule("§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1", "§2023:13.18.11.3 SR1")})");
             else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(ViewPlace(subject, ClassViewOf(subject)))) is { } test)
@@ -543,7 +543,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (IntrinsicArgumentRules.ClassOfPlace(place) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                Says($"it is of class {IntrinsicArgumentRules.Name(cls)}, and identifier-2 shall not be of class index, "
+                Says($"it is of class {OperandClass.Name(cls)}, and identifier-2 shall not be of class index, "
                     + $"{(ctx.Edition.Edition.Cite("", "message-tag, ", y2002: "", y2014: ""))}object, or pointer "
                     + $"({Rule("§2002:13.16.60.2 SR5", "§2014:13.18.62.2 SR6", "§2023:13.18.62.3 SR6")})"));
             return null;
@@ -660,7 +660,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (IntrinsicArgumentRules.ClassOfPlace(subject) is not ({ } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)))
             return true;
         ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-            $"{Subject(subject.Item)} is of class {IntrinsicArgumentRules.Name(cls)} and has {clause} clause; the subject of the entry shall not be of class "
+            $"{Subject(subject.Item)} is of class {OperandClass.Name(cls)} and has {clause} clause; the subject of the entry shall not be of class "
             + ctx.Edition.Edition.Cite("", "index, message-tag, object, or pointer", y2002: "index, object, or pointer", y2014: "index, object, or pointer")
             + $" ({rule})");
         return false;
@@ -668,13 +668,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
     /// written for (§2002:13.16.11.2 SR1, §2014:13.18.11.2 SR1, §2023:13.18.11.3 SR1) and so the classes this stage checks: the class lattice's
-    /// answer read through its Table 2 class column (<see cref="IntrinsicArgumentRules.TableTwoClass"/>), so a numeric-edited item is of class
+    /// answer read through its Table 2 class column (<see cref="OperandClass.TableTwoClass"/>), so a numeric-edited item is of class
     /// alphanumeric when its usage is display and of class national when its usage is national (§2002:8.5.2 Table 3; §2023:8.5.2.1 Table 2).
     /// A strongly-typed group's class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name",
     /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone.</summary>
     private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
         && IntrinsicArgumentRules.ClassOfPlace(p) is { } cls
-        && IntrinsicArgumentRules.TableTwoClass(cls) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+        && OperandClass.TableTwoClass(cls) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
 
     /// <summary>Whether a CLASS test reads the item at <paramref name="p"/> as itself: an item whose category every class test admits as
     /// identifier-1, of class alphabetic, alphanumeric or national and not numeric-edited. A numeric-edited item is of class alphanumeric or

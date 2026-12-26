@@ -8,7 +8,7 @@
   stated usage: §2023:8.3.3.4.4 GR3 gives only its value, "the sequence of occurrences of boolean-character-1". WiseOwl
   COBOL reads it as what it is written with, the characters '0' and '1' "from the computer's coded character set"
   (§2023:8.3.3.4.3 SR2): usage DISPLAY, one byte a position, so `MOVE B"01100110" TO G` deposits the eight characters
-  01100110. That is the answer the compiler's one static-usage reader (`IntrinsicArgumentRules.StaticUsageOf`) already
+  01100110. That is the answer the compiler's one static-usage reader (`OperandUsage.StaticUsageOf`) already
   gave every argument screen (a boolean literal passes CONCAT's display-usage screen), and the same usage a boolean
   item written without USAGE BIT has (§2023:13.18.60.4 GR7); the alternative, packing the literal as bits, would make one
   literal two usages. A zero-length boolean literal is not affected: GR3 makes it the figurative ZERO before the sender

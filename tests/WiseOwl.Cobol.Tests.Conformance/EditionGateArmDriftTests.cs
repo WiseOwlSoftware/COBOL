@@ -114,7 +114,7 @@ public sealed class EditionGateArmDriftTests
             + "category key could see it)",
         ["ReportSourceExpression2002"] =
             "the BOUND category of a function-identifier or method invocation written as the whole SOURCE operand "
-            + "(IntrinsicResultType.OperandCategory over FieldReferenceSource.Value, GateReportSourceFunctions; kb/Work "
+            + "(OperandClass.OperandCategory over FieldReferenceSource.Value, GateReportSourceFunctions; kb/Work "
             + "PB5240): such an operand is identifier-1, and it is the 2002 function operand only when its result is "
             + "numeric (§1985:IV.4.3.8.3.3 SR4) — MAX takes its arguments' category and a user function its RETURNING "
             + "item's, which no parse token says",

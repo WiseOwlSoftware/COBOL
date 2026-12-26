@@ -71,7 +71,7 @@ internal static class ExplicitReferenceRules
         {
             PicCategory.Pointer => Listed.DataPointer,
             PicCategory.ProgramPointer => Listed.ProgramPointer,
-            _ => IntrinsicArgumentRules.ClassOfItem(item) == CobolClass.Index ? Listed.Index : null,
+            _ => OperandClass.ClassOfItem(item) == CobolClass.Index ? Listed.Index : null,
         };
 
     /// <summary>Where <paramref name="dref"/> is written, in words, when <paramref name="list"/> does not name that place;

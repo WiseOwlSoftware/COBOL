@@ -190,8 +190,8 @@ public sealed class IntrinsicArgumentClassDriftTests
         foreach (var (cls, pic) in bank)
         {
             var op = ItemOperand(pic.Usage, pic);
-            Assert.True(IntrinsicArgumentRules.ClassOf(op) == cls,
-                $"the {cls} witness classifies as {IntrinsicArgumentRules.ClassOf(op)?.ToString() ?? "<undecidable>"} "
+            Assert.True(OperandClass.ClassOf(op) == cls,
+                $"the {cls} witness classifies as {OperandClass.ClassOf(op)?.ToString() ?? "<undecidable>"} "
                 + "— the bank has rotted and every fact written over it is green for the wrong reason; fix the "
                 + "witness, never the assertion.");
             built.Add((cls, op));
@@ -253,7 +253,7 @@ public sealed class IntrinsicArgumentClassDriftTests
                 foreach (var (cb, opB) in witnesses)
                 {
                     // Only pairs Table 2 puts in ONE class: a cross rule is free to reject anything else.
-                    if (IntrinsicArgumentRules.TableTwoClass(ca) != IntrinsicArgumentRules.TableTwoClass(cb)) continue;
+                    if (OperandClass.TableTwoClass(ca) != OperandClass.TableTwoClass(cb)) continue;
                     // …and only pairs the PER-POSITION screen already admits, so this fact measures the cross
                     // screen alone and never re-litigates §15.x.3 r1.
                     if (RuleAt(schema, 0) is not { } r0 || IntrinsicArgumentRules.Violation(r0, opA, EditionInfo.Latest, ArithmeticMode.Native, fn) is not null) continue;
@@ -276,7 +276,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <summary>
     /// ⛔ EVERY CLASS-WORDED ARGUMENT KIND'S ADMISSIBLE SET IS CLOSED UNDER ITS §2023:8.5.2.1 TABLE-2 CLASS: if it
     /// admits a class, it admits every lattice member of that class. This is what keeps
-    /// <c>IntrinsicArgumentRules.ByClass</c> honest — a hand-edit back to a literal member list fails here.
+    /// <c>OperandClass.ByClass</c> honest — a hand-edit back to a literal member list fails here.
     /// </summary>
     /// <remarks>
     /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE. A kind exempt from it
@@ -304,14 +304,14 @@ public sealed class IntrinsicArgumentClassDriftTests
             var ok = IntrinsicArgumentRules.Admissible(k)!;
             foreach (var admitted in ok)
                 foreach (var m in Enum.GetValues<CobolClass>())
-                    if (IntrinsicArgumentRules.TableTwoClass(m) == IntrinsicArgumentRules.TableTwoClass(admitted)
+                    if (OperandClass.TableTwoClass(m) == OperandClass.TableTwoClass(admitted)
                         && !ok.Contains(m))
                         open.Add($"kind '{k}' admits {admitted} but not {m}, which §2023:8.5.2.1 Table 2 puts in the "
-                            + $"same class ({IntrinsicArgumentRules.TableTwoClass(m)})");
+                            + $"same class ({OperandClass.TableTwoClass(m)})");
         }
         Assert.True(open.Count == 0,
             "a CLASS-worded argument kind admits only part of a §2023:8.5.2.1 Table-2 class — state it with "
-            + "IntrinsicArgumentRules.ByClass; a CATEGORY-worded rule is the class set plus the CharacterCategory "
+            + "OperandClass.ByClass; a CATEGORY-worded rule is the class set plus the CharacterCategory "
             + $"predicate, never a hand-listed category set:{Environment.NewLine}"
             + string.Join(Environment.NewLine, open.Distinct().Order()));
     }
@@ -515,12 +515,12 @@ public sealed class IntrinsicArgumentClassDriftTests
                         if (year == 85 && named.Contains("national")) problems.Add($"{where} offers a class COBOL-85 does not have");
                         foreach (string name in named)
                         {
-                            if (!witnesses.Any(w => IntrinsicArgumentRules.Name(w.Item1) == name))
+                            if (!witnesses.Any(w => OperandClass.Name(w.Item1) == name))
                                 problems.Add($"{where} names '{name}', of which there is no witness");
-                            foreach (var (cls, op) in witnesses.Where(w => IntrinsicArgumentRules.Name(w.Item1) == name))
+                            foreach (var (cls, op) in witnesses.Where(w => OperandClass.Name(w.Item1) == name))
                                 if (Refusal(op) is { } refused) problems.Add($"{where} names '{name}' and refuses {cls}: {refused}");
-                            foreach (var (cls, op) in witnesses.Where(w => IntrinsicArgumentRules.Name(w.Item1) != name
-                                         && IntrinsicArgumentRules.Name(IntrinsicArgumentRules.TableTwoClass(w.Item1)) == name))
+                            foreach (var (cls, op) in witnesses.Where(w => OperandClass.Name(w.Item1) != name
+                                         && OperandClass.Name(OperandClass.TableTwoClass(w.Item1)) == name))
                                 if (Refusal(op) is null == category)
                                     problems.Add($"{where} {(category ? "names categories and admits" : "names classes and refuses")} {cls}");
                         }

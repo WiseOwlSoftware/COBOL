@@ -123,7 +123,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
             case SetOperandKind.IndexName: return IndexAssignmentSender.IndexName;
             case SetOperandKind.IndexDataItem: return IndexAssignmentSender.IndexDataItem;
             case SetOperandKind.OtherDataItem
-                when ctx.Refs.Probe(senderDref) is { } sp && !IntrinsicArgumentRules.IsArithmeticOperandClass(sp.Item):
+                when ctx.Refs.Probe(senderDref) is { } sp && !OperandClass.IsArithmeticOperandClass(sp.Item):
                 ctx.Edition.Error(DiagnosticCatalog.SetIndexAssignmentOperand,
                     $"SET {SetFormatSelection.Written(recvs)} TO '{senderText}': the sender is "
                     + ctx.Edition.Edition.Cite(

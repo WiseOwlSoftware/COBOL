@@ -864,7 +864,7 @@ public sealed record BoundStringLiteral(string Value) : BoundOperand
     /// <summary>⛔ A LITERAL ITS EDITION GATE REFUSES (kb/Work PB7431): a national or boolean literal below COBOL-2002 is no
     /// literal of the edition, refused once by its format gate (<c>LiteralScreen.GateFormat</c>). It has no category a rule
     /// may judge — the literal twin of a refused description (<c>PicInfo.IsRecovery</c>, <c>PicInfo.RefusedByGate</c>) — so
-    /// the operand classifiers (<c>IntrinsicResultType.OperandCategory</c>, <c>IntrinsicArgumentRules.CandidateClasses</c>,
+    /// the operand classifiers (<c>OperandClass.OperandCategory</c>, <c>OperandClass.CandidateClasses</c>,
     /// <c>MoveTable16.SenderPosition</c>) answer "not statically decidable" for it, and every rule they serve fails open.
     /// <see cref="Category"/> stays the written one for the storage a generated program would use. Set by
     /// <c>ConcatFolder.StringLiteral</c>, the one constructor from a written literal.</summary>

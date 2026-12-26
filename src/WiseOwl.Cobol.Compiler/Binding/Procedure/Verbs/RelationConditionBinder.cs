@@ -190,7 +190,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// operand it is the second, the boolean zeros of §2023:8.3.3.6.4 GR4, exactly as a bare ZERO is.</summary>
     private BoundOperand BesideBoolean(BoundOperand operand, BoundOperand other) =>
         Written(operand) is BoundComputedOperand { ExpressionAsWritten: true, Expr: BoundNumLiteral { FigurativeZero: true } }
-            && IntrinsicResultType.OperandCategory(Written(other)) is PicCategory.Boolean
+            && OperandClass.OperandCategory(Written(other)) is PicCategory.Boolean
             ? new BoundFigurative('Z') { ExpressionAsWritten = true } : operand;
 
     /// <summary>The first operand of a relation whose operands <paramref name="order"/> took, held where the second one's activation would

@@ -90,7 +90,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// the implementor and §2023:15.2 4), 5) and 6) state no usage for a numeric, integer or index function's item; the
     /// representation here only gives that nominal item its digit capacity (DOC-A.1-92). The question
     /// "described … as usage display or national" that §2023:8.8.4.2.5, §2023:14.9.43.3 SR1 and §2023:14.9.22.3 SR2 ask is asked of the
-    /// operand AS WRITTEN, through <c>IntrinsicSig.ImplicitUsageOf</c> (<see cref="IntrinsicArgumentRules.FunctionIsNotDisplayOrNational"/>),
+    /// operand AS WRITTEN, through <c>IntrinsicSig.ImplicitUsageOf</c> (<see cref="OperandUsage.FunctionIsNotDisplayOrNational"/>),
     /// and no admission rule reads this description.</para></summary>
     internal static readonly PicInfo FunctionValuePic =
         new(PicCategory.Numeric, Usage.Display, Length: ReturnedIntegerDigits + ReturnedFractionDigits,

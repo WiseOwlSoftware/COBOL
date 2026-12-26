@@ -35,10 +35,10 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
         // §2023:8.5.2.1 Table 2 splits numeric-edited between alphanumeric (usage display) and national (usage national)
         // and puts national-edited in national — which the CATEGORY cannot see: reading it would refuse a national
         // numeric-edited item as DISPLAY-OF's argument-1 and admit it as NATIONAL-OF's. The one class
-        // answer is IntrinsicArgumentRules.ClassOf read through TableTwoClass, as every other class-worded screen does.
-        if (IntrinsicArgumentRules.ClassOf(args[0]) is { } k1)
+        // answer is OperandClass.ClassOf read through TableTwoClass, as every other class-worded screen does.
+        if (OperandClass.ClassOf(args[0]) is { } k1)
         {
-            CobolClass c1 = IntrinsicArgumentRules.TableTwoClass(k1);
+            CobolClass c1 = OperandClass.TableTwoClass(k1);
             if (!toNat && c1 is not CobolClass.National)
                 ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION DISPLAY-OF: argument-1 shall be of class national "
                     + "(" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR1") + ") — FUNCTION NATIONAL-OF is the alphanumeric→national conversion");
@@ -50,13 +50,13 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
 
         if (args.Count < 2) return;
         using var substitution = ctx.Edition.On(args[1]);
-        if (!toNat && IntrinsicArgumentRules.ClassOf(args[1]) is { } k2)
+        if (!toNat && OperandClass.ClassOf(args[1]) is { } k2)
         {
-            if (IntrinsicArgumentRules.TableTwoClass(k2) is not (CobolClass.Alphabetic or CobolClass.Alphanumeric))
+            if (OperandClass.TableTwoClass(k2) is not (CobolClass.Alphabetic or CobolClass.Alphanumeric))
                 ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION DISPLAY-OF: argument-2 (the substitution character) "
                     + "shall be of class alphabetic or alphanumeric (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR2") + ")");
         }
-        else if (toNat && IntrinsicResultType.OperandCategory(args[1]) is { } c2)
+        else if (toNat && OperandClass.OperandCategory(args[1]) is { } c2)
         {
             if (c2 is not PicCategory.National)
                 ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-2 (the substitution character) "
@@ -73,7 +73,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
     /// <c>CobolIntrinsics.BaseConvert</c>.
     /// <list type="bullet">
     ///   <item>Argument-1 "shall be a usage display or national data item or literal" — the
-    ///   <see cref="IntrinsicArgumentRules.StaticUsageOf"/> axis (a COMP or PACKED item's storage is not a digit string;
+    ///   <see cref="OperandUsage.StaticUsageOf"/> axis (a COMP or PACKED item's storage is not a digit string;
     ///   the same reader the CONVERT usage screens ride).</item>
     ///   <item>"if the base specified in argument-2 is less than 11, shall also be an unsigned integer data item or literal" —
     ///   asked here when argument-2 is a literal, through <see cref="IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation"/>.
@@ -94,7 +94,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
     {
         using var _ = ctx.Edition.On(args.Count > 0 ? args[0] : null);
         bool usageRefused = false;
-        if (args.Count > 0 && IntrinsicArgumentRules.StaticUsageOf(args[0]) is { } u
+        if (args.Count > 0 && OperandUsage.StaticUsageOf(args[0]) is { } u
             && u is not (Usage.Display or Usage.National))
         {
             usageRefused = true;

@@ -33,7 +33,7 @@ internal enum RelationComparabilityBreach
 /// §2023:8.4.3.10.1) are the §2023:8.8.4.2.2 Format 3 screen's; item 12 (strongly-typed groups) is §2023:8.8.4.2.3 SR1's; item 13
 /// (variable-length groups) is §2023:8.5.1.12.1's. What is left is items 1–3 and 5–8 over the classes numeric,
 /// alphabetic, alphanumeric, national and index.</para>
-/// <para>⛔ CLASS IS ASKED OF THE ONE §2023:8.5.2.1 TABLE-2 LATTICE (<see cref="IntrinsicArgumentRules.CandidateClasses"/>),
+/// <para>⛔ CLASS IS ASKED OF THE ONE §2023:8.5.2.1 TABLE-2 LATTICE (<see cref="OperandClass.CandidateClasses"/>),
 /// never of a local category switch — the lattice already reports an index data item as class INDEX rather than
 /// its storage category, an index-name as class INDEX, a numeric-edited item as class alphanumeric, and a
 /// figurative constant as the SET of classes its context may choose (§2023:8.3.3.6.4 GR1/GR4). An EMPTY set is "not
@@ -46,7 +46,7 @@ internal static class RelationComparability
     /// decidable. The rule is symmetric; both operand orders answer alike.</summary>
     public static RelationComparabilityBreach? Breach(BoundOperand left, BoundOperand right)
     {
-        CobolClass[] l = IntrinsicArgumentRules.CandidateClasses(left), r = IntrinsicArgumentRules.CandidateClasses(right);
+        CobolClass[] l = OperandClass.CandidateClasses(left), r = OperandClass.CandidateClasses(right);
         if (l.Length == 0 || r.Length == 0 || OwnedByAnotherBand(l) || OwnedByAnotherBand(r)) return null;
         bool li = IsClass(l, CobolClass.Index), ri = IsClass(r, CobolClass.Index);
         if (li || ri)
@@ -75,7 +75,7 @@ internal static class RelationComparability
     /// included), and it is not an integer data item "of usage display or national", because §2023:15.2 4), 5) and 6) state
     /// no usage for the item such a function returns. That is the question STRING SR1 and INSPECT SR2 ask of the same
     /// operand, and it is asked of the ONE reader they ask
-    /// (<see cref="IntrinsicArgumentRules.FunctionIsNotDisplayOrNational"/>), so a rule that refuses a COMPUTATIONAL
+    /// (<see cref="OperandUsage.FunctionIsNotDisplayOrNational"/>), so a rule that refuses a COMPUTATIONAL
     /// item refuses the function that has no better description. Before this the INTEGER functions were admitted
     /// "as the integer numeric temporary §2023:15.4 makes it" — a reading that leaned on <c>SendingValueTemp</c>'s
     /// USAGE DISPLAY carrier, an implementor representation (§2023:15.4.1) and no §2023:15.2 description — and
@@ -86,7 +86,7 @@ internal static class RelationComparability
         // ⛔ AN EXPRESSION AS WRITTEN IS NONE OF THE ADMITTED FORMS. The binder drops grouping parentheses, so
         // `(LINAGE-COUNTER)` carries the register's own tree; the operand says what was written (ExpressionAsWritten).
         { ExpressionAsWritten: true } => false,
-        _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(o, out _) => false,
+        _ when OperandUsage.FunctionIsNotDisplayOrNational(o, out _) => false,
         BoundNumericLiteral => IntrinsicResultType.IsIntegerOperand(o),
         BoundFieldOperand { Place.Item: { IsGroup: false, Pic: { Usage: Usage.Display or Usage.National } } } =>
             IntrinsicResultType.IsIntegerOperand(o),
@@ -125,7 +125,7 @@ internal static class RelationComparability
             { ExpressionAsWritten: true } => false,
             BoundNumericLiteral or BoundFigurative { Kind: 'Z' } => true,
             BoundFieldOperand or BoundComputedOperand { Expr: BoundIntrinsicCall } =>
-                IntrinsicArgumentRules.ClassOf(other) is CobolClass.Numeric,
+                OperandClass.ClassOf(other) is CobolClass.Numeric,
             BoundComputedOperand { Expr: var register } => AlgebraicRanges.IsCounterRegister(register),
             _ => false,
         };
@@ -137,7 +137,7 @@ internal static class RelationComparability
     /// <summary>Class alphanumeric, alphabetic or national in EVERY reading (§2023:8.8.4.2.1 GR7's set; Table 2 puts
     /// numeric-edited in class alphanumeric) — so ZERO, which may also be numeric, is never "character" here.</summary>
     private static bool IsCharacter(CobolClass[] set) =>
-        Array.TrueForAll(set, c => IntrinsicArgumentRules.TableTwoClass(c) is CobolClass.Alphanumeric
+        Array.TrueForAll(set, c => OperandClass.TableTwoClass(c) is CobolClass.Alphanumeric
             or CobolClass.Alphabetic or CobolClass.National);
 
     /// <summary>A class another band of the relation checkpoint owns, in EVERY reading: boolean (§2023:8.8.4.2.2 Format

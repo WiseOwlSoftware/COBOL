@@ -196,7 +196,7 @@ a data item of class alphabetic, boolean, index, message-tag, object, or pointer
 §2023:14.9.24.3, §2023:14.9.25.3 SR1, §2023:14.9.40.3, §2023:15.19.3 AR7, §2023:15.59.3, §2023:15.63.3, §2023:15.71.3 and §2023:15.72.3 AR1, the alignment
 rules §2023:8.5.1.6.1 and §2023:8.5.1.6.5, and §2023:13.18.42.4's implicit property methods. They are written today through
 `ItemCategory.IsIndexMessageTagObjectOrPointer`, `IsBooleanMessageTagObjectOrPointer` and `IsMessageTag`, or through the
-class lattice (`IntrinsicArgumentRules.ClassOfItem`), which answers for the new category (§4.2), so each fires as soon as
+class lattice (`OperandClass.ClassOfItem`), which answers for the new category (§4.2), so each fires as soon as
 the usage binds; slice S1 witnesses each one (§9). The VALIDATE facility's rules that name the class (§2023:13.18.17.3 SR1,
 §2023:13.18.24.3 SR3, §2023:13.18.31.3 SR1, §2023:13.18.62.3 SR6, §2023:14.9.50.3 SR2) stay DOCUMENTED-NON-SUPPORT with that facility: their
 clauses are refused by name, so no message tag reaches them.
@@ -292,7 +292,7 @@ no parse alternative reads.
   `PicInfo.FunctionPointerItem`. `PicInfo.MessageTagRecovery` and its recovery comments are deleted (in `DataBinder`,
   `ItemCategory`, `IntrinsicArgumentRules` and `VersionConformancePass`), and so is the `Usage.MessageTag` arm of
   `ItemCategory.IsMessageTag` that read the written usage for want of a category (the category answers).
-- **`CobolClass.MessageTag`** (`Binding/IntrinsicArgumentRules.cs`): §2023:8.5.2.1 Table 2's class, which `ClassOfItem`
+- **`CobolClass.MessageTag`** (`Binding/CobolClass.cs`): §2023:8.5.2.1 Table 2's class, which `ClassOfItem`
   answers for the category, so every screen over the class lattice decides a message tag instead of failing open:
   `StatementValidation.ContainsNonOrderableLeaf` (§2023:8.8.4.2.3 SR4), `CallBinder`'s §2023:14.9.4.3 SR22 screen, and the
   intrinsic argument screens. Every usage member has a Table 2 class disposition, and the message tag's is recorded with the others.

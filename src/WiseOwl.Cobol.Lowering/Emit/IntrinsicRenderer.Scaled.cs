@@ -198,7 +198,7 @@ internal sealed partial class IntrinsicRenderer
         // result is 2 bytes per position (D-N1), a boolean result (implicit usage bit, §2023:15.2 GR2) packs 8
         // positions per byte and rounds up (§2023:15.14.4 RV4), an alphanumeric one is 1 byte per position.
         return new NumX(Body(
-            IntrinsicResultType.OperandCategory(ic.Args[0]) switch
+            OperandClass.OperandCategory(ic.Args[0]) switch
             {
                 PicCategory.National => IntrinsicBody.ByteLengthNational,
                 PicCategory.Boolean => IntrinsicBody.ByteLengthBoolean,

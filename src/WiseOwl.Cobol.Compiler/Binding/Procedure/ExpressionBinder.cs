@@ -545,7 +545,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The reusable operand-CLASS screen: a statement operand slot whose syntax rule
     /// closes a class list ("shall not reference a data item of class …", or a closed reference list like
     /// §2023:13.18.60.3 SR10's for an index DATA item) rejects here, over the ONE classifier
-    /// (<see cref="IntrinsicArgumentRules.ClassOf"/> — so "class pointer" spans data-, function- and
+    /// (<see cref="OperandClass.ClassOf"/> — so "class pointer" spans data-, function- and
     /// program-pointer, class object the object references, class index the index data items, and the
     /// grammar-carried NULL word (class pointer via its CandidateClasses singleton — NULL is NOT a §2023:8.3.3.6.2
     /// figurative constant) rejects through the same gate). A figurative whose class the context would choose
@@ -554,9 +554,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         string where, string cite)
     {
         using var _ = ctx.Edition.On(op);
-        if (IntrinsicArgumentRules.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
+        if (OperandClass.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
         ctx.Edition.Error(DiagnosticCatalog.OperandClassExcluded,
-            $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {IntrinsicArgumentRules.ClassNameOf(op, cls)}")}, which the "
+            $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {OperandClass.ClassNameOf(op, cls)}")}, which the "
             + $"statement's rules exclude — {cite}");
         return true;
     }
@@ -740,7 +740,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (rules.NumericClassScreen && !ClassScreenAdmits(new BoundFieldOperand(p), context))
         {
             string what = NonNumericOperandKind(p, ctx.Edition.Edition);
-            bool decodable = IntrinsicArgumentRules.IsDigitDecodable(new BoundFieldOperand(p));
+            bool decodable = OperandClass.IsDigitDecodable(new BoundFieldOperand(p));
             if (ctx.Edition.Permissive && decodable)
                 ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({OperandCitation(statement)}); accepted "
                     + "under --permissive, decoding its digit characters as an unsigned integer");
@@ -773,7 +773,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// ⛔ IT DOES NOT DECIDE. A private re-statement of §2023:8.5.2.1 Table 2 would have to carry an arm for an index
     /// DATA item (<c>PicInfo.IndexItem</c> carries category NUMERIC for the storage model, so it would fall through the
     /// category arms), a pointer and an object reference, as the receiving-side twin <see cref="ScreenResultant"/>
-    /// does; two arms of one rule must not be written twice. The verdict is <see cref="IntrinsicArgumentRules.IsArithmeticOperandClass"/>'s, over
+    /// does; two arms of one rule must not be written twice. The verdict is <see cref="OperandClass.IsArithmeticOperandClass"/>'s, over
     /// the ONE Table-2 classifier, and this method is called only AFTER that verdict is "reject". Its arms are
     /// therefore TOTAL: the trailing class-named arm catches every shape the specific ones do not.
     /// </para>
@@ -806,10 +806,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // national, §2023:8.5.2.10 GR3) and a reference-modified national item (§2023:8.4.3.3.4 GR6) were alphanumeric: one
         // rule written in two places. The class is ClassNameOf's, over the ONE §2023:8.5.2.1 classifier.
         RefModPlace =>
-            $"a reference-modified operand of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
+            $"a reference-modified operand of class {OperandClass.ClassNameOf(p)} ("
             + edition.CiteRule("§1985:IV.4.3.8.4.4 GR2", "§2023:8.4.3.3.4 GR6", y2002: "§2002:8.4.2.3.3 GR6", y2014: "§2014:8.4.2.3.3 GR6") + ")",
         _ when p.Item.IsGroup =>
-            $"group item '{p.Item.DisplayName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
+            $"group item '{p.Item.DisplayName}' of class {OperandClass.ClassNameOf(p)} ("
             + edition.CiteRule("§1985:IV.4.3.3", "§2023:8.5.2.1", y2002: "§2002:8.5.2", y2014: "§2014:8.5.2") + ")",
         // The INDEX arm the old switch lacked: §2023:8.5.2.1 Table 2 puts an index data item in class
         // INDEX, and §2023:13.18.60.3 SR10's closed reference list — "a SEARCH or SET statement, a relation condition,
@@ -843,7 +843,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // admissible shape left to fall through to — a pointer, a program-pointer, an object reference and an
         // elementary boolean item all land here and are NAMED rather than silently admitted (which is what the
         // former `_ => null` did for the first three).
-        _ => $"item '{p.Item.DisplayName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ({EditionInfo.Designated(edition.ClassRule())})",
+        _ => $"item '{p.Item.DisplayName}' of class {OperandClass.ClassNameOf(p)} ({EditionInfo.Designated(edition.ClassRule())})",
     };
 
     /// <summary>Reject a non-numeric literal alias in a numeric-expression position (ISO §2023:8.8.1.1 — arithmetic
@@ -1287,7 +1287,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// compile-time mechanism (the SENDING side has had DA6's screen for a month). Also rejected here: an
     /// index DATA item (category numeric in the storage model, but §2023:13.18.60.3 SR10's closed reference list
     /// has no arithmetic-resultant entry) and a ref-mod slice (§2023:8.4.3.3.4 GR6 — never category numeric).
-    /// <para>⛔ WHY THIS IS NOT ROUTED THROUGH <c>IntrinsicArgumentRules.IsArithmeticOperandClass</c>, ASKED AND
+    /// <para>⛔ WHY THIS IS NOT ROUTED THROUGH <c>OperandClass.IsArithmeticOperandClass</c>, ASKED AND
     /// ANSWERED (cluster-B review, sweep 478 — "a surviving fourth class-answer copy"). It is not a fourth copy:
     /// it answers a DIFFERENT question on the OTHER side of the statement. <c>IsArithmeticOperandClass</c> is
     /// §2023:8.8.1.1's SENDING question — "is this operand of class numeric" — and has no position axis, because
@@ -1736,7 +1736,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// a temporary data item with the same class, category, and content as the temp-identifier") — so §2023:8.8.1.1
     /// ("An arithmetic expression may be an identifier referencing a numeric data item") asks of both the question
     /// <see cref="OperandRef"/> asks of a data item, through the ONE classifier
-    /// (<see cref="IntrinsicArgumentRules.IsArithmeticOperandClass"/> over <see cref="IntrinsicBinder.OperandOf"/>),
+    /// (<see cref="OperandClass.IsArithmeticOperandClass"/> over <see cref="IntrinsicBinder.OperandOf"/>),
     /// with the same dialect gate (strict rejects; --permissive decodes the digit characters).
     /// </para>
     /// <para>
@@ -1785,7 +1785,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (!context.Rules().NumericClassScreen) return bound;
         var operand = IntrinsicBinder.OperandOf(bound, functionValue: true);
         if (ClassScreenAdmits(operand, context)) return bound;
-        string cls =IntrinsicArgumentRules.ClassOf(operand) is { } c ? IntrinsicArgumentRules.Name(c) : "non-numeric";
+        string cls =OperandClass.ClassOf(operand) is { } c ? OperandClass.Name(c) : "non-numeric";
         string article = cls[0] is 'a' or 'e' or 'i' or 'o' or 'u' ? "an" : "a";
         string what = bound is BoundIntrinsicCall sc
             ? $"FUNCTION {sc.Sig.Name} ({article} {cls} function, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2", y2002: "§2002:15.1", y2014: "§2014:15.2")})"
@@ -1799,7 +1799,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     $"'{WrittenSource.Of(id)}' (an object reference, ISO §2023:8.4.3.8.3 SR7)",
                 _ => $"the function-identifier '{WrittenSource.Of(id)}' ({article} {cls} result, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2", y2002: "§2002:15.1", y2014: "§2014:15.2")})",
             };
-        bool decodable = IntrinsicArgumentRules.IsDigitDecodable(operand);
+        bool decodable = OperandClass.IsDigitDecodable(operand);
         if (ctx.Edition.Permissive && decodable)
         {
             ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({OperandCitation(statement)}); accepted "
@@ -1812,16 +1812,16 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ THE ONE VERDICT OF THE CLASS SCREEN, for both its doors (<see cref="OperandRef"/>, <see cref="ScreenIdentifierOperand"/>):
-    /// the §2023:8.8.1.1 numeric class (<see cref="IntrinsicArgumentRules.IsArithmeticOperandClass"/>), and — where the position's fourth axis says its
+    /// the §2023:8.8.1.1 numeric class (<see cref="OperandClass.IsArithmeticOperandClass"/>), and — where the position's fourth axis says its
     /// written shape is also a boolean expression (<see cref="OperandContextRules.Rules"/>) — class boolean (§2023:8.8.2), and in
     /// the window of an index-assignment SET class index (§2023:14.9.39).</summary>
     private static bool ClassScreenAdmits(BoundOperand operand, OperandContext context) =>
-        IntrinsicArgumentRules.IsArithmeticOperandClass(operand)
-        || context.Rules().BooleanOperandAdmitted && IntrinsicArgumentRules.ClassOf(operand) is CobolClass.Boolean
-        || context.Rules().IndexOperandAdmitted && IntrinsicArgumentRules.ClassOf(operand) is CobolClass.Index;
+        OperandClass.IsArithmeticOperandClass(operand)
+        || context.Rules().BooleanOperandAdmitted && OperandClass.ClassOf(operand) is CobolClass.Boolean
+        || context.Rules().IndexOperandAdmitted && OperandClass.ClassOf(operand) is CobolClass.Index;
 
     /// <summary>The closing sentence of a strict §2023:8.8.1.1 refusal: the <c>--permissive</c> digit-decoding extension is
-    /// named only for an operand it can actually read (<see cref="IntrinsicArgumentRules.IsDigitDecodable"/>).</summary>
+    /// named only for an operand it can actually read (<see cref="OperandClass.IsDigitDecodable"/>).</summary>
     private static string PermissiveDecodingHint(bool decodable) =>
         decodable ? " --permissive accepts it as a digit-decoding extension" : "";
 

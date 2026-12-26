@@ -199,7 +199,7 @@ internal sealed partial class FlagConformancePass
             FlagZeroLength(line, "the statement that references a data item that could be zero-length");
     }
 
-    private static PicCategory? CategoryOf(BoundOperand operand) => IntrinsicResultType.OperandCategory(operand);
+    private static PicCategory? CategoryOf(BoundOperand operand) => OperandClass.OperandCategory(operand);
 
     // ── FLAG-85 h SET (§2002:7.2.11.3 GR4h): "If a condition-setting format SET statement references a variable length
     //    group item". The condition-name's conditional variable is the item the statement references; a variable-length

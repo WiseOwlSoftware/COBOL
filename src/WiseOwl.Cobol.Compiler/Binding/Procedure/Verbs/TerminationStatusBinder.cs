@@ -143,7 +143,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
             // identifier-1: the item it references is an integer one (an integer function, §2023:15.2 GR5) or of usage display or
             // national (an alphanumeric or a national function, GR1 and GR3). A numeric function that is no integer
             // function, an index function and a boolean one meet neither alternative.
-            case var _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(op, out var category):
+            case var _ when OperandUsage.FunctionIsNotDisplayOrNational(op, out var category):
                 if (category is PicCategory.Numeric && IntrinsicResultType.IsIntegerOperand(op)) break;
                 StatusError($"the status operand '{text}' is a function-identifier of category {ItemCategory.CategoryName(category)}"
                     + (category is PicCategory.Numeric ? " whose function is not an integer function" : "")
