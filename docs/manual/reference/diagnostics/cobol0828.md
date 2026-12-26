@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `invoke-argument-not-conforming`
-- **Rule:** ISO [§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2); [§2023:14.9.23](../../../standard/2023/clause-14-9-23/#14-9-23)
+- **Rule:** ISO [§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2); [§2023:14.8.3.3](../../../standard/2023/clause-14-8/#14-8-3-3); [§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6); [§2023:14.9.23](../../../standard/2023/clause-14-9-23/#14-9-23)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 An argument of an INVOKE statement does not conform to the formal parameter of the invoked method: its description, passing mode or presence is not the one the method's procedure division header declares ([§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2)).

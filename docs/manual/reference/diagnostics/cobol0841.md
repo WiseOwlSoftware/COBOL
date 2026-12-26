@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `interface-not-implemented`
-- **Rule:** ISO [§2023:9.3.11](../../../standard/2023/clause-9/#9-3-11) / [§2023:11.7.3 SR9](../../../standard/2023/clause-11/#11-7-3-sr9) / [§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3)
+- **Rule:** ISO [§2023:9.3.11](../../../standard/2023/clause-9/#9-3-11) / [§2023:11.7.3 SR9](../../../standard/2023/clause-11/#11-7-3-sr9) / [§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3) / [§2023:8.5.1.12](../../../standard/2023/clause-8-5/#8-5-1-12)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 A class does not implement an interface it names in an IMPLEMENTS clause: the implementing class shall implement all the method specifications of the interface, including inherited ones, each with a method whose procedure division header conforms to the prototype.

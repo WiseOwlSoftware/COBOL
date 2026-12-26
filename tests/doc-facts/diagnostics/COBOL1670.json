@@ -6,7 +6,7 @@
       "id": "symbolic-characters-clause",
       "severity": "error",
       "title": "A SYMBOLIC CHARACTERS clause violates one of ISO §2023:12.3.7.3 SR16's sub-rules (the message names which): a) a given symbolic-character-1 may be specified only once within the paragraph's SYMBOLIC CHARACTERS clauses; b/c) the names pair with the integers by position, one-to-one; e/f) the ordinal position shall exist in the native character set of the clause's class or, under IN, in the character set referenced by alphabet-name-3, which shall define a set of that class. (A LOCALE alphabet under IN is COBOL1669 — SR16 g.)",
-      "rule": "ISO §2023:12.3.7.3 SR16",
+      "rule": "ISO §2023:12.3.7.2 / §2023:12.3.7.3 SR16 / §2023:8.3.3.6.3 SR4",
       "rule1985": "§1985:VI.4.5.3 SR10 / §1985:VI.4.5.3 SR7 / §1985:VI.4.5.3 SR8 / §1985:VI.4.5.3 SR9"
     }
   ]
