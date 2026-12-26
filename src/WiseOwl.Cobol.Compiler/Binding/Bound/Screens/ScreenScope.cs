@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound.Screens;
 
 /// <summary>
 /// The screen records one source element declares (docs/rearchitecture/DESIGN-screen-facility.md section 3.3) and what a reference to a

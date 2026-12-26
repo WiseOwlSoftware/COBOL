@@ -32,7 +32,7 @@ public sealed class BoundValueWalkDriftTests
 
     /// <summary>The types of a screen record that a screen statement holds by reference.</summary>
     private static readonly Type[] ScreenModelTypes =
-        [typeof(WiseOwl.Cobol.Compiler.Binding.ScreenSection.ScreenModel), typeof(WiseOwl.Cobol.Compiler.Binding.ScreenSection.ScreenItemModel)];
+        [typeof(WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenModel), typeof(WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenItemModel)];
 
     private const int MaxDepth = 3;
 

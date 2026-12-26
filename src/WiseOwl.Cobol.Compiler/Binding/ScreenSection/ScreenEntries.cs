@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Compiler.Binding.Bound.Screens;
+
 namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
 
 /// <summary>What the entry walk of one source element's screen section kept of each entry for the procedure phase, in source order: the binder's

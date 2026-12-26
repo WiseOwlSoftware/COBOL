@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -66,9 +67,9 @@ public sealed class DataBindState
     /// the sum counters, the report entries) are the symbol table's (<see cref="SymbolTable"/>).</summary>
     public ReportScope Reports { get; } = new();
 
-    /// <summary>The screen records this unit declares (<see cref="ScreenSection.ScreenScope"/>): written by
+    /// <summary>The screen records this unit declares (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope"/>): written by
     /// <see cref="ScreenSection.ScreenSectionBinder"/> alone.</summary>
-    public ScreenSection.ScreenScope Screens { get; } = new();
+    public WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope Screens { get; } = new();
 
     /// <summary>What the entry walk kept of each screen description entry for the procedure phase.</summary>
     internal ScreenSection.ScreenEntries ScreenEntries { get; } = new();

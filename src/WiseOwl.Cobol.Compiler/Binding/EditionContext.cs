@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -395,7 +396,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <item>a REPOSITORY entry (<see cref="Antlr4.Runtime.ParserRuleContext"/>) — a class, interface, program or function specifier
     /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
     /// <item>a <see cref="BoundUnit"/> — a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
-    /// <item>a SCREEN SECTION the gate of its edition refused; a <see cref="ScreenSection.ScreenModel"/> record one of whose entries is
+    /// <item>a SCREEN SECTION the gate of its edition refused; a <see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenModel"/> record one of whose entries is
     /// refused, whose layout is not the program's; a property method symbol.</item>
     /// </list>
     /// A data item whose DESCRIPTION is refused needs no entry: the marker its profile carries (<see cref="Model.PicInfo.IsRecovery"/>) is
