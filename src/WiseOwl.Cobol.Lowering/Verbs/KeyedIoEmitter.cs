@@ -64,7 +64,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         if (file.PrimeKey is not { } pk || KeyWindows(pk, file.FixedFormRecords) is not { } primeWindows)
         {
-            list.Add(LoudStmt(b, $"indexed file '{file.ConnectorKey.Text}': RECORD KEY missing or not locatable in the record image (ISO §2023:12.4.5.12)"));
+            list.Add(LoudStmt(b, $"indexed file '{file.DisplayName}': RECORD KEY missing or not locatable in the record image (ISO §2023:12.4.5.12)"));
             return list.ToImmutable();
         }
         var indexed = RuntimeRefs.CobolFile.RegisterIndexed;
@@ -79,7 +79,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         {
             if (registrations[i] is not { } alternate)
             {
-                list.Add(LoudStmt(b, $"indexed file '{file.ConnectorKey.Text}': ALTERNATE RECORD KEY '{file.AlternateKeys[i].Key.Face}' not locatable in the record image (ISO §2023:12.4.5.6)"));
+                list.Add(LoudStmt(b, $"indexed file '{file.DisplayName}': ALTERNATE RECORD KEY '{file.AlternateKeys[i].Key.Face}' not locatable in the record image (ISO §2023:12.4.5.6)"));
                 continue;
             }
             list.Add(b.Do(b.Call(add, null, UseTierEmitter.FileKey(b, file, ctx.Tree?.Self), KeySegments(b, alternate.Windows), b.Constant(Flag, alternate.Duplicates),
@@ -256,7 +256,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // byte decode (the legacy proved byte-decoding COMP relative keys breaks; brief §2.1).
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative READ on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative READ on '{file.DisplayName}' without a resolvable RELATIVE KEY item"));
                 body.AddRange(debug.LandAfterAction());
                 return body.ToImmutable();
             }
@@ -398,7 +398,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // RRN to write; read it through the typed field.
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative WRITE on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative WRITE on '{file.DisplayName}' without a resolvable RELATIVE KEY item"));
                 return body.ToImmutable();
             }
             body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
@@ -453,7 +453,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // §2023:14.9.35.4 GR21 — random/dynamic: the slot to replace is named by the RELATIVE KEY item.
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative REWRITE on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative REWRITE on '{file.DisplayName}' without a resolvable RELATIVE KEY item"));
                 return body.ToImmutable();
             }
             body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
@@ -497,7 +497,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // §2023:14.9.10.4 GR4 — relative random/dynamic deletes the record named by the RELATIVE KEY item.
             if (Rrn(file) is not { } rrn)
             {
-                body.Add(LoudStmt(b, $"relative DELETE on '{file.ConnectorKey.Text}' without a resolvable RELATIVE KEY item"));
+                body.Add(LoudStmt(b, $"relative DELETE on '{file.DisplayName}' without a resolvable RELATIVE KEY item"));
                 body.AddRange(debug.LandAfterAction());
                 return body.ToImmutable();
             }
