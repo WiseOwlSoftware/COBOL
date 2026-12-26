@@ -1,0 +1,16 @@
+{
+  "name": "CursorClauseItem",
+  "code": "COBOL9816",
+  "id": "cursor-clause-item",
+  "severity": "error",
+  "title": [
+    "The data item that the SPECIAL-NAMES CURSOR clause names cannot hold the cursor locator. ISO §2023:12.3.7.3 SR29: \"Data-name-1 ",
+    "shall be described in the working-storage or local-storage section as either an elementary unsigned integer of 6 digits ",
+    "described implicitly or explicitly as usage display, or an alphanumeric group item consisting of two elementary unsigned ",
+    "integers of 3 digits described implicitly or explicitly as usage display.\" The first three digits are the line and the last ",
+    "three the column (ISO §2023:9.2.5)."
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR29",
+  "no1985Reason": "No1985Screen",
+  "doc": "COBOL9816: the description of the item the CURSOR clause names (§2023:12.3.7.3 SR29)."
+}

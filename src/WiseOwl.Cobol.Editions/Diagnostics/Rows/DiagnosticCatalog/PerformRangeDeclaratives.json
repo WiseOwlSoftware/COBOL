@@ -1,0 +1,21 @@
+{
+  "name": "PerformRangeDeclaratives",
+  "code": "COBOL2186",
+  "id": "perform-range-declaratives",
+  "severity": "error",
+  "title": "A PERFORM THRU range crosses the declaratives boundary or two declarative sections.",
+  "citation": "ISO §2023:14.9.28.3",
+  "rule1985": "§1985:VI.6.21.3 SR11 / §1985:VI.6.21.4 GR7",
+  "doc": [
+    "A <c>PERFORM procedure-name-1 THRU procedure-name-2</c> range has one end in the DECLARATIVES",
+    "portion of the procedure division and the other outside it, or its two ends in two DIFFERENT declarative",
+    "sections — §2023:14.9.28.3 SR11: \"When procedure-name-1 and procedure-name-2 are both specified and either is",
+    "the name of a procedure in the declaratives portion of the procedure division, both shall be",
+    "procedure-names in the same declarative section.\"",
+    "<para>An ERROR, not the §2023:4.2.2 warning, because the range HAS no conforming meaning to compile: the",
+    "specified set of statements (§2023:14.9.28.4 GR4) runs from the first statement of procedure-name-1 to the",
+    "last of procedure-name-2, and across that boundary the intervening procedures belong to a different USE",
+    "procedure or to none. Accepted, it produced a program that recursed until the CLR killed it, with no",
+    "diagnostic at any <c>--std</c>. Every edition: the rule is unchanged from COBOL-85.</para>"
+  ]
+}

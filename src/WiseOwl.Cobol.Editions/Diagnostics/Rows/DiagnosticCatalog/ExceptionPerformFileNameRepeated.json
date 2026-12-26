@@ -1,0 +1,19 @@
+{
+  "name": "ExceptionPerformFileNameRepeated",
+  "code": "COBOL1599",
+  "id": "exception-perform-file-name-repeated",
+  "severity": "error",
+  "title": [
+    "A file-name is specified more than once in the WHEN phrases of one exception-checking PERFORM without every ",
+    "instance being paired with an exception-name. §2023:14.9.28.3 SR14: \"If file-name-1 or file-name-2 is ",
+    "specified in a WHEN phrase, it shall not be specified more than once in any of the WHEN phrases within ",
+    "the scope of a format 3 PERFORM statement unless all such instances are specified in conjunction with an ",
+    "exception-name.\""
+  ],
+  "citation": "ISO §2023:14.9.28.3 SR14",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1599 — §2023:14.9.28.3 SR14: a file-name is specified more than once across the WHEN phrases of",
+    "one Format-3 PERFORM unless every instance is paired with an exception-name."
+  ]
+}

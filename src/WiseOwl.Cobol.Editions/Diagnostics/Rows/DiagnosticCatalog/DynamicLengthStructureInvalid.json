@@ -1,0 +1,21 @@
+{
+  "name": "DynamicLengthStructureInvalid",
+  "code": "COBOL2257",
+  "id": "dynamic-length-structure-invalid",
+  "severity": "error",
+  "title": [
+    "A DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph (ISO §2023:12.3.7.2) cannot be accepted. ",
+    "Either it names a physical-structure-name — ISO §2023:12.3.7.3 SR32: \"The implementor shall specify the ",
+    "names supported for physical-structure-name-1\", and WiseOwl COBOL supports none (the conformance statement, section 3 ",
+    "D-DL3), so the layout must be described with the PREFIXED and/or DELIMITED phrases — or it declares a ",
+    "dynamic-length-structure-name that the same paragraph already declares, so no reference could uniquely ",
+    "identify one layout (ISO §2023:8.4.2.1)."
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR32 / §2023:8.4.2.1",
+  "no1985Reason": "No1985Dynamic",
+  "doc": [
+    "COBOL2257 — a SPECIAL-NAMES DYNAMIC LENGTH STRUCTURE clause this implementation refuses: it names",
+    "a physical-structure-name, of which WiseOwl COBOL supports none (ISO §2023:12.3.7.3 SR32, determination D-DL3), or it",
+    "re-declares a dynamic-length-structure-name the same paragraph already declares (§2023:8.4.2.1)."
+  ]
+}

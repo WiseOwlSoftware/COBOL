@@ -1,0 +1,28 @@
+{
+  "name": "UsageGroupContradiction",
+  "code": "COBOL1927",
+  "id": "usage-group-contradiction",
+  "severity": "error",
+  "title": [
+    "A data description entry and a group item it is subordinate to both write a USAGE clause, and the two ",
+    "name different usages. ISO §2023:13.18.60.3 SR2: \"If the USAGE clause is written in the data description ",
+    "entry for a group item, it may also be written in the data description entry for any subordinate ",
+    "elementary item or group item, but the same usage shall be specified in both entries.\" The comparison ",
+    "is between USAGES, not words — COMP, COMPUTATIONAL and BINARY are one usage in this implementation ",
+    "(§2023:13.18.60.3 SR6 makes COMP the abbreviation; §2023:13.18.60.4 GR4/GR6 leave both representations to the ",
+    "implementor), and so are COMP-3 and PACKED-DECIMAL, COMP-1 and FLOAT-SHORT, and COMP-2 and FLOAT-LONG. The phrases ",
+    "of the clause that decide what the item holds are part of the usage: SIGNED or UNSIGNED, WITH NO SIGN, and ",
+    "HIGH-ORDER-LEFT or HIGH-ORDER-RIGHT, each with its default when neither word is written. The violation is reported against the ",
+    "SUBORDINATE entry, against the NEAREST enclosing entry that wrote a clause, so a chain of ",
+    "contradictions reports each link once."
+  ],
+  "citation": "ISO §2023:13.18.60.3 SR2",
+  "rule1985": "§1985:VI.5.14.3 SR2",
+  "comment": [
+    "ISO §2023:13.18.60.4 GR1 lets a group's USAGE clause reach an elementary item that never wrote",
+    "one; §2023:13.18.60.3 SR2 is the rule that governs what happens when the item DID write one — the two clauses",
+    "are permitted to coexist, but not to disagree. The compiler had no site for SR2 at all, so the nearer",
+    "clause simply won and the outer one was discarded without a word, which changed the item's representation",
+    "and the group's width from what either written clause asked for."
+  ]
+}

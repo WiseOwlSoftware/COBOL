@@ -1,0 +1,16 @@
+{
+  "name": "SeparatorCommaWithoutSpace",
+  "code": "COBOL2631",
+  "id": "separator-comma-without-space",
+  "severity": "error",
+  "title": "A comma or semicolon is not immediately followed by a space, so it is not a separator.",
+  "citation": "ISO §2023:8.3.5 2)",
+  "rule1985": "§1985:IV.4.2.1 SR2",
+  "doc": [
+    "COBOL2631 — a comma or semicolon not immediately followed by a space. §2023:8.3.5 SR2:",
+    "\"The COBOL characters comma and semicolon, immediately followed by a space, are separators\" — without the space",
+    "the character is no separator, so <c>N,M</c> is not two operands. The one legal space-less comma is the",
+    "decimal point of a numeric literal under DECIMAL-POINT IS COMMA, which the numeric-literal rules own.",
+    "Decided post-lex by <c>SeparatorRule</c>."
+  ]
+}

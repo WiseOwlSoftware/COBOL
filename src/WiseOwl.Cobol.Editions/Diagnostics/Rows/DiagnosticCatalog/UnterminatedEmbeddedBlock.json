@@ -1,0 +1,23 @@
+{
+  "name": "UnterminatedEmbeddedBlock",
+  "code": "COBOL5842",
+  "id": "unterminated-embedded-block",
+  "severity": "error",
+  "title": [
+    "An embedded-language block, EXEC language-name, has no END-EXEC before the separator period that ends its ",
+    "sentence. ISO §2023:8.3.5 rule 3: \"The COBOL character period, when followed by a space, is a separator\", so ",
+    "the sentence, and with it the block's text, ends there. ISO/IEC 1989 defines no EXEC construct (a vendor's ",
+    "precompiler reads the block, ISO §2023:4.2.14), so the fault is the embedded text's own: the block is taken through ",
+    "the text before the period, and END-EXEC belongs after that text and before the period. A program that ",
+    "declares EXEC as a COBOL word (01 EXEC PIC X.) is read as COBOL throughout and draws neither this nor ",
+    "COBOL5818."
+  ],
+  "citation": "ISO §2023:8.3.5 3); §2023:4.2.14",
+  "rule1985": "§1985:IV.4.2.1 SR3",
+  "comment": [
+    "An EXEC language-name block whose sentence ends before any END-EXEC. EmbeddedBlockReading must not read",
+    "EXEC as a COBOL word at the first such EXEC and give up the whole source, or every well-formed block would draw",
+    "\"cannot parse construct near 'SQL'\". It is its own fault, reported at its EXEC, and the blocks that close stay",
+    "one token each; a program that declares EXEC as a word (01 EXEC PIC X.) is still read as COBOL throughout."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "CurrencySymbolClassUsage",
+  "code": "COBOL2883",
+  "id": "currency-symbol-class-usage",
+  "severity": "error",
+  "title": [
+    "A currency symbol defined by an alphanumeric literal-7 defines a numeric-edited item with usage national, or one ",
+    "defined by a national literal-7 defines one with usage display."
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR28",
+  "no1985Reason": "No1985National"
+}

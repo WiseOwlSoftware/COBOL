@@ -1,0 +1,469 @@
+{
+  "catalogs": [
+    {
+      "name": "DiagnosticCatalog",
+      "doc": [
+        "<summary>",
+        "The compiler's diagnostics: one descriptor for each, below the front end and the compiler, so both name a diagnostic the same way. A",
+        "field name is the identity the callers use, <see cref=\"DiagnosticDescriptor.Code\"/> is what the user sees and",
+        "<see cref=\"DiagnosticDescriptor.Id\"/> is stable across a renumbering.",
+        "</summary>",
+        "<remarks>",
+        "Two codes are families that several descriptors share: COBOL0899, what this compiler does not implement yet, and COBOL1533, the",
+        "rules of strong typing. Every other code has one descriptor.",
+        "</remarks>"
+      ]
+    },
+    {
+      "name": "EditionCodes",
+      "doc": [
+        "<summary>",
+        "The codes of the edition gate, the band COBOL0900 to COBOL0999: what <see cref=\"ConstructRegistry\"/>, the word rules and the front end",
+        "report of a construct outside the edition in force. A gate whose code is older than the band (COBOL0801, COBOL0802, COBOL0810, COBOL0811,",
+        "COBOL0873, COBOL0882) keeps its code; <see cref=\"EditionSeverityPolicy\"/> decides the severity of every one.",
+        "</summary>"
+      ]
+    },
+    {
+      "name": "DiagnosticDescriptors",
+      "doc": [
+        "<summary>",
+        "The front end's own diagnostic descriptors: the generic parse error (COBOL0001), the parser's syntax hints (COBOL0100 to COBOL0313, chosen in",
+        "<c>CobolErrorStrategy</c>), the parse-layer twins of <c>DiagnosticCatalog</c> descriptors (each takes its code from the catalog's, so the two",
+        "cannot drift) and the errors of COPY (COBOL3620 to COBOL3622). Every other diagnostic is a <c>DiagnosticCatalog</c> descriptor.",
+        "</summary>"
+      ]
+    }
+  ],
+  "families": [
+    {
+      "name": "NotImplemented",
+      "code": "COBOL0899",
+      "doc": "The shared emitted code for the \"recognized but not implemented\" bucket (kept byte-stable)."
+    },
+    {
+      "name": "StrongType",
+      "code": "COBOL1533",
+      "doc": "The shared emitted code for the strong-type rules (§2023:8.5 strong typing; reused across 3 rules)."
+    }
+  ],
+  "suppressKeys": [
+    {
+      "name": "RecognizedNotImplemented",
+      "key": "recognized-not-implemented",
+      "doc": [
+        "The <c>--suppress</c> family grouping every LEGAL-but-deferred-feature diagnostic (the honest",
+        "half of the old 0899 catch-all) so it can be muted as a group during development."
+      ]
+    },
+    {
+      "name": "DeclinedOptionalElement",
+      "key": "declined-optional-element",
+      "doc": [
+        "The <c>--suppress</c> family grouping every refusal of an Annex A.4 OPTIONAL element whose",
+        "support this implementation does not claim (§2023:4.2.7 / A.4.1). One key, because a migrating program that",
+        "wants to see past ONE declined module almost always wants to see past all of them; the per-module",
+        "identity stays in the message, which names the module and its A.4 item."
+      ]
+    },
+    {
+      "name": "UnimplementedStatement",
+      "key": "statement-not-implemented",
+      "doc": "The <c>--suppress</c> family of the warning that a statement compiles to a run-time refusal."
+    }
+  ],
+  "no1985Reasons": [
+    {
+      "name": "No1985Oo",
+      "reason": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Exception",
+      "reason": "Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct."
+    },
+    {
+      "name": "No1985Directive",
+      "reason": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    },
+    {
+      "name": "No1985Floating",
+      "reason": "The floating indicators of the reference format (*>, >>D, the floating continuation) are not in ANSI X3.23-1985, whose reference format has only the fixed indicator area, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Repository",
+      "reason": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Function",
+      "reason": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Pointer",
+      "reason": "Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985National",
+      "reason": "National data (USAGE NATIONAL, national literals, the national character set and its conversions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Boolean",
+      "reason": "Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Constant",
+      "reason": "The CONSTANT entry and constant records are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Type",
+      "reason": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Dynamic",
+      "reason": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985TableValue",
+      "reason": "The Format 2 (table) VALUE clause, VALUE ... FROM ... TO, is not in ANSI X3.23-1985: its VALUE clause has a format for a data item and one for a condition-name, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Locale",
+      "reason": "Locales (the LOCALE clause of SPECIAL-NAMES, SET LOCALE, locale-based PICTURE editing) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Float",
+      "reason": "Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Validate",
+      "reason": "The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Locking",
+      "reason": "Record and file locking and sharing (the LOCK MODE and SHARING clauses, the record-locking phrases) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Commit",
+      "reason": "The COMMIT and ROLLBACK statements and the APPLY COMMIT clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Concat",
+      "reason": "The concatenation operator (&) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Externalized",
+      "reason": "Externalized names (the AS phrase, EXTERNAL AS literal and ENTRY-CONVENTION) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Binary",
+      "reason": "The fixed-width binary usages (BINARY-CHAR and its kin), the ENDIANNESS and encoding phrases of USAGE, and the ARITHMETIC clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985PictureEditing",
+      "reason": "The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Arguments",
+      "reason": "BY VALUE and OMITTED arguments, the OPTIONAL phrase of a formal parameter and the RETURNING phrase are not in ANSI X3.23-1985, whose CALL passes its USING operands BY REFERENCE or BY CONTENT, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985LineSequential",
+      "reason": "Line sequential files (ORGANIZATION LINE SEQUENTIAL) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985FileCollating",
+      "reason": "The file-control COLLATING SEQUENCE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985WriteFile",
+      "reason": "The FILE phrase of WRITE and REWRITE is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985LaterIntrinsic",
+      "reason": "The intrinsic function this rule governs is not in ANSI X3.23-1985 or its 1989 amendment, so their text has no rule of it; at --std 85 the intrinsic edition gate refuses it."
+    },
+    {
+      "name": "No1985RecordFormat",
+      "reason": "The FORMAT and SELECT WHEN clauses of a record description are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985OrderTable",
+      "reason": "The ORDER TABLE clause and cultural ordering (STANDARD-COMPARE) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985GroupUsage",
+      "reason": "The GROUP-USAGE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Hex",
+      "reason": "Hexadecimal literals (X\"...\", NX\"...\") are not in ANSI X3.23-1985, whose literals are nonnumeric or numeric, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Options",
+      "reason": "The OPTIONS paragraph is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Recursive",
+      "reason": "The RECURSIVE attribute of a program is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Aligned",
+      "reason": "The ALIGNED clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985InAlphabet",
+      "reason": "The IN alphabet-name phrase of a THROUGH range is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985InitializeValue",
+      "reason": "The FILLER, ALL and TO VALUE phrases of INITIALIZE, and its pointer categories, are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985AssignUsing",
+      "reason": "The USING phrase of the ASSIGN clause is not in ANSI X3.23-1985, whose ASSIGN clause names implementor-names or literals, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985TableSort",
+      "reason": "The table SORT statement (Format 2, SORT data-name) is not in ANSI X3.23-1985, whose SORT orders the records of a sort file, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985SumRounded",
+      "reason": "The ROUNDED phrase of the SUM clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985Screen",
+      "reason": "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    },
+    {
+      "name": "No1985SetContent",
+      "reason": "The FARTHEST-FROM-ZERO and NEAREST-TO-ZERO phrases of SET (and its SIGN phrase) are not in ANSI X3.23-1985, whose SET statement sets index-names, index data items, switches and condition-names, so the 1985 text has no rule of them."
+    },
+    {
+      "name": "No1985Encoding",
+      "reason": "ANSI X3.23-1985 names no source-file encoding and no byte-order mark: its character set is the implementor-defined representation of the COBOL character set, so the 1985 text has no rule of how source bytes are decoded."
+    },
+    {
+      "name": "NoScreenSectionIn1985",
+      "reason": [
+        "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to ",
+        "cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+      ]
+    }
+  ],
+  "quotations": [
+    {
+      "name": "PicturelessUsageQuotation",
+      "text": [
+        "The PICTURE clause shall not be specified for the subject of a RENAMES ",
+        "clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, ",
+        "float-long, float-extended, index, message-tag, object reference, pointer, function-pointer, or program-pointer."
+      ],
+      "doc": "The PICTURE-less usages' rule, shared by the three picture-less usage families below."
+    }
+  ],
+  "retired": [
+    {
+      "code": "COBOL0849",
+      "id": "multiple-inheritance-declined",
+      "reason": [
+        "It refused a CLASS-ID INHERITS clause",
+        "naming more than one class as the declined Annex A.4.10 item 1; COBOL 2002 has no such licence (§2002:3.1: the only",
+        "optional element is the Communications facility) and multiple class inheritance is implemented at every edition",
+        "(the copy model, docs/OO_DESIGN.md \"multiple inheritance\")."
+      ]
+    },
+    {
+      "code": "COBOL0875",
+      "id": "turn-directive-below-2002",
+      "reason": [
+        "It was >>TURN's own",
+        "hand-rolled `if (dialectLevel < 2002)`, one of THREE mechanisms implementing the single rule \"a",
+        "compiler directive is rejected below its introducing edition\". All three are reconciled onto",
+        "the ONE ConstructRegistry funnel, so >>TURN below 2002 is now COBOL0900 like every other directive",
+        "(registry row turn-directive-2002). The COBOL1518 precedent applies: a retired code stays retired."
+      ]
+    },
+    {
+      "code": "COBOL0883",
+      "id": "propagate-directive",
+      "reason": [
+        "It was >>PROPAGATE's own",
+        "malformed-operand code, one of SIX spellings of the single rule \"a directive's operand shall be one the",
+        "directive's general format admits\" (ISO §2023:7.3.3 SR6). That rule is DATA — the",
+        "`directiveOperand` column of the construct catalogue — checked once at the point a >> word is recognized, so",
+        ">>PROPAGATE MAYBE is now COBOL1911 like every other closed-operand directive, and the seven",
+        "directives that had no such code at all are checked the same way. This descriptor's edition half is",
+        "COBOL0900; this is the other half. The COBOL0875 and",
+        "COBOL1518 precedents apply: a retired code stays retired."
+      ]
+    },
+    {
+      "code": "COBOL1571",
+      "id": "debug-sub-facility-staged",
+      "reason": [
+        "It refused a USE FOR DEBUGGING operand that",
+        "ordinary reference resolution resolved and no arm of the resolver classified; the one source that reached it, the DEBUG-ITEM",
+        "special register, is a legal operand (DebugDeclarativeResolver.NamesDebugRegister), and an operand no arm classifies is now",
+        "the internal-error net COBOL2362 (kb/Work PB7367)."
+      ]
+    },
+    {
+      "code": "COBOL1576",
+      "id": "ref-mod-zero-length-malformed-operand",
+      "reason": [
+        "It was",
+        ">>REF-MOD-ZERO-LENGTH's own copy of \"a directive's operand shall be one its general format admits\"",
+        "(ISO §2023:7.3.3 SR6), one of six such codes; the rule is DATA on the directive's",
+        "construct catalogue row and gives the whole family ONE producer, COBOL1911. (It had itself been",
+        "renumbered from a bare-literal \"COBOL1573\" that collided with ExternalFileStatusConsistency above —",
+        "the P13 plan-vs-spec review finding C1, DEVLOG 907 — because the frontend emit bypassed this catalog;",
+        "the central producer ends that class of collision for every directive at once.) The COBOL0875 and",
+        "COBOL1518 precedents apply: a retired code stays retired."
+      ]
+    },
+    {
+      "code": "COBOL1578",
+      "id": "mcs-facility-unsupported",
+      "reason": [
+        "It named SEND and RECEIVE accepted inert while the asynchronous messaging facility",
+        "(Annex A.3 item 4) was declined; the exchange is built (DESIGN-message-control.md), so the statements run and the EC-MCS names are raised."
+      ]
+    },
+    {
+      "code": "COBOL1579",
+      "id": "commit-rollback-unsupported",
+      "reason": [
+        "It named COMMIT and ROLLBACK",
+        "accepted inert while the facility was declined; they are built on the keyed store engine."
+      ]
+    },
+    {
+      "code": "COBOL1580",
+      "id": "validate-facility-unsupported",
+      "reason": [
+        "It named the VALIDATE statement accepted inert while the",
+        "facility was declined; the facility is implemented (docs/rearchitecture/DESIGN-validate-facility.md), so the statement runs."
+      ]
+    },
+    {
+      "code": "COBOL1584",
+      "id": "file-collating-national-unsupported",
+      "reason": [
+        "It refused a national collating",
+        "sequence defined by literals or by LOCALE on a national record key (Annex A.3 item 41); the indexed organization",
+        "orders a national key by it at every edition that has the clause (docs/FILES_DESIGN.md)."
+      ]
+    },
+    {
+      "code": "COBOL1650",
+      "id": "leap-second-directive-syntax",
+      "reason": [
+        "It was >>LEAP-SECOND's own",
+        "PLACEMENT code (§2023:7.3.17.3 SR1 \"shall not be specified within a compilation unit\"); its operand half is",
+        "COBOL1911. Both directives' placement (LEAP-SECOND's and PROPAGATE's twin SR1) is DATA on the construct catalogue rows",
+        "(directivePlacement) judged by ONE pass — COBOL2652 (DirectivePlacementViolation) below."
+      ]
+    },
+    {
+      "code": "COBOL1705",
+      "id": "a48-format-select-when-unclaimed",
+      "reason": [
+        "It refused the FORMAT clause and the SELECT WHEN",
+        "clause, Annex A.4.8's two items, at every edition while this implementation claimed no support for the module. ISO/IEC 1989:2002",
+        "REQUIRES both (§2002:3.1 makes the communication facility the one optional element of the standard; §2002:13.16.22 and",
+        "§2002:13.16.49 are ordinary clauses), so the refusal was a rejection of legal source at 2002 and 2014 — and the clauses are now",
+        "implemented at every edition they exist in: FormatClauseViolation (COBOL7342) and SelectWhenClauseViolation",
+        "(COBOL7343) report their syntax rules. The COBOL1954 and COBOL1518 precedent applies: a retired code stays retired."
+      ]
+    },
+    {
+      "code": "COBOL1706",
+      "id": "a413-write-rewrite-file-unclaimed",
+      "reason": [
+        "It refused the FILE phrase of WRITE and REWRITE,",
+        "Annex A.4.13's two items; the phrase is implemented at every edition it exists in, with FilePhraseRequiresFrom",
+        "(COBOL7351), FilePhraseOperand (COBOL7352) and FilePhraseBitAlignment (COBOL7353) reporting its syntax rules."
+      ]
+    },
+    {
+      "code": "COBOL1708",
+      "id": "validate-data-division-clause-unsupported",
+      "reason": [
+        "It refused by name the clauses of the",
+        "§2023:13.16.2 validation-clauses group while the VALIDATE facility was declined; every clause of the group, and the format-5",
+        "content-validation entry, is built (docs/rearchitecture/DESIGN-validate-facility.md), so the facility is claimed and none is refused.",
+        "COBOL1709 (apply-commit-clause-unsupported) refused a SEQUENTIAL or LINE SEQUENTIAL operand of the APPLY COMMIT",
+        "clause by name while commit and rollback covered the keyed organizations only; the transaction journal",
+        "(docs/rearchitecture/DESIGN-runtime-library.md 2.2.2) covers the sequential ones, so the operand is accepted and the",
+        "code is deleted. The id is retired, never reallocated."
+      ]
+    },
+    {
+      "code": "COBOL1709",
+      "id": "apply-commit-clause-unsupported",
+      "reason": [
+        "It refused a SEQUENTIAL or LINE SEQUENTIAL operand of the APPLY COMMIT clause while commit and rollback covered the keyed",
+        "organizations only; the transaction journal (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2) covers the sequential ones, so",
+        "the operand is accepted."
+      ]
+    },
+    {
+      "code": "COBOL1710",
+      "id": "declined-module-exception-name",
+      "reason": [
+        "It refused the EC-VALIDATE names (and the",
+        "EC-FLOW-COMMIT / -ROLLBACK names) because no statement could set them; the VALIDATE facility is built in stages, so the names resolve",
+        "and the statement raises them."
+      ]
+    },
+    {
+      "code": "COBOL1943",
+      "id": "message-tag-usage-unsupported",
+      "reason": [
+        "USAGE MESSAGE-TAG is a bound",
+        "category (the asynchronous messaging facility, DESIGN-message-control.md S1)."
+      ]
+    },
+    {
+      "code": "COBOL1954",
+      "id": "record-key-source-phrase-unsupported",
+      "reason": [
+        "It refused the",
+        "SOURCE phrase of the RECORD KEY / ALTERNATE RECORD KEY clause (Annex A.3 item 40) at every edition while a",
+        "record key was one contiguous byte window. kb/Work PB1099 Q1 (owner rule R65: a processor-dependent",
+        "element is declined only where the processor truly lacks the capability) PROVIDES it: a record key is a",
+        "list of byte windows end to end (FileModel's RecordKey, the runtime KeySegment), §2023:12.4.5.12.4 GR2 /",
+        "§2023:12.4.5.6.4 GR2's concatenation. The COBOL1518 precedent applies: a retired code stays retired."
+      ]
+    },
+    {
+      "code": "COBOL2205",
+      "id": "mcs-message-tag-set-unsupported",
+      "reason": [
+        "SET Format 17 (message-tag)",
+        "binds (SetPointerBinder.BindMessageTagSet)."
+      ]
+    },
+    {
+      "code": "COBOL8989",
+      "id": "inherited-copy-unavailable",
+      "reason": [
+        "It refused a class of several superclasses",
+        "whose lineage no one class could serve as the emitted base of, because a class the compilation had no source for (an",
+        "imported class) would have had to be copied. An imported class is copied from the definition its module carries",
+        "(docs/OO_DESIGN.md, \"A copy of an imported class\"); what remains is refused as COBOL9467 (published without its",
+        "definition) and COBOL9468 (the definition does not bind in the importing compilation as it was compiled)."
+      ]
+    },
+    {
+      "code": "COBOL8991",
+      "id": "super-through-copy-unsupported",
+      "reason": [
+        "It refused a SUPER of a class with several",
+        "superclasses whose selected method the derivation did not reach and whose body this compilation did not render (the",
+        "standard class BASE, an imported class), and an unqualified SUPER whose answer the runtime class changed. The SUPER",
+        "contract builds both: every published class and BASE render each method's non-virtual SUPER target, and",
+        "an unqualified SUPER dispatches on the runtime class through its containing class's SUPER entry (docs/OO_DESIGN.md)."
+      ]
+    }
+  ]
+}

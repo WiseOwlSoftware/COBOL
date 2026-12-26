@@ -1,0 +1,26 @@
+{
+  "name": "PredefinedNullContext",
+  "code": "COBOL2576",
+  "id": "predefined-null-context",
+  "severity": "error",
+  "title": [
+    "NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it. NULL is an identifier — the ",
+    "predefined address of class pointer (§2023:8.4.3.10.1), the predefined content of class message-tag, or the ",
+    "null object reference of class object (§2023:8.4.3.7.3 SR2) — never a literal or a figurative constant, and ",
+    "\"it may be used only as a sending operand in an INITIALIZE or a SET statement; as an argument in a ",
+    "program-prototype format CALL statement, a function-prototype format function activation, or a method ",
+    "invocation; or in a pointer-or-object-reference relation condition\" (SR1 a; SR1 b adds the message-tag ",
+    "relation condition). A MOVE, DISPLAY, STRING, UNSTRING or INSPECT operand, an arithmetic operand, an ",
+    "intrinsic-function argument, a VALUE clause operand, a constant entry's AS operand, an externalized name and ",
+    "a termination status are none of these. SET a pointer or ",
+    "object-reference data item TO NULL and use that item instead."
+  ],
+  "citation": "ISO §2023:8.4.3.10.3 SR1",
+  "no1985Reason": "No1985Pointer",
+  "comment": [
+    "The ONE §2023:8.4.3.10.3 SR1 context screen for the predefined NULL. It replaced the per-statement",
+    "NULL arms (STOP/GOBACK status 1704, DISPLAY 1694, MOVE 0809 …) that each re-stated the rule for one verb while",
+    "every verb nobody had written an arm for ran NULL as LOW-VALUE (STRING, INSPECT, UNSTRING, FUNCTION LENGTH).",
+    "Reported only through WiseOwl.Cobol.Compiler.Binding.PredefinedNullRule."
+  ]
+}

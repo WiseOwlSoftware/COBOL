@@ -1,0 +1,38 @@
+{
+  "name": "InheritsClauseRule",
+  "code": "COBOL2791",
+  "id": "inherits-clause-rule",
+  "severity": "error",
+  "title": [
+    "The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph breaks a syntax rule: §2023:11.3.3 SR3 — ",
+    "object-class-name-2 shall not be the name of the class declared by this class definition; SR4 — ",
+    "object-class-name-2 shall not inherit from object-class-name-1 directly or indirectly; SR5 — ",
+    "object-class-name-2 shall not be the name of a class defined with the FINAL clause; SR7 — a given class ",
+    "name shall not appear more than once in an INHERITS clause; §2023:11.6.3 SR3 — interface-name-2 shall not ",
+    "inherit directly or indirectly from interface-name-1; SR6 — a given interface-name shall not appear more ",
+    "than once in an INHERITS clause; and of a class that inherits from several classes, §2023:11.3.3 SR6 — two different ",
+    "inherited methods of one name shall not be FINAL, and §2002:11.2.2 SR7 — two inherited methods of one name whose ",
+    "prototypes no one method conforms to require a method of that name in the class. The site names the rule it caught."
+  ],
+  "citation": "ISO §2023:11.3.3 SR3/SR4/SR5/SR6/SR7 / §2023:11.6.3 SR3/SR6 / §2002:11.2.2 SR7",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2791 — an INHERITS clause breaks one of its syntax rules on the inherited name:",
+    "of a CLASS-ID paragraph, §2023:11.3.3 SR3 (the class names itself), SR4 (object-class-name-2",
+    "inherits from the class being defined, directly or indirectly — a cycle), SR5 (object-class-name-2 is FINAL) or",
+    "SR7 (a class name written twice); of an INTERFACE-ID paragraph, §2023:11.6.3 SR3 (a cycle) or SR6 (an interface-name",
+    "written twice). ONE rule shape for both paragraphs, keyed on the WRITTEN name (docs/CONFORMANCE.md D-INH1).",
+    "Asked of EVERY definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,",
+    "by <c>OoClassTableBuilder.Build</c>. SR6 (two DIFFERENT inherited methods of one name, one of them FINAL) and §2002:11.2.2 SR7",
+    "(two inherited methods of one name whose prototypes no single method conforms to, and no method of that name in the",
+    "class) are the rules of a class with several superclasses, asked by <c>OverrideResolver</c>. The site",
+    "names the rule it caught."
+  ],
+  "comment": [
+    "The OO definition rules of the class table",
+    "ONE descriptor per rule, never a code shared by unrelated rules: a shared code hides which rule fired: COBOL0840 carried eight rules",
+    "(a duplicate interface, a class named like an interface, OVERRIDE/FINAL in a prototype, a duplicate prototype, an",
+    "unresolved INHERITS or IMPLEMENTS interface, the interface INHERITS cycle and a repeated interface-name), 0820",
+    "four, 0839 two, and 0849 both the A.4.10 decline and GOBACK/EXIT's §2023:14.9.18.3 SR4 — and none had a descriptor."
+  ]
+}

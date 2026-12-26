@@ -1,0 +1,14 @@
+{
+  "name": "ConcatSymbolicCharacterInSpecialNames",
+  "code": "COBOL2474",
+  "id": "concat-symbolic-character-in-special-names",
+  "severity": "error",
+  "title": [
+    "ISO §2023:12.3.7.3 syntax rule 11: \"Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and ",
+    "literal-9 shall specify neither a symbolic-character figurative constant nor a zero-length literal.\" A ",
+    "concatenation expression written in one of those positions shall not have a symbolic-character operand."
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR11",
+  "no1985Reason": "No1985Concat",
+  "doc": "§2023:12.3.7.3 SR11 asked of a concatenation operand inside SPECIAL-NAMES."
+}

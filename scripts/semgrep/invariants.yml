@@ -118,8 +118,7 @@ rules:
     # comments that merely DISCUSS a past code collision.
     paths:
       exclude:
-        - "**/DiagnosticCatalog.cs"   # the definition site — the literal is the point there
-        - "**/*.g.cs"                 # generated; regenerate the generator, not the output
+        - "**/*.g.cs"   # generated, the catalog among them: its rows are the definition site
     # TEXT, not AST (kb/Work PB4462): this was `Emit($SEV, $CODE, ...)` / `$X.Error($CODE, ...)` / `$X.Warning(...)` /
     # `$X.Report(...)` / `$X.Report($EDITION, $CODE, ...)` with `$CODE` a "COBOL####" literal, and semgrep's C# grammar
     # skipped 130 files' worth of spans (a primary-constructor class header and everything it swallowed), so the count

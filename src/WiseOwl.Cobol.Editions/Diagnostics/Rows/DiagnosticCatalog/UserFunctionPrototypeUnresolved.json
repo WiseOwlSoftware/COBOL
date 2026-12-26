@@ -1,0 +1,18 @@
+{
+  "name": "UserFunctionPrototypeUnresolved",
+  "code": "COBOL1505",
+  "id": "user-function-prototype-unresolved",
+  "severity": "error",
+  "title": [
+    "A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a ",
+    "FUNCTION-ID definition specified before the source element nor a function prototype for it (§2023:12.3.8.4 GR11), so ",
+    "the activation has no signature to bind to."
+  ],
+  "citation": "ISO §2023:12.3.8.4 GR11; §2023:12.3.8.3 SR10",
+  "no1985Rule": [
+    "User-defined functions (FUNCTION-ID, a function prototype, a REPOSITORY function-specifier) are not in ANSI ",
+    "X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite ",
+    "(the facility begins in COBOL-2002)."
+  ],
+  "doc": "COBOL1505 — user function prototype unresolved."
+}

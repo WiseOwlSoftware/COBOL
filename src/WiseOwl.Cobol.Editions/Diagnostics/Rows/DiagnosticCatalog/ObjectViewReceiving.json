@@ -1,0 +1,16 @@
+{
+  "name": "ObjectViewReceiving",
+  "code": "COBOL2871",
+  "id": "object-view-receiving",
+  "severity": "error",
+  "title": [
+    "An object-view is a reference to identifier-1's object under another description; it is not a data item ",
+    "and shall not be specified as a receiving operand. Write identifier-1 itself as the receiver."
+  ],
+  "citation": "ISO §2023:8.4.3.5.3 SR2",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2871 — an object-view written as a receiving operand: a SET Format-5 receiver",
+    "or an INVOKE RETURNING identifier written <c>identifier-1 AS …</c>."
+  ]
+}

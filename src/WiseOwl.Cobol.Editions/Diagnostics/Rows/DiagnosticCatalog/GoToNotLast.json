@@ -1,0 +1,21 @@
+{
+  "name": "GoToNotLast",
+  "code": "COBOL2967",
+  "id": "go-to-not-last",
+  "severity": "error",
+  "title": [
+    "A Format 1 GO TO statement is followed by an imperative statement in the same consecutive sequence of ",
+    "imperative statements, so control never reaches that statement. ISO §2023:14.9.17.3 SR2: \"If a GO TO statement ",
+    "represented by format 1 appears in a consecutive sequence of imperative statements within a sentence, it ",
+    "shall appear as the last statement in that sequence.\" A conditional statement (ISO §2023:14.5.1: one whose ",
+    "conditional phrase is written without its explicit scope terminator, such as an IF with no END-IF) ends ",
+    "that sequence, so a GO TO may precede one. Move the GO TO to the end of its sequence, or end the sentence ",
+    "with a period; a Format 2 (DEPENDING) GO TO may be followed by a statement."
+  ],
+  "citation": "ISO §2023:14.9.17.3 SR2",
+  "rule1985": "§1985:VI.6.15.3 SR4",
+  "doc": [
+    "COBOL2967 — §2023:14.9.17.3 SR2: a Format 1 GO TO followed by an imperative statement in its",
+    "consecutive sequence of imperative statements (a following CONDITIONAL statement ends that sequence)."
+  ]
+}

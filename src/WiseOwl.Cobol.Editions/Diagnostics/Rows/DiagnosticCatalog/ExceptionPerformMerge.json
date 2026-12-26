@@ -1,0 +1,17 @@
+{
+  "name": "ExceptionPerformMerge",
+  "code": "COBOL1615",
+  "id": "exception-perform-merge",
+  "severity": "error",
+  "title": [
+    "A MERGE statement is specified in imperative-statement-1 of an exception-checking PERFORM. §2023:14.9.24.3 SR1: ",
+    "\"A MERGE statement may appear anywhere in the procedure division except in imperative-statement-1 of an ",
+    "exception-checking PERFORM statement …\""
+  ],
+  "citation": "ISO §2023:14.9.24.3 SR1",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1615 — §2023:14.9.24.3 SR1: a MERGE in imperative-statement-1 of an exception-checking PERFORM",
+    "(its other two regions are COBOL2700 and COBOL1572)."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ScreenLocaleSign",
+  "code": "COBOL9777",
+  "id": "screen-locale-sign",
+  "severity": "error",
+  "title": [
+    "A screen description entry writes the LOCALE phrase of the PICTURE clause and the SIGN clause. ISO §2023:13.17.3 SR9: \"If ",
+    "the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified.\""
+  ],
+  "citation": "ISO §2023:13.17.3 SR9",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9777: the LOCALE phrase of PICTURE with SIGN."
+}

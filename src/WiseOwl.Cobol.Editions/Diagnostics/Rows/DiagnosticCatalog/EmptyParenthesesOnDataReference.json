@@ -1,0 +1,18 @@
+{
+  "name": "EmptyParenthesesOnDataReference",
+  "code": "COBOL2309",
+  "id": "empty-parentheses-on-data-reference",
+  "severity": "error",
+  "title": [
+    "A data reference is followed by parentheses with nothing inside them — WS-X() or WS-X( ). ISO §2023:8.4.2.3.2 ",
+    "writes a subscript list as ( subscript … ), at least one subscript, and §2023:8.4.3.3.2 a reference modifier as ",
+    "( leftmost-position : [ length ] ). Empty parentheses are the zero-argument form of a function-identifier ",
+    "(§2023:8.4.3.2.2 brackets argument-1 inside them), which a data-name is not."
+  ],
+  "citation": "ISO §2023:8.4.2.3.2; §2023:8.4.3.3.2; §2023:8.4.3.2.2",
+  "rule1985": "§1985:IV.4.3.8.2.2 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.3.2",
+  "doc": [
+    "A data reference followed by EMPTY parentheses. The grammar's subscript capture admits",
+    "the empty group because the keyword-omitted function-identifier's zero-argument list rides it."
+  ]
+}

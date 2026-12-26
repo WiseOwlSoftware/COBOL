@@ -1,0 +1,14 @@
+{
+  "name": "ArithmeticStandardBinaryUnsupported",
+  "code": "COBOL0806",
+  "id": "arithmetic-standard-binary-unsupported",
+  "severity": "error",
+  "title": [
+    "ARITHMETIC IS STANDARD-BINARY is a processor-dependent language element (Annex A.3 item 2) for which support is ",
+    "not claimed (§2023:4.2.6), and it is obsolete (§2023:8.8.1.4.1 NOTE 1; Annex F.2 item 3). NATIVE and STANDARD-DECIMAL are ",
+    "the supported modes."
+  ],
+  "citation": "ISO §2023:4.2.6 / Annex A.3 item 2 / §2023:8.8.1.4.1",
+  "no1985Reason": "No1985Binary",
+  "doc": "COBOL0806 — arithmetic standard binary unsupported."
+}

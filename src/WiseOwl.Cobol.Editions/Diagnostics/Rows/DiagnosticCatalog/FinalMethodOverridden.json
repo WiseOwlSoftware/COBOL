@@ -1,0 +1,16 @@
+{
+  "name": "FinalMethodOverridden",
+  "code": "COBOL0839",
+  "id": "final-method-overridden",
+  "severity": "error",
+  "title": [
+    "A METHOD-ID specifies OVERRIDE of a superclass method that is defined with the FINAL clause: the method in ",
+    "the superclass shall not be defined with the FINAL clause."
+  ],
+  "citation": "ISO §2023:11.7.3 SR3 / §2023:11.7.4 GR3",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL0839 — a method overrides a superclass method defined with the FINAL clause (§2023:11.7.3 SR3,",
+    "second sentence; §2023:11.7.4 GR3). A FINAL superclass is §2023:11.3.3 SR5, <see cref=\"InheritsClauseRule\"/>."
+  ]
+}

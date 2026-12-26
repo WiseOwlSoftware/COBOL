@@ -1,0 +1,14 @@
+{
+  "name": "AcceptVariableLengthGroup",
+  "code": "COBOL1691",
+  "id": "accept-variable-length-group",
+  "severity": "error",
+  "title": [
+    "An ACCEPT receiver references a variable-length group: a group with a DYNAMIC LENGTH elementary item ",
+    "or a dynamic-capacity table subordinate to it at any depth (ISO §2023:8.5.1.12). \"Neither identifier-1 ",
+    "nor identifier-2 shall reference a variable-length group\" — both the device and the temporal ",
+    "format exclude it."
+  ],
+  "citation": "ISO §2023:14.9.1.3",
+  "no1985Reason": "No1985Dynamic"
+}

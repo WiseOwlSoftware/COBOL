@@ -1,0 +1,26 @@
+{
+  "name": "SelectWhenClauseViolation",
+  "code": "COBOL7343",
+  "id": "select-when-clause-violation",
+  "severity": "error",
+  "title": [
+    "A SELECT WHEN clause breaks one of its syntax rules: it is not at the 01 level of a record description entry (SR1); some record ",
+    "description entries of its file carry one and some do not (SR2); one condition-name is in the clauses of two entries (SR3); the ",
+    "condition-names' conditional variables are not at one position, usage and size (SR4), or with a FORMAT clause not the first ",
+    "elementary data item (SR5); OTHER is not in the last entry (SR6); or its condition-name names no level-88 entry of a record of ",
+    "the file. The message names the rule, as the edition being compiled numbers it."
+  ],
+  "citation": "ISO §2023:13.18.51.3 SR1 - SR6; §2023:13.16.3 SR23; §2002:13.16.49.2",
+  "no1985Reason": "No1985RecordFormat",
+  "doc": [
+    "COBOL7343 — a SELECT WHEN clause breaks one of its syntax rules. §2023:13.18.51.3 SR1: \"A SELECT WHEN",
+    "clause may be specified only at the 01 level of a record description entry\"; SR2: \"If a SELECT WHEN clause is specified for any",
+    "record description entry associated with a given file-name, then a SELECT WHEN clause shall be specified for all record",
+    "description entries associated with that file-name\"; SR3: \"A given condition-name-1 shall be specified in the SELECT WHEN clause",
+    "of only one record description entry\"; SR4: all instances of condition-name-1 \"shall be associated with a conditional variable",
+    "defined at the same position in the record, with the same usage, and with the same size\"; SR5: with a FORMAT clause \"the conditional",
+    "variable associated with condition-name-1 shall be the first elementary data item in the record description entry\"; SR6: \"The",
+    "OTHER phrase may be specified only in the last record description entry associated with a given file.\" A condition-name that",
+    "names no level-88 entry of the file's records is reported here too."
+  ]
+}

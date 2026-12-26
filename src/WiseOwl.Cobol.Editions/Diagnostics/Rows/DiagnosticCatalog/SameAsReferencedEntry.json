@@ -1,0 +1,15 @@
+{
+  "name": "SameAsReferencedEntry",
+  "code": "COBOL1556",
+  "id": "same-as-referenced-entry",
+  "severity": "error",
+  "title": [
+    "A SAME AS reference violates a data-name-1 rule: the target shall resolve to exactly one elementary ",
+    "item or level-1 group item of the file/working-storage/local-storage/linkage section (§2023:13.18.49.3 SR7); ",
+    "it shall not be subject to any OCCURS clause (SR1) nor itself carry one (SR5); it shall not carry a ",
+    "CONSTANT RECORD clause (SR10); in the file section its description shall not contain a USAGE OBJECT ",
+    "REFERENCE item (SR6)."
+  ],
+  "citation": "ISO §2023:13.18.49.3",
+  "no1985Reason": "No1985Type"
+}

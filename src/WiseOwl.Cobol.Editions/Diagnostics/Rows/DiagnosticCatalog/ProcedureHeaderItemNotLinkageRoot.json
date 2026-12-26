@@ -1,0 +1,14 @@
+{
+  "name": "ProcedureHeaderItemNotLinkageRoot",
+  "code": "COBOL0888",
+  "id": "procedure-header-item-not-linkage-root",
+  "severity": "error",
+  "title": [
+    "A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry. §2023:14.2.2 SR1, for USING: ",
+    "\"Data-name-1 shall be defined as a level 01 entry or a level 77 entry in the linkage section.\" SR5, for RETURNING: ",
+    "\"Data-name-2 shall be defined as a level 01 entry or level 77 entry in the linkage section.\""
+  ],
+  "citation": "ISO §2023:14.2.2 SR1; §2023:14.2.2 SR5",
+  "rule1985": "§1985:X.5.1",
+  "doc": "COBOL0888 — procedure header item not linkage root."
+}

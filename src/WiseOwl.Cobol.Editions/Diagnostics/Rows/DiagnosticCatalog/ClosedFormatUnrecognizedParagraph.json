@@ -1,0 +1,25 @@
+{
+  "name": "ClosedFormatUnrecognizedParagraph",
+  "code": "COBOL1971",
+  "id": "closed-format-unrecognized-paragraph",
+  "severity": "error",
+  "title": [
+    "A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that ",
+    "list is CLOSED. §2023:12.3.2 admits exactly source-computer-paragraph, object-computer-paragraph, ",
+    "special-names-paragraph and repository-paragraph; §2023:11.2.1 admits the seven source-unit paragraphs ",
+    "(PROGRAM-ID, FUNCTION-ID, CLASS-ID, FACTORY, OBJECT, METHOD-ID, INTERFACE-ID) plus OPTIONS, and — ",
+    "below COBOL-2002, where they had not yet been removed — the AUTHOR, INSTALLATION, DATE-WRITTEN, ",
+    "DATE-COMPILED and SECURITY comment-entry paragraphs. A misspelled or misplaced paragraph header is ",
+    "therefore refused, at every edition and every strictness (§2023:4.2.2), together with the entries written ",
+    "under it. The comment-entry bodies of the removed paragraphs are not checked: a comment-entry is arbitrary ",
+    "text by definition."
+  ],
+  "citation": "ISO §2023:4.2.2 / §2023:12.3.2 / §2023:11.2.1",
+  "rule1985": "§1985:IX.2.3.2 / §1985:IX.2.8.2 / §1985:IX.3.2.2 / §1985:VI.3.2.1 / §1985:VI.4.2 / §1985:VIII.2.3.2 / §1985:VIII.2.6.2 / §1985:VIII.3.2.2 / §1985:XI.2.3.2 / §1985:XI.2.4.2",
+  "doc": [
+    "COBOL1971 — a paragraph header that is not one of the paragraphs its enclosing general format",
+    "lists: the configuration section (§2023:12.3.2, four bracketed paragraphs) and the identification division",
+    "(§2023:11.2.1). Distinct from COBOL1970 because the offending construct is a PARAGRAPH, not a clause, and",
+    "naming it a clause would send the reader to the wrong subclause."
+  ]
+}

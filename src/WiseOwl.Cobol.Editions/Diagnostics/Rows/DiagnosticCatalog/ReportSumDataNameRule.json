@@ -1,0 +1,46 @@
+{
+  "name": "ReportSumDataNameRule",
+  "code": "COBOL2730",
+  "id": "report-sum-data-name-rule",
+  "severity": "error",
+  "title": [
+    "§2023:13.18.54.3 SR4: \"Data-name-1 shall be the name of a numeric data item in the report section. If it is ",
+    "associated with an OCCURS clause, it shall be specified without the subscripting normally required. When ",
+    "data-name-1 is specified, the following rules also apply: a) The UPON phrase shall not be specified. b) If ",
+    "data-name-1 is specified in the same report group description as the subject of the entry, data-name-1 ",
+    "shall be a repeating item … and subject to at least one more level of repetition than the subject of the ",
+    "entry. c) If data-name-1 is specified in a different report group description than the subject of the ",
+    "entry, data-name-1 either shall not reference a repeating item or shall reference a repeating item that ",
+    "is subject to at least the same number of levels of repetition as the subject of the entry. d) The ",
+    "maximum number of repetitions of data-name-1 and the subject of the entry shall be equal at each ",
+    "corresponding level taken in order beginning with the lowest level of nesting. e) Any chain of reference ",
+    "shall terminate at an entry that does not contain a SUM clause referring to a data-name-1 defined in the ",
+    "report section.\" The value added is that of the entry's sum counter, or of the operand of its SOURCE or ",
+    "VALUE clause (§2023:13.18.54.4 GR6), so an entry with none of the three has no value to add."
+  ],
+  "citation": "ISO §2023:13.18.54.3 SR4",
+  "rule1985": "§1985:XIII.3.19.3 SR1",
+  "doc": [
+    "COBOL2730 — a SUM addend written as data-name-1 (a report section item, §2023:13.18.54.3 SR4) breaks the",
+    "rule that governs it: it shall name ONE numeric data item with a value (a SUM, SOURCE or VALUE entry) in the",
+    "report section, written without subscripting; the UPON phrase shall not be written with it (SR4 a)); and its",
+    "repetition shall fit the subject's — a repeating item when it shares the subject's report group description",
+    "with at least one more level (SR4 b)), at least the subject's levels when it does not (SR4 c)), equal maximum",
+    "repetitions at each corresponding level (SR4 d)) — and the chain of references shall terminate (SR4 e))."
+  ],
+  "comment": [
+    "⛔ `ReportSourceOtherReportCounter` (`report-source-other-report-counter`) AND `ReportSourceSubscripted`",
+    "(`report-source-subscripted`) LIVED HERE AND ARE GONE, and this comment stands where",
+    "they did so neither is re-added. They staged two shapes of a SOURCE identifier-1 — another report's LINE-COUNTER",
+    "/ PAGE-COUNTER (§2023:8.4.2.2.3 SR9/SR10) and a subscripted or reference-modified identifier (§2023:8.4.3.1.2) — because",
+    "the identifier arm looked a NAME up in storage. identifier-1 is now bound in the procedure phase by the one",
+    "operand binder a MOVE's sending operand takes, which knows both.",
+    "⛔ `ReportSumRolledTotal` (`report-sum-rolled-total`), `ReportSumCrossReport` (`report-sum-cross-report`) AND",
+    "`ReportSumUponCrossReport` (`report-sum-upon-cross-report`) LIVED HERE AND ARE GONE: all three",
+    "staged one mechanism — a sum counter fed by something that is not a GENERATE of its own report. A SUM data-name-1",
+    "(a rolled total, §2023:13.18.54.4 GR6), its report-name-qualified spelling (SR4 g)) and an UPON naming a detail of",
+    "another report (GR7 c) 2)) are now registered with the engine whose group or GENERATE triggers the addition",
+    "(`CobolReport.AddRolled`, `AddGenerateTrigger`), so the report that owns the counter and the report that fires it",
+    "may be different. The ids are retired, never reallocated."
+  ]
+}

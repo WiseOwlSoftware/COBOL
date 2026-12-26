@@ -1,0 +1,14 @@
+{
+  "name": "AnyLengthPlacement",
+  "code": "COBOL1542",
+  "id": "any-length-placement",
+  "severity": "error",
+  "title": [
+    "An ANY LENGTH clause is written where it may not be. §2023:13.18.2.3 SR2: it \"may be specified only in an elementary ",
+    "level 1 entry in the linkage section of a function, of a contained program, or of a method that is not a ",
+    "property method\"; an outermost program is excluded."
+  ],
+  "citation": "ISO §2023:13.18.2.3 SR2",
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL1542 — any length placement."
+}

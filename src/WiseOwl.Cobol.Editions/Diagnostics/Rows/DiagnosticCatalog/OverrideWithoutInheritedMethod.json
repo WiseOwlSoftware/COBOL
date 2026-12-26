@@ -1,0 +1,16 @@
+{
+  "name": "OverrideWithoutInheritedMethod",
+  "code": "COBOL0838",
+  "id": "override-without-inherited-method",
+  "severity": "error",
+  "title": [
+    "A METHOD-ID specifies OVERRIDE, but no superclass defines a method with the same method resolution ",
+    "signature: if the OVERRIDE phrase is specified, there shall be such a method defined in a superclass."
+  ],
+  "citation": "ISO §2023:11.7.3 SR3",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL0838 — a METHOD-ID specifies OVERRIDE but no superclass defines a method of its name",
+    "(§2023:11.7.3 SR3, first sentence)."
+  ]
+}

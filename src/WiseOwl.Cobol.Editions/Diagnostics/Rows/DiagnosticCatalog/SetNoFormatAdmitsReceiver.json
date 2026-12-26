@@ -1,0 +1,26 @@
+{
+  "name": "SetNoFormatAdmitsReceiver",
+  "code": "COBOL2112",
+  "id": "set-no-format-admits-receiver",
+  "severity": "error",
+  "title": [
+    "No general format of the SET statement admits this list of receiving operands. Every receiving brace in ",
+    "ISO §2023:14.9.39.2 is written `{ … } …` — one or more operands of ONE kind — so the format is chosen from ",
+    "the WHOLE list: index-names (Format 1, and Format 2 for UP/DOWN BY), an item of class index or an ",
+    "integer data item (Format 1), an item of class object (Format 5), a data-pointer (Format 7, and ",
+    "Format 10 for UP/DOWN BY), a function-pointer (Format 8), a program-pointer (Format 9), a ",
+    "dynamic-capacity register (Format 14) or a dynamic-length elementary item (Format 16). Mixing kinds, ",
+    "or writing a kind the direction admits nowhere (an integer data item under UP/DOWN BY — Format 2's ",
+    "receiving operand is index-name-3), leaves the statement with no format. Write one statement per ",
+    "receiving kind. At --std 85 the message names only Formats 1 and 2 and cites §1985:VI.6.23.2, the ",
+    "formats that edition prints. The diagnostic does not depend on which operand is written first: that asymmetry ",
+    "was the defect it replaces."
+  ],
+  "citation": "ISO §2023:14.9.39.2 / §2023:14.9.39.3 SR1, SR8, SR17, SR20, SR21, SR23, SR29, SR33",
+  "rule1985": "§1985:VI.6.23.2 / §1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4 / §1985:VI.6.23.3 SR2",
+  "doc": [
+    "COBOL2112 — §2023:14.9.39.2: the receiving operands of a SET statement match no printed general",
+    "format's receiving brace, or match one whose own syntax rule excludes some of them."
+  ],
+  "comment": "COBOL2112 / COBOL2113 — THE SET STATEMENT'S FORMAT SELECTION"
+}

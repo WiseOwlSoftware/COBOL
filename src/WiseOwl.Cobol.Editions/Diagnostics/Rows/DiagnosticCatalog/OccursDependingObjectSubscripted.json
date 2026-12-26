@@ -1,0 +1,13 @@
+{
+  "name": "OccursDependingObjectSubscripted",
+  "code": "COBOL0853",
+  "id": "occurs-depending-object-subscripted",
+  "severity": "error",
+  "title": [
+    "The data-name-1 of an OCCURS DEPENDING ON phrase is subscripted, or is or lies within a table. §2023:13.18.38.3 SR2: ",
+    "\"Data-name-1 and data-name-2 shall not be subscripted.\""
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR2",
+  "rule1985": "§1985:III.2 / §1985:VI.5.8.3 SR2",
+  "doc": "COBOL0853 — occurs depending object subscripted."
+}

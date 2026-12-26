@@ -1,0 +1,15 @@
+{
+  "name": "ValueBooleanLiteralRule",
+  "code": "COBOL5982",
+  "id": "value-boolean-literal-rule",
+  "severity": "error",
+  "title": [
+    "The VALUE of a boolean item is not a boolean literal, the literal exceeds the item's size, or a boolean literal seeds an item of another category. §2023:13.18.63.3 SR10: ",
+    "\"If the category of the subject of the entry is boolean, literals in the VALUE clause shall be boolean literals. ",
+    "Boolean literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit ",
+    "PICTURE clause.\""
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR10",
+  "no1985Reason": "No1985Boolean",
+  "doc": "COBOL5982 — value boolean literal rule."
+}

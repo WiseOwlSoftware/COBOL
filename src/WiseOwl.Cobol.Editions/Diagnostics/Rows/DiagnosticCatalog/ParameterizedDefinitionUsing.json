@@ -1,0 +1,21 @@
+{
+  "name": "ParameterizedDefinitionUsing",
+  "code": "COBOL2239",
+  "id": "parameterized-definition-using",
+  "severity": "error",
+  "title": [
+    "A parameterized class or interface definition's USING clause names a parameter that its own REPOSITORY ",
+    "paragraph does not declare with a class-specifier or interface-specifier, names a parameter twice, or ",
+    "the definition's REPOSITORY paragraph specifies an EXPANDS phrase."
+  ],
+  "citation": "ISO §2023:11.3.3 SR8/SR9 / §2023:11.3.4 GR6 / §2023:11.6.3 SR4/SR7 / §2023:11.6.4 GR4 / §2023:12.3.8.3 SR3",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "A PARAMETERIZED class or interface definition breaks one of the rules on its own USING clause:",
+    "a parameter-name that no class-specifier or interface-specifier of the definition's own",
+    "REPOSITORY paragraph declares (ISO §2023:11.3.3 SR8 / §2023:11.6.3 SR4), a parameter-name written twice (§2023:11.3.3",
+    "SR9 / §2023:11.6.3 SR7), or an EXPANDS phrase in that REPOSITORY paragraph (§2023:12.3.8.3 SR3). The definition is",
+    "a skeleton (§2023:9.3.12 / §2023:9.3.13) — every expansion inherits these defects — so they are diagnosed once, on",
+    "the definition itself, whether or not anything expands it."
+  ]
+}

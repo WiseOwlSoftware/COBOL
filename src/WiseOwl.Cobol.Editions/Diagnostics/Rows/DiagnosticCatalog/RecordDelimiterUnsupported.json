@@ -1,0 +1,62 @@
+{
+  "name": "RecordDelimiterUnsupported",
+  "code": "COBOL1778",
+  "id": "record-delimiter-unsupported",
+  "severity": "warning",
+  "title": [
+    "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2023:12.4.5.11) is a processor-dependent element ",
+    "(§2023:4.2.6; Annex A.3 item 26) whose §2023:12.4.5.11.4 GR2 medium is a tape drive, and WiseOwl COBOL provides ",
+    "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the ",
+    "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL, Annex A.1 item 151), and ",
+    "§2023:12.4.5.11.4 GR1 keeps that method out of the record area and the record size, so no program-visible ",
+    "value changes. See the conformance statement, DOC-A.3-26."
+  ],
+  "citation": "ISO §2023:4.2.6 ¶3 / Annex A.3 item 26 / §2023:12.4.5.11.4 GR2",
+  "suppressKey": "RecognizedNotImplemented",
+  "annex": "A3",
+  "title2002": [
+    "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2002:12.3.4.11) is a processor-dependent element ",
+    "(§2002:3.1.5; §2002:B.3 item 10) whose §2002:12.3.4.11.3 GR2 medium is a tape drive, and WiseOwl COBOL provides ",
+    "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the ",
+    "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2002:12.3.4.11.3 GR1 keeps that ",
+    "method out of the record area and the record size, so no program-visible value changes. See the ",
+    "conformance statement, DOC-A.3-26."
+  ],
+  "title2014": [
+    "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2014:12.4.4.10) is a processor-dependent element ",
+    "(§2014:3.2.5; §2014:A.3 item 20) whose §2014:12.4.4.10.3 GR2 medium is a tape drive, and WiseOwl COBOL provides ",
+    "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the ",
+    "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2014:12.4.4.10.3 GR1 keeps that ",
+    "method out of the record area and the record size, so no program-visible value changes. See the ",
+    "conformance statement, DOC-A.3-26."
+  ],
+  "title1985": [
+    "the STANDARD-1 phrase of the RECORD DELIMITER clause (§1985:VII.2.8) is a hardware dependent ",
+    "language element (§1985:I.1.5.2.5.1; §1985:C.3 item 6, \"dependent upon a reel type of device\") whose ",
+    "§1985:VII.2.8.3 SR2 medium is a magnetic tape file, and WiseOwl COBOL provides no reel device. The phrase is ",
+    "ACCEPTED and has no effect: the file's variable-length records keep the implementor's method (the 4-byte length ",
+    "prefix of BINARY-SEQUENTIAL), and §1985:VII.2.8.4 GR1 keeps that method out of the record area and the record ",
+    "size, so no program-visible value changes. See the conformance statement, DOC-A.3-26."
+  ],
+  "rule1985": "§1985:I.1.5.2.5.1 / §1985:VII.2.8.3 SR2 / §1985:VII.2.8.4 GR1",
+  "comment": [
+    "⛔ THE RECORD DELIMITER CLAUSE: ONE DECLINED ARM AND TWO RULES. The general format",
+    "(§2023:12.4.5.11.2, rendered from the printed page; §1985:VII.2.8.2 the same with implementor-name-1) is a plain",
+    "required choice — `RECORD DELIMITER IS { STANDARD-1 | feature-name-1 }` — and the two arms take two dispositions:",
+    "· STANDARD-1 is PROCESSOR-DEPENDENT — Annex A.3 item 26, \"The STANDARD-1 phrase of the RECORD DELIMITER clause",
+    "is dependent upon a reel type of device\" (§1985:C.3 says the same), and §2023:12.4.5.11.4 GR2 spells the",
+    "dependency as a requirement on the run: \"If STANDARD-1 is specified, the external medium shall be a tape",
+    "drive.\" WiseOwl COBOL provides no reel device (docs/CONFORMANCE.md DOC-A.3-28 to DOC-A.3-30 and DOC-A.3-33), so it is declined",
+    "ACCEPT-INERT with COBOL1778: §2023:12.4.5.11.4 GR1 keeps any method out of the record area, so the file still",
+    "round-trips through the implementor's method, and §2023:4.2.6 ¶3 makes the warning the obligation.",
+    "§1985:I.1.5.2.5.1 is the 1985 licence (\"Language elements that pertain to specific hardware components for",
+    "which support is not claimed need not be implemented\").",
+    "· feature-name-1 / implementor-name-1 IS PROVIDED: BINARY-SEQUENTIAL and LINE-SEQUENTIAL, the",
+    "one table of `RecordDelimiterNames`, each selecting the method its name says. Any other word is no",
+    "implementor-name and is refused (COBOL7598).",
+    "And the clause's syntax rule — §2023:12.4.5.11.3 SR1 / §1985:VII.2.8.3 SR1, \"may be specified only for",
+    "variable-length records\" — is enforced on BOTH arms (COBOL7599): the 2023 text's own licence not to diagnose",
+    "\"syntax errors within this unsupported syntax\" (§2023:4.2.6 ¶3) reached only the STANDARD-1 phrase, never the",
+    "clause's placement, and 1985 has no such sentence at all."
+  ]
+}

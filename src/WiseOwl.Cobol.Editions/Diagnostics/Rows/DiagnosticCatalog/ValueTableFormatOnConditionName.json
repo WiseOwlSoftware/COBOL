@@ -1,0 +1,21 @@
+{
+  "name": "ValueTableFormatOnConditionName",
+  "code": "COBOL7987",
+  "id": "value-table-format-on-condition-name",
+  "severity": "error",
+  "title": [
+    "A condition-name entry's VALUE clause is written in the table format. §2023:13.16.2 Format 3: \"88 condition-name-1 ",
+    "value-clause\", \"where value-clause is described in 13.18.63, VALUE clause (condition-name format)\"; COBOL 2002 and ",
+    "2014 say it as a syntax rule, \"Formats 1 and 2 shall not be specified in a condition-name entry\" (§2002:13.16.61.2 SR9, ",
+    "§2014:13.18.63.2 SR10). The table format describes the initial values of table elements and associates no value with ",
+    "a condition."
+  ],
+  "citation": "ISO §2023:13.16.2; ISO/IEC 1989:2002 §13.16.61.2 SR9; ISO/IEC 1989:2014 §13.18.63.2 SR10",
+  "no1985Reason": "No1985TableValue",
+  "doc": [
+    "COBOL7987 — a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,",
+    "<c>literal FROM (subscripts) [TO (subscripts)]</c>), the converse of <see cref=\"ValueFormatRequiresLevel88\"/>.",
+    "The grammar admits every VALUE format through one rule, so the entry bound a condition with no value and",
+    "<c>SET C TO TRUE</c> crashed the emitter (ArgumentOutOfRangeException in SetEmitter.EmitSet)."
+  ]
+}

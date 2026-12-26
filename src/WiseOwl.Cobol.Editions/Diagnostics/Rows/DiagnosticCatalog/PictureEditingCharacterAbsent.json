@@ -1,0 +1,14 @@
+{
+  "name": "PictureEditingCharacterAbsent",
+  "code": "COBOL1593",
+  "id": "picture-editing-character-absent",
+  "severity": "error",
+  "title": [
+    "The character-1 of an EDITING phrase does not appear in the PICTURE character-string. §2023:13.18.40.3 SR10: \"If the ",
+    "EDITING phrase is specified, the character identified by character-1 shall appear at least once in ",
+    "character-string-1.\""
+  ],
+  "citation": "ISO §2023:13.18.40.3 SR10",
+  "no1985Reason": "No1985PictureEditing",
+  "doc": "COBOL1593 — picture editing character absent."
+}

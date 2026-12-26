@@ -1,0 +1,17 @@
+{
+  "name": "ReportColumnAlignmentNotAbsolute",
+  "code": "COBOL2711",
+  "id": "report-column-alignment-not-absolute",
+  "severity": "error",
+  "title": [
+    "A COLUMN clause writes LEFT, CENTER or RIGHT and a relative (PLUS) operand. ISO §2023:13.18.14.3 SR9: \"If LEFT, ",
+    "CENTER, or RIGHT is specified, all the operands shall be absolute.\" Write absolute column numbers, or drop ",
+    "the alignment word (LEFT is then assumed for an absolute operand)."
+  ],
+  "citation": "ISO §2023:13.18.14.3 SR9",
+  "no1985Rule": "COBOL-85's COLUMN clause is `COLUMN NUMBER IS integer-1` alone (§1985:XIII.3.11.2), with no LEFT/CENTER/RIGHT word and no relative operand, so both halves of the fault are 2002 forms refused first by the edition gate report-multi-column-2002 (COBOL0900).",
+  "doc": [
+    "COBOL2711 — a COLUMN clause that writes LEFT, CENTER or RIGHT and also a relative operand. ISO",
+    "§2023:13.18.14.3 SR9: \"If LEFT, CENTER, or RIGHT is specified, all the operands shall be absolute.\""
+  ]
+}

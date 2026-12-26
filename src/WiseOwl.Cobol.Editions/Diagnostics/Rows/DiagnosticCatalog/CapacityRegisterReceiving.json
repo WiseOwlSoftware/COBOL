@@ -1,0 +1,14 @@
+{
+  "name": "CapacityRegisterReceiving",
+  "code": "COBOL6001",
+  "id": "capacity-register-receiving",
+  "severity": "error",
+  "title": [
+    "The CAPACITY register data-name-3 of an OCCURS DYNAMIC CAPACITY clause is a receiving operand other than of a ",
+    "variable-table SET statement. §2023:13.18.38.3 SR32: \"Data-name-3 shall not be referenced as a receiving item, ",
+    "except as the operand of a variable-table format SET statement.\""
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR32",
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL6001 — the CAPACITY register as a receiving operand; split from COBOL1523."
+}

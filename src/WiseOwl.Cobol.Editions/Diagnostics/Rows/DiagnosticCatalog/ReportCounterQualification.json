@@ -1,0 +1,29 @@
+{
+  "name": "ReportCounterQualification",
+  "code": "COBOL2729",
+  "id": "report-counter-qualification",
+  "severity": "error",
+  "title": [
+    "A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the ",
+    "qualifier shall name a report description entry, and a counter shall be qualified in the procedure ",
+    "division when the source element has more than one report description entry — or the source element ",
+    "describes no report at all (§2023:8.4.3.15.1)."
+  ],
+  "citation": "ISO §2023:8.4.2.2.3 SR9/SR10; §2023:8.4.3.15.3 SR2; §2023:8.4.6.2.5",
+  "rule1985": "§1985:IV.4.3.8.1 SRL2.9 / §1985:IV.4.3.8.1 SRL2.10 / §1985:XIII.1.2.2 / §1985:XIII.1.2.3 / §1985:X.4.4.4 GR1",
+  "doc": [
+    "COBOL2729 — a LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules, or names no",
+    "report (ISO §2023:8.4.2.2.3 SR9/SR10, §2023:8.4.3.15.3 SR2, §2023:8.4.3.15.1): the qualifier shall name a report description",
+    "entry; a counter shall be qualified in the procedure division when the source element has more than one RD;",
+    "the counters exist only for a report that is described. In the report section an unqualified counter is",
+    "qualified implicitly by the enclosing RD, so it never draws this diagnostic there. The message names the rule."
+  ],
+  "comment": [
+    "⛔ `ReportCounterQualifierNotReport` (`report-counter-qualifier-not-report`) AND `ReportCounterNoReport`",
+    "(`report-counter-no-report`) LIVED HERE AND ARE GONE, and this comment stands where",
+    "they did so neither is re-added. Both reported a PROGRAM that breaks a qualification rule under the",
+    "recognized-but-not-implemented code (COBOL0899), which tells the reader a legal program is unsupported when",
+    "it is illegal by the standard. They are ONE rule — which report a LINE-COUNTER / PAGE-COUNTER names — and ONE",
+    "code, `ReportCounterQualification`, written beside the one resolution of a counter to its report."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "ContainedReportFileNotGlobal",
+  "code": "COBOL2392",
+  "id": "contained-report-file-not-global",
+  "severity": "error",
+  "title": [
+    "A GENERATE, INITIATE, or TERMINATE statement in a contained program names a report defined in a ",
+    "containing program, and the file description entry associated with that report does not contain a ",
+    "GLOBAL clause. ISO §2023:14.9.21.3 SR2 / §2023:14.9.46.3 SR2 / §2023:14.9.16.3 SR4: \"If report-name-1 is defined in a ",
+    "containing program, the file description entry associated with report-name-1 shall contain a GLOBAL ",
+    "clause\"; §2023:14.9.16.3 SR3 says the same of a detail group's report and file. Add IS GLOBAL to the FD."
+  ],
+  "citation": "ISO §2023:14.9.16.3 SR3/SR4 · §2023:14.9.21.3 SR2 · §2023:14.9.46.3 SR2",
+  "no1985Rule": [
+    "ANSI X3.23-1985 has no such rule: its INITIATE and TERMINATE statements require only that \"Report-name-1 ",
+    "must be defined by a report description entry in the Report Section\" (§1985:XIII.4.4.3 SR1, §1985:XIII.4.7.3 SR1), ",
+    "so a COBOL-85 compilation asks nothing here; the rule begins in COBOL-2002 (§2002:14.8.15.2 SR4)."
+  ],
+  "doc": [
+    "§2023:14.9.16.3 SR3/SR4, §2023:14.9.21.3 SR2, §2023:14.9.46.3 SR2 — a contained program's GENERATE, INITIATE or",
+    "TERMINATE names a GLOBAL report (§2023:13.18.27.3 SR1e) of a containing program whose file description entry",
+    "is not GLOBAL. The report is visible; the statement drives output to its file, which the",
+    "contained program may not reference (the §2023:13.18.27.3 SR3 posture, restated per verb)."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "RaiseOperandRule",
+  "code": "COBOL0848",
+  "id": "raise-operand-rule",
+  "severity": "error",
+  "title": [
+    "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER. \"Identifier-1 ",
+    "shall be an object reference; the predefined object references NULL and SUPER shall not be specified.\" ",
+    "(§2023:14.9.29.3 SR2). SELF outside a method is the predefined object reference's own placement rule, COBOL6002."
+  ],
+  "citation": "ISO §2023:14.9.29.2; §2023:14.9.29.3 SR2",
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL0848 — the operand of a RAISE statement."
+}

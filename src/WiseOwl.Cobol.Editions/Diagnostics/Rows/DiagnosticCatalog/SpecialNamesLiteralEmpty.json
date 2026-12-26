@@ -1,0 +1,14 @@
+{
+  "name": "SpecialNamesLiteralEmpty",
+  "code": "COBOL5988",
+  "id": "special-names-literal-empty",
+  "severity": "error",
+  "title": [
+    "An operand of a SPECIAL-NAMES clause is a symbolic-character figurative constant or a zero-length literal. ",
+    "§2023:12.3.7.3 SR11: \"Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9 shall specify ",
+    "neither a symbolic-character figurative constant nor a zero-length literal.\""
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR11",
+  "no1985Rule": "The descriptor guards literal-4/literal-9 of the LOCALE and ORDER TABLE clauses, both 2002 constructs (special-names-locale-2002, order-table-2002); the 1985 SPECIAL-NAMES general format (§1985:VI.4.5.2) has neither clause (its own symbolic-character bar for the ALPHABET/CLASS literals, §1985:VI.4.5.3 SR5, is cited by the ALPHABET/CLASS descriptors).",
+  "doc": "COBOL5988 — special names literal empty."
+}

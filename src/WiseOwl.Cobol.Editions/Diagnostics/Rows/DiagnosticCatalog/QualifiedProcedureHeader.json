@@ -1,0 +1,20 @@
+{
+  "name": "QualifiedProcedureHeader",
+  "code": "COBOL5716",
+  "id": "qualified-procedure-header",
+  "severity": "error",
+  "title": [
+    "A paragraph header or section header names its procedure with a qualifier (OF / IN). ISO §2023:14.2.1's general ",
+    "formats print the section header as \"section-name-1 SECTION.\" and the paragraph header as ",
+    "\"paragraph-name-1.\" — a name being defined is a bare user-defined word (§2023:8.3.2.2); qualification ",
+    "(§2023:8.4.2.2.2) is written by a procedure-name that REFERS to a paragraph (§2023:14.4.1: \"a paragraph-name (that may ",
+    "be qualified)\"). Write the bare name in the header and qualify the references."
+  ],
+  "citation": "ISO §2023:14.2.1; §2023:14.4.1; §2023:8.4.2.2.2",
+  "rule1985": "§1985:IV.6.4.1.4.2",
+  "comment": [
+    "procedureName (word [OF|IN word]) is the one production of the two header slots AND every",
+    "reference, so `P1 OF S1.` / `S1 OF X SECTION.` parsed, were declared under their glued text (P1OFS1, S1OFX)",
+    "and `PERFORM P1OFS1` ran the procedure. ProcedureTableBuilder.HeaderName is the ONE reader of a header's name."
+  ]
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "line": 22,
+  "citation": "§2023:14.7.7",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 27,
+  "citation": "§2023:14.7.7",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 226,
+  "citation": "§2014:E.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ }
+]

@@ -1,0 +1,27 @@
+{
+  "name": "FileControlClauseRequired",
+  "code": "COBOL5701",
+  "id": "file-control-clause-required",
+  "severity": "error",
+  "title": [
+    "A file control entry omits a clause that the general format of its kind prints with no bracket around it. ",
+    "ISO §2023:12.4.5.1 prints the ASSIGN clause unbracketed in Format 1 (indexed), Format 2 (relative), Format 3 ",
+    "(sequential) and Format 4 (sort-merge), so every SELECT entry shall specify one — either ",
+    "ASSIGN [ TO ] { device-name-1 | literal-1 } … [ USING data-name-1 ] or ASSIGN USING data-name-1 — and no ",
+    "file-name is bound to a name the program did not write; and it prints the RECORD KEY clause unbracketed in ",
+    "Format 1, so an indexed file shall specify one. The figure notes say that no choice indicators appear and ",
+    "every stacked group is a plain brace (exactly one) or a plain bracket (zero or one)."
+  ],
+  "citation": "ISO §2023:12.4.5.1 Formats 1 to 4",
+  "rule1985": "§1985:VII.2.3.2 / §1985:VIII.2.3.2 / §1985:IX.2.3.2 / §1985:XI.2.3.2",
+  "doc": [
+    "COBOL5701 — a file control entry omits a clause that the general format of its kind prints with NO",
+    "bracket around it (ISO §2023:12.4.5.1): ASSIGN in all four formats, and RECORD KEY in Format 1. The",
+    "figure notes say every stacked group is a plain brace (exactly one) or a plain bracket (zero or one), so an",
+    "unbracketed clause is a required member of the entry. ONE code for the whole class because the rule is one:",
+    "the table is <c>FileEntryFormats.RequiredClauses</c>, re-derived from the four printed diagrams by",
+    "<c>FileControlKeyRuleDriftTests</c>, so the next unbracketed clause a later edition prints is a row.",
+    "<para>The RECORD KEY absence is not COBOL0863's: that code's subject is a key clause",
+    "that IS written and breaks a syntax rule, and an absent clause of any kind is a different edit.</para>"
+  ]
+}

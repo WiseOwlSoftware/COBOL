@@ -1,0 +1,17 @@
+{
+  "name": "FloatingContinuationOnFixedContinuation",
+  "code": "COBOL2686",
+  "id": "floating-continuation-on-fixed-continuation",
+  "severity": "error",
+  "title": [
+    "A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal ",
+    "continuation indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line ",
+    "that contains a fixed literal continuation indicator.\" Continue the literal with one form only."
+  ],
+  "citation": "ISO §2023:6.2.3.2 SR5",
+  "no1985Reason": "No1985Floating",
+  "doc": [
+    "COBOL2686 — a floating literal continuation indicator on a line whose fixed continuation indicator",
+    "continues a literal. §2023:6.2.3.2 SR5."
+  ]
+}

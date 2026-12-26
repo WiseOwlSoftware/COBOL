@@ -122,7 +122,7 @@ elsewhere:
 
 A code is therefore not a rule, in either direction, and the design must not pretend it is.
 
-### 2.5 What drives the churn in `DiagnosticCatalog.cs`
+### 2.5 What drove the churn of the catalog as one file
 
 `churn.py`: 691 commits in the file's history; in the last 30 days 135 commits that are not merges, of 137 touching
 the file, which makes it the third most changed file under `src/`.
@@ -256,7 +256,7 @@ The editions are data: `rules/editions.json` lists `85`, `2002`, `2014`, `2023`,
 
 ### 6.2 The store
 
-`rules/diagnostics/<CODE>.json`, one file per diagnostic code. It replaces the descriptor in `DiagnosticCatalog.cs`
+`rules/diagnostics/<CODE>.json`, one file per diagnostic code. It replaces the diagnostic's row under `WiseOwl.Cobol.Editions/Diagnostics/Rows/`
 and the snapshot in `tests/doc-facts/diagnostics/`.
 
 ```json
@@ -444,7 +444,7 @@ and passes → lowering. The run time receives its generated subset and depends 
 
 ### 6.10 What is deleted
 
-`DiagnosticCatalog.cs` as a hand-written file; the descriptor fields `IsoSection`, `Rule1985`, `No1985Rule`,
+The rows of `WiseOwl.Cobol.Editions/Diagnostics/Rows/`; the descriptor fields `IsoSection`, `Rule1985`, `No1985Rule`,
 `Title1985`, `Title2002`, `Title2014`; the ten Cite-family methods and `Choose` over strings; `CitingInForce`,
 `RuleChains.g.cs`, `RuleChains.Iso.g.cs` and the run time's `IsoCitations.g.cs`; `EditionRule` and `EditionCite`;
 the seven description-technique properties of `EditionInfo` (they become seven rule entries); the per-edition slots

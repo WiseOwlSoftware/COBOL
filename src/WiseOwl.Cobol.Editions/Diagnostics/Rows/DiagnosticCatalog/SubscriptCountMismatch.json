@@ -1,0 +1,25 @@
+{
+  "name": "SubscriptCountMismatch",
+  "code": "COBOL2097",
+  "id": "subscript-count-mismatch",
+  "severity": "error",
+  "title": [
+    "A table element reference writes the wrong number of subscripts. ISO §2023:8.4.2.3.3 SR3: \"Except as defined ",
+    "in Syntax rule 5, when a reference is made to a table element, the number of subscripts shall equal the ",
+    "number of OCCURS clauses in the description of the table element being referenced … When more than one ",
+    "subscript is required, the subscripts are written in the order of successively less inclusive ",
+    "dimensions of the table.\" Count every OCCURS clause on the item's own entry and on each of its parents, ",
+    "and write one subscript for each, outermost first. SR5 admits an OMITTED subscript list in seven ",
+    "contexts — a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, ",
+    "a screen entry's FROM/TO/USING phrase and a report SUM addend — and this diagnostic is never raised for ",
+    "a reference that writes none; writing too many has no such exception. The SUBJECT of a Format-2 table ",
+    "SORT omits only its OWN level (SR5 e), SR6 — a rightmost ALL says the same): it writes one subscript for ",
+    "each ENCLOSING table, so this diagnostic is raised for a subject that writes more or fewer than that."
+  ],
+  "citation": "ISO §2023:8.4.2.3.3 SR3",
+  "rule1985": "§1985:IV.4.3.8.2.3 SR2",
+  "doc": [
+    "COBOL2097 — §2023:8.4.2.3.3 SR3: the reference writes a number of subscripts other than the number",
+    "of OCCURS clauses in the description of the table element being referenced."
+  ]
+}

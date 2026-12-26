@@ -1,0 +1,24 @@
+{
+  "name": "SegmentationFlowRestriction",
+  "code": "COBOL6877",
+  "id": "segmentation-flow-restriction",
+  "severity": "error",
+  "title": [
+    "A statement breaks a restriction on program flow in a segmented program. §1985:XVI.3.3.1: \"A GO TO statement in a ",
+    "section whose segment-number is greater than or equal to 50 must not be referred to by an ALTER statement in a ",
+    "section with a different segment-number.\" The procedures a PERFORM, MERGE or SORT statement names lie wholly in ",
+    "non-independent segments or wholly in one independent segment, the statement's own when it is itself in an ",
+    "independent segment (§1985:XVI.3.3.2, XVI.3.3.3, XVI.3.3.4)."
+  ],
+  "citation": "X3.23-1985 Segmentation module restrictions on program flow (§1985:XVI.3.3.1 through XVI.3.3.4)",
+  "doc": [
+    "COBOL6877 — a statement breaks a restriction the X3.23-1985 Segmentation module places on program flow:",
+    "an ALTER in another segment refers to a GO TO of an independent segment (§1985:XVI.3.3.1), or the procedures a",
+    "PERFORM, SORT or MERGE names span the fixed portion and an independent segment, two independent segments, or an",
+    "independent segment other than the statement's own (§1985:XVI.3.3.2, XVI.3.3.3, XVI.3.3.4). One descriptor for the",
+    "module's four restrictions, as COBOL6819 holds its three ranges. Emitted by",
+    "<c>Segmentation.CheckAlter</c> and <c>Segmentation.CheckProcedures</c> at COBOL-85, the one edition with segment-numbers,",
+    "and by <c>CheckAlter</c> also where --permissive keeps the number's COBOL-85 meaning at a later edition",
+    "(<c>Segmentation.MeaningKept</c>)."
+  ]
+}

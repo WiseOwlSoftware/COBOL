@@ -1,0 +1,23 @@
+{
+  "name": "DirectiveWithinTextManipulationStatement",
+  "code": "COBOL2697",
+  "id": "directive-within-text-manipulation-statement",
+  "severity": "error",
+  "title": [
+    "A compiler directive is specified within a COPY or REPLACE statement. ISO §2023:7.3.3 SR8: \"A compiler directive ",
+    "may be specified anywhere in a compilation group, in source text or in library text, except ... b) within ",
+    "a source text manipulation statement\". Inside the ==pseudo-text== of a REPLACING operand the directive line ",
+    "is barred twice: §2023:7.2.3.3 SR10 (COPY) and §2023:7.2.4.3 SR10 (REPLACE), \"Compiler directive lines shall not be ",
+    "specified within pseudo-text-1, pseudo-text-2, partial-word-1, or partial-word-2\" — and that holds for ",
+    ">>SOURCE FORMAT, which logical conversion consumes before text manipulation, as for every other directive. ",
+    "Finish the statement with its separator period first, or move the directive before it."
+  ],
+  "citation": "ISO §2023:7.3.3 SR8b; §2023:7.2.3.3 SR10; §2023:7.2.4.3 SR10",
+  "no1985Reason": "No1985Directive",
+  "doc": [
+    "COBOL2697 — a compiler directive written within a COPY or REPLACE statement.",
+    "§2023:7.3.3 SR8b. The merged text-manipulation driver ends its text block at every directive line, so the",
+    "statement's later words would otherwise reach COPY resolution truncated (no text-name, or a missing period) or the REPLACE",
+    "scan unseen; the directive itself would be accepted."
+  ]
+}

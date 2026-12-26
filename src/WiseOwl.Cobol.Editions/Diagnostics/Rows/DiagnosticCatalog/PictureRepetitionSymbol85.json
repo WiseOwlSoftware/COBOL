@@ -1,0 +1,18 @@
+{
+  "name": "PictureRepetitionSymbol85",
+  "code": "COBOL7078",
+  "id": "picture-repetition-symbol-1985",
+  "severity": "error",
+  "title": [
+    "§1985:VI.5.9.4 GR7: \"An unsigned nonzero integer which is enclosed in parentheses following the symbols 'A', ',', ",
+    "'X', '9', 'P', 'Z', '*', 'B', '/', '0', '+', '-', or the currency symbol indicates the number of consecutive ",
+    "occurrences of the symbol.\" At COBOL-85 no other symbol takes a repetition factor, so `PIC 9(3)V(1)9`, ",
+    "`PIC S(1)9` and `PIC 9CR(1)` are not COBOL-85 character-strings; COBOL-2002 gives the factor to whatever symbol ",
+    "precedes the left parenthesis (§2002:13.16.38.2 SR7)."
+  ],
+  "citation": "§1985:VI.5.9.4 GR7",
+  "doc": [
+    "COBOL7078 — at COBOL-85, a parenthesized repetition factor follows a symbol the 1985 list does not name:",
+    "S, V, the decimal point, CR or DB."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "BooleanShiftCountNotInteger",
+  "code": "COBOL2513",
+  "id": "boolean-shift-count-not-integer",
+  "severity": "error",
+  "title": [
+    "The second operand of a boolean shift operator (B-SHIFT-L / B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC) is not an ",
+    "integer operand. ISO §2023:8.8.2 SR5: \"The second operand shall be an integer operand.\" §2023:5.5 2) makes that ",
+    "an integer literal (\"a fixed-point numeric literal that contains no decimal point\", §2023:8.3.3.3.2), an ",
+    "integer intrinsic function, or a fixed-point numeric data item with no digit positions to the right of the ",
+    "radix point; §2023:8.4.3.2.3 SR11 bars a numeric function even when its value is integral. Write an integer count."
+  ],
+  "citation": "ISO §2023:8.8.2 SR5",
+  "no1985Reason": "No1985Boolean",
+  "comment": [
+    "The INTEGER half of §2023:8.8.2 SR5 for a boolean shift count. Its SHAPE half (Table 4's single",
+    "identifier or literal) is COBOL1719's, so this code fires only on a well-formed count that is not an integer."
+  ]
+}

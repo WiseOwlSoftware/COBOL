@@ -1,0 +1,13 @@
+{
+  "name": "ScreenColorRange",
+  "code": "COBOL9784",
+  "id": "screen-color-range",
+  "severity": "error",
+  "title": [
+    "The integer of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is not a color number. ISO §2023:13.18.23.3 SR2 and ",
+    "§2023:13.18.4.3 SR2: \"Integer-1 shall have a value in the range of 0 to 7.\""
+  ],
+  "citation": "ISO §2023:13.18.23.3 SR2 / §2023:13.18.4.3 SR2",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9784: a color integer outside 0 to 7."
+}

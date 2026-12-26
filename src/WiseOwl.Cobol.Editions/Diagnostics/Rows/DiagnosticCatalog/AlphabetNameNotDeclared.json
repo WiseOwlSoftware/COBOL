@@ -1,0 +1,14 @@
+{
+  "name": "AlphabetNameNotDeclared",
+  "code": "COBOL5985",
+  "id": "alphabet-name-not-declared",
+  "severity": "error",
+  "title": [
+    "An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET ",
+    "clause. §2023:12.3.7.4 GR7 and its Table 6 relate each alphabet-name to the coded character set or collating sequence ",
+    "it references."
+  ],
+  "citation": "ISO §2023:12.3.7.4 GR7",
+  "rule1985": "§1985:III.2 / §1985:VI.4.5.4 GR4",
+  "doc": "COBOL5985 — alphabet name not declared."
+}

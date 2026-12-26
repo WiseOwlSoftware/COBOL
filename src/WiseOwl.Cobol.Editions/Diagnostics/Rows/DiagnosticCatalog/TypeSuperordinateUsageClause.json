@@ -1,0 +1,14 @@
+{
+  "name": "TypeSuperordinateUsageClause",
+  "code": "COBOL1538",
+  "id": "type-superordinate-usage-clause",
+  "severity": "error",
+  "title": [
+    "A group item to which a TYPE entry is subordinate contains a GROUP-USAGE, SIGN or USAGE clause. §2023:13.18.57.3 SR5: ",
+    "\"No group item to which the subject of the entry is subordinate shall contain a GROUP-USAGE, SIGN, or USAGE ",
+    "clause.\""
+  ],
+  "citation": "ISO §2023:13.18.57.3 SR5",
+  "no1985Reason": "No1985Type",
+  "doc": "COBOL1538 — type superordinate usage clause."
+}

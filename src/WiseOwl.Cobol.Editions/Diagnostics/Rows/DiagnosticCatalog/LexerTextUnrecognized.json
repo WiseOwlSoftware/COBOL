@@ -1,0 +1,18 @@
+{
+  "name": "LexerTextUnrecognized",
+  "code": "COBOL5704",
+  "id": "lexer-text-unrecognized",
+  "severity": "error",
+  "title": "Internal: no rule of the lexer matches the source text here (a compiler defect: every lexer mode is total).",
+  "citation": "ISO §2023:8.3.1",
+  "no1985Rule": "COBOL5704 is an internal-defect report (every lexer mode is total, so no source text of any edition reaches it) and its message cites no rule; the 1985 text's account of the character-strings the lexer forms is §1985:IV.4.2.2 ('A character-string is a character or a sequence of contiguous characters which forms a COBOL word').",
+  "doc": [
+    "COBOL5704 — text at which no rule of the lexer's current mode matches. Every mode of",
+    "<c>CobolLexer.g4</c> is total — DEFAULT ends in its one-character <c>ANY_CHAR</c>, PICMODE takes the separator",
+    "period as well as the picture character-string, COMMENT_MODE takes every character — so this is a compiler defect",
+    "and never a diagnosis of the source. It is reported, through the compilation's diagnostics, so the defect fails",
+    "the compile where it would otherwise drop the text it could not read: ANTLR's default lexer listener printed the",
+    "error on the console and went on, and <c>01 X PIC.</c> compiled with the next line's text as its picture.",
+    "<c>LexerDfaCacheDriftTests</c>' warm-up lex holds the lexer to reporting nothing on the suite's sources."
+  ]
+}

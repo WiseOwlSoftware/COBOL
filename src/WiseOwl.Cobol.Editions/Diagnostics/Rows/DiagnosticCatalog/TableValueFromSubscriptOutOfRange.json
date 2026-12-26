@@ -1,0 +1,14 @@
+{
+  "name": "TableValueFromSubscriptOutOfRange",
+  "code": "COBOL1586",
+  "id": "table-value-from-subscript-out-of-range",
+  "severity": "error",
+  "title": [
+    "A subscript-1 of a Format 2 VALUE FROM phrase exceeds the maximum number of occurrences of its OCCURS clause. ",
+    "§2023:13.18.63.3 SR20: \"Each instance of subscript-1 shall not exceed the maximum number of occurrences specified in ",
+    "the OCCURS clause associated with that instance.\""
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR20",
+  "no1985Reason": "No1985TableValue",
+  "doc": "COBOL1586 — table value from subscript out of range."
+}

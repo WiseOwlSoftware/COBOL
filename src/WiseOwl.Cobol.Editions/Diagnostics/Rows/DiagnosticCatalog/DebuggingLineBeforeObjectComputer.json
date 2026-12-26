@@ -1,0 +1,17 @@
+{
+  "name": "DebuggingLineBeforeObjectComputer",
+  "code": "COBOL7060",
+  "id": "debugging-line-before-object-computer",
+  "severity": "error",
+  "title": [
+    "A debugging line (indicator D) stands before the end of the OBJECT-COMPUTER paragraph, or in a program that has none ",
+    "before its Data Division. §1985:VI.7.3: \"A debugging line is only permitted in the separately compiled ",
+    "program after the OBJECT-COMPUTER paragraph.\" Move the line after the paragraph, or remove its indicator."
+  ],
+  "citation": "§1985:VI.7.3",
+  "doc": [
+    "COBOL7060 - a debugging line that begins before the end of the program's OBJECT-COMPUTER paragraph.",
+    "§1985:VI.7.3: \"A debugging line is only permitted in the separately compiled program after the",
+    "OBJECT-COMPUTER paragraph.\" A COBOL-85 rule, reported at --std 85."
+  ]
+}
