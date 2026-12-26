@@ -367,7 +367,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     {
         var b = B;
         if (raiseOnSizeError)
-            throw new InvalidOperationException($"ElementaryMoveConverter.Convert: a raising implicit COMPUTE into the floating-point item {target.CobolName} (kb/Work PB4031)");
+            throw new InvalidOperationException($"ElementaryMoveConverter.Convert: a raising implicit COMPUTE into the floating-point item {target.CobolName}");
         var carrier = new PrimitiveType(pic.IsSingle ? Primitive.Single : Primitive.Double);
         // A same-usage float MOVE is a copy, not a conversion. §2023:14.9.25.4 GR6c: "When the receiving data item is described with the same usage specification as
         // the sending operand, the data in the sending operand is transferred to the receiving data item without change", NOTE 3 names NaN representations as what that

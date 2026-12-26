@@ -487,10 +487,10 @@ public static class CobolFloat
     {
         if (double.IsInfinity(r) && (taken & SizeChecks.Overflow) != 0)
             throw CobolSizeError.Overflow($"{what}: the result is farther from zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 GR5; CONFORMANCE.md DOC-A.1-179)");
+                + "allows (ISO §2023:14.7.5 GR5; docs/conformance DOC-A.1-179)");
         if (r == 0 && nonzero && (taken & SizeChecks.Underflow) != 0)
             throw CobolSizeError.Underflow($"{what}: the nonzero result is nearer to zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 GR5; CONFORMANCE.md DOC-A.1-179)");
+                + "allows (ISO §2023:14.7.5 GR5; docs/conformance DOC-A.1-179)");
         return r;
     }
 

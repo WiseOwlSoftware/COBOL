@@ -517,7 +517,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
 
     // ── FLAG-02 d MOVE-TO-SAME-NAME (§2023:7.3.14.4 GR4d), a MOVE whose sending and a receiving operand are described
     //    by the same data description entry (symbol identity: both resolve to the one <see cref="DataItem"/>, so
-    //    differing subscripts / ref-mod of one item still count, §2023:14.9.39 "same data description entry"), when that
+    //    differing subscripts / ref-mod of one item still count, §2023:14.6.10 "same data description entry"), when that
     //    DDE is (1) of category alphanumeric-edited, the category of the operands, so a reference-modified operand
     //    (alphanumeric, §2023:8.4.3.3.4 GR6a) does not meet it, or (2) has a subordinate OCCURS…DEPENDING whose DEPENDING
     //    item is subordinate to it. Each operand is the data item the binder resolved it to. ──

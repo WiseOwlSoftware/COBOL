@@ -39,7 +39,7 @@ public readonly partial record struct EditionInfo
     /// which no constructor validated.</summary>
     public int Year => year != 0 ? year
         : throw new InvalidOperationException("default(EditionInfo) holds no edition: name one with EditionInfo.Of, or take "
-            + "EditionInfo.Latest (kb/Work PB6082)");
+            + "EditionInfo.Latest");
 
     /// <summary>The strict/permissive severity axis (the CLI's <c>--permissive</c>): permissive accepts a construct the targeted
     /// edition removed, with a warning; strict refuses it.</summary>

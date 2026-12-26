@@ -40,8 +40,8 @@
     "definition\") and p3 (the same of an interface definition), a plain syntax error; from COBOL-2014 the scope rule asks",
     "unique method resolution signatures (§2014:8.4.5.4, §2023:8.4.6.5), and two methods of one name distinguished by their",
     "signatures are parametric polymorphism (§2014:9.3.5.2, §2023:9.3.5.3), an OPTIONAL element (§2014:A.4.9 item 3,",
-    "§2023:A.4.10 item 3) this implementation does not claim (docs/CONFORMANCE.md §5, row A.4.10): a definition has one method of a",
+    "§2023:A.4.10 item 3) this implementation does not claim (docs/conformance/5, row A.4.10): a definition has one method of a",
     "name, so a second definition of a name is refused through",
-    "<c>EditionContext.Declined</c>, which reads <see cref=\"DiagnosticDescriptor.Title2002\"/> at COBOL-2002 (kb/Work PB7671)."
+    "<c>EditionContext.Declined</c>, which reads <see cref=\"DiagnosticDescriptor.Title2002\"/> at COBOL-2002."
   ]
 }

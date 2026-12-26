@@ -348,7 +348,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
                 // §2023:14.6.13.1.2 GR1; an EC-free group opens it too, so the I-O status trace (IoStatusTrace) knows whether the run
                 // unit is inside a USE procedure when it goes on, whatever the edition. Every id of an EC-free group is a declarative.
                 var token = b.NewLocal("__tok", Int);
-                body.Add(b.Commented(b.LocalDecl(token, b.Call(RuntimeRefs.ExceptionState.EnterDeclarative, null, Scope())), "the declarative's activation record (kb/Work PB6883)"));
+                body.Add(b.Commented(b.LocalDecl(token, b.Call(RuntimeRefs.ExceptionState.EnterDeclarative, null, Scope())), "the declarative's activation record"));
                 var leave = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.LeaveDeclarative, null, b.Load(b.LocalAt(token)))), Release());
                 // An EC-FREE group's declarative completes not normally only by EXIT PROGRAM / GOBACK / STOP (RESUME and
                 // the fatal-in-scope mark are EC-model facts) and the first two are §2023:14.9.40.4 GR17's question when another
@@ -582,7 +582,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
                 // F3 tiers behind F1 (GR3c-g), inside the trace's selection scope
                 EmitStmt select = b.Do(b.Store(b.LocalAt(selLocal), Selection("__EcDispatch")));
                 tiers.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), UseTierEmitter.SelectionScope(b, File(), [select])),
-                    "F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)"));
+                    "F3 tiers behind F1 (GR3c–g), inside the trace's selection scope"));
             }
             if (ctx.Element.OuterGlobalUse)
             {

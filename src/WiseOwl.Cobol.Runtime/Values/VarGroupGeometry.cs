@@ -273,7 +273,7 @@ internal sealed class VarGroupGeometry
             ? !v.HasDyn(Ordinal[i]) ? null
               : v.ElementsAt(Ordinal[i]) is not null && !IsNested(_atoms[i])
                   ? NotImplemented.Value<string>("a table of variable-length elements inside a variable-length group "
-                      + "whose layout cannot be stated (a USAGE BIT leaf; ISO §2023:14.6.9.3; kb/Work PB2496)")
+                      + "whose layout cannot be stated (a USAGE BIT leaf; ISO §2023:14.6.9.3)")
               : v.Components[Ordinal[i]].Content
             : _atoms[i].Packed ? Unpacked(_atoms[i], FixedSlice(v, i, i + 1), _atoms[i].Kind is GroupAtomKind.OdoTable ? v.TableOccurrences ?? int.MaxValue : int.MaxValue)
             : FixedSlice(v, i, i + 1);

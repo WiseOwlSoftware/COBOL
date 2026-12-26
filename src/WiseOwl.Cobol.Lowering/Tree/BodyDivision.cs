@@ -133,7 +133,7 @@ internal sealed class BodyDivision
         host + "__" + (numbers[host] = numbers.GetValueOrDefault(host) + 1).ToString(CultureInfo.InvariantCulture);
 
     private static Comment PartComment(string host, EmitFamily origin) =>
-        new($"a run of the statements of {host}, which is too large for one method (docs/CONTROL_FLOW_DESIGN.md D21)", CommentPlacement.OwnLine) { Origin = origin };
+        new($"a run of the statements of {host}, which is too large for one method", CommentPlacement.OwnLine) { Origin = origin };
 
     // ── the measure ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

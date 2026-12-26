@@ -27,7 +27,7 @@ internal static class SiblingAssemblies
     /// <summary>The COBOL module beside the application whose assembly is <paramref name="name"/>, or null. It is loaded where a CALL loads it, in the default context, so that
     /// the class a statement names and the program a CALL names are of one assembly.</summary>
     /// <exception cref="FileLoadException">Two different assemblies there have the name.</exception>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; an application that keeps the probe roots the whole runtime (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; an application that keeps the probe roots the whole runtime.")]
     private static Assembly? Find(AssemblyLoadContext context, AssemblyName name)
     {
         if (name.Name is not { } simple || Repository.RepositoryLocator.FindAssembly(AppContext.BaseDirectory, simple, out string? collision) is not { } path) return null;

@@ -63,7 +63,7 @@ public sealed class SuppressionRefusal : IIncrementalGenerator
             var at = attribute.GetLocation().GetLineSpan();
             return $"{Id}: the {constructor.ContainingType.Name} at {at.Path.Replace('\\', '/')}:{at.StartLinePosition.Line + 1} names "
                 + $"'{rule}', a rule of the one-decider analyzer, which takes no exception; write the message through EditionInfo.Cite "
-                + "(kb/Work PB4950, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)";
+                + "";
         }
         return null;
     }

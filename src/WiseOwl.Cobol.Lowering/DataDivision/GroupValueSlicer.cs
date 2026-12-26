@@ -67,7 +67,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             return (c.ClrName, SeedNodes.Text(b, slice.Text));
         throw new InvalidOperationException(
             $"the group VALUE area over '{c.CobolName ?? "FILLER"}' cannot be placed in its storage form "
-            + "(§2023:13.18.63.4 GR5; §2023:13.18.63.3 SR14 should have refused the entry, COBOL1702) — kb/Work PB5851");
+            + "(§2023:13.18.63.4 GR5; §2023:13.18.63.3 SR14 should have refused the entry, COBOL1702)");
     }
 
     /// <summary>Whether <paramref name="c"/> is a member a slice walk passes over: a redefining entry overlays its
@@ -139,7 +139,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             if (at < 0)
                 throw new InvalidOperationException(
                     $"the bit group VALUE area of '{item.CobolName ?? "FILLER"}' cannot be placed over '{c.CobolName ?? "FILLER"}' "
-                    + "(§2023:13.18.63.4 GR5) — kb/Work PB5851");
+                    + "(§2023:13.18.63.4 GR5)");
             int per = BitLayout.WidthBits(c);
             if (c.Occurs is { } n)
             {

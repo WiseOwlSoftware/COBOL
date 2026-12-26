@@ -939,7 +939,7 @@ public sealed class ReferenceResolver
                 // CapacityRefFault.None cannot reach here (its Place is returned before the switch), and every other
                 // member has a case above. This arm is an internal-error backstop, never a user-reachable path.
                 throw new InvalidOperationException(
-                    $"CapacityRefFault.{cap.Fault} carries no diagnostic (kb/Work PB457).");
+                    $"CapacityRefFault.{cap.Fault} carries no diagnostic.");
         }
     }
 

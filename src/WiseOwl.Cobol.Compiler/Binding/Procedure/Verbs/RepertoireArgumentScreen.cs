@@ -20,7 +20,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
     /// length (r2, the alphanumeric substitution character). NATIONAL-OF (§2023:15.66.3): argument-1 shall be of
     /// class alphabetic or alphanumeric (r1) and shall not be a zero-length literal (r3); argument-2 shall be
     /// of category national and one character in length (r2, the national substitution character). Class
-    /// alphanumeric spans the alphanumeric, alphanumeric-edited, and numeric-edited categories (§2023:8.4.2 table 2);
+    /// alphanumeric spans the alphanumeric, alphanumeric-edited, and numeric-edited categories (§2023:8.5.2.1, Table 2);
     /// the checks fire on the statically classifiable shapes and skip shapes with no fixed class.</summary>
     internal void CheckRepertoireArgs(IntrinsicSig sig, List<BoundOperand> args)
     {

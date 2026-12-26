@@ -15,7 +15,7 @@
   "no1985Reason": "No1985Commit",
   "comment": [
     "The APPLY COMMIT antecedent family had no code anywhere — its rows were CONFORMS \"witnessed by the",
-    "refusal of the antecedent\" (the since-retired COBOL1709 refusing APPLY COMMIT, kb/Work PB371), which was",
+    "refusal of the antecedent\" (the since-retired COBOL1709 refusing APPLY COMMIT), which was",
     "accepted inert under --permissive, so there every forbidden shape compiled with zero errors.",
     "ApplyCommitBinder.ScreenApplyCommitSubject is the ONE report."
   ],

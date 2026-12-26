@@ -21,7 +21,7 @@
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5969 — REPO-9: <c>--repository-check</c> found a unit of this group whose signature differs from the",
-    "previous build of the output or from an entry of the same name (DESIGN-external-repository §9.2)."
+    "previous build of the output or from an entry of the same name."
   ],
   "arms": [
     {

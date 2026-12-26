@@ -27,10 +27,10 @@
     "MATCH its formal parameter under §2023:9.3.6 match rule 3 — an alphanumeric group passed to an elementary alphanumeric",
     "formal, or the reverse, which §2023:14.8.2.2 SR1 admits and match rule 3 e)'s clause identity does not. The method is",
     "located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), and no method of that name in the class the receiver is described with",
-    "or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when the class of the object is not",
-    "known, unless that class has another method of the name that matches (kb/Work PB7810). Through a reference described",
+    "or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs, or, when the class of the object is not",
+    "known, unless that class has another method of the name that matches. Through a reference described",
     "with an interface-name it is also given for an invocation that matches the prototype and no method of a class of the compilation that implements the",
-    "interface, because the class of the object binds the method (kb/Work PB7818). An advisory, never a refusal:",
+    "interface, because the class of the object binds the method. An advisory, never a refusal:",
     "the source conforms and does what the standard says."
   ],
   "arms": [

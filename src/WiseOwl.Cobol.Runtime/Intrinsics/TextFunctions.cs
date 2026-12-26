@@ -47,7 +47,7 @@ public static class TextFunctions
         : Exceptions.ExceptionState.ArgumentErrorZeroLength(
             $"FUNCTION {function}'s returned value reaches {length.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} "
             + $"character positions, past the documented maximum of {ReturnedValueMaximum.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} "
-            + "(ISO §2023:15.4; CONFORMANCE.md row DOC-A.1-93)");
+            + "(ISO §2023:15.4; docs/conformance row DOC-A.1-93)");
 
     /// <summary>CHAR (§2023:15.15.4): the character in ordinal position <paramref name="n"/> (1-based) of the
     /// alphanumeric program collating sequence, native sequence: position n is char code n−1 (IF105A asserts

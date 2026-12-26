@@ -13,7 +13,7 @@
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5964 — REPO-3: the file the external repository names for a unit is not a readable managed assembly",
-    "(DESIGN-external-repository §14, §15.3)."
+    "."
   ],
   "arms": [
     {

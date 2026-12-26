@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The class condition (ISO §2023:8.8.4.3): the operand screen every class test asks (<see cref="CheckClassConditionOperand"/>),
+/// The class condition (ISO §2023:8.8.4.4): the operand screen every class test asks (<see cref="CheckClassConditionOperand"/>),
 /// the standard class words and a user-defined class-name, written whole or as a partial expression of EVALUATE. One of the
 /// four parts <see cref="ConditionBinder"/> composes.
 /// </summary>

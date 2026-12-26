@@ -20,7 +20,7 @@ internal static class DateTimeFormatter
     {
         if (DateTimeFormat.Of(format) is not { } parsed)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                $"'{format}' is not a valid ISO 1989 date/time format (§2023:15.3; CONFORMANCE.md row DOC-A.1-90)");
+                $"'{format}' is not a valid ISO 1989 date/time format (§2023:15.3; docs/conformance row DOC-A.1-90)");
         bool isUtc = parsed.IsUtc, hasDate = parsed.HasDate, hasTime = parsed.HasTime;
 
         // The seconds value arrives as Int128 unscaled + scale, because a `long` would silently wrap a wide-PICTURE

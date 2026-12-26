@@ -77,7 +77,7 @@ internal static class RecordAreaImage
         PicCategory.Pointer => RuntimeRefs.PointerImage.Of_ManagedPointer,
         PicCategory.ProgramPointer => RuntimeRefs.PointerImage.Of_ProgramPointer,
         PicCategory.FunctionPointer => RuntimeRefs.PointerImage.Of_FunctionPointer,
-        _ => throw new InvalidOperationException($"'{slot.CobolName}' is slot-carried with no token image (kb/Work PB4838)"),
+        _ => throw new InvalidOperationException($"'{slot.CobolName}' is slot-carried with no token image"),
     }, null, value);
 
     /// <summary>The extent table of a variable-length group record, which travels beside its contiguous image, as a node of the file input-output family

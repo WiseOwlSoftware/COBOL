@@ -217,7 +217,7 @@ internal sealed class FileRegistry
     /// A status returned without being set would leave the FILE STATUS item reading its stale value while
     /// the statement's own branch local held another: one statement, two channels, opposite answers.</summary>
     internal static InvalidOperationException MisroutedVerb(string verb, string name, FileConnector c) =>
-        new($"{verb} reached a {c.GetType().Name} for '{name}' — the binder screens this (kb/Work PB140)");
+        new($"{verb} reached a {c.GetType.Name} for '{name}' — the binder screens this");
 
     /// <summary>The registered connector for <paramref name="name"/>: an unknown name is a compiler defect
     /// (every SELECTed non-SD file registers at unit start, and the SD screens reject the rest at bind time),
@@ -226,7 +226,7 @@ internal sealed class FileRegistry
     internal FileConnector Require(string name) =>
         _files.TryGetValue(name, out var c) ? c
         : throw new InvalidOperationException(
-            $"file connector '{name}' was never registered — a compiler defect, not a program error (kb/Work PB140)");
+            $"file connector '{name}' was never registered — a compiler defect, not a program error");
 
     /// <summary>CLOSE (ISO §2023:14.9.6): Table 14's <c>CLOSE</c> row, symbol c. For a sharing-active connector this
     /// also deregisters it from the physical-file registry and releases its record locks (§2023:14.9.6.4 GR9 /

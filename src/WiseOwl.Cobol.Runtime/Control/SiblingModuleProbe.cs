@@ -46,8 +46,8 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
     // the trimmer removes this method when an application switches the feature off, and an application that keeps it roots the
     // whole runtime, so no member the located callee uses can have been trimmed. FeatureGuard(RequiresUnreferencedCode) cannot
     // state that to the analyzer (IL4000 refuses every body a runtime-configured switch can have), hence the suppression.
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; an application that keeps the probe roots the whole runtime (DESIGN-external-repository §15.5).")]
-    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The registrar's type is found by the name its record gives; the callee is an untrimmed assembly deployed beside the application (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; an application that keeps the probe roots the whole runtime.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The registrar's type is found by the name its record gives; the callee is an untrimmed assembly deployed beside the application.")]
     private bool LocateSiblingModule(string name, bool wantFunction)
     {
         string kindWord = wantFunction ? "function" : "program";

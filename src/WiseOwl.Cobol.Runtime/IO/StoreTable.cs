@@ -72,7 +72,7 @@ internal sealed class StoreTable
         {
             if (e.Store is not T live)
                 throw new InvalidOperationException(
-                    $"physical file '{host}' is open under two different organizations ({e.Store.GetType().Name} vs {typeof(T).Name}) — a compiler/registration defect (kb/Work PB143)");
+                    $"physical file '{host}' is open under two different organizations ({e.Store.GetType.Name} vs {typeof(T).Name}) — a compiler/registration defect");
             e.Attached++;
             e.Identity ??= identity;
             return live;
@@ -98,7 +98,7 @@ internal sealed class StoreTable
             throw new InvalidOperationException(
                 $"physical file '{host}' is being created by OPEN OUTPUT while {e.Attached} other connector(s) of this "
                 + "run unit hold it open; Table 19 refuses that OPEN (§2023:9.1.13.9 GR1e), so reaching here is an "
-                + "arbitration defect (kb/Work PB754)");
+                + "arbitration defect");
         return Enter(host, identity, created);
     }
 

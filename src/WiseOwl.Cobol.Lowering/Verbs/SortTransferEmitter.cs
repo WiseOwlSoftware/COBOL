@@ -239,7 +239,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
                     seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
                     output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9),
                     seqIo.Registration.TransferRecordEntry(output) is { } entry ? b.Constant(types[10], entry) : b.Omitted(write, 10), b.Omitted(write, 11))),
-                "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)"));
+                "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15)"));
             // Each as-if WRITE owes its own status store and its own hook (the GIVING twin of the
             // USING retrieval): GR15's closing paragraph performs the implicit functions "such that any
             // associated USE AFTER EXCEPTION/ERROR procedures are executed", and the write has no phrase that could
@@ -535,7 +535,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         var rule = RuleFor(tx.Merge, io, ctx.Data.DialectLevel);
         var fatal = Render(rule.FatalCompleted, rule.FatalOtherwise, hook.Used, tx);
         var nonfatal = Render(rule.NonfatalCompleted, rule.NonfatalOtherwise, hook.Used, tx);
-        string tag = $"{(tx.Merge ? "MERGE" : "SORT")} {io} — the implicit-transfer rule (kb/Work PB993)";
+        string tag = $"{(tx.Merge ? "MERGE" : "SORT")} {io} — the implicit-transfer rule";
         var otherwise = nonfatal is { } n ? b.Block(b.If(IoStatusClass.Unsuccessful(b, status), b.Block(n))) : null;
         if (fatal is { } f)
         {

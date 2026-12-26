@@ -58,7 +58,7 @@ internal readonly struct CobolBig
 
     private static CobolSizeError Overflow() => CobolSizeError.Overflow("a native intermediate exceeds the exact range "
         + "(|value| >= 10^6145 or an integer past 2^22 bits; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, "
-        + "CONFORMANCE.md DOC-A.1-179: EC-SIZE-OVERFLOW)");
+        + "docs/conformance DOC-A.1-179: EC-SIZE-OVERFLOW)");
 
     /// <summary>A power of a base below one in magnitude whose integer would pass the working cap: far below the decimal128 range's
     /// smallest magnitude, 10^-6176 (ISO §2023:8.8.1.5.2 GR2: a nonzero value too small to be contained is EC-SIZE-UNDERFLOW).</summary>

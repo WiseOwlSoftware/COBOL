@@ -112,7 +112,7 @@ public static class CobolNum
         value <= (UInt128)Int128.MaxValue
             ? (Int128)value
             : throw CobolSizeError.Overflow("operand " + value + " exceeds the native arithmetic intermediate range "
-                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3 / CONFORMANCE.md DOC-A.1-123)");
+                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3 / docs/conformance DOC-A.1-123)");
 
     /// <summary>The unsigned-wide twin of <see cref="WideningFits"/>: whether <paramref name="value"/> × 10^<paramref name="up"/>
     /// is representable in <see cref="UInt128"/>, the one test <see cref="FixedPointStore.TryStoreU"/>, <see cref="RescaleCheckedU"/> and

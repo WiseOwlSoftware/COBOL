@@ -53,14 +53,14 @@ internal sealed partial class RecordStructEmitter
         var members = item.Children.Where(c => c.IsGroup || c.IsElementary).ToList();
         if (members.Count != fs.Count)
             throw new InvalidOperationException(
-                $"the leaf vector of '{item.CobolName}' has {fs.Count} physical fields for {members.Count} members (kb/Work PB1116)");
+                $"the leaf vector of '{item.CobolName}' has {fs.Count} physical fields for {members.Count} members");
         using var family = b.Family(EmitFamily.GroupRecords);
         var self = s.Self;
 
         // AsLeaves
         var elements = fs.Select((f, i) => Out(s, f, members[i])).Concat(fillers.Select(f => ToObject(b, SeedNodes.StrStore(b, s.Read(s.StringPlace(f.ClrName)), f.Bits, '0')))).ToImmutableArray();
         var asLeaves = s.Returning(RecordStructMembers.AsLeavesName, LeafVector, b.ArrayInit(NullableObject, elements));
-        yield return b.Stamp(asLeaves with { Comments = [b.Stamp(new Comment("kb/Work PB1116", CommentPlacement.OwnLine))] });
+        yield return b.Stamp(asLeaves with { Comments = [b.Stamp(new Comment("", CommentPlacement.OwnLine))] });
 
         // WithLeaves
         var vector = s.Param("__l", LeafVector);

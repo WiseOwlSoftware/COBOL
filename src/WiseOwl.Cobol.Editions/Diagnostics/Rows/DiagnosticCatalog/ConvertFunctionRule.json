@@ -17,7 +17,7 @@
       "name": "Argument1NamesTypeDeclarationTable",
       "template": [
         "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no ",
-        "semantics for one (recorded as a standard-text inconsistency, CONFORMANCE.md); write a data item described with the ",
+        "semantics for one (recorded as a standard-text inconsistency, docs/conformance); write a data item described with the ",
         "type instead"
       ],
       "citations": []

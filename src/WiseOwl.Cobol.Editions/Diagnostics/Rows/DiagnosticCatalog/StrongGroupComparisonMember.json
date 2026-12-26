@@ -18,7 +18,7 @@
     "elements (Annex A.3): we may accept them and must WARN — 1578 does exactly that. Annex A.4.1 covers",
     "OPTIONAL elements: \"An implementation shall accept the syntax and provide the functionality for an",
     "optional element ONLY when support for that language element is claimed by the implementor\", so for a",
-    "module docs/CONFORMANCE.md §5 records as Not claimed, ACCEPTING the syntax is itself the",
+    "module docs/conformance/5 records as Not claimed, ACCEPTING the syntax is itself the",
     "non-conformance — the element has to be REFUSED BY NAME. Severity therefore routes through the ONE",
     "EditionContext.Removed seam: Error under strict, Warning under --permissive (the migration mode), the",
     "shape the locale module uses. Naming the module in the message is the point:",

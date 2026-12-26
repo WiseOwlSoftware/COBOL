@@ -71,10 +71,10 @@ public sealed class LineOrigin
     {
         _fate = fate;
         if (spans.Length == 0)
-            throw new ArgumentException("a line piece has at least one origin span (kb/Work PB1801)", nameof(spans));
+            throw new ArgumentException("a line piece has at least one origin span", nameof(spans));
         for (int i = 1; i < spans.Length; i++)
             if (spans[i].ResultColumn <= spans[i - 1].ResultColumn)
-                throw new ArgumentException("origin spans are in strictly increasing resultant-column order (kb/Work PB1801)", nameof(spans));
+                throw new ArgumentException("origin spans are in strictly increasing resultant-column order", nameof(spans));
         _spans = spans;
     }
 
@@ -241,7 +241,7 @@ public sealed class MappedText
         foreach (char c in text) if (c == '\n') pieces++;
         if (lines.Length != pieces)
             throw new InvalidOperationException(
-                $"MappedText: {lines.Length} origin(s) for {pieces} line piece(s) — a preprocessing stage broke the line-origin invariant (kb/Work PB82)");
+                $"MappedText: {lines.Length} origin(s) for {pieces} line piece(s) — a preprocessing stage broke the line-origin invariant");
         Text = text;
         Lines = lines;
     }

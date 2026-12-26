@@ -16,7 +16,7 @@
     "1705 / 1706 — the REFUSE half of the band (see the header above). One code per A.4",
     "MODULE, not per",
     "clause: the module is the unit §2023:4.2.7 makes the implementor document and Annex A.4 makes optional, so",
-    "a user who reads CONFORMANCE.md §5 finds exactly one row per code. The `seen` half of the message is",
+    "a user who reads docs/conformance/5 finds exactly one row per code. The `seen` half of the message is",
     "composed at the site and names WHICH element of the module was written."
   ],
   "arms": [

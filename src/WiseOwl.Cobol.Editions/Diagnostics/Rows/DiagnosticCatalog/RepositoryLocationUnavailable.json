@@ -5,14 +5,14 @@
   "severity": "error",
   "title": [
     "A --repository directory does not exist or cannot be listed, or a --reference file does not exist. The command line ",
-    "names the external repository the compilation reads (DESIGN-external-repository §9.3), so a place it names that ",
+    "names the external repository the compilation reads, so a place it names that ",
     "cannot be read is an error of the command, not an empty repository."
   ],
   "citation": "ISO §2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5970 — REPO-10: a <c>--repository</c> directory or <c>--reference</c> file that does not exist or cannot",
-    "be listed (DESIGN-external-repository §9.3)."
+    "be listed."
   ],
   "arms": [
     {

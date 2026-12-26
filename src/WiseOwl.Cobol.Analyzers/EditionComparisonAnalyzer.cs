@@ -33,7 +33,7 @@ public sealed class EditionComparisonAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Comparison = new(Id,
         "An edition's year is compared outside the edition registers",
         "This {0} compares the edition's year; ask the question by name: ConstructRegistry.IsAvailable for a construct, DialectBehaviors.IsActive for what "
-        + "a valid program does, or a named property of EditionInfo (docs/rearchitecture/DESIGN-edition-rules.md section 6.5)",
+        + "a valid program does, or a named property of EditionInfo",
         "WiseOwl.Editions", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Comparison];

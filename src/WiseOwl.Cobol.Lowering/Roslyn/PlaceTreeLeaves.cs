@@ -62,12 +62,12 @@ internal sealed partial class PlaceTree
         var parts = new List<EmitExpr>();
         foreach (var c in LeafFieldsOf(cur.Item))
         {
-            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}' (kb/Work PB2087)");
+            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}'");
             string k = $"__lk{depth}";
             if (c.IsDynamicTable)
             {
                 // a dynamic-capacity table: its current occurrences, each in its element's form
-                var element = at.DynamicElement(CSharpLocal.Position(k)) ?? throw new InvalidOperationException($"no element cursor reaches '{c.CobolName}' (kb/Work PB3139)");
+                var element = at.DynamicElement(CSharpLocal.Position(k)) ?? throw new InvalidOperationException($"no element cursor reaches '{c.CobolName}'");
                 var table = CellTable(at);
                 var count = _b.Convert(_b.Call(Instance(DynTableCapacity, (GenericInstance)table.Type), table), Int, ConversionKind.NumericNarrowUnchecked);
                 parts.Add(Occurrences(k, count, NullableObject,
@@ -121,7 +121,7 @@ internal sealed partial class PlaceTree
         EmitExpr Slot(int index) => _b.Load(_b.ElementAt(_b.Load(_b.LocalAt(vector)), _b.Constant(Int, index)));
         foreach (var c in LeafFieldsOf(cur.Item))
         {
-            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}' (kb/Work PB2087)");
+            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}'");
             var slot = Slot(i++);
             if (c.IsDynamicTable)
             {
@@ -191,12 +191,12 @@ internal sealed partial class PlaceTree
     private static PlaceCursor FillerGap(PlaceCursor cur, WindowFiller filler, Position? gap)
     {
         var at = gap is null ? cur : cur.Child(filler.Subject)?.Indexed(gap);
-        return at?.Child(filler.Item) ?? throw new InvalidOperationException($"no cursor reaches the implicit filler of '{cur.Item.CobolName}' (kb/Work PB3598)");
+        return at?.Child(filler.Item) ?? throw new InvalidOperationException($"no cursor reaches the implicit filler of '{cur.Item.CobolName}'");
     }
 
     /// <summary>The <c>CobolDynTable</c> of the cell-backed dynamic-capacity table member at <paramref name="at"/> (its <see cref="PlaceCursor.StoragePath"/>).</summary>
     private EmitExpr CellTable(PlaceCursor at) =>
-        Value(Walk(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}' (kb/Work PB3139)"), AccessDir.Sending));
+        Value(Walk(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}'"), AccessDir.Sending));
 
     /// <summary>The characters <paramref name="leaf"/> of the item at <paramref name="p"/> at the item's own number of positions, which a window has unless a subscript can select no
     /// occurrence: the twin of the record struct's own leaf (<c>RecordStructEmitter.WholeLeaf</c>), a number and a boolean item being whole as <see cref="Read"/> gives them.</summary>

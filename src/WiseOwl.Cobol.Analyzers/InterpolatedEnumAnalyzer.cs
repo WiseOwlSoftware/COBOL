@@ -29,7 +29,7 @@ public sealed class InterpolatedEnumAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor EnumInMessage = new(Id,
         "An enum value spliced into a diagnostic message",
-        "This diagnostic message splices a value of the enum '{0}', which prints the member's C# name; splice its COBOL words (kb/Work PB7470)",
+        "This diagnostic message splices a value of the enum '{0}', which prints the member's C# name; splice its COBOL words",
         "WiseOwl.Messages", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [EnumInMessage];

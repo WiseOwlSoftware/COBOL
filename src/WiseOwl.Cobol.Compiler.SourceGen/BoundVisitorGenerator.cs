@@ -574,7 +574,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         sb.Append("    static abstract void Visit(object value, global::System.Type declared, ref TState state);\n\n");
         sb.Append("    /// <summary>Whether to hand over the elements of <paramref name=\"collection\"/>, a list the state holds.</summary>\n");
         sb.Append("    static abstract bool Enters(object collection, ref TState state);\n}\n\n");
-        sb.Append("/// <summary>⛔ THE STATE OF EVERY NODE OF THE OPERAND MODEL, generated (kb/Work PB6224): see BoundVisitorGenerator.EmitOperandWalk.</summary>\n");
+        sb.Append("/// <summary>⛔ THE STATE OF EVERY NODE OF THE OPERAND MODEL, generated: see BoundVisitorGenerator.EmitOperandWalk.</summary>\n");
         sb.Append(GeneratedCodeLine).Append("internal static class BoundOperandWalk\n{\n");
         foreach (var problem in problems.Distinct())
             sb.Append("#error BoundOperandWalk: ").Append(problem.Replace('\n', ' ')).Append('\n');

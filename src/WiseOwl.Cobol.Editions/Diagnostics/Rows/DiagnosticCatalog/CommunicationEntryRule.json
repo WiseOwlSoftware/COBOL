@@ -13,7 +13,7 @@
     "COBOL6169 — a communication description entry breaks a rule of ISO/IEC 1989:2002 A.1.1 or A.1.2.2 (one code,",
     "each site quoting its own rule, the COBOL1720 precedent)."
   ],
-  "comment": "The communication facility (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md).",
+  "comment": "The communication facility (ISO/IEC 1989:2002 Annex A).",
   "arms": [
     {
       "name": "CommunicationsFacilityMayUsedOnlyProgram",

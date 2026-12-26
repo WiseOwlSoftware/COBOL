@@ -121,7 +121,7 @@ public static class HostLanding
             throw new ArgumentOutOfRangeException(parameter, Quote(text),
                 $"{Subject(parameter, member)} holds {positions} character position(s), and the {text.Length}-character "
                 + "string would be truncated by the MOVE (ISO §2023:14.2.3 GR9); a .NET host's argument is landed only when the "
-                + "landing loses nothing, DESIGN-external-repository §4.3).");
+                + "landing loses nothing).");
         return CobolString.Store(text, positions, justified, boolean ? '0' : ' ');
     }
 
@@ -139,14 +139,13 @@ public static class HostLanding
         if (maximum != CobolArg.Unstated && text.Length > maximum)
             throw new ArgumentOutOfRangeException(parameter, Quote(text),
                 $"{Subject(parameter, member)} holds at most {maximum} character position(s), and the string has "
-                + $"{text.Length} (DESIGN-external-repository §4.3).");
+                + $"{text.Length}.");
         return text;
     }
 
     private static string Present(string? value, string parameter, string? member) =>
         value ?? throw new ArgumentNullException(parameter,
-            $"{Subject(parameter, member)} is not OPTIONAL, so a .NET host must pass a value for it (ISO §2023:14.2.3 GR13); "
-            + "DESIGN-external-repository §4.3).");
+            $"{Subject(parameter, member)} is not OPTIONAL, so a .NET host must pass a value for it (ISO §2023:14.2.3 GR13).");
 
     private static void RequireClass(string text, bool boolean, string parameter, string? member)
     {
@@ -173,7 +172,7 @@ public static class HostLanding
         if (sameVariable)
             throw new ArgumentException(
                 $"The parameters '{first}' and '{second}' refer to one variable, and their formals have different "
-                + "descriptions, which one storage cannot be (ISO §2023:14.2.3 GR8; DESIGN-external-repository §4.3).", second);
+                + "descriptions, which one storage cannot be (ISO §2023:14.2.3 GR8).", second);
     }
 
     /// <summary>Require a dynamic-capacity table member's array to be a capacity the table can have: its length is the
@@ -211,7 +210,7 @@ public static class HostLanding
                 + $"its DEPENDING ON value is {occurrences} (ISO §2023:13.18.38.4 GR7).", parameter);
         if (array.Length != occurrences)
             throw new ArgumentException($"{Subject(parameter, member)} has {occurrences} entries, and its array has "
-                + $"{array.Length} (DESIGN-external-repository §4.3).", parameter);
+                + $"{array.Length}.", parameter);
         return array;
     }
 
@@ -254,7 +253,7 @@ public static class HostLanding
         {
             failure ??= new FormatException($"'{member}' is a table of {minimum} to {maximum} entries, and its DEPENDING ON "
                 + $"item '{dependingName}' holds {value}, outside those bounds (ISO §2023:13.18.38.4 GR7), so it was not decoded "
-                + "and its .NET variable is unchanged (DESIGN-external-repository §4.3).");
+                + "and its.NET variable is unchanged.");
             return false;
         }
         occurrences = (int)value;
@@ -274,7 +273,7 @@ public static class HostLanding
             throw new ArgumentNullException(parameter, $"The record image for '{parameter}' is null.");
         if (image.Length != width)
             throw new ArgumentException($"The record '{parameter}' is {width} character(s) of storage, and the image has "
-                + $"{image.Length} (DESIGN-external-repository §4.3).", parameter);
+                + $"{image.Length}.", parameter);
         return image;
     }
 
@@ -325,7 +324,7 @@ public static class HostLanding
         value = default;
         failure ??= new FormatException($"'{name}' holds {NumericText.PlainValue(unscaled, scale)}, which is 2^127 units or "
             + "more: an unsigned 16-byte binary item with fraction or P positions crosses to .NET only below 2^127 units "
-            + "(ISO §2023:14.2.3 GR13; DESIGN-external-repository §4.3), so its .NET variable is unchanged.");
+            + "(ISO §2023:14.2.3 GR13), so its.NET variable is unchanged.");
         return false;
     }
 
@@ -349,7 +348,7 @@ public static class HostLanding
         unscaled = 0;
         failure ??= new FormatException($"'{name}' holds {(image is null ? "no content" : Quote(image))}, which is not a "
             + "valid representation of its numeric description (the class test NUMERIC, ISO §2023:8.8.4.4.4 GR3n, is false), "
-            + "so it was not decoded and its .NET variable is unchanged (DESIGN-external-repository §4.3).");
+            + "so it was not decoded and its.NET variable is unchanged.");
         return false;
     }
 
@@ -367,8 +366,7 @@ public static class HostLanding
                     + "them at the low-order end",
                 _ => "is further from zero than the item holds: the COMPUTE would truncate it at the high-order end",
             }
-            + " (ISO §2023:14.2.3 GR9/GR10); a .NET host's argument is landed only when the landing loses nothing, "
-            + "DESIGN-external-repository §4.3).");
+            + " (ISO §2023:14.2.3 GR9/GR10); a .NET host's argument is landed only when the landing loses nothing.");
 
     private static string Describe(in NumProfile formal) =>
         $"{(formal.Signed ? "signed" : "unsigned")} numeric with {formal.Digits} digit(s) and scale {formal.FractionScale}"

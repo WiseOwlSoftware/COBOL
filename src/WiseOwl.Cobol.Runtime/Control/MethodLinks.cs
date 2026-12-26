@@ -23,7 +23,7 @@ public static class MethodLinks
     /// the method the link names. Then nothing of the invocation has been executed. The question is the CLR's own resolution of the metadata tokens in the link's code: a report from inside the method
     /// that was called is of other code, and the link resolves.</summary>
     [GeneratedCodeCallable]
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the code read is the module's own, whose methods the annotation keeps (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the code read is the module's own, whose methods the annotation keeps.")]
     public static bool Lacks([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicMethods)] Type owner, int link, Exception report) =>
         RuntimeFeatures.DynamicProbe && CodeLoadFaults.IsAnotherVersion(report) && Resolve(LinkOf(owner, link)).Fault is not null;
 
@@ -74,7 +74,7 @@ public static class MethodLinks
     /// <param name="args">What the link is called with: the object first, unless it is a factory object, which the link reads itself.</param>
     [GeneratedCodeCallable]
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; as Lacks.")]
-    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Behind RuntimeFeatures.DynamicProbe; the class is of an untrimmed module deployed beside the application (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Behind RuntimeFeatures.DynamicProbe; the class is of an untrimmed module deployed beside the application.")]
     public static object? Invoke([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicMethods)] Type links, int link, string owner, string method, string name, Type? subclass, object?[] args)
     {
         var caller = LinkOf(links, link);

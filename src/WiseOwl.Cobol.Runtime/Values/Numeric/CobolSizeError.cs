@@ -90,7 +90,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// holds: §2023:14.7.5 case 5, EC-SIZE-OVERFLOW, checked because the implementor defines the intermediate's range to be
     /// checked (DOC-A.1-179). The one wording of the scaled, standard-decimal, float and 256-bit lanes' intermediate raise.</summary>
     internal static CobolSizeError IntermediateOverflow(string what) =>
-        Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, CONFORMANCE.md DOC-A.1-179: "
+        Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, docs/conformance DOC-A.1-179: "
             + "EC-SIZE-OVERFLOW)");
 
     /// <summary>A quotient past the native <see cref="Int128"/> carrier at its result scale (<see cref="IntermediateOverflow"/>):

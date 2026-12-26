@@ -382,7 +382,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         ending.AddRange(ptrExit);
         ending.Add(b.Do(b.Call(RuntimeRefs.ModuleStack.Pop, Stack())));
         body.Add(b.Commented(b.Try(b.Block(activation.ToImmutable()), [], b.Block(ending.ToImmutable())),
-            "§2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)", CommentPlacement.OwnLine));
+            "§2023:15.65.4 — the activation ends with the method, and its frame's facts with it", CommentPlacement.OwnLine));
         return Declared(b, m, slot, overridden, name, record, parameters, b.Block(Closures.Body(parameterLocals, body.ToImmutable())));
     }
 

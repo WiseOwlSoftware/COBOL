@@ -116,5 +116,5 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
     internal SymbolId IndexEntryOf(IndexDeclaration candidate) =>
         entries.EntryOf(candidate) is { IsSet: true } id ? id
         : throw new InvalidOperationException($"SymbolTable identified the index-name '{candidate.DisplayName}', whose declaration entered no "
-            + "entry: a lapsed type member is never a set of one (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
+            + "entry: a lapsed type member is never a set of one");
 }

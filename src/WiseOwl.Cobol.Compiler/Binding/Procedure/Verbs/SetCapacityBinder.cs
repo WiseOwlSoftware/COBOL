@@ -42,7 +42,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext 
         // this very reference as a CAPACITY register through the same peek, so a miss is a broken invariant.
         if (ctx.Refs.CapacityRegisterFor(targets[0], report: true) is not { } cap)
             throw new InvalidOperationException(
-                $"SET Format 14 was selected for '{WrittenSource.Of(targets[0])}', which is not a CAPACITY register (kb/Work PB3225)");
+                $"SET Format 14 was selected for '{WrittenSource.Of(targets[0])}', which is not a CAPACITY register");
         // The target names a register but breaks one of its reference rules (§2023:13.18.38.3 SR30/SR31, §2023:8.4.2.2.3 SR4,
         // §2023:8.4.3.3.3 SR1). This is still SET Format 14 (SetFormatSelection chose the format from the
         // receiving list, and a CAPACITY register is what this receiver IS) so the format is consumed here and the

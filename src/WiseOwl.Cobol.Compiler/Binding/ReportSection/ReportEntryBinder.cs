@@ -74,7 +74,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         for (int i = 0; i < reserved; i++)
             if (i >= model.Sums.Count || model.Sums[i].Id != i)
                 throw new InvalidOperationException($"RD '{model.DisplayName}': reserved sum counter id {i} has no counter "
-                    + "— a counter block was not filled by its entry's occurrences (kb/Work PB1271)");
+                    + "— a counter block was not filled by its entry's occurrences");
     }
 
     /// <summary>

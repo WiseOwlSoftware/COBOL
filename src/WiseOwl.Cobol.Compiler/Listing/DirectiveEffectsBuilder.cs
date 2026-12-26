@@ -123,5 +123,5 @@ internal static class DirectiveEffectsBuilder
         index.Of(inclusion, fileLine) ?? throw Unplaced($"{what} on line {fileLine} of inclusion {inclusion?.ToString() ?? "(source)"}");
 
     private static InvalidOperationException Unplaced(string what) =>
-        new($"the text stages recorded a {what} that no listing line holds (DESIGN-listing.md section 4.4)");
+        new($"the text stages recorded a {what} that no listing line holds");
 }

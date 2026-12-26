@@ -12,9 +12,9 @@
   "no1985Reason": "No1985Validate",
   "doc": [
     "COBOL7363 — a VALIDATE operand holding an element the VALIDATE facility does not yet reach",
-    "(docs/rearchitecture/DESIGN-validate-facility.md section 6): an element whose storage, number of occurrences or default value is in a",
+    ": an element whose storage, number of occurrences or default value is in a",
     "form no place, cursor or temporary of the statement holds (<c>ValidateBinder.Unbuilt</c>). No known program draws it: it stands in",
-    "front of a storage form the place model may describe later (kb/Work PB7235). The statement is refused by name, never accepted and",
+    "front of a storage form the place model may describe later. The statement is refused by name, never accepted and",
     "skipped: a validation that silently covered only part of the operand would report a record valid that the standard calls invalid."
   ],
   "arms": [

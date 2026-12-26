@@ -276,6 +276,6 @@ public class TextStageTrace
 
         private static InvalidOperationException NotRecording() => new(
             "a text stage recorded into TextStageTrace.None: every recording call asks TextStageTrace.Records first, so a "
-            + "compilation without a listing evaluates none of its arguments (DESIGN-listing.md section 9)");
+            + "compilation without a listing evaluates none of its arguments");
     }
 }

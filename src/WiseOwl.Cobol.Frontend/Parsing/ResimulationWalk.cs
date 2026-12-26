@@ -244,7 +244,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// §2023:13.10.3 SR2: "constant-name-1 may be used anywhere that a format specifies a literal of the class and category
     /// of constant-name-1". The parse cannot tell a constant-name from another word, so these positions are a literal
     /// OR <c>cobolWord</c>, and the binder substitutes the constant: <c>integerOperand</c>, every <c>integer-n</c> a
-    /// format prints (IntegerOperandSlotDriftTests holds its sites), and <c>valueTableSubscript</c>, the table VALUE
+    /// format prints, and <c>valueTableSubscript</c>, the table VALUE
     /// clause's subscripts (§2023:13.18.63.3 SR19: "Subscript-1 and subscript-2 shall be integer numeric literals"). The
     /// other literal positions that take a word take a symbolic-character too (a figurative constant, §2023:8.3.3.6.2), a
     /// word COBOL-85 has, so they are not here.</summary>

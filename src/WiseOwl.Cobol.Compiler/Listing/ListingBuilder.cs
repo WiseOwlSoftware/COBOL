@@ -25,7 +25,7 @@ internal static class ListingBuilder
     /// reached <paramref name="outcome"/>.</summary>
     public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
     {
-        var frontend = facts.Frontend ?? throw new InvalidOperationException("no listing without source text (DESIGN-listing.md section 4.6)");
+        var frontend = facts.Frontend ?? throw new InvalidOperationException("no listing without source text");
         // The compilation's one instant: the emitter's WHEN-COMPILED, if it ran, captured it first.
         var instant = facts.CompilationTime();
 

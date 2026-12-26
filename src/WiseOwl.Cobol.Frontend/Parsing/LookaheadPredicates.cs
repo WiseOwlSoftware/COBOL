@@ -155,8 +155,8 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
 
     /// <summary>
     /// Predicate for the bare (adjective-less) INSPECT TALLYING count phrase. An ALL or
-    /// LEADING adjective is transitive across the operands that follow it (ISO 1989:1985
-    /// 14.9.22 GR 10), so "FOR LEADING ""S"" ""S"" ""T""" lists three operands under one
+    /// LEADING adjective is transitive across the operands that follow it (§2023:14.9.22.4
+    /// GR10), so "FOR LEADING ""S"" ""S"" ""T""" lists three operands under one
     /// counter. But an identifier followed by FOR is the next tallying counter (§2023:14.9.22.2 writes
     /// <c>identifier-2 FOR</c>), not a transitive operand. Returning false there stops the count-phrase
     /// repetition so the identifier begins a new inspectTallyingItem instead of being swallowed as a pattern.

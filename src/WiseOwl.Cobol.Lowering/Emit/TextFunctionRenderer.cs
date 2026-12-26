@@ -44,8 +44,8 @@ internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num,
 
     /// <summary>STANDARD-COMPARE (§2023:15.85): the cultural-ordering comparison over the derived CLDR/UCA engine.</summary>
     /// <remarks>The ordering TABLE travels as its bind-time-resolved name (literal-9, or the default table of the edition in
-    /// force, §2023:15.85.3 AR5); the ordering level travels as 0 when argument-4 is omitted, which §2023:15.85.4 RV1
-    /// defines as "the highest level defined in the ordering table". Both are complete on the bound node,
+    /// force, §2023:15.85.3 AR5); the ordering level travels as null when argument-4 is omitted, the case §2023:15.85.4 RV1
+    /// gives "the highest level defined in the ordering table". Both are complete on the bound node,
     /// so the backend never consults the SPECIAL-NAMES model.</remarks>
     internal EmitExpr StandardCompare(BoundIntrinsicCall ic) =>
         Body(IntrinsicBody.StandardCompare, texts.Str(ic.Args[0]), texts.Str(ic.Args[1]), N.SOrNull(ic.OrderingTable),

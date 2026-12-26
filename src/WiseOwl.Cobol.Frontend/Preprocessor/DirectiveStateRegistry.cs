@@ -35,14 +35,14 @@ public static class DirectiveStateRegistry
     [
         new(Constructs.SourceFormatDirective2002, [nameof(LogicalLineConverter)], [],
             "The reference format of the following text (§2023:7.3.24.3 GR1) — the normalizer's running segment format, which "
-            + "§2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL reach through ImplicitFormatOps (kb/Work PB1066). Each text is "
-            + "normalized on its own, and what one saves reaches the others through SavedFormatFlow (kb/Work PB8026)."),
+            + "§2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL reach through ImplicitFormatOps. Each text is "
+            + "normalized on its own, and what one saves reaches the others through SavedFormatFlow."),
         new(Constructs.DefineDirective2002, [nameof(CompilationVariableTable)],
             [nameof(DirectiveResults.CompilationVariables)],
             "The compilation-variable table — every instance at once (§2023:7.3.22.4 GR3, §2023:7.3.20.4 GR1: \"all instances "
             + "of that directive are restored\") — held by the conditional-compilation driver for the directives it "
             + "evaluates, and carried onward as a timeline of DEFINE events for the uses §2023:7.3.11.4 GR1 permits outside "
-            + "conditional compilation: a constant entry's FROM phrase and a later directive's literal slot (kb/Work PB1368)."),
+            + "conditional compilation: a constant entry's FROM phrase and a later directive's literal slot."),
         new(Constructs.TurnDirective2002, [nameof(TurnDirectiveProcessor)], [nameof(DirectiveResults.TurnEvents)],
             "The exception-checking toggles (§2023:7.3.25.4), folded by the binder's TurnState."),
         new(Constructs.RefModZeroLength2023, [nameof(RefModZeroLengthDirectiveProcessor)],
@@ -63,17 +63,17 @@ public static class DirectiveStateRegistry
         new(Constructs.LeapSecondDirective2002, [nameof(LeapSecondDirectiveProcessor)],
             [nameof(DirectiveResults.LeapSecondEvents)],
             "The ON/OFF toggles (§2023:7.3.17.4), folded per compilation unit at its first line by the binder's "
-            + "OnOffDirectiveState (§2023:7.3.4 GR5; kb/Work PB1378) — §2023:7.3.17.3 SR1 keeps the directive out of every unit, "
+            + "OnOffDirectiveState (§2023:7.3.4 GR5) — §2023:7.3.17.3 SR1 keeps the directive out of every unit, "
             + "so the fold at a unit's first line is the state its whole text reads."),
         new(Constructs.CallConventionDirective2002, [], [],
             "NONE HELD: WiseOwl COBOL defines no call-convention-name (DOC-A.1-68), so COBOL — the §2023:7.3.9.3 GR1 "
-            + "default — is the only operand the directive's row admits (any other word is COBOL1911, kb/Work "
-            + "PB1383), every name is processed under GR2 a), and no call-convention state exists for a PUSH to save."),
+            + "default — is the only operand the directive's row admits (any other word is COBOL1911), "
+            + "every name is processed under GR2 a), and no call-convention state exists for a PUSH to save."),
         new(Constructs.ListingDirective2002, [nameof(TextManipulationRun)], [],
             "The ON/OFF state of the source listing (§2023:7.3.18.3 GR2, GR4, GR5), held by the conditional-compilation driver, "
             + "which meets the directive and restores the state at the end of each library text (§2023:7.2.3.4 GR5). It "
-            + "reaches the listing as the trace's state changes (TextStageTrace.ListingSwitches, DESIGN-listing.md section "
-            + "4.4), not through DirectiveResults: the binder never reads it. With no listing, §2023:7.3.18.3 GR1 (\"If the "
+            + "reaches the listing as the trace's state changes (TextStageTrace.ListingSwitches), "
+            + "not through DirectiveResults: the binder never reads it. With no listing, §2023:7.3.18.3 GR1 (\"If the "
             + "compiler does not produce a source listing, the LISTING directive shall be ignored\") holds because nothing "
             + "reads the state."),
         new(Constructs.DisplayDirective2023, [], [],
@@ -82,13 +82,13 @@ public static class DirectiveStateRegistry
         new(Constructs.PropagateDirective2002, [nameof(PropagateDirectiveProcessor)],
             [nameof(DirectiveResults.PropagateEvents)],
             "The automatic-propagation toggles (§2023:7.3.21.4 GR1/GR3), folded per source element by the binder's "
-            + "OnOffDirectiveState (kb/Work PB1119)."),
+            + "OnOffDirectiveState."),
         new(Constructs.Flag85DirectiveWindow, [nameof(FlagDirectiveProcessor)], [nameof(DirectiveResults.FlagEvents)],
-            "The FLAG-85 option toggles (§2002:7.2.11.3 GR2, GR3) — folded by FlagState (kb/Work PB5600). The directive was "
+            "The FLAG-85 option toggles (§2002:7.2.11.3 GR2, GR3) — folded by FlagState. The directive was "
             + "removed at 2023 (Annex E.2 item 21) while PUSH/POP exist only at 2023, so no SOURCE holds both; the "
             + "behavioural case drives the stack over the stage's events directly."),
         new(Constructs.FlagNativeArithmeticDirectiveWindow, [nameof(FlagDirectiveProcessor)], [nameof(DirectiveResults.FlagEvents)],
-            "The FLAG-NATIVE-ARITHMETIC ON/OFF toggles (§2002:7.2.12.3 GR2, GR3) — folded by FlagState (kb/Work PB5600). "
+            "The FLAG-NATIVE-ARITHMETIC ON/OFF toggles (§2002:7.2.12.3 GR2, GR3) — folded by FlagState. "
             + "Removed at 2023 with FLAG-85 (Annex E.2 item 21), so no SOURCE holds it with a PUSH; the behavioural case "
             + "drives the stack over the stage's events directly."),
     ];

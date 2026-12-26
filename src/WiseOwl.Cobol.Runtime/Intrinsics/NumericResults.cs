@@ -263,7 +263,7 @@ public static class NumericResults
     /// (the unsigned-wide <see cref="NumericFunctions.IntegerPartU"/>): the one message and EC name (see <see cref="SizeEscape"/>).</summary>
     internal static CobolSizeError SizeEscapeError(string fn) =>
         CobolSizeError.Overflow($"FUNCTION {fn}: an arithmetic operation took the intermediate outside the Int128 carrier's range "
-            + "(NUMERIC_DESIGN.md D1; ISO §2023:14.7.5 GR5)");
+            + "(ISO §2023:14.7.5 GR5)");
 
     /// <summary>The sum of two aligned unscaled operands at the exact carrier's boundary
     /// (see <see cref="SizeEscape"/>).</summary>

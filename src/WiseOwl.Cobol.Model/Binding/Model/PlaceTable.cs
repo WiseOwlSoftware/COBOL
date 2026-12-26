@@ -47,7 +47,7 @@ internal sealed class PlaceTable
             ? place
             : throw new InvalidOperationException(
                 $"no Place was built for data item '{item.DisplayName}' when binding finished — the pass that "
-                + "fills the PlaceTable did not see it (kb/Work PB2375)");
+                + "fills the PlaceTable did not see it");
 
     /// <summary>The place of a data-name-n clause operand as written: <paramref name="item"/> with the
     /// integer-literal <paramref name="subscripts"/> the clause wrote on it, outermost first, a COBOL-2002 clause operand

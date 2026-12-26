@@ -105,7 +105,7 @@ public static class ActivationStack
         if (!IsAvailable())
             throw ExceptionState.Violation(CheckedCondition.OoMethod,    // checking-gated
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
-                + "(ISO §2023:14.9.23.4 GR7b; docs/CONFORMANCE.md DOC-A.1-102)");
+                + "(ISO §2023:14.9.23.4 GR7b; docs/conformance DOC-A.1-102)");
     }
 
     /// <summary>The address of a local of this frame: the running thread's stack position (the stack grows down on

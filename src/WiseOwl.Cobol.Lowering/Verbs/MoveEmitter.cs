@@ -356,7 +356,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             ? $"{role}, '{g.CobolName ?? g.ClrName}', is a variable-length group whose current extent this "
               + "implementation cannot compose (an OCCURS DEPENDING table inside a dynamic-capacity table's element or "
               + "beneath another table's element, or a member with no character image) "
-              + "— ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12; CONFORMANCE.md DOC-A.1-57"
+              + "— ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12; docs/conformance DOC-A.1-57"
             : $"{role}, '{g.CobolName ?? g.ClrName}', is a fixed-length group whose record image this "
               + "implementation cannot lay out in character positions (a USAGE BIT leaf, or a leaf with no "
               + "character image) — ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12.3; DESIGN §4.2";

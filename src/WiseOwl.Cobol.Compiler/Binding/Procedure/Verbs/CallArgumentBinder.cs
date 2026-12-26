@@ -92,7 +92,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         // grammar parses every argument alternative wide (the two formats share callArgument), so a Format-2-only
         // spelling reaches an arm that binds it; a narrowing written inside each arm would leave an arm without
         // one (`USING W OMITTED` and `USING BY REFERENCE OMITTED` would compile clean). A new arm is
-        // refused by default: Format2OnlySpellingOf names every alternative (CallArgumentFormatDriftTests).
+        // refused by default: Format2OnlySpellingOf names every alternative.
         // A NULL the edition does not have is an undeclared user word, wherever the argument writes it.
         // §2023:8.9 reserves NULL from COBOL-2002 only, so at 85 the token names no declared item and the verdict is
         // the §2023:8.4.2.1 undefined reference every other NULL position draws: asked BEFORE the Format-1 narrowing and the

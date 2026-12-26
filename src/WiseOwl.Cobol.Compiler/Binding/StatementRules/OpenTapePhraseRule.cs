@@ -83,6 +83,6 @@ internal readonly record struct OpenTapePhraseRule(
         OpenTapePhrase.Reversed => Reversed,
         _ => throw new InvalidOperationException(
             $"no syntax-rule row for the OPEN tape phrase {phrase} — a new alternative of §2023:14.9.27.2's "
-            + "per-file-name bracket needs its organization rule and its open-mode rule here (kb/Work PB668)"),
+            + "per-file-name bracket needs its organization rule and its open-mode rule here"),
     };
 }

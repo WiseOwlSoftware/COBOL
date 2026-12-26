@@ -166,7 +166,7 @@ internal static class IlEmitter
                 // an interface is abstract, extends nothing but the interfaces it lists, and holds the statics and nested types C# 8 gives it (ECMA-335 II.10.1.4)
                 TypeDeclKind.Class => TypeAttributes.BeforeFieldInit,
                 TypeDeclKind.Interface => TypeAttributes.Interface | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit,
-                _ => throw new IlModelException($"the IL emitter emits no {type.Kind} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)"),
+                _ => throw new IlModelException($"the IL emitter emits no {type.Kind} yet: the family package that first admits one adds it"),
             };
             TypeAttributes visibility = (outer, type.Visibility) switch
             {

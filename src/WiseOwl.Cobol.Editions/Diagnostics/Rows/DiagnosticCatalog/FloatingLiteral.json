@@ -21,7 +21,7 @@
       "name": "ValueLiesOutsideImplementorDefinedExponent",
       "template": [
         "floating-point numeric literal '{0}': its value lies outside the implementor-defined exponent range for a ",
-        "floating-point literal — the decimal128 range, about 1E-6176 to 9.99E+6144 (ISO {cite0}; {cite1} r2; CONFORMANCE.md ",
+        "floating-point literal — the decimal128 range, about 1E-6176 to 9.99E+6144 (ISO {cite0}; {cite1} r2; docs/conformance ",
         "§7)"
       ],
       "citations": [

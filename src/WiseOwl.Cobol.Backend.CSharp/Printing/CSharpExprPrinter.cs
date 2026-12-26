@@ -88,7 +88,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     };
 
     private static NotSupportedException Unbuilt(EmitNode node) =>
-        new($"the C# printer prints no {node.GetType().Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6863)");
+        new($"the C# printer prints no {node.GetType.Name} yet: the family package that first builds one adds its arm");
 
     // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -188,7 +188,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
                 string value = Print(n.Args[^1]);
                 return n.Args.Length == 1 ? $"{callee}.{PropertyName(method)} = {value}" : $"{callee}[{string.Join(", ", n.Args.Take(n.Args.Length - 1).Select(Print))}] = {value}";
             case MethodRole.Initializer:
-                throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit (kb/Work PB6838, PB6870)");
+                throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit");
             case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && EqualitySymbol(method.Name) is { } symbol:
                 // string's == and != (the USE tiers' `__f == key`): C# binds the operator the tree names, so the call prints as it
                 return $"{Operand(n.Args[0])} {symbol} {Operand(n.Args[1])}";
@@ -198,7 +198,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             case MethodRole.Operator when n.Receiver is null && n.Args.Length == 1 && method.Name == "op_UnaryNegation":
                 return $"-{Operand(n.Args[0])}";
             case MethodRole.Operator:
-                throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
+                throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm");
         }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
         var named = CallStyle.NamedArguments(method);
@@ -496,7 +496,7 @@ internal static class ConstantText
             ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
             double d => DoubleText(d),
             float f => SingleText(f),
-            _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType().Name} constant yet (kb/Work PB6863)"),
+            _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType.Name} constant yet"),
         };
     }
 }

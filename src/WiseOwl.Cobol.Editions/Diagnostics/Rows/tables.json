@@ -272,7 +272,7 @@
         "It refused a CLASS-ID INHERITS clause",
         "naming more than one class as the declined Annex A.4.10 item 1; COBOL 2002 has no such licence (§2002:3.1: the only",
         "optional element is the Communications facility) and multiple class inheritance is implemented at every edition",
-        "(the copy model, docs/OO_DESIGN.md \"multiple inheritance\")."
+        "(the copy model)."
       ]
     },
     {
@@ -307,7 +307,7 @@
         "It refused a USE FOR DEBUGGING operand that",
         "ordinary reference resolution resolved and no arm of the resolver classified; the one source that reached it, the DEBUG-ITEM",
         "special register, is a legal operand (DebugDeclarativeResolver.NamesDebugRegister), and an operand no arm classifies is now",
-        "the internal-error net COBOL2362 (kb/Work PB7367)."
+        "the internal-error net COBOL2362."
       ]
     },
     {
@@ -329,7 +329,7 @@
       "id": "mcs-facility-unsupported",
       "reason": [
         "It named SEND and RECEIVE accepted inert while the asynchronous messaging facility",
-        "(Annex A.3 item 4) was declined; the exchange is built (DESIGN-message-control.md), so the statements run and the EC-MCS names are raised."
+        "(Annex A.3 item 4) was declined; the exchange is built, so the statements run and the EC-MCS names are raised."
       ]
     },
     {
@@ -345,7 +345,7 @@
       "id": "validate-facility-unsupported",
       "reason": [
         "It named the VALIDATE statement accepted inert while the",
-        "facility was declined; the facility is implemented (docs/rearchitecture/DESIGN-validate-facility.md), so the statement runs."
+        "facility was declined; the facility is implemented, so the statement runs."
       ]
     },
     {
@@ -354,7 +354,7 @@
       "reason": [
         "It refused a national collating",
         "sequence defined by literals or by LOCALE on a national record key (Annex A.3 item 41); the indexed organization",
-        "orders a national key by it at every edition that has the clause (docs/FILES_DESIGN.md)."
+        "orders a national key by it at every edition that has the clause."
       ]
     },
     {
@@ -394,10 +394,10 @@
       "reason": [
         "It refused by name the clauses of the",
         "§2023:13.16.2 validation-clauses group while the VALIDATE facility was declined; every clause of the group, and the format-5",
-        "content-validation entry, is built (docs/rearchitecture/DESIGN-validate-facility.md), so the facility is claimed and none is refused.",
+        "content-validation entry, is built, so the facility is claimed and none is refused.",
         "COBOL1709 (apply-commit-clause-unsupported) refused a SEQUENTIAL or LINE SEQUENTIAL operand of the APPLY COMMIT",
         "clause by name while commit and rollback covered the keyed organizations only; the transaction journal",
-        "(docs/rearchitecture/DESIGN-runtime-library.md 2.2.2) covers the sequential ones, so the operand is accepted and the",
+        "covers the sequential ones, so the operand is accepted and the",
         "code is deleted. The id is retired, never reallocated."
       ]
     },
@@ -406,7 +406,7 @@
       "id": "apply-commit-clause-unsupported",
       "reason": [
         "It refused a SEQUENTIAL or LINE SEQUENTIAL operand of the APPLY COMMIT clause while commit and rollback covered the keyed",
-        "organizations only; the transaction journal (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2) covers the sequential ones, so",
+        "organizations only; the transaction journal covers the sequential ones, so",
         "the operand is accepted."
       ]
     },
@@ -454,7 +454,7 @@
         "It refused a class of several superclasses",
         "whose lineage no one class could serve as the emitted base of, because a class the compilation had no source for (an",
         "imported class) would have had to be copied. An imported class is copied from the definition its module carries",
-        "(docs/OO_DESIGN.md, \"A copy of an imported class\"); what remains is refused as COBOL9467 (published without its",
+        "; what remains is refused as COBOL9467 (published without its",
         "definition) and COBOL9468 (the definition does not bind in the importing compilation as it was compiled)."
       ]
     },
@@ -466,7 +466,7 @@
         "superclasses whose selected method the derivation did not reach and whose body this compilation did not render (the",
         "standard class BASE, an imported class), and an unqualified SUPER whose answer the runtime class changed. The SUPER",
         "contract builds both: every published class and BASE render each method's non-virtual SUPER target, and",
-        "an unqualified SUPER dispatches on the runtime class through its containing class's SUPER entry (docs/OO_DESIGN.md)."
+        "an unqualified SUPER dispatches on the runtime class through its containing class's SUPER entry."
       ]
     }
   ]

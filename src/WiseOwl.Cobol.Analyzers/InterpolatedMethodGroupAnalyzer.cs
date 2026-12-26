@@ -23,7 +23,7 @@ public sealed class InterpolatedMethodGroupAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor MethodGroup = new(Id,
         "A method group spliced into a string",
-        "This interpolation hole or string concatenation splices the method group '{0}', so it prints a delegate's type name; call the method (kb/Work PB6389)",
+        "This interpolation hole or string concatenation splices the method group '{0}', so it prints a delegate's type name; call the method",
         "WiseOwl.Messages", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [MethodGroup];

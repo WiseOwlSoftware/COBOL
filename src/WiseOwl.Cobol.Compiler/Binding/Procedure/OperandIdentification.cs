@@ -65,7 +65,7 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
         var root = place.Item.Root;
         if (root.Section is not (null or EntrySection.Linkage) && root.Class is not { IsCellBacked: true } && DataBinder.CellCanCarry(root))
             throw new InvalidOperationException($"'{place.Item.DisplayName}' is passed BY REFERENCE and its storage is no cell: the storage-claim "
-                + "scan does not read this form of an activation (StorageClaimScan, PB8060)");
+                + "scan does not read this form of an activation (StorageClaimScan)");
         var identified = Freeze(place);
         bool own = ItemIdentification.TestsBounds(identified);
         Test(own ? identified.Undecorated : identified);
