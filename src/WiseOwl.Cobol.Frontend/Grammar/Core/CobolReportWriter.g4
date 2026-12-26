@@ -6,7 +6,7 @@
 // .39 PAGE, .41 PRESENT WHEN, .53 SOURCE, .54 SUM, .57 TYPE, .64 VARYING).
 // The COBOL-85 surface plus the 2002 additions (PRESENT WHEN, VARYING, the multiple/relative COLUMN and
 // multiple LINE operand forms) — superset parse; the 2002 forms are introduction-gated post-bind by the
-// VersionConformancePass ParseArm (0900 below 2002). Imported by CobolParserCore.g4 — no options block of
+// ConformanceWalk (0900 below 2002). Imported by CobolParserCore.g4 — no options block of
 // its own beyond tokenVocab.
 
 parser grammar CobolReportWriter;

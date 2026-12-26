@@ -165,7 +165,7 @@ fileReserveClause
 // §2023:12.4.5.4 (the ACCESS MODE clause) through §2023:12.4.5.15 (the SHARING clause) and none of them is PADDING
 // (§2023:12.4.5.9, which this comment once cited, is the LOCK MODE
 // clause; kb/Work PB159), and the word occurs NOWHERE in the 2023 text — §2023:8.9's list runs PACKED-DECIMAL → PAGE.
-// SUPERSET PARSE at every edition, gated post-bind from 2014 by VersionConformancePass ParseArm
+// SUPERSET PARSE at every edition, gated post-bind from 2014 by ConformanceWalk
 // .VisitPaddingCharacterClause (registry row `padding-character-removed-2014`, COBOL0902 — an error under
 // strict, a warning with the pre-removal no-op reading under --permissive). Deleting the rule was MEASURED and
 // rejected: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`

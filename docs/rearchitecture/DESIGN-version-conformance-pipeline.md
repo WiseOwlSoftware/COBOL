@@ -20,7 +20,7 @@
 > (1) a BOUND-tree arm that re-identifies gates by bound-node TYPE or a resolved semantic ATTRIBUTE (the
 > genuinely-semantic gates — MOVE-category, the USAGE/PICTURE-category and pointer-conditioned gates, and the
 > DATA/PICTURE/OO attribute gates over every source-declared item); (2) a **presence-based PARSE-tree arm**
-> (`ParseArm`, over `GroupBindContext.Tree`, running AFTER bind so a construct's semantic errors also accumulate) for
+> (`ConformanceWalk`, over `GroupBindContext.Tree`, running AFTER bind so a construct's semantic errors also accumulate) for
 > the SYNTACTIC introduction/removal/phrase/expression/literal gates + the §2023:8.9 reserved-word funnel — it ABSORBED
 > the former `EditionValidator`. **WHY the split:** an INTRODUCTION/removal gate must fire on the construct's
 > syntactic RECOGNITION, NOT its bound node — a bound-arm gate silently DROPS the 0900 whenever a below-edition
@@ -129,7 +129,7 @@ later phase.
 So the pass can gate without the grammar carrying any edition facts, it recovers each construct's identity itself,
 after parsing — never by a grammar action or a side table keyed on the parse node:
 
-- **Syntactic gates → the parse-tree arm re-recognizes the construct.** The `ParseArm` visitor descends the raw
+- **Syntactic gates → the parse-tree arm re-recognizes the construct.** The `ConformanceWalk` visitor descends the raw
   compilation unit and, at each version-gated grammar rule, recognizes the construct from its OWN parse context (its
   rule type and tokens) and routes it through the one `Check`. Superset parsing (§2.1) is what makes this reliable:
   with the alternative not edition-gated, the rule is matched **deterministically**, so the parse node is
@@ -193,7 +193,7 @@ parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(
 - The parse-tree arm re-recognizes each syntactic construct and calls `ConstructRegistry.Check(edition, sink, id,
   where)`; the bound-tree arm computes the resolved fact from the bound node for the semantically-conditioned gates
   and Checks. Both funnel through the one `Check`.
-- Absorbs the former `EditionValidator` (its §2023:8.9 reserved-word funnel is the parse arm's `VisitCobolWord`, §3) and is
+- Absorbs the former `EditionValidator` (its §2023:8.9 reserved-word funnel is the parse arm's `CobolWordGate.CheckCobolWord`, §3) and is
   the SINGLE home for every edition `Check`: the binder is edition-agnostic (the former `DataBinder*` /
   `StatementBinder*` / `OoClassTable` / `PicInfo` / `OdoModel` sites now fire from one of the pass's two arms), and the
   former emission-time gate (the anti-pattern #4) is gone. The ONE surviving bind-time `Check` is the documented
@@ -247,7 +247,7 @@ lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was r
 (`EditionContext.Replay`) at the place each separate walk would report, with the screens that are not rule walks (the literal and
 word-character token screens) between them.
 
-**What stays a separate walk, and why.** `VersionConformancePass.ParseArm` is the group tail's terminal pass: it reads the bound model through
+**What stays a separate walk, and why.** `VersionConformancePass` is the group tail's terminal pass: it reads the bound model through
 the tail's state and orders its gates after every other tail pass, so it cannot move into either fused walk without
 reordering the gate. `FlagConformancePass` follows it and is a no-op without a `>>FLAG` directive. `LiteralScreen` and
 `WordCharacterScreen` scan tokens through their own explicit stack and sit between the lanes. `EndMarkerPass`,

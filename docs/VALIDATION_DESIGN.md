@@ -30,9 +30,9 @@ semantics).
   TWO-ARM pass over the bound run unit, run as the manifest's NAMED TERMINAL pass (`BindPipeline.GroupTail`;
   Requires `StorageComputed`, Produces `EditionConformanceChecked`) INSIDE `BinderDriver.Bind`, so the Bind
   result already carries every edition diagnostic and the driver HALTs before emit if errors are present (no
-  codegen on an errored tree). The **parse-tree arm** (`ParseArm`, a visitor over the generated
+  codegen on an errored tree). The **parse-tree arm** (`ConformanceWalk`, a visitor over the generated
   `CobolParserCoreBaseVisitor<object?>` — no listener is generated) fires every SYNTACTIC introduction/removal/
-  phrase gate + the `VisitCobolWord` §2023:8.9 reserved-word funnel on the construct's RECOGNITION; the **bound-tree
+  phrase gate, each in the `ConstructGate` of the grammar fragment that defines its rule (`Validation/EditionGates/`), + the `CobolWordGate` §2023:8.9 reserved-word funnel on the construct's RECOGNITION; the **bound-tree
   arm** fires only the genuinely-SEMANTIC gates whose identity is a RESOLVED bound fact (MOVE figurative-category,
   plus the gates conditioned on file-organization / access-mode / USAGE / pointer-category). Recognition-based
   syntactic gating is required so an introduction gate names its edition even when the below-edition construct

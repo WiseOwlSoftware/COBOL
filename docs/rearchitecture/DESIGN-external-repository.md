@@ -1992,7 +1992,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     screen's gates are introductions and its rules errors, which the published skeleton passed under the same state, so it reports nothing of
     such a text today and asks it so that the next warning-severity gate needs no site. Every screen of the text skips the tokens the client wrote into it, asked
     of ONE type, `ClientWrittenTokens.Contains` (the two frontend screens, and the word-length and reserved-word funnel of
-    `VersionConformancePass.ParseArm.VisitCobolWord`). A token of a text the group parsed carries the answer
+    `CobolWordGate.CheckCobolWord`). A token of a text the group parsed carries the answer
     (`ExpansionToken.ClientWritten`, set by `OoExpansion.SubstitutedTokens` on each actual, the renamed header and END header, and the
     externalized-name phrases of the entry and of an actual). The text of an expansion compiled in an assembly of its own is lexed again from a
     file, so its tokens carry none: `ExpansionOrigin.ClientWritten` records the texts of the client's tokens, `ExpansionToWrite` carries them,

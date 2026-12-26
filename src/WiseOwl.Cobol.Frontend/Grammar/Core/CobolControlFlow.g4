@@ -170,7 +170,7 @@ performVarying
     // audit:required-word BY decided-by ControlFlowConstructGate.CheckPerformVarying at 1985
     : (WITH? TEST (BEFORE | AFTER))?
       VARYING receivingIdentifier FROM valueOperand
-      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (ParseArm gate)
+      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (parse-arm gate)
       UNTIL performUntilTarget    // EXIT is the superset spelling §2023:14.9.28.3 SR8 refuses at bind
       performVaryingAfter*
     ;
@@ -178,7 +178,7 @@ performVarying
 performVaryingAfter
     // audit:required-word BY decided-by ControlFlowConstructGate.CheckPerformVaryingAfter at 1985
     : AFTER receivingIdentifier FROM valueOperand
-      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (ParseArm gate)
+      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (parse-arm gate)
       UNTIL performUntilTarget    // EXIT is the superset spelling §2023:14.9.28.3 SR8 refuses at bind
     ;
 
