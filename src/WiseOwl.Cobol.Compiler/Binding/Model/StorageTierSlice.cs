@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Passes;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -12,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// backing or bridge whose cell or address field is on a static channel is itself static, derived by
 /// <see cref="IsStaticMember"/> rather than held on a channel). A value
 /// slice of <see cref="DataBindState"/> with two producers, each in its own phase and neither reading the other's output
-/// before it is done: <see cref="PtrBindBasedAndAddressablesPass"/> (the BASED bridges, the ADDRESS-OF cell claims) and
-/// <see cref="RouteStaticUnitStoragePass"/> (the static channels, which read the claims so a claimed class is routed once).
+/// before it is done: <c>PtrBindBasedAndAddressablesPass</c> (the BASED bridges, the ADDRESS-OF cell claims) and
+/// <c>RouteStaticUnitStoragePass</c> (the static channels, which read the claims so a claimed class is routed once).
 /// Its one LATE writer is <see cref="ClaimTemporaryCell"/>: the cell of a user-defined function's result temporary, minted by
 /// the PROCEDURE binders, so the slice is frozen only when they are done.
 /// </summary>
@@ -29,7 +28,7 @@ public sealed class StorageTierSlice
 
     /// <summary>The STATIC-field channel: every emitted root field name whose storage is ONE per-class copy — consumed by
     /// <c>RecordStructEmitter</c> to add the <c>static</c> modifier. ONE producer: a RECURSIVE-and-not-INITIAL unit's (incl.
-    /// every FUNCTION's, §2023:8.6.6) WORKING-STORAGE roots + Tier-B backings (<see cref="RouteStaticUnitStoragePass.Run"/> —
+    /// every FUNCTION's, §2023:8.6.6) WORKING-STORAGE roots + Tier-B backings (<c>RouteStaticUnitStoragePass.Run</c> —
     /// §2023:13.5.4 GR1 static data, ONE last-used copy across all activations, §2023:14.6.2.3.3). A method has no WORKING-STORAGE to put
     /// here (§2023:13.5.3 SR1).</summary>
     public IReadOnlySet<string> StaticRootFields => _staticRootFields;
@@ -46,7 +45,7 @@ public sealed class StorageTierSlice
     public IReadOnlySet<string> StaticAddressableCells => _staticAddressableCells;
 
     /// <summary>The STATIC index-cell channel — INDEXED BY cells emitted as class-level STATIC <c>long</c> fields because their
-    /// table's storage is static: a RECURSIVE unit's WS table cells (<see cref="RouteStaticUnitStoragePass.Run"/> — the cell
+    /// table's storage is static: a RECURSIVE unit's WS table cells (<c>RouteStaticUnitStoragePass.Run</c> — the cell
     /// rides its table's §2023:13.5.4 GR1 static storage; these DO also appear in <see cref="ForestSlice.IndexNames"/>, so the
     /// emitter's instance-cell loop consults this set for the modifier). A method table's cell is instead a per-activation
     /// method local, emitted in <c>OoEmitMethod</c>, and never appears here.</summary>
@@ -117,7 +116,7 @@ public sealed class StorageTierSlice
 
     /// <summary>⛔ THE LATE DOOR: record the cell of a compiler temporary a PROCEDURE binder minted
     /// (<c>DataBinder.ClaimTemporarySlotCarriedCell</c>) after the claims of
-    /// <see cref="PtrBindBasedAndAddressablesPass"/> were made and <see cref="RouteStaticUnitStoragePass"/> routed the static
+    /// <c>PtrBindBasedAndAddressablesPass</c> were made and <c>RouteStaticUnitStoragePass</c> routed the static
     /// channels. A temporary is per-activation and never static, so it joins <see cref="AddressableBackings"/> and
     /// <see cref="AddressableCellOf"/> without a channel; the slice is complete only when the procedure binders are done (the
     /// group tail, when <c>DataBindResult</c> is built).</summary>
