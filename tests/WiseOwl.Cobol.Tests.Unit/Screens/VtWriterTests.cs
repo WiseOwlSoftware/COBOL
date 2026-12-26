@@ -16,6 +16,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 public sealed class VtWriterTests
 {
     private const string Esc = "\u001B";
+    // DECTCEM: the cursor is hidden while the writer draws (design row U4).
+    private const string Hide = Esc + "[?25l", Show = Esc + "[?25h";
     private static readonly TerminalSize Small = new(6, 20);
 
     private static int CellsOf(int codePoint) =>
@@ -139,7 +141,7 @@ public sealed class VtWriterTests
             screen.Put(size.Lines, 1, $"line {n}", ScreenAttributes.None, -1, -1);
             string written = device.Present(screen);
             string plain = n == 1 ? Esc + "[0m" : "";
-            Assert.Equal($"{plain}{Esc}[24;1H\n{Esc}[24;1Hline {n}{Esc}[24;1H", written);
+            Assert.Equal($"{Hide}{plain}{Esc}[24;1H\n{Esc}[24;1Hline {n}{Esc}[24;1H{Show}", written);
             if (n <= size.Lines + 1 || n % 97 == 0) AssertShows(screen, device.Shows);
         }
         AssertShows(screen, device.Shows);
@@ -214,7 +216,7 @@ public sealed class VtWriterTests
         var device = new Device(Small);
         device.Present(screen);
         screen.Put(2, 5, "X", ScreenAttributes.None, -1, -1);
-        Assert.Equal(Esc + "[2;5HX" + Esc + "[1;1H", device.Present(screen));
+        Assert.Equal($"{Hide}{Esc}[2;5HX{Esc}[1;1H{Show}", device.Present(screen));
         Assert.Equal("  TOXAL", device.Shows.Line(2));
     }
 

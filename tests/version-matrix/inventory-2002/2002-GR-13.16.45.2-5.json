@@ -3,7 +3,8 @@
  "rule-digest": "b74f7cc577a9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Terminate",
- "notes": "A function key ends the ACCEPT without a test of REQUIRED. A runtime test shows it on the engine; no program shows it at 2002 yet. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: unit:FieldEditorTests.RequiredCountsTheInitialContentsAndOnlyAnEnteredFieldAndNoFunctionKey (a runtime test names no edition, so it does not show the rule at 2002)",
+ "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/scr-dump-o-required-and-a-function-key",
+ "notes": "A function key ends the ACCEPT without a test of REQUIRED. The program scr-dump-o-required-and-a-function-key refuses the enter key for the empty field, and F3 and then Page Down end its ACCEPT. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: unit:FieldEditorTests.RequiredCountsTheInitialContentsAndOnlyAnEnteredFieldAndNoFunctionKey (a runtime test names no edition, so it does not show the rule at 2002)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

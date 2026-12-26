@@ -766,8 +766,8 @@ A value of a setting that the runtime cannot read stops the run, as for every ot
 
 `VtWriter` turns the changed cells of a `VirtualScreen` into ECMA-48 sequences: cursor position (CUP), erase in line and display (EL, ED),
 select graphic rendition (SGR 0, 1 HIGHLIGHT, 2 LOWLIGHT, 4 UNDERLINE, 5 BLINK, 7 REVERSE-VIDEO, 30 to 37 and 40 to 47 for the colors, 39
-and 49 for the defaults), cursor visibility (DECTCEM), and BEL. COBOL's color numbers are not ECMA-48's: 1 blue, 3 cyan, 4 red and 6
-brown/yellow map to 34, 36, 31 and 33.
+and 49 for the defaults), cursor visibility (DECTCEM: the cursor is hidden while anything is drawn and shows again in its own place, row
+U4), and BEL. COBOL's color numbers are not ECMA-48's: 1 blue, 3 cyan, 4 red and 6 brown/yellow map to 34, 36, 31 and 33.
 
 - Every stretch it draws is positioned absolutely first. Nothing depends on where the device left its cursor, and the layer never asks
   the device for the cursor position.

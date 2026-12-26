@@ -425,7 +425,8 @@ predicate and one action, `gatedDeclaration`. The procedure-name references are 
  because they are the slot a statement reading competes for: RECEIVE, SEND and VALIDATE begin
 statements, so without the arm `PERFORM RECEIVE.` parsed as an inline PERFORM whose RECEIVE statement refused the
 period and `GO TO SEND.` as the 1985 target-less GO TO followed by a SEND statement, a COBOL0001 at the period that
-never named the word. The full-context prediction still prefers every reading that parses (the inline PERFORM is the
+never named the word. (A name reading that parses only because a PERFORM around it is not closed is taken back:
+`InlinePerformReading`, in the recovery rules below.) The full-context prediction still prefers every reading that parses (the inline PERFORM is the
 earlier alternative), and the only procedure-name lists — GO TO … DEPENDING's, ALTER's entries — end at a keyword
 (DEPENDING, TO) no statement's verb can supply, so neither list can absorb the next statement's leading verb, the
 risk that keeps the arm off the reference slots. A data or file REFERENCE keeps no arm: its error falls AT the
@@ -1655,9 +1656,16 @@ code:
     (`OpenStatements`), and knows at each line which PERFORM an END-PERFORM there closes. While an exception-checking PERFORM is open
     that saved another format than the one in force, each physical line whose text the two formats read differently is read by the
     areas of the format saved, and nothing else of it counts; the phrase is the first line that closes the PERFORM so, or the
-    END-PERFORM the pass read. A line may be whole in both formats: a comment, text past margin R, a literal or a word of a COPY
-    statement in the one in force, and the phrase in the other. It is read as the first, and only a source that has no legal text
-    so is read a second time with such a line as the phrase (`ImplicitOpFixedPoint.Run`). The search parses nothing and is linear in
+    END-PERFORM the pass read. The phrase is one of the text that text manipulation gives, so the line is asked as the REPLACING phrase
+    and the REPLACE statements in force there leave it (`ReplacementsInForce`, which the text stages keep for the locator as they keep
+    `InclusionFormats`), with as much of the lines after it as an operand can compare. A line may be whole in both formats: a comment,
+    text past margin R, a literal, a word of a COPY statement or the END-PERFORM of a nested PERFORM in the one in force, and the
+    phrase in the other. It is read as the first, and the locator keeps the other reading. A reading that comes to a parse error, or
+    to a PERFORM without its END-PERFORM, is no legal text, and `ImplicitOpFixedPoint.Run` takes back the last such line before that
+    place, then the one before it, depth first: each other reading is the ops through its line, so a line taken back stays the phrase
+    in the passes that follow, and ops that ran before are not run again. A sentence that ends whole settles its lines, unless a format
+    directive or an error stands after them. The first reading without an error is the program; a source that has none is refused for
+    what the first reading says of it, after at most `MaxReadings`. The search parses nothing and is linear in
     the text; a program none of whose handlers changes the format is read once. The tokens also place the ops of a pass that did not
     parse, so no recovered tree is asked. Each pass finds one phrase, and the next reads the text after it: re-runs are made
     while they place ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
@@ -1814,8 +1822,14 @@ target:
   parenthesis would lose the rest of the statement, and with it the terminators and the WHEN phrases of the statements around it.
 - ⛔ **A statement whose required scope terminator is missing is reported at its verb** (kb/Work PB9222). The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
   rule requires its END word at the fault, which is a period, a word of the statement around it, or the end of the source, and reports COBOL2996 at the verb (`DiagnosticHint.Unclosed`). It reads the
-  requirement from the ATN, so a statement whose terminator stands in brackets is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
+  requirement from the ATN at the fault: the statement is open there at a place where its rule cannot end (`OffendingPosition.IsUnfinished`), so a statement whose terminator stands in brackets, or one that
+  the words between the parser's position and the fault have closed, is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
   after the period, in the same paragraph, belongs to the statement already reported (`RecoveryLedger.ClosesAStatementReportedUnclosed`).
+- ⛔ **A PERFORM whose reserved word names no procedure is read as the inline PERFORM where that format takes the word** (kb/Work PB8562). `procedureName` offers `reservedGatedWord`, so inside a PERFORM that is
+  not closed, `PERFORM LOCATION CONTINUE WHEN … END-PERFORM` and `PERFORM GOBACK END-PERFORM` parse with the word as a procedure-name and the one END-PERFORM closing the outer statement. After such a pass
+  `InlinePerformReading` makes the verb a `PERFORM_INLINE`, a virtual token only the inline alternative of `performStatement` takes, and `ReservationGateRewriter.ParseToFixpoint` parses again: the outer PERFORM draws its COBOL2996.
+  The grammar decides (the inline alternative takes the word and the token after it); a word the program gives to a paragraph or section stays the procedure-name, for the funnel's COBOL0901. A predicate on the
+  alternatives cannot do this: the decision of the enclosing PERFORM looks past the inner one and evaluates no predicate there.
 - ⛔ **The token that ends an empty required block is never deleted** (ISO §2023:5.2.6.2, §2023:5.2.6.3).
   `SingleTokenDeletion` declines when `OffendingPosition.EmptyBlockOwner()` names an owner at the token (one statement
   written there would let it follow: the owner's END-x or next WHEN/FINALLY phrase). Deleting it because the token after

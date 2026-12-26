@@ -639,6 +639,9 @@ internal static class ParseErrorDiagnoses
         for (var open = recognizer.Context; open is not null; open = open.Parent as ParserRuleContext)
         {
             if (!ParserGrammarFacts.ClosedByATerminator(open.RuleIndex)) continue;
+            // A statement that the words before the fault have ended, or that may end there (an IF, whose END-IF stands in brackets), is
+            // not the one that lacks its terminator (kb/Work PB8562).
+            if (opened is null && !fault.At.IsUnfinished(open)) continue;
             string rule = recognizer.RuleNames[open.RuleIndex];
             if (opened is null && WhenOfAnEnclosingStatement(fault, open) is { } when)
             {

@@ -11,7 +11,8 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// differs, on the lines the screen records as changed: cursor position (CUP) before everything it draws, select graphic
 /// rendition (SGR) when the rendition changes, erase in display (ED) when it begins, when the size changes and when every line
 /// of the screen is changed (<see cref="VirtualScreen.Invalidate"/>: the device may show anything), a line feed in the last
-/// line for each line the screen scrolled (<see cref="VirtualScreen.ScrolledLines"/>), cursor visibility (DECTCEM), and BEL.
+/// line for each line the screen scrolled (<see cref="VirtualScreen.ScrolledLines"/>), cursor visibility (DECTCEM: the cursor
+/// is hidden while it draws), and BEL.
 /// It never asks the device for anything.
 /// </summary>
 /// <remarks>
@@ -109,12 +110,18 @@ internal sealed class VtWriter
             _uneven[line - 1] = uneven;
             _drawn = true;
         }
-        if (screen.CursorVisible != _cursorShown)
+        // The cursor is hidden while anything is drawn (docs/conformance, D-SCREEN-DISPLAY-CURSOR) and shows only in its own place.
+        if (_cursorShown && (_text.Length > 0 || !screen.CursorVisible))
         {
-            _cursorShown = screen.CursorVisible;
-            _text.Append(Csi).Append(_cursorShown ? "?25h" : "?25l");
+            _text.Insert(0, Csi + "?25l");
+            _cursorShown = false;
         }
         MoveTo(screen.CursorLine, CellOf(screen.CursorLine, screen.CursorColumn));
+        if (screen.CursorVisible && !_cursorShown)
+        {
+            _text.Append(Csi).Append("?25h");
+            _cursorShown = true;
+        }
         Flush();
         screen.MarkPresented();
     }
