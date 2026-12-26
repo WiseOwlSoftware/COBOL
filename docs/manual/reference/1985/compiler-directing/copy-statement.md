@@ -239,7 +239,7 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-89 conformance-suite test(s) name a rule of this entry in their header:
+90 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-debugging-pseudo-text-no-mode`
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
@@ -277,6 +277,7 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-9`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-comment-lines-of-pseudo-text-2-and-library-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-library-name-with-replacing-85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-area-of-the-leftmost-matched-word-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-areas-of-the-words-placed-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-ignores-the-case-of-words-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-joins-a-copy-statement-85`
