@@ -152,6 +152,10 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// (<see cref="ReportLinePlacement.LowestReturn"/>).</summary>
     internal long LowestReturn { get; } = ReportLinePlacement.LowestReturn(lines);
 
+    /// <summary>The group can print its first line on the last line of the group before it
+    /// (<see cref="ReportLinePlacement.OverwritesPrecedingGroup"/>).</summary>
+    internal bool OverwritesPrecedingGroup { get; } = ReportLinePlacement.OverwritesPrecedingGroup(lines);
+
     /// <summary>The group's ordinal within its report, in report-description order — assigned by
     /// <see cref="CobolReport.AddGroup"/>, which the generated construction calls in that order. It is the key a
     /// statement's USE BEFORE REPORTING selector is asked with (ISO §2023:14.9.49.4 GR4/GR8).

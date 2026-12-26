@@ -68,10 +68,6 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <summary>Every group of the report, indexed by <see cref="ReportGroup.Index"/> (report-description order).</summary>
     private readonly List<ReportGroup> _groups = [];
 
-    /// <summary>The lowest line of a page that a group of the report can print above a line already printed
-    /// (<see cref="ReportGroup.LowestReturn"/>).</summary>
-    private long _lowestReturn = long.MaxValue;
-
     /// <summary>Slot <paramref name="slot"/> of group <paramref name="group"/>'s current presence snapshot — what a
     /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2). The compose
     /// runs only inside that group's presentation, after <see cref="BeginPresentation"/> took the snapshot.</summary>
@@ -97,7 +93,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     {
         g.Index = _groups.Count;
         _groups.Add(g);
-        _lowestReturn = Math.Min(_lowestReturn, g.LowestReturn);
+        _page.Add(g);
         switch (g.Kind)
         {
             case ReportGroupKind.ReportHeading: _reportHeading = g; break;
@@ -646,7 +642,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// an event that re-arms GROUP INDICATE (§2023:13.18.28.4 GR1b).</summary>
     private void PageFeed()
     {
-        _page.Feed();
+        _page.Feed(_code);                                                   // GR6b precedes GR6c: the ended page has the old value
         _reprintedHeadingEnd = null;
         ArmGroupIndicate();                                                  // §2023:13.18.28.4 GR1b — a page advance
     }
@@ -681,9 +677,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
             if (!PresentLine(target, l)) { whole = false; break; }
         }
         _page.Presented(group.Kind);
-        // The next group starts at or below LINE-COUNTER (§2023:13.18.35.4 GR4 b), GR5), and only a line that a description puts
-        // out of order goes above it.
-        _page.Settle(Math.Min(_page.LineCounter, _lowestReturn));
+        _page.Settle();
         return whole;
     }
 
@@ -799,10 +793,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
                 + "(ISO §2023:13.18.35.4 GR3)"))
             return true;                            // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 — resume at the next line
         _page.LineCounter = target;                     // §2023:13.18.35.4 GR6 — BEFORE the compose
-        // §2023:13.18.12.4 GR1 — the CODE characters stand "in the first characters of each logical record written to the
-        // report file for this report" (the line the compose returns is the report line alone, GR2).
-        string image = _code + line.Compose();    // §2023:13.18.53.4 GR1/GR3 — evaluated at presentation time
-        _page.Print(target, image);
+        // §2023:13.18.53.4 GR1/GR3 — evaluated at presentation time; the CODE characters are no part of the line (§2023:13.18.12.4 GR2).
+        _page.Print(target, _code, line.Compose());
         return true;
     }
 }

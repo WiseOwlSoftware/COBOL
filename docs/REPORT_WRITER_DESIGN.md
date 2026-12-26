@@ -62,7 +62,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
 - **The engine is one entry type over four collaborators** (DESIGN-architecture-review §8.3). `CobolReport`
   keeps every member the emitted code names (registration, INITIATE / GENERATE / TERMINATE, SUPPRESS, the counters, the
   SUM counter images, `NewLine` / `Place`) and writes each statement's order of events once; each step is a
-  collaborator's. Only `PageAdvance` writes the report file (`CobolFile.WriteAdvancing` / `HoldLine`), and only
+  collaborator's. Only `PageAdvance` writes the report file (`CobolFile.WriteAdvancing`), and only
   `SumCounters` holds a counter. The behavior table below names each
   rule's method; the type is the collaborator the row's subject belongs to.
 
@@ -106,12 +106,14 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   `ValueLiteralScreen.ScreenNumericEditedNumericLiteral`, once per operand and once the printable item's picture is
   settled (a multi-operand format-4 clause — SR35 — gates each of its literals).
 - **Physical output** goes through the report file's ordinary connector (`CobolFile.WriteAdvancing` — the
-  print-control stream). The engine tracks `_physLine` (physical position) separately from LINE-COUNTER,
+  print-control stream). The engine tracks `PageAdvance._physLine`, the page line of the report's own last
+  record, separately from LINE-COUNTER,
   because a NEXT GROUP clause moves LINE-COUNTER without printing (§2023:8.4.3.15.4 GR4, §2023:13.18.37.4).
   ⛔ **A LINE NUMBER IS A PAGE LINE NUMBER, AND LINE 1 IS WHERE THE STREAM ALREADY RESTS**:
   §2023:13.18.35.4 GR6 prints the line "on the page at that vertical location" and GR7 makes every unoccupied
-  line above it blank, so the travel to line `target` is `target − 1` while the page is still empty
-  (`_physLine` null, at INITIATE and after the §2023:14.9.16.4 GR6b form feed) and `target − _physLine` once a
+  line above it blank, and each blank line is a record of its own (`PageAdvance.Write`, docs/conformance/7/DOC-A.1-159.md):
+  `target − 1` of them while the page is still empty
+  (`_physLine` null, at INITIATE and after the §2023:14.9.16.4 GR6b form feed) and `target − _physLine − 1` once a
   line has been printed on it. Reading the empty page as a line to advance OFF put every line of every
   report one line too low.
   ⛔ **LINE 0 IS A LINE, SO THE EMPTY PAGE IS NOT 0**: in a report not divided into pages a first
@@ -788,7 +790,8 @@ all three §2023:13.15.4 GR3 vehicles live, edition-gated 2002.
 identifier-1 as the WRITTEN reference, kept the way the SOURCE clause keeps its identifier — a subscripted or
 reference-modified identifier is live, its value bound in the procedure phase through the one sending-operand
 resolution; a reference-modified one needs integer-literal bounds, CONFORMANCE.md §3) is registered on the engine with
-`CobolReport.SetCode(Func<string>)`, and the engine prefixes every line it writes with the characters in force (GR1; the
+`CobolReport.SetCode(Func<string>)`, and the engine begins every record it writes with the characters in force, a blank
+line's record too (GR1; `PageAdvance.PrintLine` keeps the characters with the line they were in force for, so the blank lines that position a line have its code; the
 compose returns the line alone, GR2, so the RECORD clause's size is the code PLUS the line — `ReportModel.LineWidth` gives the
 code's length up, and a line wider than that is cut at it). The one evaluation is `ReportGroupPresentation.EvaluateCode` (GR3 — "at the start of the processing for each body
 group, either during page advance processing … or whenever page advance processing is not performed"): from
@@ -799,9 +802,12 @@ edition-gated, because the 2023 text does not say which edition introduced the i
 would reject legal source (docs/CONFORMANCE.md A.4.11).
 
 **SEVERAL REPORTS ON ONE FILE are LIVE (§2023:13.18.46).** An FD's `REPORTS ARE r1 r2 …` gives each report
-its OWN `CobolReport` engine over the one file connector: each keeps its own LINE-COUNTER, page model and held-back lines, and
-the connector's one holder of them (`CobolFile.HoldLine` / `ClaimDevice`) makes the records reach the medium
-in GENERATE order, so the codes of §2023:13.18.12 separate the reports' records. `CLOSE` asks every associated report whether it is
+its OWN `CobolReport` engine over the one file connector: each keeps its own LINE-COUNTER, page model, held-back lines and
+physical position, so its records are its own pages whatever another report prints between them. A report that is about to
+print claims the device (`CobolFile.ClaimPrintDevice`), at which the connector asks the other reports for the lines no later
+line of theirs can change (`IPrintLineHolder.Yield`), so the records reach the medium
+in GENERATE order and the codes of §2023:13.18.12 separate the reports' records; a line that a LINE PLUS 0 can still
+overwrite stays held (§2023:13.18.35.4 GR3), and the close of the file drains every holder (`IPrintLineHolder.Drain`). `CLOSE` asks every associated report whether it is
 still active (§2023:14.9.6.4 GR5, the `||` over the file's reports in `SequentialIoEmitter`). The REPORT clause's three
 correspondence rules — a name with no RD (§2023:13.18.46.3 SR1), a name in two REPORT clauses (SR2) and an RD named by no clause
 (§2023:13.14.3 SR1) — are COBOL2714 (`ScreenReportClauseNames`, the file resolution in `ResolveReports`).
@@ -986,7 +992,7 @@ deep-dive table points here.
    RW101A's first detail lands at line 1, never triggers an advance.
 5. **Trial-sum reading** (§2): Σ over ALL relative lines; the other reading shifts every page boundary.
 6. **`\f` and the print stream**: a page advance appends a form feed to the stream after the page's last
-   record; read-back style tests must keep markers clear of it (`String.ReplaceLineEndings` treats FF as a
+   record, or after a record of the code alone when the device does not stand on that record (`PageAdvance.Feed`); read-back style tests must keep markers clear of it (`String.ReplaceLineEndings` treats FF as a
    line ending).
 
 ## 8. Verification

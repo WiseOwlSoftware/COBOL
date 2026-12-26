@@ -370,19 +370,18 @@ internal sealed class FileRegistry
     public void WriteAdvancing(string name, string image, int lines, bool before, Func<LinagePage>? page) =>
         ConnectorOf<SequentialConnector>(name, "WRITE ADVANCING").WriteAdvancing(image, lines, before, page);
 
-    /// <summary>Make <paramref name="drain"/> the holder of the connector's one held-back print line (see
-    /// <see cref="FileConnector.HeldLineDrain"/>). A DIFFERENT holder is drained first: its line
-    /// was produced earlier, so it reaches the medium before anything the new holder writes.</summary>
-    internal void HoldLine(string name, Action drain)
-    {
-        var connector = ConnectorOf<SequentialConnector>(name, "REPORT");
-        if (connector.HeldLineDrain is { } previous && !ReferenceEquals(previous, drain))
-        {
-            connector.HeldLineDrain = null;
-            previous();
-        }
-        connector.HeldLineDrain = drain;
-    }
+    /// <summary>Take the print device of the connector of <paramref name="name"/> for <paramref name="holder"/>
+    /// (<see cref="FileConnector.ClaimPrintDevice"/>).</summary>
+    internal void ClaimPrintDevice(string name, IPrintLineHolder holder) =>
+        ConnectorOf<SequentialConnector>(name, "REPORT").ClaimPrintDevice(holder);
+
+    /// <summary>Whether the line the print device of <paramref name="name"/> stands on is <paramref name="holder"/>'s.</summary>
+    internal bool OpenLineIsOf(string name, IPrintLineHolder holder) =>
+        ReferenceEquals(ConnectorOf<SequentialConnector>(name, "REPORT").OpenLineHolder, holder);
+
+    /// <summary>The line just written to the connector of <paramref name="name"/> is <paramref name="holder"/>'s.</summary>
+    internal void SetOpenLineHolder(string name, IPrintLineHolder holder) =>
+        ConnectorOf<SequentialConnector>(name, "REPORT").OpenLineHolder = holder;
 
     /// <summary>Does the print device of the connector of <paramref name="name"/> stand on a line that has been
     /// presented and not travelled past (<see cref="SequentialConnector.DeviceOnOpenLine"/>)?</summary>
