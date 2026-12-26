@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3665_inspect_function_usage_controls
-      *> rules: [SR-14.9.22.3-2]
+      *> rules: [SR-14.9.22.3-2, 2002-AR-15.78.2-1, 2014-AR-15.90.2-1,
+      *>    AR-15.97.3-1, AR-15.57.3-1]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
