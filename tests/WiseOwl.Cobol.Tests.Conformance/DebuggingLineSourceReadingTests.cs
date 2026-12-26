@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -14,9 +15,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class DebuggingLineSourceReadingTests
 {
-    private static string[] Errors(params string[] lines) => ErrorsAt(85, lines);
+    private static Diagnostic[] Errors(params string[] lines) => ErrorsAt(85, lines);
 
-    private static string[] ErrorsAt(int edition, params string[] lines)
+    private static Diagnostic[] ErrorsAt(int edition, params string[] lines)
     {
         var (_, errors, _) = EditionHarness.CompileFull(string.Join(Environment.NewLine, lines) + Environment.NewLine, edition, format: InitialReferenceFormat.Fixed);
         return [.. errors];
@@ -51,9 +52,9 @@ public sealed class DebuggingLineSourceReadingTests
             return;
         }
         var only = Assert.Single(errors);
-        Assert.Contains("(13,", only);   // the D line (001100), the 13th line of the source
-        Assert.Contains("error COBOL7061", only);
-        Assert.Contains("COBOL1689", only);
+        Assert.Contains("(13,", only.ToString());   // the D line (001100), the 13th line of the source
+        Assert.Contains("error COBOL7061", only.ToString());
+        Assert.Contains("COBOL1689", only.Message);
     }
 
     /// <summary>The converse direction: without the mode the D line is a comment and `ADD 1 TO COUNTER` stands complete; read as
@@ -72,8 +73,8 @@ public sealed class DebuggingLineSourceReadingTests
             return;
         }
         var only = Assert.Single(errors);
-        Assert.Contains("(12,", only);
-        Assert.Contains("error COBOL7061", only);
+        Assert.Contains("(12,", only.ToString());
+        Assert.Contains("error COBOL7061", only.ToString());
     }
 
     /// <summary>A debugging line that is a whole statement reads correctly both ways, with the mode and without: no error.</summary>
@@ -91,7 +92,7 @@ public sealed class DebuggingLineSourceReadingTests
         var errors = Errors(Program(" WITH DEBUGGING MODE",
             "     MOVE 1 TO NOPE", "D    DISPLAY COUNTER", "     STOP RUN."));
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL1639", only);
+        Assert.Equal("COBOL1639", only.Code);
     }
 
     /// <summary>A valid D line followed by a plain line that breaks a separator rule (the plain line's own COBOL2633): the valid
@@ -105,8 +106,8 @@ public sealed class DebuggingLineSourceReadingTests
             "000700 PROCEDURE DIVISION.", "000800 P1.", "000900     DISPLAY \"START\".",
             "001000D    DISPLAY \"OK\".", "001100     DISPLAY \"A\"\"B\"'C'.", "001200     STOP RUN.");
         Assert.Single(errors);
-        Assert.Contains("COBOL2633", errors[0]);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL7061"));
+        Assert.Equal("COBOL2633", errors[0].Code);
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL7061");
     }
 
     /// <summary>A D line before the end of OBJECT-COMPUTER in a unit without the mode is COBOL7060 once: it stays a comment in the
@@ -121,7 +122,7 @@ public sealed class DebuggingLineSourceReadingTests
             "000700 OBJECT-COMPUTER. COMPUTER-1.", "000800 PROCEDURE DIVISION.", "000900 P1.",
             "001000     DISPLAY \"END\".", "001100     STOP RUN.");
         Assert.Single(errors);
-        Assert.Contains("COBOL7060", errors[0]);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL7061"));
+        Assert.Equal("COBOL7060", errors[0].Code);
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL7061");
     }
 }

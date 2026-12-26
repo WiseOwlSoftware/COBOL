@@ -342,8 +342,8 @@ public sealed class ReservedWordPositionConformanceTests
             """, edition);
         Assert.False(ok, $"--std {edition} strict must reject a reference to the reserved word FORMAT");
         EditionHarness.AssertHasDiagnostic(diags, "COBOL0901");
-        Assert.Equal(1, diags.Count(d => d.Contains("COBOL0901", StringComparison.Ordinal)
-                                         && d.Contains("'FORMAT'", StringComparison.Ordinal)));
+        Assert.Equal(1, diags.Count(d => d.Code == "COBOL0901"
+                                         && d.Message.Contains("'FORMAT'", StringComparison.Ordinal)));
     }
 
     // ── One reserved-word reference, one diagnostic ───────────────────────────────────────────
@@ -428,8 +428,8 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, edition);
         Assert.False(ok, $"'{word}' is reserved at --std {edition}: the reference is refused");
-        Assert.True(diags.Count == 1 && diags[0].Contains("COBOL0901", StringComparison.Ordinal)
-                                     && diags[0].Contains($"'{word}'", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Code == "COBOL0901"
+                                     && diags[0].Message.Contains($"'{word}'", StringComparison.Ordinal),
             $"expected exactly the one COBOL0901 naming '{word}', got:\n{string.Join("\n", diags)}");
     }
 
@@ -482,10 +482,10 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, 2023);
         Assert.False(ok, "the MOVE has no receiver: the source is refused");
-        Assert.True(diags.Count == 1 && diags[0].Contains($"'{word}'", StringComparison.Ordinal)
-                                     && diags[0].Contains("(11,", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Message.Contains($"'{word}'", StringComparison.Ordinal)
+                                     && diags[0].ToString().Contains("(11,", StringComparison.Ordinal),
             $"expected exactly one diagnostic, at '{word}' on line 11, got:\n{string.Join("\n", diags)}");
-        Assert.Equal(standsForTheOperand, diags[0].Contains("COBOL0901", StringComparison.Ordinal));
+        Assert.Equal(standsForTheOperand, diags[0].Code == "COBOL0901");
     }
 
     /// <summary>⛔ THE SAME ARM, THE NEXT STATEMENT CARRYING A FAULT OF ITS OWN. The verb after
@@ -535,10 +535,10 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, 2023);
         Assert.False(ok);
-        Assert.True(diags.Count == 2 && diags[0].Contains($"unexpected '{word}'", StringComparison.Ordinal)
-                                     && diags[0].Contains("(11,", StringComparison.Ordinal)
-                                     && diags[1].Contains(secondFault, StringComparison.Ordinal)
-                                     && diags.All(d => !d.Contains("COBOL0901", StringComparison.Ordinal)),
+        Assert.True(diags.Count == 2 && diags[0].Message.Contains($"unexpected '{word}'", StringComparison.Ordinal)
+                                     && diags[0].ToString().Contains("(11,", StringComparison.Ordinal)
+                                     && diags[1].ToString().Contains(secondFault, StringComparison.Ordinal)
+                                     && diags.All(d => d.Code != "COBOL0901"),
             $"expected the refusal at '{word}' on line 11 and the statement's own ({secondFault}), no COBOL0901, got:\n{string.Join("\n", diags)}");
     }
 
@@ -583,12 +583,12 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, 2023);
         Assert.False(ok);
-        int violations = diags.Count(d => d.Contains("COBOL0901", StringComparison.Ordinal));
+        int violations = diags.Count(d => d.Code == "COBOL0901");
         if (referenced)
-            Assert.True(violations == 1 && diags.Count == 1 && diags[0].Contains($"'{verb}'", StringComparison.Ordinal),
+            Assert.True(violations == 1 && diags.Count == 1 && diags[0].Message.Contains($"'{verb}'", StringComparison.Ordinal),
                 $"a procedure reference names '{verb}': exactly the one COBOL0901, got:\n{string.Join("\n", diags)}");
         else
-            Assert.True(violations == 0 && diags.Count >= 1 && IsTheStatementsOwnRefusalAtThePeriod(diags[0]),
+            Assert.True(violations == 0 && diags.Count >= 1 && IsTheStatementsOwnRefusalAtThePeriod(diags[0].ToString()),
                 $"no procedure reference names '{verb}': the bare verb is the statement's own refusal, got:\n{string.Join("\n", diags)}");
     }
 
@@ -627,10 +627,10 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, 2023);
         Assert.False(ok);
-        Assert.True(diags.Count == 2 && diags[0].Contains("COBOL0901", StringComparison.Ordinal)
-                                     && diags[0].Contains($"'{word}'", StringComparison.Ordinal)
-                                     && diags[0].Contains("(11,", StringComparison.Ordinal)
-                                     && diags[1].Contains(laterFault, StringComparison.Ordinal),
+        Assert.True(diags.Count == 2 && diags[0].Code == "COBOL0901"
+                                     && diags[0].Message.Contains($"'{word}'", StringComparison.Ordinal)
+                                     && diags[0].ToString().Contains("(11,", StringComparison.Ordinal)
+                                     && diags[1].ToString().Contains(laterFault, StringComparison.Ordinal),
             $"expected the COBOL0901 at '{word}' on line 11 and the sentence's later fault ({laterFault}), got:\n{string.Join("\n", diags)}");
     }
 
@@ -686,15 +686,15 @@ public sealed class ReservedWordPositionConformanceTests
                    """, edition);
             string all = string.Join("\n", diags);
             Assert.False(ok, $"'{word}' is reserved at --std {edition}: the procedure-name is refused (defined: {defined})");
-            Assert.True(diags.Count(d => d.Contains("COBOL0901", StringComparison.Ordinal)
-                                         && d.Contains($"'{word}'", StringComparison.Ordinal)) == 1,
+            Assert.True(diags.Count(d => d.Code == "COBOL0901"
+                                         && d.Message.Contains($"'{word}'", StringComparison.Ordinal)) == 1,
                 $"expected exactly one COBOL0901 naming '{word}' (defined: {defined}), got:\n{all}");
-            var others = diags.Where(d => !d.Contains("COBOL0901", StringComparison.Ordinal)).ToList();
+            var others = diags.Where(d => d.Code != "COBOL0901").ToList();
             if (defined)
                 Assert.True(others.Count == 0, $"the defined procedure leaves one fault, got:\n{all}");
             else
-                Assert.True(others.All(d => d.Contains("COBOL1639", StringComparison.Ordinal)
-                                            && d.Contains($"'{word}'", StringComparison.Ordinal)),
+                Assert.True(others.All(d => d.Code == "COBOL1639"
+                                            && d.Message.Contains($"'{word}'", StringComparison.Ordinal)),
                     $"no procedure is named '{word}': only SR12's COBOL1639 may stand beside the COBOL0901, got:\n{all}");
         }
     }
@@ -745,8 +745,8 @@ public sealed class ReservedWordPositionConformanceTests
                """, edition);
         string all = string.Join("\n", diags);
         Assert.False(ok, $"'{word}' is reserved at --std {edition}: the procedure-name is refused");
-        Assert.True(diags.Count == 1 && diags[0].Contains("COBOL0901", StringComparison.Ordinal)
-                                     && diags[0].Contains($"'{word}'", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Code == "COBOL0901"
+                                     && diags[0].Message.Contains($"'{word}'", StringComparison.Ordinal),
             $"expected exactly one diagnostic, the COBOL0901 naming '{word}', got:\n{all}");
     }
 
@@ -779,8 +779,8 @@ public sealed class ReservedWordPositionConformanceTests
                """, 2023);
         string all = string.Join("\n", diags);
         Assert.False(ok);
-        Assert.True(diags.Count == 1 && diags[0].Contains("COBOL0901", StringComparison.Ordinal)
-                                     && diags[0].Contains($"'{word}'", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Code == "COBOL0901"
+                                     && diags[0].Message.Contains($"'{word}'", StringComparison.Ordinal),
             $"expected exactly one diagnostic, the COBOL0901 naming '{word}', got:\n{all}");
     }
 
@@ -810,7 +810,7 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, 2023);
         Assert.False(ok);
-        Assert.DoesNotContain(diags, d => d.Contains("COBOL0901", StringComparison.Ordinal));
+        Assert.DoesNotContain(diags, d => d.Code == "COBOL0901");
     }
 
     /// <summary>⛔ A VERB AND ITS PERIOD ALONE ARE AN INCOMPLETE STATEMENT, NEVER A RESERVED PARAGRAPH-NAME.
@@ -851,8 +851,8 @@ public sealed class ReservedWordPositionConformanceTests
                """, edition);
         string all = string.Join("\n", diags);
         Assert.False(ok);
-        Assert.True(diags.Count == 1 && IsTheStatementsOwnRefusalAtThePeriod(diags[0])
-                                     && diags[0].Contains("'.'", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && IsTheStatementsOwnRefusalAtThePeriod(diags[0].ToString())
+                                     && diags[0].Message.Contains("'.'", StringComparison.Ordinal),
             $"expected exactly one diagnostic, the statement's own refusal at the period, got:\n{all}");
     }
 
@@ -900,8 +900,8 @@ public sealed class ReservedWordPositionConformanceTests
             Assert.DoesNotContain("ends the", all);   // a paragraph-name at COBOL-85: no statement is open
             return;
         }
-        Assert.True(diags.Count == 1 && diags[0].Contains("COBOL5506", StringComparison.Ordinal)
-                                     && diags[0].Contains($"ends the {name} statement where an operand is still due", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Code == "COBOL5506"
+                                     && diags[0].Message.Contains($"ends the {name} statement where an operand is still due", StringComparison.Ordinal),
             $"expected exactly one COBOL5506 naming the {name} statement, got:\n{all}");
     }
 
@@ -937,8 +937,8 @@ public sealed class ReservedWordPositionConformanceTests
         var expected = verbs.Select(v => lines.Select((text, i) => (text, line: i + 1))
             .First(l => l.text.TrimEnd('\r').EndsWith(v + ".", StringComparison.Ordinal)))
             .Select(l => $"({l.line},{l.text.TrimEnd('\r').Length}):").ToArray();
-        Assert.True(diags.Count == 3 && diags.Zip(expected).All(p => p.First.Contains(p.Second, StringComparison.Ordinal)
-                                                                  && IsTheStatementsOwnRefusalAtThePeriod(p.First)),
+        Assert.True(diags.Count == 3 && diags.Zip(expected).All(p => p.First.ToString().Contains(p.Second, StringComparison.Ordinal)
+                                                                  && IsTheStatementsOwnRefusalAtThePeriod(p.First.ToString())),
             $"expected three refusals, at {string.Join(" ", expected)}, got:\n{string.Join("\n", diags)}");
     }
 
@@ -977,7 +977,7 @@ public sealed class ReservedWordPositionConformanceTests
         int[] legalLines = lines.Select((text, i) => (text: text.Trim(), line: i + 1))
             .Where(l => l.text is "GOBACK." or "COMMIT." or "ROLLBACK.").Select(l => l.line).ToArray();
         Assert.True(diags.Count == expectedFaults
-                    && diags.All(d => legalLines.All(n => !d.Contains($"({n},", StringComparison.Ordinal))),
+                    && diags.All(d => legalLines.All(n => !d.ToString().Contains($"({n},", StringComparison.Ordinal))),
             $"expected {expectedFaults} diagnostics, none on a line of {string.Join(",", legalLines)}, got:\n{string.Join("\n", diags)}");
     }
 
@@ -1022,8 +1022,8 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, edition);
         Assert.False(ok, $"--std {edition}: two alternatives of one bracket are refused");
-        Assert.True(diags.Count == 1 && diags[0].Contains("COBOL2269", StringComparison.Ordinal)
-                                     && diags[0].Contains("'RETRY'", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Code == "COBOL2269"
+                                     && diags[0].Message.Contains("'RETRY'", StringComparison.Ordinal),
             $"expected exactly the one COBOL2269 at 'RETRY', got:\n{string.Join("\n", diags)}");
     }
 
@@ -1066,8 +1066,8 @@ public sealed class ReservedWordPositionConformanceTests
 
                """, edition);
         Assert.False(ok, $"{word} is reserved at --std {edition}: the use is refused");
-        Assert.True(diags.Count == 1 && diags[0].Contains("COBOL0901", StringComparison.Ordinal)
-                                     && diags[0].Contains($"'{word}'", StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Code == "COBOL0901"
+                                     && diags[0].Message.Contains($"'{word}'", StringComparison.Ordinal),
             $"expected exactly the one COBOL0901 naming '{word}', got:\n{string.Join("\n", diags)}");
     }
 }

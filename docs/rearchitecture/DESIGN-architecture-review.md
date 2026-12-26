@@ -217,7 +217,7 @@ The layers, bottom up:
 | 11c | `backend.cil` | `WiseOwl.Cobol.Backend.Cil`, `.Catalog`, `.Emission`, `.Model` (the assembly `WiseOwl.Cobol.Backend.Cil`) | the CIL half the two writers share: `IlEmitter` prints the emit tree as the writer-neutral `IlModule`, `CilBackend` and the writer seam `IIlWriter`, the runtime member catalogue; references no writer library |
 | 11d | `backend.cil.srm` | `WiseOwl.Cobol.Backend.Cil.Srm` | the System.Reflection.Metadata writer and its `CodeGenBackend` (`SrmBackend`); reads only `backend.cil`'s seam and the contract |
 | 11e | `backend.cil.cecil` | `WiseOwl.Cobol.Backend.Cil.Cecil` | the Mono.Cecil writer and its `CodeGenBackend` (`CecilBackend`), the same shape; no edge to `backend.cil.srm` |
-| 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`, `ParseNodeReader`, `ExpansionAssemblies`, `OptionsSectionBuilder`) | the driver, a composition root; it is handed its back end and names none |
+| 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`, `CompilationGroupBinder`, `ParseNodeReader`, `ExpansionAssemblies`, `OptionsSectionBuilder`) | the driver, a composition root; it is handed its back end and names none |
 | 13 | `cli` | `WiseOwl.Cobol.Cli` | the command line, a composition root: it selects the back end (`BackendSelection`: `--backend`, else `WISEOWL_COBOL_BACKEND`, else `auto`) and constructs it (`Backends.Create`) |
 | — | (tools) | `WiseOwl.Cobol.Compiler.SourceGen`, `WiseOwl.Cobol.Analyzers` | build-time generators and analyzers with no product reference; outside the graph by rule, not by omission |
 
@@ -292,14 +292,14 @@ edge inside a layer is always allowed; every product namespace is placed in exac
     ["backend.cil", "lowering"], ["backend.cil", "compiler.backend"], ["backend.cil", "compiler.bound"], ["backend.cil", "compiler.model"], ["backend.cil", "frontend.diagnostics"], ["backend.cil", "frontend.common"], ["backend.cil", "editions"],
     ["backend.cil.srm", "backend.cil"], ["backend.cil.srm", "compiler.backend"],
     ["backend.cil.cecil", "backend.cil"], ["backend.cil.cecil", "compiler.backend"],
-    ["compiler.pipeline", "compiler.backend"], ["compiler.pipeline", "compiler.listing"], ["compiler.pipeline", "listing"], ["compiler.pipeline", "compiler.binding"], ["compiler.pipeline", "compiler.model"], ["compiler.pipeline", "frontend.pipeline"], ["compiler.pipeline", "frontend.preprocessor"], ["compiler.pipeline", "frontend.parse"], ["compiler.pipeline", "frontend.diagnostics"], ["compiler.pipeline", "frontend.common"], ["compiler.pipeline", "editions"], ["compiler.pipeline", "runtime"],
+    ["compiler.pipeline", "compiler.backend"], ["compiler.pipeline", "compiler.listing"], ["compiler.pipeline", "listing"], ["compiler.pipeline", "compiler.validation"], ["compiler.pipeline", "compiler.binding"], ["compiler.pipeline", "compiler.model"], ["compiler.pipeline", "frontend.pipeline"], ["compiler.pipeline", "frontend.preprocessor"], ["compiler.pipeline", "frontend.parse"], ["compiler.pipeline", "frontend.diagnostics"], ["compiler.pipeline", "frontend.common"], ["compiler.pipeline", "editions"], ["compiler.pipeline", "runtime"],
     ["cli", "compiler.pipeline"], ["cli", "backend.cil.cecil"], ["cli", "backend.cil.srm"], ["cli", "backend.csharp"], ["cli", "lowering"], ["cli", "compiler.backend"], ["cli", "listing"], ["cli", "compiler.model"], ["cli", "frontend.preprocessor"], ["cli", "frontend.diagnostics"], ["cli", "editions"], ["cli", "runtime"]
   ],
   "tolerated": [
     { "from": "compiler.model", "to": "compiler.binding", "sites": "the binding value types the model names: LinkageFormal, AlphabetDef, ExternalizedName, CellLifetime, CallExternalBacking, RangeCollationCarrier, PrototypeSignatures, RestrictedPrototype, ProgramPrototype, ReportScope, Table16Operand, TurnState, IntrinsicArgumentRules", "removedBy": "PB2399, PB2405, PB2420" },
     { "from": "compiler.model", "to": "compiler.bound", "sites": "BoundUnit and OoClassUnit hold the bound tree", "removedBy": "PB2400" },
     { "from": "compiler.bound", "to": "compiler.binding", "sites": "bound nodes name EditionContext, SortCollation, the MOVE, intrinsic and report rule families", "removedBy": "PB2405, PB2420" },
-    { "from": "compiler.binding", "to": "compiler.validation", "sites": "BinderDriver's pass schedule, BindPipeline's VersionConformancePass row, the report section's PICTURE screen", "removedBy": "PB2320, PB2418" },
+    { "from": "compiler.binding", "to": "compiler.validation", "sites": "the report section's PICTURE screen", "removedBy": "PB2404" },
     { "from": "lowering", "to": "compiler.binding", "sites": "the rule and value families the emitters read: the report models, ClassConditionModel and the collating classes, AlgebraicRanges, IntrinsicArgumentRules, FigurativeConstants, LinkageFormal, AlphabetDef, CellLifetime", "removedBy": "PB2405, PB2420" }
   ]
 }
@@ -310,7 +310,7 @@ file's namespace, enclosing namespaces and `using` directives; a pair that falls
 is added to this list in a reviewed change. No edge runs from the compiler to the lowering or to a back end, and none
 runs between back ends: the project references forbid both. The largest refusal is `lowering → compiler.binding`, and
 it is what keeps the backend-neutrality contract (`DESIGN-backend-abstraction.md` §1) checkable: the lowering reads no
-binder instance today (no `DataBinder`, `ReferenceResolver`, `BinderDriver` or `OoClassTable`), only rule and value
+binder instance today (no `DataBinder`, `ReferenceResolver`, `CompilationGroupBinder` or `OoClassTable`), only rule and value
 types that live in the binder's namespace, and PB2405 and PB2420 move them to `compiler.bound` and `compiler.model`.
 
 **Where a moved type lands: its closure.** A Move changes no reference; it changes only the namespace a type is in. The
@@ -319,8 +319,7 @@ not admitted moves with it in the same change (its closure); a reference no move
 or resolver instance, a validation pass, a preprocessor type) is cut by an Extract note first, and that note is in the
 move's `blocked_by`. A move that would add a pair the list neither allows nor tolerates is ordered after the Extract
 that removes the cause, so no step adds a tolerated pair and none is left at the end. The closure rule applies to every
-note that moves a member across a layer: `BinderDriver` moves to `compiler.pipeline` only after the members other layers
-call leave it (PB2418 before PB2320); `StatementBinder` is in `Binding/Procedure/` with the procedure binders (PB2347), so
+note that moves a member across a layer; `StatementBinder` is in `Binding/Procedure/` with the procedure binders (PB2347), so
 no `compiler.bound → frontend.*` row remains; and `BoundUnit`, `OoClassUnit` and `BoundCompilation` move to
 `compiler.bound` last (PB2400).
 
@@ -527,7 +526,7 @@ the group tail's `ProcedureBinding` `Requires`). And four facts ACCUMULATE acros
   (`NameResolution.ResolveIndexName`), a constant-name subscript, the file a file-name or record-name operand names
   (`FileOperandResolution.ResolveFileWord` / `ResolveRecordName`) and the report a report-name names
   (`ReportWriterBinder.BindReportNameSeries`) — each keyed by the parse node, and by the procedure drivers with each source
-  element's procedure state (its files, configuration, effective OPTIONS and own USE declaratives; `BinderDriver.BindUnitProcedure`,
+  element's procedure state (its files, configuration, effective OPTIONS and own USE declaratives; `ProcedureBindPass.BindUnitProcedure`,
   `OoDriver.RecordMethodElements`). It is read whole after it by `FlagConformancePass`, which therefore resolves no name and enters
   no binder scope: it does not rebuild the unit and method scope maps, enter `ActiveMethodScope`, push the method's OPTIONS or
   resolve any operand a second time, which would make each scope rule it missed a defect of its own.
@@ -544,9 +543,9 @@ no word for:
 - a **scope cursor**: `OperandEvaluations` is saved, zeroed and restored around each statement
   (`StatementBinder.BindStatement`), and `ActiveMethodScope` is set per procedure-table entry (`Binding/Model/OoMethodDataScope.cs`, the scope it holds;
   `BinderContext.cs:150`).
-And around a unit's data phases `BinderDriver` writes three more kinds of state, none of them an `IBindPass` (R1
+And around a unit's data phases `UnitDataBinder` writes three more kinds of state, none of them an `IBindPass` (R1
 Draft 6 re-modelled them from the code after the fifth refuter, G2):
-- a **configuration seed** (`BinderDriver.cs` → `ConfigurationStep.Produce`, `Binding/ConfigurationStep.cs`, the one producer, over a `ConfigurationSource` of `Own | Contained | ClassHalf`):
+- a **configuration seed** (`UnitDataBinder.cs` → `ConfigurationStep.Produce`, `Binding/ConfigurationStep.cs`, the one producer, over a `ConfigurationSource` of `Own | Contained | ClassHalf`):
   BEFORE a contained unit binds, the container's whole configuration-derived state (SPECIAL-NAMES: decimal point,
   currency signs, switches, classes, alphabets, order tables, structures, locales; the OBJECT-COMPUTER collating
   sequences and classification; DEBUGGING MODE; the REPOSITORY specifiers) is copied into the child's OWN
@@ -576,20 +575,20 @@ Draft 6 re-modelled them from the code after the fifth refuter, G2):
   same configuration entries;
 - a **checking fold**, for EVERY unit and every class half and method, not only contained programs: five unit flags folded
   from the group's `TurnState` at the unit's own lines (`ExternalCheckMask`, `ArgMismatchChecking`, `ExternalDescribe`,
-  `OdoReferenceChecking`, `AutomaticPropagation`; `BindUnitData`, `BinderDriver.cs:667-683`, writes them after
+  `OdoReferenceChecking`, `AutomaticPropagation`; `UnitDataBinder.Bind` writes them after
   `data.Bind` for the outermost unit too; the class loop writes `ExternalDescribe` and `OdoReferenceChecking` on both
   halves and three flags on each method, `OoUniversalCheckingHere` (§2023:14.9.23.4 GR7c's method half, folded at the
-  procedure division header), `ExternalCheckMaskHere` and `AutomaticPropagationHere`, `BinderDriver.cs:112-147`; code
+  procedure division header), `ExternalCheckMaskHere` and `AutomaticPropagationHere`, `CompilationGroupBinder.BindClassData`; code
   generation reads them, `ProgramEmitter.cs:255,396,747,753` and `OoEmitter.cs:504,539,1212,1322`);
 - for a contained program, the **GLOBAL merge** (§2023:13.18.27.4 GR1: "A constant-name, data-name, file-name, report-name,
   or screen-name described using a GLOBAL clause is a global name"; §2023:8.4.6.2), which writes the child's state after its
-  data phases have frozen (`BinderDriver.cs:685-751`): it adds the containers' GLOBAL files to `FilesByName` by
+  data phases have frozen (`UnitDataBinder.Bind`): it adds the containers' GLOBAL files to `FilesByName` by
   `TryAdd` (a local declaration shadows) and their other files to `ContainerLocalFiles`; inherits their GLOBAL reports
   (`SymbolTable.InheritReport`, listing step 6b slice 5) and GLOBAL subtrees with their depth (`InheritGlobalSubtree`: `ByName`, `Conditions`,
   `IndexNames`, `_capacityRegisters`) and bridges; marks the formals' omitted-argument guards (`MarkFormals`);
   and drops the inherited constants a nearer name hides (`DropShadowedConstants`), nearest container first. Its seed
   half runs before `data.Bind` (`InheritGlobalConstants`, `InheritGlobalTypeDecls`, `ReserveInheritedMemberNames`,
-  `BinderDriver.cs:640-654`), because the child's first phase reads it.
+  `UnitDataBinder.Bind`), because the child's first phase reads it.
 *Target types.* Binder state takes the shapes the code already has. A **value slice** is a record of the facts ONE phase
 produces (the type forest's derived tables, the usage facts, the sign facts, the REDEFINES classes, the OCCURS facts,
 the file and storage-tier facts …): each field in exactly one slice, written through the slice's builder by the passes
@@ -645,7 +644,7 @@ endianness, `BindEntry`; §2023:11.9.4 GR1). Code generation has its own scoped 
 initializers, instead of assigning `DataBinder.Options` and restoring it. The three shapes hold no
 binder type, so they live in compiler.model (`Binding/Model/RestoringScopes.cs`), below both of their users; so do
 the checking slices' records (`UnitChecking`, `MethodChecking`, `Binding/Model/CheckingSlices.cs`) and the
-visible-file view (`FileNameScope`), which code generation and the statement binder read. The three kinds `BinderDriver` writes around the data phases take
+visible-file view (`FileNameScope`), which code generation and the statement binder read. The three kinds `UnitDataBinder` writes around the data phases take
 three shapes. The **configuration slice** is a value slice with ONE producer per bound unit, `ConfigurationStep`, at
 the environment phase, before every data phase that reads it (today's literal and PICTURE reads), and its source is a
 closed union with three arms, one per kind of unit the standard gives a configuration: **Own** — an outermost program,
@@ -682,7 +681,7 @@ resolution (§2023:12.3.8.3 SR5: a specifier naming the containing class definit
 (`ExternalCheckMask`, `ArgMismatchChecking`, `AutomaticPropagation` and the `CheckingReach` of its operands) for every program unit and every class half, after the unit's data phases (where `BindUnitData`
 writes them today) and before ProcedureBound; and `MethodChecking` (`OoUniversalChecking`, `ExternalCheckMask`,
 `AutomaticPropagation`) for every method, folded from the group's `TurnState` at the method's own lines as
-`BinderDriver.cs:112-135` does today, after `ResolveOverrides` and before any body binds, read through the method
+`CompilationGroupBinder.BindClassData` does today, after `ResolveOverrides` and before any body binds, read through the method
 symbol as today. `OoUniversalCheckingHere` is a binder-state kind of this shape, not a sixth one: a `TurnState` fold the
 binder writes once and code generation reads (`OoEmitter.cs:539`). The
 **inheritance merge** is `InheritStep` (`Binding/InheritStep.cs`), run for every program unit (an outermost one has no
@@ -792,7 +791,7 @@ backings), the range-collation carriers, APPLY COMMIT, the three edition facts, 
 the binder (`EmitsStaticReset`, `DeclaredCapacityRegisterTables`, the cell lifetimes `LifetimeOfCell` / `CellFieldsOf`).
 The binders and resolvers are binder-side state, `ElementBinders` on `BindSession.Binders` (each program unit, each class
 half, each interface): `BoundUnit.Refs` and `OoClassUnit.Refs` / `FactoryRefs` are gone, every binding phase that needs an
-element's binder asks the table, and `BinderDriver.Session` hands a binder-side reader (a test of a binder rule) the
+element's binder asks the table, and `CompilationGroupBinder.Session` hands a binder-side reader (a test of a binder rule) the
 session after the bind. The parts of the result name value types that the alphabet-family Move (`LinkageFormal`) and
 the report-model Move (`ReportScope`, `RangeCollationCarrier`, `NumericDisplayForm`, `CellLifetime`, `CallExternalBacking`) move to
 compiler.model; until then those pairs are tolerated rows of §8.1's list. `DataItem` is not yet immutable
@@ -1433,7 +1432,7 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
    ambiguity and the constant cycle. No member of a type of the namespace calls a diagnostic sink or hands an `EditionContext`
    to a callee. Built:
    `RepositoryPrototypeBinder` (`Binding/`) with TWO entries, `ResolvePrograms` and `ResolveFunctions`, not the one `Resolve` of the
-   seam: every caller interleaves the two with other work (`BinderDriver.BindUnitProcedure` resolves the functions, makes the
+   seam: every caller interleaves the two with other work (`ProcedureBindPass.BindUnitProcedure` resolves the functions, makes the
    statement binder, then the programs), so one entry would reorder the stream. The table's half is `ProgramSpecifiersInScope`,
    `FunctionSpecifiersInScope` (each specifier with the word that keys it, in declaration order), `NamesContainingDefinition`
    (the SR11 / SR15 "ignored" test, read off the containing definitions the table declared) and the one write per resolution,
@@ -1799,7 +1798,7 @@ screen and the slot naming; the per-source-element scopes, censuses and the `Ent
 `OoConformance` and `ActivationDescriptions` read.
 *Seams:* each extracted type is static over the built table, or constructed over it, as `OoConformance` already is
 (`OoConformance.ValidateInterfaceInheritance(table, sources, edition)`); no member of `OoClassTable` forwards to one. The group
-tier is the one type made BEFORE the table: `BinderDriver.CollectUnits` makes `Binding/SourceElementScopes` (the
+tier is the one type made BEFORE the table: `SourceUnitForest.Collect` makes `Binding/SourceElementScopes` (the
 `EntryStore`, the memoized `RepositoryScopeFor`, the §2023:8.3.2.2 censuses `CensusOf` and the reference recorder
 `RecordReferenceUse`) and hands it to `OoClassTableBuilder.Build`, whose name tier (`ObjectClassNames`) enters and resolves in it; the
 table answers it the one OO question it has, which method symbol a method definition declares (`OoClassTable.MethodDefinedBy`,
@@ -1809,9 +1808,9 @@ registered once by the table's constructor through `SourceElementScopes.LocateMe
 (`BindSession.Elements`) and seeds it into every binder (`DataBinder.Elements`), so `SymbolTable`'s entries and
 `UserWordDeclarations.RecordConfigurationNameUse` reach it without the OO table. `RepositorySpecifierAnswers` is constructed over
 the table and the tier, one per bind session (`BindSession.RepositoryAnswers`, seeded as `DataBinder.RepositoryAnswers`); its state
-is the specifiers already asked and the PROPERTY specifiers deferred to SR16, which `BinderDriver.Bind` asks once every roster is
+is the specifiers already asked and the PROPERTY specifiers deferred to SR16, which `CompilationGroupBinder.Bind` asks once every roster is
 complete.
-`OverrideResolver.ResolveOverrides(OoClassTable, SourceMap, EditionContext)` is called by `BinderDriver.Bind` once every class's
+`OverrideResolver.ResolveOverrides(OoClassTable, SourceMap, EditionContext)` is called by `CompilationGroupBinder.Bind` once every class's
 data has bound and before any body binds.
 *Steps:* `OverrideResolver`; `ObjectReferenceFacts` (`ImplementsClosure`, `SetOperand`,
 `DescribedOperand`, `SetOperands` and their one derivation `Facts`, static over the table; ); the group-tier
@@ -2167,7 +2166,7 @@ carries its order and blockers):
 | `Runtime.ProgramTable` | the program catalog and module registration; the sibling-module probe; the §2023:14.9.4.4 GR3 activation with GR3d's argument admission; the run-unit entries; CANCEL; the program and function pointer entries | `ProgramCatalog` (the registered units by path, the outermost ones by externalized name, the module-registration set; `Register`, `RegisterModule`, `Stage`, `Commit`, `Outermost`, `Find`, `ParentOf`, `OutermostName`), `ProgramNode` (the unit, its own file), `SiblingModuleProbe` (the memo, the one reader of `RuntimeFeatures.DynamicProbe`, the one reflection, `ProbeFaultReason`, `NotLocatedReason`, `AddressNotLocated`), `ActivationConformance` (GR3d's count, argument and RETURNING checks and GR9/GR10's landing), `CodeLoadFaults`. ProgramTable keeps the activation boundary (`Activate`, `Create`, `EndInitialActivation`), CANCEL (`Cancel`, `CancelNode`, `CancelContained`, `InstanceForClose`), the run-unit entries (`RunMain`, `RunModule`, `RunOnThisThread`, `ActivateMain`, `CallFromHost`) and `ResolveVisible`: their extraction into ProgramActivation, RunUnitEntry and ProgramCancel is the next step | `Register` and `RegisterModule` stay ProgramTable's public entries (shipped surface; the catalog is internal); `ProbeSiblingModule` answers the unit the probe registered; `ActivationConformance.Admit(node, args, returning, …)` → the arguments the activation passes |
 | `Runtime.CobolVarGroup` | the §2023:8.5.1.12 activation-boundary carrier record; the conversion between two compatible layouts; the §2023:8.8.4.2.17 comparison; the cell-window run codec; national-unit padding; the layout kind constants | `CobolVarGroup` keeps the carrier record (`Fixed`, `Components`), its accessors, the component stores and the structural operations (`Slice`, `Concat`, `SplitTail`, `JoinTail`, `OfImage`, `Occurrences`); `VarComponent` is one component whole (its content, a nested table's occurrence carriers, a table of storage's element creation), so the carrier is ONE list and a structural operation moves each component once (where three parallel arrays were rebuilt in lockstep); `VarGroupConversion` (`Reshape`, `Overlay`, `FromImage`, `ToImage`, `OverlayImage`, `OverlaidImage` and their helpers, `TableReferences`); `VarGroupComparison` (`Compare`); `VarGroupRunCodec` (`RunOf`, `WindowOf`); the internal `VarGroupGeometry` (where an atom lies in a carrier, the pair-plan and geometry caches, `Correspondence`, `IsNested`, `ElementShape`), which the conversion and the comparison read; the layout kinds are `GroupLayoutKind` beside `GroupCompatibility`; `SpacesFor` and `TrimTrailingSpaces` are `NationalImage`'s. The dependency runs one way: conversion and comparison, then geometry, then `GroupCompatibility`, then `GroupAtom` | the emitted code calls `VarGroupConversion`, `VarGroupComparison.Compare` and `VarGroupRunCodec` through their `RuntimeRefs` members, and composes a carrier as `new CobolVarGroup(fixed, [components])` |
 | `Runtime.IO.Store.PagedFile` | page I/O and the cache; creation and the OPEN's adoption rule; the coherent entry, promotion, retirement, COMMIT and the UNACKNOWLEDGED rollback; the mints; the reservation and the changing statement | `PageIo` (the medium, the cache, the counters, every refusal), `StoreMints` (the generation last seen and the three mints), `StorePromotion` (the entry and R5's restart rule, `PromoteAt`, `Retire`, CHECKPOINT, CLOSE, `Commit`, `RollBackUnacknowledged`: the one part that knows the transaction trees), `StoreOpening` (`Create` with its undo, `Open` with the adoption rule and the fence); `StoreStatus`, `WorkSlotClass`, `Adoption`, `IoCounters`, `BoundaryAt`, `PageOrigin`, `Reservation`, `StatementBound`, `PageStatement` and `RejectedDescendant` one file each. PagedFile keeps the state (meta, ledger, active statement), the changing statement (`Begin`, `Complete`, `WriteBookkeeping`) and the reservation (`Reserve`, `TakeLowest`; a stored 1985 code read names `PagedFile.cs#Reserve`) | PagedFile's public operations are the entries its callers use, unchanged; the engines reach the store's state through its internal `Pages`, `Mints`, `Promotion`, `Meta` and `SetState` |
-| `Binding.BinderDriver` | the unit forest and scopes, the ordered pass schedule (the `Validation.*Pass.Run` calls) | `CompilationGroupBinder`; ValidationSchedule in two phases in today's order: `ValidationSchedule.Screen` (the six pre-bind syntax screens over the raw tree, which exists in `compiler.validation`), called by the driver before `CompilationGroupBinder.Bind`, then `ValidationSchedule.Run` (the post-bind passes); the screens run first so the diagnostic stream is unchanged | ValidationSchedule.Screen(tree, edition, directive sites); CompilationGroupBinder.Bind(tree, edition, directives) → BoundCompilation; ValidationSchedule.Run(BoundCompilation) |
+| `Binding.BinderDriver` (landed) | the unit forest and scopes, the PROGRAM-ID paragraph, the data and procedure halves of a unit's bind, the group's uniqueness and signature rules, the ordered pass schedule | `CompilationGroupBinder` (`compiler.pipeline`) keeps the phase order, the session and `GroupTail`; the work and the rules are in `compiler.binding`: `SourceUnitForest`, `SourceUnitExtent`, `ProgramIdParagraphBinder`, `UnitDataBinder`, `ProcedureBindPass`, `ProgramNameVisibility`, `PointerRestrictionResolver`, `CompilationGroupRules`, `FileConnectorKeys`. `ValidationSchedule` stays in `compiler.validation`, the layer of the passes it orders: `Screen` (before the bind), `EditionGate` (the terminal pass of `GroupTail`) and `Run` (after it), so the diagnostic stream keeps its order | CompilationGroupBinder.Bind(tree, edition, directives, repository, publishAs) → BoundCompilation; ValidationSchedule.Screen(tree, edition, directive sites, when-names); ValidationSchedule.Run(GroupBindContext, flag events) |
 | `CodeGen.Emit.NumericRenderer` | the numeric visitor; the Dec/Real/Int128 arm choice (`Power` → `CobolDec.Pow` vs `Math.Pow`) | the carrier law lives in `Binding.Bound.NumericLanes`, not a CodeGen type: `Combine` and `Power` choose the lane and `Additive`, `Product`, `NestedQuotient` and `LiteralPower` the exact carrier with its scale, digit bound and precision, read by the bound lane walk and by the visitor, which only spells the answer; the visitor stays | NumericLanes.Combine / Power / Additive / Product / NestedQuotient / LiteralPower(…) → the NumericLane (the NumX re-model of §8.5, then makes it the closed carrier). The windowed decode is already one: `WindowedNum(image, item, pic, sending, WindowedRead)`, whose intent picks a float window's carrier, serves the arithmetic read, the SORT key, the float content copy and the operand text |
 | `Binding.Procedure.ExpressionBinder` | sending operands, literal operands, receiving operands, the resultants of the arithmetic statements, arithmetic expressions and the screens of their operands, in one file of 1,935 lines | landed: `OperandContext` and `OperandContextRules` have files of their own; `LiteralOperandBinder` (the literals, the figurative constants, the words that name a literal); `OperandBinder` (a data reference as a sending operand: `ClassifyBareReference`, `FieldOperand`, the index-name readings, the class screens); `ReceivingOperandBinder` (`ResolveReceiving`, the one place a receiving identifier resolves, and what bars one); `ArithmeticReceiverBinder` (the resultant-identifiers and ROUNDED); `ArithmeticExpressionBinder` (the operators and the descent); `ArithmeticOperandScreen` (what §2023:8.8.1.1 and §2023:13.18.38.3 SR7 refuse of the operand found). The estimate was two types; receiving is another side of the statement than sending, and a literal has rules of its own | one accessor of StatementBinder per class (`Literal`, `Operand`, `Receiving`, `Resultant`, `Expr`, `ArithmeticOperand`). `ClassifyBareReference` is the one classifier of a bare data reference (`BareDataReference`), and `FieldOperand` and the arithmetic binder's `RefExpr` are its two projections |
 | `Binding.Model.DataItem` (landed) | the node of the record tree: what the entry says and what one of its own fields answers (group, elementary, table, carrier, provenance of a copied description) | `RecordTree` (the walks: descendants, leaves, the variable-length, OCCURS DEPENDING and refused-description questions), `DataItemLayout` (the sizes of one item; a group's size and every offset stay `RecordLayout`'s), `ImageCapability` (which character image an item has), `ExternalItem` (the external record, its name and identity); the identifier of a COBOL word is `CsNames`'. Category and class questions were already `ItemCategory`'s, so no type of queries is made | `DataItem`'s fields, immutable after binding. The members of `DataItemLayout`, `ImageCapability` and `ExternalItem` are C# extension members of `DataItem` |
@@ -2463,7 +2462,7 @@ sealed record family under a `closed` base and a total switch.
 Not reopened by §8 or by any wave: the owner-approved `DESIGN-external-repository.md` — its slices
 and the legacy delete have all landed, so the file set below is released; its §12 table (all three columns: the type changed, the change, and the callers updated
 in the same change) is the in-flight file set a wave never touches until the slice lands (`ProgramEmitter`, `ProgramTable`, `ProgramRegistry`, `DataBinder.Unique` and `CsNames.Sanitize`,
-`CallEmitter.ArgText`, `RecordStructEmitter`, `GroupImageCodec`, `BindSession.Repository`, `BinderDriver.Bind` and
+`CallEmitter.ArgText`, `RecordStructEmitter`, `GroupImageCodec`, `BindSession.Repository`, `CompilationGroupBinder.Bind` and
 `BindUnitData`, the program and function tables, `PrototypeSignatures`, `ObjectRefDescriptor`,
 `PicInfo.RestrictedPrototypeName`, `OoClassTable`, `OoClassSymbol`, `OoRepositoryScope`, `OoExpansion`,
 `OoNameResolution`, `RoslynBackend.Compile`, `BackendOptions`, `CompilerDriver.Options`, `Directory.Build.props`,

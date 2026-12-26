@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 
@@ -60,7 +61,7 @@ public sealed class ExternalFileDisagreementCheckingTests
 
     private const string Sequential = " ORGANIZATION IS SEQUENTIAL", Relative = " ORGANIZATION IS RELATIVE";
 
-    private static (bool Ok, IReadOnlyList<string> Diagnostics) Compile(string source, int edition = 2023)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) Compile(string source, int edition = 2023)
     {
         var (ok, diags) = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Fixed);
         return (ok, [.. diags]);
@@ -69,7 +70,7 @@ public sealed class ExternalFileDisagreementCheckingTests
     private static void Refused(string source, string code, int edition = 2023)
     {
         var (ok, diags) = Compile(source, edition);
-        Assert.True(!ok && diags.Count == 1 && diags[0].Contains(code, StringComparison.Ordinal), $"expected exactly {code}; got:\n  " + string.Join("\n  ", diags));
+        Assert.True(!ok && diags.Count == 1 && diags[0].Code == code, $"expected exactly {code}; got:\n  " + string.Join("\n  ", diags));
     }
 
     private static void Accepted(string source)

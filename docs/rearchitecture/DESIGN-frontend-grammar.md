@@ -2102,7 +2102,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   the §2023:12.3.2 and §2023:11.2.1 lists are lists of PARAGRAPHS, and calling one a clause sends the reader to the wrong
   subclause) and code on the PARENT context type.
 - **ONE pass.** `Compiler/Validation/ClosedFormatPass.cs`, run from
-  `BinderDriver`'s fused walk beside `ExpressionFormationPass`. A parse-tree walk rather than a binder hook, and here that is load-bearing: the §2023:13.16.2
+  `CompilationGroupBinder`'s fused walk beside `ExpressionFormationPass`. A parse-tree walk rather than a binder hook, and here that is load-bearing: the §2023:13.16.2
   refusal in a `DataEntryBinder.BindEntry` hook would never run on the level-66 and level-88 paths, which return before it, so
   `88 CN WIBBLE VALUE 1.` would drop the word in silence (only
   COBOL1747 would fire). Four of the other formats bind nothing at all by construction.
@@ -2771,7 +2771,7 @@ repertoires (hexadecimal digits for X / NX / BX, '0'/'1' for B) are `LiteralScre
 lexer's — a body that spelled its repertoire fell back to IDENTIFIER + Format 1 literal on the first bad character,
 which beside a data item of the prefix's name compiled as two operands. The literal rules have one ordered entry,
 `CobolLiteral.SyntaxViolation` (repertoire, then grouping, then length), asked of the unit's tree by
-`LiteralScreen` alone — over the unit's tree (`BinderDriver`) and over each compiler-directive operand's fragment, which
+`LiteralScreen` alone — over the unit's tree (`CompilationGroupBinder`) and over each compiler-directive operand's fragment, which
 is lexed apart from the unit and so never on that tree (the conditional-compilation stage's three fragment funnels,
 the literal rules, and in a compiled branch the edition gates of a literal's format, are COBOL0814 /
 1635 / 2630 / 0900 there exactly as in the program text). A lexer action that ends a token early does
@@ -2849,7 +2849,7 @@ lowercase with Annex C. Three pieces, each in one place:
   PICTURE or preprocessor error: `CompilerDriver` stops before the binder on any) is screened by
   `GroupParse.LexAndParseOnce` over the lexer's whole token stream (`RunOnTokens`, reporting through a frontend `BagSink` in
   its cursored form, next to that error; a word of a fixed-form debugging line that is a comment, channel
-  `ABSENT_DEBUG_LINE`, is not a word); any other by `BinderDriver` over the tree's words (`RunOnTree`, through the
+  `ABSENT_DEBUG_LINE`, is not a word); any other by `CompilationGroupBinder` over the tree's words (`RunOnTree`, through the
   compiler's sink, so the reports sit beside the binder's own diagnostics and do not stop the compile before it), once for
   each text of the group (`GroupBindContext.Texts`: the written tree and the expansions of skeletons read from the repository,
   so "one report per distinct word" is per text and a report is positioned by `ExpansionToken.CursorOf`,
@@ -2980,7 +2980,7 @@ lowercase with Annex C. Three pieces, each in one place:
 **The posture.** The grammar parses the UNION of what the procedure division's formats print, so a refusal can NAME
 the rule (the §3.11 posture, and `ExpressionFormationPass`'s for the suffix order). The screens live in ONE pre-bind
 parse-tree pass, `Compiler/Validation/ProcedureFormatPass.cs`, run right after `IntegerOperandPass` from
-`BinderDriver.Bind`, at every edition (each rule is the same in 1985, 2002, 2014 and 2023).
+`CompilationGroupBinder.Bind`, at every edition (each rule is the same in 1985, 2002, 2014 and 2023).
 
 **An imperative-statement operand holds no conditional statement (COBOL2796; §2023:14.5.1, Table 12).** Every
 conditional phrase spells its operand `statementBlock`, which is `statement+`, so `READ F AT END IF X = 1 … NOT AT

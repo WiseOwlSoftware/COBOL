@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.10.3-5",
  "rule-digest": "20b2b68c73bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CollectUnits",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitForest.cs#Collect",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-11.10.3-5",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-11.10.3-5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence is a pointer; the obligation is carried by 2014-GR-11.10.3-3, 2014-GR-11.10.3-4 and the rows of §2014:8.6.5 (§2014:11.10.3 GR5)."
 }

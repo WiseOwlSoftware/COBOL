@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -219,7 +220,7 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var bound = new BinderDriver().Bind(tree!, new EditionContext(edition, permissive: false), parsed.Directives);
+            var bound = new CompilationGroupBinder().Bind(tree!, new EditionContext(edition, permissive: false), parsed.Directives);
             return bound.Units.Single().Data;
         }
         finally { FileHarness.TryDelete(path); }

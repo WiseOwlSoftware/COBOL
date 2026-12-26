@@ -112,7 +112,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `TextManipulationRun.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
 | `>>DISPLAY` | `DisplayDirective.ApplyDisplay` and `DisplayDestinations`: (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
 | Front-end diagnostics | `Diagnostic(Code, Severity, Message, Location, Span)` (src/WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs), structured, physical `SourceLocation` |
-| Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; `CompilerDriver.Result.Errors` and `Result.Warnings` are strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`; section 6.3 |
+| Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; the driver's result carried strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`, and `CompilerDriver.Result.Diagnostics` is the result's one list; section 6.3 |
 | Edition citation in a message | `EditionInfo.Cite` (src/WiseOwl.Cobol.Editions/EditionInfo.cs), chooses the edition's text when the message is built |
 | Program units | `BoundUnit.Name`, `ExternalizedName`, `ClassName`, `Parent`, `Children`, `Initial`, `Common`, `Recursive`, `IsFunction`, `IsPrototype`, `SourcePosition` (src/WiseOwl.Cobol.Compiler/Binding/Model/BoundUnit.cs); only after a successful bind |
 | Data items | `DataItem.Level`, `CobolName`, `ClrName`, `StructName`, `Pic`, `PictureText`, `Occurs`, `OccursSpec`, `RedefinesTarget`, `Renames`, `Storage` (`StorageForm`: `NativeInt`, `NativeFloat`, `CharImage`, ...), `DeclaredAt`, `Indexes`, `Own88s`; roots in `DataBindResult.Forest` (`ForestSlice.Roots`) |
@@ -538,7 +538,7 @@ lines 169, 175, 251, 271, 275, 284, 306, 312, 316 and 321 at 16cf618813), and th
 `Compile` becomes a thin wrapper over the existing body (`CompileCore`, the current method with every return point
 unchanged). The body takes a `ListingFacts` collector and DEPOSITS each fact as its phase finishes: the front end's
 listed pass (after `Frontend.Parse`), the diagnostics ((step 3) once, from `Result.Diagnostics`, which every return carries), the bound compilation (after
-`BinderDriver.Bind`, which hands over the finished symbol table), the assembly and PDB paths (after `backend.Emit`). The wrapper, when `Options.Listing` is set, builds and writes
+`CompilationGroupBinder.Bind`, which hands over the finished symbol table), the assembly and PDB paths (after `backend.Emit`). The wrapper, when `Options.Listing` is set, builds and writes
 the listing from whatever the collector holds and returns the result with `Result.Listing` set and the listing files
 added to `Result.OutputFiles`.
 
@@ -550,7 +550,7 @@ What is listed is decided by the collector's STATE, never by which return was ta
   may ask for both) has no object-code map ("check-only compile: no code generated"); an expansion's failure (return 306) and a
   backend error have the symbol-table sections and no object-code map; a host that refuses the assembly write (return 321) gets the
   listing written if its own path is writable, and each listing file the host refuses to write adds one error to
-  `Result.Errors` without changing the outcome, the other formats still written (step 2).
+  `Result.Diagnostics` (`Diagnostic.OfTheHost`) without changing the outcome, the other formats still written (step 2).
 
 A return point added to the body later needs no listing code. The no-listing path is the body alone, with a null
 collector. (Step 1:) `Compile` builds the facts, runs `CompileCore`, returns at once when no source text was deposited
@@ -664,8 +664,8 @@ with listing line, file, line and column. Each message keeps its citation of the
 
 To do this the binder's diagnostics become structured (step 3): `EditionContext` records each error and warning as a
 `Diagnostic` (code, severity, message, physical `SourceLocation`) plus its resultant cursor, and
-`EditionContext.Diagnostics` / `Warnings` and `CompilerDriver.Result.Errors` / `Warnings` become views rendered from those
-records by the one `Diagnostic.Render`. Front-end diagnostics gain the resultant line where the reporter knows it (the
+`EditionContext.Diagnostics` / `Warnings` become views rendered from those
+records by the one `Diagnostic.Render`; the driver's result has the records alone (`CompilerDriver.Result.Diagnostics`). Front-end diagnostics gain the resultant line where the reporter knows it (the
 parser's token line), so a diagnostic in a twice-copied copybook is anchored in the right inclusion. A backend diagnostic
 is placed by its COBOL source position like every other (never by a position in generated
 code). The Roslyn backend's `#line` directives (section 6.9) make Roslyn report its own diagnostics at COBOL
@@ -696,13 +696,15 @@ positions natively. A backend diagnostic with no COBOL position goes to the summ
   through), so a line of another numbering can never pick the wrong inclusion.
 - **`CompilerDriver.Result.Diagnostics` (correction).** Every return of the body carries the records of the source's
   diagnostics: the front end's bag, the binder's records, each expansion's own compilation's records moved to its EXPANDS
-  entry (`ExpansionAssemblies.AtTheEntry(Diagnostic, ...)`, the one decider; each printed line of the expansion's report is
-  its moved record's rendering), and the backend's errors. `Result.Errors` / `Warnings` stay the printed lines: each line
-  that reports a diagnostic is its record's `Diagnostic.Render`, and the only other lines name no source (the source file is
-  missing, the host refused an output, a listing file could not be written), which have no code and no position and are
-  not diagnostics of the source. `ListingDiagnosticsTests.EveryPrintedDiagnostic_IsARecord_AndTheListingHoldsEachOne` holds
-  that every line in a diagnostic's shape is a record's rendering. The test compile cache stores the records (format 4).
-- **Deposit.** The one exit deposits `Result.Diagnostics` into the collector once, after the body returns
+  entry (`ExpansionAssemblies.AtTheEntry(Diagnostic, ...)`, the one decider), and the backend's errors. It is the result's
+  only list: the CLI prints each record's `Diagnostic.Render`, warnings then errors (`DiagnosticList.Warnings` / `Errors`, the
+  one split by severity), and the tests ask the records. A fault of the command line or of the host (the source file is
+  missing, the host refused an output, a listing file could not be written) and the line that heads a failed expansion's
+  errors are records too (`Diagnostic.OfTheHost`): they have no code and no position, print their message alone, and are not
+  diagnostics of the source, so the listing does not hold them (`Diagnostic.IsOfTheHost`).
+  `ListingDiagnosticsTests.EveryPrintedDiagnostic_IsARecord_AndTheListingHoldsEachOne` holds the listing to the records. The
+  test compile cache stores the records.
+- **Deposit.** The one exit deposits the source's diagnostics of `Result.Diagnostics` into the collector once, after the body returns
   (`ListingFacts.DepositDiagnostics`): every return carries them, so no return point has listing code.
 - **Placement.** `DiagnosticSectionBuilder` places each record through `ListingLineIndex.Place(SourceLocation)`: a location
   of the index's frame goes to the inclusion its resultant line belongs to (`ListingLineIndex.Of(int, SourceOrigin)`, the
@@ -815,7 +817,7 @@ area is the file's record entries; the file map also lists the reports its REPOR
 in the run unit's registry under a NAME, not in a native field (correction): the file map gives that name (`FileModel.CobolName`,
 the program's path and the file-name, or an EXTERNAL file's external name) and, for a file of an object or a factory, the
 field that holds each object's own connector key (`NamingConvention.InstanceFileKeyName`). So the table is finished after the run unit
-names every connector (`BinderDriver`, after `KeyClassFiles`).
+names every connector (`CompilationGroupBinder`, after `KeyClassFiles`).
 
 **As built (step 6), with the corrections the code proved:**
 
@@ -959,7 +961,7 @@ internal readonly record struct SymbolOccurrence(
 The table is the only store of references: there is no ledger beside it. Occurrences go into their entry when
 `Identify` resolves a name; the table also keeps the global append order (an index into the entries' occurrence lists,
 not a copy), so `StatementBinder.BindStatement` holds a MARK where its statement began and classifies exactly the
-occurrences appended since (the store kind, below). When the bind finishes, `BinderDriver.Bind` hands the finished
+occurrences appended since (the store kind, below). When the bind finishes, `CompilationGroupBinder.Bind` hands the finished
 table to the listing collector as an immutable snapshot (`SymbolTable.Finish()` -> `SymbolTableSnapshot`, entries and
 occurrences only, no binder type), the one thing the listing's symbol-table views read.
 
@@ -1291,7 +1293,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *A member the first measurement counted as a lookup resolves no name.* `DataBinder.ReportPrintablePicture` takes the report-name
       and the entry's data-name to word its site in a diagnostic, and `ReportGroupResolution.Resolve` takes the written context
       and keeps its site string: each string is a diagnostic's words (rule (3)).
-  - *(Step 6b, slice 6, branch `listing-step-6b-6`.)* The program-prototype-names moved. `PrototypeNames.cs` owns what `ConfigurationSlice`, `DataBinder`, `BinderDriver` and `StatementBinder`
+  - *(Step 6b, slice 6, branch `listing-step-6b-6`.)* The program-prototype-names moved. `PrototypeNames.cs` owns what `ConfigurationSlice`, `DataBinder`, `CompilationGroupBinder` and `StatementBinder`
     held: the REPOSITORY paragraph's program-specifiers as written and the refused ones (§2023:12.3.8.2), inherited by a
     contained unit and a class half with the configuration-section names (`InheritConfigurationNames`, §2023:12.3.8.4 GR10), the program
     prototypes they resolve to with §2023:8.4.6.8's containing program definitions (`RepositoryPrototypeBinder.ResolvePrograms`, which was
@@ -1643,7 +1645,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *What remains: part C and part D.* 1 table and 51 sites: the declarations (`DataBinder._dataEntryLocations` and its
       comparer, `BindDeclarations`, `IsBeingDescribed`, the screen index-name uniqueness and the two report sets; `LinkageBinder` (6),
       `OoDataBinder` (4), `CorrespondingBinder` (2), `FileControlBinder` (4), `CommunicationSectionBinder` (1)), the §2023:8.3.2.2
-      census (`UserWordCensus`, 4), the group tier's program and function units (`BinderDriver` (3),
+      census (`UserWordCensus`, 4), the group tier's program and function units (`CompilationGroupBinder` (3),
       `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18) and `TurnState.Fold`; then D, the
       data-names' and condition-names' entries made where they are declared.
   - *(Step 6b, remainder slice 4, branch `listing-step-6b-r4`.)* Part C's
@@ -1677,7 +1679,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       (`CorrespondingMembers<T>`, `NamesakeCounts`, §2023:14.7.6); no written name is resolved.
     - *The externalized-name uniqueness is EXTERNAL (classified, not moved).* `LinkageBinder.CheckExternalizedNameUniqueness` compares
       the externalized names of EXTERNAL subjects as the run-unit store keys them (§2023:13.18.22.3 SR2): identity across the run unit.
-    - *What remains: 24 sites.* The compilation group's units (`BinderDriver.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,
+    - *What remains: 24 sites.* The compilation group's units (`CompilationGroupRules.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,
       `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18), a TURN directive's file operand
       (`TurnState.Fold`), the refused record-key operands (`FileResolver.ResolveFiles`, a set of operand names the key screen skips);
       then D, the data-names' and condition-names' entries made where they are declared.
@@ -1943,7 +1945,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     write `litProgramName1=literal` before `sendingOperand`, a `lit` label (a literal that names a symbol, beside `ref`, `qual`, `def`, `nn`
     and `name`), which the occurrence check reads as a reference slot (a program literal's occurrence is demanded) and the name-slot counter
     leaves out of its one-for-one comparison. `CallTargetResolver.RecordProgramName` records the occurrence at the literal of the entry of the program
-    the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `BinderDriver.ProgramVisibleFrom`: arms 1 to 3
+    the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `ProgramNameVisibility.ReachedFrom`: arms 1 to 3
     are `ProgramNameScope.FirstVisible`, the one spelling of the rule the run-time resolver and the AS NESTED table also ask, with the COMMON
     exception, and arm 4 is an outermost unit of the compilation group, `ListingCallGraphTests` checks every arm). Every
     statement binder carries that question (`StatementBindContext.ProgramReached`): a method or factory method contains no program

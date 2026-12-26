@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -282,12 +283,12 @@ public sealed class OoClassTablePositionTests
             File.WriteAllText(path, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success, $"{label}: expected a rejection");
-            string all = string.Join("\n", r.Errors);
-            var unpositioned = r.Errors.Where(e => e.Contains("error COBOL", StringComparison.Ordinal)
-                && !Positioned.IsMatch(e)).ToList();
+            string all = string.Join("\n", r.Diagnostics.Errors());
+            var unpositioned = r.Diagnostics.Errors().Where(e => e.Code.StartsWith("COBOL", StringComparison.Ordinal)
+                && !Positioned.IsMatch(e.ToString())).ToList();
             Assert.True(unpositioned.Count == 0, $"{label}: diagnostics with no source position:\n"
                 + string.Join("\n", unpositioned));
-            var got = r.Errors.Select(e => Positioned.Match(e)).Where(m => m.Success)
+            var got = r.Diagnostics.Errors().Select(e => Positioned.Match(e.ToString())).Where(m => m.Success)
                 .Select(m => (Code: m.Groups[3].Value, Line: int.Parse(m.Groups[1].Value))).ToHashSet();
             string[] lines = source.Split('\n');
             for (int i = 0; i < lines.Length; i++)

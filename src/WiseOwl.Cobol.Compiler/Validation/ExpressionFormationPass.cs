@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// ordered pairs of adjacent symbols an expression may contain — and the formation ORDER of an expression's
 /// operand, the identifier (§2023:8.4.2.3.2: qualifiers, then subscripts; §2023:8.4.3.1.2 Format 3: then the reference
 /// modifier). A SIBLING to <see cref="VersionConformancePass"/> and <c>FlagConformancePass</c>, run
-/// right after them in <c>BinderDriver</c>.
+/// right after them in <c>CompilationGroupBinder</c>.
 ///
 /// <para><b>Why a separate pass.</b> This is an orthogonal axis to both existing passes, on the
 /// <c>FlagConformancePass</c> precedent ("a SEPARATE pass, not a bolt-on, because flagging is an orthogonal axis

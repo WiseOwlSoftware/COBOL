@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -22,8 +23,8 @@ public sealed class FlagPopulationTests
     private static int LineOf(string source, string text) =>
         Array.FindIndex(source.Split('\n'), l => l.Contains(text, StringComparison.Ordinal)) + 1;
 
-    private static IReadOnlyList<string> Warnings(string source, string code) =>
-        [.. FlagDirectiveTests.CompileWarnings(source).Where(w => w.Contains(code, StringComparison.Ordinal))];
+    private static IReadOnlyList<Diagnostic> Warnings(string source, string code) =>
+        [.. FlagDirectiveTests.CompileWarnings(source).Where(w => w.Code == code)];
 
     private static bool AtLine(string warning, int line) =>
         warning.Contains($"flag.cob({line},", StringComparison.Ordinal);
@@ -52,8 +53,8 @@ public sealed class FlagPopulationTests
             "    DISPLAY Y.", "    STOP RUN.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Equal(2, warnings.Count);
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "EC-PROGRAM CHECKING")));
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "EC-PROGRAM-NOT-FOUND CHECKING")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "EC-PROGRAM CHECKING")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "EC-PROGRAM-NOT-FOUND CHECKING")));
     }
 
     [Fact]
@@ -68,7 +69,7 @@ public sealed class FlagPopulationTests
         string withCall = Program("    MOVE FUNCTION UPPER-CASE(X) TO Y.");
         var flagged = Warnings(withCall, "COBOL1620");
         Assert.Single(flagged);
-        Assert.True(AtLine(flagged[0], 2), flagged[0]);
+        Assert.True(AtLine(flagged[0].ToString(), 2), flagged[0].ToString());
 
         Assert.Empty(Warnings(Program("    MOVE X TO Y."), "COBOL1620"));
     }
@@ -91,7 +92,7 @@ public sealed class FlagPopulationTests
             "END PROGRAM INNERP.", "END PROGRAM OUTERP.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "EC-PROGRAM-ARG-OMITTED CHECKING")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "EC-PROGRAM-ARG-OMITTED CHECKING")), warnings[0].ToString());
     }
 
     [Fact]
@@ -109,7 +110,7 @@ public sealed class FlagPopulationTests
         string source = Program("    MOVE UPPER-CASE(X) TO Y.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "EC-PROGRAM CHECKING")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "EC-PROGRAM CHECKING")), warnings[0].ToString());
 
         // The REPOSITORY paragraph alone is no call.
         Assert.Empty(Warnings(Program("    MOVE X TO Y."), "COBOL1620"));
@@ -130,7 +131,7 @@ public sealed class FlagPopulationTests
             ">>TURN EC-PROGRAM CHECKING ON", stmt, "    DISPLAY Y.", "    STOP RUN."]);
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "EC-PROGRAM CHECKING")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "EC-PROGRAM CHECKING")), warnings[0].ToString());
     }
 
     [Fact]
@@ -152,7 +153,7 @@ public sealed class FlagPopulationTests
             "END METHOD GO2.", "END FACTORY.", "END CLASS FLGMETH.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "EC-PROGRAM CHECKING")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "EC-PROGRAM CHECKING")), warnings[0].ToString());
     }
 
     [Fact]
@@ -167,7 +168,7 @@ public sealed class FlagPopulationTests
             "END METHOD GO1.", "END FACTORY.", "END CLASS FLGMETF.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "EC-ALL CHECKING")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "EC-ALL CHECKING")), warnings[0].ToString());
     }
 
     [Fact]
@@ -190,7 +191,7 @@ public sealed class FlagPopulationTests
         string source = Program("    MOVE BAL OF A TO N.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "EC-PROGRAM CHECKING")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "EC-PROGRAM CHECKING")), warnings[0].ToString());
 
         Assert.Empty(Warnings(Program("    MOVE 1 TO N."), "COBOL1620"));
     }
@@ -233,7 +234,7 @@ public sealed class FlagPopulationTests
             "END PROGRAM INNER1.", "END PROGRAM OUTER1.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "MOVE AE TO AE")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "MOVE AE TO AE")), warnings[0].ToString());
     }
 
     // ── FLAG-14 b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b): a compile-time arithmetic expression "may be
@@ -250,7 +251,7 @@ public sealed class FlagPopulationTests
             "PROCEDURE DIVISION.", "    DISPLAY K1 K2.", "    STOP RUN.");
         var warnings = Warnings(source, "COBOL1621");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "K1 CONSTANT")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "K1 CONSTANT")), warnings[0].ToString());
     }
 
     [Fact]
@@ -280,7 +281,7 @@ public sealed class FlagPopulationTests
         var warnings = Warnings(source, "COBOL1621");
         if (!flagged) { Assert.Empty(warnings); return; }
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "MOVE ")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "MOVE ")), warnings[0].ToString());
     }
 
     // ── FLAG-14 d I-O-DECLARATIVE (§2023:7.3.15.4 GR4d): "An input-output statement that can be specified with an INVALID
@@ -328,7 +329,7 @@ public sealed class FlagPopulationTests
         var warnings = Warnings(source, "COBOL1621");
         if (!flagged) { Assert.Empty(warnings); return; }
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, stmt.Trim())), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, stmt.Trim())), warnings[0].ToString());
     }
 
     // A declarative "is specified" for a contained program's statement when the statement can select it: its own, or one its
@@ -350,7 +351,7 @@ public sealed class FlagPopulationTests
         var warnings = Warnings(source, "COBOL1621");
         if (!flagged) { Assert.Empty(warnings); return; }
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, stmt.Trim())), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, stmt.Trim())), warnings[0].ToString());
     }
 
     // ── FLAG-14 e I-O-STATUS-04 / f I-O-STATUS-07 (§2023:7.3.15.4 GR4 e/f): "A reference to a data item specified in a FILE
@@ -422,7 +423,7 @@ public sealed class FlagPopulationTests
     public void IoStatus_FlagsEveryConditionThatTestsTheFileStatusItem(string statements, string option, int expected)
     {
         var warnings = Warnings(StatusProgram(statements.Split('|')), "COBOL1621")
-            .Where(w => w.Contains(option, StringComparison.Ordinal)).ToList();
+            .Where(w => w.ToString().Contains(option, StringComparison.Ordinal)).ToList();
         Assert.Equal(expected, warnings.Count);
     }
 
@@ -433,7 +434,7 @@ public sealed class FlagPopulationTests
             "    IF FS = \"00\"", "        OR \"04\"", "        CONTINUE", "    END-IF.");
         var warnings = Warnings(source, "COBOL1621");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "OR \"04\"")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "OR \"04\"")), warnings[0].ToString());
     }
 
     // ── FLAG-14 g NUM-ED-ZERO-FIGCONST / j VALUE-EDITING / l VALUE-ZERO (§2023:7.3.15.4 GR4 g/j/l) concern a "numeric-edited
@@ -455,8 +456,8 @@ public sealed class FlagPopulationTests
             "01 Y PIC 999 BLANK WHEN ZERO VALUE 12.");
         var warnings = Warnings(source, "COBOL1621");
         Assert.Equal(3, warnings.Count);
-        Assert.Equal(2, warnings.Count(w => AtLine(w, LineOf(source, "01 X PIC"))));   // g and l: the figurative ZERO
-        Assert.Single(warnings, w => AtLine(w, LineOf(source, "01 Y PIC")));            // j: a literal with no editing symbol
+        Assert.Equal(2, warnings.Count(w => AtLine(w.ToString(), LineOf(source, "01 X PIC"))));   // g and l: the figurative ZERO
+        Assert.Single(warnings, w => AtLine(w.ToString(), LineOf(source, "01 Y PIC")));            // j: a literal with no editing symbol
     }
 
     [Fact]
@@ -493,7 +494,7 @@ public sealed class FlagPopulationTests
         var warnings = Warnings(source, "COBOL1621");
         if (!flagged) { Assert.Empty(warnings); return; }
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "01 D")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "01 D")), warnings[0].ToString());
     }
 
     [Fact]
@@ -526,7 +527,7 @@ public sealed class FlagPopulationTests
         var warnings = Warnings(source, "COBOL1621");
         if (!flagged) { Assert.Empty(warnings); return; }
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "WRITE OUT-REC")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "WRITE OUT-REC")), warnings[0].ToString());
     }
 
     // ── FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4f): "if the report being terminated contains a VARYING clause" —
@@ -546,7 +547,7 @@ public sealed class FlagPopulationTests
             ">>FLAG-02 TERMINATE-WITH-VARYING ON", "    TERMINATE R.", "    CLOSE RPT.", "    STOP RUN.");
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "TERMINATE R")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "TERMINATE R")), warnings[0].ToString());
     }
 
     // ── A name is RESOLVED in the current unit's scope; the role (FILE STATUS item, LINAGE file, VARYING
@@ -578,7 +579,7 @@ public sealed class FlagPopulationTests
         var warnings = Warnings(source, "COBOL1621");
         int boundary = LineOf(source, statusProgramFirst ? "PROGRAM-ID. PN." : "PROGRAM-ID. PS.");
         Assert.Equal(2, warnings.Count);
-        Assert.All(warnings, w => Assert.True(statusProgramFirst ? WarningLine(w) < boundary : WarningLine(w) > boundary, w));
+        Assert.All(warnings, w => Assert.True(statusProgramFirst ? WarningLine(w.ToString()) < boundary : WarningLine(w.ToString()) > boundary, w.ToString()));
     }
 
     [Fact]
@@ -601,8 +602,8 @@ public sealed class FlagPopulationTests
             "    STOP RUN.");
         var warnings = Warnings(source, "COBOL1621");
         Assert.Equal(2, warnings.Count);
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "IF FS OF G1")));
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "IF IS-04 OF FS OF G1")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "IF FS OF G1")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "IF IS-04 OF FS OF G1")));
     }
 
     [Fact]
@@ -624,10 +625,10 @@ public sealed class FlagPopulationTests
             "END PROGRAM FLGINN.", "END PROGRAM FLGOUT.");
         var warnings = Warnings(source, "COBOL1621");
         Assert.Equal(4, warnings.Count);
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "IF WS-STAT")));
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "IF STAT-04")));
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "WRITE LREC.")));
-        Assert.Contains(warnings, w => AtLine(w, LineOf(source, "WRITE LREC IN LF.")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "IF WS-STAT")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "IF STAT-04")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "WRITE LREC.")));
+        Assert.Contains(warnings, w => AtLine(w.ToString(), LineOf(source, "WRITE LREC IN LF.")));
     }
 
     private static string[] LinageUnit(string id, string fdClause) => [
@@ -644,7 +645,7 @@ public sealed class FlagPopulationTests
             + Src(LinageUnit("PL", " LINAGE IS 60 LINES").Concat(LinageUnit("PN", "")).ToArray());
         var warnings = Warnings(source, "COBOL1621");
         Assert.Single(warnings);
-        Assert.True(WarningLine(warnings[0]) < LineOf(source, "PROGRAM-ID. PN."), warnings[0]);
+        Assert.True(WarningLine(warnings[0].ToString()) < LineOf(source, "PROGRAM-ID. PN."), warnings[0].ToString());
     }
 
     [Fact]
@@ -661,7 +662,7 @@ public sealed class FlagPopulationTests
             "    WRITE REC IN LF.", "    WRITE REC IN PLAINF.", "    STOP RUN.");
         var warnings = Warnings(source, "COBOL1621");
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "WRITE REC IN LF")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "WRITE REC IN LF")), warnings[0].ToString());
     }
 
     private static string[] ReportUnit(string id, bool varying) => [
@@ -687,7 +688,7 @@ public sealed class FlagPopulationTests
         var warnings = Warnings(source, "COBOL1620");
         Assert.Single(warnings);
         int boundary = LineOf(source, varyingFirst ? "PROGRAM-ID. PN." : "PROGRAM-ID. PV.");
-        Assert.True(varyingFirst ? WarningLine(warnings[0]) < boundary : WarningLine(warnings[0]) > boundary, warnings[0]);
+        Assert.True(varyingFirst ? WarningLine(warnings[0].ToString()) < boundary : WarningLine(warnings[0].ToString()) > boundary, warnings[0].ToString());
     }
 
     // §2023:13.18.63.3 SR6 gives the report section's VALUE clause (format 4) the numeric-edited rules of formats 1 and 2, and a
@@ -706,9 +707,9 @@ public sealed class FlagPopulationTests
             "   02 COLUMN 14 PIC 9 VALUE ZERO.", "PROCEDURE DIVISION.", "    STOP RUN.");
         var warnings = Warnings(source, "COBOL1621");
         Assert.Equal(4, warnings.Count);
-        Assert.Single(warnings, w => AtLine(w, LineOf(source, "01 W1")));
-        Assert.Equal(2, warnings.Count(w => AtLine(w, LineOf(source, "COLUMN 1 PIC"))));   // g and l
-        Assert.Single(warnings, w => AtLine(w, LineOf(source, "COLUMN 5")));
+        Assert.Single(warnings, w => AtLine(w.ToString(), LineOf(source, "01 W1")));
+        Assert.Equal(2, warnings.Count(w => AtLine(w.ToString(), LineOf(source, "COLUMN 1 PIC"))));   // g and l
+        Assert.Single(warnings, w => AtLine(w.ToString(), LineOf(source, "COLUMN 5")));
     }
 
     [Fact]
@@ -720,8 +721,8 @@ public sealed class FlagPopulationTests
         string source = ValueProgram("",
             "01 A PIC 99 BLANK WHEN ZERO VALUE X\"3132\".",
             "01 B PIC 99 BLANK WHEN ZERO VALUE X\"312E\".");
-        var warnings = Warnings(source, "COBOL1621").Where(w => w.Contains("VALUE-EDITING", StringComparison.Ordinal)).ToList();
+        var warnings = Warnings(source, "COBOL1621").Where(w => w.Message.Contains("VALUE-EDITING", StringComparison.Ordinal)).ToList();
         Assert.Single(warnings);
-        Assert.True(AtLine(warnings[0], LineOf(source, "01 A PIC")), warnings[0]);
+        Assert.True(AtLine(warnings[0].ToString(), LineOf(source, "01 A PIC")), warnings[0].ToString());
     }
 }

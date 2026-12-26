@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.4.5.2-3",
  "rule-digest": "a2f7d6584f51",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.ProgramsInScopeOf; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.ResolveVisible",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramNameVisibility.cs#ReachedFrom; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.ResolveVisible",
  "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-3",
  "notes": "§2002:8.4.5.2 SR3: an outermost program is referenceable from any source element in the run unit. Case ran at --std 2002 and matched: the contained INNERPRG (inside MAINPROG) CALLs the separate outermost SUBPROG (prints SUBPROG CALL 2); a compiler restricting outermost names would take the not-found exception and the .out would differ. ResolveVisible's outermost arm finds it from any caller."
 }

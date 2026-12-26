@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.45.3-4",
  "rule-digest": "8952827588c4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse",
  "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-GR-14_9_45_3-4; conformance:cases/13.18.27-GLOBAL/pb369_global_file_use_selection; conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection; conformance:cases/14.9.49-USE/GR-14_9_49_4-4",
  "notes": "§2014:14.9.45.3 GR4. a) the own declarative wins (pb369_global_file_use_selection B-OWN); b) a GLOBAL declarative of the containing programs, nearest first, past a non-GLOBAL one (pb369 file and report cases, GR-14_9_49_4-4; this draft holds two GLOBAL containers so that an outermost-first search gives other output)."
 }

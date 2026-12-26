@@ -111,7 +111,7 @@ public sealed class FloatIntegerArgumentPermissiveTests
         var (ok, errors, _) = EditionHarness.CompileFull(Pb2ModProgram, edition);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, expected);
-        Assert.DoesNotContain(errors, e => edition < 2002 && e.Contains("ISO §", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => edition < 2002 && e.Message.Contains("ISO §", StringComparison.Ordinal));
     }
 
     /// <summary>

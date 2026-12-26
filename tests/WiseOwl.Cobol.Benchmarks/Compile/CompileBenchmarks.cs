@@ -4,6 +4,7 @@ using BenchmarkDotNet.Attributes;
 using WiseOwl.Cobol.Benchmarks.Collation;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -81,7 +82,7 @@ public class CompileBenchmarks
         var full = CompilerDriver.Compile(_full, new RoslynBackend());
         if (!full.Success || new FileInfo(full.OutputDll).Length == 0)
             throw new InvalidOperationException(
-                $"{Program}: the full compile did not produce an assembly ({full.Status}): {string.Join("; ", full.Errors)}");
+                $"{Program}: the full compile did not produce an assembly ({full.Status}): {string.Join("; ", full.Diagnostics.Errors())}");
 
         // The copybook witness: the source plus at least one library text per COPY-making program.
         int copybooksRead = full.Inputs.FilesRead.Count(f => !string.Equals(Path.GetFullPath(f),
@@ -124,7 +125,7 @@ public class CompileBenchmarks
         var checkOnly = CompilerDriver.Compile(_checkOnly, new RoslynBackend());
         if (!checkOnly.Success)
             throw new InvalidOperationException(
-                $"{Program}: the check-only compile failed ({checkOnly.Status}): {string.Join("; ", checkOnly.Errors)}");
+                $"{Program}: the check-only compile failed ({checkOnly.Status}): {string.Join("; ", checkOnly.Diagnostics.Errors())}");
     }
 
     [GlobalCleanup]

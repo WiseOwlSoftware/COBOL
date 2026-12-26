@@ -380,9 +380,9 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         string dll = Path.Combine(TempDir, program + ".dll");
         var result = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.Nist("programs", program + ".cob"), EditionInfo.Of(85), dll,
             NistTestName: program, CopyPaths: [TestRepo.Nist("copylib")]), new RoslynBackend());
-        Assert.True(result.GeneratedCsPath is { } cs && File.Exists(cs), program + " generated no C#");
+        Assert.True(result.GeneratedSourcePath is { } cs && File.Exists(cs), program + " generated no C#");
         int read = 0;
-        foreach (string line in File.ReadLines(result.GeneratedCsPath!))
+        foreach (string line in File.ReadLines(result.GeneratedSourcePath!))
         {
             if (line.TrimStart().StartsWith('#') || !LexicalLine.TryRead(line, out var lexical)) continue;
             read++;

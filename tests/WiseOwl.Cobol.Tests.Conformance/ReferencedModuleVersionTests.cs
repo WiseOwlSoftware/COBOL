@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
@@ -66,7 +67,7 @@ public sealed class ReferencedModuleVersionTests
     {
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source),
             EditionInfo.Of(2002), Path.Combine(dir, name + ".dll"), SourceFormat: InitialReferenceFormat.Free));
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
     }
 
     /// <summary>Replace the module <paramref name="name"/> by one whose registration member states the preceding call ABI. It holds nothing else, because

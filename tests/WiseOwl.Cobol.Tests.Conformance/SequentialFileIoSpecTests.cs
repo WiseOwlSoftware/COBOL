@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -21,7 +22,7 @@ public sealed class SequentialFileIoSpecTests
     /// axis, returning the warning channel too — the <c>--permissive</c> legs need both (a tolerated construct
     /// must WARN and then MEAN something, and a test that only checked stdout could not tell the warning apart
     /// from silence).</summary>
-    private static (string Stdout, IReadOnlyList<string> Warnings) RunAt(
+    private static (string Stdout, IReadOnlyList<Diagnostic> Warnings) RunAt(
         string source, int edition, bool permissive, (string Name, string Content)? stage = null)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Seqio_");
@@ -34,10 +35,10 @@ public sealed class SequentialFileIoSpecTests
             var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(
                 src, EditionInfo.Of(edition, permissive), dll, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, $"must compile at --std {edition}"
-                + (permissive ? " --permissive: " : " strict: ") + string.Join("\n", r.Errors));
+                + (permissive ? " --permissive: " : " strict: ") + string.Join("\n", r.Diagnostics.Errors()));
             var (ran, stdout, detail) = CutRunner.Run(dll, dir);
             Assert.True(ran, "must run: " + detail);
-            return (CutRunner.Normalize(stdout), r.Warnings);
+            return (CutRunner.Normalize(stdout), r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -249,8 +250,8 @@ public sealed class SequentialFileIoSpecTests
             2014 => "§2014:14.9.47.2 SR2",
             _ => "§2023:14.9.51.3 SR2",
         };
-        Assert.Contains(warnings, x => x.Contains("COBOL1720") && x.Contains("INVALID KEY")
-            && x.Contains("WRITE") && x.Contains(rule));
+        Assert.Contains(warnings, x => x.Code == "COBOL1720" && x.Message.Contains("INVALID KEY")
+            && x.Message.Contains("WRITE") && x.ToString().Contains(rule));
     }
 
     /// <summary>The REWRITE twin, one method away in the same binder (§2023:14.9.35.3 SR2 first arm). The COBOL1720
@@ -289,8 +290,8 @@ public sealed class SequentialFileIoSpecTests
             """;
         var (stdout, warnings) = RunAt(prog, 2023, permissive: true, ("pb691rwik.dat", "AAAA\n"));
         Assert.Equal("R-NIK\nR=00", stdout);
-        Assert.Contains(warnings, x => x.Contains("COBOL1720") && x.Contains("REWRITE")
-            && x.Contains("14.9.35.3 SR2"));
+        Assert.Contains(warnings, x => x.Code == "COBOL1720" && x.Message.Contains("REWRITE")
+            && x.Message.Contains("14.9.35.3 SR2"));
     }
 
     /// <summary>The NOT-alone spelling reaches the SAME screen and the SAME §2023:9.1.14 item 2 transfer. The phrases
@@ -326,7 +327,7 @@ public sealed class SequentialFileIoSpecTests
             """;
         var (stdout, warnings) = RunAt(prog, 2023, permissive: true);
         Assert.Equal("W-NIK\nW=00", stdout);
-        Assert.Contains(warnings, x => x.Contains("COBOL1720") && x.Contains("NOT INVALID KEY"));
+        Assert.Contains(warnings, x => x.Code == "COBOL1720" && x.Message.Contains("NOT INVALID KEY"));
     }
 
     /// <summary>The same transfer with NO FILE STATUS clause on the file — the axis every other test here holds
@@ -377,7 +378,7 @@ public sealed class SequentialFileIoSpecTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(SeqWriteInvalidKeyProgram, edition);
         Assert.False(ok, $"--std {edition} strict must REJECT the phrase (ISO §2023:14.9.51.3 SR2)");
-        Assert.Contains(errors, e => e.Contains("COBOL1720"));
+        Assert.Contains(errors, e => e.Code == "COBOL1720");
     }
 
     /// <summary>§2023:13.18.43.4 GR16's CLOSING SENTENCE, the third obligation of the rule whose two

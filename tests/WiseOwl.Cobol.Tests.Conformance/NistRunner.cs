@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -48,7 +49,7 @@ internal static partial class NistRunner
                     string pDll = Path.Combine(dir, p + ".dll");
                     var pResult = CompiledProgramCache.Compile(CorpusManifest.CompileOptions(p, pDll));
                     if (!pResult.Success)
-                        return Failed($"[chain {p}] compile {pResult.Status}: {string.Join("\n", pResult.Errors)}");
+                        return Failed($"[chain {p}] compile {pResult.Status}: {string.Join("\n", pResult.Diagnostics.Errors())}");
                     string pDat = TestRepo.Nist("data", p + ".dat");
                     var (pOk, _, pDetail) = CutRunner.Run(pDll, dir, File.Exists(pDat) ? pDat : null, env);
                     if (!pOk) return Failed($"[chain {p}] run exit non-zero: {pDetail}");
@@ -56,7 +57,7 @@ internal static partial class NistRunner
 
             var result = CompiledProgramCache.Compile(CorpusManifest.CompileOptions(testName, dll));
             if (!result.Success)
-                return Failed($"[compile] {result.Status}: {string.Join("\n", result.Errors)}");
+                return Failed($"[compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 
             // ⛔ WHAT THE PROGRAM WROTE IS WHAT CHANGED SINCE HERE. The snapshot is taken after every
             // compile and every predecessor, so the compiler's artefacts and a predecessor's files are never

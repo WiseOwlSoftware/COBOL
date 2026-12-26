@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
@@ -115,7 +116,7 @@ public sealed class EditionExceptionNameTests
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             return RoslynBackend.Render(
-                new BinderDriver().Bind(tree!, new EditionContext(edition), parsed.Directives), "EDNAMEPROBE");
+                new CompilationGroupBinder().Bind(tree!, new EditionContext(edition), parsed.Directives), "EDNAMEPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -137,7 +138,7 @@ public sealed class RelationComparabilityTests
 
         var errors = CheckOnly(sb.ToString(), 2023);
         var codesByLine = errors
-            .Select(e => Regex.Match(e, @"\((\d+),\d+\): error (COBOL\d{4})"))
+            .Select(e => Regex.Match(e.ToString(), @"\((\d+),\d+\): error (COBOL\d{4})"))
             .Where(m => m.Success)
             .GroupBy(m => int.Parse(m.Groups[1].Value), m => m.Groups[2].Value)
             .ToDictionary(g => g.Key, g => g.ToList());
@@ -308,14 +309,14 @@ public sealed class RelationComparabilityTests
     }
 
     /// <summary>Parse + bind only (no Roslyn emit): every verdict here is settled at the relation checkpoint.</summary>
-    private static IReadOnlyList<string> CheckOnly(string source, int edition)
+    private static IReadOnlyList<Diagnostic> CheckOnly(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Rc_");
         try
         {
             string src = CompiledProgramCache.StageSource(Path.Combine(dir, "prog.cob"), source);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
-            return r.Success ? [] : [.. r.Errors.DefaultIfEmpty($"status {r.Status}")];
+            return r.Success ? [] : [.. r.Diagnostics.Errors().DefaultIfEmpty(Diagnostic.OfTheHost($"status {r.Status}"))];
         }
         finally { ScratchDirectory.Remove(dir); }
     }

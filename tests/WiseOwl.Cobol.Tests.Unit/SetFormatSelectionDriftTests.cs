@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -222,9 +223,9 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
         ]);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect),
             SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline), new RoslynBackend());
-        string message = Assert.Single(r.Errors, e => e.Contains("COBOL2112", StringComparison.Ordinal));
-        foreach (var n in named) Assert.Contains(n, message, StringComparison.Ordinal);
-        foreach (var a in absent) Assert.DoesNotContain(a, message, StringComparison.Ordinal);
+        var message = Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL2112");
+        foreach (var n in named) Assert.Contains(n, message.ToString(), StringComparison.Ordinal);
+        foreach (var a in absent) Assert.DoesNotContain(a, message.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>A statement can SELECT a row its edition does not print, because selection reads
@@ -253,12 +254,12 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
         ]);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect),
             SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline), new RoslynBackend());
-        string message = Assert.Single(r.Errors, e => e.Contains(format == "Format 14's" ? "COBOL6001" : "COBOL2112", StringComparison.Ordinal));
-        Assert.Contains(format, message, StringComparison.Ordinal);
+        var message = Assert.Single(r.Diagnostics.Errors(), e => e.ToString().Contains(format == "Format 14's" ? "COBOL6001" : "COBOL2112", StringComparison.Ordinal));
+        Assert.Contains(format, message.ToString(), StringComparison.Ordinal);
         const string Label = "absent from this edition";
         if (introducedIn is null)
-            Assert.DoesNotContain(Label, message, StringComparison.Ordinal);
+            Assert.DoesNotContain(Label, message.ToString(), StringComparison.Ordinal);
         else
-            Assert.Contains($"(a format first printed in {introducedIn}, {Label})", message, StringComparison.Ordinal);
+            Assert.Contains($"(a format first printed in {introducedIn}, {Label})", message.Message, StringComparison.Ordinal);
     }
 }

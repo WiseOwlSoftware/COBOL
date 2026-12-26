@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 
@@ -775,14 +776,14 @@ internal static class Program
         foreach (var transfer in result.CompileOutput)
             (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? error : output)
                 .WriteLine(transfer.Text);
-        foreach (string w in DiagnosticHelp.Annotate(result.Warnings, result.Diagnostics))
+        foreach (string w in DiagnosticHelp.Annotate(result.Diagnostics.Warnings()))
             error.WriteLine($"  {w}");
         if (result.Success) return 0;
         if (result.Status == CompilerDriver.Outcome.BackendError)
-            error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
+            error.WriteLine(BackendFailureHeadline(result.GeneratedSourcePath));
         else if (result.Status == CompilerDriver.Outcome.BackendRefused)
             error.WriteLine(BackendRefusalHeadline);
-        foreach (string e in DiagnosticHelp.Annotate(result.Errors, result.Diagnostics))
+        foreach (string e in DiagnosticHelp.Annotate(result.Diagnostics.Errors()))
             error.WriteLine($"  {e}");
         return ExitCode(result.Status);
     }
@@ -824,12 +825,12 @@ internal static class Program
         return options.Run ? Run(result.OutputDll) : 0;
     }
 
-    /// <summary>The line that introduces a backend failure's diagnostics. It names the generated C# only when there is a file to open: a
-    /// compilation that failed before it wrote any C# (an expansion assembly's, for one) has no path, and a path the user cannot open is
+    /// <summary>The line that introduces a backend failure's diagnostics. It names the generated source only when there is a file to open: a
+    /// back end that writes no source text, or a compilation that failed before it wrote any (an expansion assembly's, for one), has no path, and a path the user cannot open is
     /// worse than none.</summary>
-    internal static string BackendFailureHeadline(string? generatedCsPath) =>
-        generatedCsPath is { Length: > 0 } && File.Exists(generatedCsPath)
-            ? $"error: backend compilation failed (generated C# at {generatedCsPath}):"
+    internal static string BackendFailureHeadline(string? generatedSourcePath) =>
+        generatedSourcePath is { Length: > 0 } && File.Exists(generatedSourcePath)
+            ? $"error: backend compilation failed (generated source at {generatedSourcePath}):"
             : "error: backend compilation failed:";
 
     /// <summary>The line that introduces a back end's refusal of a program it does not compile yet (kb/Work PB6834): the program

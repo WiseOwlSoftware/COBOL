@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -90,10 +91,10 @@ P2.
     {
         var (ok, errors, warnings) = Compile(Program(id, body));
         Assert.False(ok, "a violated syntax rule shall not compile: " + string.Join("\n", errors));
-        Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal)
-                                     && e.Contains(fragment, StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == code
+                                     && e.ToString().Contains(fragment, StringComparison.Ordinal));
         // ⛔ THE SEPARATION ITSELF: the source is wrong, so this is never the COBOL1756 deferral announce.
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>The RESUME AT arm (ISO §2023:14.9.33) — its procedure-name goes through the same ONE resolution, and
@@ -117,9 +118,9 @@ MAIN.
     STOP RUN.
 """);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1639", StringComparison.Ordinal)
-                                     && e.Contains("RESUME AT 'NO-SUCH-PARA'", StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL1639"
+                                     && e.Message.Contains("RESUME AT 'NO-SUCH-PARA'", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>ALTER is ANSI X3.23-1985 only (deleted by ISO/IEC 1989:2002), so its two procedure-name
@@ -143,9 +144,9 @@ P2.
     DISPLAY "P2".
 """, edition: 85);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1639", StringComparison.Ordinal)
-                                     && e.Contains(fragment, StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL1639"
+                                     && e.ToString().Contains(fragment, StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>SEARCH's identifier-1 rules (ISO §2023:14.9.37.3 SR1–SR3, ALL FORMATS) — the same
@@ -165,9 +166,9 @@ P2.
     {
         var (ok, errors, warnings) = Compile(SearchProgram(id, body));
         Assert.False(ok, "a violated syntax rule shall not compile: " + string.Join("\n", errors));
-        Assert.Contains(errors, e => e.Contains("COBOL2075", StringComparison.Ordinal)
-                                     && e.Contains("§2023:14.9.37.3 " + rule, StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL2075"
+                                     && e.Message.Contains("§2023:14.9.37.3 " + rule, StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>The SEARCH falsification half — every spelling §2023:14.9.37.3 ADMITS, including the two a blanket
@@ -189,9 +190,9 @@ P2.
     {
         var (ok, errors, warnings) = Compile(SearchProgram(id, body));
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL2075", StringComparison.Ordinal)
-                                           || e.Contains("COBOL1639", StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL2075"
+                                           || e.Code == "COBOL1639");
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>A program with the table shapes §2023:14.9.37.3 SR1–SR3 are about: an indexed table inside a group,
@@ -241,12 +242,12 @@ MAIN.
     {
         var (ok, errors, warnings) = Compile(Program(id, body));
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1639", StringComparison.Ordinal)
-                                           || e.Contains("COBOL1757", StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1639"
+                                           || e.Code == "COBOL1757");
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
-    private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Compile(
         string source, int edition = 2023)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB390_");
@@ -256,7 +257,7 @@ MAIN.
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "pb390.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Errors, r.Warnings);
+            return (r.Success, r.Diagnostics.Errors(), r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

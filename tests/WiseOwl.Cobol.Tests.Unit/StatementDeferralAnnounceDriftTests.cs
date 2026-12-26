@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -88,7 +89,7 @@ MAIN.
     {
         var (ok, errors, warnings) = Compile(FormerDeferralProgram);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     [Fact]
@@ -96,7 +97,7 @@ MAIN.
     {
         var (ok, errors, warnings) = Compile(ConformingProgram);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>The other half of the separation: a violated SYNTAX RULE is an ERROR naming the rule, never
@@ -108,12 +109,12 @@ MAIN.
         var (ok, errors, warnings) = Compile(ConformingProgram.Replace(
             "ADD CORRESPONDING SRC TO DST.", "ADD CORRESPONDING A OF SRC TO DST."));
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1757", StringComparison.Ordinal)
-                                     && e.Contains("14.9.2.3 SR6", StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL1757"
+                                     && e.Message.Contains("14.9.2.3 SR6", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
-    private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(string source)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Compile(string source)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB236_");
         try
@@ -122,7 +123,7 @@ MAIN.
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "pb236.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Errors, r.Warnings);
+            return (r.Success, r.Diagnostics.Errors(), r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

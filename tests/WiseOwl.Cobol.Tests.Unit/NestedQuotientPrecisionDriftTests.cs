@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -87,9 +88,9 @@ public sealed class NestedQuotientPrecisionDriftTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
-            Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
-            Assert.NotNull(r.GeneratedCsPath);
-            return File.ReadAllText(r.GeneratedCsPath!);
+            Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Diagnostics.Errors()));
+            Assert.NotNull(r.GeneratedSourcePath);
+            return File.ReadAllText(r.GeneratedSourcePath!);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

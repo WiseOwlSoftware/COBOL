@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -137,7 +138,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 
     private static bool TypedLaneAccepts(string formal, string argument) => TypedLaneErrors(formal, argument).Count == 0;
 
-    private static IReadOnlyList<string> TypedLaneErrors(string formal, string argument) => TypedLaneCompile(formal, argument).Errors;
+    private static IReadOnlyList<Diagnostic> TypedLaneErrors(string formal, string argument) => TypedLaneCompile(formal, argument).Diagnostics.Errors();
 
     private static CompilerDriver.Result TypedLaneCompile(string formal, string argument)
     {
@@ -189,8 +190,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             string src = Path.Combine(dir, "pb2077.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "pb2077.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Errors.All(e => e.Contains("COBOL0828", StringComparison.Ordinal)),
-                "the probe program drew an error other than the verdict under test:\n" + string.Join("\n", r.Errors));
+            Assert.True(r.Diagnostics.Errors().All(e => e.Code == "COBOL0828"),
+                "the probe program drew an error other than the verdict under test:\n" + string.Join("\n", r.Diagnostics.Errors()));
             return r;
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -243,19 +244,19 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     public void AConformingArgumentThatDoesNotMatch_CompilesWithItsAdvisory(string formal, string argument, bool advised)
     {
         var r = TypedLaneCompile(formal, argument);
-        Assert.Empty(r.Errors);
-        var advisories = r.Warnings.Where(w => w.Contains("COBOL9508", StringComparison.Ordinal)).ToArray();
+        Assert.Empty(r.Diagnostics.Errors());
+        var advisories = r.Diagnostics.Warnings().Where(w => w.Code == "COBOL9508").ToArray();
         if (!advised)
         {
             Assert.Empty(advisories);
             return;
         }
-        string advisory = Assert.Single(advisories);
-        Assert.Contains("EC-OO-METHOD", advisory);
-        Assert.Contains("§2023:9.3.6 GRL3.3e)", advisory);
+        var advisory = Assert.Single(advisories);
+        Assert.Contains("EC-OO-METHOD", advisory.Message);
+        Assert.Contains("§2023:9.3.6 GRL3.3e)", advisory.Message);
         Assert.Contains(formal == Group4
             ? "'LF' is a group: describe it as the elementary item the argument is or with the ANY LENGTH clause, or pass the argument BY CONTENT"
-            : "describe the argument and the formal parameter alike, or pass the argument BY CONTENT", advisory);
+            : "describe the argument and the formal parameter alike, or pass the argument BY CONTENT", advisory.ToString());
     }
 
     /// <summary>The refusal names the clause that differs, never the length §2023:14.8.2.3.2 "Additionally" d) relaxes
@@ -263,8 +264,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     [Fact]
     public void AnAnyLengthFormalsRefusal_NamesTheClauseThatDiffers_NotTheLength()
     {
-        string error = Assert.Single(TypedLaneErrors("       01 LF PIC X ANY LENGTH.", "J"));
-        string difference = error[error.IndexOf("§2023:9.3.6 GRL3.3e):", StringComparison.Ordinal)..];
+        var error = Assert.Single(TypedLaneErrors("       01 LF PIC X ANY LENGTH.", "J"));
+        string difference = error.Message[error.Message.IndexOf("§2023:9.3.6 GRL3.3e):", StringComparison.Ordinal)..];
         Assert.Contains("the argument is described with JUSTIFIED and the formal parameter is not", difference);
         Assert.DoesNotContain("PICTURE", difference);
     }
@@ -290,14 +291,14 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     {
         var r = CompilerDriver.Compile(new CompilerDriver.Options(SuiteSource.PathOf(SuiteManifest.Manifest.Refusals[Path.GetFileNameWithoutExtension(negative)]), EditionInfo.Of(2023),
             Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB2077_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        var refusals = r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)
-            && e.Contains("BY REFERENCE", StringComparison.Ordinal)).ToArray();
-        Assert.Contains(refusals, e => e.Contains(argument, StringComparison.Ordinal)
-            && e.Contains(difference, StringComparison.Ordinal));
+        var refusals = r.Diagnostics.Errors().Where(e => e.Code == "COBOL0828"
+            && e.Message.Contains("BY REFERENCE", StringComparison.Ordinal)).ToArray();
+        Assert.Contains(refusals, e => e.ToString().Contains(argument, StringComparison.Ordinal)
+            && e.ToString().Contains(difference, StringComparison.Ordinal));
         Assert.All(refusals, e =>
         {
-            Assert.DoesNotContain("|", e);
-            Assert.DoesNotContain("PicInfo", e);
+            Assert.DoesNotContain("|", e.Message);
+            Assert.DoesNotContain("PicInfo", e.Message);
         });
     }
 }

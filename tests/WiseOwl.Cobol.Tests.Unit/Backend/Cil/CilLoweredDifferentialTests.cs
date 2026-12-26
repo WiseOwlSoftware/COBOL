@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -43,7 +44,7 @@ public sealed class CilLoweredDifferentialTests : WiseOwlCobolTestBase
         File.WriteAllText(source, Program);
         CompilerDriver.Result result = CompilerDriver.Compile(
             new CompilerDriver.Options(source, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline), backend);
-        Assert.True(result.Success, $"{name}: {result.Status}: {string.Join("\n", result.Errors)}");
+        Assert.True(result.Success, $"{name}: {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         return (dll, Path.ChangeExtension(dll, ".pdb"));
     }
 

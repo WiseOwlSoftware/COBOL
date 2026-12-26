@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -29,7 +30,7 @@ public sealed class SpecPinnedNistTests
         try
         {
             var r = CompiledProgramCache.Compile(CorpusManifest.CompileOptions("NC236A", Path.Combine(dir, "NC236A.dll"), 85, permissive: false, checkOnly: false));
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             var (runOk, _, detail) = CutRunner.Run(Path.Combine(dir, "NC236A.dll"), dir);
             Assert.True(runOk, detail);
             string output = File.ReadAllText(Path.Combine(dir, "nc236a.txt"));
@@ -54,7 +55,7 @@ public sealed class SpecPinnedNistTests
         try
         {
             var r = CompiledProgramCache.Compile(CorpusManifest.CompileOptions("NC235A", Path.Combine(dir, "NC235A.dll"), 85, permissive: false, checkOnly: false));
-            Assert.True(r.Success, string.Join("; ", r.Errors));
+            Assert.True(r.Success, string.Join("; ", r.Diagnostics.Errors()));
             var (runOk, _, detail) = CutRunner.Run(Path.Combine(dir, "NC235A.dll"), dir);
             Assert.True(runOk, detail);
             string output = File.ReadAllText(Path.Combine(dir, "nc235a.txt"));
@@ -88,7 +89,7 @@ public sealed class SpecPinnedNistTests
         try
         {
             var r = CompiledProgramCache.Compile(CorpusManifest.CompileOptions("ST127A", Path.Combine(dir, "ST127A.dll"), 2002, permissive: false, checkOnly: false));
-            string all = string.Join("\n", r.Errors);
+            string all = string.Join("\n", r.Diagnostics.Errors());
             Assert.DoesNotContain("COBOL0901", all, StringComparison.Ordinal);
             Assert.DoesNotContain("'ORDER'", all, StringComparison.Ordinal);
             // The program's ONE remaining strict-2002 obstacle is the deleted FD/SD clause, not the SORT phrase —
@@ -147,7 +148,7 @@ public sealed class SpecPinnedNistTests
         try
         {
             var r = CompiledProgramCache.Compile(CorpusManifest.CompileOptions("NC201A", Path.Combine(dir, "NC201A.dll"), edition, permissive, checkOnly: false));
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             var (runOk, _, detail) = CutRunner.Run(Path.Combine(dir, "NC201A.dll"), dir);
             Assert.True(runOk, detail);
             return File.ReadAllText(Path.Combine(dir, "nc201a.txt"));

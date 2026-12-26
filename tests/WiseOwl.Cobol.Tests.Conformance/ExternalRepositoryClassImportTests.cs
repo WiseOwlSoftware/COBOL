@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -116,7 +117,7 @@ public sealed class ExternalRepositoryClassImportTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Errors.Concat(r.Warnings));
+    private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Diagnostics);
 
     [Fact]   // D-R3 for a class of the repository: its word answers alone; a class externalized as the word wins, with COBOL2969 for the other.
     public void AClassSpecifier_ReachesARepositoryClassByItsWord_AfterTheExternalizedName()
@@ -126,7 +127,7 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(Compile(dir, "WORDLIB", Base("ACCT", "P8551-Ledger")).Success);
             var r = Compile(dir, "P2104C", Client("CLASS ACCT", "ACCT"));
             Assert.True(r.Success, Codes(r));
-            Assert.Empty(r.Warnings);
+            Assert.Empty(r.Diagnostics.Warnings());
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104C.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal("BALANCE 0020", stdout);
@@ -139,7 +140,7 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(Compile(dir, "NAMELIB", Base("HOLDER", "ACCT").Replace("ADD AMT TO BAL", "ADD AMT AMT TO BAL", StringComparison.Ordinal)).Success);
             var warned = Compile(dir, "P2104C", Client("CLASS ACCT", "ACCT"));
             Assert.True(warned.Success, Codes(warned));
-            Assert.Contains("P8551-Ledger", Assert.Single(warned.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
+            Assert.Contains("P8551-Ledger", Assert.Single(warned.Diagnostics.Warnings(), w => w.Code == "COBOL2969").Message, StringComparison.Ordinal);
             (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104C.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal("BALANCE 0040", stdout);   // the class externalized ACCT, which deposits twice
@@ -748,11 +749,11 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(lib.Success, Codes(lib));
             var r = Compile(dir, "P6969M", TwoLineagesClient);
             Assert.False(r.Success);
-            string refusal = Assert.Single(r.Errors, e => e.Contains(DiagnosticCatalog.InheritedCopyWithoutDefinition.Code, StringComparison.Ordinal));
-            Assert.Contains("(1,", refusal, StringComparison.Ordinal);
-            Assert.True(refusal.Contains("inherits 'class \"P6969A\"' (P6969LIB.dll), whose", StringComparison.Ordinal)
-                || refusal.Contains("(P6969LIB.dll)", StringComparison.Ordinal), refusal);
-            Assert.Contains("--repository-definitions on", refusal, StringComparison.Ordinal);
+            var refusal = Assert.Single(r.Diagnostics.Errors(), e => e.Code == DiagnosticCatalog.InheritedCopyWithoutDefinition.Code);
+            Assert.Contains("(1,", refusal.ToString(), StringComparison.Ordinal);
+            Assert.True(refusal.Message.Contains("inherits 'class \"P6969A\"' (P6969LIB.dll), whose", StringComparison.Ordinal)
+                || refusal.Message.Contains("(P6969LIB.dll)", StringComparison.Ordinal), refusal.ToString());
+            Assert.Contains("--repository-definitions on", refusal.Message, StringComparison.Ordinal);
         });
     }
 
@@ -913,8 +914,8 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(lib.Success, Codes(lib));
             var r = Compile(dir, "P6969M", TwoLineagesClient, edition: 2023);
             Assert.False(r.Success);
-            string refusal = Assert.Single(r.Errors, e => e.Contains(DiagnosticCatalog.InheritedCopyUnbound.Code, StringComparison.Ordinal));
-            Assert.Contains("under another state", refusal, StringComparison.Ordinal);
+            var refusal = Assert.Single(r.Diagnostics.Errors(), e => e.Code == DiagnosticCatalog.InheritedCopyUnbound.Code);
+            Assert.Contains("under another state", refusal.Message, StringComparison.Ordinal);
         });
     }
 
@@ -1362,9 +1363,9 @@ public sealed class ExternalRepositoryClassImportTests
         {
             var r = Compile(dir, "P2104C", Client("CLASS P2104NOSUCH", "P2104NOSUCH"));
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5962", StringComparison.Ordinal)
-                && e.Contains("REPOSITORY CLASS P2104NOSUCH", StringComparison.Ordinal)
-                && e.Contains("searched: the directory", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5962"
+                && e.Message.Contains("REPOSITORY CLASS P2104NOSUCH", StringComparison.Ordinal)
+                && e.Message.Contains("searched: the directory", StringComparison.Ordinal));
             var unused = Compile(dir, "P2104U", """
                 IDENTIFICATION DIVISION.
                 PROGRAM-ID. P2104U.
@@ -1398,7 +1399,7 @@ public sealed class ExternalRepositoryClassImportTests
                 END PROGRAM P2104U.
                 """);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5962", StringComparison.Ordinal) && e.Contains("REPOSITORY INTERFACE P2104NOIF", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5962" && e.Message.Contains("REPOSITORY INTERFACE P2104NOIF", StringComparison.Ordinal));
         });
     }
 
@@ -1509,9 +1510,9 @@ public sealed class ExternalRepositoryClassImportTests
                 END PROGRAM P2104R.
                 """);
             Assert.False(r.Success);
-            string error = Assert.Single(r.Errors);
-            Assert.Contains("COBOL0813", error, StringComparison.Ordinal);
-            Assert.Contains("add `INTERFACE BaseInterface` to the REPOSITORY paragraph", error, StringComparison.Ordinal);
+            var error = Assert.Single(r.Diagnostics.Errors());
+            Assert.Equal("COBOL0813", error.Code);
+            Assert.Contains("add `INTERFACE BaseInterface` to the REPOSITORY paragraph", error.Message, StringComparison.Ordinal);
         });
     }
 
@@ -1534,7 +1535,7 @@ public sealed class ExternalRepositoryClassImportTests
                 END PROGRAM P2104U.
                 """);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5962", StringComparison.Ordinal) && e.Contains("REPOSITORY PROPERTY P2104NOPROP", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5962" && e.Message.Contains("REPOSITORY PROPERTY P2104NOPROP", StringComparison.Ordinal));
         });
     }
 
@@ -1559,8 +1560,8 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(Compile(sub, "P2104SAV", Savings, repositories: [lib]).Success);
             var r = Compile(app, "P2104C", Client("CLASS SAV AS \"P2104-Savings\"", "SAV"), repositories: [sub]);   // the base's directory is not searched
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal)
-                && e.Contains("a superclass the class \"P2104-Ledger\"", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5971"
+                && e.Message.Contains("a superclass the class \"P2104-Ledger\"", StringComparison.Ordinal));
         });
     }
 
@@ -1590,7 +1591,7 @@ public sealed class ExternalRepositoryClassImportTests
                 """;
             var r = Compile(app, "P2104C", client, repositories: [one, two]);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5976", StringComparison.Ordinal) && e.Contains("Cobol.P2104SAME", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5976" && e.Message.Contains("Cobol.P2104SAME", StringComparison.Ordinal));
         });
     }
 
@@ -1706,7 +1707,7 @@ public sealed class ExternalRepositoryClassImportTests
         else
         {
             Assert.False(r.Success);
-            Assert.True(r.Errors.Any(e => e.Contains(refusal, StringComparison.Ordinal)), Codes(r));
+            Assert.True(r.Diagnostics.Errors().Any(e => e.ToString().Contains(refusal, StringComparison.Ordinal)), Codes(r));
         }
     });
 }

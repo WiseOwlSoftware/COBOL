@@ -163,7 +163,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
 
     /// <summary>The compilation's listing reads the finished symbol table (docs/rearchitecture/DESIGN-listing.md sections 6.6 and
-    /// 9): the bind finishes it (<c>BinderDriver.Symbols</c>) only then, so a compilation without a listing of the symbol table's
+    /// 9): the bind finishes it (<c>CompilationGroupBinder.Symbols</c>) only then, so a compilation without a listing of the symbol table's
     /// sections does no symbol-table work. An OUTPUT selection: it decides what the build writes, never what a source means.</summary>
     public bool RecordsSymbols { get; init; }
 
@@ -427,7 +427,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>Whether <paramref name="entry"/>'s refusal was reported, asked WITHOUT
     /// answering for anything: the question a probe asks (R30 purity — a probe records nothing). Two records say so: the ledger
     /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
-    /// the end of the group bind holds to a report (<c>BinderDriver.Bind</c>), a class or interface name of its USAGE clause that names
+    /// the end of the group bind holds to a report (<c>CompilationGroupBinder.Bind</c>), a class or interface name of its USAGE clause that names
     /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), a report described twice (<see cref="ReportModel.DescribedTwice"/>), and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
     /// without an area would answer each reference to its members with the internal-error net COBOL2362 (kb/Work PB8596).</summary>
     internal bool IsEntryRefusalReported(object entry) =>
@@ -456,7 +456,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Record that a statement was refused because a clause it depends on was. The clause's report can come after the statement is bound
     /// (an edition gate reports the clause's construct), so the question whether anything was reported waits for the end of the group bind
-    /// (<c>BinderDriver.Bind</c>).</summary>
+    /// (<c>CompilationGroupBinder.Bind</c>).</summary>
     internal void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
 
     /// <summary>The ONE wording of the internal-error net, shared by <see cref="NoteRefusal"/> and the funnel.</summary>

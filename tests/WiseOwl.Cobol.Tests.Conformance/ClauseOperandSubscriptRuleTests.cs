@@ -81,19 +81,19 @@ public sealed class ClauseOperandSubscriptRuleTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program(fc, fd, ws), std);
         Assert.False(ok, $"[{face} @ {std}] must be REJECTED");
-        string? refusal = errors.FirstOrDefault(e => e.Contains("COBOL2024", StringComparison.Ordinal) && e.Contains(face, StringComparison.Ordinal));
+        var refusal = errors.FirstOrDefault(e => e.Code == "COBOL2024" && e.ToString().Contains(face, StringComparison.Ordinal));
         Assert.True(refusal is not null, $"[{face} @ {std}] no COBOL2024 naming the operand: {string.Join(" | ", errors)}");
-        Assert.Contains("is written with a subscript", refusal);
-        Assert.Contains(rule, refusal);
+        Assert.Contains("is written with a subscript", refusal.Message);
+        Assert.Contains(rule, refusal.ToString());
         // The fixed closing sentence is gone at every edition, and so is the pre-Amendment Identifier quote.
-        Assert.DoesNotContain(Fixed, refusal);
-        Assert.DoesNotContain("syntactically correct combination of a data-name", refusal);
+        Assert.DoesNotContain(Fixed, refusal.ToString());
+        Assert.DoesNotContain("syntactically correct combination of a data-name", refusal.Message);
         if (std == 85)
         {
-            Assert.Contains(DataName85, refusal);
-            Assert.DoesNotContain("ISO §2023", refusal);
+            Assert.Contains(DataName85, refusal.ToString());
+            Assert.DoesNotContain("ISO §2023", refusal.Message);
         }
         else if (std != 2023)
-            Assert.DoesNotContain("§2023", refusal);
+            Assert.DoesNotContain("§2023", refusal.Message);
     }
 }

@@ -41,7 +41,7 @@ public sealed class AbbreviatedRelationEquivalenceTests
 
     private static string[] Codes(int edition, string condition) =>
         [.. EditionHarness.GetDiagnostics(Program(edition, $"IF {condition}|    DISPLAY \"Y\"|END-IF."), edition)
-            .Select(d => Regex.Match(d, @"COBOL\d{4}").Value).Order()];
+            .Select(d => Regex.Match(d.ToString(), @"COBOL\d{4}").Value).Order()];
 
     /// <summary>Each row's abbreviated condition draws exactly the diagnostics of its expansion; <paramref name="code"/> is
     /// the relation rule both break, or null for a legal pair.</summary>

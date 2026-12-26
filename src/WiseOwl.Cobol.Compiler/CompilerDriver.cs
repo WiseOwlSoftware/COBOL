@@ -176,17 +176,11 @@ public static class CompilerDriver
     /// <summary>The result of a compilation.</summary>
     /// <param name="Status">The phase reached / the failure category.</param>
     /// <param name="OutputDll">The output assembly path (set once an output location is known).</param>
-    /// <param name="GeneratedCsPath">The emitted <c>.g.cs</c> path (set once C# is generated).</param>
-    /// <param name="Errors">Human-readable diagnostics for a non-success outcome.</param>
-    /// <param name="Warnings">Non-failing edition diagnostics (obsolete/archaic 0903 flags; removed constructs
-    /// under <see cref="Editions.EditionInfo.Permissive"/> of <see cref="Options.Edition"/>). Present on EVERY outcome, success included — the CLI prints them
-    /// to stderr always (P2.1).</param>
+    /// <param name="GeneratedSourcePath">The source text the back end generated (the C# back end's <c>.g.cs</c>); null when it wrote none.</param>
     public sealed record Result(
         Outcome Status,
         string OutputDll,
-        string? GeneratedCsPath,
-        IReadOnlyList<string> Errors,
-        IReadOnlyList<string> Warnings)
+        string? GeneratedSourcePath)
     {
         /// <summary>True iff the assembly was produced.</summary>
         public bool Success => Status == Outcome.Success;
@@ -216,13 +210,12 @@ public static class CompilerDriver
         /// every outcome the front end ran for; the CLI writes them before the diagnostics.</summary>
         public IReadOnlyList<Frontend.Diagnostics.CompileOutputLine> CompileOutput { get; init; } = [];
 
-        /// <summary>⛔ THE RECORD OF EVERY DIAGNOSTIC OF THE SOURCE (DESIGN-listing.md section 6.3), in the order each phase reported:
-        /// the front end's, the binder's, each expansion's own compilation's (located at its EXPANDS entry) and the backend's, errors
-        /// and warnings alike, each a <see cref="Diagnostic"/> with its code, severity, message and location. Every line of
-        /// <see cref="Errors"/> and <see cref="Warnings"/> that reports one of them is its <see cref="Diagnostic.Render"/>; their other lines
-        /// name no source (the source file is missing, the host refused an output) and have no record. Present on every outcome, and
-        /// REQUIRED: every return of the driver states it, so a new outcome cannot leave the listing's records empty while its lines
-        /// print errors (the listing reads only this, section 6.3).</summary>
+        /// <summary>⛔ EVERY DIAGNOSTIC OF THE COMPILATION (DESIGN-listing.md section 6.3), in the order each phase reported: the front
+        /// end's, the binder's, each expansion's own compilation's (located at its EXPANDS entry) and the backend's, errors and warnings
+        /// alike, then the faults of the command line and of the host (<see cref="Diagnostic.OfTheHost"/>: the source file is missing, an
+        /// output was refused), which name no source and which the listing leaves out. A non-failing edition diagnostic (an obsolete or
+        /// archaic element; a removed construct under <see cref="Editions.EditionInfo.Permissive"/> of <see cref="Options.Edition"/>) is a
+        /// warning here on EVERY outcome, success included, and the CLI prints it always. REQUIRED: every return of the driver states it.</summary>
         public required IReadOnlyList<Diagnostic> Diagnostics { get; init; }
 
         /// <summary>The source listing (DESIGN-listing.md section 4.6), when <see cref="Options.Listing"/> asked for one and the
@@ -256,7 +249,7 @@ public static class CompilerDriver
             options.Edition, Frontend.Common.CompilationInputs.CompileClock);
         var result = CompileCore(options, backend, inputs, facts);
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
-        facts.DepositDiagnostics(result.Diagnostics);   // every return carries them (DESIGN-listing.md section 6.3)
+        facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them (DESIGN-listing.md section 6.3)
         if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
             facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id, result.Backend, result.BackendReason));
         using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
@@ -266,7 +259,7 @@ public static class CompilerDriver
         {
             Listing = written.Document,
             OutputFiles = [.. result.OutputFiles, .. written.Files],
-            Errors = [.. result.Errors, .. written.Errors],
+            Diagnostics = [.. result.Diagnostics, .. written.Errors],
         };
     }
 
@@ -316,15 +309,15 @@ public static class CompilerDriver
         WiseOwl.Cobol.Compiler.Listing.ListingFacts? listing)
     {
         if (!inputs.FileExists(options.SourcePath))
-            return new Result(Outcome.SourceNotFound, "", null, [$"source file not found: {options.SourcePath}"], [])
-                { Inputs = inputs, Diagnostics = [] };   // its line names no source, so it has no record
+            return new Result(Outcome.SourceNotFound, "", null)
+                { Inputs = inputs, Diagnostics = [Diagnostic.OfTheHost($"source file not found: {options.SourcePath}")] };
         // The output must be a file in a directory, since the runtime is deployed beside it and the default
         // external repository is that directory. A device (`-o NUL`, or `/dev/null` from a POSIX shell on Windows), a
         // volume root or a directory names none, and is refused here as a fault of the command line rather than failing deep
         // in the bind or at the write, after the whole compilation (Options.OutputPathFault).
         if (options.OutputPathFault() is { } fault)
-            return new Result(Outcome.OutputNotWritable, "", null, [fault], [])
-                { Inputs = inputs, Diagnostics = [] };   // a fault of the command line: no source position, no record
+            return new Result(Outcome.OutputNotWritable, "", null)
+                { Inputs = inputs, Diagnostics = [Diagnostic.OfTheHost(fault)] };
 
         // Phase 1 — front-end: preprocess + parse.
         var suppression = WarningSuppression.Of(options.Suppress ?? []);
@@ -333,12 +326,9 @@ public static class CompilerDriver
         var parsed = frontend.Parse(options.SourcePath, diagnostics);
         var tree = parsed.Tree;
         listing?.DepositFrontend(parsed);   // the listed pass (DESIGN-listing.md section 4.4)
-        // Frontend WARNINGS (the preprocessor 0902-permissive/0903 gates) ride Result.Warnings on every
-        // outcome, merged ahead of the edition channel's — same contract as edition warnings.
-        var feWarnings = diagnostics.Diagnostics.Where(d => !d.IsError).Select(d => d.ToString()!).ToList();
 
         // Phase 2 — BIND under the targeted EDITION, then emit typed-native C#. The Binder phase
-        // (BinderDriver.Bind, P6) runs the DECLARED manifest whose NAMED TERMINAL pass is the
+        // (CompilationGroupBinder.Bind, P6) runs the DECLARED manifest whose NAMED TERMINAL pass is the
         // ONE version-conformance funnel (P3's two-arm pass — the SOLE edition gate: its parse-tree arm fires the
         // syntactic introduction/removal/phrase gates + the §2023:8.9 reserved-word funnel on RECOGNITION, its
         // bound-tree arm the genuinely-semantic gates), so the returned BoundCompilation already carries EVERY
@@ -399,8 +389,7 @@ public static class CompilerDriver
         // every return below carries as Result.Diagnostics (DESIGN-listing.md section 6.3).
         Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) => [.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []];
         if (tree is null || diagnostics.HasErrors)
-            return new Result(Outcome.FrontendError, "", null,
-                [.. diagnostics.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()!), .. edition.Diagnostics], feWarnings)
+            return new Result(Outcome.FrontendError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
         // The external repository (ISO §2023:8.13; DESIGN-external-repository §9.3): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.
@@ -412,7 +401,7 @@ public static class CompilerDriver
         Binding.Model.BoundCompilation bound;
         try
         {
-            var binder = new Binding.BinderDriver();
+            var binder = new CompilationGroupBinder();
             using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);
             bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs);   // Phase 2a — BIND (terminal = conformance pass)
             // §1985:VI.7.3 under the binder's syntax rules: each other reading of the debugging lines whose parse was clean, bound
@@ -425,11 +414,11 @@ public static class CompilerDriver
         {
             // A data item past the size limit (COBOL7641) ends the binding there, before any pass narrows its size:
             // the diagnostics reported so far are the answer.
-            return new Result(Outcome.BindError, "", null, edition.Diagnostics, [.. feWarnings, .. edition.Warnings])
+            return new Result(Outcome.BindError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
         }
         if (edition.HasErrors)
-            return new Result(Outcome.BindError, "", null, edition.Diagnostics, [.. feWarnings, .. edition.Warnings])
+            return new Result(Outcome.BindError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
 
         // Check-only: every edition-gating diagnostic is now produced (parse + the bind manifest incl. its
@@ -438,7 +427,7 @@ public static class CompilerDriver
         // backend + the dll/g.cs writes) — the dominant cost — since no runnable assembly is wanted (the INV-1
         // continuity sweep / CLI `check-batch`).
         if (options.CheckOnly)
-            return new Result(Outcome.Success, "", null, [], [.. feWarnings, .. edition.Warnings])
+            return new Result(Outcome.Success, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
 
         // Phases 2b + 3 — the BACK END (CodeGenBackend): render the bound tree and produce the assembly.
@@ -458,9 +447,8 @@ public static class CompilerDriver
         try
         {
             expansion = ExpansionAssemblies.Write(bound.Expansions, options, edition, backend);
-            string[] warnings = [.. feWarnings, .. edition.Warnings, .. expansion.Warnings];
-            if (expansion.Errors.Count > 0)
-                return new Result(expansion.Failure, outputDll, expansion.GeneratedCsPath, expansion.Errors, warnings)
+            if (expansion.Failure != Outcome.Success)
+                return new Result(expansion.Failure, outputDll, expansion.GeneratedSourcePath)
                     { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = expansion.Files, Diagnostics = Reported(expansion.Diagnostics) };
             // The generated text is the same on every host whatever its culture (InvariantCultureScope).
             BackendArtifact artifact;
@@ -470,17 +458,16 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePath)));
             if (!artifact.Success)
-                return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
-                    artifact.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()).ToList(), warnings)
+                return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath)
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
-                        Diagnostics = Reported([.. expansion.Diagnostics, .. artifact.Diagnostics.Where(d => d.IsError)]),
+                        Diagnostics = Reported([.. expansion.Diagnostics, .. artifact.Diagnostics.Errors()]),
                         Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
                     };
 
             // DESIGN-listing.md section 6.9: the listing's object-code map reads the assembly and its PDB, which the backend names.
             listing?.DepositObjectCode(outputDll, artifact.PdbPath);
-            return new Result(Outcome.Success, outputDll, artifact.GeneratedSourcePath, [], warnings)
+            return new Result(Outcome.Success, outputDll, artifact.GeneratedSourcePath)
             {
                 Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                 Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics),
@@ -489,10 +476,11 @@ public static class CompilerDriver
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return new Result(Outcome.OutputNotWritable, outputDll, null,
-                [$"cannot write the output of '{outputDll}': {e.Message}"],
-                [.. feWarnings, .. edition.Warnings, .. expansion?.Warnings ?? []])
-                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = expansion?.Files ?? [], Diagnostics = Reported(expansion?.Diagnostics) };
+            return new Result(Outcome.OutputNotWritable, outputDll, null)
+            {
+                Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = expansion?.Files ?? [],
+                Diagnostics = Reported([.. expansion?.Diagnostics ?? [], Diagnostic.OfTheHost($"cannot write the output of '{outputDll}': {e.Message}")]),
+            };
         }
     }
 }

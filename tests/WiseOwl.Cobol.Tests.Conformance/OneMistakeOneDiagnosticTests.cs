@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -12,12 +13,12 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public sealed class OneMistakeOneDiagnosticTests
 {
     /// <summary>The single error of <paramref name="source"/> at <paramref name="edition"/>: it carries <paramref name="code"/>.</summary>
-    private static string SingleError(string source, int edition, string code)
+    private static Diagnostic SingleError(string source, int edition, string code)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains(code, error, StringComparison.Ordinal);
+        var error = Assert.Single(errors);
+        Assert.Equal(code, error.Code);
         return error;
     }
 
@@ -73,7 +74,7 @@ public sealed class OneMistakeOneDiagnosticTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
         Assert.Single(errors);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0826", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL0826");
     }
 
     /// <summary>USE AFTER EXCEPTION OBJECT naming a class the REPOSITORY refused (§2023:12.3.8.3 SR6) draws the refusal alone.</summary>
@@ -136,9 +137,9 @@ public sealed class OneMistakeOneDiagnosticTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
         Assert.Equal(2, errors.Count);
-        Assert.Single(errors, e => e.Contains("COBOL5962", StringComparison.Ordinal));
-        Assert.Single(errors, e => e.Contains("ORDER-ERROR", StringComparison.Ordinal) && !e.Contains("COBOL5962", StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL2362", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL5962");
+        Assert.Single(errors, e => e.Message.Contains("ORDER-ERROR", StringComparison.Ordinal) && e.Code != "COBOL5962");
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL2362");
     }
 
     /// <summary>§2023:13.10.3 SR3 refuses a figurative constant other than ZERO as literal-1 of a constant entry (COBOL1547); the
@@ -250,8 +251,8 @@ public sealed class OneMistakeOneDiagnosticTests
             """;
         if (entries.Contains(" 05 ", StringComparison.Ordinal))   // SR7: data-name-1 is an elementary item or a level 1 group
             source = source.Replace("03  X SAME AS Y", "03  X SAME AS Z", StringComparison.Ordinal);
-        string error = SingleError(source, edition, code);
-        Assert.Matches("'[SM]'", error);
+        var error = SingleError(source, edition, code);
+        Assert.Matches("'[SM]'", error.ToString());
     }
 
     /// <summary>A fault of PLACEMENT is the copying entry's own. S is an elementary pointer at level 1, which the USAGE clause permits; Y takes
@@ -275,7 +276,7 @@ public sealed class OneMistakeOneDiagnosticTests
                    PROCEDURE DIVISION.
                        STOP RUN.
             """;
-        Assert.Contains("'Y'", SingleError(source, edition, "COBOL1724"), StringComparison.Ordinal);
+        Assert.Contains("'Y'", SingleError(source, edition, "COBOL1724").Message, StringComparison.Ordinal);
     }
 
     // ── kb/Work PB9143: a refused declaration has a description of recovery, and its later uses are bound against it ──
@@ -324,7 +325,7 @@ public sealed class OneMistakeOneDiagnosticTests
                    END PROGRAM MAINP.
             """;
         foreach (int edition in new[] { 2002, 2014, 2023 })
-            Assert.Contains("'R'", SingleError(source, edition, "COBOL0888"), StringComparison.Ordinal);
+            Assert.Contains("'R'", SingleError(source, edition, "COBOL0888").Message, StringComparison.Ordinal);
     }
 
     /// <summary>A header item refused at its own entry leaves no signature: an overriding method and the method it overrides are not also said to
@@ -514,7 +515,7 @@ public sealed class OneMistakeOneDiagnosticTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0878", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL0878");
     }
 
     // ── kb/Work PB7364: a function definition with no RETURNING ────────────────────────────────────────────────
@@ -553,7 +554,7 @@ public sealed class OneMistakeOneDiagnosticTests
             """;
         foreach (int edition in new[] { 2002, 2014, 2023 })
             Assert.Contains(edition == 2002 ? "§2002:14.1.2 SR3" : edition == 2014 ? "§2014:14.2.2 SR3" : "§2023:14.2.2 SR3",
-                SingleError(source, edition, "COBOL1507"), StringComparison.Ordinal);
+                SingleError(source, edition, "COBOL1507").ToString(), StringComparison.Ordinal);
     }
 
     // ── kb/Work PB7361: the parser's own hint codes ────────────────────────────────────────────────────────────
@@ -581,10 +582,10 @@ public sealed class OneMistakeOneDiagnosticTests
                    MAIN-PARAGRAPH.
                        STOP RUN.
             """;
-        string error = SingleError(source, edition, "COBOL0100");
-        Assert.Contains("ASCENDING KEY is out of place", error, StringComparison.Ordinal);
-        Assert.Contains(rule, error, StringComparison.Ordinal);
-        Assert.DoesNotContain("is not a clause of the data description entry", error, StringComparison.Ordinal);
+        var error = SingleError(source, edition, "COBOL0100");
+        Assert.Contains("ASCENDING KEY is out of place", error.Message, StringComparison.Ordinal);
+        Assert.Contains(rule, error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("is not a clause of the data description entry", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>BY is an optional word of `[ INDEXED BY { index-name-1 } … ]` (§1985:VI.5.8.2, §2023:13.18.38.2): `INDEXED PX` is
@@ -605,9 +606,9 @@ public sealed class OneMistakeOneDiagnosticTests
                    MAIN-PARAGRAPH.
                        STOP RUN.
             """;
-        string error = SingleError(source, 85, "COBOL0310");
-        Assert.Contains("at least one index-name", error, StringComparison.Ordinal);
-        Assert.DoesNotContain("Missing BY", error, StringComparison.Ordinal);
+        var error = SingleError(source, 85, "COBOL0310");
+        Assert.Contains("at least one index-name", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Missing BY", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>The spelling `INDEXED PX` (BY omitted) is the phrase itself, so the program compiles.</summary>
@@ -644,7 +645,7 @@ public sealed class OneMistakeOneDiagnosticTests
                        MOVE "HELLO" GREETING
                        STOP RUN.
             """;
-        Assert.Contains("expected TO", SingleError(source, 85, "COBOL5506"), StringComparison.Ordinal);
+        Assert.Contains("expected TO", SingleError(source, 85, "COBOL5506").Message, StringComparison.Ordinal);
     }
 
     // ── kb/Work PB7366: a broken CALL or report-writer rule is no "not implemented" ─────────────────────────────
@@ -676,10 +677,10 @@ public sealed class OneMistakeOneDiagnosticTests
                    END PROGRAM SHOWNUM.
                    END PROGRAM MAINPROG.
             """;
-        string error = SingleError(source, edition, "COBOL9500");
-        Assert.Contains(rule, error, StringComparison.Ordinal);
-        Assert.Contains("NESTED or a program-prototype-name", error, StringComparison.Ordinal);
-        Assert.DoesNotContain("COBOL0899", error, StringComparison.Ordinal);
+        var error = SingleError(source, edition, "COBOL9500");
+        Assert.Contains(rule, error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("NESTED or a program-prototype-name", error.Message, StringComparison.Ordinal);
+        Assert.NotEqual("COBOL0899", error.Code);
     }
 
     /// <summary>§1985:XIII.4.3.3 SR1 (§2023:14.9.16.3 SR1): GENERATE data-name-1 names a DETAIL report group. A REPORT HEADING
@@ -714,7 +715,7 @@ public sealed class OneMistakeOneDiagnosticTests
                        CLOSE PRINT-FILE
                        STOP RUN.
             """;
-        Assert.Contains(rule, SingleError(source, edition, "COBOL9507"), StringComparison.Ordinal);
+        Assert.Contains(rule, SingleError(source, edition, "COBOL9507").ToString(), StringComparison.Ordinal);
     }
 
     // ── kb/Work PB7367: USE FOR DEBUGGING ON the DEBUG-ITEM register ───────────────────────────────────────────
@@ -768,9 +769,9 @@ public sealed class OneMistakeOneDiagnosticTests
                        DISPLAY LABEL-TEXT
                        STOP RUN.
             """;
-        string error = SingleError(source, 2023, "COBOL1540");
-        Assert.Contains("numeric literal 12", error, StringComparison.Ordinal);
-        Assert.Contains("§2023:8.8.3.2 SR1", error, StringComparison.Ordinal);
+        var error = SingleError(source, 2023, "COBOL1540");
+        Assert.Contains("numeric literal 12", error.Message, StringComparison.Ordinal);
+        Assert.Contains("§2023:8.8.3.2 SR1", error.Message, StringComparison.Ordinal);
     }
 
     // ── kb/Work PB7369: GLOBAL in the exception-name and exception-object formats of USE ───────────────────────
@@ -798,9 +799,9 @@ public sealed class OneMistakeOneDiagnosticTests
                        ADD 1 TO QUANTITY
                        STOP RUN.
             """;
-        string error = SingleError(source, 2023, "COBOL2269");
-        Assert.Contains("(9,16)", error, StringComparison.Ordinal);
-        Assert.Contains("GLOBAL phrase", error, StringComparison.Ordinal);
+        var error = SingleError(source, 2023, "COBOL2269");
+        Assert.Contains("(9,16)", error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("GLOBAL phrase", error.Message, StringComparison.Ordinal);
     }
 
     // ── kb/Work PB7460, PB7421: the message names the usage the program declared ────────────────────────────────
@@ -823,7 +824,7 @@ public sealed class OneMistakeOneDiagnosticTests
                    PROCEDURE DIVISION.
                        STOP RUN.
             """;
-        Assert.Contains($"USAGE {named} requires a PICTURE", SingleError(source, 2023, "COBOL0881"), StringComparison.Ordinal);
+        Assert.Contains($"USAGE {named} requires a PICTURE", SingleError(source, 2023, "COBOL0881").Message, StringComparison.Ordinal);
     }
 
     // ── kb/Work PB7464: an edition-gate message cites the rule, not the register's notes ───────────────────────────
@@ -860,14 +861,14 @@ public sealed class OneMistakeOneDiagnosticTests
                    PROCEDURE DIVISION.
                        STOP RUN.
             """;
-        string at85 = Assert.Single(ObsoleteWarnings(source85, 85));
-        Assert.Contains("§1985:XV.2.1.2", at85, StringComparison.Ordinal);
-        string at2002 = Assert.Single(ObsoleteWarnings(source2002, 2002));
-        Assert.Contains("§2002:G.2 item 2", at2002, StringComparison.Ordinal);
+        var at85 = Assert.Single(ObsoleteWarnings(source85, 85));
+        Assert.Contains("§1985:XV.2.1.2", at85.Message, StringComparison.Ordinal);
+        var at2002 = Assert.Single(ObsoleteWarnings(source2002, 2002));
+        Assert.Contains("§2002:G.2 item 2", at2002.Message, StringComparison.Ordinal);
         foreach (string tag in new[] { "VCR", "modeled at", "companion of", "REMOVED", "row 7." })
-            Assert.DoesNotContain(tag, at85 + at2002, StringComparison.Ordinal);
+            Assert.DoesNotContain(tag, at85.Message + at2002.Message, StringComparison.Ordinal);
 
-        static List<string> ObsoleteWarnings(string source, int edition) =>
-            [.. EditionHarness.CompileFull(source, edition).Warnings.Where(w => w.Contains("COBOL0903", StringComparison.Ordinal))];
+        static List<Diagnostic> ObsoleteWarnings(string source, int edition) =>
+            [.. EditionHarness.CompileFull(source, edition).Warnings.Where(w => w.Code == "COBOL0903")];
     }
 }

@@ -72,7 +72,7 @@ public sealed class WordCharacterScreenTests
         {
             var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
             Assert.False(ok);
-            Assert.Contains("COBOL2773", Assert.Single(errors));
+            Assert.Equal("COBOL2773", Assert.Single(errors).Code);
         }
     }
 
@@ -115,8 +115,8 @@ public sealed class WordCharacterScreenTests
             "000700 MAIN-P.", "000800     DISPLAY W_A *> floating", "000900     STOP RUN.") + Environment.NewLine;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85, format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Equal(2, errors.Count(e => e.Contains("COBOL0900")));
-        Assert.Contains(errors, e => e.Contains("underscore"));
+        Assert.Equal(2, errors.Count(e => e.Code == "COBOL0900"));
+        Assert.Contains(errors, e => e.Message.Contains("underscore"));
     }
 
     /// <summary>One diagnostic per distinct word, however often the program spells it (the length ceiling's posture).</summary>
@@ -126,8 +126,8 @@ public sealed class WordCharacterScreenTests
         string word = "X" + Euro;
         var (ok, errors, _) = EditionHarness.CompileFull(Program(word, word + " " + word + " " + word.ToLowerInvariant()), 2023);
         Assert.False(ok);
-        Assert.Single(errors, e => e.Contains("COBOL2773"));
-        Assert.Contains(errors, e => e.Contains(ParseError));
+        Assert.Single(errors, e => e.Code == "COBOL2773");
+        Assert.Contains(errors, e => e.ToString().Contains(ParseError));
     }
 
     /// <summary>Annex E.2 item 4 makes U+30FB a removed construct at 2023: <c>--permissive</c> keeps the warning beside the
@@ -137,13 +137,13 @@ public sealed class WordCharacterScreenTests
     {
         string word = "ABC" + Katakana;
         var (_, strict, _) = EditionHarness.CompileFull(Program(word, word), 2023);
-        Assert.Contains(strict, e => e.Contains("COBOL0902"));
+        Assert.Contains(strict, e => e.Code == "COBOL0902");
 
         var (okPermissive, errors, warnings) = EditionHarness.CompileFull(Program(word, word), 2023, permissive: true);
         Assert.False(okPermissive);
-        Assert.Contains(warnings, w => w.Contains("COBOL0902"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0902"));
-        Assert.Contains(errors, e => e.Contains(ParseError));
+        Assert.Contains(warnings, w => w.Code == "COBOL0902");
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL0902");
+        Assert.Contains(errors, e => e.ToString().Contains(ParseError));
     }
 
     /// <summary>A source that PARSES keeps its bind-time diagnostics beside the word-character one (the binder driver screens
@@ -154,9 +154,9 @@ public sealed class WordCharacterScreenTests
         string word = "X" + Euro;
         var (ok, errors, _) = EditionHarness.CompileFull(Program(word, word + " NOWHERE-DEFINED", parses: true), 2023);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2773"));
-        Assert.Contains(errors, e => e.Contains("NOWHERE-DEFINED"));
-        Assert.DoesNotContain(errors, e => e.Contains(ParseError));
+        Assert.Contains(errors, e => e.Code == "COBOL2773");
+        Assert.Contains(errors, e => e.Message.Contains("NOWHERE-DEFINED"));
+        Assert.DoesNotContain(errors, e => e.ToString().Contains(ParseError));
     }
 
     /// <summary>A word that no grammar rule uses as a name (a phrase word of a statement) is still a word of the program.</summary>
@@ -171,7 +171,7 @@ public sealed class WordCharacterScreenTests
                 STOP RUN.
             """;
         var (_, errors, _) = EditionHarness.CompileFull(source, 2023);
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("U+20AC"));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.Message.Contains("U+20AC"));
     }
 
     /// <summary>The comment-entry exclusion on a FAILED parse is the screen's own (the token walk, then the partial tree names
@@ -240,7 +240,7 @@ public sealed class WordCharacterScreenTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, 85);
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains(named));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.ToString().Contains(named));
         // The gate's own detail text; COBOL2773's message names "the extended letters of Annex B" as what the word may hold.
         Assert.DoesNotContain("COBOL0900", all);
         Assert.DoesNotContain("the extended letter in the COBOL word", all);
@@ -264,10 +264,10 @@ public sealed class WordCharacterScreenTests
         string source = Program(word, word, parses);
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("U+20AC"));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.Message.Contains("U+20AC"));
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.Equal(edition == 85, all.Contains("COBOL0900"));
-        if (edition == 85) Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains(word));
+        if (edition == 85) Assert.Contains(errors, e => e.Code == "COBOL0900" && e.ToString().Contains(word));
     }
 
     /// <summary>A CAUSE READS BEFORE ITS EFFECT: the word the screen names is why the parser died at the NEXT
@@ -292,12 +292,12 @@ public sealed class WordCharacterScreenTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok);
-        var codes = errors.Select(e => e.Contains("COBOL2773") ? "COBOL2773" : e.Contains(ParseError) ? ParseError : "other").ToList();
+        var codes = errors.Select(e => e.Code == "COBOL2773" ? "COBOL2773" : e.ToString().Contains(ParseError) ? ParseError : "other").ToList();
         Assert.Equal([ParseError, "COBOL2773", ParseError, ParseError], codes);
-        Assert.Contains("(4,", errors[0]);
-        Assert.Contains("(5,", errors[1]);
-        Assert.Contains("(5,", errors[2]);
-        Assert.Contains("(6,", errors[3]);
+        Assert.Contains("(4,", errors[0].ToString());
+        Assert.Contains("(5,", errors[1].ToString());
+        Assert.Contains("(5,", errors[2].ToString());
+        Assert.Contains("(6,", errors[3].ToString());
     }
 
     /// <summary>The same placement when the word is the whole line, as in golden <c>pb3845-nbsp-word-unparseable</c> (the parse
@@ -314,8 +314,8 @@ public sealed class WordCharacterScreenTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
-        int cause = errors.ToList().FindIndex(e => e.Contains("COBOL2773"));
-        int effect = errors.ToList().FindIndex(e => e.Contains("COBOL0001"));
+        int cause = errors.ToList().FindIndex(e => e.Code == "COBOL2773");
+        int effect = errors.ToList().FindIndex(e => e.Code == "COBOL0001");
         Assert.True(cause >= 0 && effect >= 0, string.Join('\n', errors));
         Assert.True(cause < effect, string.Join('\n', errors));
     }
@@ -334,7 +334,7 @@ public sealed class WordCharacterScreenTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
         var codes = errors
-            .Select(e => e.Contains("COBOL0900") ? "COBOL0900" : e.Contains("COBOL2773") ? "COBOL2773" : e.Contains(ParseError) ? ParseError : "other")
+            .Select(e => e.Code == "COBOL0900" ? "COBOL0900" : e.Code == "COBOL2773" ? "COBOL2773" : e.ToString().Contains(ParseError) ? ParseError : "other")
             .ToList();
         Assert.Equal(parses ? ["COBOL0900", "COBOL2773"] : ["COBOL0900", "COBOL2773", ParseError], codes);
     }
@@ -360,14 +360,14 @@ public sealed class WordCharacterScreenTests
             copybooks: new Dictionary<string, string> { ["BADMEMBER.cpy"] = member });
         Assert.False(ok);
         Assert.Equal(4, errors.Count);
-        Assert.Contains("prog.cob(4,", errors[0]);
-        Assert.Contains(ParseError, errors[0]);
-        Assert.Contains("BADMEMBER.cpy(9,", errors[1]);
-        Assert.Contains(ParseError, errors[1]);
-        Assert.Contains("prog.cob(6,", errors[2]);
-        Assert.Contains("COBOL2773", errors[2]);
-        Assert.Contains("prog.cob(6,", errors[3]);
-        Assert.Contains(ParseError, errors[3]);
+        Assert.Contains("prog.cob(4,", errors[0].ToString());
+        Assert.Contains(ParseError, errors[0].ToString());
+        Assert.Contains("BADMEMBER.cpy(9,", errors[1].ToString());
+        Assert.Contains(ParseError, errors[1].ToString());
+        Assert.Contains("prog.cob(6,", errors[2].ToString());
+        Assert.Equal("COBOL2773", errors[2].Code);
+        Assert.Contains("prog.cob(6,", errors[3].ToString());
+        Assert.Contains(ParseError, errors[3].ToString());
     }
 
     /// <summary>A cause with no effect of its own file after it is appended, behind an effect of another file that the
@@ -389,10 +389,10 @@ public sealed class WordCharacterScreenTests
             copybooks: new Dictionary<string, string> { ["BADMEMBER.cpy"] = member });
         Assert.False(ok);
         Assert.Equal(3, errors.Count);
-        Assert.Contains("prog.cob(4,", errors[0]);
-        Assert.Contains("BADMEMBER.cpy(1,", errors[1]);
-        Assert.Contains("prog.cob(5,", errors[2]);
-        Assert.Contains("COBOL2773", errors[2]);
+        Assert.Contains("prog.cob(4,", errors[0].ToString());
+        Assert.Contains("BADMEMBER.cpy(1,", errors[1].ToString());
+        Assert.Contains("prog.cob(5,", errors[2].ToString());
+        Assert.Equal("COBOL2773", errors[2].Code);
     }
 
     /// <summary>The binder driver screens only a compilation whose frontend reported nothing, so a source that PARSES beside
@@ -413,8 +413,8 @@ public sealed class WordCharacterScreenTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2631"));
-        Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains("MY_NAME"));
+        Assert.Contains(errors, e => e.Code == "COBOL2631");
+        Assert.Contains(errors, e => e.Code == "COBOL0900" && e.Message.Contains("MY_NAME"));
     }
 
     /// <summary>⛔ A WORD THAT STARTS OR ENDS ON AN UNDERSCORE IS A WORD, ILL-FORMED. ISO §2023:8.3.2.1: "The hyphen
@@ -439,9 +439,9 @@ public sealed class WordCharacterScreenTests
         string source = Program(word, word, parses);
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains($"'{word}'") && e.Contains($"as its {position} character")
-                                     && e.Contains(edition switch { < 2002 => "§1985:IV.4.2.2.1", < 2014 => "§2002:8.3.1.1", < 2023 => "§2014:8.3.1.1", _ => "§2023:8.3.2.1" }));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0902"));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.Message.Contains($"'{word}'") && e.Message.Contains($"as its {position} character")
+                                     && e.ToString().Contains(edition switch { < 2002 => "§1985:IV.4.2.2.1", < 2014 => "§2002:8.3.1.1", < 2023 => "§2014:8.3.1.1", _ => "§2023:8.3.2.1" }));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL0902");
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.Equal(edition == 85, all.Contains("COBOL0900"));
         Assert.Equal(!parses, all.Contains(ParseError));
@@ -455,7 +455,7 @@ public sealed class WordCharacterScreenTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program("NAME_", "NAME_", parses: true), 2023, permissive: true);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("'NAME_'"));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.Message.Contains("'NAME_'"));
     }
 
     /// <summary>The directive stages scan their own words (a directive is removed before the lexer runs) and ask the same
@@ -476,9 +476,9 @@ public sealed class WordCharacterScreenTests
             "");
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("'FLAG_'") && e.Contains("as its last character") && e.Contains("compilation-variable-name-1"));
-        Assert.Contains(errors, e => e.Contains("'_FLAG'") && e.Contains("as its first character") && e.Contains("compilation-variable-name-1"));
-        Assert.Contains(errors, e => e.Contains("'ADD_'") && e.Contains("as its last character"));
+        Assert.Contains(errors, e => e.Message.Contains("'FLAG_'") && e.Message.Contains("as its last character") && e.Message.Contains("compilation-variable-name-1"));
+        Assert.Contains(errors, e => e.Message.Contains("'_FLAG'") && e.Message.Contains("as its first character") && e.Message.Contains("compilation-variable-name-1"));
+        Assert.Contains(errors, e => e.Message.Contains("'ADD_'") && e.Message.Contains("as its last character"));
     }
 
     /// <summary>The same word as a statement operand, a paragraph-name and a comment-entry: the first two are words of the program,
@@ -497,9 +497,9 @@ public sealed class WordCharacterScreenTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("'_PARA'"));
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("'_CNT'"));
-        Assert.DoesNotContain(errors, e => e.Contains("'_JOSE_'"));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.Message.Contains("'_PARA'"));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.Message.Contains("'_CNT'"));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("'_JOSE_'"));
     }
 
     /// <summary>⛔ A HYPHEN AT A WORD'S EDGE IS THAT WORD'S EDGE. ISO §2023:8.3.1: "A character-string is delimited by
@@ -521,12 +521,12 @@ public sealed class WordCharacterScreenTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Program("NAME", word), edition);
         Assert.False(ok);
-        var named = errors.Where(e => e.Contains("COBOL2773") && e.Contains($"'{word}'")).ToList();
+        var named = errors.Where(e => e.Code == "COBOL2773" && e.Message.Contains($"'{word}'")).ToList();
         var only = Assert.Single(named);
-        Assert.Contains("has the hyphen as its " + position + " character", only);
-        Assert.Contains(edition switch { < 2002 => "§1985:IV.4.2.2.1", < 2014 => "§2002:8.3.1.1", < 2023 => "§2014:8.3.1.1", _ => "§2023:8.3.2.1" }, only);   // the edition's own rule (kb/Work PB4950)
+        Assert.Contains("has the hyphen as its " + position + " character", only.Message);
+        Assert.Contains(edition switch { < 2002 => "§1985:IV.4.2.2.1", < 2014 => "§2002:8.3.1.1", < 2023 => "§2014:8.3.1.1", _ => "§2023:8.3.2.1" }, only.ToString());   // the edition's own rule (kb/Work PB4950)
         // A word token inside the joined word is judged only as part of it, so MY_NAME is never reported alone.
-        Assert.DoesNotContain(errors.Concat(warnings), e => e.Contains("COBOL2773") && !e.Contains($"'{word}'"));
+        Assert.DoesNotContain(errors.Concat(warnings), e => e.Code == "COBOL2773" && !e.Message.Contains($"'{word}'"));
     }
 
     /// <summary>The joined word is the word the report names, at the word's FIRST character, and the parse's death at the token
@@ -548,9 +548,9 @@ public sealed class WordCharacterScreenTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL2773", only);
-        Assert.Contains("'A-'", only);
-        Assert.Contains("(5,4)", only);
+        Assert.Equal("COBOL2773", only.Code);
+        Assert.Contains("'A-'", only.Message);
+        Assert.Contains("(5,4)", only.ToString());
     }
 
     /// <summary>The same at a computer-name: <c>OBJECT-COMPUTER. A-.</c> is refused once, as a word, with no
@@ -570,7 +570,7 @@ public sealed class WordCharacterScreenTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL2773", only);
+        Assert.Equal("COBOL2773", only.Code);
     }
 
     /// <summary>A hyphen the TREE made an arithmetic operator is §2023:8.7.1's boundary ("shall be preceded by a space and followed by
@@ -605,7 +605,7 @@ public sealed class WordCharacterScreenTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, 2023);
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.False(ok);
-        Assert.Equal(3, errors.Count(e => e.Contains("COBOL2993") && e.Contains("§2023:8.7.1")));
+        Assert.Equal(3, errors.Count(e => e.Code == "COBOL2993" && e.Message.Contains("§2023:8.7.1")));
         Assert.DoesNotContain("COBOL1639", all);   // the binder did not run: the screen read the lexer's stream
         Assert.DoesNotContain("COBOL2773", all);
     }
@@ -638,8 +638,8 @@ public sealed class WordCharacterScreenTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, 2023);
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1639") && e.Contains("'QQQ'"));   // the binder ran: the tree's source
-        Assert.Contains(errors, e => e.Contains("COBOL1902") && e.Contains("'-A'"));
+        Assert.Contains(errors, e => e.Code == "COBOL1639" && e.Message.Contains("'QQQ'"));   // the binder ran: the tree's source
+        Assert.Contains(errors, e => e.Code == "COBOL1902" && e.Message.Contains("'-A'"));
         Assert.DoesNotContain("COBOL2993", all);
         Assert.DoesNotContain("COBOL2773", all);
     }
@@ -664,7 +664,7 @@ public sealed class WordCharacterScreenTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("'-X'") && e.Contains("as its first character"));
+        Assert.Contains(errors, e => e.Code == "COBOL2773" && e.Message.Contains("'-X'") && e.Message.Contains("as its first character"));
     }
 
     /// <summary>Only a run of WORD-CHARACTER tokens joins: a hyphen touching a literal's opening delimiter (<c>-X"41"</c>) is

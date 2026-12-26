@@ -116,7 +116,7 @@ public sealed class RepositoryDetailsOrderTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, 2002);
         Assert.True(ok, string.Join("\n", errors));
         EditionHarness.AssertHasDiagnostic(warnings, "COBOL2969");
-        Assert.Contains(warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal) && w.Contains("P989Z", StringComparison.Ordinal));
+        Assert.Contains(warnings, w => w.Code == "COBOL2969" && w.Message.Contains("P989Z", StringComparison.Ordinal));
         var run = EditionHarness.CompileAndRun(source, 2002);
         Assert.True(run.Ok, run.Detail);
         Assert.Equal("0002", run.Stdout.Trim());
@@ -277,9 +277,9 @@ public sealed class RepositoryDetailsOrderTests
         string source = string.Format(template, "P989W", "P989W");
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition);
         Assert.True(ok, string.Join("\n", errors));
-        string warning = Assert.Single(warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal));
-        Assert.Contains("P989Z", warning, StringComparison.Ordinal);
-        Assert.Contains(rule, warning, StringComparison.Ordinal);
+        var warning = Assert.Single(warnings, w => w.Code == "COBOL2969");
+        Assert.Contains("P989Z", warning.Message, StringComparison.Ordinal);
+        Assert.Contains(rule, warning.ToString(), StringComparison.Ordinal);
         var run = EditionHarness.CompileAndRun(source, edition);
         Assert.True(run.Ok, run.Detail);
         Assert.Equal("EXTERNALIZED", run.Stdout.Trim());

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -44,7 +45,7 @@ public sealed class SizeErrorDispositionTests
             string src = Path.Combine(dir, "prog.cob"), dll = Path.Combine(dir, "prog.dll");
             src = CompiledProgramCache.StageSource(src, source);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: TestSourceFormat.Inline));
-            Assert.True(r.Success, "[compile] " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, "[compile] " + string.Join("\n", r.Diagnostics.Errors()));
             return CutRunner.RunExit(dll, dir);
         }
         finally { ScratchDirectory.Remove(dir); }

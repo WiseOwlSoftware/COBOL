@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -79,7 +80,7 @@ public sealed class KeywordSpellingDriftTests
                        STOP RUN.
             """, 2023);
         if (expected.Length == 0) Assert.True(ok, string.Join("\n", errors));
-        else Assert.Contains(errors, e => e.Contains(expected, StringComparison.Ordinal));
+        else Assert.Contains(errors, e => e.ToString().Contains(expected, StringComparison.Ordinal));
     }
 
     /// <summary>The procedure-division keyword position, where ANTLR's fallback reports the failure at the IS /
@@ -106,7 +107,7 @@ public sealed class KeywordSpellingDriftTests
                        STOP RUN.
             """, 2023);
         if (expected.Length == 0) Assert.True(ok, string.Join("\n", errors));
-        else Assert.Contains(errors, e => e.Contains(expected, StringComparison.Ordinal));
+        else Assert.Contains(errors, e => e.ToString().Contains(expected, StringComparison.Ordinal));
     }
 
     /// <summary>§2023:13.18.40.3 SR7 in both directions: a trailing ',' or '.' followed immediately
@@ -139,10 +140,10 @@ public sealed class KeywordSpellingDriftTests
                        STOP RUN.
             """, 2023);
         if (expected.Length == 0) Assert.True(ok, string.Join("\n", errors));
-        else Assert.Contains(errors, e => e.Contains(expected, StringComparison.Ordinal));
+        else Assert.Contains(errors, e => e.ToString().Contains(expected, StringComparison.Ordinal));
     }
 
-    private static (bool Ok, IReadOnlyList<string> Errors) Compile(string source, int edition)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors) Compile(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Ksd_");
         try
@@ -151,7 +152,7 @@ public sealed class KeywordSpellingDriftTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Success ? [] : [.. r.Errors]);
+            return (r.Success, r.Success ? [] : [.. r.Diagnostics.Errors()]);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

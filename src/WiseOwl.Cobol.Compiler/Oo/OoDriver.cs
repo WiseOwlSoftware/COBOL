@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// The OO bind driver (P9 R1 — the OO orchestration is a real BINDER collaborator, owned and sequenced by
-/// <c>BinderDriver.Bind</c>; the former emitter-hosted <c>IOoBindHost</c> seam is DELETED): binds each
+/// <c>CompilationGroupBinder.Bind</c>; the former emitter-hosted <c>IOoBindHost</c> seam is DELETED): binds each
 /// INTERFACE's prototype formals, each class's OBJECT + FACTORY data halves and method signatures (pass-1
 /// discipline — every signature before any body, deep-dive D1), and each class's method bodies into the
 /// class's one pc-dispatch space. Consumes ONLY binder state (<see cref="BindSession"/> + the binder types);
@@ -37,7 +37,7 @@ internal sealed class OoDriver(BindSession session)
     /// uid band it draws is its own and comes after every emitted class's, so emission is unchanged. The bound forests
     /// are KEPT (<see cref="SkeletonClasses"/>, <see cref="SkeletonInterfaceData"/>); no pass that produces code sees
     /// them. Its method BODIES bind through <see cref="BindClassBody"/> too, after every emitted class's
-    /// (<c>BinderDriver.Bind</c>): a statement that selects a method through a formal is each expansion's
+    /// (<c>CompilationGroupBinder.Bind</c>): a statement that selects a method through a formal is each expansion's
     /// (<c>BoundDeferredToExpansion</c>), every other statement rule is asked here, and the edition pass walks the
     /// result (D12 determination 6).</summary>
     public void BindParameterized(OoClassSymbol skeleton)
@@ -53,7 +53,7 @@ internal sealed class OoDriver(BindSession session)
 
     /// <summary>The unexpanded parameterized CLASS definitions, their data and method headers bound as themselves
     /// (<see cref="BindParameterized(OoClassSymbol)"/>), and their method bodies (<see cref="BindClassBody"/>, which
-    /// <c>BinderDriver.Bind</c> runs over them after every emitted class).</summary>
+    /// <c>CompilationGroupBinder.Bind</c> runs over them after every emitted class).</summary>
     public IReadOnlyList<OoClassUnit> SkeletonClasses => _skeletonClasses;
     private readonly List<OoClassUnit> _skeletonClasses = [];
 
@@ -188,7 +188,7 @@ internal sealed class OoDriver(BindSession session)
         RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
         // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
         // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry.
-        Func<ExternalizedProgramName, BoundUnit?> programReached = name => BinderDriver.ProgramVisibleFrom(caller: null, name, group);
+        Func<ExternalizedProgramName, BoundUnit?> programReached = name => ProgramNameVisibility.ReachedFrom(caller: null, name, group);
         var binder = new StatementBindContext(data)
         {
             OoClasses = session.OoClasses,

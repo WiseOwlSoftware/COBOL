@@ -108,7 +108,7 @@ public sealed class ClassClauseForPhraseTests
         Rejects(pid, clauses, "(it needs 2 of its 16-bit code units)");
         Rejects(pid + "G", clauses, "ISO §2023:12.3.7.4 GR12");
         var (_, errors, _) = EditionHarness.CompileFull(Prog(pid + "N", clauses), 2023);
-        Assert.DoesNotContain(errors, e => e.Contains("SR17 c4"));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("SR17 c4"));
     }
 
     /// <summary>The legal neighbours of the refusal above, each a positive control: a BMP ordinal range under IN UCS-4, a

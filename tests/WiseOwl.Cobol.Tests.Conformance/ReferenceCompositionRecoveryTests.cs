@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -32,7 +33,7 @@ public sealed class ReferenceCompositionRecoveryTests
             STOP RUN.
         """;
 
-    private static IReadOnlyList<string> Errors(string entry) =>
+    private static IReadOnlyList<Diagnostic> Errors(string entry) =>
         EditionHarness.Compile($"{Prologue}\n{entry}\n{Epilogue}", 2023).Diagnostics;
 
     /// <summary>§2023:13.16.3 SR14: every co-clause outside the permitted set draws COBOL2150 and nothing else.</summary>

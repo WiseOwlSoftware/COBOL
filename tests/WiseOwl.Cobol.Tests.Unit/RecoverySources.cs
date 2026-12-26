@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -63,11 +64,11 @@ internal static class RecoverySources
     /// <summary>The errors of the check-only compile of <paramref name="source"/> (free form, at
     /// <paramref name="edition"/>, <see cref="DefaultEdition"/> unless named: a sweep over the editions that reserve a
     /// word passes each); the source holds a syntax error and must be rejected.</summary>
-    public static IReadOnlyList<string> Errors(string source, int edition = DefaultEdition)
+    public static IReadOnlyList<Diagnostic> Errors(string source, int edition = DefaultEdition)
     {
         var r = Check(source, edition);
         Assert.False(r.Success, "the source holds a syntax error and must be rejected");
-        return r.Errors;
+        return r.Diagnostics.Errors();
     }
 
     /// <summary>Does the check-only compile of <paramref name="source"/> (as <see cref="Errors"/> compiles) accept it?</summary>
@@ -89,5 +90,5 @@ internal static class RecoverySources
     }
 
     /// <summary>The diagnostics, in order, as a message for a failed assertion.</summary>
-    public static string Listing(IReadOnlyList<string> errors) => string.Join("\n", errors);
+    public static string Listing(IReadOnlyList<Diagnostic> errors) => string.Join("\n", errors);
 }

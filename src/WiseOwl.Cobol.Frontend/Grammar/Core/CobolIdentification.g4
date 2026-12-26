@@ -95,7 +95,7 @@ externalizedNamePhrase
 // this rule offered only the Format-1 attribute group, so `PROGRAM-ID. P IS PROTOTYPE.` drew COBOL0901 on the
 // reserved word while the byte-identical FUNCTION-ID tail compiled. The two formats are alternatives — IS
 // PROTOTYPE never combines with COMMON / INITIAL / RECURSIVE — and the tail is the ONE `prototypePhrase` both
-// paragraphs share, so BinderDriver.MakeUnit reads one node for either unit kind.
+// paragraphs share, so ProgramIdParagraphBinder.Bind reads one node for either unit kind.
 programIdParagraph
     : PROGRAM_ID DOT defProgramName1=programName externalizedNamePhrase? (prototypePhrase | IS? programIdAttributes PROGRAM?)? DOT
     ;
@@ -133,7 +133,7 @@ programIdAttribute
 // ⛔ THE ATTRIBUTE ALTERNATIVES ARE EXACTLY §2023:11.10.2 FORMAT 1's: COMMON, INITIAL, RECURSIVE (kb/Work PB1507). A
 // GLOBAL alternative used to ride here, which neither the figure nor any edition's PROGRAM-ID paragraph prints
 // (GLOBAL is a DATA DESCRIPTION clause, §2023:13.18.27): `PROGRAM-ID. X IS GLOBAL.` compiled and MakeUnit dropped the
-// word in silence. The ONLY-ONCE half of the choice indicators (§2023:5.2.6.4) is read in BinderDriver.MakeUnit
+// word in silence. The ONLY-ONCE half of the choice indicators (§2023:5.2.6.4) is read in ProgramIdParagraphBinder.Bind
 // through ChoiceIndicators.AtMostOnce, as for every other format with such a group.
 commonProgramAttribute
     : INITIAL_

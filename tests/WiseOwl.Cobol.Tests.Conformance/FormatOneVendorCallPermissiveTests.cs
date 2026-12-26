@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -49,8 +50,8 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Spellings, edition);
         Assert.False(ok, "the format of a CALL that names no prototype admits identifier-2 only");
-        Assert.Equal(SpellingCount, errors.Count(e => e.Contains("COBOL9500") && e.Contains(prototypeFormat)
-            && e.Contains("a CALL selects by writing NESTED or a program-prototype-name")));
+        Assert.Equal(SpellingCount, errors.Count(e => e.Code == "COBOL9500" && e.ToString().Contains(prototypeFormat)
+            && e.Message.Contains("a CALL selects by writing NESTED or a program-prototype-name")));
         Assert.Equal(SpellingCount, errors.Count);
         AssertPermissiveAnswersAlike(Spellings, edition, errors, warnings);
     }
@@ -62,13 +63,13 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Spellings, 85);
         Assert.False(ok, "COBOL-85's CALL has none of the spellings");
-        Assert.Equal(SpellingCount, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002") && e.Contains("§1985:X.5.2.2")));
+        Assert.Equal(SpellingCount, errors.Count(e => e.Code == "COBOL0900" && e.Message.Contains("COBOL-2002") && e.Message.Contains("§1985:X.5.2.2")));
         Assert.Equal(SpellingCount, errors.Count);
-        Assert.DoesNotContain(errors, e => e.Contains("prototype") || e.Contains("NESTED"));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("prototype") || e.Message.Contains("NESTED"));
         AssertPermissiveAnswersAlike(Spellings, 85, errors, warnings);
     }
 
-    private static void AssertPermissiveAnswersAlike(string source, int edition, IEnumerable<string> strictErrors, IEnumerable<string> strictWarnings)
+    private static void AssertPermissiveAnswersAlike(string source, int edition, IEnumerable<Diagnostic> strictErrors, IEnumerable<Diagnostic> strictWarnings)
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
         Assert.False(ok);
@@ -77,11 +78,12 @@ public sealed class FormatOneVendorCallPermissiveTests
     }
 
     /// <summary>The diagnostic from its source file's name on: two compiles stage the source in two directories.</summary>
-    private static string WithoutDirectory(string diagnostic)
+    private static string WithoutDirectory(Diagnostic diagnostic)
     {
-        int name = diagnostic.IndexOf("prog.cob", StringComparison.Ordinal);
-        Assert.True(name >= 0, diagnostic);
-        return diagnostic[name..];
+        string line = diagnostic.ToString();
+        int name = line.IndexOf("prog.cob", StringComparison.Ordinal);
+        Assert.True(name >= 0, line);
+        return line[name..];
     }
 
     /// <summary>At 85 every argument is judged before anything resolves, so a CALL whose bind fails
@@ -107,8 +109,8 @@ public sealed class FormatOneVendorCallPermissiveTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
         // one per spelling: BY VALUE, OMITTED, BY VALUE, then BY VALUE, OMITTED and "LIT"
-        Assert.Equal(6, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002")));
-        Assert.True(errors.Count(e => e.Contains("NOSUCH")) >= 3, string.Join("\n", errors));
+        Assert.Equal(6, errors.Count(e => e.Code == "COBOL0900" && e.Message.Contains("COBOL-2002")));
+        Assert.True(errors.Count(e => e.Message.Contains("NOSUCH")) >= 3, string.Join("\n", errors));
     }
 
     // The control. Expected values, derived: §2023:14.9.4.4 GR11 makes an omitted argument's formal OMITTED, so the callee's §2023:8.8.4.8
@@ -171,7 +173,7 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(PrototypeProgram, edition, permissive: true);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(warnings, w => w.Contains("CALL"));
+        Assert.DoesNotContain(warnings, w => w.Message.Contains("CALL"));
         var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(PrototypeProgram, edition, permissive: true);
         Assert.True(ranOk, detail);
         Assert.Equal(
@@ -220,9 +222,9 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(FunctionProgram, edition, permissive);
         Assert.False(ok, "a function-identifier references no data item of a section");
-        Assert.Equal(6, errors.Count(e => e.Contains("COBOL1677") && e.Contains("the function's value") && e.Contains(rule)));
+        Assert.Equal(6, errors.Count(e => e.Code == "COBOL1677" && e.Message.Contains("the function's value") && e.ToString().Contains(rule)));
         Assert.Equal(6, errors.Count);
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1677"));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1677");
     }
 
     /// <summary>§1985:X.5.2.3 SR4, "Identifier-2 must not be a function-identifier": COBOL-85 refuses it in both modes too.</summary>
@@ -245,7 +247,7 @@ public sealed class FormatOneVendorCallPermissiveTests
        """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85, permissive);
         Assert.False(ok);
-        Assert.Equal(2, errors.Count(e => e.Contains("COBOL0900") && e.Contains("X.5.2.3 SR4")));
+        Assert.Equal(2, errors.Count(e => e.Code == "COBOL0900" && e.Message.Contains("X.5.2.3 SR4")));
         Assert.Equal(2, errors.Count);
     }
 
@@ -282,7 +284,7 @@ public sealed class FormatOneVendorCallPermissiveTests
        """;
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(warnings, w => w.Contains("CALL"));
+        Assert.DoesNotContain(warnings, w => w.Message.Contains("CALL"));
         var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(source, edition, permissive: true);
         Assert.True(ranOk, detail);
         Assert.Equal("A=ABCD B=dcba", stdout.Trim());
@@ -315,9 +317,9 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(UndeclaredNull85, 85, permissive);
         Assert.False(ok);
-        Assert.Equal(4, errors.Count(e => e.Contains("COBOL1639") && e.Contains("'NULL' is not defined")));
+        Assert.Equal(4, errors.Count(e => e.Code == "COBOL1639" && e.Message.Contains("'NULL' is not defined")));
         Assert.Equal(4, errors.Count);
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL9500"));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL9500");
     }
 
     /// <summary>A BY VALUE phrase is the 2002 introduction whatever its operand is, so it keeps its own refusal beside the
@@ -335,8 +337,8 @@ public sealed class FormatOneVendorCallPermissiveTests
        """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
-        Assert.Single(errors, e => e.Contains("COBOL0900") && e.Contains("BY VALUE"));
-        Assert.Single(errors, e => e.Contains("COBOL1639") && e.Contains("'NULL' is not defined"));
+        Assert.Single(errors, e => e.Code == "COBOL0900" && e.Message.Contains("BY VALUE"));
+        Assert.Single(errors, e => e.Code == "COBOL1639" && e.Message.Contains("'NULL' is not defined"));
         Assert.Equal(2, errors.Count);
     }
 }

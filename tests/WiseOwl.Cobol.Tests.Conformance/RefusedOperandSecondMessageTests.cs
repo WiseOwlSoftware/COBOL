@@ -19,7 +19,7 @@ public sealed partial class RefusedOperandSecondMessageTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, $"the program breaks a rule at --std {edition} and must be refused");
-        Assert.Equal([code], errors.Select(e => ErrorCode().Match(e)).Where(m => m.Success).Select(m => m.Groups[1].Value));
+        Assert.Equal([code], errors.Select(e => ErrorCode().Match(e.ToString())).Where(m => m.Success).Select(m => m.Groups[1].Value));
     }
 
     /// <summary>A function whose formals are of the categories the statements need (a function-pointer is COBOL-2014's).</summary>
@@ -137,7 +137,7 @@ public sealed partial class RefusedOperandSecondMessageTests
                 STOP RUN.
             """, edition);
         Assert.False(ok);
-        Assert.Contains("COBOL1559", Assert.Single(errors));
-        Assert.Contains("the report section data item 'ITEM-A OF DL'", errors[0]);
+        Assert.Equal("COBOL1559", Assert.Single(errors).Code);
+        Assert.Contains("the report section data item 'ITEM-A OF DL'", errors[0].Message);
     }
 }

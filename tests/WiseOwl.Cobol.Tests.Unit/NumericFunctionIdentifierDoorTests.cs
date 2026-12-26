@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -109,11 +110,11 @@ public sealed class NumericFunctionIdentifierDoorTests
         string source = Program(statement);
         var at85 = Check(85, source);
         Assert.False(at85.Success);
-        Assert.True(at85.Errors.Any(e => e.Contains("error COBOL0900", StringComparison.Ordinal)
-                && e.Contains(Refusal, StringComparison.Ordinal)),
-            $"{door}: no COBOL0900 for the numeric function-identifier at --std 85:\n{string.Join("\n", at85.Errors)}");
+        Assert.True(at85.Diagnostics.Errors().Any(e => e.ToString().Contains("error COBOL0900", StringComparison.Ordinal)
+                && e.ToString().Contains(Refusal, StringComparison.Ordinal)),
+            $"{door}: no COBOL0900 for the numeric function-identifier at --std 85:\n{string.Join("\n", at85.Diagnostics.Errors())}");
         var at2002 = Check(2002, source);
-        Assert.DoesNotContain(at2002.Errors, e => e.Contains(Refusal, StringComparison.Ordinal));
+        Assert.DoesNotContain(at2002.Diagnostics.Errors(), e => e.ToString().Contains(Refusal, StringComparison.Ordinal));
     }
 
     /// <summary>A statement that gives a numeric function its OWN refusal at every edition draws the placement verdict too, at 85, and
@@ -124,10 +125,10 @@ public sealed class NumericFunctionIdentifierDoorTests
     [InlineData("CANCEL FUNCTION LENGTH (W).", "COBOL1696")]
     public void TheStatementsOwnRefusal_FollowsThePlacementVerdict(string statement, string own)
     {
-        var errors = Check(85, Program(statement)).Errors.ToList();
-        int placement = errors.FindIndex(e => e.Contains("error COBOL0900", StringComparison.Ordinal)
-            && e.Contains(Refusal, StringComparison.Ordinal));
-        int statementOwn = errors.FindIndex(e => e.Contains("error " + own, StringComparison.Ordinal));
+        var errors = Check(85, Program(statement)).Diagnostics.Errors().ToList();
+        int placement = errors.FindIndex(e => e.ToString().Contains("error COBOL0900", StringComparison.Ordinal)
+            && e.ToString().Contains(Refusal, StringComparison.Ordinal));
+        int statementOwn = errors.FindIndex(e => e.ToString().Contains("error " + own, StringComparison.Ordinal));
         Assert.True(placement >= 0 && statementOwn >= 0, $"expected COBOL0900 and {own}:\n{string.Join("\n", errors)}");
         Assert.True(placement < statementOwn, $"the placement verdict must come before {own}:\n{string.Join("\n", errors)}");
     }

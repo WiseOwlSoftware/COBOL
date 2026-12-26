@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -91,7 +92,7 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, output, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
-            Assert.Contains("names no file in a directory", Assert.Single(result.Errors));
+            Assert.Contains("names no file in a directory", Assert.Single(result.Diagnostics.Errors()).Message);
             Assert.Empty(result.OutputFiles);
         }
     }
@@ -129,9 +130,9 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, output, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
-            string error = Assert.Single(result.Errors);
-            Assert.StartsWith($"output path '{output}' ", error, StringComparison.Ordinal);
-            Assert.Contains(reason, error, StringComparison.Ordinal);
+            var error = Assert.Single(result.Diagnostics.Errors());
+            Assert.StartsWith($"output path '{output}' ", error.ToString(), StringComparison.Ordinal);
+            Assert.Contains(reason, error.ToString(), StringComparison.Ordinal);
             Assert.Empty(result.OutputFiles);
         }
         Assert.Empty(Directory.GetFileSystemEntries(directory));
@@ -140,7 +141,7 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         // A missing parent directory is no fault: the compilation creates it.
         string nested = Path.Combine(root, "nosuch", "deeper", "out.dll");
         var created = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, nested, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        Assert.True(created.Success, string.Join("\n", created.Errors));
+        Assert.True(created.Success, string.Join("\n", created.Diagnostics.Errors()));
         Assert.True(File.Exists(nested));
     }
 
@@ -162,7 +163,7 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         Directory.CreateDirectory(Path.ChangeExtension(output, ".g.cs"));
         var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, output, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
-        Assert.StartsWith($"cannot write the output of '{output}': ", Assert.Single(result.Errors));
+        Assert.StartsWith($"cannot write the output of '{output}': ", Assert.Single(result.Diagnostics.Errors()).ToString());
         Assert.False(File.Exists(output));
     }
 }

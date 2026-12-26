@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -176,7 +177,7 @@ public sealed class ZeroSignReadingTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "pb4120u.dll"), CheckOnly: true,
                 SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
-            Assert.True(r.Success, $"{statement} is legal COBOL-2023; got:\n{string.Join("\n", r.Errors)}");
+            Assert.True(r.Success, $"{statement} is legal COBOL-2023; got:\n{string.Join("\n", r.Diagnostics.Errors())}");
         }
         finally { ScratchDirectory.Remove(dir); }
     }

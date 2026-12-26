@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -159,11 +160,11 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
 
         string[] lines = source.Split('\n');
         int firstShapeLine = Array.FindIndex(lines, l => l.Contains("COMPUTE R", StringComparison.Ordinal)) + 1;
-        var refusedLines = compiled.Errors
-            .Select(e => Regex.Match(e, @"\((\d+),\d+\): error COBOL1627"))
+        var refusedLines = compiled.Diagnostics.Errors()
+            .Select(e => Regex.Match(e.ToString(), @"\((\d+),\d+\): error COBOL1627"))
             .Where(m => m.Success).Select(m => int.Parse(m.Groups[1].Value)).ToHashSet();
         // An admitted row counts only when its statement compiled without any other diagnostic (a parse error would admit it falsely).
-        var otherErrors = compiled.Errors.Where(e => !e.Contains("error COBOL1627", StringComparison.Ordinal)).ToList();
+        var otherErrors = compiled.Diagnostics.Errors().Where(e => !e.ToString().Contains("error COBOL1627", StringComparison.Ordinal)).ToList();
         Assert.True(otherErrors.Count == 0, "the shape table's source drew a diagnostic other than COBOL1627:\n  " + string.Join("\n  ", otherErrors));
         // A REFUTED row is a COBOL1627 on its line; a CHECKED one is a statement whose emitted C# (mapped back by its #line directive)
         // holds the run-time check. The admitted rows are compiled alone, so the refusals leave the emission in place.
@@ -178,7 +179,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         }
         Assert.True(wrong.Count == 0,
             "the type 6 screen answered differently from the shape table (kb/Work PB5345, PB5886, PB5889). Errors:\n  "
-            + string.Join("\n  ", compiled.Errors) + "\nWrong:\n  " + string.Join("\n  ", wrong));
+            + string.Join("\n  ", compiled.Diagnostics.Errors()) + "\nWrong:\n  " + string.Join("\n  ", wrong));
     }
 
     /// <summary>The statements (as written) of the admitted shapes whose emitted C# holds <c>CheckedIntegerArgument</c>: the program
@@ -189,12 +190,12 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         File.WriteAllText(srcPath, admitted);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "pb5889admitted.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
-        Assert.True(compiled.Success && compiled.GeneratedCsPath is not null,
-            "the admitted shapes did not compile:\n  " + string.Join("\n  ", compiled.Errors));
+        Assert.True(compiled.Success && compiled.GeneratedSourcePath is not null,
+            "the admitted shapes did not compile:\n  " + string.Join("\n  ", compiled.Diagnostics.Errors()));
         string[] cobol = admitted.Split('\n');
         var result = new HashSet<string>(StringComparer.Ordinal);
         int current = 0;
-        foreach (string cs in File.ReadAllLines(compiled.GeneratedCsPath!))
+        foreach (string cs in File.ReadAllLines(compiled.GeneratedSourcePath!))
         {
             var m = Regex.Match(cs, @"^\s*#line \((\d+),");
             if (m.Success) current = int.Parse(m.Groups[1].Value);

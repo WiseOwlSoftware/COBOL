@@ -34,7 +34,7 @@ internal static class OtherDebuggingReadingCheck
             var sink = newSink();
             try
             {
-                new BinderDriver().Bind(reading.Tree, sink, parsed.Directives, repository, publishAs: null);
+                new CompilationGroupBinder().Bind(reading.Tree, sink, parsed.Directives, repository, publishAs: null);
             }
             catch (Binding.Passes.DataDivisionRefused)
             {

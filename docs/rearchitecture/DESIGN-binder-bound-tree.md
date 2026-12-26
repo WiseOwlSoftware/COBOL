@@ -35,7 +35,7 @@ semantic-normalization-on-the-bound-tree, and the structured **emit tree** below
 ## 1. Current problem (grounded)
 
 This section records the problems this design removes. The single C# emitter it names is gone: its work is the
-lowering's emitters (`src/WiseOwl.Cobol.Lowering`), and its binding half is `BindPipeline`, run by `BinderDriver`.
+lowering's emitters (`src/WiseOwl.Cobol.Lowering`), and its binding half is `BindPipeline`, run by `CompilationGroupBinder`.
 
 The binding middle-end is one of the two worst architectural-debt centers in the tree. Five concrete,
 code-anchored problems:
@@ -1212,7 +1212,7 @@ The migration is a sequence of behavior-preserving refactors, ordered so each st
    `IBindPass` with correct `Requires`/`Produces`, keep the SAME call order, add `BindPipeline.ValidateDag()`.
    Zero behavior change; the manifest now documents the order and the DAG assert catches future reorders. (This alone retires §1.1's silent-reorder risk.)
 2. **Extract the binder half of the emitter's run-unit entry into passes.** Move `ProcedureBindPass`/`ExternalGlobalPass`
-   into the pipeline; `BinderDriver` runs `BindPipeline`, and the lowering only lowers. The driver's Phase 2 splits
+   into the pipeline; `CompilationGroupBinder` runs `BindPipeline`, and the lowering only lowers. The driver's Phase 2 splits
    into Bind + Emit (a pure move).
 3. **Wrap the mutable collections behind `SymbolTableBuilder`/read-only views WITHOUT changing lookup semantics.**
    Keep `LookupData` etc. as thin shims over `DataNames.TryResolve` initially; delete the shims once all callers

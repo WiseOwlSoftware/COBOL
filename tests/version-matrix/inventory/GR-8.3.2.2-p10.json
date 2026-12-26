@@ -2,7 +2,7 @@
  "rule-id": "GR-8.3.2.2-p10",
  "rule-digest": "86d1f3ec3908",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckDefinitionNameUniqueness; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CompilationGroupRules.cs#CheckDefinitionNameUniqueness; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb1404-program-and-external-data-one-name; conformance:cases/8.3.2.2-User-defined-words/pb1404-external-file-and-external-data-one-name; conformance:cases/8.3.2.2-User-defined-words/pb1404_external_same_kind_is_one_instance; conformance:cases/8.3.2-COBOL-words/GR-8_3_2_2-L2_2; conformance:wiseowl/cases/8.3.2.2-User-defined-words/GR-8_3_2_2-p10",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.3.2.2 arms: different kinds refused COBOL2213 (pb1404 pair); one name is one instance (pb1404_external_same_kind). Clashes between two definitions (class/program, function/program, interface/class) are refused: probe only. Add 2023 to pb1404_external_same_kind_is_one_instance."

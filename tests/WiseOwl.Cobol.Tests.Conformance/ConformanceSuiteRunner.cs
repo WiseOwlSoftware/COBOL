@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -103,7 +104,7 @@ internal static partial class ConformanceSuiteRunner
                 var (unit, unitCrash) = Compile(UnitOptions(refusal, step.File!, step.Output!, step.Options, edition, work),
                     null, "", "");
                 if (unit is not { Success: true })
-                    throw new SuiteHarnessException($"the unit {step.File} of {refusal.Id} did not translate at {edition}: {unitCrash ?? FirstLines(unit!.Errors)}");
+                    throw new SuiteHarnessException($"the unit {step.File} of {refusal.Id} did not translate at {edition}: {unitCrash ?? FirstLines(unit!.Diagnostics.Errors())}");
             }
             var (result, crash) = Compile(RefusalOptions(refusal, edition, work), null, "", "");
             return result ?? throw new SuiteHarnessException($"the compiler crashed on {refusal.Id} at {edition}: {crash}");
@@ -169,7 +170,7 @@ internal static partial class ConformanceSuiteRunner
         if (Units(test, OwnStep, edition, work, seen) is { } unbuilt) return unbuilt;
         var (own, ownCrash) = Compile(options, seen, "compile", test.Id);
         if (own is null) return new(NoVerdict, $"the compiler crashed on it: {ownCrash}", FailureKind.Abend);
-        if (!own.Success) return new(Fail, $"it did not translate ({own.Status}): {FirstLines(own.Errors)}", FailureKind.RefusedLegal);
+        if (!own.Success) return new(Fail, $"it did not translate ({own.Status}): {FirstLines(own.Diagnostics.Errors())}", FailureKind.RefusedLegal);
         if (test.Control is not null)
         {
             var (shown, shownCrash) = test.Mechanism == "compile" ? (own, "") : Compile(options, seen, test.Mechanism, test.Id);
@@ -183,7 +184,7 @@ internal static partial class ConformanceSuiteRunner
         {
             var (result, crash) = Compile(UnitOptions(test, server.File, server.Output, server.Options, edition, work), null, "", "");
             if (result is null) return new(NoVerdict, $"the compiler crashed on server {server.Name}, {Path.GetFileName(server.File)}: {crash}", FailureKind.Abend);
-            if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
+            if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Diagnostics.Errors())}", FailureKind.RefusedLegal);
         }
 
         // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is judged where the test declares its termination.
@@ -254,7 +255,7 @@ internal static partial class ConformanceSuiteRunner
             string unit = Path.GetFileName(step.File!);
             var (result, crash) = Compile(UnitOptions(test, step.File!, step.Output!, step.Options, edition, work), seen, "compile", $"{test.Id}/{unit}");
             if (result is null) return new(NoVerdict, $"the compiler crashed on its unit {unit}: {crash}", FailureKind.Abend);
-            if (!result.Success) return new(Fail, $"its unit {unit} did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
+            if (!result.Success) return new(Fail, $"its unit {unit} did not translate ({result.Status}): {FirstLines(result.Diagnostics.Errors())}", FailureKind.RefusedLegal);
         }
         return null;
     }
@@ -344,12 +345,12 @@ internal static partial class ConformanceSuiteRunner
     {
         if (test.Warns is not { } warns) return null;
         if (!result.Success)
-            return new(Fail, $"WiseOwl must compile it with the warning {warns}; it ended {result.Status}: {FirstLines(result.Errors)}");
-        string[] warnings = [.. result.Warnings.SelectMany(w => w.ReplaceLineEndings("\n").Split('\n'))];
+            return new(Fail, $"WiseOwl must compile it with the warning {warns}; it ended {result.Status}: {FirstLines(result.Diagnostics.Errors())}");
+        string[] warnings = [.. result.Diagnostics.Warnings().SelectMany(w => w.ToString().ReplaceLineEndings("\n").Split('\n'))];
         bool reported = warnings.Any(w => w.Contains(warns, StringComparison.OrdinalIgnoreCase)
             && (!sited || (ReadDiagnostic(w, test) is { } d && test.Site.Contains((d.File, d.Line)))));
         return reported ? null
-            : new(Fail, $"WiseOwl reports no warning {warns}{(sited ? $" at line {SiteName(test)}" : "")}: {FirstLines(result.Warnings)}");
+            : new(Fail, $"WiseOwl reports no warning {warns}{(sited ? $" at line {SiteName(test)}" : "")}: {FirstLines(result.Diagnostics.Warnings())}");
     }
 
     /// <summary>Put a test's declared files in <paramref name="work"/> (byte copies, for its run) and its source with
@@ -438,7 +439,7 @@ internal static partial class ConformanceSuiteRunner
         seen?.Compiled(id, operation, options, result);
         // The compiler's report of its own fault (the C# it generated does not build, exit 70) is a crash, as the adapter has it
         // (wiseowl.json `crash-exit-codes`, DESIGN-conformance-suite §5): NO VERDICT, never FAIL.
-        return result.Status == CompilerDriver.Outcome.BackendError ? (null, FirstLines(result.Errors)) : (result, null);
+        return result.Status == CompilerDriver.Outcome.BackendError ? (null, FirstLines(result.Diagnostics.Errors())) : (result, null);
     }
 
     /// <summary>A WiseOwl test's WiseOwl compile options (<c>wiseowl/options/</c>, which the generator validates),
@@ -478,7 +479,7 @@ internal static partial class ConformanceSuiteRunner
     /// what the <c>cobol</c> command prints (its compile-time output, its warnings and its errors) with the adapter's pattern.</summary>
     private static Diagnostic[] Diagnostics(CompilerDriver.Result result, ISuiteProgram program)
     {
-        IEnumerable<string> printed = result.CompileOutput.Select(c => c.Text).Concat(result.Warnings).Concat(result.Errors)
+        IEnumerable<string> printed = result.CompileOutput.Select(c => c.Text).Concat(result.Diagnostics.Warnings().Concat(result.Diagnostics.Errors()).Select(d => d.ToString()))
             .SelectMany(text => text.ReplaceLineEndings("\n").Split('\n'));
         return [.. printed.Select(l => ReadDiagnostic(l, program)).OfType<Diagnostic>().OrderBy(d => d.Line)
             .ThenBy(d => d.Kind.Severity, StringComparer.Ordinal).ThenBy(d => d.Kind.Code, StringComparer.Ordinal).ThenBy(d => d.File, StringComparer.Ordinal)];
@@ -509,9 +510,9 @@ internal static partial class ConformanceSuiteRunner
         return named == source ? "" : named;
     }
 
-    private static string FirstLines(IReadOnlyList<string> text)
+    private static string FirstLines(IReadOnlyList<Frontend.Diagnostics.Diagnostic> diagnostics)
     {
-        string joined = string.Join(" | ", text.SelectMany(t => t.Split('\n')).Select(l => l.Trim()).Where(l => l.Length > 0).Take(3));
+        string joined = string.Join(" | ", diagnostics.SelectMany(d => d.ToString().Split('\n')).Select(l => l.Trim()).Where(l => l.Length > 0).Take(3));
         return joined.Length == 0 ? "no output" : joined[..Math.Min(joined.Length, 400)];
     }
 

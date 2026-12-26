@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -70,7 +71,7 @@ public sealed class ProcedureNameUniquenessDriftTests
     public void AnUnqualifiedDuplicatedParagraphNameIsRejected(int edition)
     {
         var errors = Compile("ambiguous", Ambiguous, edition);
-        Assert.Contains(errors, e => e.Contains("COBOL2121", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL2121");
     }
 
     /// <summary>…and the two legal shapes stay legal, at every edition: §2023:8.4.2.2.2 format 4 qualification, and
@@ -103,10 +104,10 @@ public sealed class ProcedureNameUniquenessDriftTests
             + "        TOTALS SECTION.\n        SHOW-TOTALS.\n            DISPLAY \"FIRST\".\n        SHOW-TOTALS.\n"
             + "            DISPLAY \"SECOND\".\n" + more;
         var errors = Compile("pb7372", source, edition);
-        Assert.Contains(code, Assert.Single(errors), StringComparison.Ordinal);
+        Assert.Equal(code, Assert.Single(errors).Code);
     }
 
-    private static List<string> Compile(string tag, string source, int edition)
+    private static List<Diagnostic> Compile(string tag, string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB466_");
         try
@@ -114,7 +115,7 @@ public sealed class ProcedureNameUniquenessDriftTests
             string src = Path.Combine(dir, $"{tag}_{edition}.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return [.. r.Errors];
+            return [.. r.Diagnostics.Errors()];
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>
 /// The immutable result of the Binder phase (rearch PHASE-06 Step 2 — replaces the emitter-owned
 /// <c>BoundRunUnit</c>): everything the <c>VersionConformancePass</c> gates and the emit half renders, produced by
-/// <see cref="BinderDriver.Bind"/>. The emitter consumes it READ-ONLY — no CodeGen write into the Binding data
+/// <see cref="CompilationGroupBinder.Bind"/>. The emitter consumes it READ-ONLY — no CodeGen write into the Binding data
 /// model remains (exit criterion #2; the storage-form decision and the file-connector registry-key qualification
 /// both run inside Bind).
 /// <para>⛔ It carries NO parse context (DESIGN-backend-abstraction §1.1): the conformance pass's parse-tree

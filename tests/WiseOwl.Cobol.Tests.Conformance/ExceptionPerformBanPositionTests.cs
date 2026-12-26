@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -49,9 +50,9 @@ public sealed class ExceptionPerformBanPositionTests
     }
 
     /// <summary>The (line, column) of every diagnostic carrying <paramref name="code"/>.</summary>
-    private static List<(int Line, int Col)> Positions(IEnumerable<string> diagnostics, string code) =>
-        diagnostics.Where(d => d.Contains($"error {code}:", StringComparison.Ordinal))
-            .Select(d => Regex.Match(d, @"\((\d+),(\d+)\): error"))
+    private static List<(int Line, int Col)> Positions(IEnumerable<Diagnostic> diagnostics, string code) =>
+        diagnostics.Where(d => d.IsError && d.Code == code)
+            .Select(d => Regex.Match(d.ToString(), @"\((\d+),(\d+)\): error"))
             .Where(m => m.Success)
             .Select(m => (int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))).ToList();
 

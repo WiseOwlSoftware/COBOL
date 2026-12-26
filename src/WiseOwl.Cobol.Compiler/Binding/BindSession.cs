@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Oo;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The shared state of ONE group bind (rearch PHASE-06 Step 2): built by <see cref="BinderDriver.Bind"/>
+/// <summary>The shared state of ONE group bind (rearch PHASE-06 Step 2): built by <see cref="CompilationGroupBinder.Bind"/>
 /// and handed to the <see cref="Compiler.Oo.OoDriver"/> + the per-unit binds so both sides of the driver's per-unit binds draw
 /// from the SAME uid-band sequence and fold the SAME compile-time TurnState — exactly as the fused
 /// <c>CallBindRunUnit</c> did with instance fields.</summary>
@@ -28,7 +28,7 @@ internal sealed class BindSession
     public required SourceElementScopes Elements { get; init; }
 
     /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers, over <see cref="OoClasses"/> and
-    /// <see cref="Elements"/>, seeded into every binder; <c>BinderDriver.Bind</c> asks SR16 once every roster is complete.</summary>
+    /// <see cref="Elements"/>, seeded into every binder; <c>CompilationGroupBinder.Bind</c> asks SR16 once every roster is complete.</summary>
     public required RepositorySpecifierAnswers RepositoryAnswers { get; init; }
 
     /// <summary>The COPY statements' text-names and library-names, assigned to the program unit each stands in (<see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>UserWordDeclarations.DeclareUserWord</c>.</summary>
@@ -41,7 +41,7 @@ internal sealed class BindSession
     public OnOffDirectiveState RefModZeroLength { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21) — folded
-    /// once per source element (<c>BinderDriver</c>: a program unit's <see cref="UnitChecking.AutomaticPropagation"/>,
+    /// once per source element (<c>CompilationGroupBinder</c>: a program unit's <see cref="UnitChecking.AutomaticPropagation"/>,
     /// a method's <c>OoMethodSymbol.Checking</c>; both written by <c>CheckingFold</c>). Defaults to the §2023:7.3.21.4 GR4 OFF.</summary>
     public OnOffDirectiveState Propagate { get; init; } = OnOffDirectiveState.Empty;
 
@@ -75,13 +75,13 @@ internal sealed class BindSession
         Frontend.Preprocessor.DirectiveTimeline<Frontend.Preprocessor.CompilationVariableEvent>.Empty;
 
     /// <summary>The compilation group's REPOSITORY specifier resolver (<see cref="RepositoryResolver"/>), built ONCE by
-    /// <c>BinderDriver.Bind</c> after every DATA division has bound and before the FIRST procedure body binds —
+    /// <c>CompilationGroupBinder.Bind</c> after every DATA division has bound and before the FIRST procedure body binds —
     /// a CLASS's method bodies as well as a program unit's. Reading it earlier is a driver-order
     /// defect, so the getter throws rather than answering from an empty table.</summary>
     public RepositoryResolver Repository
     {
         get => _repository ?? throw new InvalidOperationException(
-            "BindSession.Repository was read before BinderDriver.Bind built it (the tables need every unit's DATA "
+            "BindSession.Repository was read before CompilationGroupBinder.Bind built it (the tables need every unit's DATA "
             + "division bound, and every procedure body — class and program — reads them)");
         set => _repository = value;
     }
@@ -97,7 +97,7 @@ internal sealed class BindSession
     public required SourceMap Sources { get; init; }
 
     /// <summary>The provider that reads <see cref="SearchSpace"/> (DESIGN-external-repository §8.0): the resolver's second
-    /// provider and the class table's importer (<see cref="Compiler.Oo.IOoImporter"/>). Built by <c>BinderDriver.Bind</c>
+    /// provider and the class table's importer (<see cref="Compiler.Oo.IOoImporter"/>). Built by <c>CompilationGroupBinder.Bind</c>
     /// BEFORE the class table, which asks it for a class a specifier names that the group does not define (§2023:8.4 step 3).</summary>
     internal required RepositoryIndexCache External { get; init; }
 
@@ -110,7 +110,7 @@ internal sealed class BindSession
     /// table, the element's own §2023:8.3.2.2 census (<paramref name="censusElement"/>, the node its class-name references record
     /// into; a null node gets a census of its own), &gt;&gt;REF-MOD-ZERO-LENGTH, &gt;&gt;COBOL-WORDS, the token retypes, the storage-claim
     /// walk, &gt;&gt;LEAP-SECOND at the element's first line (<paramref name="firstLine"/>) and the &gt;&gt;DEFINE timeline. A program unit
-    /// (<c>BinderDriver.BindUnitData</c>) and each OO element (<c>OoDriver</c>) both build their binder here and pass only what is
+    /// (<c>UnitDataBinder.Bind</c>) and each OO element (<c>OoDriver</c>) both build their binder here and pass only what is
     /// theirs as <paramref name="element"/>. The four initializers this replaced were kept in step by hand, and one missed
     /// &gt;&gt;LEAP-SECOND: a method under it computed SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960") as 0.
     /// A new session fact is added here once; nothing else constructs a data binder.</summary>

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -39,7 +40,7 @@ public sealed class ListingCopyMemberOrderTests : IDisposable
         ]));
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(path, EditionInfo.Of(2023), Path.Combine(_dir, "cpyord.dll"),
             CopyPaths: [_dir], Listing: new ListingRequest(Formats: ListingFormats.Json) { Sections = ListingSectionSet.All }));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var xref = Assert.IsType<ListingCrossReference>(Assert.IsType<ListingDocument>(result.Listing).CrossReference);
         Assert.Equal(["CPYORD", "payrec", "WS-A", "ZZ-TOTAL"], xref.Symbols.Select(s => s.Name));
         Assert.Equal(ListingSymbolKind.CopyMember, xref.Symbols[1].Kind);

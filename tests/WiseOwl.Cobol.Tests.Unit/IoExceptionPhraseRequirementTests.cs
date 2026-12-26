@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -40,10 +41,10 @@ public sealed class IoExceptionPhraseRequirementTests
     private static void AssertRefused(CompilerDriver.Result r, string code)
     {
         Assert.False(r.Success, "the program compiled");
-        Assert.Contains(r.Errors, e => e.Contains(code, StringComparison.Ordinal));
+        Assert.Contains(r.Diagnostics.Errors(), e => e.Code == code);
     }
 
-    private static void AssertAccepted(CompilerDriver.Result r) => Assert.True(r.Success, string.Join("\n", r.Errors));
+    private static void AssertAccepted(CompilerDriver.Result r) => Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
 
     // ── An indexed file in DYNAMIC access, one statement, an optional USE declarative ──────────────────────
 

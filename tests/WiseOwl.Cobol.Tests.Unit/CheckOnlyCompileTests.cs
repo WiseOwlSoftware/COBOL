@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -65,7 +66,7 @@ public sealed class CheckOnlyCompileTests
         {
             string src = WriteTemp(dir, "CHKOK", GoodProgram);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             // No runnable assembly and no generated C# were written (the backend + file writes are skipped).
             Assert.Empty(Directory.GetFiles(dir, "*.dll"));
             Assert.Empty(Directory.GetFiles(dir, "*.g.cs"));
@@ -107,9 +108,9 @@ public sealed class CheckOnlyCompileTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.Equal(CompilerDriver.Outcome.BindError, r.Status);
             // The DELETE FILE introduction gate reports through the edition band (COBOL09xx).
-            Assert.Contains(r.Errors, e => e.Contains("COBOL09"));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code.StartsWith("COBOL09", StringComparison.Ordinal));
             // And nothing was emitted on the error path either.
-            Assert.Null(r.GeneratedCsPath);
+            Assert.Null(r.GeneratedSourcePath);
             Assert.Empty(Directory.GetFiles(dir, "*.g.cs"));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -140,10 +141,10 @@ public sealed class CheckOnlyCompileTests
         {
             string src = WriteTemp(dir, "CHKLOUD", BindsCleanEmitsLoud);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            // No emit artifacts: the CheckOnly path returns before EmitBound (GeneratedCsPath stays null and no
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            // No emit artifacts: the CheckOnly path returns before EmitBound (GeneratedSourcePath stays null and no
             // .g.cs/.dll is written) — the observable "EmitBound is not invoked" contract.
-            Assert.Null(r.GeneratedCsPath);
+            Assert.Null(r.GeneratedSourcePath);
             Assert.Empty(Directory.GetFiles(dir, "*.g.cs"));
             Assert.Empty(Directory.GetFiles(dir, "*.dll"));
         }

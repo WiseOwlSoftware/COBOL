@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -41,9 +42,9 @@ public sealed class TestNumvalCCitationTests : WiseOwlCobolTestBase
                 STOP RUN.
 
             """, year);
-        string error = Assert.Single(result.Errors);
-        Assert.Contains(citation, error, StringComparison.Ordinal);
-        if (year == 2002) Assert.DoesNotContain("15.55.2", error, StringComparison.Ordinal);
+        var error = Assert.Single(result.Diagnostics.Errors());
+        Assert.Contains(citation, error.ToString(), StringComparison.Ordinal);
+        if (year == 2002) Assert.DoesNotContain("15.55.2", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>The one currency string of the compilation unit is NUMVAL-C's rule alone in 2002 (§2002:15.55.2 AR4), which reaches

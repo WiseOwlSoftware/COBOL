@@ -329,7 +329,7 @@ public sealed class CobolWordsDirectiveTests
 
     // ── end-to-end through the compiler (RESERVE 0901 · SR3/SR4 1623) ───────────────────────────────────────
 
-    private static IReadOnlyList<string> CompileErrors(string source) => Compile(source).Errors;
+    private static IReadOnlyList<Diagnostic> CompileErrors(string source) => Compile(source).Diagnostics.Errors();
 
     private static CompilerDriver.Result Compile(string source, bool permissive = false)
     {
@@ -356,10 +356,10 @@ public sealed class CobolWordsDirectiveTests
         var r = Compile($"       >>COBOL-WORDS {directive}\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4360.\n"
             + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 R PIC 9.\n"
             + $"       PROCEDURE DIVISION.\n       MAIN.\n           {statements}\n           STOP RUN.\n");
-        Assert.Contains(r.Errors, e => e.Contains("COBOL0001"));   // the source is still no statement
-        var note = Assert.Single(r.Warnings, w => w.Contains("COBOL5926"));
-        Assert.Contains(named, note);
-        Assert.Contains("(1,", note);   // at the directive's own line
+        Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL0001");   // the source is still no statement
+        var note = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL5926");
+        Assert.Contains(named, note.ToString());
+        Assert.Contains("(1,", note.ToString());   // at the directive's own line
     }
 
     /// <summary>The control: a syntax error with no withdrawn word beside it draws no COBOL5926, and a
@@ -370,13 +370,13 @@ public sealed class CobolWordsDirectiveTests
         var unrelated = Compile("       >>COBOL-WORDS UNDEFINE \"DISPLAY\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4360B.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 R PIC 9.\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           MOVE 1 R.\n           STOP RUN.\n");
-        Assert.Contains(unrelated.Errors, e => e.Contains("COBOL5506"));
-        Assert.DoesNotContain(unrelated.Warnings, w => w.Contains("COBOL5926"));
+        Assert.Contains(unrelated.Diagnostics.Errors(), e => e.Code == "COBOL5506");
+        Assert.DoesNotContain(unrelated.Diagnostics.Warnings(), w => w.Code == "COBOL5926");
 
         var used = Compile("       >>COBOL-WORDS UNDEFINE \"DISPLAY\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4360C.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 DISPLAY PIC 9.\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           MOVE 1 TO DISPLAY.\n           STOP RUN.\n");
-        Assert.Empty(used.Errors);
+        Assert.Empty(used.Diagnostics.Errors());
     }
 
     private const string WordsTail = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB3119.\n"
@@ -390,10 +390,10 @@ public sealed class CobolWordsDirectiveTests
     {
         var errors = CompileErrors("       >>DEFINE W AS 1 +\n       >>COBOL-WORDS UNDEFINE W\n" + WordsTail);
         Assert.Single(errors);
-        Assert.Contains("COBOL1619", errors[0]);
+        Assert.Equal("COBOL1619", errors[0].Code);
 
         var control = CompileErrors("       >>COBOL-WORDS UNDEFINE W\n" + WordsTail);
-        Assert.Contains(control, e => e.Contains("COBOL1623") && e.Contains("defined before the directive"));
+        Assert.Contains(control, e => e.Code == "COBOL1623" && e.Message.Contains("defined before the directive"));
     }
 
     [Fact] // a refused REDEFINITION changed nothing: the name still stands for the value it had, and its slot is judged on it
@@ -402,7 +402,7 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors(
             "       >>DEFINE W AS \"MOVE\"\n       >>DEFINE W AS 1 + OVERRIDE\n       >>COBOL-WORDS UNDEFINE W\n" + WordsTail);
         Assert.Single(errors);
-        Assert.Contains("COBOL1619", errors[0]);
+        Assert.Equal("COBOL1619", errors[0].Code);
     }
 
     [Fact] // the refusal belongs to the LAST directive that wrote the name: an OFF after it makes the name genuinely undefined
@@ -410,7 +410,7 @@ public sealed class CobolWordsDirectiveTests
     {
         var errors = CompileErrors(
             "       >>DEFINE W AS 1 +\n       >>DEFINE W OFF\n       >>COBOL-WORDS UNDEFINE W\n" + WordsTail);
-        Assert.Contains(errors, e => e.Contains("COBOL1623"));
+        Assert.Contains(errors, e => e.Code == "COBOL1623");
     }
 
     [Fact] // GR5 end-to-end — a RESERVE'd word used as a user-defined name is COBOL0901-rejected.
@@ -421,7 +421,7 @@ public sealed class CobolWordsDirectiveTests
             "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWE1.\n" +
             "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 FOO PIC X(3) VALUE \"ABC\".\n" +
             "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY FOO.\n           STOP RUN.\n");
-        Assert.Contains(errors, e => e.Contains("COBOL0901") && e.Contains("FOO"));
+        Assert.Contains(errors, e => e.Code == "COBOL0901" && e.Message.Contains("FOO"));
     }
 
     private static string SynonymProgram(string directive, string dataName, string paragraph = "MAIN") =>
@@ -449,10 +449,10 @@ public sealed class CobolWordsDirectiveTests
     public void ASynonymOfAReservedWord_IsNoUserDefinedWord(string directive, string original)
     {
         var errors = CompileErrors(SynonymProgram(directive, "SYN"));
-        var refusal = Assert.Single(errors, e => e.Contains("COBOL0901"));
-        Assert.Contains($"'SYN' is a synonym for the reserved word {original}", refusal);
+        var refusal = Assert.Single(errors, e => e.Code == "COBOL0901");
+        Assert.Contains($"'SYN' is a synonym for the reserved word {original}", refusal.Message);
         // …and the same word as a paragraph-name, the other user-defined-word slot the funnel reads.
-        Assert.Contains(CompileErrors(SynonymProgram(directive, "R", "SYN")), e => e.Contains("COBOL0901"));
+        Assert.Contains(CompileErrors(SynonymProgram(directive, "R", "SYN")), e => e.Code == "COBOL0901");
     }
 
     /// <summary>The lexer's side of the same rule, which the overlay leaves alone: the synonym of a word the
@@ -485,9 +485,9 @@ public sealed class CobolWordsDirectiveTests
     public void TheCobol0901OfASynonymNamesTheWordWrittenAndItsOriginal_WhicheverStageReportsIt(
         string directive, string dataItem, string statement, string written, string original)
     {
-        var refusal = Assert.Single(CompileErrors(WordsProgram(directive, dataItem, statement)), e => e.Contains("COBOL0901"));
-        Assert.Contains(ReservedWordSet.UserWordViolationMessage(written, CobolWordsDirectiveProcessor.ReadRecorded($">>COBOL-WORDS {directive}")!, 2023), refusal);
-        Assert.Contains($"'{written}' is a synonym for the reserved word {original}", refusal);
+        var refusal = Assert.Single(CompileErrors(WordsProgram(directive, dataItem, statement)), e => e.Code == "COBOL0901");
+        Assert.Contains(ReservedWordSet.UserWordViolationMessage(written, CobolWordsDirectiveProcessor.ReadRecorded($">>COBOL-WORDS {directive}")!, 2023), refusal.ToString());
+        Assert.Contains($"'{written}' is a synonym for the reserved word {original}", refusal.Message);
     }
 
     /// <summary>The control of the sentence above: the reserved word itself, written where a name stands while a directive of
@@ -496,9 +496,9 @@ public sealed class CobolWordsDirectiveTests
     public void TheReservedWordItself_IsNamedAsReserved_WhileADirectiveIsInForce()
     {
         var refusal = Assert.Single(
-            CompileErrors(WordsProgram("EQUATE \"DISPLAY\" WITH \"SHOW\"", "W-X", "MOVE \"A\" TO display")), e => e.Contains("COBOL0901"));
-        Assert.Contains(ReservedWordSet.UserWordViolationMessage("DISPLAY", CobolWordsMap.Empty, 2023), refusal);
-        Assert.DoesNotContain("synonym", refusal);
+            CompileErrors(WordsProgram("EQUATE \"DISPLAY\" WITH \"SHOW\"", "W-X", "MOVE \"A\" TO display")), e => e.Code == "COBOL0901");
+        Assert.Contains(ReservedWordSet.UserWordViolationMessage("DISPLAY", CobolWordsMap.Empty, 2023), refusal.ToString());
+        Assert.DoesNotContain("synonym", refusal.Message);
     }
 
     private static string SpecialNamesProgram(string directive, string clause) =>
@@ -528,11 +528,11 @@ public sealed class CobolWordsDirectiveTests
     public void AClauseWordADirectiveWithdrew_NamesTheDirectiveAndWhatIsLeftOfTheClause(
         string directive, string clause, string code, string withdrew, string left)
     {
-        var refusal = Assert.Single(CompileErrors(SpecialNamesProgram(directive, clause)), e => e.Contains(code));
-        Assert.Contains(withdrew, refusal);
-        Assert.Contains(left, refusal);
-        Assert.DoesNotContain("the only form is", refusal);
-        Assert.DoesNotContain("expected 'WITH PICTURE SYMBOL'", refusal);
+        var refusal = Assert.Single(CompileErrors(SpecialNamesProgram(directive, clause)), e => e.Code == code);
+        Assert.Contains(withdrew, refusal.ToString());
+        Assert.Contains(left, refusal.ToString());
+        Assert.DoesNotContain("the only form is", refusal.Message);
+        Assert.DoesNotContain("expected 'WITH PICTURE SYMBOL'", refusal.Message);
     }
 
     /// <summary>The controls of the sentence above: with no directive withdrawing the word the ordinary sentences stand, and a
@@ -543,9 +543,9 @@ public sealed class CobolWordsDirectiveTests
         "expected 'WITH PICTURE SYMBOL', found 'PICTURE XYZ'")]
     public void AClauseWordNoDirectiveWithdrew_KeepsItsOwnRefusal(string directive, string clause, string code, string sentence)
     {
-        var refusal = Assert.Single(CompileErrors(SpecialNamesProgram(directive, clause)), e => e.Contains(code));
-        Assert.Contains(sentence, refusal);
-        Assert.DoesNotContain("withdrew", refusal);
+        var refusal = Assert.Single(CompileErrors(SpecialNamesProgram(directive, clause)), e => e.Code == code);
+        Assert.Contains(sentence, refusal.ToString());
+        Assert.DoesNotContain("withdrew", refusal.Message);
     }
 
     [Theory]
@@ -580,12 +580,12 @@ public sealed class CobolWordsDirectiveTests
     {
         var r = Compile($"       >>COBOL-WORDS {directive}\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4488B.\n"
             + $"       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"A\".\n           {line}\n           STOP RUN.\n");
-        var error = Assert.Single(r.Errors, e => e.Contains("COBOL0001") || e.Contains("COBOL0307"));
-        Assert.DoesNotContain("period may be missing", error);
-        var note = Assert.Single(r.Warnings, w => w.Contains("COBOL6085"));
+        var error = Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL0001" || e.Code == "COBOL0307");
+        Assert.DoesNotContain("period may be missing", error.Message);
+        var note = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL6085");
         Assert.Contains($">>COBOL-WORDS {directive}: a COBOL-WORDS directive does not affect a compiler directing statement "
-            + $"(ISO §2023:7.3.10.4 GR6), so '{line.Split(' ')[0]}' begins no {original} statement", note);
-        Assert.Contains("(1,", note);   // at the directive's own line
+            + $"(ISO §2023:7.3.10.4 GR6), so '{line.Split(' ')[0]}' begins no {original} statement", note.Message);
+        Assert.Contains("(1,", note.ToString());   // at the directive's own line
     }
 
     /// <summary>The control: a syntax error away from any synonym of COPY or REPLACE draws no COBOL6085, and a synonym of an
@@ -595,8 +595,8 @@ public sealed class CobolWordsDirectiveTests
     {
         var r = Compile("       >>COBOL-WORDS EQUATE \"DISPLAY\" WITH \"SHOW\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4488C.\n       PROCEDURE DIVISION.\n       MAIN.\n           SHOW.\n           STOP RUN.\n");
-        Assert.NotEmpty(r.Errors);
-        Assert.DoesNotContain(r.Warnings, w => w.Contains("COBOL6085"));
+        Assert.NotEmpty(r.Diagnostics.Errors());
+        Assert.DoesNotContain(r.Diagnostics.Warnings(), w => w.Code == "COBOL6085");
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR2, GR4: the withdrawn-word note tests the word the SOURCE wrote.
@@ -609,8 +609,8 @@ public sealed class CobolWordsDirectiveTests
     {
         var r = Compile("       >>COBOL-WORDS SUBSTITUTE \"DISPLAY\" BY \"SHOW\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4573N.\n       PROCEDURE DIVISION.\n       MAIN.\n           SHOW.\n           STOP RUN.\n");
-        Assert.NotEmpty(r.Errors);
-        Assert.DoesNotContain(r.Warnings, w => w.Contains("COBOL5926"));
+        Assert.NotEmpty(r.Diagnostics.Errors());
+        Assert.DoesNotContain(r.Diagnostics.Warnings(), w => w.Code == "COBOL5926");
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR2: the parser's syntax-error sentence names the word the source
@@ -623,8 +623,8 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors("       >>COBOL-WORDS EQUATE \"SECTION\" WITH \"SECT\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4573E.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC 9.\n"
             + "       PROCEDURE DIVISION.\n       MAIN SECT.\n           MOVE 1 TO W-X SECT.\n           STOP RUN.\n");
-        Assert.Contains(errors, e => e.Contains("COBOL0307") && e.Contains("unexpected 'SECT'"));
-        Assert.DoesNotContain(errors, e => e.Contains("unexpected 'SECTION'"));
+        Assert.Contains(errors, e => e.Code == "COBOL0307" && e.Message.Contains("unexpected 'SECT'"));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("unexpected 'SECTION'"));
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR2; §2023:8.8.4.7.2: the sign-condition spelling message quotes the
@@ -636,9 +636,9 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors("       >>COBOL-WORDS EQUATE \"ZEROS\" WITH \"NIX\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4573S.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC 9.\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           IF W-X IS NIX DISPLAY \"Z\" END-IF.\n           STOP RUN.\n");
-        var error = Assert.Single(errors, e => e.Contains("COBOL2418"));
-        Assert.Contains("and NIX is a different reserved word", error);
-        Assert.DoesNotContain("ZEROS is a different", error);
+        var error = Assert.Single(errors, e => e.Code == "COBOL2418");
+        Assert.Contains("and NIX is a different reserved word", error.Message);
+        Assert.DoesNotContain("ZEROS is a different", error.Message);
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR2: the mnemonic-name-suffix sentence of DISPLAY ... UPON and
@@ -650,8 +650,8 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors("       >>COBOL-WORDS EQUATE \"BELL\" WITH \"BEEP\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4573U.\n       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"X\" UPON BEEP(1).\n"
             + "           STOP RUN.\n");
-        Assert.Contains(errors, e => e.Contains("COBOL2269") && e.Contains("'BEEP' stands in the mnemonic-name-1 position"));
-        Assert.DoesNotContain(errors, e => e.Contains("'BELL' stands in the mnemonic-name-1 position"));
+        Assert.Contains(errors, e => e.Code == "COBOL2269" && e.Message.Contains("'BEEP' stands in the mnemonic-name-1 position"));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("'BELL' stands in the mnemonic-name-1 position"));
     }
 
     [Fact] // SR3 end-to-end — the existing word must be reserved/context/intrinsic.
@@ -661,7 +661,7 @@ public sealed class CobolWordsDirectiveTests
             "       >>COBOL-WORDS EQUATE \"NOTAWORD\" WITH \"SYN\"\n" +
             "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWE2.\n" +
             "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"X\".\n           STOP RUN.\n");
-        Assert.Contains(errors, e => e.Contains("COBOL1623") && e.Contains("SR3"));
+        Assert.Contains(errors, e => e.Code == "COBOL1623" && e.Message.Contains("SR3"));
     }
 
     [Fact] // SR4 end-to-end — the new word must not itself be reserved.
@@ -671,7 +671,7 @@ public sealed class CobolWordsDirectiveTests
             "       >>COBOL-WORDS RESERVE \"MOVE\"\n" +
             "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWE3.\n" +
             "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"X\".\n           STOP RUN.\n");
-        Assert.Contains(errors, e => e.Contains("COBOL1623") && e.Contains("SR4"));
+        Assert.Contains(errors, e => e.Code == "COBOL1623" && e.Message.Contains("SR4"));
     }
 
     private static string NoOpProgram(string directive) =>
@@ -686,7 +686,7 @@ public sealed class CobolWordsDirectiveTests
     public void Sr3_AWordNo2023ListHolds_Rejected1623(string option)
     {
         var errors = CompileErrors(NoOpProgram(">>COBOL-WORDS " + option));
-        Assert.Contains(errors, e => e.Contains("COBOL1623") && e.Contains("SR3"));
+        Assert.Contains(errors, e => e.Code == "COBOL1623" && e.Message.Contains("SR3"));
     }
 
     [Theory] // SR4 — the fresh word is in none of the three 2023 lists: AUTHOR (a lexer keyword, not a §2023:8.9 word) is legal.
@@ -695,7 +695,7 @@ public sealed class CobolWordsDirectiveTests
     public void Sr4_AWordNo2023ListHolds_IsAFreshWord(string option)
     {
         var errors = CompileErrors(NoOpProgram(">>COBOL-WORDS " + option));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1623"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1623");
     }
 
     [Theory] // SR3 admits each of the three lists: §2023:8.9 (DISPLAY), §2023:8.10 (HEX), §2023:8.11 (SQRT, an intrinsic-function-name).
@@ -705,7 +705,7 @@ public sealed class CobolWordsDirectiveTests
     public void Sr3_EachOfTheThreeLists_IsAnExistingWord(string option)
     {
         var errors = CompileErrors(NoOpProgram(">>COBOL-WORDS " + option));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1623"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1623");
     }
 
     [Theory] // SR4 refuses a word of each of the three lists as the fresh word.
@@ -715,7 +715,7 @@ public sealed class CobolWordsDirectiveTests
     public void Sr4_EachOfTheThreeLists_IsNotAFreshWord(string option)
     {
         var errors = CompileErrors(NoOpProgram(">>COBOL-WORDS " + option));
-        Assert.Contains(errors, e => e.Contains("COBOL1623") && e.Contains("SR4"));
+        Assert.Contains(errors, e => e.Code == "COBOL1623" && e.Message.Contains("SR4"));
     }
 
     /// <summary>Every word the §2023:4.2.10 register reserves (JSON, XML, COMP-3, ENTRY and the rest): the fourth list SR3 and SR4
@@ -728,9 +728,9 @@ public sealed class CobolWordsDirectiveTests
     [MemberData(nameof(ExtensionReservedWords))]
     public void Sr3_AnExtensionReservedWord_IsAnExistingWord(string word)
     {
-        Assert.DoesNotContain(CompileErrors(NoOpProgram($">>COBOL-WORDS UNDEFINE \"{word}\"")), e => e.Contains("COBOL1623"));
-        Assert.DoesNotContain(CompileErrors(NoOpProgram($">>COBOL-WORDS EQUATE \"{word}\" WITH \"ZQXSYN\"")), e => e.Contains("COBOL1623"));
-        Assert.DoesNotContain(CompileErrors(NoOpProgram($">>COBOL-WORDS SUBSTITUTE \"{word}\" BY \"ZQXSUB\"")), e => e.Contains("COBOL1623"));
+        Assert.DoesNotContain(CompileErrors(NoOpProgram($">>COBOL-WORDS UNDEFINE \"{word}\"")), e => e.Code == "COBOL1623");
+        Assert.DoesNotContain(CompileErrors(NoOpProgram($">>COBOL-WORDS EQUATE \"{word}\" WITH \"ZQXSYN\"")), e => e.Code == "COBOL1623");
+        Assert.DoesNotContain(CompileErrors(NoOpProgram($">>COBOL-WORDS SUBSTITUTE \"{word}\" BY \"ZQXSUB\"")), e => e.Code == "COBOL1623");
     }
 
     [Theory] // SR4 refuses a §2023:4.2.10 reserved word as the new word, and the sentence names the reservation that refuses it.
@@ -739,18 +739,18 @@ public sealed class CobolWordsDirectiveTests
     {
         foreach (var option in new[] { $"RESERVE \"{word}\"", $"EQUATE \"MOVE\" WITH \"{word}\"", $"SUBSTITUTE \"DISPLAY\" BY \"{word}\"" })
         {
-            var refusal = Assert.Single(CompileErrors(NoOpProgram(">>COBOL-WORDS " + option)), e => e.Contains("COBOL1623"));
-            Assert.Contains("SR4", refusal);
-            Assert.Contains($"the new word '{word}' is a word this implementation reserves for a nonstandard extension (ISO §2023:4.2.10", refusal);
+            var refusal = Assert.Single(CompileErrors(NoOpProgram(">>COBOL-WORDS " + option)), e => e.Code == "COBOL1623");
+            Assert.Contains("SR4", refusal.Message);
+            Assert.Contains($"the new word '{word}' is a word this implementation reserves for a nonstandard extension (ISO §2023:4.2.10", refusal.Message);
         }
     }
 
     [Fact] // a word of a standard list as the new word keeps the generic sentence (no §2023:4.2.10 claim).
     public void Sr4_AStandardWord_KeepsTheGenericSentence()
     {
-        var refusal = Assert.Single(CompileErrors(NoOpProgram(">>COBOL-WORDS RESERVE \"DISPLAY\"")), e => e.Contains("COBOL1623"));
-        Assert.Contains("is a reserved / context-sensitive / intrinsic-function word", refusal);
-        Assert.DoesNotContain("§2023:4.2.10", refusal);
+        var refusal = Assert.Single(CompileErrors(NoOpProgram(">>COBOL-WORDS RESERVE \"DISPLAY\"")), e => e.Code == "COBOL1623");
+        Assert.Contains("is a reserved / context-sensitive / intrinsic-function word", refusal.Message);
+        Assert.DoesNotContain("§2023:4.2.10", refusal.Message);
     }
 
     [Theory] // the SR3 / SR4 verdict needs no parse tree, so a statement error beside it does not hide it.
@@ -762,10 +762,10 @@ public sealed class CobolWordsDirectiveTests
     {
         var errors = CompileErrors("       >>COBOL-WORDS " + option + "\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4586.\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           MOVE TO.\n           STOP RUN.\n");
-        Assert.Contains(errors, e => e.Contains("COBOL5506") || e.Contains("COBOL0001"));   // the statement is still no statement
-        var verdict = Assert.Single(errors, e => e.Contains("COBOL1623"));
-        Assert.Contains(rule, verdict);
-        Assert.Contains("cw.cob(1,8)", verdict);   // at the directive's own line and column
+        Assert.Contains(errors, e => e.Code == "COBOL5506" || e.Code == "COBOL0001");   // the statement is still no statement
+        var verdict = Assert.Single(errors, e => e.Code == "COBOL1623");
+        Assert.Contains(rule, verdict.ToString());
+        Assert.Contains("cw.cob(1,8)", verdict.ToString());   // at the directive's own line and column
     }
 
     [Fact] // a synonym of an extension word used as a data-name is refused with a sentence naming the cause.
@@ -774,10 +774,10 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors("       >>COBOL-WORDS EQUATE \"JSON\" WITH \"JS\"\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4239S.\n"
             + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 JS PIC X VALUE \"C\".\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY JS.\n           STOP RUN.\n");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1623"));   // the directive holds (SR3: JSON is reserved; SR4: JS is no word)
-        var refusal = errors.First(e => e.Contains("COBOL0313") && e.Contains("unexpected 'JS'"));
-        Assert.Contains("JSON is a word this implementation reserves for a nonstandard extension (ISO §2023:4.2.10; WiseOwl COBOL's conformance statement, D-RW1)", refusal);
-        Assert.Contains("'JS' is its synonym here (ISO §2023:7.3.10.4 GR2), so neither is a user-defined word", refusal);
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1623");   // the directive holds (SR3: JSON is reserved; SR4: JS is no word)
+        var refusal = errors.First(e => e.Code == "COBOL0313" && e.Message.Contains("unexpected 'JS'"));
+        Assert.Contains("JSON is a word this implementation reserves for a nonstandard extension (ISO §2023:4.2.10; WiseOwl COBOL's conformance statement, D-RW1)", refusal.Message);
+        Assert.Contains("'JS' is its synonym here (ISO §2023:7.3.10.4 GR2), so neither is a user-defined word", refusal.Message);
         Assert.DoesNotContain("unexpected 'JSON'", string.Concat(errors));   // never the original, which the source did not write
     }
 
@@ -787,12 +787,12 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors("       >>COBOL-WORDS SUBSTITUTE \"JSON\" BY \"JSN\"\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4239R.\n"
             + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 JSN PIC X VALUE \"C\".\n       01 JSON PIC X VALUE \"D\".\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY JSON.\n           STOP RUN.\n");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1623"));   // the directive holds
-        var refusal = errors.First(e => e.Contains("COBOL0313") && e.Contains("unexpected 'JSN'"));
-        Assert.Contains("SUBSTITUTE \"JSON\" BY \"JSN\" replaces it with 'JSN' (ISO §2023:7.3.10.4 GR4)", refusal);
-        Assert.DoesNotContain("GR2", refusal);
-        Assert.DoesNotContain("neither is a user-defined word", refusal);
-        Assert.DoesNotContain(errors, e => e.Contains("unexpected 'JSON'"));   // JSON is the data-name GR4 makes it
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1623");   // the directive holds
+        var refusal = errors.First(e => e.Code == "COBOL0313" && e.Message.Contains("unexpected 'JSN'"));
+        Assert.Contains("SUBSTITUTE \"JSON\" BY \"JSN\" replaces it with 'JSN' (ISO §2023:7.3.10.4 GR4)", refusal.Message);
+        Assert.DoesNotContain("GR2", refusal.Message);
+        Assert.DoesNotContain("neither is a user-defined word", refusal.Message);
+        Assert.DoesNotContain(errors, e => e.Message.Contains("unexpected 'JSON'"));   // JSON is the data-name GR4 makes it
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1: a SUBSTITUTE synonym of a reservation-gated word §2023:8.9
@@ -805,9 +805,9 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors("       >>COBOL-WORDS SUBSTITUTE \"RECEIVE\" BY \"RCV\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4589D.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RCV PIC X.\n"
             + "       01 RECEIVE PIC X.\n       PROCEDURE DIVISION.\n       STOP RUN.\n");
-        var refusal = Assert.Single(errors, e => e.Contains("COBOL0901"));
-        Assert.Contains("'RCV' is a synonym for the reserved word RECEIVE", refusal);
-        Assert.Contains("cw.cob(6,", refusal);   // the declaration of RCV, not the original's (line 7)
+        var refusal = Assert.Single(errors, e => e.Code == "COBOL0901");
+        Assert.Contains("'RCV' is a synonym for the reserved word RECEIVE", refusal.Message);
+        Assert.Contains("cw.cob(6,", refusal.ToString());   // the declaration of RCV, not the original's (line 7)
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1: <c>--permissive</c> restores the pre-removal reading
@@ -820,14 +820,14 @@ public sealed class CobolWordsDirectiveTests
         var r = Compile("       >>COBOL-WORDS SUBSTITUTE \"RECEIVE\" BY \"RCV\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4589P.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RCV PIC X.\n"
             + "       PROCEDURE DIVISION.\n           MOVE \"A\" TO RCV.\n           STOP RUN.\n", permissive: true);
-        Assert.Empty(r.Errors);
-        var warning = Assert.Single(r.Warnings, w => w.Contains("COBOL0901"));
-        Assert.Contains("'RCV' is a synonym for the reserved word RECEIVE", warning);
+        Assert.Empty(r.Diagnostics.Errors());
+        var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL0901");
+        Assert.Contains("'RCV' is a synonym for the reserved word RECEIVE", warning.Message);
         var original = Compile("       >>COBOL-WORDS SUBSTITUTE \"RECEIVE\" BY \"RCV\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4589Q.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RECEIVE PIC X.\n"
             + "       PROCEDURE DIVISION.\n           MOVE \"A\" TO RECEIVE.\n           STOP RUN.\n", permissive: true);
-        Assert.Empty(original.Errors);
-        Assert.DoesNotContain(original.Warnings, w => w.Contains("COBOL0901"));
+        Assert.Empty(original.Diagnostics.Errors());
+        Assert.DoesNotContain(original.Diagnostics.Warnings(), w => w.Code == "COBOL0901");
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR4: the synonym stands wherever the original is "documented as required or
@@ -843,11 +843,11 @@ public sealed class CobolWordsDirectiveTests
             + "       PROGRAM-ID. CWPB4589C.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
             + "           CRTX STATUS IS ST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 ST PIC 9(4).\n"
             + "       PROCEDURE DIVISION.\n       STOP RUN.\n");
-        Assert.Contains(clause, e => e.Contains("COBOL9817"));
-        Assert.DoesNotContain(clause, e => e.Contains("COBOL1970"));
+        Assert.Contains(clause, e => e.Code == "COBOL9817");
+        Assert.DoesNotContain(clause, e => e.Code == "COBOL1970");
         var statement = Compile("       >>COBOL-WORDS SUBSTITUTE \"COMMIT\" BY \"CMT\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4589S.\n       PROCEDURE DIVISION.\n           DISPLAY \"A\" CMT.\n           STOP RUN.\n");
-        Assert.Empty(statement.Errors);   // no item COMMIT is declared: were CMT an operand, the item COMMIT would be undefined
+        Assert.Empty(statement.Diagnostics.Errors());   // no item COMMIT is declared: were CMT an operand, the item COMMIT would be undefined
     }
 
     /// <summary>⛔ ISO §2023:7.3.10.4 GR5: a <c>RESERVE</c> of a word the lexer has a keyword token for and no
@@ -866,7 +866,7 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors($"       >>COBOL-WORDS RESERVE \"{word}\"\n       IDENTIFICATION DIVISION.\n"
             + "       PROGRAM-ID. CWPB4589R.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
             + $"       01 {word} PIC X VALUE \"R\".\n       PROCEDURE DIVISION.\n           DISPLAY {word}.\n           STOP RUN.\n");
-        Assert.Contains(errors, e => e.Contains("COBOL0901") && e.Contains($"'{word}'"));
+        Assert.Contains(errors, e => e.Code == "COBOL0901" && e.Message.Contains($"'{word}'"));
     }
 
     [Fact] // control: a directive that holds is not reported because the program beside it fails to parse.
@@ -875,7 +875,7 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors("       >>COBOL-WORDS UNDEFINE \"JSON\"\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4586C.\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           MOVE TO.\n           STOP RUN.\n");
         Assert.NotEmpty(errors);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1623"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1623");
     }
 
     // ── Increment C — the lexer retype's de-reserved token-type set (CobolWordsRewriter.Plan) ──────────────────
@@ -901,7 +901,7 @@ public sealed class CobolWordsDirectiveTests
             "       >>COBOL-WORDS EQUATE \"DISPLAY\" WITH \"SHOW\"\n" +
             "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWE4.\n" +
             "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"X\".\n           STOP RUN.\n");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1623") || e.Contains("COBOL0901"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1623" || e.Code == "COBOL0901");
     }
 
     // ── Increment D — intrinsic-function-name synonyms (GR2/GR3/GR4 for a FUNCTION name) ─────────────────────
@@ -919,7 +919,7 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors(IntrinsicProgram
             .Replace("{DIRECTIVE}", "       >>COBOL-WORDS EQUATE \"MAX\" WITH \"MYMAX\"\n")
             .Replace("{NAME}", "MYMAX"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1501"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1501");
     }
 
     [Fact] // GR3 — UNDEFINE an intrinsic; FUNCTION MAX(...) is not a function: COBOL5776 names the directive.
@@ -929,11 +929,11 @@ public sealed class CobolWordsDirectiveTests
             .Replace("{DIRECTIVE}", "       >>COBOL-WORDS UNDEFINE \"MAX\"\n")
             .Replace("{NAME}", "MAX"));
         // The refusal tells the directive's story, never the misspelling's: MAX IS an intrinsic function of ISO/IEC 1989.
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1501"));
-        var refusal = Assert.Single(errors, e => e.Contains("COBOL5776"));
-        Assert.Contains(">>COBOL-WORDS UNDEFINE \"MAX\"", refusal);
-        Assert.Contains("line 1", refusal);   // the directive's own line, mapped to the user's source (CobolWordsOp.At)
-        Assert.Contains("§2023:7.3.10.4 GR3", refusal);
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1501");
+        var refusal = Assert.Single(errors, e => e.Code == "COBOL5776");
+        Assert.Contains(">>COBOL-WORDS UNDEFINE \"MAX\"", refusal.Message);
+        Assert.Contains("line 1", refusal.Message);   // the directive's own line, mapped to the user's source (CobolWordsOp.At)
+        Assert.Contains("§2023:7.3.10.4 GR3", refusal.Message);
     }
 
     [Fact] // The control: a name that is no intrinsic function at all keeps COBOL1501 with a directive in force.
@@ -942,8 +942,8 @@ public sealed class CobolWordsDirectiveTests
         var errors = CompileErrors(IntrinsicProgram
             .Replace("{DIRECTIVE}", "       >>COBOL-WORDS UNDEFINE \"MAX\"\n")
             .Replace("{NAME}", "MAXX"));
-        Assert.Contains(errors, e => e.Contains("COBOL1501") && e.Contains("FUNCTION MAXX is not an intrinsic function"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL5776"));
+        Assert.Contains(errors, e => e.Code == "COBOL1501" && e.Message.Contains("FUNCTION MAXX is not an intrinsic function"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL5776");
     }
 
     [Theory] // a RESERVED word the directive removed that never named a function
@@ -955,8 +955,8 @@ public sealed class CobolWordsDirectiveTests
             .Replace("{DIRECTIVE}", $"       >>COBOL-WORDS {directive}\n")
             .Replace("{NAME}", "ACCEPT"));
         // ACCEPT is no intrinsic function of ISO/IEC 1989, so the directive withdrew no function: COBOL1501 is true.
-        Assert.Contains(errors, e => e.Contains("COBOL1501") && e.Contains("FUNCTION ACCEPT is not an intrinsic function"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL5776"));
+        Assert.Contains(errors, e => e.Code == "COBOL1501" && e.Message.Contains("FUNCTION ACCEPT is not an intrinsic function"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL5776");
     }
 
     [Fact] // GR4 — SUBSTITUTE: the new name resolves; the old intrinsic name is not a function.
@@ -965,16 +965,16 @@ public sealed class CobolWordsDirectiveTests
         var okErrors = CompileErrors(IntrinsicProgram
             .Replace("{DIRECTIVE}", "       >>COBOL-WORDS SUBSTITUTE \"MAX\" BY \"MYMAX\"\n")
             .Replace("{NAME}", "MYMAX"));
-        Assert.DoesNotContain(okErrors, e => e.Contains("COBOL1501") || e.Contains("COBOL5776"));
+        Assert.DoesNotContain(okErrors, e => e.Code == "COBOL1501" || e.Code == "COBOL5776");
 
         var oldErrors = CompileErrors(IntrinsicProgram
             .Replace("{DIRECTIVE}", "       >>COBOL-WORDS SUBSTITUTE \"MAX\" BY \"MYMAX\"\n")
             .Replace("{NAME}", "MAX"));
         // the refusal names the SUBSTITUTE and the spelling that now denotes the function (GR4's literal-5).
-        Assert.DoesNotContain(oldErrors, e => e.Contains("COBOL1501"));
-        var refusal = Assert.Single(oldErrors, e => e.Contains("COBOL5776"));
-        Assert.Contains(">>COBOL-WORDS SUBSTITUTE \"MAX\" BY \"MYMAX\"", refusal);
-        Assert.Contains("FUNCTION MYMAX now denotes it", refusal);
-        Assert.Contains("§2023:7.3.10.4 GR4", refusal);
+        Assert.DoesNotContain(oldErrors, e => e.Code == "COBOL1501");
+        var refusal = Assert.Single(oldErrors, e => e.Code == "COBOL5776");
+        Assert.Contains(">>COBOL-WORDS SUBSTITUTE \"MAX\" BY \"MYMAX\"", refusal.Message);
+        Assert.Contains("FUNCTION MYMAX now denotes it", refusal.Message);
+        Assert.Contains("§2023:7.3.10.4 GR4", refusal.Message);
     }
 }

@@ -14,9 +14,9 @@ using Core = CobolParserCore;
 /// <see cref="ValidateDag"/> over the FULL chain (<see cref="ValidateFullChainOnce"/>).
 /// <para><b>Two sections, one chain:</b> <see cref="Build"/> is the per-UNIT resolve prefix (run by
 /// <c>DataBinder.BindResolve</c> against each unit/class forest, up to <see cref="PassPhase.FileRecordImageLeavesMarked"/>);
-/// <see cref="GroupTail"/> is the whole-GROUP middle-end (run by <c>BinderDriver.Bind</c> once per compilation —
+/// <see cref="GroupTail"/> is the whole-GROUP middle-end (run by <c>CompilationGroupBinder.Bind</c> once per compilation —
 /// procedure binding, usage collection, the storage-form computation; the passes that need every unit's BOUND
-/// tree). The concatenation is validated as ONE monotone chain, so a group pass reading a resolve-produced fact
+/// tree), after which the composer runs the edition gate (<c>CompilationGroupBinder.GroupTail</c>). The concatenation is validated as ONE monotone chain, so a group pass reading a resolve-produced fact
 /// too early is a startup error exactly like a mis-ordered resolve pass.</para>
 /// </summary>
 internal static class BindPipeline
@@ -75,15 +75,13 @@ internal static class BindPipeline
     };
 
     /// <summary>The whole-GROUP middle-end manifest (P6 Steps 3–4 — the formerly-hidden second pipeline, now
-    /// declared): run by <c>BinderDriver.Bind</c> once per compilation, in this order, after every unit/class DATA
-    /// division is bound. Each body needs every unit's BOUND tree or the settled whole-group facts. The TERMINAL
-    /// pass is the <c>VersionConformancePass</c> — the SOLE edition gate (P3 pipeline design §2.4): a
-    /// <c>CheckOnly</c> compile's verdict is complete once Bind returns, and the driver halts before emit on any
-    /// diagnostics.</summary>
+    /// declared): run by <c>CompilationGroupBinder.Bind</c> once per compilation, in this order, after every unit/class DATA
+    /// division is bound. Each body needs every unit's BOUND tree or the settled whole-group facts. The composer appends the
+    /// edition gate, which is a validation pass, as the terminal one (<c>CompilationGroupBinder.GroupTail</c>).</summary>
     public static IReadOnlyList<GroupBindPass> GroupTail() => new GroupBindPass[]
     {
         // Every unit's PROCEDURE DIVISION binds (user-function signature table first — §2023:8.4.3.2.4 GR1 forward refs).
-        new("ProcedureBinding", PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound, PassFacility.Always, BinderDriver.BindProcedures)
+        new("ProcedureBinding", PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound, PassFacility.Always, ProcedureBindPass.Run)
         {
             // MoveBinder's figurative-fill and ref-mod-store receivers; the resolver's NumericImagePlace wrap reads the
             // set as it stands; IntrinsicBinder and the resolver mark the function and property call sites; an EVALUATE WHEN
@@ -111,12 +109,6 @@ internal static class BindPipeline
         // Every Place the backend asks of an ITEM (not of a written reference) is built here, once, in the model layer:
         // the storage-form pass settled the early-image facts the builder reads.
         new("PlaceTablePass", PassPhase.StorageComputed, PassPhase.PlacesBuilt, PassFacility.Always, PlaceTablePass.Run),
-        // THE edition gate (P3's two-arm pass, now the NAMED terminal pass — P6 Step 4): the parse-tree arm fires
-        // every syntactic introduction/removal/phrase gate on RECOGNITION; the bound-tree arm fires the
-        // genuinely-semantic gates. Reports through the session's edition sink, so the Bind result carries every
-        // edition diagnostic for BOTH a full compile and a CheckOnly verdict.
-        new("VersionConformancePass", PassPhase.StorageComputed, PassPhase.EditionConformanceChecked, PassFacility.Always,
-            ctx => Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),
     };
 
     /// <summary>⛔ THE DESCRIPTION-COMPLETION PASSES, IN THE PIPELINE'S ORDER: every pass of <see cref="Build"/> that
@@ -147,8 +139,8 @@ internal static class BindPipeline
 
     /// <summary>Assert the FULL declared chain (the per-unit resolve prefix + the group tail) is a monotone phase
     /// chain, once per process — the pass-list shape is compile-time-fixed, so validating once suffices ("startup
-    /// assert"; a benign race merely re-validates). Called from the first <c>BindResolve</c> AND the first
-    /// <c>BinderDriver.Bind</c>, whichever runs first.</summary>
+    /// assert"; a benign race merely re-validates). Called from the first <c>BindResolve</c> AND by
+    /// <c>CompilationGroupBinder.GroupTail</c>, which then checks the chain with its terminal pass; whichever runs first.</summary>
     public static void ValidateFullChainOnce()
     {
         if (_chainValidated) return;

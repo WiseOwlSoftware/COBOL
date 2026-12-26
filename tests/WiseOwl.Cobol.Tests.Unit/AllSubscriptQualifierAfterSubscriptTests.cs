@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -49,8 +50,8 @@ public sealed class AllSubscriptQualifierAfterSubscriptTests : WiseOwlCobolTestB
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(edition), Path.ChangeExtension(srcPath, ".dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.False(compiled.Success);
-        Assert.Contains(compiled.Errors, e => e.Contains("COBOL2776"));
-        Assert.DoesNotContain(compiled.Errors, e => e.Contains("COBOL2363"));
-        Assert.Single(compiled.Errors);
+        Assert.Contains(compiled.Diagnostics.Errors(), e => e.Code == "COBOL2776");
+        Assert.DoesNotContain(compiled.Diagnostics.Errors(), e => e.Code == "COBOL2363");
+        Assert.Single(compiled.Diagnostics.Errors());
     }
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 
@@ -15,9 +16,9 @@ public sealed class DiagnosticTruthTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(source.ReplaceLineEndings("\n"), edition, permissive, format: InitialReferenceFormat.Free);
         return ([.. errors.Select(At)], [.. warnings.Select(At)], ok);
 
-        static string At(string message) =>
-            Regex.Match(message, @"\((\d+),(\d+)\): \w+ (COBOL\d+): (.*)$", RegexOptions.Singleline) is { Success: true } m
-                ? $"{m.Groups[3].Value}@{m.Groups[1].Value},{m.Groups[2].Value} {m.Groups[4].Value}" : message;
+        static string At(Diagnostic diagnostic) =>
+            Regex.Match(diagnostic.ToString(), @"\((\d+),(\d+)\): \w+ (COBOL\d+): (.*)$", RegexOptions.Singleline) is { Success: true } m
+                ? $"{m.Groups[3].Value}@{m.Groups[1].Value},{m.Groups[2].Value} {m.Groups[4].Value}" : diagnostic.ToString();
     }
 
     /// <summary>The places of the errors, as <c>code@line,column</c>.</summary>

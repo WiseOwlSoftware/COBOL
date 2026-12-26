@@ -106,6 +106,21 @@ internal sealed class BoundUnit
         ? WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(ExternalizedName)
         : WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(Parent.RegistryKey, Name);
 
+    /// <summary>⛔ THE ONE "CONTAINING DEFINITION" SET of the two prototype-name scope rules: this unit, then each program that contains
+    /// it, nearest first. ISO §2023:8.4.6.6 admits "the user-function-name of the containing function definition" and §2023:8.4.6.8 "the
+    /// program-name of a containing program definition" with no REPOSITORY entry. The two are the same sentence over two namespaces,
+    /// and in §2023:8.4.6.6 "the containing function definition" can only be the element's OWN definition (a function
+    /// definition contains no other source unit — §2023:10.2 gives nested programs to "a program definition for an
+    /// outermost program" alone), so "containing" names the definition the reference is written in and every one
+    /// enclosing it, all of them of this unit's own kind. The program registry (<c>RepositoryPrototypeBinder.ResolvePrograms</c>),
+    /// the function registry's self entry (<c>RepositoryPrototypeBinder.ResolveFunctions</c>) and the DATA-phase TO-phrase screen
+    /// (<c>PrototypeNames.DeclaresPrototypeName</c>) all read THIS set, so "is this name in scope" has one answer in every phase. A
+    /// class forest has no unit and so none: a class is neither definition kind.</summary>
+    public IEnumerable<BoundUnit> SelfAndContainers()
+    {
+        for (var u = this; u is not null; u = u.Parent) yield return u;
+    }
+
     /// <summary>The FORMAL PARAMETERS of containing programs that this unit sees as GLOBAL names (ISO §2023:13.18.27.4 GR2),
     /// read off the bridges that reach them. Their member names are Uid-keyed and bridged under the same
     /// names, so a contained program renders them as the container does: a forward of one BY REFERENCE passes on the

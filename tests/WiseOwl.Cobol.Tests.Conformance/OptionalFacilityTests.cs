@@ -41,9 +41,9 @@ public sealed class OptionalFacilityTests
             Prologue + "\n           VALIDATE WS-REC.\n           STOP RUN.\n", edition);
         Assert.True(ok, "the VALIDATE statement is provided (kb/Work PB5577), never a compile error: "
             + string.Join("\n", errors));
-        if (obsolete) Assert.Single(warnings, w => w.Contains("COBOL0903") && w.Contains("VALIDATE"));
+        if (obsolete) Assert.Single(warnings, w => w.Code == "COBOL0903" && w.Message.Contains("VALIDATE"));
         else Assert.Empty(warnings);
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1580"));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1580");
     }
 
     /// <summary>THE ARM THAT PROVES THE PROBE CAN FAIL. At <c>--std 85</c> VALIDATE is a USER-DEFINED WORD
@@ -211,10 +211,10 @@ public sealed class OptionalFacilityTests
 
                """, 85);
         Assert.False(ok, $"{named} does not exist at COBOL-85");
-        string refusal = Assert.Single(errors);
-        Assert.Contains("COBOL0900", refusal, StringComparison.Ordinal);
-        Assert.Contains("requires COBOL-2002 (targeting COBOL-85)", refusal, StringComparison.Ordinal);
-        Assert.Contains($"— {named} (", refusal, StringComparison.Ordinal);
+        var refusal = Assert.Single(errors);
+        Assert.Equal("COBOL0900", refusal.Code);
+        Assert.Contains("requires COBOL-2002 (targeting COBOL-85)", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains($"— {named} (", refusal.Message, StringComparison.Ordinal);
     }
 
     /// <summary>The word-status half: DEFAULT, PRESENT, VALID, VALIDATE-STATUS and VAL-STATUS are

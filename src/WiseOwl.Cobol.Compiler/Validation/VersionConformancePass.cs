@@ -87,9 +87,9 @@ internal sealed class VersionConformancePass
     }
 
     /// <summary>Gate every version-gated construct in the bound <paramref name="group"/>, reporting to
-    /// <paramref name="sink"/>. The manifest's NAMED TERMINAL pass (P6 Step 4 — <c>BindPipeline.GroupTail</c>,
+    /// <paramref name="sink"/>. The manifest's NAMED TERMINAL pass (P6 Step 4 — <c>CompilationGroupBinder.GroupTail</c>,
     /// Requires <c>StorageComputed</c>, Produces <c>EditionConformanceChecked</c>): it runs INSIDE
-    /// <c>BinderDriver.Bind</c> after every other pass, so the Bind result already carries every edition
+    /// <c>CompilationGroupBinder.Bind</c> after every other pass, so the Bind result already carries every edition
     /// diagnostic and the driver HALTs before emit if the sink then carries errors (rearch exit criterion 9 — no
     /// codegen on an errored tree; a <c>CheckOnly</c> verdict is complete without emit).</summary>
     public static void Run(GroupBindContext group, EditionInfo edition, IDiagnosticSink sink)

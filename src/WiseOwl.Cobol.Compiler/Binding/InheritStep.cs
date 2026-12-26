@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// GLOBAL clause is a global name") and GR2 (a program contained directly or indirectly within the program that describes
 /// a global name "may reference that name without describing it again"), with §2023:8.4.6.2.1 GR3's nearest-declaration rule.
 /// The containers are read nearest first, and a parent binds before its children, so each container is complete when its
-/// child reads it. Run by <c>BinderDriver.BindUnitData</c> for every program unit, in two halves:
+/// child reads it. Run by <c>UnitDataBinder.Bind</c> for every program unit, in two halves:
 /// <list type="bullet">
 /// <item><see cref="Seed"/>, BEFORE the unit's first data phase, because the unit's own data division reads it: the
 /// containers' GLOBAL constant-names (compile-time substitutions), type declarations (<c>ExpandTypes</c>), file-names,

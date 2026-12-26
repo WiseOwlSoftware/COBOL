@@ -1,18 +1,20 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// ⛔ THE VALIDATION SCHEDULE'S PRE-BIND PHASE (docs/rearchitecture/DESIGN-architecture-review.md §8.1 layer 10 and DESIGN-architecture-review §8.3's
-/// BinderDriver row): the seven syntax screens that read only the raw parse tree, the edition, the directive sites and the logical
+/// THE VALIDATION SCHEDULE, in its two phases (docs/rearchitecture/DESIGN-architecture-review.md §8.1 layer 10 and DESIGN-architecture-review §8.3's
+/// <c>CompilationGroupBinder</c> row). <see cref="Screen"/> is the pre-bind phase: the seven syntax screens that read only the raw parse tree, the edition, the directive sites and the logical
 /// conversion's record of each line, run in
 /// one fixed order before the group is bound. They run first because a malformed structure (a level-number outside its section's set,
 /// a zero integer-n, a conditional statement as an imperative operand) would otherwise reach the binder and fail there, preempting
-/// the screen's diagnostic; no <c>BoundCompilation</c> exists yet, so they are a phase of their own beside the post-bind passes.
+/// the screen's diagnostic; no <c>BoundCompilation</c> exists yet, so they are a phase of their own. <see cref="Run"/> is
+/// the post-bind phase, after the group tail whose last pass is <see cref="EditionGate"/>.
 /// </summary>
 public static class ValidationSchedule
 {
@@ -67,5 +69,66 @@ public static class ValidationSchedule
         // rule is data on the directive's the construct catalogue row; a pure position rule over the tree and the directive
         // sites, with no tree walk unless the source has a site the pass judges.
         DirectivePlacementPass.Run(tree, directiveSites, edition);
+    }
+    /// <summary>The EDITION GATE as the terminal pass of the group tail (<c>CompilationGroupBinder.GroupTail</c>): the two-arm
+    /// <see cref="VersionConformancePass"/>. The parse-tree arm fires every syntactic introduction, removal and phrase gate on RECOGNITION; the
+    /// bound-tree arm fires the genuinely semantic gates. It reports through the session's edition sink, so the bind's result carries every
+    /// edition diagnostic for both a full compile and a <c>CheckOnly</c> verdict.</summary>
+    internal static GroupBindPass EditionGate { get; } = new("VersionConformancePass", PassPhase.StorageComputed, PassPhase.EditionConformanceChecked,
+        PassFacility.Always, static group => VersionConformancePass.Run(group, group.Session.Edition.Edition, group.Session.Edition));
+
+    /// <summary>Run the post-bind passes over <paramref name="group"/>, once the group tail has run, in the order they are written below;
+    /// <paramref name="flagEvents"/> are the front end's <c>&gt;&gt;FLAG</c> events (<see cref="DirectiveResults.FlagEvents"/>).</summary>
+    internal static void Run(GroupBindContext group, DirectiveTimeline<FlagEvent> flagEvents)
+    {
+        var edition = group.Session.Edition;
+        // The migration-flagging pass (ISO §2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) — a SIBLING to the terminal
+        // VersionConformancePass, run right after it: it is an orthogonal axis (directive-state-driven, always a
+        // Warning, fires regardless of --std), so it is NOT a pass of the group tail. A no-op (no parse-tree walk)
+        // when the source carries no >>FLAG directive — the zero-overhead invariant.
+        FlagConformancePass.Run(group, FlagState.Build(flagEvents), edition);
+
+        // The expression-formation pass (ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4) — a THIRD sibling on the same
+        // "orthogonal axis ⇒ separate pass" precedent. It is not edition gating (the tables have no introducedIn:
+        // an invalid symbol pair is invalid in 1985, 2002, 2014 and 2023 alike) and not directive-state flagging,
+        // so neither existing pass's charter covers it. It walks the RAW parse tree once, never once per binding
+        // site; the rule itself is the shared frontend ArithmeticFormationRules, which the compile-time
+        // expression evaluator invokes on its own trees.
+        // ⛔ ONE FUSED WALK of every text for the two post-bind raw-tree screens (this one and ClosedFormatPass),
+        // each reporting into a lane of its own: the screens between them (the literal and word-character token screens)
+        // keep their positions, and each lane is replayed at its screen's original place below.
+        var formation = ExpressionFormationPass.For(edition);
+        var closedScreen = ClosedFormatPass.For(edition);
+        var postBind = FusedRuleWalk.Run(edition, group.Texts, [formation, closedScreen]);
+        edition.Replay(postBind[0]);   // ExpressionFormationPass
+
+        // The literal-syntax pass (ISO §2023:8.3.3.2.3 SR1/SR6, §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1/SR5) — a sibling on the
+        // same footing: the length and hexadecimal-grouping rules are properties of the literal TOKEN, whatever
+        // position it is written in, so they are asked once per token of the raw tree rather than once per
+        // consuming funnel (which is how VALUE / CONSTANT / ALL / concatenation-operand literals escaped them).
+        // Over every text the group compiles (GroupBindContext.Texts), the text of an expansion of a skeleton read from the
+        // repository too, whose tokens name their DiagnosticRegion so a report is attributed as the group's other screens attribute it.
+        foreach (var text in group.Texts)
+            LiteralScreen.Run(text, edition.Edition, edition, gateFormats: true, edition.ClientWritten);
+
+        // The word-character screen (ISO §2023:8.3.2.1, §2023:8.1.3.2 GR4, Annex B.3) — the character half of the COBOL-word rule is a
+        // property of the word TOKEN, whatever position it is written in, so it is asked once per word of the tree rather
+        // than once per name slot. A compilation whose frontend reported ANY error (a failed parse, or a parse beside a
+        // separator, PICTURE or preprocessor error) never reaches the binder and was screened by the frontend over the
+        // lexer's whole stream (the same body), so this is the clean frontend's half. Each text of the group is screened as
+        // a compilation of its own, so the once-per-word rule is per text (a word an expansion's text raises is not hidden by the same word in
+        // another text), the expansion of a skeleton read from the repository included.
+        foreach (var text in group.Texts)
+            WordCharacterScreen.RunOnTree(text, edition.Edition, edition, edition.ClientWritten);
+
+        // The closed-general-format pass (ISO §2023:4.2.2) — a THIRD sibling on the same footing, and the one that
+        // ends the grammar's last total sink. `genericClause : IDENTIFIER (IDENTIFIER|literal)*` was reached from
+        // six sites spanning eight closed general formats and swallowed any word run the format did not define,
+        // at every edition and every strictness; it now spells the error production at every site (`unrecognizedClause`,
+        // or `unrecognizedDataClause` in the data division) and this pass
+        // refuses each instance by name, naming the format and its § from ClosedFormats.ByContext (COBOL1941
+        // for §2023:13.16.2, 1970 for the clause-list formats, 1971 for the paragraph-list ones). Runs at EVERY
+        // edition: there is no edition below which the sink cannot fire.
+        edition.Replay(postBind[^1]);   // ClosedFormatPass
     }
 }

@@ -265,7 +265,7 @@ strict is the default, every named `--std` is strict); `List<string> Warnings` +
 `HasErrors`; and the ONE severity seam `Removed(code,msg)` = Error when strict / Warning when permissive.
 **`Diagnostics` stays ERRORS-ONLY** — `CompilerDriver.Compile` returns on any error diagnostic, so a warning
 appended there would fail the compile; `Warning()` is the only writer to `Warnings`. Carriers:
-`CompilerDriver.Options` + `bool Permissive = false`; `Result` + `IReadOnlyList<string> Warnings = []` (set on
+`CompilerDriver.Options` + `bool Permissive = false`; `Result.Diagnostics` (the warnings among them, set on
 every return); CLI `--permissive` flag (orthogonal to `--std`/`--nist`; the `--nist`-without-`--std` ⇒ 85 logic
 untouched); `Program.cs` prints warnings to stderr always.
 
@@ -277,7 +277,7 @@ untouched); `Program.cs` prints warnings to stderr always.
 - **Walk (parse-tree arm):** NO listener is generated (ANTLR runs `-no-listener -visitor`) — the arm derives from the
   generated `CobolParserCoreBaseVisitor<object?>` (namespace `WiseOwl.Cobol.Frontend.Parsing`); overrides return
   `base.VisitChildren(ctx)` to keep descending. Root = the compilation unit produced by `Frontend.Parse`.
-- **Hook:** the pass is the NAMED TERMINAL pass of the binder manifest (run by `BinderDriver.Bind`), so the returned
+- **Hook:** the pass is the NAMED TERMINAL pass of the binder manifest (run by `CompilationGroupBinder.Bind`), so the returned
   `BoundCompilation` already carries EVERY edition diagnostic on the sink — for both a full compile and a CheckOnly
   verdict. `CompilerDriver.Compile` fails fast on `edition.Diagnostics` BEFORE the backend runs (a removed/unintroduced
   construct may have no emit path). Edition errors ride the SAME `EditionContext` → the existing BindError path; no new

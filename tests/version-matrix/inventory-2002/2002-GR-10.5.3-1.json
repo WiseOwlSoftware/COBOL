@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-10.5.3-1",
  "rule-digest": "31118d0751ec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveProgram; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryPublication.cs#EntryUnitsOf; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveProgram; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryPublication.cs#EntryUnitsOf; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs",
  "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_prototype_group_split_across_units; conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/2002-GR-10_5_3-1",
  "notes": "§2002:10.5.3 GR1: \"Compilation of a program prototype definition or a function prototype definition generates information required for the external repository, as specified in 8.13, External repository\". Observed at --std 2002: prototypes are compiled; the test-ref reads their information from another group. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-10.6.3-1).",
  "next": {

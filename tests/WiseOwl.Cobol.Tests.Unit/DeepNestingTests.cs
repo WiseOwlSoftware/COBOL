@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -75,7 +76,7 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         try
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"vdeep{depth}.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Errors)}");
+            Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         }
         finally { GroupImageCodec.Observer.Value = null; }
 
@@ -110,7 +111,7 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         try
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"deep{depth}.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Errors)}");
+            Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         }
         finally { PhysicalModel.Observer.Value = null; }
 

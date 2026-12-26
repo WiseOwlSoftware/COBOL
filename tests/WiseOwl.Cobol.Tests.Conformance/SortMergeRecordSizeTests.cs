@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -60,8 +61,8 @@ public sealed class SortMergeRecordSizeTests
         """;
     }
 
-    private static int CountRule(IEnumerable<string> errors, string rule) =>
-        errors.Count(e => e.Contains("COBOL1757", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal));
+    private static int CountRule(IEnumerable<Diagnostic> errors, string rule) =>
+        errors.Count(e => e.Code == "COBOL1757" && e.ToString().Contains(rule, StringComparison.Ordinal));
 
     // (SD, USING files, GIVING) → the rule that must refuse it, or null when the statement is legal.
     // Sizes are in bytes; the key (two bytes) always lies inside the SD's smallest record (§2023:14.9.40.3 SR6g).

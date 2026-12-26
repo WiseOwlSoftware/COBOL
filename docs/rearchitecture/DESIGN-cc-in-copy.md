@@ -369,7 +369,7 @@ user-defined words, except segment-numbers and level-numbers, can belong to one 
 (§1985:IV.4.2.2.1.1); 2002 made them system-names (§2002:F.2 item 135), `EditionInfo.CopyNamesAreUserDefinedWords`. `CopyProcessor`
 alone resolves the statement, so `ResolveOneCopy` records each name written as a COBOL word (`CopyNameUse`, `CopyProcessor.CopyNames`;
 a literal form is no word), `FrontendResult.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
-`BinderDriver.Bind`) assigns each to the program unit it stands in (the unit whose first token is the last at or before the statement's
+`CompilationGroupBinder.Bind`) assigns each to the program unit it stands in (the unit whose first token is the last at or before the statement's
 resultant line, so a contained program's names are its own, §1985:IV.4.2.2.1.1 "excluding any contained program"). Each unit's binder
 announces them FIRST through `UserWordDeclarations.DeclareUserWord` (`DeclareCopyWords`, kinds `TextName` and `LibraryName`), so the one
 word-type funnel `CheckOneTypePerWord` refuses a data-name, index-name, paragraph-name, program-name, or the other COPY name spelled like

@@ -66,7 +66,7 @@ public sealed class LiteralScreenTests
             else
             {
                 Assert.False(ok, $"[{position}] an 8,192-position literal shall be rejected (§2023:8.3.3.2.3 SR1)");
-                Assert.Single(errors, e => e.Contains("COBOL0814"));   // once — one screen, no second funnel
+                Assert.Single(errors, e => e.Code == "COBOL0814");   // once — one screen, no second funnel
             }
         }
     }
@@ -129,8 +129,8 @@ public sealed class LiteralScreenTests
         {
             Assert.False(ok, $"[{kind} {positions} at COBOL-{edition}] exceeds that edition's bound of "
                 + $"{CobolLiteral.MaxPositions(edition)} positions");
-            Assert.Single(errors, e => e.Contains(code));   // once — one screen per rule, no second funnel
-            Assert.Contains(errors, e => e.Contains($"COBOL-{edition}"));   // the message names the edition whose bound it is
+            Assert.Single(errors, e => e.Code == code);   // once — one screen per rule, no second funnel
+            Assert.Contains(errors, e => e.Message.Contains($"COBOL-{edition}"));   // the message names the edition whose bound it is
         }
     }
 
@@ -146,7 +146,7 @@ public sealed class LiteralScreenTests
         var (ok, errors, _) = EditionHarness.CompileFull(
             Program("LSOVER" + edition, "01 W PIC X(9000).", $"    MOVE \"{new string('A', 8192)}\" TO W.", classic: edition < 2002), edition, format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Single(errors, e => e.Contains("COBOL0814"));
+        Assert.Single(errors, e => e.Code == "COBOL0814");
     }
 
     /// <summary>The hexadecimal grouping rule at the two positions a check keyed to a direct <c>nonNumericLiteral</c> child cannot see: a
@@ -166,7 +166,7 @@ public sealed class LiteralScreenTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program("LSHEX", data, proc, special), 2023, format: InitialReferenceFormat.Fixed);
         Assert.False(ok, $"[{position}] a malformed hexadecimal literal shall be rejected (§2023:8.3.3.2.3 SR6 / §2023:8.3.3.5.3 SR5)");
-        Assert.Single(errors, e => e.Contains("COBOL1635"));
+        Assert.Single(errors, e => e.Code == "COBOL1635");
     }
 
     /// <summary>The well-formed twins still compile and yield the §2023:8.3.3.2.4 / §2023:8.3.3.5.4 values — screening a
@@ -202,6 +202,6 @@ public sealed class LiteralScreenTests
         var (okAt8192, errors8192, _) = EditionHarness.CompileFull(
             Program("LSALL2", data, $"    MOVE ALL {Lit(4096)} & {Lit(4096)} TO W."), 2023, format: InitialReferenceFormat.Fixed);
         Assert.False(okAt8192, "an 8,192-position concatenated ALL literal-1 shall be rejected (§2023:8.8.3.2 SR2–SR4)");
-        Assert.Single(errors8192, e => e.Contains("COBOL1545"));
+        Assert.Single(errors8192, e => e.Code == "COBOL1545");
     }
 }

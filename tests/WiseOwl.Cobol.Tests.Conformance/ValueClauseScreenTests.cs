@@ -240,7 +240,7 @@ public sealed class ValueClauseScreenTests
         {
             var (ok, errors, _) = EditionHarness.CompileFull(Prog("VCSF1", data), ed);
             Assert.False(ok, $"must be REJECTED at --std {ed}");
-            Assert.Contains("(6,4)", Assert.Single(errors, e => e.Contains(code)));
+            Assert.Contains("(6,4)", Assert.Single(errors, e => e.Code == code).ToString());
         }
     }
 

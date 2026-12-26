@@ -134,9 +134,9 @@ public sealed class ParseRecoveryTailTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(body), edition);
         Assert.True(errors.Count == 1, $"[{body} at {edition}] expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("COBOL0306", errors[0]);
-        Assert.Contains($"'{word}'", errors[0]);
-        Assert.Contains($"{word} appears without a matching", errors[0]);
+        Assert.Equal("COBOL0306", errors[0].Code);
+        Assert.Contains($"'{word}'", errors[0].Message);
+        Assert.Contains($"{word} appears without a matching", errors[0].Message);
     }
 
     /// <summary>A terminator written after a MOVE, with the statement after it still inside the open construct: the
@@ -152,10 +152,9 @@ public sealed class ParseRecoveryTailTests
         var errors = RecoverySources.Errors(RecoverySources.Program(body));
         // the word closes the construct it names when that is the open one: then it is the CLOSING that is written
         // twice, and the second is the stray one
-        string stray = errors.Count == 1 ? errors[0] : string.Join("\n", errors);
-        Assert.True(errors.Count == 1, $"[{opening} … {word}] expected exactly one diagnostic, got:\n{stray}");
-        Assert.Contains("COBOL0306", errors[0]);
-        Assert.Contains($"{word} appears without a matching", errors[0]);
+        Assert.True(errors.Count == 1, $"[{opening} … {word}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
+        Assert.Equal("COBOL0306", errors[0].Code);
+        Assert.Contains($"{word} appears without a matching", errors[0].Message);
     }
 
     /// <summary>The rows of the phrases §2023:14.5.3.3 leaves unowned: each statement's tail after the
@@ -178,8 +177,8 @@ public sealed class ParseRecoveryTailTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(statements));
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(code, errors[0]);
-        Assert.Contains($"'{word}'", errors[0]);
+        Assert.Equal(code, errors[0].Code);
+        Assert.Contains($"'{word}'", errors[0].Message);
     }
 
     /// <summary>The discard stops at the fault's own sentence: the next sentence is parsed afresh, so a second FAULT in
@@ -190,7 +189,7 @@ public sealed class ParseRecoveryTailTests
         var errors = RecoverySources.Errors(RecoverySources.Program(
             "IF W-N = 0 MOVE 1 TO W-N END-ADD MOVE 2 TO W-N END-IF. MOVE 3 TO W-N END-EVALUATE. DISPLAY W-N."));
         Assert.Equal(2, errors.Count);
-        Assert.Contains("'END-ADD'", errors[0]);
-        Assert.Contains("'END-EVALUATE'", errors[1]);
+        Assert.Contains("'END-ADD'", errors[0].Message);
+        Assert.Contains("'END-EVALUATE'", errors[1].Message);
     }
 }

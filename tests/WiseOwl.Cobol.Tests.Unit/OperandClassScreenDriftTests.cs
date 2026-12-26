@@ -4,6 +4,7 @@ using System.Reflection;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -122,7 +123,7 @@ public sealed class OperandClassScreenDriftTests
             "       " + decl + "\n" +
             "       PROCEDURE DIVISION.\n       MAIN.\n" + body;
         var errors = CompileErrors(source);
-        bool refused = errors.Any(e => e.Contains(pos.Diagnostic.Code, StringComparison.Ordinal));
+        bool refused = errors.Any(e => e.ToString().Contains(pos.Diagnostic.Code, StringComparison.Ordinal));
         bool excluded = (classes & pos.Admits) == 0;
         if (excluded && OtherFormatShapes.TryGetValue(pos, out var others) && others.Contains(name))
         {
@@ -173,7 +174,7 @@ public sealed class OperandClassScreenDriftTests
             "       01 F PIC 9 VALUE 1.\n" +
             "       PROCEDURE DIVISION.\n       MAIN.\n" + Templates[pos].Replace("SLOT", text, StringComparison.Ordinal);
         var errors = CompileErrors(source);
-        bool refused = errors.Any(e => e.Contains(pos.Diagnostic.Code, StringComparison.Ordinal));
+        bool refused = errors.Any(e => e.ToString().Contains(pos.Diagnostic.Code, StringComparison.Ordinal));
         bool excluded = (classes & pos.Admits) == 0;
         Assert.True(refused == excluded && errors.Count == (excluded ? 1 : 0),
             $"{pos.Statement} {pos.Operand} ({pos.Rule}) over {text}: expected "
@@ -181,7 +182,7 @@ public sealed class OperandClassScreenDriftTests
             + $"; errors were: {string.Join(" | ", errors)}");
     }
 
-    private static IReadOnlyList<string> CompileErrors(string source)
+    private static IReadOnlyList<Diagnostic> CompileErrors(string source)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Ocs_");
         try
@@ -190,7 +191,7 @@ public sealed class OperandClassScreenDriftTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "ocs.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return r.Errors;
+            return r.Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }

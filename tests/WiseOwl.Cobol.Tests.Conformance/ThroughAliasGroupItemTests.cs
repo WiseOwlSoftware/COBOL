@@ -55,9 +55,9 @@ public sealed class ThroughAliasGroupItemTests
         var twin = EditionHarness.GetDiagnostics(Prog("PB907TT", Indent(Twin), stmt), 2023);
         const string reason = "the dynamic-capacity table 'D1' of 'DST' occupies relative byte position 0 and "
             + "the other group has no table there";
-        Assert.Contains(twin, d => d.Contains(reason));
-        Assert.Contains(alias, d => d.Contains(reason));
-        Assert.DoesNotContain(alias, d => d.Contains("is not a group item"));
+        Assert.Contains(twin, d => d.ToString().Contains(reason));
+        Assert.Contains(alias, d => d.ToString().Contains(reason));
+        Assert.DoesNotContain(alias, d => d.Message.Contains("is not a group item"));
     }
 
     private static string Indent(string ws) =>

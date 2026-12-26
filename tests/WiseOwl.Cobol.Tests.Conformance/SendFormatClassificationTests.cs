@@ -91,7 +91,7 @@ public sealed class SendFormatClassificationTests
     {
         var diagnostics = EditionHarness.GetDiagnostics(Prog(pid, send, messageTag: send.Contains(" MT ")), 2023);
         EditionHarness.AssertHasDiagnostic(diagnostics, PhrasesOfTwoFormats);
-        Assert.Single(diagnostics, d => d.Contains(PhrasesOfTwoFormats, System.StringComparison.Ordinal));
+        Assert.Single(diagnostics, d => d.ToString().Contains(PhrasesOfTwoFormats, System.StringComparison.Ordinal));
         EditionHarness.AssertNoDiagnostic(diagnostics, FormatRequiredPhraseOmitted);
     }
 
@@ -132,7 +132,7 @@ public sealed class SendFormatClassificationTests
     public void ANameWrittenAsAnythingButAName_IsRefusedOnce_WithoutACascade(string pid, string statement)
     {
         var diagnostics = EditionHarness.GetDiagnostics(Prog(pid, statement), 2023);
-        Assert.Single(diagnostics, d => d.Contains(NotANameShape, System.StringComparison.Ordinal));
+        Assert.Single(diagnostics, d => d.ToString().Contains(NotANameShape, System.StringComparison.Ordinal));
         EditionHarness.AssertNoDiagnostic(diagnostics, FormatRequiredPhraseOmitted);
         EditionHarness.AssertNoDiagnostic(diagnostics, PhrasesOfTwoFormats);
         EditionHarness.AssertNoDiagnostic(diagnostics, Undefined);

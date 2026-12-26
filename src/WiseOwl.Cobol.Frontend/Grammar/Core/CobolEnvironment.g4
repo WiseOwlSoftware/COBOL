@@ -64,7 +64,7 @@ configurationParagraph
 // externalized name by which the class, interface, function, or program, respectively, is known to the operating
 // environment", and the property specifier's literal-4 names the property the declared classes implement. The local
 // name stays the word the source element writes; what it RESOLVES to is found by the literal — RepositoryScope
-// (class / interface), BinderDriver.UserFunctionsOf (function), BinderDriver.ProgramPrototypesOf (program) and
+// (class / interface), CompilationGroupBinder.UserFunctionsOf (function), CompilationGroupBinder.ProgramPrototypesOf (program) and
 // ReferenceResolver.ResolveObjectProperty (property). The PROGRAM specifier had it alone (kb/Work PB237) and the
 // other four refused `CLASS BOXY AS "R11BOX"` with COBOL0901 (AS reserved).
 // ⛔ AND THE INTRINSIC SPECIFIER TAKES A LIST: `FUNCTION { intrinsic-function-name-1 } … INTRINSIC` (same page) — one

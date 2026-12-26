@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.10.3-6",
  "rule-digest": "16df9ec28fe8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveProgram; src/WiseOwl.Cobol.Compiler/Binding/GroupRepositoryProvider.cs#Program",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveProgram; src/WiseOwl.Cobol.Compiler/Binding/GroupRepositoryProvider.cs#Program",
  "test-ref": "conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/11.10-PROGRAM-ID/GR-11_10_4-6; conformance:cases/11.10-PROGRAM-ID/rc09_program_name_externalized",
  "notes": "§2014:11.10.3 GR6. pb894_program_prototype_2002: prototype identified by name alone (second CALL, N=13) and by its externalized literal-1 \"PGPQX\" (R=144 is lost if the literal is not the prototype's externalized name). Also GR-11_10_4-6."
 }
