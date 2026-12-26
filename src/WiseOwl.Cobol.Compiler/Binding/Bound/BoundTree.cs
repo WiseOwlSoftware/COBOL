@@ -795,7 +795,7 @@ public sealed record BoundIntrinsicCall(
     /// §2023:15.50.4 RV7 / §2023:15.14.4 RV6 sum the group's fixed parts and every variable-length
     /// member's current length, which for a table of variable-length ELEMENTS under OCCURS DEPENDING or dynamic
     /// capacity is a per-occurrence loop over run-time storage that the binder's term-by-term sum
-    /// (<c>IntrinsicBinder.VariableLengthGroupSum</c>) cannot write down. The group's own <c>CurrentImage</c> IS that
+    /// (<c>LengthBinder.VariableLengthGroupSum</c>) cannot write down. The group's own <c>CurrentImage</c> IS that
     /// sum by construction (A.1 item 57: <c>LENGTH(G)</c> equals the displayed width), so the renderer takes its
     /// length — the image is in storage characters, which are bytes.</summary>
     public bool OverCurrentImage { get; init; }
@@ -970,7 +970,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 {
     /// <summary>True when the operand is a FUNCTION-IDENTIFIER's value (§2023:15.4: "a temporary elementary data item"), whatever
     /// tree the binder lowered the call to - a <see cref="BoundIntrinsicCall"/>, or the <see cref="BoundBinary"/> sum
-    /// <c>IntrinsicBinder.VariableLengthGroupSum</c> writes for FUNCTION LENGTH of a variable-length group. It is the ONE
+    /// <c>LengthBinder.VariableLengthGroupSum</c> writes for FUNCTION LENGTH of a variable-length group. It is the ONE
     /// reader that tells a function value (a MOVE sender, §2023:14.9.25.4 GR1) from an arithmetic expression (no MOVE sender)
     /// when both are a <see cref="BoundBinary"/>. Set only through <c>IntrinsicBinder.OperandOf</c>.</summary>
     public bool FunctionValue { get; init; }

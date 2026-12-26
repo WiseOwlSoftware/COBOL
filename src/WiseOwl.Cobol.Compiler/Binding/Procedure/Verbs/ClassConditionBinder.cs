@@ -100,7 +100,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // the operand as written, and a folded one is BoundNumericLiteral { FunctionValue: true }, a
         // numeric function by its type (§2023:15.2), so §1985:VI.6.3.1.2 GR5 refuses it as it refuses FUNCTION NUMVAL ("1").
         // The third lowering, FUNCTION LENGTH of a variable-length group, is BoundComputedOperand { FunctionValue: true, Expr: BoundBinary }
-        // (IntrinsicBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
+        // (LengthBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
         bool function = op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true };
         // The edition's rule set: §1985:VI.6.3.1.2 at COBOL-85, §2023:8.8.4.4.3 (worded so from the 2002 text) after.
         var rules = alt.RulesAt(ctx.Edition.Edition);

@@ -142,7 +142,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             {
                 using var _ = ctx.Edition.On(operand);
                 if (operand is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
-                    && IntrinsicBinder.IsVariableLengthGroup(g))
+                    && LengthBinder.IsVariableLengthGroup(g))
                     Report($"FUNCTION {sig.Name} argument-{schema?.NumberOf(i) ?? i + 1} ('{g.DisplayName}') is a variable-length "
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");

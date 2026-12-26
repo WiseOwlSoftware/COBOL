@@ -61,7 +61,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // §2023:8.4.3.2.4 GR1: a function-identifier references a temporary data item (§2023:15.4); §2023:15.14.4 RV1 measures it in bytes (ByteLength) and
         // §2023:15.50.4 RV2 / r3 in national or alphanumeric character positions (Length). It is the item DISPLAY shows (FunctionValueField, DOC-A.1-92), so its length is read from that field
         // and never from a width of ours; the argument's value only fills the field, so a binary64 argument (SQRT) is no reason to
-        // leave this arm for the float lane below. The binder sends every such argument here (IntrinsicBinder.FunctionResultLength).
+        // leave this arm for the float lane below. The binder sends every such argument here (LengthBinder.FunctionResultLength).
         if (sig.Id is IntrinsicFunction.Length or IntrinsicFunction.ByteLength && FunctionDeviceText.IsNumericFunctionResult(ic.Args[0]))
             return new NumX(new FunctionDeviceText(num).Length(ic.Args[0], bytes: sig.Id is IntrinsicFunction.ByteLength), 0);
         // A string-class function result in a NUMERIC context reaches here only under --permissive (the binder's

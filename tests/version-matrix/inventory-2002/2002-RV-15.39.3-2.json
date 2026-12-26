@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.39.3-2",
  "rule-digest": "6875461947a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
  "test-ref": "conformance:cases/15.50.4-Returned-value-rules/intrinsics_byte_length; conformance:cases/15.50-LENGTH/suite14_length_in_national_positions",
  "notes": "§2002:15.39.3 RV2: \"If argument-1 is a national group item, an elementary data item of usage national other than a boolean data item, a national literal, or a type declaration for a data item of usage national, the returned value is an integer equal\". Observed at --std 2002: national, group, occurs-depending and synchronized operands give the derived lengths (no implicit FILLER is generated, as DOC-A.1-195 documents). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.50.4-2).",
  "next": {

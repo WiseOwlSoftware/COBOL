@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-13",
  "rule-digest": "83766954924f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TypeDeclarationLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#TypeDeclarationLength",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-13; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches",
  "notes": "Arms: type-name accepted by LENGTH (prints 5) and BYTE-LENGTH (pb61 TYPE= line); the value is the size of the type declaration."
 }
