@@ -28,7 +28,7 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
     private static readonly Dictionary<string, string> Adjudicated = new(StringComparer.OrdinalIgnoreCase)
     {
         ["NATIONAL-OF"] =
-            "enforced in IntrinsicBinder.CheckRepertoireArgs, where its NARROWER class rule already lives: "
+            "enforced in RepertoireArgumentScreen.CheckRepertoireArgs, where its NARROWER class rule already lives: "
             + "§2023:15.66.3 r1 admits argument-1 of class alphabetic or alphanumeric but NOT national, which no "
             + "single ArgKind code expresses ('s' spans national). Moving only the zero-length half into the "
             + "schema would split ONE function's argument rules across two mechanisms to unify one rule across "
