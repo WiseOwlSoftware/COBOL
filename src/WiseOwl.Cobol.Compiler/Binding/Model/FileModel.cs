@@ -628,6 +628,11 @@ public sealed class FileModel
     /// weights are.</summary>
     public char[]? CodeSetCorrespondence { get; set; }
 
+    /// <summary>The coded characters the FD CODE-SET clause's national alphabet puts on the medium when they are not the native UTF-16
+    /// (UCS-4, UTF-8; §2023:12.3.7.4 GR7 f and g), or null. <c>CheckCodeSetRecordItemsPass</c> refuses it for a file whose records are not
+    /// converted whole, and takes it away from a line sequential file, whose lines are UTF-8 without it.</summary>
+    public WiseOwl.Cobol.Runtime.IO.NationalMediumCode? CodeSetNationalMedium { get; set; }
+
     /// <summary>Which class the FD's CODE-SET clause selected for its §2023:13.18.13.3 SR3 a)/b) record screen —
     /// <c>true</c> = alphabet-name-2 / national (b), <c>false</c> = alphabet-name-1 / alphanumeric (a),
     /// <c>null</c> = no clause, or a clause whose alphabet failed SR1/SR2 and is not screened against.

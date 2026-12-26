@@ -41,6 +41,10 @@ internal abstract class RecordCodec
         /// descriptions specify (§2023:14.9.30.4 GR15's bound).</summary>
         RecordArea Area { get; }
 
+        /// <summary>The bytes one record of a fixed-length file occupies on the medium: the record area's width, unless the file's
+        /// CODE-SET clause gives a record another size there (§2023:13.18.43.4 GR2).</summary>
+        int FixedRecordLength { get; }
+
         /// <summary>Run <paramref name="count"/> over a handle of the physical file the connector chooses.</summary>
         long CountThrough(Func<Stream, long> count);
 
@@ -303,7 +307,8 @@ internal abstract class BlockRecordCodec(RecordCodec.IConnector connector) : Rec
     }
 }
 
-/// <summary>A fixed-length record sequential file's record form: a block of the record area's width. The format adds
+/// <summary>A fixed-length record sequential file's record form: a block of the record area's width, or of the size the CODE-SET clause gives such
+/// a record (<see cref="RecordCodec.IConnector.FixedRecordLength"/>). The format adds
 /// nothing to the medium (§2023:9.1.7.2; DOC-A.1-146 (a)), so a record's offset and the records' count are arithmetic.</summary>
 internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : BlockRecordCodec(connector)
 {
@@ -311,7 +316,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
     {
         extents = null;
         frameStart = ReadOffset;
-        int width = Connector.Area.Width;
+        int width = Connector.FixedRecordLength;
         char[] buf = FrameChars(width);
         int n = FillChars(reader, buf.AsSpan(0, width));
         if (n == 0) return null;
@@ -323,7 +328,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
     /// <summary>Seeking past the end yields a zero-character read, which is the ordinary at-end.</summary>
     internal override bool TryStartOf(Stream stream, long ordinal, out long start)
     {
-        int width = Connector.Area.Width;
+        int width = Connector.FixedRecordLength;
         start = width > 0 ? (ordinal - 1) * width : 0;
         return width > 0;
     }
@@ -332,7 +337,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
     /// (a file's length is metadata).</summary>
     internal override long CountRecords(long from, long to, bool indexWholeFile)
     {
-        int width = Connector.Area.Width;
+        int width = Connector.FixedRecordLength;
         return width > 0 ? (Math.Min(to, Connector.FileLength) - from) / width : 0;
     }
 }
