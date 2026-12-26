@@ -17,6 +17,9 @@
       *> AB is at the left of its five columns. Fails if the literal of
       *> the XBX item is edited (A and two spaces), or if JUSTIFIED
       *> moves AB to the right.
+      *> The item of column 19 is numeric edited, PIC ZZ9, and its
+      *> literal "007" is printed as it is written: editing the number
+      *> 7 would give two spaces and 7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85AB02.
        ENVIRONMENT DIVISION.
@@ -35,7 +38,7 @@
        WORKING-STORAGE SECTION.
        01  WS-END  PIC X VALUE "N".
        01  WS-I    PIC 99 VALUE ZERO.
-       01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LINE PIC X(30) VALUE SPACES.
        REPORT SECTION.
        RD  R1.
        01  DE-1 TYPE DE LINE PLUS 1.
@@ -47,6 +50,8 @@
            02  COLUMN 14 PIC X VALUE "/".
            02  COLUMN 15 PIC A(3) VALUE "AB".
            02  COLUMN 18 PIC X VALUE "/".
+           02  COLUMN 19 PIC ZZ9 VALUE "007".
+           02  COLUMN 22 PIC X VALUE "/".
        PROCEDURE DIVISION.
        P-1.
            OPEN OUTPUT PRT.
@@ -58,7 +63,7 @@
            STOP RUN.
        TAKE-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY "[" WS-LINE (1:18) "]"
+               DISPLAY "[" WS-LINE (1:22) "]"
            END-IF.
        READ-BACK.
            OPEN INPUT CHK.
