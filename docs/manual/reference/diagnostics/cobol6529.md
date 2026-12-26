@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `rerun-file-not-sequential`
-- **Rule:** X3.23-1985 RERUN clause syntax rules 1 and 2 ([§1985:VII.2.12.3](../../../standard/1985/section-vii/#vii-2-12-3))
+- **Rule:** [§1985:VII.2.12.3 SR1](../../../standard/1985/section-vii/#vii-2-12-3-sr1), SR2
 
 A file of the X3.23-1985 RERUN clause is not a sequentially organized file where the clause requires one. Syntax rule 1: "File-name-1 must be a sequentially organized file." Syntax rule 2: "The END OF REEL/UNIT phrase may only be used if file-name-2 is a sequentially organized file." A relative or indexed file has no reel or unit to end and receives no rerun information; the integer-1 RECORDS phrase alone admits a file-name-2 "with any organization or access" (general rule 2d).
 <!-- /generated:summary -->

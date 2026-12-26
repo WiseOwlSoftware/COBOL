@@ -17,7 +17,7 @@
     "pair are the minimum and the maximum by their general rules (§1985:VII.3.3.3 GR4, §1985:VII.3.8.4 GR14), so there an ",
     "equal pair is legal and an inverted one is refused."
   ],
-  "citation": "ISO §2023:13.18.43.3 SR5 / SR9; §2023:13.18.10.3 SR1",
+  "citation": "ISO §2023:13.18.43.3 SR5 / SR9",
   "rule1985": "§1985:VII.3.3.3 GR4 / §1985:VII.3.8.3 SR3 / §1985:VII.3.8.4 GR14",
   "doc": [
     "COBOL2009 — the RECORD clause's own integer pair is inconsistent: ISO §2023:13.18.43.3 SR5",
@@ -36,5 +36,60 @@
     "SR9 are about the CLAUSE's own pair of integers and are repaired by editing the clause; SR3 and SR4 are",
     "about a RECORD DESCRIPTION ENTRY disagreeing with the clause and may be repaired at either end. Both arms",
     "are rows of ONE table, `Binding.RecordClauseRules`, run from `FileResolver.ResolveFiles`."
+  ],
+  "arms": [
+    {
+      "name": "BlockContainsClauseStatesInteger2",
+      "template": "file '{0}': the BLOCK CONTAINS clause states {1} TO {2}; integer-2 shall be greater than integer-1 ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.10.2 SR1",
+          "later": "§2023:13.18.10.3 SR1",
+          "y2002": "§2002:13.16.10.2 SR1",
+          "y2014": "§2014:13.18.10.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "BlockContainsClauseStatesInteger1",
+      "template": [
+        "file '{0}': the BLOCK CONTAINS clause states {1} TO {2}; integer-1 and integer-2 are the minimum and maximum size of ",
+        "the physical record ({cite0}), and a minimum of {1} exceeds a maximum of {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.3.3.3 GR4",
+          "later": "§1985:VII.3.3.3 GR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RecordContainsClauseStatesInteger4",
+      "template": [
+        "{0} '{1}': the RECORD CONTAINS clause states {2} TO {3}; integer-4 and integer-5 are the minimum number of characters ",
+        "in the smallest size data record and the maximum number of characters in the largest size data record ({cite0}), and ",
+        "a smallest record of {2} characters exceeds a largest of {3}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.3.8.4 GR14",
+          "later": "§1985:VII.3.8.4 GR14",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RecordVaryingSizeClauseStatesFrom",
+      "template": "{0} '{1}': the RECORD IS VARYING IN SIZE clause states FROM {2} TO {3}; {4} shall be greater than {5} ({6})",
+      "citations": []
+    },
+    {
+      "name": "RecordContainsClauseStatesGreaterThan",
+      "template": "{0} '{1}': the RECORD CONTAINS clause states {2} TO {3}; {4} shall be greater than {5} ({6})",
+      "citations": []
+    }
   ]
 }

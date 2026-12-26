@@ -201,10 +201,7 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
     {
         if (Symbols.Prototypes.RepeatOfRepositorySpecification(name, specification, externalized) is not { } repeat) return null;
         if (repeat.DifferentFirst is { } prior)
-            Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
-                $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "
-                + $"'{specification}'); {Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.2 SR1", "§2023:12.3.8.3 SR1", y2014: "§2014:12.3.7.2 SR1")} "
-                + "requires all the specifications for one name to be identical");
+            Edition.Error(DiagnosticArms.RepositoryProgramSpecifier.RepositorySpecifiedMoreThanOnceDifferent, name, prior, specification);
         return repeat.Externalized;
     }
 
@@ -247,17 +244,12 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
         string upper = written.ToUpperInvariant();
         string specifier = $"REPOSITORY FUNCTION {written} INTRINSIC";
         if (word.RemovedByDirective && IntrinsicCatalog.TryGet(word.Written, out _) && _d.CobolWords.RemovedBy(word.Written) is { } removedBy)
-            Edition.Error(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
-                $"{specifier}: {upper} is not an intrinsic-function-name in this compilation group: "
-                + IntrinsicAvailability.RemovalClause(removedBy, Edition));
+            Edition.Error(DiagnosticArms.IntrinsicRemovedByCobolWords.NotIntrinsicFunctionNameCompilationGroup, specifier, upper,
+                IntrinsicAvailability.RemovalClause(removedBy, Edition));
         else if (word.Canonical is { } canonical && IntrinsicCatalog.TryGet(canonical, out var sig))
             IntrinsicAvailability.ReportOutsideWindow(sig, Edition, $"{specifier} names FUNCTION {sig.Name}, which");
         else
-            Edition.Error(DiagnosticCatalog.IntrinsicFunctionUnknown,
-                $"{specifier}: {upper} is not an intrinsic-function-name — "
-                + Edition.Edition.CiteFrom2002("§2002:8.3.1.1.5", "§2023:8.3.2.6", y2014: "§2014:8.3.1.1.5")
-                + " defines one as \"a COBOL word that identifies a specific intrinsic function\", and the list of "
-                + Edition.Edition.CiteFrom2002("§2002:8.11", "§2023:8.11", y2014: "§2014:8.11") + " has no " + upper);
+            Edition.Error(DiagnosticArms.IntrinsicFunctionUnknown.NotIntrinsicFunctionNameDefinesOne, specifier, upper);
     }
 
     /// <summary>The canonical text of an EXPANDS phrase — <c>EXPANDS target USING actual …</c>, each word

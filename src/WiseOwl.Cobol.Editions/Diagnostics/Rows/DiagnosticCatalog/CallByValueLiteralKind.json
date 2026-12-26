@@ -26,5 +26,20 @@
     "literal after BY VALUE could not be written at all and the standard's verdict was delivered as a raw",
     "ANTLR \"no viable alternative\" naming no rule; and the rule's SECOND subject (a keyword-less literal-2",
     "whose FORMAL carries the phrase) had no reachable arm at all.</para>"
+  ],
+  "arms": [
+    {
+      "name": "Literal2NumericLiteral",
+      "template": "CALL USING {0} with {1}: literal-2 shall be a NUMERIC literal ({2})",
+      "citations": []
+    },
+    {
+      "name": "ArgumentRequiresLiteral2NumericLiteral",
+      "template": [
+        "CALL USING {0} with {1}: the argument is the {2}, and {3} requires literal-2 to be a numeric literal when it or its ",
+        "corresponding formal parameter is specified with the BY VALUE phrase"
+      ],
+      "citations": []
+    }
   ]
 }

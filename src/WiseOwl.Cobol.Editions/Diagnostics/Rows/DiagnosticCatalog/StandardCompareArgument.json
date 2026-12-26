@@ -11,5 +11,12 @@
     "of each, so a second ordering-name or a second level violates the format."
   ],
   "citation": "ISO §2023:15.85.3 AR5 / r6 / §2023:15.85.2",
-  "no1985Reason": "No1985OrderTable"
+  "no1985Reason": "No1985OrderTable",
+  "arms": [
+    {
+      "name": "FunctionStandardCompare",
+      "template": "FUNCTION STANDARD-COMPARE {0}",
+      "citations": []
+    }
+  ]
 }

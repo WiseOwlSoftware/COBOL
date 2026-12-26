@@ -8,6 +8,22 @@
     "in which this condition is specified.\" The omitted-argument condition asks whether an argument was ",
     "provided to THIS program, function, or method — an ordinary data item has no such property."
   ],
-  "citation": "ISO §2023:8.8.4.8.3 SR1",
-  "no1985Reason": "No1985Arguments"
+  "no1985Reason": "No1985Arguments",
+  "arms": [
+    {
+      "name": "DataName1FormalParameterDefined",
+      "template": [
+        "omitted-argument condition '{0} IS OMITTED': data-name-1 shall be a formal parameter defined in the source element in ",
+        "which this condition is specified (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.7.2 SR1",
+          "later": "§2023:8.8.4.8.3 SR1",
+          "y2002": "§2002:8.8.4.1.7.2 SR1",
+          "y2014": "§2014:8.8.4.1.7.2 SR1"
+        }
+      ]
+    }
+  ]
 }

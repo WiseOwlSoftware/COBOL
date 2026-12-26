@@ -71,15 +71,13 @@ internal sealed class CheckValuePlacementPass : IBindPass
             || redefining.IsCopiedUnder(item.ReferenceSite)) return;
         var sink = binder.Edition;
         using var _ = sink.At(item.ReferenceSite);
-        sink.Error(DiagnosticCatalog.ValueClausePlacement, $"data item '{item.DisplayName}': the VALUE clause shall not be specified "
-            + (ReferenceEquals(redefining, item)
+        // 2002 and 2014 state the rule once for formats 1 and 2.
+        sink.Error(DiagnosticArms.ValueClausePlacement.ValueClauseNotSpecifiedRedefinedEntry, item.DisplayName,
+            ReferenceEquals(redefining, item)
                 ? "in a data description entry that contains a REDEFINES clause"
-                : $"in an entry subordinate to '{redefining.DisplayName}', which contains a REDEFINES clause")
-            + " (" + sink.Edition.CiteRule("§1985:VI.5.10.3 SR9",
-                $"§2023:13.18.63.3 SR12{(item.TableValues is not null ? ", applied to format 2 by SR16" : "")}",
-                // 2002 and 2014 state the rule once for formats 1 and 2.
-                y2002: "§2002:13.16.61.2 SR10", y2014: "§2014:13.18.63.2 SR11") + ") — the redefined entry "
-            + $"'{redefining.RedefinesTargetDisplayName}' is the one that may carry an initial value{Via(item, item.ValueCopiedFrom is not null)}");
+                : $"in an entry subordinate to '{redefining.DisplayName}', which contains a REDEFINES clause",
+            item.TableValues is not null ? ", applied to format 2 by SR16" : "", redefining.RedefinesTargetDisplayName,
+            Via(item, item.ValueCopiedFrom is not null));
     }
 
     /// <summary>§2023:13.18.63.3 SR25: the format 3 (condition-name) and format 5 (content-validation) VALUE clauses of the
@@ -99,10 +97,8 @@ internal sealed class CheckValuePlacementPass : IBindPass
             var sink = binder.Edition;
             bool copied = condition.ClonedFrom is not null;
             using var _ = copied ? sink.At(variable.ReferenceSite) : sink.At(condition.DeclaredAt);
-            sink.Error(DiagnosticCatalog.ValueClausePlacement, $"{condition.Subject}: a format {(format5 ? 5 : 3)} VALUE "
-                + "clause shall not be specified in any data description entry subordinate to '"
-                + $"{constantRecord.DisplayName}', which contains the CONSTANT RECORD clause ("
-                + sink.Edition.CiteRuleFrom2014("§2014:13.18.63.2 SR9", "§2023:13.18.63.3 SR25") + $"){Via(variable, copied)}");
+            sink.Error(DiagnosticArms.ValueClausePlacement.FormatValueClauseNotSpecifiedAny, condition.Subject, format5 ? 5 : 3,
+                constantRecord.DisplayName, Via(variable, copied));
         }
     }
 

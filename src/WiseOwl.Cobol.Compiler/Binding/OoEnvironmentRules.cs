@@ -39,24 +39,24 @@ internal static class OoEnvironmentRules
     {
         if (environment is null) return;
 
-        void Refuse(ParserRuleContext at, string requirement, string rule)
+        void Refuse(ParserRuleContext at, DiagnosticMessage message)
         {
             using var _ = edition.At(at);
-            edition.Error(DiagnosticCatalog.OoEnvironmentPlacement, $"{what}: {requirement} ({EditionInfo.Designated(rule)})");
+            edition.Error(message);
         }
 
         if (kind == OoDefinition.Method && environment.configurationSection() is { } configuration)
-            Refuse(configuration, "a method definition shall not contain a CONFIGURATION SECTION", "§2023:12.3.3 SR2");
+            Refuse(configuration, DiagnosticArms.OoEnvironmentPlacement.MethodDefinitionNotContainConfigurationSection.With(what));
 
         if (kind != OoDefinition.Factory && kind != OoDefinition.Instance
             && environment.inputOutputSection() is { } io)
-            Refuse(io, kind switch
+            Refuse(io, DiagnosticArms.OoEnvironmentPlacement.Message2.With(what, kind switch
             {
                 OoDefinition.Method => "a method definition shall not contain an INPUT-OUTPUT SECTION",
                 OoDefinition.Interface => "an interface definition shall not contain an INPUT-OUTPUT SECTION",
                 _ => "the INPUT-OUTPUT SECTION may be specified only in a factory definition or an instance "
                     + "definition, not in the class definition's own environment division",
-            }, "§2023:12.4.3 SR1");
+            }));
 
         // §2023:12.4.6.3.3 SR6 (and §2023:9.1.18.6: "APPLY COMMIT clauses … are not permitted in factory and object classes") —
         // a factory or instance definition may carry an I-O-CONTROL paragraph, which no program binder reads, so the
@@ -66,9 +66,7 @@ internal static class OoEnvironmentRules
                 if (clause.applyCommitClause() is { } apply)
                 {
                     using var _ = edition.At(apply);
-                    edition.Error(DiagnosticCatalog.ApplyCommitClauseRule, $"APPLY COMMIT: {what} writes the clause — "
-                        + "ISO §2023:12.4.6.3.3 SR6: \"This clause shall not be specified in a class, factory, or interface "
-                        + "definition.\"");
+                    edition.Error(DiagnosticArms.ApplyCommitClauseRule.WritesClauseClauseNotSpecifiedClass, what);
                 }
 
         // §2023:12.3.7.3 SR1: the two clauses name data items, and the class definition's outer level describes none; each of its
@@ -77,9 +75,7 @@ internal static class OoEnvironmentRules
             foreach (var paragraph in environment.configurationSection()?.configurationParagraph() ?? [])
                 foreach (var entry in paragraph.specialNamesParagraph()?.specialNameEntry() ?? [])
                     if (((ParserRuleContext?)entry.cursorClause() ?? entry.crtStatusClause()) is { } clause)
-                        Refuse(clause, "at the outer level of a source unit that defines a class, the CURSOR and CRT STATUS clauses "
-                            + "shall not be specified; write them in the factory definition or the instance definition",
-                            "§2023:12.3.7.3 SR1");
+                        Refuse(clause, DiagnosticArms.OoEnvironmentPlacement.AtOuterLevelSourceUnitDefines.With(what));
 
         if (kind is not (OoDefinition.Factory or OoDefinition.Instance or OoDefinition.Interface)) return;
         foreach (var paragraph in environment.configurationSection()?.configurationParagraph() ?? [])
@@ -91,17 +87,16 @@ internal static class OoEnvironmentRules
                     ?? (ParserRuleContext?)paragraph.objectComputerParagraph()
                     ?? paragraph.repositoryParagraph();
                 if (forbidden is not null)
-                    Refuse(forbidden, "a factory or instance definition shall not contain a SOURCE-COMPUTER, "
-                        + "OBJECT-COMPUTER or REPOSITORY paragraph (the class definition's own environment "
-                        + "division declares them)", "§2023:12.3.3 SR3");
+                    Refuse(forbidden, DiagnosticArms.OoEnvironmentPlacement.FactoryInstanceDefinitionNotContainSource.With(what));
             }
             foreach (var entry in paragraph.specialNamesParagraph()?.specialNameEntry() ?? [])
                 if (!AdmittedInSpecialNames(kind, entry))
-                    Refuse(entry, kind == OoDefinition.Interface
+                    Refuse(entry, DiagnosticArms.OoEnvironmentPlacement.Message3.With(what, kind == OoDefinition.Interface
                         ? "the only SPECIAL-NAMES clauses an interface definition may specify are ALPHABET, "
                             + "CURRENCY, DECIMAL-POINT and LOCALE"
                         : "the only SPECIAL-NAMES clauses a factory or instance definition may specify are "
-                            + "CURSOR and CRT STATUS", "§2023:12.3.7.3 " + (kind == OoDefinition.Interface ? "SR3" : "SR2"));
+                            + "CURSOR and CRT STATUS",
+                        EditionInfo.Designated("§2023:12.3.7.3 " + (kind == OoDefinition.Interface ? "SR3" : "SR2"))));
         }
     }
 

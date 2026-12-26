@@ -65,7 +65,7 @@ internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext h
         {
             // A function-identifier (§2023:8.4.3.1.2 Format 1) is an identifier-1 of class object exactly when the item it
             // references is an object reference (§2023:8.4.3.2.1) — asked of its temporary, named as written.
-            if ((source = host.OoIdentifier.OoObjectReferenceTemporary(computed, term, WrittenSource.Of(term), DiagnosticCatalog.ObjectViewSubject.Code,
+            if ((source = host.OoIdentifier.OoObjectReferenceTemporary(computed, term, WrittenSource.Of(term), DiagnosticCatalog.ObjectViewSubject,
                     "identifier-1 of an object-view shall be of class object (ISO §2023:8.4.3.5.3 SR1)")) is null)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of a non-object identifier-1");
         }
@@ -125,7 +125,6 @@ internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext h
 
     /// <summary>§2023:8.4.3.5.3 SR1's refusal, naming identifier-1 as written.</summary>
     private BoundExpr RefuseViewSubject(string written, string why) =>
-        BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticCatalog.ObjectViewSubject,
-            $"the object-view of '{written}': {why} — identifier-1 shall be of class object; the predefined object "
-            + "references SUPER and NULL shall not be specified (ISO §2023:8.4.3.5.3 SR1)", "object-view identifier-1");
+        BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticArms.ObjectViewSubject.Identifier1ClassObjectPredefinedObject,
+        "object-view identifier-1", written, why);
 }

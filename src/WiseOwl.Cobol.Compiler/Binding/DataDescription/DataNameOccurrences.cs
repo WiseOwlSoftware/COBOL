@@ -30,20 +30,13 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         if (subscripts.Count != arity && edition.NoteCauseReportedAtEntry(item.OccurrencesUndecidedBy)) return false;
         if (subscripts.Count > 0 && arity == 0)
         {
-            edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
-                $"{face} '{written}': '{item.DisplayName}' is not a table element, so it takes no subscript "
-                + $"({edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2", y2002: "§2002:8.4.1.2.2 SR2", y2014: "§2014:8.4.1.2.2 SR2")})");
+            edition.Error(DiagnosticArms.SubscriptOnNonTableItem.NotTableElementTakesNoSubscript, face, written, item.DisplayName);
             return false;
         }
         if (subscripts.Count != arity)
         {
-            edition.Error(subscripts.Count == 0 ? DiagnosticCatalog.TableElementNotSubscripted : DiagnosticCatalog.SubscriptCountMismatch,
-                $"{face} '{written}': '{item.DisplayName}' is a table element described under {arity} OCCURS "
-                + $"clause{(arity == 1 ? "" : "s")}, and the reference writes {subscripts.Count} subscript"
-                + $"{(subscripts.Count == 1 ? "" : "s")}; each table element reference shall be subscripted, one subscript "
-                + "for each OCCURS clause, outermost first ("
-                + edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR2, SR4", "§2023:8.4.2.3.3 SR3, SR5", y2002: "§2002:8.4.1.2.2 SR3, SR5",
-                    y2014: "§2014:8.4.1.2.2 SR3, SR5") + ")");
+            edition.Error(DiagnosticArms.SubscriptCountMismatch.TableElementDescribedUnderOccursClause.For(subscripts.Count == 0 ? DiagnosticCatalog.TableElementNotSubscripted : DiagnosticCatalog.SubscriptCountMismatch),
+                face, written, item.DisplayName, arity, arity == 1 ? "" : "s", subscripts.Count, subscripts.Count == 1 ? "" : "s");
             return false;
         }
         var levels = item.SubscriptLevels();
@@ -51,12 +44,10 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         {
             int max = RecordLayout.DeclaredOccurrences(levels[i]);
             if (subscripts[i] >= 1 && subscripts[i] <= max) continue;
-            edition.Error(DiagnosticCatalog.ClauseOperandSubscriptOutOfRange,
-                $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].DisplayName}', "
-                + (max == 0
+            edition.Error(DiagnosticArms.ClauseOperandSubscriptOutOfRange.SubscriptSelectsNoOccurrence, face, written, subscripts[i],
+                levels[i].DisplayName, max == 0
                     ? "a dynamic-capacity table, whose occurrences have no location fixed when the program is compiled"
-                    : $"which has occurrences 1 through {max}")
-                + $" ({edition.Edition.CiteRule("§1985:IV.4.3.8.2.4 GR1", "§2023:8.4.2.3.4 GR2", y2002: "§2002:8.4.1.2.3 GR2", y2014: "§2014:8.4.1.2.3 GR2")})");
+                    : $"which has occurrences 1 through {max}");
             return false;
         }
         return true;
@@ -154,13 +145,7 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
 
     /// <summary>COBOL0899 for a clause operand's subscript the compiler evaluates through a statement temporary.</summary>
     internal void ReportClauseSubscriptNeedsTemporary(string face, Core.DataReferenceContext written) =>
-        Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
-            $"{face} '{WrittenSource.Of(written)}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, "
-            + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
-            + "18 digits, or reads an item of a record held in a storage cell) into a temporary that only a statement holds, and not yet "
-            + "on a clause's operand; the clause admits it ("
-            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
-            + "). Compute the subscript into a data item and subscript the operand with it.");
+        Edition.Error(DiagnosticArms.ReferenceShapeNotImplemented.WiseOwlCobolEvaluatesSubscriptFormOne, face, WrittenSource.Of(written));
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
     private static string SubscriptText(IReadOnlyList<int> subscripts) =>

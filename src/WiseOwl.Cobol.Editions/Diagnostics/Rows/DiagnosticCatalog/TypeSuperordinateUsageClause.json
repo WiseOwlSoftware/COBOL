@@ -10,5 +10,15 @@
   ],
   "citation": "ISO §2023:13.18.57.3 SR5",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL1538 — type superordinate usage clause."
+  "doc": "COBOL1538 — type superordinate usage clause.",
+  "arms": [
+    {
+      "name": "GroupItemEntrySubordinateNotContain",
+      "template": [
+        "'{0}': a group item to which a {1} entry is subordinate shall not contain a GROUP-USAGE, SIGN, or USAGE clause — ",
+        "'{2}' does ({3})"
+      ],
+      "citations": []
+    }
+  ]
 }

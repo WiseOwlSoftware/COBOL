@@ -28,10 +28,8 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
         // and each written OMITTED's OPTIONAL correspondence are compile-time checks — the design doc's "or
         // diagnostic" lane; the dynamic Format-1 count check (EC-PROGRAM-ARG-MISMATCH) happens at activation.
         if (host.Params.CountViolated(calleeFormals, args.Count, f => f.Optional))
-            ctx.Edition.Error(DiagnosticCatalog.CallArgumentCount,
-                $"{target.Where} supplies {args.Count} argument(s) where the program declares "
-                + $"{calleeFormals.Count} formal parameter(s); {EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount)} requires the counts to be "
-                + "equal, except for trailing formal parameters declared OPTIONAL and omitted");
+            ctx.Edition.Error(DiagnosticArms.CallArgumentCount.SuppliesArgumentWhereProgramDeclaresFormal, target.Where, args.Count,
+                calleeFormals.Count, EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount));
         var written = call.callUsingPhrase()?.callArgument() ?? [];
         for (int i = 0; i < args.Count && i < calleeFormals.Count; i++)
         {
@@ -48,23 +46,20 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
             if (arg.Omitted)
             {
                 if (!f.Optional)
-                    ctx.Edition.Error(DiagnosticCatalog.CallOmittedNeedsOptional,
-                        $"CALL USING OMITTED at argument {i + 1}: the corresponding formal parameter "
-                        + $"'{f.Item.DisplayName}' is not declared OPTIONAL ({CallSyntaxRules.Rule(ctx.Edition.Edition, 24)})");
+                    ctx.Edition.Error(DiagnosticArms.CallOmittedNeedsOptional.CorrespondingFormalParameterNotDeclaredOptional, i + 1,
+                        f.Item.DisplayName, CallSyntaxRules.Rule(ctx.Edition.Edition, 24));
                 continue;
             }
             // §2023:14.9.4.3 SR19/SR21: the EXPLICIT phrase's mode must match the
             // corresponding formal's (a keyword-less argument already DERIVED its mode from that formal
             // — GR9 — so only a written phrase can disagree).
             if (arg.Mode is CobolPassMode.Reference or CobolPassMode.Content && f.ByValue)
-                ctx.Edition.Error(DiagnosticCatalog.CallArgumentMode,
-                    $"CALL argument {i + 1} passes {(arg.Mode == CobolPassMode.Content ? "BY CONTENT" : "BY REFERENCE")} "
-                    + $"where the corresponding formal parameter '{f.Item.DisplayName}' is BY VALUE "
-                    + $"({CallSyntaxRules.Rule(ctx.Edition.Edition, 19)})");
+                ctx.Edition.Error(DiagnosticArms.CallArgumentMode.CallArgumentPassesWhereCorrespondingFormal, i + 1,
+                    arg.Mode == CobolPassMode.Content ? "BY CONTENT" : "BY REFERENCE", f.Item.DisplayName,
+                    CallSyntaxRules.Rule(ctx.Edition.Edition, 19));
             else if (arg.Mode is CobolPassMode.Value && !f.ByValue)
-                ctx.Edition.Error(DiagnosticCatalog.CallArgumentMode,
-                    $"CALL argument {i + 1} passes BY VALUE where the corresponding formal parameter "
-                    + $"'{f.Item.DisplayName}' is not BY VALUE ({CallSyntaxRules.Rule(ctx.Edition.Edition, 21)})");
+                ctx.Edition.Error(DiagnosticArms.CallArgumentMode.CallArgumentPassesValueWhereCorresponding, i + 1, f.Item.DisplayName,
+                    CallSyntaxRules.Rule(ctx.Edition.Edition, 21));
             // §2023:14.8.2.3.2 / §2023:14.8.2.2 (BY REFERENCE) and §2023:14.8.2.3.3 (BY CONTENT / BY VALUE), the address-
             // identifier's class-pointer paragraph and the restricted-pointer sentence — THE ONE ARGUMENT HALF
             // OF §2023:14.8.2, shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
@@ -91,20 +86,21 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
         // latitude: §2023:14.8.3.2 asks for "the same length", not §2023:14.8.2.2 SR1's "same or smaller".
         using var atReturning = ctx.Edition.At(calleeSig.Returning is null ? call.callReturningPhrase() : call.callReturningPhrase()?.receivingIdentifier());
         if ((returning is null) != (calleeSig.Returning is null) && (host.Params.ChecksConformance || returning is not null))   // a RETURNING item the callee does not declare has nothing to deliver from: asked whatever the suboption says (INTERPROGRAM_DESIGN D9)
-            ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
-                returning is null
-                    ? $"{target.Where}: the activated program's procedure division header declares "
-                      + $"RETURNING '{calleeSig.Returning!.DisplayName}' but the CALL statement specifies no "
-                      + $"RETURNING item ({ReturningGeneral} — one shall be specified if and only if the "
-                      + "activated element specifies one)"
-                    : $"{target.Where} specifies a RETURNING item but the activated program's procedure "
-                      + $"division header declares none ({ReturningGeneral})");
+        {
+            if (returning is null)
+                ctx.Edition.Error(DiagnosticArms.CallReturningConformance.ActivatedProgramProcedureDivisionHeaderDeclares, target.Where,
+                    calleeSig.Returning!.DisplayName, ReturningGeneral);
+            else
+                ctx.Edition.Error(DiagnosticArms.CallReturningConformance.SpecifiesReturningItemActivatedProgramProcedure, target.Where,
+                    ReturningGeneral);
+        }
         else if (returning is { } rr && calleeSig.Returning is { } cr
                  && (host.Params.ReturningConformanceReason(cr, rr)
                      ?? ParameterConformance.ReturningCarrierResidue(cr, rr, ctx.Edition.Edition)) is { } rwhy)
-            ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
-                $"{target.Where} RETURNING '{rr.Item.DisplayName}' does not conform to the activated "
-                + $"program's returning item '{cr.DisplayName}': {rwhy} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition, returning: true))} via {CallSyntaxRules.Clause(ctx.Edition.Edition, 25)})");
+            ctx.Edition.Error(DiagnosticArms.CallReturningConformance.ReturningDoesNotConformActivatedProgram, target.Where,
+                rr.Item.DisplayName, cr.DisplayName, rwhy,
+                EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition, returning: true)),
+                CallSyntaxRules.Clause(ctx.Edition.Edition, 25));
     }
 
     /// <summary>The general rule of the returning-item conformance clause, "A returning item shall be specified in the activating

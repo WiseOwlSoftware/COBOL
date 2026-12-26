@@ -14,7 +14,6 @@
     "through §2023:13.18.60.4 GR1, which applies a group's usage \"only to each elementary item in the ",
     "group\" — at that item's own level.)"
   ],
-  "citation": "ISO §2023:13.18.60.3 SR14",
   "no1985Rule": [
     "The MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER and PROGRAM-POINTER usages are not in ANSI ",
     "X3.23-1985, whose USAGE clause has BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only ",
@@ -31,5 +30,46 @@
     "⛔ SR14's list OMITS INDEX while the neighbouring SR4 INCLUDES it. That is deliberate drafting, not an",
     "oversight to \"unify\": `05 IX USAGE INDEX.` inside an ordinary group is LEGAL and a positive golden pins",
     "it. The two rules take two descriptors and two predicates for exactly that reason."
+  ],
+  "arms": [
+    {
+      "name": "DataItemGroupItemDescribedUsage",
+      "template": [
+        "data item '{0}' is a GROUP item described with USAGE {1} — that usage applies to each elementary item in the group ",
+        "({rule0}), and each of those is subordinate to this group rather than an elementary item at level 1. A USAGE clause ",
+        "with the {2} phrase may be specified only for an elementary data item at level 1 or an elementary data item ",
+        "subordinate to a type declaration that includes the STRONG phrase ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.4 GR1",
+          "later": "§2023:13.18.60.4 GR1",
+          "y2002": "§2002:13.16.58.3 GR1",
+          "y2014": "§2014:13.18.60.3 GR1"
+        },
+        {
+          "y1985": "§2023:13.18.60.3 SR14",
+          "later": "§2023:13.18.60.3 SR14",
+          "y2002": "§2002:13.16.58.2 SR13",
+          "y2014": "§2014:13.18.60.2 SR14"
+        }
+      ]
+    },
+    {
+      "name": "DataItemDescribedUsageAtLevel",
+      "template": [
+        "data item '{0}' is described with USAGE {1}{2} at level {3}, subordinate to '{4}', which is not a type declaration ",
+        "that includes the STRONG phrase — a USAGE clause with the {5} phrase may be specified only for an elementary data ",
+        "item at level 1 or an elementary data item subordinate to a type declaration that includes the STRONG phrase ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR14",
+          "later": "§2023:13.18.60.3 SR14",
+          "y2002": "§2002:13.16.58.2 SR13",
+          "y2014": "§2014:13.18.60.2 SR14"
+        }
+      ]
+    }
   ]
 }

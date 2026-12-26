@@ -10,10 +10,23 @@
     "the scope of a format 3 PERFORM statement unless all such instances are specified in conjunction with an ",
     "exception-name.\""
   ],
-  "citation": "ISO §2023:14.9.28.3 SR14",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1599 — §2023:14.9.28.3 SR14: a file-name is specified more than once across the WHEN phrases of",
     "one Format-3 PERFORM unless every instance is paired with an exception-name."
+  ],
+  "arms": [
+    {
+      "name": "FileNameSpecifiedMoreThanOne",
+      "template": "file-name '{0}' is specified in more than one WHEN phrase without an exception-name pairing ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.3 SR14",
+          "later": "§2023:14.9.28.3 SR14",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

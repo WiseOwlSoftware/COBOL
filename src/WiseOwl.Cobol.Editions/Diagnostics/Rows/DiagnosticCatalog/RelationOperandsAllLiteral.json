@@ -19,5 +19,35 @@
     "format nor a syntax rule, so §2023:4.2.2 asks for its \"warning mechanism\" to indicate it. A WARNING by determination",
     "(docs/CONFORMANCE.md D-RELLITERAL): the severity is implementor latitude, and the owner's precedence follows",
     "GnuCOBOL 3.2, which warns (-Wconstant-expression) and compiles the relation."
+  ],
+  "arms": [
+    {
+      "name": "RequiresRelationConditionContainAtLeast",
+      "template": [
+        "both operands of this relation condition are literals (a figurative constant, a symbolic-character and a ",
+        "constant-name are literals: {cite0}, {cite1}, {cite2}), and {0} requires that \"A relation condition shall contain at ",
+        "least one reference to an operand that is not a literal\" — compare a data item; the relation is evaluated as written"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.5",
+          "later": "§2023:8.3.3.6",
+          "y2002": "§2002:8.3.1.2.5",
+          "y2014": "§2014:8.3.1.2.5"
+        },
+        {
+          "y1985": "§2002:8.3.1.1.1.28",
+          "later": "§2023:8.3.2.2.29",
+          "y2002": "§2002:8.3.1.1.1.28",
+          "y2014": "§2014:8.3.1.1.1.28"
+        },
+        {
+          "y1985": "§2002:13.9.3 GR1",
+          "later": "§2023:13.10.4 GR1",
+          "y2002": "§2002:13.9.3 GR1",
+          "y2014": "§2014:13.10.3 GR1"
+        }
+      ]
+    }
   ]
 }

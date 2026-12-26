@@ -17,5 +17,12 @@
     "not name: under a nested table (SR4), itself a table (SR6), of class boolean, message-tag,",
     "object or pointer (SR8), or a variable-length group (SR9). Bound in <c>OccursKeyResolvePass</c>, beside",
     "SR3's COBOL2353."
+  ],
+  "arms": [
+    {
+      "name": "Message2",
+      "template": "{0} '{1}' on '{2}': {3}",
+      "citations": []
+    }
   ]
 }

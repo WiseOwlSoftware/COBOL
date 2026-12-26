@@ -8,12 +8,25 @@
     "shall not be qualified.\" — the required placement (SR4: data-name-2 precedes the subject at the same ",
     "level) already makes the reference unambiguous (NOTE 1). Write the bare data-name."
   ],
-  "citation": "ISO §2023:13.18.44.3 SR6",
   "rule1985": "§1985:VI.5.10.3 SR7",
   "comment": [
     "The REDEFINES operand was captured as the dataReference's GLUED text, so `REDEFINES A OF G`",
     "reached the resolver as the one word AOFG — refused as COBOL1654 naming the wrong rule when no AOFG existed,",
     "and bound SILENTLY to an unrelated item AOFG when one did. The base data-name is now what resolves, and the",
     "qualifier is refused by its own rule (the subscript and reference-modifier arms are COBOL2024's screen)."
+  ],
+  "arms": [
+    {
+      "name": "DataName2NotQualifiedNo",
+      "template": "{0} '{1}': {cite0}",
+      "citations": [
+        {
+          "y1985": "\"Data-name-2 must not be qualified even if it is not unique since no ambiguity of reference exists in this case because of the required placement of the REDEFINES clause\" (§1985:VI.5.10.3 SR7)",
+          "later": "\"Data-name-2 shall not be qualified\" (ISO §2023:13.18.44.3 SR6); \"no ambiguity of reference exists because of the required placement of the REDEFINES clause\" (NOTE 1)",
+          "y2002": "\"Data-name-2 shall not be qualified\" (ISO §2002:13.16.42.2 SR7); \"no ambiguity of reference exists because of the required placement of the REDEFINES clause\" (NOTE 1)",
+          "y2014": "\"Data-name-2 shall not be qualified\" (ISO §2014:13.18.44.2 SR6); \"no ambiguity of reference exists because of the required placement of the REDEFINES clause\" (NOTE 1)"
+        }
+      ]
+    }
   ]
 }

@@ -8,7 +8,20 @@
     "§2023:14.9.51.3 SR19: \"If the END-OF-PAGE or the NOT END-OF-PAGE phrase is specified, the LINAGE clause shall be ",
     "specified in the file description entry associated with the write file.\""
   ],
-  "citation": "ISO §2023:14.9.51.3 SR19",
   "rule1985": "§1985:VII.4.7.3 SR8",
-  "doc": "COBOL0860 — write end of page without linage."
+  "doc": "COBOL0860 — write end of page without linage.",
+  "arms": [
+    {
+      "name": "WriteEndPageFileWhoseFile",
+      "template": "WRITE END-OF-PAGE on file '{0}', whose file description entry has no LINAGE clause ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.51.3 SR19",
+          "y2002": "§2002:14.8.47.2 SR18",
+          "y2014": "§2014:14.9.47.2 SR18"
+        }
+      ]
+    }
+  ]
 }

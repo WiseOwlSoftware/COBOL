@@ -11,11 +11,30 @@
     "dynamic-length-structure-name that the same paragraph already declares, so no reference could uniquely ",
     "identify one layout (ISO §2023:8.4.2.1)."
   ],
-  "citation": "ISO §2023:12.3.7.3 SR32 / §2023:8.4.2.1",
+  "citation": "§2023:8.4.2.1",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2257 — a SPECIAL-NAMES DYNAMIC LENGTH STRUCTURE clause this implementation refuses: it names",
     "a physical-structure-name, of which WiseOwl COBOL supports none (ISO §2023:12.3.7.3 SR32, determination D-DL3), or it",
     "re-declares a dynamic-length-structure-name the same paragraph already declares (§2023:8.4.2.1)."
+  ],
+  "arms": [
+    {
+      "name": "NotPhysicalStructureNameImplementationSupports",
+      "template": [
+        "{0} IS {1}: '{2}' is not a physical-structure-name this implementation supports — {rule0} (\"The implementor shall ",
+        "specify the names supported for physical-structure-name-1\") leaves the names to the implementor and WiseOwl COBOL ",
+        "supports none; describe the layout with the PREFIXED and/or DELIMITED phrases (WiseOwl COBOL's conformance statement, ",
+        "D-DL3)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:12.3.6.2 SR32",
+          "later": "§2023:12.3.7.3 SR32",
+          "y2002": "§2014:12.3.6.2 SR32",
+          "y2014": "§2014:12.3.6.2 SR32"
+        }
+      ]
+    }
   ]
 }

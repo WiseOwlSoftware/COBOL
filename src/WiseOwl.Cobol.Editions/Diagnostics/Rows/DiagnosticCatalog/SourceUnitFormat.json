@@ -13,7 +13,6 @@
     "program-definition format — a program prototype, a function prototype and a function definition always ",
     "end with it."
   ],
-  "citation": "ISO §2023:10.6.1",
   "rule1985": "§1985:X.2.5.4 GR2 / §1985:X.2.5.4 GR1",
   "doc": [
     "COBOL2274 — a program, function, program prototype or function prototype is not written in its",
@@ -21,5 +20,73 @@
     "format has no slot for, omits the end marker its format prints unbracketed, closes with the other kind's end",
     "marker, or has contained programs without the procedure division that carries their slot (one screen for every kind,",
     "the prototype kinds included)."
+  ],
+  "arms": [
+    {
+      "name": "SourceUnitCompilationGroupItselfProgram",
+      "template": [
+        "{0}: a {1} is a source unit of the compilation group itself; a program definition may contain only program ",
+        "definitions ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.2.5.4 GR2",
+          "later": "§2023:10.6.1",
+          "y2002": "§2002:10.5.1",
+          "y2014": "§2014:10.6.1"
+        }
+      ]
+    },
+    {
+      "name": "ContainsNoOtherSourceUnitFormat",
+      "template": "{0}: a {1} contains no other source unit — its format has no contained program-definition ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:X.2.5.4 GR2",
+          "later": "§2023:10.6.1",
+          "y2002": "§2002:10.5.1",
+          "y2014": "§2014:10.6.1"
+        }
+      ]
+    },
+    {
+      "name": "ProgramDefinitionContainedProgramsFollowProcedure",
+      "template": [
+        "{0}: a program definition's contained programs follow its procedure division in the format (`[ procedure-division [ ",
+        "program-definition ] … ]`), so a program that contains programs shall have a procedure division ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.2.5.4 GR2",
+          "later": "§2023:10.6.1",
+          "y2002": "§2002:10.5.1",
+          "y2014": "§2014:10.6.1"
+        }
+      ]
+    },
+    {
+      "name": "EndMarkerRequiredFormatPrintsEnd",
+      "template": "{0}: the end marker is required — the {1} format prints END {2} unbracketed ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:X.2.5.4 GR1",
+          "later": "§2023:10.6.1",
+          "y2002": "§2002:10.5.1",
+          "y2014": "§2014:10.6.1"
+        }
+      ]
+    },
+    {
+      "name": "EndCannotCloseFormatEndsEnd",
+      "template": "{0}: END {1} cannot close a {2} — its format ends with END {3} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:X.2.5.4 GR2",
+          "later": "§2023:10.6.1",
+          "y2002": "§2002:10.5.1",
+          "y2014": "§2014:10.6.1"
+        }
+      ]
+    }
   ]
 }

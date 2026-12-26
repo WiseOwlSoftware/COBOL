@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `file-name-operand-shape`
-- **Rule:** ISO [§2023:8.4.2.2.2](../../../standard/2023/clause-8-4/#8-4-2-2-2)
+- **Rule:** ISO [§2023:8.4.2.2.2](../../../standard/2023/clause-8-4/#8-4-2-2-2) / [§2023:8.4.2.3.1](../../../standard/2023/clause-8-4/#8-4-2-3-1) / [§2023:8.4.3.3.1](../../../standard/2023/clause-8-4/#8-4-3-3-1)
 - **At `--std 85`:** [§1985:IV.4.3.8.1](../../../standard/1985/section-iv/#iv-4-3-8-1) / [§1985:IV.4.3.8.2.1](../../../standard/1985/section-iv/#iv-4-3-8-2-1) / [§1985:IV.4.3.8.4.1](../../../standard/1985/section-iv/#iv-4-3-8-4-1)
 
 A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register. A file-name is a user-defined word naming a file connector: ISO [§2023:8.4.2.2.2](../../../standard/2023/clause-8-4/#8-4-2-2-2) gives it no qualified format (it appears there only as the file-report-qualifier of another name), and subscripting ([§2023:8.4.2.3](../../../standard/2023/clause-8-4/#8-4-2-3)) and reference modification ([§2023:8.4.3.3](../../../standard/2023/clause-8-4/#8-4-3-3)) decorate identifiers. Write the file-name alone.

@@ -93,11 +93,8 @@ internal static class ProcedureHeaderBinder
             var item = data.Symbols.IdentifyHeaderOperand(linkageRoots, dref);
             operandRefused |= item is null;
             if (item is null)
-                edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
-                    $"{prefix}PROCEDURE DIVISION USING parameter '{WrittenSource.Of(dref)}' is not a level-01/77 LINKAGE SECTION "
-                    + $"item{owner} ({edition.Edition.CiteRule("§1985:X.5.1", "§2023:14.2.2 SR1",
-                        y2002: "§2002:14.1.2 SR1",
-                        y2014: "§2014:14.2.2 SR1")})");
+                edition.Error(DiagnosticArms.ProcedureHeaderItemNotLinkageRoot.ProcedureDivisionUsingParameterNotLevel, prefix,
+                    WrittenSource.Of(dref), owner);
             // SR1: uniqueness, and no REDEFINES / BASED clause. A REPEATED formal is not admitted a second time (`USING A A`
             // reached the backend as a duplicate carrier member).
             else if (header.AdmitFormal(pname, item))
@@ -126,9 +123,8 @@ internal static class ProcedureHeaderBinder
             returning = data.Symbols.IdentifyHeaderOperand(linkageRoots, rref);
             operandRefused |= returning is null;
             if (returning is null)
-                edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
-                    $"{prefix}PROCEDURE DIVISION RETURNING item '{WrittenSource.Of(rref)}' is not a level-01/77 LINKAGE SECTION "
-                    + $"item{owner} ({edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR5", "§2023:14.2.2 SR5", y2014: "§2014:14.2.2 SR5")})");
+                edition.Error(DiagnosticArms.ProcedureHeaderItemNotLinkageRoot.ProcedureDivisionReturningItemNotLevel, prefix,
+                    WrittenSource.Of(rref), owner);
             else
                 header.CheckReturning(rref.GetText(), returning, method);   // SR5 / SR6, §2023:13.18.60.3 SR10
         }
@@ -157,36 +153,25 @@ internal static class ProcedureHeaderBinder
             using var _ = edition.At(root);   // the entry's own position
             string where = $"{prefix}data item '{root.DisplayName}'";
             if (!linkageRoots.Contains(root))
-                edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "
-                    + "elementary level 1 entry in the LINKAGE SECTION (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
+                edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMaySpecifiedOnlyElementary, where);
             else if (root.Level != 1)   // a level 77 entry; a copy may bring the clause to one (BindEntry asks it of a written clause)
-                edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "
-                    + $"elementary LEVEL 1 entry, and this entry's level-number is {root.Level:00} (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
+                edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMaySpecifiedOnlyElementaryLevel, where, $"{root.Level:00}");
             else if (root.IsGroup)
-                edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the subject of an ANY LENGTH clause shall be "
-                    + "ELEMENTARY — this entry has subordinate items (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
+                edition.Error(DiagnosticArms.AnyLengthPlacement.SubjectAnyLengthClauseElementaryEntry, where);
             else if (owner == ProcedureHeaderOwner.ClassData)
-                edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in the "
-                    + "linkage section of a function, a contained program, or a method that is not a property "
-                    + "method — not in a factory or instance definition (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
+                edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMaySpecifiedOnlyLinkage, where);
             else if (owner == ProcedureHeaderOwner.OutermostProgram)
-                edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may not be specified in an "
-                    + "OUTERMOST program — only in a function, a contained program, or a method "
-                    + "(ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + " and its NOTE)");
+                edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecified, where);
             else if (owner == ProcedureHeaderOwner.PropertyMethod)
-                edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may not be specified in a PROPERTY "
-                    + "method (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + " — a method that is not a property method)");
+                edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecifiedProperty, where);
             else
             {
                 bool formal = byReferenceFormals.Any(f => ReferenceEquals(f, root));   // SR3a/SR4: BY REFERENCE only
                 bool returning = ReferenceEquals(returningItem, root);
                 if (owner == ProcedureHeaderOwner.Function ? !formal : !(formal || returning))
-                    edition.Error(DiagnosticCatalog.AnyLengthSubjectNotInHeader, owner == ProcedureHeaderOwner.Function
-                        ? $"{where}: in a FUNCTION the subject of an ANY LENGTH clause shall be referenced in "
-                          + "the procedure division header as a formal parameter with the BY REFERENCE phrase "
-                          + "(ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR3", "§2023:13.18.2.3 SR4", y2014: "§2014:13.18.2.2 SR4") + ")"
-                        : $"{where}: the subject of an ANY LENGTH clause shall be referenced in the procedure division header "
-                          + "as a BY REFERENCE formal parameter or as the RETURNING item (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR2", "§2023:13.18.2.3 SR3", y2014: "§2014:13.18.2.2 SR3") + ")");
+                    edition.Error(owner == ProcedureHeaderOwner.Function
+                        ? DiagnosticArms.AnyLengthSubjectNotInHeader.FunctionSubjectAnyLengthClauseReferenced
+                        : DiagnosticArms.AnyLengthSubjectNotInHeader.SubjectAnyLengthClauseReferencedProcedure, where);
                 else
                     continue;   // conformant — keep the flag. A RETURNING item (SR3b) takes the ACTIVATOR's receiver length at
                                 // activation entry (§2023:13.18.2.4 GR1b; ActivatedFormalEmitter.EmitCallMethod, OoSignatureNodes).

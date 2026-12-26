@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `same-as-entry-rule`
-- **Rule:** ISO [§2023:13.18.49.3](../../../standard/2023/clause-13-18-49/#13-18-49-3) / [§2023:13.16.3 SR12](../../../standard/2023/clause-13-16/#13-16-3-sr12)
+- **Rule:** ISO [§2023:13.16.3 SR12](../../../standard/2023/clause-13-16/#13-16-3-sr12) / [§2023:13.18.49.3 SR2](../../../standard/2023/clause-13-18-49/#13-18-49-3-sr2)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A SAME AS entry violates a subject-entry rule: no clause other than CONSTANT RECORD, entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS may share the entry ([§2023:13.16.3 SR12](../../../standard/2023/clause-13-16/#13-16-3-sr12)); the entry shall not be immediately followed by a subordinate or level-88 entry ([§2023:13.18.49.3 SR2](../../../standard/2023/clause-13-18-49/#13-18-49-3-sr2)); a level-77 subject requires an elementary data-name-1 (SR8); no group containing the subject may carry a GROUP-USAGE, SIGN, or USAGE clause (SR9).

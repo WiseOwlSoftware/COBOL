@@ -16,6 +16,43 @@
     "precede a leading sign; the trailing-sign and 'CR'/'DB' columns are empty, so nothing may follow one. ",
     "Under DECIMAL-POINT IS COMMA the precedence rules for comma and period are interchanged."
   ],
-  "citation": "ISO §2023:13.18.40.3 SR2 / §2023:13.18.40.6 Table 10",
-  "rule1985": "§1985:VI.5.9.3 SR2 / §1985:VI.5.9.5 GR6 / §1985:VI.5.9.6"
+  "citation": "§2023:13.18.40.6 Table 10",
+  "rule1985": "§1985:VI.5.9.3 SR2 / §1985:VI.5.9.5 GR6 / §1985:VI.5.9.6",
+  "arms": [
+    {
+      "name": "SymbolAtSymbolPositionMayNot",
+      "template": [
+        "{0}: the symbol '{1}' at symbol position {2} may not follow the symbol '{3}' at symbol position {4}. {cite0}. A ",
+        "non-floating extended editing sign control symbol (a character-1 written with the FOR phrase) \"has the same ",
+        "precedence as the 'cs' symbol in the column and row of non-floating insertion symbols\" ({cite1}), so it may stand ",
+        "only where a fixed currency symbol may: first or second, or last or penultimate"
+      ],
+      "citations": [
+        {
+          "y1985": "\"A character-string consists of certain allowable combinations of characters in the COBOL character set used as symbols\" (§1985:VI.5.9.3 SR2), and the chart of §1985:VI.5.9.6 \"shows the order of precedence when using characters as symbols in a character-string\", whose blank intersection here is a prohibition; its fixed currency symbol is leftmost, preceded at most by '+' or '-' (§1985:VI.5.9.5 GR6)",
+          "later": "Character-string-1 shall consist of an allowable COMBINATION of characters used as picture symbols (ISO §2023:13.18.40.3 SR2), and the allowable combinations are §2023:13.18.40.6, Table 10 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition",
+          "y2002": "Character-string-1 shall consist of an allowable combination of characters from the COBOL character repertoire used as symbols (ISO §2002:13.16.38.2 SR2), and the allowable combinations are §2002:13.16.38.5, Table 11 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition",
+          "y2014": "Character-string-1 shall consist of an allowable combination of characters used as picture symbols (ISO §2014:13.18.40.2 SR2), and the allowable combinations are §2014:13.18.40.5, Table 11 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition"
+        },
+        {
+          "y1985": "§2023:13.18.40.6",
+          "later": "§2023:13.18.40.6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SymbolAtSymbolPositionMayNotFollow",
+      "template": "{0}: the symbol '{1}' at symbol position {2} may not follow the symbol '{3}' at symbol position {4}. {cite0}",
+      "citations": [
+        {
+          "y1985": "\"A character-string consists of certain allowable combinations of characters in the COBOL character set used as symbols\" (§1985:VI.5.9.3 SR2), and the chart of §1985:VI.5.9.6 \"shows the order of precedence when using characters as symbols in a character-string\", whose blank intersection here is a prohibition; its fixed currency symbol is leftmost, preceded at most by '+' or '-' (§1985:VI.5.9.5 GR6)",
+          "later": "Character-string-1 shall consist of an allowable COMBINATION of characters used as picture symbols (ISO §2023:13.18.40.3 SR2), and the allowable combinations are §2023:13.18.40.6, Table 10 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition",
+          "y2002": "Character-string-1 shall consist of an allowable combination of characters from the COBOL character repertoire used as symbols (ISO §2002:13.16.38.2 SR2), and the allowable combinations are §2002:13.16.38.5, Table 11 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition",
+          "y2014": "Character-string-1 shall consist of an allowable combination of characters used as picture symbols (ISO §2014:13.18.40.2 SR2), and the allowable combinations are §2014:13.18.40.5, Table 11 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition"
+        }
+      ]
+    }
+  ]
 }

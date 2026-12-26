@@ -8,10 +8,23 @@
     "§2023:14.9.14.3 SR8: \"The CYCLE phrase shall not be specified within an exception-checking PERFORM ",
     "statement.\""
   ],
-  "citation": "ISO §2023:14.9.14.3 SR8",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1604 — §2023:14.9.14.3 SR8, second sentence: EXIT PERFORM CYCLE within an exception-checking",
     "PERFORM (an exception-checking PERFORM is not a loop, so there is no cycle to take)."
+  ],
+  "arms": [
+    {
+      "name": "ExitPerformCycleNotAppearWithin",
+      "template": "EXIT PERFORM CYCLE shall not appear within an exception-checking PERFORM ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.14.3 SR8",
+          "later": "§2023:14.9.14.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

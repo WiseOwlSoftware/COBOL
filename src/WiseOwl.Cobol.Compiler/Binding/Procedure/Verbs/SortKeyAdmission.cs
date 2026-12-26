@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -68,7 +69,7 @@ internal static class SortKeyAdmission
     /// <summary>The refusal text for <paramref name="key"/> under <paramref name="rules"/> — the violated rule quoted
     /// with its clause — or <see langword="null"/> when the key is admissible. The first violation in the order the
     /// rules are printed (b/f, c, d); one is enough to refuse, and naming the others would only restate it.</summary>
-    public static string? Violation(DataItem key, SortKeyRules rules, EditionInfo edition)
+    public static DiagnosticMessage? Violation(DataItem key, SortKeyRules rules, EditionInfo edition)
     {
         string name = key.DisplayName;
         string clause = Clause(rules, edition);
@@ -79,18 +80,10 @@ internal static class SortKeyAdmission
         {
             // The level nearest the key — the table levels come from DataItem (the one arity walk).
             var n = key.SubscriptLevels()[^1];
-            return $"{verb} key '{name}' is "
-                + (ReferenceEquals(n, key) ? "described with an OCCURS clause" : $"subordinate to '{n.DisplayName}', "
-                    + "which carries an OCCURS clause")
-                + edition.Cite(
-                    // SORT's SR4 e words it with "which" (§1985:XI.4.4.3), MERGE's with "that" (§1985:XI.4.1.3).
-                    $": \"None of the data items identified by key data-names can be described by an entry {Relative1985(verb)} either "
-                    + $"contains an OCCURS clause or is subordinate to an entry {Relative1985(verb)} contains an OCCURS clause\"",
-                    ": \"Key data names shall not be subject to any OCCURS clauses\" and \"None of the data items "
-                    + "identified by key data-names may be described by an entry that either contains an OCCURS clause "
-                    + "or is subordinate to an entry that contains an OCCURS clause\"",
-                    y2002: OccursOnlyRule, y2014: OccursOnlyRule)
-                + $" ({clause} {Occurs(edition)})";
+            // SORT's SR4 e words it with "which" (§1985:XI.4.4.3), MERGE's with "that" (§1985:XI.4.1.3).
+            return DiagnosticArms.StatementOperandRule.KeyDataNamesNotSubjectAny.With(verb, name,
+                ReferenceEquals(n, key) ? "described with an OCCURS clause" : $"subordinate to '{n.DisplayName}', "
+                    + "which carries an OCCURS clause", Relative1985(verb), Relative1985(verb), clause);
         }
 
         // SR6 c) / SR14 c): the key's CLASS.
@@ -106,17 +99,14 @@ internal static class SortKeyAdmission
         // equality alone ("may be compared with another operand of class message-tag"; a tag has no order), so the table
         // form is refused on that ground.
         if (cls == "message-tag" && rules == SortKeyRules.TableSort)
-            return $"{verb} key '{name}' is of class message-tag, which has no ordering: a message-tag operand "
-                + "\"may be compared with another operand of class message-tag\" for equality only, and a sort key "
-                + "is ordered (ISO §2023:8.8.4.2.14; " + clause + ")";
+            return DiagnosticArms.StatementOperandRule.MessageTagOperandMayComparedAnother.With(verb, name, clause);
         if (cls is not null && !edition.HasClassNational)
-            return $"{verb} key '{name}' is of class {cls}, and the classes of COBOL-85 data are alphabetic, numeric and alphanumeric (§1985:IV.4.3.3)";
+            return DiagnosticArms.StatementOperandRule.KeyClassClassesCobol85Data.With(verb, name, cls);
         if (cls is not null)
-            return $"{verb} key '{name}' is of class {cls}: \"Key data items shall not be of "
-                + (rules == SortKeyRules.TableSort ? "class boolean, object, or pointer"
-                    : edition.Choose("class boolean, object, or pointer", "the class boolean, message-tag, object, or pointer",
-                        y2002: "class boolean, object, or pointer", y2014: "class boolean, object, or pointer"))
-                + $"\" ({clause} c))";
+            return (rules == SortKeyRules.TableSort
+                ? DiagnosticArms.StatementOperandRule.KeyDataItemsNotClassBoolean
+                : DiagnosticArms.StatementOperandRule.KeyDataItemsNotClassBooleanMessage).With(verb,
+                name, cls, clause);
 
         // SR6 d) / SR14 d): the key's SHAPE — its length must not vary.
         string? shape = null;
@@ -145,19 +135,10 @@ internal static class SortKeyAdmission
             // COBOL-85 prints one sentence, about an occurs-depending group alone (§1985:XI.4.4.3 SR4c, §1985:XI.4.1.3 SR4c); the shapes a
             // variable-length group and a dynamic-length item are COBOL-2014's. COBOL-2002 prints one sentence for the three rules
             // (§2002:14.8.36.2 SR6d, SR14d, and §2002:14.8.23.2 SR4d).
-            return $"{verb} key '{name}' is {shape}: "
-                + edition.Cite("\"The data items identified by key data-names must not be group items that contain variable occurrence data "
-                        + $"items\" ({clause} c))",
-                    quoted,
-                    y2002: $"\"The data items identified by key data-names shall not be variable-length data items\" ({clause} d))", y2014: quoted);
+            return DiagnosticArms.StatementOperandRule.Key.With(verb, name, shape, clause, quoted);
         }
         return null;
     }
-
-    /// <summary>The OCCURS sub-rule of the key rule at COBOL-2002 and 2014 (§2002:14.8.36.2 SR6f, §2014:14.9.36.2 SR6f, and the
-    /// MERGE twins SR4f): those editions letter the subscript sub-rule b) differently, so the one sentence is f).</summary>
-    private const string OccursOnlyRule = ": \"None of the data items identified by key data-names may be described by an entry that either "
-        + "contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\"";
 
     /// <summary>The relative pronoun COBOL-85's key rule prints: "which" in the SORT statement's SR4 e (§1985:XI.4.4.3), "that" in the
     /// MERGE statement's (§1985:XI.4.1.3).</summary>

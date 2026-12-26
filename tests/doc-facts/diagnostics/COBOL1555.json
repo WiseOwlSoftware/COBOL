@@ -6,7 +6,7 @@
       "id": "same-as-entry-rule",
       "severity": "error",
       "title": "A SAME AS entry violates a subject-entry rule: no clause other than CONSTANT RECORD, entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS may share the entry (§2023:13.16.3 SR12); the entry shall not be immediately followed by a subordinate or level-88 entry (§2023:13.18.49.3 SR2); a level-77 subject requires an elementary data-name-1 (SR8); no group containing the subject may carry a GROUP-USAGE, SIGN, or USAGE clause (SR9).",
-      "rule": "ISO §2023:13.18.49.3 / §2023:13.16.3 SR12",
+      "rule": "ISO §2023:13.16.3 SR12 / §2023:13.18.49.3 SR2",
       "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

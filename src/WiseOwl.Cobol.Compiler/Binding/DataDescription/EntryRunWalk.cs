@@ -240,9 +240,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         // local-storage or working-storage sections. (The same-entry SR13/SR3/SR6 conflicts are checked in
         // EntryClausePlacement.ScreenConstantRecord.)
         if (item.IsConstantRecord && section is not (EntrySection.WorkingStorage or EntrySection.LocalStorage))
-            Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{item.DisplayName}': the "
-                + "CONSTANT RECORD clause may be specified only in the local-storage or working-storage "
-                + $"sections ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR1", "§2023:13.18.15.3 SR1")})");
+            Edition.Error(DiagnosticArms.ConstantRecordRule.ConstantRecordClauseMaySpecifiedOnly, item.DisplayName);
         // (The subordinate halves — §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33
         // — are asked of the COMPOSED forest by CheckConstantRecordSubtrees, so a TYPE or SAME AS clone is asked too.)
         // (The VALUE clause's placement, §2023:13.18.63.3 SR12/SR16/SR25, is asked of the composed forest too, by CheckValuePlacement.)
@@ -376,8 +374,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     private void AttachMember(DataItem item, DataItem parent)
     {
         if (item.IsTypedef)   // §2023:13.18.58 SR — a TYPEDEF is a level-01 entry only, never a subordinate.
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF on '{item.DisplayName}': the TYPEDEF clause "
-                + "shall be specified only in a level-01 record-description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
+            Edition.Error(DiagnosticArms.TypeDeclarationShape.TypedefClauseSpecifiedOnlyLevel01, item.DisplayName);
         // ⛔ ONE LEVEL-NUMBER FOR ALL OF A GROUP'S IMMEDIATE MEMBERS. The pop loop
         // already guarantees §2023:8.5.1.3.2's "greater than"; this is the "numerically equal" half — `01 G. 05 A.
         // 03 B.` would bind B under G beside A, two members of one group at two levels. The first member sets the
@@ -390,10 +387,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         // subordinate merges ahead of the cloned members (a silent-wrong record image for a group type; a
         // member-on-a-string CS1061 leak for an elementary type).
         if (parent.TypeRefName is not null)
-            Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"'{item.DisplayName}': a data description entry that "
-                + "specifies a TYPE clause shall not be followed immediately by a subordinate entry "
-                + Edition.Edition.Cite("", "(ISO §2023:13.18.57.3 SR2)", y2002: "(ISO §2002:13.16.55.2 SR2)",
-                        y2014: "(ISO §2014:13.18.57.2 SR2)"));
+            Edition.Error(DiagnosticArms.TypeEntryFollowedBySubordinate.DataDescriptionEntrySpecifiesTypeClauseNot, item.DisplayName);
         // A member name need only be unique within its containing struct — AddMember allocates it there,
         // clear of the struct's own members too.
         item.Parent = parent;
@@ -405,18 +399,14 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     private void RegisterTypeDecl(DataItem item)
     {
         if (item.Level != 1)
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayName}': a type declaration shall be a "
-                + "level-01 data description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR14", "§2023:13.16.3 SR15", y2014: "§2014:13.16.2 SR15") + ")");
+            Edition.Error(DiagnosticArms.TypeDeclarationShape.TypeDeclarationLevel01DataDescription, item.DisplayName);
         if (item.CobolName is null)
         {
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, "a TYPEDEF entry shall be named (not FILLER): the TYPEDEF clause may be "
-                + "specified only in an entry whose level-number is 1 and that writes a data-name, which names the type (ISO "
-                + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR14", "§2023:13.16.3 SR15", y2014: "§2014:13.16.2 SR15") + ")");
+            Edition.Error(DiagnosticArms.TypeDeclarationShape.TypedefClauseMaySpecifiedOnlyEntry);
             return;
         }
         if (item.RedefinesTargetName is not null)
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayName}': the REDEFINES clause shall not be "
-                + "specified in the same data description entry as the TYPEDEF clause (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR3", "§2023:13.16.3 SR3", y2014: "§2014:13.16.2 SR3") + ")");
+            Edition.Error(DiagnosticArms.TypeDeclarationShape.RedefinesClauseNotSpecifiedSameData, item.DisplayName);
         // §2023:13.18.58.3 SR1 (an elementary subject shall not specify STRONG) is asked when the declaration is
         // COMPLETED (ExpandTemplate): a subject that is elementary through its own TYPE clause has no PICTURE yet
         // here.
@@ -424,7 +414,6 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         // The declaring element's own table: a method's type-name is local to the method (§2023:8.4.6.2.2),
         // so it neither collides with nor replaces its object's of the spelling.
         if (!Symbols.Types.DeclareType(item, item.CobolName, _d.ScopeOf(item)))
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"duplicate type-name '{item.DisplayName}' — a type-name shall be unique "
-                + "(ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
+            Edition.Error(DiagnosticArms.TypeDeclarationShape.DuplicateTypeNameTypeNameUnique, item.DisplayName);
     }
 }

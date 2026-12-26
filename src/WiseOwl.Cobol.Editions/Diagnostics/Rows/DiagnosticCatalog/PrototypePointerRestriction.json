@@ -7,7 +7,7 @@
     "The TO phrase of a USAGE FUNCTION-POINTER / PROGRAM-POINTER clause shall name a function-prototype or ",
     "program-prototype in the source element's scope, and FUNCTION-POINTER's phrase is not optional."
   ],
-  "citation": "ISO §2023:13.18.60.2 / §2023:8.4.6.6 / §2023:8.4.6.8",
+  "citation": "§2023:8.4.6.6 / §2023:8.4.6.8",
   "no1985Reason": "No1985Function",
   "doc": [
     "COBOL1958 — the <c>TO {function|program}-prototype-name-1</c> phrase of ISO §2023:13.18.60.2's",
@@ -26,5 +26,36 @@
     "implemented\", and both constructs are implemented. A staged-loud descriptor",
     "that outlives its stage is a green test's way of holding a gap open",
     "(feedback_green_test_can_hold_a_gap_open)."
+  ],
+  "arms": [
+    {
+      "name": "UsageFunctionPointerFollowedFunctionPrototype",
+      "template": [
+        "{0}: USAGE FUNCTION-POINTER shall be followed by [TO] function-prototype-name — the operand is not bracketed in the ",
+        "general format (ISO {cite0}), and {rule1} takes every function-pointer's signature restriction from it"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.60.1",
+          "later": "§2023:13.18.60.2",
+          "y2002": "§2014:13.18.60.1",
+          "y2014": "§2014:13.18.60.1"
+        },
+        {
+          "y1985": "§2014:13.18.60.3 GR25",
+          "later": "§2023:13.18.60.4 GR26",
+          "y2002": "§2014:13.18.60.3 GR25",
+          "y2014": "§2014:13.18.60.3 GR25"
+        }
+      ]
+    },
+    {
+      "name": "UsagePointerNotPrototypeNameSource",
+      "template": [
+        "{0}: USAGE {1}-POINTER TO {2} — '{2}' is not a {3}-prototype-name in this source element's scope ({4}: it shall be ",
+        "either the {5} or a name declared in the REPOSITORY paragraph)"
+      ],
+      "citations": []
+    }
   ]
 }

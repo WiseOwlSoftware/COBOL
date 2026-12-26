@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `interface-inherited-prototypes-conflict`
-- **Rule:** ISO [§2023:11.6.3 SR5](../../../standard/2023/clause-11/#11-6-3-sr5)
+- **Rule:** ISO [§2023:11.6.3 SR5](../../../standard/2023/clause-11/#11-6-3-sr5) / [§2023:9.3.10](../../../standard/2023/clause-9/#9-3-10)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 A method-name inherited from more than one interface has prototypes that do not all conform to one another, so the inheriting interface cannot conform to all of them. ISO [§2023:11.6.3 SR5](../../../standard/2023/clause-11/#11-6-3-sr5); [§2023:9.3.10](../../../standard/2023/clause-9/#9-3-10).

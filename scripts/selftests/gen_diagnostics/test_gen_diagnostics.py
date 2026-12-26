@@ -32,6 +32,12 @@ def _row(name, **columns):
     return {"name": name, "id": name.lower(), "severity": "error", "title": "T", "citation": "ISO §2023:14.9.25.3 SR1", **columns}
 
 
+def _armed(*arms, **columns):
+    """A row whose arms say what it cites."""
+    row = _row("A", code="COBOL1000", arms=list(arms), **columns)
+    return row if "citation" in columns else {k: v for k, v in row.items() if k != "citation"}
+
+
 def _planted(catalog, front=(), codes=()):
     root = scratch_dir("gen-diagnostics-")
     base = root / G.ROWS
@@ -84,7 +90,7 @@ def case_a_row_keeps_its_schema(expect) -> None:
 
 def case_an_arm_states_its_message(expect) -> None:
     def found(*arms):
-        return _found(_row("A", code="COBOL1000", arms=list(arms)))
+        return _found(_armed(*arms))
 
     expect.equal("a valid arm has no finding", found(_arm()), [])
     expect.equal("a doubled brace and a citation printed two ways are no finding",
@@ -98,12 +104,32 @@ def case_an_arm_states_its_message(expect) -> None:
         expect.equal(f"{label} is a finding", len(found(_arm(**wrong))), 1)
     expect.equal("two arms of one name are a finding", len(found(_arm(), _arm())), 1)
     expect.equal("a record of other columns is a finding", len(found({"name": "Twice"})), 1)
-    rows = G.load(root := _planted([_row("A", code="COBOL1000", arms=[_arm(), _arm(name="Final", template="no rule", citations=[])])]))
+    rows = G.load(root := _planted([_armed(_arm(), _arm(name="Final", template="no rule", citations=[]))]))
     expect.equal("the audits read each citation with its row", [(p.rpartition("/")[2], c) for p, c in G.arm_citations(rows)], [("A.json", RULE)])
     text = G.render(rows, root)[f"{G.EDITIONS}/Diagnostics/{G.ARMS}.Statements.g.cs"]
     expect("an arm is a field of its diagnostic's class, its citations by slot",
            "public static class A\n    {\n        public static readonly DiagnosticArm Twice = new(DiagnosticCatalog.A,\n"
            "            \"'{0}' ({rule0})\",\n            new ArmCitation(null, \"§2023:14.9.25.3 SR1\", \"§2002:14.8.24.2 SR1\", \"§2014:14.9.24.2 SR1\"));" in text, text)
+
+
+def case_the_citation_is_what_the_arms_cite(expect) -> None:
+    def cites(rule, **slots):
+        return {"y1985": None, "later": rule, "y2002": None, "y2014": None, **slots}
+
+    def arm(name, *citations):
+        return _arm(name=name, template="{0} " + " ".join(f"{{cite{i}}}" for i in range(len(citations))), citations=list(citations))
+
+    row = _armed(arm("One", cites("§2023:14.9.25.3 SR1/SR10"), cites("ISO §2023:7.2 (the words)")),
+                 arm("Two", cites("§2023:14.9.25.3 SR2, SR1"), cites("", y1985="§1985:VI.6.18.3 SR2"), cites("Annex A.1 item 3")),
+                 citation="ISO §2023:14.9.25.3 SR9 / Annex F.2")
+    expect.equal("the rules of the arms, by clause, and then what the row writes", "".join(G.iso_section(row)),
+                 "ISO §2023:14.9.25.3 SR1, SR2, SR10 / §2023:7.2 / §1985:VI.6.18.3 SR2 / §2023:14.9.25.3 SR9 / Annex F.2")
+    expect.equal("a part no arm states is no finding", _found(row), [])
+    expect.equal("a rule an arm states is not written again", len(_found({**row, "citation": "Annex F.2; §2023:14.9.25.3 SR1, SR2"})), 1)
+    expect.equal("a clause an arm cites a rule of is not written again", len(_found({**row, "citation": "§2023:14.9.25.3"})), 1)
+    expect.equal("a row that neither writes nor states a rule is a finding",
+                 len(_found(_armed(_arm(template="no rule", citations=[])))), 1)
+    expect.equal("a row without arms writes its citation", len(_found({k: v for k, v in _row("A", code="COBOL1000").items() if k != "citation"})), 1)
 
 
 def case_the_output_is_what_the_rows_yield(expect) -> None:

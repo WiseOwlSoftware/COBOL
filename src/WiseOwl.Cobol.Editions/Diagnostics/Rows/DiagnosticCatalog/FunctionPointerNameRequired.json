@@ -13,5 +13,12 @@
   "doc": [
     "COBOL9510 — the function-name of a function-identifier is a data item that is no function-pointer",
     "(§2023:8.4.3.2.3 SR4, from COBOL-2014)."
+  ],
+  "arms": [
+    {
+      "name": "Function",
+      "template": "FUNCTION {0}: {1}",
+      "citations": []
+    }
   ]
 }

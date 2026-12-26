@@ -65,16 +65,10 @@ internal static class ExternalRecordNameRules
                     if (at < 0) continue;
                     var owner = owners[at].Element;
                     using var _ = edition.At(item.DeclaredAt);
-                    edition.Error(DiagnosticCatalog.ExternalRecordNameNotUnique,
-                        $"data-name '{name}' names "
-                        + (isRecord ? "an external record and is also the name of another external record"
-                            : "an item subordinate to an external record and is also the name of an external record")
-                        + (owner.Unit is { } u ? $" described in {(u.IsFunction ? "function" : "program")} '{u.WrittenName}'" : " described in a class")
-                        + edition.Edition.Cite(
-                            "; the same data-name must not be used as the name of an external record and as the name of any other external data item described in any program contained within or containing the program which describes that external data record (§1985:IV.4.3.8.1 p2)",
-                            "; the same name shall not be used both as the name of an external record and as the name of any other external data item described in the run unit (ISO §2023:8.4.2.1)",
-                            y2002: "; the same data-name shall not be used as the name of an external record and as the name of any other external data item described in the run unit (ISO §2002:8.4.1.1)",
-                            y2014: "; the same name shall not be used both as the name of an external record and as the name of any other external data item described in the run unit (ISO §2014:8.4.1)"));
+                    edition.Error(DiagnosticArms.ExternalRecordNameNotUnique.DataNameNamesSameNameNot, name,
+                        isRecord ? "an external record and is also the name of another external record"
+                            : "an item subordinate to an external record and is also the name of an external record",
+                        owner.Unit is { } u ? $" described in {(u.IsFunction ? "function" : "program")} '{u.WrittenName}'" : " described in a class");
                 }
             }
     }

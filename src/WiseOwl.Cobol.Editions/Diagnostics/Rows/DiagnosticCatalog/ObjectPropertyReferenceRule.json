@@ -9,7 +9,95 @@
     "property is used as a receiving item, a set property method shall exist for property-name-1\". Its general format (§2023:8.4.3.9.2) ",
     "writes the property-name, the word OF and the object: IN does not stand for OF there."
   ],
-  "citation": "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4 / §2023:8.4.3.9.2",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0843 — object property reference rule."
+  "doc": "COBOL0843 — object property reference rule.",
+  "arms": [
+    {
+      "name": "ObjectPropertyReferenceReceivingOperandClass",
+      "template": [
+        "the object-property reference {0} is a RECEIVING operand but the class has no SET property method ({rule0} — WITH NO ",
+        "SET, or no accessor defined)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR4",
+          "later": "§2023:8.4.3.9.3 SR4",
+          "y2002": "§2002:8.4.2.9.2 SR4",
+          "y2014": "§2014:8.4.2.9.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "ObjectPropertyReferenceSendingOperandClass",
+      "template": [
+        "the object-property reference '{0}' OF '{1}' is a SENDING operand but the class has no GET property method ({rule0} — ",
+        "WITH NO GET, or no accessor defined)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR3",
+          "later": "§2023:8.4.3.9.3 SR3",
+          "y2002": "§2002:8.4.2.9.2 SR3",
+          "y2014": "§2014:8.4.2.9.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "NotObjectReferenceObjectPropertyOne",
+      "template": [
+        "the object-property reference '{0}' OF '{1}': '{1}' is not an object reference, and the object of a property shall be ",
+        "one ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR2",
+          "later": "§2023:8.4.3.9.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ObjectPropertyWrittenGeneralFormatPrints",
+      "template": [
+        "'{0}': an object property is written '{1} OF {2}'. Its general format prints OF ({cite0}), and IN is another word for ",
+        "OF only in a qualified name ({cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.9.1",
+          "later": "§2023:8.4.3.9.2",
+          "y2002": "§2002:8.4.2.9.1",
+          "y2014": "§2014:8.4.2.9.1"
+        },
+        {
+          "y1985": "§2002:8.4.1.1.2 SR3",
+          "later": "§2023:8.4.2.2.3 SR3",
+          "y2002": "§2002:8.4.1.1.2 SR3",
+          "y2014": "§2014:8.4.1.1.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "ObjectPropertyReferenceRequiresPropertySpecifier",
+      "template": [
+        "the object-property reference '{0}' OF '{1}' requires a PROPERTY specifier in the REPOSITORY paragraph ({rule0}; ",
+        "{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR1",
+          "later": "§2023:8.4.3.9.3 SR1",
+          "y2002": "§2002:8.4.2.9.2 SR1",
+          "y2014": "§2014:8.4.2.9.2 SR1"
+        },
+        {
+          "y1985": "§2023:12.3.8",
+          "later": "§2023:12.3.8",
+          "y2002": "§2002:12.2.7",
+          "y2014": "§2014:12.3.7"
+        }
+      ]
+    }
+  ]
 }

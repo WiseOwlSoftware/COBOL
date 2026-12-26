@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `super-qualifier-not-inherited`
-- **Rule:** ISO [§2023:8.4.3.8.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr4); [§2023:8.4.3.8.4 GR4](../../../standard/2023/clause-8-4/#8-4-3-8-4-gr4)
+- **Rule:** ISO [§2023:8.4.3.8.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr4) / [§2023:8.4.3.8.4 GR4](../../../standard/2023/clause-8-4/#8-4-3-8-4-gr4)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 The qualified predefined object reference `object-class-name-1 OF SUPER` names a class that the INHERITS clause of the containing class definition does not specify. Object-class-name-1 shall be the name of a class specified in that INHERITS clause (SR4), because the method search is restricted to the methods defined for object-class-name-1 (GR4).

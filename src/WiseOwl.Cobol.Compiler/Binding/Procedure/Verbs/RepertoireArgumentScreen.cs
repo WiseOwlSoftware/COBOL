@@ -28,8 +28,8 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
 
         // §2014:15.61.2 rule 3 has the rule and §2002:15.53.2 has not: COBOL 2002 has no zero-length literal, which COBOL0900 says of the literal itself.
         if (toNat && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && args[0] is BoundStringLiteral { IsZeroLength: true })
-            ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-1 shall not be a zero-length "
-                + "literal (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3") + ")");
+            ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument1NotZeroLengthLiteral,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3"));
 
         // ⛔ CLASS, NOT CATEGORY: every rule below but NATIONAL-OF's argument-2 is worded "class", and
         // §2023:8.5.2.1 Table 2 splits numeric-edited between alphanumeric (usage display) and national (usage national)
@@ -40,12 +40,11 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
         {
             CobolClass c1 = OperandClass.TableTwoClass(k1);
             if (!toNat && c1 is not CobolClass.National)
-                ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION DISPLAY-OF: argument-1 shall be of class national "
-                    + "(" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR1") + ") — FUNCTION NATIONAL-OF is the alphanumeric→national conversion");
+                ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument1ClassNationalFunctionNational,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR1"));
             else if (toNat && c1 is not (CobolClass.Alphabetic or CobolClass.Alphanumeric))
-                ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-1 shall be of class alphabetic "
-                    + "or alphanumeric (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR1") + ") — FUNCTION DISPLAY-OF is the national→alphanumeric "
-                    + "conversion");
+                ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument1ClassAlphabeticAlphanumericFunction,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR1"));
         }
 
         if (args.Count < 2) return;
@@ -53,19 +52,18 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
         if (!toNat && OperandClass.ClassOf(args[1]) is { } k2)
         {
             if (OperandClass.TableTwoClass(k2) is not (CobolClass.Alphabetic or CobolClass.Alphanumeric))
-                ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION DISPLAY-OF: argument-2 (the substitution character) "
-                    + "shall be of class alphabetic or alphanumeric (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR2") + ")");
+                ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument2SubstitutionCharacterClassAlphabetic,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR2"));
         }
         else if (toNat && OperandClass.OperandCategory(args[1]) is { } c2)
         {
             if (c2 is not PicCategory.National)
-                ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-2 (the substitution character) "
-                    + "shall be of category national (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR2") + ")");
+                ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument2SubstitutionCharacterCategoryNational,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR2"));
         }
         if (OperandWidth.KnownWidth(args[1]) is { } w && w != 1)
-            ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, $"FUNCTION {sig.Name}: argument-2 (the substitution character) "
-                + $"shall be one character position in length, not {w} "
-                + $"({IntrinsicCitations.Rule(ctx.Edition.Edition, toNat ? "§2023:15.66.3 AR2" : "§2023:15.26.3 AR2")})");
+            ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument2SubstitutionCharacterOneCharacter, sig.Name, w,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, toNat ? "§2023:15.66.3 AR2" : "§2023:15.26.3 AR2"));
     }
 
     /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 and AR2), the COMPILE-TIME halves; the run-time twins (the
@@ -98,33 +96,32 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
             && u is not (Usage.Display or Usage.National))
         {
             usageRefused = true;
-            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-1 shall be a usage display or "
-                + $"national data item or literal, not usage {UsageFamilies.UsageWord(u)} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
+            ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument1UsageDisplayNationalData, UsageFamilies.UsageWord(u),
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1"));
         }
 
         var s2 = StaticIntLiteral(args, 1);
         var s3 = StaticIntLiteral(args, 2);
         if (s2 is { } r2 && r2.Value is < 2 or > 16)
             using (ctx.Edition.On(args[1]))
-                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 shall be in the range 2 to 16, "
-                    + $"not {r2.Text} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
+                ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument2Range216Not, r2.Text,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1"));
         if (s3 is { } r3 && r3.Value is < 2 or > 16)
             using (ctx.Edition.On(args[2]))
-                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-3 shall be in the range 2 to 16, "
-                    + $"not {r3.Text} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
+                ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument3Range216Not, r3.Text,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1"));
         // Equal VALUES, not equal saturated bounds: two different over-range literals both read as HostLimit.
         if (s2 is { Beyond: false } e2 && s3 is { Beyond: false } e3 && e2.Value == e3.Value)
             using (ctx.Edition.On(args[2]))
-                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 and argument-3 shall have "
-                    + $"unequal values — both are {e2.Value} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
+                ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument2Argument3UnequalValues, e2.Value,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1"));
         // A base that is a data item or a function is the run time's: the call carries argument-1's kind
         // (BoundIntrinsicCall.BaseConvertIntegerSource) and the run time asks the rule of the base's value.
         if (usageRefused || args.Count == 0 || s2 is not { Beyond: false, Value: >= 2 and <= 16 } b2) return;
         if (b2.Value < 11 && IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is { } why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: when the base in argument-2 is less than "
-                + $"11, argument-1 shall be an unsigned integer data item or literal; argument-1 {why} ("
-                + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
+            ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.WhenBaseArgument2LessThan, why,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1"));
             return;
         }
         // AR2 over a literal argument-1: its characters are known at compile time. A numeric literal's characters are its
@@ -136,8 +133,8 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
             _ => null,
         };
         if (characters is not null && CobolIntrinsics.BaseConvertDigitViolation(characters, b2.Value) is { } bad)
-            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, $"FUNCTION BASECONVERT: argument-1 {bad} ("
-                + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR2") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
+            ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument1LiteralViolationFlaggedAt, bad,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR2"));
     }
 
     /// <summary>The statically known integer value of argument <paramref name="i"/> — a plain numeric literal

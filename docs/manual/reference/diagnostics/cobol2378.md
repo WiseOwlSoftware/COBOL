@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `use-before-reporting-restriction`
-- **Rule:** ISO [§2023:14.9.49.3 SR10](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr10) / SR11
+- **Rule:** ISO [§2023:14.9.49.3 SR10](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr10), SR11
 - **At `--std 85`:** [§1985:XIII.4.9.3 SR3](../../../standard/1985/section-xiii/#xiii-4-9-3-sr3) / [§1985:XIII.4.9.3 SR4](../../../standard/1985/section-xiii/#xiii-4-9-3-sr4)
 
 A USE BEFORE REPORTING procedure contains a statement its syntax rules forbid. ISO [§2023:14.9.49.3 SR10](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr10): "The GENERATE, INITIATE, or TERMINATE statements shall not appear in a paragraph within a USE BEFORE REPORTING procedure." SR11: "A USE BEFORE REPORTING procedure shall not alter the value of any control data item." The procedure runs inside the report writer's processing of a report group, and the report's control break detection has already read the control data items.

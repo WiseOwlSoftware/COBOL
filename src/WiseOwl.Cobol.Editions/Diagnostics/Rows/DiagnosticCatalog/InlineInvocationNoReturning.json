@@ -4,7 +4,7 @@
   "id": "inline-invocation-no-returning",
   "severity": "error",
   "title": "The method of an inline method invocation declares no RETURNING item.",
-  "citation": "ISO §2023:8.4.3.4.1 / §2023:8.4.3.4.4 GR1 b) / §2023:14.8.3.1",
+  "citation": "§2023:14.8.3.1",
   "no1985Reason": "No1985Oo",
   "doc": [
     "An inline method invocation names a method whose procedure division header declares no",
@@ -17,5 +17,28 @@
     "required for function calls and inline method invocation; it is optional for program calls and method",
     "invocation using the INVOKE statement.\"",
     "The INVOKE statement is the form for a method that returns nothing."
+  ],
+  "arms": [
+    {
+      "name": "MethodProcedureDivisionHeaderDeclaresNo",
+      "template": [
+        "the inline method invocation of \"{0}\": the method's procedure division header declares no RETURNING item, so there is ",
+        "no temporary data item for the invocation to reference ({rule0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.4",
+          "later": "§2023:8.4.3.4.1",
+          "y2002": "§2002:8.4.2.4",
+          "y2014": "§2014:8.4.2.4"
+        },
+        {
+          "y1985": "§2002:8.4.2.4.3 GR1 b)",
+          "later": "§2023:8.4.3.4.4 GR1 b)",
+          "y2002": "§2002:8.4.2.4.3 GR1 b)",
+          "y2014": "§2014:8.4.2.4.3 GR1 b)"
+        }
+      ]
+    }
   ]
 }

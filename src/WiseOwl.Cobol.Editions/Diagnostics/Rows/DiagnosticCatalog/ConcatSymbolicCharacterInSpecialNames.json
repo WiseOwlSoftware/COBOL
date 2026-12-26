@@ -8,7 +8,23 @@
     "literal-9 shall specify neither a symbolic-character figurative constant nor a zero-length literal.\" A ",
     "concatenation expression written in one of those positions shall not have a symbolic-character operand."
   ],
-  "citation": "ISO §2023:12.3.7.3 SR11",
   "no1985Reason": "No1985Concat",
-  "doc": "§2023:12.3.7.3 SR11 asked of a concatenation operand inside SPECIAL-NAMES."
+  "doc": "§2023:12.3.7.3 SR11 asked of a concatenation operand inside SPECIAL-NAMES.",
+  "arms": [
+    {
+      "name": "SymbolicCharacterFigurativeConstantSpecialNames",
+      "template": [
+        "'{0}' is a symbolic-character figurative constant; a SPECIAL-NAMES literal-1 … literal-6 or literal-9 shall specify ",
+        "none, as a concatenation-expression operand included ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR11",
+          "later": "§2023:12.3.7.3 SR11",
+          "y2002": "§2002:12.2.6.2 SR11",
+          "y2014": "§2014:12.3.6.2 SR11"
+        }
+      ]
+    }
+  ]
 }

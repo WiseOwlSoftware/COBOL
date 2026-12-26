@@ -23,5 +23,16 @@
     "The VALUE half. Decidable at BIND time and therefore a diagnostic rather than a run-time check:",
     "§2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a LITERAL, so the format's zone is known at compile time, and the",
     "offset argument's PRESENCE is syntactic. Before this the argument was accepted and silently DISCARDED."
+  ],
+  "arms": [
+    {
+      "name": "FunctionGivenOffsetFromUtcArgument",
+      "template": [
+        "FUNCTION {0} is given an offset-from-UTC argument (argument-{1}), but its format '{2}' has a LOCAL time portion — ",
+        "neither a UTC format (a trailing 'Z') nor an offset format (an explicit '+hhmm' / '+hh:mm' subformat), {3}–{4}. {5} ",
+        "bars the argument there. Use a UTC or offset format, or drop the argument"
+      ],
+      "citations": []
+    }
   ]
 }

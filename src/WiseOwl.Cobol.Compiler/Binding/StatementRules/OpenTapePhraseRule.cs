@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 /// <param name="OpenModeCode">The diagnostic for the open-mode rule.</param>
 internal readonly record struct OpenTapePhraseRule(
     string Phrase, Func<FileModel, bool> AdmitsOrganization, string OrganizationFace, EditionCite OrganizationClause,
-    BoundOpenMode[] Modes, EditionCite OpenModeClause, string OrganizationCode, string OpenModeCode)
+    BoundOpenMode[] Modes, EditionCite OpenModeClause, DiagnosticDescriptor OrganizationCode, DiagnosticDescriptor OpenModeCode)
 {
     /// <summary>The organization rule's citation text in the edition in force.</summary>
     public string OrganizationClauseIn(EditionInfo edition) => OrganizationClause.AtEveryOrganization(edition.Year);
@@ -46,7 +46,7 @@ internal readonly record struct OpenTapePhraseRule(
         new EditionCite("ISO §2023:14.9.27.3 SR6",
             Sequential1985: "§1985:VII.4.3.2 — WITH NO REWIND is written in the INPUT and OUTPUT groups only",
             Iso2002: "ISO §2002:14.8.26.2 SR5", Iso2014: "ISO §2014:14.9.26.2 SR5"),
-        DiagnosticCatalog.OpenNoRewindOrganization.Code, DiagnosticCatalog.OpenNoRewindOpenMode.Code);
+        DiagnosticCatalog.OpenNoRewindOrganization, DiagnosticCatalog.OpenNoRewindOpenMode);
 
     /// <summary>COBOL-85's REVERSED — NARROWER than its sibling on BOTH axes (VERSION_CHANGE_REFERENCE row
     /// 7.12): RECORD sequential organization only, because the phrase's whole effect is the backward retrieval
@@ -69,7 +69,7 @@ internal readonly record struct OpenTapePhraseRule(
         new EditionCite(
             "COBOL-85's OPEN general format writes REVERSED in the INPUT group only",
             Sequential1985: "§1985:VII.4.3.2 — REVERSED is written in the INPUT group only", Iso2002: RemovedFrom2002),
-        DiagnosticCatalog.OpenReversedOrganization.Code, DiagnosticCatalog.OpenReversedOpenMode.Code);
+        DiagnosticCatalog.OpenReversedOrganization, DiagnosticCatalog.OpenReversedOpenMode);
 
     private const string RemovedFrom2002 = "ISO §2002:F.1 item 1 — the REVERSED phrase of the OPEN statement is removed";
 

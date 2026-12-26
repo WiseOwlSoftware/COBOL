@@ -14,7 +14,7 @@
     "sort-merge-area clauses (SR10), is wholly contained in each. The file description entries and record ",
     "description entries of files sharing a record area do not include the GLOBAL clause (§2023:13.18.27.3 SR2)."
   ],
-  "citation": "ISO §2023:12.4.6.4.3 SR2, SR3, SR5-SR10; §2023:12.4.6.4.4 GR1, GR2; §2023:13.18.27.3 SR2",
+  "citation": "ISO §2023:12.4.6.4.3 SR2, SR3, SR5-SR10",
   "rule1985": "§1985:VII.2.13.2 / §1985:VII.2.13.3 SR1 / §1985:VII.2.13.3 SR2 / §1985:VII.2.13.3 SR3a / §1985:VII.2.13.3 SR3b / §1985:VII.2.13.3 SR3c / §1985:VII.2.13.4 GR1 / §1985:X.4.6.3 SR3 / §1985:XI.2.5.2 / §1985:XI.2.5.3 SR1 / §1985:XI.2.5.3 SR2 / §1985:XI.2.5.3 SR4 / §1985:XI.2.5.3 SR5a / §1985:XI.2.5.3 SR5b / §1985:XI.2.5.3 SR5c / §1985:XI.2.5.4 GR1 / §1985:XI.2.5.4 GR2 / §1985:XIII.2.4.3 SR2",
   "doc": [
     "COBOL2738 — an I-O-CONTROL SAME clause violates one of its syntax rules: fewer than",
@@ -25,5 +25,231 @@
     "sort-merge-area clause (SR10) without being contained in it, or a GLOBAL clause on the file or record description",
     "entries of files sharing a record area (§2023:13.18.27.3 SR2). One code for the rule family, the",
     "message names the rule."
+  ],
+  "arms": [
+    {
+      "name": "NotFileSpecifiedFileControlParagraph",
+      "template": "{0}: '{1}' is not a file specified in the FILE-CONTROL paragraph of this source element ({rule0}: {cite1})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.2.5.3 SR1",
+          "later": "§2023:12.4.6.4.3 SR2",
+          "y2002": "§2002:12.3.6.2 SR2",
+          "y2014": "§2014:12.4.6.2 SR2"
+        },
+        {
+          "y1985": "\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"",
+          "later": "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
+          "y2002": "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
+          "y2014": "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\""
+        }
+      ]
+    },
+    {
+      "name": "NotFileSpecifiedFileControlParagraphSource",
+      "template": "{0}: '{1}' is not a file specified in the FILE-CONTROL paragraph of this source element ({rule0}: {cite1})",
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.13.3 SR1",
+          "later": "§2023:12.4.6.4.3 SR2",
+          "y2002": "§2002:12.3.6.2 SR2",
+          "y2014": "§2014:12.4.6.2 SR2"
+        },
+        {
+          "y1985": "\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"",
+          "later": "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
+          "y2002": "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
+          "y2014": "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\""
+        }
+      ]
+    },
+    {
+      "name": "FileReferencesExternalFileConnectorFile",
+      "template": "{0}: file '{1}' references an external file connector ({rule0}: {cite1})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.2.5.3 SR2",
+          "later": "§2023:12.4.6.4.3 SR3",
+          "y2002": "§2002:12.3.6.2 SR3",
+          "y2014": "§2014:12.4.6.2 SR3"
+        },
+        {
+          "y1985": "\"File-name-1 and file-name-2 may not reference an external file connector.\"",
+          "later": "\"File-name-1 and file-name-2 shall not reference an external file connector.\"",
+          "y2002": "\"File-name-1 and file-name-2 shall not reference an external file connector.\"",
+          "y2014": "\"File-name-1 and file-name-2 shall not reference an external file connector.\""
+        }
+      ]
+    },
+    {
+      "name": "FileReferencesExternalFileConnectorFileName",
+      "template": "{0}: file '{1}' references an external file connector ({rule0}: {cite1})",
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.13.3 SR2",
+          "later": "§2023:12.4.6.4.3 SR3",
+          "y2002": "§2002:12.3.6.2 SR3",
+          "y2014": "§2014:12.4.6.2 SR3"
+        },
+        {
+          "y1985": "\"File-name-1 and file-name-2 may not reference an external file connector.\"",
+          "later": "\"File-name-1 and file-name-2 shall not reference an external file connector.\"",
+          "y2002": "\"File-name-1 and file-name-2 shall not reference an external file connector.\"",
+          "y2014": "\"File-name-1 and file-name-2 shall not reference an external file connector.\""
+        }
+      ]
+    },
+    {
+      "name": "EverySameFormatPrintsFileName",
+      "template": [
+        "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over ",
+        "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XI.2.5.2",
+          "later": "§2023:12.4.6.4.2",
+          "y2002": "§2002:12.3.6.1",
+          "y2014": "§2014:12.4.6.1"
+        },
+        {
+          "y1985": "§1985:XI.2.5.4 GR1",
+          "later": "§2023:12.4.6.4.4 GR1, GR2",
+          "y2002": "§2002:12.3.6.3 GR1, GR2",
+          "y2014": "§2014:12.4.6.3 GR1, GR2"
+        }
+      ]
+    },
+    {
+      "name": "EverySameFormatPrintsFileName1",
+      "template": [
+        "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over ",
+        "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XI.2.5.2",
+          "later": "§2023:12.4.6.4.2",
+          "y2002": "§2002:12.3.6.1",
+          "y2014": "§2014:12.4.6.1"
+        },
+        {
+          "y1985": "§1985:VII.2.13.4 GR1",
+          "later": "§2023:12.4.6.4.4 GR1, GR2",
+          "y2002": "§2002:12.3.6.3 GR1, GR2",
+          "y2014": "§2014:12.4.6.3 GR1, GR2"
+        }
+      ]
+    },
+    {
+      "name": "EverySameFormatPrintsFileName1File",
+      "template": [
+        "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over ",
+        "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.13.2",
+          "later": "§2023:12.4.6.4.2",
+          "y2002": "§2002:12.3.6.1",
+          "y2014": "§2014:12.4.6.1"
+        },
+        {
+          "y1985": "§1985:XI.2.5.4 GR1",
+          "later": "§2023:12.4.6.4.4 GR1, GR2",
+          "y2002": "§2002:12.3.6.3 GR1, GR2",
+          "y2014": "§2014:12.4.6.3 GR1, GR2"
+        }
+      ]
+    },
+    {
+      "name": "EverySameFormatPrintsFileName1FileName",
+      "template": [
+        "{0} names {1}: every SAME format prints \"file-name-1 {{ file-name-2 }} …\" ({rule0}) and the clause is defined over ",
+        "\"two or more files referenced by file-name-1, file-name-2\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.13.2",
+          "later": "§2023:12.4.6.4.2",
+          "y2002": "§2002:12.3.6.1",
+          "y2014": "§2014:12.4.6.1"
+        },
+        {
+          "y1985": "§1985:VII.2.13.4 GR1",
+          "later": "§2023:12.4.6.4.4 GR1, GR2",
+          "y2002": "§2002:12.3.6.3 GR1, GR2",
+          "y2014": "§2014:12.4.6.3 GR1, GR2"
+        }
+      ]
+    },
+    {
+      "name": "FileIncludesGlobalClauseIfSame",
+      "template": [
+        "{0}: the {1} of file '{2}' includes the GLOBAL clause ({rule0}: \"If the SAME RECORD AREA clause is specified for ",
+        "several files, the record description entries or the file description entries for these files {cite1} not include the ",
+        "GLOBAL clause.\")"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.27.3 SR2",
+          "y2002": "§2002:13.16.25.2 SR2",
+          "y2014": "§2014:13.18.27.2 SR2"
+        },
+        {
+          "y1985": "must",
+          "later": "shall",
+          "y2002": "shall",
+          "y2014": "shall"
+        }
+      ]
+    },
+    {
+      "name": "NamesNoSortMergeFile",
+      "template": "{0} names no sort or merge file ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.2.5.4 GR2: \"If the SAME SORT AREA or SAME SORT-MERGE AREA clause is used, at least one of the file-names must represent a sort or merge file.\"",
+          "later": "§2023:12.4.6.4.3 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file.\"",
+          "y2002": "§2002:12.3.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file.\"",
+          "y2014": "§2014:12.4.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file.\""
+        }
+      ]
+    },
+    {
+      "name": "SharesFilesOmits",
+      "template": "{0} shares files with {1} but omits {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.13.3 SR3c: \"If one or more file-names of a SAME AREA clause appear in a SAME RECORD AREA clause, all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause.\"",
+          "later": "§2023:12.4.6.4.3 SR9: \"If one or more file-names specified in a file-area format SAME clause are also specified in a record-area format SAME clause, all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause.\"",
+          "y2002": "§2002:12.3.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause are also specified in a record-area format SAME clause, all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause.\"",
+          "y2014": "§2014:12.4.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause are also specified in a record-area format SAME clause, all of the file-names specified in the file-area format SAME clause shall also be specified in the record-area format SAME clause.\""
+        }
+      ]
+    },
+    {
+      "name": "NamesAlsoNamesOmits",
+      "template": "{0} names '{1}', which {2} also names, but omits {3} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.2.5.3 SR5c: \"If a file-name that does not represent a sort or merge file appears in a SAME clause (see page VII-19) and one or more SAME SORT AREA or SAME SORT-MERGE AREA clauses, all of the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause(s).\"",
+          "later": "§2023:12.4.6.4.3 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"",
+          "y2002": "§2002:12.3.6.2 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"",
+          "y2014": "§2014:12.4.6.2 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\""
+        }
+      ]
+    },
+    {
+      "name": "NamedFormatClauseKindBars",
+      "template": "{0}: {1} '{2}' is named in a {3} format clause, which its kind bars ({4}: {5})",
+      "citations": []
+    },
+    {
+      "name": "NamedMoreThanOneFormatClause",
+      "template": "{0}: {1} '{2}' is named in more than one {3} format clause ({4}: {5})",
+      "citations": []
+    }
   ]
 }

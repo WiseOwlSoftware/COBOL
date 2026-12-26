@@ -4,11 +4,24 @@
   "id": "report-sum-addend-unresolved",
   "severity": "error",
   "title": "A SUM addend does not resolve to a data item outside the report section.",
-  "citation": "ISO §2023:13.18.54.3 SR5",
   "rule1985": "§1985:XIII.3.19.3 SR1",
   "comment": [
     "⛔ `ReportSourceOperandUnresolved` (`report-source-operand-unresolved`) LIVED HERE AND IS GONE. A",
     "SOURCE identifier-1 that names nothing is the ordinary unresolved-name diagnostic of the one operand binder now,",
     "and one that names a report section item which is no counter is `ReportExpressionOperandSection` (§2023:13.18.53.3 SR4)."
+  ],
+  "arms": [
+    {
+      "name": "SumAddendDoesNotResolveData",
+      "template": "RD '{0}': SUM addend '{1}' does not resolve to a data item outside the report section ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR1",
+          "later": "§2023:13.18.54.3 SR5",
+          "y2002": "§2002:13.16.52.2 SR4",
+          "y2014": "§2014:13.18.54.2 SR5"
+        }
+      ]
+    }
   ]
 }

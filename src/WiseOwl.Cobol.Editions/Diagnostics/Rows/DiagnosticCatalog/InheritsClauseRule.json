@@ -14,7 +14,6 @@
     "inherited methods of one name shall not be FINAL, and §2002:11.2.2 SR7 — two inherited methods of one name whose ",
     "prototypes no one method conforms to require a method of that name in the class. The site names the rule it caught."
   ],
-  "citation": "ISO §2023:11.3.3 SR3/SR4/SR5/SR6/SR7 / §2023:11.6.3 SR3/SR6 / §2002:11.2.2 SR7",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2791 — an INHERITS clause breaks one of its syntax rules on the inherited name:",
@@ -34,5 +33,181 @@
     "(a duplicate interface, a class named like an interface, OVERRIDE/FINAL in a prototype, a duplicate prototype, an",
     "unresolved INHERITS or IMPLEMENTS interface, the interface INHERITS cycle and a repeated interface-name), 0820",
     "four, 0839 two, and 0849 both the A.4.10 decline and GOBACK/EXIT's §2023:14.9.18.3 SR4 — and none had a descriptor."
+  ],
+  "arms": [
+    {
+      "name": "InheritsFromNamesMoreThanOnce",
+      "template": [
+        "interface '{0}': INHERITS FROM names '{1}' more than once; a given interface-name shall not appear more than once in ",
+        "an INHERITS clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.6.3 SR6",
+          "later": "§2023:11.6.3 SR6",
+          "y2002": "§2002:11.2.2 SR8",
+          "y2014": "§2014:11.6.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "InheritsGraphCyclicInterfaceName2",
+      "template": [
+        "interface '{0}': the INHERITS graph is cyclic; interface-name-2 shall not inherit directly or indirectly from ",
+        "interface-name-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.6.3 SR3",
+          "later": "§2023:11.6.3 SR3",
+          "y2002": "§2002:11.5.2 SR3",
+          "y2014": "§2014:11.6.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromDeclaredFinal2Not",
+      "template": [
+        "class '{0}': INHERITS FROM '{1}', which is declared FINAL; {2}-2 shall not be the name of a class defined with the ",
+        "FINAL clause ({rule0} / {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR5",
+          "later": "§2023:11.3.3 SR5",
+          "y2002": "§2002:11.2.2 SR5",
+          "y2014": "§2014:11.3.2 SR5"
+        },
+        {
+          "y1985": "§2023:11.3.4 GR3",
+          "later": "§2023:11.3.4 GR3",
+          "y2002": "§2002:11.2.3 GR3",
+          "y2014": "§2014:11.3.3 GR3"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromNamesClassItself2",
+      "template": [
+        "parameterized class '{0}': INHERITS FROM '{1}' names the class itself; {2}-2 shall not be the name of the class ",
+        "declared by this class definition ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR3",
+          "later": "§2023:11.3.3 SR3",
+          "y2002": "§2002:11.2.2 SR3",
+          "y2014": "§2014:11.3.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromDeclaredFinal2NotName",
+      "template": [
+        "parameterized class '{0}': INHERITS FROM '{1}', which is declared FINAL; {2}-2 shall not be the name of a class ",
+        "defined with the FINAL clause ({rule0} / {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR5",
+          "later": "§2023:11.3.3 SR5",
+          "y2002": "§2002:11.2.2 SR5",
+          "y2014": "§2014:11.3.2 SR5"
+        },
+        {
+          "y1985": "§2023:11.3.4 GR3",
+          "later": "§2023:11.3.4 GR3",
+          "y2002": "§2002:11.2.3 GR3",
+          "y2014": "§2014:11.3.3 GR3"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromNamesMoreThanOnceGiven",
+      "template": [
+        "class '{0}': INHERITS FROM names '{1}' more than once; a given class name shall not appear more than once in an ",
+        "INHERITS clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR7",
+          "later": "§2023:11.3.3 SR7",
+          "y2002": "§2002:11.2.2 SR8",
+          "y2014": "§2014:11.3.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "ClassInheritsDifferentOneThemFinal",
+      "template": [
+        "class '{0}' inherits the different {1}s {2}, one of them FINAL; if two or more different methods with the same name ",
+        "are inherited, none of them may be specified with the FINAL clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.2.2 SR6",
+          "later": "§2023:11.3.3 SR6",
+          "y2002": "§2002:11.2.2 SR6",
+          "y2014": "§2014:11.3.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "ClassInheritsWhosePrototypesNoOne",
+      "template": [
+        "class '{0}' inherits the {1}s {2}, whose prototypes no one method conforms to; a method with the same method-name ",
+        "shall be declared in this class ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.2.2 SR7",
+          "later": "§2002:11.2.2 SR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromNamesClassItself2Not",
+      "template": [
+        "class '{0}': INHERITS FROM '{1}' names the class itself; {2}-2 shall not be the name of the class declared by this ",
+        "class definition ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR3",
+          "later": "§2023:11.3.3 SR3",
+          "y2002": "§2002:11.2.2 SR3",
+          "y2014": "§2014:11.3.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromInheritsFromChain2",
+      "template": [
+        "class '{0}': INHERITS FROM '{1}', which inherits from '{0}' (the chain {2}); {3}-2 shall not inherit from {3}-1 ",
+        "directly or indirectly ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:11.3.3 SR4",
+          "later": "§2023:11.3.3 SR4",
+          "y2002": "§2002:11.2.2 SR4",
+          "y2014": "§2014:11.3.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "InheritsFromClassExpands",
+      "template": "parameterized class '{0}': INHERITS FROM '{1}', a class that expands '{0}'{cite0}",
+      "citations": [
+        {
+          "y1985": "; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly (ISO §2002:11.2.2 SR4)",
+          "later": "{2}",
+          "y2002": "; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly (ISO §2002:11.2.2 SR4)",
+          "y2014": "{2}"
+        }
+      ]
+    }
   ]
 }

@@ -8,5 +8,17 @@
     "in an FD statement (ISO §2023:15.28.3 rule 1 / §2023:15.29.3) — the given name does not resolve to a declared file."
   ],
   "citation": "ISO §2023:15.28.3 rule 1 / §2023:15.29.3",
-  "no1985Reason": "No1985Exception"
+  "no1985Reason": "No1985Exception",
+  "arms": [
+    {
+      "name": "FunctionArgumentNotNameFileConnector",
+      "template": "FUNCTION {0} argument '{1}' is not the name of a file connector specified in an FD statement ({2})",
+      "citations": []
+    },
+    {
+      "name": "FunctionArgumentArgument1NameFile",
+      "template": "FUNCTION {0} argument '{1}' {2} — argument-1 shall be the name of a file connector specified in an FD statement ({3})",
+      "citations": []
+    }
+  ]
 }

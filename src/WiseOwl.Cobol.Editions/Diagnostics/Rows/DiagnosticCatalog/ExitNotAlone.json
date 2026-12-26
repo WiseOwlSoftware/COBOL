@@ -25,5 +25,12 @@
     "the errors they exist to catch (a stray EXIT, a missing period, a GO TO written before the statements it",
     "was meant to follow) never show up as a symptom. All three are asked by ONE funnel check,",
     "PlacementRules.RefusedOutOfSequence, over one parse-tree position, StatementPosition."
+  ],
+  "arms": [
+    {
+      "name": "One",
+      "template": "{0} ({1}); this one {2}",
+      "citations": []
+    }
   ]
 }

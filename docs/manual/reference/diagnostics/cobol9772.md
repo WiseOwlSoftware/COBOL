@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `screen-global-placement`
-- **Rule:** ISO [§2023:13.17.3 SR2](../../../standard/2023/clause-13-17/#13-17-3-sr2)
+- **Rule:** ISO [§2023:13.17.3](../../../standard/2023/clause-13-17/#13-17-3) / [§2023:13.17.3 SR2](../../../standard/2023/clause-13-17/#13-17-3-sr2)
 - **At `--std 85`:** ANSI X3.23-1985 has no Screen Section ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).
 
 The GLOBAL clause of a screen description entry is written on an entry that is not a level 1 entry with a screen-name. ISO [§2023:13.17.3 SR2](../../../standard/2023/clause-13-17/#13-17-3-sr2): "If the GLOBAL clause is specified, the screen-name format of the entry-name clause shall be specified and level-number shall be 1."

@@ -52,9 +52,8 @@ internal sealed class OdoResolvePass : IBindPass
             if (!table.IsTable || !SubscriptLimit.FirstBeyond(table.SubscriptArity)) continue;
             if (table.ClonedFrom is { } source && SubscriptLimit.FirstBeyond(source.SubscriptArity)) continue;
             using var _ = binder.Edition.At(table.ReferenceSite);
-            binder.Edition.Error(DiagnosticCatalog.TableNestingTooDeep,
-                $"table '{table.DisplayName}' is nested under seven other OCCURS entries: a reference to "
-                + "it needs eight subscripts, and " + SubscriptLimit.Rule(binder.Edition.Edition) + table.ViaReference);
+            binder.Edition.Error(DiagnosticArms.TableNestingTooDeep.ReferenceNeedsEightSubscriptsLongNumber, table.DisplayName,
+                table.ViaReference);
         }
 
         foreach (var item in binder.Forests.ClauseResolutionForest())
@@ -77,10 +76,7 @@ internal sealed class OdoResolvePass : IBindPass
 
             // SR16: 0 ≤ integer-1 < integer-2.
             if (spec.Min < 0 || spec.Min >= spec.Max)
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingBoundsInvalid, $"OCCURS {spec.Min} TO {spec.Max} on '{subject}': integer-1 shall "
-                    + $"be greater than or equal to zero and less than integer-2 ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR16",
-                        y2002: "§2002:13.16.36.2 SR15",
-                        y2014: "§2014:13.18.38.2 SR16")})");
+                binder.Edition.Error(DiagnosticArms.OccursDependingBoundsInvalid.Integer1GreaterThanEqualZero, spec.Min, spec.Max, subject);
 
             // data-name-1 resolution. A counter under a group the table is ALSO subordinate to is found first:
             // §2023:8.4.2.2.1 SR5 makes the groups superordinate to both the data-name and the subject IMPLICIT
@@ -144,14 +140,15 @@ internal sealed class OdoResolvePass : IBindPass
                 // A refused declaration was reported at its entry.
                 var nonData = binder.Symbols.Declared.OtherThanData(depName, dependingOperand.Qualifiers, binder.ScopeOf(item.Root));
                 if (nonData is { DeclarationRefused: true }) continue;
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectUndefined, $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}': data-name-1 "
-                    + (nonData is { } declared
-                        ? $"'{writtenDep}' {declared.DeclaredAs(writtenDep, dependingOperand.SpelledName, binder.Edition.Edition)} ({binder.Edition.Edition.Quoted()})"
-                        : dependingOperand.Qualifiers.Count > 0
-                        ? "is not defined under the given qualifiers ("
-                          + binder.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2.1", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")
-                          + ": uniqueness shall be established through qualification)"
-                        : $"is not defined ({binder.Edition.Edition.CiteRule("§1985:VI.5.8", "§2023:13.18.38", y2002: "§2002:13.16.36", y2014: "§2014:13.18.38")} Format 2)") + via);
+                if (nonData is { } declared)
+                    binder.Edition.Error(DiagnosticArms.OccursDependingObjectUndefined.DataName1, writtenDep, subject,
+                        declared.DeclaredAs(writtenDep, dependingOperand.SpelledName, binder.Edition.Edition), binder.Edition.Edition.Quoted(),
+                        via);
+                else
+                    if (dependingOperand.Qualifiers.Count > 0)
+                        binder.Edition.Error(DiagnosticArms.OccursDependingObjectUndefined.DataName1NotDefinedUnder, writtenDep, subject, via);
+                    else
+                        binder.Edition.Error(DiagnosticArms.OccursDependingObjectUndefined.DataName1NotDefinedFormat, writtenDep, subject, via);
                 continue;
             }
             // The ambiguity (§2023:8.4.2.2.3 SR1) is a fact of the declaration too when every candidate lies inside the copy that
@@ -201,10 +198,8 @@ internal sealed class OdoResolvePass : IBindPass
             // item is NOT an integer data item). A data-name-1 whose own description was refused describes no category, so the
             // refusal at its entry is the one diagnostic (the link is still not recorded; kb/Work PB7383).
             if (notInteger && !DeclarationFact(dep) && dep.Pic is not { IsRecovery: true })
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectNotInteger, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': data-name-1 "
-                    + $"shall describe an integer ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR17",
-                        y2002: "§2002:13.16.36.2 SR16",
-                        y2014: "§2014:13.18.38.2 SR17")})" + via);
+                binder.Edition.Error(DiagnosticArms.OccursDependingObjectNotInteger.DataName1DescribeInteger, dependingOperand.SpelledName,
+                    subject, via);
 
             // SR18 / SR21: data-name-1 must share the table record's SCOPE and RESIDENCE attributes,
             // or the table's current extent would depend on a counter that a program sharing the record cannot see
@@ -214,34 +209,27 @@ internal sealed class OdoResolvePass : IBindPass
             // (DataBinder.InheritContainerGlobalData), so data-name-1 may resolve to a container's item —
             // DependingAttributeFault asks whether it did.
             if (!declaration && DependingAttributeFault(binder, item, dep) is { } attributeFault)
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingAttributeMismatch,
-                    $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}': {attributeFault}{via}");
+                binder.Edition.Error(DiagnosticArms.OccursDependingAttributeMismatch.OccursDepending, writtenDep, subject, attributeFault,
+                    via);
 
             // SR2: data-name-1 shall not be subscripted (it cannot lie within any table, nor BE one: a table's own
             // entry is referenced with a subscript too). A TABLE is any OCCURS — a Format-4 DYNAMIC one
             // leaves Occurs null — and "is or lies within a table" is the ONE arity answer,
             // DataItem.SubscriptArity (a walk written nowhere else: SubscriptAdmissionDriftTests); the fault involves
             // data-name-1 and the innermost table that makes it subscripted.
+            // Not reached at 2002, which admits the subscript (§2002:13.16.36.2 SR2 says only "may be qualified";
+            // SubscriptedClauseOperand.OccursDependingOn).
             if (subscripted && !occurrenceAdmitted && !DeclarationFact(dep, dep.SubscriptLevels()[^1]))
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectSubscripted, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': "
-                    + "data-name-1 shall not be subscripted ("
-                    + binder.Edition.Edition.CiteRule(
-                        "§1985:VI.5.8.3 SR2: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2",
-                        "§2023:13.18.38.3 SR2",
-                        // Not reached at 2002, which admits the subscript (§2002:13.16.36.2 SR2 says only "may be qualified";
-                        // SubscriptedClauseOperand.OccursDependingOn).
-                        y2002: null, y2014: "§2014:13.18.38.2 SR2") + ")" + via);
+                binder.Edition.Error(DiagnosticArms.OccursDependingObjectSubscripted.DataName1NotSubscripted, dependingOperand.SpelledName,
+                    subject, via);
 
             // SR1(b)/SR10: "complex ODO" is illegal at every edition — tables may be nested only when the
             // DEPENDING phrase is absent, and no OCCURS subject may have an occurs-depending table beneath it. The
             // nearest enclosing table (DYNAMIC included — an `Occurs is not null` test would let an ODO table nest under OCCURS
             // DYNAMIC) is the last of the parent's subscript levels.
             if (item.Parent is { SubscriptArity: > 0 } enclosing && !DeclarationFact(enclosing.SubscriptLevels()[^1]))
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingTableNested, $"occurs-depending table '{subject}' is subordinate to the "
-                    + $"OCCURS item '{enclosing.SubscriptLevels()[^1].DisplayName}': tables may be nested only when the "
-                    + "DEPENDING phrase is "
-                    + "absent (" + binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR1b", "§2023:13.18.38.3 SR1b/SR10",
-                        "§2002:13.16.36.2 SR1b/SR9", "§2014:13.18.38.2 SR1b/SR10") + ")" + via);
+                binder.Edition.Error(DiagnosticArms.OccursDependingTableNested.TablesMayNestedOnlyWhenDepending, subject,
+                    enclosing.SubscriptLevels()[^1].DisplayName, via);
 
             // §2023:13.18.44 SR: neither the redefined item nor a redefinition may include an occurs-depending table.
             // (The FD multi-record shared AREA is §2023:9.1.2 record sharing — synthesized with no written REDEFINES
@@ -256,11 +244,8 @@ internal sealed class OdoResolvePass : IBindPass
                     if (item.IsCopiedUnder(placedAt) && a.IsCopiedUnder(placedAt) && a.ClonedFrom is { } source
                         && InRedefinesArea(source))
                         continue;
-                    binder.Edition.Error(DiagnosticCatalog.OccursDependingTableInRedefinesArea, $"occurs-depending table '{subject}' lies within a REDEFINES "
-                        + "area: neither the original nor a redefinition may include an OCCURS DEPENDING ON "
-                        + $"table ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5",
-                            y2002: "§2002:13.16.42.2 SR6",
-                            y2014: "§2014:13.18.44.2 SR5")})" + via);
+                    binder.Edition.Error(DiagnosticArms.OccursDependingTableInRedefinesArea.NeitherOriginalNorRedefinitionMayInclude,
+                        subject, via);
                     binder.Edition.NoteEntryRefusalReported(a);   // the area's class is refused (SR5; kb/Work PB7440)
                     break;
                 }
@@ -275,12 +260,7 @@ internal sealed class OdoResolvePass : IBindPass
                     // Followed inside the copy (the table and its follower are both copied members): the declaration's
                     // fact, reported there. The climb goes on, for the entries above the copy are the placement's.
                     if (DeclarationFact(n)) continue;
-                    binder.Edition.Error(DiagnosticCatalog.OccursDependingTableNotLast, $"occurs-depending table '{subject}' is followed by a "
-                        + "non-subordinate entry in its record: the subject of an OCCURS DEPENDING ON entry may "
-                        + "be followed, within that record, only by data items subordinate to it "
-                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR22",
-                            y2002: "§2002:13.16.36.2 SR20",
-                            y2014: "§2014:13.18.38.2 SR22")})" + via);
+                    binder.Edition.Error(DiagnosticArms.OccursDependingTableNotLast.SubjectOccursDependingEntryMayFollowed, subject, via);
                     break;
                 }
             }
@@ -290,13 +270,9 @@ internal sealed class OdoResolvePass : IBindPass
             // byte position defined by the record description entry containing that OCCURS clause."
             // (An item refused by SR2 as an element of this very table lies in its range for that reason alone.)
             if (inTableRange && !DeclarationFact(dep) && !(subscripted && !occurrenceAdmitted && dep.SubscriptLevels().Contains(item)))
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectInTableRange, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': "
-                    + "data-name-1 shall not occupy a byte position within the range from the table's first byte "
-                    + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR20",
-                        y2002: "§2002:13.16.36.2 SR18",
-                        y2014: "§2014:13.18.38.2 SR20")})"
-                    + (ReferenceEquals(dep.Root, item.Root) ? ""
-                        : $" — '{dep.Root.DisplayName}' and '{item.Root.DisplayName}' are one storage area") + via);
+                binder.Edition.Error(DiagnosticArms.OccursDependingObjectInTableRange.DataName1NotOccupyByte, dependingOperand.SpelledName,
+                    subject, ReferenceEquals(dep.Root, item.Root) ? ""
+                        : $" — '{dep.Root.DisplayName}' and '{item.Root.DisplayName}' are one storage area", via);
         }
     }
 

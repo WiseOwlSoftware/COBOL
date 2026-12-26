@@ -18,5 +18,15 @@
   "doc": [
     "COBOL2969 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier whose externalized name selects one unit while a",
     "DIFFERENT unit of the kind declares the specifier's word (determination D-R3, DESIGN-external-repository §8.3)."
+  ],
+  "arms": [
+    {
+      "name": "ExternalizedNameTakenFirstAlsoName",
+      "template": [
+        "REPOSITORY {0} {1} names the {2} externalized \"{3}\" ({4}: the externalized name is taken first), but {5} also {6} the ",
+        "name {1}: {7}{8}"
+      ],
+      "citations": []
+    }
   ]
 }

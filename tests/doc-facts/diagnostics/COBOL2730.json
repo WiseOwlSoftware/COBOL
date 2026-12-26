@@ -6,7 +6,7 @@
       "id": "report-sum-data-name-rule",
       "severity": "error",
       "title": "§2023:13.18.54.3 SR4: \"Data-name-1 shall be the name of a numeric data item in the report section. If it is associated with an OCCURS clause, it shall be specified without the subscripting normally required. When data-name-1 is specified, the following rules also apply: a) The UPON phrase shall not be specified. b) If data-name-1 is specified in the same report group description as the subject of the entry, data-name-1 shall be a repeating item … and subject to at least one more level of repetition than the subject of the entry. c) If data-name-1 is specified in a different report group description than the subject of the entry, data-name-1 either shall not reference a repeating item or shall reference a repeating item that is subject to at least the same number of levels of repetition as the subject of the entry. d) The maximum number of repetitions of data-name-1 and the subject of the entry shall be equal at each corresponding level taken in order beginning with the lowest level of nesting. e) Any chain of reference shall terminate at an entry that does not contain a SUM clause referring to a data-name-1 defined in the report section.\" The value added is that of the entry's sum counter, or of the operand of its SOURCE or VALUE clause (§2023:13.18.54.4 GR6), so an entry with none of the three has no value to add.",
-      "rule": "ISO §2023:13.18.54.3 SR4",
+      "rule": "ISO §2023:13.18.54.4 GR6, GR8 / §2023:13.18.54.3 SR4, SR4e",
       "rule1985": "§1985:XIII.3.19.3 SR1"
     }
   ]

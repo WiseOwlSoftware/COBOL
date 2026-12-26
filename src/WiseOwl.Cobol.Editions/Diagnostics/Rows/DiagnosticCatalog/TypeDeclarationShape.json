@@ -4,12 +4,107 @@
   "id": "type-declaration-shape",
   "severity": "error",
   "title": "A TYPEDEF entry or a TYPE reference is malformed (ISO §2023:13.18.58 TYPEDEF, §2023:13.18.57.3 TYPE, §2023:8.5.3.1 / §2023:8.5.3.3 type declarations and strong typing) — a type declaration at the wrong level or under another entry, an unnamed (FILLER) one, TYPEDEF combined with a clause it excludes, or an ELEMENTARY type definition carrying the STRONG phrase, which §2023:8.5.3.1 forbids. The site names the rule it caught.",
-  "citation": "ISO §2023:13.18.58 / §2023:13.18.57.3 / §2023:8.5.3.1 / §2023:8.5.3.3 / §2023:13.16.3 SR15",
+  "citation": "§2023:13.18.57.3",
   "no1985Reason": "No1985Type",
   "doc": [
     "COBOL1529 — the TYPE DECLARATION band: the shape a TYPEDEF entry and a TYPE reference must",
     "have. Covers ISO §2023:13.18.58 (the TYPEDEF clause), §2023:13.18.57.3 (the TYPE clause's syntax rules) and",
     "§2023:8.5.3.1 / §2023:8.5.3.3 (type declarations and strong typing — including SR1's prohibition on an",
     "ELEMENTARY type definition carrying the STRONG phrase)."
+  ],
+  "arms": [
+    {
+      "name": "TypedefClauseSpecifiedOnlyLevel01",
+      "template": "TYPEDEF on '{0}': the TYPEDEF clause shall be specified only in a level-01 record-description entry (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.56",
+          "later": "§2023:13.18.58",
+          "y2002": "§2002:13.16.56",
+          "y2014": "§2014:13.18.58"
+        }
+      ]
+    },
+    {
+      "name": "TypeDeclarationLevel01DataDescription",
+      "template": "TYPEDEF '{0}': a type declaration shall be a level-01 data description entry (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.14.2 SR14",
+          "later": "§2023:13.16.3 SR15",
+          "y2002": "§2002:13.14.2 SR14",
+          "y2014": "§2014:13.16.2 SR15"
+        }
+      ]
+    },
+    {
+      "name": "TypedefClauseMaySpecifiedOnlyEntry",
+      "template": [
+        "a TYPEDEF entry shall be named (not FILLER): the TYPEDEF clause may be specified only in an entry whose level-number ",
+        "is 1 and that writes a data-name, which names the type (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.14.2 SR14",
+          "later": "§2023:13.16.3 SR15",
+          "y2002": "§2002:13.14.2 SR14",
+          "y2014": "§2014:13.16.2 SR15"
+        }
+      ]
+    },
+    {
+      "name": "RedefinesClauseNotSpecifiedSameData",
+      "template": [
+        "TYPEDEF '{0}': the REDEFINES clause shall not be specified in the same data description entry as the TYPEDEF clause ",
+        "(ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.14.2 SR3",
+          "later": "§2023:13.16.3 SR3",
+          "y2002": "§2002:13.14.2 SR3",
+          "y2014": "§2014:13.16.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "DuplicateTypeNameTypeNameUnique",
+      "template": "duplicate type-name '{0}' — a type-name shall be unique (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.56",
+          "later": "§2023:13.18.58",
+          "y2002": "§2002:13.16.56",
+          "y2014": "§2014:13.18.58"
+        }
+      ]
+    },
+    {
+      "name": "ElementaryTypeDefinitionNotSpecifiedStrong",
+      "template": [
+        "TYPEDEF '{0}': an ELEMENTARY type definition shall not be specified with the STRONG phrase (ISO {cite0}; {cite1}) — ",
+        "{cite2} makes group items the only kind of item that may be strongly typed"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.56.2 SR1",
+          "later": "§2023:13.18.58.3 SR1",
+          "y2002": "§2002:13.16.56.2 SR1",
+          "y2014": "§2014:13.18.58.2 SR1"
+        },
+        {
+          "y1985": "§2002:8.5.3",
+          "later": "§2023:8.5.3.1",
+          "y2002": "§2002:8.5.3",
+          "y2014": "§2014:8.5.3"
+        },
+        {
+          "y1985": "§2002:8.5.3.2",
+          "later": "§2023:8.5.3.3",
+          "y2002": "§2002:8.5.3.2",
+          "y2014": "§2014:8.5.3.2"
+        }
+      ]
+    }
   ]
 }

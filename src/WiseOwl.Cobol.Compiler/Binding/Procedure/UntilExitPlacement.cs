@@ -48,12 +48,7 @@ internal sealed class UntilExitPlacement
         {
             if (!under.TryGetValue(pc, out int line)) continue;
             using var _ = edition.At(at);
-            edition.Error(DiagnosticCatalog.PerformUntilExitPlacement,
-                $"the UNTIL EXIT phrase is specified in a PERFORM statement under the PERFORM statement at line {line}, "
-                + "which has the VARYING phrase or a TEST BEFORE / TEST AFTER phrase: this statement's paragraph is "
-                + "in that PERFORM's range (ISO §2023:14.9.28.4 GR1), and \"The UNTIL EXIT phrase shall not be specified in "
-                + "a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the TEST "
-                + "BEFORE or TEST AFTER phrase\" (ISO §2023:14.9.28.3 SR8)");
+            edition.Error(DiagnosticArms.PerformUntilExitPlacement.StatementParagraphPerformRangeUntilExit, line);
         }
     }
 }

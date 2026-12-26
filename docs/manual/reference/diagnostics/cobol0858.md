@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `raising-phrase-name-invalid`
-- **Rule:** ISO [§2023:14.2.2 SR7](../../../standard/2023/clause-14-2/#14-2-2-sr7), SR8, SR9
+- **Rule:** ISO [§2023:14.2.2 SR7](../../../standard/2023/clause-14-2/#14-2-2-sr7), SR8, SR9 / [§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1) / [§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4)
 - **At `--std 85`:** Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct.
 
 A name in a RAISING phrase is not what [§2023:14.2.2](../../../standard/2023/clause-14-2/#14-2-2) allows. SR7: "Exception-name-1 shall be a level-3 exception-name for EC-USER."; SR8: "Object-class-name-1 shall be the name of a class specified in the REPOSITORY paragraph."; SR9: "Interface-name-1 shall be the name of an interface specified in the REPOSITORY paragraph."

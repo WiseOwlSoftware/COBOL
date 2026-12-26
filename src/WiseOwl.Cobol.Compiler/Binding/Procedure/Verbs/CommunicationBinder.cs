@@ -80,8 +80,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         string name = word.GetText();
         if (ctx.Symbols.Identify(word, NameClasses.CommunicationDescription, report: true) is not { Symbol: var cd })
         {
-            ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementCdName, $"{rule.Statement}: '{name}' is not the cd-name of a communication description entry in this "
-                + $"source element; {Citation(rule.Rule)}");
+            ctx.Edition.Error(DiagnosticArms.CommunicationStatementCdName.NotCdNameCommunicationDescriptionEntry, rule.Statement, name,
+                Citation(rule.Rule));
             return null;
         }
         if (rule.Formats.Contains(cd.Format))
@@ -90,7 +90,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
             ctx.Edition.NoteCauseReportedAtEntry(ReferenceResolver.RefusalEntriesOf(cd.Area));   // one mistake, one diagnostic: the statement reports nothing more
             return null;
         }
-        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementCdName, $"{rule.Statement}: '{name}' is {CommunicationFormats.FormatWords(cd.Format)}; {Citation(rule.Rule)}");
+        ctx.Edition.Error(DiagnosticArms.CommunicationStatementCdName.Message2, rule.Statement, name,
+            CommunicationFormats.FormatWords(cd.Format), Citation(rule.Rule));
         return null;
     }
 
@@ -128,8 +129,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         // (communication-key-phrase-removed-2002), so the rule has no later row.
         if (!IsAlphanumericKey(keyOperand))
             using (ctx.Edition.At(key.sendingOperand()))
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"{statement} KEY {WrittenSource.Of(key.sendingOperand())}: the operand is not "
-                    + $"alphanumeric; §1985:XIV.3.{clause}.3 SR4: \"Literal-1 or the content of the data item referenced by identifier-1 must be defined as alphanumeric.\"");
+                ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.OperandNotAlphanumeric3Sr4Literal, statement,
+                    WrittenSource.Of(key.sendingOperand()), clause);
         return new BoundCommunicationStatement(verb, cd.Cd, cd.Area) { Path = path, Key = keyOperand };
     }
 
@@ -156,8 +157,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         if (host.Receiving.ResolveReceiving(s.receivingIdentifier()) is not { } into) return BoundRejected.Reported(ctx.Edition);
         if (ItemHasAClassRule && !ItemCategory.IsAlphanumeric(into, ctx.Edition.Edition))
             using (ctx.Edition.At(s.receivingIdentifier()))
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"RECEIVE INTO {WrittenSource.Of(s.receivingIdentifier())}: the item is not of category alphanumeric; "
-                    + "§2002:A.2.5.2 SR2: \"Identifier-1 shall reference a data item of category alphanumeric.\"");
+                ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.ItemNotCategoryAlphanumericIdentifier1,
+                    WrittenSource.Of(s.receivingIdentifier()));
         var noData = s.receiveNoDataPhrase() is { } no ? host.Statements.BindBlocks([no.statementBlock()]) : null;
         var withData = s.receiveWithDataPhrase() is { } yes ? host.Statements.BindBlocks([yes.statementBlock()]) : null;
         if (cd is null) return BoundRejected.Reported(ctx.Edition);
@@ -189,11 +190,11 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         {
             using var at = ctx.Edition.At(s.sendingIdentifier());
             if (ItemHasAClassRule)
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendingIdentifier())}: the operand is not of class alphanumeric; "
-                    + $"§2002:A.2.6.2 SR2: \"Identifier-1 shall reference a data item of class alphanumeric\", and SR7 asks a function-identifier the same.");
+                ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.OperandNotClassAlphanumericIdentifier1,
+                    WrittenSource.Of(s.sendingIdentifier()));
             else if (s.sendingIdentifier().functionCall() is not null)
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendingIdentifier())}: the function is not an alphanumeric "
-                    + $"function; {Citation(SendFunction)}");
+                ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.FunctionNotAlphanumericFunction,
+                    WrittenSource.Of(s.sendingIdentifier()), Citation(SendFunction));
         }
         var indicator = SendIndicator.None;
         BoundOperand? indicatorItem = null;
@@ -209,7 +210,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
                 // makes one, and "the scaling position character P is not counted in the size of the data item" (§1985:VI.5.9.4 GR8), so PIC 9P is one character.
                 if (!IsIntegerItem(indicatorItem, static pic => pic is { Digits: 1, Signed: false }))
                     using (ctx.Edition.At(ind))
-                        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND WITH {WrittenSource.Of(ind.sendingIdentifier())}: {Citation(SendIdentifier2)}");
+                        ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.Send, WrittenSource.Of(ind.sendingIdentifier()),
+                            Citation(SendIdentifier2));
             }
         }
         if (s.sendAdvancingPhrase() is { } advancing) ScreenSendAdvancing(advancing);
@@ -249,14 +251,15 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
             && ctx.Mnemonics.TryUse(word, out var system))
         {
             if (system.Kind != SystemNameKind.Feature || (advancing.LINE() ?? advancing.LINES()) is not null)
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {WrittenSource.Of(advancing)}: {Citation(SendMnemonic)}, and "
-                    + $"{SendFormat} prints no LINE or LINES after it.");
+                ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.PrintsNoLineLinesAfter, WrittenSource.Of(advancing),
+                    Citation(SendMnemonic), SendFormat);
             return;
         }
         // "an integer data item": a trailing-P item is one; an index data item, a symbolic-character (a figurative constant, and
         // no mnemonic-name "defined in the SPECIAL-NAMES paragraph", §1985:XIV.3.6.3 SR4), an index-name and a reference-modified item are not.
         if (!IsIntegerItem(BindSendDataOperand(identifier), describedAs: null))
-            ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {WrittenSource.Of(identifier)}: {Citation(SendIdentifier3)}");
+            ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.SendAdvancing, WrittenSource.Of(identifier),
+                Citation(SendIdentifier3));
     }
 
     /// <summary>Integer-1, which "may be zero" (SR5 at 85, SR6 at 2002), and the figurative ZERO is that zero: the bound literal answers which constant
@@ -267,8 +270,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     {
         using var at = ctx.Edition.At(literal);
         if (host.Literal.LiteralOperand(literal) is not BoundFigurative { Kind: 'Z' })
-            ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {ConcatFolder.Spelling(literal)}: {SendFormat} prints integer-1 here, and "
-                + $"{Citation(SendZero)}");
+            ctx.Edition.Error(DiagnosticArms.CommunicationStatementOperand.PrintsInteger1Here, ConcatFolder.Spelling(literal), SendFormat,
+                Citation(SendZero));
         else if (literal.nonNumericLiteral()?.figurativeConstant() is { } zero && !LiteralOperandBinder.IsNumericRestrictedZero(zero))
             FigurativeAssociation.GateAllZeroAsNumeric(ctx.Edition.Edition, ctx.Edition.Sink, $"figurative constant '{ConcatFolder.Spelling(zero)}' as SEND ADVANCING integer-1");
     }

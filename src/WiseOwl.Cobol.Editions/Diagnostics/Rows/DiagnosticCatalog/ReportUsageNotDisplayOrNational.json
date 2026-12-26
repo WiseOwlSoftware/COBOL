@@ -10,7 +10,6 @@
     "(\"the same usage shall be specified in both entries\"), which is what makes §2023:13.18.60.4 GR1's ",
     "inheritance of a group entry's usage unambiguous."
   ],
-  "citation": "ISO §2023:13.18.60.3 SR7 / SR2",
   "rule1985": "§1985:XIII.3.21.3 SR3",
   "comment": [
     "⛔ `ReportLineNextPage` (`report-line-next-page`) LIVED HERE AND IS GONE, and this comment",
@@ -54,5 +53,43 @@
     "every non-DISPLAY printable item under a §2023:13.15 citation that says no such thing, which refused the",
     "NATIONAL half of §2023:13.18.60.3 SR7 along with the usages the rule really excludes. The rule now has its own",
     "code and its own descriptor, ReportUsageNotDisplayOrNational; the id is retired, never reallocated."
+  ],
+  "arms": [
+    {
+      "name": "UsageContradictsUsageWrittenGroupEntry",
+      "template": [
+        "RD '{0}' entry '{1}': USAGE {2} contradicts the USAGE {3} written on the group entry above it — when a USAGE clause ",
+        "is written on a group item and on an entry subordinate to it, the same usage shall be specified in both ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.21.3 SR3",
+          "later": "§2023:13.18.60.3 SR2, imported into the report group description entry by §2023:13.15.4 GR2",
+          "y2002": "§2002:13.16.58.2 SR2, imported into the report group description entry by §2002:13.13.3 GR2",
+          "y2014": "§2014:13.18.60.2 SR2, imported into the report group description entry by §2014:13.15.3 GR2"
+        }
+      ]
+    },
+    {
+      "name": "UsageNotAdmittedHereOnlyDisplay",
+      "template": [
+        "RD '{0}' entry '{1}'{2}: usage {3} is not admitted here — only the {cite0} phrase may be specified in any USAGE ",
+        "clause associated with a report group item ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "DISPLAY",
+          "later": "DISPLAY or NATIONAL",
+          "y2002": "DISPLAY or NATIONAL",
+          "y2014": "DISPLAY or NATIONAL"
+        },
+        {
+          "y1985": "§1985:XIII.3.21.3 SR3",
+          "later": "§2023:13.18.60.3 SR7",
+          "y2002": "§2002:13.16.58.2 SR6",
+          "y2014": "§2014:13.18.60.2 SR7"
+        }
+      ]
+    }
   ]
 }

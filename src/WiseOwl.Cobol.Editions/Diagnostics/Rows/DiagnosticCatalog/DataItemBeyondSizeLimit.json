@@ -10,7 +10,6 @@
     "unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of ",
     "an implementation'. The limit is documented in the conformance statement, section 3 D-ITEM-SIZE."
   ],
-  "citation": "ISO §2023:4.5",
   "rule1985": "§1985:I.1.7",
   "doc": [
     "COBOL7641 — a data item is past this implementation's limit on the size of one data item, elementary or group",
@@ -24,5 +23,22 @@
     "edition's text bounds the size of a data item, and each admits the limits of an implementation — §1985:I.1.7 (\"these limits",
     "will vary from one implementation of Standard COBOL to another and may prevent the successful translation of some programs\")",
     "at <c>--std 85</c>, §2023:4.5 otherwise (kb/Work PB4950: the message cites the edition in force)."
+  ],
+  "arms": [
+    {
+      "name": "OneDataItemElementaryGroupWiseOwl",
+      "template": [
+        "data item '{0}': {1} for one data item, elementary or group (WiseOwl COBOL's conformance statement, D-ITEM-SIZE). ",
+        "{cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:I.1.7: \"It is recognized that these limits will vary from one implementation of Standard COBOL to another and may prevent the successful translation of some programs that meet the requirements of Standard COBOL\"",
+          "later": "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
+          "y2002": "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
+          "y2014": "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation"
+        }
+      ]
+    }
   ]
 }

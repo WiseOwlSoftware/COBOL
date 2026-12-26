@@ -4,7 +4,6 @@
   "id": "message-tag-usage-exclusive",
   "severity": "error",
   "title": "USAGE MESSAGE-TAG is specified with another USAGE clause in the same data description entry.",
-  "citation": "ISO §2023:13.18.60.3 SR21",
   "no1985Rule": [
     "USAGE MESSAGE-TAG, the message-tag class and the message control facility are not in ANSI X3.23-1985, whose ",
     "USAGE clause (§1985:VI.5.14.2) names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only, so ",
@@ -14,5 +13,29 @@
     "A data description entry specifies USAGE MESSAGE-TAG together with another USAGE clause.",
     "§2023:13.18.60.3 SR21: \"If MESSAGE-TAG is specified, no other usage clauses shall be specified in the data",
     "description entry.\" Below the edition that has MESSAGE-TAG the edition gate (COBOL0900) refuses the word instead."
+  ],
+  "arms": [
+    {
+      "name": "EntrySpecifiesUsageMessageTagAlso",
+      "template": [
+        "{0}: the entry specifies USAGE MESSAGE-TAG and also {1} — \"If MESSAGE-TAG is specified, no other usage clauses shall ",
+        "be specified in the data description entry\" ({rule0}). {cite1} makes the class and category of a message-tag data ",
+        "item message-tag, which no other usage clause can also be true of."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR21",
+          "later": "§2023:13.18.60.3 SR21",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.18.60.4 GR9",
+          "later": "§2023:13.18.60.4 GR9",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

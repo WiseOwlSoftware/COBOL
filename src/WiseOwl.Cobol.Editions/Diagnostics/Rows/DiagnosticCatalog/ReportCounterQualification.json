@@ -9,7 +9,7 @@
     "division when the source element has more than one report description entry — or the source element ",
     "describes no report at all (§2023:8.4.3.15.1)."
   ],
-  "citation": "ISO §2023:8.4.2.2.3 SR9/SR10; §2023:8.4.3.15.3 SR2; §2023:8.4.6.2.5",
+  "citation": "ISO §2023:8.4.2.2.3 SR9/SR10",
   "rule1985": "§1985:IV.4.3.8.1 SRL2.9 / §1985:IV.4.3.8.1 SRL2.10 / §1985:XIII.1.2.2 / §1985:XIII.1.2.3 / §1985:X.4.4.4 GR1",
   "doc": [
     "COBOL2729 — a LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules, or names no",
@@ -25,5 +25,90 @@
     "recognized-but-not-implemented code (COBOL0899), which tells the reader a legal program is unsupported when",
     "it is illegal by the standard. They are ONE rule — which report a LINE-COUNTER / PAGE-COUNTER names — and ONE",
     "code, `ReportCounterQualification`, written beside the one resolution of a counter to its report."
+  ],
+  "arms": [
+    {
+      "name": "DeclaredOnlyReportNameCanQualify",
+      "template": "{0} OF '{1}': '{2}' is declared as {3}, and only a report-name can qualify {0} ({4}{cite0})",
+      "citations": [
+        {
+          "y1985": "; §1985:XIII.3.5.3 SR3 — \"Report-name-1 is the highest permissible qualifier\"",
+          "later": "",
+          "y2002": "",
+          "y2014": ""
+        }
+      ]
+    },
+    {
+      "name": "NamesNoReportProgramCanReference",
+      "template": [
+        "{0} OF '{1}': '{2}' names no report this program can reference — a report-name declared in another program is ",
+        "referenced here only when it is global, its report description entry specifying the GLOBAL clause ({rule0}); a ",
+        "counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name associated with the different ",
+        "report\" ({3}{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:II.6.2.1",
+          "later": "§2023:8.4.6.2.2",
+          "y2002": "§2002:8.4.5.1.1",
+          "y2014": "§2014:8.4.5.1.1"
+        },
+        {
+          "y1985": "",
+          "later": "; the qualification requirements for the counters are those of §2023:8.4.2.2, §2023:8.4.3.15.3 SR2",
+          "y2002": "; the qualification requirements for the counters are those of §2002:8.4.1.1, §2002:8.4.2.14.2 SR2",
+          "y2014": "; the qualification requirements for the counters are those of §2014:8.4.1.1, §2014:8.4.2.15.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "NameContainingProgramAloneSpecifyGlobal",
+      "template": [
+        "{0} referenced, but no report is described in this program, and the report '{1}' of a containing program is not ",
+        "GLOBAL: its {0} is a name of the containing program alone ({rule0}). Specify the GLOBAL clause in the report ",
+        "description entry of that report to reference it here"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.4.4.4 GR1",
+          "later": "§2023:8.4.6.2.5",
+          "y2002": "§2002:8.4.5.1.4",
+          "y2014": "§2014:8.4.5.1.4"
+        }
+      ]
+    },
+    {
+      "name": "ReferencedProgramNoReportDescriptionEntry",
+      "template": "{0} referenced, but the program has no report description entry ({cite0} — the counters are generated per report)",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.1.2.2",
+          "later": "ISO §2023:8.4.3.15.1",
+          "y2002": "ISO §2002:8.4.2.14",
+          "y2014": "ISO §2014:8.4.2.15"
+        }
+      ]
+    },
+    {
+      "name": "ReferencedProgramNoReportDescriptionEntryCounters",
+      "template": "{0} referenced, but the program has no report description entry ({cite0} — the counters are generated per report)",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.1.2.3",
+          "later": "ISO §2023:8.4.3.15.1",
+          "y2002": "ISO §2002:8.4.2.14",
+          "y2014": "ISO §2014:8.4.2.15"
+        }
+      ]
+    },
+    {
+      "name": "QualifiedEachTimeReferencedProcedureDivision",
+      "template": [
+        "unqualified {0} with more than one report description entry: {0} shall be qualified each time it is referenced in the ",
+        "procedure division if more than one report description entry is specified in the source element ({1})"
+      ],
+      "citations": []
+    }
   ]
 }

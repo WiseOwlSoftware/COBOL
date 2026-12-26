@@ -6,7 +6,7 @@
       "id": "paragraph-name-duplicated-in-section",
       "severity": "error",
       "title": "A paragraph-name that is explicitly referenced is declared more than once within one section. ISO §2023:8.4.2.2.3 SR7: \"If explicitly referenced, a paragraph-name shall not be duplicated within a section.\" Qualification cannot repair this one — §2023:8.4.2.2.2 format 4 offers a paragraph-name only its section-name as a qualifier and both declarations carry the same one — so one of the two paragraphs shall be renamed. A duplicated paragraph-name that is never referenced is legal and is not reported: SR7 is conditioned on the explicit reference, which is why the check lives at the reference and not at the declaration.",
-      "rule": "ISO §2023:8.4.2.2.3 SR7",
+      "rule": "ISO §2023:8.4.2.2.3 SR7 / §2023:8.4.2.2.2",
       "rule1985": "§1985:IV.4.3.8.1 / §1985:IV.4.3.8.1 SRL2.6"
     }
   ]

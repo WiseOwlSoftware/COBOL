@@ -22,5 +22,17 @@
     "rule about arithmetic expressions at a programmer who had broken a CALL rule. Edition-invariant in",
     "SUBSTANCE, but BY VALUE itself is a COBOL-2002 introduction, so it is unreachable below --std 2002 and",
     "needs no separate introduction axis of its own."
+  ],
+  "arms": [
+    {
+      "name": "AcceptedUnderPermissive",
+      "template": "{0}; accepted under --permissive",
+      "citations": []
+    },
+    {
+      "name": "PermissiveAcceptsExtension",
+      "template": "{0}. --permissive accepts it as an extension",
+      "citations": []
+    }
   ]
 }

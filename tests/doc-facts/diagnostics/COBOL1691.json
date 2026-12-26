@@ -6,7 +6,7 @@
       "id": "accept-variable-length-group",
       "severity": "error",
       "title": "An ACCEPT receiver references a variable-length group: a group with a DYNAMIC LENGTH elementary item or a dynamic-capacity table subordinate to it at any depth (ISO §2023:8.5.1.12). \"Neither identifier-1 nor identifier-2 shall reference a variable-length group\" — both the device and the temporal format exclude it.",
-      "rule": "ISO §2023:14.9.1.3",
+      "rule": "ISO §2023:14.9.1.3 SR6",
       "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
     }
   ]

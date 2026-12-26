@@ -18,7 +18,7 @@
     "without brackets in both formats, and Format 1's RETURNING data-name-1 line too (a literal-1 operand is ",
     "Format 1's), so each is required the same way, and so is the GIVING of RECEIVE (§2023:14.9.31.2)."
   ],
-  "citation": "ISO §2023:14.9.34.2 · §2023:14.9.38.2 · §2023:14.9.31.2 · §2023:5.2.2 · §2023:5.2.6.2",
+  "citation": "ISO §2023:14.9.34.2 / §2023:14.9.38.2 / §2023:14.9.31.2 / §2023:5.2.2",
   "rule1985": "§1985:XI.4.3.2 / §1985:IV.2.1.4 / §1985:XI.4.3.4 GR2",
   "comment": [
     "The MIRROR of COBOL1720, and the falsely-PERMISSIVE twin of the OCR's falsely-restrictive bias.",
@@ -33,5 +33,22 @@
     "specs/ISO_COBOL_2023.md): §2023:14.9.34.2's `AT END imperative-statement-1` is the ONLY unbracketed conditional",
     "phrase line in any §2023:14.9 statement format. SEARCH's two `WHEN` groups are the only other mandatory",
     "phrases and the grammar already writes them `+`. RequiredFormatPhraseDriftTests re-derives that."
+  ],
+  "arms": [
+    {
+      "name": "PhraseRequiredEveryStatementOmittedBrackets",
+      "template": [
+        "the {0} phrase is required on every {1} statement and is omitted — {2} ({3}; brackets are the only convention that ",
+        "makes a portion of a general format omissible, {rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.2.1.4",
+          "later": "§2023:5.2.6.2",
+          "y2002": "§2002:5.1.5.1",
+          "y2014": "§2014:5.2.5.1"
+        }
+      ]
+    }
   ]
 }

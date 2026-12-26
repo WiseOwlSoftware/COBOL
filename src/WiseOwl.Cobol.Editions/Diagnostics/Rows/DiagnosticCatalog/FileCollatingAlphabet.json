@@ -9,6 +9,67 @@
     "alphabet-name-2 national (SR2), alphabet-name-3 the class of each key it names (SR7). Screened on the ",
     "clause as written, whatever keys it ends up reaching."
   ],
-  "citation": "ISO §2023:12.4.5.7.3 SR1/SR2/SR7",
-  "no1985Reason": "No1985FileCollating"
+  "no1985Reason": "No1985FileCollating",
+  "arms": [
+    {
+      "name": "CollatingSequenceAlphabetName3Names",
+      "template": [
+        "file '{0}': COLLATING SEQUENCE OF {1} IS '{2}' — alphabet-name-3 names no alphabet declared in SPECIAL-NAMES (ISO ",
+        "{cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.6.2 SR6",
+          "later": "§2023:12.4.5.7.3 SR7",
+          "y2002": "§2002:12.3.4.6.2 SR6",
+          "y2014": "§2014:12.4.4.6.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "CollatingSequenceClassAlphabetName3",
+      "template": [
+        "file '{0}': COLLATING SEQUENCE OF '{1}' IS '{2}' — '{1}' is of class {3}, so alphabet-name-3 shall reference an ",
+        "alphabet that defines {4} collating sequence; {5} (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.6.2 SR6",
+          "later": "§2023:12.4.5.7.3 SR7",
+          "y2002": "§2002:12.3.4.6.2 SR6",
+          "y2014": "§2014:12.4.4.6.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "CollatingSequenceAlphabetName1Reference",
+      "template": [
+        "file '{0}': COLLATING SEQUENCE '{1}' — alphabet-name-1 shall reference an alphabet that defines an alphanumeric ",
+        "collating sequence; {2} (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.6.2 SR1",
+          "later": "§2023:12.4.5.7.3 SR1",
+          "y2002": "§2002:12.3.4.6.2 SR1",
+          "y2014": "§2014:12.4.4.6.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "CollatingSequenceAlphabetName2Reference",
+      "template": [
+        "file '{0}': COLLATING SEQUENCE '{1}' — alphabet-name-2 shall reference an alphabet that defines a national collating ",
+        "sequence; {2} (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.6.2 SR2",
+          "later": "§2023:12.4.5.7.3 SR2",
+          "y2002": "§2002:12.3.4.6.2 SR2",
+          "y2014": "§2014:12.4.4.6.2 SR2"
+        }
+      ]
+    }
+  ]
 }

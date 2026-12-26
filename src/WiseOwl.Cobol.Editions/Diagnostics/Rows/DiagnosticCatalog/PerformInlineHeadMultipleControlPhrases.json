@@ -10,7 +10,7 @@
     "varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further ",
     "condition, nest one inline PERFORM inside another."
   ],
-  "citation": "ISO §2023:4.2.2 / §2023:14.9.28.2 Format 2",
+  "citation": "ISO §2023:4.2.2",
   "rule1985": "§1985:VI.6.21.2",
   "doc": [
     "COBOL2117 — an inline PERFORM carries more than one loop-control phrase. §2023:14.9.28.2 Format 2",
@@ -31,5 +31,19 @@
     "language elements for which support is claimed\" — and a construct the general format does not print is",
     "neither. Refused at every edition and every strictness: none of the four formats changed shape across",
     "1985/2002/2014/2023 (Format 3 itself is 2023-only and gated by COBOL0900, upstream of these)."
+  ],
+  "arms": [
+    {
+      "name": "InlinePerformCarriesLoopControlPhrases",
+      "template": "an inline PERFORM carries {0} loop-control phrases ({1}), and {cite0}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.21.2 prints the TIMES, UNTIL and VARYING phrases in three formats of their own (Formats 2, 3 and 4), so at most one may be specified. A VARYING phrase already carries its own UNTIL",
+          "later": "ISO §2023:14.9.28.2 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
+          "y2002": "ISO §2002:14.8.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
+          "y2014": "ISO §2014:14.9.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL"
+        }
+      ]
+    }
   ]
 }

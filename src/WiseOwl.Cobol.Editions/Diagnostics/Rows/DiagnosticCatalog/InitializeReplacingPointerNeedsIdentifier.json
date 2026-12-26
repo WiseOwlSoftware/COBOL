@@ -11,10 +11,33 @@
     "sending-operand` — and no format of the SET statement (§2023:14.9.39) admits a literal as its sending ",
     "operand. Name a data item of the same category instead."
   ],
-  "citation": "ISO §2023:14.9.20.3 / §2023:14.9.20.4 / §2023:14.9.39",
+  "citation": "§2023:14.9.39",
   "no1985Reason": "No1985Pointer",
   "doc": [
     "COBOL1982 — literal-1 where §2023:14.9.20.3 SR3 requires identifier-2: a REPLACING category-name of",
     "DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE or PROGRAM-POINTER."
+  ],
+  "arms": [
+    {
+      "name": "Identifier2SpecifiedImplicitStatementCategory",
+      "template": [
+        "INITIALIZE REPLACING {0} DATA BY the literal {1}: identifier-2 shall be specified ({rule0} — the implicit statement ",
+        "for this category is a SET, {cite1}, and no SET format admits a literal sending operand)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.19.2 SR2",
+          "later": "§2023:14.9.20.3 SR3",
+          "y2002": "§2002:14.8.19.2 SR2",
+          "y2014": "§2014:14.9.19.2 SR2"
+        },
+        {
+          "y1985": "§2002:14.8.19.3 GR4",
+          "later": "§2023:14.9.20.4 GR4",
+          "y2002": "§2002:14.8.19.3 GR4",
+          "y2014": "§2014:14.9.19.3 GR4"
+        }
+      ]
+    }
   ]
 }

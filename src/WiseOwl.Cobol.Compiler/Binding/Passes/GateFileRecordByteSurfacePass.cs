@@ -52,7 +52,6 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
             foreach (var rec in f.Records.Where(static r => !RecordTree.HasRefusedDescription(r)))   // that entry was reported
                 foreach (var leaf in RecordTree.LeavesOf(rec))
                     if (RedefinesClassLayout.ByteWindowResidueOf(leaf) is { } residue)
-                        binder.Edition.Error(DiagnosticCatalog.NationalData, $"a file record cannot be laid out — record "
-                            + $"'{rec.DisplayName}' has {residue} — recognized but not yet implemented");
+                        binder.Edition.Error(DiagnosticArms.NationalData.FileRecordCannotLaidOutRecord, rec.DisplayName, residue);
     }
 }

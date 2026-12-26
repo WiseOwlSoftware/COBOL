@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Oo;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -24,7 +23,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
     {
         using var atReceiver = ctx.Edition.At(writtenReceiver);
         if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses, sender, receiver, OoConformance.SetRules(ctx.Edition.Edition)) is not { } werr) return true;
-        ctx.Edition.Error(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming, $"{statement}: {werr}");
+        ctx.Edition.Error(DiagnosticArms.ObjectReferenceAssignmentNotConforming.SetStatement, statement, werr);
         return false;
     }
 
@@ -52,9 +51,9 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             using var atWord = ctx.Edition.At(sender?.Written);   // SR9 is about the SUPER word
             // ⛔ NAME THE RECEIVERS: `targetRefs` is in hand, and a message
             // opening `SET … TO SUPER` would be transliterated by the diagnostic renderer to `SET . TO SUPER`.
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: SUPER shall not be the sending operand "
-                + $"of an object-reference SET ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR9)");
+            return BoundRejected.Report(ctx.Edition,
+                DiagnosticArms.ObjectReferenceAssignmentNotConforming.SuperNotSendingOperandObjectReference,
+                SetFormatSelection.Written(targetRefs), senderText);
         }
         var targets = new List<Place>(targetRefs.Count);
         var written = new List<Core.DataReferenceContext>(targetRefs.Count);   // the reference of each target
@@ -85,9 +84,8 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             }
             if (noPlace || probe!.Value.Item.Pic is not { Category: PicCategory.ObjectReference })
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                    $"SET '{WrittenSource.Of(t)}': the receiving operand of an object-reference SET shall be a "
-                    + $"USAGE OBJECT REFERENCE data item ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR8)");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.ObjectReferenceAssignmentNotConforming.ReceivingOperandObjectReferenceSetUsage, WrittenSource.Of(t));
             }
             if (host.Receiving.ResolveReceiving(t) is not { } tp) return new BoundUnsupported("SET object-reference receiving operand");   // reported by the resolver
             targets.Add(tp);
@@ -101,15 +99,15 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             if (host.OoCurrentClass is not { } cur)
             {
                 using var atWord = ctx.Edition.At(sender?.Written);   // SR1 is about the SELF word
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                    // ⛔ INHERITED CITATION, RE-DERIVED. This cited §2023:14.9.39.3 SR12 c), which
-                    // answers a DIFFERENT question: SR12 governs a receiver described with an OBJECT-CLASS-NAME,
-                    // and its c)3./c)4. are about factory-vs-instance PLACEMENT of a method that exists. The
-                    // rule that SELF needs a method at all is the identifier's own — §2023:8.4.3.8.3 SR1, "This
-                    // identifier format may be specified only in a method definition" — and it is the rule this
-                    // arm enforces, for EVERY receiver description including the universal one SR12 never reaches.
-                    $"SET {SetFormatSelection.Written(targetRefs)} TO SELF: SELF is defined only within a method "
-                    + "definition (ISO §2023:8.4.3.8.3 SR1)");
+                // ⛔ INHERITED CITATION, RE-DERIVED. This cited §2023:14.9.39.3 SR12 c), which
+                // answers a DIFFERENT question: SR12 governs a receiver described with an OBJECT-CLASS-NAME,
+                // and its c)3./c)4. are about factory-vs-instance PLACEMENT of a method that exists. The
+                // rule that SELF needs a method at all is the identifier's own — §2023:8.4.3.8.3 SR1, "This
+                // identifier format may be specified only in a method definition" — and it is the rule this
+                // arm enforces, for EVERY receiver description including the universal one SR12 never reaches.
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.ObjectReferenceAssignmentNotConforming.SelfDefinedOnlyWithinMethodDefinition,
+                    SetFormatSelection.Written(targetRefs));
             }
             // ⛔ THE RECEIVER'S §2023:13.18.60.2 DESCRIPTION DECIDES WHICH RULE GOVERNS A SELF SENDER — one arm per
             // general-format alternative, and all four are present (the descriptor
@@ -126,7 +124,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                 foreach (string why in host.PredefinedObject.SelfSenderRefusals(tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal, cur))
                 {
                     using var atReceiver = ctx.Edition.At(at);
-                    ctx.Edition.Error(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming, $"SET '{tp.Item.DisplayName}' TO SELF: {why}");
+                    ctx.Edition.Error(DiagnosticArms.ObjectReferenceAssignmentNotConforming.SetSelf, tp.Item.DisplayName, why);
                 }
         }
         else if (!senderNull)
@@ -139,13 +137,9 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                    $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: "
-                    + "identifier-4 shall be an object reference — the sending operand of an object-reference "
-                    + "SET is an object-reference data item, a function-identifier or inline method invocation of "
-                    + $"class object, {host.InvokeOperand.ClassOperand}, NULL or SELF, never a literal "
-                    + "or an arithmetic expression (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 5", "§2023:14.9.39.2 Format 5",
-                        y2014: "§2014:14.9.35.1 Format 5") + $", {OoConformance.SetRules(ctx.Edition.Edition)} SR9)");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.ObjectReferenceAssignmentNotConforming.Identifier4ObjectReferenceSendingOperand,
+                    SetFormatSelection.Written(targetRefs), senderText, host.InvokeOperand.ClassOperand);
             }
             // ⛔ A FUNCTION-IDENTIFIER OR INLINE INVOCATION IS identifier-4 TOO: §2023:8.4.3.2.1 and
             // §2023:8.4.3.4.4 GR1 make each a reference to a data item whose class and category are the result's, so a
@@ -230,10 +224,9 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                     var rdesc = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
                     if (OoConformance.ClassNameSenderMismatch(host.OoClasses!, senderDesc, scls?.DisplayName ?? sname, rdesc, ctx.Edition.Edition) is { } reason)
                     {
-                        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                            $"SET '{tp.Item.DisplayName}' TO {sname}: {host.InvokeOperand.ClassOperand} sends the FACTORY "
-                            + $"OBJECT of class '{scls?.DisplayName ?? sname}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.3 GR9", "§2023:14.9.39.4 GR10", y2014: "§2014:14.9.35.3 GR10")}), and "
-                            + reason);
+                        return BoundRejected.Report(ctx.Edition,
+                            DiagnosticArms.ObjectReferenceAssignmentNotConforming.SendsFactoryObjectClass, tp.Item.DisplayName, sname,
+                            host.InvokeOperand.ClassOperand, scls?.DisplayName ?? sname, reason);
                     }
                 }
                 if (scls is null)
@@ -253,13 +246,11 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                 if (senderRef is not null && sniff is null && senderRef.dataReferenceSuffix().Length > 0
                     && host.Operand.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is null)
                     return BoundRejected.Reported(ctx.Edition);
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                    // NAME THE RECEIVERS: the renderer transliterates U+2026, so this read
-                    // `SET . TO 'WX'` — a statement nobody wrote — and the receivers are in hand.
-                    $"SET {SetFormatSelection.Written(targetRefs)} TO "
-                    + $"'{sender.Text}': the sending operand shall be an object-reference "
-                    + "data item, a function-identifier or inline method invocation of class object, NULL, SELF, "
-                    + $"or a class-name ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR9/SR12/SR13)");
+                // NAME THE RECEIVERS: the renderer transliterates U+2026, so this read
+                // `SET . TO 'WX'` — a statement nobody wrote — and the receivers are in hand.
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.ObjectReferenceAssignmentNotConforming.SendingOperandObjectReferenceDataItem,
+                    SetFormatSelection.Written(targetRefs), sender.Text);
             }
         }
         if (unresolved) return BoundRejected.Reported(ctx.Edition);

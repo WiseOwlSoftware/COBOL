@@ -10,7 +10,7 @@
     "describes a data item's initial value, so on a level-01/05/77 entry there is no rule under which ",
     "they could take effect."
   ],
-  "citation": "ISO §2023:13.18.63.3 / §2023:13.18.63.2",
+  "citation": "§2023:13.18.63.2",
   "rule1985": "§1985:VI.5.15.5 GR2",
   "doc": [
     "COBOL2167 — a VALUE clause that carries a FORMAT-3 or FORMAT-5 phrase on an entry whose",
@@ -20,5 +20,28 @@
     "`1THRU5` and failed the Roslyn compilation (CS1002), while `05 X PIC XXX VALUE \"A\" THRU \"C\".` compiled",
     "clean and stored the three characters `\"A`. A syntax-rule violation is a compile-time reject, never a",
     "backend failure and never a silently stored value."
+  ],
+  "arms": [
+    {
+      "name": "BelongsValueClauseConditionNameContent",
+      "template": [
+        "{0}: {1} belongs to the VALUE clause's {cite0}, which may be specified only on a level-88 entry; this entry is level ",
+        "{2} ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "condition-name format",
+          "later": "condition-name / content-validation formats",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": null,
+          "later": "§2023:13.18.63.3 SR33",
+          "y2002": "§2002:13.16.61.2 SR25",
+          "y2014": "§2014:13.18.63.2 SR28"
+        }
+      ]
+    }
   ]
 }

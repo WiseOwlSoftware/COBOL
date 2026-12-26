@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `class-clause`
-- **Rule:** ISO [§2023:12.3.7.3 SR17](../../../standard/2023/clause-12/#12-3-7-3-sr17)
+- **Rule:** ISO [§2023:12.3.7.3 SR17b.1](../../../standard/2023/clause-12/#12-3-7-3-sr17), SR17c.1 / [§2023:12.3.7.3 SR17](../../../standard/2023/clause-12/#12-3-7-3-sr17)
 - **At `--std 85`:** [§1985:VI.4.5.3 SR11a](../../../standard/1985/section-vi-4/#vi-4-5-3-sr11) / [§1985:VI.4.5.3 SR11b](../../../standard/1985/section-vi-4/#vi-4-5-3-sr11) / [§1985:VI.4.5.3 SR5](../../../standard/1985/section-vi-4/#vi-4-5-3-sr5) / [§1985:VI.4.5.4 GR10](../../../standard/1985/section-vi-4/#vi-4-5-4-gr10)
 
 A SPECIAL-NAMES CLASS clause violates one of ISO [§2023:12.3.7.3 SR17](../../../standard/2023/clause-12/#12-3-7-3-sr17)'s class-dependent sub-rules (the message names which; b applies when the ALPHANUMERIC phrase is specified or implied, c under NATIONAL): 1) the IN phrase's alphabet-name-4 shall define a character set of the clause's class; 2) a numeric literal shall be an unsigned integer from one through the number of characters in the native set or, under IN, in the set referenced by alphabet-name-4 (the ordinal resolves in THAT set — [§2023:12.3.7.4 GR12](../../../standard/2023/clause-12/#12-3-7-4-gr12) a); 3) each noninteger literal shall be of the clause's class; 4) each literal of a THROUGH phrase shall be one character; 5) the characters specified shall not outnumber that set. (A LOCALE alphabet under IN is COBOL1669 — SR17 d.)

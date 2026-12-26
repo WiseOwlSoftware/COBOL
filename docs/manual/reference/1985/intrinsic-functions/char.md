@@ -121,6 +121,9 @@ q
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1669](../../../../reference/diagnostics/cobol1669/) (error): An alphabet defined with the LOCALE phrase (ALPHABET … [FOR NATIONAL] IS LOCALE [locale-name]) is referenced where a…
+- [COBOL1906](../../../../reference/diagnostics/cobol1906/) (error): An ALPHABET clause specified with a literal phrase violates one of ISO §2023:12.3.7.3 SR14's sub-rules (the message…
+- [COBOL1999](../../../../reference/diagnostics/cobol1999/) (error): ISO §2023:14.9.13.3 syntax rule 3: "If literal-3 or identifier-3 is of class national, alphabet-name-1 shall reference…
 - [COBOL5985](../../../../reference/diagnostics/cobol5985/) (error): An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause.
 <!-- /generated:diagnostics -->
 

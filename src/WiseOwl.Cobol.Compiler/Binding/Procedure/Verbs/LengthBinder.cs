@@ -275,12 +275,9 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
         if (operands.Count != 1)
         {
             string format = IntrinsicCitations.Rule(ctx.Edition.Edition, isByte ? "§2023:15.14.2" : "§2023:15.50.2");
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid,
-                $"FUNCTION {sig.Name} takes "
-                + ctx.Edition.Edition.Choose("argument-1 (§1985:IV.4.3.8.3.3 SR1; §1989:A.2.19.1)",
-                    $"argument-1 [PHYSICAL] ({format})", y2002: $"argument-1 ({format})",   // the phrase is 2014's (§2002:15.39.1, §2014:15.46.1)
-                    y2014: $"argument-1 [PHYSICAL] ({format})")
-                + $"; {operands.Count} operand argument(s) given");
+            // the phrase is 2014's (§2002:15.39.1, §2014:15.46.1)
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionTakesArgument1PhysicalOperand, sig.Name, format,
+                operands.Count);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
         if (typeArg is not null)
@@ -290,9 +287,8 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
             // declaration as an argument, the type declaration shall not describe a variable-length group."
             if (IsVariableLengthGroup(typeArg))
             {
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name}: the type "
-                    + $"declaration '{typeArg.DisplayName}' describes a variable-length group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " "
-                    + "does not admit as a type-declaration argument");
+                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.TypeDeclarationDescribesVariableLengthGroup, sig.Name,
+                    typeArg.DisplayName, IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3"));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} type argument");
             }
             return tail.Folded(sig, operands, RecordTree.HasOdoBeneath(typeArg)

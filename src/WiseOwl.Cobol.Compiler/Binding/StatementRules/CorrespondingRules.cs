@@ -58,18 +58,8 @@ internal sealed class CorrespondingRules(EditionContext edition)
         for (Place p = operand; p is PlaceDecorator d; p = d.Inner)
             if (d is RefModPlace)
             {
-                edition.Error(DiagnosticCatalog.StatementOperandRule,
-                    $"{rule.Verb} CORRESPONDING operand '{refText}' is reference-modified — the operands of a "
-                    + "CORRESPONDING statement are group items, and reference modification yields an "
-                    + "elementary data item ("
-                    + edition.Edition.Cite(
-                        "§1985:IV.4.3.8.4.4 GR2: the item \"is operated upon for purposes of reference modification as if it were "
-                        + "redefined as an alphanumeric data item\"",
-                        "ISO §2023:8.4.3.3.4 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
-                        "ISO §2002:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
-                        "ISO §2014:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"")
-                    + $"), so it is not one ({EditionInfo.Designated(rule.ClauseAt(edition.Edition))}). "
-                    + "Name the group itself, or MOVE the modified reference to a matching item.");
+                edition.Error(DiagnosticArms.StatementOperandRule.CorrespondingOperandReferenceModifiedOperandsCorresponding, rule.Verb,
+                    refText, EditionInfo.Designated(rule.ClauseAt(edition.Edition)));
                 return false;
             }
         // ⛔ THE 1985 TEXT FORBIDS WHAT THE LATER EDITIONS' VERB RULES DO NOT, FOR ALL THREE VERBS.
@@ -81,9 +71,7 @@ internal sealed class CorrespondingRules(EditionContext edition)
         // §2023:13.18.60.4 GR1).
         if (edition.Edition.CorrespondingBarsRenamesAndIndex && Level85Forbidden(operand) is { } what)
         {
-            edition.Error(DiagnosticCatalog.StatementOperandRule,
-                $"{rule.Verb} CORRESPONDING operand '{refText}' {what} — \"The description of D1 and D2 must not "
-                + "contain level-number 66, 77, or 88 or the USAGE IS INDEX clause\" (§1985:VI.6.4.3 GR3)");
+            edition.Error(DiagnosticArms.StatementOperandRule.CorrespondingOperandDescriptionD1D2Must, rule.Verb, refText, what);
             return false;
         }
         // ⛔ "DESCRIBED WITH LEVEL-NUMBER 66" IS AN IDENTITY QUESTION, SO IT ASKS THE DENOTED ITEM.
@@ -93,9 +81,8 @@ internal sealed class CorrespondingRules(EditionContext edition)
         // NAME denotes (Place.DenotesAs), for both RENAMES forms.
         if (rule.ExcludesLevel66 && operand.DenotedItem?.Renames is not null)
         {
-            edition.Error(DiagnosticCatalog.StatementOperandRule,
-                $"{rule.Verb} CORRESPONDING operand '{refText}' is described with level-number 66 — the "
-                + $"operands \"shall not be described with level-number 66\" ({EditionInfo.Designated(rule.ClauseAt(edition.Edition))})");
+            edition.Error(DiagnosticArms.StatementOperandRule.CorrespondingOperandDescribedLevelNumber66, rule.Verb, refText,
+                EditionInfo.Designated(rule.ClauseAt(edition.Edition)));
             return false;
         }
         // ⛔ AND WHERE THE RULE DOES NOT NAME LEVEL 66, A LEVEL-66 ENTRY IS JUDGED BY WHAT IT IS.
@@ -112,19 +99,18 @@ internal sealed class CorrespondingRules(EditionContext edition)
             ReportElementaryCorrespondingOperand(refText, rule);
             return false;
         }
-        edition.Error(DiagnosticCatalog.StatementOperandRule,
-            // The kind IS a group kind, and the rule names a narrower set: say which kind it is and which the
-            // rule admits, because "shall be group items" would be a false explanation of a group's refusal.
-            $"{rule.Verb} CORRESPONDING operand '{refText}' is {ItemCategory.Face(item, edition.Edition)} — the operands shall "
-              + $"be {ItemCategory.Spell(rule.Admitted)} ({EditionInfo.Designated(rule.ClauseAt(edition.Edition))})");
+        // The kind IS a group kind, and the rule names a narrower set: say which kind it is and which the
+        // rule admits, because "shall be group items" would be a false explanation of a group's refusal.
+        edition.Error(DiagnosticArms.StatementOperandRule.CorrespondingOperandOperands, rule.Verb, refText,
+            ItemCategory.Face(item, edition.Edition), ItemCategory.Spell(rule.Admitted),
+            EditionInfo.Designated(rule.ClauseAt(edition.Edition)));
         return false;
     }
 
     /// <summary>The refusal of an elementary operand of a CORRESPONDING statement, an intrinsic function's value included.</summary>
     public void ReportElementaryCorrespondingOperand(string refText, CorrespondingOperandRule rule) =>
-        edition.Error(DiagnosticCatalog.StatementOperandRule,
-            $"{rule.Verb} CORRESPONDING operand '{refText}' is an elementary item — both operands shall be "
-            + $"group items ({EditionInfo.Designated(rule.ClauseAt(edition.Edition))})");
+        edition.Error(DiagnosticArms.StatementOperandRule.CorrespondingOperandElementaryItemBothOperands, rule.Verb, refText,
+        EditionInfo.Designated(rule.ClauseAt(edition.Edition)));
 
     /// <summary>What in the operand's description §1985:VI.6.4.3 GR3 forbids, as a phrase for the message, or null.</summary>
     private static string? Level85Forbidden(Place operand)

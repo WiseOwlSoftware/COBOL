@@ -47,8 +47,7 @@ internal sealed class SearchRules(EditionContext edition)
             // left is a reference that identifies a resource with NO data description — a special register — and
             // the rule it violates is SR2's first sentence.
             if (!refs.WasDiagnosed(dref))
-                Identifier1(verb, written, "identifier-1 is a special register, which has no data description "
-                    + $"entry: {SearchOccursQuote} ({SearchIdentifier1Rule("SR2")})");
+                Identifier1(DiagnosticArms.SearchIdentifier1Operand.Identifier1SpecialRegisterNoData.With(verb, written, SearchOccursQuote));
             return null;
         }
         var table = operand.Item;
@@ -59,25 +58,20 @@ internal sealed class SearchRules(EditionContext edition)
         if (!table.IsTable && edition.NoteCauseReportedAtEntry(table.OccurrencesUndecidedBy)) return null;
         if (!table.IsTable)
         {
-            Identifier1(verb, written, $"'{table.DisplayName}' is not a table — {SearchOccursQuote} "
-                + $"({SearchIdentifier1Rule("SR2")})");
+            Identifier1(DiagnosticArms.SearchIdentifier1Operand.NotTable.With(verb, written, table.DisplayName, SearchOccursQuote));
             return null;
         }
         if (table.IndexNames.Count == 0)
         {
-            Identifier1(verb, written, $"the OCCURS clause of '{table.DisplayName}' has no INDEXED phrase — {SearchOccursQuote} "
-                + $"({SearchIdentifier1Rule("SR2")}). The search varies the first index associated with identifier-1 "
-                + $"({SearchVariesIndexRule}), so a table with no index cannot be searched; add INDEXED BY to the OCCURS clause.");
+            Identifier1(DiagnosticArms.SearchIdentifier1Operand.OccursClauseNoIndexedPhraseSearch.With(verb, written, table.DisplayName,
+                SearchOccursQuote, SearchVariesIndexRule));
             return null;
         }
 
         // SR1 — the reference modifier. Not a shape this backend has not got round to: identifier-1 names a
         // TABLE, and a character slice of one is not a table.
         if (operand.IsReferenceModified)
-            Identifier1(verb, written, edition.Edition.Cite("\"identifier-1 must not be subscripted or reference modified\"",
-                "\"Identifier-1 shall not be reference-modified\"",
-                y2002: SearchNoSubscriptNoRefMod, y2014: SearchNoSubscriptNoRefMod)
-                + $" ({SearchIdentifier1Rule("SR1")})");
+            Identifier1(DiagnosticArms.SearchIdentifier1Operand.Identifier1NotReferenceModified.With(verb, written));
 
         // SR2's second sentence — the ONLY written-form rule the subscript count can decide, and it is an UPPER
         // bound: a reference to a table item normally takes one subscript per OCCURS level (§2023:8.4.2.3), SR2
@@ -107,16 +101,11 @@ internal sealed class SearchRules(EditionContext edition)
         int superordinate = table.SubscriptArity - 1;
         if (operand.SubscriptCount > superordinate)
         {
-            Identifier1(verb, written, $"identifier-1 carries {operand.SubscriptCount} subscript"
-                + $"{(operand.SubscriptCount == 1 ? "" : "s")} and '{table.DisplayName}' has "
-                + (superordinate == 0 ? "no enclosing table"
-                    : superordinate == 1 ? "1 enclosing table" : $"{superordinate} enclosing tables")
-                + " — " + edition.Edition.Cite("\"identifier-1 must not be subscripted or reference modified\"",
-                    "\"identifier-1 shall not be subscripted at the level for which the SEARCH is applicable\"",
-                    y2002: SearchNoSubscriptNoRefMod, y2014: SearchNoSubscriptNoRefMod)
-                + $" ({SearchIdentifier1Rule("SR2")}). The search supplies that occurrence itself by varying the table's first "
-                + $"index ({SearchVariesIndexRule}); "
-                + (IdentifierOneMayWriteEnclosingSubscripts
+            Identifier1(DiagnosticArms.SearchIdentifier1Operand.Identifier1CarriesSubscriptIdentifier1.With(verb, written,
+                operand.SubscriptCount, operand.SubscriptCount == 1 ? "" : "s", table.DisplayName,
+                superordinate == 0 ? "no enclosing table"
+                    : superordinate == 1 ? "1 enclosing table" : $"{superordinate} enclosing tables", SearchVariesIndexRule,
+                IdentifierOneMayWriteEnclosingSubscripts
                     ? "an enclosing table's occurrence may be written here or left to the WHEN phrases, which is where GR1 puts it."
                     : "an enclosing table's occurrence is left to the WHEN phrases, which is where GR1 puts it "
                       + "(COBOL-2023 first lets identifier-1 write it)."));
@@ -139,16 +128,10 @@ internal sealed class SearchRules(EditionContext edition)
     public void SearchNestedDynamicWithoutOccurrence(string verb, Core.DataReferenceContext dref, DataItem table)
     {
         using var atOperand = edition.At(dref);
-        Identifier1(verb, WrittenSource.Of(dref), $"'{table.DisplayName}' is a dynamic-capacity table inside "
-            + $"{table.SubscriptArity - 1} enclosing table{(table.SubscriptArity == 2 ? "" : "s")}, so the search is "
-            + $"bounded by the current capacity of ONE occurrence's table ({edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")}: \"The number of occurrences "
-            + "allocated at a particular time is referred to as the current capacity of the table\"), and neither "
-            + "identifier-1 nor any WHEN phrase subscripts it: \"The subscript that is used to determine the "
-            + "occurrence of each superordinate table to search is specified by the user in the WHEN phrases\" "
-            + $"({edition.Edition.CiteRule("§2014:14.9.34.3 GR1", "§2023:14.9.37.4 GR1", y2002: "§2002:14.8.34.3 GR1", y2014: "§2014:14.9.34.3 GR1")}). "
-            + (IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference")
-            + $" an element of '{table.DisplayName}' in a WHEN phrase"
-            + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
+        Identifier1(DiagnosticArms.SearchIdentifier1Operand.DynamicCapacityTableInsideEnclosingTable.With(verb, WrittenSource.Of(dref),
+            table.DisplayName, table.SubscriptArity - 1, table.SubscriptArity == 2 ? "" : "s",
+            IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference",
+            IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
     }
 
     /// <summary>Whether the edition under compile lets identifier-1 of SEARCH carry its enclosing tables' subscripts
@@ -157,21 +140,11 @@ internal sealed class SearchRules(EditionContext edition)
     private bool IdentifierOneMayWriteEnclosingSubscripts =>
         ConstructRegistry.IsAvailable(edition.Edition, Constructs.SearchIdentifier1EnclosingSubscript2023);
 
-    /// <summary>The citation of SEARCH's identifier-1 rule in the edition in force (kb/Work PB4950): COBOL-85 states all of it, the
-    /// OCCURS clause with an INDEXED BY phrase and the absence of a subscript and a reference modifier, in one syntax rule
-    /// (§1985:VI.6.22.3 SR1); COBOL-2002 and later split it over SR1 to SR3.</summary>
-    private string SearchIdentifier1Rule(string sr2023) =>
-        edition.Edition.CiteRule("§1985:VI.6.22.3 SR1", "§2023:14.9.37.3 " + sr2023,
-            y2002: "§2002:14.8.34.2 SR1", y2014: "§2014:14.9.34.2 SR1");
-
     /// <summary>The words of the OCCURS-with-INDEXED requirement of identifier-1, in the edition's own text.</summary>
     private string SearchOccursQuote => edition.Edition.Cite(
         "\"its description must contain an OCCURS clause including an INDEXED BY phrase\"",
         "\"the data description of identifier-1 shall contain an OCCURS clause with an INDEXED phrase\"",
         y2002: SearchOccursQuote2002, y2014: SearchOccursQuote2002);
-
-    /// <summary>The words of SR1 of §2002:14.8.34.2 and of §2014:14.9.34.2 that ban a subscript and a reference modifier on identifier-1.</summary>
-    private const string SearchNoSubscriptNoRefMod = "\"Identifier-1 shall not be subscripted or reference modified\"";
 
     /// <summary>SR1 of §2002:14.8.34.2 and of §2014:14.9.34.2, which holds the OCCURS-with-INDEXED requirement beside the bans on a
     /// subscript and a reference modifier.</summary>
@@ -183,9 +156,9 @@ internal sealed class SearchRules(EditionContext edition)
 
     /// <summary>The identifier-1 sink (ISO §2023:14.9.37.3 SR1–SR3) — one code for one operand position, the same way
     /// COBOL1964–1966 group SR7–SR13 by the operand each is about.</summary>
-    private bool Identifier1(string verb, string written, string message)
+    private bool Identifier1(DiagnosticMessage message)
     {
-        edition.Error(DiagnosticCatalog.SearchIdentifier1Operand, $"{verb} {written}: {message}");
+        edition.Error(message);
         return false;
     }
 
@@ -202,13 +175,7 @@ internal sealed class SearchRules(EditionContext edition)
                                                  IEnumerable<Core.StatementBlockContext> whenArms)
     {
         if (endSearch is null || !whenArms.Any(StatementBinder.IsNextSentenceArm)) return true;
-        edition.Error(DiagnosticCatalog.SearchEndSearchNextSentence,
-            $"{verb}: the END-SEARCH phrase is specified and a WHEN phrase's body is NEXT SENTENCE — \"If the "
-            + edition.Edition.Cite("END-SEARCH phrase is specified, the NEXT SENTENCE phrase must not be specified\" (§1985:VI.6.22.3 SR5",
-                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2023:14.9.37.3 SR4",
-                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2002:14.8.34.2 SR2",
-                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2014:14.9.34.2 SR2")
-            + "). Write CONTINUE in that WHEN phrase, or remove END-SEARCH and end the sentence with a period.");
+        edition.Error(DiagnosticArms.SearchEndSearchNextSentence.EndSearchPhraseSpecifiedWhenPhrase, verb);
         return false;
     }
 }

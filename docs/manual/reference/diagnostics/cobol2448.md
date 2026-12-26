@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `new-without-base`
-- **Rule:** ISO [§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3)/SR4 · [§2023:16.2](../../../standard/2023/clause-16/#16-2) · [§2023:9.3.14.3](../../../standard/2023/clause-9/#9-3-14-3)
+- **Rule:** ISO [§2023:9.3.9](../../../standard/2023/clause-9/#9-3-9) / [§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3)/SR4 · [§2023:16.2](../../../standard/2023/clause-16/#16-2) · [§2023:9.3.14.3](../../../standard/2023/clause-9/#9-3-14-3)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 INVOKE of the method New on a class that does not inherit from the standard class BASE.

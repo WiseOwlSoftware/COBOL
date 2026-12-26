@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -48,7 +49,7 @@ internal sealed record ValidateStatusFor(DataItem Item, IReadOnlyList<long>? Lit
 /// the operand of a VALIDATE statement, or shall be subordinate to such an item", reported into <paramref name="Edition"/>, the sink of the element
 /// whose entry writes the clause, at <paramref name="At"/> with <paramref name="Message"/> when no VALIDATE statement of the group names it or an item
 /// above it.</summary>
-internal readonly record struct ValidateStatusOperandRule(DataItem Target, EditionContext Edition, DiagnosticCursor At, string Message);
+internal readonly record struct ValidateStatusOperandRule(DataItem Target, EditionContext Edition, DiagnosticCursor At, DiagnosticMessage Message);
 
 /// <summary>
 /// ⛔ A GLOBAL RECORD'S VALIDATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN. A data description

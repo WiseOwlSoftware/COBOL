@@ -10,5 +10,15 @@
     "carry; Format 2 admits them under §2023:14.8.2's conformance rules."
   ],
   "citation": "ISO §2023:14.9.4.3 SR10",
-  "no1985Rule": "Strongly-typed groups, class object and class pointer items are all 2002 introductions (TYPEDEF STRONG, object references, USAGE POINTER / PROGRAM-POINTER / FUNCTION-POINTER are edition-gated at --std 85); the 1985 rule on CALL USING operands, §1985:X.5.2.3 SR3, asks only that each be a level 01, level 77 or elementary data item of the File, Working-Storage, Communication or Linkage Section, and states no class restriction."
+  "no1985Rule": "Strongly-typed groups, class object and class pointer items are all 2002 introductions (TYPEDEF STRONG, object references, USAGE POINTER / PROGRAM-POINTER / FUNCTION-POINTER are edition-gated at --std 85); the 1985 rule on CALL USING operands, §1985:X.5.2.3 SR3, asks only that each be a level 01, level 77 or elementary data item of the File, Working-Storage, Communication or Linkage Section, and states no class restriction.",
+  "arms": [
+    {
+      "name": "CallUsingReferenceFormat1Pass",
+      "template": [
+        "CALL USING BY REFERENCE '{0}' is {1} ({2} — Format 1 shall pass neither by reference; the program-prototype CALL ",
+        "admits them under {3})"
+      ],
+      "citations": []
+    }
+  ]
 }

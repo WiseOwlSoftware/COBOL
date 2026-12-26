@@ -19,5 +19,35 @@
     "COBOL2731 — the combination of report group TYPEs of a SUM entry and the entry its data-name-1",
     "names is not one §2023:13.18.54.3 SR4f permits within a report description (SR4 g) lifts the restriction across",
     "report descriptions)."
+  ],
+  "arms": [
+    {
+      "name": "MustDefinedEitherSameReportGroup",
+      "template": [
+        "{0} names the sum counter '{1}' of report '{2}', another report than the SUM entry's '{3}': it must be defined either ",
+        "in the same report group that contains this SUM clause or in a report group which is at a lower level in the control ",
+        "hierarchy of this report ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR1",
+          "later": "§1985:XIII.3.19.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CombinationReportTypesNotPermittedControl",
+      "template": "{0} names the entry '{1}' of a {2} report group, and the SUM entry is in a {3} report group: {cite0}",
+      "citations": [
+        {
+          "y1985": "a sum counter must be defined either in the same report group that contains this SUM clause or in a report group which is at a lower level in the control hierarchy of this report (§1985:XIII.3.19.3 SR1).",
+          "later": "that combination of report types is not permitted (a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; a report footing: any other group but the report heading; a page footing: any body group — ISO §2023:13.18.54.3 SR4f).",
+          "y2002": "that combination of report types is not permitted (a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; a report footing: any other group but the report heading; a page footing: any body group — ISO §2002:13.16.52.2 SR3f).",
+          "y2014": "that combination of report types is not permitted (a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; a report footing: any other group but the report heading; a page footing: any body group — ISO §2014:13.18.54.2 SR4f)."
+        }
+      ]
+    }
   ]
 }

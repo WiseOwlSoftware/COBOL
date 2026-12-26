@@ -10,7 +10,6 @@
     "specified only in a section.\" The method and function forms of the statement are likewise refused outside a ",
     "method definition and a function definition."
   ],
-  "citation": "ISO §2023:14.9.14.3 SR7, SR8, SR9",
   "no1985Rule": [
     "ANSI X3.23-1985 has no function or method definition and no EXIT PERFORM or EXIT SECTION form: its EXIT statement ",
     "is EXIT (§1985:VI.6.14) and EXIT PROGRAM (§1985:X.5.4), every Procedure Division is a program's, and it states no ",
@@ -20,5 +19,83 @@
     "COBOL0827 — the EXIT statement's PLACEMENT family: EXIT PROGRAM,",
     "EXIT PERFORM, EXIT SECTION and the method and function forms, each a rule about WHERE the statement may stand.",
     "<c>ExitPlacementContextDriftTests</c> pins the family as one code. SELF and SUPER placement is COBOL6002."
+  ],
+  "arms": [
+    {
+      "name": "ExitPerformMaySpecifiedOnlyInline",
+      "template": "EXIT PERFORM may be specified only in an {cite0}",
+      "citations": [
+        {
+          "y1985": "inline PERFORM statement (ISO §2002:14.8.13.2 SR10)",
+          "later": "inline or exception-checking PERFORM statement (ISO §2023:14.9.14.3 SR8)",
+          "y2002": "inline PERFORM statement (ISO §2002:14.8.13.2 SR10)",
+          "y2014": "inline PERFORM statement (ISO §2014:14.9.13.2 SR10)"
+        }
+      ]
+    },
+    {
+      "name": "ExitProgramMaySpecifiedOnlyProgram",
+      "template": [
+        "EXIT PROGRAM may be specified only in a program procedure division, not in {0} ({rule0}; the five source elements ",
+        "that may carry this procedure division are {cite1}'s — a function, function prototype or method definition returns ",
+        "via GOBACK)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.14.3 SR7",
+          "later": "§2023:14.9.14.3 SR7",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.2.2 SR10",
+          "later": "§2023:14.2.2 SR10",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ExitSectionMaySpecifiedOnlySection",
+      "template": "EXIT SECTION may be specified only in a section ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.14.3 SR9",
+          "later": "§2023:14.9.14.3 SR9",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ExitFunctionMaySpecifiedOnlyFunction",
+      "template": [
+        "EXIT FUNCTION may be specified only in a function definition (the pre-2023 {cite0} function form of the EXIT ",
+        "statement; this is not a function procedure division)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.14",
+          "later": "§2023:14.9.14",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ExitMethodMaySpecifiedOnlyMethod",
+      "template": [
+        "EXIT METHOD may be specified only in a method definition ({rule0} — the method form of the EXIT statement; this is ",
+        "not a method procedure division)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.14",
+          "later": "§2023:14.9.14",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

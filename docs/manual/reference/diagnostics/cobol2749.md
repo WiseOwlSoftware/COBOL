@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-group-set-rule`
-- **Rule:** ISO [§2023:13.18.57.3 SR13](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr13)/SR14/SR15
+- **Rule:** ISO [§2023:13.18.57.3 SR13](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr13), SR14, SR15
 - **At `--std 85`:** [§1985:XIII.3.20.3 SR2](../../../standard/1985/section-xiii/#xiii-3-20-3-sr2) / [§1985:XIII.3.20.3 SR4](../../../standard/1985/section-xiii/#xiii-3-20-3-sr4) / [§1985:XIII.3.20.3 SR7](../../../standard/1985/section-xiii/#xiii-3-20-3-sr7)
 
 The report groups of a report description break a rule on the set of groups. ISO [§2023:13.18.57.3 SR13](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr13): "REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once in any given report description." SR14: "At most one CONTROL HEADING and at most one CONTROL FOOTING may be defined for each control data item or FINAL of the CONTROL clause for any given report." SR15: "Each report description shall include at least one body group", a DETAIL, CONTROL HEADING or CONTROL FOOTING group.

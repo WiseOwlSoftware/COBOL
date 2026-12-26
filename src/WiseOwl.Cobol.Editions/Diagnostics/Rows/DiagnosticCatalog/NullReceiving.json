@@ -9,12 +9,29 @@
     "only ever a sending operand (§2023:8.4.3.10.3 SR1). Write the item that is to receive NULL as the receiver: ",
     "SET item TO NULL."
   ],
-  "citation": "ISO §2023:8.4.3.7.3 SR1; §2023:8.4.3.10.3 SR1",
+  "citation": "§2023:8.4.3.10.3 SR1",
   "no1985Reason": "No1985Pointer",
   "doc": [
     "COBOL3977 — the predefined NULL written as a receiving operand. It is not a",
     "parse error re-coded to §2023:8.9 (COBOL0901 \"'NULL' is a reserved word … cannot be used as a user-defined",
     "word\"), a rule the program has not broken; every receiving position parses it (the grammar's",
     "<c>receivingIdentifier</c>) so the receiving chokepoint names the rule that forbids it."
+  ],
+  "arms": [
+    {
+      "name": "NullNotSpecifiedReceivingOperandWrite",
+      "template": [
+        "'{0}' is written as a receiving operand: NULL shall not be specified as a receiving operand ({rule0}); write the item ",
+        "that is to receive NULL as the receiver (SET item TO NULL)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.7.3 SR1",
+          "later": "§2023:8.4.3.7.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

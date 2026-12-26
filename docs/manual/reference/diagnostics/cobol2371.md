@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `open-report-file-mode`
-- **Rule:** ISO [§2023:14.9.27.3](../../../standard/2023/clause-14-9-27/#14-9-27-3)
+- **Rule:** ISO [§2023:14.9.27.3 SR1](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr1) / [§2023:13.18.46.3 SR3](../../../standard/2023/clause-13-18-46/#13-18-46-3-sr3)
 - **At `--std 85`:** [§1985:XIII.4.5.3 SR1](../../../standard/1985/section-xiii/#xiii-4-5-3-sr1)
 
 An OPEN statement opens a REPORT FILE (an FD carrying a REPORT clause) in the INPUT or I-O mode: "The OPEN statement for a report file shall not contain the INPUT phrase or the I-O phrase." (ISO [§2023:14.9.27.3 SR1](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr1)). [§2023:13.18.46.3 SR3](../../../standard/2023/clause-13-18-46/#13-18-46-3-sr3) states the same boundary from the file's side — the subject of such an FD may be referenced in the procedure division only by USE, the WHEN phrase of a PERFORM, CLOSE, or "the OPEN statement with the OUTPUT or EXTEND phrase". A report file is written only by the report writer's own implicit output, so neither mode has anything to read.

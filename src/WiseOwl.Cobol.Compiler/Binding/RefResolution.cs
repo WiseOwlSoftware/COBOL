@@ -110,8 +110,7 @@ public sealed class RefResolution
     public Place? PlaceOrReported(EditionContext edition)
     {
         if (Outcome == RefOutcome.Deferred)
-            edition.Error(Editions.Diagnostics.DiagnosticCatalog.ReferenceShapeNotImplemented,
-                $"{Feature}: WiseOwl COBOL does not yet implement this reference shape in this position (DESIGN §1.4)");
+            edition.Error(Editions.Diagnostics.DiagnosticArms.ReferenceShapeNotImplemented.WiseOwlCobolDoesNotYetImplement, Feature);
         return Place;
     }
 

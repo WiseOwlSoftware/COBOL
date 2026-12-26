@@ -178,6 +178,8 @@ the first detail prints on line 1 and each later one on the next line.
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL2143](../../../../reference/diagnostics/cobol2143/) (error): §2023:13.18.54.3 SR3: "The ROUNDED phrase may be specified in the SUM clause only if the COLUMN clause is specified for…
+- [COBOL2247](../../../../reference/diagnostics/cobol2247/) (error): A report group description entry violates a clause-presence syntax rule: the TYPE clause may be specified only in a…
 - [COBOL2711](../../../../reference/diagnostics/cobol2711/) (error): A COLUMN clause writes LEFT, CENTER or RIGHT and a relative (PLUS) operand.
 - [COBOL2712](../../../../reference/diagnostics/cobol2712/) (error): A RIGHT or CENTER aligned COLUMN operand places the printable item's leftmost column before column 1.
 - [COBOL2745](../../../../reference/diagnostics/cobol2745/) (error): A report line's COLUMN clauses violate an arrangement rule.

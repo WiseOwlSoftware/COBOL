@@ -13,5 +13,15 @@
     "endianness-phrase, which is likewise at most one."
   ],
   "citation": "ISO §2023:5.2.6.4 / §2023:13.18.60.2",
-  "no1985Reason": "No1985Float"
+  "no1985Reason": "No1985Float",
+  "arms": [
+    {
+      "name": "SpecifiedMoreThanOnceUsageClause",
+      "template": [
+        "{0}: the {1} is specified more than once on this USAGE clause ({2} — any single alternative may be specified only ",
+        "once)"
+      ],
+      "citations": []
+    }
+  ]
 }

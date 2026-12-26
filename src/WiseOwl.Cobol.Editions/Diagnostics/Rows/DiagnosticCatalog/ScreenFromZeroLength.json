@@ -7,7 +7,20 @@
     "The literal of the FROM clause of a screen description entry is a zero-length literal. ISO §2023:13.18.25.3 SR5: \"Literal-1 ",
     "shall not be a zero-length literal.\" The rule begins with COBOL-2014."
   ],
-  "citation": "ISO §2023:13.18.25.3 SR5",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9788: a zero-length literal in FROM."
+  "doc": "COBOL9788: a zero-length literal in FROM.",
+  "arms": [
+    {
+      "name": "FromClauseWritesZeroLengthLiteral",
+      "template": "{0}: the FROM clause writes a zero-length literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.25.2 SR5",
+          "later": "§2023:13.18.25.3 SR5",
+          "y2002": "§2014:13.18.25.2 SR5",
+          "y2014": "§2014:13.18.25.2 SR5"
+        }
+      ]
+    }
+  ]
 }

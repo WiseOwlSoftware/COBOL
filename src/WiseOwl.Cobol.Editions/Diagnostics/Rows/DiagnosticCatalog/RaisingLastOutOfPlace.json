@@ -18,5 +18,19 @@
   "doc": [
     "COBOL2103 — the RAISING LAST placement rule: ISO §2023:14.9.18.3 SR5 (GOBACK) and §2023:14.9.14.3 SR6",
     "(EXIT), which admit the phrase in exactly two positions."
+  ],
+  "arms": [
+    {
+      "name": "LastPhraseMaySpecifiedOnlyDeclarative",
+      "template": "{0} LAST EXCEPTION: the LAST phrase may be specified only in a declarative procedure{cite0} ({1})",
+      "citations": [
+        {
+          "y1985": "",
+          "later": " or a WHEN phrase of a PERFORM statement",
+          "y2002": "",
+          "y2014": ""
+        }
+      ]
+    }
   ]
 }

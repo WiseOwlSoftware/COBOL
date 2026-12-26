@@ -28,5 +28,12 @@
     "position — so ONE descriptor per RULE carries the shared explanation and each raising site supplies its",
     "own statement and its own ordinal (the EcRaiseSite value). RESUME keeps COBOL0712/0713: its rules are",
     "about the whole statement and carry a second sentence (the NEXT STATEMENT operand) these do not."
+  ],
+  "arms": [
+    {
+      "name": "NotSpecifiedDeclarativeProcedureWhoseUse",
+      "template": "{0} shall not be specified in a declarative procedure whose USE statement carries the GLOBAL phrase ({1})",
+      "citations": []
+    }
   ]
 }

@@ -10,5 +10,22 @@
   ],
   "citation": "ISO §2023:13.18.40.3 SR12 b)",
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1596 — picture editing for symbols."
+  "doc": "COBOL1596 — picture editing for symbols.",
+  "arms": [
+    {
+      "name": "ExtendedEditingSignControlEditingPhrase",
+      "template": [
+        "{0}: with a FOR (extended editing sign control) EDITING phrase the PICTURE character-string may contain only ",
+        "character-1 and 9 {1} {2} P V Z ({rule0}{3}; found '{4}')"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR12b",
+          "later": "§2023:13.18.40.3 SR12b",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

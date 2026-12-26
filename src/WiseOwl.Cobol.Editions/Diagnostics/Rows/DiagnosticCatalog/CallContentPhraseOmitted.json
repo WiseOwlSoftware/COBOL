@@ -10,5 +10,15 @@
     "a value but cannot be passed BY REFERENCE, so the statement has to say BY CONTENT."
   ],
   "citation": "ISO §2023:14.9.4.3 SR20",
-  "no1985Rule": "The program-prototype CALL, and BY CONTENT assumed for an argument without a phrase, are not in ANSI X3.23-1985, whose CALL passes an argument BY REFERENCE until BY CONTENT is written, so the 1985 text has no rule of the omitted phrase."
+  "no1985Rule": "The program-prototype CALL, and BY CONTENT assumed for an argument without a phrase, are not in ANSI X3.23-1985, whose CALL passes an argument BY REFERENCE until BY CONTENT is written, so the 1985 text has no rule of the omitted phrase.",
+  "arms": [
+    {
+      "name": "CallUsingArgumentPermittedReceivingOperand",
+      "template": [
+        "CALL USING argument '{0}' is permitted as a receiving operand and cannot be passed BY REFERENCE ({1}), so BY CONTENT ",
+        "shall not be omitted ({2}); write BY CONTENT {3}"
+      ],
+      "citations": []
+    }
+  ]
 }

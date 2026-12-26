@@ -30,9 +30,6 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     /// <summary>The rule of the edition in force, of the three texts that have the module.</summary>
     private string Rule(string y2002, string y2014, string y2023) => Edition.Edition.CiteRuleFrom2002(y2002, y2023, y2014);
 
-    /// <summary>A syntax rule of the entry: the same number in §2002:13.15.2, §2014:13.17.2 and §2023:13.17.3.</summary>
-    private string EntryRule(int rule) => Rule($"§2002:13.15.2 SR{rule}", $"§2014:13.17.2 SR{rule}", $"§2023:13.17.3 SR{rule}");
-
     /// <summary>The general format of the entry.</summary>
     private string EntryFormat => Rule("§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2");
 
@@ -130,8 +127,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             if (clause.GetChild(0) is not ParserRuleContext inner) continue;
             if (w.Clauses.TryAdd(inner.RuleIndex, inner)) continue;
             using var at = Edition.At(inner);
-            Edition.Error(DiagnosticCatalog.ScreenClauseRepeated, $"screen description entry '{w.Display}': the "
-                + $"{ClauseName(inner.RuleIndex)} clause is written more than once; the general format has it once ({EntryFormat})");
+            Edition.Error(DiagnosticArms.ScreenClauseRepeated.ClauseWrittenMoreThanOnceGeneral, w.Display, ClauseName(inner.RuleIndex),
+                EntryFormat);
         }
     }
 
@@ -167,9 +164,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         // items, level-numbers for records start at 1", and "all items that are immediately subordinate to a given group item
         // shall be described using numerically equal level-numbers" (§2023:8.5.1.3.2).
         if (index == 0 && w.Level != 1)
-            Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"{where}: level-number {w.Level} opens no screen record; level-numbers "
-                + $"for records start at 1 ({Rule("§2002:8.5.1.2.1", "§2014:8.5.1.2.1", "§2023:8.5.1.3.2")}), so a level-number 2 through 49 "
-                + "entry shall follow an entry it can be subordinate to");
+            Edition.Error(DiagnosticArms.LevelNumberHierarchy.LevelNumberOpensNoScreenRecord, where, w.Level);
         else if (w.Parent >= 0)
             host.EntryLevels.ScreenImmediateMemberLevel(written.Find(other => other.Parent == w.Parent)!.Level, w.Level, where,
                 $"the group screen item '{written[w.Parent].Display}'");
@@ -177,31 +172,27 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         if (w.Clause<Core.GlobalClauseContext>(Core.RULE_globalClause) is { } global && (w.Level != 1 || w.Name is null))
         {
             using var at = Edition.At(global);
-            Edition.Error(DiagnosticCatalog.ScreenGlobalPlacement, $"{where}: the GLOBAL clause is written on "
-                + (w.Level != 1 ? $"a level {w.Level} entry" : "an entry without a screen-name")
-                + $"; it belongs to a level 1 entry with a screen-name ({EntryRule(2)})");
+            Edition.Error(DiagnosticArms.ScreenGlobalPlacement.GlobalClauseWrittenBelongsLevel1, where,
+                w.Level != 1 ? $"a level {w.Level} entry" : "an entry without a screen-name", 2, 2, 2, 2);
         }
         // HIGHLIGHT and LOWLIGHT are alternatives of one position of the format.
         if (w.Has(Core.RULE_screenHighlightClause) && w.Clause<ParserRuleContext>(Core.RULE_screenLowlightClause) is { } low)
         {
             using var at = Edition.At(low);
-            Edition.Error(DiagnosticCatalog.ScreenClauseRepeated, $"{where}: the HIGHLIGHT clause and the LOWLIGHT clause are both "
-                + $"written; the general format has one of the two ({EntryFormat})");
+            Edition.Error(DiagnosticArms.ScreenClauseRepeated.HighlightClauseLowlightClauseBothWritten, where, EntryFormat);
         }
         // §2023:13.17.3 SR8.
         if (w.Has(Core.RULE_screenFullClause) && w.Clause<ParserRuleContext>(Core.RULE_justifiedClause) is { } justified)
         {
             using var at = Edition.At(justified);
-            Edition.Error(DiagnosticCatalog.ScreenFullJustified, $"{where}: the FULL clause and the JUSTIFIED clause are both written "
-                + $"({EntryRule(8)})");
+            Edition.Error(DiagnosticArms.ScreenFullJustified.FullClauseJustifiedClauseBothWritten, where, 8, 8, 8, 8);
         }
         // §2023:13.17.3 SR9.
         if (w.Clause<Core.PictureClauseContext>(Core.RULE_pictureClause) is { } picture && w.Clause<ParserRuleContext>(Core.RULE_signClause) is { } sign
             && host.ScreenPictureHasLocale(picture, where))
         {
             using var at = Edition.At(sign);
-            Edition.Error(DiagnosticCatalog.ScreenLocaleSign, $"{where}: the SIGN clause is written beside the LOCALE phrase of the "
-                + $"PICTURE clause ({EntryRule(9)})");
+            Edition.Error(DiagnosticArms.ScreenLocaleSign.SignClauseWrittenBesideLocalePhrase, where, 9, 9, 9, 9);
         }
         // Format 1 has no clause of the list, and of BLANK only BLANK SCREEN.
         if (w.IsGroup)
@@ -217,8 +208,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             int choices = (w.Has(Core.RULE_screenFromClause) || w.Has(Core.RULE_screenToClause) ? 1 : 0)
                 + (w.Has(Core.RULE_screenUsingClause) ? 1 : 0) + (w.Has(Core.RULE_valueClause) ? 1 : 0);
             if (choices > 1)
-                Edition.Error(DiagnosticCatalog.ScreenSourceChoice, $"{where}: the entry writes more than one of FROM and TO, USING, "
-                    + $"and VALUE; format 2 has them as alternatives ({EntryFormat})");
+                Edition.Error(DiagnosticArms.ScreenSourceChoice.EntryWritesMoreThanOneFrom, where, EntryFormat);
         }
         ScreenOccursRules(w, where);
     }
@@ -226,8 +216,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     private void GroupClause(Written w, ParserRuleContext clause, string name)
     {
         using var at = Edition.At(clause);
-        Edition.Error(DiagnosticCatalog.ScreenClauseOnGroup, $"screen description entry '{w.Display}' is a group screen item and "
-            + $"writes the {name} clause, which only an elementary screen item has ({EntryFormat}, format 1)");
+        Edition.Error(DiagnosticArms.ScreenClauseOnGroup.ScreenDescriptionEntryGroupScreenItem, w.Display, name, EntryFormat);
     }
 
     /// <summary>§2023:13.18.38.3 SR11, SR14 and SR15 (2002: SR10, SR13, SR14), which read the entry's own clauses.</summary>
@@ -236,20 +225,14 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         if (w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is not { } occurs) return;
         using var at = Edition.At(occurs);
         if (!IsOccursFormat1(occurs))
-            Edition.Error(DiagnosticCatalog.ScreenOccursFormat, $"{where}: the OCCURS clause of a screen description entry is "
-                + $"'OCCURS integer TIMES' alone, format 1 without any optional phrase ("
-                + Rule("§2002:13.16.36.2 SR10", "§2014:13.18.38.2 SR11", "§2023:13.18.38.3 SR11") + ")");
+            Edition.Error(DiagnosticArms.ScreenOccursFormat.OccursClauseScreenDescriptionEntryOccurs, where);
         var line = PositionOf(w.Clause<Core.ScreenLineClauseContext>(Core.RULE_screenLineClause));
         var column = PositionOf(w.Clause<Core.ScreenColumnClauseContext>(Core.RULE_screenColumnClause));
         bool Relative(ScreenPositionKind kind) => kind is ScreenPositionKind.Plus or ScreenPositionKind.Minus;
         if (column == ScreenPositionKind.Absolute && !Relative(line))
-            Edition.Error(DiagnosticCatalog.ScreenOccursPosition, $"{where}: the entry has the OCCURS clause, so its COLUMN clause "
-                + "shall write PLUS or MINUS unless its LINE clause does ("
-                + Rule("§2002:13.16.36.2 SR13", "§2014:13.18.38.2 SR14", "§2023:13.18.38.3 SR14") + ")");
+            Edition.Error(DiagnosticArms.ScreenOccursPosition.EntryOccursClauseColumnClauseWrite, where);
         if (line == ScreenPositionKind.Absolute && !Relative(column))
-            Edition.Error(DiagnosticCatalog.ScreenOccursPosition, $"{where}: the entry has the OCCURS clause, so its LINE clause "
-                + "shall write PLUS or MINUS unless its COLUMN clause does ("
-                + Rule("§2002:13.16.36.2 SR14", "§2014:13.18.38.2 SR15", "§2023:13.18.38.3 SR15") + ")");
+            Edition.Error(DiagnosticArms.ScreenOccursPosition.EntryOccursClauseLineClauseWrite, where);
     }
 
     /// <summary>Whether an OCCURS clause is format 1 without any optional phrase, <c>OCCURS integer TIMES</c>.</summary>
@@ -327,8 +310,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         {
             using var at = Edition.At(valueClause);
             if (!IsFormat1(valueClause))
-                Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause of a screen description entry has one "
-                    + $"literal and no other phrase ({Rule("§2002:13.16.61.1", "§2014:13.18.63.1", "§2023:13.18.63.2")}, format 1)");
+                Edition.Error(DiagnosticArms.ScreenValueLiteral.ValueClauseScreenDescriptionEntryOne, where);
             else if (host.ScreenValueLiterals(valueClause, where) is [var raw])
             {
                 valueRaw = raw;
@@ -365,19 +347,15 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             using var at = Edition.At(valueClause);
             string valueRule = Rule("§2002:13.16.61.2 SR13", "§2014:13.18.63.2 SR14", "§2023:13.18.63.3 SR15");
             if (valueIsFigurative)
-                Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes the figurative constant "
-                    + $"{valueRaw}; literal-1 shall not be a figurative constant ({valueRule})");
+                Edition.Error(DiagnosticArms.ScreenValueLiteral.ValueClauseWritesFigurativeConstantLiteral, where, valueRaw, valueRule);
             else if (valueRefused)
-                Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes "
-                    + valueClass switch
+                Edition.Error(DiagnosticArms.ScreenValueLiteral.ValueClauseWritesItemUsageSpecified, where, valueClass switch
                     {
                         LiteralClass.Alphanumeric => "an alphanumeric literal",
                         LiteralClass.National => "a national literal",
                         LiteralClass.Boolean => "a boolean literal",
                         _ => "a numeric literal",
-                    }
-                    + $" for an item with USAGE {(usage == Usage.National ? "NATIONAL" : "DISPLAY")} specified; literal-1 shall be an "
-                    + $"alphanumeric literal if usage display is specified or a national literal if usage national is specified ({valueRule})");
+                    }, usage == Usage.National ? "NATIONAL" : "DISPLAY", valueRule);
             else if (picture is not null)
             {
                 // The rules of every VALUE clause: the literal's class, range and size (§2023:13.18.63.3 SR2 to SR7 and SR10).
@@ -394,19 +372,15 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         bool complete = pictureClause is not null && (source || valueIsNumeric) || valueClass is not null || valueRefused
             || w.Has(Core.RULE_screenBlankClause) || w.Has(Core.RULE_screenEraseClause) || w.Has(Core.RULE_screenBellClause);
         if (!complete)
-            Edition.Error(DiagnosticCatalog.ScreenElementaryIncomplete, $"{where}: an elementary screen item has a PICTURE clause with "
-                + "a FROM, TO or USING clause, a PICTURE clause with a VALUE clause of a numeric literal, a VALUE clause of an "
-                + $"alphanumeric, boolean or national literal, a BLANK clause, an ERASE clause or a BELL clause ({EntryRule(7)})");
+            Edition.Error(DiagnosticArms.ScreenElementaryIncomplete.ElementaryScreenItemPictureClauseFrom, where, 7, 7, 7, 7);
         // §2023:13.17.3 SR10 (2014 SR10, 2002 GR3): an item with content has a PICTURE clause, written or implied by a literal that is
         // not numeric and, from 2014, not of zero length. A BLANK, ERASE or BELL clause is enough for SR7 and describes no content.
         // In 2002 the gate of the zero-length literal is its one refusal.
         else if (pictureClause is null && picture is null && !valueRefused && (source || valueRaw is not null)
             && !(valueClass is not null && Edition.GateRefuses(Constructs.ZeroLengthLiteral2014)))
-            Edition.Error(DiagnosticCatalog.ScreenPictureOmitted, $"{where}: the entry has "
-                + (w.Has(Core.RULE_screenFromClause) ? "a FROM clause" : w.Has(Core.RULE_screenUsingClause) ? "a USING clause"
-                    : w.Has(Core.RULE_screenToClause) ? "a TO clause" : $"a VALUE clause with a {(valueIsNumeric ? "numeric" : "zero-length")} literal")
-                + " and no PICTURE clause; the PICTURE clause may be omitted when an alphanumeric, boolean, or national literal "
-                + $"is specified in the VALUE clause ({Rule("§2002:13.15.3 GR3", "§2014:13.17.2 SR10", "§2023:13.17.3 SR10")})");
+            Edition.Error(DiagnosticArms.ScreenPictureOmitted.EntryNoPictureClausePictureClause, where,
+                w.Has(Core.RULE_screenFromClause) ? "a FROM clause" : w.Has(Core.RULE_screenUsingClause) ? "a USING clause"
+                    : w.Has(Core.RULE_screenToClause) ? "a TO clause" : $"a VALUE clause with a {(valueIsNumeric ? "numeric" : "zero-length")} literal");
 
         // The behavior, resolved through the hierarchy (§2023:13.17.4 GR1; the rule of each clause names the items it reaches).
         ScreenBehavior behavior = ScreenBehavior.None;
@@ -430,10 +404,10 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 {
                     using var at = Edition.At(clause);
                     bool isLine = clause is Core.ScreenLineClauseContext;
-                    Edition.Error(DiagnosticCatalog.ScreenRelativeFirstItem, $"{where}: the {(isLine ? "LINE" : "COLUMN")} clause of the "
-                        + "first elementary item of a screen record writes PLUS or MINUS ("
-                        + (isLine ? Rule("§2002:13.16.33.2 SR13", "§2014:13.18.35.2 SR13", "§2023:13.18.35.3 SR13")
-                                  : Rule("§2002:13.16.14.2 SR13", "§2014:13.18.14.2 SR13", "§2023:13.18.14.3 SR13")) + ")");
+                    Edition.Error(isLine
+                        ? DiagnosticArms.ScreenRelativeFirstItem.ClauseFirstElementaryItemScreenRecord
+                        : DiagnosticArms.ScreenRelativeFirstItem.ClauseFirstElementaryItemScreenRecordWrites, where,
+                        isLine ? "LINE" : "COLUMN");
                 }
 
         var category = picture switch
@@ -473,10 +447,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             : picture.Signed && !picture.HasSeparateSign ? "its PICTURE has a sign and no SIGN SEPARATE clause, and the field shows a minus sign"
             : null;
         if (why is null) return;
-        Edition.Warning(DiagnosticCatalog.ScreenNumericFieldNarrow, $"{where}: {why}, so the field of {picture.Length} character "
-            + "positions shows some values as asterisks; a numeric-edited PICTURE, the SIGN SEPARATE clause or more integer positions "
-            + "give every value a place (the item appears as an argument of NUMVAL, "
-            + Rule("§2002:14.8.1.3 GR22", "§2014:14.9.1.3 GR22", "§2023:14.9.1.4 GR22") + ")");
+        Edition.Warning(DiagnosticArms.ScreenNumericFieldNarrow.FieldCharacterPositionsShowsSomeValues, where, why, picture.Length);
     }
 
     /// <summary>AUTO, FULL, REQUIRED and SECURE as the entry or a group above it writes them (§2023:13.18.3.3 GR1,
@@ -505,9 +476,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         if (dimensions.Count > 2 && written[index].Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } own)
         {
             using var at = Edition.At(own);
-            Edition.Error(DiagnosticCatalog.ScreenOccursDimensions, $"{where}: the entry is in a table of {dimensions.Count} dimensions; "
-                + "a table described in a screen description entry has at most two ("
-                + Rule("§2002:13.16.36.2 SR11", "§2014:13.18.38.2 SR12", "§2023:13.18.38.3 SR12") + ")");
+            Edition.Error(DiagnosticArms.ScreenOccursDimensions.EntryTableDimensionsTableDescribedScreen, where, dimensions.Count);
         }
         return dimensions;
     }
@@ -518,8 +487,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         using var at = Edition.At(clause);
         var (usage, keyword) = host.ScreenUsageOf(clause, where);
         if (usage is Usage.Display or Usage.National) return usage;
-        Edition.Error(DiagnosticCatalog.ScreenUsage, $"{where}: USAGE {keyword}; in a screen description entry only DISPLAY or NATIONAL "
-            + $"may be specified ({Rule("§2002:13.16.58.2 SR16", "§2014:13.18.60.2 SR17", "§2023:13.18.60.3 SR17")})");
+        Edition.Error(DiagnosticArms.ScreenUsage.UsageScreenDescriptionEntryOnlyDisplay, where, keyword);
         return Usage.Display;
     }
 
@@ -610,10 +578,11 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         if (color && value is < 0 or > 7)
         {
             bool foreground = clause is Core.ScreenForegroundColorClauseContext;
-            Edition.Error(DiagnosticCatalog.ScreenColorRange, $"{where}: the {(foreground ? "FOREGROUND-COLOR" : "BACKGROUND-COLOR")} "
-                + $"clause writes {(constant ? $"{WrittenSource.Of(reference!)}, the integer {value}" : integer?.GetText())}; integer-1 shall have a value in the range of 0 to 7 ("
-                + (foreground ? Rule("§2002:13.16.21.2 SR2", "§2014:13.18.23.2 SR2", "§2023:13.18.23.3 SR2")
-                              : Rule("§2002:13.16.4.2 SR2", "§2014:13.18.4.2 SR2", "§2023:13.18.4.3 SR2")) + ")");
+            Edition.Error(foreground
+                ? DiagnosticArms.ScreenColorRange.ClauseWritesInteger1ValueRange
+                : DiagnosticArms.ScreenColorRange.ClauseWritesInteger1ValueRange0, where,
+                foreground ? "FOREGROUND-COLOR" : "BACKGROUND-COLOR",
+                constant ? $"{WrittenSource.Of(reference!)}, the integer {value}" : integer?.GetText());
         }
         return new ScreenOperand(kind, value, -1);
     }

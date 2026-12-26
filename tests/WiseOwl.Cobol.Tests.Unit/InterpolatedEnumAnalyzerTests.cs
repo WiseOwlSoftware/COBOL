@@ -16,7 +16,8 @@ public sealed class InterpolatedEnumAnalyzerTests
     private const string Reporters = """
         enum Kind { PageHeading, Detail }
         sealed class DiagnosticDescriptor { }
-        sealed class EditionContext { public void Error(string code, string message) { } }
+        sealed class DiagnosticArm { public string With(params System.ReadOnlySpan<object?> values) => ""; }
+        sealed class EditionContext { public void Error(string code, string message) { } public void Error(DiagnosticArm arm, params System.ReadOnlySpan<object?> values) { } }
         static class Words { public static string Of(Kind k) => k == Kind.PageHeading ? "PAGE HEADING" : "DETAIL"; }
         """;
 
@@ -43,7 +44,7 @@ public sealed class InterpolatedEnumAnalyzerTests
     /// takes a code.</summary>
     [Fact]
     public void AnEnumSplicedIntoADiagnosticMessage_IsRefused() =>
-        Assert.Equal([Message(8), Message(9), Message(10), Message(11), Message(12), Message(15), Message(16)], Analyze("""
+        Assert.Equal([Message(9), Message(10), Message(11), Message(12), Message(13), Message(16), Message(17)], Analyze("""
                 void A(DiagnosticDescriptor d, Kind k) => Report(d, $"TYPE {k} requires a PAGE clause");
                 void B(DiagnosticDescriptor d, Kind k) => Report(d, "TYPE " + k);
                 void D(EditionContext e, Kind k) => e.Error("COBOL9501", "TYPE " + k.ToString());
@@ -57,11 +58,25 @@ public sealed class InterpolatedEnumAnalyzerTests
                 }
             """));
 
+    /// <summary>An enum that is a value of an arm, or is spliced into one: where the arm is reported, where it takes its values, and where
+    /// a method takes an arm and its values in an array.</summary>
+    [Fact]
+    public void AnEnumAmongTheValuesOfAnArm_IsRefused() =>
+        Assert.Equal([Message(9), Message(10), Message(11), Message(12), Message(13)], Analyze("""
+                void A(EditionContext e, DiagnosticArm a, Kind k) => e.Error(a, "RD-1", k);
+                void B(EditionContext e, DiagnosticArm a, Kind k) => e.Error(a, $"TYPE {k}");
+                string D(DiagnosticArm a, Kind? k) => a.With(k);
+                void E(DiagnosticArm a, Kind k) => Declined(a, 1, k.ToString());
+                void F(DiagnosticArm a, Kind k, bool b) => Declined(a, b ? "none" : "TYPE " + k);
+                static void Declined(DiagnosticArm a, params object?[] values) { }
+            """));
+
     /// <summary>The enum's COBOL words, a number, a string, and an enum in a string that is no diagnostic's message.</summary>
     [Fact]
     public void WordsANumberOrANonMessageString_AreAccepted() =>
         Assert.Empty(Analyze("""
                 void A(DiagnosticDescriptor d, Kind k, int n, string s) => Report(d, $"TYPE {Words.Of(k)} line {n} of {s}");
+                void E(EditionContext e, DiagnosticArm a, Kind k, int n) => e.Error(a, Words.Of(k), n, k == Kind.Detail ? "one" : "two");
                 string B(Kind k) => $"internal: {k}";
                 void D(Kind k) => throw new System.InvalidOperationException($"no arm for {k}");
             """));

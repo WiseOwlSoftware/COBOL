@@ -11,7 +11,6 @@
     "the entry is subordinate to, and applies to each elementary item in it (SR2/SR3); or a signed numeric item subordinate to a ",
     "national group is not described with the SIGN IS SEPARATE clause (SR3)."
   ],
-  "citation": "ISO §2023:13.18.29.3",
   "no1985Reason": "No1985GroupUsage",
   "comment": [
     "⛔ `object-computer-duplicate-clause` (COBOL1652) is DELETED, not disabled: the binder's count of the",
@@ -24,5 +23,133 @@
     "strongly typed and not a variable-length group), SR2/SR3 (no explicit USAGE on the subject; every subordinate",
     "group the same GROUP-USAGE). The subordinate LEAF conformance rides the shared §2023:13.18.60.4 GR1 usage-inheritance",
     "check (COBOL0881 / the national-form staged 0899 legs), never a second copy here."
+  ],
+  "arms": [
+    {
+      "name": "UsageClauseNotExplicitlySpecifiedSubject",
+      "template": [
+        "{0}: a USAGE clause shall not be explicitly specified for the subject of a GROUP-USAGE {1} entry — the usage is ",
+        "implied by the GROUP-USAGE clause ({rule0} {2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.29.3",
+          "later": "§2023:13.18.29.3",
+          "y2002": "§2002:13.16.27.2",
+          "y2014": "§2014:13.18.29.2"
+        }
+      ]
+    },
+    {
+      "name": "GroupUsageClauseMaySpecifiedOnly",
+      "template": [
+        "{0}: the GROUP-USAGE clause may be specified only if the subject of the entry is a group item — this entry has a ",
+        "PICTURE clause (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.27.2 SR1",
+          "later": "§2023:13.18.29.3 SR1",
+          "y2002": "§2002:13.16.27.2 SR1",
+          "y2014": "§2014:13.18.29.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "GroupUsageContradictsUsageWrittenGroup",
+      "template": [
+        "data item '{0}': GROUP-USAGE {1} contradicts the USAGE {2} written for the group item '{3}' to which it is ",
+        "subordinate, which applies to each elementary item in '{0}'; those items shall be described as usage {4} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.27.2 {5}; §2002:13.16.58.3 GR1",
+          "later": "§2023:13.18.29.3 {5}; §2023:13.18.60.4 GR1",
+          "y2002": "§2002:13.16.27.2 {5}; §2002:13.16.58.3 GR1",
+          "y2014": "§2014:13.18.29.2 {5}; §2014:13.18.60.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "GroupUsageClauseMaySpecifiedOnlyIf",
+      "template": [
+        "data item '{0}': the GROUP-USAGE clause may be specified only if the subject of the entry is not strongly typed (ISO ",
+        "{cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.27.2 SR1",
+          "later": "§2023:13.18.29.3 SR1",
+          "y2002": "§2002:13.16.27.2 SR1",
+          "y2014": "§2014:13.18.29.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "GroupUsageClauseMaySpecifiedOnlyIfSubject",
+      "template": [
+        "data item '{0}': the GROUP-USAGE clause may be specified only if the subject of the entry is not a variable-length ",
+        "group (ISO {cite0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.27.2 SR1",
+          "later": "§2023:13.18.29.3 SR1",
+          "y2002": "§2002:13.16.27.2 SR1",
+          "y2014": "§2014:13.18.29.2 SR1"
+        },
+        {
+          "y1985": "§2014:8.5.1.9",
+          "later": "§2023:8.5.1.12",
+          "y2002": "§2014:8.5.1.9",
+          "y2014": "§2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "GroupSubordinateGroupUsageGroupItself",
+      "template": [
+        "data item '{0}': a group subordinate to a GROUP-USAGE {1} group shall itself be GROUP-USAGE {1}, explicitly or ",
+        "implicitly — not GROUP-USAGE {2} ({rule0} {3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.29.3",
+          "later": "§2023:13.18.29.3",
+          "y2002": "§2002:13.16.27.2",
+          "y2014": "§2014:13.18.29.2"
+        }
+      ]
+    },
+    {
+      "name": "GroupUsageClauseMaySpecifiedOnlyIfSubjectEntry",
+      "template": [
+        "data item '{0}': the GROUP-USAGE clause may be specified only if the subject of the entry is a group item — this ",
+        "entry has no subordinate entries (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.27.2 SR1",
+          "later": "§2023:13.18.29.3 SR1",
+          "y2002": "§2002:13.16.27.2 SR1",
+          "y2014": "§2014:13.18.29.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "SignedNumericItemSubordinateGroupUsage",
+      "template": [
+        "data item '{0}': a signed numeric item subordinate to the GROUP-USAGE NATIONAL group '{1}' is described {2}; \"Any ",
+        "signed numeric data items shall be described with the SIGN IS SEPARATE clause\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.27.2 SR3",
+          "later": "§2023:13.18.29.3 SR3",
+          "y2002": "§2002:13.16.27.2 SR3",
+          "y2014": "§2014:13.18.29.2 SR3"
+        }
+      ]
+    }
   ]
 }

@@ -86,15 +86,12 @@ public sealed partial class DataBinder
             .Where(d => State.Forest.DeclaringDepth(d) == constantTier).Count;
         if (dataItems > 0 && _sharedSpellingReported.Add(reference.Node))
         {
-            string msg = $"'{reference.Text}' does not uniquely identify its item — it is the name of a constant-name "
-                + $"(ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + $") and of {(dataItems == 1 ? "a data item" : $"{dataItems} data items")} "
-                + "(" + Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1") + " exception 3 lets them share a spelling), and a constant-name cannot be qualified: \"For each non unique "
-                + "user-defined name that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers "
-                + "that precludes any ambiguity of reference\" (ISO " + Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR1", "§2023:8.4.2.2.3 SR1", y2014: "§2014:8.4.1.1.2 SR1") + "; " + Edition.Edition.CiteFrom2002("§2002:8.4.1.1", "§2023:8.4.2.2.1", y2014: "§2014:8.4.1.1") + " rule 1)";
+            var message = DiagnosticArms.UndefinedReference.EachNonUniqueUserDefinedName.With(reference.Text,
+                dataItems == 1 ? "a data item" : $"{dataItems} data items");
             if (Edition.Permissive)
-                Edition.Warning(DiagnosticCatalog.UndefinedReference, msg + "; --permissive resolves to the constant");
+                Edition.Warning(DiagnosticArms.UndefinedReference.PermissiveResolvesConstant, message.In(Edition.Edition));
             else
-                Edition.Error(DiagnosticCatalog.UndefinedReference, msg);
+                Edition.Error(message);
         }
         return constant;
     }
@@ -115,12 +112,12 @@ public sealed partial class DataBinder
     /// <param name="report">The caller's clause diagnostic, for the no-constant report.</param>
     /// <param name="what">The clause as the caller names it, for the diagnostic.</param>
     /// <param name="operand">The standard's name for the operand ("literal-7").</param>
-    internal ConstantDef? SpecialNamesConstant(Core.CobolWordContext word, Action<string> report, string what, string operand)
+    internal ConstantDef? SpecialNamesConstant(Core.CobolWordContext word, DiagnosticDescriptor code, string what, string operand)
     {
         string name = word.GetText();
         if (Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } constant) return constant;
         if (!Symbols.Constants.IsFailedConstant(word))
-            report($"{what}: {ConstantReading.NotAConstantMessage(Edition.Edition, operand, name)}");
+            Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.LiteralNamesNoConstantEntryWord.For(code), what, operand, name);
         return null;
     }
 

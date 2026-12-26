@@ -63,7 +63,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkPart
             string where = IntegerOperandRules.ConstructName(ctx);
             Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandBeyondLimit.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.Id,
-                IntegerOperandRules.BeyondLimitMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
+                IntegerOperandRules.BeyondLimit(where, $"the integer operand {text}", edition.Edition).In(edition.Edition), where,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.IsoSection));
         }
         return true;

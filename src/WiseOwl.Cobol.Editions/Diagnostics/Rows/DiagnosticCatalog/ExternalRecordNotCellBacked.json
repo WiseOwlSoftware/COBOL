@@ -57,5 +57,12 @@
     "retired and never reused. (The program/function arm's is deleted likewise.)",
     "",
     "COBOL0899 — miscellaneous deferrals"
+  ],
+  "arms": [
+    {
+      "name": "ExternalRecordCannotCellBackedRecognized",
+      "template": "EXTERNAL record '{0}' cannot be cell-backed — {1} — recognized but not yet implemented",
+      "citations": []
+    }
   ]
 }

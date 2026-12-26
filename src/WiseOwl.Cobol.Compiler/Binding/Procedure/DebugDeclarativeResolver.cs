@@ -46,9 +46,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                 if (t.PROCEDURES() is not null)          // ALL PROCEDURES → every procedure-name outside a debugging section
                 {
                     if (ReferenceEquals(t, allProcedures)) AddAllProceduresSubjects(section);
-                    else ctx.Edition.Error(DiagnosticCatalog.DebugAllProceduresConflict, $"declarative section '{section.Name}': "
-                        + "USE FOR DEBUGGING ON ALL PROCEDURES is written a second time in the program; §1985:XV.3.2.3 SR7: \"The "
-                        + "ALL PROCEDURES phrase can appear only once in a program.\"");
+                    else ctx.Edition.Error(DiagnosticArms.DebugAllProceduresConflict.UseDebuggingAllProceduresWrittenSecond, section.Name);
                 }
                 else if (t.ALL() is not null)            // ALL [REFERENCES] [OF] identifier-1 → an all-references data-name target
                 {
@@ -64,11 +62,8 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     {
                         if (ResolveDebugProcedure(adr, section, report: false) is { Procedure: not null } or { Ambiguity: not null })
                         {
-                            ctx.Edition.Error(DiagnosticCatalog.DebugAllOperandIsProcedure, $"declarative section "
-                                + $"'{section.Name}': USE FOR DEBUGGING ON ALL REFERENCES OF '{anm}' names a paragraph or "
-                                + "section, and identifier-1 of ALL [REFERENCES OF] identifier-1 is a data item ("
-                                + ctx.Edition.Edition.CiteRule("§1985:XV.3.2.2", "§2023:14.4.1", y2002: "§2002:14.3", y2014: "§2014:14.4") + ": a "
-                                + $"procedure-name refers to a paragraph or section); write ON {anm} for a procedure-name subject");
+                            ctx.Edition.Error(DiagnosticArms.DebugAllOperandIsProcedure.UseDebuggingAllReferencesNamesParagraph,
+                                section.Name, anm);
                             continue;
                         }
                         if (ReportUnresolvedDebugOperand(adr, section)) continue;
@@ -104,8 +99,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     // none of the four kinds of §1985:XV.3.2.2 (an index-name, a condition-name, a report-name...). An operand it
                     // resolves silently and no arm above classifies is a defect of this resolver, never of the program.
                     else if (!ReportUnresolvedDebugOperand(dr, section))
-                        ctx.Edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage(
-                            $"the USE FOR DEBUGGING operand '{nm}' of declarative section '{section.Name}'"));
+                        ctx.Edition.Error(DiagnosticArms.UnreportedRefusal.UseDebuggingOperandDeclarativeSectionRefused, nm, section.Name);
                 }
             }
         }
@@ -241,25 +235,19 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     {
         if (named.Section is { IsDebugging: true } home)
         {
-            ctx.Edition.Error(DiagnosticCatalog.DebuggingProcedureReferenced, $"declarative section '{debugging.Name}': USE FOR "
-                + $"DEBUGGING ON '{written}' names a procedure of the debugging section '{home.Name}'; §1985:XV.3.2.3 SR5: "
-                + "\"Procedure-names defined within debugging sections must not appear within USE FOR DEBUGGING statements.\"");
+            ctx.Edition.Error(DiagnosticArms.DebuggingProcedureReferenced.UseDebuggingNamesProcedureDebuggingSection, debugging.Name,
+                written, home.Name);
             return;
         }
         if (allProcedures is not null)
         {
-            ctx.Edition.Error(DiagnosticCatalog.DebugAllProceduresConflict, $"declarative section '{debugging.Name}': USE FOR "
-                + $"DEBUGGING ON '{written}' names a procedure-name in a program whose USE FOR DEBUGGING ON ALL PROCEDURES already "
-                + "makes it a subject; §1985:XV.3.2.3 SR8: \"When the ALL PROCEDURES phrase is specified, procedure-name-1 must "
-                + "not be specified in any USE FOR DEBUGGING statement.\"");
+            ctx.Edition.Error(DiagnosticArms.DebugAllProceduresConflict.UseDebuggingNamesProcedureNameProgram, debugging.Name, written);
             return;
         }
         int pc = named.Range.Start;
         if (subjects.Any(s => s.SubjectPc == pc && s.IsSection == named.IsSection))
         {
-            ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{debugging.Name}': USE FOR DEBUGGING "
-                + $"ON '{written}' names a procedure that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 "
-                + "allows a procedure-name in one USE FOR DEBUGGING statement, once");
+            ctx.Edition.Error(DiagnosticArms.DebugTargetRepeated.UseDebuggingNamesProcedureAnotherUse, debugging.Name, written);
             return;
         }
         // GR13: DEBUG-NAME holds the name that caused the section to run, "All qualifiers of the name ... separated
@@ -307,16 +295,12 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         if (operand.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.refModPart() is not null
                 || s.qualification() is { } q && (q.subscriptPart().Length > 0 || q.refModPart().Length > 0)))
         {
-            ctx.Edition.Error(DiagnosticCatalog.DebugTargetSubscripted, $"declarative section '{section.Name}': USE FOR DEBUGGING {phrase} is "
-                + "subscripted, indexed or reference modified; §1985:XV.3.2.3 SR10 and §1985:XV.3.2.3 SR12 write identifier-1 without "
-                + "subscripts or indexes and without a reference modifier");
+            ctx.Edition.Error(DiagnosticArms.DebugTargetSubscripted.UseDebuggingSubscriptedIndexedReferenceModified, section.Name, phrase);
             return;
         }
         if (targets.Any(t => item is not null && ReferenceEquals(t.Item, item) || register is not null && t.NamesRegister(register)))
         {
-            ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING {phrase} names a "
-                + "data item that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 allows an identifier in "
-                + "one USE FOR DEBUGGING statement, once");
+            ctx.Edition.Error(DiagnosticArms.DebugTargetRepeated.UseDebuggingNamesDataItemAnother, section.Name, phrase);
             return;
         }
         targets.Add(new BoundDebugTarget(kind, written, item, null, section.StartPc, section.EndPc, Register: register));
@@ -348,9 +332,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         var cd = ctx.Symbols.Identify(operand.cobolWord()!, NameClasses.CommunicationDescription, report: true)!.Symbol;
         if (targets.Any(t => t.CdKey == cd.Key))
         {
-            ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING ON '{written}' names a "
-                + "cd-name that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 allows a cd-name in one "
-                + "USE FOR DEBUGGING statement, once");
+            ctx.Edition.Error(DiagnosticArms.DebugTargetRepeated.UseDebuggingNamesCdNameAnother, section.Name, written);
             return;
         }
         targets.Add(new BoundDebugTarget(DebugTargetKind.CdName, written, null, cd.Key, section.StartPc, section.EndPc));
@@ -365,9 +347,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         if (ctx.Symbols.IdentifyFile(operand.cobolWord()!, report: true) is not { } file) return;   // NamesFile said it is one
         if (targets.Any(t => ReferenceEquals(t.File, file)))
         {
-            ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING ON '{written}' names a "
-                + "file-name that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 allows a file-name in "
-                + "one USE FOR DEBUGGING statement, once");
+            ctx.Edition.Error(DiagnosticArms.DebugTargetRepeated.UseDebuggingNamesFileNameAnother, section.Name, written);
             return;
         }
         targets.Add(new BoundDebugTarget(DebugTargetKind.FileName, written, null, null, section.StartPc, section.EndPc, file));

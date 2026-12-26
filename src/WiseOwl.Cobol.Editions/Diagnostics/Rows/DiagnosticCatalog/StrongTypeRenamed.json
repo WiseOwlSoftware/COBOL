@@ -7,7 +7,20 @@
     "A strongly-typed item is renamed in whole or in part. §2023:13.18.57.3 SR3: \"If type-name-1 is described with the ",
     "STRONG phrase, the subject of the entry shall not be renamed in whole or in part.\""
   ],
-  "citation": "ISO §2023:13.18.57.3 SR3",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL5992 — strong type renamed."
+  "doc": "COBOL5992 — strong type renamed.",
+  "arms": [
+    {
+      "name": "RenamesRenamesStronglyTypedItemWhole",
+      "template": "RENAMES '{0}' renames a strongly-typed item in whole or in part — prohibited ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.57.3 SR3",
+          "later": "§2023:13.18.57.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

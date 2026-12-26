@@ -37,5 +37,12 @@
     "edition, and Annex E.2 item 27's 2023 change is scoped to NUMERIC-EDITED items (COBOL1570), not to this.",
     "A FIGURATIVE constant is exempt by rule, not by omission: §2023:8.3.3.6.4 GR2 repeats it to the subject's size",
     "and truncates from the right, naming the VALUE clause as the context that specifies the length."
+  ],
+  "arms": [
+    {
+      "name": "ValueAlphanumericLiteralCharactersExceeds",
+      "template": "{0}: the VALUE alphanumeric literal ({1} characters) exceeds the {2} ({3})",
+      "citations": []
+    }
   ]
 }

@@ -229,8 +229,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindCo
     private void StatusError(string what, string stopRule, string gobackRule, string? stopRule2002 = null)
     {
         string stop = $"§2023:14.9.42.3 {stopRule}";
-        ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand, what + " (" + ctx.Edition.Edition.CiteRule(
-            stop, $"{stop} for STOP RUN; §2023:14.9.18.3 {gobackRule} for GOBACK",
-            y2002: stopRule2002 ?? $"§2002:14.8.38.2 {stopRule}", y2014: $"§2014:14.9.38.2 {stopRule}") + ")");
+        ctx.Edition.Error(DiagnosticArms.TerminationStatusOperand.StopRunGoback, what, stop, gobackRule,
+            stopRule2002 ?? $"§2002:14.8.38.2 {stopRule}", stopRule);
     }
 }

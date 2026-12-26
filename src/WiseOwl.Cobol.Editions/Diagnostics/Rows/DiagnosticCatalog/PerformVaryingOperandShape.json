@@ -10,7 +10,7 @@
     "reference-modified, a function-identifier), an index-name, or a numeric literal including the ",
     "figurative ZERO, but not an arithmetic expression. Compute the expression into a data item first."
   ],
-  "citation": "ISO §2023:4.2.2 / §2023:14.9.28.2",
+  "citation": "ISO §2023:4.2.2",
   "rule1985": "§1985:VI.6.21.2",
   "doc": [
     "COBOL2119 — a PERFORM VARYING FROM or BY operand outside the brace group §2023:14.9.28.2's",
@@ -19,5 +19,19 @@
     "<c>arithmeticExpression</c> would be simultaneously WIDER than the group (<c>FROM A + B BY B * 2</c>",
     "would compile and run at every <c>--std</c>) and, through the token rewriter that mints the arithmetic ZERO by",
     "adjacency alone, NARROWER (the legal figurative <c>FROM ZERO</c> would be a hard parse error)."
+  ],
+  "arms": [
+    {
+      "name": "NotOneOperandsVaryingPhrasePrints",
+      "template": "'{0}' is not one of the operands {rule0}'s varying-phrase prints in this slot — {1}{2}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.21.2",
+          "later": "§2023:14.9.28.2",
+          "y2002": "§2002:14.8.27.1",
+          "y2014": "§2014:14.9.27.1"
+        }
+      ]
+    }
   ]
 }

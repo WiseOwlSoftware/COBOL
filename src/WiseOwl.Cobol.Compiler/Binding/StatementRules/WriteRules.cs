@@ -13,8 +13,7 @@ internal sealed class WriteRules(EditionContext edition)
     public bool CheckWriteEopLinage(FileModel file)
     {
         if (file.Linage is not null) return true;
-        edition.Error(DiagnosticCatalog.WriteEndOfPageWithoutLinage, $"WRITE END-OF-PAGE on file '{file.DisplayName}', whose file "
-            + $"description entry has no LINAGE clause ({edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR19", y2002: "§2002:14.8.47.2 SR18", y2014: "§2014:14.9.47.2 SR18")})");
+        edition.Error(DiagnosticArms.WriteEndOfPageWithoutLinage.WriteEndPageFileWhoseFile, file.DisplayName);
         return false;
     }
 
@@ -25,9 +24,7 @@ internal sealed class WriteRules(EditionContext edition)
     public bool CheckWriteEopAdvancingPage(bool advancingPageWithAtEop)
     {
         if (!advancingPageWithAtEop) return true;
-        edition.Error(DiagnosticCatalog.WriteAdvancingPageWithEndOfPage, "WRITE ADVANCING PAGE with an END-OF-PAGE phrase: the two "
-            + "shall not both be specified in a single WRITE statement ("
-            + edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR18", y2002: "§2002:14.8.47.2 SR17", y2014: "§2014:14.9.47.2 SR17") + ")");
+        edition.Error(DiagnosticArms.WriteAdvancingPageWithEndOfPage.TwoNotBothSpecifiedSingleWrite);
         return false;
     }
 
@@ -38,9 +35,7 @@ internal sealed class WriteRules(EditionContext edition)
     public bool CheckWriteBeforeAfterPage(bool bothWords, bool advancingPage)
     {
         if (!(bothWords && advancingPage)) return true;
-        edition.Error(DiagnosticCatalog.WriteBeforeAfterAdvancingPage,
-            "WRITE BEFORE and AFTER ADVANCING PAGE: the BEFORE and AFTER phrases shall not both be specified if "
-            + "the PAGE phrase is specified (ISO §2023:14.9.51.3 SR17)");
+        edition.Error(DiagnosticArms.WriteBeforeAfterAdvancingPage.BeforeAfterPhrasesNotBothSpecified);
         return false;
     }
 
@@ -49,9 +44,7 @@ internal sealed class WriteRules(EditionContext edition)
     public bool CheckWriteAdvancingMnemonic(FileModel file, bool advancingNamesMnemonic)
     {
         if (!(file.Linage is not null && advancingNamesMnemonic)) return true;
-        edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"WRITE ADVANCING mnemonic-name on file '{file.DisplayName}', whose "
-            + "file description entry contains a LINAGE clause ("
-            + edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR13", y2002: "§2002:14.8.47.2 SR13", y2014: "§2014:14.9.47.2 SR13") + ")");
+        edition.Error(DiagnosticArms.IoStatementOperandRule.WriteAdvancingMnemonicNameFileWhose, file.DisplayName);
         return false;
     }
 }

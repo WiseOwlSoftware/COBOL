@@ -10,7 +10,7 @@
     "the collating sequence the range is evaluated in, so an unresolved name has no ordering to give: declare ",
     "the alphabet, or drop the IN phrase and take the implementor's default sequence."
   ],
-  "citation": "ISO §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31 / §2023:12.3.7",
+  "citation": "§2023:13.18.63.3 SR31 / §2023:12.3.7",
   "no1985Rule": [
     "The IN alphabet-name phrase of a THROUGH range, in an EVALUATE WHEN phrase or a condition-name's VALUE clause, is not in ",
     "ANSI X3.23-1985 (§1985:VI.6.13.2, §1985:VI.5.15.2), so there is no 1985 rule to cite (the phrase begins in COBOL-2002",
@@ -20,5 +20,28 @@
     "COBOL1997 — the <c>IN alphabet-name-1</c> phrase of a THROUGH range names a word that is not a",
     "declared alphabet. The phrase is part of the EVALUATE grammar, so §2023:14.9.13.3 SR3",
     "is enforced there."
+  ],
+  "arms": [
+    {
+      "name": "AfterThroughPhraseAlphabetName1",
+      "template": [
+        "{0}: '{1}' after the THROUGH phrase is in the [ IN alphabet-name-1 ] position{cite0} it does not name an alphabet ",
+        "declared in SPECIAL-NAMES ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": ", which requires COBOL-2002 (targeting COBOL-85), and",
+          "later": ", but",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:14.8.12.2 SR3",
+          "later": "§2023:14.9.13.3 SR3",
+          "y2002": "§2002:14.8.12.2 SR3",
+          "y2014": "§2014:14.9.12.2 SR3"
+        }
+      ]
+    }
   ]
 }

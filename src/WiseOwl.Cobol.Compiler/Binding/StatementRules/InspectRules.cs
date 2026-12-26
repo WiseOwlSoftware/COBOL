@@ -29,8 +29,7 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
             ? ": a reference-modified item is class and category alphanumeric ("
               + edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", "§2002:8.4.2.3.3 GR6", "§2014:8.4.2.3.3 GR6") + ")"
             : "";
-        edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT TALLYING counter '{counter.Item.DisplayName}' shall "
-            + $"be an elementary numeric data item ({InspectRuleCitation("SR5", "SR6")}){why}");
+        edition.Error(DiagnosticArms.InspectOperandRule.InspectTallyingCounterElementaryNumericData, counter.Item.DisplayName, why);
         procedure.WithdrawReceiver(counter);
         return false;
     }
@@ -59,8 +58,8 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
             : InspectSizeRulesCoverDataItems && rep is BoundFieldOperand or BoundComputedOperand ? OperandWidth.KnownWidth(rep)
             : null;
         if (size is null or 1) return true;
-        edition.Error(DiagnosticCatalog.InspectLiteralSize, $"INSPECT REPLACING CHARACTERS BY {InspectOperandImage(rep, size.Value, "literal-3", "identifier-5")} "
-            + $"— the replacement shall be one character in length ({InspectRuleCitation("SR7", "SR8")})");
+        edition.Error(DiagnosticArms.InspectLiteralSize.InspectReplacingCharactersReplacementOneCharacter,
+            InspectOperandImage(rep, size.Value, "literal-3", "identifier-5"));
         return false;
     }
 
@@ -87,10 +86,10 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
         var (rule, phrase, patternSlots, replacementSlots) = converting
             ? (InspectRuleCitation("SR9", "SR9"), "CONVERTING", ("literal-4", "identifier-6"), ("literal-5", "identifier-7"))
             : (InspectRuleCitation("SR6", "SR7"), "REPLACING", ("literal-1", "identifier-3"), ("literal-3", "identifier-5"));
-        edition.Error(DiagnosticCatalog.InspectLiteralSize, $"INSPECT {phrase}: "
-            + $"{InspectOperandImage(pattern.Op, patternSize, patternSlots.Item1, patternSlots.Item2)} "
-            + $"and {InspectOperandImage(replacement.Op, replacementSize, replacementSlots.Item1, replacementSlots.Item2)} differ in size "
-            + $"({rule} — the same size unless {replacementSlots.Item1} is a figurative constant)");
+        edition.Error(DiagnosticArms.InspectLiteralSize.DifferSizeSameSizeUnlessFigurative, phrase,
+            InspectOperandImage(pattern.Op, patternSize, patternSlots.Item1, patternSlots.Item2),
+            InspectOperandImage(replacement.Op, replacementSize, replacementSlots.Item1, replacementSlots.Item2), rule,
+            replacementSlots.Item1);
         return false;
     }
 
@@ -106,8 +105,7 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
         foreach (var ch in literal.Value)
         {
             if (seen.Add(ch)) continue;
-            edition.Error(DiagnosticCatalog.InspectConvertingRepeatedCharacter, $"INSPECT CONVERTING literal-4 '{literal.Value}' "
-                + $"holds the character '{ch}' more than once (§1985:VI.6.18.3 SR10)");
+            edition.Error(DiagnosticArms.InspectConvertingRepeatedCharacter.InspectConvertingLiteral4HoldsCharacter, literal.Value, ch);
             return false;
         }
         return true;
@@ -171,8 +169,8 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     {
         using var atOperand = edition.On(p);
         if (IsInspectElementaryCharacterItem(p)) return true;
-        edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' shall reference an elementary item "
-            + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
+        edition.Error(DiagnosticArms.InspectOperandRule.InspectOperandReferenceElementaryItem, refText, InspectOperandUsageWords,
+            InspectOperandUsageCitation);
         return false;
     }
 
@@ -196,8 +194,8 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     {
         using var atOperand = edition.On(register);
         if (CounterOutsideDisplay(register, edition.Edition) is not { } reason) return true;
-        edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' {reason}; it shall reference an elementary item "
-            + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
+        edition.Error(DiagnosticArms.InspectOperandRule.InspectOperandReferenceElementaryItem2, refText, reason, InspectOperandUsageWords,
+            InspectOperandUsageCitation);
         return false;
     }
 
@@ -210,8 +208,8 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     {
         using var atOperand = edition.On(function);
         if (!OperandUsage.FunctionIsNotDisplayOrNational(function, out var category)) return true;
-        edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' is {OperandUsage.FunctionUsageReason(category, edition.Edition)}, "
-            + "so it is not an elementary item " + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
+        edition.Error(DiagnosticArms.InspectOperandRule.InspectOperandNotElementaryItem, refText,
+            OperandUsage.FunctionUsageReason(category, edition.Edition), InspectOperandUsageWords, InspectOperandUsageCitation);
         return false;
     }
 
@@ -228,10 +226,8 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     {
         using var atOperand = edition.On(function);
         if (!OperandUsage.FunctionIsNotDisplayOrNational(function, out var category)) return true;
-        edition.Error(DiagnosticCatalog.CharacterOperandUsage, $"INSPECT identifier-1 '{refText}' is {OperandUsage.FunctionUsageReason(category, edition.Edition)}, "
-            + "so it is not an elementary item described implicitly or explicitly as "
-            + edition.Edition.Cite("USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)", "usage display or national (ISO §2023:14.9.22.3 SR1)",
-                "usage display or national (ISO §2002:14.8.21.2 SR1)", "usage display or national (ISO §2014:14.9.21.2 SR1)"));
+        edition.Error(DiagnosticArms.CharacterOperandUsage.InspectIdentifier1NotElementaryItem, refText,
+            OperandUsage.FunctionUsageReason(category, edition.Edition));
         return false;
     }
 }

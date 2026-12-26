@@ -206,10 +206,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // binder has no OwnerClass, and the description is owner-less (ObjectRefDescriptor.ActiveClass).
             if (!IsClassUnit)
             {
-                Edition.Error(DiagnosticCatalog.ObjectReferenceActiveClassPlacement, $"{entryWhere}: USAGE OBJECT "
-                    + "REFERENCE ACTIVE-CLASS is written outside a class definition — the ACTIVE-CLASS phrase may "
-                    + "be specified only in a factory definition, an instance definition, or the linkage or "
-                    + "local-storage section of a method definition (ISO §2023:13.18.60.3 SR16)");
+                Edition.Error(DiagnosticArms.ObjectReferenceActiveClassPlacement.UsageObjectReferenceActiveClassWritten, entryWhere);
                 // No class body → nothing to bind to. Fall back to the UNIVERSAL description so the erroring
                 // compile still emits a well-typed field (CobolObject?) instead of a dangling type name.
                 return ObjectRefDescriptor.Universal;
@@ -218,11 +215,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 ? section is not (EntrySection.LocalStorage or EntrySection.Linkage)
                 : OwnerClass is null)   // object/factory data has a class; an interface has no data outside its prototypes
             {
-                Edition.Error(DiagnosticCatalog.ObjectReferenceActiveClassPlacement, $"{entryWhere}: USAGE OBJECT "
-                    + "REFERENCE ACTIVE-CLASS is written "
-                    + (BindingMethodScope is not null ? "in a method definition's WORKING-STORAGE SECTION" : "outside a class definition")
-                    + " — the phrase may be specified only in a factory definition, an instance definition, or the "
-                    + "linkage or local-storage section of a method definition (ISO §2023:13.18.60.3 SR16)");
+                Edition.Error(DiagnosticArms.ObjectReferenceActiveClassPlacement.UsageObjectReferenceActiveClassWrittenPhrase, entryWhere,
+                    BindingMethodScope is not null ? "in a method definition's WORKING-STORAGE SECTION" : "outside a class definition");
                 return ObjectRefDescriptor.Universal;
             }
             return OwnerClass?.ActiveClass(factory) ?? ObjectRefDescriptor.ActiveClass(containing: null, factory);
@@ -263,7 +257,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // ancestor walk starts from.
         var resolved = OoClasses is { } classes
             ? OoNameResolution.Resolve(classes.Names, Edition, site, written,
-                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule)
+                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable, resolveRule)
             : default;
         // A PARAMETER-NAME of the parameterized definition being bound as itself: it stands where
         // an object-class-name or an interface-name is permitted (§2023:11.3.4 GR6), so the description takes the alternative
@@ -276,10 +270,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // The general format's interface-name-1 alternative is the BARE name: FACTORY OF and ONLY belong to
             // the object-class-name-1 alternative alone, and GR22 c) states the interface reading with no
             // subordinate rules at all ("the object referenced by this data item shall implement interface-1").
-            Edition.Error(interfacePhrase, $"{where} names the interface '{nameWritten}' with "
-                + (factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase")
-                + $" — those phrases belong to the {Edition.Edition.ObjectClassName}-1 alternative of the general format; the "
-                + $"interface-name-1 alternative carries neither ({interfaceRule})");
+            Edition.Error(DiagnosticArms.ObjectReferenceInterfacePhrase.NamesInterfaceThosePhrasesBelong1.For(interfacePhrase), where,
+                nameWritten, factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase",
+                Edition.Edition.ObjectClassName, interfaceRule);
         if (resolved.IsFormal) return ObjectRefDescriptor.FormalParameter(name, isInterface, factory, only) with { DisplayName = nameWritten };
         if (!resolved.Ok)
             // The funnel has already reported WHICH of the two failures this is (defined in the group but out
@@ -477,8 +470,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         if (fault is not null)
         {
             using var _ = Edition.At(definition);
-            Edition.Error(DiagnosticCatalog.PropertyMethodRule,
-                $"{owner}METHOD-ID {(get ? "GET" : "SET")} PROPERTY {m.PropertyName}: {fault}");
+            Edition.Error(DiagnosticArms.PropertyMethodRule.MethodIdProperty, owner, get ? "GET" : "SET", m.PropertyName, fault);
             // A client's reference to the property invokes this accessor (§2023:8.4.3.9.4 GR1/GR2) and reads its
             // RETURNING item or its one USING parameter as the property's description; with the header refused there
             // is none to read, so the reference is refused as a consequence of THIS report (ObjectPropertyResolver).
@@ -495,11 +487,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// definition or an instance definition", refused at an entry that writes the clause (<c>DataEntryBinder.BindEntry</c>) or whose TYPE or
     /// SAME AS clause, <paramref name="copiedBy"/>'s, brings it in (<see cref="BindPropertyClauses"/>).</summary>
     internal void RefusePropertyPlacement(string entryWhere, string place, DataItem? copiedBy = null) =>
-        Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause "
-            + (copiedBy is null ? "is written in " : $"that the TYPE or SAME AS clause of '{copiedBy.DisplayName}' brings in stands in ") + place
-            + "; the PROPERTY clause may be specified only in the working-storage section of a factory "
-            + "definition or an instance definition ("
-            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR1", "§2023:13.18.42.3 SR1", y2014: "§2014:13.18.42.2 SR1") + ")");
+        Edition.Error(DiagnosticArms.PropertyClauseRule.PropertyClausePropertyClauseMaySpecified, entryWhere,
+        copiedBy is null ? "is written in " : $"that the TYPE or SAME AS clause of '{copiedBy.DisplayName}' brings in stands in ", place);
 
     /// <summary>SYNTHESIZE the accessor method symbols (D-P1 — the PINNED §2023:11.7.4 GR1a implementor naming
     /// <c>__GET_&lt;P&gt;</c>/<c>__SET_&lt;P&gt;</c>) for every OBJECT/FACTORY working-storage item that carries a
@@ -546,9 +535,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 ? "" : $" (which the TYPE or SAME AS clause of '{site.DisplayName}' describes)";
             if (subject.CobolName is not { } subjName)
             {
-                Edition.Error(DiagnosticCatalog.PropertyClauseUnnamedSubject, $"{where}: a PROPERTY clause requires a named data item "
-                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR3", "§2023:13.18.42.3 SR3", y2014: "§2014:13.18.42.2 SR3")} — "
-                    + "FILLER cannot be a property subject)");
+                Edition.Error(DiagnosticArms.PropertyClauseUnnamedSubject.PropertyClauseRequiresNamedDataItem, where);
                 continue;
             }
             string? fault =
@@ -574,7 +561,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 : null;
             if (fault is not null)
             {
-                Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subject.DisplayName}'{copied}: {fault}");
+                Edition.Error(DiagnosticArms.PropertyClauseRule.PropertySubject, where, subject.DisplayName, copied, fault);
                 continue;
             }
             data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel
@@ -590,12 +577,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             if (ObjectClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
                     subjName) is var explicitAccessor and not '\0')
             {
-                Edition.Error(DiagnosticCatalog.PropertyMethodRule, $"{where}: METHOD-ID "
-                    + $"{(explicitAccessor == 'G' ? "GET" : "SET")} PROPERTY {subjName} names a data-name of the "
-                    + $"{(factory ? "factory" : "object")} working-storage section that carries the PROPERTY clause; if "
-                    + "property-name-1 is specified as a data-name in the working-storage section of the containing "
-                    + "object definition, the PROPERTY clause shall not be specified in the data description entry of "
-                    + $"that data-name ({Edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR5", "§2023:11.7.3 SR5", y2014: "§2014:11.7.2 SR5")})");
+                Edition.Error(DiagnosticArms.PropertyMethodRule.MethodIdPropertyNamesDataName, where,
+                    explicitAccessor == 'G' ? "GET" : "SET", subjName, factory ? "factory" : "object");
                 continue;
             }
 

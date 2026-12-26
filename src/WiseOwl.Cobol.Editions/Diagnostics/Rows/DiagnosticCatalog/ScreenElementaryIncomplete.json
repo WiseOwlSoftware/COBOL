@@ -11,5 +11,23 @@
   ],
   "citation": "ISO §2023:13.17.3 SR7",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9775: an elementary entry with none of the combinations SR7 lists."
+  "doc": "COBOL9775: an elementary entry with none of the combinations SR7 lists.",
+  "arms": [
+    {
+      "name": "ElementaryScreenItemPictureClauseFrom",
+      "template": [
+        "{0}: an elementary screen item has a PICTURE clause with a FROM, TO or USING clause, a PICTURE clause with a VALUE ",
+        "clause of a numeric literal, a VALUE clause of an alphanumeric, boolean or national literal, a BLANK clause, an ERASE ",
+        "clause or a BELL clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.15.2 SR{1}",
+          "later": "§2023:13.17.3 SR{2}",
+          "y2002": "§2002:13.15.2 SR{3}",
+          "y2014": "§2014:13.17.2 SR{4}"
+        }
+      ]
+    }
+  ]
 }

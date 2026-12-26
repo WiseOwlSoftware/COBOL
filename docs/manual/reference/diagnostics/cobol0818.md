@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `accept-receiver-excluded`
-- **Rule:** ISO [§2023:14.9.1.3 SR1](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr1), SR3
+- **Rule:** ISO [§2023:14.9.1.4 GR6](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr6) / [§2023:14.9.1.3 SR1](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr1), SR3 / [§2023:14.9.25.3 SR2](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr2)
 - **At `--std 85`:** [§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5) / [§1985:VI.6.5.4 GR6](../../../standard/1985/section-vi-6/#vi-6-5-4-gr6)
 
 The receiver of an ACCEPT statement is a data item the format excludes. [§2023:14.9.1.3 SR1](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr1): "Identifier-1 shall reference neither a strongly-typed group item nor a data item of class index, message-tag, object, or pointer." [§2023:14.9.1.3 SR3](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr3): "Identifier-2 shall not reference a data item of class alphabetic, boolean, index, message-tag, object, or pointer."

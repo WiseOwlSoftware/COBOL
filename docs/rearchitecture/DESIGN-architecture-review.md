@@ -999,7 +999,7 @@ row has a `template` instead. `doc` is the field's summary and `comment` a maint
 `families`, the `suppressKeys`, the `no1985Reasons` (a row names one with `no1985Reason`), the `quotations` that several titles print, and the
 **`retired`** codes with the reason each is gone, which no row may take again.
 *The generator*, `scripts/gen_diagnostics.py`, writes `DiagnosticCatalog.g.cs` (the shared constants and `All`), one partial for each part of the
-standard (`DiagnosticCatalog.<Band>.g.cs`; the band is read from the first clause the row cites, so no row states it), `EditionCodes.g.cs`
+standard (`DiagnosticCatalog.<Band>.g.cs`; the band is read from the first clause the diagnostic cites, so no row states it), `EditionCodes.g.cs`
 and `DiagnosticDescriptors.g.cs`, and renders `docs/DIAGNOSTICS.md`. `All` is a generated list, by code and then by id, made at its first use,
 and no reader reflects over the class. `--check`, an audit of `doc_audits.py`, holds the schema (one owner for a code, a `twinOf` that
 names a row, a shared name that is in its table) and the C# to the rows, byte for byte; `DiagnosticRegistryDriftTests` asks the compiled
@@ -1010,15 +1010,24 @@ allocation, is unified by the one store. `DESIGN-edition-rules.md` section 6.2 d
 `{ name, template, citations }`. `template` is the message with a hole for each name or value the site supplies (`{0}`) and for each
 citation (`{cite0}`, or `{rule0}` with its standard named); a citation is the four slots `EditionInfo.Cite` takes, every one written, so an
 arm renders the clause of the edition in force. A null `y1985` is the rule the lineage derives from the 2023 one, as `CiteByChain` reads it.
+A slot is text as the template is: it may hold a hole for a value of the site (`§2023:14.9.37.3 SR{1}`) or the words of an edition whose
+sentence differs, and it is empty where that edition's message has nothing there.
 The generator writes an arm as `DiagnosticArms.<row>.<name>`, a `DiagnosticArm` that holds its descriptor; the descriptor does not list
 its arms, because a record that did would compare and print them with itself, and no reader at run time asks for them. The emit seam is
 `EditionContext.Error` and `EditionContext.Warning` over an arm and the site's values (and the `Report` factories of the bound error nodes
 over the same pair): the arm renders the message, and a site supplies names and values only. A count of values other than the template's
-throws. `gen_diagnostics.py` judges the shape of an arm (each hole a value or a citation, each edition's rule in the slot that edition
+throws. No overload takes a descriptor or a code with a composed string, so a sentence and its citation are written in a row or in no message.
+A rule that answers what is wrong and leaves the report to its caller returns a `DiagnosticMessage`, an arm with its values
+(`DiagnosticArm.With`); a screen that several diagnostics share states its sentence in the row of one of them and reports it as the one its
+caller names (`For`). An arm whose template is one hole reports the sentence of a reader that the compiler shares with the run-time library or the
+preprocessor. WOCA0006 examines the values of an arm as it does an interpolated message: none is an enum member's name.
+`gen_diagnostics.py` judges the shape of an arm (each hole a value or a citation, each edition's rule in the slot that edition
 prints), and `rule_chains.py` and `edition_cite_sites.py` judge its slots with the calls that cite by edition.
-The emit sites move by a rewriter, by file set (kb/Work PB7040 to PB7042). An arm is written into its diagnostic's own row file, so two slices
-touch a common file only where they report one diagnostic. The last step (PB7043) deletes the string-taking overloads, after which
-no emit call outside the rows can carry a citation, and generates `IsoSection` as the union of the arms' citations.
+*The citation is derived.* `DiagnosticDescriptor.IsoSection` is the union, by clause, of the rules the row's arms cite at COBOL-2023, and a
+row's `citation` column holds only what no arm states: the rule of a value a site supplies, an annex item, or the citation of a row without
+arms. The generator refuses a written part that an arm states. `title` stays written for every row: it is what `docs/DIAGNOSTICS.md` prints, it quotes
+and explains the rule where the message names the program's words, and a template with its holes would say less. A decline's
+title is its message (`EditionContext.Declined`), so its row has no arm.
 
 **(3) `WiseOwl.Cobol.Runtime.CobolIntrinsics`** (its partials: `Dec`, `Exact`, `Float`, `NumvalLocale`,
 `RealArgs`, `Select`, `Text`, `TwoPi`; `Intrinsics/` under the root namespace); its members are emitted text
@@ -1306,7 +1315,7 @@ suffix is the house form the nested tables already use, and each name is the nam
   and the two must not share a word), `RepositoryScope`, `ProcedureUnitNames` (was `UnitNames`), `ExpansionNames` with
   `FormalSubstitution`, `EntryStore` with `NameEntry` (was `Entry`) and `NameDeclaration<T>`, in one file (its `Occurrences`
   partial folds in: one store, under the size bar), `UserWordCensus`, and `DeclarationRefusals` (the declaration funnel's
-  report-once sets, `FirstRefusal`, with the `DeclarationRefusal` enum). `UserWordCensus.ConflictMessage` stays where it
+  report-once sets, `FirstRefusal`, with the `DeclarationRefusal` enum). `UserWordCensus.Conflict` stays where it
   is: two reporters word one conflict through it.
 - *The comparisons.* `CorrespondingMembers<T>`, `NamesakeCounts`, `LinkageNames` (static, with `AddressedNames`), `EndMarkerNames`
   (static) and `PreBindConstants` (static). A static comparison whose subject has a table goes to that table's type

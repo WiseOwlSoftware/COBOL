@@ -84,9 +84,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 // §2023:13.18.44.3 SR16: data-name-2 (the redefined item) shall not be described with the ANY
                 // LENGTH clause — a runtime-length item has no fixed storage area a redefiner could overlay.
                 if (written && item.RedefinesTarget is { IsAnyLength: true })
-                    binder.Edition.Error(DiagnosticCatalog.AnyLengthRedefinedItem, $"'{item.DisplayName}' REDEFINES "
-                        + $"'{tname}': the redefined item is described with the ANY LENGTH clause "
-                        + "(ISO §2023:13.18.44.3 SR16 — data-name-2 shall not be ANY LENGTH)");
+                    binder.Edition.Error(DiagnosticArms.AnyLengthRedefinedItem.RedefinedItemDescribedAnyLengthClause, item.DisplayName,
+                        tname);
                 // §2023:13.18.44.3 SR1-SR3, SR8, SR10, SR13, SR15 — the entry-level rules over the resolved pair
                 // (Passes/ResolveRedefinesPass.cs). SR8 is one of them,
                 // and SR10 (no entry defining new storage between the pair) is asked over the same scope.
@@ -151,11 +150,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 RefuseOperandLevel(binder, ren, info.From is null ? "data-name-2" : "data-name-3", missing, level);
                 return;
             }
-            binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
-                $"'{ren.DisplayName}' RENAMES {info.FromOperand.SpelledName}{(info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "")}: "
-                + $"'{missing}' does not name an item of the record ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR4", "§2023:13.18.45.3 SR4",
-                    y2002: "§2002:13.16.43.2 SR4", y2014: "§2014:13.18.45.2 SR4")}; "
-                + $"{binder.Edition.Edition.Citation()})");
+            binder.Edition.Error(DiagnosticArms.RenamesOperandUnresolved.DoesNotNameItemRecord, ren.DisplayName,
+                info.FromOperand.SpelledName, info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "", missing);
             return;
         }
         // §2023:13.18.45.3 SR5 / SR3 / SR6 — WHAT THE OPERANDS MAY BE (RenamesEntryBinder): the
@@ -169,18 +165,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
         if (RenamesRangeFault(binder.Edition.Edition, root, info.From, info.Thru) is { } rangeFault)
         {
             using var __s = binder.Edition.At(ren);
-            binder.Edition.Error(DiagnosticCatalog.RenamesRangeContent,
-                $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name}{(info.ThruOperand?.Name is { } tn8 ? " THRU " + tn8 : "")}: "
-                + $"{rangeFault}; none of the items within the range, including data-name-2 and data-name-3, "
-                + binder.Edition.Edition.Cite("if specified, can be variable occurrence data items",
-                    "shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a "
-                    + "strongly-typed group item, a variable-length data item, or an occurs-depending table",
-                    y2002: "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a "
-                    + "strongly-typed group item, or a variable-occurrence data item",
-                    y2014: "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a "
-                    + "strongly-typed group item, a variable-length data item, or an occurs-depending table")
-                + $" ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR6", "§2023:13.18.45.3 SR8",
-                    y2002: "§2002:13.16.43.2 SR7", y2014: "§2014:13.18.45.2 SR8")})");
+            binder.Edition.Error(DiagnosticArms.RenamesRangeContent.NoneItemsWithinRangeIncludingData, ren.DisplayName,
+                info.FromOperand.Name, info.ThruOperand?.Name is { } tn8 ? " THRU " + tn8 : "", rangeFault);
             return;
         }
         // The no-THRU alias inherits the renamed item's description (§2023:13.18.45.4 GR1) — the resolver
@@ -205,25 +191,20 @@ internal sealed class ResolveRedefinesPass : IBindPass
         if (areaBits % BitLayout.BitsPerCharacter != 0 || areaStart % BitLayout.BitsPerCharacter != 0)
         {
             using var __b = binder.Edition.At(ren);
-            binder.Edition.Error(DiagnosticCatalog.RenamesAreaNotWholeBytes,
-                $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the area is "
-                + (areaBits % BitLayout.BitsPerCharacter != 0
+            // A fractional byte count needs a bit item, which begins at COBOL-2002; the COBOL-85 text has no such
+            // rule and no bit item reaches this arm there, so its slot names the first edition that states it.
+            binder.Edition.Error(DiagnosticArms.RenamesAreaNotWholeBytes.AreaAreaDescribedDataName2, ren.DisplayName,
+                info.FromOperand.Name, info.ThruOperand?.Name, areaBits % BitLayout.BitsPerCharacter != 0
                     ? $"{areaBits} bits, which is not a whole number of bytes"
-                    : $"{areaBits} bits beginning at bit {areaStart % BitLayout.BitsPerCharacter} of a byte, which covers no whole byte at its start")
-                + "; the area described by data-name-2 "
-                + "THROUGH data-name-3 shall define an integral number of bytes ("
-                // A fractional byte count needs a bit item, which begins at COBOL-2002; the COBOL-85 text has no such
-                // rule and no bit item reaches this arm there, so its slot names the first edition that states it.
-                + binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.43.2 SR9", "§2023:13.18.45.3 SR10", y2014: "§2014:13.18.45.2 SR10") + ")");
+                    : $"{areaBits} bits beginning at bit {areaStart % BitLayout.BitsPerCharacter} of a byte, which covers no whole byte at its start");
             return;
         }
         // The record's leaves tile the window (RenamesWindowTiler.Tile: REDEFINES views and table cells included).
         if (!tiler.Tile(areaStart, areaEnd, info.Span))
         {
             using var __u = binder.Edition.At(ren);
-            binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
-                $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the record's leaves do "
-                + "not tile the alias's storage window");
+            binder.Edition.Error(DiagnosticArms.RenamesOperandUnresolved.RecordLeavesDoNotTileAlias, ren.DisplayName,
+                info.FromOperand.Name, info.ThruOperand?.Name);
             info.Span.Clear();
             return;
         }
@@ -296,46 +277,27 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // compiler temporary is no entry of the program, and at top level only the roots of the subject's own section
         // lie between the pair (ResolveRedefines picked data-name-2 among exactly those).
         if (FirstInterveningStorage(item, target, scope) is { } between)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
-                $"'{name}' REDEFINES '{tname}': the entry '{between.DisplayName}' between them defines new "
-                + "storage — the entries giving the new descriptions of the storage area shall follow the entries "
-                + "defining the area of data-name-2, without intervening entries that define new storage areas "
-                + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR10",
-                    y2002: "§2002:13.16.42.2 SR11",
-                    y2014: "§2014:13.18.44.2 SR10")})");
+            binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.EntryBetweenThemDefinesNewStorage, name, tname, between.DisplayName);
 
         // SR2 — a 77 and an 01 are both roots, so name resolution alone cannot tell them apart; the written
         // level-numbers can.
         if (item.Level != target.Level)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
-                $"'{name}' REDEFINES '{tname}': the level-numbers of data-name-2 ({target.Level}) and the subject of "
-                + $"the entry ({item.Level}) shall be identical ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR2",
-                    y2002: "§2002:13.16.42.2 SR2",
-                    y2014: "§2014:13.18.44.2 SR2")})");
+            binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.LevelNumbersDataName2Subject, name, tname, target.Level, item.Level);
 
         // SR3 — first half: no REDEFINES in a level-1 FILE SECTION entry (the records of one FD already share their
         // area, §2023:13.18.33.4 GR3, and that implicit redefinition is not this clause). The second half, an FD with a
         // FORMAT clause, belongs to the declined A.4.8 facility.
         if (item.Parent is null && item.Level == 1 && item.Section == EntrySection.File)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
-                $"'{name}': the REDEFINES clause shall not be specified in a level-1 entry in the file section "
-                + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR3",
-                    y2002: "§2002:13.16.42.2 SR3",
-                    y2014: "§2014:13.18.44.2 SR3")})");
+            binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.RedefinesClauseNotSpecifiedLevel1, name);
 
         // The communication section's twin (ISO/IEC 1989:2002 13.16.42 SR4): a CD's records already share its area.
+        // 2014 removed the communication section (§2014:E.2), so 2014 and 2023 name the 2002 rule (P2.3a(a)).
         if (item.Parent is null && item.Level == 1 && item.Section == EntrySection.Communication)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
-                $"'{name}': the REDEFINES clause shall not be specified in a level-1 entry in the communication section "
-                + $"({binder.Edition.Edition.Cite("§1985:VI.5.10.3 SR4", "ISO §2002:13.16.42.2 SR4",
-                    // 2014 removed the communication section (§2014:E.2), so 2014 and 2023 name the 2002 rule (P2.3a(a)).
-                    y2002: "ISO §2002:13.16.42.2 SR4", y2014: "ISO §2002:13.16.42.2 SR4")})");
+            binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.RedefinesClauseNotSpecifiedLevel1Entry, name);
 
         // SR13 — a constant record cannot be redefined and then modified through the redefining name.
         if (target.IsConstantRecord)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
-                $"'{name}' REDEFINES '{tname}': the data description entry for data-name-2 shall not contain the "
-                + $"CONSTANT RECORD clause ({binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.44.2 SR13", "§2023:13.18.44.3 SR13")})");
+            binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.DataDescriptionEntryDataName2, name, tname);
 
         // SR8 — "The storage area required for the subject of the entry shall not be larger than the storage area
         // required for the data item referenced by data-name-2, unless the data item referenced by data-name-2 has been
@@ -348,12 +310,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
         bool exempt = target.Level == 1 && !target.IsDescribedExternal;
         if (!exempt && !RecordTree.HasRefusedDescription(item) && !RecordTree.HasRefusedDescription(target)
             && RecordLayout.OccupiedBits(item) is var itemBits && RecordLayout.OccupiedBits(target) is var targetBits && itemBits > targetBits)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesStorageLargerThanTarget, $"'{name}' REDEFINES '{tname}': the redefining storage area "
-                + $"({itemBits} bits) is larger than the redefined ({targetBits}) — permitted only when the redefined "
-                + "item is level 1 and not EXTERNAL ("
-                + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR8",
-                    y2002: "§2002:13.16.42.2 SR9",
-                    y2014: "§2014:13.18.44.2 SR8") + ")");
+            binder.Edition.Error(DiagnosticArms.RedefinesStorageLargerThanTarget.RedefiningStorageAreaBitsLargerThan, name, tname,
+                itemBits, targetBits);
 
         // SR15 — "The description of the subject of the entry shall be such that its required alignment is the same
         // as the alignment of the data item referenced by data-name-2." §2023:8.5.1.6.3 puts an elementary bit item that
@@ -367,11 +325,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
         {
             int start = TargetStartBit(target);
             if (start > 0 && start % BitLayout.BitsPerCharacter != 0)
-                binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
-                    $"'{name}' REDEFINES '{tname}': '{name}' requires a byte boundary, but '{tname}' begins at bit "
-                    + $"{start % BitLayout.BitsPerCharacter} of its byte — the required alignment of the subject shall be "
-                    + $"the same as the alignment of the data item referenced by data-name-2 ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.42.2 SR15", "§2023:13.18.44.3 SR15", y2014: "§2014:13.18.44.2 SR15")}; "
-                    + "§2023:8.5.1.6.3)");
+                binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.RequiresByteBoundaryBeginsAtBit, name, tname,
+                    start % BitLayout.BitsPerCharacter);
         }
     }
 
@@ -405,13 +360,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// <summary>The refusal of §2023:13.18.45.3 SR5 (§1985:VI.5.11.3 SR4's second sentence): the operand <paramref name="operand"/> of
     /// the alias <paramref name="ren"/> refers to an entry of <paramref name="level"/>, one of 1, 66, 77 and 88.</summary>
     private static void RefuseOperandLevel(DataBinder binder, DataItem ren, string role, string operand, int level) =>
-        binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-            $"'{ren.DisplayName}' RENAMES: {role} '{operand}' refers to an entry described with level-number {level} "
-            + binder.Edition.Edition.Cite(
-                "(§1985:VI.5.11.3 SR4: \"A 66 level entry cannot rename another 66 level entry nor can it rename a 77, 88, or 01 level entry.\")",
-                "(ISO §2023:13.18.45.3 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
-                y2002: "(ISO §2002:13.16.43.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
-                y2014: "(ISO §2014:13.18.45.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")"));
+        binder.Edition.Error(DiagnosticArms.RenamesEntryRule.RefersEntryDescribedLevelNumberNeither, ren.DisplayName, role, operand, level);
 
     /// <summary>§2023:13.18.45.3 SR5, SR3 and SR6 over one resolved operand, reported against the alias
     /// <paramref name="ren"/>; false when any was violated (the alias is then left unbound, like any refused
@@ -441,27 +390,16 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // own OCCURS or any ancestor's (RecordLayout.OccursSubjectOf, the one "subject to an OCCURS clause" question).
         if (RecordLayout.OccursSubjectOf(operand) is { } n)
         {
-            binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-                $"'{alias}' RENAMES: {role} '{op}' is subject to an OCCURS clause"
-                + (ReferenceEquals(n, operand) ? "" : $" (of '{n.DisplayName}')")
-                + " " + binder.Edition.Edition.Cite(
-                    "(§1985:VI.5.11.3 SR3: \"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause in its data description entry.\")",
-                    "(ISO §2023:13.18.45.3 SR3: \"Data-name-1, data-name-2 and data-name-3 shall not be subject to any OCCURS clauses.\")",
-                    y2002: "(ISO §2002:13.16.43.2 SR3: \"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry "
-                    + "nor be subordinate to an item that has an OCCURS clause in its data description entry.\")",
-                    y2014: "(ISO §2014:13.18.45.2 SR3: \"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry "
-                    + "nor be subordinate to an item that has an OCCURS clause in its data description entry.\")"));
+            binder.Edition.Error(DiagnosticArms.RenamesEntryRule.SubjectOccursClauseDataName1, alias, role, op,
+                ReferenceEquals(n, operand) ? "" : $" (of '{n.DisplayName}')");
             ok = false;
         }
 
         // SR6 — no operand within a CONSTANT RECORD: the alias would be a modifiable name for constant content.
         if (operand.IsWithinConstantRecord)
         {
-            binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-                $"'{alias}' RENAMES: {role} '{op}' is an entry within a record whose data description entry includes "
-                + "the CONSTANT RECORD clause ("
-                // The CONSTANT RECORD clause begins at COBOL-2014 (§2002 has neither it nor the rule), so its rule stands for the earlier editions.
-                + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.45.2 SR6", "§2023:13.18.45.3 SR6") + ")");
+            // The CONSTANT RECORD clause begins at COBOL-2014 (§2002 has neither it nor the rule), so its rule stands for the earlier editions.
+            binder.Edition.Error(DiagnosticArms.RenamesEntryRule.EntryWithinRecordWhoseDataDescription, alias, role, op);
             ok = false;
         }
         return ok;
@@ -478,25 +416,11 @@ internal sealed class ResolveRedefinesPass : IBindPass
         var (start2, end2) = extentOf(info.From!);
         var (start3, end3) = extentOf(info.Thru!);
         if (start3 >= start2 && end3 > end2) return true;
-        binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-            $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: "
-            + (start3 < start2
+        binder.Edition.Error(DiagnosticArms.RenamesEntryRule.BeginningStorageAreaDescribedDataName, ren.DisplayName, info.FromOperand.Name,
+            info.ThruOperand?.Name, start3 < start2
                 ? "the beginning of data-name-3 precedes the beginning of data-name-2"
                 : "the end of data-name-3 does not follow the end of data-name-2 (data-name-3 cannot be subordinate to, "
-                  + "or coincide with, data-name-2)")
-            + " " + binder.Edition.Edition.Cite(
-                "(§1985:VI.5.11.3 SR8: \"The beginning of the area described by data-name-3 must not be to the left of the "
-                + "beginning of the area described by data-name-2. The end of the area described by data-name-3 must be to the right "
-                + "of the end of the area described by data-name-2.\")",
-                "(ISO §2023:13.18.45.3 SR11: \"The beginning of the storage area described by data-name-3 shall not precede the "
-                + "beginning of the storage area described by data-name-2. The end of the storage area described by "
-                + "data-name-3 shall follow the end of the storage area described by data-name-2.\")",
-                y2002: "(ISO §2002:13.16.43.2 SR10: \"The beginning of the storage area described by data-name-3 shall not precede the "
-                + "beginning of the storage area described by data-name-2. The end of the storage area described by "
-                + "data-name-3 shall follow the end of the storage area described by data-name-2.\")",
-                y2014: "(ISO §2014:13.18.45.2 SR11: \"The beginning of the storage area described by data-name-3 shall not precede the "
-                + "beginning of the storage area described by data-name-2. The end of the storage area described by "
-                + "data-name-3 shall follow the end of the storage area described by data-name-2.\")"));
+                  + "or coincide with, data-name-2)");
         return false;
     }
 }

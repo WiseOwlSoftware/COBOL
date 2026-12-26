@@ -30,5 +30,19 @@
     "\"with usage display\") drew COBOL0844. Meanwhile the position's ACTUAL rules went unenforced in both",
     "directions: `STATUS \"\"`, `STATUS 1.5` and `STATUS <index-name>` all compiled clean. This code carries the",
     "rules; the §2023:8.8.1.1 screen does not reach the site."
+  ],
+  "arms": [
+    {
+      "name": "StopRunGoback",
+      "template": "{0} ({rule0})",
+      "citations": [
+        {
+          "y1985": "{1}",
+          "later": "{1} for STOP RUN; §2023:14.9.18.3 {2} for GOBACK",
+          "y2002": "{3}",
+          "y2014": "§2014:14.9.38.2 {4}"
+        }
+      ]
+    }
   ]
 }

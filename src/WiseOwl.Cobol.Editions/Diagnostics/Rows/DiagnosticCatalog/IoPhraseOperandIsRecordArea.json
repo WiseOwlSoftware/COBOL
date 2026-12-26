@@ -25,5 +25,12 @@
     "too (§2002:14.8.29.2 SR2, §2002:14.8.32.2 SR1, §2002:14.8.30.2 SR2, §2002:14.8.33.2 SR1, §2002:14.8.47.2 SR4). The 2014",
     "standard drops all five (§2014:E.3 items 21, 24, 25, 26 and 38) for its overlapping-operand rules, which",
     "2023 keeps (§2023:14.6.10), so a program that shares the storage is accepted from 2014 with an undefined result."
+  ],
+  "arms": [
+    {
+      "name": "OperandNamesRecordAreaFile",
+      "template": "{0} {1}: the operand names the record area of file '{2}' ({3}: \"{4}\")",
+      "citations": []
+    }
   ]
 }

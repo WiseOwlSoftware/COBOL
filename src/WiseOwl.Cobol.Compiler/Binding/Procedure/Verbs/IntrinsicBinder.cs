@@ -66,11 +66,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             {
                 // Below 2014 there is no such rule and the REPOSITORY check below decides (§2002:12.2.7.3 GR13), so this
                 // fires at 2014 and 2023 alone and the y1985 text is never chosen.
-                ctx.Edition.Error(DiagnosticCatalog.ReportSumWithoutFunctionKeyword,
-                    $"'{fn}' is written as a function call without the word FUNCTION, and within a "
-                    + "report description entry a SUM not preceded by FUNCTION is the SUM clause even when the REPOSITORY declares the "
-                    + $"intrinsic ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.54.2 SR9", "§2023:13.18.54.3 SR9")}) "
-                    + $"— write 'FUNCTION {fn}'.");
+                ctx.Edition.Error(DiagnosticArms.ReportSumWithoutFunctionKeyword.WrittenFunctionCallWithoutWordFunction, fn);
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn}");
             }
             if (!ctx.Data.Words.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership
@@ -106,9 +102,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         if (fc.FNARG_LPAREN() is null && FunctionPointerNamed(nameToken, report: false) is not null)
         {
             using var _ = ctx.Edition.At(nameToken);
-            ctx.Edition.Error(DiagnosticCatalog.FunctionPointerParenthesesRequired,
-                $"{display}: '{name}' is a function-pointer, so the function-identifier shall write its argument "
-                + $"list in parentheses — '(' ')' for none ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.2.2 SR5", "§2023:8.4.3.2.3 SR5")})");
+            ctx.Edition.Error(DiagnosticArms.FunctionPointerParenthesesRequired.FunctionPointerFunctionIdentifierWriteArgument, display,
+                name);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, display);
         }
         return ReadArguments(fc.functionArgList)
@@ -207,9 +202,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             ? $"write 'FUNCTION {fn}', or add 'REPOSITORY. FUNCTION {fn} INTRINSIC.' (or FUNCTION ALL INTRINSIC)."
             : $"the REPOSITORY FUNCTION entry is a COBOL-2002 introduction (targeting COBOL-{ctx.Edition.DialectLevel}), "
               + $"so write 'FUNCTION {fn}'.";
-        ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
-            $"'{fn}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
-            + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — {remedy}");
+        ctx.Edition.Error(DiagnosticArms.FunctionKeywordOrArgumentListForm.WrittenWithoutWordFunctionRepositoryParagraph, fn, remedy);
     }
 
     /// <summary>The SR6/SR8 verdict for a `(start:length)` group written directly after the NAME of a function
@@ -222,10 +215,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// result is to write the argument list first — <c>FUNCTION UPPER-CASE(x) (1:2)</c>.</summary>
     private BoundExprError Sr6ArgumentListError(string display)
     {
-        ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm, $"'{display} (…)' — the '(' after the name of a function that "
-            + $"takes arguments is ALWAYS its argument list ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2, whose general format writes the argument list before the reference-modifier", "§2023:8.4.3.2.3 SR6", "§2002:8.4.2.2.2 SR4", "§2014:8.4.2.2.2 SR6")}), so this is an argument list "
-            + $"and 'start:length' is not a valid argument ({ctx.Edition.Edition.Cite("§1985:IV.4.3.8.3.3 SR1", "SR8", "SR6", "SR8")}). Reference-modify the RESULT by writing the "
-            + $"argument list first: {display}(<arguments>) (start:length).");
+        ctx.Edition.Error(DiagnosticArms.FunctionKeywordOrArgumentListForm.ArgumentsStartLength, display);
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{display} arguments");
     }
 
@@ -279,9 +269,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         // intrinsic is numeric-edited — the category exists here only for a user-function RETURNING item.
         if (category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
         {
-            ctx.Edition.Error(DiagnosticCatalog.RefModFunctionResultClass,
-                $"'{display}' is not an {ctx.Edition.Edition.Choose("alphanumeric function", "alphanumeric, boolean, or national function")}, so its result cannot be "
-                + $"reference-modified ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR2", "§2023:8.4.3.3.3 SR2", "§2002:8.4.2.3.2 SR2", "§2014:8.4.2.3.2 SR2")}).");
+            ctx.Edition.Error(DiagnosticArms.RefModFunctionResultClass.NotAlphanumericBooleanNationalFunctionResult, display);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         }
         if (spec is not { } rm) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
@@ -612,9 +600,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         foreach (var item in WrittenListReader.ArgumentItems(list))
         {
             if (item is { } a) { args.Add(a); continue; }
-            ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm, $"malformed function-argument list '{WrittenSource.Of(sp)}' — an "
-                + "argument is an identifier, a literal, a boolean expression, or an arithmetic expression, and ALL is "
-                + $"none of them ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8")})");
+            ctx.Edition.Error(DiagnosticArms.FunctionKeywordOrArgumentListForm.MalformedFunctionArgumentListArgumentIdentifier,
+                WrittenSource.Of(sp));
             return null;
         }
         return args;
@@ -628,10 +615,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     {
         if (ctx.Refs.Subscripts.ReadList(list) is not { } paren) return true;
         using var _ = ctx.Edition.At(paren);
-        ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
-            $"'{WrittenSource.Of(paren)}' follows '{WrittenBefore(paren)}', "
-            + $"on which no subscript may be written ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2", "§2002:8.4.1.2.2 SR2", "§2014:8.4.1.2.2 SR2")}), so it begins the next argument — and an "
-            + $"argument written in parentheses is an arithmetic {ctx.Edition.Edition.Choose("expression", "or a boolean expression")}, which this is not ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8")})");
+        ctx.Edition.Error(DiagnosticArms.FunctionKeywordOrArgumentListForm.FollowsNoSubscriptMayWrittenBegins, WrittenSource.Of(paren),
+            WrittenBefore(paren));
         return false;
     }
 
@@ -743,15 +728,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             // told only for a word the catalog holds.
             if (cobolWordsRemoved && IntrinsicCatalog.TryGet(word.Written, out _)
                 && ctx.CobolWords.RemovedBy(word.Written) is { } removedBy)
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
-                    $"FUNCTION {upper} is not available in this compilation group: " + IntrinsicAvailability.RemovalClause(removedBy, ctx.Edition)
-                    + declareHint);
+                ctx.Edition.Error(DiagnosticArms.IntrinsicRemovedByCobolWords.FunctionNotAvailableCompilationGroup, upper,
+                    IntrinsicAvailability.RemovalClause(removedBy, ctx.Edition), declareHint);
             else if (NotAFunctionPointer(written) is { } notPointer)
-                ctx.Edition.Error(DiagnosticCatalog.FunctionPointerNameRequired, $"FUNCTION {upper}: {notPointer}");
+                ctx.Edition.Error(DiagnosticArms.FunctionPointerNameRequired.Function, upper, notPointer);
             else
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionUnknown, $"FUNCTION {upper} is not an intrinsic function of ISO/IEC 1989 "
-                    + $"({ctx.Edition.Edition.Cite("§1989:A.2.4 summary of functions", "§2023:15.6 summary of functions", "§2002:15.5 summary of functions", "§2014:15.6 summary of functions")})"
-                    + ctx.Edition.Edition.Choose("", ", nor a function named in the REPOSITORY paragraph") + declareHint);
+                ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionUnknown.FunctionNotIntrinsicFunctionIec1989, upper, declareHint);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
 

@@ -13,11 +13,42 @@
     "order; every such sequence is known at compile time, and only a LOCALE sequence is not, so a range ",
     "ordered by a locale is not screened here (an inverted one raises EC-RANGE-INVALID at run time, §2023:14.7.8)."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR26",
   "rule1985": "§1985:VI.5.15.5 GR2",
   "doc": [
     "COBOL2961 — §2023:13.18.63.3 SR26: a condition-name's VALUE range does not ascend. The",
     "THROUGH member of the format-3 family beside COBOL2176 (SR31) and COBOL2048 (SR27), and ordered by the",
     "same sequence SR27 b) reads."
+  ],
+  "arms": [
+    {
+      "name": "ValueRangeThruDoesNotAscend",
+      "template": [
+        "{0}: the VALUE range {1} THRU {2} does not ascend — {1} is {3} {2}{4}, and the value of {5} shall be less than the ",
+        "value of {6} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.2 SR28",
+          "later": "§2023:13.18.63.3 SR38",
+          "y2002": "§2002:13.16.61.2 SR28",
+          "y2014": "§2014:13.18.63.2 SR31"
+        }
+      ]
+    },
+    {
+      "name": "ValueRangeThruDoesNotAscendValue",
+      "template": [
+        "{0}: the VALUE range {1} THRU {2} does not ascend — {1} is {3} {2}{4}, and the value of {5} shall be less than the ",
+        "value of {6} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.63.3 SR26",
+          "y2002": "§2002:13.16.61.2 SR18",
+          "y2014": "§2014:13.18.63.2 SR21"
+        }
+      ]
+    }
   ]
 }

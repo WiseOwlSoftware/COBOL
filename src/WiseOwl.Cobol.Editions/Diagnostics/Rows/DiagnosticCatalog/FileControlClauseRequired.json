@@ -12,7 +12,6 @@
     "Format 1, so an indexed file shall specify one. The figure notes say that no choice indicators appear and ",
     "every stacked group is a plain brace (exactly one) or a plain bracket (zero or one)."
   ],
-  "citation": "ISO §2023:12.4.5.1 Formats 1 to 4",
   "rule1985": "§1985:VII.2.3.2 / §1985:VIII.2.3.2 / §1985:IX.2.3.2 / §1985:XI.2.3.2",
   "doc": [
     "COBOL5701 — a file control entry omits a clause that the general format of its kind prints with NO",
@@ -23,5 +22,22 @@
     "<c>FileControlKeyRuleDriftTests</c>, so the next unbracketed clause a later edition prints is a row.",
     "<para>The RECORD KEY absence is not COBOL0863's: that code's subject is a key clause",
     "that IS written and breaks a syntax rule, and an absent clause of any kind is a different edit.</para>"
+  ],
+  "arms": [
+    {
+      "name": "ClausePrintedNoBracketAroundEntry",
+      "template": [
+        "{0}file '{1}' has no {2} clause ({rule0}: the {2} clause is printed with no bracket around it, so the entry shall ",
+        "specify it)"
+      ],
+      "citations": [
+        {
+          "y1985": "{3}",
+          "later": "§2023:12.4.5.1 {4}",
+          "y2002": "§2002:12.3.4.1 {4}",
+          "y2014": "§2014:12.4.4.1 {4}"
+        }
+      ]
+    }
   ]
 }

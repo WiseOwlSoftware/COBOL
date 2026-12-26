@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `value-table-format-on-condition-name`
-- **Rule:** ISO [§2023:13.16.2](../../../standard/2023/clause-13-16/#13-16-2); ISO/IEC 1989:2002 §13.16.61.2 SR9; ISO/IEC 1989:2014 §13.18.63.2 SR10
+- **Rule:** ISO [§2023:13.16.2](../../../standard/2023/clause-13-16/#13-16-2) / ISO/IEC 1989:2002 §13.16.61.2 SR9 / ISO/IEC 1989:2014 §13.18.63.2 SR10
 - **At `--std 85`:** The Format 2 (table) VALUE clause, VALUE ... FROM ... TO, is not in ANSI X3.23-1985: its VALUE clause has a format for a data item and one for a condition-name, so the 1985 text has no rule of it.
 
 A condition-name entry's VALUE clause is written in the table format. [§2023:13.16.2 Format 3](../../../standard/2023/clause-13-16/#13-16-2): "88 condition-name-1 value-clause", "where value-clause is described in 13.18.63, VALUE clause (condition-name format)"; COBOL 2002 and 2014 say it as a syntax rule, "Formats 1 and 2 shall not be specified in a condition-name entry" ([§2002:13.16.61.2 SR9](../../../standard/2002/clause-13-16-61/#13-16-61-2-sr9), [§2014:13.18.63.2 SR10](../../../standard/2014/clause-13-18-63/#13-18-63-2-sr10)). The table format describes the initial values of table elements and associates no value with a condition.

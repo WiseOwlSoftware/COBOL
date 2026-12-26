@@ -21,5 +21,23 @@
     "them). A carried definition states ONE compile state, taken at its first line (DESIGN-external-repository §6.1), and its text holds no",
     "directive line, so a module compiled later that copies the class would compile the part after the directive under the wrong state;",
     "the class is published as one compiled with <c>--repository-definitions off</c> is (docs/OO_DESIGN.md, \"A copy of an imported class\")."
+  ],
+  "arms": [
+    {
+      "name": "CompilerDirectiveWrittenInsideBeforeLine",
+      "template": [
+        "class '{0}' is published without its definition (--repository-definitions on): a compiler directive written inside ",
+        "it, before line {1}, changes the state the rest of it is compiled under, and a carried definition states one state ",
+        "for the whole definition, so a later compilation could not copy it as it was compiled ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:9.3.9",
+          "later": "§2023:9.3.9",
+          "y2002": "§2002:9.3.9",
+          "y2014": "§2014:9.3.9"
+        }
+      ]
+    }
   ]
 }

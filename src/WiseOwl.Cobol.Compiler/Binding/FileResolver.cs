@@ -204,14 +204,8 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     {
         if (!RecordLayout.IsSubjectToOccurs(item)) return true;
         using var _ = Edition.At(file.Varying!.DependingAt);
-        Edition.Error(DiagnosticCatalog.TableElementNotSubscripted,
-            $"{file.EntryFace} '{file.DisplayName}': the RECORD clause's DEPENDING ON '{name}' is subject to an OCCURS clause, so naming it "
-            + "is a table element reference, which "
-            + (Edition.Edition.Cite(
-                $"must be subscripted, and data-name-1 is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})",
-                "shall be subscripted, and data-name-1 is written without a subscript (ISO §2023:8.4.2.3.3 SR5)",
-                y2002: "shall be subscripted, and data-name-1 is written without a subscript (ISO §2002:8.4.1.2.2 SR5)",
-                y2014: "shall be subscripted, and data-name-1 is written without a subscript (ISO §2014:8.4.1.2.2 SR5)")));
+        Edition.Error(DiagnosticArms.TableElementNotSubscripted.RecordClauseDependingSubjectOccursClause, file.EntryFace, file.DisplayName,
+            name, ClauseOperandRules1985.TableElementSubscripted.Citation);
         return false;
     }
 
@@ -277,7 +271,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
                       + "defined in the working-storage, local-storage, or linkage section (ISO §2014:12.4.4.7.2 SR2)")
             : null;
         if (fault is not null)
-            Edition.Error(DiagnosticCatalog.FileStatusItemRule, $"file '{file.CobolName}': FILE STATUS '{face}' {fault}");
+            Edition.Error(DiagnosticArms.FileStatusItemRule.FileStatus, file.CobolName, face, fault);
     }
 
     /// <summary>Which conjunct of §2023:12.4.5.8.3 SR2 the FILE STATUS item breaks, as the phrase the diagnostic prints;
@@ -383,11 +377,8 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
               + Edition.Edition.Cite("§1985:II.2.1.4.3", "§2023:13.18.43.4 GR5", y2002: "§2002:13.16.41.3 GR5", y2014: "§2014:13.18.43.3 GR5")
               + "; WiseOwl COBOL's conformance statement, section 7, Annex A.1 item 147)";
         using var at = Edition.At(file.RecordDelimiterAt);
-        Edition.Error(DiagnosticCatalog.RecordDelimiterOnFixedLengthRecords,
-            $"file '{file.DisplayName}': RECORD DELIMITER IS {word} is specified for fixed-length records — {why}; the clause "
-            + "\"may be specified only for variable-length records\" ("
-            + Edition.Edition.Cite("§1985:VII.2.8.3 SR1", "§2023:12.4.5.11.3 SR1", y2002: "§2002:12.3.4.11.2 SR1", y2014: "§2014:12.4.4.10.2 SR1")
-            + "). A RECORD IS VARYING or a RECORD CONTAINS integer TO integer clause specifies variable-length records.");
+        Edition.Error(DiagnosticArms.RecordDelimiterOnFixedLengthRecords.RecordDelimiterSpecifiedFixedLengthRecords, file.DisplayName,
+            word, why);
     }
 
     /// <summary>Resolve the LINAGE clause's data-name operands and screen the clause's own syntax rules
@@ -432,30 +423,20 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
             }
             op.Occurrence = occurrence;
             using var _ = Edition.At(op.At);
+            // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.Linage).
             if (RecordLayout.IsSubjectToOccurs(item) && !SubscriptedClauseOperand.Linage.AdmitsAt(Edition.Edition))
-                Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
-                    Edition.Edition.Cite(
-                        $"LINAGE clause operand '{name}' is subject to an OCCURS clause, so naming it is a table element reference, which "
-                          + "must be subscripted, and the clause's data-names are written without a subscript "
-                          + $"({ClauseOperandRules1985.TableElementSubscripted.Citation})",
-                        $"LINAGE clause operand '{name}' is subject to an OCCURS clause; data-name-1, data-name-2, "
-                          + "data-name-3, and data-name-4 shall not be subject to any OCCURS clauses "
-                          + "(ISO §2023:13.18.34.3 SR1)",
-                        // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.Linage).
-                        y2002: LinageUnsubscripted2014(name), y2014: LinageUnsubscripted2014(name)));
+                Edition.Error(DiagnosticArms.LinageClauseOperandRule.LinageClauseOperandSubjectOccursClause, name,
+                    ClauseOperandRules1985.TableElementSubscripted.Citation);
             else if (LinageOperandShapeFault(item, Edition.Edition) is { } fault)
-                Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
-                    $"LINAGE clause operand '{name}' is {fault}; data-name-1, data-name-2, data-name-3, and "
-                    + "data-name-4 shall reference elementary unsigned numeric integer data items "
-                    + $"({LinageClauseRules.Operand.CitationAt(Edition, "ISO §2023:13.18.34.3 SR2", "ISO §2002:13.16.32.2 SR1", "ISO §2014:13.18.34.2 SR2")})");
+                Edition.Error(DiagnosticArms.LinageClauseOperandRule.LinageClauseOperandDataName1, name, fault,
+                    LinageClauseRules.Operand.CitationAt(Edition, "ISO §2023:13.18.34.3 SR2", "ISO §2002:13.16.32.2 SR1", "ISO §2014:13.18.34.2 SR2"));
         }
         // SR3 — both operands are literals, so the relation is known now and is a syntax rule.
         if (lin.Body is { Literal: int page, Refused: false } && lin.Footing is { Literal: int footing, Refused: false } foot && footing > page)
         {
             using var _ = Edition.At(foot.At);
-            Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
-                $"LINAGE clause: FOOTING AT {footing} is greater than the page size {page}; integer-2 shall not be "
-                + $"greater than integer-1 ({LinageClauseRules.Footing.CitationAt(Edition, "ISO §2023:13.18.34.3 SR3", "ISO §2002:13.16.32.2 SR2", "ISO §2014:13.18.34.2 SR3")})");
+            Edition.Error(DiagnosticArms.LinageClauseOperandRule.FootingAtGreaterThanPageSize, footing, page,
+                LinageClauseRules.Footing.CitationAt(Edition, "ISO §2023:13.18.34.3 SR3", "ISO §2002:13.16.32.2 SR2", "ISO §2014:13.18.34.2 SR3"));
         }
     }
 
@@ -507,10 +488,9 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         using var _ = Edition.At(file.AssignUsingAt);
         if (item is null || !ItemCategory.IsAlphanumeric(item, Edition.Edition))
         {
-            Edition.Error(DiagnosticCatalog.AssignUsingNotAlphanumeric,
-                $"file '{file.CobolName}': ASSIGN … USING '{dynName}' shall reference an alphanumeric data item "
-                + (item is null ? "and no such data item is described" : $"— '{dynName}' is {ItemCategory.Face(item, Edition.Edition)}")
-                + $" ({AssignUsingRule})");
+            Edition.Error(DiagnosticArms.AssignUsingNotAlphanumeric.AssignUsingReferenceAlphanumericDataItem, file.CobolName, dynName,
+                item is null ? "and no such data item is described" : $"— '{dynName}' is {ItemCategory.Face(item, Edition.Edition)}",
+                AssignUsingRule);
             return;
         }
         // "shall not be subordinate to the file description entry for file-name-1" — subordinate means anywhere
@@ -518,9 +498,8 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         // the one record-of-file predicate asked of the item's root.
         if (FileKeyMatching.IsInRecordOfFile(file, item))
         {
-            Edition.Error(DiagnosticCatalog.AssignUsingInOwnRecord,
-                $"file '{file.CobolName}': ASSIGN … USING '{dynName}' shall not be subordinate to the file "
-                + $"description entry for '{file.CobolName}' ({AssignUsingRule})");
+            Edition.Error(DiagnosticArms.AssignUsingInOwnRecord.AssignUsingNotSubordinateFileDescription, file.CobolName, dynName,
+                AssignUsingRule);
             return;
         }
         file.AssignUsingItem = item;
@@ -530,10 +509,4 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     private const string FileStatusUnsubscripted2014 =
         "is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and "
         + "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)";
-
-    /// <summary>§2014:13.18.34.2 SR1's LINAGE rule, which forbids the subscript a table element needs.</summary>
-    private static string LinageUnsubscripted2014(string name) =>
-        $"LINAGE clause operand '{name}' is subject to an OCCURS clause, so naming it is a table element reference, which "
-        + "shall be subscripted, and \"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" "
-        + "(ISO §2014:13.18.34.2 SR1)";
 }

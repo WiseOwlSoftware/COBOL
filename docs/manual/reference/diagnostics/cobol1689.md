@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `arithmetic-format-operand`
-- **Rule:** ISO [§2023:14.9.2.2](../../../standard/2023/clause-14-9-2/#14-9-2-2) / [§2023:14.9.44.2](../../../standard/2023/clause-14-9-44/#14-9-44-2) / [§2023:14.9.26.2](../../../standard/2023/clause-14-9-26/#14-9-26-2) / [§2023:14.9.12.2](../../../standard/2023/clause-14-9-12/#14-9-12-2) / [§2023:8.4.3.2.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr1) / [§2023:8.4.3.4.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr1)
+- **Rule:** ISO [§2023:14.9.2.2 Format 2](../../../standard/2023/clause-14-9-2/#14-9-2-2) / [§2023:14.9.44.2](../../../standard/2023/clause-14-9-44/#14-9-44-2) / [§2023:14.9.12.2](../../../standard/2023/clause-14-9-12/#14-9-12-2) / [§2023:14.9.26.2](../../../standard/2023/clause-14-9-26/#14-9-26-2) / [§2023:8.4.3.2.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr1) / [§2023:8.4.3.4.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr1)
 - **At `--std 85`:** [§1985:VI.6.11.2](../../../standard/1985/section-vi-6/#vi-6-11-2) / [§1985:VI.6.26.2](../../../standard/1985/section-vi-6/#vi-6-26-2) / [§1985:VI.6.6.2](../../../standard/1985/section-vi-6/#vi-6-6-2)
 
 An arithmetic statement's operand does not fit the format its phrases select. The GIVING forms of ADD / SUBTRACT / MULTIPLY / DIVIDE print ONE sending `{identifier \| literal}` TO/FROM/BY/INTO operand with no ROUNDED; the non-GIVING forms print receiving identifiers only, so a literal, a function-identifier ([§2023:8.4.3.2.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr1)) or an inline method invocation ([§2023:8.4.3.4.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr1)) there is illegal; and every BY form of DIVIDE prints GIVING.

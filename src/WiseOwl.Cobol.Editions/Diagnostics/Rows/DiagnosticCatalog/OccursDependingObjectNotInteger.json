@@ -7,7 +7,20 @@
     "The data-name-1 of an OCCURS DEPENDING ON phrase does not describe an integer. §2023:13.18.38.3 SR17: \"Data-name-1 ",
     "shall describe an integer.\" (An index item is not an integer data item; a trailing-P item is.)"
   ],
-  "citation": "ISO §2023:13.18.38.3 SR17",
   "rule1985": "§1985:VI.5.8.3 SR6",
-  "doc": "COBOL0852 — occurs depending object not integer."
+  "doc": "COBOL0852 — occurs depending object not integer.",
+  "arms": [
+    {
+      "name": "DataName1DescribeInteger",
+      "template": "OCCURS DEPENDING ON '{0}' on '{1}': data-name-1 shall describe an integer ({rule0}){2}",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.38.3 SR17",
+          "y2002": "§2002:13.16.36.2 SR16",
+          "y2014": "§2014:13.18.38.2 SR17"
+        }
+      ]
+    }
+  ]
 }

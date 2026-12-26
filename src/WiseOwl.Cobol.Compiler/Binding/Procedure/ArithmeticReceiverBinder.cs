@@ -96,9 +96,8 @@ internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBindC
             : pic is { Usage: Usage.Index } ? $"an index data item ({ctx.Edition.Edition.CiteByChain("§2023:13.18.60.3 SR10", y2002: "§2002:13.16.58.2 SR9", y2014: "§2014:13.18.60.2 SR10")})"
             : edited ? "a numeric-edited item, which this receiver position does not admit"
             : $"of category {ItemCategory.CategoryName(p) ?? "unknown"}";
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticResultantCategory,
-            $"the arithmetic resultant '{refText}' is {actual}; {EditionInfo.Designated(clause.In(ctx.Edition.Edition))} requires an elementary numeric"
-            + (editedOk ? " or numeric-edited" : "") + " data item");
+        ctx.Edition.Error(DiagnosticArms.ArithmeticResultantCategory.ArithmeticResultantRequiresElementaryNumericData, refText, actual,
+            EditionInfo.Designated(clause.In(ctx.Edition.Edition)), editedOk ? " or numeric-edited" : "");
         ctx.Data.Procedure.WithdrawReceiver(p);
         return null;
     }

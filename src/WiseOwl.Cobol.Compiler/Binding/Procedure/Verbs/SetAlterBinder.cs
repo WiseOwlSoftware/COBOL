@@ -128,8 +128,8 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         foreach (var entry in al.alterEntry())
         {
             if (entry.procedureName() is not { Length: >= 2 } names)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"ALTER '{WrittenSource.Of(entry)}': each ALTER entry is procedure-name-1 TO "
-                    + "[PROCEED TO] procedure-name-2 (§1985:VI.6.7.2)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.EachAlterEntryProcedureName1,
+                    WrittenSource.Of(entry));
             // ⛔ BOTH ALTER OPERANDS ARE procedure-names AND GO THROUGH THE ONE RESOLUTION:
             // an unresolvable name is reported at COMPILE time, not staged to a run-time abort blaming a gap in
             // WiseOwl COBOL. proc-1 additionally has to be a PARAGRAPH: "Procedure-name-1 is the name of a paragraph
@@ -142,10 +142,8 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             if (ctx.Table.ResolveProcedureOperand(names[0], "ALTER") is not { } target) { bad = true; continue; }
             if (target.IsSection || target.Range.IsEmpty || !AlterIsSoleGoToParagraph(target.Range.Start))
             {
-                ctx.Phrases.RejectStatementOperand($"ALTER '{ProcedureNameShape.AsWritten(names[0])}' — the procedure "
-                    + "to be altered shall be a paragraph consisting of a single sentence that is one GO TO "
-                    + "statement without the DEPENDING phrase (§1985:VI.6.7.3 SR1)"
-                    + (target.IsSection ? "; this name resolves to a SECTION" : ""));
+                ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.AlterProcedureAlteredParagraphConsistingSingle.With(ProcedureNameShape.AsWritten(names[0]),
+                    target.IsSection ? "; this name resolves to a SECTION" : ""));
                 bad = true;
                 continue;
             }
@@ -242,19 +240,14 @@ internal sealed class SetAlterBinder(BinderContext ctx)
                 {
                     // SR5 is decided here, so it is REPORTED here (the Format-3 sibling of the
                     // Format-4 condition-name rule; neither ships as a run-time "not implemented" abort).
-                    ctx.Phrases.RejectStatementOperand($"SET '{name}' TO {(on ? "ON" : "OFF")} — "
-                        + ctx.Edition.Edition.Cite(
-                            "\"Mnemonic-name-1 must be associated with an external switch, the status of which can be altered\" (§1985:VI.6.23.3 SR5), and ",
-                            "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2023:14.9.39.3 SR5), and ",
-                            "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2002:14.8.35.2 SR5), and ",
-                            "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2014:14.9.35.2 SR5), and ")
-                        + (row is not null
-                            ? $"'{name}' is the mnemonic-name of the {ImplementorNames.KindWord(row.Kind)} '{row.Name}'"
-                            : ImplementorNames.Lookup(name) is { } named
-                                ? $"'{name}' is itself a {ImplementorNames.KindWord(named.Kind)}, an implementor-name "
-                                  + $"({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.2", "§2023:8.3.2.3.11", y2002: "§2002:8.3.1.1.2.9", y2014: "§2014:8.3.1.1.2.10")}), not a mnemonic-name — the SPECIAL-NAMES entry "
-                                  + $"'{named.Name} IS mnemonic-name' declares the name SET takes"
-                                : $"no SPECIAL-NAMES paragraph in this source element associates '{name}' with a switch-name"));
+                    ctx.Phrases.RejectStatementOperand(row is not null
+                        ? DiagnosticArms.StatementOperandRule.SetMnemonicName1AssociatedExternal.With(name,
+                        on ? "ON" : "OFF", ImplementorNames.KindWord(row.Kind), row.Name)
+                        : ImplementorNames.Lookup(name) is { } named
+                            ? DiagnosticArms.StatementOperandRule.SetMnemonicName1AssociatedExternalSwitch.With(name,
+                        on ? "ON" : "OFF", ImplementorNames.KindWord(named.Kind), named.Name)
+                            : DiagnosticArms.StatementOperandRule.SetMnemonicName1AssociatedExternalSwitchStatus.With(name,
+                        on ? "ON" : "OFF"));
                     bad = true;
                     continue;   // screen EVERY receiver: two bad mnemonics draw two diagnostics
                 }

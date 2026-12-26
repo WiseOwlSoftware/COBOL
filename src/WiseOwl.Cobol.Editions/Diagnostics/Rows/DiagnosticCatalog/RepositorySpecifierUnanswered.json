@@ -31,5 +31,30 @@
     "The external repository (ISO §2023:8.13; DESIGN-external-repository §14, the REPO-n placeholders).",
     "A compilation that READS an entry reports these: the resolver's (§2023:8.2, §2023:8.3, RepositoryIndexCache) and the",
     "--repository-check comparison's (§2023:9.2, RepositoryCheck). REPO-6 (COBOL5976, below) is the OO slice's; REPO-13 is COBOL2969."
+  ],
+  "arms": [
+    {
+      "name": "NoClassInterfaceDeclaredSameRepository",
+      "template": [
+        "REPOSITORY PROPERTY {0}{1} names no property: no class or interface declared in the same REPOSITORY paragraph has an ",
+        "accessor of the property \"{2}\", in the compilation group or in the external repository — {rule0}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.3.8.3 SR16",
+          "later": "§2023:12.3.8.3 SR16",
+          "y2002": "§2002:12.2.7.2 SR16",
+          "y2014": "§2014:12.3.7.2 SR16"
+        }
+      ]
+    },
+    {
+      "name": "ExternalizedNoInformationExistsExternalRepository",
+      "template": [
+        "REPOSITORY {0} {1}{2} names no {3}: {4} is externalized \"{5}\"{6}, and no information exists for it in the external ",
+        "repository ({7}) — {8}"
+      ],
+      "citations": []
+    }
   ]
 }

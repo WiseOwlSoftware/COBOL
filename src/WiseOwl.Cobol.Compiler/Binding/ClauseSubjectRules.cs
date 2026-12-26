@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -88,7 +89,7 @@ internal static class ClauseSubjectRules
     /// <param name="reportGroup">Whether the entry is a report group description entry: COBOL-85 states the two rules once for the
     /// Nucleus's data description entry (§1985:VI.5.12.3) and once for the Report Writer's (§1985:XIII.3.17.3), and the message
     /// cites the one of the entry's own module.</param>
-    public static string? SignClauseElementaryDefect(PicInfo? pic, string? pictureText, string entryKind, EditionInfo edition,
+    public static DiagnosticMessage? SignClauseElementaryDefect(string where, PicInfo? pic, string? pictureText, string entryKind, EditionInfo edition,
         bool reportGroup)
     {
         if (pic is null || pic.IsRecovery) return null;
@@ -98,23 +99,20 @@ internal static class ClauseSubjectRules
         // PICTURE still contains the 'S', and Table 1 of §1985:XIII.3.9.3 SR11 marks SIGN and BLANK WHEN ZERO permitted
         // together. The 2002 and later texts refuse that PICTURE under the BLANK WHEN ZERO rule first.
         if (!pic.PictureIsSignedNumeric || pictureText is null)
-            return $"the SIGN clause may be specified for an elementary {entryKind} only when it is numeric and its "
-                + $"picture character-string contains the symbol 'S' ({edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR1" : "§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1",
-                    y2002: "§2002:13.16.50.2 SR1",
-                    y2014: "§2014:13.18.52.2 SR1")}) — this entry "
-                + (pictureText is null
+            return (reportGroup
+                ? DiagnosticArms.SignClauseSubject.SignClauseMaySpecifiedElementaryOnly
+                : DiagnosticArms.SignClauseSubject.SignClauseMaySpecifiedElementaryOnlyWhen).With(where,
+                entryKind, pictureText is null
                     ? $"has no PICTURE clause (USAGE {UsageFamilies.UsageWord(pic.Usage)})"
                     : pic.Category is PicCategory.Numeric
                         ? $"is numeric but PICTURE {pictureText} has no 'S'"
                         : $"is of category {ItemCategory.CategoryName(pic)} (PICTURE {pictureText})");
         // SR2 — the usage of the elementary subject, written or inherited (§2023:13.18.60.4 GR1).
         if (pic.Usage is not (Usage.Display or Usage.National))
-            return "the usage of an elementary item for which the SIGN clause is specified shall be "
-                + edition.Cite("display", "display or national", y2002: "display or national", y2014: "display or national") + " ("
-                + edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR2" : "§1985:VI.5.12.3 SR2", "§2023:13.18.52.3 SR2",
-                    y2002: "§2002:13.16.50.2 SR2",
-                    y2014: "§2014:13.18.52.2 SR2")
-                + $") — this entry's usage is {UsageFamilies.UsageWord(pic.Usage)}";
+            return (reportGroup
+                ? DiagnosticArms.SignClauseSubject.UsageElementaryItemSignClauseSpecified
+                : DiagnosticArms.SignClauseSubject.UsageElementaryItemSignClauseSpecifiedDisplay).With(where,
+                UsageFamilies.UsageWord(pic.Usage));
         return null;
     }
 }

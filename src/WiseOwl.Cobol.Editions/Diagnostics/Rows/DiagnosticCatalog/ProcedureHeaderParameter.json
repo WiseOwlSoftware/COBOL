@@ -11,11 +11,120 @@
     "REDEFINES clause.\" ISO §2023:14.2.2 SR6: \"Data-name-2 shall not be the same as data-name-1.\" ISO §2023:14.2.1 ",
     "prints OPTIONAL only in the BY REFERENCE alternative of the using-phrase."
   ],
-  "citation": "ISO §2023:14.2.2 SR1/SR5/SR6, §2023:14.2.1",
   "rule1985": "§1985:X.5.1",
   "doc": [
     "COBOL2648 — a procedure division header's formal parameter or RETURNING item breaks §2023:14.2.2 SR1 /",
     "SR5 / SR6 or the §2023:14.2.1 using-phrase format. <c>ProcedureHeaderScreen</c> is its only reporter,",
     "called by the program / function arm and the method arm alike."
+  ],
+  "arms": [
+    {
+      "name": "FormalParameterWrittenOptionalAfterValue",
+      "template": [
+        "{0}: formal parameter '{1}' is written OPTIONAL after a BY VALUE phrase — the OPTIONAL word belongs to the BY ",
+        "REFERENCE alternative of the using-phrase only ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.2.1",
+          "later": "§2023:14.2.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DataName1AppearsMoreThan",
+      "template": "{0}: data-name-1 '{1}' appears more than once in the USING phrase — {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "\"A particular user-defined word may not appear more than once as data-name-1\"",
+          "later": "\"A particular user-defined word shall not appear more than once as data-name-1\"",
+          "y2002": "\"A particular user-defined word shall not appear more than once as data-name-1\"",
+          "y2014": "\"A particular user-defined word shall not appear more than once as data-name-1\""
+        },
+        {
+          "y1985": "§1985:X.5.1",
+          "later": "§2023:14.2.2 SR1",
+          "y2002": "§2002:14.1.2 SR1",
+          "y2014": "§2014:14.2.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "FormalParameterNotContainRedefinesClause",
+      "template": "{0}: formal parameter '{1}' shall not contain a REDEFINES clause — {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "\"The data description entry for data-name-1 must not contain a REDEFINES clause\"",
+          "later": "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
+          "y2002": "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
+          "y2014": "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\""
+        },
+        {
+          "y1985": "§1985:X.5.1",
+          "later": "§2023:14.2.2 SR1",
+          "y2002": "§2002:14.1.2 SR1",
+          "y2014": "§2014:14.2.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "FormalParameterNotContainBasedClause",
+      "template": [
+        "{0}: formal parameter '{1}' shall not contain a BASED clause — \"The data description entry for data-name-1 shall not ",
+        "contain a BASED clause or a REDEFINES clause\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR1",
+          "later": "§2023:14.2.2 SR1",
+          "y2002": "§2002:14.1.2 SR1",
+          "y2014": "§2014:14.2.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ReturningItemNotContainRedefinesClause",
+      "template": [
+        "{0}: RETURNING item '{1}' shall not contain a REDEFINES clause — \"The data description entry for data-name-2 shall ",
+        "not contain a BASED clause or a REDEFINES clause\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR5",
+          "later": "§2023:14.2.2 SR5",
+          "y2002": "§2002:14.1.2 SR5",
+          "y2014": "§2014:14.2.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ReturningItemNotContainBasedClause",
+      "template": [
+        "{0}: RETURNING item '{1}' shall not contain a BASED clause — \"The data description entry for data-name-2 shall not ",
+        "contain a BASED clause or a REDEFINES clause\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR5",
+          "later": "§2023:14.2.2 SR5",
+          "y2002": "§2002:14.1.2 SR5",
+          "y2014": "§2014:14.2.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ReturningItemAlsoFormalParameterData",
+      "template": "{0}: RETURNING item '{1}' is also a formal parameter — \"Data-name-2 shall not be the same as data-name-1\" ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR6",
+          "later": "§2023:14.2.2 SR6",
+          "y2002": "§2002:14.1.2 SR6",
+          "y2014": "§2014:14.2.2 SR6"
+        }
+      ]
+    }
   ]
 }

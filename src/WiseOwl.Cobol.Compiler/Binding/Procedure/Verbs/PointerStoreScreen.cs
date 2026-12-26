@@ -65,10 +65,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
     /// report every other §2023:14.9.39 / §2023:14.9.3 operand rule (SR1, SR2, SR3, SR17, SR18, SR23) — these are
     /// operand rules of the same statements, so they belong to the same band rather than to new codes.</summary>
     internal void RejectRestriction(string lead, string what) =>
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape, $"{lead}: {what}. "
-            + ctx.Edition.Edition.Cite("Annex D.9.2.2", "Annex D.9.2.2", y2002: "§2002:13.16.58.3 GR15", y2014: "§2014:13.18.60.3 GR22")
-            + ": a restricted data-pointer \"shall contain only the predefined address NULL or the address of a data item of the specified "
-            + "type\"");
+        ctx.Edition.Error(DiagnosticArms.PointerOperandShape.AnnexD922Restricted, lead, what);
 
     /// <summary>⛔ THE ONE §2023:14.9.39.3 VERDICT FOR A PROGRAM- OR FUNCTION-POINTER IDENTIFIER STORED INTO A POINTER
     /// RECEIVER — the SET of one (receiver, sender) pair whose two items are already of one pointer category. Asked by
@@ -154,7 +151,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
             return host.SetObjectReference.ScreenObjectRefAssignment(spic, rpic, writtenReceiver: null, implicitSet);
         string? fault = PointerAssignmentReason(receiver.Item, sender);
         if (fault is not { } why) return true;
-        ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");
+        ctx.Edition.Error(DiagnosticArms.PrototypePointerSignature.ImplicitSet, implicitSet, why);
         return false;
     }
 }

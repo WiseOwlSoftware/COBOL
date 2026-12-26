@@ -86,10 +86,8 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
                 if (program.OperandTargetRefusal(computed) is { } targetFace)
                 {
                     using (ctx.Edition.At(identifier1))
-                        ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
-                            $"CANCEL target '{WrittenSource.Of(identifier1)}' is {targetFace}; "
-                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1", y2002: "§2002:14.8.5.2 SR1", y2014: "§2014:14.9.5.2 SR1")
-                            + ctx.Edition.Edition.Choose(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
+                        ctx.Edition.Error(DiagnosticArms.CancelTargetCategory.CancelTargetAdmitsAlphanumericNationalData,
+                            WrittenSource.Of(identifier1), targetFace);
                     continue;
                 }
                 if (computed is BoundOperandError) continue;

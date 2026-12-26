@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `invoke-method-not-defined`
-- **Rule:** ISO [§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3), SR4
+- **Rule:** ISO [§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3), SR4e / [§2023:14.9.23.3 SR4](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr4)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 The literal-1 of an INVOKE statement names no method of the class or interface the receiver references. [§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3): "The value of literal-1 shall be the name of a method defined in the factory interface of object-class-name-1." SR4 e): "If identifier-1 references an object reference described with an interface-name, literal-1 shall be the name of a method contained in the interface referenced by that interface-name."

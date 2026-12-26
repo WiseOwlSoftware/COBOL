@@ -21,5 +21,15 @@
     "TERMINATE names a GLOBAL report (§2023:13.18.27.3 SR1e) of a containing program whose file description entry",
     "is not GLOBAL. The report is visible; the statement drives output to its file, which the",
     "contained program may not reference (the §2023:13.18.27.3 SR3 posture, restated per verb)."
+  ],
+  "arms": [
+    {
+      "name": "ReportDefinedContainingProgramFileDescription",
+      "template": [
+        "{0}: report '{1}' is defined in a containing program and its file description entry '{2}' does not contain a GLOBAL ",
+        "clause; the file description entry associated with a containing program's report shall contain a GLOBAL clause ({3})"
+      ],
+      "citations": []
+    }
   ]
 }

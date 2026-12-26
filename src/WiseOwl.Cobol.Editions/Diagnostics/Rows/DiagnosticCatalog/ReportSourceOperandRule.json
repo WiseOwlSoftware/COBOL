@@ -8,12 +8,61 @@
     "described such that a MOVE statement is valid with identifier-1 as the sending operand and the printable item ",
     "as the receiving operand (SR2), and it shall not reference a variable-length group (SR8)."
   ],
-  "citation": "ISO §2023:13.18.53.3 SR2, SR8",
   "rule1985": "§1985:XIII.3.18.3 SR2",
   "doc": [
     "COBOL2770 — a SOURCE clause identifier-1 violates one of its operand syntax rules:",
     "the implicit MOVE of §2023:13.18.53.4 GR1 from identifier-1 to the printable item is not a valid MOVE (§2023:13.18.53.3",
     "SR2), or identifier-1 references a variable-length group (SR8). One code for the rule family; the message names",
     "the rule and carries the §2023:14.9.25.3 refusal that made the MOVE invalid."
+  ],
+  "arms": [
+    {
+      "name": "Identifier1ReferencesVariableLengthGroup",
+      "template": "{0}: identifier-1 references the variable-length group '{1}', which a SOURCE clause shall not name ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.53.2 SR8",
+          "later": "§2023:13.18.53.3 SR8",
+          "y2002": "§2014:13.18.53.2 SR8",
+          "y2014": "§2014:13.18.53.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "ImplicitMoveFromIdentifier1Invalid",
+      "template": "{0}: the implicit MOVE of {cite0} from identifier-1 is invalid — {1} ({rule1})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.18.3 SR2",
+          "later": "§2023:13.18.53.4 GR1",
+          "y2002": "§2002:13.16.51.3 GR1",
+          "y2014": "§2014:13.18.53.3 GR1"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:13.18.53.3 SR2",
+          "y2002": "§2002:13.16.51.2 SR2",
+          "y2014": "§2014:13.18.53.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "ImplicitMoveFromIdentifier1Printable",
+      "template": "{0}: the implicit MOVE of {cite0} from identifier-1 to the printable item is invalid — {1} ({rule1})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.18.3 SR2",
+          "later": "§2023:13.18.53.4 GR1",
+          "y2002": "§2002:13.16.51.3 GR1",
+          "y2014": "§2014:13.18.53.3 GR1"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:13.18.53.3 SR2",
+          "y2002": "§2002:13.16.51.2 SR2",
+          "y2014": "§2014:13.18.53.2 SR2"
+        }
+      ]
+    }
   ]
 }

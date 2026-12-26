@@ -10,7 +10,7 @@
     "an ACTIVE-CLASS object reference; SR7 — a set property method has a single USING parameter, not an ",
     "ACTIVE-CLASS object reference, and no RETURNING phrase. The site names the rule it caught."
   ],
-  "citation": "ISO §2023:11.7.3 SR5/SR6/SR7",
+  "citation": "§2023:11.7.3 SR6, SR7",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2790 — a GET or SET PROPERTY method (an explicit METHOD-ID, or an interface's prototype) breaks",
@@ -20,5 +20,28 @@
     "header — the number of USING parameters, the RETURNING phrase, and an ACTIVE-CLASS formal or returning item",
     "(asked by <c>OoDataBinder.BindMethodData</c>, the first point where the header is resolved). The site names the",
     "rule it caught."
+  ],
+  "arms": [
+    {
+      "name": "MethodIdProperty",
+      "template": "{0}METHOD-ID {1} PROPERTY {2}: {3}",
+      "citations": []
+    },
+    {
+      "name": "MethodIdPropertyNamesDataName",
+      "template": [
+        "{0}: METHOD-ID {1} PROPERTY {2} names a data-name of the {3} working-storage section that carries the PROPERTY ",
+        "clause; if property-name-1 is specified as a data-name in the working-storage section of the containing object ",
+        "definition, the PROPERTY clause shall not be specified in the data description entry of that data-name ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.6.2 SR5",
+          "later": "§2023:11.7.3 SR5",
+          "y2002": "§2002:11.6.2 SR5",
+          "y2014": "§2014:11.7.2 SR5"
+        }
+      ]
+    }
   ]
 }

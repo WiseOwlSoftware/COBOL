@@ -13,5 +13,24 @@
     "constant."
   ],
   "citation": "ISO §2023:14.9.11.3 / §2023:13.18.60.3",
-  "rule1985": "§1985:VI.5.14.3 SR5"
+  "rule1985": "§1985:VI.5.14.3 SR5",
+  "arms": [
+    {
+      "name": "OperandClassIndexStatementRulesExclude",
+      "template": "{0} operand '{1}' is {cite0}, which the statement's rules exclude — {2}",
+      "citations": [
+        {
+          "y1985": "an index data item",
+          "later": "of class index",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OperandClassStatementRulesExclude",
+      "template": "{0} operand '{1}' is of class {2}, which the statement's rules exclude — {3}",
+      "citations": []
+    }
+  ]
 }

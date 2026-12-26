@@ -303,6 +303,9 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1699](../../../../reference/diagnostics/cobol1699/) (error): ISO §2023:13.18.16.3 syntax rule 2: "Data-name-1 shall not be defined in the report section."; syntax rule 3…
+- [COBOL2045](../../../../reference/diagnostics/cobol2045/) (error): §2023:13.18.54.3 SR5: "If the addend is identifier-1, it shall specify a numeric data item not defined in the report…
+- [COBOL2046](../../../../reference/diagnostics/cobol2046/) (error): §2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail.
 - [COBOL2199](../../../../reference/diagnostics/cobol2199/) (error): A LINE clause in a report group description violates one of its syntax rules.
 - [COBOL2421](../../../../reference/diagnostics/cobol2421/) (error): FINAL is written more than once in a CONTROL clause, or after a data-name-1.
 - [COBOL2730](../../../../reference/diagnostics/cobol2730/) (error): §2023:13.18.54.3 SR4: "Data-name-1 shall be the name of a numeric data item in the report section.

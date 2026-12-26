@@ -8,7 +8,35 @@
     "constant (§2023:8.8.3.2 SR1). The only words that stand for one are a constant-name (§2023:13.10.3 SR2) and a ",
     "symbolic-character, which is a figurative constant (§2023:12.3.7.4 GR11); a data-name or any other word is not."
   ],
-  "citation": "ISO §2023:8.8.3.1 · §2023:13.10.3 SR2 · §2023:12.3.7.4 GR11",
   "no1985Reason": "No1985Concat",
-  "doc": "A word written as a concatenation operand that stands for no literal."
+  "doc": "A word written as a concatenation operand that stands for no literal.",
+  "arms": [
+    {
+      "name": "NotLiteralConcatenationExpressionOperandLiteral",
+      "template": [
+        "'{0}' is not a literal — a concatenation-expression operand is a literal or a figurative constant, and the only words ",
+        "that stand for one are a constant-name ({rule0}) and a symbolic-character ({cite1}) — {rule2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        },
+        {
+          "y1985": "§2002:12.2.6.3 GR11",
+          "later": "§2023:12.3.7.4 GR11",
+          "y2002": "§2002:12.2.6.3 GR11",
+          "y2014": "§2014:12.3.6.3 GR11"
+        },
+        {
+          "y1985": "§2002:8.8.3.1",
+          "later": "§2023:8.8.3.1",
+          "y2002": "§2002:8.8.3.1",
+          "y2014": "§2014:8.8.3.1"
+        }
+      ]
+    }
+  ]
 }

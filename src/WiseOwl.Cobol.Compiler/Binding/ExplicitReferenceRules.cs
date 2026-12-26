@@ -49,9 +49,8 @@ internal static class ExplicitReferenceRules
             {
                 using var _ = edition.At(dref);
                 var info = edition.Edition;
-                edition.Error(list == Listed.Index ? DiagnosticCatalog.IndexDataItemContext : DiagnosticCatalog.StatementOperandRule,
-                    $"'{WrittenSource.Of(dref)}' may not be referenced {where}: "
-                    + list switch
+                edition.Error(DiagnosticArms.IndexDataItemContext.MayNotReferenced.For(list == Listed.Index ? DiagnosticCatalog.IndexDataItemContext : DiagnosticCatalog.StatementOperandRule),
+                    WrittenSource.Of(dref), where, list switch
                     {
                         Listed.Index => info.IndexDataItemRule(),
                         Listed.DataPointer => info.DataPointerRule(),

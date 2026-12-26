@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
@@ -71,7 +72,7 @@ public sealed class DiagnosticRegistryDriftTests
     }
 
     /// <summary>Every descriptor of the catalog, and every one of the front end, is what its row says; no row lacks its field and no
-    /// field its row.</summary>
+    /// field its row. A descriptor's citation names each clause its arms cite and each clause its row writes, and no other.</summary>
     [Fact]
     public void EveryDescriptor_IsItsRow()
     {
@@ -86,10 +87,15 @@ public sealed class DiagnosticRegistryDriftTests
             var annex = Text(row, "annex") is { } a ? Enum.Parse<DeclinedAnnex>(a) : DeclinedAnnex.None;
             var expected = new DiagnosticDescriptor(
                 CodeOf(row), Text(row, "id")!, Enum.Parse<DiagnosticSeverity>(Text(row, "severity")!, ignoreCase: true),
-                Text(row, "title")!, Text(row, "citation")!, Shared("suppressKeys", Text(row, "suppressKey"), "key"), annex,
+                Text(row, "title")!, fields[name].IsoSection, Shared("suppressKeys", Text(row, "suppressKey"), "key"), annex,
                 Text(row, "no1985Rule") ?? Shared("no1985Reasons", Text(row, "no1985Reason"), "reason"),
                 Text(row, "title1985"), Text(row, "rule1985"), Text(row, "title2002"), Text(row, "title2014"));
             Assert.Equal(expected, fields[name]);
+            string written = Text(row, "citation") ?? "";
+            string[] stated = row.TryGetProperty("arms", out var arms) ? [.. arms.EnumerateArray().SelectMany(CitationsOf).SelectMany(ClausesOf)] : [];
+            Assert.True(ClausesOf(written).Concat(stated).ToHashSet(StringComparer.Ordinal).SetEquals(ClausesOf(expected.IsoSection))
+                && expected.IsoSection.EndsWith(stated is [] || written is "" ? written : written.Replace("ISO §", "§", StringComparison.Ordinal), StringComparison.Ordinal),
+                $"{name}: IsoSection '{expected.IsoSection}' is not what its arms cite [{string.Join(", ", stated)}] and then its row's '{written}'");
         }
 
         var front = RowsOf("DiagnosticDescriptors");
@@ -98,6 +104,12 @@ public sealed class DiagnosticRegistryDriftTests
         Assert.Equal(frontFields.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => f.Value), FrontendDescriptors.All);
         foreach (var (name, row) in front)
             Assert.Equal(new FrontendDescriptor(CodeOf(row), Text(row, "template")!), frontFields[name]);
+
+        // What each citation of an arm prints at COBOL-2023, or at the last edition where it prints.
+        static IEnumerable<string> CitationsOf(JsonElement arm) => arm.GetProperty("citations").EnumerateArray()
+            .Select(c => new[] { "later", "y2014", "y2002", "y1985" }.Select(slot => c.GetProperty(slot).GetString()).First(text => text is not (null or ""))!);
+
+        static IEnumerable<string> ClausesOf(string text) => Regex.Matches(text, @"§\d{4}:[A-Z0-9]+(\.[A-Z0-9]+)*(?![a-z])").Select(m => m.Value);
 
         string CodeOf(JsonElement row) => Text(row, "code") ?? Shared("families", Text(row, "family"), "code")
             ?? Text(row, "twinOf")!.Split('.') switch

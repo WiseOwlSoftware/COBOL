@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `clause-operand-subscript-out-of-range`
-- **Rule:** ISO [§2023:8.4.2.3.4 GR2](../../../standard/2023/clause-8-4/#8-4-2-3-4-gr2); ISO [§2002:8.4.1.2.3 GR2](../../../standard/2002/clause-8/#8-4-1-2-3-gr2)
+- **Rule:** ISO [§2023:8.4.2.3.4 GR2](../../../standard/2023/clause-8-4/#8-4-2-3-4-gr2) / [§2002:8.4.1.2.3 GR2](../../../standard/2002/clause-8/#8-4-1-2-3-gr2)
 - **At `--std 85`:** COBOL-85 admits no subscript on a clause's data-name-n ([§1985:III.2](../../../standard/1985/section-iii/#iii-2), Data-Name: "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format"), so no occurrence number written on one can be out of range; the screen runs only at COBOL-2002.
 
 An integer-literal subscript on a clause's data-name-n operand selects no occurrence of the table. [§2002:8.4.1.2.3 GR2](../../../standard/2002/clause-8/#8-4-1-2-3-gr2): the lowest occurrence number is 1 and the highest is the maximum number of occurrences specified in the associated OCCURS clause. A dynamic-capacity table has no fixed maximum, so the location of one of its occurrences is not known when the program is compiled.

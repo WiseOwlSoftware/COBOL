@@ -108,6 +108,7 @@ left, and at the left of `L-NAME` with spaces on the right. A long value loses i
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL2247](../../../../reference/diagnostics/cobol2247/) (error): A report group description entry violates a clause-presence syntax rule: the TYPE clause may be specified only in a…
 - [COBOL2403](../../../../reference/diagnostics/cobol2403/) (error): A JUSTIFIED or BLANK WHEN ZERO clause was specified on an entry that has subordinate entries.
 - [COBOL2405](../../../../reference/diagnostics/cobol2405/) (error): A BLANK WHEN ZERO, JUSTIFIED or (COBOL-85) SYNCHRONIZED clause was specified for an item whose category or usage the…
 <!-- /generated:diagnostics -->

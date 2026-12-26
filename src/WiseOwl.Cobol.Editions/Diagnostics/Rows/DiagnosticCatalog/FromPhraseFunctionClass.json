@@ -20,5 +20,12 @@
     "COBOL1914 — the FUNCTION-IDENTIFIER class restriction the <c>… FROM</c> phrase of RELEASE,",
     "WRITE and REWRITE each state for themselves. ONE descriptor because it is one rule with",
     "a per-verb admitted SET, and the site names the verb, the clause and the category it saw."
+  ],
+  "arms": [
+    {
+      "name": "FunctionResultCategory",
+      "template": "{0} {1}: {2} — this function's result is of category {3}",
+      "citations": []
+    }
   ]
 }

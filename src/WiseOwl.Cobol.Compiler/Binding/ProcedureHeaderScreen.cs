@@ -33,12 +33,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
 
     private readonly HashSet<DataItem> _formals = new(ReferenceEqualityComparer.Instance);
 
-    private void Refuse(string requirement, string rule, string? rule1985 = null) =>
-        edition.Error(DiagnosticCatalog.ProcedureHeaderParameter,
-            // The procedure division header's syntax rules are numbered alike at 2002 (§2002:14.1.2), 2014 (§2014:14.2.2) and 2023
-            // (§2023:14.2.2), SR1 to SR13.
-            $"{where}: {requirement} ({edition.Edition.CiteRule(rule1985 ?? $"§2002:14.1.2 {rule}", $"§2023:14.2.2 {rule}",
-                $"§2002:14.1.2 {rule}", $"§2014:14.2.2 {rule}")})");
+    private void Refuse(DiagnosticMessage message) => edition.Error(message);
 
     /// <summary>Screen one formal parameter (data-name-1) against SR1. Returns false when the parameter shall not be
     /// admitted as a formal — a repeated one, whose second occurrence would be a second formal of the same item.
@@ -48,21 +43,12 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         bool admitted = _formals.Add(item);
         if (!admitted)
-            Refuse($"data-name-1 '{written}' appears more than once in the USING phrase — "
-                + edition.Edition.Cite("\"A particular user-defined word may not appear more than once as data-name-1\"",
-                    "\"A particular user-defined word shall not appear more than once as data-name-1\"",
-                    y2002: "\"A particular user-defined word shall not appear more than once as data-name-1\"",
-                    y2014: "\"A particular user-defined word shall not appear more than once as data-name-1\""), "SR1", "§1985:X.5.1");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.DataName1AppearsMoreThan.With(where, written));
         if (item.RedefinesTargetName is not null)
-            Refuse($"formal parameter '{written}' shall not contain a REDEFINES clause — "
-                + edition.Edition.Cite("\"The data description entry for data-name-1 must not contain a REDEFINES clause\"",
-                    "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
-                    y2002: "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
-                    y2014: "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\""), "SR1", "§1985:X.5.1");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.FormalParameterNotContainRedefinesClause.With(where, written));
         if (item.IsBased)
         {
-            Refuse($"formal parameter '{written}' shall not contain a BASED clause — \"The data description entry for "
-                + "data-name-1 shall not contain a BASED clause or a REDEFINES clause\"", "SR1");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.FormalParameterNotContainBasedClause.With(where, written));
             item.IsBased = false;
         }
         return admitted;
@@ -78,17 +64,14 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         if (!method) ReturningIndexItem(edition, item, $"{where}: RETURNING item '{written}'");
         if (item.RedefinesTargetName is not null)
-            Refuse($"RETURNING item '{written}' shall not contain a REDEFINES clause — \"The data description entry "
-                + "for data-name-2 shall not contain a BASED clause or a REDEFINES clause\"", "SR5");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemNotContainRedefinesClause.With(where, written));
         if (item.IsBased)
         {
-            Refuse($"RETURNING item '{written}' shall not contain a BASED clause — \"The data description entry for "
-                + "data-name-2 shall not contain a BASED clause or a REDEFINES clause\"", "SR5");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemNotContainBasedClause.With(where, written));
             item.IsBased = false;
         }
         if (_formals.Contains(item))
-            Refuse($"RETURNING item '{written}' is also a formal parameter — \"Data-name-2 shall not be the same as "
-                + "data-name-1\"", "SR6");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemAlsoFormalParameterData.With(where, written));
     }
 
     /// <summary>⛔ NO INDEX DATA ITEM IN THE RETURNING PHRASE of a program's or function's procedure division header (a
@@ -105,8 +88,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         // COBOL-85 has no RETURNING phrase: its edition gate is the one report there.
         if (ConstructRegistry.IsAvailable(edition.Edition, Constructs.ProcedureReturning2002) && OperandClass.ClassOfItem(item) is CobolClass.Index)
-            edition.Error(DiagnosticCatalog.IndexDataItemContext, $"{subject} is an index data item "
-                + $"({edition.Edition.IndexDataItemRule()})");
+            edition.Error(DiagnosticArms.IndexDataItemContext.IndexDataItem, subject, edition.Edition.IndexDataItemRule());
     }
 
     /// <summary>§2023:14.2.2 SR2 — "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class
@@ -127,19 +109,14 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         var cls = OperandClass.ClassOfItem(item);
         if (cls is null or CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
-        edition.Error(DiagnosticCatalog.ByValueFormalClass,
-            $"{where}: BY VALUE formal parameter '{written}' is of class {OperandClass.ClassNameOf(item)}; it shall "
-            // Class message-tag is COBOL-2023's: §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
-            + edition.Edition.Cite("be of class numeric, object, or pointer", "be of class numeric, message-tag, object, or pointer",
-                y2002: "be of class numeric, object, or pointer", y2014: "be of class numeric, object, or pointer")
-            + $" ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:14.1.2 SR2", "§2023:14.2.2 SR2", y2014: "§2014:14.2.2 SR2"))})");
+        // Class message-tag is COBOL-2023's: §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
+        edition.Error(DiagnosticArms.ByValueFormalClass.ValueFormalParameterClassClassNumeric, where, written,
+            OperandClass.ClassNameOf(item));
     }
 
     /// <summary>§2023:14.2.1's using-phrase prints OPTIONAL only inside the BY REFERENCE alternative
     /// (<c>{ [BY REFERENCE] { [OPTIONAL] data-name-1 }… | BY VALUE { data-name-1 }… }…</c>): after a BY VALUE phrase,
     /// <c>OPTIONAL LY</c> continues the BY VALUE alternative, which has no OPTIONAL.</summary>
     public void OptionalNeedsByReference(string written) =>
-        edition.Error(DiagnosticCatalog.ProcedureHeaderParameter,
-            $"{where}: formal parameter '{written}' is written OPTIONAL after a BY VALUE phrase — the OPTIONAL word "
-            + "belongs to the BY REFERENCE alternative of the using-phrase only (ISO §2023:14.2.1)");
+        edition.Error(DiagnosticArms.ProcedureHeaderParameter.FormalParameterWrittenOptionalAfterValue, where, written);
 }

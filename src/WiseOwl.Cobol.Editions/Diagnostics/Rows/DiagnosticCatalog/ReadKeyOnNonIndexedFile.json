@@ -8,7 +8,53 @@
     "define. §2023:14.9.30.3 SR10: \"The KEY phrase may be specified only if ORGANIZATION IS INDEXED is specified in the ",
     "file control entry for file-name-1.\""
   ],
-  "citation": "ISO §2023:14.9.30.3 SR10; §2023:14.9.30.2; §2023:14.9.30.4 GR19; §2023:12.4.5.5.3 GR1/GR3",
+  "citation": "§2023:14.9.30.2 / §2023:14.9.30.4 GR19 / §2023:12.4.5.5.3 GR1/GR3",
   "rule1985": "§1985:IX.2.4.4 GR1 / §1985:IX.2.4.4 GR3 / §1985:IX.4.5.2 / §1985:IX.4.5.3 SR2 / §1985:IX.4.5.3 SR4 / §1985:IX.4.5.3 SR6 / §1985:IX.4.5.4 GR2",
-  "doc": "COBOL0864 — read key on non indexed file."
+  "doc": "COBOL0864 — read key on non indexed file.",
+  "arms": [
+    {
+      "name": "ReadKey",
+      "template": "READ KEY on '{0}': {1}",
+      "citations": []
+    },
+    {
+      "name": "KeyPhraseMaySpecifiedOnlyWhen",
+      "template": "READ KEY on '{0}': the KEY phrase may be specified only when ORGANIZATION IS INDEXED ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IX.4.5.2",
+          "later": "§2023:14.9.30.3 SR10",
+          "y2002": "§2002:14.8.29.2 SR9",
+          "y2014": "§2014:14.9.29.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "RecordKeyNameAnotherFileRecord",
+      "template": [
+        "READ KEY IS {0} on '{1}': '{2}' is a record-key-name of another file; record-key-name-1 shall be specified in the ",
+        "RECORD KEY clause or an ALTERNATE RECORD KEY clause associated with file-name-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.30.3 SR11",
+          "y2002": "§2002:14.8.29.2 SR10",
+          "y2014": "§2014:14.9.29.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "OperandRecordKeyAlternateRecordKey",
+      "template": "READ KEY IS {0} on '{1}': the operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.30.3 SR11",
+          "y2002": "§2002:14.8.29.2 SR10",
+          "y2014": "§2014:14.9.29.2 SR9"
+        }
+      ]
+    }
+  ]
 }

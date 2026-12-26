@@ -6,7 +6,7 @@
       "id": "perform-range-declaratives",
       "severity": "error",
       "title": "A PERFORM THRU range crosses the declaratives boundary or two declarative sections.",
-      "rule": "ISO §2023:14.9.28.3",
+      "rule": "ISO §2023:14.9.28.3 SR11 / §2023:14.9.28.4 GR4",
       "rule1985": "§1985:VI.6.21.3 SR11 / §1985:VI.6.21.4 GR7"
     }
   ]

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `boolean-relation-form`
-- **Rule:** ISO [§2023:8.8.4.2.2](../../../standard/2023/clause-8-8/#8-8-4-2-2); [§2023:8.8.4.2.3 SR2](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr2)
+- **Rule:** ISO [§2023:8.8.4.2.2 Format 2](../../../standard/2023/clause-8-8/#8-8-4-2-2) / [§2023:8.8.4.2.3 SR2](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr2), SR3
 - **At `--std 85`:** Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A relation condition over boolean operands is not one the general format defines: a boolean operand compares only with another boolean operand or the figurative constant ZERO, and only for equality. [§2023:8.8.4.2.3 SR2](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr2): "All identifiers shall be of class alphabetic, alphanumeric, index, national, or numeric or shall be strongly-typed group items."

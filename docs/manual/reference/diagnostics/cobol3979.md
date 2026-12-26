@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `address-identifier-receiving`
-- **Rule:** ISO [§2023:8.4.3.11.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr5); [§2023:8.4.3.12.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-12-3-sr3); [§2023:8.4.3.13.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-13-3-sr4)
+- **Rule:** ISO [§2023:8.4.3.11.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr5) / [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2) / [§2023:8.4.3.12.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-12-3-sr3) / [§2023:8.4.3.13.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-13-3-sr4)
 - **At `--std 85`:** Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 An address-identifier (ADDRESS OF identifier, ADDRESS OF FUNCTION, ADDRESS OF PROGRAM) is specified as a receiving operand. ISO [§2023:8.4.3.11.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr5), [§2023:8.4.3.12.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-12-3-sr3) and [§2023:8.4.3.13.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-13-3-sr4): "This identifier format shall not be specified as a receiving operand." Each creates a unique item that contains an address; store the address into a pointer item instead.

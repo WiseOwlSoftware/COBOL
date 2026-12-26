@@ -11,7 +11,7 @@
     "data-name-1 may name on each organization; or WRITE's ADVANCING operand and its malformed ",
     "BEFORE/AFTER pair (§2023:14.9.51.3 / §2023:14.9.51.4). The site names the rule it caught."
   ],
-  "citation": "ISO §2023:14.9.41.3 / §2023:14.9.41.4 GR8 / §2023:14.9.51.3 / §2023:14.9.51.4",
+  "citation": "§2023:14.9.51.4",
   "rule1985": "§1985:IX.4.7.2 / §1985:IX.4.7.3 SR1 / §1985:IX.4.7.3 SR4 / §1985:VII.4.7.3 SR3 / §1985:VIII.4.7.1 / §1985:VIII.4.7.2 / §1985:VIII.4.7.3 SR1 / §1985:VIII.4.7.3 SR4 / §1985:VIII.4.7.4 GR2",
   "doc": [
     "COBOL0862 — the I-O STATEMENT OPERAND/PHRASE band: a START or WRITE statement writes an",
@@ -20,5 +20,118 @@
     "file, and what data-name-1 may name on each organization) and §2023:14.9.51.3 with §2023:14.9.51.4 (WRITE — the",
     "ADVANCING phrase's operand and the malformed BEFORE/AFTER pair). Two statements, one shape: the operand",
     "or phrase is syntactically present and semantically inadmissible, so the diagnosis is a rule name."
+  ],
+  "arms": [
+    {
+      "name": "WriteAdvancingMnemonicNameFileWhose",
+      "template": "WRITE ADVANCING mnemonic-name on file '{0}', whose file description entry contains a LINAGE clause ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.51.3 SR13",
+          "y2002": "§2002:14.8.47.2 SR13",
+          "y2014": "§2014:14.9.47.2 SR13"
+        }
+      ]
+    },
+    {
+      "name": "AccessModeSequentialDynamic",
+      "template": "START on '{0}': the access mode shall be sequential or dynamic ({1})",
+      "citations": []
+    },
+    {
+      "name": "RelationalOperatorNotNotEqual",
+      "template": "START on '{0}': the relational operator shall not be 'IS NOT EQUAL TO' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VIII.4.7.2",
+          "later": "§2023:14.9.41.3 SR3",
+          "y2002": "§2002:14.8.37.2 SR3",
+          "y2014": "§2014:14.9.37.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "RelationalOperatorNotNotEqual2",
+      "template": "START on '{0}': the relational operator shall not be 'IS NOT EQUAL TO' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IX.4.7.2",
+          "later": "§2023:14.9.41.3 SR3",
+          "y2002": "§2002:14.8.37.2 SR3",
+          "y2014": "§2014:14.9.37.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "LengthPhraseRequiresIndexedOrganization",
+      "template": "START WITH LENGTH on '{0}': the LENGTH phrase requires indexed organization ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IX.4.7.2 — START has no LENGTH phrase in COBOL-85, and the relative and indexed formats of START are the only ones",
+          "later": "§2023:14.9.41.3 SR8",
+          "y2002": "§2002:14.8.37.2 SR8",
+          "y2014": "§2014:14.9.37.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "RecordKeyNameAnotherFileRecord",
+      "template": [
+        "START on '{0}': '{1}' is a record-key-name of another file; record-key-name-1 shall be specified with the SOURCE ",
+        "phrase in the RECORD KEY clause or in the ALTERNATE RECORD KEY clause in the file control entry for file-name-1 ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.41.3 SR7",
+          "later": "§2023:14.9.41.3 SR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "EitherFirstLastPhraseSpecified",
+      "template": "START on sequential-organization file '{0}': either the FIRST or the LAST phrase shall be specified ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VIII.4.7.1 — START positions a relative or an indexed file, the sequential I-O module (§1985:VII) has no START statement, and FIRST and LAST begin in COBOL-2002",
+          "later": "§2023:14.9.41.3 SR2",
+          "y2002": "§2002:14.8.37.2 SR2",
+          "y2014": "§2014:14.9.37.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DataName1RelativeKeyItem",
+      "template": "START on '{0}': data-name-1 shall be the RELATIVE KEY item '{1}' ({2})",
+      "citations": []
+    },
+    {
+      "name": "KeyPhraseOmittedRelativeKeyItem",
+      "template": [
+        "START on '{0}': the KEY phrase is omitted, so {rule0} the RELATIVE KEY item — but this file control entry has no ",
+        "RELATIVE KEY clause, so there is no key to compare. Add a RELATIVE KEY clause to the SELECT, or write an explicit KEY ",
+        "phrase."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VIII.4.7.4 GR2 and GR10 imply KEY IS EQUAL TO",
+          "later": "§2023:14.9.41.4 GR8 substitutes KEY IS EQUAL TO",
+          "y2002": "§2002:14.8.37.3 GR8 substitutes KEY IS EQUAL TO",
+          "y2014": "§2014:14.9.37.3 GR8 substitutes KEY IS EQUAL TO"
+        }
+      ]
+    },
+    {
+      "name": "NeitherRecordKeyFileNorItem",
+      "template": [
+        "START on '{0}': '{1}' is neither a record key of the file nor an item that begins at the leftmost character position ",
+        "of one within a record of that file, has the same class, category and usage as that key, and is no longer than it ",
+        "({2})"
+      ],
+      "citations": []
+    }
   ]
 }

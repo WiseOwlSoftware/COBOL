@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `lock-phrase-under-automatic-locking`
-- **Rule:** ISO [§2023:14.9.30.3 SR4](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr4); [§2023:14.9.35.3 SR4](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr4); [§2023:14.9.51.3 SR22](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr22)
+- **Rule:** ISO [§2023:14.9.30.3 SR4](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr4) / [§2023:14.9.51.3 SR22](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr22) / [§2023:14.9.35.3 SR4](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr4)
 - **At `--std 85`:** Record and file locking and sharing (the LOCK MODE and SHARING clauses, the record-locking phrases) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A READ, REWRITE or WRITE statement specifies a lock phrase for a file whose locking is automatic. [§2023:14.9.30.3 SR4](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr4): "If automatic locking has been specified for file-name-1, none of the phrases IGNORING LOCK, WITH LOCK, or WITH NO LOCK shall be specified."; [§2023:14.9.35.3 SR4](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr4) and [§2023:14.9.51.3 SR22](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr22) say the same of REWRITE and WRITE.

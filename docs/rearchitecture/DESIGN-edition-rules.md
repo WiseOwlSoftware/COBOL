@@ -354,9 +354,9 @@ void Refuse<TForm>(RuleInForce<TForm> rule, string finding) where TForm : struct
 
 and print `finding — ISO §…: "words"`, with `rule.Rule.Diagnostic` as the code. The severity is the descriptor's,
 through `EditionSeverityPolicy`. `EditionDiagnostic` carries the rule id and the `ClauseRef` as fields, so a test
-or a tool reads them without parsing the message. `Error(DiagnosticDescriptor, string)` stays for descriptors with
-no rule; the generator marks a descriptor that has rules so that calling `Error` with it does not compile (its
-generated type is `RuledDescriptor`, which `Error` does not accept).
+or a tool reads them without parsing the message. A descriptor with no rule is reported through an arm of its row
+(`Error(DiagnosticArm, values)`, DESIGN-architecture-review section 8.3 (2)); the generator writes no arm for a descriptor that
+has rules, so no site can report it but through its rule.
 
 ### 6.4 What a site looks like
 

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `float-usage-unsupported`
-- **Rule:** ISO [§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6) / Annex A.3 items 17, 19 / [§2023:13.18.60.4 GR16](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr16)-GR18
+- **Rule:** ISO [§2023:13.18.60.4 GR16](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr16), GR17, GR18 / [§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6) / Annex A.3 items 17, 19
 - **At `--std 85`:** Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 USAGE FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 binary128, decimal64, decimal128; [§2023:13.18.60.4 GR16](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr16), GR17, GR18) is a processor-dependent language element (Annex A.3 items 17 and 19, [§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6)) that this implementation does not support: .NET provides no such IEEE 754 type.

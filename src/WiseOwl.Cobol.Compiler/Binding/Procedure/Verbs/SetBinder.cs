@@ -142,7 +142,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBindContext host)
         if (set.setSwitchStatement() is { } sw) return host.Alter.SwitchBindSet(sw);   // Format 3 — external switches (ISO §2023:14.9.39)
         if (set.setFunctionAddressStatement() is { } sfa) return Address.BindSetFunctionAddress(sfa);   // F8 + §2023:8.4.3.12 sender
         if (set.setProgramAddressStatement() is { } spa) return Address.BindSetProgramAddress(spa);     // F9 + §2023:8.4.3.13 sender
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"SET '{WrittenSource.Of(set)}': the statement matches no SET format (ISO §2023:14.9.39.2)");
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.StatementMatchesNoSetFormat, WrittenSource.Of(set));
     }
 
     /// <summary><c>SET receivers… TO NULL</c> — the predefinedNull arm of <c>setToSender</c>, which no other arm

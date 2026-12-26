@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `ec-name-unknown`
-- **Rule:** ISO [§2023:14.6.13.1.1](../../../standard/2023/clause-14-6/#14-6-13-1-1)
+- **Rule:** ISO [§2023:14.6.13.1](../../../standard/2023/clause-14-6/#14-6-13-1) / [§2023:14.6.13.1.1](../../../standard/2023/clause-14-6/#14-6-13-1-1)
 - **At `--std 85`:** Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct.
 
 A written exception-name is neither in the [§2023:14.6.13.1](../../../standard/2023/clause-14-6/#14-6-13-1) catalog nor a valid EC-USER- name (suffix of basic letters/digits/hyphen/underscore, not ending in hyphen or underscore). EC-IMP-suffix names are defined by the implementor, and this implementation defines none.

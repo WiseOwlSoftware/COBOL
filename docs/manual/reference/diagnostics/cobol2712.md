@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-column-left-of-line`
-- **Rule:** ISO [§2023:13.18.14.4 GR6](../../../standard/2023/clause-13-18-14/#13-18-14-4-gr6) c)/d)
+- **Rule:** ISO [§2023:13.18.14.4 GR6](../../../standard/2023/clause-13-18-14/#13-18-14-4-gr6)
 - **At `--std 85`:** Only a RIGHT or CENTER aligned operand can place an item left of column 1, and COBOL-85's COLUMN clause has no alignment word ([§1985:XIII.3.11.2](../../../standard/1985/section-xiii/#xiii-3-11-2): `COLUMN NUMBER IS integer-1`, integer-1 being the leftmost position), so the edition gate report-multi-column-2002 refuses the form first.
 
 A RIGHT or CENTER aligned COLUMN operand places the printable item's leftmost column before column 1. ISO [§2023:13.18.14.4 GR6](../../../standard/2023/clause-13-18-14/#13-18-14-4-gr6) c)/d) derive the leftmost column from integer-1 and the printable-size, and the line starts at column 1. Raise the column number or shorten the item.

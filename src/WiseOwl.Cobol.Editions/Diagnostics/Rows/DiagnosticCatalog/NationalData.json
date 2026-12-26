@@ -24,5 +24,12 @@
     "RedefinesClassLayout.ByteWindowResidueOf still refuses: a leaf with no bound representation (the staged §2023:13.18.60",
     "USAGE band — USAGE FUNCTION-POINTER / MESSAGE-TAG, which gain no PicInfo at all). The id stays",
     "\"national-data\" because it is a PUBLISHED diagnostic key; the TEXT says what it reports."
+  ],
+  "arms": [
+    {
+      "name": "FileRecordCannotLaidOutRecord",
+      "template": "a file record cannot be laid out — record '{0}' has {1} — recognized but not yet implemented",
+      "citations": []
+    }
   ]
 }

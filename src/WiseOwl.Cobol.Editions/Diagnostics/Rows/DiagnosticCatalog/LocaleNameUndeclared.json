@@ -15,5 +15,28 @@
   "comment": [
     "DESIGN-locale-facility §7 rules a–e: the syntax rules of the locale facility that become",
     "reachable once the SPECIAL-NAMES LOCALE clause and SET formats 11/12 are ACCEPTED rather than refused by name."
+  ],
+  "arms": [
+    {
+      "name": "PositionAfterOperandAdmitsOnlyLocale",
+      "template": [
+        "{0}: the position after the operand(s) admits only a locale-name declared by a SPECIAL-NAMES LOCALE clause ({1}; the ",
+        "general format is {2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "WordAfterLocaleLocaleNameDeclared",
+      "template": [
+        "FUNCTION {0}'s LOCALE phrase: the word after LOCALE shall be a locale-name declared by a SPECIAL-NAMES LOCALE clause ",
+        "({1}), not '{2}'"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NotLocaleNameDeclaredSpecialNames",
+      "template": "{0}: '{1}' is not a locale-name declared by a SPECIAL-NAMES LOCALE clause ({2}){3}",
+      "citations": []
+    }
   ]
 }

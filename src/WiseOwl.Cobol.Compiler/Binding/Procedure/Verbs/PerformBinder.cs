@@ -133,17 +133,9 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
     {
         if (!PerformFormat.SpecifiesUntilExit(p)) return;
         if (PerformFormat.SpecifiesVaryingOrTest(p))
-            ctx.Edition.Error(DiagnosticCatalog.PerformUntilExitPlacement,
-                "the UNTIL EXIT phrase is specified in a PERFORM statement with the VARYING phrase or a TEST BEFORE / "
-                + "TEST AFTER phrase: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or "
-                + "under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" "
-                + "(ISO §2023:14.9.28.3 SR8)");
+            ctx.Edition.Error(DiagnosticArms.PerformUntilExitPlacement.UntilExitPhraseNotSpecifiedPerform);
         else if (ctx.Enclosing.UnderVaryingOrTestPerform)
-            ctx.Edition.Error(DiagnosticCatalog.PerformUntilExitPlacement,
-                "the UNTIL EXIT phrase is specified in a PERFORM statement under an inline PERFORM statement with the "
-                + "VARYING phrase or a TEST BEFORE / TEST AFTER phrase: \"The UNTIL EXIT phrase shall not be specified "
-                + "in a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the TEST "
-                + "BEFORE or TEST AFTER phrase\" (ISO §2023:14.9.28.3 SR8)");
+            ctx.Edition.Error(DiagnosticArms.PerformUntilExitPlacement.UntilExitPhraseNotSpecifiedPerformStatement);
         else
             ctx.UntilExit.AddSite(ctx.BindCursor, ctx.Edition.Cursor);
     }
@@ -174,26 +166,13 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
 
         if (PerformFormat.IsFormat3(p))
         {
-            ctx.Edition.Error(DiagnosticCatalog.PerformFormat3LoopControlPhrase,
-                $"an exception-checking (Format-3) PERFORM carries the loop-control phrase "
-                + $"'{PhraseName(options[0])}', and ISO §2023:14.9.28.2 Format 3 prints none — its head is "
-                + "[ WITH LOCATION ] and nothing else. Write the loop as an ordinary inline PERFORM and put the "
-                + "exception-checking PERFORM inside it, or the other way round");
+            ctx.Edition.Error(DiagnosticArms.PerformFormat3LoopControlPhrase.ExceptionCheckingFormat3PerformCarries,
+                PhraseName(options[0]));
             return;
         }
         if (options.Length > 1)
-            ctx.Edition.Error(DiagnosticCatalog.PerformInlineHeadMultipleControlPhrases,
-                $"an inline PERFORM carries {options.Length} loop-control phrases "
-                + $"({string.Join(", ", options.Select(PhraseName))}), and "
-                + ctx.Edition.Edition.Cite(
-                    "§1985:VI.6.21.2 prints the TIMES, UNTIL and VARYING phrases in three formats of their own (Formats 2, 3 and 4), so "
-                    + "at most one may be specified. A VARYING phrase already carries its own UNTIL",
-                    "ISO §2023:14.9.28.2 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
-                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
-                    y2002: "ISO §2002:14.8.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
-                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
-                    y2014: "ISO §2014:14.9.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
-                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL"));
+            ctx.Edition.Error(DiagnosticArms.PerformInlineHeadMultipleControlPhrases.InlinePerformCarriesLoopControlPhrases,
+                options.Length, string.Join(", ", options.Select(PhraseName)));
     }
 
     /// <summary>The phrase's own name as the general format prints it, for the cardinality diagnostic.</summary>
@@ -259,13 +238,8 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
         // A count whose description was refused at its entry has no category to ask SR2 of (kb/Work PB7383).
         if (op is not BoundOperandError and not BoundFieldOperand { Place.DenotedItem.Pic.IsRecovery: true }
             && !OperandClass.IsIntegerOperand(op))
-            ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
-                $"PERFORM TIMES count '{WrittenSource.Of(t.sendingIdentifier(), "")}' "
-                + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2", y2002: "§2002:14.8.27.2 SR2", y2014: "§2014:14.9.27.2 SR2")}) — "
-                + ctx.Edition.Edition.Cite("an integer data item or an integer literal",
-                    "an integer data item, an integer literal, or an integer-type function-identifier (§2023:15.2 type 5)",
-                    y2002: "an integer data item, an integer literal, or an integer function-identifier (§2002:15.1)",
-                    y2014: "an integer data item, an integer literal, or an integer function-identifier (§2014:15.2)"));
+            ctx.Edition.Error(DiagnosticArms.PerformTimesCountNotInteger.PerformTimesCountIntegerIntegerData,
+                WrittenSource.Of(t.sendingIdentifier(), ""));
         return op;
     }
 }

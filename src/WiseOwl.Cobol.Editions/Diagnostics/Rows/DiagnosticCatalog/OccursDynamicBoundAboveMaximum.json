@@ -9,10 +9,26 @@
     "shall not exceed this maximum value.\" The maximum is 1,073,741,823, the highest permissible occurrence ",
     "number of a dynamic-capacity table (the conformance statement, DOC-A.1-60)."
   ],
-  "citation": "ISO §2023:13.18.38.3 SR29",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2647 — an OCCURS DYNAMIC FROM / TO value exceeds the implementor's maximum.",
     "<c>DataBinder.DynamicBoundWithinMaximum</c> is its only reporter."
+  ],
+  "arms": [
+    {
+      "name": "ValueExceedsImplementationMaximumInteger4",
+      "template": [
+        "OCCURS DYNAMIC {0} {1}: the value exceeds this implementation's maximum of {2} for integer-4 and integer-5 (WiseOwl ",
+        "COBOL's conformance statement, DOC-A.1-60); {rule0}: \"Their values shall not exceed this maximum value.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR29",
+          "later": "§2023:13.18.38.3 SR29",
+          "y2002": "§2014:13.18.38.2 SR29",
+          "y2014": "§2014:13.18.38.2 SR29"
+        }
+      ]
+    }
   ]
 }

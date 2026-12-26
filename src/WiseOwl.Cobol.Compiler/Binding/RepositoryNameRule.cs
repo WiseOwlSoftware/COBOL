@@ -66,11 +66,10 @@ internal static class RepositoryNameRule
         string kind = RepositoryIndexCache.KindWord(family);
         bool one = unit.Others.Count == 1;
         string specifiers = Specifiers(family, word, unit);
-        edition.Warning(DiagnosticCatalog.RepositoryWordNamesAnotherUnit,
-            $"REPOSITORY {kind.ToUpperInvariant()} {word} names the {kind} externalized \"{unit.ExternalizedName}\" ({GeneralRule(family, edition.Edition)}: the externalized "
-            + $"name is taken first), but {Descriptions(unit)} also {(one ? "has" : "have")} the name {word}: "
-            + (specifiers.Length == 0 ? "" : $"{(one ? "it is" : "each is")} reachable only through a REPOSITORY entry {specifiers} ({SyntaxRule(family, edition.Edition)})")
-            + Unselectable(unit, edition.Edition, specifiers.Length == 0 ? "" : ", except that "));
+        edition.Warning(DiagnosticArms.RepositoryWordNamesAnotherUnit.ExternalizedNameTakenFirstAlsoName, kind.ToUpperInvariant(), word,
+            kind, unit.ExternalizedName, GeneralRule(family, edition.Edition), Descriptions(unit), one ? "has" : "have",
+            specifiers.Length == 0 ? "" : $"{(one ? "it is" : "each is")} reachable only through a REPOSITORY entry {specifiers} ({SyntaxRule(family, edition.Edition)})",
+            Unselectable(unit, edition.Edition, specifiers.Length == 0 ? "" : ", except that "));
     }
 
     /// <summary>The refusal of a specifier that names no unit, at the edition's current position: COBOL1508 when units of different externalized
@@ -82,19 +81,17 @@ internal static class RepositoryNameRule
         string kind = RepositoryIndexCache.KindWord(family);
         if (unit.Others.Count > 0)
         {
-            edition.Error(DiagnosticCatalog.RepositoryWordNamesSeveralUnits,
-                $"REPOSITORY {kind.ToUpperInvariant()} {word} does not say which {kind} is meant: {Descriptions(unit)} have the name {word}, and no "
-                + $"{kind} is externalized \"{word}\" ({SyntaxRule(family, edition.Edition)}; {edition.Edition.Quoted()}); "
-                + $"write {Specifiers(family, word, unit)}{Unselectable(unit, edition.Edition, "; ")}");
+            edition.Error(DiagnosticArms.RepositoryWordNamesSeveralUnits.NameNoExternalizedWrite, kind.ToUpperInvariant(), word, kind,
+                Descriptions(unit), SyntaxRule(family, edition.Edition), edition.Edition.Quoted(), Specifiers(family, word, unit),
+                Unselectable(unit, edition.Edition, "; "));
             return;
         }
         string group = family is RepositoryFamily.Program or RepositoryFamily.Function
             ? $"no {kind} prototype of this compilation group and no {kind} definition specified before this paragraph"
             : $"no {kind} definition of this compilation group";
-        edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
-            $"REPOSITORY {kind.ToUpperInvariant()} {word}{(byLiteral ? $" AS \"{externalizedName}\"" : "")} names no {kind}: {group} is "
-            + $"externalized \"{externalizedName}\"{(byLiteral ? "" : $" or has the name {word}")}, and no information exists for it in the "
-            + $"external repository ({searched()}) — {SyntaxRule(family, edition.Edition)}");
+        edition.Error(DiagnosticArms.RepositorySpecifierUnanswered.ExternalizedNoInformationExistsExternalRepository,
+            kind.ToUpperInvariant(), word, byLiteral ? $" AS \"{externalizedName}\"" : "", kind, group, externalizedName,
+            byLiteral ? "" : $" or has the name {word}", searched(), SyntaxRule(family, edition.Edition));
     }
 
     private static string Descriptions(SpecifiedUnit unit) => string.Join(" and ", unit.Others.Select(static u => u.Description));

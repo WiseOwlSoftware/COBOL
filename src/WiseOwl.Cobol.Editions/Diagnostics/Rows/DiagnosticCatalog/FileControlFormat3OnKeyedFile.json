@@ -10,7 +10,6 @@
     "is what makes the file indexed or relative, so either the Format-3 clause is removed or the ",
     "organization is changed."
   ],
-  "citation": "ISO §2023:12.4.5.2 SR11",
   "rule1985": "§1985:IX.2.3.2 / §1985:VIII.2.3.2",
   "doc": [
     "COBOL2912 — §2023:12.4.5.2 SR11's FIRST sentence, \"Format 3 shall be specified only for a",
@@ -20,5 +19,55 @@
     "ORGANIZATION, not its kind of file description entry, and the remedy is a different edit (delete the",
     "clause, or change the organization). SR8 and SR9's first sentences, the mirror images over the key",
     "clauses, are COBOL0863's: they name a key clause, and this names none.</para>"
+  ],
+  "arms": [
+    {
+      "name": "FileFileControlEntrySpecifiesSequential",
+      "template": [
+        "file '{0}' is {1}, but its file control entry specifies the sequential format ({2}), which appears only in {rule0}; ",
+        "Format 3 shall be specified only for a sequential file or a report file ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.1 Format 3",
+          "later": "§2023:12.4.5.1 Format 3",
+          "y2002": "§2002:12.3.4.1 Format 3",
+          "y2014": "§2014:12.4.4.1 Format 3"
+        },
+        {
+          "y1985": "§2002:12.3.4.2 SR12",
+          "later": "§2023:12.4.5.2 SR11",
+          "y2002": "§2002:12.3.4.2 SR12",
+          "y2014": "§2014:12.4.4.2 SR11"
+        }
+      ]
+    },
+    {
+      "name": "FileFileControlEntryGeneralFormat",
+      "template": [
+        "file '{0}' is {1}, but its file control entry has {2}, which the general format prints only in the sequential file ",
+        "control entry (ANSI {cite0}); the relative and indexed file control entries print no such clause ({cite1}, {cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.3.2",
+          "later": "§1985:VII.2.3.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:VIII.2.3.2",
+          "later": "§1985:VIII.2.3.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:IX.2.3.2",
+          "later": "§1985:IX.2.3.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

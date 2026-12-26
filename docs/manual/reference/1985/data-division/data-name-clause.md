@@ -92,6 +92,8 @@ fragment shows the Report Section only.
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL2144](../../../../reference/diagnostics/cobol2144/) (error): An identifier inside a report value clause's arithmetic-expression operand references a data item its clause does not…
+- [COBOL2145](../../../../reference/diagnostics/cobol2145/) (error): A reference to a sum counter does not identify exactly one counter.
 - [COBOL5092](../../../../reference/diagnostics/cobol5092/) (error): A reference names a report group description entry where the standard admits none.
 <!-- /generated:diagnostics -->
 

@@ -7,8 +7,21 @@
     "The bounds of an OCCURS integer-1 TO integer-2 phrase (formats 2 and 3) are out of order. §2023:13.18.38.3 SR16: ",
     "\"Integer-1 shall be greater than or equal to zero and integer-2 shall be greater than integer-1.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR16",
   "rule1985": "§1985:VI.5.8.3 SR5",
   "doc": "COBOL0850 — occurs depending bounds invalid.",
-  "comment": "One descriptor per rule: OCCURS, REDEFINES, ANY LENGTH, VALUE, TYPE, SPECIAL-NAMES collating, file locking"
+  "comment": "One descriptor per rule: OCCURS, REDEFINES, ANY LENGTH, VALUE, TYPE, SPECIAL-NAMES collating, file locking",
+  "arms": [
+    {
+      "name": "Integer1GreaterThanEqualZero",
+      "template": "OCCURS {0} TO {1} on '{2}': integer-1 shall be greater than or equal to zero and less than integer-2 ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.38.3 SR16",
+          "y2002": "§2002:13.16.36.2 SR15",
+          "y2014": "§2014:13.18.38.2 SR16"
+        }
+      ]
+    }
+  ]
 }

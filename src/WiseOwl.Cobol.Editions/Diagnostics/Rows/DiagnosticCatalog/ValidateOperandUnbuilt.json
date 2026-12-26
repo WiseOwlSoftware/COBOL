@@ -8,7 +8,7 @@
     "or default value cannot be reached, counted or held): validating only the part of the operand that is ",
     "built would report as valid a record the standard calls invalid, so the statement is refused."
   ],
-  "citation": "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
+  "citation": "ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
   "no1985Reason": "No1985Validate",
   "doc": [
     "COBOL7363 — a VALIDATE operand holding an element the VALIDATE facility does not yet reach",
@@ -16,5 +16,22 @@
     "form no place, cursor or temporary of the statement holds (<c>ValidateBinder.Unbuilt</c>). No known program draws it: it stands in",
     "front of a storage form the place model may describe later (kb/Work PB7235). The statement is refused by name, never accepted and",
     "skipped: a validation that silently covered only part of the operand would report a record valid that the standard calls invalid."
+  ],
+  "arms": [
+    {
+      "name": "WiseOwlCobolDoesNotYetValidate",
+      "template": [
+        "VALIDATE '{0}': {1}; WiseOwl COBOL does not yet validate an operand of this form, and a validation of part of the ",
+        "operand would report as valid a record the standard calls invalid ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.50.4 GR7",
+          "later": "§2023:14.9.50.4 GR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

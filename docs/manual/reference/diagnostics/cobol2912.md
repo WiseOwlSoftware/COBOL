@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `file-control-format-3-on-keyed-file`
-- **Rule:** ISO [§2023:12.4.5.2 SR11](../../../standard/2023/clause-12/#12-4-5-2-sr11)
+- **Rule:** ISO [§2023:12.4.5.1 Format 3](../../../standard/2023/clause-12/#12-4-5-1) / [§2023:12.4.5.2 SR11](../../../standard/2023/clause-12/#12-4-5-2-sr11) / [§1985:VII.2.3.2](../../../standard/1985/section-vii/#vii-2-3-2) / [§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2) / [§1985:IX.2.3.2](../../../standard/1985/section-ix/#ix-2-3-2)
 - **At `--std 85`:** [§1985:IX.2.3.2](../../../standard/1985/section-ix/#ix-2-3-2) / [§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2)
 
 A file control entry writes a clause that only ISO [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1)'s Format 3 (sequential) carries — the RECORD DELIMITER clause — for a file that is neither sequential nor a report file. [§2023:12.4.5.2 SR11](../../../standard/2023/clause-12/#12-4-5-2-sr11): "Format 3 shall be specified only for a sequential file or a report file." The ORGANIZATION clause is what makes the file indexed or relative, so either the Format-3 clause is removed or the organization is changed.

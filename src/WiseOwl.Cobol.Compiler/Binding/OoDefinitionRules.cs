@@ -111,9 +111,8 @@ internal static class OoDefinitionRules
         {
             if (RefusedBy(kind, section) is not { } clause) continue;
             using var _ = edition.At(context);
-            edition.Error(DiagnosticCatalog.OoDataDivisionPlacement,
-                $"{what}: {KindName(kind)} shall not contain a {SectionName(section)} — {AdmittedIn(section)} "
-                + $"({EditionInfo.Designated(clause)})");
+            edition.Error(DiagnosticArms.OoDataDivisionPlacement.NotContain, what, KindName(kind), SectionName(section),
+                AdmittedIn(section), EditionInfo.Designated(clause));
         }
         ScreenGlobalClauses(kind, what, data, edition);
     }
@@ -162,10 +161,8 @@ internal static class OoDefinitionRules
             if (node is Core.GlobalClauseContext && GlobalClauseSiteByHost.GetValueOrDefault(node.Parent.GetType()) is { } site)
             {
                 using var _ = edition.At(node);
-                edition.Error(DiagnosticCatalog.GlobalInOoDefinition,
-                    $"{what}: the {site.Entry} '{EntryName(node) ?? "FILLER"}' specifies the GLOBAL clause in "
-                    + $"{KindName(kind)} — \"The GLOBAL clause shall not be specified in a factory "
-                    + "definition, an instance definition, or a method definition.\" (ISO §2023:13.18.27.3 SR4)");
+                edition.Error(DiagnosticArms.GlobalInOoDefinition.SpecifiesGlobalClauseGlobalClauseNot, what, site.Entry,
+                    EntryName(node) ?? "FILLER", KindName(kind));
             }
             if (node.children is { } children)
                 for (int i = children.Count - 1; i >= 0; i--)   // reversed, so the walk reports in source order

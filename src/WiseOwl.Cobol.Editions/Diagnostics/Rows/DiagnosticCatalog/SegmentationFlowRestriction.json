@@ -10,7 +10,6 @@
     "non-independent segments or wholly in one independent segment, the statement's own when it is itself in an ",
     "independent segment (§1985:XVI.3.3.2, XVI.3.3.3, XVI.3.3.4)."
   ],
-  "citation": "X3.23-1985 Segmentation module restrictions on program flow (§1985:XVI.3.3.1 through XVI.3.3.4)",
   "doc": [
     "COBOL6877 — a statement breaks a restriction the X3.23-1985 Segmentation module places on program flow:",
     "an ALTER in another segment refers to a GO TO of an independent segment (§1985:XVI.3.3.1), or the procedures a",
@@ -20,5 +19,31 @@
     "<c>Segmentation.CheckAlter</c> and <c>Segmentation.CheckProcedures</c> at COBOL-85, the one edition with segment-numbers,",
     "and by <c>CheckAlter</c> also where --permissive keeps the number's COBOL-85 meaning at a later edition",
     "(<c>Segmentation.MeaningKept</c>)."
+  ],
+  "arms": [
+    {
+      "name": "GoRefersIndependentSegmentAlterStatement",
+      "template": [
+        "ALTER '{0}': the GO TO it refers to is in independent segment {1} and this ALTER statement is in segment {2} — ",
+        "{cite0}: \"A GO TO statement in a section whose segment-number is greater than or equal to 50 must not be referred to ",
+        "by an ALTER statement in a section with a different segment-number.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XVI.3.3.1",
+          "later": "§1985:XVI.3.3.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "TheyLieWhollyNonIndependentSegments",
+      "template": [
+        "the procedures this {0} statement in segment {1} names lie in segments {2}: they shall lie wholly in non-independent ",
+        "segments or wholly in one independent segment{3} ({4})"
+      ],
+      "citations": []
+    }
   ]
 }

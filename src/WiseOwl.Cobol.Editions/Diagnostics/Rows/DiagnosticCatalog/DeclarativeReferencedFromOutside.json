@@ -15,5 +15,23 @@
   "doc": [
     "§2023:14.9.49.3 SR4 — a procedure of a declarative section is referenced from outside that section by a",
     "statement other than PERFORM. An ERROR by determination (docs/CONFORMANCE.md §3)."
+  ],
+  "arms": [
+    {
+      "name": "ProcedureDeclarativeSectionStatementProcedureNames",
+      "template": [
+        "{0} '{1}': '{1}' is a procedure of declarative section '{2}', and this statement is {3} — \"{cite0} may be referenced ",
+        "in a different declarative section or in a nondeclarative procedure only with a PERFORM statement\" ({5}). A USE ",
+        "procedure is entered by its USE dispatch or performed; PERFORM it, or move the shared code out of the declaratives."
+      ],
+      "citations": [
+        {
+          "y1985": "{4}",
+          "later": "Procedure-names within a declarative section",
+          "y2002": "Procedure-names within a declarative section",
+          "y2014": "Procedure-names within a declarative section"
+        }
+      ]
+    }
   ]
 }

@@ -163,9 +163,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
                 return null;
         }
         using var scope = ctx.Edition.At(at);
-        ctx.Edition.Error(DiagnosticCatalog.MessagingOperandClass,
-            $"SEND TO {written}: literal-1 is not an alphanumeric or national literal; ISO §2023:14.9.38.3 SR1: "
-            + "\"Literal-1 shall be an alphanumeric or national literal.\"");
+        ctx.Edition.Error(DiagnosticArms.MessagingOperandClass.Literal1NotAlphanumericNationalLiteral, written);
         refusal ??= BoundRejected.Reported(ctx.Edition);
         return null;
     }
@@ -215,8 +213,8 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
     private BoundStatement RefuseOperandClass(Core.DataReferenceContext operand, string face, string required, Place actual, string rule, string sentence)
     {
         using var at = ctx.Edition.At(operand);
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.MessagingOperandClass,
-            $"{face} '{WrittenSource.Of(operand)}' (class {OperandClass.ClassNameOf(actual)}) is not {required}; {rule}: \"{sentence}\"");
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.MessagingOperandClass.ClassNot, face, WrittenSource.Of(operand),
+            OperandClass.ClassNameOf(actual), required, rule, sentence);
     }
 
     /// <summary>⛔ SEND SR3 AND RECEIVE SR2, ONE WALK OVER identifier-1 AND ITS SUBORDINATES. "The data description entries of identifier-1 or any data items
@@ -246,16 +244,15 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
             string statement = receiving ? "RECEIVE" : "SEND";
             string rule = receiving ? "ISO §2023:14.9.31.3 SR2" : "ISO §2023:14.9.38.3 SR3";
             using var at = ctx.Edition.At(operand);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.MessagingMessageArea,
-                $"{statement} {(receiving ? "GIVING" : "FROM")} '{WrittenSource.Of(operand)}': "
-                + (ReferenceEquals(item, root) ? "the item" : $"its subordinate '{item.DisplayName}'") + $" has {clause}; {rule}: \"The data description entries of "
-                + "identifier-1 or any data items subordinate to it shall not contain " + (receiving
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.MessagingMessageArea.DataDescriptionEntriesIdentifier1Any, statement,
+                receiving ? "GIVING" : "FROM", WrittenSource.Of(operand),
+                ReferenceEquals(item, root) ? "the item" : $"its subordinate '{item.DisplayName}'", clause, rule, receiving
                     ? "the ANY LENGTH clause, the BASED clause, the CONSTANT RECORD clause, the DYNAMIC-LENGTH clause, the FUNCTION-POINTER clause, the "
                       + "OBJECT-REFERENCE clause, the OCCURS clause with the DEPENDING ON phrase where the depending on data item is not within identifier-1, "
                       + "the POINTER clause, or the PROGRAM-POINTER clause"
                     : "the ANY LENGTH clause, the BASED clause, the DYNAMIC-LENGTH clause, the OBJECT-REFERENCE clause, the OCCURS clause with the DEPENDING ON "
                       + "phrase where the depending on data item is not within identifier-1, the POINTER clause, the FUNCTION-POINTER clause or the "
-                      + "PROGRAM-POINTER clause") + ".\"");
+                      + "PROGRAM-POINTER clause");
         }
         return null;
     }
@@ -310,10 +307,8 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
 
         if (format1.Count > 0 && format2.Count > 0)
         {
-            ctx.Edition.Error(DiagnosticCatalog.SendPhrasesOfTwoFormats,
-                $"SEND is written with {string.Join(" and ", format1)}, which only Format 1 (to-message-server) prints, "
-                + $"and with {string.Join(" and ", format2)}, which only Format 2 (message-server-response) prints "
-                + "(ISO §2023:14.9.38.2; §2023:14.9.38.3 SR2, SR4)");
+            ctx.Edition.Error(DiagnosticArms.SendPhrasesOfTwoFormats.SendWrittenOnlyFormat1Message, string.Join(" and ", format1),
+                string.Join(" and ", format2));
             return SendFormat.Unclassified;
         }
         if (format1.Count == 0 && format2.Count == 0 && !toIsName) return SendFormat.Unclassified;

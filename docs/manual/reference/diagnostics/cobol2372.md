@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `open-extend-access-linage`
-- **Rule:** ISO [§2023:14.9.27.3](../../../standard/2023/clause-14-9-27/#14-9-27-3)
+- **Rule:** ISO [§2023:14.9.27.3 SR2](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr2)
 - **At `--std 85`:** [§1985:VII.4.3.3 SR3](../../../standard/1985/section-vii/#vii-4-3-3-sr3) / [§1985:VIII.4.4.3 SR1](../../../standard/1985/section-viii/#viii-4-4-3-sr1) / [§1985:IX.4.4.3 SR1](../../../standard/1985/section-ix/#ix-4-4-3-sr1)
 
 An OPEN statement's EXTEND phrase names a file whose access mode is not sequential, or whose file description entry carries a LINAGE clause: "The EXTEND phrase shall be specified only if the access mode of the file connector referenced by file-name-1 is sequential and the LINAGE clause is not specified in the file description entry for file-name-1." (ISO [§2023:14.9.27.3 SR2](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr2)). The predicate is the ACCESS MODE, not the organization: EXTEND stays legal on a relative or indexed file whose ACCESS MODE IS SEQUENTIAL. The site names which of the two conjuncts the statement violated.

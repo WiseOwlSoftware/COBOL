@@ -10,10 +10,27 @@
     "physical reel of tape\"), and the rule is the OPEN statement's, not the clause's: it holds whatever the ",
     "processor's reel support."
   ],
-  "citation": "X3.23-1985 OPEN syntax rule 2 (§1985:VII.4.3.3 SR2; §1985:VII.2.11.3 GR1)",
+  "citation": "§1985:VII.2.11.3 GR1)",
   "comment": [
     "The MULTIPLE FILE TAPE clause's membership was parsed and dropped, so the three rules that read it had",
     "nothing to ask. Emitted by OpenRules.CheckOpenModeForFile (EXTEND, GR20 d) and SortMergePhraseBinder.ScreenMultipleFileReels",
     "(MERGE), wherever the clause compiles (from 2002 it is also COBOL0902, removed)."
+  ],
+  "arms": [
+    {
+      "name": "OpenExtendFileNamedMultipleFile",
+      "template": [
+        "OPEN EXTEND '{0}' — the file is named in a MULTIPLE FILE TAPE clause, so it resides on a multiple file reel, for ",
+        "which the EXTEND phrase must not be specified ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.4.3.3 SR2",
+          "later": "§1985:VII.4.3.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

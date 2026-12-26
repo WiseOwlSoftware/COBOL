@@ -125,11 +125,12 @@ public sealed partial class SpecialNamesBinder
             // not "names no constant entry" (the kb/Work PB7392 sweep; TryClauseTextLiteral asks the same of literal-4/-9).
             if (IsSymbolicCharacterName(word.GetText()))
             {
-                Report($"CURRENCY SIGN {word.GetText()}: {op.NameAt(Edition.Edition)} shall be {op.RequirementAt(Edition.Edition)} — this is a figurative constant, "
-                    + $"the symbolic-character '{word.GetText()}' ({EditionInfo.Designated(op.CitationAt(Edition.Edition))})");
+                Edition.Error(DiagnosticArms.CurrencySignClauseForm.FigurativeConstantSymbolicCharacter, word.GetText(),
+                    op.NameAt(Edition.Edition), op.RequirementAt(Edition.Edition), word.GetText(),
+                    EditionInfo.Designated(op.CitationAt(Edition.Edition)));
                 return null;
             }
-            if (_host.SpecialNamesConstant(word, Report, $"CURRENCY SIGN {word.GetText()}", op.NameAt(Edition.Edition)) is not { } k)
+            if (_host.SpecialNamesConstant(word, DiagnosticCatalog.CurrencySignClauseForm, $"CURRENCY SIGN {word.GetText()}", op.NameAt(Edition.Edition)) is not { } k)
                 return null;
             // A constant's literal-1 is never a figurative constant (§2023:13.10.3 SR6), so its class and its form remain;
             // the form is literal-1 as written (ConstantDef.WrittenLiteral: through a constant-name written AS another,
@@ -151,8 +152,8 @@ public sealed partial class SpecialNamesBinder
         if (value is { Class: LiteralClass.National } && op == CurrencyOperand.Literal8
             && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
         {
-            Report($"CURRENCY SIGN {spelling}: {op.NameAt(Edition.Edition)} shall be an alphanumeric literal consisting of a single character — this is a national literal "
-                + $"({EditionInfo.Designated("§2002:12.2.6.2 SR22")})");
+            Edition.Error(DiagnosticArms.CurrencySignClauseForm.AlphanumericLiteralConsistingSingleCharacterNational, spelling,
+                op.NameAt(Edition.Edition));
             // The symbol is still named: binding it keeps a later PIC U... from cascading behind the clause's one diagnostic.
         }
         if (value is not null) return value;
@@ -160,11 +161,9 @@ public sealed partial class SpecialNamesBinder
         // constant (kb/Work PB4950).
         string rule = what == "a numeric literal" ? Edition.Edition.Choose("§1985:VI.4.5.4 GR11", op.CitationAt(Edition.Edition))
             : op.CitationAt(Edition.Edition);
-        Report($"CURRENCY SIGN {spelling}: {op.NameAt(Edition.Edition)} shall be {op.RequirementAt(Edition.Edition)} — this is {what} ({EditionInfo.Designated(rule)})");
+        Edition.Error(DiagnosticArms.CurrencySignClauseForm.CurrencySign, spelling, op.NameAt(Edition.Edition),
+            op.RequirementAt(Edition.Edition), what, EditionInfo.Designated(rule));
         return null;
-
-        // The clause's one report: the pre-catalog COBOL0892 band of CURRENCY SIGN operand rules.
-        void Report(string message) => Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, message);
     }
 
     /// <summary>Bind <c>CURRENCY [SIGN] [IS] literal-7 [WITH PICTURE SYMBOL literal-8]</c> (ISO §2023:12.3.7.3
@@ -196,9 +195,13 @@ public sealed partial class SpecialNamesBinder
             // (GR3, GR4): the refusal names that cause, not an "expected SYMBOL" the same sentence's reader cannot satisfy.
             //
             if (cur.PIC_STRING()?.GetText() is { } sym && !_host.CobolWords.Is(sym, "SYMBOL"))
-                Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, _host.CobolWords.RemovedBy("SYMBOL") is { } withdrawn
-                    ? $"CURRENCY SIGN: PICTURE {sym}: " + WithdrawnWordNote.OfSyntax(withdrawn, "the WITH PICTURE SYMBOL phrase", "SYMBOL")
-                    : $"CURRENCY SIGN: expected 'WITH PICTURE SYMBOL', found 'PICTURE {sym}' (ISO §2023:12.3.7)");
+            {
+                if (_host.CobolWords.RemovedBy("SYMBOL") is { } withdrawn)
+                    Edition.Error(DiagnosticArms.CurrencySignClauseForm.CurrencySignPicture, sym,
+                        WithdrawnWordNote.OfSyntax(withdrawn, "the WITH PICTURE SYMBOL phrase", "SYMBOL"));
+                else
+                    Edition.Error(DiagnosticArms.CurrencySignClauseForm.ExpectedPictureSymbolFoundPicture, sym);
+            }
             // The currency string and its class (SR28's input), or null when literal-7 was refused.
             CurrencyDefinition? stringDefinition = operand7 is { } literal7 && CurrencyStringAdmitted(literal7)
                 ? new CurrencyDefinition(literal7.Text, literal7.Class) : null;
@@ -206,8 +209,7 @@ public sealed partial class SpecialNamesBinder
             if (literal8 is null) return;
             if (literal8.Length != 1)
             {
-                Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, "CURRENCY SIGN: the PICTURE SYMBOL literal shall be a single "
-                    + $"character ({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR22", "§2023:12.3.7.3 SR26", y2014: "§2014:12.3.6.2 SR26")})");
+                Edition.Error(DiagnosticArms.CurrencySignClauseForm.PictureSymbolLiteralSingleCharacter);
                 return;
             }
             // §2002:12.2.6.2 SR22: "No two occurrences of literal-8 may be the same value" — dropped from the 2014 text, whose SR21
@@ -215,8 +217,7 @@ public sealed partial class SpecialNamesBinder
             if (!Cfg.PictureSymbolLiterals.Add(literal8[0])
                 && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
             {
-                Edition.Error(DiagnosticCatalog.CurrencySymbolRule, $"CURRENCY SIGN: the PICTURE SYMBOL literal '{literal8[0]}' is already "
-                    + $"the literal-8 of an earlier clause ({EditionInfo.Designated("§2002:12.2.6.2 SR22")})");
+                Edition.Error(DiagnosticArms.CurrencySymbolRule.PictureSymbolLiteralAlreadyLiteral8, literal8[0]);
                 return;
             }
             ValidateCurrencyChar(literal8[0], "PICTURE SYMBOL literal");   // r27 — same forbidden set as r22
@@ -231,14 +232,11 @@ public sealed partial class SpecialNamesBinder
         // so at COBOL-2002 a single-character X"40" is the one-character literal its SR19 asks, and below 2002 the
         // literal's own introduction gate refuses it.
         if (bare.Hexadecimal && DialectBehaviors.IsActive(DialectBehavior.CurrencyHexadecimalLiteralRules, Edition.DialectLevel))
-            Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, "CURRENCY SIGN: a hexadecimal currency literal requires the PICTURE "
-                + "SYMBOL phrase (" + EditionInfo.Designated(HexadecimalCurrencyRule) + ")");
+            Edition.Error(DiagnosticArms.CurrencySignLiteralRule.HexadecimalCurrencyLiteralRequiresPictureSymbol,
+                EditionInfo.Designated(HexadecimalCurrencyRule));
         if (bare.Text.Length != 1)
         {
-            Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, $"CURRENCY SIGN \"{bare.Text}\": without PICTURE SYMBOL the literal "
-                + "shall consist of a single character (" + Edition.Edition.CiteRuleByChain("§2023:12.3.7.3 SR22",
-                    y2002: "§2002:12.2.6.2 SR19",
-                    y2014: "§2014:12.3.6.2 SR22") + ")");
+            Edition.Error(DiagnosticArms.CurrencySignLiteralRule.WithoutPictureSymbolLiteralConsistSingle, bare.Text);
             return;
         }
         ValidateCurrencyChar(bare.Text[0], "CURRENCY SIGN literal");
@@ -251,8 +249,7 @@ public sealed partial class SpecialNamesBinder
     {
         if (literal7.Text.Trim().Length == 0)
         {
-            Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, "CURRENCY SIGN: the currency string shall contain at least one "
-                + "non-space character (" + Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR20a", "§2023:12.3.7.3 SR23a", y2014: "§2014:12.3.6.2 SR23a") + ")");
+            Edition.Error(DiagnosticArms.CurrencySignLiteralRule.CurrencyStringContainAtLeastOne);
             return false;
         }
         // SR23 b is a compile-time limitation on the characters of a currency string, which SR19's NOTE 1 says
@@ -264,9 +261,8 @@ public sealed partial class SpecialNamesBinder
         bool exempt = literal7.Hexadecimal && DialectBehaviors.IsActive(DialectBehavior.CurrencyHexadecimalLiteralRules, Edition.DialectLevel);
         if (!exempt && literal7.Text.Any(c => char.IsAsciiDigit(c) || c is '+' or '-' or ',' or '.' or '*'))
         {
-            Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, $"CURRENCY SIGN \"{literal7.Text}\": a currency string may not contain the "
-                + "digits 0 through 9 or the characters '+' '-' ',' '.' '*' ("
-                + EditionInfo.Designated(CurrencyStringRule) + ")");
+            Edition.Error(DiagnosticArms.CurrencySignLiteralRule.CurrencyStringMayNotContainDigits, literal7.Text,
+                EditionInfo.Designated(CurrencyStringRule));
             return false;
         }
         return true;
@@ -294,10 +290,9 @@ public sealed partial class SpecialNamesBinder
         // clause's placeholder states no string, so it neither conflicts nor survives a clause that does.
         if (isBound && !bound.ClauseRefused && bound != defined)
         {
-            Edition.Error(DiagnosticCatalog.CurrencySymbolRule, $"CURRENCY SIGN: the symbol '{symbol}' is already bound to "
-                + $"{(bound.LiteralClass is LiteralClass.National ? "national " : "")}\"{bound.Text}\" "
-                // COBOL-2002 has no SR21; its uniqueness rule is literal-8's (§2002:12.2.6.2 SR22) beside SR24's class rule.
-                + $"({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR22; SR24", "§2023:12.3.7.3 SR21; SR28", y2014: "§2014:12.3.6.2 SR21; SR28")})");
+            // COBOL-2002 has no SR21; its uniqueness rule is literal-8's (§2002:12.2.6.2 SR22) beside SR24's class rule.
+            Edition.Error(DiagnosticArms.CurrencySymbolRule.SymbolAlreadyBound, symbol,
+                bound.LiteralClass is LiteralClass.National ? "national " : "", bound.Text);
             return;
         }
         Cfg.DeclaredCurrencySigns[key] = defined;
@@ -311,8 +306,8 @@ public sealed partial class SpecialNamesBinder
     {
         var exclusion = CurrencySymbolExclusion.For(Edition.DialectLevel);
         if (exclusion.Excludes(c))
-            Edition.Error(DiagnosticCatalog.CurrencySymbolRule, $"{what} '{c}': not a valid currency symbol — digits, "
-                + $"{exclusion.LetterText}, space, and + - , . * / ; ( ) \" = are excluded ({exclusion.Citation})");
+            Edition.Error(DiagnosticArms.CurrencySymbolRule.NotValidCurrencySymbolDigitsSpace, what, c, exclusion.LetterText,
+                exclusion.Citation);
     }
 
     /// <summary>The PICTURE SYMBOL rule for a hexadecimal currency literal: §2014:12.3.6.2 SR19 below 2023 (asked from 2014 only),

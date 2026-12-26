@@ -13,12 +13,67 @@
     "section of the data division other than the report section.\" The two clauses draw the line in ",
     "different places and each is enforced against its own rule."
   ],
-  "citation": "ISO §2023:13.18.53.3 / §2023:13.18.54.3",
   "rule1985": "§1985:XIII.3.18.3 SR1 / §1985:XIII.3.19.2",
   "doc": [
     "COBOL2144 — an identifier inside a report value clause's arithmetic-expression operand that",
     "references a section the clause's syntax rule excludes: §2023:13.18.53.3 SR4 (SOURCE — a report-section",
     "identifier shall be a report counter or a sum counter of the CURRENT report) or §2023:13.18.54.3 SR6 (SUM — an",
     "identifier in the expression shall reference an entry in a section OTHER than the report section)."
+  ],
+  "arms": [
+    {
+      "name": "SourceNamesReportSectionItemNeither",
+      "template": [
+        "RD '{0}': SOURCE '{1}' names the report section item '{2}', which is neither a report counter nor a sum counter of ",
+        "this report. If identifier-1 specifies a report section item, it shall be a report counter identifier or a sum ",
+        "counter defined in the current report ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.18.3 SR1",
+          "later": "§2023:13.18.53.3 SR4",
+          "y2002": "§2002:13.16.51.2 SR4",
+          "y2014": "§2014:13.18.53.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "SourceContainsNamesReportSectionItem",
+      "template": [
+        "RD '{0}': SOURCE '{1}' contains '{2}', which names a report section item that is neither a report counter nor a sum ",
+        "counter of this report. An identifier of a SOURCE clause — including any identifier inside arithmetic-expression-1 — ",
+        "may name a report section item only in those two shapes ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.18.3 SR1",
+          "later": "§2023:13.18.53.3 SR4",
+          "y2002": "§2002:13.16.51.2 SR4",
+          "y2014": "§2014:13.18.53.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "SumAddendContainsNamesReportSection",
+      "template": [
+        "RD '{0}': SUM addend '{1}' contains '{2}', which names a report section item. If the addend is ",
+        "arithmetic-expression-1, any identifiers it contains may reference entries in any section of the data division OTHER ",
+        "THAN the report section ({rule0}{cite1})."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.52.2 SR5",
+          "later": "§2023:13.18.54.3 SR6",
+          "y2002": "§2002:13.16.52.2 SR5",
+          "y2014": "§2014:13.18.54.2 SR6"
+        },
+        {
+          "y1985": "; an arithmetic-expression addend of the SUM clause is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{3})",
+          "later": "",
+          "y2002": "",
+          "y2014": ""
+        }
+      ]
+    }
   ]
 }

@@ -12,12 +12,43 @@
     "— the capacity of the structure's PREFIXED length field (ISO §2023:12.3.7.4 GR18: 65535 for SHORT PREFIXED, ",
     "32767 for SIGNED SHORT PREFIXED), bounded by the implementor maximum."
   ],
-  "citation": "ISO §2023:13.18.19.3 SR2 / SR4",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2258 — a DYNAMIC LENGTH clause's dynamic-length-structure-name-1 that corresponds to no",
     "DYNAMIC LENGTH STRUCTURE declaration (ISO §2023:13.18.19.3 SR2), or a LIMIT phrase larger than the maximum length",
     "that structure is associated with (SR4). COBOL1562 is the retired refusal of the reference as \"not yet",
     "supported\" and is never to be reallocated."
+  ],
+  "arms": [
+    {
+      "name": "DynamicLengthClauseNamesNotDynamic",
+      "template": [
+        "{0}: the DYNAMIC LENGTH clause names '{1}', which is not a dynamic-length-structure-name declared by a DYNAMIC LENGTH ",
+        "STRUCTURE clause in the SPECIAL-NAMES paragraph ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.19.2 SR2",
+          "later": "§2023:13.18.19.3 SR2",
+          "y2002": "§2014:13.18.19.2 SR2",
+          "y2014": "§2014:13.18.19.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DynamicLengthClauseLimitPhraseSpecifies",
+      "template": [
+        "{0}: the DYNAMIC LENGTH clause's LIMIT phrase specifies {1} characters, more than the {2} associated with ",
+        "dynamic-length-structure-name '{3}' ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.19.2 SR4",
+          "later": "§2023:13.18.19.3 SR4",
+          "y2002": "§2014:13.18.19.2 SR4",
+          "y2014": "§2014:13.18.19.2 SR4"
+        }
+      ]
+    }
   ]
 }

@@ -14,5 +14,24 @@
   "doc": [
     "COBOL7736 — the program-name LITERAL of a CALL or CANCEL statement (it is not reported under",
     "the intrinsic functions' argument-class code, whose name and rule say nothing of CALL)."
+  ],
+  "arms": [
+    {
+      "name": "ZeroLengthLiteralProgramName",
+      "template": "{0} with a zero-length literal program name ({1})",
+      "citations": []
+    },
+    {
+      "name": "LiteralProgramNameAlphanumericNationalLiteral",
+      "template": "{0} '{1}': the literal program name {cite0} ({2})",
+      "citations": [
+        {
+          "y1985": "must be a nonnumeric literal",
+          "later": "shall be an alphanumeric or national literal",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

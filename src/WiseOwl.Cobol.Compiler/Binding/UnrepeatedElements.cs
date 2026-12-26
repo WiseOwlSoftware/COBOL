@@ -38,10 +38,9 @@ internal static class UnrepeatedElements
         bool orderFree = true)
     {
         if (count > 1)
-            edition.Error(DiagnosticCatalog.FormatElementRepeated,
-                $"{where}: {element} is written {count} times; {format}'s general format admits it at most once — a "
-                + $"bracket with no ellipsis allows its element once ({edition.Edition.BracketRule}, {edition.Edition.EllipsisRule})"
-                + (orderFree ? " — the elements may be written in any order, but each once"
-                             : $" — once, in the sequence the format prints ({edition.Edition.FormatSequenceRule})"));
+            edition.Error(DiagnosticArms.FormatElementRepeated.WrittenTimesGeneralFormatAdmitsAt, where, element, count, format,
+                edition.Edition.BracketRule, edition.Edition.EllipsisRule,
+                orderFree ? " — the elements may be written in any order, but each once"
+                             : $" — once, in the sequence the format prints ({edition.Edition.FormatSequenceRule})");
     }
 }

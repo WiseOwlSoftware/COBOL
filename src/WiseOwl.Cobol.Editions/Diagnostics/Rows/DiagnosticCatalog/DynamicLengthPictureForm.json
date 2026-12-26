@@ -8,7 +8,23 @@
     "§2023:13.18.19.3 SR1: \"A PICTURE clause shall be specified for the subject of the entry. The character-string ",
     "specified in that PICTURE clause shall be one instance of the picture symbol 'N', or 'X'.\""
   ],
-  "citation": "ISO §2023:13.18.19.3 SR1",
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1561 — dynamic length picture form."
+  "doc": "COBOL1561 — dynamic length picture form.",
+  "arms": [
+    {
+      "name": "DynamicLengthClauseRequiresPictureWhose",
+      "template": [
+        "{0}: the DYNAMIC LENGTH clause requires a PICTURE whose character-string is exactly one instance of the picture ",
+        "symbol 'N' or 'X' ({rule0}{1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.19.2 SR1",
+          "later": "§2023:13.18.19.3 SR1",
+          "y2002": "§2014:13.18.19.2 SR1",
+          "y2014": "§2014:13.18.19.2 SR1"
+        }
+      ]
+    }
+  ]
 }

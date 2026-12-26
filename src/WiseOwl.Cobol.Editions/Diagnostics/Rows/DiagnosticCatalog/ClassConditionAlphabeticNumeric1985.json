@@ -10,11 +10,34 @@
     "test must not be used with an item whose data description describes the item as numeric.\" A numeric edited item is ",
     "of the alphanumeric class (§1985:IV.4.3.3) and may be tested."
   ],
-  "citation": "§1985:VI.6.3.1.2",
   "doc": [
     "COBOL6916 — at COBOL-85, the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 class condition over",
     "an item described as numeric. The 1985 arm of COBOL6000's rule: 1985 bars a numeric item only, a numeric",
     "edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>",
     "through <c>ClassConditionModel</c>'s 1985 rules."
+  ],
+  "arms": [
+    {
+      "name": "AlphabeticAlphabeticLowerAlphabeticUpperClass",
+      "template": [
+        "{0}: the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name-1 tests \"cannot be used with an item whose ",
+        "data description describes the item as numeric\" (a numeric edited item is of the alphanumeric class, {cite0}) ",
+        "({cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.3",
+          "later": "§1985:IV.4.3.3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:VI.6.3.1.2",
+          "later": "§1985:VI.6.3.1.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

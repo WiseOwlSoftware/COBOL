@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `initialize-category-repeated`
-- **Rule:** ISO [§2023:14.9.20.3 SR6](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr6)
+- **Rule:** ISO [§2023:14.9.20.3 SR6](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr6) / [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4)
 - **At `--std 85`:** [§1985:VI.6.17.3 SR3](../../../standard/1985/section-vi-6/#vi-6-17-3-sr3)
 
 An INITIALIZE statement's REPLACING phrase repeats a category. [§2023:14.9.20.3 SR6](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr6): "The same category shall not be repeated in a REPLACING phrase."

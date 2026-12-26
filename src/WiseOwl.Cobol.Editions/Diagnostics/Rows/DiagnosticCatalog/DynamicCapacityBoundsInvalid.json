@@ -7,7 +7,23 @@
     "The FROM and TO capacities of an OCCURS DYNAMIC phrase are out of order. §2023:13.18.38.3 SR28: \"Integer-4 shall be ",
     "nonnegative and integer-5, if both are present, shall be greater than integer-4.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR28",
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1522 — dynamic capacity bounds invalid."
+  "doc": "COBOL1522 — dynamic capacity bounds invalid.",
+  "arms": [
+    {
+      "name": "ExpectedCapacityInteger5GreaterThan",
+      "template": [
+        "OCCURS DYNAMIC FROM {0} TO {1} on '{2}': the expected capacity (TO integer-5) shall be greater than the minimum ",
+        "capacity (FROM integer-4) ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR28",
+          "later": "§2023:13.18.38.3 SR28",
+          "y2002": "§2014:13.18.38.2 SR28",
+          "y2014": "§2014:13.18.38.2 SR28"
+        }
+      ]
+    }
+  ]
 }

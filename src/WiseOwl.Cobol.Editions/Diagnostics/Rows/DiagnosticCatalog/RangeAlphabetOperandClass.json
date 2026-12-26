@@ -10,7 +10,6 @@
     "by §2023:14.7.8 GR1 — \"the range of values includes literal-1, literal-2, and all algebraic values between\" ",
     "— and a collating sequence has no part in it, so naming one here has no meaning. Remove the IN phrase."
   ],
-  "citation": "ISO §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31",
   "no1985Rule": [
     "The IN alphabet-name-1 phrase after the THROUGH phrase of an EVALUATE WHEN range or of a condition-name VALUE ",
     "range is not in ANSI X3.23-1985, whose THROUGH ranges (§1985:VI.6.13.2, §1985:VI.5.15.2) have no alphabet-name ",
@@ -19,5 +18,28 @@
   "doc": [
     "COBOL1998 — §2023:14.9.13.3 SR3 sentence 1 / §2023:13.18.63.3 SR31 sentence 1: alphabet-name-1 may be",
     "written only over a range whose operands are of a class a collating sequence orders."
+  ],
+  "arms": [
+    {
+      "name": "MaySpecifiedOnlyWhenOperandsThrough",
+      "template": [
+        "{0}: 'IN {1}' may be specified only when the operands of the THROUGH phrase are of class alphabetic, alphanumeric or ",
+        "national ({rule0} / {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.13.3 SR3",
+          "later": "§2023:14.9.13.3 SR3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.18.63.3 SR31",
+          "later": "§2023:13.18.63.3 SR31",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

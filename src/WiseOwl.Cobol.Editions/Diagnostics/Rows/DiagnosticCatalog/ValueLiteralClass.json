@@ -13,7 +13,7 @@
     "would store them, and §2023:13.18.63.4 GR5's area deposit is over the operand's CHARACTERS, which a numeric ",
     "literal has none of — the measured result was a group seeded with SPACES."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR2 / SR4 / SR6 / SR13",
+  "citation": "§2023:13.18.63.3 SR4 / SR6 / SR13",
   "rule1985": "§1985:VI.5.15.4 GR1a / §1985:VI.5.15.4 GR1b / §1985:VI.5.15.6 GR3 / §1985:XIII.3.22.4 GR1a / §1985:XIII.3.22.4 GR1b",
   "comment": [
     "§2023:13.18.63.3 SR2 (\"If the category of the subject of the entry is numeric, all literals in the VALUE",
@@ -24,5 +24,99 @@
     "item is that number; a numeric literal on an alphanumeric item is its digits, left-justified; a character",
     "figurative on a numeric item is ZERO — a native numeric holds no character fill) is a warning. The national /",
     "boolean halves of the same family (SR5 / SR10) are the pre-catalog COBOL0898 band."
+  ],
+  "arms": [
+    {
+      "name": "ValueLiteralNumericConditionalVariableNumeric",
+      "template": [
+        "{0}: the VALUE literal {1} is numeric, but the conditional variable is numeric-edited — a condition-name's literal is ",
+        "the item's edited image, {2} literal; a numeric literal is admitted only in the data item, table and report formats ",
+        "of the VALUE clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.15.4 GR1b",
+          "later": "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7",
+          "y2002": "§2002:13.16.61.2 SR5",
+          "y2014": "§2014:13.18.63.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ValueLiteralNumericConditionalVariableNumericEdited",
+      "template": [
+        "{0}: the VALUE literal {1} is numeric, but the conditional variable is numeric-edited — a condition-name's literal is ",
+        "the item's edited image, {2} literal; a numeric literal is admitted only in the data item, table and report formats ",
+        "of the VALUE clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.15.4 GR1b",
+          "later": "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7",
+          "y2002": "§2002:13.16.61.2 SR5",
+          "y2014": "§2014:13.18.63.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "ValueLiteralNumericConditionalVariableNumericEditedCondition",
+      "template": [
+        "{0}: the VALUE literal {1} is numeric, but the conditional variable is numeric-edited — a condition-name's literal is ",
+        "the item's edited image, {2} literal; a numeric literal is admitted only in the data item, table and report formats ",
+        "of the VALUE clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.15.4 GR1b",
+          "later": "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7",
+          "y2002": "§2002:13.16.61.2 SR4",
+          "y2014": "§2014:13.18.63.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ValueLiteralNumericConditionalVariableNumericEditedConditionName",
+      "template": [
+        "{0}: the VALUE literal {1} is numeric, but the conditional variable is numeric-edited — a condition-name's literal is ",
+        "the item's edited image, {2} literal; a numeric literal is admitted only in the data item, table and report formats ",
+        "of the VALUE clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.15.4 GR1b",
+          "later": "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7",
+          "y2002": "§2002:13.16.61.2 SR4",
+          "y2014": "§2014:13.18.63.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "ValueLiteralNotNumericLiteralItem",
+      "template": "{0}: the VALUE literal {1} is not a numeric literal and the item is numeric ({rule0})",
+      "citations": [
+        {
+          "y1985": "{2}",
+          "later": "§2023:13.18.63.3 SR2",
+          "y2002": "§2002:13.16.61.2 SR2",
+          "y2014": "§2014:13.18.63.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "ValueLiteralNumericSubjectAlphanumericGroup",
+      "template": [
+        "{0}: the VALUE literal {1} is numeric but the subject is an alphanumeric group item — a group-level VALUE literal ",
+        "shall be of the same category as the group item, or a figurative constant permitted in a MOVE statement to a ",
+        "receiving item of that category ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.15.6 GR3",
+          "later": "§2023:13.18.63.3 SR13; §2023:8.5.2.1 — an alphanumeric group item has class and category alphanumeric",
+          "y2002": "§2002:13.16.61.2 SR11; §2002:8.5.2 — an alphanumeric group item has class and category alphanumeric",
+          "y2014": "§2014:13.18.63.2 SR12; §2014:8.5.2 — an alphanumeric group item has class and category alphanumeric"
+        }
+      ]
+    }
   ]
 }

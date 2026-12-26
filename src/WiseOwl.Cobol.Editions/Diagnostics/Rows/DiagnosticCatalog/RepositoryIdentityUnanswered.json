@@ -10,10 +10,26 @@
     "a formal or returning item of that class cannot be checked or passed by a group that does not know the class. Define ",
     "or declare the class in this compilation group."
   ],
-  "citation": "ISO §2023:12.3.8.4 GR6",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5971 — REPO-11: a repository entry's description names a class or interface identity that nothing in",
     "the compilation group answers (DESIGN-external-repository §6.4, §14)."
+  ],
+  "arms": [
+    {
+      "name": "NoCompilationGroupDefinesNoEntry",
+      "template": [
+        "{0} the {1} \"{2}\", which no {3} of this compilation group defines and no entry of the external repository publishes ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.7.3 GR6",
+          "later": "§2023:12.3.8.4 GR6",
+          "y2002": "§2002:12.2.7.3 GR6",
+          "y2014": "§2014:12.3.7.3 GR6"
+        }
+      ]
+    }
   ]
 }

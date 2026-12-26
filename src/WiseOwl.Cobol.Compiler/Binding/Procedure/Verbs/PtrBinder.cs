@@ -82,11 +82,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
             if (arithmeticSender is not { Predefined: null, TemporaryItem: { Item.Pic.Category: PicCategory.Pointer } temp })
             {
                 string written = arithmeticSender?.Text ?? WrittenSource.Of(send);
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"'{written}': identifier-6, the sending operand of SET Format 7, shall be of category "
-                    + "data-pointer — the predefined address NULL, a USAGE POINTER data item, a function-identifier or "
-                    + "inline method invocation of category data-pointer, or ADDRESS OF an identifier "
-                    + $"({Set7Citations(withFormat: true)})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.Identifier6SendingOperandSetFormat, written,
+                    Set7Citations(withFormat: true));
             }
             source = temp;
         }
@@ -339,9 +336,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
             // Form 1: ALLOCATE arithmetic-expression CHARACTERS [INITIALIZED] RETURNING pointer.
             if (returning is null)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    "ALLOCATE CHARACTERS requires the RETURNING phrase (ISO §2023:14.9.3.3 SR2 — without a based "
-                    + "item there is no other way to address the storage)");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.PointerOperandShape.AllocateCharactersRequiresReturningPhraseWithout);
             }
             // §2023:14.9.3.3 SR4, the CHARACTERS arm: "If data-name-2 references a restricted data-pointer,
             // data-name-1 shall be specified …" — and in Format 1 there IS no data-name-1, so a restricted
@@ -451,7 +447,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
         // Every receiver is a data reference: SetBinder.BindSet refuses any other identifier format first.
         var drefs = Array.ConvertAll(ud.setReceivingIdentifier(), r => r.dataReference());
         if (drefs.Length == 0)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET UP BY / DOWN BY with no receiving operand (ISO §2023:14.9.39.2)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.SetUpDownNoReceivingOperand);
         // SET pointer UP/DOWN BY (§2023:14.9.39 Format 10) is a COBOL-2002 introduction; edition gate moved to
         // VersionConformancePass (Step 14b), firing on the self-identifying BoundSetPointerUpDown node.
         var targets = new List<Place>(drefs.Length);
@@ -487,12 +483,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     private bool SetIndexNameOperand(Core.DataReferenceContext dref)
     {
         if (host.Operand.IndexFieldOf(dref) is null) return false;
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-            $"SET '{WrittenSource.Of(dref)}': an index-name cannot be a receiving operand of a data-pointer SET — "
-            + "identifier-9 shall be of category data-pointer ("
-            + ctx.Edition.Edition.Choose("ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23", "ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23",
-                y2002: "ISO §2002:14.8.35.1 Format 9, §2002:14.8.35.2 SR22", y2014: "ISO §2014:14.9.35.1 Format 10, §2014:14.9.35.2 SR23")
-            + "). An index-name operand belongs to Format 2, whose receiving operand is index-name-3");
+        ctx.Edition.Error(DiagnosticArms.PointerOperandShape.IndexNameCannotReceivingOperandData, WrittenSource.Of(dref));
         return true;
     }
 
@@ -526,8 +517,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
             } is not { } p) return null;
         if (p.Item.Pic?.Category is PicCategory.Pointer) return p;
         if (p.Item.Pic is { ObjectRef.NameRefused: true } && ctx.Edition.NoteCauseReportedAtEntry(p.Item)) return null;   // no class or interface, so no known usage
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-            $"'{WrittenSource.Of(dref)}': {what} shall be a USAGE POINTER data item");
+        ctx.Edition.Error(DiagnosticArms.PointerOperandShape.UsagePointerDataItem, WrittenSource.Of(dref), what);
         return null;
     }
 
@@ -558,9 +548,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
         // resolver has already stated precisely. Adding "shall be a BASED level-01/77 item" on top of it would
         // send the reader hunting a BASED clause for a name that is not declared at all (the undeclared-name shape).
         if (item is null && ctx.Refs.WasDiagnosed(dref)) return null;
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-            $"'{WrittenSource.Of(dref)}': the operand shall be a BASED level-01/77 item (ISO §2023:14.9.39.3 SR18 / "
-            + "§2023:14.9.3.3 SR1 — rebasing or allocating a non-BASED item is not ISO COBOL)");
+        ctx.Edition.Error(DiagnosticArms.PointerOperandShape.OperandBasedLevel0177Item, WrittenSource.Of(dref));
         return null;
     }
 

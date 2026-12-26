@@ -10,9 +10,40 @@
     "no reel or unit to end and receives no rerun information; the integer-1 RECORDS phrase alone admits a ",
     "file-name-2 \"with any organization or access\" (general rule 2d)."
   ],
-  "citation": "X3.23-1985 RERUN clause syntax rules 1 and 2 (§1985:VII.2.12.3)",
   "comment": [
     "The RERUN clause's syntax rules were never checked, so `RERUN ON REL-FILE EVERY END OF REEL OF F`",
     "compiled clean at --std 85. Emitted by IoControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is."
+  ],
+  "arms": [
+    {
+      "name": "FileName1MustSequentiallyOrganized",
+      "template": [
+        "the RERUN clause's ON phrase names '{0}', whose organization is {1} ({cite0}: \"File-name-1 must be a sequentially ",
+        "organized file.\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.12.3 SR1",
+          "later": "§1985:VII.2.12.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "EndReelUnitPhraseMayOnly",
+      "template": [
+        "the RERUN clause's END OF {0} phrase names '{1}', whose organization is {2} ({cite0}: \"The END OF REEL/UNIT phrase ",
+        "may only be used if file-name-2 is a sequentially organized file.\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.12.3 SR2",
+          "later": "§1985:VII.2.12.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -6,7 +6,8 @@
       "id": "intrinsic-function-not-yet-introduced",
       "severity": "error",
       "title": "An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition added is not a word of the earlier one.",
-      "rule": "ISO §15; Annex E"
+      "rule": "ISO §2023:15.96 / §15; Annex E",
+      "no1985Rule": "The intrinsic function this rule governs is not in ANSI X3.23-1985 or its 1989 amendment, so their text has no rule of it; at --std 85 the intrinsic edition gate refuses it."
     }
   ]
 }

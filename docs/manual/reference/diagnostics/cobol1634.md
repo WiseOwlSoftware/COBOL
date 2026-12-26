@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `evaluate-operand-combination-invalid`
-- **Rule:** ISO [§2023:14.9.13.3 SR10](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr10) (Table 15)
+- **Rule:** ISO [§2023:14.9.13.3 SR10](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr10)
 - **At `--std 85`:** [§1985:VI.6.13.3 SR6a](../../../standard/1985/section-vi-6/#vi-6-13-3-sr6) / [§1985:VI.6.13.3 SR6b](../../../standard/1985/section-vi-6/#vi-6-13-3-sr6)
 
 This EVALUATE selection subject and selection object may not be paired. ISO [§2023:14.9.13.3](../../../standard/2023/clause-14-9-13/#14-9-13-3) syntax rule 10: "The permissible combinations of selection subject and selection object operands are indicated in Table 15, Combination of operands in the EVALUATE statement", and the cell for this pairing is blank — "a space indicates an invalid combination". Most often this is a value object written against a TRUE/FALSE subject, whose only permissible objects are a condition, TRUE/FALSE, or ANY.

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `inherited-copy-unbound`
-- **Rule:** [§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9) / [§2023:11.3.2](../../../standard/2023/clause-11/#11-3-2)
+- **Rule:** ISO [§2023:9.3.9](../../../standard/2023/clause-9/#9-3-9) / [§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9) / [§2023:11.3.2](../../../standard/2023/clause-11/#11-3-2)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 A class imported from the external repository is copied into a subclass of several superclasses from the definition its module carries ([§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9)), which binds in this compilation under the state it was compiled under and with each class and interface its REPOSITORY paragraph named. This definition does not: compile the subclass under the same edition, options and directives as the imported class's module, with no class of the same name standing for a different one.

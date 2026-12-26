@@ -9,10 +9,23 @@
     "then it must be an unsigned integer.\" A signed numeric literal, or one with a digit position right of the ",
     "decimal point, is not an unsigned integer."
   ],
-  "citation": "X3.23-1985 STOP statement syntax rules 1 and 3 (§1985:VI.6.24.3)",
   "doc": [
     "COBOL6817 — an X3.23-1985 STOP literal-1 that is an ALL figurative constant or a numeric literal other than",
     "an unsigned integer. Emitted by ControlFlowBinder.ScreenStopLiteral where the STOP literal statement",
     "exists (COBOL-85; from 2002 the statement is COBOL0902, removed)."
+  ],
+  "arms": [
+    {
+      "name": "LiteralBreaks",
+      "template": "STOP {0}: the literal breaks {cite0} {1}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.24.3",
+          "later": "§1985:VI.6.24.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

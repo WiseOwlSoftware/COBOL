@@ -10,12 +10,50 @@
     "parentheses `SOURCES ARE A + B C` has two readings and the standard removes the choice by requiring ",
     "`(A + B) (C)`. EVERY operand takes them, including the ones that are bare identifiers."
   ],
-  "citation": "ISO §2023:13.18.53.2 / §2023:13.18.53.3",
+  "citation": "ISO §2023:13.18.53.2",
   "no1985Rule": "COBOL-85's SOURCE clause is `SOURCE IS identifier-1` (§1985:XIII.3.18.2), one identifier and no arithmetic expression, so a multi-operand SOURCE with an expression is refused first by the edition gates report-multi-source-2002 and report-source-expression-2002.",
   "doc": [
     "COBOL2142 — a multi-operand SOURCE clause with at least one arithmetic-expression operand",
     "whose operands are not each parenthesized (ISO §2023:13.18.53.3 SR7). The rule is what makes the operand LIST",
     "readable at all once an operand may itself contain operators, so it is enforced, never assumed from the",
     "grammar's shape."
+  ],
+  "arms": [
+    {
+      "name": "SourceClauseOperandsAtLeastOne",
+      "template": [
+        "{0}: the SOURCE clause has {1} operands of which at least one is an arithmetic-expression (the ROUNDED phrase makes ",
+        "each operand one, {rule0}), so each operand shall be enclosed in parentheses ({rule1}); '{2}' is not."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.51.2 SR5",
+          "later": "§2023:13.18.53.3 SR5",
+          "y2002": "§2002:13.16.51.2 SR5",
+          "y2014": "§2014:13.18.53.2 SR5"
+        },
+        {
+          "y1985": "§2002:13.16.51.2 SR7",
+          "later": "§2023:13.18.53.3 SR7",
+          "y2002": "§2002:13.16.51.2 SR7",
+          "y2014": "§2014:13.18.53.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "SourceClauseOperandsAtLeastOneArithmetic",
+      "template": [
+        "{0}: the SOURCE clause has {1} operands of which at least one is an arithmetic-expression, so each operand shall be ",
+        "enclosed in parentheses ({rule0}); '{2}' is not."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.51.2 SR7",
+          "later": "§2023:13.18.53.3 SR7",
+          "y2002": "§2002:13.16.51.2 SR7",
+          "y2014": "§2014:13.18.53.2 SR7"
+        }
+      ]
+    }
   ]
 }

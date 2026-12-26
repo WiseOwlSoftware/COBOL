@@ -12,5 +12,15 @@
     "EC-PROGRAM-ARG-MISMATCH."
   ],
   "citation": "ISO §2023:14.8.2.1",
-  "no1985Rule": "The check is made only when the callee's formal parameters are known at compile time (AS NESTED, or a program-prototype through the REPOSITORY paragraph), both 2002 constructs refused at --std 85 (call-as-phrase-2002; program-prototype-names do not exist below 2002); 1985 states the count rule only as a general rule of execution, §1985:X.5.2.4 GR9 (\"the number of operands in each USING phrase must be identical\"), which this compile-time check does not enforce at 85."
+  "no1985Rule": "The check is made only when the callee's formal parameters are known at compile time (AS NESTED, or a program-prototype through the REPOSITORY paragraph), both 2002 constructs refused at --std 85 (call-as-phrase-2002; program-prototype-names do not exist below 2002); 1985 states the count rule only as a general rule of execution, §1985:X.5.2.4 GR9 (\"the number of operands in each USING phrase must be identical\"), which this compile-time check does not enforce at 85.",
+  "arms": [
+    {
+      "name": "SuppliesArgumentWhereProgramDeclaresFormal",
+      "template": [
+        "{0} supplies {1} argument(s) where the program declares {2} formal parameter(s); {3} requires the counts to be equal, ",
+        "except for trailing formal parameters declared OPTIONAL and omitted"
+      ],
+      "citations": []
+    }
+  ]
 }

@@ -9,6 +9,25 @@
     "(category numeric, no fraction digits, not USAGE INDEX), an integer literal, or a function-identifier whose ",
     "type is integer (§2023:15.2 type 5). Write an integer count."
   ],
-  "citation": "ISO §2023:14.9.28.3 SR2",
-  "rule1985": "§1985:VI.6.21.3 SR4"
+  "rule1985": "§1985:VI.6.21.3 SR4",
+  "arms": [
+    {
+      "name": "PerformTimesCountIntegerIntegerData",
+      "template": "PERFORM TIMES count '{0}' shall be an integer ({rule0}) — {cite1}",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.28.3 SR2",
+          "y2002": "§2002:14.8.27.2 SR2",
+          "y2014": "§2014:14.9.27.2 SR2"
+        },
+        {
+          "y1985": "an integer data item or an integer literal",
+          "later": "an integer data item, an integer literal, or an integer-type function-identifier (§2023:15.2 type 5)",
+          "y2002": "an integer data item, an integer literal, or an integer function-identifier (§2002:15.1)",
+          "y2014": "an integer data item, an integer literal, or an integer function-identifier (§2014:15.2)"
+        }
+      ]
+    }
+  ]
 }

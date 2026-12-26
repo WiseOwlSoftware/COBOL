@@ -124,17 +124,8 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
             case SetOperandKind.IndexDataItem: return IndexAssignmentSender.IndexDataItem;
             case SetOperandKind.OtherDataItem
                 when ctx.Refs.Probe(senderDref) is { } sp && !OperandClass.IsArithmeticOperandClass(sp.Item):
-                ctx.Edition.Error(DiagnosticCatalog.SetIndexAssignmentOperand,
-                    $"SET {SetFormatSelection.Written(recvs)} TO '{senderText}': the sender is "
-                    + ctx.Edition.Edition.Cite(
-                        "not identifier-2 — §1985:VI.6.23.3 SR2: \"Identifier-1 and identifier-2 must each reference an index data item or an "
-                        + "elementary item described as an integer\" — nor integer-1",
-                        "neither identifier-2 — ISO §2023:14.9.39.3 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric "
-                        + "operand of arithmetic-expression-1 (ISO §2023:8.8.1.1)",
-                        y2002: "neither identifier-2 — ISO §2002:14.8.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a "
-                        + "numeric operand of arithmetic-expression-1 (ISO §2002:8.8.1)",
-                        y2014: "neither identifier-2 — ISO §2014:14.9.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a "
-                        + "numeric operand of arithmetic-expression-1 (ISO §2014:8.8.1)"));
+                ctx.Edition.Error(DiagnosticArms.SetIndexAssignmentOperand.SenderNeitherIdentifier2Identifier2,
+                    SetFormatSelection.Written(recvs), senderText);
                 return null;
             case SetOperandKind.Unclassified: return IndexAssignmentSender.Undetermined;
             default: return IndexAssignmentSender.ArithmeticExpression;

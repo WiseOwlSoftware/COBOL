@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `value-clause-placement`
-- **Rule:** ISO [§2023:13.18.63.3 SR12](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr12) / SR16 / SR25
+- **Rule:** ISO [§2023:13.18.63.3 SR12](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr12), SR25 / [§2023:13.18.63.3 SR16](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr16) / SR25
 - **At `--std 85`:** [§1985:VI.5.10.3 SR9](../../../standard/1985/section-vi-5/#vi-5-10-3-sr9)
 
 A VALUE clause is written in an entry where the standard forbids it. ISO [§2023:13.18.63.3 SR12](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr12): "The VALUE clause shall not be specified in a data description entry that contains a REDEFINES clause or in an entry that is subordinate to an entry containing a REDEFINES clause" (SR16 applies it to format 2). SR25: "A format 3, 4, or 5 VALUE clause shall not be specified in any data description entry that contains the CONSTANT RECORD clause, or in any data description entry subordinate to a data description entry that contains the CONSTANT RECORD clause." Initialize the redefined entry instead; a level-88 entry under a REDEFINES entry and the format 1 VALUEs that give a CONSTANT RECORD its content remain legal.

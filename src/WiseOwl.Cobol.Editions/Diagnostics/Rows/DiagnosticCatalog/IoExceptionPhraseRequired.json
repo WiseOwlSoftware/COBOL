@@ -23,5 +23,15 @@
     "§1985:IX.4.6.3 SR3 (REWRITE), §1985:VIII.4.3.3 SR2 and §1985:IX.4.3.3 SR2 (DELETE), §1985:VIII.4.7.3 SR3 and §1985:IX.4.7.3 SR3",
     "(START). COBOL-2002 and later print no such rule: their general rules say where control goes when the exception",
     "has no phrase and no declarative to take it (§2023:14.9.30.4 GR24d)."
+  ],
+  "arms": [
+    {
+      "name": "FileSpecifiesNoPhraseNoApplicable",
+      "template": [
+        "{0} of {1} file '{2}' specifies no {3} phrase, and no applicable USE AFTER STANDARD EXCEPTION procedure is specified ",
+        "for the file ({4}: \"{5}\")"
+      ],
+      "citations": []
+    }
   ]
 }

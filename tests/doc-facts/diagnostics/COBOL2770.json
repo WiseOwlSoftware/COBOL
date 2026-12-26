@@ -6,7 +6,7 @@
       "id": "report-source-operand-rule",
       "severity": "error",
       "title": "A SOURCE clause identifier-1 violates one of its operand syntax rules. Without the ROUNDED phrase it shall be described such that a MOVE statement is valid with identifier-1 as the sending operand and the printable item as the receiving operand (SR2), and it shall not reference a variable-length group (SR8).",
-      "rule": "ISO §2023:13.18.53.3 SR2, SR8",
+      "rule": "ISO §2023:13.18.53.3 SR2, SR8 / §2023:13.18.53.4 GR1",
       "rule1985": "§1985:XIII.3.18.3 SR2"
     }
   ]

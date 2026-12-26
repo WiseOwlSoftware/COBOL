@@ -7,7 +7,20 @@
     "A condition-name entry whose conditional variable is boolean specifies THROUGH. §2023:13.18.63.3 SR29: \"If the ",
     "category of the subject of the entry is boolean, the THROUGH phrase shall not be specified.\""
   ],
-  "citation": "ISO §2023:13.18.63.3 SR29",
   "no1985Reason": "No1985Boolean",
-  "doc": "COBOL5983 — boolean condition name through."
+  "doc": "COBOL5983 — boolean condition name through.",
+  "arms": [
+    {
+      "name": "ThroughMayNotSpecifiedWhenConditional",
+      "template": "{0}: THROUGH may not be specified when the conditional variable is boolean ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR29",
+          "later": "§2023:13.18.63.3 SR29",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

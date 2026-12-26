@@ -24,5 +24,110 @@
     "85/2002/2014/2023 — so this is NOT edition-gated and needs no introduction axis. The --permissive leniency",
     "mirrors DA6/COBOL0844, which settled the sibling §2023:8.8.1.1 question for ARITHMETIC operands; one",
     "mechanism for one question."
+  ],
+  "arms": [
+    {
+      "name": "AcceptedUnderPermissiveExistingCoercion",
+      "template": "{0}; accepted under --permissive with the existing coercion",
+      "citations": []
+    },
+    {
+      "name": "FunctionArgument1",
+      "template": "FUNCTION {0} argument-1 {1} ({2})",
+      "citations": []
+    },
+    {
+      "name": "TypeDeclarationDescribesVariableLengthGroup",
+      "template": [
+        "FUNCTION {0}: the type declaration '{1}' describes a variable-length group, which {2} does not admit as a ",
+        "type-declaration argument"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionArgument2ContainAtLeast",
+      "template": [
+        "FUNCTION {0} argument-2 shall contain at least one non-space character and none of the digits 0-9, the characters '*' ",
+        "'+' '-' ',' '.', or the letter pair CR/DB in any case ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionSubstituteArgument2PairZero",
+      "template": "FUNCTION SUBSTITUTE argument-2 of pair {0} is of zero length, which {1} does not admit",
+      "citations": []
+    },
+    {
+      "name": "PermissiveAcceptsCoercionExtension",
+      "template": "{0}. --permissive accepts it as a coercion extension",
+      "citations": []
+    },
+    {
+      "name": "FunctionArgumentVariableLengthGroupAdmits",
+      "template": [
+        "FUNCTION {0} argument-{1} ('{2}') is a variable-length group, which {3} admits only where the function definition ",
+        "explicitly permits it — only LENGTH ({4}) and BYTE-LENGTH ({5}) do"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionArgumentZeroLengthLiteralDoes",
+      "template": "FUNCTION {0} argument-{1} is a zero-length literal, which {2} does not admit",
+      "citations": []
+    },
+    {
+      "name": "FunctionArgument",
+      "template": "FUNCTION {0} argument-{1} {2}",
+      "citations": []
+    },
+    {
+      "name": "FunctionArgument2",
+      "template": "FUNCTION {0} argument-{1} {2} ({3})",
+      "citations": []
+    },
+    {
+      "name": "Function",
+      "template": "FUNCTION {0} {1}",
+      "citations": []
+    },
+    {
+      "name": "FunctionConcatArgumentRequiresNumericArgument",
+      "template": "FUNCTION CONCAT argument-{0} {1}; {2} requires a numeric argument to be an unsigned integer",
+      "citations": []
+    },
+    {
+      "name": "FunctionConcatArgumentNumericItemUsage",
+      "template": [
+        "FUNCTION CONCAT argument-{0} is a numeric item of usage {1}; {2} requires a numeric argument to be usage display or ",
+        "national"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionConcatArgumentNumericItemRequires",
+      "template": "FUNCTION CONCAT argument-{0} is a {1} numeric item; {2} requires a numeric argument to be an unsigned integer",
+      "citations": []
+    },
+    {
+      "name": "FunctionConcatArgumentNumericLiteralRequires",
+      "template": "FUNCTION CONCAT argument-{0} is the numeric literal {1}; {2} requires a numeric argument to be an unsigned integer",
+      "citations": []
+    },
+    {
+      "name": "FunctionConcatArgumentUsageRequiresEvery",
+      "template": [
+        "FUNCTION CONCAT argument-{0} is of usage {1}; {2} requires every argument to be usage national or every argument to ",
+        "be usage display"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionConcatArgumentUsageDisplayWhile",
+      "template": [
+        "FUNCTION CONCAT argument-{0} is usage display while another argument is usage national; {1} — if any argument is ",
+        "usage national, all arguments shall be usage national"
+      ],
+      "citations": []
+    }
   ]
 }

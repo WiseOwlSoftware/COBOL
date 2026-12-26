@@ -93,9 +93,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
         bool activationArgument = function is null;
         if (a.OMITTED() is not null)
         {
-            ctx.Edition.Error(DiagnosticCatalog.OmittedIntrinsicArgument, "OMITTED shall not be specified as an intrinsic-function argument "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR5", "§2023:8.4.3.2.3 SR7", y2014: "§2014:8.4.2.2.2 SR7")} — OMITTED "
-                + "applies to user-defined function parameters declared OPTIONAL)");
+            ctx.Edition.Error(DiagnosticArms.OmittedIntrinsicArgument.OmittedNotSpecifiedIntrinsicFunctionArgument);
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, "OMITTED intrinsic argument");
         }
         if (a.fnArgPhraseWord() is { } kw)
@@ -103,12 +101,9 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
             // A phrase word this function does not take — REPORTED, not silently staged: the
             // OMITTED arm above reports and this arm does too, so `FUNCTION EXP10(LEADING)` never compiles with zero
             // diagnostics and throws at run time (§2023:4.2.2 ¶3 obliges the indication).
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
-                $"the reserved word '{kw.GetText()}' is written as an argument, which it is not ("
-                + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8") + ")"
-                + (function is { } named
+            ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentNotAValue.ReservedWordWrittenArgumentNot, kw.GetText(), function is { } named
                     ? $", and the general format of FUNCTION {named.Name} has no phrase that takes it there ({IntrinsicCitations.GeneralFormat(ctx.Edition.Edition, named.Id)})"
-                    : ""));
+                    : "");
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"intrinsic argument '{kw.GetText()}'");
         }
         if (a.nonNumericLiteral() is { } nn)
@@ -231,8 +226,8 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
         // decode + introduction gates all live there.
         if (host.Literal.NonNumericLiteralOperand(nn) is { } op) return op;
         // A literal shape the mapping does not take is refused here with a diagnostic, never left to a silent runtime stage.
-        ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
-            $"the literal '{WrittenSource.Of(nn)}' is not a form this intrinsic-argument position admits (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + ")");
+        ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentNotAValue.LiteralNotFormIntrinsicArgumentPosition, WrittenSource.Of(nn),
+            IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3"));
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"literal argument '{WrittenSource.Of(nn)}'");
     }
 
@@ -356,12 +351,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
 
         if (!sig.RepeatsAnArgument)
         {
-            ctx.Edition.Error(DiagnosticCatalog.AllSubscriptNotRepeatable,
-                $"FUNCTION {sig.Name} argument '{name}(… ALL …)': the ALL subscript is permitted only when the "
-                + "function's definition permits an argument to be repeated a variable number of times ("
-                + ctx.Edition.Edition.CiteRule("§1989:A.2.2", "§2023:15.3", "§2002:15.2", "§2014:15.3") + "), and "
-                + $"FUNCTION {sig.Name}'s general format repeats none — write the occurrence you mean, or use a function "
-                + "whose format is `{ argument } …` (MAX, MIN, SUM, MEAN, …).");
+            ctx.Edition.Error(DiagnosticArms.AllSubscriptNotRepeatable.AllSubscriptPermittedOnlyWhenFunction, sig.Name, name);
             args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"FUNCTION {sig.Name} table(ALL) argument"));
             return true;
         }

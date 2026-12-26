@@ -8,7 +8,32 @@
     "identifier-1 shall be a permissible category as a receiving operand in a MOVE statement where the sending operand has the ",
     "same PICTURE clause as the subject of the entry.\" §2023:13.18.61.3 SR1 says the same of the USING clause."
   ],
-  "citation": "ISO §2023:13.18.56.3 SR1 / §2023:13.18.61.3 SR1",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9786: the operand of TO or USING is no legal MOVE receiver for the item."
+  "doc": "COBOL9786: the operand of TO or USING is no legal MOVE receiver for the item.",
+  "arms": [
+    {
+      "name": "ScreenItemCannotMovedOperandClause",
+      "template": "{0}: the screen item cannot be moved to the operand of the {1} clause: {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.59.2 SR1",
+          "later": "§2023:13.18.61.3 SR1",
+          "y2002": "§2002:13.16.59.2 SR1",
+          "y2014": "§2014:13.18.61.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ScreenItemCannotMovedOperandClause2",
+      "template": "{0}: the screen item cannot be moved to the operand of the {1} clause: {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.54.2 SR1",
+          "later": "§2023:13.18.56.3 SR1",
+          "y2002": "§2002:13.16.54.2 SR1",
+          "y2014": "§2014:13.18.56.2 SR1"
+        }
+      ]
+    }
+  ]
 }

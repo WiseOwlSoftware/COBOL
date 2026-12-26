@@ -12,7 +12,7 @@
     "unchanged; applying that exclusion to identifier-1 itself is what turned this syntax error into a ",
     "no-op, so a subordinate index item is still skipped without a word and only the target is diagnosed."
   ],
-  "citation": "ISO §2023:14.9.20.3 / §2023:8.5.2.1 / §2023:8.5.2.8",
+  "citation": "§2023:8.5.2.1 / §2023:8.5.2.8",
   "rule1985": "§1985:VI.6.17.3 SR5",
   "doc": [
     "COBOL2030 — identifier-1 of an INITIALIZE statement is of class index, the one class",
@@ -25,5 +25,19 @@
     "code: SR5 already had COBOL0835 (wired to a branch that could not reach a resolved RENAMES entry) and",
     "SR7 is a FUNNEL, so identifier-1 now resolves through ReceivingOperandBinder.ResolveReceiving and collects that",
     "chokepoint's own receiving-operand diagnostics (COBOL1548 for a CONSTANT RECORD among them)."
+  ],
+  "arms": [
+    {
+      "name": "InitializeIdentifier1ClassIndexOne",
+      "template": "INITIALIZE '{0}' — identifier-1 is {cite0}",
+      "citations": [
+        {
+          "y1985": "an index data item, and \"An index data item may not appear as an operand of an INITIALIZE statement\" (§1985:VI.6.17.3 SR5); only a SEARCH or SET statement, a relation condition and the USING phrase of a Procedure Division header or CALL statement may reference one (§1985:VI.5.14.3 SR5)",
+          "later": "of class index, the one class ISO §2023:14.9.20.3 SR1's list excludes (it admits a strongly-typed item and classes alphabetic, alphanumeric, boolean, message-tag, national, numeric, object and pointer); only SET, SEARCH, a relation condition and the argument positions of §2023:13.18.60.3 SR10 may reference an index data item",
+          "y2002": "of class index, the one class ISO §2002:14.8.19.2 SR1's list excludes (it admits a strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); only SET, SEARCH, a relation condition and the argument positions of §2002:13.16.58.2 SR9 may reference an index data item",
+          "y2014": "of class index, the one class ISO §2014:14.9.19.2 SR1's list excludes (it admits a strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); only SET, SEARCH, a relation condition and the argument positions of §2014:13.18.60.2 SR10 may reference an index data item"
+        }
+      ]
+    }
   ]
 }

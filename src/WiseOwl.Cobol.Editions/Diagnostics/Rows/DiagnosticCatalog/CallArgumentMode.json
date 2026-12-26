@@ -11,5 +11,17 @@
     "AS NESTED the callee's header is known at compile time, so the mismatch is a diagnostic here."
   ],
   "citation": "ISO §2023:14.9.4.3 SR19/SR21",
-  "no1985Rule": "BY VALUE and the callee-signature agreement exist only for the 2002 Format-2 CALL (call-as-phrase-2002, call-by-value-2002); the 1985 CALL general format (§1985:X.5.2.2) passes only BY REFERENCE or BY CONTENT and states no mode-agreement rule."
+  "no1985Rule": "BY VALUE and the callee-signature agreement exist only for the 2002 Format-2 CALL (call-as-phrase-2002, call-by-value-2002); the 1985 CALL general format (§1985:X.5.2.2) passes only BY REFERENCE or BY CONTENT and states no mode-agreement rule.",
+  "arms": [
+    {
+      "name": "CallArgumentPassesWhereCorrespondingFormal",
+      "template": "CALL argument {0} passes {1} where the corresponding formal parameter '{2}' is BY VALUE ({3})",
+      "citations": []
+    },
+    {
+      "name": "CallArgumentPassesValueWhereCorresponding",
+      "template": "CALL argument {0} passes BY VALUE where the corresponding formal parameter '{1}' is not BY VALUE ({2})",
+      "citations": []
+    }
+  ]
 }

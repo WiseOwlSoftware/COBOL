@@ -11,12 +11,13 @@ namespace WiseOwl.Cobol.Analyzers;
 /// An enum value spliced into a string prints the member's C# identifier: <c>$"TYPE {group.Kind}"</c> wrote
 /// "TYPE PageHeading" where the program wrote PAGE HEADING (or PH), a word the user never wrote and the standard does not use.
 /// A diagnostic that names its construct in words the program cannot contain does not identify the violation the way §2023:4.2.2
-/// asks. The rule: in the message of a diagnostic, an interpolation hole or an operand of a string concatenation is not a value of
+/// asks. The rule: in the message of a diagnostic, a value of an arm, an interpolation hole or an operand of a string concatenation is not a value of
 /// an enum type (through any conversions, or through the enum's own <c>ToString()</c>); the enum's owner gives it a face (a
 /// method or switch that answers the COBOL words) and the message splices that.
-/// <para><b>What a message is.</b> A string argument of an invocation whose method also takes a parameter of a type named
-/// <c>DiagnosticDescriptor</c> (every catalog-coded report), or a string argument of a method of a type named <c>EditionContext</c>
-/// or <c>DiagnosticBag</c> (the reporters that take a code). The string is followed through conditional expressions, string
+/// <para><b>What a message is.</b> The values of an arm: each value that a <c>params</c> parameter collects for a method of a type
+/// named <c>DiagnosticArm</c>, or for one that takes a parameter of that type (every report of the edition catalog). Or a string argument of an
+/// invocation whose method also takes a parameter of a type named <c>DiagnosticDescriptor</c>, or of a method of a type named
+/// <c>EditionContext</c> or <c>DiagnosticBag</c>. The string is followed through conditional expressions, string
 /// concatenations, parentheses and interpolations to every hole that builds it, and through a local string to its initializer
 /// and every assignment to it in the same body. A message a helper method returns, or a caller passes in as a parameter, is
 /// beyond this rule's reach.</para></summary>
@@ -40,11 +41,32 @@ public sealed class InterpolatedEnumAnalyzer : DiagnosticAnalyzer
         context.RegisterOperationAction(c =>
         {
             var call = (IInvocationOperation)c.Operation;
+            if (TakesTheValuesOfAnArm(call.TargetMethod))
+                foreach (var value in call.Arguments.SelectMany(Collected))
+                    Splice(c, value, []);
             if (!ReportsADiagnostic(call.TargetMethod)) return;
             foreach (var argument in call.Arguments)
                 if (argument.Parameter?.Type.SpecialType is SpecialType.System_String)
                     Walk(c, argument.Value, []);
         }, OperationKind.Invocation);
+    }
+
+    /// <summary>Whether a <c>params</c> parameter of <paramref name="method"/> collects the values of an arm.</summary>
+    private static bool TakesTheValuesOfAnArm(IMethodSymbol method) =>
+        method.ContainingType?.Name is "DiagnosticArm" || method.Parameters.Any(p => p.Type.Name == "DiagnosticArm");
+
+    /// <summary>The values the call writes for a <c>params</c> parameter.</summary>
+    private static IEnumerable<IOperation> Collected(IArgumentOperation argument)
+    {
+        if (argument.Parameter is not ({ IsParams: true } or { IsParamsCollection: true })) return [];
+        IOperation value = argument.Value;
+        while (value is IConversionOperation conversion) value = conversion.Operand;
+        return value switch
+        {
+            ICollectionExpressionOperation collection => collection.Elements,
+            IArrayCreationOperation { Initializer: { } written } => written.ElementValues,
+            _ => [],
+        };
     }
 
     /// <summary>Whether <paramref name="method"/> reports a diagnostic: it takes a <c>DiagnosticDescriptor</c>, or it is a member of

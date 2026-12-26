@@ -45,21 +45,12 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
         if (context.Rules().IndexNameScreen)
         {
             if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{written}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
-                    + "in a subscript, PERFORM/SEARCH VARYING, SET, or as an operand OF a "
-                    + "relation condition, never inside an arithmetic expression"
-                    + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)", " (§2002:8.8.4.1.1.10)", " (§2014:8.8.4.1.1.10)") + " — accepted under "
-                    + "--permissive, computing the occurrence number");
+                ctx.Edition.Warning(DiagnosticArms.IndexNameContext.IndexNameUsedArithmeticOperandSubscript, written,
+                    ctx.Edition.Edition.AdmitsIndexNameOnly());
             else
             {
-                ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{written}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
-                    + $"{ctx.Edition.Edition.AdmitsIndexNameOnly()} in a subscript, PERFORM/SEARCH "
-                    + "VARYING, SET, or as an operand OF a relation condition, never inside an arithmetic "
-                    + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13", ", §2002:8.8.4.1.1.10", ", §2014:8.8.4.1.1.10") + "). SET a data item to the index first "
-                    + $"(SET data-item TO {written}) — or --permissive accepts it as the occurrence "
-                    + "number");
+                ctx.Edition.Error(DiagnosticArms.IndexNameContext.IndexNameNotArithmeticOperandSubscript, written,
+                    ctx.Edition.Edition.AdmitsIndexNameOnly());
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"index-name '{written}' in an arithmetic expression");
             }
         }
@@ -102,12 +93,12 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
             string what = NonNumericOperandKind(p, ctx.Edition.Edition);
             bool decodable = OperandClass.IsDigitDecodable(new BoundFieldOperand(p));
             if (ctx.Edition.Permissive && decodable)
-                ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({OperandCitation(statement)}); accepted "
-                    + "under --permissive, decoding its digit characters as an unsigned integer");
+                ctx.Edition.Warning(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAcceptedUnderPermissive, what,
+                    OperandCitation(statement));
             else
             {
-                ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {OperandRequirement(statement)}."
-                    + PermissiveDecodingHint(decodable));
+                ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperand, what, OperandRequirement(statement),
+                    PermissiveDecodingHint(decodable));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand ({OperandCitation(statement)})");
             }
         }
@@ -215,22 +206,17 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     {
         if (statement is not null)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, (alias.Constant is { } named
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperand2, alias.Constant is { } named
                     ? $"constant-name '{alias.Word}' substitutes a literal of category {ItemCategory.CategoryName(named.Category)}"
-                    : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO")
-                + $" and is not a numeric operand: {statement.LiteralRequirement(ctx.Edition.Edition)}");
+                    : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO",
+                statement.LiteralRequirement(ctx.Edition.Edition));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"'{alias.Word}' as a numeric operand");
         }
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, alias.Constant is { } k
-            ? $"constant-name '{alias.Word}' substitutes a literal of category {ItemCategory.CategoryName(k.Category)} and is not a numeric operand "
-                + $"(ISO {ctx.Edition.Edition.ArithmeticCitation()} / "
-                + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ")"
-            : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO and is not a numeric operand "
-                + ctx.Edition.Edition.Cite(
-                    "(§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
-                    "(ISO §2023:8.8.1.1; §2023:12.3.7.4 GR11a; §2023:8.3.3.6.3 SR1a)",
-                    y2002: "(ISO §2002:8.8.1; §2002:12.2.6.3 GR11a; §2002:8.3.1.2.5.2 SR1a)",
-                    y2014: "(ISO §2014:8.8.1; §2014:12.3.6.3 GR11a; §2014:8.3.1.2.5.2 SR1a)"));
+        if (alias.Constant is { } k)
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.ConstantNameSubstitutesLiteralCategoryNot, alias.Word,
+                ItemCategory.CategoryName(k.Category));
+        else
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.SymbolicCharacterFigurativeConstantOtherThan, alias.Word);
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"'{alias.Word}' in a numeric context");
     }
 
@@ -277,7 +263,8 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
         // NULL and a literal the edition does not have keep their own arms below.
         BoundExprError RefusedByStatement(ArithmeticStatementRule rule, string what)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {rule.LiteralRequirement(ctx.Edition.Edition)}" + where);
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperand3, what,
+                rule.LiteralRequirement(ctx.Edition.Edition), where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand");
         }
         if (nn.concatenationExpression() is not null)
@@ -286,10 +273,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
             // A concatenation expression is of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1) —
             // never numeric, so it is not an arithmetic operand (§2023:8.8.1.1): the same 0844 posture as a bare
             // national/boolean literal in a numeric context.
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, "a concatenation expression is not a numeric operand "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.3.2 SR1", "§2023:8.8.3.2 SR1", y2014: "§2014:8.8.3.2 SR1")} "
-                + "— class alphanumeric/boolean/national; "
-                + $"{EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.ConcatenationExpressionNotNumericOperandClass, where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"concatenation expression '{text}' in a numeric context");
         }
         if (nn.figurativeConstant() is { } fig)
@@ -312,19 +296,8 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
             if (statement is not null) return RefusedByStatement(statement, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
             // The bare BoundExprError here carried no diagnostic and rendered as a RUNTIME NotImplemented —
             // the wrong stage for a syntax-rule violation.
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"figurative constant '{ConcatFolder.Spelling(fig)}' is not a numeric "
-                + ctx.Edition.Edition.Cite(
-                    "operand (§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO "
-                    + "(ZEROS, ZEROES))",
-                    "operand (ISO §2023:8.8.1.1 — the only figurative constant an arithmetic expression admits is ZERO "
-                    + "(ZEROS, ZEROES); §2023:8.3.3.6.3 SR1a — where the literal is restricted to a numeric literal, ZERO "
-                    + "is permitted WITHOUT the ALL phrase)",
-                    y2002: "operand (ISO §2002:8.8.1 — the only figurative constant an arithmetic expression admits is ZERO "
-                    + "(ZEROS, ZEROES); §2002:8.3.1.2.5.2 SR1a — where the literal is restricted to a numeric literal, ZERO "
-                    + "is permitted WITHOUT the ALL phrase)",
-                    y2014: "operand (ISO §2014:8.8.1 — the only figurative constant an arithmetic expression admits is ZERO "
-                    + "(ZEROS, ZEROES); §2014:8.3.1.2.5.2 SR1a — where the literal is restricted to a numeric literal, ZERO "
-                    + "is permitted WITHOUT the ALL phrase)") + where);
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.FigurativeConstantNotNumericOperandOnly,
+                ConcatFolder.Spelling(fig), where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a numeric context");
         }
         var quoted = QuotedLiteral.In(nn);
@@ -336,8 +309,8 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
             if (!LiteralScreen.EditionHasClass(other.Class, ctx.Edition.Edition))
                 return BoundFailure.Carry<BoundExprError>($"literal '{text}' in a numeric context", unbuilt: false);
             if (statement is not null) return RefusedByStatement(statement, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} literal");
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} "
-                + $"literal is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.LiteralNotNumericOperandArithmeticOperands,
+                other.Class is LiteralClass.National ? "national" : "boolean", where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal '{text}' in a numeric context");
         }
         if (quoted is { Class: LiteralClass.Alphanumeric })
@@ -347,16 +320,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
             // emitter would render into the generated arithmetic — a raw Roslyn error at the wrong stage
             // (the arithmetic sibling of the VALUE-clause screen). Both formats of the alphanumeric literal —
             // quoted and hexadecimal — are of class and category alphanumeric (ISO §2023:8.3.3.2.1).
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, "an alphanumeric literal is not a numeric operand "
-                + ctx.Edition.Edition.Cite(
-                    "(§1985:VI.6.2.1 — an arithmetic expression is an identifier of a numeric elementary item, a numeric "
-                    + "literal or the figurative constant ZERO; a nonnumeric literal is none of them)",
-                    "(ISO §2023:8.8.1.1 — arithmetic operands shall be numeric; §2023:8.3.3.2.1 — both formats of the "
-                    + "alphanumeric literal are of class and category alphanumeric)",
-                    y2002: "(ISO §2002:8.8.1 — arithmetic operands shall be numeric; §2002:8.3.1.2.1 — both formats of the "
-                    + "alphanumeric literal are of class and category alphanumeric)",
-                    y2014: "(ISO §2014:8.8.1 — arithmetic operands shall be numeric; §2014:8.3.1.2.1 — both formats of the "
-                    + "alphanumeric literal are of class and category alphanumeric)") + where);
+            ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.AlphanumericLiteralNotNumericOperandArithmetic, where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal {text} in a numeric context");
         }
         // The predefined NULL in an arithmetic position: no §2023:8.4.3.10.3 SR1 context is one, so it is the ONE SR1
@@ -369,8 +333,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
         // ⛔ NO SILENT FALL-THROUGH. Every `nonNumericLiteral` alternative the grammar lists is covered above, so
         // reaching here means the RULE grew an alternative this screen has not read — which is exactly the
         // condition that must fail loud rather than be admitted as a number (DESIGN §1.4).
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"the literal '{text}' is not a numeric operand "
-            + $"({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
+        ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.LiteralNotNumericOperandArithmeticOperandsNumeric, text, where);
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal '{text}' in a numeric context");
     }
 
@@ -404,12 +367,12 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
         bool decodable = OperandClass.IsDigitDecodable(operand);
         if (ctx.Edition.Permissive && decodable)
         {
-            ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({OperandCitation(statement)}); accepted "
-                + "under --permissive, decoding its digit characters as an unsigned integer");
+            ctx.Edition.Warning(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAcceptedUnderPermissive, what,
+                OperandCitation(statement));
             return bound;
         }
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {OperandRequirement(statement)}."
-            + PermissiveDecodingHint(decodable));
+        ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperand, what, OperandRequirement(statement),
+            PermissiveDecodingHint(decodable));
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand ({OperandCitation(statement)})");
     }
 
@@ -443,8 +406,8 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     {
         using var _ = ctx.Edition.At(written);   // the refusal stands at the operand
         string what = $"'{WrittenSource.Of(written)}'";
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {OperandRequirement(statement)}, "
-            + "and it is an object reference, the predefined NULL or an address.");
+        ctx.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.ObjectReferencePredefinedNullAddress, what,
+            OperandRequirement(statement));
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand ({OperandCitation(statement)})");
     }
 }

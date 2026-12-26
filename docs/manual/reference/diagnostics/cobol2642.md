@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** warning
 - **Reported by:** the descriptor `externalized-name-spaces`
-- **Rule:** ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2) rule 2 / DOC-A.1-68
+- **Rule:** ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2) / DOC-A.1-68
 - **At `--std 85`:** Externalized names (the AS phrase, EXTERNAL AS literal and ENTRY-CONVENTION) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 An AS phrase's literal has leading or trailing spaces. ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2) rule 2 makes the literal's content a name externalized to the operating environment and leaves its formation rules to the implementor; WiseOwl COBOL forms every externalized name — an AS literal, a CALL, CANCEL or program-address target, an INVOKE method name — by removing leading and trailing spaces (the conformance statement, DOC-A.1-68), so the name the entity is known by differs from the literal as written.

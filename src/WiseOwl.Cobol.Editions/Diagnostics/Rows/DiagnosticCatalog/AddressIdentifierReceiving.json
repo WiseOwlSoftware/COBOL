@@ -9,11 +9,64 @@
     "not be specified as a receiving operand.\" Each creates a unique item that contains an address; store the ",
     "address into a pointer item instead."
   ],
-  "citation": "ISO §2023:8.4.3.11.3 SR5; §2023:8.4.3.12.3 SR3; §2023:8.4.3.13.3 SR4",
   "no1985Reason": "No1985Pointer",
   "doc": [
     "COBOL3979 — a data-, function- or program-address-identifier written as a receiving operand:",
     "each of the three formats carries the same sentence as its own syntax rule. SET Format 7's receiving",
     "<c>ADDRESS OF data-name-1</c> is NOT one of them (Annex D) and is not refused."
+  ],
+  "arms": [
+    {
+      "name": "DataAddressIdentifierNotSpecifiedReceiving",
+      "template": [
+        "'{0}' is written as a receiving operand: a data-address-identifier shall not be specified as a receiving operand ",
+        "({rule0}); only the SET statement's data-pointer-assignment receiver ADDRESS OF data-name-1 stores an address ",
+        "({cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.11.2 SR5",
+          "later": "§2023:8.4.3.11.3 SR5",
+          "y2002": "§2002:8.4.2.11.2 SR5",
+          "y2014": "§2014:8.4.2.11.2 SR6"
+        },
+        {
+          "y1985": "§2002:14.8.35.1",
+          "later": "§2023:14.9.39.2",
+          "y2002": "§2002:14.8.35.1",
+          "y2014": "§2014:14.9.35.1"
+        }
+      ]
+    },
+    {
+      "name": "FunctionAddressIdentifierNotSpecifiedReceiving",
+      "template": [
+        "'{0}' is written as a receiving operand: a function-address-identifier shall not be specified as a receiving operand ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.12.2 SR3",
+          "later": "§2023:8.4.3.12.3 SR3",
+          "y2002": "§2014:8.4.2.12.2 SR3",
+          "y2014": "§2014:8.4.2.12.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "ProgramAddressIdentifierNotSpecifiedReceiving",
+      "template": [
+        "'{0}' is written as a receiving operand: a program-address-identifier shall not be specified as a receiving operand ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.12.2 SR4",
+          "later": "§2023:8.4.3.13.3 SR4",
+          "y2002": "§2002:8.4.2.12.2 SR4",
+          "y2014": "§2014:8.4.2.13.2 SR4"
+        }
+      ]
+    }
   ]
 }

@@ -10,5 +10,62 @@
   ],
   "citation": "ISO §2023:14.9.25.3 SR10 / Table 16",
   "rule1985": "§1985:VI.6.19.4 GR3a / §1985:VI.6.19.4 GR3b / §1985:VI.6.19.4 GR3c / §1989:A.2.3 / §1985:IV.4.3.8.4.4 GR5",
-  "doc": "COBOL0819 — move shape invalid."
+  "doc": "COBOL0819 — move shape invalid.",
+  "arms": [
+    {
+      "name": "AcceptedUnderPermissiveFunctionLiteralText",
+      "template": [
+        "{0}: {1}; accepted under --permissive as the function's literal text (a NUMERIC-typed function is the Noninteger ",
+        "sender, {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1989:A.2.3",
+          "later": "ISO §2023:15.2 GR4",
+          "y2002": "ISO §2002:15.1 GR4",
+          "y2014": "ISO §2014:15.2 GR4"
+        }
+      ]
+    },
+    {
+      "name": "AcceptedUnderPermissiveReadingReferenceModified",
+      "template": [
+        "{0}: {1}; accepted under --permissive reading the reference-modified view as plain alphanumeric ({rule0} keeps it ",
+        "alphabetic)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.4 GR5",
+          "later": "§2023:8.4.3.3.4 GR6",
+          "y2002": "§2002:8.4.2.3.3 GR6",
+          "y2014": "§2014:8.4.2.3.3 GR6"
+        }
+      ]
+    },
+    {
+      "name": "MoveInvalidNumericTypedFunctionNoninteger",
+      "template": [
+        "{0}: MOVE is invalid — {1} (a NUMERIC-typed function is the Noninteger sender, {cite0}; an INTEGER function moves to ",
+        "a character receiver; --permissive accepts this as the function's literal text)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1989:A.2.3",
+          "later": "§2023:15.2 GR4 / §2023:8.4.3.2.3 SR11",
+          "y2002": "§2002:15.1 GR4 / §2002:8.4.2.2.2 SR9",
+          "y2014": "§2014:15.2 GR4 / §2014:8.4.2.2.2 SR11"
+        }
+      ]
+    },
+    {
+      "name": "MoveInvalid",
+      "template": "{0}: MOVE is invalid — {1}",
+      "citations": []
+    },
+    {
+      "name": "SourceShape",
+      "template": "{0}: {1}",
+      "citations": []
+    }
+  ]
 }

@@ -7,7 +7,20 @@
     "ISO §2023:14.9.23.3 syntax rule 17: \"Literal-2 shall not be a zero-length literal.\" It binds every INVOKE ",
     "argument literal and, through §2023:8.4.3.4.3 SR3, every argument of an inline method invocation."
   ],
-  "citation": "ISO §2023:14.9.23.3 SR17",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL2454 — a zero-length literal-2 INVOKE argument."
+  "doc": "COBOL2454 — a zero-length literal-2 INVOKE argument.",
+  "arms": [
+    {
+      "name": "ZeroLengthLiteral",
+      "template": "{0} {1} is a zero-length literal; {cite0}",
+      "citations": [
+        {
+          "y1985": "ISO §2002:8.3.1.2.1.2 SR1: an alphanumeric literal's length \"shall be greater than zero\"",
+          "later": "ISO §2023:14.9.23.3 SR17: \"Literal-2 shall not be a zero-length literal\"",
+          "y2002": "ISO §2002:8.3.1.2.1.2 SR1: an alphanumeric literal's length \"shall be greater than zero\"",
+          "y2014": "ISO §2014:14.9.22.2 SR17: \"Literal-2 shall not be a zero-length literal\""
+        }
+      ]
+    }
+  ]
 }

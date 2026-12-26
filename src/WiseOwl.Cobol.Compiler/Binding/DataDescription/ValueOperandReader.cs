@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -200,12 +199,8 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
             string noSymbol = "names no symbolic character and no constant-name — symbolic-character-1 shall be specified in the SYMBOLIC CHARACTERS clause of the "
                 + "SPECIAL-NAMES paragraph (";
             const string orConstant = "), and the only other word ALL may precede is a constant-name standing for literal-1 (";
-            Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} 'ALL {symWord.GetText()}' " + Edition.Edition.Cite(
-                    "names no symbolic-character of the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph, the one word ALL may precede (§1985:IV.4.2.2.2.3 GR7",
-                    noSymbol + "ISO §2023:8.3.3.6.3 SR4" + orConstant + "§2023:13.10.3 SR2",
-                    y2002: noSymbol + "ISO §2002:8.3.1.2.5.2 SR4" + orConstant + "§2002:13.9.2 SR2",
-                    y2014: noSymbol + "ISO §2014:8.3.1.2.5.2 SR4" + orConstant + "§2014:13.10.2 SR2")
-                + $"), so the operand identifies no resource ({EditionInfo.Designated(Edition.Edition.Citation())}).");
+            Edition.Error(DiagnosticArms.UndefinedReference.AllOperandIdentifiesNoResource, where, position.Operand, symWord.GetText(),
+                noSymbol, orConstant);
             return;
         }
         // Signs in front of a numeric literal that do not make ONE literal (`--5`, `+-5`, `- 5`, a sign at the end
@@ -214,10 +209,9 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
         if (op.unaryExpression() is { } signedShape
             && WiseOwl.Cobol.Frontend.Expressions.ArithmeticFormationRules.SignedLiteralViolation(signedShape) is { } why)
         {
-            Edition.Error(DiagnosticCatalog.SignedLiteralSignNotAdjacent, $"{where}: {position.Operand} "
-                + $"'{WrittenSource.Of(op)}' is not a literal — {why}: "
-                + WiseOwl.Cobol.Frontend.Expressions.ArithmeticFormationRules.SignRuleQuote(Edition.Edition)
-                + $"; and {position.Format(Edition.Edition)}, which admits no arithmetic expression.");
+            Edition.Error(DiagnosticArms.SignedLiteralSignNotAdjacent.NotLiteralAdmitsNoArithmeticExpression, where, position.Operand,
+                WrittenSource.Of(op), why, WiseOwl.Cobol.Frontend.Expressions.ArithmeticFormationRules.SignRuleQuote(Edition.Edition),
+                position.Format(Edition.Edition));
             return;
         }
         // The BARE-word arm only (the SAME accessor the predicate used): a SIGNED or suffixed operand is not a
@@ -232,18 +226,12 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
             // depends on it (feedback_verdict_evidence_invariant).
             string hint = Symbols.DataNames.HasBoundDataName(word)
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
-            Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
-                + $"literal — {position.Format(Edition.Edition)}, and the only " + Edition.Edition.Cite(
-                    $"word a literal position admits is a symbolic-character (§1985:IV.4.2.2.2.3 GR7). '{word}' is not one",
-                    $"words a literal position admits are a constant-name (ISO §2023:13.10.3 SR2) and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7). '{word}' is neither",
-                    y2002: $"words a literal position admits are a constant-name (ISO §2002:13.9.2 SR2) and a symbolic-character (ISO §2002:8.3.1.2.5.1 Format 7). '{word}' is neither",
-                    y2014: $"words a literal position admits are a constant-name (ISO §2014:13.10.2 SR2) and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7). '{word}' is neither")
-                + ", so the operand "
-                + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling{Edition.Edition.Choose("", ", or define the constant")}.{hint}");
+            Edition.Error(DiagnosticArms.UndefinedReference.NotLiteralOnlyWordsLiteralPosition, where, position.Operand, word,
+                position.Format(Edition.Edition), Edition.Edition.Quoted(), hint);
             return;
         }
-        Edition.Error(DiagnosticCatalog.ValueOperandNotALiteral, $"{where}: {position.Operand} "
-            + $"'{WrittenSource.Of(op)}' is not a literal — {position.Format(Edition.Edition)}. " + Edition.Edition.Cite(
+        Edition.Error(DiagnosticArms.ValueOperandNotALiteral.NotLiteralBareWordArithmeticExpression, where, position.Operand,
+            WrittenSource.Of(op), position.Format(Edition.Edition), Edition.Edition.Cite(
                 "A figurative constant, the symbolic-characters among them (§1985:IV.4.2.2.2.3: \"A figurative constant may be used "
                     + "whenever 'literal' appears in a format\"), stands where a literal stands, written ",
                 "A figurative constant (ISO §2023:8.3.3.6.3 SR1), a constant-name (ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") "
@@ -251,9 +239,7 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
                 y2002: "A figurative constant (ISO §2002:8.3.1.2.5.2 SR1), a constant-name (ISO §2002:13.9.2 SR2) "
                     + "and a symbolic-character (ISO §2002:8.3.1.2.5.1 Format 7) stand where a literal stands, each written ",
                 y2014: "A figurative constant (ISO §2014:8.3.1.2.5.2 SR1), a constant-name (ISO §2014:13.10.2 SR2) "
-                    + "and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7) stand where a literal stands, each written ")
-            + "as a BARE word; an arithmetic expression, a function-identifier and a qualified, subscripted or "
-            + "reference-modified reference do not.");
+                    + "and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7) stand where a literal stands, each written "));
     }
 
     /// <summary>The RAW literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.3 SR2 — a VALUE
