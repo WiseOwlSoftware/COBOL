@@ -8,7 +8,6 @@
  "pairs": [
   {"test": "apply_commit_of_a_canceled_program", "test-digest": "539c8490332f0ed7", "shows": ["canceled", "deactivated-commit"], "how": "read", "reader": "opus"},
   {"test": "apply_commit_of_an_exited_initial_program", "test-digest": "a846f6143312a9c8", "shows": ["initial", "deactivated-commit"], "how": "read", "reader": "opus"},
-  {"test": "commit_deactivates_clause_of_initial_program", "test-digest": "73815015c117ce5f", "shows": ["deactivated-commit"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["activated"], "how": "read", "reader": "opus"},
   {"test": "pb3541_deactivated_clause_releases_its_file", "test-digest": "d2b1a1c5a8e0c326", "shows": ["deactivated-commit"], "how": "read", "reader": "opus"},
   {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["deactivated-rollback"], "how": "read", "reader": "opus"},

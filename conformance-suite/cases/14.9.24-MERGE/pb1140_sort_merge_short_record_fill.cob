@@ -17,8 +17,9 @@
       *> item of usage national and of category numeric, numeric-edited,
       *> or boolean, the record is filled with national space
       *> characters. ... c) Otherwise, the record is filled with
-      *> alphanumeric space characters."  (b) needs SELECT WHEN, which
-      *> WiseOwl COBOL declines by name - Annex A.4.8 - so it cannot arise.
+      *> alphanumeric space characters."  (b), the description that a
+      *> SELECT WHEN clause selects, is shown by 2002-GR-14_8_36_3-6-2
+      *> (SORT) and merge_giving_fill_by_select_when (MERGE).
       *> A national space is the two bytes 00 20 (D-N1, UTF-16BE) and an
       *> alphanumeric space the one byte 20, so every leg below is read
       *> BYTE BY BYTE through an alphanumeric record that shares the area
