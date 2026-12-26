@@ -9,7 +9,12 @@ once, for each of these; nothing is printed for a green run:
     RED JOB   a job failed while its run is still going (the first one of the run)
     RED RUN   a run ended without success, with its failed jobs and steps
     CANCELLED a run was cancelled
+    STOPPED   what was taken out of the queue or cancelled because of a red (below)
     BLIND     GitHub could not be read for five polls in a row, so a red could pass unseen; SEEING AGAIN when it can
+
+A RED MERGE GROUP COSTS NO SECOND RUN. At the first failed job of a merge group its pull request leaves the queue, so nothing more is
+built on it, and every running merge group that was built on it is cancelled: it holds the same failure. The red run itself goes on, so
+that one round fixes every failure it finds.
 
 With `--until-red` it ends at the first poll that prints a line, so a session runs it as a background task and is woken by its end;
 the session then starts it again. `--state` keeps what was reported, so that a restart repeats nothing and misses nothing that
@@ -18,12 +23,13 @@ import argparse
 import datetime
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import time
 
 RED = {"failure", "timed_out", "startup_failure", "action_required"}
-FIELDS = "databaseId,attempt,workflowName,headBranch,event,status,conclusion,createdAt,updatedAt,url"
+FIELDS = "databaseId,attempt,workflowName,headBranch,headSha,event,status,conclusion,createdAt,updatedAt,url"
 
 
 def gh(*args: str) -> object:
@@ -58,6 +64,37 @@ def report(run: dict, reported: set[str]) -> list[str]:
     return []
 
 
+GROUP = re.compile(r"/pr-(\d+)-([0-9a-f]{40})$")   # a merge group's branch: its pull request and the commit it is built on
+
+
+def built_on(red: dict, runs: list[dict]) -> list[dict]:
+    """The unfinished merge groups of `runs` that hold the commit of `red`, directly or through another group."""
+    held, found = {red["headSha"]}, []
+    while more := [r for r in runs if r not in found and r["event"] == "merge_group" and r["status"] != "completed"
+                   and (m := GROUP.search(r["headBranch"])) and m[2] in held]:
+        found += more
+        held |= {r["headSha"] for r in more}
+    return found
+
+
+def stop(red: dict, runs: list[dict]) -> list[str]:
+    """Take the pull request of the red merge group out of the queue, when this very group is what the queue holds for it, and cancel
+    the groups built on it."""
+    if red["event"] != "merge_group" or not (group := GROUP.search(red["headBranch"])):
+        return []
+    said = []
+    queue = gh("api", "graphql", "-f", "query={repository(owner:\"WiseOwlSoftware\",name:\"COBOL\"){mergeQueue{entries(first:50)"
+               "{nodes{headCommit{oid} pullRequest{id number}}}}}}")["data"]["repository"]["mergeQueue"]["entries"]["nodes"]
+    for entry in queue:
+        if entry["pullRequest"]["number"] == int(group[1]) and (entry["headCommit"] or {}).get("oid") == red["headSha"]:
+            gh("api", "graphql", "-f", "query=mutation{dequeuePullRequest(input:{id:\"%s\"}){clientMutationId}}" % entry["pullRequest"]["id"])
+            said.append(f"STOPPED   #{group[1]} left the queue: its merge group is red")
+    for run in built_on(red, runs):
+        gh("api", "-X", "POST", f"repos/WiseOwlSoftware/COBOL/actions/runs/{run['databaseId']}/cancel")
+        said.append(f"STOPPED   {run['headBranch']} cancelled: it is built on the red #{group[1]} · {run['url']}")
+    return said
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Report every red CI run as soon as a job of it fails.")
     parser.add_argument("--interval", type=int, default=60, help="seconds between polls")
@@ -73,12 +110,16 @@ def main() -> int:
     while True:
         spoke = False
         try:
-            for run in gh("run", "list", "--limit", "50", "--json", FIELDS):
+            runs = gh("run", "list", "--limit", "50", "--json", FIELDS)
+            for run in runs:
                 if run["status"] == "completed" and datetime.datetime.fromisoformat(run["updatedAt"]) < start:
                     continue
                 for line in report(run, reported):
                     print(line, flush=True)
                     spoke = True
+                    if line.startswith("RED"):
+                        for stopped in stop(run, runs):
+                            print(stopped, flush=True)
             if misses >= 5:
                 print("SEEING AGAIN", flush=True)
             misses = 0

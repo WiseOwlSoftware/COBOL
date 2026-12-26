@@ -227,7 +227,15 @@ public closed class CobolParserCoreBase : Parser
         try { HoldNameToItsFormat(); }
         finally { base.ExitRule(); }   // a refusal of the speculative pass is thrown, and each rule it leaves still ends
         _limits.Exit(rule);
+        if (rule is CobolParserCore.ScreenDescriptionEntryContext entry) _screenNames.Declare(entry);
+        else if (ScreenNameScopes.IsSourceElement(rule)) _screenNames.Exit();
     }
+
+    /// <summary>The screen-names a statement of the source element being parsed can write: each screen description entry is
+    /// recorded as its rule ends, and a rule ends only in the parse itself, never during prediction. The conditional
+    /// phrases read it (<see cref="conditionalPhraseAssociates"/>).</summary>
+    internal ScreenNameScopes ScreenNames => _screenNames;
+    private readonly ScreenNameScopes _screenNames = new();
 
     /// <summary>How deep the text being parsed is, held to what the compiler takes.</summary>
     private readonly SourceLimits _limits = new();
@@ -237,6 +245,7 @@ public closed class CobolParserCoreBase : Parser
     {
         base.EnterRule(localctx, state, ruleIndex);
         _limits.Enter(localctx, CurrentToken);
+        if (ScreenNameScopes.IsSourceElement(localctx)) _screenNames.Enter(localctx);
     }
 
     private void HoldNameToItsFormat()
@@ -1312,6 +1321,7 @@ public closed class CobolParserCoreBase : Parser
         _freeGatedDeclarations = null;
         _declaredNames = null;
         _communicationNames.Clear();
+        _screenNames.Clear();
         _interfaceNames.Clear();
         _entryClauseProbe = null;
         _referencesMemoCurrent = false;   // the stream's shape is checked again before the next pass trusts the memo
@@ -1971,9 +1981,11 @@ public closed class CobolParserCoreBase : Parser
     /// that owns <paramref name="phrases"/> — the one predicate of the one <c>conditionalPhrases</c> rule (kb/Work
     /// PB3830). The decision is <see cref="Parsing.ConditionalPhraseAssociation.Associates"/>; this reads the edition
     /// because which general formats a statement has is an edition fact (the CALL statement's ON OVERFLOW format is
-    /// printed 85–2014 only), and a phrase belongs to a statement only when a format the edition prints admits it.
+    /// printed 85–2014 only), and a phrase belongs to a statement only when a format the edition prints admits it. It
+    /// reads the screen-names because the screen format of ACCEPT and DISPLAY, the one that prints the exception phrases,
+    /// is the one whose operand is a screen-name.
     /// </summary>
     protected bool conditionalPhraseAssociates(CobolParserCore.ConditionalPhrasesContext phrases) =>
         Parsing.ConditionalPhrases.KindAhead(TokenStream) is { } next
-        && Parsing.ConditionalPhraseAssociation.Associates(phrases, next, Edition);
+        && Parsing.ConditionalPhraseAssociation.Associates(phrases, next, new(Edition, _screenNames));
 }

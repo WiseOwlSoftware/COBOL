@@ -227,7 +227,7 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
+67 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5`
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5-control`
@@ -257,6 +257,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_09`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-order-of-each-alternate-key`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-FMT-IX_4_7_2`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-2`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-3`

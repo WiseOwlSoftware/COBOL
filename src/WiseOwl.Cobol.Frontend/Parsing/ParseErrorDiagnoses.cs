@@ -513,7 +513,8 @@ internal static class ParseErrorDiagnoses
         var token = fault.Token;
         var stream = fault.Stream;
         if (FollowsAPeriodInTheProcedureDivision(fault, token)) return;   // 0l's
-        if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token, EditionOf(recognizer),
+        if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token,
+                new(EditionOf(recognizer), ((CobolParserCoreBase)recognizer).ScreenNames),
                 (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014)) is { } phraseMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [phraseMsg]));
     }
