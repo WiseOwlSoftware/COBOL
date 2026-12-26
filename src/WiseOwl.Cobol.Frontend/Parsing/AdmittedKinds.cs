@@ -325,6 +325,7 @@ internal static class AdmittedKinds
         if (type is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN) return "(";
         if (type is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN) return ")";
         if (type == CobolParserCore.ZERO_ARITH) return "ZERO";   // the parser's virtual twin of the ZERO token
+        if (type == CobolParserCore.PERFORM_INLINE) return "PERFORM";   // and of the PERFORM token
         var vocabulary = CobolParserCore.DefaultVocabulary;
         if (vocabulary.GetLiteralName(type) is ['\'', .. var inner, '\''] && inner.Length > 0) return new string(inner);
         return vocabulary.GetSymbolicName(type) is { Length: > 0 } symbolic && symbolic.Replace('_', '-') is var word

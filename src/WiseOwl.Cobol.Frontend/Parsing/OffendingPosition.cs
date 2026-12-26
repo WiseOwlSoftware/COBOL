@@ -496,6 +496,11 @@ internal sealed class OffendingPosition
     /// <summary>The rules open at the token, or null.</summary>
     public string[]? OpenRules() => ParserIsThere ? _recognizer.GetRuleInvocationStack().ToArray() : Walk?.OpenRuleNames();
 
+    /// <summary>Does the format of <paramref name="own"/>, a statement on the parser's own stack, want more of it at the token
+    /// (<see cref="ResimulationWalk.IsUnfinished"/>)? A parser that stands before the token, at a decision inside the statement, may have
+    /// the statement's last word between the two. True where the walk cannot reach the token.</summary>
+    public bool IsUnfinished(ParserRuleContext own) => Walk?.IsUnfinished(own) != false;
+
     /// <summary>Would a separator period let the SENTENCE that starts at the token follow: does the parse at the
     /// token take a period, the token and the rest of the sentence up to its separator period (at most
     /// <see cref="ResimulationWalk.MaxResimulatedTokens"/> tokens of it), or a period, the word before the token and then the same?
