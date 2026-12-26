@@ -23,6 +23,7 @@
   {"test": "pb5208_power_integral_exponents", "test-digest": "8ba9c64168344fcb", "shows": ["expr", "value"], "how": "read", "reader": "opus"},
   {"test": "pb5345_power_failopen_shapes", "test-digest": "abf934384e90a78e", "shows": ["expr", "value"], "how": "read", "reader": "opus"},
   {"test": "pb5832-day-of-integer-function-term", "test-digest": "3d7ccd844f1d7489", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5832-item-quotient", "test-digest": "5e6ffb66b52f5b15", "shows": ["expression-not-always-integer-refused"], "how": "read", "reader": "opus"},
   {"test": "pb5832_scaled_integral_shapes", "test-digest": "2da73d1081a56898", "shows": ["expr", "value"], "how": "read", "reader": "opus"},
   {"test": "pb5886-item-quotients", "test-digest": "26e6a56788810aa8", "shows": ["expr", "value"], "how": "read", "reader": "opus"},
   {"test": "pb5886-numeric-function-terms", "test-digest": "a5ea63935be4bba3", "shows": ["expr", "value"], "how": "read", "reader": "opus"},

@@ -5,4 +5,6 @@
  "pairs": [
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5580-super-through-copy", "test-digest": "f2ef2fc7989236a1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5580-super-through-copy", "test-digest": "f2ef2fc7989236a1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "super_of_a_class_without_the_method", "test-digest": "57d988aee2546b25", "shows": ["rule", "not-found"], "how": "read", "reader": "opus"},
+  {"test": "super_of_a_class_without_the_property", "test-digest": "107d310d63e4f780", "shows": ["rule", "not-found"], "how": "read", "reader": "opus"}]}

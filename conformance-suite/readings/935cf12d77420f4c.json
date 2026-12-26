@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_set_to_a_missing_locale", "test-digest": "b907844a485764aa", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite14_set_to_a_missing_locale", "test-digest": "0d985dc4c826f6cc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

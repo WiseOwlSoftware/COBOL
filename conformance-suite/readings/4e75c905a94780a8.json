@@ -2,9 +2,12 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "noninteger-integers-raise-nothing", "text": "a noninteger BY; integers raise nothing", "observable": "yes", "restricts": "no"},
+  {"id": "noninteger-raises-integer-values-raise", "text": "a noninteger BY raises and integer values raise nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_124", "test-digest": "10b087773bd37a97", "shows": ["condition"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_ec_validate_varying_is_fatal", "test-digest": "b2edeba4d98c8d5b", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": ["noninteger-integers-raise-nothing", "noninteger-raises-integer-values-raise"], "how": "read", "reader": "opus"}]}

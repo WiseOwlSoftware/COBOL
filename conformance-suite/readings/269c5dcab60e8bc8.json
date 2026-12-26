@@ -5,7 +5,9 @@
   {"id": "or-page", "text": "the OR PAGE phrase only if a PAGE clause is specified", "observable": "yes", "restricts": "yes"},
   {"id": "page-ok", "text": "with a PAGE clause PAGE HEADING and PAGE FOOTING are allowed", "observable": "yes", "restricts": "no"},
   {"id": "or-page-ok", "text": "with a PAGE clause OR PAGE is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "columns-only", "text": "a PAGE clause that gives only the columns defines no page limit: PAGE HEADING, PAGE FOOTING and OR PAGE are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "columns-only", "text": "a PAGE clause that gives only the columns defines no page limit: PAGE HEADING, PAGE FOOTING and OR PAGE are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "page-footing-refused-when-page", "text": "PAGE FOOTING refused when the PAGE clause gives only the columns", "observable": "yes", "restricts": "yes"},
+  {"id": "page-refused-when-page-clause", "text": "OR PAGE refused when the PAGE clause gives only the columns", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_57_3-12", "test-digest": "14b8033b139d2d2d", "shows": ["page-ok"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-no-page-legal", "test-digest": "a34d725e196643df", "shows": [], "how": "read", "reader": "opus"},
@@ -14,5 +16,7 @@
   {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"},
   {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["page-ok", "or-page-ok"], "how": "read", "reader": "opus"},
   {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["page-ok", "or-page-ok"], "how": "read", "reader": "opus"},
+  {"test": "type-or-page-with-a-page-width-alone", "test-digest": "3234141d940cd37f", "shows": ["page-refused-when-page-clause"], "how": "read", "reader": "opus"},
+  {"test": "type-page-footing-with-a-page-width-alone", "test-digest": "1cc8b16f52a876c4", "shows": ["page-footing-refused-when-page"], "how": "read", "reader": "opus"},
   {"test": "type-page-heading-with-a-page-width-alone-flagged", "test-digest": "ebc6295d468732a8", "shows": ["columns-only"], "how": "read", "reader": "opus"},
   {"test": "type-report-heading-with-a-page-width-alone", "test-digest": "18f81c799066eea5", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "322144182ba4f500",
  "parts": [
-  {"id": "standard", "text": "without JUSTIFIED the standard alignment rules apply", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "without JUSTIFIED the standard alignment rules apply", "observable": "yes", "restricts": "no"},
+  {"id": "justified-clause-standard-alignment-does", "text": "with the JUSTIFIED clause the standard alignment does not apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_30_3-1", "test-digest": "7ca311c6480a2265", "shows": ["justified-clause-standard-alignment-does"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_30_3-3", "test-digest": "17ecc9138ed79af6", "shows": ["standard"], "how": "read", "reader": "opus"}]}

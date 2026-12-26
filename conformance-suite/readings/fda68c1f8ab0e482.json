@@ -2,9 +2,13 @@
  "parts": [
   {"id": "one", "text": "with one LINAGE clause in the program no qualifier is needed", "observable": "yes", "restricts": "no"},
   {"id": "required", "text": "with more than one it must be qualified", "observable": "yes", "restricts": "yes"},
-  {"id": "each-time", "text": "each reference: an unqualified one after a qualified one is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "each-time", "text": "each reference: an unqualified one after a qualified one is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "two-file-description-entries-which", "text": "two file description entries of which one has the LINAGE clause: LINAGE-COUNTER needs no qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "two-linage-files-qualified-references", "text": "with two LINAGE files, the qualified references are accepted and each gives its own counter", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_1-L2_8", "test-digest": "7b5eccab4929a0ed", "shows": ["required", "each-time"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-L2_8-control", "test-digest": "658de29029a03a8a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-p3", "test-digest": "aaa4e7244793834b", "shows": ["two-linage-files-qualified-references"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf22_01", "test-digest": "962ec22246c71cea", "shows": ["two-file-description-entries-which"], "how": "read", "reader": "opus"},
   {"test": "pb5166-linage-counter-own-entries-1985", "test-digest": "2ff58ab7bbd33c38", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb5787-linage-counter-nearest-container-1985", "test-digest": "1e26f4f4be24d857", "shows": ["one"], "how": "read", "reader": "opus"}]}

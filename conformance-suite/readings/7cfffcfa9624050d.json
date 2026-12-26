@@ -7,7 +7,8 @@
   {"id": "by-nonzero", "text": "BY phrase shall be a nonzero", "observable": "yes", "restricts": "yes"},
   {"id": "by-integer", "text": "nonzero integer", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "FORMATS 1 AND 2: inline: with an index-name in VARYING or AFTER, a FROM or BY identifier that is no integer, FROM 0, FROM 1.5, BY 0 and BY 1.5 are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "by-negative", "text": "a negative integer is nonzero: with an index-name in the VARYING phrase a negative literal in the BY phrase is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "by-negative", "text": "a negative integer is nonzero: with an index-name in the VARYING phrase a negative literal in the BY phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "no-index-name", "text": "without an index-name in the VARYING phrase FROM and BY operands that are no integers are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_28_3-4", "test-digest": "ccb9477125721f74", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2prf01_cd_operands", "test-digest": "b2987da30530baee", "shows": [], "how": "read", "reader": "opus"},
@@ -33,10 +34,11 @@
   {"test": "perform-inline-index-from-noninteger-item", "test-digest": "3da2e269248070e6", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-index-from-noninteger-literal", "test-digest": "c133af994bf86b7e", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-index-from-zero", "test-digest": "acca3348808d5584", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "perform-inline-index-varying-negative-from", "test-digest": "b2fe203db46c699b", "shows": ["from-positive", "format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-index-varying-negative-from-control", "test-digest": "c34b73306d74f4fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-varying-index-by-floating-literal", "test-digest": "e959eda12834a8ff", "shows": ["by-integer"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-index-by-fraction", "test-digest": "4fae104aceb99f66", "shows": ["by-integer"], "how": "read", "reader": "opus"},
   {"test": "perform_inline_varying_operands", "test-digest": "c8d6562290c2a804", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform_operands_numeric_elementary", "test-digest": "6497d81fdae1d87f", "shows": ["no-index-name"], "how": "read", "reader": "opus"},
   {"test": "perform_varying_index_by_integer", "test-digest": "85c374297d37a5e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform_varying_literals_with_and_without_an_index_name", "test-digest": "7de808f5d0cd43d1", "shows": ["no-index-name"], "how": "read", "reader": "opus"},
   {"test": "suite02_index_name_set", "test-digest": "d699567b064722cb", "shows": ["by-negative"], "how": "read", "reader": "opus"}]}

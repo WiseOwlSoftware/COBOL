@@ -4,6 +4,10 @@
   {"id": "an-elementary-numeric-sender-to-a-group", "text": "an elementary numeric sender to a group", "observable": "yes", "restricts": "no"},
   {"id": "a-group-sender-to-an-elementary-edited-receiver", "text": "a group sender to an elementary edited receiver", "observable": "yes", "restricts": "no"},
   {"id": "a-group-sender-to-an-elementary-numeric-receiver", "text": "a group sender to an elementary numeric receiver: the characters arrive as they are, without decimal alignment", "observable": "yes", "restricts": "no"},
-  {"id": "no-conversion-of-representation", "text": "there is no conversion from one form of internal representation to another: a computational item moved to a group", "observable": "yes", "restricts": "no"}],
+  {"id": "no-conversion-of-representation", "text": "there is no conversion from one form of internal representation to another: a computational item moved to a group", "observable": "yes", "restricts": "no"},
+  {"id": "filled", "text": "the receiving area is filled: a longer one with spaces, as in an alphanumeric to alphanumeric move", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-exception", "text": "the exception of the OCCURS clause: a group with the DEPENDING phrase takes part with its current occurrences only", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_19_4-5", "test-digest": "386f4d27077abd07", "shows": ["rest", "an-elementary-numeric-sender-to-a-group", "a-group-sender-to-an-elementary-edited-receiver", "a-group-sender-to-an-elementary-numeric-receiver", "no-conversion-of-representation"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_19_4-5", "test-digest": "5d9013e00d302ae1", "shows": ["rest", "an-elementary-numeric-sender-to-a-group", "a-group-sender-to-an-elementary-edited-receiver", "a-group-sender-to-an-elementary-numeric-receiver", "no-conversion-of-representation", "filled"], "how": "read", "reader": "opus"},
+  {"test": "g85_f13_04", "test-digest": "5ce31487eadaf180", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-move-odo-lengths", "test-digest": "557388ed60c86ac1", "shows": ["filled", "occurs-exception"], "how": "read", "reader": "opus"}]}

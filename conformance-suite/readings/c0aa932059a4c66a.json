@@ -2,7 +2,8 @@
  "parts": [
   {"id": "only", "text": "a statement other than RETURN and MERGE may not reference a merge file", "observable": "yes", "restricts": "yes"},
   {"id": "described", "text": "a merge file is described by a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
-  {"id": "permitted", "text": "RETURN and MERGE reference it", "observable": "yes", "restricts": "no"}],
+  {"id": "permitted", "text": "RETURN and MERGE reference it", "observable": "yes", "restricts": "no"},
+  {"id": "merge-file-without-file-control", "text": "a merge file without a file control entry is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_1_17-p1", "test-digest": "1e906b091db95b1e", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-12-2", "test-digest": "22076a27b1f4fcca", "shows": [], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "l1c18-merge-file-not-sort-merge-control", "test-digest": "c9c353e54168e2ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7681-release-of-merge-file-2002", "test-digest": "b9cbc5ef21c90d92", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "pb7681-release-of-merge-file-2002-control", "test-digest": "b643abd86ed990a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-file-control-entry", "test-digest": "b65c71a95af5991a", "shows": ["merge-file-without-file-control"], "how": "read", "reader": "opus"},
   {"test": "suite23_merge_file_merge_and_return", "test-digest": "6f2c614265d2501a", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

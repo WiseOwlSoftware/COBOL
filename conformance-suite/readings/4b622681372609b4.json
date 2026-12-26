@@ -1,5 +1,7 @@
 {"rule-digest": "4b622681372609b4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag-data-name-1", "text": "a message-tag data-name-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_31_3-1", "test-digest": "d5b3557baae6e239", "shows": ["message-tag-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb4743-receive-tag-not-message-tag", "test-digest": "7c4195787d4acfd6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

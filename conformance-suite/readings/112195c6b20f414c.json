@@ -2,9 +2,12 @@
  "parts": [
   {"id": "sum", "text": "the sum of the operands is determined first and added to identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "standard-decimal arithmetic: the operands are added in the order specified, then identifier-2", "observable": "yes", "restricts": "no"},
-  {"id": "standard-binary", "text": "standard-binary arithmetic: the operands are added in the order specified, then identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-binary", "text": "standard-binary arithmetic: the operands are added in the order specified, then identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "one-operand-only-value-not", "text": "one operand only: its value, not a sum, is added to identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "add-to-initial-evaluation-once", "text": "the initial evaluation determines the value to be added, and that value is added to each identifier-2, where a receiver before the last is also an operand of the sum", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "add_standard_binary", "test-digest": "f03feb4921a5bb5c", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["add-to-initial-evaluation-once"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard"], "how": "read", "reader": "opus"},
-  {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": ["one-operand-only-value-not"], "how": "read", "reader": "opus"}]}

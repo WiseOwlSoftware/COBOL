@@ -4,10 +4,12 @@
   {"id": "under-table", "text": "data-name-2 may be subordinate to an item whose data description entry contains an OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "not-subscripted", "text": "the reference to data-name-2 in the REDEFINES clause shall not be subscripted", "observable": "yes", "restricts": "yes"},
   {"id": "original", "text": "the original definition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"},
-  {"id": "redefinition", "text": "the redefinition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"}],
+  {"id": "redefinition", "text": "the redefinition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"},
+  {"id": "redefinition-table-fixed-size-accepted", "text": "a redefinition with a table of fixed size accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1281-redefines-odo-in-redefinition", "test-digest": "e83230bf369edb00", "shows": ["redefinition"], "how": "read", "reader": "opus"},
   {"test": "pb1281-redefines-subscripted", "test-digest": "f8716ff99daf87ea", "shows": ["not-subscripted"], "how": "read", "reader": "opus"},
   {"test": "pb1281_redefines_data_name_2_bare", "test-digest": "c2f11052047d39ec", "shows": ["under-table"], "how": "read", "reader": "opus"},
   {"test": "pb177-redefines-target-occurs", "test-digest": "f5c2b3d433f1d86b", "shows": ["no-occurs"], "how": "read", "reader": "opus"},
-  {"test": "redefines-of-record-with-odo", "test-digest": "30c4b2862ec00016", "shows": ["original"], "how": "read", "reader": "opus"}]}
+  {"test": "redefines-of-record-with-odo", "test-digest": "30c4b2862ec00016", "shows": ["original"], "how": "read", "reader": "opus"},
+  {"test": "redefines_with_fixed_table_in_redefinition", "test-digest": "b6385ae034b11b2a", "shows": ["redefinition-table-fixed-size-accepted"], "how": "read", "reader": "opus"}]}

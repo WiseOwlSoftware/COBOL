@@ -3,10 +3,13 @@
   {"id": "transfer", "text": "the range includes the statements executed as the result of a transfer of control in it, consecutive or not", "observable": "yes", "restricts": "no"},
   {"id": "leave-goback", "text": "a GOBACK of the same source element takes control out of the range", "observable": "yes", "restricts": "no"},
   {"id": "leave-exit-program", "text": "an EXIT PROGRAM of the same source element takes control out of the range", "observable": "yes", "restricts": "no"},
-  {"id": "declaratives", "text": "the declarative procedures executed as a result of the statements in the range are included", "observable": "yes", "restricts": "no"}],
+  {"id": "declaratives", "text": "the declarative procedures executed as a result of the statements in the range are included", "observable": "yes", "restricts": "no"},
+  {"id": "other-element", "text": "an EXIT PROGRAM or GOBACK of another source element (a program called from within the range) does not end the PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "other-instance", "text": "an EXIT or GOBACK of ANOTHER INSTANCE of the same source element (a recursive activation from within the range) does not end the PERFORM", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "77d96a4bdac71e06", "shows": ["leave-goback", "leave-exit-program"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "fa412a498141655c", "shows": ["leave-goback", "leave-exit-program", "other-element"], "how": "read", "reader": "opus"},
   {"test": "f3_when_exit_paragraph_section", "test-digest": "0e4c7150ddc8f061", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_go_to_out_of_perform", "test-digest": "ff8ece08b0084d41", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "pb442_f3_when_activation_scope", "test-digest": "bae656b145f287e0", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "perform_goes_on_after_a_recursive_activation_leaves", "test-digest": "dd91a58a163d58cd", "shows": ["other-instance"], "how": "read", "reader": "opus"},
   {"test": "perform_range_includes_a_use_procedure", "test-digest": "066d5932db505a87", "shows": ["declaratives"], "how": "read", "reader": "opus"}]}

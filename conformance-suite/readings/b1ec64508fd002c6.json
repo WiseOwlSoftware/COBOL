@@ -1,5 +1,8 @@
 {"rule-digest": "b1ec64508fd002c6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-4-without-any-length", "text": "an identifier-4 without the ANY LENGTH clause is accepted BY CONTENT", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-side-identifier-4-without", "text": "the accepted side: identifier-4 without ANY LENGTH", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "s14anycon", "test-digest": "85f252e731950342", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "s14anycon", "test-digest": "85f252e731950342", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14anycon-ok", "test-digest": "105843003bb7d5a5", "shows": ["identifier-4-without-any-length", "accepted-side-identifier-4-without"], "how": "read", "reader": "opus"}]}

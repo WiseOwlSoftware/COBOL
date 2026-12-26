@@ -2,9 +2,12 @@
  "parts": [
   {"id": "name", "text": "EC-REPORT-NOT-TERMINATED is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "close-after-terminate-raises-nothing", "text": "CLOSE after TERMINATE raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "close-after-terminate-raises-ec", "text": "CLOSE after TERMINATE raises no EC-REPORT-NOT-TERMINATED", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_87", "test-digest": "7a17eac680b62946", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
   {"test": "pb5685_cancel_implicit_close_active_report_2023", "test-digest": "eecb6405e1ca0675", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "pb893_close_report_completes", "test-digest": "e2ef175796c4b3b2", "shows": ["close-after-terminate-raises-nothing", "close-after-terminate-raises-ec"], "how": "read", "reader": "opus"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

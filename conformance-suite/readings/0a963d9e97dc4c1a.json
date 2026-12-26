@@ -3,10 +3,11 @@
   {"id": "rule", "text": "without FILE an intrinsic function of another class than alphanumeric, boolean and national is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric intrinsic function is accepted", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean intrinsic function is accepted", "observable": "yes", "restricts": "no", "open-at": ["2002-SR-14.8.47.2-11"], "clause": "§2002:14.8.47.2 SR4", "quote": "If identifier-1 is a function-identifier, it shall reference an alphanumeric, or national function.", "reason": "SR4 of WRITE refuses the boolean function that SR11 lists; REWRITE has the same words as SR11 and no such rule."},
-  {"id": "national", "text": "a national intrinsic function is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a national intrinsic function is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "user-function", "text": "a user-defined numeric function is not restricted by the rule: accepted", "observable": "yes", "restricts": "no", "open-at": ["2002-SR-14.8.47.2-11"], "clause": "§2002:14.8.47.2 SR4", "quote": "If identifier-1 is a function-identifier, it shall reference an alphanumeric, or national function.", "reason": "SR4 of WRITE refuses each numeric function, a user-defined one too; REWRITE has no such rule."}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-11", "test-digest": "a7f45af9e2c127c6", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "g2rw09_from_user_defined_numeric_function", "test-digest": "76dd2f6482f3339d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rw09_from_user_defined_numeric_function", "test-digest": "76dd2f6482f3339d", "shows": ["user-function"], "how": "read", "reader": "opus"},
   {"test": "pb348-rewrite-from-integer-function", "test-digest": "a59a16d9206f0c81", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb348-rewrite-from-integer-function-control", "test-digest": "dd55c9db52ad265b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus", "places": 2},

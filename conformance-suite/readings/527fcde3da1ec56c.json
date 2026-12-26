@@ -2,7 +2,8 @@
  "parts": [
   {"id": "format-2", "text": "format 2 reads a file in random access mode, and a file in dynamic access mode randomly", "observable": "yes", "restricts": "no"},
   {"id": "format-1-refused", "text": "format 1 for a file in random access mode is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "next-refused", "text": "the NEXT phrase, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"}],
+  {"id": "next-refused", "text": "the NEXT phrase, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"},
+  {"id": "not-at-end-refused", "text": "the NOT AT END phrase alone, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_f21_03", "test-digest": "8c106d2546162e74", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["format-2"], "how": "read", "reader": "opus"},
@@ -13,4 +14,6 @@
   {"test": "read-random-access-at-end", "test-digest": "99d4b8da42ff0e66", "shows": ["format-1-refused"], "how": "read", "reader": "opus"},
   {"test": "read-random-access-at-end-control", "test-digest": "cd1198bd5a694a33", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "read-random-access-at-end-indexed", "test-digest": "ee874c26477cb53f", "shows": ["format-1-refused"], "how": "read", "reader": "opus"},
-  {"test": "read-random-access-at-end-indexed-control", "test-digest": "ee0bf7fd0a8a99b9", "shows": ["format-2"], "how": "read", "reader": "opus"}]}
+  {"test": "read-random-access-at-end-indexed-control", "test-digest": "ee0bf7fd0a8a99b9", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-random-indexed-not-at-end-85", "test-digest": "56150243efe0e671", "shows": ["format-1-refused", "not-at-end-refused"], "how": "read", "reader": "opus"},
+  {"test": "read-random-relative-not-at-end-85", "test-digest": "e9ff23d5fc34e823", "shows": ["format-1-refused", "not-at-end-refused"], "how": "read", "reader": "opus"}]}

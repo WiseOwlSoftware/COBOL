@@ -2,11 +2,13 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "external-file", "text": "a record that is external because its file is", "observable": "yes", "restricts": "yes"},
-  {"id": "weak-type", "text": "a type declaration that is not strongly typed need not be external", "observable": "yes", "restricts": "no"}],
+  {"id": "weak-type", "text": "a type declaration that is not strongly typed need not be external", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed-type-declaration-external", "text": "a strongly typed type declaration that IS external, used by an external record, accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-external-record-type-not-external", "test-digest": "8f6a5857c03f83bc", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-record-type-not-external-control", "test-digest": "75a5953b35820260", "shows": [], "how": "read", "reader": "opus"},
   {"test": "external_record_of_a_weak_type", "test-digest": "fef12d6b665c4c4b", "shows": ["weak-type"], "how": "read", "reader": "opus"},
+  {"test": "external_type_shares_storage_2023", "test-digest": "a3263d20d993f6d9", "shows": ["strongly-typed-type-declaration-external"], "how": "read", "reader": "opus"},
   {"test": "pb1212-external-file-record-strong-type", "test-digest": "60da4181ec20dbc7", "shows": ["rule", "external-file"], "how": "read", "reader": "opus"},
   {"test": "pb1212-external-file-record-strong-type-control", "test-digest": "ca8d5af80a0f522f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5003-external-fd-record-external-type", "test-digest": "46cae3f944faa053", "shows": [], "how": "read", "reader": "opus"}]}

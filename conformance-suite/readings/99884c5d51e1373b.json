@@ -1,5 +1,7 @@
 {"rule-digest": "99884c5d51e1373b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "inline-perform-varying-without-after", "text": "an inline PERFORM VARYING without AFTER, and an out-of-line one with AFTER, are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "perform-inline-varying-with-after", "test-digest": "fd90515c8895276b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-inline-varying-with-after", "test-digest": "fd90515c8895276b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-VI_6_21_3-legal", "test-digest": "04292a037073a31e", "shows": ["inline-perform-varying-without-after"], "how": "read", "reader": "opus"}]}

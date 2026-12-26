@@ -13,6 +13,5 @@
   {"test": "pb990_user_word_types_one_per_word", "test-digest": "84b93396770bf770", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "program_sequence_follows_the_locale", "test-digest": "eb391fc25572189f", "shows": ["environment"], "how": "read", "reader": "opus"},
   {"test": "qualified_record_key_name", "test-digest": "e4ab3ae3baf0b210", "shows": ["environment"], "how": "read", "reader": "opus"},
-  {"test": "screen_name_qualified_by_a_screen_name", "test-digest": "5b9f250ee149b935", "shows": ["data"], "how": "read", "reader": "opus"},
   {"test": "suite23_parameter_name_as_a_class", "test-digest": "dde8d721e73de94c", "shows": ["units"], "how": "read", "reader": "opus"},
   {"test": "user_words_of_each_type", "test-digest": "2b375b93e092c359", "shows": ["data", "procedure", "environment", "units", "directives"], "how": "read", "reader": "opus"}]}

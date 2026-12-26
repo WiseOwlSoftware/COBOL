@@ -19,6 +19,9 @@
       *> range (14.7.5 cases 3 and 4 - the receiver unchanged), else the MOVE disposition. Every expected image
       *> is derived from the rules, not observed: -12345.678 into -9.9(5)E+99 is significand 123456 (the six
       *> digits after truncation) at exponent 4 -> -1.23456E+04.
+      *> Case 4 speaks of the result "after radix point alignment and any applicable rounding specifications": 9.999E-10
+      *> into 9.99E+9 asks for the exponent -10, which one digit does not hold, a size error without the ROUNDED phrase;
+      *> with it the three digits round to 10.0, so the result is 1.00E-9, the smallest the picture holds, and is stored.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB66FE.
        DATA DIVISION.
@@ -83,6 +86,14 @@
                ON SIZE ERROR DISPLAY "SIZE ERROR (underflow)"
            END-COMPUTE
            DISPLAY "after   [" E3 "] unchanged".
+           COMPUTE E3 = 9.999E-10
+               ON SIZE ERROR DISPLAY "SIZE ERROR (not rounded)"
+               NOT ON SIZE ERROR DISPLAY "STORED   [" E3 "]"
+           END-COMPUTE
+           COMPUTE E3 ROUNDED = 9.999E-10
+               ON SIZE ERROR DISPLAY "SIZE ERROR (rounded)"
+               NOT ON SIZE ERROR DISPLAY "ROUNDED  [" E3 "]"
+           END-COMPUTE
            MULTIPLY 2 BY N1 GIVING E2
            DISPLAY "MULTIPLY [" E2 "]".
            DIVIDE 3 INTO 1 GIVING E1

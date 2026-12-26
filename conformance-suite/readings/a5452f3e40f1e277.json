@@ -1,5 +1,7 @@
 {"rule-digest": "a5452f3e40f1e277",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-typedef-external-at-level", "text": "accepted: TYPEDEF with EXTERNAL at level 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-typedef-external-not-level-1", "test-digest": "ae40059ca85f349c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-typedef-external-not-level-1", "test-digest": "ae40059ca85f349c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-typedef-external-not-level-1-control", "test-digest": "c63c13cf6318e1d0", "shows": ["accepted-typedef-external-at-level"], "how": "read", "reader": "opus"}]}

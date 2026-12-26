@@ -6,5 +6,4 @@
   {"test": "send-group-holding-tag", "test-digest": "4aef8c3736653caf", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "send-var-group-holding-tag", "test-digest": "5b39bfcf4de3712d", "shows": ["literal"], "how": "read", "reader": "opus"},
-  {"test": "send_to_server_name_2023", "test-digest": "cbb719c0df997fcd", "shows": ["literal", "name"], "how": "read", "reader": "opus"},
-  {"test": "send_unsuccessful_without_phrase", "test-digest": "088c100b94462956", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "send_to_server_name_2023", "test-digest": "cbb719c0df997fcd", "shows": ["literal", "name"], "how": "read", "reader": "opus"}]}

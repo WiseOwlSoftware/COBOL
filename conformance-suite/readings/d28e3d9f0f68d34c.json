@@ -1,6 +1,7 @@
 {"rule-digest": "d28e3d9f0f68d34c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "standard-without-directive-flag", "text": "STANDARD without the directive: no flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_2_12_3-5", "test-digest": "fb99762326054c2d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_2_12_3-5", "test-digest": "fb99762326054c2d", "shows": ["standard-without-directive-flag"], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_on", "test-digest": "82b156a5e4546ba9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "without-phrase", "text": "the elements up to the current capacity of a table without the INITIALIZED phrase are initialized", "observable": "yes", "restricts": "no"},
   {"id": "with-phrase", "text": "the elements up to the current capacity of a table with the INITIALIZED phrase are initialized", "observable": "yes", "restricts": "no"},
-  {"id": "capacity", "text": "the current capacity of the table is left unchanged", "observable": "yes", "restricts": "no"}],
+  {"id": "capacity", "text": "the current capacity of the table is left unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "no-element", "text": "\"if any\": the current capacity is zero: no element is initialized and the capacity stays zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_20_4-10", "test-digest": "b72ad578a85436b8", "shows": ["without-phrase", "with-phrase", "capacity"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_20_4-10", "test-digest": "65dcca24da2e719c", "shows": ["without-phrase", "with-phrase", "capacity", "no-element"], "how": "read", "reader": "opus"},
   {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": [], "how": "read", "reader": "opus"}]}

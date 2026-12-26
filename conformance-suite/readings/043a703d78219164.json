@@ -2,8 +2,10 @@
  "parts": [
   {"id": "varying", "text": "format 2 gives records of variable length", "observable": "yes", "restricts": "no"},
   {"id": "minimum", "text": "integer-2 is the smallest size of a record", "observable": "yes", "restricts": "no"},
-  {"id": "maximum", "text": "integer-3 is the largest size of a record", "observable": "yes", "restricts": "no"}],
+  {"id": "maximum", "text": "integer-3 is the largest size of a record", "observable": "yes", "restricts": "no"},
+  {"id": "at-maximum", "text": "a record of exactly integer-3 characters is accepted, though every record description is shorter", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["maximum"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["minimum"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7031_record_varying_sizes_85", "test-digest": "6db678caf34e1e98", "shows": ["varying"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["maximum"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["minimum"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_record_varying_sizes_85", "test-digest": "6db678caf34e1e98", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "record_maximum_beyond_the_descriptions_85", "test-digest": "4719871abf811ea7", "shows": ["varying", "at-maximum"], "how": "read", "reader": "opus"}]}

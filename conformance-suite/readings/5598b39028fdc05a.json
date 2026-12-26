@@ -1,5 +1,7 @@
 {"rule-digest": "5598b39028fdc05a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-alphanumeric-item-accepted", "text": "ZERO to an alphanumeric item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "move-zero-to-alphabetic", "test-digest": "5f86a2ae5a2fd403", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "move-zero-to-alphabetic", "test-digest": "5f86a2ae5a2fd403", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "move-zero-to-alphabetic-control", "test-digest": "73e769d29b22dc90", "shows": ["zero-alphanumeric-item-accepted"], "how": "read", "reader": "opus"}]}

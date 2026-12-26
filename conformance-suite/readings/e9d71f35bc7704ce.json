@@ -1,5 +1,8 @@
 {"rule-digest": "e9d71f35bc7704ce",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "inline-invocation-whose-invoke-valid", "text": "an inline invocation whose INVOKE is valid is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "inline-invocation-whose-invoke-form", "text": "an inline invocation whose INVOKE form is valid is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_2_4_2-3", "test-digest": "acf7e987d5e68306", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_4_2-3", "test-digest": "acf7e987d5e68306", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_2_4_2-3-control", "test-digest": "2ded272c4bde71fd", "shows": ["inline-invocation-whose-invoke-valid", "inline-invocation-whose-invoke-form"], "how": "read", "reader": "opus"}]}

@@ -14,6 +14,5 @@
   {"test": "pb3691_relation_national_function_controls", "test-digest": "3c49e01f8d4f14f9", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "suite14-integer-comparison-binary-item", "test-digest": "005045aaa10fcb01", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "suite14-integer-comparison-expression", "test-digest": "1ee72ff2caabc021", "shows": ["integer-item"], "how": "read", "reader": "opus"},
-  {"test": "suite14-integer-comparison-noninteger-item", "test-digest": "037096824ae9eac3", "shows": ["integer-item"], "how": "read", "reader": "opus"},
   {"test": "suite14-integer-comparison-noninteger-literal", "test-digest": "d56b290dfa8eda06", "shows": ["integer-literal"], "how": "read", "reader": "opus"},
   {"test": "suite14_integer_comparison_control", "test-digest": "bfba436647e837ef", "shows": ["other"], "how": "read", "reader": "opus"}]}

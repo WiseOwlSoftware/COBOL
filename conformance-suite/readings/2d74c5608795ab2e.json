@@ -1,5 +1,8 @@
 {"rule-digest": "2d74c5608795ab2e",
  "parts": [
-  {"id": "rule", "text": "letters, ideographic and syllabic characters, digits, modifiers and combining marks are in the repertoire", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "letters, ideographic and syllabic characters, digits, modifiers and combining marks are in the repertoire", "observable": "yes", "restricts": "no"},
+  {"id": "character-outside-repertoire-refused", "text": "a character outside the repertoire is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "character-outside-repertoire-refused-test", "text": "a character outside the repertoire is refused (the test is there; the division has no part for it)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-C-p1", "test-digest": "0b1b183f01a15611", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-SR-C-p1", "test-digest": "0b1b183f01a15611", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": ["character-outside-repertoire-refused", "character-outside-repertoire-refused-test"], "how": "read", "reader": "opus"}]}

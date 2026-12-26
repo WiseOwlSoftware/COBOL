@@ -2,8 +2,12 @@
  "parts": [
   {"id": "accept", "text": "a locale-name declared in SPECIAL-NAMES is accepted and its locale used", "observable": "yes", "restricts": "no"},
   {"id": "refuse", "text": "a locale-name not so declared is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "missing", "text": "an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"}],
+  {"id": "missing", "text": "an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"},
+  {"id": "locale-without-locale-name-1", "text": "LOCALE without locale-name-1: accepted, the current locale is used", "observable": "yes", "restricts": "no"},
+  {"id": "locale-written-without-locale-name", "text": "LOCALE written without locale-name-1: accepted with no LOCALE clause naming it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb250_test_numvalc_remaining_shapes", "test-digest": "9974999abcda4473", "shows": ["locale-without-locale-name-1"], "how": "read", "reader": "opus"},
   {"test": "test-numval-c-of-an-undeclared-locale-name", "test-digest": "8775596c2a33a6a7", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_locale_forms", "test-digest": "b1733b836a252af9", "shows": ["locale-written-without-locale-name"], "how": "read", "reader": "opus"},
   {"test": "test_numval_c_of_a_declared_locale_name_control", "test-digest": "532235cbc1404362", "shows": ["accept"], "how": "read", "reader": "sonnet"},
   {"test": "test_numval_c_of_a_missing_locale", "test-digest": "f31d1b12dc430fb3", "shows": ["accept", "missing"], "how": "read", "reader": "sonnet"}]}

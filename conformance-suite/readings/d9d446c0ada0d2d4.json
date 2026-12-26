@@ -2,9 +2,11 @@
  "parts": [
   {"id": "name", "text": "EC-I-O-LINAGE is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "item-footing-phrase", "text": "the item of the FOOTING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "strong14_ec_i_o_linage_is_fatal", "test-digest": "3be32d70c34c1079", "shows": ["fatality"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_linage_exception_name", "test-digest": "128c455a20a7387e", "shows": ["name", "meaning"], "how": "read", "reader": "opus"},
+  {"test": "suite14_linage_footing_above_page_size", "test-digest": "37f2fcd825a6f066", "shows": ["item-footing-phrase"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal-i-o", "test-digest": "0985f01d8bdea8b8", "shows": ["name"], "how": "read", "reader": "sonnet"},
   {"test": "table13-fatal-i-o-ends-the-sort", "test-digest": "3f2fc563ebfb88bd", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

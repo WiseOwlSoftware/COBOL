@@ -3,9 +3,10 @@
   {"id": "programs", "text": "ON enables propagation for the programs that follow, across the units", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "and for functions and methods", "observable": "yes", "restricts": "no"},
   {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"},
-  {"id": "until-off", "text": "until a directive with OFF", "observable": "yes", "restricts": "no"}],
+  {"id": "until-off", "text": "until a directive with OFF", "observable": "yes", "restricts": "no"},
+  {"id": "before", "text": "that follow: a unit that stands before the directive with ON is not enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-7_3_18_3-1-2", "test-digest": "b6bbb5b7a5a028a0", "shows": ["programs", "implied", "until-off"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-7_3_18_3-1-2", "test-digest": "4cc751faf8eece2b", "shows": ["implied", "until-off", "before"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_21_4-1", "test-digest": "bf4178b15b6db3c9", "shows": ["programs"], "how": "read", "reader": "opus"},
   {"test": "propagate_on_for_every_unit_that_follows", "test-digest": "88a5820bc8c315dd", "shows": ["programs", "others", "implied"], "how": "read", "reader": "opus"},
   {"test": "w73d2_pb1119_propagate_on", "test-digest": "c7d2f83f9e40100c", "shows": ["programs"], "how": "read", "reader": "opus"}]}

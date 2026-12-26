@@ -10,6 +10,9 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the confirmation pass's redraft (WEAK
       *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The four numeric items are integers "without an operational
+      *> sign": each is 7 after a MOVE of -7. An item with a sign is
+      *> less than zero.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDTEST.
        DATA DIVISION.
@@ -55,6 +58,11 @@
            DISPLAY CMC-E.
            DISPLAY CEK.
            DISPLAY CSK.
+           MOVE -7 TO CDT CTM CTL CMC.
+           IF CDT = 7 AND CTM = 7 AND CTL = 7 AND CMC = 7
+               DISPLAY "NO SIGN"
+           ELSE
+               DISPLAY "A SIGN IS KEPT".
            MOVE ALL "-" TO CDSER-REC.
            MOVE "Q" TO SQ.
            MOVE "A" TO SS1.

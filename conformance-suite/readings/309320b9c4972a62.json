@@ -1,6 +1,10 @@
 {"rule-digest": "309320b9c4972a62",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "resume-declarative-accepted", "text": "RESUME in a declarative is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "resume-declarative-accepted-2", "text": "RESUME in a declarative is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_31_2-1", "test-digest": "295468c9529df065", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_31_2-1-control", "test-digest": "b17a5f8ddf70f8c6", "shows": ["resume-declarative-accepted"], "how": "read", "reader": "opus"},
+  {"test": "g2rsm01_resume_in_declarative_2002", "test-digest": "75c09441b088790f", "shows": ["resume-declarative-accepted-2"], "how": "read", "reader": "opus"},
   {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": [], "how": "read", "reader": "opus"}]}

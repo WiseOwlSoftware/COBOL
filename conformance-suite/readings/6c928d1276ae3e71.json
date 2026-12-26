@@ -3,6 +3,7 @@
   {"id": "fixed", "text": "the lengths of the non-variable-length items are counted", "observable": "yes", "restricts": "no"},
   {"id": "dynlen", "text": "the current lengths of dynamic-length items are counted", "observable": "yes", "restricts": "no"},
   {"id": "dyncap", "text": "dynamic-capacity tables count at their current capacity", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "more than one subordinate item of a kind, one of them in a subordinate group: all are counted", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "more than one subordinate item of a kind, one of them in a subordinate group: all are counted", "observable": "yes", "restricts": "no"},
+  {"id": "national-member", "text": "a national dynamic-length item of the group counts the length of its characters in bytes, not their number", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "273031ec80d633c5", "shows": ["fixed", "dynlen", "dyncap", "several"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "24ee910e39e2ab22", "shows": ["fixed", "dynlen", "dyncap", "several", "national-member"], "how": "read", "reader": "opus"}]}

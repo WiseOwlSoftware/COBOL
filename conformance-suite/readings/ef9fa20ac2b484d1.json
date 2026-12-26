@@ -1,5 +1,7 @@
 {"rule-digest": "ef9fa20ac2b484d1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified-super-naming-second-class", "text": "a qualified SUPER naming the SECOND class of the INHERITS clause is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-8_4_2_8_2-4", "test-digest": "ca99adf4bf5231cf", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_4_2_8_2-4", "test-digest": "ca99adf4bf5231cf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5580-super-on-second-arm", "test-digest": "901596768212c245", "shows": ["qualified-super-naming-second-class"], "how": "read", "reader": "opus"}]}

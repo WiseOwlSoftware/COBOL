@@ -37,8 +37,16 @@
       *> occupies only its one bit, less than one alphanumeric position
       *> whatever the implementor's position size:
       *>   AG1   1 bit, rounded up                           -> 1
-      *> (truncating instead of rounding up gives AG1 0). Each length is
-      *> shown through the edited item WL.
+      *> (truncating instead of rounding up gives AG1 0).
+      *>   AG2   PIC X and then 1 bit: one position and a part of the
+      *>         next one, rounded up                          -> 2
+      *>         (truncating gives 1).
+      *>   AG3   1 bit and then PIC X: the filler that brings the PIC X
+      *>         to its boundary is of level 10, inside the group, which
+      *>         occupies two whole positions and is not rounded -> 2
+      *>         (a compiler that adds a position for every group with
+      *>         a bit item gives 3).
+      *> Each length is shown through the edited item WL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2LEN01.
        DATA DIVISION.
@@ -59,6 +67,16 @@
            05 W-AG1.
               10 W-AB1 PIC 1 USAGE BIT.
            05 W-AX  PIC X.
+       01  W-A2.
+           05 W-AG2.
+              10 W-AX2 PIC X.
+              10 W-AB2 PIC 1 USAGE BIT.
+           05 W-AY2 PIC X.
+       01  W-A3.
+           05 W-AG3.
+              10 W-AB3 PIC 1 USAGE BIT.
+              10 W-AX3 PIC X.
+           05 W-AY3 PIC X.
        01  WL       PIC Z9.
        PROCEDURE DIVISION.
        P-MAIN.
@@ -78,4 +96,8 @@
            DISPLAY "TBIT=" WL
            MOVE FUNCTION LENGTH(W-AG1) TO WL
            DISPLAY "AG1=" WL
+           MOVE FUNCTION LENGTH(W-AG2) TO WL
+           DISPLAY "AG2=" WL
+           MOVE FUNCTION LENGTH(W-AG3) TO WL
+           DISPLAY "AG3=" WL
            STOP RUN.

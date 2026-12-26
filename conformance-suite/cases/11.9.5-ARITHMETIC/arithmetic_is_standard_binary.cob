@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: arithmetic_is_standard_binary
-*> rules: [FMT-11.9.5.1, 2014-FMT-11.9.4.1, GR-14.7.7-3]
+*> rules: [FMT-11.9.5.1, 2014-FMT-11.9.4.1, GR-14.7.7-3,
+*>    2014-GR-14.7.6-3]
 *> accept: {from: 2014}
 *> requires: [A.3-2]
 *> source-format: free

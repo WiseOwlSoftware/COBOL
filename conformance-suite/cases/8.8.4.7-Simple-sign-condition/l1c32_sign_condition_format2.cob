@@ -38,11 +38,16 @@
       *>   G-6 FB ZERO                                   -> F
       *>   G-7 FB IS NOT NEGATIVE                        -> T
       *>   G-8 FB NOT POSITIVE                           -> F
+      *>   FS, a FLOAT-BINARY-32 item, holds -2.5, exactly representable too:
+      *>   G-9 FS IS NEGATIVE                            -> T
+      *>   G-10 FS IS POSITIVE                           -> F
+      *> G-9 and G-10 fail if the sign is sought where the 64-bit format has it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C32F.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FB           USAGE FLOAT-BINARY-64.
+       01 FS           USAGE FLOAT-BINARY-32.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE -2.5 TO FB.
@@ -55,4 +60,7 @@
            IF FB ZERO DISPLAY "G-6 T" ELSE DISPLAY "G-6 F".
            IF FB IS NOT NEGATIVE DISPLAY "G-7 T" ELSE DISPLAY "G-7 F".
            IF FB NOT POSITIVE DISPLAY "G-8 T" ELSE DISPLAY "G-8 F".
+           MOVE -2.5 TO FS.
+           IF FS IS NEGATIVE DISPLAY "G-9 T" ELSE DISPLAY "G-9 F".
+           IF FS IS POSITIVE DISPLAY "G-10 T" ELSE DISPLAY "G-10 F".
            STOP RUN.

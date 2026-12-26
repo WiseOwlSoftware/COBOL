@@ -9,10 +9,11 @@
   {"id": "no-suppress", "text": "without SUPPRESS", "observable": "yes", "restricts": "no"},
   {"id": "key-is-omitted", "text": "the optional words KEY and IS left out", "observable": "yes", "restricts": "no"},
   {"id": "with-omitted", "text": "DUPLICATES without the optional word WITH", "observable": "yes", "restricts": "no"},
-  {"id": "when-omitted", "text": "SUPPRESS without the optional word WHEN", "observable": "yes", "restricts": "no"}],
+  {"id": "when-omitted", "text": "SUPPRESS without the optional word WHEN", "observable": "yes", "restricts": "no"},
+  {"id": "suppress-written-without-duplicates", "text": "SUPPRESS written without DUPLICATES", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-12_4_5_6_2", "test-digest": "733328fedfd2f6f4", "shows": ["source-several", "duplicates"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_6_3-6", "test-digest": "b548153c58656e24", "shows": ["source-one", "no-duplicates", "no-suppress"], "how": "read", "reader": "opus"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["source-several", "duplicates", "no-suppress", "key-is-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb695_alternate_suppress_no_when", "test-digest": "9ede4e617143dac3", "shows": ["data-name", "duplicates", "suppress", "with-omitted", "when-omitted"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["source-one", "with-omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["suppress-written-without-duplicates"], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,13 @@
  "parts": [
   {"id": "name", "text": "EC-PROGRAM-CANCEL-ACTIVE is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "cancel-program-was-called-has", "text": "CANCEL of a program that was called and has returned: the condition does not exist", "observable": "yes", "restricts": "no"},
+  {"id": "cancel-inactive-program-checking-on", "text": "CANCEL of an inactive program with checking on raises nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_62", "test-digest": "6ab196271359a7e4", "shows": ["name", "fatality", "meaning"], "how": "mutation", "reader": "sonnet"},
+  {"test": "element_active_while_any_instance_is", "test-digest": "9076c609363ec186", "shows": ["cancel-program-was-called-has"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "r02_cancel_of_a_program_that_contains_an_active_program", "test-digest": "4329df9534b621c1", "shows": ["cancel-inactive-program-checking-on"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

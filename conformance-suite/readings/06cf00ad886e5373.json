@@ -6,11 +6,12 @@
   {"id": "collating", "text": "the initial program collating sequences are in effect on activation", "observable": "yes", "restricts": "no"},
   {"id": "collating-function", "text": "the initial program collating sequence is in effect when a function is activated", "observable": "yes", "restricts": "no"},
   {"id": "collating-method", "text": "and when a method is activated", "observable": "yes", "restricts": "no"},
-  {"id": "collating-national", "text": "the initial national program collating sequence is in effect", "observable": "yes", "restricts": "no"}],
+  {"id": "collating-national", "text": "the initial national program collating sequence is in effect", "observable": "yes", "restricts": "no"},
+  {"id": "recursive-activation-has-own-initial", "text": "a recursive activation has its own initial PERFORM controls and leaves those of the outer instance intact", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "77d96a4bdac71e06", "shows": ["perform-program"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "fa412a498141655c", "shows": ["perform-program"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_2_1_1-p5-2", "test-digest": "06960940f45a4332", "shows": ["collating"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_27_3-10", "test-digest": "9f35f099734297d4", "shows": ["perform-function", "perform-method"], "how": "read", "reader": "opus"},
   {"test": "activation_sets_the_sequence_of_a_function_and_a_method", "test-digest": "6956741f449744e2", "shows": ["collating-function", "collating-method"], "how": "read", "reader": "opus"},
   {"test": "national_sequence_without_a_clause_is_native", "test-digest": "f6107b8b1389c41b", "shows": ["collating-national"], "how": "read", "reader": "opus"},
-  {"test": "perform_controls_initial_in_function_and_method", "test-digest": "9e6056f1666ef084", "shows": ["perform-function", "perform-method"], "how": "read", "reader": "opus"}]}
+  {"test": "perform_controls_initial_in_function_and_method", "test-digest": "9e6056f1666ef084", "shows": ["perform-function", "perform-method", "recursive-activation-has-own-initial"], "how": "read", "reader": "opus"}]}

@@ -59,5 +59,5 @@
            DISPLAY T
            MOVE "XYZ" TO TB
            DISPLAY E (KI)
-           IF KC = 1,5 DISPLAY "EQ" ELSE DISPLAY "NE" END-IF
+           IF N = KC DISPLAY "EQ" ELSE DISPLAY "NE" END-IF
            STOP RUN.

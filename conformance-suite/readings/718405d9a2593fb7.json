@@ -1,6 +1,8 @@
 {"rule-digest": "718405d9a2593fb7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "results-those-separate-statements-size", "text": "the results are those of separate statements: a size error in one pair leaves the other pairs stored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f14_02", "test-digest": "764cfad71be02b26", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["results-those-separate-statements-size"], "how": "read", "reader": "opus"},
   {"test": "pb5814_subtract_corresponding_subscript_once_85", "test-digest": "57717be9bbbb8335", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "c694c20c291794f5",
  "parts": [
-  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"},
+  {"id": "argument-integer-negative", "text": "an argument that is no integer, or is negative", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_24", "test-digest": "4b9e80b379f883e9", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_24", "test-digest": "4b9e80b379f883e9", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_exp_signed_float_literal", "test-digest": "d4a48b501f6f5fc0", "shows": ["argument-integer-negative"], "how": "read", "reader": "opus"}]}

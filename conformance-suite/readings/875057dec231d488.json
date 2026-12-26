@@ -1,5 +1,7 @@
 {"rule-digest": "875057dec231d488",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "variable-length-giving-file-record", "text": "a variable length GIVING file: the record keeps its size", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf33_02", "test-digest": "c5f8d612c44b8c23", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["variable-length-giving-file-record"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf33_02", "test-digest": "85bda9f9e6e87b96", "shows": ["rule"], "how": "read", "reader": "opus"}]}

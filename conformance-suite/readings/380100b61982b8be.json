@@ -1,6 +1,8 @@
 {"rule-digest": "380100b61982b8be",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "i-o-status-updated-unsuccessful", "text": "the I-O status is updated by an unsuccessful CLOSE (42 for a file not open)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_6_3-4", "test-digest": "9a7d557331b21353", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "close_not_open_42", "test-digest": "bcf0f2af7662de0c", "shows": ["i-o-status-updated-unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,10 @@
 {"rule-digest": "865015532d9c55f9",
  "parts": [
   {"id": "data-name-1", "text": "Data-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "data-name-2 shall be the name of a message-tag data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-2", "text": "data-name-2 shall be the name of a message-tag data item", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag-data-name-1", "text": "message-tag data-name-1 and data-name-2 accepted (named tests are refusals)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_38_3-4", "test-digest": "057ddc9f100802e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_38_3-4", "test-digest": "057ddc9f100802e5", "shows": ["message-tag-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "send-returning-not-message-tag", "test-digest": "395c16530669c9ef", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "send-returning-not-message-tag-control", "test-digest": "8fe70314e12b23b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "send-to-not-message-tag", "test-digest": "9db1df3450b2481b", "shows": ["data-name-2"], "how": "read", "reader": "opus"},

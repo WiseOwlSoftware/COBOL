@@ -1,7 +1,9 @@
 {"rule-digest": "cc54153eb6b143eb",
  "parts": [
   {"id": "braces", "text": "the ellipsis after } applies to the portion between the matching braces: the group is repeated whole", "observable": "yes", "restricts": "no"},
-  {"id": "brackets", "text": "the ellipsis after ] applies to the portion between the matching brackets", "observable": "yes", "restricts": "no"}],
+  {"id": "brackets", "text": "the ellipsis after ] applies to the portion between the matching brackets", "observable": "yes", "restricts": "no"},
+  {"id": "portion-ellipsis-covers-written-twice", "text": "a portion that no ellipsis covers written twice is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_13_4-2", "test-digest": "1c6821eefb8a96db", "shows": ["braces", "brackets"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-IV_2_1_4-p1", "test-digest": "601601a8acb5a005", "shows": ["braces"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_2_1_4-p1", "test-digest": "601601a8acb5a005", "shows": ["braces"], "how": "read", "reader": "opus"},
+  {"test": "common-written-twice-85", "test-digest": "ae24293fb11f9c0c", "shows": ["portion-ellipsis-covers-written-twice"], "how": "read", "reader": "opus"}]}

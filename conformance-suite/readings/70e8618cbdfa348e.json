@@ -1,5 +1,7 @@
 {"rule-digest": "70e8618cbdfa348e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name-entry-formats-3", "text": "condition-name entry with formats 3 ok", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5713-condition-name-table-value", "test-digest": "4a4c6bb76cfbb0b2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5713-condition-name-table-value", "test-digest": "4a4c6bb76cfbb0b2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5713-condition-name-table-value-ok", "test-digest": "1bf5d3aa85bd60b5", "shows": ["condition-name-entry-formats-3"], "how": "read", "reader": "opus"}]}

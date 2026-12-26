@@ -2,8 +2,10 @@
  "parts": [
   {"id": "conflict", "text": "record locked by another file connector and no RETRY phrase: the record operation conflict condition, with its I-O status", "observable": "yes", "restricts": "no"},
   {"id": "retry-fails", "text": "the same when the record is not accessed as specified by the RETRY phrase", "observable": "yes", "restricts": "no"},
-  {"id": "retry-attempts", "text": "if the RETRY phrase is specified additional attempts may be made", "observable": "no", "restricts": "no", "clause": "§2002:14.8.29.3 GR8", "quote": "additional attempts may be made"}],
+  {"id": "retry-attempts", "text": "if the RETRY phrase is specified additional attempts may be made", "observable": "no", "restricts": "no", "clause": "§2002:14.8.29.3 GR8", "quote": "additional attempts may be made"},
+  {"id": "record-locked-file-connector-read", "text": "a record locked by the file connector of the READ itself is read with status 00", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-8", "test-digest": "c2cce183af4fb964", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_29_3-8-2", "test-digest": "105d3b266d0657c5", "shows": ["conflict", "retry-fails"], "how": "read", "reader": "opus"},
+  {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["record-locked-file-connector-read"], "how": "read", "reader": "opus"},
   {"test": "read_retry_makes_more_attempts", "test-digest": "21eef3479059a63b", "shows": ["conflict"], "how": "read", "reader": "opus"}]}

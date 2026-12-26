@@ -1,5 +1,8 @@
 {"rule-digest": "3bc5fdfed1b30f75",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "indexed-file-dynamic-access-mode", "text": "an INDEXED file in the dynamic access mode: records obtained and replaced by key and obtained in sequence under one OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-access-indexed-file-nonsequential", "text": "dynamic access of an indexed file: nonsequential and sequential access within one OPEN (the only counted test uses a relative file)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p82", "test-digest": "689368d42d2a2e74", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p82", "test-digest": "689368d42d2a2e74", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["indexed-file-dynamic-access-mode", "dynamic-access-indexed-file-nonsequential"], "how": "read", "reader": "opus"}]}

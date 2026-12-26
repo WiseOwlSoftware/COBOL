@@ -1,15 +1,16 @@
       *>--- conformance-case
       *> id: 2014-FMT-14_9_25_1
-      *> rules: [2014-FMT-14.9.25.1]
-      *> accept: [2014]
+      *> rules: [2014-FMT-14.9.25.1, FMT-14.9.26.2, 2002-FMT-14.8.25.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.25.1 (MULTIPLY statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r3 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.26.2 (§2014:14.9.25.1): the phrases ON SIZE ERROR and NOT
+      *> ON SIZE ERROR stand in choice indicators, and "The alternatives
+      *> may be specified in any order" (§2023:5.2.6.4). Here NOT ON
+      *> SIZE ERROR stands first in each statement.
+      *> Format 2: 7 * 8 = 56 does not fit PIC 9, so ON SIZE ERROR runs;
+      *> 2 * 3 = 6 fits, so NOT ON SIZE ERROR runs.
+      *> Fails if the reversed order is refused, or the wrong phrase runs.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF078.
        DATA DIVISION.

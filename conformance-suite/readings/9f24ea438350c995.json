@@ -1,6 +1,9 @@
 {"rule-digest": "9f24ea438350c995",
  "parts": [
-  {"id": "rule", "text": "A successful INITIATE statement places the report in the active state.", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "A successful INITIATE statement places the report in the active state.", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "an INITIATE statement that is not successful does not place the report in the active state", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": ["rule", "unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb326_ec_report_file_mode", "test-digest": "a3f4b8edd56cc5a2", "shows": ["rule", "unsuccessful"], "how": "read", "reader": "opus"}]}

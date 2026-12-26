@@ -3,9 +3,11 @@
   {"id": "other-source-unit", "text": "a PROPERTY clause in the working-storage section of a program is refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-section", "text": "a PROPERTY clause in another section of a method of the class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "factory", "text": "it may be specified in the working-storage section of a factory definition", "observable": "yes", "restricts": "no"},
-  {"id": "instance", "text": "it may be specified in the working-storage section of an instance definition", "observable": "yes", "restricts": "no"}],
+  {"id": "instance", "text": "it may be specified in the working-storage section of an instance definition", "observable": "yes", "restricts": "no"},
+  {"id": "file-section", "text": "only in the working-storage section: a PROPERTY clause in the file section of an instance definition is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_40_2-1", "test-digest": "21fa93a045189cdd", "shows": ["other-source-unit"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_42_2-1", "test-digest": "ac34321aece8bce8", "shows": ["file-section"], "how": "read", "reader": "opus"},
   {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["factory", "instance"], "how": "read", "reader": "opus"},
   {"test": "method_local_storage_item_without_property", "test-digest": "1d71715b1f5770ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1273-property-in-method-storage", "test-digest": "b1f3ca446e49dba0", "shows": ["other-section"], "how": "read", "reader": "opus"},

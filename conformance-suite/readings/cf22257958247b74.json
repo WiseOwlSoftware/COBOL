@@ -2,7 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the rule in its plain case", "observable": "yes", "restricts": "yes"},
   {"id": "outer-index", "text": "the index-name of an outer entry of the hierarchy subscripts its own dimension", "observable": "yes", "restricts": "no"},
-  {"id": "sibling-table", "text": "the index-name of another table of the same record, which is not in the hierarchy of the table referenced, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "sibling-table", "text": "the index-name of another table of the same record, which is not in the hierarchy of the table referenced, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "second-index-name-indexed-phrase", "text": "the second index-name of an INDEXED BY phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_1_2_3-1", "test-digest": "433d3215a179f0e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_2_2-4", "test-digest": "b5d7eb89135d42d5", "shows": ["rule"], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "g2-subscript-index-cd-table", "test-digest": "8e1206e5653c7125", "shows": ["outer-index"], "how": "read", "reader": "opus"},
   {"test": "index-name-of-another-table-of-the-record", "test-digest": "d7f4a30e731aad29", "shows": ["sibling-table"], "how": "read", "reader": "opus"},
   {"test": "index-name-of-another-table-of-the-record-control", "test-digest": "b51e030da95eb79e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": ["outer-index"], "how": "read", "reader": "opus"}]}
+  {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": ["outer-index"], "how": "read", "reader": "opus"},
+  {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": ["second-index-name-indexed-phrase"], "how": "read", "reader": "opus"}]}

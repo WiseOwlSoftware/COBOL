@@ -2,9 +2,11 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "method", "text": "a method references the external file connector that its object describes and another runtime element opened", "observable": "yes", "restricts": "no"},
-  {"id": "function", "text": "a function references the external file connector that it describes and another runtime element opened", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "a function references the external file connector that it describes and another runtime element opened", "observable": "yes", "restricts": "no"},
+  {"id": "not-external", "text": "a file-name that is not external: another runtime element that describes the same file-name has a file connector of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_5-1", "test-digest": "7783161a4bedb021", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_1_5-1", "test-digest": "cfcc7f0241ce844f", "shows": ["rule", "function"], "how": "read", "reader": "opus"},
   {"test": "GR-9_1_5-1", "test-digest": "2d6f5a7991b253cb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "local_file_of_a_contained_program_with_the_same_name", "test-digest": "71f14aaf56d4134d", "shows": ["not-external"], "how": "read", "reader": "opus"},
   {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["rule", "method"], "how": "read", "reader": "opus"}]}

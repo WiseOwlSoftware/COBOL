@@ -16,8 +16,10 @@
       *> lie in the class; the amount is written with a comma and the
       *> currency sign; the symbolic character is the one of its place
       *> in A1, the native set; a string is equal to itself under the
-      *> ordering table; N"A" is in A2. Fails if a word is required in
-      *> one of the clauses.
+      *> ordering table; N"A" is in A2. A3 has neither FOR and IS nor
+      *> a locale-name after LOCALE. S3 and S4 name the class of the
+      *> symbolic character without FOR; S3 is the character of S1.
+      *> Fails if a word is required in one of the clauses.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A06SNW.
        ENVIRONMENT DIVISION.
@@ -25,6 +27,7 @@
        SPECIAL-NAMES.
            ALPHABET A1 ALPHANUMERIC NATIVE
            ALPHABET A2 NATIONAL NATIVE
+           ALPHABET A3 NATIONAL LOCALE
            CLASS C5 ALPHANUMERIC "A" "B"
            CURRENCY "#"
            DECIMAL-POINT COMMA
@@ -33,6 +36,8 @@
            SUITE-DISPLAY-DEVICE DE5
            SYMBOLIC S1 66
            SYMBOLIC S2 66 IN A1
+           SYMBOLIC ALPHANUMERIC S3 66
+           SYMBOLIC NATIONAL S4 66 IN A2
            ORDER TABLE O5 SUITE-ORDER-TABLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -52,4 +57,7 @@
                DISPLAY "ORDER TABLE"
            END-IF
            IF NA IS A2 DISPLAY "NATIONAL ALPHABET" END-IF
+           IF Y = S3 DISPLAY "SYMBOLIC ALPHANUMERIC" END-IF
+           MOVE S4 TO NA
+           IF NA = S4 DISPLAY "SYMBOLIC NATIONAL" END-IF
            STOP RUN.

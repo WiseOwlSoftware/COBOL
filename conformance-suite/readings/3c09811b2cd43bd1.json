@@ -2,9 +2,11 @@
  "parts": [
   {"id": "implied", "text": "no clause names $: the clause CURRENCY SIGN \"$\" PICTURE SYMBOL \"$\" is implied", "observable": "yes", "restricts": "no"},
   {"id": "dollar-named", "text": "a clause names $ as the symbol: no clause is implied", "observable": "yes", "restricts": "no"},
-  {"id": "dollar-as-string-only", "text": "a clause has $ as its currency string and another currency symbol: the clause for $ is still implied", "observable": "yes", "restricts": "no"}],
+  {"id": "dollar-as-string-only", "text": "a clause has $ as its currency string and another currency symbol: the clause for $ is still implied", "observable": "yes", "restricts": "no"},
+  {"id": "dollar-named-by-literal-7", "text": "the dollar sign specified as the currency symbol by literal-7: no clause is implied", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_3_7_3-18", "test-digest": "cc2797a9d8a1a744", "shows": ["dollar-named"], "how": "read", "reader": "opus"},
   {"test": "currency_string_dollar_with_another_symbol", "test-digest": "fe1fa9bc08c47279", "shows": ["implied", "dollar-as-string-only"], "how": "read", "reader": "opus"},
+  {"test": "national_dollar_named_by_the_currency_clause", "test-digest": "9a25b4c206e727d8", "shows": ["dollar-named-by-literal-7"], "how": "read", "reader": "opus"},
   {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["implied"], "how": "read", "reader": "opus"}]}

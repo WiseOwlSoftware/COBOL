@@ -1,5 +1,8 @@
 {"rule-digest": "5fed39f7d82707e2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "value-rules", "text": "the literal is placed by the rules of the VALUE clause, not of the MOVE statement: a JUSTIFIED conditional variable", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "the VALUE clause has a THRU range: the first literal is placed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_23_4-7", "test-digest": "974584d41a690054", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_5_5_4-2", "test-digest": "d345955b9eeddd78", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_23_4-7", "test-digest": "3a3f195856b798e3", "shows": ["rule", "value-rules"], "how": "read", "reader": "opus"}]}

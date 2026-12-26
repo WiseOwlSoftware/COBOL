@@ -1,5 +1,11 @@
 {"rule-digest": "09b1492e462d8cd4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-1-data-item-not", "text": "identifier-1 is a data item, not a function-identifier: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-alphanumeric-function-as-identifier", "text": "accepted: an alphanumeric function as identifier-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "send-numeric-function-85", "test-digest": "45a77a4d0cf4b9dd", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "send-numeric-function-85", "test-digest": "45a77a4d0cf4b9dd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "send-numeric-function-format-1-85", "test-digest": "9da3c9e000931439", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "send-numeric-function-format-1-85-control", "test-digest": "24030c85faec9244", "shows": ["accepted-alphanumeric-function-as-identifier"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["identifier-1-data-item-not"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_send_function_forms", "test-digest": "823e66b8b4b34a31", "shows": ["accepted-alphanumeric-function-as-identifier"], "how": "read", "reader": "opus"}]}

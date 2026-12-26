@@ -5,6 +5,9 @@
   {"id": "no-footing", "text": "otherwise: FOOTING plus the integer", "observable": "yes", "restricts": "no"},
   {"id": "next-page", "text": "NEXT PAGE: alone on a page on the line of the clause", "observable": "yes", "restricts": "no"},
   {"id": "unpaged", "text": "without PAGE: LINE-COUNTER plus the integer", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "no LINE clause: not presented", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "no LINE clause: not presented", "observable": "yes", "restricts": "no"},
+  {"id": "b-page-footing-has-next", "text": "b: the page footing has a NEXT GROUP clause, so its final LINE-COUNTER setting is not its last line", "observable": "yes", "restricts": "no"},
+  {"id": "relative-report-footing-after-page", "text": "a relative report footing after a page footing that has a NEXT GROUP clause: it counts from the page footing's final LINE-COUNTER, not from the page footing's line", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf35_06", "test-digest": "08281ddfc5c035d0", "shows": ["absolute", "after-footing", "no-footing", "next-page", "unpaged", "none"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf35_06", "test-digest": "08281ddfc5c035d0", "shows": ["absolute", "after-footing", "no-footing", "next-page", "unpaged", "none"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["b-page-footing-has-next", "relative-report-footing-after-page"], "how": "read", "reader": "opus"}]}

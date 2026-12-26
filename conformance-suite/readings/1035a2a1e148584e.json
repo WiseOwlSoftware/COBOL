@@ -4,10 +4,15 @@
   {"id": "literal", "text": "alphanumeric literal accepted", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "size used", "observable": "yes", "restricts": "no"},
   {"id": "strong", "text": "strongly-typed group treated as alphanumeric", "observable": "yes", "restricts": "no"},
-  {"id": "restrict", "text": "shall be alphabetic or alphanumeric", "observable": "yes", "restricts": "yes"}],
+  {"id": "restrict", "text": "shall be alphabetic or alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "strongly-typed-group-item-refused", "text": "a strongly-typed group item is refused where the function prohibits it (MAX)", "observable": "yes", "restricts": "yes"},
+  {"id": "edited-items", "text": "edited items", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed-group-refused-function", "text": "a strongly-typed group is refused by a function that prohibits it (the 'unless' side)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-AR-15_2-2", "test-digest": "6791903f0ef1c441", "shows": ["item", "literal", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-8_5_2_1-T2_2", "test-digest": "94f664355c1b4bca", "shows": ["edited-items"], "how": "read", "reader": "opus"},
   {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["item", "literal", "size", "strong"], "how": "read", "reader": "opus"},
   {"test": "strongly_typed_group_as_alphanumeric_argument", "test-digest": "039a8986a156d5e2", "shows": ["size", "strong"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23-max-strong-group-argument", "test-digest": "a0437dd18ce448c6", "shows": ["strongly-typed-group-item-refused", "strongly-typed-group-refused-function"], "how": "read", "reader": "opus"},
   {"test": "type-alphanumeric-a-numeric-item", "test-digest": "c36336b0a48d36ed", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
   {"test": "type_alphanumeric_a_numeric_item_control", "test-digest": "db46b3c184a72f2a", "shows": ["item"], "how": "read", "reader": "opus"}]}

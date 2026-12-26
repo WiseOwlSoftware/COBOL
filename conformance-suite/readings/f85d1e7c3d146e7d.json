@@ -4,7 +4,8 @@
   {"id": "single-sentence", "text": "the paragraph contains a single sentence", "observable": "yes", "restricts": "yes"},
   {"id": "only-go-to", "text": "the sentence consists of a GO TO statement and nothing else", "observable": "yes", "restricts": "yes"},
   {"id": "no-depending", "text": "the GO TO statement has no DEPENDING phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "later-paragraph", "text": "a later procedure-name-1 of the ALTER statement that breaks the rule is refused though the first complies", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-paragraph", "text": "a later procedure-name-1 of the ALTER statement that breaks the rule is refused though the first complies", "observable": "yes", "restricts": "yes"},
+  {"id": "procedure-name-1-names-paragraph", "text": "procedure-name-1 names a paragraph whose GO TO has no procedure-name (GO TO.): accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_7_3-1", "test-digest": "24e8e032b5b4c90a", "shows": ["only-go-to"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_6_7_3-1-control", "test-digest": "46b6b0de54ff08aa", "shows": [], "how": "read", "reader": "opus"},
@@ -12,6 +13,7 @@
   {"test": "pb5195-alter-one-paragraph-section-85", "test-digest": "6619b905443efb30", "shows": ["paragraph"], "how": "read", "reader": "opus"},
   {"test": "pb5195-alter-one-paragraph-section-85-control", "test-digest": "57a32953f30ab13d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_alter_proceed_to_85", "test-digest": "78783139e485969c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": ["procedure-name-1-names-paragraph"], "how": "read", "reader": "opus"},
   {"test": "r85-alter-go-to-depending", "test-digest": "5f776d221f2d3917", "shows": ["no-depending"], "how": "read", "reader": "opus"},
   {"test": "r85-alter-go-to-depending-control", "test-digest": "12ab3673ca87d92d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alter-paragraph-of-two-sentences", "test-digest": "d10358d566c11367", "shows": ["single-sentence"], "how": "read", "reader": "opus"}]}

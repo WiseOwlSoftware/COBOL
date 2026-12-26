@@ -1,8 +1,9 @@
 {"rule-digest": "91f2eafcee9e8573",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "method-accepted", "text": "in method accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-exit-method-in-program", "test-digest": "ffbed9424607dec2", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2_exit_method_ends_method", "test-digest": "9d3e77328f06dd47", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_exit_method_ends_method", "test-digest": "9d3e77328f06dd47", "shows": ["method-accepted"], "how": "read", "reader": "opus"},
   {"test": "suite14-exit-method-in-function", "test-digest": "9d378b1d97743d5c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14_exit_function_and_method_control", "test-digest": "fd79b66f22af67c9", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "8a399e68ad62d81a",
  "parts": [
   {"id": "sequenced", "text": "the contents of the table are in the sequence of the KEY phrase", "observable": "yes", "restricts": "no"},
-  {"id": "superordinate", "text": "the subscripts of the superordinate table are set before the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "superordinate", "text": "the subscripts of the superordinate table are set before the statement", "observable": "yes", "restricts": "no"},
+  {"id": "two-superordinate-levels-outermost-next", "text": "two superordinate levels (outermost and next level)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_search_all_gr5_preconditions", "test-digest": "69979d30a337d65c", "shows": ["sequenced", "superordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_search_all_gr5_preconditions", "test-digest": "69979d30a337d65c", "shows": ["sequenced", "superordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "c2666aed50f94e08", "shows": ["two-superordinate-levels-outermost-next"], "how": "read", "reader": "opus"}]}

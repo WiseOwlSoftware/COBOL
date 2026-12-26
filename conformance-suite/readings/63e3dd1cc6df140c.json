@@ -4,10 +4,12 @@
   {"id": "end", "text": "with NEXT, to the end of the file: at end", "observable": "yes", "restricts": "no"},
   {"id": "beginning", "text": "with PREVIOUS, to the beginning of the file: at end", "observable": "yes", "restricts": "no"},
   {"id": "not-shared", "text": "file not open for file sharing: the phrase is ignored", "observable": "yes", "restricts": "no"},
-  {"id": "own-lock", "text": "a record locked by the same file connector is not passed over", "observable": "yes", "restricts": "no"}],
+  {"id": "own-lock", "text": "a record locked by the same file connector is not passed over", "observable": "yes", "restricts": "no"},
+  {"id": "indicator", "text": "at the end of the file the file position indicator says that no next record exists: a following READ is unsuccessful though the lock has gone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["not-shared"], "how": "read", "reader": "opus"},
   {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "opus"},
   {"test": "pb340_advancing_on_lock_relative", "test-digest": "01480e30866ce860", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "opus"},
   {"test": "read_advancing_on_lock_of_its_own_lock", "test-digest": "b9201ffe4ba8b495", "shows": ["own-lock"], "how": "read", "reader": "opus"},
-  {"test": "read_advancing_on_lock_without_sharing", "test-digest": "5ed0d95322aa6b7d", "shows": ["not-shared"], "how": "read", "reader": "opus"}]}
+  {"test": "read_advancing_on_lock_without_sharing", "test-digest": "5ed0d95322aa6b7d", "shows": ["not-shared"], "how": "read", "reader": "opus"},
+  {"test": "read_after_advancing_on_lock_at_end", "test-digest": "215155f636f83baa", "shows": ["skip", "end", "indicator"], "how": "read", "reader": "opus"}]}

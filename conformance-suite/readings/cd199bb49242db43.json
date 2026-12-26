@@ -1,8 +1,12 @@
 {"rule-digest": "cd199bb49242db43",
  "parts": [
-  {"id": "rule", "text": "the relative record number of the record read is moved to the relative key", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the relative record number of the record read is moved to the relative key", "observable": "yes", "restricts": "no"},
+  {"id": "previous", "text": "READ PREVIOUS moves the number too", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key-after-a-gap", "text": "the relative record number of the record made available is moved to the relative key data item, where the record numbers have gaps", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_read_relative_key_moved", "test-digest": "e0073fddd57dfeea", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_relative_key_moved", "test-digest": "d563fbef7f402033", "shows": ["rule", "previous"], "how": "read", "reader": "opus"},
+  {"test": "pb343_read_previous_relative_2023", "test-digest": "53b7f6f192abfb42", "shows": ["rule", "previous"], "how": "read", "reader": "opus"},
+  {"test": "pb370_read_relative_invalid_key", "test-digest": "157c288167abbebe", "shows": ["relative-key-after-a-gap"], "how": "read", "reader": "opus"},
   {"test": "pb5602-relative-key-file-status-subscripted-2002", "test-digest": "73ffdc0277a2e6d1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7510-relative-key-varying-subscript-2002", "test-digest": "5bbe12d363cb091c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7522-relative-key-division-subscript-2002", "test-digest": "bbd046a1ef39a96e", "shows": ["rule"], "how": "read", "reader": "opus"},

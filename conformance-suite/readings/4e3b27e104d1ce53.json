@@ -1,14 +1,15 @@
 {"rule-digest": "4e3b27e104d1ce53",
  "parts": [
   {"id": "identifier-5", "text": "Identifier-5 shall reference a data item of category data-pointer", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-6", "text": "Identifier-6 shall be of category data-pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-6", "text": "Identifier-6 shall be of category data-pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "data-pointer-identifier-5-identifier", "text": "data-pointer identifier-5 and identifier-6 accepted (named tests are refusals)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_39_3-17", "test-digest": "2074f894e5bb2410", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb450-set-format7-second-receiver-not-pointer", "test-digest": "daa71cbd8272c1d6", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "pb450-set-format7-second-receiver-not-pointer-control", "test-digest": "9f2e16ba4675fb98", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb450_set_format7_receiving_list", "test-digest": "2cea0bc2c8176c23", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb456-set-pointer-sender-not-a-pointer", "test-digest": "cb03285c7cb3931c", "shows": ["identifier-6"], "how": "read", "reader": "opus"},
-  {"test": "pb456-set-pointer-sender-not-a-pointer-control", "test-digest": "45ce777b2e8da380", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb456-set-pointer-sender-not-a-pointer-control", "test-digest": "45ce777b2e8da380", "shows": ["data-pointer-identifier-5-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-data-pointer-from-program-pointer", "test-digest": "bd87547950e7650a", "shows": ["identifier-6"], "how": "read", "reader": "opus"},
   {"test": "set-data-pointer-from-program-pointer-control", "test-digest": "113703c631416ff7", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,12 +2,15 @@
  "parts": [
   {"id": "enough", "text": "one of A, X, Z, 9, * or two of +, - or the currency symbol is enough", "observable": "yes", "restricts": "no"},
   {"id": "needed", "text": "a string with none of them is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "one-of", "text": "two occurrences of one symbol: a - and a currency symbol are not enough", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-of", "text": "two occurrences of one symbol: a - and a currency symbol are not enough", "observable": "yes", "restricts": "yes"},
+  {"id": "string-none-symbols-s-v", "text": "a string with none of the symbols, S and V only (SV), is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5924-pic-content-symbols-85", "test-digest": "37a7150000e513c6", "shows": ["enough"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-cs-85", "test-digest": "79808f498218ddba", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-cs-85-control", "test-digest": "23577928d9496a6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-plus-85", "test-digest": "59c4e3c7bf76f2a9", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-plus-85-control", "test-digest": "af0c487014304113", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-of-simple-insertion-symbols-only-85", "test-digest": "4d170ba0f5a28fce", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-one-minus-and-one-currency", "test-digest": "3f5d531ac0b7a0b6", "shows": ["needed", "one-of"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-one-minus-and-one-currency-control", "test-digest": "747a7aa12e3b6347", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-picture-one-minus-and-one-currency-control", "test-digest": "747a7aa12e3b6347", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-without-a-digit-position", "test-digest": "66f1f20eecb7c691", "shows": ["string-none-symbols-s-v"], "how": "read", "reader": "opus"}]}

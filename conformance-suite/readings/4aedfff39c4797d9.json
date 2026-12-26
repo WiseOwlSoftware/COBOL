@@ -2,10 +2,11 @@
  "parts": [
   {"id": "directly", "text": "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that directly references this type definition.", "observable": "yes", "restricts": "yes"},
   {"id": "indirectly", "text": "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that indirectly references this type definition.", "observable": "yes", "restricts": "yes"},
-  {"id": "itself", "text": "the TYPE clause that refers back stands in the entry of the subject itself", "observable": "yes", "restricts": "yes"}],
+  {"id": "itself", "text": "the TYPE clause that refers back stands in the entry of the subject itself", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-type-clause-type-names", "text": "accepted: a TYPE clause in a type that names another type", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-typedef-indirect-reference", "test-digest": "bc5fff71b32444dc", "shows": ["indirectly"], "how": "read", "reader": "opus"},
-  {"test": "c13d-typedef-indirect-reference-control", "test-digest": "09a62d5142d01223", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-typedef-indirect-reference-control", "test-digest": "09a62d5142d01223", "shows": ["accepted-type-clause-type-names"], "how": "read", "reader": "opus"},
   {"test": "c13d-typedef-self-reference", "test-digest": "821b0ab3b2289e5d", "shows": ["directly"], "how": "read", "reader": "opus"},
   {"test": "c13d-typedef-self-reference-control", "test-digest": "44cea6c8e5daf439", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_typedef_of_typedefs", "test-digest": "d76a573a93c4d49f", "shows": [], "how": "read", "reader": "opus"},

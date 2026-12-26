@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: flag_native_arithmetic_off_control
 *> rules: [2002-GR-7.2.12.3-3, 2014-GR-7.3.13.3-3, 2002-FMT-7.2.12.1,
-*>    2014-FMT-7.3.13.1]
+*>    2014-FMT-7.3.13.1, 2002-GR-7.2.12.3-2]
 *> accept: [2002, 2014]
 *> requires: [A.3-16, arithmetic-standard-2002]
 *> source-format: free

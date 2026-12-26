@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: exit_perform_multilevel
-*> rules: [GR-14.9.14.4-5, 2014-GR-14.9.13.3-9]
+*> rules: [GR-14.9.14.4-5, 2014-GR-14.9.13.3-9, 2002-GR-14.8.13.3-9]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

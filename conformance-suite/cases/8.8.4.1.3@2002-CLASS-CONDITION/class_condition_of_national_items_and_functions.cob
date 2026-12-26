@@ -25,10 +25,22 @@
       *> that is not described).
       *> SN is PIC S9(2) with a separate trailing sign: 12- is numeric,
       *> 123 is not (no sign), A2- is not.
-      *> Fails if the class of a national item is taken from its
+      *> BOOLEAN "is true if the content of the data item referenced by
+      *> identifier-1 consists entirely of the boolean values '0' and
+      *> '1'": 101 is, 102 is not (§2002:8.8.4.1.3.3 GR2 e),
+      *> §2014:8.8.4.1.3.3 GR3 e), §2023:8.8.4.4.4 GR3 e)).
+      *> NA, a national alphabet, identifies the native national coded
+      *> character set, and the letters ABC belong to it.
+      *> Fails if BOOLEAN asks for alphanumeric zeros and ones, if a
+      *> national alphabet is not known in a class condition,
+      *> if the class of a national item is taken from its
       *> description, or its content is read as alphanumeric.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSNATL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET NA FOR NATIONAL IS NATIVE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  U PIC N(3) USAGE NATIONAL.
@@ -72,4 +84,13 @@
            MOVE N"A2-" TO GS
            IF SN IS NUMERIC DISPLAY "SN A2- T"
                ELSE DISPLAY "SN A2- F" END-IF
+           MOVE N"101" TO U
+           IF U IS BOOLEAN DISPLAY "ITEM 101 BOOLEAN T"
+               ELSE DISPLAY "ITEM 101 BOOLEAN F" END-IF
+           MOVE N"102" TO U
+           IF U IS BOOLEAN DISPLAY "ITEM 102 BOOLEAN T"
+               ELSE DISPLAY "ITEM 102 BOOLEAN F" END-IF
+           MOVE N"ABC" TO U
+           IF U IS NA DISPLAY "ITEM ABC NA T"
+               ELSE DISPLAY "ITEM ABC NA F" END-IF
            STOP RUN.

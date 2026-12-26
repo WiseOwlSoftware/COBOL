@@ -1,9 +1,11 @@
 {"rule-digest": "e93d1d8d8f472315",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "program-name-without-as", "text": "literal-1 is not specified: program-name-1 itself names the program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_9_3-1", "test-digest": "7a1de349776957d7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-11_9_3-1-2", "test-digest": "3673c259493420bb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["program-name-without-as"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_module_name_and_invoke", "test-digest": "9efc226a24cbd8e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rc09_program_name_externalized", "test-digest": "15b51c3534a2c57d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

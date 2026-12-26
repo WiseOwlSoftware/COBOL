@@ -3,10 +3,12 @@
   {"id": "nothing-else", "text": "a function-identifier of another category as argument is refused", "observable": "yes", "restricts": "yes"},
   {"id": "numeric", "text": "a numeric function-identifier is accepted", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "a function-identifier of class pointer is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "object", "text": "a function-identifier of class object is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "object", "text": "a function-identifier of class object is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "formal-parameter-has-value-phrase", "text": "the formal parameter has no BY VALUE phrase: an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_2_2-8", "test-digest": "77c49099f8a47429", "shows": ["nothing-else"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_2_2_2-8-control", "test-digest": "3e37fc6e22bfa12d", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_2_2_2-8-legal", "test-digest": "1d926f91630708ec", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "function_arguments_of_the_number_and_description_asked_control", "test-digest": "39d7f4ff57315d39", "shows": ["formal-parameter-has-value-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "suite14_null_address_contexts_control", "test-digest": "0a96fb232bbd9fc0", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

@@ -10,4 +10,4 @@
   {"test": "GR-11_6_4-4", "test-digest": "a2df1e79181161e1", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "interface-second-parameter-name-as-data-name", "test-digest": "ba879ff39c08cb37", "shows": ["only-later"], "how": "read", "reader": "opus"},
   {"test": "interface-second-parameter-name-as-data-name-control", "test-digest": "9104791c4cb6a7e8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "interface_expanded_using_an_interface", "test-digest": "de6086d378016aee", "shows": ["interface"], "how": "read", "reader": "opus"}]}
+  {"test": "interface_expanded_using_an_interface", "test-digest": "68ab1f24cb22f3fb", "shows": ["interface"], "how": "read", "reader": "opus-last"}]}

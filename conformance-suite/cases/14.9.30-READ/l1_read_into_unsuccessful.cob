@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_read_into_unsuccessful
       *> rules: [GR-14.9.30.4-4, GR-14.9.30.4-5, 2014-GR-14.9.29.3-4,
-      *>    2014-GR-14.9.29.3-5, 2002-GR-14.8.29.3-4, GR-14.6.13.1.3-1]
+      *>    2014-GR-14.9.29.3-5, 2002-GR-14.8.29.3-4, GR-14.6.13.1.3-1,
+      *>    2014-FMT-14.9.29.1]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
@@ -35,6 +36,9 @@
       *> relative file L has record 1 only, the key is 2: the READ INTO
       *> with the INVALID KEY phrase leaves "KEEP" in WS-T, and the one
       *> into TE(IDX) displays no "IDENT=" line.
+      *> LEG E - A FAILURE THAT IS NEITHER AT END NOR INVALID KEY.  F is
+      *> closed, so its READ INTO ends with '47'. The USE procedure of
+      *> F goes on after the statement, and WS-T holds "KEEP".
       *> The I-O status is stored before the implicit move, so C1 prints
       *> '00' even though the fatal condition was raised inside it.
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
@@ -69,6 +73,11 @@
            USE AFTER EXCEPTION CONDITION EC-BOUND-SUBSCRIPT.
        H-P.
            DISPLAY "IDENT=" FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       E SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
+       E-P.
+           DISPLAY "E-USE=" F-ST.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -113,6 +122,10 @@
            END-READ.
            DISPLAY "D2=" L-ST.
            CLOSE L.
+      *> LEG E - the READ INTO of a file that is not open.
+           MOVE "KEEP" TO WS-T.
+           READ F INTO WS-T AT END DISPLAY "E-ATEND" END-READ.
+           DISPLAY "E=" F-ST " " WS-T.
       *> The declarative is still armed - a direct reference fires it.
            MOVE TE (IDX) TO WS-T.
            DISPLAY "DONE".

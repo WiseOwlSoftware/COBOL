@@ -2,9 +2,9 @@
  "parts": [
   {"id": "apply", "text": "the clauses apply to each directly or indirectly contained source unit", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "class-names and currency symbols may be referenced there", "observable": "yes", "restricts": "no"},
-  {"id": "names", "text": "condition-names, mnemonic-names, locale-names, alphabet-names and symbolic-characters may be referenced there", "observable": "yes", "restricts": "no"}],
+  {"id": "names", "text": "condition-names, mnemonic-names, locale-names, alphabet-names and symbolic-characters may be referenced there", "observable": "yes", "restricts": "no"},
+  {"id": "method-uses-special-names-paragraph", "text": "a method uses the SPECIAL-NAMES paragraph of the class definition that contains it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_2_6_3-1", "test-digest": "dc6ed55583963621", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "container_locale_name_in_a_contained_program", "test-digest": "3244222e97f50c88", "shows": ["names"], "how": "read", "reader": "opus"},
-  {"test": "container_names_in_a_contained_program", "test-digest": "ec978dceaebe513d", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["method-uses-special-names-paragraph"], "how": "read", "reader": "opus"},
   {"test": "suite14_special_names_two_levels_down", "test-digest": "7f3b3bd8e3de7f78", "shows": ["apply", "class"], "how": "read", "reader": "opus"}]}

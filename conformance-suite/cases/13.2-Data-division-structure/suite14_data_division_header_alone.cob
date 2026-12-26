@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_data_division_header_alone
-      *> rules: [FMT-13.2.1, 2014-FMT-13.2.1]
-      *> accept: {from: 2014}
+      *> rules: [FMT-13.2.1, 2014-FMT-13.2.1, 2002-FMT-13.1.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:13.2.1 (§2014:13.2.1 the same): every section of the

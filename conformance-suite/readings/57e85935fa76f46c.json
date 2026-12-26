@@ -7,7 +7,6 @@
   {"test": "pb7810_search_levels_and_factory", "test-digest": "a85a1110163fedd8", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["all", "all-parameters"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["all"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_two_superclasses", "test-digest": "4451f3c28d3cfaf5", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb7817_returning_kind_two_superclasses", "test-digest": "7c3a5dd27a195f90", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rv_method_resolution_exact_match_first", "test-digest": "a9f734057e567d78", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "rv_method_resolution_returning_between", "test-digest": "3bd60a6d68bc6bbb", "shows": ["all"], "how": "read", "reader": "opus"}]}

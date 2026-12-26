@@ -1,5 +1,7 @@
 {"rule-digest": "74ed68e372f24383",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-phrase-item-category-not", "text": "with the REPLACING phrase an item of a category not named is not set to spaces or zeros", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf13_04", "test-digest": "2b4c9bd1c5c148c7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf13_04", "test-digest": "2b4c9bd1c5c148c7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["replacing-phrase-item-category-not"], "how": "read", "reader": "opus"}]}

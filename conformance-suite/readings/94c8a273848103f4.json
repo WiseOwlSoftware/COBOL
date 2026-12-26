@@ -1,7 +1,9 @@
 {"rule-digest": "94c8a273848103f4",
  "parts": [
   {"id": "initial", "text": "an initial program that is no longer active: not restored", "observable": "yes", "restricts": "no"},
-  {"id": "canceled", "text": "a canceled program: not restored", "observable": "yes", "restricts": "no"}],
+  {"id": "canceled", "text": "a canceled program: not restored", "observable": "yes", "restricts": "no"},
+  {"id": "apply-commit-clause-program-neither", "text": "the APPLY COMMIT clause of a program that is neither initial-and-exited nor canceled stays active after it returns", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_36_4-4", "test-digest": "f2d4a149e4d8ebc9", "shows": ["canceled"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_36_4-6", "test-digest": "04a319c3c9a6033b", "shows": ["initial"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_36_4-6", "test-digest": "04a319c3c9a6033b", "shows": ["initial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_open_state_of_several_files", "test-digest": "bc78957c3aa9bf59", "shows": ["apply-commit-clause-program-neither"], "how": "read", "reader": "opus"}]}

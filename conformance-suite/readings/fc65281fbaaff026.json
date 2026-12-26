@@ -14,12 +14,15 @@
   {"id": "changes-initial", "text": "a change of a variable of the initialization value has immediate effect", "observable": "yes", "restricts": "no"},
   {"id": "from-index", "text": "FROM index-name gives the occurrence number that corresponds to the index", "observable": "yes", "restricts": "no"},
   {"id": "after-identification", "text": "the operands of the FROM and BY of an AFTER phrase are identified each time they are used", "observable": "yes", "restricts": "no"},
-  {"id": "test-after-two-after", "text": "TEST AFTER with two AFTER phrases: every variable to the right of the false condition is set again", "observable": "yes", "restricts": "no"}],
+  {"id": "test-after-two-after", "text": "TEST AFTER with two AFTER phrases: every variable to the right of the false condition is set again", "observable": "yes", "restricts": "no"},
+  {"id": "subscripted-identifier-5-after-phrase", "text": "a subscripted identifier-5 (AFTER phrase) and the operands of condition-2 are identified each time", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-5-induction-variable-after", "text": "identifier-5 (the induction variable of an AFTER phrase) is identified each time it is set or augmented", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_27_3-9", "test-digest": "d4e6948a4e2759d8", "shows": ["after-one", "before-one"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_28_3-5", "test-digest": "25dde36c35b639fb", "shows": ["before-one", "from-index"], "how": "read", "reader": "opus"},
   {"test": "g2prf21_varying_sequence", "test-digest": "48252870e3b4f32c", "shows": ["default", "identify-used", "after-one", "after-several", "before-one", "before-several", "changes-induction", "changes-augment", "changes-initial", "after-identification", "test-after-two-after"], "how": "read", "reader": "opus"},
-  {"test": "pb436_varying_after_from_outer", "test-digest": "b5be3a85288a0e54", "shows": ["order", "after-several", "before-several"], "how": "read", "reader": "opus"},
+  {"test": "pb436_varying_after_from_outer", "test-digest": "378ba36b869ae46e", "shows": ["order", "after-several", "before-several", "changes-initial", "from-index"], "how": "read", "reader": "opus-24"},
   {"test": "pb437_varying_operand_windows", "test-digest": "78ad3d3f02f29d98", "shows": ["identify-used"], "how": "read", "reader": "opus"},
   {"test": "pb5386_perform_varying_identified_as_set", "test-digest": "f14cdbb8c72f9ffc", "shows": ["identify-set"], "how": "read", "reader": "opus"},
+  {"test": "perform_after_operands_identified_each_time", "test-digest": "3ceb8768bbbafcf8", "shows": ["subscripted-identifier-5-after-phrase", "identifier-5-induction-variable-after"], "how": "read", "reader": "opus"},
   {"test": "perform_until_identifies_the_operand_each_time", "test-digest": "5cc24945def8ab57", "shows": ["identify-tested"], "how": "read", "reader": "opus"}]}

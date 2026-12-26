@@ -1,7 +1,11 @@
 {"rule-digest": "bccc90b48e83a3a3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "simple-exit", "text": "the rule stands under the formats of EXIT PROGRAM, METHOD and FUNCTION: the simple EXIT statement is accepted in a declarative of USE GLOBAL", "observable": "yes", "restricts": "no"},
+  {"id": "not-global", "text": "EXIT PROGRAM in a declarative whose USE statement has no GLOBAL phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-exit-function-in-global-declarative", "test-digest": "6c5175415b515766", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2-exit-method-in-global-declarative", "test-digest": "b994339566ba2920", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb404-exit-program-in-global-declarative-ok", "test-digest": "b8c22307667cb59c", "shows": ["not-global"], "how": "read", "reader": "opus"},
+  {"test": "simple_exit_in_a_global_declarative", "test-digest": "e34e02ef621b289e", "shows": ["simple-exit"], "how": "read", "reader": "opus"}]}

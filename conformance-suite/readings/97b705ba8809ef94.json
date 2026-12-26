@@ -6,7 +6,6 @@
   {"id": "arg2", "text": "argument-2", "observable": "yes", "restricts": "no"},
   {"id": "repeat", "text": "argument-2 repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["leading", "trailing", "neither", "arg2"], "how": "read", "reader": "sonnet"},
   {"test": "l1_trim_leading_trailing_multi_arg2", "test-digest": "767615d78c29bd44", "shows": ["leading", "trailing", "arg2", "repeat"], "how": "read", "reader": "sonnet"},
   {"test": "pb124_keyword_positions", "test-digest": "687ab6cb34336342", "shows": ["leading"], "how": "read", "reader": "sonnet"},
   {"test": "suite14-trim-leading-and-trailing", "test-digest": "33dca70ed6a661fc", "shows": ["leading", "trailing"], "how": "read", "reader": "sonnet"},

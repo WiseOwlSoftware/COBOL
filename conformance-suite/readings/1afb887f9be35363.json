@@ -16,8 +16,10 @@
   {"id": "default", "text": "c3: every other item when DEFAULT is specified", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "c4: every item when neither REPLACING nor VALUE is specified", "observable": "yes", "restricts": "no"},
   {"id": "filler-implicit", "text": "a2: an item without a name (implicit FILLER) is excluded unless FILLER is specified", "observable": "yes", "restricts": "no"},
-  {"id": "value-category-receives", "text": "c1: an item of a category named in the VALUE phrase, other than by ALL, receives", "observable": "yes", "restricts": "no"}],
+  {"id": "value-category-receives", "text": "c1: an item of a category named in the VALUE phrase, other than by ALL, receives", "observable": "yes", "restricts": "no"},
+  {"id": "tells-this-mutant-named-item", "text": "the case that tells this mutant: a named item subordinate to a FILLER group is left out with the group", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_17_4-3", "test-digest": "08b93f49019b688c", "shows": ["tells-this-mutant-named-item"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_19_3-5", "test-digest": "2420154ced7d80b1", "shows": ["filler", "redefines", "renames", "neither"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_18_2-1", "test-digest": "70338a49132f5de9", "shows": ["neither", "filler-implicit"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["filler", "redefines", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither", "value-category-receives"], "how": "read", "reader": "opus"},

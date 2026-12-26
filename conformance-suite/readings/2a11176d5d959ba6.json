@@ -1,11 +1,14 @@
 {"rule-digest": "2a11176d5d959ba6",
  "parts": [
   {"id": "floating", "text": "National literals may be continued with a floating literal continuation indicator", "observable": "yes", "restricts": "no"},
-  {"id": "only", "text": "only with a floating literal continuation indicator", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "only with a floating literal continuation indicator", "observable": "yes", "restricts": "yes"},
+  {"id": "only-hexadecimal", "text": "a national literal of the hexadecimal form continued with the fixed indicator is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-6_2_4-p6", "test-digest": "4cf1a3938bc1bb34", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-6_2_4-p6-control", "test-digest": "abbc65b0e1942e81", "shows": ["floating"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-6_2_4-p6-legal", "test-digest": "3574ff93bbf05f07", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "floating_continuation_in_fixed_form", "test-digest": "0f07dc04f67d6da5", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1492-national-literal-fixed-continuation", "test-digest": "f7ace28e0b1b8923", "shows": ["only"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-6_2_4-p6-legal", "test-digest": "3574ff93bbf05f07", "shows": ["floating"], "how": "read", "reader": "opus"},
+  {"test": "floating_continuation_in_fixed_form", "test-digest": "0f07dc04f67d6da5", "shows": ["floating"], "how": "read", "reader": "opus"},
+  {"test": "national-hexadecimal-literal-fixed-continuation", "test-digest": "ff0ed5a63dcdec5d", "shows": ["only-hexadecimal"], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["floating"], "how": "read", "reader": "opus"},
+  {"test": "pb1492-national-literal-fixed-continuation", "test-digest": "f7ace28e0b1b8923", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb1492-national-literal-fixed-continuation-control", "test-digest": "f0f6ca25d3f82f2b", "shows": [], "how": "read", "reader": "opus"}]}

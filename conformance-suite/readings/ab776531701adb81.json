@@ -3,6 +3,8 @@
   {"id": "from", "text": "FROM", "observable": "yes", "restricts": "no"},
   {"id": "by", "text": "BY", "observable": "yes", "restricts": "no"},
   {"id": "omitted", "text": "neither FROM nor BY", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "more than one data-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "more than one data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "from-without-without-from", "text": "FROM without BY, and BY without FROM", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["from", "by", "omitted", "several"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["from", "by", "omitted", "several"], "how": "read", "reader": "opus"},
+  {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": ["from-without-without-from"], "how": "read", "reader": "opus"}]}

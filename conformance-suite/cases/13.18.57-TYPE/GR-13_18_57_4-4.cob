@@ -15,6 +15,9 @@
       *> Fails if the clause of the subject is ignored and only that of
       *> the type counts: B-ITEM would have storage of its own, and SRC
       *> would keep DEF.
+      *> D-ITEM has no BASED clause and its type has one, which is then
+      *> not ignored: D-ITEM has no address at first, and shows ABC
+      *> when it has that of SRC.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TBASED.
        DATA DIVISION.
@@ -28,6 +31,7 @@
           05 FILLER PIC X(6) VALUE "ABCDEF".
        01 B-ITEM TYPE T-REC BASED.
        01 C-ITEM TYPE U-REC BASED.
+       01 D-ITEM TYPE U-REC.
        PROCEDURE DIVISION.
            SET ADDRESS OF B-ITEM TO ADDRESS OF SRC
            DISPLAY T-A OF B-ITEM
@@ -36,4 +40,11 @@
            DISPLAY SRC
            SET ADDRESS OF C-ITEM TO ADDRESS OF SRC
            DISPLAY U-A OF C-ITEM
+           IF ADDRESS OF D-ITEM = NULL
+               DISPLAY "NO ADDRESS"
+           ELSE
+               DISPLAY "AN ADDRESS"
+           END-IF
+           SET ADDRESS OF D-ITEM TO ADDRESS OF SRC
+           DISPLAY U-A OF D-ITEM
            STOP RUN.

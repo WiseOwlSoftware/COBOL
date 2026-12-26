@@ -1,5 +1,7 @@
 {"rule-digest": "24250cb154a0dc92",
  "parts": [
-  {"id": "rule", "text": "the alphabet-name of a Configuration Section may be referenced in a contained program", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the alphabet-name of a Configuration Section may be referenced in a contained program", "observable": "yes", "restricts": "no"},
+  {"id": "alphabet-name-configuration-section-refused", "text": "the alphabet-name of a Configuration Section is refused in a program that is not contained in the declaring one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "separate-program-names-alphabet-85", "test-digest": "15e2fc7addab216c", "shows": ["alphabet-name-configuration-section-refused"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

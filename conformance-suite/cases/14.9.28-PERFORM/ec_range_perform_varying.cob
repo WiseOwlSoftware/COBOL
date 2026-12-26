@@ -30,6 +30,7 @@
        01 WS-ZERO PIC S9 VALUE 0.
        01 WS-NEG  PIC S9 VALUE -1.
        01 WS-POS  PIC S9 VALUE 1.
+       01 WS-RE   PIC S9 VALUE 1.
        01 WS-DVAR PIC S9.
        01 WS-CNT PIC 9 VALUE 0.
        01 WS-CNT-X PIC X.
@@ -105,6 +106,15 @@
            PERFORM P-BODY VARYING IX FROM WS-POS BY 1 UNTIL IX > 1
                    AFTER JX FROM WS-ZERO BY 1 UNTIL JX > 1.
            DISPLAY "P12-AFTER".
+      *> RAISE: GR3 tests the item "at the time the data item referenced by the identifier is used to initialize the
+      *> index", and JX is initialized again for each value of IX. WS-RE is 1 at the start and 0 at the second time.
+           DISPLAY "P13-AGAIN".
+           PERFORM VARYING IX FROM WS-POS BY 1 UNTIL IX > 2
+                   AFTER JX FROM WS-RE BY 1 UNTIL JX > 1
+               DISPLAY "P13-BODY"
+               MOVE 0 TO WS-RE
+           END-PERFORM.
+           DISPLAY "P13-AFTER".
            STOP RUN.
        P-BODY.
            ADD 1 TO WS-CNT.

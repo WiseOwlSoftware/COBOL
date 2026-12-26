@@ -5,7 +5,8 @@
   {"id": "equal", "text": "literal-2 equal to literal-3 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "wherever", "text": "a THRU phrase after one that complies does not ascend: wherever the THRU phrase is used", "observable": "yes", "restricts": "yes"},
   {"id": "format-2-list", "text": "a list of literals without a THRU phrase, too, is format 2: refused at an entry that is no condition-name", "observable": "yes", "restricts": "yes"},
-  {"id": "nonnumeric", "text": "a THRU phrase of nonnumeric literals, too, has literal-2 less than literal-3 in the collating sequence", "observable": "yes", "restricts": "yes"}],
+  {"id": "nonnumeric", "text": "a THRU phrase of nonnumeric literals, too, has literal-2 less than literal-3 in the collating sequence", "observable": "yes", "restricts": "yes"},
+  {"id": "values-are", "text": "the words VALUES ARE of format 2 with one literal at an entry that is no condition-name are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_15_5-2", "test-digest": "75083c6b2f074d64", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_15_5-2-control", "test-digest": "fcc5e4388b598dfc", "shows": [], "how": "read", "reader": "opus"},
@@ -22,4 +23,5 @@
   {"test": "r85-value-thru-of-equal-literals", "test-digest": "5f1e2ae77cbc6f7c", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "r85-value-thru-of-equal-literals-control", "test-digest": "acbe8014c47fa715", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "value-second-range-descends", "test-digest": "718a9f14ccf55dd4", "shows": ["wherever"], "how": "read", "reader": "opus"}]}
+  {"test": "value-second-range-descends", "test-digest": "718a9f14ccf55dd4", "shows": ["wherever"], "how": "read", "reader": "opus"},
+  {"test": "value-values-are-at-a-data-item-85", "test-digest": "08d44c8a276b7b21", "shows": ["values-are"], "how": "read", "reader": "opus"}]}

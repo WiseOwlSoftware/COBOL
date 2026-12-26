@@ -3,11 +3,13 @@
   {"id": "generate", "text": "The GENERATE statement must not appear in a paragraph within a USE BEFORE REPORTING procedure", "observable": "yes", "restricts": "yes"},
   {"id": "initiate", "text": "The INITIATE statement must not appear in a paragraph within a USE BEFORE REPORTING procedure", "observable": "yes", "restricts": "yes"},
   {"id": "terminate", "text": "The TERMINATE statement must not appear in a paragraph within a USE BEFORE REPORTING procedure", "observable": "yes", "restricts": "yes"},
-  {"id": "perform-range", "text": "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range", "observable": "yes", "restricts": "yes"}],
+  {"id": "perform-range", "text": "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-generate-perform-outside-use", "text": "accepted: GENERATE/PERFORM outside the USE procedure or a range without them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_45_2-10", "test-digest": "bbbd4744a7eb1857", "shows": ["initiate"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-10-2", "test-digest": "6bcb067e906f3325", "shows": ["terminate"], "how": "read", "reader": "opus"},
   {"test": "pb363-generate-in-before-reporting", "test-digest": "14584ed60f7792fb", "shows": ["generate"], "how": "read", "reader": "opus"},
   {"test": "pb5254-perform-range-generate-85", "test-digest": "1de691e9e628c66b", "shows": ["perform-range"], "how": "read", "reader": "opus"},
+  {"test": "pb5254-perform-range-generate-85-ok", "test-digest": "f3aea5bc5a971693", "shows": ["accepted-generate-perform-outside-use"], "how": "read", "reader": "opus"},
   {"test": "pb5254-perform-range-transitive-terminate-85", "test-digest": "ff5551ba75491f01", "shows": ["perform-range"], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-perform-initiate-85", "test-digest": "bc3f5d84ee73286f", "shows": ["perform-range"], "how": "read", "reader": "opus"}]}

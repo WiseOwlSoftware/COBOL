@@ -1,8 +1,10 @@
 {"rule-digest": "83668a1b133f6237",
  "parts": [
   {"id": "greater", "text": "GREATER THAN and > hold for greater values and for no others", "observable": "yes", "restricts": "no"},
-  {"id": "not-greater", "text": "NOT GREATER THAN and NOT > hold for the values that are not greater and for no others", "observable": "yes", "restricts": "no"}],
+  {"id": "not-greater", "text": "NOT GREATER THAN and NOT > hold for the values that are not greater and for no others", "observable": "yes", "restricts": "no"},
+  {"id": "greater-than-false-when-subject", "text": "GREATER THAN and > are false when the subject is less", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["greater", "not-greater"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["greater-than-false-when-subject"], "how": "read", "reader": "opus"},
   {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": ["greater"], "how": "read", "reader": "opus"},
   {"test": "relation_words_with_equal_operands_85", "test-digest": "79fa257badece4a8", "shows": ["not-greater"], "how": "read", "reader": "opus"}]}

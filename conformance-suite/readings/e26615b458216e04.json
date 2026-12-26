@@ -11,7 +11,8 @@
   {"id": "national-identifier-3", "text": "then all shall be of class national: identifier-3 is national and identifier-1 is not", "observable": "yes", "restricts": "yes"},
   {"id": "all-national", "text": "if any is of class national, then all shall be: a statement whose five operands are all of class national is accepted", "observable": "yes", "restricts": "no"},
   {"id": "identifier-4-exempt", "text": "all identifiers, except identifier-4: a pointer item of another usage than display or national is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "usage-identifier-2", "text": "identifier-2 alone is of another usage than display or national", "observable": "yes", "restricts": "yes"}],
+  {"id": "usage-identifier-2", "text": "identifier-2 alone is of another usage than display or national", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-display-accepted", "text": "identifiers described implicitly and explicitly as usage display are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_39_2-1", "test-digest": "e0f5e0b6e463efaa", "shows": ["national-literal-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_39_2-1-2", "test-digest": "6a249f2f4f48e7f7", "shows": ["national-identifier-2"], "how": "read", "reader": "opus"},
@@ -26,6 +27,7 @@
   {"test": "g2str03-numeric-literal-control", "test-digest": "d174903afade4870", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2str04-national-with-alphanumeric", "test-digest": "c4306674461603d5", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "g2str04-national-with-alphanumeric-control", "test-digest": "bcb04a29dc9fb1ae", "shows": ["all-national"], "how": "read", "reader": "opus"},
+  {"test": "pb1179_string_into_national_receiver", "test-digest": "6ecd84cdc4b39a53", "shows": ["all-national"], "how": "read", "reader": "opus"},
   {"test": "pb3228_string_group_usage_controls", "test-digest": "7abb238da22332b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3665_string_function_usage_controls", "test-digest": "46863e33548ccec4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4089_string_into_numeric_display", "test-digest": "a4778ac7375caea4", "shows": [], "how": "read", "reader": "opus"},
@@ -38,4 +40,4 @@
   {"test": "string-delimited-by-a-computational-item", "test-digest": "46cd5eb2009cf125", "shows": ["usage", "usage-identifier-2"], "how": "read", "reader": "opus"},
   {"test": "string-delimited-by-a-computational-item-control", "test-digest": "98582fa817d3fd17", "shows": [], "how": "read", "reader": "opus"},
   {"test": "string_operands_all_national", "test-digest": "1954c08062bf6865", "shows": ["all-national"], "how": "read", "reader": "opus"},
-  {"test": "string_operands_display_usage", "test-digest": "ad6ba97c835033e2", "shows": ["boolean-literal", "identifier-4-exempt"], "how": "read", "reader": "opus"}]}
+  {"test": "string_operands_display_usage", "test-digest": "381ad6544334a84e", "shows": ["boolean-literal", "identifier-4-exempt", "usage-display-accepted"], "how": "read", "reader": "opus"}]}

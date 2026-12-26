@@ -9,4 +9,4 @@
   {"test": "pb7235-default-held-per-occurrence", "test-digest": "6e985db62ffdf27a", "shows": ["data-item"], "how": "read", "reader": "opus"},
   {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["data-item"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": ["report-item"], "how": "read", "reader": "opus"},
-  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "91fd8577a855216c", "shows": ["report-item", "report-item-throughout"], "how": "read", "reader": "opus"}]}
+  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "98f0c82cd6fff9f6", "shows": ["report-item", "report-item-throughout"], "how": "read", "reader": "opus"}]}

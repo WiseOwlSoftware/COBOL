@@ -10,11 +10,13 @@
   {"id": "into", "text": "the implicit move of the INTO phrase is executed", "observable": "yes", "restricts": "no"},
   {"id": "not-at-end", "text": "the NOT AT END phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "not-invalid", "text": "the NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "transfer", "text": "a statement in the NOT AT END or NOT INVALID KEY phrase that causes an explicit transfer of control (GO TO, EXIT PERFORM): control goes there, not to the end of the READ statement", "observable": "yes", "restricts": "no"}],
+  {"id": "transfer", "text": "a statement in the NOT AT END or NOT INVALID KEY phrase that causes an explicit transfer of control (GO TO, EXIT PERFORM): control goes there, not to the end of the READ statement", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-read-meets-exception-other", "text": "a sequential READ that meets an exception other than at end executes neither AT END nor NOT AT END", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored-invalid", "status", "use", "no-use", "area", "not-invalid"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_29_3-12-2", "test-digest": "34758569cfa3ff7b", "shows": ["ignored-at-end", "status", "into", "not-at-end"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_29_3-13", "test-digest": "876dc34d1814dab9", "shows": ["ignored-at-end", "ignored-invalid", "transfer"], "how": "read", "reader": "opus"},
+  {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["sequential-read-meets-exception-other"], "how": "read", "reader": "opus"},
   {"test": "g2_read_at_end_transfer", "test-digest": "bfcdc6286184bad4", "shows": ["ignored-at-end", "not-at-end"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["area", "into", "not-at-end", "not-invalid"], "how": "read", "reader": "opus"},
   {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "position", "area"], "how": "read", "reader": "opus"}]}

@@ -4,5 +4,5 @@
   {"id": "several", "text": "several operands in one statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_5_2", "test-digest": "08f8749a7068226f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2can06_three_operand_forms", "test-digest": "e1973c00c892d0a0", "shows": ["forms", "several"], "how": "read", "reader": "sonnet"},
+  {"test": "g2can06_three_operand_forms", "test-digest": "8de71bfee8d91d12", "shows": ["forms", "several"], "how": "read", "reader": "opus"},
   {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": [], "how": "read", "reader": "opus"}]}

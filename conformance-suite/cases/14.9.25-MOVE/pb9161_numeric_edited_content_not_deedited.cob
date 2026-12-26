@@ -14,6 +14,8 @@
 *> EXPECTED VALUES: ABC in both receivers; the second object, "ABC", is equal; the MOVE to a numeric item,
 *> which de-edits, is RAISED. The characters "  7" are what ZZ9 gives for 7, a possible result, so their
 *> de-editing MOVE raises nothing: SEVEN, with no second RAISED.
+*> "007" has only characters that ZZ9 can give, in an arrangement it never gives: a leading zero is replaced by a
+*> space. RAISED again; a compiler that only asks whether the characters are digits and spaces misses it.
 >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB9161B.
@@ -48,5 +50,8 @@ M.
     MOVE "  7" TO TX (1:3).
     MOVE NT (1) TO N.
     IF N = 7 DISPLAY "SEVEN" ELSE DISPLAY "NOT SEVEN" END-IF.
+    MOVE "007" TO TX (1:3).
+    MOVE NT (1) TO N.
+    DISPLAY "END".
     STOP RUN.
 END PROGRAM PB9161B.

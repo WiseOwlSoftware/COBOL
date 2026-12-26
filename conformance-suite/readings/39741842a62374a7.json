@@ -1,8 +1,12 @@
 {"rule-digest": "39741842a62374a7",
  "parts": [
   {"id": "self", "text": "SELF is implicitly described as class object and category object reference, and is not a universal object reference", "observable": "yes", "restricts": "no"},
-  {"id": "super", "text": "SUPER is implicitly described as class object and category object reference, and is not a universal object reference", "observable": "yes", "restricts": "no"}],
+  {"id": "super", "text": "SUPER is implicitly described as class object and category object reference, and is not a universal object reference", "observable": "yes", "restricts": "no"},
+  {"id": "self-sent-receiver-description-does", "text": "SELF sent to a receiver of a description that it does not fit is refused, at 2002 and 2014", "observable": "yes", "restricts": "yes"},
+  {"id": "super-not-universal-object-reference", "text": "SUPER is not a universal object reference: a method its superclass does not have is refused at compile time", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_4_3_8_3-7", "test-digest": "b821c92befd0b1d9", "shows": ["self"], "how": "read", "reader": "opus"},
+  {"test": "invoke-super-method-of-own-class", "test-digest": "7b68f7ba55abb995", "shows": ["super-not-universal-object-reference"], "how": "read", "reader": "opus"},
   {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["self"], "how": "read", "reader": "opus"},
-  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["super"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["super"], "how": "read", "reader": "opus"},
+  {"test": "pb389-only-receiver-self-sender", "test-digest": "b5b509fc21fe808f", "shows": ["self-sent-receiver-description-does"], "how": "read", "reader": "opus"}]}

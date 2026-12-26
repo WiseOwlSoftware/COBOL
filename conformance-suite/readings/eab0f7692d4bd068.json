@@ -8,11 +8,14 @@
   {"id": "restrict", "text": "b) no procedure division statement changes it: a receiving operand is refused", "observable": "yes", "restricts": "yes"},
   {"id": "procedure-only", "text": "b) a reference outside the procedure division is refused", "observable": "yes", "restricts": "yes"},
   {"id": "qualify", "text": "b) unqualified with more than one LINAGE file is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "advancing-identifier", "text": "c2) ADVANCING identifier adds the value of the item", "observable": "yes", "restricts": "no"}],
+  {"id": "advancing-identifier", "text": "c2) ADVANCING identifier adds the value of the item", "observable": "yes", "restricts": "no"},
+  {"id": "linage-counter-set-back-one", "text": "LINAGE-COUNTER set back to one by a second OPEN OUTPUT of the file", "observable": "yes", "restricts": "no"},
+  {"id": "no-linage", "text": "a) only a file whose entry contains a LINAGE clause: LINAGE-COUNTER qualified by a file without one is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["page", "advancing", "plain", "advancing-identifier"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["separate", "advancing", "plain"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "581583860162945d", "shows": ["qualify"], "how": "read", "reader": "opus"},
+  {"test": "linage-counter-of-a-file-without-linage", "test-digest": "dcb68cec72de4d3c", "shows": ["no-linage"], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["advancing", "advancing-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb1431-linage-counter-report-source-bare", "test-digest": "5ff4a6965026140d", "shows": ["procedure-only"], "how": "read", "reader": "opus"},
   {"test": "pb1431-linage-counter-report-source-bare-control", "test-digest": "bfea980644b2890f", "shows": [], "how": "read", "reader": "opus"},
@@ -21,4 +24,5 @@
   {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": ["page"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "e32e0f219cff02a1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["separate", "advancing", "plain", "new-page"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["separate", "advancing", "plain", "new-page"], "how": "read", "reader": "opus"},
+  {"test": "suite14_linage_footing_above_page_size", "test-digest": "37f2fcd825a6f066", "shows": ["linage-counter-set-back-one"], "how": "read", "reader": "opus"}]}

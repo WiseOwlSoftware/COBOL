@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2clo01_not_open_every_form
-      *> rules: [2002-GR-14.8.6.3-1, 2014-GR-14.9.6.3-1]
+      *> rules: [2002-GR-14.8.6.3-1, 2014-GR-14.9.6.3-1,
+      *>    2014-GR-14.9.6.3-4]
       *> accept: [2002, 2014]
       *> requires: [A.3-28, A.3-29, A.3-30, A.4.12]
       *> source-format: fixed

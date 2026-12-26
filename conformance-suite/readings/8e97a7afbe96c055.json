@@ -18,6 +18,4 @@
   {"test": "positions_of_bits_and_of_characters", "test-digest": "927523147900b16d", "shows": ["bit", "leftmost"], "how": "read", "reader": "opus"},
   {"test": "ref_mod_length_past_the_end", "test-digest": "62dbe197db91ad8b", "shows": ["leftmost", "length", "sum-exception"], "how": "read", "reader": "opus"},
   {"test": "reference_modification_bounds_of_national_and_bit_items", "test-digest": "649a0f4b9ce786d5", "shows": ["sum-exception", "last-position", "bound-positions"], "how": "read", "reader": "opus"},
-  {"test": "reference_modification_of_every_class", "test-digest": "f0a70abfdcf7bf62", "shows": ["bit", "leftmost", "length", "to-end"], "how": "read", "reader": "opus"},
-  {"test": "suite14_ref_mod_position_values", "test-digest": "9beb88f68d96cb51", "shows": ["leftmost", "leftmost-exception", "length-exception", "last-position"], "how": "read", "reader": "opus"},
   {"test": "suite14_ref_mod_zero_length", "test-digest": "fc9ad5c22bf98a66", "shows": ["length", "length-exception"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,4 @@
   {"id": "pseudo-text", "text": "and in pseudo-text", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XII_2_3-8", "test-digest": "2ccdbf75516b6382", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-copy-text-words-of-322-characters", "test-digest": "d88703388c55bd0c", "shows": ["library", "pseudo-text"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-copy-text-words-of-322-characters", "test-digest": "3073635bf436beee", "shows": ["library", "pseudo-text"], "how": "read", "reader": "opus"}]}

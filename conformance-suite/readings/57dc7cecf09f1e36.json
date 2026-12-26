@@ -5,9 +5,11 @@
   {"id": "file-name", "text": "Any given file-name (as below)", "observable": "yes", "restricts": "yes"},
   {"id": "procedure-name", "text": "Any given procedure-name (as below)", "observable": "yes", "restricts": "yes"},
   {"id": "one-statement", "text": "may appear in only one USE FOR DEBUGGING statement", "observable": "yes", "restricts": "yes"},
-  {"id": "once", "text": "and may appear only once in that statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "once", "text": "and may appear only once in that statement", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-each-identifier-cd-name", "text": "accepted: each identifier, cd-name, file-name and procedure-name once", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XV_3_2_3-6", "test-digest": "cc12127337b9c4b4", "shows": ["procedure-name", "once"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XV_3_2_3-6-ok", "test-digest": "f7c626640d875e40", "shows": ["accepted-each-identifier-cd-name"], "how": "read", "reader": "opus"},
   {"test": "debugging-85-cd-name-in-two-statements", "test-digest": "945a381ddd1aff6c", "shows": ["cd-name", "one-statement"], "how": "read", "reader": "opus"},
   {"test": "debugging-85-file-name-in-two-statements", "test-digest": "68e4ac9b8603a0c3", "shows": ["file-name", "one-statement"], "how": "read", "reader": "opus"},
   {"test": "debugging-85-identifier-in-two-statements", "test-digest": "bb88b60a35d2e71d", "shows": ["identifier", "one-statement"], "how": "read", "reader": "opus"},

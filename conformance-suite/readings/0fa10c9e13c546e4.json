@@ -6,11 +6,13 @@
   {"id": "no-phrase", "text": "format 1: neither UPON nor NO ADVANCING", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "format 1: END-DISPLAY written and left out", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "format 2: screen-name-1 with AT LINE and COLUMN or COL in either order, identifiers and integers, NUMBER written and left out, ON EXCEPTION and NOT ON EXCEPTION, END-DISPLAY", "observable": "yes", "restricts": "no"},
-  {"id": "screen-omitted", "text": "format 2: the AT phrase, LINE, COLUMN and each EXCEPTION phrase left out, and the optional words AT and ON left out", "observable": "yes", "restricts": "no"}],
+  {"id": "screen-omitted", "text": "format 2: the AT phrase, LINE, COLUMN and each EXCEPTION phrase left out, and the optional words AT and ON left out", "observable": "yes", "restricts": "no"},
+  {"id": "upon-and-no-advancing-together", "text": "DISPLAY ... UPON mnemonic-name-1 WITH NO ADVANCING: both optional phrases of the line (device) format in one statement (the listed tests write each phrase alone)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_10_1", "test-digest": "d8aa19652da4c61f", "shows": ["operands", "no-phrase", "end"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_10_3-13", "test-digest": "7ceff6ad96e11573", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "display_screen_at_integers", "test-digest": "52b27594bfafadd7", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "r85-display-upon-mnemonic-name", "test-digest": "0a7eec2029280f97", "shows": ["upon-and-no-advancing-together"], "how": "read", "reader": "opus"},
   {"test": "scr-fmt-display-screen-short-forms", "test-digest": "a284b67152208dc5", "shows": ["screen-omitted"], "how": "read", "reader": "opus-screen-6"},
   {"test": "suite14_device_mnemonic_in_display", "test-digest": "48f94ac8030be9a8", "shows": ["upon", "no-phrase"], "how": "read", "reader": "opus-screen-21"},
   {"test": "w85_l1_display_no_advancing", "test-digest": "3074a555247df3d4", "shows": ["operands", "advancing", "no-phrase"], "how": "read", "reader": "opus"}]}

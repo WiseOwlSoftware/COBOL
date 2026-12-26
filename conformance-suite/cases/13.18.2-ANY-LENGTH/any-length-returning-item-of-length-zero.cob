@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: any-length-returning-item-of-length-zero
       *> rules: [2002-GR-13.16.2.3-1, 2014-GR-13.18.2.3-1,
-      *>    GR-13.18.2.4-1]
+      *>    GR-13.18.2.4-1, 2002-SR-8.4.2.4.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_39_2-5-4
-      *> rules: [2014-SR-14.9.39.2-5]
+      *> rules: [2014-SR-14.9.39.2-5, SR-14.9.43.3-5,
+      *>    2002-SR-14.8.39.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_39_2-5-4-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.39.2 SR5 (STRING statement). A refusal: the rule
-      *> forbids line 9 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1651 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r21 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.43.3 SR5 (§2014:14.9.39.2 SR5, §2002:14.8.39.2 SR4):
+      *> "Identifier-3 shall not reference an edited data item". E is
+      *> national-edited. Fails if only the alphanumeric-edited and the
+      *> numeric-edited categories are known as edited.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S063NE.
        DATA DIVISION.
@@ -17,5 +18,6 @@
        01 E PIC NBN.
        PROCEDURE DIVISION.
        MAIN-P.
-           STRING N"AB" DELIMITED BY SIZE INTO E.
+<<         STRING N"AB" DELIMITED BY SIZE INTO E.
+           DISPLAY "DONE".
            STOP RUN.

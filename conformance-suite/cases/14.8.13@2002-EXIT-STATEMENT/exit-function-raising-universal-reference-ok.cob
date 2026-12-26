@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: exit-function-raising-universal-reference-ok
-*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5]
+*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5,
+*>    2014-FMT-14.9.13.1, 2002-FMT-14.8.13.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

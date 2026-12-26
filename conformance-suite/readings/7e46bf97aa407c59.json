@@ -9,4 +9,5 @@
   {"test": "2002-GR-8_8_1_1-6", "test-digest": "9d07ca2341b651bd", "shows": ["zero-base", "zero-base-positive", "positive", "negative-base"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_8_1_1-6", "test-digest": "102c2393ba3ea26d", "shows": ["zero-base", "negative-base", "exception"], "how": "read", "reader": "opus"},
   {"test": "pb4592_exact_past_the_wide_form_standard_decimal", "test-digest": "f51bbe8972e06391", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5186_negative_base_integer_exponent_2002", "test-digest": "51e1bf7fac763515", "shows": ["negative-base"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5186_negative_base_integer_exponent_2002", "test-digest": "51e1bf7fac763515", "shows": ["negative-base"], "how": "read", "reader": "opus"},
+  {"test": "suite14_standard_decimal_divide_and_power_errors", "test-digest": "6886518bd4c2a0d7", "shows": ["zero-base", "negative-base"], "how": "read", "reader": "opus"}]}

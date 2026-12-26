@@ -8,8 +8,10 @@
   {"id": "characters-without-before-and-after", "text": "CHARACTERS without BEFORE and AFTER", "observable": "yes", "restricts": "no"},
   {"id": "after-the-position-is-determined-before-the-firs", "text": "AFTER: the position is determined before the first cycle", "observable": "yes", "restricts": "no"},
   {"id": "after-several-characters", "text": "AFTER with a literal-2 of several characters: the portion begins to the right of the rightmost character of its first occurrence", "observable": "yes", "restricts": "no"},
-  {"id": "delimiter-leftmost", "text": "literal-2 occurs at the leftmost character position: the portion of BEFORE is empty, that of AFTER is the rest", "observable": "yes", "restricts": "no"}],
+  {"id": "delimiter-leftmost", "text": "literal-2 occurs at the leftmost character position: the portion of BEFORE is empty, that of AFTER is the rest", "observable": "yes", "restricts": "no"},
+  {"id": "operand-not-eligible-before-after", "text": "an operand not eligible by BEFORE/AFTER is treated as not matching, so a later operand of the list matches at that position", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_18_4-12", "test-digest": "3ed30531a78e93da", "shows": ["neither", "characters-without-before-and-after"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_18_4-8", "test-digest": "4b9e844377b122fa", "shows": ["neither", "before", "after", "characters-with-a-before-operand-that-does-not-o", "characters-with-an-after-operand-that-does-not-o", "after-the-position-is-determined-before-the-firs", "delimiter-leftmost"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_18_5-T4_1", "test-digest": "22c12b108159c392", "shows": ["after-several-characters"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_18_5-T4_1", "test-digest": "22c12b108159c392", "shows": ["after-several-characters"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_inspect_tallying_replacing_85", "test-digest": "ac161e0a6d365df8", "shows": ["operand-not-eligible-before-after"], "how": "read", "reader": "opus"}]}

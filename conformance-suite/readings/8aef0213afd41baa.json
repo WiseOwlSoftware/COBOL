@@ -1,10 +1,11 @@
 {"rule-digest": "8aef0213afd41baa",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "contained", "text": "in a program contained within one that has the clause the debugging lines are not comment lines", "observable": "yes", "restricts": "no"}],
+  {"id": "contained", "text": "in a program contained within one that has the clause the debugging lines are not comment lines", "observable": "yes", "restricts": "no"},
+  {"id": "data-debugging-line-without-mode", "text": "without the clause any debugging lines are compiled as if they were comment lines, one in the Data Division too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_4_3_4-5", "test-digest": "998c560fa3b00520", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1705_debugging_lines_per_unit", "test-digest": "f366e2058711349e", "shows": ["rule", "contained"], "how": "read", "reader": "opus"},
+  {"test": "pb1705_debugging_lines_per_unit", "test-digest": "f0895235b056ddc4", "shows": ["rule", "contained"], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-mode", "test-digest": "e09a3337ab0f35cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-no-mode", "test-digest": "334a73681517acac", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5588_floating_text_in_debugging_comment_85", "test-digest": "1887d18c7dce0321", "shows": ["rule"], "how": "read", "reader": "opus"}]}

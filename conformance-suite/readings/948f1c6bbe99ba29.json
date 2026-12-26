@@ -6,7 +6,8 @@
   {"id": "giving-more", "text": "format 2: several receivers, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
   {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
   {"id": "giving-on-omitted", "text": "format 2: ON left out before SIZE ERROR", "observable": "yes", "restricts": "no"},
-  {"id": "corresponding-on-omitted", "text": "format 3: ON left out before SIZE ERROR", "observable": "yes", "restricts": "no"}],
+  {"id": "corresponding-on-omitted", "text": "format 3: ON left out before SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-order", "text": "format 1: NOT ON SIZE ERROR written before ON SIZE ERROR", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["simple", "simple-rounded", "giving", "giving-more", "corresponding"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": [], "how": "read", "reader": "opus"},
@@ -14,4 +15,4 @@
   {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5203_add_giving_two_addends", "test-digest": "30f45d24adeb67e4", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "pb7030_add_size_error_forms_85", "test-digest": "b2a1eed0cd30f2bd", "shows": ["giving-on-omitted", "corresponding-on-omitted"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "phrase_order_arithmetic", "test-digest": "19e5d94fab33a318", "shows": ["phrase-order"], "how": "read", "reader": "opus"}]}

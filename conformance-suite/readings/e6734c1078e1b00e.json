@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "find_string", "test-digest": "005c19057ac52292", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "find_string", "test-digest": "c8a04d1d4a944844", "shows": ["rule"], "how": "read", "reader": "opus"}]}

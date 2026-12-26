@@ -6,4 +6,5 @@
   {"id": "d-fmt", "text": "d_fmt is the date representation", "observable": "yes", "restricts": "no"},
   {"id": "t-fmt", "text": "t_fmt is the time representation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_2_1-T1", "test-digest": "60dd8cdaa2505dac", "shows": ["local-money", "d-fmt", "t-fmt"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_2_1-T1", "test-digest": "60dd8cdaa2505dac", "shows": ["local-money", "d-fmt", "t-fmt"], "how": "read", "reader": "opus"},
+  {"test": "international_currency_of_two_locales", "test-digest": "f31c8434fe5d8789", "shows": ["international-money"], "how": "read", "reader": "opus"}]}

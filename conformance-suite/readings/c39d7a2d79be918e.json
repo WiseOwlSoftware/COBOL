@@ -5,9 +5,10 @@
   {"id": "passing", "text": "consistent BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"},
   {"id": "every", "text": "For every method: a later method of the interface that is missing is refused as well", "observable": "yes", "restricts": "yes"},
   {"id": "more", "text": "a method with more parameters than the prototype does not conform", "observable": "yes", "restricts": "yes"},
-  {"id": "passing-later", "text": "the second parameter alone differs in BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"}],
+  {"id": "passing-later", "text": "the second parameter alone differs in BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "method-class-interface-does-not", "text": "a method of the class that the interface does not have is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": ["method-class-interface-does-not"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_8_1_2-1", "test-digest": "bf5b5a70e70e4a05", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_8_1_2-1-control", "test-digest": "bdb023c8ef394ef6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-object-lacks-interface-method", "test-digest": "fcfe7d26f07509c2", "shows": ["name"], "how": "read", "reader": "opus"},

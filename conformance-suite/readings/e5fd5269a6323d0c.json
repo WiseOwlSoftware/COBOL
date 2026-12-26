@@ -5,4 +5,5 @@
   {"id": "categories", "text": "for the specified locale categories, and no other", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_2-p8", "test-digest": "bb6254a756aa80a4", "shows": ["set", "save"], "how": "read", "reader": "opus"},
-  {"test": "locale_date_time_and_category_switch", "test-digest": "427027dabb227b73", "shows": ["set", "categories"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_date_time_and_category_switch", "test-digest": "427027dabb227b73", "shows": ["set", "categories"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_from_saved_locale", "test-digest": "deec7d57adc5810c", "shows": ["set", "save", "categories"], "how": "read", "reader": "opus"}]}

@@ -7,10 +7,13 @@
   {"id": "size-fits", "text": "an identifier-7 that just holds 1 plus the size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "size-national", "text": "the size of a national identifier-1 is counted in national character positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_44_2-6", "test-digest": "c49ac0b0aca5bf9d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_44_2-6", "test-digest": "f3aa56709a7beca4", "shows": ["no-p"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_44_2-6-2", "test-digest": "eebf0f02eaec11ba", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_44_2-6-3", "test-digest": "de58331364b595f0", "shows": ["numeric-integer"], "how": "read", "reader": "opus"},
   {"test": "pb5607-string-unstring-pointer-fits", "test-digest": "b0f1dad3872ba84d", "shows": ["size-fits"], "how": "read", "reader": "opus"},
   {"test": "pb5607-unstring-pointer-too-small", "test-digest": "5df0485d51507200", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb88-unstring-pointer-not-integer", "test-digest": "f57a9c586d63386e", "shows": ["numeric-integer"], "how": "read", "reader": "opus"},
-  {"test": "unstring_national_pointer_of_one_digit", "test-digest": "6239b3643a9fb79b", "shows": ["size-fits", "size-national"], "how": "read", "reader": "opus"}]}
+  {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "unstring_national_pointer_of_one_digit", "test-digest": "c3264d16d6919246", "shows": ["size-fits", "size-national"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,14 @@
 {"rule-digest": "a06c878c7952800e",
  "parts": [
   {"id": "occurs", "text": "Data-name-2 shall have an OCCURS clause in its data description entry", "observable": "yes", "restricts": "yes"},
-  {"id": "subscripts", "text": "Subscripting shall be specified in accordance with 8.4.2.3, Subscripts", "observable": "yes", "restricts": "yes"}],
+  {"id": "subscripts", "text": "Subscripting shall be specified in accordance with 8.4.2.3, Subscripts", "observable": "yes", "restricts": "yes"},
+  {"id": "table-occurs-clause-subscripted-for", "text": "a table with an OCCURS clause, subscripted for the outer table, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-2-occurs-clause", "text": "data-name-2 with an OCCURS clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "own-occurs-clause", "text": "data-name-2 lies in a table but its own data description entry has no OCCURS clause: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_9_40_3-13", "test-digest": "79bc52ec8f186e0f", "shows": ["data-name-2-occurs-clause"], "how": "read", "reader": "opus"},
   {"test": "pb1055-table-sort-subject-subscripts", "test-digest": "62a16b9986437ff8", "shows": ["subscripts"], "how": "read", "reader": "opus"},
-  {"test": "pb1055-table-sort-subject-subscripts-control", "test-digest": "9f2683c68fccb4d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1055-table-sort-subject-subscripts-control", "test-digest": "9f2683c68fccb4d5", "shows": ["table-occurs-clause-subscripted-for"], "how": "read", "reader": "opus"},
   {"test": "sort-table-inside-a-table-unsubscripted", "test-digest": "bd65f0a91a990748", "shows": ["subscripts"], "how": "read", "reader": "opus"},
+  {"test": "sort-table-subject-in-a-table-without-occurs", "test-digest": "6711d910dfd2931f", "shows": ["occurs", "own-occurs-clause"], "how": "read", "reader": "opus"},
   {"test": "sort-table-subject-without-occurs", "test-digest": "85bff3e22744626b", "shows": ["occurs"], "how": "read", "reader": "opus"}]}

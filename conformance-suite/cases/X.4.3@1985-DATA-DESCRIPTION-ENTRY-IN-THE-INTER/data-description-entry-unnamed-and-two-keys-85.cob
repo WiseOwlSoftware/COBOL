@@ -9,7 +9,9 @@
       *> specified."
       *> The format prints data-name-1 and FILLER in brackets, and KEY
       *> IS with data-name-3 followed by an ellipsis. The first record
-      *> has neither name, its items are referenced by their own. The
+      *> has neither name, its items are referenced by their own; the
+      *> entry has no GLOBAL or EXTERNAL clause, which alone would ask
+      *> for a data-name (§1985:X.4.3.3 SR5). The
       *> table has one KEY phrase with two data-names, ascending K1 and,
       *> within K1, K2.
       *> A SEARCH ALL finds the entry with K1 = 2 and K2 = 5, the

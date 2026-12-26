@@ -2,7 +2,9 @@
  "parts": [
   {"id": "positions", "text": "the clauses define the items at the stated positions of the record area", "observable": "yes", "restricts": "no"},
   {"id": "description", "text": "with the stated class and size", "observable": "yes", "restricts": "no"},
-  {"id": "second", "text": "the second way of naming them defines the same record", "observable": "yes", "restricts": "no"}],
+  {"id": "second", "text": "the second way of naming them defines the same record", "observable": "yes", "restricts": "no"},
+  {"id": "i-o-cd-s-message", "text": "the I-O CD's MESSAGE DATE, MESSAGE TIME and TEXT LENGTH carry no operational sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIV_2_2_4-24", "test-digest": "faaffa7974906ad2", "shows": ["positions"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_1_2_3-24", "test-digest": "7ff2b44365c2688d", "shows": ["i-o-cd-s-message"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "e0d4591599aacc81", "shows": ["positions", "description", "second"], "how": "read", "reader": "opus"}]}

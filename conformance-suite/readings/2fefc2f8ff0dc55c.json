@@ -1,6 +1,11 @@
 {"rule-digest": "2fefc2f8ff0dc55c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sequential-access-accepted-sequential-organi", "text": "sequential access is accepted (sequential organization)", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-access-accepted", "text": "dynamic access is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "access-mode-sequential-accepted-for", "text": "ACCESS MODE SEQUENTIAL is accepted for START", "observable": "yes", "restricts": "no"},
+  {"id": "access-mode-dynamic-accepted-for", "text": "ACCESS MODE DYNAMIC is accepted for START (relative and indexed)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb325-start-random-access", "test-digest": "97eda50c714468e0", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb325-start-random-access-control", "test-digest": "481e767f86b76171", "shows": ["dynamic-access-accepted", "access-mode-dynamic-accepted-for"], "how": "read", "reader": "opus"},
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["sequential-access-accepted-sequential-organi", "access-mode-sequential-accepted-for"], "how": "read", "reader": "opus"}]}

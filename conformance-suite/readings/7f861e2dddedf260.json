@@ -4,5 +4,6 @@
   {"id": "only", "text": "no other figurative constant does", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_4_2_2_2_3-L3_1", "test-digest": "fa33c24586c70673", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_2_3-L3_1-control", "test-digest": "b2c0fd93cd586d6b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "all-literal-of-digits-for-a-numeric-literal-85", "test-digest": "028e140ad7988613", "shows": ["only"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_literal_types_85", "test-digest": "a4b8927e1b539feb", "shows": ["zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7028_literal_types_85", "test-digest": "c369a6d58f8f1c7a", "shows": ["zero"], "how": "read", "reader": "opus"}]}

@@ -10,7 +10,9 @@
       *> representing the hours subfield; a colon character; two
       *> lowercase 'm' characters representing the minutes subfield; a
       *> colon character; and two lowercase 's' characters"
-      *> Data without colons is rejected for an extended time format.
+      *> Data without colons is rejected for an extended time format, and
+      *> so is data that lacks the second one alone: the first character
+      *> in error is the sixth.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DRAFT1.
        DATA DIVISION.
@@ -27,6 +29,10 @@
                "hh:mm:ss"
                "235959xx") TO R
            DISPLAY "NOCOL=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME(
+               "hh:mm:ss"
+               "23:59x59") TO R
+           DISPLAY "NOCOL2=" R
            MOVE FUNCTION TEST-FORMATTED-DATETIME(
                "hhmmss"
                "12:00:00") TO R

@@ -1,6 +1,7 @@
 {"rule-digest": "5e77f305ca4e3fbf",
  "parts": [
   {"id": "condition", "text": "a reference to the omitted parameter raises the exception", "observable": "yes", "restricts": "no"},
-  {"id": "exempt", "text": "as an argument or in the omitted-argument condition it does not", "observable": "yes", "restricts": "no"}],
+  {"id": "exempt", "text": "as an argument or in the omitted-argument condition it does not", "observable": "yes", "restricts": "no"},
+  {"id": "given", "text": "a parameter for which the omitted-argument condition is not true: the reference raises nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7802_omitted_formal_forwarded_to_function", "test-digest": "a33d49654c5c1e7c", "shows": ["condition", "exempt"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7802_omitted_formal_forwarded_to_function", "test-digest": "92170249833dc8ef", "shows": ["condition", "exempt", "given"], "how": "read", "reader": "opus"}]}

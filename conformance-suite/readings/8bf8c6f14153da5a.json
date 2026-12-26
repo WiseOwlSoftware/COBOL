@@ -1,5 +1,7 @@
 {"rule-digest": "8bf8c6f14153da5a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "common-clause-contained-program-accepted", "text": "the COMMON clause of a contained program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f26_01", "test-digest": "72e7289397c0c1c7", "shows": ["common-clause-contained-program-accepted"], "how": "read", "reader": "opus"},
   {"test": "l1c21-common-outermost-program", "test-digest": "436e0b6f2ad3ce02", "shows": ["rule"], "how": "read", "reader": "opus"}]}

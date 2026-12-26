@@ -1,8 +1,10 @@
 {"rule-digest": "d46357e0c06130ac",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-random-alternate-key", "text": "by sequential, random, alternate key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_10_4-4", "test-digest": "1d52dfb7f843feb2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": ["sequential-random-alternate-key"], "how": "read", "reader": "opus"},
   {"test": "g85_bf31_01", "test-digest": "33c792f95cf5f35a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf31_02", "test-digest": "aefc6b1920f619bd", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb143_shared_visibility", "test-digest": "41123dea96d274e5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

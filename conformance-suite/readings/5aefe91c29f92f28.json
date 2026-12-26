@@ -1,9 +1,11 @@
 {"rule-digest": "5aefe91c29f92f28",
  "parts": [
   {"id": "explicit", "text": "a group with a GROUP-USAGE clause", "observable": "yes", "restricts": "no"},
-  {"id": "implicit", "text": "a group that has the clause implied by its group", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit", "text": "a group that has the clause implied by its group", "observable": "yes", "restricts": "no"},
+  {"id": "group-bit-items-without-group", "text": "a group of bit items without a GROUP-USAGE clause is no boolean item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-1", "test-digest": "30c80791b7b49721", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_27_3-3", "test-digest": "ff5dbfe34d191e59", "shows": ["group-bit-items-without-group"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_2_4-3", "test-digest": "7f900b2d0b133a2a", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_2_5-3", "test-digest": "96a5937a11a5a20e", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

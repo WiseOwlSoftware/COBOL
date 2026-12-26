@@ -1,5 +1,7 @@
 {"rule-digest": "a31066a0c379f963",
  "parts": [
-  {"id": "rule", "text": "an entry with no data-name is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "an entry with no data-name is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-1-left-out", "text": "data-name-1 is left out in an 01 entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf09_06", "test-digest": "233ef326ea25b4fa", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf09_06", "test-digest": "233ef326ea25b4fa", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["data-name-1-left-out"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "fd401a62c3241360",
  "parts": [
   {"id": "nonnumeric", "text": "Literal-1 must be a nonnumeric literal", "observable": "yes", "restricts": "yes"},
-  {"id": "figurative", "text": "must not be a figurative constant", "observable": "yes", "restricts": "yes"}],
+  {"id": "figurative", "text": "must not be a figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "assign-to-all-literal", "text": "literal-1 must not be a figurative constant: the figurative constant ALL literal, besides SPACE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_2-4-3", "test-digest": "c815c8233f4bd3ca", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "g85-assign-to-numeric-literal", "test-digest": "c5790fe0f3fa98fd", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},

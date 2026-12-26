@@ -8,7 +8,6 @@
   {"test": "SR-13_18_19_3-1", "test-digest": "63942ca58e695ec8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-dynamic-length-picture-alphabetic", "test-digest": "03bbb4a2d933e226", "shows": ["symbol"], "how": "read", "reader": "opus"},
   {"test": "suite14-dynamic-length-picture-boolean", "test-digest": "5b9b9187010e8fe9", "shows": ["symbol"], "how": "read", "reader": "opus"},
-  {"test": "suite14-dynamic-length-picture-numeric", "test-digest": "cb25844113e5a5cb", "shows": ["symbol"], "how": "read", "reader": "opus"},
   {"test": "suite14-dynamic-length-picture-two-positions", "test-digest": "8b64f5d9b54a5c5d", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "suite14-dynamic-length-without-picture", "test-digest": "0390ca9d71a20c85", "shows": ["picture"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_dynamic_length_one_symbol", "test-digest": "9f04ec20b45fe838", "shows": ["admitted"], "how": "read", "reader": "opus"}]}

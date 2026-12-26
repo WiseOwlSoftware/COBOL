@@ -25,4 +25,5 @@
   {"test": "g2-occurs-report-nested-depending-control", "test-digest": "8285cedb893b8750", "shows": ["format-3-accepted"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-table-level-01", "test-digest": "ef13ae5abd535da0", "shows": ["level-01", "format-2"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-table-over-a-depending-table", "test-digest": "a31c63e97dcf8614", "shows": ["over-depending", "format-2"], "how": "read", "reader": "opus"},
-  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-of-a-report-group-at-level-01", "test-digest": "dbcc08ed1a83df74", "shows": ["level-01", "format-3"], "how": "read", "reader": "opus"}]}

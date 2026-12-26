@@ -1,7 +1,11 @@
 {"rule-digest": "2ec464907e7758a9",
  "parts": [
   {"id": "data-name-4", "text": "If the DESTINATION TABLE OCCURS clause is specified, data-name-4 may be referenced only by subscripting", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-5", "text": "If the DESTINATION TABLE OCCURS clause is specified, data-name-5 may be referenced only by subscripting", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-5", "text": "If the DESTINATION TABLE OCCURS clause is specified, data-name-5 may be referenced only by subscripting", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "with the clause, data-name-4 and data-name-5 are accepted with a subscript", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-A_1_2_2-12", "test-digest": "ccef7afe944246b7", "shows": ["subscripted"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-12-2", "test-digest": "dbdbd6ce6a6fb89f", "shows": ["data-name-4"], "how": "read", "reader": "opus"},
-  {"test": "cd-destination-unsubscripted", "test-digest": "f99024223bfcc161", "shows": ["data-name-5"], "how": "read", "reader": "opus"}]}
+  {"test": "cd-destination-unsubscripted", "test-digest": "f99024223bfcc161", "shows": ["data-name-5"], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "ad7c70cc3f5ca1c8", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}

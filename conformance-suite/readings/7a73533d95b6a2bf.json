@@ -7,8 +7,10 @@
   {"id": "at-smallest", "text": "variable length records: a record of exactly the smallest size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "at-largest", "text": "variable length records: a record of exactly the largest size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "fixed-at-largest", "text": "fixed length records: a record of exactly the largest size is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "later-giving", "text": "a later file of the GIVING phrase has records too short for those of the merge file, the first complies: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-giving", "text": "a later file of the GIVING phrase has records too short for those of the merge file, the first complies: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-description", "text": "only a later record description of the merge file is larger than the record of the GIVING file: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "merge-giving-below-a-later-larger-record-85", "test-digest": "ae7ba6ec53c8ec1e", "shows": ["fixed-larger", "later-description"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-record-below-smallest", "test-digest": "c805f49320eac9e3", "shows": ["variable-smaller"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-record-below-smallest-control", "test-digest": "09c3030b53b677db", "shows": ["at-smallest"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-record-larger-fixed", "test-digest": "50478dd1fb060484", "shows": ["fixed-larger"], "how": "read", "reader": "opus"},

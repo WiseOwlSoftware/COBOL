@@ -2,12 +2,15 @@
  "parts": [
   {"id": "program", "text": "the internal file connectors of a program are set to not be in any open mode", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "so are those of a function", "observable": "yes", "restricts": "no"},
-  {"id": "method", "text": "those of a method: a method definition has no file section", "observable": "no", "restricts": "no", "clause": "§2023:13.4.3", "quote": "but not in a method definition"}],
+  {"id": "method", "text": "those of a method: a method definition has no file section", "observable": "no", "restricts": "no", "clause": "§2023:13.4.3", "quote": "but not in a method definition"},
+  {"id": "each-connector", "text": "\"connectors\": each of two internal file connectors of one program is set to not be in any open mode", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "\"internal\": an external file connector keeps its open mode when a second program that describes it is activated first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_2_4-8", "test-digest": "85d0d6561ce74d55", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_6_2_1_2_1-L2_2", "test-digest": "4f9ca5bf5151f28c", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "external_file_of_two_programs_without_global", "test-digest": "15d5959b1f902f03", "shows": ["external"], "how": "read", "reader": "opus"},
   {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_05", "test-digest": "5d4b34f353bca376", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_06", "test-digest": "3db007e2efe4434c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "l1c15_initial_container_resets_nested", "test-digest": "213efce4d55d4c05", "shows": ["program", "each-connector"], "how": "read", "reader": "opus"},
   {"test": "pb1133_recursive_container_file_section", "test-digest": "ee66dfe05fa63bba", "shows": ["program"], "how": "read", "reader": "opus"}]}

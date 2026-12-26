@@ -2,5 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the ordinal position of argument-1 in the program collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf03_08", "test-digest": "44c5b4279109c840", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_char_ord", "test-digest": "36fd650854257093", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_9_4-1", "test-digest": "4f6556b880decedb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf03_08", "test-digest": "44c5b4279109c840", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -10,7 +10,10 @@
       *> file the order is that in which the records are accessed from
       *> that file." The USING phrase names F2 before F1. Files in the
       *> order of their SELECT entries, or of the records' numbers, put
-      *> A2 before A4 and B1 before B5.
+      *> A2 before A4 and B1 before B5. The second SORT has a
+      *> DESCENDING key: B comes before A, and the records with equal
+      *> keys keep the same order. A compiler that sorts upward and
+      *> turns the result round shows B3 first.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E85C35.
        ENVIRONMENT DIVISION.
@@ -57,6 +60,14 @@
                WITH DUPLICATES IN ORDER
                USING F2 F1
                GIVING G.
+           OPEN INPUT G.
+           PERFORM P2 6 TIMES.
+           CLOSE G.
+           SORT SF ON DESCENDING KEY S-K
+               WITH DUPLICATES IN ORDER
+               USING F2 F1
+               GIVING G.
+           DISPLAY "DESCENDING".
            OPEN INPUT G.
            PERFORM P2 6 TIMES.
            CLOSE G.

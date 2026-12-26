@@ -16,11 +16,13 @@
       *> statement." A second file connector finds out whether the lock
       *> exists. With single locking the lock of record 1 is gone after
       *> the next READ of the holder; with multiple locking it is still
-      *> there, and the UNLOCK statement releases it. The holder has
-      *> one record locked at a time. A compiler that sets no lock on
-      *> an automatic READ, that keeps a single lock after the next
-      *> READ, or that releases a multiple lock before the UNLOCK,
-      *> prints another line.
+      *> there, and the UNLOCK statement releases it. In the last part
+      *> the holder reads the records 1 and 2 with multiple locking,
+      *> and has both locked until the UNLOCK. A compiler that sets no
+      *> lock on an automatic READ, that keeps a single lock after the
+      *> next READ, that releases a multiple lock before the UNLOCK, or
+      *> that has one lock at a time with multiple locking, prints
+      *> another line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AUTOREL.
        ENVIRONMENT DIVISION.
@@ -74,6 +76,8 @@
            OPEN OUTPUT WF
            MOVE "ONE " TO WR
            WRITE WR
+           MOVE "TWO " TO WR
+           WRITE WR
            CLOSE WF
       *> single: the next I-O statement releases the lock
            OPEN INPUT AS1
@@ -108,6 +112,27 @@
            MOVE 1 TO K3
            READ BF
            DISPLAY "MULTI B-AFTER-UNLOCK " S3
+           CLOSE BF
+      *> multiple: both records read are locked
+           OPEN INPUT BF
+           MOVE 1 TO K2
+           READ AM1
+           MOVE 2 TO K2
+           READ AM1
+           DISPLAY "BOTH A2 " S2
+           MOVE 1 TO K3
+           READ BF
+           DISPLAY "BOTH B1-HELD " S3
+           MOVE 2 TO K3
+           READ BF
+           DISPLAY "BOTH B2-HELD " S3
+           UNLOCK AM1 RECORDS
+           MOVE 1 TO K3
+           READ BF
+           DISPLAY "BOTH B1-AFTER " S3
+           MOVE 2 TO K3
+           READ BF
+           DISPLAY "BOTH B2-AFTER " S3
            CLOSE AM1
            CLOSE BF
            STOP RUN.

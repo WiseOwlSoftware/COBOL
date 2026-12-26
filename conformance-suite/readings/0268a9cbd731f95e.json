@@ -4,5 +4,7 @@
   {"id": "area", "text": "in area B it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5924-data-section-header-area-b-85", "test-digest": "3785d68d595dedfb", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-data-section-header-area-b-85-control", "test-digest": "c9773be9b98baa8b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-procedure-section-header-area-b-85", "test-digest": "058db0e8dad035b5", "shows": ["area"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-section-header-column-10-85", "test-digest": "00f091335d448c63", "shows": ["legal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-procedure-section-header-area-b-85-control", "test-digest": "264bf1e9a4cbb710", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-section-header-column-10-85", "test-digest": "00bb496ab66ac87d", "shows": ["legal"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,11 @@
 {"rule-digest": "d45cfac5e206aa6a",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later-file", "text": "a later file-name of the EXTEND phrase has the LINAGE clause, the first has none", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-file", "text": "a later file-name of the EXTEND phrase has the LINAGE clause, the first has none", "observable": "yes", "restricts": "yes"},
+  {"id": "extend-file-without-linage-accepted", "text": "EXTEND of a file without LINAGE is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "output-file-linage-accepted", "text": "OUTPUT of a file with LINAGE is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "open-extend-with-linage", "test-digest": "afaf0ffeb9973ea8", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "open-extend-with-linage-on-the-second-file", "test-digest": "a73efefa84b2a893", "shows": ["later-file"], "how": "read", "reader": "opus"}]}
+  {"test": "open-extend-with-linage-control", "test-digest": "4b81e7d5a96b6a33", "shows": ["output-file-linage-accepted"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-with-linage-on-the-second-file", "test-digest": "a73efefa84b2a893", "shows": ["later-file"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_open_write_status_and_extend_85", "test-digest": "ebb4d08539c88716", "shows": ["extend-file-without-linage-accepted"], "how": "read", "reader": "opus"}]}

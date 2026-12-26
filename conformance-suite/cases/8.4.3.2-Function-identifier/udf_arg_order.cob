@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: udf_arg_order
 *> rules: [GR-8.4.3.2.4-2, 2014-GR-8.4.2.2.3-2, 2014-GR-14.2.3-4,
-*>    2014-GR-14.2.3-8]
+*>    2014-GR-14.2.3-8, 2002-GR-8.4.2.2.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

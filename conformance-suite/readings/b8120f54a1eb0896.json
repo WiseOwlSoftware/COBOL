@@ -5,4 +5,4 @@
   {"id": "multiple", "text": "with multiple record locking the locks on the deleted record are released", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb242_delete_lock_release_indexed", "test-digest": "f292f9290f74a585", "shows": ["single-deleted", "single-other"], "how": "read", "reader": "opus"},
-  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["single-deleted", "single-other", "multiple"], "how": "read", "reader": "opus"}]}
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f3fd31f658fd45b0", "shows": ["single-deleted", "single-other", "multiple"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "2510da35a6dcf496",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "exit-paragraph-paragraph-not-last", "text": "EXIT PARAGRAPH in a paragraph that is not the last one of PERFORM ... THRU: control goes on in the next paragraph of the range", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_14_4-6", "test-digest": "d05de506a9197360", "shows": ["exit-paragraph-paragraph-not-last"], "how": "read", "reader": "opus"},
   {"test": "pb405_exit_paragraph_section_in_inline_perform", "test-digest": "1235512b863f7f19", "shows": ["rule"], "how": "read", "reader": "opus"}]}

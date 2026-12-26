@@ -4,8 +4,11 @@
   {"id": "cd", "text": "subordinate to a CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "fd", "text": "subordinate to an FD entry", "observable": "yes", "restricts": "yes"},
   {"id": "sd", "text": "subordinate to an SD entry", "observable": "yes", "restricts": "yes"},
-  {"id": "above", "text": "a level-number above 49 that is not in the list, 77 apart, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "above", "text": "a level-number above 49 that is not in the list, 77 apart, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "below", "text": "a level-number below 01 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "level-00-under-an-fd", "test-digest": "78cd2dafa69b16a2", "shows": ["below"], "how": "read", "reader": "opus"},
+  {"test": "level-00-under-an-fd-control", "test-digest": "fa2af081790d5fcb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-cd-record", "test-digest": "be335ad7acb7d744", "shows": ["cd"], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-cd-record-ok", "test-digest": "97449606c46afe60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-sort-record", "test-digest": "12ca3f3545f234ae", "shows": ["sd"], "how": "read", "reader": "opus"},

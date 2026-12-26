@@ -1,6 +1,9 @@
 {"rule-digest": "e33dc1c8fed0fe06",
  "parts": [
   {"id": "least", "text": "the minimum is the least number of bytes described: not the first record, not zero, not the maximum", "observable": "yes", "restricts": "no"},
-  {"id": "least-not-last", "text": "nor the size of the last record described", "observable": "yes", "restricts": "no"}],
+  {"id": "least-not-last", "text": "nor the size of the last record described", "observable": "yes", "restricts": "no"},
+  {"id": "specified", "text": "if integer-2 is specified, below the least number of bytes described, the least described is not the minimum", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_record_minimum_of_the_descriptions", "test-digest": "f6399eb9e09635f4", "shows": ["least", "least-not-last"], "how": "read", "reader": "opus"}]}
+  {"test": "record_varying_maximum_above_the_record", "test-digest": "1b1d769b1c1c1cba", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_minimum_of_the_descriptions", "test-digest": "f6399eb9e09635f4", "shows": ["least", "least-not-last"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["specified"], "how": "read", "reader": "opus"}]}

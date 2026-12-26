@@ -1,5 +1,9 @@
 {"rule-digest": "af09179321caf6bd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-item-usage-other-than", "text": "an elementary item of a usage other than DISPLAY and INDEX (COMP) with a condition-name: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "usage-index-of-the-group", "text": "an elementary item that the USAGE IS INDEX clause of its group describes is refused a condition-name too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-X_4_1_1-p3", "test-digest": "8c192d17cefa8141", "shows": ["elementary-item-usage-other-than"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-on-an-item-of-an-index-group", "test-digest": "d8e439d4f6686f48", "shows": ["usage-index-of-the-group"], "how": "read", "reader": "opus"},
   {"test": "usage-condition-name-on-index-item", "test-digest": "4f9ba9af373b79d6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

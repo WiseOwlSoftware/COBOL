@@ -4,11 +4,15 @@
   {"id": "varying-by", "text": "after BY in VARYING", "observable": "yes", "restricts": "yes"},
   {"id": "after-from", "text": "after FROM in AFTER", "observable": "yes", "restricts": "yes"},
   {"id": "after-by", "text": "after BY in AFTER", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: a nonnumeric literal in FROM or BY, of VARYING and of AFTER, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: a nonnumeric literal in FROM or BY, of VARYING and of AFTER, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative-constant-zero-numeric-literal", "text": "the figurative constant ZERO is a numeric literal here: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "figurative-constant-zero-accepted", "text": "the figurative constant ZERO is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "figurative-constant-zero-accepted-as", "text": "the figurative constant ZERO is accepted as a numeric literal in FROM", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-literal-from-varying-after", "text": "a numeric literal in FROM and BY of VARYING and AFTER is accepted (the accepted form of the restriction)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_27_2-3-legal", "test-digest": "8a7659a0483faf78", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_28_3-3", "test-digest": "9419446819d29ba0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": ["figurative-constant-zero-numeric-literal", "figurative-constant-zero-accepted", "figurative-constant-zero-accepted-as"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-after-by-nonnumeric", "test-digest": "b5de940751dad95f", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-after-from-nonnumeric", "test-digest": "fb66ed6ea7e80b05", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-varying-by-nonnumeric", "test-digest": "55b39dbc3c1f6389", "shows": ["format-2"], "how": "read", "reader": "opus"},
@@ -18,4 +22,4 @@
   {"test": "suite14-perform-after-from-nonnumeric", "test-digest": "4ae97a000dfdc0c7", "shows": ["after-from"], "how": "read", "reader": "opus"},
   {"test": "suite14-perform-varying-by-nonnumeric", "test-digest": "f5462c6162cf8426", "shows": ["varying-by"], "how": "read", "reader": "opus"},
   {"test": "suite14-perform-varying-from-nonnumeric", "test-digest": "dd387ce83a2d0c7f", "shows": ["varying-from"], "how": "read", "reader": "opus"},
-  {"test": "suite14_perform_varying_literals_control", "test-digest": "7ec15ab79098f5e9", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_perform_varying_literals_control", "test-digest": "7ec15ab79098f5e9", "shows": ["numeric-literal-from-varying-after"], "how": "read", "reader": "opus"}]}

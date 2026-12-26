@@ -6,8 +6,10 @@
   {"id": "literal-record", "text": "the implicit record for a literal has the class and length of the literal", "observable": "yes", "restricts": "no"},
   {"id": "usage-of-the-identifier", "text": "having the same description as identifier-1 (usage of the identifier)", "observable": "yes", "restricts": "no"},
   {"id": "national-literal", "text": "having the same class, category, usage, and length as literal-1 (national literal)", "observable": "yes", "restricts": "no"},
-  {"id": "national-function", "text": "having the same class, category, usage, and length as the returned value of the intrinsic function (national function)", "observable": "yes", "restricts": "no"}],
+  {"id": "national-function", "text": "having the same class, category, usage, and length as the returned value of the intrinsic function (national function)", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-literal-as-literal-1", "text": "a boolean literal as literal-1 with the FILE phrase: the record has its length and value", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "format_of_a_boolean_literal", "test-digest": "1858ff2b19f0c7d8", "shows": ["boolean-literal-as-literal-1"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_same_record_area", "test-digest": "7cb8bd51d75a828a", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["write"], "how": "read", "reader": "opus"},

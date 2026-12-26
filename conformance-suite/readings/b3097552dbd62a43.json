@@ -4,10 +4,11 @@
   {"id": "longer", "text": "the excess part of a longer sending group is ignored", "observable": "yes", "restricts": "no"},
   {"id": "dynamic-element", "text": "a dynamic-length elementary item in the excess part gets length zero", "observable": "yes", "restricts": "no"},
   {"id": "dynamic-table", "text": "a dynamic-capacity table in the excess part is space filled as a table", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "the other character positions of the excess part are filled with spaces", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "the other character positions of the excess part are filled with spaces", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding-tables-variable-length-sender", "text": "corresponding tables, and a variable-length sender with a fixed-length receiver", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_move_numeric_sign_rules", "test-digest": "329329e780bde7c4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move_shorter_group_space_fills_table", "test-digest": "92e0be929a82635b", "shows": ["longer", "dynamic-element", "dynamic-table", "other"], "how": "read", "reader": "opus"},
   {"test": "pb3139_strong_vlg_objref_invoke", "test-digest": "d1ff216018c100fe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3139_strong_vlg_pointer_call", "test-digest": "2cf4a4f61b5b9fcd", "shows": ["equal"], "how": "read", "reader": "opus"},
-  {"test": "pb393_move_varlen_group", "test-digest": "645bb570e6c61692", "shows": ["longer", "other"], "how": "read", "reader": "opus"}]}
+  {"test": "pb393_move_varlen_table", "test-digest": "816773ea65b0a01b", "shows": ["corresponding-tables-variable-length-sender"], "how": "read", "reader": "opus"}]}

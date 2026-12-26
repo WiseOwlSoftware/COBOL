@@ -1,7 +1,10 @@
 {"rule-digest": "6bb2e9de2a7cd774",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "integer-1 of zero is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "a positive integer-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-15", "test-digest": "9c6ede2d24de8b28", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "SR-14_9_51_3-15", "test-digest": "b7da14e576589e5b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_47_2-15-legal", "test-digest": "4e017823b116e346", "shows": ["zero", "positive"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_51_3-15", "test-digest": "b7da14e576589e5b", "shows": ["zero", "positive"], "how": "read", "reader": "opus"},
+  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": ["positive"], "how": "read", "reader": "opus"}]}

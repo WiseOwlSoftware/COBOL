@@ -11,5 +11,5 @@
   {"test": "formatted_date_and_time_argument_classes", "test-digest": "78a761e672b89844", "shows": ["anum", "combined"], "how": "read", "reader": "opus"},
   {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": ["anum", "nat", "date", "position"], "how": "read", "reader": "opus"},
   {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["anum", "date", "position"], "how": "read", "reader": "opus"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "f536c344938d1905", "shows": ["anum", "time", "combined"], "how": "read", "reader": "opus"},
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "11dd8d7efcc1967a", "shows": ["anum", "position", "time", "combined"], "how": "read", "reader": "opus"},
   {"test": "table_integer_functions_from_2014", "test-digest": "7058d7f270d8c499", "shows": ["anum", "type", "position"], "how": "read", "reader": "opus"}]}

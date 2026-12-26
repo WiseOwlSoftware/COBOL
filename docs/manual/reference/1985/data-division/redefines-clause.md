@@ -163,7 +163,7 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+58 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-9`
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-level-01`
@@ -190,10 +190,14 @@ separate record, is untouched.
 - `conformance-suite/cases/13.18.44-REDEFINES/redefines-of-record-with-odo`
 - `conformance-suite/cases/13.18.44-REDEFINES/redefines-qualified-data-name`
 - `conformance-suite/cases/13.18.44-REDEFINES/redefines-value-in-subordinate-entry`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines_a_level_77_item_not_larger`
 - `conformance-suite/cases/13.18.44-REDEFINES/redefines_after_the_entry_it_names`
 - `conformance-suite/cases/13.18.44-REDEFINES/redefines_of_record_with_fixed_table`
+- `conformance-suite/cases/13.18.44-REDEFINES/redefines_sort_file_records_implicitly`
 - `conformance-suite/cases/13.18.44-REDEFINES/redefines_with_fixed_table_in_redefinition`
 - `conformance-suite/cases/13.18.44-REDEFINES/renames_without_redefines`
+- `conformance-suite/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-3`
+- `conformance-suite/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-8`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/1985-SR-VI_5_10_3-4`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_bf09_03`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_f09_01`
@@ -214,6 +218,8 @@ separate record, is untouched.
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-qualified`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-subscripted`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefinition-with-variable-occurrence-item`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines-at-level-01-of-a-sort-record-85`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines-at-level-01-of-a-sort-record-85-control`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines_item_larger_than_its_object_85`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-redefinition-of-external-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`

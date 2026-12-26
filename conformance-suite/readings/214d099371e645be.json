@@ -1,6 +1,7 @@
 {"rule-digest": "214d099371e645be",
  "parts": [
   {"id": "io", "text": "REWRITE needs the I-O mode", "observable": "yes", "restricts": "no"},
-  {"id": "mass", "text": "the file must be a mass storage file, which every indexed file is", "observable": "no", "restricts": "no", "clause": "§1985:IX.1.3.1 p1", "quote": "A file with indexed organization is a mass storage file"}],
+  {"id": "mass", "text": "the file must be a mass storage file, which every indexed file is", "observable": "no", "restricts": "no", "clause": "§1985:IX.1.3.1 p1", "quote": "A file with indexed organization is a mass storage file"},
+  {"id": "rewrite-of-file-open-output", "text": "The file must be open in the I-O mode at the time of the execution of the REWRITE statement: a file open in the output or in the extend mode (both listed tests have the input or the I-O mode)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_bf26_07-use-85", "test-digest": "e8176b08cc86d9da", "shows": ["io"], "how": "read", "reader": "sonnet"}]}

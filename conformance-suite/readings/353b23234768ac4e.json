@@ -3,8 +3,11 @@
   {"id": "left", "text": "a) HIGH-ORDER-LEFT specifies big-endian", "observable": "yes", "restricts": "no"},
   {"id": "right", "text": "b) HIGH-ORDER-RIGHT specifies little-endian", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "c) with neither phrase, the FLOAT-BINARY clause specifies which is implied", "observable": "yes", "restricts": "no"},
-  {"id": "decimal", "text": "d) for the standard decimal floating-point usages, the FLOAT-DECIMAL clause specifies which is implied", "observable": "no", "restricts": "no", "clause": "§2014:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor"}],
+  {"id": "decimal", "text": "d) for the standard decimal floating-point usages, the FLOAT-DECIMAL clause specifies which is implied", "observable": "no", "restricts": "no", "clause": "§2014:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor"},
+  {"id": "default-from-float-decimal-each", "text": "default from FLOAT-DECIMAL each value", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal-floating-point-usages", "text": "the standard decimal floating-point usages: HIGH-ORDER-LEFT, HIGH-ORDER-RIGHT, and with neither the order the FLOAT-DECIMAL clause specifies", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "float_binary_byte_order_of_each_phrase", "test-digest": "f6a5d783d625f1bb", "shows": ["left", "right", "default"], "how": "read", "reader": "opus"},
   {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_float_decimal_byte_order", "test-digest": "f1ad5e394a2398e2", "shows": ["default-from-float-decimal-each", "standard-decimal-floating-point-usages"], "how": "read", "reader": "opus"}]}

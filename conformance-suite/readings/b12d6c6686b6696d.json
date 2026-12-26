@@ -2,13 +2,18 @@
  "parts": [
   {"id": "infinity", "text": "FLOAT-INFINITY needs a standard floating-point item", "observable": "yes", "restricts": "yes"},
   {"id": "not-a-number", "text": "FLOAT-NOT-A-NUMBER needs one", "observable": "yes", "restricts": "yes"},
-  {"id": "signaling", "text": "FLOAT-NOT-A-NUMBER-SIGNALING needs one", "observable": "yes", "restricts": "yes"}],
+  {"id": "signaling", "text": "FLOAT-NOT-A-NUMBER-SIGNALING needs one", "observable": "yes", "restricts": "yes"},
+  {"id": "infinity-accepted", "text": "FLOAT-INFINITY with a standard floating-point item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "not-a-number-accepted", "text": "FLOAT-NOT-A-NUMBER with one is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "signaling-accepted", "text": "FLOAT-NOT-A-NUMBER-SIGNALING with one is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other-value", "text": "none of the three is specified (FARTHEST-FROM-ZERO): an item of another usage is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_39_3-32", "test-digest": "e54e4853f456e44b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-32", "test-digest": "e2334381b55cca44", "shows": ["other-value"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_39_3-32", "test-digest": "e54e4853f456e44b", "shows": ["infinity-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-not-standard-float", "test-digest": "65019045b214f9e1", "shows": ["infinity"], "how": "read", "reader": "opus"},
-  {"test": "pb452-set-content-not-standard-float-control", "test-digest": "c7bd084f9c9e4c84", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb452_set_content_float", "test-digest": "8e536ef4987dffb8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb452-set-content-not-standard-float-control", "test-digest": "c7bd084f9c9e4c84", "shows": ["infinity-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb452_set_content_float", "test-digest": "8e536ef4987dffb8", "shows": ["infinity-accepted", "not-a-number-accepted", "signaling-accepted"], "how": "read", "reader": "opus"},
   {"test": "set-content-nan-of-decimal-item", "test-digest": "4e896ff18b1c0684", "shows": ["not-a-number"], "how": "read", "reader": "opus"},
-  {"test": "set-content-nan-of-decimal-item-control", "test-digest": "e2d3014faebdabed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-content-nan-of-decimal-item-control", "test-digest": "e2d3014faebdabed", "shows": ["not-a-number-accepted"], "how": "read", "reader": "opus"},
   {"test": "set-content-signaling-nan-of-decimal-item", "test-digest": "8ebaf1e6c0d1255c", "shows": ["signaling"], "how": "read", "reader": "opus"},
-  {"test": "set-content-signaling-nan-of-decimal-item-control", "test-digest": "d983097634ed8ac2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "set-content-signaling-nan-of-decimal-item-control", "test-digest": "d983097634ed8ac2", "shows": ["signaling-accepted"], "how": "read", "reader": "opus"}]}

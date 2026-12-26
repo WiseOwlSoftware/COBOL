@@ -1,7 +1,9 @@
 {"rule-digest": "c141d883aa6f21e7",
  "parts": [
   {"id": "effect", "text": "DISABLE tells the MCS to inhibit data transfer", "observable": "implementor", "restricts": "no", "clause": "§1985:II.7.1", "quote": "The implementation of the communication facility requires that a message control system (MCS) be present in the COBOL object program's operating environment."},
-  {"id": "obsolete", "text": "WITH KEY is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "WITH KEY is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "disable-without-key-not-flagged", "text": "DISABLE without KEY is not flagged obsolete", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "obsolete-85-disable-key", "test-digest": "70451a657e6ccd80", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-disable-key-control", "test-digest": "c742414ac31399b8", "shows": ["disable-without-key-not-flagged"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_disable_forms_accepted", "test-digest": "43c4369adb40a531", "shows": [], "how": "read", "reader": "opus"}]}

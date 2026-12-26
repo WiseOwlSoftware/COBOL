@@ -9,4 +9,5 @@
   {"test": "g2opr05-factory-property-receiver-no-set", "test-digest": "731339a24cd480f4", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "g2opr05-factory-property-receiver-no-set-control", "test-digest": "c6e7bb675bfb9449", "shows": ["sending-only"], "how": "read", "reader": "opus"},
   {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "5390090104754244", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "g2opr07-instance-property-receiver-no-set-control", "test-digest": "a722a17f76d6b960", "shows": ["sending-only"], "how": "read", "reader": "opus"}]}
+  {"test": "g2opr07-instance-property-receiver-no-set-control", "test-digest": "a722a17f76d6b960", "shows": ["sending-only"], "how": "read", "reader": "opus"},
+  {"test": "property-without-set-is-added-to", "test-digest": "dca57d906a4900d3", "shows": ["object"], "how": "read", "reader": "opus"}]}

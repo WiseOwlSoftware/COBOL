@@ -2,8 +2,16 @@
  "parts": [
   {"id": "permitted", "text": "Data-name-1 may be reference modified", "observable": "yes", "restricts": "no"},
   {"id": "leftmost", "text": "leftmost-position shall be an integer literal", "observable": "yes", "restricts": "yes"},
-  {"id": "length", "text": "length shall be an integer literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "length", "text": "length shall be an integer literal", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified-data-name-1", "text": "a reference-modified data-name-1 with the length omitted is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost-noninteger", "text": "integer literals: a leftmost-position that is a literal and no integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "length-noninteger", "text": "integer literals: a length that is a literal and no integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "control-ref-mod-length-not-integer", "test-digest": "0928add57d9036d9", "shows": ["length-noninteger"], "how": "read", "reader": "opus"},
   {"test": "control-ref-mod-length-not-literal", "test-digest": "e64c70b70b508ac8", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "control-ref-mod-noninteger-literal", "test-digest": "095b0648bcb7d694", "shows": ["leftmost-noninteger"], "how": "read", "reader": "opus"},
+  {"test": "control-ref-mod-position-not-integer", "test-digest": "f2e3b4dd31f70d23", "shows": ["leftmost-noninteger"], "how": "read", "reader": "opus"},
+  {"test": "control_reference_modified_to_the_end", "test-digest": "7fcfbfb8eddc7a61", "shows": ["permitted", "reference-modified-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-ref-mod-not-literal", "test-digest": "0e1b9d4c210ebaef", "shows": ["leftmost"], "how": "read", "reader": "opus"},
-  {"test": "pb205-control-ref-mod-not-literal-ok", "test-digest": "ef3591decd408943", "shows": ["permitted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb205-control-ref-mod-not-literal-ok", "test-digest": "ef3591decd408943", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": ["reference-modified-data-name-1"], "how": "read", "reader": "opus"}]}

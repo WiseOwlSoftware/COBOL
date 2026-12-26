@@ -2,6 +2,8 @@
  "parts": [
   {"id": "over", "text": "an intermediate value too far from zero sets EC-SIZE-OVERFLOW", "observable": "yes", "restricts": "no"},
   {"id": "under", "text": "an intermediate value too near to zero sets EC-SIZE-UNDERFLOW", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "an intermediate value of zero sets neither condition", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "an intermediate value of zero sets neither condition", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the range is that of the form of the mode of arithmetic in effect: under standard-binary arithmetic a value outside its own range, though inside that of standard-decimal, sets the condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "standard_binary_range_conditions", "test-digest": "6d044f499c51f383", "shows": ["over", "under", "zero", "form"], "how": "read", "reader": "opus"},
   {"test": "suite14_standard_decimal_range_conditions", "test-digest": "1d8aa317049c5906", "shows": ["over", "under", "zero"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "5a6c0648c0041503",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "justified-accepted-at-elementary-item", "text": "JUSTIFIED accepted at an elementary item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f07_03", "test-digest": "5506d1b5ee0cd563", "shows": ["justified-accepted-at-elementary-item"], "how": "read", "reader": "opus"},
   {"test": "pb512-justified-on-a-group", "test-digest": "699d0ecbd4d3c7f9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

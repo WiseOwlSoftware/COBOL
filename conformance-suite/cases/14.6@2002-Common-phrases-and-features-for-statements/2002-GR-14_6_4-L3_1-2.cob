@@ -1,14 +1,14 @@
       *>--- conformance-case
       *> id: 2002-GR-14_6_4-L3_1-2
       *> rules: [2002-GR-14.6.4-L3.1, 2014-GR-14.7.4-L3.1,
-      *>    2002-GR-14.6.4-1, 2014-GR-14.7.4-1]
-      *> accept: [2002, 2014]
+      *>    2002-GR-14.6.4-1, 2014-GR-14.7.4-1, GR-14.7.5-L3.1]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.6.4 GRL3.1 (Common phrases and features for
       *> statements). An output test: the program must translate and run
-      *> at 2002 and DISPLAY exactly the lines its .out holds, the
+      *> from 2002 on and DISPLAY exactly the lines its .out holds, the
       *> outcome the rule requires. Placed from written and run by
       *> inventory-2002 w4 by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).

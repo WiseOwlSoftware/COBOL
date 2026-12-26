@@ -14,11 +14,15 @@
   {"id": "giving-receivers", "text": "format 2 with several identifier-3", "observable": "yes", "restricts": "no"},
   {"id": "giving-rounded", "text": "format 2 with the rounded-phrase", "observable": "yes", "restricts": "no"},
   {"id": "giving-size-error", "text": "format 2 with ON SIZE ERROR and NOT ON SIZE ERROR", "observable": "yes", "restricts": "no"},
-  {"id": "giving-no-on", "text": "format 2 with the optional word ON left out of the SIZE ERROR phrases", "observable": "yes", "restricts": "no"}],
+  {"id": "giving-no-on", "text": "format 2 with the optional word ON left out of the SIZE ERROR phrases", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error-alone", "text": "format 1 with NOT ON SIZE ERROR and without ON SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "giving-not-size-error-alone", "text": "format 2 with NOT ON SIZE ERROR and without ON SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "giving-order", "text": "format 2 with NOT ON SIZE ERROR written before ON SIZE ERROR", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_25_3-2", "test-digest": "d8ae63a58c891471", "shows": ["giving-identifiers", "giving-literals", "giving-receivers"], "how": "read", "reader": "opus"},
-  {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": ["literal-by", "receivers", "rounded", "size-error", "not-size-error", "end-multiply", "giving-literals", "giving-receivers", "giving-rounded", "giving-size-error"], "how": "read", "reader": "opus"},
+  {"test": "2014-FMT-14_9_25_1", "test-digest": "67df021f1be517f9", "shows": ["end-multiply", "giving-identifiers", "giving-literals", "giving-size-error", "giving-order"], "how": "read", "reader": "opus"},
+  {"test": "g2mul03_rounded_each_format", "test-digest": "6c51851341eba861", "shows": ["literal-by", "receivers", "rounded", "size-error", "not-size-error", "end-multiply", "giving-literals", "giving-receivers", "giving-rounded", "giving-size-error", "not-size-error-alone", "giving-not-size-error-alone"], "how": "read", "reader": "opus"},
   {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["identifier-by", "receivers"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["literal-by", "size-error", "not-size-error", "end-multiply", "no-on"], "how": "read", "reader": "opus"},
   {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["literal-by", "size-error", "not-size-error", "end-multiply", "no-on", "giving-literals", "giving-receivers", "giving-size-error", "giving-no-on"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["literal-by", "size-error", "not-size-error", "order", "end-multiply"], "how": "read", "reader": "opus"}]}
+  {"test": "phrase_order_arithmetic", "test-digest": "19e5d94fab33a318", "shows": ["literal-by", "size-error", "not-size-error", "order", "end-multiply", "not-size-error-alone"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
 {"rule-digest": "87228b88314ed7d8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "class-more-than-one-object", "text": "a class with more than one object: common behavior, each object its own data", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5_3-p1-control", "test-digest": "300a0fe939bf3969", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_3-p2", "test-digest": "f2528484d9e5708d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_3-p2-control", "test-digest": "383af3f015ff17d5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_3-p2-legal", "test-digest": "87210d5966fe4208", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_4_6_4-p5", "test-digest": "77cb7d50cb02741d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_6_4-p5", "test-digest": "77cb7d50cb02741d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "oo_method_args", "test-digest": "88d40aa5dd6cc042", "shows": ["class-more-than-one-object"], "how": "read", "reader": "opus"}]}

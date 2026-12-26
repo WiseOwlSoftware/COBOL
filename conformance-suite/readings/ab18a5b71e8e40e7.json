@@ -2,9 +2,13 @@
  "parts": [
   {"id": "reserved", "text": "an exception-name is a compiler-directive word: it is refused as a compilation-variable-name", "observable": "yes", "restricts": "yes"},
   {"id": "near", "text": "a word that is no exception-name is not reserved", "observable": "yes", "restricts": "no"},
-  {"id": "directives-only", "text": "outside the directives an exception-name is a user-defined word", "observable": "yes", "restricts": "no"}],
+  {"id": "directives-only", "text": "outside the directives an exception-name is a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "level-1-exception-name-ec", "text": "a level-1 exception-name (EC-ALL) as a compilation-variable-name is refused; the counted part shows only EC-SIZE (level 2)", "observable": "yes", "restricts": "yes"},
+  {"id": "user-defined-exception-name-ec", "text": "a user-defined exception-name (EC-USER-...) is a compiler-directive word too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_12-p2", "test-digest": "d11988ed4b95293f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "compilation_variable_like_an_exception_name_control", "test-digest": "6b9f1850582d0770", "shows": ["near"], "how": "read", "reader": "opus"},
+  {"test": "define-name-is-exception-name-ec-all", "test-digest": "c5f1eb06aa43421a", "shows": ["level-1-exception-name-ec"], "how": "read", "reader": "opus"},
+  {"test": "define-name-is-exception-name-ec-user-suffix", "test-digest": "94e37833b9b46d59", "shows": ["user-defined-exception-name-ec"], "how": "read", "reader": "opus"},
   {"test": "exception_names_in_directives_and_outside", "test-digest": "24786cba9c99bd6c", "shows": ["near", "directives-only"], "how": "read", "reader": "opus"},
   {"test": "pb1366-define-name-is-directive-word-exception-name", "test-digest": "d6ef5d1176f8f02b", "shows": ["reserved"], "how": "read", "reader": "opus"}]}

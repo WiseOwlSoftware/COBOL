@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7656_locale_date_year_floor_2002
-      *> rules: [2002-AR-15.41.2-2, 2014-AR-15.48.2-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-AR-15.41.2-2, 2014-AR-15.48.2-2, AR-15.52.3-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---

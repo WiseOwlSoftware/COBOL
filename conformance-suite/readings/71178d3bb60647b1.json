@@ -19,5 +19,4 @@
   {"test": "renames-qualified-by-level-05-group", "test-digest": "5c0c3719c06d681a", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "renames-qualified-by-level-05-group-ok", "test-digest": "caeb74d6b64f475e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "renames-through-an-item-of-an-occurs-group", "test-digest": "e66b27ed81823688", "shows": ["occurs-above-3"], "how": "read", "reader": "opus"},
-  {"test": "renames-through-an-item-of-an-occurs-group-control", "test-digest": "258d557519fc5269", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "renames_qualified_by_file_sort_file_and_record", "test-digest": "68f185bb1f043373", "shows": ["qualifiers"], "how": "read", "reader": "opus"}]}
+  {"test": "renames-through-an-item-of-an-occurs-group-control", "test-digest": "258d557519fc5269", "shows": [], "how": "read", "reader": "opus"}]}

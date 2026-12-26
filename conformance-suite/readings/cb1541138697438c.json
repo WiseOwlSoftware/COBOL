@@ -14,4 +14,5 @@
   {"test": "pb699-relative-key-with-p", "test-digest": "0ddca06ed985f403", "shows": ["no-p"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-with-p-control", "test-digest": "b3678749d04d760f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "relative-key-alphanumeric", "test-digest": "3d4b39c2c4d16081", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "relative-key-alphanumeric-control", "test-digest": "f57ad9fa31c3d8d1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "relative-key-alphanumeric-control", "test-digest": "f57ad9fa31c3d8d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relative-key-signed-binary-long", "test-digest": "9c682598cbbfefbb", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

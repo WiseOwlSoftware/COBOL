@@ -1,5 +1,7 @@
 {"rule-digest": "535b34c335dc1913",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "advancing-mnemonic-name-1-accepted", "text": "ADVANCING mnemonic-name-1 is accepted for a file without a LINAGE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_47_2-13", "test-digest": "55d3b18ad54f5a6b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_47_2-13", "test-digest": "55d3b18ad54f5a6b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": ["advancing-mnemonic-name-1-accepted"], "how": "read", "reader": "opus"}]}

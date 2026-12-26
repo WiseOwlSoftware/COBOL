@@ -2,8 +2,10 @@
  "parts": [
   {"id": "when", "text": "a temporary data item whose value is determined when the function is referenced at runtime", "observable": "yes", "restricts": "no"},
   {"id": "intrinsic", "text": "its description and category are specified by the definition of that intrinsic function", "observable": "yes", "restricts": "no"},
-  {"id": "prototype", "text": "the description, class, and category is that of the item in the RETURNING phrase of the function prototype", "observable": "yes", "restricts": "no"}],
+  {"id": "prototype", "text": "the description, class, and category is that of the item in the RETURNING phrase of the function prototype", "observable": "yes", "restricts": "no"},
+  {"id": "two-references-one-user-defined", "text": "two references to one user-defined function in one statement give two temporaries: the second does not alter the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_2_3-1", "test-digest": "d8617fca43b62292", "shows": ["when", "intrinsic"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_4_2_2_3-1-2", "test-digest": "f7254a9c9f28e8b9", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "function_argument_is_the_same_function", "test-digest": "7d702c468ddf18ab", "shows": ["two-references-one-user-defined"], "how": "read", "reader": "opus"},
   {"test": "pb7741_returned_value_is_a_native_operand", "test-digest": "479556291bf3a89d", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

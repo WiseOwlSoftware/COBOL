@@ -4,10 +4,15 @@
   {"id": "number", "text": "or with a level-number", "observable": "yes", "restricts": "no"},
   {"id": "unnamed", "text": "the name of the subject is written only if specified", "observable": "yes", "restricts": "no"},
   {"id": "space", "text": "a space follows the level indicator or level-number", "observable": "yes", "restricts": "yes"},
-  {"id": "period", "text": "without the period after the last clause it is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "period", "text": "without the period after the last clause it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "level-indicator-not-followed-space", "text": "a level indicator not followed by a space is refused (only the level-number side is counted)", "observable": "yes", "restricts": "yes"},
+  {"id": "period-level-indicator", "text": "an entry that begins with a level indicator and lacks the period after its last clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-IV_7_4-p3", "test-digest": "f3ab76e9483a08c1", "shows": ["indicator", "number"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_7_4-p1", "test-digest": "353d8d8363b5f384", "shows": ["number", "unnamed"], "how": "read", "reader": "opus"},
   {"test": "entry-without-its-period-85", "test-digest": "41ef462d083d4a93", "shows": ["period"], "how": "read", "reader": "opus"},
   {"test": "entry-without-its-period-85-control", "test-digest": "b9a61760bfe44003", "shows": ["number"], "how": "read", "reader": "opus"},
+  {"test": "file-description-entry-without-its-period-85", "test-digest": "4dca0500a4100526", "shows": ["period-level-indicator"], "how": "read", "reader": "opus"},
+  {"test": "file-description-entry-without-its-period-85-control", "test-digest": "ee752378542d6c98", "shows": ["indicator", "number"], "how": "read", "reader": "opus"},
+  {"test": "level-indicator-without-a-space-85", "test-digest": "e47c233361cfc54d", "shows": ["level-indicator-not-followed-space"], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-number-no-space-85", "test-digest": "5c330b910986d353", "shows": ["space"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "6eba90c1e92407ff",
  "parts": [
   {"id": "direct", "text": "a program contained directly in the one that describes the global file-name uses the same file connector", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "a program contained indirectly in it uses the same file connector", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "a program contained indirectly in it uses the same file connector", "observable": "yes", "restricts": "no"},
+  {"id": "not-global", "text": "a file-name that is not global: a contained program that describes the same file-name has a file connector of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_1_5-2", "test-digest": "9a8ff3a29eebe470", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
   {"test": "g85_f06_05", "test-digest": "6320fa8942511aed", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1c11_global_file_common_connector", "test-digest": "0b6d770da02083b2", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c11_global_file_common_connector", "test-digest": "0b6d770da02083b2", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "local_file_of_a_contained_program_with_the_same_name", "test-digest": "71f14aaf56d4134d", "shows": ["not-global"], "how": "read", "reader": "opus"}]}

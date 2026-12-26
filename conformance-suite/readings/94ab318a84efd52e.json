@@ -4,7 +4,9 @@
   {"id": "controlled", "text": "under the control of a PERFORM it has one: control goes back to the PERFORM", "observable": "yes", "restricts": "no"},
   {"id": "in-perform", "text": "the last statement in the range of an active PERFORM of another section, whose exit it is not, has none", "observable": "yes", "restricts": "no"},
   {"id": "abnormal", "text": "the run unit is then terminated abnormally", "observable": "yes", "restricts": "no"},
-  {"id": "io", "text": "MERGE, SORT and I-O statements the implementor specifies otherwise", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.3", "quote": "or an I-O statement for which the implementor specifies otherwise"}],
+  {"id": "io", "text": "MERGE, SORT and I-O statements the implementor specifies otherwise", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.3", "quote": "or an I-O statement for which the implementor specifies otherwise"},
+  {"id": "declarative-nonfatal-exception-condition-con", "text": "the declarative of a nonfatal exception condition: control goes on after its last statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "fatal_declarative_has_no_next_statement", "test-digest": "6c89f2dcc7d942fd", "shows": ["free", "controlled", "abnormal"], "how": "read", "reader": "opus"},
-  {"test": "fatal_declarative_inside_active_perform", "test-digest": "7d0f04f159f26334", "shows": ["in-perform", "abnormal"], "how": "read", "reader": "opus"}]}
+  {"test": "fatal_declarative_inside_active_perform", "test-digest": "7d0f04f159f26334", "shows": ["in-perform", "abnormal"], "how": "read", "reader": "opus"},
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["declarative-nonfatal-exception-condition-con"], "how": "read", "reader": "opus"}]}

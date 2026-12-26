@@ -1,7 +1,9 @@
 {"rule-digest": "b214f3f893e98650",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later-file", "text": "a later file-name that two USE statements share is refused, the first ones differing", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-file", "text": "a later file-name that two USE statements share is refused, the first ones differing", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-file-named-one-use", "text": "accepted: a file named in one USE and the open mode in another", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "use-85-file-name-in-two-procedures", "test-digest": "a77f08cfdd272081", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "use-85-file-name-in-two-procedures-ok", "test-digest": "5fdab8c216cbd81d", "shows": ["accepted-file-named-one-use"], "how": "read", "reader": "opus"},
   {"test": "use-85-later-file-name-in-two-procedures", "test-digest": "d0c10924c13fa4ac", "shows": ["rule", "later-file"], "how": "read", "reader": "opus"}]}

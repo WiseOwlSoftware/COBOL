@@ -4,10 +4,12 @@
   {"id": "footing", "text": "at most one CONTROL FOOTING", "observable": "yes", "restricts": "yes"},
   {"id": "heading-omitted", "text": "the heading of a level may be omitted", "observable": "yes", "restricts": "no"},
   {"id": "footing-omitted", "text": "the footing of a level may be omitted", "observable": "yes", "restricts": "no"},
-  {"id": "both-omitted", "text": "both groups of a level may be omitted", "observable": "yes", "restricts": "no"}],
+  {"id": "both-omitted", "text": "both groups of a level may be omitted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-control-groups-same-control", "text": "accepted: control groups of the same control in two reports", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-heading-footing-same-control", "text": "accepted: a heading and a footing of the same control, and headings of several controls", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_57_3-14", "test-digest": "64bf72377be3b8fa", "shows": ["heading-omitted"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-report-groups-legal", "test-digest": "30151a4399a47568", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-groups-legal", "test-digest": "30151a4399a47568", "shows": ["accepted-heading-footing-same-control"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operands-legal", "test-digest": "0c92d8b80b781919", "shows": ["footing-omitted", "both-omitted"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-control-footings-flagged", "test-digest": "484550f020482aa7", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-control-headings-flagged", "test-digest": "52e131c9f2b1b5ba", "shows": ["heading"], "how": "read", "reader": "opus"},
@@ -15,4 +17,5 @@
   {"test": "c13r-type-report-two-final-headings-flagged", "test-digest": "7d78fa90314ba7b0", "shows": ["heading"], "how": "read", "reader": "opus"},
   {"test": "pb1299-control-heading-final-and-omitted", "test-digest": "b3f7dbb673baf3d1", "shows": ["heading"], "how": "read", "reader": "opus"},
   {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": ["heading-omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": ["heading-omitted"], "how": "read", "reader": "opus"},
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["accepted-control-groups-same-control"], "how": "read", "reader": "opus"}]}

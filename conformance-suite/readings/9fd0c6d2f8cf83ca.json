@@ -1,5 +1,7 @@
 {"rule-digest": "9fd0c6d2f8cf83ca",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "name-containing-unit-scope-rules", "text": "a name of the containing unit that the scope rules do not extend (no GLOBAL) is refused in the contained unit", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-10_3-p4", "test-digest": "b5a3a11a57caa500", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-10_3-p4", "test-digest": "b5a3a11a57caa500", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-global-excluded", "test-digest": "9e7955727e40e588", "shows": ["name-containing-unit-scope-rules"], "how": "read", "reader": "opus"}]}

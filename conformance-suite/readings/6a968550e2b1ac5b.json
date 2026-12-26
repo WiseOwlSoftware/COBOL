@@ -1,8 +1,12 @@
 {"rule-digest": "6a968550e2b1ac5b",
  "parts": [
   {"id": "independent", "text": "each source element may use identical user-defined words independent of the use by others", "observable": "yes", "restricts": "no"},
-  {"id": "own", "text": "a reference to an identically named item, even of a different type of word, is to the item the source element describes", "observable": "yes", "restricts": "no"}],
+  {"id": "own", "text": "a reference to an identically named item, even of a different type of word, is to the item the source element describes", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-indirectly-contained-program", "text": "a data-name of an indirectly contained program that is identical to a global data-name of the outermost one: each reference is to the item of its own program", "observable": "yes", "restricts": "no"},
+  {"id": "two-items-same-type-two", "text": "two items of the same type (two data items) with one name in containing and contained elements are independent, and a reference is to the own one", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "items_a_statement_refers_to", "test-digest": "6dc1edf258abb4ac", "shows": ["two-items-same-type-two"], "how": "read", "reader": "opus"},
+  {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["data-name-indirectly-contained-program"], "how": "read", "reader": "opus"},
   {"test": "pb7945_data_name_hides_container_global_type_name", "test-digest": "e5ccdedec0616e5f", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb7945_method_name_hides_object_data_item", "test-digest": "d5997aeac39de548", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb7945_paragraph_name_beside_container_global_data_item", "test-digest": "83e1c136367f3107", "shows": ["independent", "own"], "how": "read", "reader": "opus"},

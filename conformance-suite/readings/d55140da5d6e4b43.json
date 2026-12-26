@@ -3,7 +3,9 @@
   {"id": "name", "text": "a WHEN phrase that names the exception-name runs", "observable": "yes", "restricts": "no"},
   {"id": "level", "text": "a WHEN phrase that names a higher level runs", "observable": "yes", "restricts": "no"},
   {"id": "common", "text": "WHEN COMMON runs its statements", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "then the run unit is terminated abnormally", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "then the run unit is terminated abnormally", "observable": "yes", "restricts": "no"},
+  {"id": "ec-all-as-higher-level", "text": "EC-ALL as the higher level", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "fatal_when_common_level_2_name", "test-digest": "83bf98a84b3b44c1", "shows": ["level", "common", "end"], "how": "read", "reader": "opus"},
-  {"test": "fatal_when_level_3_name", "test-digest": "9d000d0cc5cb6e2c", "shows": ["name", "end"], "how": "read", "reader": "opus"}]}
+  {"test": "fatal_when_level_3_name", "test-digest": "9d000d0cc5cb6e2c", "shows": ["name", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb9228_when_enables_operand_conditions", "test-digest": "edf7b64e627a436b", "shows": ["ec-all-as-higher-level"], "how": "read", "reader": "opus"}]}

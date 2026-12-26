@@ -1,6 +1,8 @@
 {"rule-digest": "c5436362cef23d4a",
  "parts": [
   {"id": "anycase", "text": "with ANYCASE the currency match ignores case", "observable": "yes", "restricts": "no"},
-  {"id": "sensitive", "text": "without ANYCASE it is case-sensitive", "observable": "yes", "restricts": "no"}],
+  {"id": "sensitive", "text": "without ANYCASE it is case-sensitive", "observable": "yes", "restricts": "no"},
+  {"id": "anycase-other-way-capitals-argument", "text": "ANYCASE the other way: capitals in argument-1, small letters in argument-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["anycase", "sensitive"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["anycase", "sensitive"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "beae4b74ab6e0f13", "shows": ["anycase-other-way-capitals-argument"], "how": "read", "reader": "opus"}]}

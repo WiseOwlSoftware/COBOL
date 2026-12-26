@@ -7,7 +7,6 @@
   {"id": "off-status", "text": "it identifies the off status of a switch, not the on status", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_3_1_1_1_6-p1", "test-digest": "4104deec7270dc62", "shows": ["value", "set", "range"], "how": "read", "reader": "opus"},
-  {"test": "GR-12_3_7_4-2", "test-digest": "e51c7adcc9dab828", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["on-status", "off-status"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_63_3-24", "test-digest": "498e92cf14944d8a", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "pb5215_group_condition_name_alphanumeric", "test-digest": "ce059e2dcf3976d0", "shows": ["value", "set"], "how": "read", "reader": "opus"}]}

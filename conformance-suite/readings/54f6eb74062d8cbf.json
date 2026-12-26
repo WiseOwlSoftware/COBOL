@@ -2,8 +2,10 @@
  "parts": [
   {"id": "identical", "text": "The level-numbers of data-name-2 and the subject of the entry shall be identical", "observable": "yes", "restricts": "yes"},
   {"id": "level-66", "text": "shall not be 66", "observable": "yes", "restricts": "yes"},
-  {"id": "level-88", "text": "or 88", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-88", "text": "or 88", "observable": "yes", "restricts": "yes"},
+  {"id": "identical-level-numbers-05-01", "text": "identical level-numbers, 05 and 01, accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1280-redefines-level-77-target", "test-digest": "7600919d5eedefe3", "shows": ["identical"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-working-storage-85", "test-digest": "a4ac6f105cf6b6ee", "shows": ["identical-level-numbers-05-01"], "how": "read", "reader": "opus"},
   {"test": "redefines-at-level-66", "test-digest": "b681282789b23316", "shows": ["level-66"], "how": "read", "reader": "opus"},
   {"test": "redefines-of-condition-name-at-level-88", "test-digest": "235a98edf52c57a5", "shows": ["level-88"], "how": "read", "reader": "opus"}]}

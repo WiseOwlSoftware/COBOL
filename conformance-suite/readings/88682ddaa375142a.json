@@ -6,6 +6,7 @@
   {"id": "charset", "text": "represented in the national coded character set in effect at runtime", "observable": "implementor", "restricts": "no", "clause": "§2023:15.2", "quote": "represented in the national coded character set in effect when the function is referenced at runtime"}],
  "pairs": [
   {"test": "2002-GR-15_1-3", "test-digest": "d964ba7070a487d7", "shows": ["positions"], "how": "read", "reader": "sonnet"},
+  {"test": "max_national_result_to_an", "test-digest": "2ec83ce702dac26b", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "suite14_display_of_national_of", "test-digest": "bff69b71da909d8b", "shows": ["class", "positions"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_function_result_length", "test-digest": "51ab3f954691a19f", "shows": ["positions"], "how": "read", "reader": "sonnet"},
   {"test": "usage_of_alphanumeric_and_national_functions", "test-digest": "03dc1bd94e2b4b23", "shows": ["class", "positions", "usage"], "how": "read", "reader": "sonnet"}]}

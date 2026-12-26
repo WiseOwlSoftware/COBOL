@@ -8,6 +8,7 @@
   {"id": "unary-expression", "text": "a unary operator before an expression in parentheses", "observable": "yes", "restricts": "no"},
   {"id": "other-operand", "text": "an operand that is no numeric elementary item, no numeric literal and not ZERO is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "85f16d8dfca1aa2e", "shows": ["alone", "zero", "zeros-zeroes", "combined", "unary", "unary-expression"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "52e39c6b0afce528", "shows": ["alone", "zero", "zeros-zeroes", "combined", "unary", "unary-expression"], "how": "read", "reader": "opus"},
   {"test": "arithmetic-figurative-constant-space-85", "test-digest": "829d03f8fe04cebb", "shows": ["other-operand"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic-figurative-constant-space-85-control", "test-digest": "d15d102a3f956778", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-alnum-operand-85", "test-digest": "0c3628fee5e47b44", "shows": ["other-operand"], "how": "read", "reader": "opus"}]}

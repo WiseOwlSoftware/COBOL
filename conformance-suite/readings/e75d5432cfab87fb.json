@@ -1,5 +1,9 @@
 {"rule-digest": "e75d5432cfab87fb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "value-exactly-160-positions-accepted", "text": "a value of exactly 160 positions is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-bound-national-concatenation-exactl", "text": "the accepted bound: a national concatenation of exactly 160 positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-concat-national-161", "test-digest": "bd4a9bf201a4860a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-concat-160-bound", "test-digest": "b34ba451e0bafb08", "shows": ["value-exactly-160-positions-accepted"], "how": "read", "reader": "opus"},
+  {"test": "g2-concat-national-161", "test-digest": "bd4a9bf201a4860a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-concat-national-161-control", "test-digest": "5d8005dda5d9ced1", "shows": ["accepted-bound-national-concatenation-exactl"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "44edda43407092d3",
  "parts": [
   {"id": "on-off", "text": "an on status with ON, an off status with OFF", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "each external switch: every TO phrase of the statement acts, in order", "observable": "yes", "restricts": "no"}],
+  {"id": "each", "text": "each external switch: every TO phrase of the statement acts, in order", "observable": "yes", "restricts": "no"},
+  {"id": "several-names", "text": "several mnemonic-names before one TO: the switch of the later one is set too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-5", "test-digest": "61ead9ba6757226e", "shows": ["on-off", "each"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-5", "test-digest": "7aaa6d5550fb94a7", "shows": ["on-off", "each", "several-names"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["on-off"], "how": "read", "reader": "opus"}]}

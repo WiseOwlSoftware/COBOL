@@ -1,7 +1,9 @@
 {"rule-digest": "601ffe6de8f56c71",
  "parts": [
   {"id": "pairs", "text": "the results are those of separate MOVE statements for each corresponding pair", "observable": "yes", "restricts": "no"},
-  {"id": "subscript", "text": "a subscript of identifier-3 or identifier-4 keeps the value it had at the start of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "subscript", "text": "a subscript of identifier-3 or identifier-4 keeps the value it had at the start of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "bit-groups-national-groups-handled", "text": "bit groups and national groups are handled as groups; items without a partner stay", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"},
-  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"},
+  {"test": "suite02_corresponding_of_each_kind_of_group", "test-digest": "66c3483dfda423a2", "shows": ["bit-groups-national-groups-handled"], "how": "read", "reader": "opus"}]}

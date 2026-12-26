@@ -2,7 +2,9 @@
  "parts": [
   {"id": "alphanumeric", "text": "an alphanumeric literal implies PICTURE X(length)", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean literal implies PICTURE 1(length)", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national literal implies PICTURE N(length)", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a national literal implies PICTURE N(length)", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-literal-without-picture-clause", "text": "a numeric literal without a PICTURE clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_13_2-14", "test-digest": "f359ab2f03cc08e5", "shows": ["numeric-literal-without-picture-clause"], "how": "read", "reader": "opus"},
   {"test": "g2-rg-implied-picture", "test-digest": "30916b6d34d09e34", "shows": ["alphanumeric", "boolean"], "how": "read", "reader": "opus"},
   {"test": "suite02_report_national_literal_implies_picture_n", "test-digest": "c688f6ad77e0f190", "shows": ["national"], "how": "read", "reader": "sonnet"}]}

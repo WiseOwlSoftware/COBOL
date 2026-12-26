@@ -1,14 +1,16 @@
 {"rule-digest": "413eaa3a56f8a461",
  "parts": [
   {"id": "argument", "text": "If literal-2 is specified with the BY VALUE phrase, literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"},
-  {"id": "formal", "text": "If its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "formal", "text": "If its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "a numeric literal is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-14_9_22_2-16", "test-digest": "f52975f45433c81c", "shows": ["formal"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2014-SR-14_9_22_2-16-control", "test-digest": "0e8fd0107c0a74c3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-SR-14_9_22_2-16", "test-digest": "f52975f45433c81c", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_22_2-16-control", "test-digest": "0e8fd0107c0a74c3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_23_3-16", "test-digest": "6c373a343ade1b49", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "call_literal_by_value_2023", "test-digest": "7f6f2485b8f4ebbb", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-literal-alphanumeric", "test-digest": "26d7833b352c207c", "shows": ["argument"], "how": "read", "reader": "opus"},
-  {"test": "pb1051-by-value-literal-alphanumeric-control", "test-digest": "f51631d623247a1c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051-by-value-literal-alphanumeric-control", "test-digest": "f51631d623247a1c", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value_match", "test-digest": "50ed92b90ffc7be0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-call-by-value-literal", "test-digest": "fff6d7c033fec55f", "shows": ["argument"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-by-value-literal-ok", "test-digest": "3f29ac93d6bd8f02", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "s14-call-value-formal-literal", "test-digest": "c828230ac58999c2", "shows": ["formal"], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,10 @@
   {"id": "inline-imperative", "text": "If procedure-name-1 is omitted, imperative-statement-1", "observable": "yes", "restricts": "yes"},
   {"id": "inline-end", "text": "the END-PERFORM phrase must be specified", "observable": "yes", "restricts": "yes"},
   {"id": "out-of-line", "text": "if procedure-name-1 is specified, the END-PERFORM phrase alone must not be specified", "observable": "yes", "restricts": "yes"},
-  {"id": "procedure-name-1-with-imperative-statement-1-and", "text": "procedure-name-1 with imperative-statement-1 and END-PERFORM", "observable": "yes", "restricts": "yes"}],
+  {"id": "procedure-name-1-with-imperative-statement-1-and", "text": "procedure-name-1 with imperative-statement-1 and END-PERFORM", "observable": "yes", "restricts": "yes"},
+  {"id": "inline-perform-imperative-statements-end", "text": "an inline PERFORM with imperative statements and END-PERFORM, and no procedure-name-1, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": ["inline-perform-imperative-statements-end"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-without-end-perform", "test-digest": "815cad0f6d1d3e06", "shows": ["inline-end"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-without-end-perform-control", "test-digest": "2e8dc3604fbd6d79", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-inline-without-statement", "test-digest": "a992e9fcd66e62ea", "shows": ["inline-imperative"], "how": "read", "reader": "opus"},

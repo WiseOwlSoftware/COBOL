@@ -1,6 +1,8 @@
 {"rule-digest": "2b50b80cf89925be",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-character-processed-as-one", "text": "an alphanumeric character processed as one character position", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_1_3-p1", "test-digest": "0a56565b9e255aeb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "every_alphanumeric_character_is_one_position", "test-digest": "2d797cac71824e52", "shows": ["alphanumeric-character-processed-as-one"], "how": "read", "reader": "opus"},
   {"test": "every_national_character_is_one_position", "test-digest": "b1e55f15341c605d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

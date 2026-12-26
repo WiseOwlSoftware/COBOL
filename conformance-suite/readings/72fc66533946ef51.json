@@ -10,5 +10,4 @@
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["size-error"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_multi_sizeerr", "test-digest": "b77ea526f4ade4dc", "shows": ["each", "size-error"], "how": "read", "reader": "opus"},
   {"test": "pb51_compute_figurative_zero", "test-digest": "bf83ab3960185a21", "shows": ["each"], "how": "read", "reader": "sonnet"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["size-error"], "how": "read", "reader": "opus"},
   {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["rounded"], "how": "read", "reader": "sonnet"}]}

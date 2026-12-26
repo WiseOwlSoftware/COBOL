@@ -1,9 +1,14 @@
 {"rule-digest": "19b87fa763755cf0",
  "parts": [
   {"id": "literal-4", "text": "the same character appears more than once in literal-4", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-6", "text": "the same character appears more than once in the data item referenced by identifier-6, a content at execution", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.18.3", "quote": "The same character must not appear more than once either in literal-4 or in the data item referenced by identifier-6"}],
+  {"id": "identifier-6", "text": "the same character appears more than once in the data item referenced by identifier-6, a content at execution", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.18.3", "quote": "The same character must not appear more than once either in literal-4 or in the data item referenced by identifier-6"},
+  {"id": "same-character-more-than-once", "text": "the same character more than once in literal-5 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "repeated-character-literal-5-accepted", "text": "a repeated character in literal-5 accepted (the restriction is on literal-4 and identifier-6 only)", "observable": "yes", "restricts": "no"},
+  {"id": "converting-character-repeated-apart", "text": "the same character appears more than once in literal-4 with another character between the two: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_18_5-p7", "test-digest": "0e0149707b1c7fb0", "shows": ["repeated-character-literal-5-accepted"], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-repeated-character", "test-digest": "db15fcc7c78d194a", "shows": ["literal-4"], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-repeated-character-control", "test-digest": "5fcc268ed4a43601", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4305-inspect-converting-to-all-at-85-control", "test-digest": "ee17e76be53b0dd9", "shows": ["same-character-more-than-once"], "how": "read", "reader": "opus"},
   {"test": "pb7030_inspect_tallying_replacing_85", "test-digest": "ac161e0a6d365df8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-inspect-converting-before-an-identifier", "test-digest": "bff0753418abc5c0", "shows": ["identifier-6"], "how": "read", "reader": "opus"}]}

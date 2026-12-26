@@ -2,7 +2,9 @@
  "parts": [
   {"id": "numeric", "text": "a sending item of all spaces has the value zero when the receiving item is numeric", "observable": "yes", "restricts": "no"},
   {"id": "edited", "text": "and when it is numeric-edited", "observable": "yes", "restricts": "no"},
-  {"id": "other-object", "text": "only then: a receiving item that is neither numeric nor numeric-edited gets the spaces", "observable": "yes", "restricts": "no"}],
+  {"id": "other-object", "text": "only then: a receiving item that is neither numeric nor numeric-edited gets the spaces", "observable": "yes", "restricts": "no"},
+  {"id": "not-all-spaces", "text": "only if the content is all spaces: another content of the sending item gives its own value", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "blank_when_zero_spaces_as_zero_every_receiver", "test-digest": "fa3ebff61fae91ba", "shows": ["numeric", "edited", "other-object"], "how": "read", "reader": "opus"},
   {"test": "pb509_blank_when_zero_relation", "test-digest": "ce8c2ad9cd9c062d", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite23_blank_when_zero_moved_to_an_edited_item", "test-digest": "da4fc6272e6ab76f", "shows": ["edited", "other-object"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_blank_when_zero_moved_to_an_edited_item", "test-digest": "e3ed8edb4265a147", "shows": ["edited", "other-object", "not-all-spaces"], "how": "read", "reader": "opus"}]}

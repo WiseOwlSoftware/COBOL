@@ -1,5 +1,8 @@
 {"rule-digest": "ce2d29987913b6c3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "exception-processing-procedure-when-phrase", "text": "the exception processing procedure is a WHEN phrase of an exception-checking PERFORM, executed before the abnormal termination", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase-exception-checking-perform", "text": "A WHEN phrase of an exception-checking PERFORM (not only a USE declarative) is processed before the abnormal termination", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "abnormal_termination_after_declarative", "test-digest": "9db782921a0fde69", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "abnormal_termination_after_declarative", "test-digest": "9db782921a0fde69", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "fatal_when_level_3_name", "test-digest": "9d000d0cc5cb6e2c", "shows": ["exception-processing-procedure-when-phrase", "when-phrase-exception-checking-perform"], "how": "read", "reader": "opus"}]}

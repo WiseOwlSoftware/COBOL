@@ -1,5 +1,7 @@
 {"rule-digest": "d00cf657f6c93239",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "next-group-next-page-report-heading", "text": "the NEXT PAGE phrase is barred in a page footing report group only: a report heading may have NEXT GROUP NEXT PAGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-next-group-next-page-footing", "test-digest": "d3e31eb443ac3c54", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-next-group-next-page-footing", "test-digest": "d3e31eb443ac3c54", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_01", "test-digest": "2ccc12a18020a1f2", "shows": ["next-group-next-page-report-heading"], "how": "read", "reader": "opus"}]}

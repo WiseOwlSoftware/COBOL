@@ -5,13 +5,16 @@
   {"id": "literal", "text": "a nonnumeric literal goes on immediately after the quotation mark of the continuation line", "observable": "yes", "restricts": "no"},
   {"id": "trailing", "text": "the spaces at the end of the continued line are part of the literal", "observable": "yes", "restricts": "no"},
   {"id": "quotation-mark", "text": "the first nonblank character in area B of the continuation line must be a quotation mark", "observable": "yes", "restricts": "yes"},
-  {"id": "area-a", "text": "Area A of a continuation line must be blank", "observable": "yes", "restricts": "yes"}],
+  {"id": "area-a", "text": "Area A of a continuation line must be blank", "observable": "yes", "restricts": "yes"},
+  {"id": "continuation-after-position-12", "text": "the first nonblank character in area B of the current line is the successor of the last nonblank character of the preceding line: it need not stand in position 12", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["joined"], "how": "read", "reader": "opus"},
   {"test": "continued-literal-and-word-at-any-margin-r-85", "test-digest": "c8516ae4f2592f62", "shows": ["joined", "between", "literal", "trailing"], "how": "read", "reader": "opus"},
-  {"test": "g2002-continued-literal-without-quotation-symbol", "test-digest": "e4376c5864438125", "shows": ["quotation-mark"], "how": "read", "reader": "opus"},
+  {"test": "g2002-continued-literal-without-quotation-symbol", "test-digest": "6f3ea6578f74b1db", "shows": ["quotation-mark"], "how": "read", "reader": "opus"},
   {"test": "g2002-continued-literal-without-quotation-symbol-control", "test-digest": "1b9f57a18c3c9f81", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85-continuation-line-text-in-area-a", "test-digest": "0a0733520e50820e", "shows": ["area-a"], "how": "read", "reader": "opus"},
   {"test": "g85-continuation-line-text-in-area-a-control", "test-digest": "e90d9caa2a6c46ff", "shows": ["joined"], "how": "read", "reader": "opus"},
+  {"test": "g85_f28_02", "test-digest": "51245f81b48a0440", "shows": ["continuation-after-position-12"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-continuation-literal-area-a-85", "test-digest": "8058fd6200023c1e", "shows": ["area-a"], "how": "read", "reader": "opus"},
   {"test": "pb5924-continuation-quote-85", "test-digest": "c431ec1db1bc1998", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8148_hyphen_line_between_words", "test-digest": "7bdbc77894fd6c73", "shows": [], "how": "read", "reader": "opus"}]}

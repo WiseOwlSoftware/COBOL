@@ -3,7 +3,6 @@
   {"id": "implied", "text": "OPTIONS INITIALIZE without a named section (ALL) sets the storage of the implied sections to the fill character", "observable": "yes", "restricts": "no"},
   {"id": "associated", "text": "with a named section, the storage of that section", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb152_options_initialize_local_storage", "test-digest": "22ff42db16d6a477", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f794b30fbd759697", "shows": ["associated"], "how": "read", "reader": "opus"},
   {"test": "pb6259_options_initialize_alias_index_float", "test-digest": "c44020f259d5b854", "shows": ["associated"], "how": "read", "reader": "opus"},
   {"test": "pb6261_options_initialize_redefined_figurative_value", "test-digest": "d6d7e09dc25ec31d", "shows": ["associated"], "how": "read", "reader": "opus"},

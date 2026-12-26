@@ -1,7 +1,9 @@
 {"rule-digest": "ade9416e7647d252",
  "parts": [
   {"id": "identifier-1", "text": "dentifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-1", "text": "literal-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-1", "text": "literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "sender-valid-for-move-record", "text": "a sender valid for MOVE to the record is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "release-from-alphabetic-sender-to-numeric", "test-digest": "8e3f85766c61922a", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "release-from-alphabetic-sender-to-numeric-control", "test-digest": "85875d2058603619", "shows": ["sender-valid-for-move-record"], "how": "read", "reader": "opus"},
   {"test": "release-numeric-literal-to-alphabetic", "test-digest": "d5f9f4f64cc035a6", "shows": ["literal-1"], "how": "read", "reader": "opus"}]}

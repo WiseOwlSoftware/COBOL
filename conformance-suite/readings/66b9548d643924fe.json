@@ -7,8 +7,11 @@
   {"id": "positive-integer", "text": "arithmetic expressions whose result is a positive integer: a result that is zero or not an integer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "literal", "text": "a literal subscript and a literal leftmost position are accepted", "observable": "yes", "restricts": "no"},
   {"id": "expression", "text": "an arithmetic expression of numeric literals without exponentiation is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "length-free", "text": "the rule restricts the leftmost position only: a data item as the length is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "length-free", "text": "the rule restricts the leftmost position only: a data item as the length is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "item-not-bit-item-data", "text": "an item that is not a bit item, with a data item as the subscript, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "aligned-bit-item-accepted", "text": "an aligned bit item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_22_3-7", "test-digest": "961f223e291a69db", "shows": ["item-not-bit-item-data"], "how": "read", "reader": "opus"},
   {"test": "invoke-bit-item-leftmost-identifier", "test-digest": "aac7b7a33a8638a6", "shows": ["leftmost"], "how": "read", "reader": "opus"},
   {"test": "invoke-bit-item-leftmost-identifier-control", "test-digest": "eb88acbb30353075", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "invoke-bit-item-subscript-exponentiation", "test-digest": "ecd2544df7311f87", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
@@ -21,5 +24,5 @@
   {"test": "invoke-returning-bit-unaligned", "test-digest": "03ab8046a4545ffe", "shows": ["aligned"], "how": "read", "reader": "opus"},
   {"test": "invoke-returning-bit-unaligned-control", "test-digest": "64b7f68a239894ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1137-invoke-bit-unaligned", "test-digest": "87004957891ef48f", "shows": ["aligned"], "how": "read", "reader": "opus"},
-  {"test": "pb1137-invoke-bit-unaligned-control", "test-digest": "124a2ffed5d45c10", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1137-invoke-bit-unaligned-control", "test-digest": "124a2ffed5d45c10", "shows": ["aligned-bit-item-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb5640-invoke-bit-refmod-data-length-2023", "test-digest": "4ab96528ab554607", "shows": ["length-free"], "how": "read", "reader": "opus"}]}

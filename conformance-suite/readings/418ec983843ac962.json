@@ -2,8 +2,13 @@
  "parts": [
   {"id": "specified", "text": "If data-name-2 references a restricted data-pointer, data-name-1 shall be specified", "observable": "yes", "restricts": "yes"},
   {"id": "typed", "text": "and shall reference a typed data item", "observable": "yes", "restricts": "yes"},
-  {"id": "same-type", "text": "and the data item referenced by data-name-2 shall be restricted to the type of data-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-type", "text": "and the data item referenced by data-name-2 shall be restricted to the type of data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-pointer-restricted-type-data", "text": "a data-pointer restricted to the type of data-name-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside-condition-unrestricted-data-pointer", "text": "outside the condition: an unrestricted data-pointer is accepted with no data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-side-data-name-2", "text": "the accepted side: data-name-2 restricted to the type of data-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_3_2-4", "test-digest": "1761a8c32e31a2ac", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_3_2-4-2", "test-digest": "1241b79d79d6e2d7", "shows": ["same-type"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_3_2-4-2-ok", "test-digest": "69e79e43208d7f02", "shows": ["data-pointer-restricted-type-data", "accepted-side-data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "allocate-chars-no-returning-ok", "test-digest": "2fa7145d10c416cc", "shows": ["outside-condition-unrestricted-data-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb153-allocate-restricted-returning-untyped", "test-digest": "dfbca45fdbeecb02", "shows": ["typed"], "how": "read", "reader": "opus"}]}

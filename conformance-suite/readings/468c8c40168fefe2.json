@@ -5,7 +5,7 @@
   {"id": "next-group", "text": "a NEXT GROUP clause changes it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": ["next-group"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["after-group", "next-group"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_01", "test-digest": "2ccc12a18020a1f2", "shows": ["after-group", "next-group"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["after-group", "next-group"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["after-group", "next-group"], "how": "read", "reader": "opus"},
   {"test": "line_counter_of_each_printed_line", "test-digest": "d233332523ebd4ce", "shows": ["printed-line", "after-group", "next-group"], "how": "read", "reader": "opus"},

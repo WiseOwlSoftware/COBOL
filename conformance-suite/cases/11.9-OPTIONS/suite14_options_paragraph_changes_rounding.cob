@@ -12,6 +12,11 @@
       *> The first program has an OPTIONS paragraph that sets the
       *> rounding mode of ROUNDED to truncation, and the second has
       *> none, so nearest-away-from-zero applies.
+      *> §2023:11.9.4 GR1 (§2014:11.9.3 GR1): the clauses "apply to the
+      *> source element in which they are specified and to all source
+      *> elements contained in that source element". The second program
+      *> is not contained in the first. Fails if the clause stays in
+      *> force to the end of the compilation group (2 and 2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W11BGBQE.
        OPTIONS.

@@ -1,9 +1,12 @@
 {"rule-digest": "fc609edf22cf8f2a",
  "parts": [
   {"id": "by-type", "text": "a group described with a TYPE clause of a STRONG type is strongly typed", "observable": "yes", "restricts": "no"},
-  {"id": "by-subordination", "text": "so is a group subordinate to one", "observable": "yes", "restricts": "no"}],
+  {"id": "by-subordination", "text": "so is a group subordinate to one", "observable": "yes", "restricts": "no"},
+  {"id": "group-type-without-strong-not", "text": "a group of a type without STRONG is not strongly typed", "observable": "yes", "restricts": "no"},
+  {"id": "weakly-typed-group-type-without", "text": "a weakly typed group (a TYPE without STRONG) is accepted where a strongly typed one is refused", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_3-p3", "test-digest": "4191a82f54f9221b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_3_1-p3", "test-digest": "82c19ca32e766ed1", "shows": ["by-subordination"], "how": "read", "reader": "opus"},
+  {"test": "inspect_of_a_weakly_typed_group_control", "test-digest": "2b5c971144b6dd23", "shows": ["group-type-without-strong-not", "weakly-typed-group-type-without"], "how": "read", "reader": "opus"},
   {"test": "subordinate_group_of_a_strong_type_control", "test-digest": "f9f55f5f74966f86", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphanumeric-to-typed-group", "test-digest": "e323173bc775c56d", "shows": ["by-type"], "how": "read", "reader": "opus"}]}

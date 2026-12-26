@@ -4,6 +4,6 @@
   {"id": "range", "text": "the value within one range, its ends included", "observable": "yes", "restricts": "no"},
   {"id": "ranges", "text": "several ranges with one condition-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_3-p1", "test-digest": "e33716c696d7597c", "shows": ["value", "range", "ranges"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_3-p1", "test-digest": "a5938f649decedb2", "shows": ["value", "range", "ranges"], "how": "read", "reader": "opus"},
   {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": ["value", "range", "ranges"], "how": "read", "reader": "opus"},
   {"test": "pb1477_range_on_occurs_depending_group", "test-digest": "6051dc01eb725afa", "shows": ["range"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,10 @@
 {"rule-digest": "5eae8fc6c585278c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sign-clause-without-separate-outside", "text": "the SIGN clause without SEPARATE outside the Report Section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "sign-clause-without-separate-outside-2", "text": "a SIGN clause without SEPARATE outside a report group description entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_17_3-3", "test-digest": "11ef3474c8c5237b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_17_3-3-control", "test-digest": "a4ee95aa30e1b233", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-clause-legal", "test-digest": "9b4e5dda55b0a8d6", "shows": ["sign-clause-without-separate-outside", "sign-clause-without-separate-outside-2"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"}]}

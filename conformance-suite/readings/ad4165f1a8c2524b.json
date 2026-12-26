@@ -1,10 +1,13 @@
 {"rule-digest": "ad4165f1a8c2524b",
  "parts": [
   {"id": "data-name", "text": "index-name-1 must be a unique word within the program: not a data-name", "observable": "yes", "restricts": "yes"},
-  {"id": "index-name", "text": "index-name-1 must be a unique word within the program: not another index-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "index-name", "text": "index-name-1 must be a unique word within the program: not another index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-qualifier-another-program-source", "text": "outside the qualifier: another program of the source uses the same index-name", "observable": "yes", "restricts": "no"},
+  {"id": "unique-index-names-accepted", "text": "unique index-names accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_5_8_3-14", "test-digest": "6899e542a6b12bd5", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_5_8_3-14-control", "test-digest": "f119465928755861", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_1_1-p2-control-85", "test-digest": "49e34e1b30f77b92", "shows": ["outside-qualifier-another-program-source"], "how": "read", "reader": "opus"},
   {"test": "pb5073-index-name-declared-twice-85", "test-digest": "db84f2066fdc47a6", "shows": ["index-name"], "how": "read", "reader": "opus"},
-  {"test": "pb5073-index-name-declared-twice-85-ok", "test-digest": "c5cebfb059499a3c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5073-index-name-declared-twice-85-ok", "test-digest": "c5cebfb059499a3c", "shows": ["unique-index-names-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb5482-contained-program-text-name", "test-digest": "b71233b402c73adb", "shows": [], "how": "read", "reader": "opus"}]}

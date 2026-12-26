@@ -2,7 +2,11 @@
  "parts": [
   {"id": "sidi", "text": "returned value held as a standard intermediate data item", "observable": "yes", "restricts": "no"},
   {"id": "same", "text": "same value for the same arguments within an execution", "observable": "yes", "restricts": "no"},
-  {"id": "except", "text": "the excepted uses need not repeat", "observable": "no", "restricts": "no", "clause": "§2002:15.3.1", "quote": "With the exception of the DATE-TO-YYYYMMDD function"}],
+  {"id": "except", "text": "the excepted uses need not repeat", "observable": "no", "restricts": "no", "clause": "§2002:15.3.1", "quote": "With the exception of the DATE-TO-YYYYMMDD function"},
+  {"id": "value-integer-function-standard-arithmetic", "text": "the value of an integer function in standard arithmetic is held in a standard intermediate data item", "observable": "yes", "restricts": "no"},
+  {"id": "integer-function-held-standard-intermediate", "text": "an integer function held in a standard intermediate data item under standard arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_3_1-p3", "test-digest": "16b343e4e16ceb5c", "shows": ["same"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_3_1-p3-2", "test-digest": "96865ceb6b6540f2", "shows": ["sidi", "same"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_3_1-p3-2", "test-digest": "96865ceb6b6540f2", "shows": ["sidi", "same"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["integer-function-held-standard-intermediate"], "how": "read", "reader": "opus"},
+  {"test": "pb8140_integer_of_boolean_standard_arithmetic", "test-digest": "501264d5b9b1f7bc", "shows": ["value-integer-function-standard-arithmetic"], "how": "read", "reader": "opus"}]}

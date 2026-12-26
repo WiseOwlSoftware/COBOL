@@ -3,4 +3,5 @@
   {"id": "own", "text": "with no exact match anywhere, a method of the class of the object that matches is bound before those of the inherited classes", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_6-L2_3", "test-digest": "bd87e035eb78e558", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "oo_invoke_content_unsigned_formal", "test-digest": "b5feebf2eed0f0cf", "shows": ["own"], "how": "read", "reader": "opus"}]}
+  {"test": "oo_invoke_content_unsigned_formal", "test-digest": "b5feebf2eed0f0cf", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_two_superclasses", "test-digest": "a1774d594d663fcb", "shows": ["own"], "how": "read", "reader": "opus"}]}

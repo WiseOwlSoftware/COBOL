@@ -4,8 +4,10 @@
   {"id": "not-rightmost", "text": "may appear anywhere within the literal except as the rightmost character", "observable": "yes", "restricts": "yes"},
   {"id": "assumed", "text": "The decimal point is treated as an assumed decimal point", "observable": "yes", "restricts": "no"},
   {"id": "integer", "text": "a literal with no decimal point is an integer", "observable": "yes", "restricts": "no"},
-  {"id": "quoted", "text": "a literal formed as a numeric literal and enclosed in quotation marks is nonnumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "quoted", "text": "a literal formed as a numeric literal and enclosed in quotation marks is nonnumeric", "observable": "yes", "restricts": "no"},
+  {"id": "literal-decimal-point-integer-also", "text": "a literal WITH a decimal point is no integer, also when its fraction is zero", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-III_2-p141", "test-digest": "3a69355c3cbe2d25", "shows": ["literal-decimal-point-integer-also"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_2_2_1-3", "test-digest": "b7d9055004511372", "shows": ["one-point"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_2_2_1-3-control", "test-digest": "b60c3cacd10595d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf01_02", "test-digest": "03c4185d5e064bcd", "shows": ["assumed", "integer", "quoted"], "how": "read", "reader": "opus"},

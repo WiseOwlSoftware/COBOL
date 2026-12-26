@@ -1,11 +1,16 @@
 {"rule-digest": "6ebd39cc45786025",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later-condition-name", "text": "a later condition-name-1 has no FALSE phrase, the first one has: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-condition-name", "text": "a later condition-name-1 has no FALSE phrase, the first one has: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "set-condition-name-true-where", "text": "SET condition-name TO TRUE where the VALUE clause has no FALSE phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "set-false-accepted-when-value", "text": "SET TO FALSE accepted when the VALUE clause has the FALSE phrase (named tests are refusals)", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-set-true-condition", "text": "outside the qualifier: SET TO TRUE of a condition-name whose VALUE clause has no FALSE phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-set-false-cd-condition-name-ws", "test-digest": "d9bfea4dd91fd9ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1314-set-false-operand-not-condition-name-control", "test-digest": "e05989dd942668a8", "shows": ["outside-qualifier-set-true-condition"], "how": "read", "reader": "opus"},
   {"test": "pb555-set-false-no-phrase", "test-digest": "e74b6fa703a3701f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb555-set-false-no-phrase-control", "test-digest": "8ad57bb2e9f4c4da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb555-set-false-no-phrase-control", "test-digest": "8ad57bb2e9f4c4da", "shows": ["set-false-accepted-when-value"], "how": "read", "reader": "opus"},
   {"test": "pb6356-set-condition-false-with-false-phrase", "test-digest": "c4ccf6a0085fd095", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8120_set_condition_name_order", "test-digest": "9dc42d2705cce3e4", "shows": ["set-condition-name-true-where"], "how": "read", "reader": "opus"},
   {"test": "set-false-second-condition-name-without-the-phrase", "test-digest": "7b07f2dd0d04b117", "shows": ["rule", "later-condition-name"], "how": "read", "reader": "opus"},
   {"test": "set-false-second-condition-name-without-the-phrase-control", "test-digest": "ce76a342942235dc", "shows": [], "how": "read", "reader": "opus"}]}

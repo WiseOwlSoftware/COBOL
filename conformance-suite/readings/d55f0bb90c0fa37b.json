@@ -5,6 +5,5 @@
   {"id": "off", "text": "OFF is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-7_2_17_1", "test-digest": "caed9a9bdf25e613", "shows": ["on", "off"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-7_3_18_3-1-2", "test-digest": "b6bbb5b7a5a028a0", "shows": ["on", "omitted", "off"], "how": "read", "reader": "opus"},
   {"test": "FMT-7_3_21_2", "test-digest": "617a35383d4e69db", "shows": ["on", "omitted", "off"], "how": "read", "reader": "opus"},
   {"test": "propagate_on_for_every_unit_that_follows", "test-digest": "88a5820bc8c315dd", "shows": ["on", "omitted", "off"], "how": "read", "reader": "opus"}]}

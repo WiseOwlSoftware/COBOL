@@ -9,7 +9,8 @@
   {"id": "output-empties", "text": "table 19, OUTPUT on an available file: the file contains no records", "observable": "yes", "restricts": "no"},
   {"id": "first-read-at-end", "text": "table 19, an absent optional INPUT file: the first read causes the at end condition", "observable": "yes", "restricts": "no"},
   {"id": "first-read-invalid-key", "text": "table 19, an absent optional INPUT file: the first read causes the invalid key condition", "observable": "yes", "restricts": "no"},
-  {"id": "most-restrictive", "text": "table 20, \"Most restrictive existing sharing mode and open mode\": of two connectors that have the file open the more restrictive one decides, opened first or last", "observable": "yes", "restricts": "no"}],
+  {"id": "most-restrictive", "text": "table 20, \"Most restrictive existing sharing mode and open mode\": of two connectors that have the file open the more restrictive one decides, opened first or last", "observable": "yes", "restricts": "no"},
+  {"id": "table-20-applied-implicit-open", "text": "table 20 applied to the implicit OPEN of the MERGE statement (only SORT's is shown)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["sharing"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2-2", "test-digest": "c4ddd25ff3e98f83", "shows": ["sharing"], "how": "read", "reader": "opus"},
@@ -30,6 +31,7 @@
   {"test": "g85_f20_08-use-85", "test-digest": "bed33ab99947173f", "shows": ["mode", "optional-absent"], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["optional-absent"], "how": "read", "reader": "opus"},
   {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["mode", "absent"], "how": "read", "reader": "opus"},
+  {"test": "merge_opens_a_using_file_with_its_own_sharing", "test-digest": "3eed7bf12e1982b4", "shows": ["table-20-applied-implicit-open"], "how": "read", "reader": "opus"},
   {"test": "open_against_two_connectors_most_restrictive", "test-digest": "fb04d1dbe5790f51", "shows": ["sharing", "most-restrictive"], "how": "read", "reader": "opus"},
   {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["available", "sharing"], "how": "read", "reader": "opus"},
   {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["mode", "first-read-invalid-key"], "how": "read", "reader": "opus"},

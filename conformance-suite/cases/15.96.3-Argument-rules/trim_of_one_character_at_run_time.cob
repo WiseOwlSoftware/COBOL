@@ -13,6 +13,8 @@
 *> The second argument-2 of a reference is one too.
 *> Fails if two characters are taken as the first of them, or as a string to
 *> trim, or if one character is refused.
+*> NONE: the inner TRIM gives a string of length zero (§2023:15.96.4 RV4),
+*> which is no single character either. Fails if it trims nothing in silence.
 >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TRIMONE.
@@ -22,6 +24,7 @@ WORKING-STORAGE SECTION.
 01 A PIC X(2) VALUE "ab".
 01 XN PIC N(5) VALUE N"abcba".
 01 AN PIC N(2) VALUE N"ab".
+01 SP PIC X(3) VALUE SPACES.
 01 L PIC 9 VALUE 1.
 01 R PIC X(5).
 01 RN PIC N(5).
@@ -46,5 +49,7 @@ MAIN-P.
     MOVE FUNCTION TRIM(XN AN(1:L)) TO RN
     DISPLAY "TWO IN THE SECOND"
     MOVE FUNCTION TRIM(X "c" A(1:L)) TO R
+    DISPLAY "NONE"
+    MOVE FUNCTION TRIM(X FUNCTION TRIM(SP)) TO R
     DISPLAY "END"
     STOP RUN.

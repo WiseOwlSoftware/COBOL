@@ -2,10 +2,12 @@
  "parts": [
   {"id": "name", "text": "EC-SIZE-OVERFLOW is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "the calculation does not overflow: the condition does not exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_102", "test-digest": "20096a4431c25473", "shows": ["name", "fatality"], "how": "mutation", "reader": "sonnet"},
-  {"test": "2014-GR-14_6_12_1_5-T14_113", "test-digest": "8edc2b600f7cd04b", "shows": ["fatality", "meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_size_error_condition_names", "test-digest": "9e170ded1dddb495", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_102", "test-digest": "20096a4431c25473", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_6_12_1_5-T14_113", "test-digest": "8edc2b600f7cd04b", "shows": ["fatality", "meaning"], "how": "read", "reader": "opus"},
+  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["name", "meaning", "absent"], "how": "read", "reader": "opus"},
+  {"test": "suite02_size_error_condition_names", "test-digest": "9e170ded1dddb495", "shows": ["meaning", "absent"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,11 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "second-status", "text": "a second status of the class, 62, raises the condition too", "observable": "yes", "restricts": "no", "open-at": ["2002", "2014"], "clause": "§2014:9.1.12.8 GR1", "quote": "A file sharing conflict condition exists because an OPEN statement is attempted on a physical file", "reason": "61 is the only status of the class 6 at 2002 and 2014"}],
  "pairs": [
-  {"test": "2002-GR-14_8_26_3-20", "test-digest": "af039aa707eb69a1", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "strong14_ec_i_o_file_sharing_is_nonfatal", "test-digest": "03e483adebe92d32", "shows": ["category"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_26_3-20", "test-digest": "af039aa707eb69a1", "shows": ["name", "condition"], "how": "read", "reader": "opus"},
+  {"test": "pb142_retry_conflict_class_ec", "test-digest": "93b8775d9ee634d5", "shows": ["name", "condition", "second-status"], "how": "read", "reader": "opus"},
+  {"test": "strong14_ec_i_o_file_sharing_is_nonfatal", "test-digest": "03e483adebe92d32", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

@@ -21,10 +21,12 @@
  "pairs": [
   {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["thru", "class-thru", "currency", "point"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-4-standard-85", "test-digest": "463263e6e37e4eec", "shows": ["standard"], "how": "read", "reader": "opus"},
-  {"test": "1989-RV-A_2_9_4-1", "test-digest": "1e61f59061618a85", "shows": ["also-repeated"], "how": "read", "reader": "opus"},
+  {"test": "1989-RV-A_2_9_4-1", "test-digest": "4f6556b880decedb", "shows": ["also-repeated"], "how": "read", "reader": "opus"},
   {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["empty"], "how": "read", "reader": "opus"},
+  {"test": "pb5171-special-names-out-of-order-85", "test-digest": "b415313bef93823e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5171-special-names-out-of-order-85-control", "test-digest": "aeb504192946d65b", "shows": ["native", "class-thru", "currency"], "how": "read", "reader": "opus"},
   {"test": "pb7029-special-names-forms-a-85", "test-digest": "9d63731d386fcab7", "shows": ["class-bare", "point"], "how": "read", "reader": "opus"},
   {"test": "pb7029-special-names-forms-b-85", "test-digest": "9102dc871a4d3ac9", "shows": ["symbolic-bare", "currency-bare", "point-bare"], "how": "read", "reader": "opus"},
   {"test": "pb7029-special-names-forms-c-85", "test-digest": "6b79a1df3904cad0", "shows": ["alphabet-no-is", "class-through", "symbolic-no-is"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["thru", "also"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "1c6e1a39c82adb4a", "shows": ["thru", "also"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["native", "symbolic"], "how": "read", "reader": "opus"}]}

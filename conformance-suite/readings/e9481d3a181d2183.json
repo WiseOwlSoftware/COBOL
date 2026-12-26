@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rounds", "text": "rounded to 31 digits when it is moved to a resultant-identifier without the ROUNDED phrase", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "Rounding may cause the size error condition to be raised", "observable": "yes", "restricts": "no"},
-  {"id": "overflow", "text": "Rounding may cause the EC-SIZE-OVERFLOW exception condition to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "overflow", "text": "Rounding may cause the EC-SIZE-OVERFLOW exception condition to exist", "observable": "yes", "restricts": "no"},
+  {"id": "with-rounded", "text": "with the ROUNDED phrase, outside the condition of the rule, the item is not rounded to 31 digits first", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_8_1_3_1_3-p2", "test-digest": "6b31de850a711a75", "shows": ["rounds", "with-rounded"], "how": "read", "reader": "opus"},
   {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["rounds"], "how": "read", "reader": "opus"},
   {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["rounds"], "how": "read", "reader": "opus"},
   {"test": "rounded_intermediate_raises_size_error", "test-digest": "62e3216a4116d931", "shows": ["size"], "how": "read", "reader": "opus"},

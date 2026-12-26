@@ -1,5 +1,8 @@
 {"rule-digest": "5e50a54e378ef421",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "lowercase-letter-alphabetic-character-counte", "text": "a lowercase letter is an alphabetic character (the counted test uses only uppercase letters and spaces)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p5", "test-digest": "37f8d9db3d37a9a9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p5", "test-digest": "37f8d9db3d37a9a9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_2-2", "test-digest": "29ea44bffa8860f0", "shows": ["rule", "lowercase-letter-alphabetic-character-counte"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_class_tests_alnum_85", "test-digest": "8fc3da566f7f282f", "shows": ["lowercase-letter-alphabetic-character-counte"], "how": "read", "reader": "opus"}]}

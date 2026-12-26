@@ -1,5 +1,10 @@
 {"rule-digest": "c4b82ddcae02d1df",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "by-value-formal", "text": "a BY VALUE argument for a formal parameter specified BY VALUE is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "argument-not-by-value", "text": "the BY VALUE phrase is not specified for the argument (BY CONTENT): a formal parameter without BY VALUE is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "s14-call-value-to-reference-formal", "test-digest": "73cd748a7567d941", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_4_2-18", "test-digest": "008fc22789b4b038", "shows": ["by-value-formal"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_4_3-21", "test-digest": "32c20c378168e93b", "shows": ["by-value-formal"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-value-to-reference-formal", "test-digest": "73cd748a7567d941", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-value-to-reference-formal-ok", "test-digest": "83cc13acb4cf6ee9", "shows": ["argument-not-by-value"], "how": "read", "reader": "opus"}]}

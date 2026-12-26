@@ -23,3 +23,4 @@
            IF NJ = N"z" DISPLAY "19 matched"
            ELSE DISPLAY "19 not matched".
            DISPLAY "20 " WW1 WW2.
+           DISPLAY "21 " X1 X1 Y1.

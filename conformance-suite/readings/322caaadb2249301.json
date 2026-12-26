@@ -1,5 +1,9 @@
 {"rule-digest": "322caaadb2249301",
  "parts": [
-  {"id": "rule", "text": "margin B is between positions 11 and 12", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "margin B is between positions 11 and 12", "observable": "yes", "restricts": "no"},
+  {"id": "character-position-12-not-area", "text": "character position 12 is not in area A: a paragraph header that begins there is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "q5-column-12-area-b", "text": "q5: column 12 is area B, so an area-A item (a division header) starting there is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "paragraph-header-in-area-b-85", "test-digest": "4d4677307921b94b", "shows": ["character-position-12-not-area"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-division-header-area-b-85", "test-digest": "a9dab718613952a4", "shows": ["q5-column-12-area-b"], "how": "read", "reader": "opus"},
   {"test": "pb7028_area_a_and_area_b_85", "test-digest": "1590234ec836927c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

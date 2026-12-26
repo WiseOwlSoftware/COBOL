@@ -1,5 +1,7 @@
 {"rule-digest": "bdca14c777f66d63",
  "parts": [
-  {"id": "spaces", "text": "the item contains nothing but spaces if its value is zero", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "the item contains nothing but spaces if its value is zero", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-item-without-clause", "text": "outside the qualifier: an item without the clause does not become spaces for zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb566_blank_when_zero_stored_value", "test-digest": "364cb8b466628624", "shows": ["spaces"], "how": "read", "reader": "opus"}]}
+  {"test": "pb566_blank_when_zero_stored_value", "test-digest": "364cb8b466628624", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb5771_blank_when_zero_relation_compares_characters_85", "test-digest": "799ff873270f67f3", "shows": ["outside-qualifier-item-without-clause"], "how": "read", "reader": "opus"}]}

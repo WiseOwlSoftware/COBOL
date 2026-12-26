@@ -4,4 +4,4 @@
   {"id": "without-is", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-8_8_4_1_7_1", "test-digest": "284d81d7fbb3fed5", "shows": ["without-is"], "how": "read", "reader": "opus"},
-  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb133_omitted_args", "test-digest": "e26916f10e399315", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

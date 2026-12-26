@@ -2,7 +2,11 @@
  "parts": [
   {"id": "default", "text": "the mode of the clause applies to a ROUNDED phrase without MODE", "observable": "yes", "restricts": "no"},
   {"id": "explicit", "text": "an explicit MODE phrase stands", "observable": "yes", "restricts": "no"},
-  {"id": "no-phrase", "text": "a store without a ROUNDED phrase is truncated although the clause names another mode", "observable": "yes", "restricts": "no"}],
+  {"id": "no-phrase", "text": "a store without a ROUNDED phrase is truncated although the clause names another mode", "observable": "yes", "restricts": "no"},
+  {"id": "other-statements", "text": "any explicit ROUNDED phrase: of ADD, SUBTRACT, MULTIPLY or DIVIDE, and of a later resultant", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "any explicit ROUNDED phrase: of a SOURCE or SUM clause of a report", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-11_9_6_3-1", "test-digest": "6769c6ff870ba038", "shows": ["default", "explicit", "no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-11_9_5_2-1", "test-digest": "4c48f73fcebb77eb", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_9_6_3-1", "test-digest": "0a7094386bff508b", "shows": ["default", "explicit", "no-phrase", "other-statements"], "how": "read", "reader": "opus"},
+  {"test": "default_rounded_in_every_arithmetic_statement", "test-digest": "d463b3c31bb10ec2", "shows": ["default", "other-statements"], "how": "read", "reader": "opus"},
   {"test": "pb9104_standard_decimal_default_rounded", "test-digest": "891eeae0e94b2436", "shows": ["default"], "how": "read", "reader": "opus"}]}

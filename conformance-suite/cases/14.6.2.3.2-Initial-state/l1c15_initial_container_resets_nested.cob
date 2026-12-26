@@ -37,6 +37,10 @@
       *>   open mode so OPEN OUTPUT succeeds -> "E FS=00" (last-used
       *>   would leave FE open: status 41), I=0 -> "F I= 1" (last-used
       *>   would print 2).
+      *>  E has a second internal file, FE2, opened and never closed
+      *>   too: "E FS2=00" in both passes. A compiler that takes one of
+      *>   the file connectors only out of its open mode gives 41 in
+      *>   pass 2 for the other.
       *>  Control G: not contained in any initial program, so its K is
       *>   in last-used state on the second CALL -> "G K= 1", "G K= 2".
        IDENTIFICATION DIVISION.
@@ -66,13 +70,18 @@
        FILE-CONTROL.
            SELECT FE ASSIGN TO "L1C15E.DAT"
                FILE STATUS IS FS.
+           SELECT FE2 ASSIGN TO "L1C15E2.DAT"
+               FILE STATUS IS FS2.
        DATA DIVISION.
        FILE SECTION.
        FD FE.
        01 RE PIC X(4).
+       FD FE2.
+       01 RE2 PIC X(4).
        WORKING-STORAGE SECTION.
        01 M  PIC 99 VALUE 0.
        01 FS PIC XX.
+       01 FS2 PIC XX.
        01  M-E PIC Z9.
        PROCEDURE DIVISION.
        E-P.
@@ -81,6 +90,8 @@
            DISPLAY "E M=" M-E.
            OPEN OUTPUT FE.
            DISPLAY "E FS=" FS.
+           OPEN OUTPUT FE2.
+           DISPLAY "E FS2=" FS2.
            CALL "L1C15F".
            EXIT PROGRAM.
 

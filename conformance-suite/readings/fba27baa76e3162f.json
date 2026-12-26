@@ -6,7 +6,8 @@
   {"id": "edited", "text": "any category: an alphanumeric edited and a numeric edited item are accepted", "observable": "yes", "restricts": "no"},
   {"id": "usage-format-2", "text": "ALL FORMATS: an elementary item that is not USAGE IS DISPLAY is refused in format 2 (REPLACING)", "observable": "yes", "restricts": "yes"},
   {"id": "usage-format-3", "text": "ALL FORMATS: the same in format 3 (TALLYING and REPLACING)", "observable": "yes", "restricts": "yes"},
-  {"id": "usage-format-4", "text": "ALL FORMATS: the same in format 4 (CONVERTING)", "observable": "yes", "restricts": "yes"}],
+  {"id": "usage-format-4", "text": "ALL FORMATS: the same in format 4 (CONVERTING)", "observable": "yes", "restricts": "yes"},
+  {"id": "explicit-usage-display", "text": "identifier-1 explicitly described as USAGE IS DISPLAY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-1", "test-digest": "d20caa265d14f939", "shows": ["group", "display", "edited"], "how": "read", "reader": "opus"},
   {"test": "inspect-computational-item-converting", "test-digest": "cfc7ce0fd4588b7d", "shows": ["usage-format-4"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "inspect-computational-item-tallying-replacing", "test-digest": "78f9fef82273453e", "shows": ["usage-format-3"], "how": "read", "reader": "opus"},
   {"test": "inspect-identifier-1-computational", "test-digest": "cf363db6a6ac72c2", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "inspect-identifier-1-computational-control", "test-digest": "03789e38788a81c6", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "inspect-of-an-item-described-usage-display-85", "test-digest": "68b1ed7a3eeb3eee", "shows": ["explicit-usage-display"], "how": "read", "reader": "opus"},
   {"test": "inspect-operand-usage-control", "test-digest": "a579757ea880f75f", "shows": ["display"], "how": "read", "reader": "opus"}]}

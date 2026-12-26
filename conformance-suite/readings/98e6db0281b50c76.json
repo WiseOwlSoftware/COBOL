@@ -2,9 +2,12 @@
  "parts": [
   {"id": "reference", "text": "an argument is passed by reference", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "an argument is passed by content", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "an argument is passed by value", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "an argument is passed by value", "observable": "yes", "restricts": "no"},
+  {"id": "keyword-not-carried-over", "text": "an argument without a keyword after an argument with BY CONTENT is decided for itself: BY REFERENCE", "observable": "yes", "restricts": "no"},
+  {"id": "by-value-implied", "text": "b) the BY VALUE phrase is implied for the corresponding formal parameter (a later one of USING BY VALUE A B)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_22_3-6", "test-digest": "b69f4863499c701f", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": ["reference", "content", "value"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["reference", "value"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5610_factory_ws_invoke_arg", "test-digest": "e0aea224f7adebb6", "shows": ["content"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_22_3-6", "test-digest": "b69f4863499c701f", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": ["reference", "content", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb1051_method_by_value", "test-digest": "f8abe5daaffac4c1", "shows": ["reference", "value", "by-value-implied"], "how": "read", "reader": "opus"},
+  {"test": "pb5465_invoke_by_phrase_not_transitive", "test-digest": "b86449ff420b38ed", "shows": ["reference", "content", "keyword-not-carried-over"], "how": "read", "reader": "opus"},
+  {"test": "pb5610_factory_ws_invoke_arg", "test-digest": "e0aea224f7adebb6", "shows": ["content"], "how": "read", "reader": "opus"}]}

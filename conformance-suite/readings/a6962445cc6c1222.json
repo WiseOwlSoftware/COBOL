@@ -1,5 +1,9 @@
 {"rule-digest": "a6962445cc6c1222",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-integer-item-as-identifier", "text": "accepted: an integer item as identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric item is no integer data item: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "send-advancing-non-integer-85", "test-digest": "eb5ea914f48a5926", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "send-advancing-alphanumeric-85", "test-digest": "444c3b841cf02970", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "send-advancing-non-integer-85", "test-digest": "eb5ea914f48a5926", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["accepted-integer-item-as-identifier"], "how": "read", "reader": "opus"}]}

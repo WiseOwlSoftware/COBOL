@@ -7,8 +7,11 @@
   {"id": "sign", "text": "SIGN may not be so used", "observable": "yes", "restricts": "yes"},
   {"id": "sum", "text": "SUM may not be so used", "observable": "yes", "restricts": "yes"},
   {"id": "specifier", "text": "a name in a function-specifier of the REPOSITORY paragraph may not be so used", "observable": "yes", "restricts": "yes"},
-  {"id": "specifier-second", "text": "names in a function-specifier: the second function-name that one function-specifier lists may not be so used either", "observable": "yes", "restricts": "yes"}],
+  {"id": "specifier-second", "text": "names in a function-specifier: the second function-name that one function-specifier lists may not be so used either", "observable": "yes", "restricts": "yes"},
+  {"id": "function-all-intrinsic-identifies-every", "text": "FUNCTION ALL INTRINSIC identifies every intrinsic function: MAX is no data-name", "observable": "yes", "restricts": "yes"},
+  {"id": "excepted-system-name", "text": "and system-names, except: one of the four names (RANDOM) may not be used as a system-name either", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-12_2_7_2-13", "test-digest": "ffbcbf1fa8994544", "shows": ["function-all-intrinsic-identifies-every"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1-5", "test-digest": "0cac81c831a6cbf9", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5", "test-digest": "d8dae4273abed03b", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5-2", "test-digest": "30f31652d3460381", "shows": ["random"], "how": "read", "reader": "opus"},
@@ -17,5 +20,6 @@
   {"test": "2014-SR-8_3_1_1-5-control", "test-digest": "5398a7f8da2b8f27", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "function-name-of-a-function-specifier-as-data-name", "test-digest": "eadd390c15facfd9", "shows": ["specifier"], "how": "read", "reader": "opus"},
   {"test": "function-name-of-a-function-specifier-as-data-name-control", "test-digest": "722e0c314608f0a9", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "function-name-random-as-a-computer-name", "test-digest": "dc50a9fafb3da902", "shows": ["excepted-system-name"], "how": "read", "reader": "opus"},
   {"test": "function_name_as_a_text_name", "test-digest": "15d20297e3b5046d", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"},
   {"test": "second-function-name-of-a-function-specifier-as-data-name", "test-digest": "3077f3c325926c56", "shows": ["specifier", "specifier-second"], "how": "read", "reader": "opus"}]}

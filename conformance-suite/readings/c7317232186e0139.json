@@ -16,7 +16,8 @@
   {"id": "currency-other-symbol", "text": "two different currency symbols of one currency string conform", "observable": "yes", "restricts": "no"},
   {"id": "locale-other-name", "text": "two different locale-names of one external identification conform", "observable": "yes", "restricts": "no"},
   {"id": "clause-added", "text": "a clause that only the item of interface-1 has (JUSTIFIED) does not conform", "observable": "yes", "restricts": "yes"},
-  {"id": "later-parameter", "text": "the first pair of parameters agrees and a later one differs", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-parameter", "text": "the first pair of parameters agrees and a later one differs", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-1-only", "text": "DECIMAL-POINT IS COMMA in effect for interface-1 (the implementing class) alone: a comma or period symbol does not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-3", "test-digest": "5e2229f0b1087c31", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-any-length-differs", "test-digest": "68cd827d4bf42c43", "shows": ["any-length"], "how": "read", "reader": "opus"},
@@ -27,6 +28,7 @@
   {"test": "implements-parameter-currency-string-differs-control", "test-digest": "9f7e079f1cf74a61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs", "test-digest": "ba56b8a2a2ce8063", "shows": ["comma"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs-control", "test-digest": "7bd56e2a87cfc769", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-decimal-point-of-the-class-alone", "test-digest": "55ef3228a4e445b4", "shows": ["comma", "interface-1-only"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-dynamic-length-differs", "test-digest": "91ef89e679c17aa2", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-dynamic-length-differs-control", "test-digest": "bec3a9bbbf79f143", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-justified-added", "test-digest": "71f9f68218667a59", "shows": ["clause-added"], "how": "read", "reader": "opus"},
@@ -51,7 +53,6 @@
   {"test": "implements_currency_symbol_differs", "test-digest": "53647706c80d6611", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"},
   {"test": "implements_locale_name_differs", "test-digest": "a53747b2c71cdf43", "shows": ["locale-other-name"], "how": "read", "reader": "opus"},
   {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"},
-  {"test": "implements_with_another_locale_name_of_the_same_locale", "test-digest": "cc1678f8ddf4d472", "shows": ["locale-other-name"], "how": "read", "reader": "opus"},
   {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c09-factory-implements-nonconforming-method-control", "test-digest": "7c9e0e89c05043ce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,11 @@
   {"id": "no-name", "text": "computer-name-1 left out", "observable": "yes", "restricts": "no"},
   {"id": "debugging", "text": "WITH DEBUGGING MODE written", "observable": "yes", "restricts": "no"},
   {"id": "no-debugging", "text": "DEBUGGING MODE left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-with", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-with", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-without-separator-period-ends", "text": "the paragraph without the separator period that ends its entry is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-FMT-12_2_4_1", "test-digest": "75670f27bfe13612", "shows": ["no-name", "debugging"], "how": "read", "reader": "opus"},
   {"test": "g2002_debugging_lines_are_comments", "test-digest": "8cb054f903fb6f12", "shows": ["name", "no-debugging"], "how": "read", "reader": "opus"},
   {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["name", "debugging", "no-with"], "how": "read", "reader": "opus"},
+  {"test": "pb3370-source-computer-period-missing", "test-digest": "5e7a141e042a040b", "shows": ["paragraph-without-separator-period-ends"], "how": "read", "reader": "opus"},
   {"test": "source-computer-debugging-without-period", "test-digest": "eb30b8eab9b698a0", "shows": [], "how": "read", "reader": "opus"}]}

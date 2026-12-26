@@ -12,5 +12,4 @@
   {"test": "pb488-typedef-filler-ok", "test-digest": "7590cf46142d2279", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-typedef-level-77", "test-digest": "5b62e5b53dcf460b", "shows": ["level", "level-77"], "how": "read", "reader": "opus"},
   {"test": "pb488-typedef-subordinate", "test-digest": "238ff7818bbd8c80", "shows": ["level"], "how": "read", "reader": "opus"},
-  {"test": "pb488-typedef-subordinate-ok", "test-digest": "32e0a8f5db7d9916", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb488_condition_name_associations_ok", "test-digest": "d9010df8d9be1c94", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb488-typedef-subordinate-ok", "test-digest": "32e0a8f5db7d9916", "shows": [], "how": "read", "reader": "opus"}]}

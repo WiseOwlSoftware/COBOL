@@ -10,11 +10,12 @@
   {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "content", "text": "another content makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"},
   {"id": "no-cs", "text": "the string of argument-2 left out: digits with no currency string", "observable": "yes", "restricts": "no"},
-  {"id": "more-commas", "text": "the comma and the digit string repeated", "observable": "yes", "restricts": "no"}],
+  {"id": "more-commas", "text": "the comma and the digit string repeated", "observable": "yes", "restricts": "no"},
+  {"id": "group-length", "text": "a digit string between commas is one or more digits: not only three", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-AR-A_2_30_3-1", "test-digest": "d4d65d4ed5098c0d", "shows": ["literal", "cs", "commas", "spaces"], "how": "read", "reader": "opus"},
   {"test": "1989-AR-A_2_30_3-3", "test-digest": "2f6f91c1383e30b2", "shows": ["item", "cs", "commas", "more-commas"], "how": "read", "reader": "opus"},
   {"test": "fn85-numval-c-of-a-numeric-item", "test-digest": "6db17846c1c5a6c3", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "fn85-numval-c-signs-and-digits", "test-digest": "79976c1d2d27fa7c", "shows": ["commas", "signs", "digits", "no-cs"], "how": "read", "reader": "opus"},
+  {"test": "fn85-numval-c-signs-and-digits", "test-digest": "bd28a751529dc3b5", "shows": ["item", "commas", "spaces", "signs", "digits", "no-cs", "more-commas", "group-length"], "how": "read", "reader": "opus"},
   {"test": "pb5161_numval_c_currency_content_85", "test-digest": "f6f2561f9e3efbd3", "shows": ["literal", "item", "cs", "commas", "spaces"], "how": "read", "reader": "opus"},
   {"test": "pb5344-numval-c-argument-2-edge-spaces-85", "test-digest": "c5f5c0892c6aeb1d", "shows": ["item", "cs", "spaces"], "how": "read", "reader": "opus"}]}

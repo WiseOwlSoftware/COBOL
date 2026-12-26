@@ -18,4 +18,5 @@
   {"test": "g2023-suppress-when-other-category-source-control", "test-digest": "92d8c834beee126d", "shows": ["alphanumeric", "data-name-2"], "how": "read", "reader": "opus"},
   {"test": "pb1072-suppress-when-numeric", "test-digest": "3ebe593e18cb9911", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "pb1072-suppress-when-numeric-control", "test-digest": "a3090d0c920f92ff", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_suppress_when_literals", "test-digest": "03bedd58f7e9b6c9", "shows": ["alphanumeric", "national", "figurative"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_suppress_when_literals", "test-digest": "03bedd58f7e9b6c9", "shows": ["alphanumeric", "national", "figurative"], "how": "read", "reader": "opus"},
+  {"test": "suppress-when-alphanumeric-for-a-national-key", "test-digest": "00d9ba752605d516", "shows": ["same-category"], "how": "read", "reader": "opus"}]}

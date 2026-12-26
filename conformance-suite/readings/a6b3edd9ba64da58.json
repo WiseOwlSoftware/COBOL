@@ -1,5 +1,10 @@
 {"rule-digest": "a6b3edd9ba64da58",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "level-1-exception-name-ec", "text": "a level-1 exception-name (EC-ALL) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "level-3-exception-name-accepted", "text": "a level-3 exception-name is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "level-1-name-ec-all", "text": "a level-1 name (EC-ALL) is refused too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "raise-level-2-exception-name", "test-digest": "9fe9f4c534ee9235", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "raise-level-1-exception-name", "test-digest": "53741f11808c5712", "shows": ["level-1-exception-name-ec", "level-1-name-ec-all"], "how": "read", "reader": "opus"},
+  {"test": "raise-level-2-exception-name", "test-digest": "9fe9f4c534ee9235", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "raise-level-2-exception-name-control", "test-digest": "e690292b760c3a46", "shows": ["level-3-exception-name-accepted"], "how": "read", "reader": "opus"}]}

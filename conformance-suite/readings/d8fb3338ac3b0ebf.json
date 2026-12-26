@@ -7,8 +7,14 @@
   {"id": "cancel", "text": "an implicit CLOSE for a file connector of the canceled program", "observable": "yes", "restricts": "no"},
   {"id": "cancel-contained", "text": "an implicit CLOSE for a file connector of a program contained in the canceled one", "observable": "yes", "restricts": "no"},
   {"id": "run-unit", "text": "implicit CLOSE when the run unit terminates", "observable": "no", "restricts": "no", "clause": "§2014:9.1.4", "quote": "the COBOL runtime system executes an implicit CLOSE statement without any optional phrases for a file connector that is in the open mode"},
-  {"id": "object", "text": "implicit CLOSE when an object is deleted", "observable": "no", "restricts": "no", "clause": "§2014:9.3.14.2", "quote": "when it is determined that the object cannot take part in the continued execution of the run unit"}],
+  {"id": "object", "text": "implicit CLOSE when an object is deleted", "observable": "no", "restricts": "no", "clause": "§2014:9.3.14.2", "quote": "when it is determined that the object cannot take part in the continued execution of the run unit"},
+  {"id": "unsuccessful-open-sets-open-mode", "text": "an unsuccessful OPEN sets no open mode", "observable": "yes", "restricts": "no"},
+  {"id": "connector-program-not-initial-stays", "text": "a connector of a program that is not initial stays open at its GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-open-puts-connector-open", "text": "an unsuccessful OPEN puts the connector in no open mode", "observable": "yes", "restricts": "no"},
+  {"id": "file-connector-non-initial-called", "text": "a file connector of a non-initial called program stays open over GOBACK", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_4-p2", "test-digest": "7ed1461280cbd3a8", "shows": ["open", "close"], "how": "read", "reader": "opus"},
+  {"test": "an_unsuccessful_open_sets_no_open_mode", "test-digest": "e96223096f5f6752", "shows": ["unsuccessful-open-sets-open-mode", "unsuccessful-open-puts-connector-open"], "how": "read", "reader": "opus"},
   {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["open", "cancel", "cancel-contained"], "how": "read", "reader": "opus"},
-  {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["open", "initial-goback", "initial-exit"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["open", "initial-goback", "initial-exit"], "how": "read", "reader": "opus"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector-program-not-initial-stays", "file-connector-non-initial-called"], "how": "read", "reader": "opus"}]}

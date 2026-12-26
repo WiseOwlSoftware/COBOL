@@ -2,7 +2,7 @@
       *> id: pb7686_interfaces_beside_base
       *> rules: [2002-GR-16.1-p1, 2002-GR-11.7.3-2, 2002-GR-9.3.10-p1,
       *>    2014-GR-16.2-p1, FMT-11.8.2, GR-11.8.4-2, GR-9.3.10-p1,
-      *>    GR-16.2-p1]
+      *>    GR-16.2-p1, SR-11.8.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -16,6 +16,12 @@
       *>   OPEN INPUT finds the file present (00, not 05) and empty.
       *> - OO: OPEN OUTPUT "creates the file" and, on re-creation of a
       *>   file that held O1, the file "contains no data records".
+      *> - OE again, now an OPTIONAL file that is available: Table 1
+      *>   (§1985:VII.4.3.4 GR1) gives a normal open for EXTEND and
+      *>   for I-O, and GR21 creates only an "optional file that is
+      *>   unavailable". Both report 00, E2 is written after E1, and
+      *>   I-O reads E1 and E2. A compiler that creates every optional
+      *>   file anew loses E1 or both.
       *> A leg fails if creation is skipped (05 on the second open, or
       *> 35), if a record leaks into a created file, or if OUTPUT
       *> keeps the earlier record.
@@ -54,6 +60,19 @@
            CLOSE OE.
            OPEN INPUT OE.
            DISPLAY "OE INPUT " OE-S.
+           READ OE AT END DISPLAY "OE AT END " OE-S.
+           DISPLAY "OE " OE-R.
+           READ OE AT END DISPLAY "OE AT END " OE-S.
+           CLOSE OE.
+           OPEN EXTEND OE.
+           DISPLAY "OE EXTEND " OE-S.
+           MOVE "E2" TO OE-R.
+           WRITE OE-R.
+           CLOSE OE.
+           OPEN I-O OE.
+           DISPLAY "OE I-O " OE-S.
+           READ OE AT END DISPLAY "OE AT END " OE-S.
+           DISPLAY "OE " OE-R.
            READ OE AT END DISPLAY "OE AT END " OE-S.
            DISPLAY "OE " OE-R.
            READ OE AT END DISPLAY "OE AT END " OE-S.

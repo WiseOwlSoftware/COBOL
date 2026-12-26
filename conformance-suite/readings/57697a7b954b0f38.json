@@ -1,7 +1,12 @@
 {"rule-digest": "57697a7b954b0f38",
  "parts": [
   {"id": "more", "text": "a) the receiver is longer: the data is stored to the left and more data is requested", "observable": "yes", "restricts": "no"},
-  {"id": "less", "text": "b) the receiver is shorter: the leftmost characters are stored, the rest is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "less", "text": "b) the receiver is shorter: the leftmost characters are stored, the rest is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "a) data is requested again as long as a portion of the receiver is not occupied: more than two transfers", "observable": "yes", "restricts": "no"},
+  {"id": "portion-remaining", "text": "b) a later transfer that exceeds the portion remaining: only its leftmost characters are stored there, the rest is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "accept_leftmost_characters", "test-digest": "17386c18fa23fe11", "shows": ["less"], "how": "read", "reader": "opus"},
-  {"test": "g85_z06", "test-digest": "dbd03121550de873", "shows": ["more"], "how": "read", "reader": "opus"}]}
+  {"test": "accept_more_than_the_portion_remaining", "test-digest": "faf360a79b62b89c", "shows": ["more", "portion-remaining"], "how": "read", "reader": "opus"},
+  {"test": "accept_second_transfer_longer_than_the_portion", "test-digest": "fed79ddca30d0d61", "shows": ["more", "portion-remaining"], "how": "read", "reader": "opus"},
+  {"test": "accept_three_transfers", "test-digest": "6d0f3f1d19ba76ff", "shows": ["more", "repeated", "portion-remaining"], "how": "read", "reader": "opus"},
+  {"test": "g85_z06", "test-digest": "40d434c258ea54f6", "shows": ["more", "repeated"], "how": "read", "reader": "opus"}]}

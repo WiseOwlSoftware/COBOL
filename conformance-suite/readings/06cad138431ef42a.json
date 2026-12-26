@@ -3,4 +3,5 @@
   {"id": "ascending", "text": "sequential processing follows the collating sequence", "observable": "yes", "restricts": "no"},
   {"id": "native", "text": "the sequence is the native one whatever PROGRAM COLLATING SEQUENCE says", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-idx-keys-in-native-order", "test-digest": "e00d37546ed2bbbe", "shows": ["ascending", "native"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-IX_2_3_4-3", "test-digest": "e0ae68e51c53c68a", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "e85-idx-keys-in-native-order", "test-digest": "da00a88ebff0098f", "shows": ["ascending", "native"], "how": "read", "reader": "opus"}]}

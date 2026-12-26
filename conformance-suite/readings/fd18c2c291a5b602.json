@@ -2,9 +2,11 @@
  "parts": [
   {"id": "implicit", "text": "the unqualified data-name is the one in the group of the subject", "observable": "yes", "restricts": "no"},
   {"id": "explicit", "text": "explicit qualification applies within that group", "observable": "yes", "restricts": "no"},
-  {"id": "explicit-required", "text": "the explicit qualifier that uniqueness within the group needs is absent: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "explicit-required", "text": "the explicit qualifier that uniqueness within the group needs is absent: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-group", "text": "whose subject is subordinate to the same group item: with a subject outside the groups of the data-name an unqualified name with two definitions is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-5", "test-digest": "d5f43babcd4eaee4", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "implicit-qualifier-of-another-group", "test-digest": "def94bc55b5945ad", "shows": ["other-group"], "how": "read", "reader": "opus"},
   {"test": "l1m7-implicit-qualifier-ambiguous", "test-digest": "ebd6f6f06629972c", "shows": ["explicit-required"], "how": "read", "reader": "opus"},
   {"test": "l1m7-implicit-qualifier-ambiguous-control", "test-digest": "ca8a7fa2cf0115b3", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "l1m7_implicit_qualifier_odo", "test-digest": "b4ec5e334a5e195c", "shows": ["implicit", "explicit"], "how": "read", "reader": "opus"},

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "order", "text": "in the order the record description entries are written, until the evaluation is true", "observable": "yes", "restricts": "no"},
   {"id": "selected", "text": "the associated record description entry is selected for use with the CODE-SET and FORMAT clauses", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "The evaluation is always true when the OTHER phrase is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "The evaluation is always true when the OTHER phrase is specified", "observable": "yes", "restricts": "no"},
+  {"id": "selected-code-set", "text": "the entry selected is the one the CODE-SET clause converts by", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "select_when_evaluated_by_each_statement", "test-digest": "4d780a126a938750", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "select_when_first_true_condition", "test-digest": "1f135636a85028c6", "shows": ["order", "selected"], "how": "read", "reader": "opus"},
+  {"test": "select_when_gives_the_entry_of_the_code_set", "test-digest": "c88e3fed15a2b9b3", "shows": ["other", "selected-code-set"], "how": "read", "reader": "opus"},
   {"test": "select_when_selects_record_2002", "test-digest": "b0534adf536635ea", "shows": ["other"], "how": "read", "reader": "opus"}]}

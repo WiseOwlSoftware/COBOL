@@ -1,5 +1,7 @@
 {"rule-digest": "34cdf1e6eb3d1f07",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "size-synchronized-item-computational-usage", "text": "the size of a SYNCHRONIZED item of a computational usage governs truncation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf11_07", "test-digest": "f88123fe3e9525cf", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf04_01", "test-digest": "1304404cba2fff4b", "shows": ["size-synchronized-item-computational-usage"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf11_07", "test-digest": "163f7a180073df96", "shows": ["rule", "size-synchronized-item-computational-usage"], "how": "read", "reader": "opus"}]}

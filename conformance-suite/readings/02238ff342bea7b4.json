@@ -4,9 +4,11 @@
   {"id": "negative", "text": "a negative value counts like no RETRY", "observable": "yes", "restricts": "no"},
   {"id": "success", "text": "a permitted retry succeeds as if no conflict had occurred", "observable": "no", "restricts": "no", "clause": "§2014:14.7.8.2 GR4", "quote": "on one of these attempts"},
   {"id": "exhausted", "text": "retries that never succeed leave the statement unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "record-conflict", "text": "a record operation conflict (not only a file sharing conflict) makes the statement unsuccessful with its status", "observable": "yes", "restricts": "no"}],
+  {"id": "record-conflict", "text": "a record operation conflict (not only a file sharing conflict) makes the statement unsuccessful with its status", "observable": "yes", "restricts": "no"},
+  {"id": "retry-attempt-that-is-permitted", "text": "the RETRY phrase is specified with a positive value and the requested access is permitted on one of the attempts: the statement is successful as if the conflict had never occurred", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_8_2-4", "test-digest": "087540100d201972", "shows": ["unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": ["unsuccessful", "exhausted"], "how": "read", "reader": "opus"},
+  {"test": "read_retry_makes_more_attempts", "test-digest": "21eef3479059a63b", "shows": ["retry-attempt-that-is-permitted"], "how": "read", "reader": "opus"},
   {"test": "retry_zero_and_negative_make_no_attempt", "test-digest": "60e3087d22d921a3", "shows": ["unsuccessful", "negative", "record-conflict"], "how": "read", "reader": "opus"},
   {"test": "strong14_retry_a_negative_number_of_times", "test-digest": "50395bb369e5e87a", "shows": ["negative"], "how": "read", "reader": "opus"}]}

@@ -7,7 +7,7 @@
  "pairs": [
   {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_1_2-2-control", "test-digest": "32b479d3dbc5b259", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-8_8_4_2_3-1", "test-digest": "46e6ddcdb36b8d89", "shows": ["strongly-typed"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_2_3-1", "test-digest": "12907e095ff030b7", "shows": ["strongly-typed"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_4_2_3-2", "test-digest": "ffd9088ef4eec01e", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "boolean-item-in-a-general-relation", "test-digest": "5a6dc6cafd087df9", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "boolean-item-in-a-general-relation-control", "test-digest": "ecef29646dac0e83", "shows": [], "how": "read", "reader": "opus"},

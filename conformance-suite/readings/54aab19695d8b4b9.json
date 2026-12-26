@@ -1,5 +1,7 @@
 {"rule-digest": "54aab19695d8b4b9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key-names-record-file", "text": "a relative key that names a record in a file with empty slots (key is the record slot, not the nth existing record)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["relative-key-names-record-file"], "how": "read", "reader": "opus"}]}

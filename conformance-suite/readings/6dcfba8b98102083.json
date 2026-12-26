@@ -1,5 +1,10 @@
 {"rule-digest": "6dcfba8b98102083",
  "parts": [
-  {"id": "rule", "text": "condition-names, data-names and record-names are user-defined words, one set", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "condition-names, data-names and record-names are user-defined words, one set", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name-data-name-one", "text": "a condition-name and a data-name are of ONE set: the same word names both and qualification separates them", "observable": "yes", "restricts": "no"},
+  {"id": "unqualified", "text": "one set: an unqualified reference to a word that is a condition-name and a data-name is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb5972-condition-data-name-one-set-85", "test-digest": "71cab787d7e26ac7", "shows": ["condition-name-data-name-one"], "how": "read", "reader": "opus"},
+  {"test": "pb5972-data-name-unqualified-85", "test-digest": "26ddcac9acb84166", "shows": ["unqualified"], "how": "read", "reader": "opus"},
+  {"test": "pb5972-data-name-unqualified-85-control", "test-digest": "80d425667dcc5d9b", "shows": ["condition-name-data-name-one"], "how": "read", "reader": "opus"},
   {"test": "pb7028_user_defined_words_data_85", "test-digest": "66456bb10155f75f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

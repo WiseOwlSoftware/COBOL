@@ -3,9 +3,14 @@
   {"id": "added", "text": "each addend is added to the sum counter during GENERATE and TERMINATE", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "with its algebraic sign", "observable": "yes", "restricts": "no"},
   {"id": "expression", "text": "an arithmetic expression is added as COMPUTE does", "observable": "yes", "restricts": "no"},
-  {"id": "size-error", "text": "a size error of an addition sets the indicator", "observable": "yes", "restricts": "no"}],
+  {"id": "size-error", "text": "a size error of an addition sets the indicator", "observable": "yes", "restricts": "no"},
+  {"id": "size-error-evaluation-arithmetic-expression", "text": "a size error in the evaluation of an arithmetic expression sets the indicator", "observable": "yes", "restricts": "no"},
+  {"id": "size-error-arithmetic-expression-addend", "text": "a size error in an arithmetic-expression addend (the COMPUTE arm) sets the indicator", "observable": "yes", "restricts": "no"},
+  {"id": "sum-counter-keeps-value-when", "text": "the sum counter keeps its value when an addition has a size error", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_52_3-3", "test-digest": "0f7e9d2860fb3a8f", "shows": ["added", "sign"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_54_3-2", "test-digest": "3312f4f2e6e0c9af", "shows": ["size-error-evaluation-arithmetic-expression", "size-error-arithmetic-expression-addend"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["added", "expression"], "how": "read", "reader": "sonnet"},
   {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["size-error"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["added"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["added"], "how": "read", "reader": "opus"},
+  {"test": "suite02_sum_size_error_and_line_overlap", "test-digest": "437aa0c1d3aa777b", "shows": ["sum-counter-keeps-value-when"], "how": "read", "reader": "opus"}]}

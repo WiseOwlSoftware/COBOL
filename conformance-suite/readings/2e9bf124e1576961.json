@@ -4,6 +4,8 @@
   {"id": "nesting", "text": "the END-SEARCH phrase ends the SEARCH statement at the same level of nesting", "observable": "yes", "restricts": "no"},
   {"id": "period", "text": "A separator period", "observable": "yes", "restricts": "no"},
   {"id": "else", "text": "An ELSE phrase associated with a previous IF statement", "observable": "yes", "restricts": "no"},
-  {"id": "end-if", "text": "An END-IF phrase associated with a previous IF statement", "observable": "yes", "restricts": "no"}],
+  {"id": "end-if", "text": "An END-IF phrase associated with a previous IF statement", "observable": "yes", "restricts": "no"},
+  {"id": "scope-format-2-search-all", "text": "the scope of a format 2 (SEARCH ALL) statement ended by END-SEARCH and by ELSE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "dbd5db398f349401", "shows": ["end-search", "nesting", "period", "else", "end-if"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "dbd5db398f349401", "shows": ["end-search", "nesting", "period", "else", "end-if"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["scope-format-2-search-all"], "how": "read", "reader": "opus"}]}

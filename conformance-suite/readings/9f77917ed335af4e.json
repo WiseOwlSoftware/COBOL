@@ -10,9 +10,11 @@
   {"id": "g", "text": "g) If identifier-1 references", "observable": "yes", "restricts": "yes"},
   {"id": "h", "text": "h) If identifier-1 references", "observable": "yes", "restricts": "yes"},
   {"id": "i", "text": "i) If identifier-1 references", "observable": "yes", "restricts": "yes"},
-  {"id": "super-own-class", "text": "h, i) SUPER with a method that only the class containing the INVOKE has, and no inherited class, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "super-own-class", "text": "h, i) SUPER with a method that only the class containing the INVOKE has, and no inherited class, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-1-references-universal-object", "text": "identifier-1 references a universal object reference: identifier-2 may name the method", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_23_3-4", "test-digest": "2ca1a3e7fb2e0547", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["identifier-1-references-universal-object"], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-factory-instance-method", "test-digest": "4cff878fdef25509", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-factory-instance-method-control", "test-digest": "ed7963c5265b357a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-factory-method", "test-digest": "38b719516071a2f3", "shows": ["d"], "how": "read", "reader": "opus"},

@@ -3,9 +3,10 @@
   {"id": "file-lock", "text": "the file lock is released", "observable": "yes", "restricts": "no"},
   {"id": "record-locks", "text": "the record locks are released", "observable": "yes", "restricts": "no"},
   {"id": "apply-commit", "text": "not when the file is in an APPLY COMMIT clause", "observable": "yes", "restricts": "no"},
-  {"id": "apply-commit-records", "text": "the record locks of a file in an APPLY COMMIT clause are not released by CLOSE", "observable": "yes", "restricts": "no"}],
+  {"id": "apply-commit-records", "text": "the record locks of a file in an APPLY COMMIT clause are not released by CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "other-connector-kept", "text": "the locks associated with another file connector on the same physical file are not released", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_6_4-9", "test-digest": "3cbc0c06af112581", "shows": ["file-lock"], "how": "read", "reader": "opus"},
   {"test": "GR-9_1_15-p8", "test-digest": "d5ee4127d5e619f5", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
   {"test": "close_keeps_the_record_locks_under_apply_commit", "test-digest": "623f7ca317ab1566", "shows": ["apply-commit-records"], "how": "read", "reader": "opus"},
-  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["record-locks"], "how": "read", "reader": "opus"}]}
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f3fd31f658fd45b0", "shows": ["file-lock", "record-locks", "other-connector-kept"], "how": "read", "reader": "opus"}]}

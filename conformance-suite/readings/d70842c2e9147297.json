@@ -1,7 +1,10 @@
 {"rule-digest": "d70842c2e9147297",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later", "text": "a later exception-name-2 of the list, with its file-name-2, that does not begin with EC-I-O is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later", "text": "a later exception-name-2 of the list, with its file-name-2, that does not begin with EC-I-O is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "ec-i-o-names-level", "text": "the EC-I-O names, of level 2 and of level 3, are accepted with FILE", "observable": "yes", "restricts": "no"},
+  {"id": "exception-names-beginning-ec-i", "text": "exception-names beginning EC-I-O (level 2 and level 3) with FILE are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1-perform-f3-sr16-non-io-name", "test-digest": "043a9166ee5a1562", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_f3_when_file_ec_io_prefix", "test-digest": "a77af273cc5aa6fe", "shows": ["ec-i-o-names-level", "exception-names-beginning-ec-i"], "how": "read", "reader": "opus"},
   {"test": "perform-later-exception-name-of-file-not-io", "test-digest": "ae9fb541072bbe36", "shows": ["rule", "later"], "how": "read", "reader": "opus"}]}

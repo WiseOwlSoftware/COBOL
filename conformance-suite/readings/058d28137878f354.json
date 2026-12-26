@@ -5,11 +5,14 @@
   {"id": "sort", "text": "a format 1 SORT in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
   {"id": "merge", "text": "a MERGE in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
   {"id": "return", "text": "a RETURN in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
-  {"id": "table-sort", "text": "a format 2 SORT (of a table) in the range is legal and sets nothing", "observable": "yes", "restricts": "no"}],
+  {"id": "table-sort", "text": "a format 2 SORT (of a table) in the range is legal and sets nothing", "observable": "yes", "restricts": "no"},
+  {"id": "statement-reached-transfer-control-out", "text": "a statement reached by a transfer of control out of the source element: a CALLed program that executes a MERGE sets EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
+  {"id": "merge-sort-executed-program-called", "text": "a MERGE or SORT executed in a program called from the input procedure is in its range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-9", "test-digest": "a4936aaa1abd9733", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_36_3-10-2", "test-digest": "3f19d180ed20b428", "shows": ["declarative", "return"], "how": "read", "reader": "opus"},
   {"test": "pb5612_nested_sort_in_input_procedure_fatal_2002", "test-digest": "cd92745d4ea6bca7", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "sort_input_procedure_calls_a_merge", "test-digest": "42f3404e6817607d", "shows": ["statement-reached-transfer-control-out", "merge-sort-executed-program-called"], "how": "read", "reader": "opus"},
   {"test": "sort_input_procedure_executes_merge", "test-digest": "d4c65806feb252b9", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "sort_input_procedure_executes_return", "test-digest": "45f96a702da29a01", "shows": ["return"], "how": "read", "reader": "opus"},
   {"test": "table_sort_in_both_procedures_checked", "test-digest": "427429d8967bb34b", "shows": ["table-sort"], "how": "read", "reader": "opus"}]}

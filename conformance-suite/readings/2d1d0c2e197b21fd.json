@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.26.4", "quote": "Additional rules and explanations relative to this statement are given in 14.6.13.2"}],
  "pairs": [
   {"test": "GR-14_9_12_4-3", "test-digest": "aaa8fb626edfb2f3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": [], "how": "read", "reader": "opus"}]}

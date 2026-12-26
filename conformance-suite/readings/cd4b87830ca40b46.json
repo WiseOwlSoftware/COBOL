@@ -11,11 +11,14 @@
   {"id": "pseudo-text", "text": "== pseudo-text-1 == BY == pseudo-text-2 ==", "observable": "yes", "restricts": "no"},
   {"id": "leading", "text": "LEADING", "observable": "yes", "restricts": "no"},
   {"id": "trailing", "text": "TRAILING", "observable": "yes", "restricts": "no"},
-  {"id": "repeated", "text": "more than one operand pair", "observable": "yes", "restricts": "no"}],
+  {"id": "repeated", "text": "more than one operand pair", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "the format prints the period that ends the statement: a COPY statement without it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": ["of", "in", "literal-2"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "copy_replacing_matching_items", "test-digest": "42552c91e4b42164", "shows": ["text-name-1", "pseudo-text", "leading", "trailing", "repeated"], "how": "read", "reader": "opus"},
-  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["literal-1", "text-name-1", "suppress", "printing", "pseudo-text"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_copy_text_with_a_listing_directive", "test-digest": "b27fc8002d1e49ec", "shows": ["text-name-1"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["of", "in", "library-name-1"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_copy_suppress_copies_the_text", "test-digest": "2a1a8f2bfef63fcf", "shows": ["text-name-1", "suppress", "printing"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "copy-without-its-period", "test-digest": "65157453aa6aeeff", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "copy-without-its-period-control", "test-digest": "d89acd575367741d", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": ["of", "in", "literal-2"], "how": "read", "reader": "opus"},
+  {"test": "copy_replacing_matching_items", "test-digest": "d9328f6d5a11535c", "shows": ["text-name-1", "pseudo-text", "leading", "trailing", "repeated"], "how": "read", "reader": "opus"},
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["literal-1", "text-name-1", "suppress", "printing", "pseudo-text"], "how": "read", "reader": "opus"},
+  {"test": "suite14_copy_text_with_a_listing_directive", "test-digest": "b27fc8002d1e49ec", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["of", "in", "library-name-1"], "how": "read", "reader": "opus"},
+  {"test": "suite23_copy_suppress_copies_the_text", "test-digest": "2a1a8f2bfef63fcf", "shows": ["text-name-1", "suppress", "printing"], "how": "read", "reader": "opus"}]}

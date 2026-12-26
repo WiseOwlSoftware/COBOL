@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "2002-GR-11_9_3-3", "test-digest": "67da74238f65b138", "shows": ["data", "contained"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-11_9_3-3-2", "test-digest": "5942317fcd02f33f", "shows": ["connectors"], "how": "read", "reader": "opus"},
-  {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["data", "connectors", "contained", "contained-connectors", "otherwise"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c15_initial_container_resets_nested", "test-digest": "213efce4d55d4c05", "shows": ["contained", "contained-connectors", "otherwise"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "a2b3499d6e6847ea", "shows": ["data", "connectors", "contained", "otherwise"], "how": "read", "reader": "opus"}]}

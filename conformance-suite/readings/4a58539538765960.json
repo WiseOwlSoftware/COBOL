@@ -7,7 +7,8 @@
   {"id": "restricted-sender-data-name-1", "text": "data-name-1 shall be a typed item of the type to which identifier-6 is restricted", "observable": "yes", "restricts": "yes"},
   {"id": "null", "text": "the predefined address NULL is allowed for a restricted data-pointer", "observable": "yes", "restricts": "no"},
   {"id": "restricted-pointer-accepted", "text": "a data-name-1 that is a restricted pointer takes the address in a data-pointer restricted to its type", "observable": "yes", "restricts": "no"},
-  {"id": "data-name-1-null", "text": "a data-name-1 that is a strongly-typed group item or a restricted pointer from NULL is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-1-null", "text": "a data-name-1 that is a strongly-typed group item or a restricted pointer from NULL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "unrestricted-accepted", "text": "a data-name-1 that is neither a strongly-typed group item nor a restricted pointer takes an unrestricted data-pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-19", "test-digest": "4a5499cb22891533", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "address-of-a-restricted-pointer", "test-digest": "10d173f423110c6b", "shows": ["restricted-sender-identifier-5"], "how": "read", "reader": "opus"},
@@ -24,6 +25,7 @@
   {"test": "pb548-set-unrestricted-into-restricted-control", "test-digest": "d73b724744fa452d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb665-set-address-of-untyped-from-restricted", "test-digest": "76b081b6878339a8", "shows": ["restricted-sender-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb665-set-address-of-untyped-from-restricted-control", "test-digest": "454b2fff8608448e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb665_restricted_pointer_conforming", "test-digest": "da2793b32b960d49", "shows": ["unrestricted-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7702-address-of-restricted-pointer-to-null", "test-digest": "81dd297c8621ecbe", "shows": ["data-name-1-null"], "how": "read", "reader": "opus"},
   {"test": "pb7702-address-of-restricted-pointer-to-null-control", "test-digest": "918e1034734c993f", "shows": ["null", "restricted-pointer-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7702-address-of-strong-group-to-null", "test-digest": "a738a1c91ae831b1", "shows": ["data-name-1-null"], "how": "read", "reader": "opus"},

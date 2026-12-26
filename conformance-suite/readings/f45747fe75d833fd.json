@@ -1,7 +1,10 @@
 {"rule-digest": "f45747fe75d833fd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "inline-accepted", "text": "in inline accepted", "observable": "yes", "restricts": "no"},
+  {"id": "out-of-line", "text": "EXIT PERFORM in a paragraph that an out-of-line PERFORM executes is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "exit-perform-cycle-in-an-out-of-line-perform", "test-digest": "4732764fe37561e2", "shows": ["rule", "out-of-line"], "how": "read", "reader": "opus"},
   {"test": "pb403-exit-perform-outside-perform", "test-digest": "712fca941d615d55", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb403-exit-perform-outside-perform-ok", "test-digest": "5fd331f673489635", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb403-exit-perform-outside-perform-ok", "test-digest": "5fd331f673489635", "shows": ["inline-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb403_exit_placement_context_2002", "test-digest": "f13978f4c19b76f8", "shows": [], "how": "read", "reader": "opus"}]}

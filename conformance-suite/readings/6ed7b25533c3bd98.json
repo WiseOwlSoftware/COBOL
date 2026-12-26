@@ -5,9 +5,12 @@
   {"id": "user-default", "text": "the category from the user default", "observable": "yes", "restricts": "no"},
   {"id": "system-default", "text": "the category from the system default", "observable": "yes", "restricts": "no"},
   {"id": "user-default-only", "text": "USER-DEFAULT: the specified category only, the others stay", "observable": "yes", "restricts": "no"},
-  {"id": "system-default-only", "text": "SYSTEM-DEFAULT: the specified category only, the others stay", "observable": "yes", "restricts": "no"}],
+  {"id": "system-default-only", "text": "SYSTEM-DEFAULT: the specified category only, the others stay", "observable": "yes", "restricts": "no"},
+  {"id": "locale-name-1-only-specified", "text": "a) with locale-name-1 only the specified category changes", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-only-specified", "text": "a) with identifier-10 only the specified category changes", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "locale_date_time_and_category_switch", "test-digest": "427027dabb227b73", "shows": ["locale-name-1-only-specified"], "how": "read", "reader": "opus"},
   {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["locale-name", "user-default", "system-default", "user-default-only", "system-default-only"], "how": "read", "reader": "opus"},
-  {"test": "set_locale_from_saved_locale", "test-digest": "aba85904e65df85f", "shows": ["locale-name", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_from_saved_locale", "test-digest": "deec7d57adc5810c", "shows": ["locale-name", "identifier", "user-default", "identifier-only-specified"], "how": "read", "reader": "opus"},
   {"test": "set_locale_to_another_locale", "test-digest": "ce873171d6cba22f", "shows": ["locale-name", "user-default", "system-default"], "how": "read", "reader": "opus"},
   {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": [], "how": "read", "reader": "opus"}]}

@@ -9,7 +9,8 @@
   {"id": "bit-national-group", "text": "bit group items and national group items are treated as elementary data items", "observable": "yes", "restricts": "no"},
   {"id": "strong-inner-group", "text": "a group item that has no TYPE clause of its own and is subordinate to a strongly-typed group item is a strongly-typed group and is refused", "observable": "yes", "restricts": "yes"},
   {"id": "unconditioned-under-strong", "text": "alphabetic, national and boolean items, which carry no such condition, are accepted when they are subordinate to a strongly-typed group item", "observable": "yes", "restricts": "no"},
-  {"id": "edited-under-weak", "text": "an edited item of a group whose type declaration has no STRONG phrase is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "edited-under-weak", "text": "an edited item of a group whose type declaration has no STRONG phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-alphanumeric-item-subordinate-str", "text": "an elementary alphanumeric item subordinate to a strongly-typed group may be reference-modified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_3_2-1-legal", "test-digest": "77a08aa74ed33be8", "shows": ["listed-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "inner-group-of-a-strong-type-ref-modified", "test-digest": "a7fdab2e96437d44", "shows": ["strong-inner-group"], "how": "read", "reader": "opus"},
@@ -18,10 +19,10 @@
   {"test": "pb70-refmod-index-item", "test-digest": "9f5331e9f12c05ca", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "pb70-refmod-leaf-under-strong-group", "test-digest": "78187f88e771f451", "shows": ["numeric-under-strong"], "how": "read", "reader": "opus"},
   {"test": "pb70-refmod-strong-group", "test-digest": "7d2ce06b1c8eddb3", "shows": ["strong-group"], "how": "read", "reader": "opus"},
-  {"test": "pb7703_strong_type_items_admitted", "test-digest": "41bcc6f72c74ac9e", "shows": ["unconditioned-under-strong", "edited-under-weak"], "how": "read", "reader": "opus"},
+  {"test": "pb7703_strong_type_items_admitted", "test-digest": "41bcc6f72c74ac9e", "shows": ["unconditioned-under-strong", "edited-under-weak", "elementary-alphanumeric-item-subordinate-str"], "how": "read", "reader": "opus"},
   {"test": "reference-modification-alphanumeric-edited-under-strong", "test-digest": "39e11f8e3dbcfb66", "shows": ["edited-under-strong"], "how": "read", "reader": "opus"},
   {"test": "reference-modification-national-edited-under-strong", "test-digest": "7076e9fd7a33db3e", "shows": ["edited-under-strong"], "how": "read", "reader": "opus"},
   {"test": "reference-modification-numeric-edited-under-strong", "test-digest": "27e0a7896c2d678f", "shows": ["edited-under-strong"], "how": "read", "reader": "opus"},
   {"test": "reference-modification-of-listed-items", "test-digest": "c834ac23a7c61284", "shows": [], "how": "read", "reader": "opus"},
   {"test": "reference_modification_of_edited_items_control", "test-digest": "9ae177c2089c4359", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "reference_modification_of_every_class", "test-digest": "f0a70abfdcf7bf62", "shows": ["listed-alphanumeric", "listed-other", "bit-national-group"], "how": "read", "reader": "opus"}]}
+  {"test": "reference_modification_of_every_class", "test-digest": "b5a88f8151da31ab", "shows": ["listed-alphanumeric", "listed-other", "bit-national-group"], "how": "read", "reader": "opus"}]}

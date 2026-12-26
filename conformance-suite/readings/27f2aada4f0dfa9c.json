@@ -6,7 +6,8 @@
   {"id": "alphabetic-upper", "text": "ALPHABETIC-UPPER on such an item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "boolean", "text": "BOOLEAN on such an item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "class-name", "text": "class-name-1 on such an item is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "function", "text": "if identifier-1 is a function-identifier, it shall reference an alphanumeric or national function", "observable": "yes", "restricts": "yes"}],
+  {"id": "function", "text": "if identifier-1 is a function-identifier, it shall reference an alphanumeric or national function", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-function-identifier-accepted-ph", "text": "an alphanumeric function-identifier accepted with a phrase that requires usage display or national", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_3_2-3", "test-digest": "91c38b18330fb049", "shows": ["alphabet-name"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_3_2-3-2", "test-digest": "879b6bcedb1aaeae", "shows": ["function"], "how": "read", "reader": "opus"},
@@ -21,8 +22,8 @@
   {"test": "alphabetic-upper-test-of-a-binary-item-control", "test-digest": "a44fb15298438c0a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "class-name-test-of-a-binary-item", "test-digest": "d4d19180ac07665c", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "class-name-test-of-a-binary-item-control", "test-digest": "a804f7a347a4d691", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "class_condition_of_national_items_and_functions", "test-digest": "0cc9c622e133adbc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1401-numeric-function-alphabet-name", "test-digest": "6f2b5bf93ab04a70", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "pb590-boolean-class-usage-bit", "test-digest": "846014c19bc4bf2d", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "pb590-boolean-class-usage-bit-control", "test-digest": "8b6a1b59723df423", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb590_boolean_class_condition", "test-digest": "f1f0bca0fbc481f3", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb590_boolean_class_condition", "test-digest": "f1f0bca0fbc481f3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14_character_classification_of_a_locale", "test-digest": "0d662b6341032193", "shows": ["alphanumeric-function-identifier-accepted-ph"], "how": "read", "reader": "opus"}]}

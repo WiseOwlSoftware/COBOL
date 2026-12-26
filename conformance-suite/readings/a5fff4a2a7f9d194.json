@@ -4,9 +4,11 @@
   {"id": "returning", "text": "the RETURNING item is the result of the activation", "observable": "yes", "restricts": "no"},
   {"id": "initial", "text": "of an initial program, an implicit CANCEL is executed upon return", "observable": "yes", "restricts": "no"},
   {"id": "raising", "text": "the condition of the RAISING phrase exists after that CANCEL", "observable": "yes", "restricts": "no"},
-  {"id": "not-initial", "text": "a program that is not an initial program is not cancelled: it keeps its state", "observable": "yes", "restricts": "no"}],
+  {"id": "not-initial", "text": "a program that is not an initial program is not cancelled: it keeps its state", "observable": "yes", "restricts": "no"},
+  {"id": "implicit-cancel-raises-nothing-in-caller", "text": "That implicit CANCEL statement will not raise any exception conditions in the calling runtime element, where the CANCEL meets a condition (its implicit CLOSE of a file with an active report)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "77d96a4bdac71e06", "shows": ["return", "not-initial"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "fa412a498141655c", "shows": ["return", "not-initial"], "how": "read", "reader": "opus"},
+  {"test": "exit_program_initial_with_active_report", "test-digest": "5968fedd3617b696", "shows": ["implicit-cancel-raises-nothing-in-caller"], "how": "read", "reader": "opus"},
   {"test": "goback_initial_raising_after_cancel", "test-digest": "7ea167ac5ae3d529", "shows": ["return", "returning", "initial", "raising"], "how": "read", "reader": "opus"},
   {"test": "leave_the_element_from_a_when_phrase", "test-digest": "247b598f2ee9bee7", "shows": ["return"], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": ["return"], "how": "read", "reader": "opus"},

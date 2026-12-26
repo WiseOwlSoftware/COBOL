@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-172 conformance-suite test(s) name a rule of this entry in their header:
+187 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -507,12 +507,15 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-use-of-another-file-85-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-with-not-at-end-alone`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-with-not-at-end-alone-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-with-not-invalid-key-alone`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-without-invalid-key-or-use`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-without-invalid-key-or-use-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-into-own-record-indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-into-own-record-indexed-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-indexed-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-is-the-leftmost-part-of-a-record-key`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-is-the-leftmost-part-of-a-record-key-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-not-a-record-key`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-not-a-record-key-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-of-another-file`
@@ -521,6 +524,10 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-phrase-on-sequential-indexed-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-next-on-random-indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-next-on-random-indexed-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-not-invalid-key-on-sequential-indexed`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-not-invalid-key-on-sequential-indexed-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-random-indexed-not-at-end-85`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-random-indexed-not-at-end-85-control`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
@@ -563,6 +570,8 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-use-on-another-file-85-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use-control`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-a-record-of-the-same-record-area`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-a-record-of-the-same-record-area-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-the-item-that-is-the-whole-record`
@@ -605,18 +614,24 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/g85_f24_02`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb336_optional_absent_read_46_85-use-85`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb5525-relative-not-at-end-85`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb5525-relative-not-at-end-85-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-into-own-record-relative`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-into-own-record-relative-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-relative`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-relative-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-next-on-random-relative`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-next-on-random-relative-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-not-invalid-key-on-sequential-relative`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-not-invalid-key-on-sequential-relative-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-relative-not-at-end-85`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-relative-not-at-end-85-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-with-not-invalid-key-alone`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-with-not-invalid-key-alone-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-relative-use-of-another-file-85`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-relative-use-of-another-file-85-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-relative-with-not-at-end-alone`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/w85_pb370_read_relative_invalid_key`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf28_02`

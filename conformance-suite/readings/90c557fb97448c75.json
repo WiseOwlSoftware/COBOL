@@ -7,10 +7,11 @@
   {"id": "undefined", "text": "the DEPENDING ON item and the relative key item are undefined afterwards", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.4.4", "quote": "is undefined upon completion of the"},
   {"id": "each", "text": "those of each of several files are", "observable": "yes", "restricts": "no"},
   {"id": "size-occurs", "text": "the size, regardless of the DEPENDING ON item of an OCCURS clause", "observable": "yes", "restricts": "no"},
-  {"id": "closed-before", "text": "c, the termination is performed before the sort file is sequenced: the output procedure can open the file", "observable": "yes", "restricts": "no"}],
+  {"id": "closed-before", "text": "c, the termination is performed before the sort file is sequenced: the output procedure can open the file", "observable": "yes", "restricts": "no"},
+  {"id": "at-end-phrase", "text": "b, each record is read as with the AT END phrase: the end of a present file executes no USE procedure", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-9", "test-digest": "972742369cd57a7d", "shows": ["transferred", "closed", "closed-before"], "how": "read", "reader": "opus"},
-  {"test": "e85-sort-duplicates-order-of-using", "test-digest": "c716a026fa33a19d", "shows": ["transferred", "each"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-duplicates-order-of-using", "test-digest": "1f36b7113002a38a", "shows": ["transferred", "each"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size"], "how": "read", "reader": "opus"},
-  {"test": "e85-sort-using-absent-file-use", "test-digest": "eeb68c3bd5e0f489", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-using-absent-file-use", "test-digest": "7db3d77415914a64", "shows": ["transferred", "use", "at-end-phrase"], "how": "read", "reader": "opus"},
   {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "a1db930ee996eebc", "shows": ["transferred", "closed", "each", "size-occurs"], "how": "read", "reader": "opus"}]}

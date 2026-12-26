@@ -20,7 +20,8 @@
  "pairs": [
   {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph1", "anum1", "nat1", "alph2", "anum2", "nat2", "key-alph", "key-anum", "key-nat", "leading", "trailing-characters"], "how": "read", "reader": "opus"},
   {"test": "functions_of_alphabetic_argument_are_alphanumeric", "test-digest": "936ddc6c25dde56c", "shows": ["alph1", "t-anum-of-alph"], "how": "read", "reader": "opus"},
-  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["anum1", "key", "key-anum", "leading"], "how": "read", "reader": "opus"},
+  {"test": "intrinsics_trim", "test-digest": "750739e6a7acbad2", "shows": ["anum1", "nat1", "key", "key-anum", "key-nat", "leading", "trailing-characters"], "how": "read", "reader": "opus"},
   {"test": "l1_trim_leading_trailing_multi_arg2", "test-digest": "767615d78c29bd44", "shows": ["anum1", "key-anum", "repeat", "leading", "trailing-characters"], "how": "read", "reader": "opus"},
+  {"test": "suite14_trim_formats", "test-digest": "45a280bc6a4ac227", "shows": ["anum1", "key", "leading", "trailing-spaces"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["alph1", "anum1", "nat1", "t-nat", "t-anum", "leading"], "how": "read", "reader": "opus"},
   {"test": "trim_without_argument_2_by_the_class_of_argument_1", "test-digest": "73f9f13885c7874d", "shows": ["alph1", "anum1", "nat1", "leading", "trailing-spaces"], "how": "read", "reader": "opus"}]}

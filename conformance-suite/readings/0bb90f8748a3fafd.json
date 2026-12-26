@@ -1,6 +1,8 @@
 {"rule-digest": "0bb90f8748a3fafd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-columns-cols-numbers", "text": "ARE accepted with COLUMNS, with COLS and with NUMBERS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_14_2-4-2", "test-digest": "5e139f596c11d4e3", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1221-column-are-singular", "test-digest": "06cd4b2a4a4dad78", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1221-column-are-singular", "test-digest": "06cd4b2a4a4dad78", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["accepted-columns-cols-numbers"], "how": "read", "reader": "opus"}]}

@@ -8,7 +8,9 @@
   {"id": "b-comma", "text": "so does a separator comma", "observable": "yes", "restricts": "no"},
   {"id": "b-spaces", "text": "so does a sequence of several spaces", "observable": "yes", "restricts": "no"},
   {"id": "b-pseudo", "text": "a separator comma or semicolon of pseudo-text-1 counts as one space", "observable": "yes", "restricts": "no"},
-  {"id": "e-result", "text": "the replacing text is not compared again; the first pseudo-text-1 is tried first after every match", "observable": "yes", "restricts": "no"}],
+  {"id": "e-result", "text": "the replacing text is not compared again; the first pseudo-text-1 is tried first after every match", "observable": "yes", "restricts": "no"},
+  {"id": "b-only-if", "text": "source text that is not equal character for character is not replaced (if, and only if)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_3_4-6", "test-digest": "2cdf049514d92dc4", "shows": ["a-d", "b", "b-comma", "b-spaces"], "how": "read", "reader": "opus"},
-  {"test": "replace-order-and-case-of-the-comparison-85", "test-digest": "bcede338ea097896", "shows": ["b-case", "c", "e", "b-pseudo", "e-result"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["a-d", "c", "b-only-if"], "how": "read", "reader": "opus"},
+  {"test": "replace-order-and-case-of-the-comparison-85", "test-digest": "5492992808b14621", "shows": ["a-d", "b-case", "c", "e", "b-pseudo", "e-result", "b-only-if"], "how": "read", "reader": "opus"}]}

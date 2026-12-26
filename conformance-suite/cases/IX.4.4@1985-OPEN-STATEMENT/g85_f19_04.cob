@@ -15,6 +15,9 @@
       *> EXTEND NE and OPEN I-O NI each create the file (status 05,
       *> §1985:IX.1.3.4) as if by OPEN OUTPUT then CLOSE, so the first
       *> READ NEXT on NI meets the end of an empty file (10).
+      *> "For an optional file that is unavailable": both files exist at
+      *> the second OPEN EXTEND NE I-O NI, so each gives 00 and keeps
+      *> its records (E1, and K1 the first of NI).
       *> NU: OPEN OUTPUT re-creates a file that held O1 and the file
       *> "contains no data records" (the next READ is at end).
       *> §1985:IX.4.4.4 GR17 - OPEN EXTEND NE I-O NI and OPEN INPUT
@@ -128,6 +131,16 @@
            READ NI NEXT RECORD AT END DISPLAY "NI AT END".
            DISPLAY "NI " NI-R.
            READ NI NEXT RECORD AT END DISPLAY "NI AT END " NI-S.
+           CLOSE NE NI.
+           OPEN EXTEND NE I-O NI.
+           DISPLAY "AGAIN EXTEND I-O " NE-S " " NI-S.
+           CLOSE NE NI.
+           MOVE SPACES TO NE-R NI-R.
+           OPEN INPUT NE NI.
+           READ NE AT END DISPLAY "NE EMPTY".
+           DISPLAY "NE KEEPS " NE-R.
+           READ NI NEXT RECORD AT END DISPLAY "NI EMPTY".
+           DISPLAY "NI KEEPS " NI-R.
            CLOSE NE NI.
            OPEN OUTPUT NU.
            DISPLAY "NU OUTPUT " NU-S.

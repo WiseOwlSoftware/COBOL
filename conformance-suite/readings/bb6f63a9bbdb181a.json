@@ -3,9 +3,11 @@
   {"id": "parameters", "text": "the conformance rules for parameters are applied at compile time, also to a statement that is never executed", "observable": "yes", "restricts": "yes"},
   {"id": "returning", "text": "the conformance rules for returning items are applied at compile time", "observable": "yes", "restricts": "yes"},
   {"id": "invoke", "text": "NOTE 1: an INVOKE statement is checked at compile time", "observable": "yes", "restricts": "yes"},
-  {"id": "function", "text": "NOTE 1: a reference to a user-defined function is checked at compile time", "observable": "yes", "restricts": "yes"}],
+  {"id": "function", "text": "NOTE 1: a reference to a user-defined function is checked at compile time", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-qualifier-call-syntax-rule", "text": "outside the qualifier: a CALL that no syntax rule subjects to the conformance rules is accepted at compile time, though its argument does not conform", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_7-p1-legal", "test-digest": "98147e5ea49dd848", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_7-p2", "test-digest": "c7e920003d735a2f", "shows": ["outside-qualifier-call-syntax-rule"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_8_1_2_1-4", "test-digest": "b3cc52c5ab5aa809", "shows": ["invoke"], "how": "read", "reader": "opus"},
   {"test": "argument-mismatch-in-a-statement-not-executed", "test-digest": "3ffdc559b17ce903", "shows": ["parameters"], "how": "read", "reader": "opus"},
   {"test": "argument_match_in_a_statement_not_executed", "test-digest": "e91d7ed16aaad720", "shows": [], "how": "read", "reader": "opus"},

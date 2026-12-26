@@ -1,5 +1,7 @@
 {"rule-digest": "c4b56f87a87f5c15",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "other-character-rejected", "text": "data with a space or a lowercase t in the place of the T are in error there, in the basic and in the extended format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "combined_data_needs_uppercase_t", "test-digest": "4ef60f2c80372c86", "shows": ["other-character-rejected"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

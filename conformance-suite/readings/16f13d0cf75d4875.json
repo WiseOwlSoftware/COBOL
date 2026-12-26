@@ -1,7 +1,10 @@
 {"rule-digest": "16f13d0cf75d4875",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "floating-point-numeric-literal-class", "text": "a floating-point numeric literal is of class and category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "floating-point-numeric-literal-class-2", "text": "a floating-point numeric literal is of class and category numeric (the counted tests with a part for this row show fixed-point only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_3_1_2_2-p1", "test-digest": "1bd57f795d7c79f3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_3_1_2_2_2-5", "test-digest": "6d8d69ee140e2f01", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_3_3_3_2-1", "test-digest": "3079d0988afdefd6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_3_3_3_2-1", "test-digest": "3079d0988afdefd6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb674_floating_point_literal_2002", "test-digest": "109dd6119cc8d422", "shows": ["floating-point-numeric-literal-class", "floating-point-numeric-literal-class-2"], "how": "read", "reader": "opus"}]}

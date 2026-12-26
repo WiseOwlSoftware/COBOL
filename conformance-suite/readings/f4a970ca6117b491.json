@@ -6,6 +6,5 @@
   {"test": "GR-13_7_4-4", "test-digest": "316b2da8e22fa621", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["method"], "how": "read", "reader": "sonnet"},
   {"test": "oo_method_redefines_linkage", "test-digest": "311c73cebce22990", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value_match", "test-digest": "50ed92b90ffc7be0", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "udf_prototype", "test-digest": "2643c7b3624dedb9", "shows": ["function"], "how": "read", "reader": "opus"}]}

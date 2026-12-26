@@ -7,9 +7,11 @@
   {"id": "digits", "text": "the significant digits of the relative record number exceed the relative key item", "observable": "yes", "restricts": "no"},
   {"id": "absent", "text": "an optional input file is not present", "observable": "yes", "restricts": "no"},
   {"id": "at-end", "text": "the at end condition already exists", "observable": "yes", "restricts": "no"},
-  {"id": "no-valid-next", "text": "no valid next record has been established", "observable": "yes", "restricts": "no"}],
+  {"id": "no-valid-next", "text": "no valid next record has been established", "observable": "yes", "restricts": "no"},
+  {"id": "file-position-indicator-indicates-valid", "text": "the file position indicator indicates that no valid next record has been established (a failed START, then a sequential READ, status 46), distinct from the at end case", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-III_2-p108-use-85", "test-digest": "b8797abd91aeb9c8", "shows": ["sequential", "no-next", "absent", "at-end", "no-valid-next"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-III_2-p82", "test-digest": "689368d42d2a2e74", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["indexed", "no-next"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["relative", "no-next", "digits", "absent"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["relative", "no-next", "digits", "absent"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["file-position-indicator-indicates-valid"], "how": "read", "reader": "opus"}]}

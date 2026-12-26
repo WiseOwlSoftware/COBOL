@@ -2,6 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_trim", "test-digest": "750739e6a7acbad2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_trim_leading_trailing_multi_arg2", "test-digest": "767615d78c29bd44", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb117_trim_sequential", "test-digest": "656b472268d6b6a2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

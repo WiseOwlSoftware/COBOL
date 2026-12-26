@@ -17,7 +17,8 @@
       *> MXQ: DECIMAL-POINT IS COMMA is in effect for the program that
       *> invokes and not for MXC, so neither TQ nor TP of MXC matches.
       *> A compiler that looks for the clause in the program only when
-      *> the class has it binds both.
+      *> the class has it binds both. TQ of MXD, where both have the
+      *> clause, matches in MXQ too.
        >>TURN EC-OO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MX.
@@ -81,10 +82,12 @@
        SPECIAL-NAMES.
            DECIMAL-POINT IS COMMA.
        REPOSITORY.
-           CLASS MXC.
+           CLASS MXC
+           CLASS MXD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 U USAGE OBJECT REFERENCE.
+       01 V USAGE OBJECT REFERENCE.
        01 Q PIC ZZ9,99.
        01 W PIC ZZ9.99.
        PROCEDURE DIVISION.
@@ -100,6 +103,8 @@
            INVOKE MXC "NEW" RETURNING U
            INVOKE U "TQ" USING Q
            INVOKE U "TP" USING W
+           INVOKE MXD "NEW" RETURNING V
+           INVOKE V "TQ" USING Q
            GOBACK.
        END PROGRAM MXQ.
        IDENTIFICATION DIVISION.

@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: pb7984_call_object_data_with_content
       *> rules: [SR-14.9.4.3-20, 2002-SR-14.8.4.2-17,
-      *>    2014-SR-14.9.4.2-20, 2014-SR-14.9.4.2-3]
+      *>    2014-SR-14.9.4.2-20, 2014-SR-14.9.4.2-3, 2002-SR-14.8.4.2-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7984. The working-storage data of a factory or an
       *> instance object cannot cross BY REFERENCE (SR3, second

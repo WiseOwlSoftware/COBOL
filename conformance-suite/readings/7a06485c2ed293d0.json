@@ -1,6 +1,7 @@
 {"rule-digest": "7a06485c2ed293d0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "beyond-capacity", "text": "the number of occurrences is the current capacity: a sending subscript of one more than it is out of bounds, as in a fixed-capacity table", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w70c_pb1268_dynamic_table_bound_subscript", "test-digest": "75716d77d589ff3d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w70c_pb1268_dynamic_table_bound_subscript", "test-digest": "0bd01a665199861b", "shows": ["beyond-capacity"], "how": "read", "reader": "opus"}]}

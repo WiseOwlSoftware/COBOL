@@ -8,7 +8,8 @@
 *> §2023:12.4.6.3.2: APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] ... - file-names and identifiers in any number and any
 *> order. Here an identifier, two file-names and an identifier. After the COMMIT all four are changed, and the ROLLBACK
 *> restores each to its state at the COMMIT (§2023:14.9.36.4 GR3); W3, which the clause does not name, keeps its change.
-*> Fails if the clause is refused in this order, or if an operand after the first of its kind is ignored.
+*> Fails if the clause is refused in this order, or if an operand after the first of its kind is ignored, or if ROLLBACK
+*> restores an item that the clause does not name.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23ACSEV.
 ENVIRONMENT DIVISION.

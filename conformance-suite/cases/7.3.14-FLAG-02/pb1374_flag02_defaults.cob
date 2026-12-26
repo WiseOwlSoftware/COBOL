@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb1374_flag02_defaults
 *> rules: [FMT-7.3.14.2, 2014-FMT-7.3.11.1, 2014-FMT-7.3.1]
-*> accept: [2014]
+*> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1374 - the printed defaults of the FLAG-02 directive's two pairs of braces.
       *>
@@ -20,7 +19,7 @@
       *> only if the whole compilation group was accepted: any of them rejected with COBOL1622 (the pre-fix
       *> behaviour for ON, the bare form and a lone OFF) is a compile failure and the program never prints.
       *>
-      *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN: R is VALUE 5 -> "5".
+      *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN: R is VALUE "5" -> 5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1374F02.
        DATA DIVISION.
@@ -32,7 +31,7 @@
        >>FLAG-02 TERMINATE-WITH-VARYING MOVE-TO-SAME-NAME OFF
        >>FLAG-02 EC-PROGRAM-EXCEPTIONS OFF
        >>FLAG-02 RANGE-EXCEPTION-FOR-INDEX
-       01 R PIC 9 VALUE 5.
+       01 R PIC X VALUE "5".
        PROCEDURE DIVISION.
            DISPLAY R.
            STOP RUN.

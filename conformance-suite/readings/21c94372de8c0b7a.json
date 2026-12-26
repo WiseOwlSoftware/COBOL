@@ -2,9 +2,11 @@
  "parts": [
   {"id": "global", "text": "The GLOBAL clause applies to the scope of the type-name", "observable": "yes", "restricts": "no"},
   {"id": "global-not-data", "text": "the GLOBAL clause is not assumed by data defined using the type-name", "observable": "yes", "restricts": "no"},
-  {"id": "assumed", "text": "All other data description clauses and subordinate data descriptions are assumed by data defined using the type-name", "observable": "yes", "restricts": "no"}],
+  {"id": "assumed", "text": "All other data description clauses and subordinate data descriptions are assumed by data defined using the type-name", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "a type-name described without the GLOBAL clause is not known in a contained program", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_56_3-3", "test-digest": "9a903fe30c638fac", "shows": ["assumed"], "how": "read", "reader": "opus"},
   {"test": "g2-type-global-not-carried", "test-digest": "ae1bd14f5a4ccf45", "shows": ["global-not-data"], "how": "read", "reader": "opus"},
   {"test": "g2-typedef-cd-record-assumes-clauses", "test-digest": "ff1e2f59eb77e15a", "shows": ["global", "assumed"], "how": "read", "reader": "opus"},
+  {"test": "pb1303-local-typedef-not-inherited", "test-digest": "b74c23ae8f2b6144", "shows": ["local"], "how": "read", "reader": "opus"},
   {"test": "suite14_global_type_name", "test-digest": "7e4e8551b4597484", "shows": ["global", "assumed"], "how": "read", "reader": "opus"}]}

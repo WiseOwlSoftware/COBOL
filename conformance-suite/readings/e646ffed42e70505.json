@@ -4,9 +4,11 @@
   {"id": "duplicates", "text": "WITH DUPLICATES", "observable": "yes", "restricts": "no"},
   {"id": "source", "text": "record-key-name-1 SOURCE IS", "observable": "yes", "restricts": "no"},
   {"id": "key-is", "text": "KEY and IS left out", "observable": "yes", "restricts": "no"},
-  {"id": "with", "text": "DUPLICATES without WITH, SOURCE without IS", "observable": "yes", "restricts": "no"}],
+  {"id": "with", "text": "DUPLICATES without WITH, SOURCE without IS", "observable": "yes", "restricts": "no"},
+  {"id": "source-written-more-than-one", "text": "SOURCE IS with IS written and more than one data-name-2 in an alternate key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-12_3_4_5_1", "test-digest": "860471a54e99cb0e", "shows": ["data-name", "duplicates"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-4", "test-digest": "904ebb1165abc4c7", "shows": ["source-written-more-than-one"], "how": "read", "reader": "opus"},
   {"test": "g2akq01_qualified_key_names", "test-digest": "396c6c4ea667b233", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "pb756_alternate_record_key_spellings", "test-digest": "262c7fecac6fe80a", "shows": ["data-name", "duplicates", "key-is"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["duplicates", "source", "key-is", "with"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_file_control_optional_words", "test-digest": "d54f75ff3d5c4ca9", "shows": ["duplicates", "source", "key-is", "with"], "how": "read", "reader": "opus"}]}

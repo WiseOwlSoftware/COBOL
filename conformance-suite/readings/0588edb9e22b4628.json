@@ -14,7 +14,6 @@
   {"test": "global_screen_name_in_a_contained_program", "test-digest": "203bfe5d14782605", "shows": ["screen", "subordinate-screen"], "how": "read", "reader": "opus"},
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "local_name_in_three_nested_programs", "test-digest": "6c7093e2da7a9b7b", "shows": ["constant", "file", "type", "associated"], "how": "read", "reader": "opus"},
-  {"test": "names_of_an_object_definition_are_global", "test-digest": "76e9b5606c9f7714", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "pb1047_global_constant_nearer_data_name", "test-digest": "532bef9541c3bc51", "shows": ["constant"], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "b39119086ec3a96a", "shows": ["object"], "how": "read", "reader": "opus"},

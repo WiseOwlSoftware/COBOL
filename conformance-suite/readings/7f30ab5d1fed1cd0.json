@@ -12,6 +12,7 @@
   {"test": "2014-GR-8_4_5_1-3-2-control", "test-digest": "aeabc56571ac0880", "shows": [], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "odo_object_named_by_the_nearest_program", "test-digest": "6c2d431ea4765a49", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb1047-two-globals-one-element-ambiguous", "test-digest": "175a1edcc0be5bf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1047_global_constant_nearer_data_name", "test-digest": "532bef9541c3bc51", "shows": ["b1"], "how": "read", "reader": "opus"},
   {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["a", "b1"], "how": "read", "reader": "opus"},
   {"test": "pb4196-contained-data-item-nearer-than-global-report-entry", "test-digest": "219982b8b31f9224", "shows": ["a"], "how": "read", "reader": "opus"},

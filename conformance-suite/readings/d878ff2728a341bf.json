@@ -2,7 +2,9 @@
  "parts": [
   {"id": "alphanumeric", "text": "a group with GROUP-USAGE neither specified nor implied is an alphanumeric group item", "observable": "yes", "restricts": "no"},
   {"id": "specified", "text": "a group with GROUP-USAGE specified is not", "observable": "yes", "restricts": "no"},
-  {"id": "implied", "text": "a group with GROUP-USAGE implied is not", "observable": "yes", "restricts": "no"}],
+  {"id": "implied", "text": "a group with GROUP-USAGE implied is not", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed", "text": "for a group item that is not strongly typed: a strongly typed group is not an alphanumeric group item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_27_3-3", "test-digest": "ff5dbfe34d191e59", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "g2-gu-bit-group-ws-and-cd", "test-digest": "fdd72e70a93e64e3", "shows": ["specified", "implied"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-gu-bit-group-ws-and-cd", "test-digest": "fdd72e70a93e64e3", "shows": ["specified", "implied"], "how": "read", "reader": "opus"},
+  {"test": "g2mov04_literal_to_strong_group", "test-digest": "f3cd9c6164066e5f", "shows": ["strongly-typed"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "21d1b1f6ff3486dc",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "non-numeric", "text": "a data-name-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "non-numeric", "text": "a data-name-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-data-name-1-accepted", "text": "an integer data-name-1 accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "occurs-depending-on-an-alphanumeric-item", "test-digest": "2b1fcae1d1269d57", "shows": ["non-numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "occurs-depending-on-an-alphanumeric-item", "test-digest": "2b1fcae1d1269d57", "shows": ["non-numeric"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-VI_5_8_3-legal", "test-digest": "5459c1f2df9ce5ec", "shows": ["integer-data-name-1-accepted"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: r85-renames-range-with-variable-occurrence-item-control
-      *> rules: [1985-SR-VI.5.11.3-6]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.5.11.3-6, SR-13.18.45.3-8,
+      *>    2014-SR-13.18.45.2-8, 2002-SR-13.16.43.2-7]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of

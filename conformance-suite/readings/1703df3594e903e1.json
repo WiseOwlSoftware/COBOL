@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "external data are not changed when the program is cancelled", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "external-file-and-data-after-the-exit-of-an-initial-program-85", "test-digest": "277ac232feb742fd", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf31_09", "test-digest": "dc4a7a77e1230fc3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

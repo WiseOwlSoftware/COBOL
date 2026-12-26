@@ -3,7 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:14.9.11.3 GR3", "quote": "Additional rules and explanations relative to this statement are given in"}],
  "pairs": [
   {"test": "GR-14_9_12_4-3", "test-digest": "aaa8fb626edfb2f3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,9 @@
 {"rule-digest": "ff8dbff6655dbdc6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-modes-format-clause-accepted", "text": "the other modes with a FORMAT clause are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "i-o-file-without-format", "text": "I-O of a file without a FORMAT clause is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "open-i-o-format-file", "test-digest": "e6ac816f0a73fe9e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_27_3-9", "test-digest": "ac9ccf17426476de", "shows": ["i-o-file-without-format"], "how": "read", "reader": "opus"},
+  {"test": "open-i-o-format-file", "test-digest": "e6ac816f0a73fe9e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-i-o-format-file-control", "test-digest": "f44ef6cfad8ec164", "shows": ["other-modes-format-clause-accepted"], "how": "read", "reader": "opus"}]}

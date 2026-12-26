@@ -1,5 +1,6 @@
 {"rule-digest": "8c7c81dbcc82c0cf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "sd-record-above-record-clause", "text": "the RECORD clause of a sort-merge file has the rules of the Sequential I-O clause: a record description of the SD with more characters than RECORD CONTAINS states is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_bf07_11", "test-digest": "ad2eef59cc0a0132", "shows": ["rule"], "how": "read", "reader": "opus"}]}

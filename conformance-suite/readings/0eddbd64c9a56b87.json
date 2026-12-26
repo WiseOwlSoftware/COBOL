@@ -3,10 +3,13 @@
   {"id": "own", "text": "a clause applies to the source element it stands in", "observable": "yes", "restricts": "no"},
   {"id": "contained", "text": "it applies to the source elements contained in it", "observable": "yes", "restricts": "no"},
   {"id": "override", "text": "a clause of a contained element overrides it", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "the source element is a class: its clause applies to its methods, which have no OPTIONS paragraph", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "the source element is a class: its clause applies to its methods, which have no OPTIONS paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "not-contained", "text": "it does not apply to a later source element that is not contained in the one it stands in", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_8_3-1", "test-digest": "956933d4ecb36490", "shows": ["own", "contained", "override"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic_standard_does_not_reach_the_next_program", "test-digest": "3867951ea02ffba6", "shows": ["not-contained"], "how": "read", "reader": "opus"},
   {"test": "class_arithmetic_standard_applies_to_its_methods", "test-digest": "8da7e2cc363af452", "shows": ["contained", "class"], "how": "read", "reader": "opus"},
   {"test": "class_rounding_mode_applies_to_its_methods", "test-digest": "ce1d9af1080bafe2", "shows": ["own", "contained", "override", "class"], "how": "read", "reader": "opus"},
   {"test": "nested_program_default_rounded", "test-digest": "ffc3a518ce6489f8", "shows": ["own", "contained", "override"], "how": "read", "reader": "opus"},
-  {"test": "pb2296_method_options_arithmetic_reaches_body", "test-digest": "285131388f69dc3d", "shows": ["own"], "how": "read", "reader": "opus"}]}
+  {"test": "pb2296_method_options_arithmetic_reaches_body", "test-digest": "285131388f69dc3d", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "suite14_options_paragraph_changes_rounding", "test-digest": "c7ed0b3af9e7c084", "shows": ["own", "not-contained"], "how": "read", "reader": "opus"}]}

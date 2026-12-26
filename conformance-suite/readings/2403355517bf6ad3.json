@@ -1,5 +1,9 @@
 {"rule-digest": "2403355517bf6ad3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "open-extend-file-not-multiple", "text": "OPEN EXTEND of a file that is not in a MULTIPLE FILE TAPE clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other-modes-file-multiple-file", "text": "other modes of a file of a multiple file reel are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "open-extend-multiple-file-reel", "test-digest": "b6f67b42fcaa8ab0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "open-extend-multiple-file-reel", "test-digest": "b6f67b42fcaa8ab0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-multiple-file-reel-control", "test-digest": "1cfebc46d29ff598", "shows": ["other-modes-file-multiple-file"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_open_extend_outside_multiple_file_85", "test-digest": "a9594933e7d05c91", "shows": ["open-extend-file-not-multiple"], "how": "read", "reader": "opus"}]}

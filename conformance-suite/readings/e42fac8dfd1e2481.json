@@ -1,5 +1,7 @@
 {"rule-digest": "e42fac8dfd1e2481",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "two-files-each-own-file", "text": "with two files, each with its own file status item, an operation sets the item of its own file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2fst01_status_item_sections", "test-digest": "50afcfd8b437a3d1", "shows": ["two-files-each-own-file"], "how": "read", "reader": "opus"},
   {"test": "suite23_file_status_item_updated", "test-digest": "e56aa2c0efba3f58", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

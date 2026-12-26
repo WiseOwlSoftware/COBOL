@@ -1,5 +1,7 @@
 {"rule-digest": "d40102329f0ad91c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-message-tag-alone-entry", "text": "accepted: MESSAGE-TAG alone in the entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "usage-message-tag-beside-another-usage", "test-digest": "139bf03df2b50748", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "usage-message-tag-beside-another-usage", "test-digest": "139bf03df2b50748", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage_message_tag_alone", "test-digest": "b27099657698ad7b", "shows": ["accepted-message-tag-alone-entry"], "how": "read", "reader": "opus"}]}

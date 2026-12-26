@@ -1,11 +1,12 @@
 {"rule-digest": "78d4a8c0396c7a91",
  "parts": [
   {"id": "directly", "text": "the file shall not be referenced directly by any input-output statements in any contained program", "observable": "yes", "restricts": "yes"},
-  {"id": "indirectly", "text": "or indirectly", "observable": "yes", "restricts": "yes"}],
+  {"id": "indirectly", "text": "or indirectly", "observable": "yes", "restricts": "yes"},
+  {"id": "global-contained-program-may-close", "text": "with GLOBAL the contained program may close the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_25_2-3", "test-digest": "7d72bd5fa0878593", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "global-absent-file-closed-by-a-contained-program", "test-digest": "667c6cdccc441062", "shows": ["directly"], "how": "read", "reader": "opus"},
-  {"test": "global_file_closed_by_a_contained_program", "test-digest": "9361222322e25f0c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "global_file_closed_by_a_contained_program", "test-digest": "9361222322e25f0c", "shows": ["global-contained-program-may-close"], "how": "read", "reader": "sonnet"},
   {"test": "pb1193-rewrite-global-record-local-fd", "test-digest": "ee88c2c443ad0347", "shows": ["indirectly"], "how": "read", "reader": "sonnet"},
   {"test": "pb1193-rewrite-global-record-local-fd-control", "test-digest": "69062f33c61b75b9", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb7684_release_global_sort_record_contained_2002", "test-digest": "51aa40d490d09adb", "shows": [], "how": "read", "reader": "sonnet"},

@@ -1,5 +1,7 @@
 {"rule-digest": "aa90ae2ecc7d68f3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "two-equal-signs-not-contiguous", "text": "two equal signs that are not contiguous are no pseudo-text delimiter: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb5924-pseudo-delimiter-split-85", "test-digest": "51be005af3943ce8", "shows": ["two-equal-signs-not-contiguous"], "how": "read", "reader": "opus"},
   {"test": "pb7028_pseudo_text_delimiter_85", "test-digest": "0c0cf80da3b213cb", "shows": ["rule"], "how": "read", "reader": "opus"}]}

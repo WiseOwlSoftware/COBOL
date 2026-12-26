@@ -2,11 +2,13 @@
  "parts": [
   {"id": "start", "text": "46 after an unsuccessful START", "observable": "yes", "restricts": "no"},
   {"id": "read", "text": "46 after an unsuccessful READ", "observable": "yes", "restricts": "no"},
-  {"id": "i-o-mode", "text": "46 in the I-O mode as in the input mode", "observable": "yes", "restricts": "no"}],
+  {"id": "i-o-mode", "text": "46 in the I-O mode as in the input mode", "observable": "yes", "restricts": "no"},
+  {"id": "previous", "text": "READ PREVIOUS, the other sequential READ, gives 46 after an unsuccessful START and after an unsuccessful READ", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_6-6", "test-digest": "c8896f00630ff264", "shows": ["start", "read"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["read"], "how": "read", "reader": "opus"},
   {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["start", "read"], "how": "read", "reader": "opus"},
+  {"test": "pb6527_read_previous_after_start_seq", "test-digest": "2b82859e411ecae8", "shows": ["start", "read", "previous"], "how": "read", "reader": "opus"},
   {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["start", "read", "i-o-mode"], "how": "read", "reader": "opus"}]}

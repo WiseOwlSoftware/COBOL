@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: set_nearest_to_zero_fixed_point
-      *> rules: [GR-14.9.39.4-36, 2014-GR-14.9.35.3-36, SR-14.9.39.3-31]
+      *> rules: [GR-14.9.39.4-36, 2014-GR-14.9.35.3-36, SR-14.9.39.3-31,
+      *>    2014-SR-14.9.35.2-31]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

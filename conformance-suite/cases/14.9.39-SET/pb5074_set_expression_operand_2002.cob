@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5074_set_expression_operand_2002
       *> rules: [FMT-14.9.39.2, GR-14.9.39.4-2, GR-14.9.39.4-3,
-      *>    2014-FMT-14.9.35.1, GR-14.9.39.1-p1]
+      *>    2014-FMT-14.9.35.1, GR-14.9.39.1-p1, 2002-FMT-14.8.35.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "positions", "text": "the clauses define the items at the stated positions of the record area", "observable": "yes", "restricts": "no"},
   {"id": "table", "text": "each set of 13 characters is an error key and a destination", "observable": "yes", "restricts": "no"},
-  {"id": "size", "text": "the area has 10 plus 13 times integer-1 characters", "observable": "yes", "restricts": "no"}],
+  {"id": "size", "text": "the area has 10 plus 13 times integer-1 characters", "observable": "yes", "restricts": "no"},
+  {"id": "no-sign", "text": "the destination count and the text length carry no operational sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIV_2_2_4-16", "test-digest": "97a2c2cba3e8d901", "shows": ["positions", "table", "size"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIV_2_2_4-16", "test-digest": "62a0a6961624e235", "shows": ["positions", "table", "size", "no-sign"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": [], "how": "read", "reader": "opus"}]}

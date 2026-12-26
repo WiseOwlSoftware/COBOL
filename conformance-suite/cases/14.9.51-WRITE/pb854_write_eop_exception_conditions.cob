@@ -46,6 +46,11 @@
       *>   No WRITE stops on line 4, the page size, where GR26 a) and b)
       *>   do not agree.
       *>
+      *> "the WRITE statement is successful" (GR27): the I-O status is
+      *> 00 after the overflow of W3 and after the footing of W5. A
+      *> WRITE that end-of-page makes unsuccessful, or that sets no
+      *> status, shows another one.
+      *>
       *> WHY EACH LEG CAN FAIL. With no mask bit (the defect), no
       *> DECL line prints and EXCEPTION-STATUS is spaces; with the two
       *> arms confused, W3 prints DECL-EOP; with the phrase not taking
@@ -55,13 +60,14 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PRTF ASSIGN TO "pb854.prt".
+           SELECT PRTF ASSIGN TO "pb854.prt" FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
        FD PRTF LINAGE IS 4 LINES WITH FOOTING AT 2.
        01 PREC PIC X(8).
        WORKING-STORAGE SECTION.
        01 N PIC 9.
+       01 FS PIC XX.
        01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -80,15 +86,19 @@
            PERFORM VARYING N FROM 1 BY 1 UNTIL N > 4
                MOVE N TO N-E
                DISPLAY "W" N-E
+               MOVE "XX" TO FS
                IF N = 3
                    WRITE PREC FROM "LINE" AFTER ADVANCING 2 LINES
+                   DISPLAY "STATUS " FS
                ELSE
                    WRITE PREC FROM "LINE"
                END-IF
            END-PERFORM
            DISPLAY "W5"
+           MOVE "XX" TO FS
            WRITE PREC FROM "EOPPH" AT END-OF-PAGE
                DISPLAY "PHRASE " FUNCTION EXCEPTION-STATUS END-WRITE
+           DISPLAY "STATUS " FS
            CLOSE PRTF
            OPEN OUTPUT PRTF
            DISPLAY "W6"

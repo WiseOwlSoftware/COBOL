@@ -1,7 +1,9 @@
 {"rule-digest": "b1453d3da2af9a50",
  "parts": [
   {"id": "expression", "text": "If arithmetic-expression-1 is specified, a numeric or a numeric-edited data item", "observable": "yes", "restricts": "yes"},
-  {"id": "rounded", "text": "If the ROUNDED phrase is specified, a numeric or a numeric-edited data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "rounded", "text": "If the ROUNDED phrase is specified, a numeric or a numeric-edited data item", "observable": "yes", "restricts": "yes"},
+  {"id": "arithmetic-expression-numeric-edited-entry", "text": "an arithmetic-expression in a numeric-edited entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_51_2-3", "test-digest": "4ca60f4345dd5789", "shows": ["arithmetic-expression-numeric-edited-entry"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-expression-alphanumeric-flagged", "test-digest": "7777243881678786", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-rounded-alphanumeric-flagged", "test-digest": "5bc906038f535eed", "shows": ["rounded"], "how": "read", "reader": "opus"}]}

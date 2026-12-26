@@ -1,8 +1,10 @@
 {"rule-digest": "33952ba2cdf8012f",
  "parts": [
   {"id": "delete", "text": "DELETE on a file connector not open in the I-O mode: 49", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite", "text": "REWRITE on a file connector not open in the I-O mode: 49", "observable": "yes", "restricts": "no"}],
+  {"id": "rewrite", "text": "REWRITE on a file connector not open in the I-O mode: 49", "observable": "yes", "restricts": "no"},
+  {"id": "delete-on-file-connector-closed", "text": "DELETE on a file connector that is closed: status 49 (REWRITE on one is shown)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_1_3_5-4", "test-digest": "d69556cf731766cc", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-14_9_10_4-1", "test-digest": "5b3e1c6cbc5fff8d", "shows": ["delete-on-file-connector-closed"], "how": "read", "reader": "opus"},
   {"test": "g85_f20_02-use-85", "test-digest": "95c55741a90bd6e0", "shows": ["rewrite"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["delete", "rewrite"], "how": "read", "reader": "claude-opus-5-6"}]}

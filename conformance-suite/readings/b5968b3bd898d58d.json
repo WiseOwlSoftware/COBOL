@@ -2,6 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "alphabet-national-locale-name-undefined", "test-digest": "6141e3110975a8d4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "alphabet_of_an_undefined_locale_name", "test-digest": "cd9a6b285af3e2a3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb64t1-alphabet-locale-name-undeclared", "test-digest": "f7edb188226361da", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_of_a_named_locale", "test-digest": "9f5b59f8b20bd4ed", "shows": [], "how": "read", "reader": "opus"}]}

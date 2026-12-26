@@ -2,9 +2,11 @@
  "parts": [
   {"id": "close", "text": "an implicit CLOSE is executed for each open file", "observable": "yes", "restricts": "no"},
   {"id": "errors", "text": "all of them are executed even when one fails", "observable": "yes", "restricts": "no"},
-  {"id": "nouse", "text": "their declaratives are not executed", "observable": "yes", "restricts": "no"}],
+  {"id": "nouse", "text": "their declaratives are not executed", "observable": "yes", "restricts": "no"},
+  {"id": "no-when", "text": "\"any exception processing procedures\": a WHEN phrase of an exception-checking PERFORM statement is not executed either (3.70)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "files_closed_at_termination_when_a_close_fails", "test-digest": "e774bd221897389c", "shows": ["close", "errors", "nouse"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "object_file_closed_at_termination", "test-digest": "22a5c595a229631f", "shows": ["close"], "how": "read", "reader": "sonnet"},
-  {"test": "open_files_closed_at_termination", "test-digest": "22782cceb690589f", "shows": ["close"], "how": "read", "reader": "sonnet"},
-  {"test": "termination_executes_no_use_procedure", "test-digest": "f81a70a1315d0da9", "shows": ["nouse"], "how": "read", "reader": "sonnet"}]}
+  {"test": "files_closed_at_termination_when_a_close_fails", "test-digest": "e774bd221897389c", "shows": ["close", "errors", "nouse"], "how": "read", "reader": "opus"},
+  {"test": "object_file_closed_at_termination", "test-digest": "22a5c595a229631f", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "open_files_closed_at_termination", "test-digest": "22782cceb690589f", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "termination_executes_no_use_procedure", "test-digest": "f81a70a1315d0da9", "shows": ["nouse"], "how": "read", "reader": "opus"},
+  {"test": "termination_executes_no_when_phrase", "test-digest": "2558eeb1394a515f", "shows": ["no-when"], "how": "read", "reader": "opus"}]}

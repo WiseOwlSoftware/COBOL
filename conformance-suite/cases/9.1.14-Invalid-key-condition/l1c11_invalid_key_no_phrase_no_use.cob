@@ -3,7 +3,8 @@
       *> rules: [GR-9.1.14-1, GR-9.1.14-4, GR-9.1.13.1-p1,
       *>    GR-9.1.14-p1, GR-14.7.3-p1, 2014-GR-9.1.13-1,
       *>    2014-GR-9.1.13-L2.2, 2014-GR-9.1.13-p3, 2014-GR-14.7.2-p1,
-      *>    2014-GR-9.1.12.4-3, 2002-GR-9.1.12.4-3]
+      *>    2014-GR-9.1.12.4-3, 2002-GR-9.1.12.4-3, 2014-GR-9.1.13-4,
+      *>    2002-GR-9.1.13-4]
       *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
@@ -64,6 +65,10 @@
       *>   R-NOTINV    READ of K1 succeeds: the NOT INVALID KEY
       *>   R-OK=00     imperative runs, the INVALID KEY one does not.
       *>   R-VAL=K1ONE the record read.
+      *>   R2-MISS=23  READ of absent K9 with only a NOT INVALID KEY
+      *>               phrase: control goes to the end of the statement,
+      *>               so "R2-NOTINV" never appears. Fails if that
+      *>               phrase runs when nothing took the condition.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C11J.
        ENVIRONMENT DIVISION.
@@ -117,5 +122,10 @@
            END-READ.
            DISPLAY "R-OK=" IX-ST.
            DISPLAY "R-VAL=" IX-REC.
+           MOVE "K9" TO IX-KEY.
+           READ F-IX
+               NOT INVALID KEY DISPLAY "R2-NOTINV"
+           END-READ.
+           DISPLAY "R2-MISS=" IX-ST.
            CLOSE F-IX.
            STOP RUN.

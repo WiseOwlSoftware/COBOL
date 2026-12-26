@@ -14,7 +14,6 @@
   {"test": "level-00-in-working-storage", "test-digest": "08a6d799e2cbf01c", "shows": ["working-storage", "zero"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-local-storage", "test-digest": "e24fa96b813746a6", "shows": ["local-storage"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-local-storage-ok", "test-digest": "65a2ae8b0743db6f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-working-storage-ok", "test-digest": "7d92ec06aecf5bfb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level_number_49_of_an_elementary_item", "test-digest": "f6c67549d2b08b5c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb485-level-50-linkage", "test-digest": "687c650ebebbf690", "shows": ["linkage"], "how": "read", "reader": "opus"},

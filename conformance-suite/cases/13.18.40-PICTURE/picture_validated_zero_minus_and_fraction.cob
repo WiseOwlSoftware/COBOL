@@ -21,6 +21,11 @@
       *> A value that is not negative has a space for the - of F-B and two
       *> spaces for the CR of F-E (Table 8): both are good in the second
       *> record; CX is bad.
+      *> The second record: G-S has S without a SIGN clause and holds
+      *> what MOVE -12 stored, and a position of the symbol 9 is
+      *> checked "with the possible inclusion of an operational sign",
+      *> so the value is good; G-A is AAA with A, a space and b, which
+      *> the ALPHABETIC class condition calls alphabetic: good.
       *> Fails if one of the symbols is not checked (a good letter in the
       *> third line), if the first position of F-F is checked for the
       *> sign, or if one refuses what it permits (E in the first).
@@ -36,6 +41,20 @@
            05  F-E   PIC 99CR.
            05  F-F   PIC S99 SIGN TRAILING SEPARATE.
        01  REC-X REDEFINES REC PIC X(18).
+       01  REC2.
+           05  G-S   PIC S99.
+           05  G-A   PIC AAA.
+       01  ST2.
+           05  S-S PIC X
+               VALIDATE-STATUS IS "E" WHEN ERROR ON FORMAT
+                  FOR G-S
+               VALIDATE-STATUS IS "." WHEN NO ERROR ON FORMAT
+                  FOR G-S.
+           05  S-G PIC X
+               VALIDATE-STATUS IS "E" WHEN ERROR ON FORMAT
+                  FOR G-A
+               VALIDATE-STATUS IS "." WHEN NO ERROR ON FORMAT
+                  FOR G-A.
        01  ST.
            05  S-A PIC X
                VALIDATE-STATUS IS "E" WHEN ERROR ON FORMAT
@@ -81,4 +100,9 @@
            MOVE "112+12?121 12CX-12" TO REC-X
            VALIDATE REC
            DISPLAY "BAD  " ST
+           MOVE ALL "?" TO ST2
+           MOVE -12 TO G-S
+           MOVE "A b" TO G-A
+           VALIDATE REC2
+           DISPLAY "SIGN AND SPACE " ST2
            STOP RUN.

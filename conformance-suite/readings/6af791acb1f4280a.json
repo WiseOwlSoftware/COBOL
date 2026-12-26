@@ -1,6 +1,7 @@
 {"rule-digest": "6af791acb1f4280a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "report-file-of-indexed-organization", "text": "only a sequential file: the other organization that is not sequential, INDEXED", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},

@@ -1,8 +1,17 @@
 {"rule-digest": "c2c25cecc3642306",
  "parts": [
   {"id": "corresponds", "text": "for each dynamic-length elementary item in either group there is a corresponding one in the other group", "observable": "yes", "restricts": "no"},
-  {"id": "none-refused", "text": "groups in which a dynamic-length elementary item has no corresponding one are not compatible", "observable": "yes", "restricts": "yes"}],
+  {"id": "none-refused", "text": "groups in which a dynamic-length elementary item has no corresponding one are not compatible", "observable": "yes", "restricts": "yes"},
+  {"id": "only-receiving-group-has-item", "text": "only the receiving group has the item", "observable": "yes", "restricts": "yes"},
+  {"id": "only-sending-group-has-item", "text": "only the sending group has the item", "observable": "yes", "restricts": "yes"},
+  {"id": "first-item-corresponds-second-does", "text": "the first item corresponds, the second does not", "observable": "yes", "restricts": "yes"},
+  {"id": "item-sending-group-alone-only", "text": "the item of the sending group alone (only also-counted shows it)", "observable": "yes", "restricts": "yes"},
+  {"id": "item-receiving-group-alone-only", "text": "the item of the receiving group alone (only also-counted shows it)", "observable": "yes", "restricts": "yes"},
+  {"id": "second-dynamic-length-item-without", "text": "a second dynamic-length item without a correspondent after a first that has one (only also-counted shows it)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "call_with_compatible_variable_length_groups", "test-digest": "bd67eb381129ad76", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "dynamic-length-item-of-the-receiving-group-alone", "test-digest": "9e87a675a0fa2056", "shows": ["only-receiving-group-has-item", "item-receiving-group-alone-only"], "how": "read", "reader": "opus"},
+  {"test": "dynamic-length-item-of-the-sending-group-alone", "test-digest": "fbdd8aa6f35deb71", "shows": ["only-sending-group-has-item", "item-sending-group-alone-only"], "how": "read", "reader": "opus"},
   {"test": "pb204-nested-vlg-position", "test-digest": "abf17db0b24ed23f", "shows": ["none-refused"], "how": "read", "reader": "opus"},
-  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"}]}
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "second-dynamic-length-item-without-correspondence", "test-digest": "5188c7d5ef2f6a6d", "shows": ["first-item-corresponds-second-does", "second-dynamic-length-item-without"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,8 @@
   {"id": "clause-word", "text": "a word of a clause of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
   {"id": "figurative", "text": "a figurative constant of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
   {"id": "register", "text": "a special register of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
-  {"id": "new", "text": "a word that this edition adds to the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
+  {"id": "new", "text": "a word that this edition adds to the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "word-earlier-edition-reserved-this", "text": "a word that an earlier edition reserved and this list has not is a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "reserved-word-address-as-data-name", "test-digest": "eb2440ff41345708", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "reserved-word-b-shift-l-as-data-name", "test-digest": "aa9e583da9bb5082", "shows": ["new"], "how": "read", "reader": "claude-opus-5-6"},
@@ -16,5 +17,5 @@
   {"test": "reserved-word-high-value-as-data-name", "test-digest": "6356e173cf466c2f", "shows": ["figurative"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "reserved-word-linage-counter-as-data-name", "test-digest": "189a9913b9a982f1", "shows": ["register"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "reserved-word-select-as-data-name", "test-digest": "b05e366c413ae6a5", "shows": ["clause-word"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "words_not_in_the_list_as_names_2023", "test-digest": "d1a41557f0af99e3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "words_not_in_the_list_as_names_2023", "test-digest": "d1a41557f0af99e3", "shows": ["word-earlier-edition-reserved-this"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "words_that_begin_like_reserved_words_control", "test-digest": "91cceb6930002dc3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

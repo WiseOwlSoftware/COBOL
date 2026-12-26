@@ -3,8 +3,15 @@
   {"id": "phrases", "text": "both formats, with several receivers, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR and END-MULTIPLY", "observable": "yes", "restricts": "no"},
   {"id": "literals", "text": "literals as operands", "observable": "yes", "restricts": "no"},
   {"id": "identifiers", "text": "identifiers as operands", "observable": "yes", "restricts": "no"},
-  {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"}],
+  {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"},
+  {"id": "size-error-not-size-error", "text": "SIZE ERROR and NOT SIZE ERROR without ON in format 2", "observable": "yes", "restricts": "no"},
+  {"id": "rounded-later", "text": "ROUNDED on a later receiver only, in format 1 and in format 2", "observable": "yes", "restricts": "no"},
+  {"id": "not-phrase-first-format-1", "text": "format 1: NOT ON SIZE ERROR written before ON SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "not-phrase-first-format-2", "text": "format 2: NOT ON SIZE ERROR written before ON SIZE ERROR", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_25_3-3", "test-digest": "1b2d757aa5579b96", "shows": ["identifiers"], "how": "read", "reader": "opus"},
-  {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": ["phrases", "literals"], "how": "read", "reader": "opus"},
-  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["without-on"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-FMT-14_9_25_1", "test-digest": "67df021f1be517f9", "shows": ["not-phrase-first-format-2"], "how": "read", "reader": "opus"},
+  {"test": "g2mul03_rounded_each_format", "test-digest": "6c51851341eba861", "shows": ["phrases", "literals", "rounded-later"], "how": "read", "reader": "opus"},
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["without-on"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["size-error-not-size-error"], "how": "read", "reader": "opus"},
+  {"test": "phrase_order_arithmetic", "test-digest": "19e5d94fab33a318", "shows": ["not-phrase-first-format-1"], "how": "read", "reader": "opus"}]}

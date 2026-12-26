@@ -9,5 +9,6 @@
   {"id": "dynamic", "text": "b) dynamic access: a free number is released, a number in the file gives status 22", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-25", "test-digest": "08182fe97049ccf1", "shows": ["output", "extend", "key", "free", "taken"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_relative_extend_key", "test-digest": "7d7fbe79f21ce425", "shows": ["extend", "key"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_02", "test-digest": "ff6ffa23f8b9bbb2", "shows": ["dynamic"], "how": "read", "reader": "opus"},
-  {"test": "write_relative_record_number_too_large", "test-digest": "b737ed55f7e8fa3e", "shows": ["output", "key", "exceeded"], "how": "read", "reader": "opus"}]}
+  {"test": "write_relative_record_number_too_large", "test-digest": "5ea778c3e71d926d", "shows": ["output", "key", "exceeded"], "how": "read", "reader": "opus"}]}

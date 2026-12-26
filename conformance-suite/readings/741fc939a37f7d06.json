@@ -2,7 +2,9 @@
  "parts": [
   {"id": "extend", "text": "OPEN EXTEND creates an optional file that is unavailable", "observable": "yes", "restricts": "no"},
   {"id": "output", "text": "OPEN OUTPUT creates the file", "observable": "yes", "restricts": "no"},
-  {"id": "empty", "text": "the created file has no data records", "observable": "yes", "restricts": "no"}],
+  {"id": "empty", "text": "the created file has no data records", "observable": "yes", "restricts": "no"},
+  {"id": "available", "text": "the condition false: OPEN EXTEND of an optional file that is available does not create it anew, its records stay", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["extend", "output"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-open-output-of-an-existing-file", "test-digest": "5f8dae0a3d04a36c", "shows": ["empty"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["extend", "output"], "how": "read", "reader": "opus"},
+  {"test": "rw85-open-extend-of-an-optional-file-that-is-there", "test-digest": "295018f04ab0d69c", "shows": ["available"], "how": "read", "reader": "opus"},
+  {"test": "rw85-open-output-of-an-existing-file", "test-digest": "5f8dae0a3d04a36c", "shows": ["empty"], "how": "read", "reader": "opus"}]}

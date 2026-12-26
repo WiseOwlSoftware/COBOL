@@ -1,5 +1,7 @@
 {"rule-digest": "8fa793e0a2ceddf8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "index-name-as-subscript-dynamic", "text": "an index-name as the subscript of a dynamic-capacity table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "dyn_implicit_grow", "test-digest": "e7aa0b29c415d7d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "dyn_implicit_grow", "test-digest": "e7aa0b29c415d7d8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_dynamic_table_with_keys_and_indexes", "test-digest": "8b3a7c9840b97783", "shows": ["index-name-as-subscript-dynamic"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,10 @@
 {"rule-digest": "b9e95528d98b5747",
  "parts": [
   {"id": "refused", "text": "PREVIOUS shall not be specified for a line sequential file", "observable": "yes", "restricts": "yes"},
-  {"id": "other-organization-accepted", "text": "PREVIOUS is accepted for a file of another organization", "observable": "yes", "restricts": "no"}],
+  {"id": "other-organization-accepted", "text": "PREVIOUS is accepted for a file of another organization", "observable": "yes", "restricts": "no"},
+  {"id": "next-on-line-sequential-file", "text": "NEXT on a line sequential file is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_30_3-7", "test-digest": "e365937fb8ff7f19", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_30_3-7", "test-digest": "e365937fb8ff7f19", "shows": ["next-on-line-sequential-file"], "how": "read", "reader": "opus"},
   {"test": "pb334-read-previous-line-sequential", "test-digest": "f3fc4164341b7786", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "pb334-read-previous-line-sequential-control", "test-digest": "3922b4fab70a03f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb334_read_previous_sequential_2023", "test-digest": "053ada0a03aeddb4", "shows": ["other-organization-accepted"], "how": "read", "reader": "opus"}]}

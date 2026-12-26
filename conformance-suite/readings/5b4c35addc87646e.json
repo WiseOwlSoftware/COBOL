@@ -16,8 +16,10 @@
   {"id": "except-input", "text": "a file named in another USE is excepted from USE ON INPUT", "observable": "yes", "restricts": "no"},
   {"id": "except-output", "text": "from USE ON OUTPUT", "observable": "yes", "restricts": "no"},
   {"id": "except-i-o", "text": "from USE ON I-O", "observable": "yes", "restricts": "no"},
-  {"id": "except-extend", "text": "from USE ON EXTEND", "observable": "yes", "restricts": "no"}],
+  {"id": "except-extend", "text": "from USE ON EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "use-output-for-open-file", "text": "c) If OUTPUT is specified, the procedure is executed for any file open in the output mode, not only for one in the process of being opened in it (at 2023 the OUTPUT procedure runs only for an OPEN OUTPUT statement: l1_use_four_mode_phrases and use_file_name_before_output_and_extend)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf26_08-use-85", "test-digest": "75162386b736080b", "shows": ["use-output-for-open-file"], "how": "read", "reader": "opus"},
   {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["input-opening", "output", "i-o-opening", "extend-opening"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["at-end", "file"], "how": "read", "reader": "opus"},
   {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["invalid-key", "file"], "how": "read", "reader": "opus"},

@@ -24,6 +24,8 @@
       *> a subordinate group: 3 + 2 fixed, 2 + 4 of dynamic length, and
       *> the tables 2 * 2 + 3 * 3, which is 24. One item of a kind left
       *> out, or the subordinate group, gives another sum.
+      *> J has a national item of dynamic length, 3 characters long: it
+      *> counts its bytes (RV5), not its characters.
       *> §2014:15.13.3 RV7: with PHYSICAL the value is either that of
       *> the function without it or the length of the implementor's
       *> pointer. Before and after the group changes, one of the two
@@ -53,6 +55,9 @@
           05 HD2 PIC X DYNAMIC LENGTH.
           05 HT PIC X(2) OCCURS DYNAMIC CAPACITY IN HC.
           05 HU PIC X(3) OCCURS DYNAMIC CAPACITY IN HE.
+       01 J.
+          05 JF PIC X(2).
+          05 JN PIC N DYNAMIC LENGTH.
        01 XB PIC 9(4).
        01 NB PIC 9(4).
        01 L1 PIC 9(4).
@@ -109,4 +114,9 @@
            IF FUNCTION BYTE-LENGTH (H) = 24 * XB
                DISPLAY "TWO OF EACH KIND 24"
            ELSE DISPLAY "TWO OF EACH KIND DIFFER" END-IF
+           MOVE "F" TO JF
+           MOVE N"ABC" TO JN
+           IF FUNCTION BYTE-LENGTH (J) = 2 * XB + 3 * NB
+               DISPLAY "NATIONAL IN A GROUP"
+           ELSE DISPLAY "NATIONAL IN A GROUP DIFFERS" END-IF
            STOP RUN.

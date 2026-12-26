@@ -12,7 +12,8 @@
   {"id": "numeric", "text": "alphabetic, alphanumeric-edited, boolean and national-edited senders are not valid for a numeric or numeric-edited receiver", "observable": "yes", "restricts": "yes"},
   {"id": "type", "text": "only a sender of the type is valid for a type-name receiver", "observable": "yes", "restricts": "yes"},
   {"id": "yes", "text": "the moves the table marks Yes are valid, for the receivers other than national-edited", "observable": "yes", "restricts": "no"},
-  {"id": "yes-national-edited", "text": "the moves to a national-edited receiver that the table marks Yes are valid", "observable": "yes", "restricts": "no"}],
+  {"id": "yes-national-edited", "text": "the moves to a national-edited receiver that the table marks Yes are valid", "observable": "yes", "restricts": "no"},
+  {"id": "later-receiver", "text": "a later receiver of a category that the sender may not be moved to is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["yes"], "how": "read", "reader": "opus"},
   {"test": "move-binary-char-to-alphanumeric", "test-digest": "0d949496f7c82954", "shows": ["binary-char"], "how": "read", "reader": "opus"},
@@ -24,7 +25,12 @@
   {"test": "move-binary-long-to-alphanumeric-control", "test-digest": "930c6622d407b6bc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-binary-short-to-alphanumeric", "test-digest": "dc1f69de480d3590", "shows": ["binary-short"], "how": "read", "reader": "opus"},
   {"test": "move-binary-short-to-alphanumeric-control", "test-digest": "8ebdc94667e94f99", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "move-binary-to-national", "test-digest": "408224d125dd96ab", "shows": ["binary-long"], "how": "read", "reader": "opus"},
+  {"test": "move-to-a-second-receiver-of-no-valid-category", "test-digest": "6cefb6af820c2828", "shows": ["numeric", "later-receiver"], "how": "read", "reader": "opus"},
   {"test": "move_binary_item_to_numeric_edited_2002", "test-digest": "23e75c7824b6d7bc", "shows": ["binary-yes"], "how": "read", "reader": "opus"},
+  {"test": "move_each_category_to_national_edited", "test-digest": "b8f181d63cc42d5e", "shows": ["yes-national-edited"], "how": "read", "reader": "opus"},
+  {"test": "move_to_two_receivers_of_valid_categories", "test-digest": "8289d6d62b4f9c2f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb878-move-binary-char-to-group", "test-digest": "5f01e37fbfab8590", "shows": ["binary-char"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-boolean", "test-digest": "1c5eea303736549a", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric", "test-digest": "34a5064b011130a7", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric-edited", "test-digest": "2947f1913c3af2d4", "shows": ["numeric"], "how": "read", "reader": "opus"},
@@ -52,6 +58,7 @@
   {"test": "suite14-move-national-edited-to-typed-group", "test-digest": "2b1dfbb5702afc3f", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-national-literal-to-alphanumeric", "test-digest": "d189174105090db0", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-national-to-alphabetic", "test-digest": "6f90dc33438d10d9", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "suite14-move-national-to-alphanumeric", "test-digest": "14e63975f5838de0", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-national-to-alphanumeric-edited", "test-digest": "cb6997af6d01ed4c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-national-to-typed-group", "test-digest": "6442dd47261c9627", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-noninteger-literal-to-alphanumeric", "test-digest": "3e1ef6a18ea6e248", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
@@ -67,4 +74,5 @@
   {"test": "suite14-move-numeric-edited-to-boolean", "test-digest": "3dca071bce600bff", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-numeric-edited-to-typed-group", "test-digest": "6de0624d25c09778", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "suite14_move_table_boolean_control", "test-digest": "d3e174588225e62d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_move_table_control", "test-digest": "9fb6153181f0c364", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_move_table_control", "test-digest": "9fb6153181f0c364", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_move_table_type_control", "test-digest": "e80206253a1af8cb", "shows": ["yes"], "how": "read", "reader": "opus"}]}

@@ -2,12 +2,14 @@
  "parts": [
   {"id": "on", "text": "ON is explicitly specified", "observable": "yes", "restricts": "no"},
   {"id": "implied", "text": "ON is implicitly specified", "observable": "yes", "restricts": "no"},
-  {"id": "standard-implied", "text": "ARITHMETIC IS STANDARD has been implied for the source unit", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-implied", "text": "ARITHMETIC IS STANDARD has been implied for the source unit", "observable": "yes", "restricts": "no"},
+  {"id": "operation-does-not-use-native", "text": "an operation that does not use native arithmetic is not flagged with the directive on", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_12_3-2-implied-on", "test-digest": "e23988a30b79c52c", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_12_3-4", "test-digest": "c346bf114455447b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_12_3-5", "test-digest": "fb99762326054c2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_comparison", "test-digest": "4ac28cbe1c2f6551", "shows": ["on"], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_comparison_control", "test-digest": "1dad9f3ae55dd9c5", "shows": ["operation-does-not-use-native"], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_function_control", "test-digest": "7d9817dc6069beb4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_on", "test-digest": "82b156a5e4546ba9", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "pb5600-flag-native-arithmetic-onoff", "test-digest": "7b647d5c0cdd4705", "shows": ["on"], "how": "read", "reader": "opus"},

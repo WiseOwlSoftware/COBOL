@@ -15,7 +15,8 @@
   {"id": "present-when", "text": "PRESENT WHEN affects the stages: an item that is not present is not processed", "observable": "yes", "restricts": "no"},
   {"id": "format-of-all-before-distribution", "text": "Each stage is executed for all the elements of the operand before each next stage (format of all before distribution)", "observable": "yes", "restricts": "no"},
   {"id": "distribution-affected-by-occurs", "text": "At each stage, the execution of the VALIDATE statement will be affected also by any OCCURS clause (distribution affected by occurs)", "observable": "yes", "restricts": "no"},
-  {"id": "error-indication-affected-by-occurs", "text": "At each stage, the execution of the VALIDATE statement will be affected also by any OCCURS clause (error indication affected by occurs)", "observable": "yes", "restricts": "no"}],
+  {"id": "error-indication-affected-by-occurs", "text": "At each stage, the execution of the VALIDATE statement will be affected also by any OCCURS clause (error indication affected by occurs)", "observable": "yes", "restricts": "no"},
+  {"id": "distribution-before-content", "text": "input distribution is complete for all elements before the content validation of the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5577-validate-activates-checking-off", "test-digest": "6c88c49682a6d249", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["order", "destination", "class-value", "occurs"], "how": "read", "reader": "opus"},
@@ -29,4 +30,4 @@
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["picture", "status", "occurs", "error-indication-affected-by-occurs"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["all-failed", "picture", "destination", "class-value", "invalid", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign-usage", "status"], "how": "read", "reader": "opus"},
-  {"test": "validate_stage_for_all_elements_first", "test-digest": "1dbb0ffaf520974a", "shows": ["order", "destination", "invalid", "status"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_stage_for_all_elements_first", "test-digest": "52e0f5fe77255168", "shows": ["distribution-before-content"], "how": "read", "reader": "opus"}]}

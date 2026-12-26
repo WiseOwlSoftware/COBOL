@@ -1,6 +1,8 @@
 {"rule-digest": "3727d53d0f282944",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "block-contains-integer-2-alone", "text": "BLOCK CONTAINS with integer-2 alone (integer-1 not specified) is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1c02_block_contains_forms", "test-digest": "91e9bbdefc37e221", "shows": ["block-contains-integer-2-alone"], "how": "read", "reader": "opus"},
   {"test": "pb1217-block-contains-equal-bounds", "test-digest": "1e9841dc05f10b22", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1217-block-contains-inverted-range", "test-digest": "5f895063b4b4678b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

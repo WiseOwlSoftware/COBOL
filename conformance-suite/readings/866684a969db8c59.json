@@ -1,5 +1,7 @@
 {"rule-digest": "866684a969db8c59",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "a format 2 OCCURS clause in a record without the CONSTANT RECORD clause is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-occurs-depending-in-constant-record", "test-digest": "e9f38409af7ca702", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-in-constant-record", "test-digest": "e9f38409af7ca702", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

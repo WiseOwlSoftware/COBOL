@@ -1,7 +1,8 @@
 {"rule-digest": "c439a377ccee7e51",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "scaled", "text": "the size of a numeric item with the PICTURE character P does not count the positions P", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_2-2", "test-digest": "4690b0ea3db7248c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_1_2-2", "test-digest": "0f9bf1cda23c8821", "shows": ["rule", "scaled"], "how": "read", "reader": "opus"},
   {"test": "numeric_embedded_sign_compared_with_group_85", "test-digest": "9340223b084eb3c0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5419-signed-literal-opposite-group", "test-digest": "112cd89ab18989be", "shows": [], "how": "read", "reader": "opus"}]}

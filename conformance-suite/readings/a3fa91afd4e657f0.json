@@ -11,5 +11,4 @@
   {"test": "2002-GR-12_3_4_8_3-6", "test-digest": "7646ffab00a4c997", "shows": ["implicit", "start", "read-releases"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_10_4-7", "test-digest": "5e3aef40bcbbbcd3", "shows": ["explicit", "delete-releases"], "how": "read", "reader": "opus"},
   {"test": "l1_start_no_record_locks", "test-digest": "ef3b1e30288650ed", "shows": ["implicit", "start"], "how": "read", "reader": "opus"},
-  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["implicit", "rewrite-releases", "write-releases"], "how": "read", "reader": "opus"},
-  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["implicit", "delete-releases"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["implicit", "rewrite-releases", "write-releases"], "how": "read", "reader": "opus"}]}

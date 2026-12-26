@@ -4,8 +4,12 @@
   {"id": "sort-merge", "text": "MERGE and SORT with USING or GIVING may reference a file that is not open", "observable": "yes", "restricts": "no"},
   {"id": "commit-rollback", "text": "COMMIT and ROLLBACK may be executed", "observable": "yes", "restricts": "no"},
   {"id": "delete-file", "text": "DELETE FILE may be executed", "observable": "yes", "restricts": "no"},
-  {"id": "implicit", "text": "a statement that references the file-name implicitly, through its record, is not executed when the file is not open", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit", "text": "a statement that references the file-name implicitly, through its record, is not executed when the file is not open", "observable": "yes", "restricts": "no"},
+  {"id": "read-start-file-not-open", "text": "READ and START of a file that is not open are unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "close-file-not-open-unsuccessful", "text": "CLOSE of a file that is not open is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_27_4-6", "test-digest": "ed222bbae326d770", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "close_not_open_42", "test-digest": "bcf0f2af7662de0c", "shows": ["close-file-not-open-unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "open_not_open_exempt_statements", "test-digest": "e1c176fa04d82954", "shows": ["refused", "sort-merge", "commit-rollback", "delete-file"], "how": "read", "reader": "opus"},
+  {"test": "read_start_open_mode_47", "test-digest": "6b5a56bfa946bc08", "shows": ["read-start-file-not-open"], "how": "read", "reader": "opus"},
   {"test": "write_open_mode_48", "test-digest": "1d39b3f2a71990f2", "shows": ["refused", "implicit"], "how": "read", "reader": "opus"}]}

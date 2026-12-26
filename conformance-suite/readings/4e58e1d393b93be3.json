@@ -2,7 +2,11 @@
  "parts": [
   {"id": "delete", "text": "43 for DELETE", "observable": "yes", "restricts": "no"},
   {"id": "rewrite", "text": "43 for REWRITE", "observable": "yes", "restricts": "no"},
-  {"id": "other-access-mode", "text": "no 43 without the READ in another access mode", "observable": "yes", "restricts": "no"}],
+  {"id": "other-access-mode", "text": "no 43 without the READ in another access mode", "observable": "yes", "restricts": "no"},
+  {"id": "delete-without-read-another-access", "text": "DELETE without a READ in another access mode is no 43", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-without-read-file-sequential", "text": "REWRITE without a READ in a file of sequential organization", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["delete", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["delete-without-read-another-access"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["rewrite-without-read-file-sequential"], "how": "read", "reader": "opus"},
   {"test": "rewrite_open_mode_49", "test-digest": "58ae0846f9017408", "shows": ["other-access-mode"], "how": "read", "reader": "opus"}]}

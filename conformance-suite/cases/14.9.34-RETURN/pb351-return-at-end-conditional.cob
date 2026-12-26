@@ -2,7 +2,7 @@
       *> id: pb351-return-at-end-conditional
       *> rules: [FMT-14.9.34.2, GR-14.5.1-p4, SR-14.5.1-p7,
       *>    SR-14.5.3.2-p1, 2014-GR-14.5-p4, 2014-GR-14.5-p5,
-      *>    2014-SR-14.5-p7, 2002-SR-14.4-p7]
+      *>    2014-SR-14.5-p7, 2002-SR-14.4-p7, 2002-GR-14.4-p4]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the text shows
       *>    that the statement lacks its scope terminator"}
       *> control: pb351-return-at-end-conditional-control

@@ -1,7 +1,11 @@
 {"rule-digest": "106829bf96575b0f",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "in-if", "text": "a format 1 GO TO that is not the last statement of a sequence within an IF statement is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "in-if", "text": "a format 1 GO TO that is not the last statement of a sequence within an IF statement is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "go-as-last-statement-sequence", "text": "GO TO as the last statement of the sequence is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "go-depending-phrase-not-bound", "text": "a GO TO with the DEPENDING phrase is not bound to be the last statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "go-to-not-last-in-an-if", "test-digest": "e88b343fb083e516", "shows": ["rule", "in-if"], "how": "read", "reader": "opus"},
+  {"test": "go-to-not-last-in-an-if-ok", "test-digest": "c3b5971f6cc86dd7", "shows": ["go-as-last-statement-sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb413_go_to_out_of_inline_perform", "test-digest": "388277f72ad14c2e", "shows": ["go-depending-phrase-not-bound"], "how": "read", "reader": "opus"},
   {"test": "s14-go-to-not-last", "test-digest": "a0874580b2dfbc28", "shows": ["rule"], "how": "read", "reader": "opus"}]}

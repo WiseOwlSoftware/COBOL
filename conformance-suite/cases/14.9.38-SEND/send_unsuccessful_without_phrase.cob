@@ -16,6 +16,9 @@
       *> transferred to the end of the SEND statement": WHEN, then AFTER
       *> 2. No message server of the name is running (GR5,
       *> EC-MCS-NO-SERVER).
+      *> GR3 b) 3. in format 2: T is null and identifies no requestor,
+      *> so the SEND is unsuccessful (GR7), and with neither phrase nor
+      *> declarative control goes to its end: AFTER 3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDNOPH.
        DATA DIVISION.
@@ -32,5 +35,8 @@
            WHEN EC-MCS-NO-SERVER
                DISPLAY "WHEN"
            END-PERFORM
+           SET T TO NULL
+           SEND TO T FROM R END-SEND
+           DISPLAY "AFTER 3"
            DISPLAY "END"
            STOP RUN.

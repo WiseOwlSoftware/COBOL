@@ -1,5 +1,4 @@
 {"rule-digest": "fb44701ab957978f",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.4.4.3", "quote": "Qualified-condition-name-with-subscripts-1 is defined by 8.4.2.2, Qualification."}],
- "pairs": [
-]}
+ "pairs": []}

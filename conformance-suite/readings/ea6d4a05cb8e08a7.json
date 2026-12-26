@@ -1,8 +1,10 @@
 {"rule-digest": "ea6d4a05cb8e08a7",
  "parts": [
   {"id": "only-source", "text": "In the Report Section, a reference to PAGE-COUNTER can only appear in a SOURCE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "any-context", "text": "In the Procedure Division, PAGE-COUNTER may be used in any context in which a data item with an integer value can appear", "observable": "yes", "restricts": "no"}],
+  {"id": "any-context", "text": "In the Procedure Division, PAGE-COUNTER may be used in any context in which a data item with an integer value can appear", "observable": "yes", "restricts": "no"},
+  {"id": "page-counter-in-control-clause", "text": "in the Report Section only in a SOURCE clause: another clause than SUM, the CONTROL clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "page-counter-in-a-sum-clause-85", "test-digest": "3e363bd6190daef8", "shows": ["only-source"], "how": "read", "reader": "opus"},
   {"test": "page_counter_in_a_source_clause_85", "test-digest": "d064f029e420f7a9", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb429_page_counter_receiving", "test-digest": "0f738bea4b0ae07e", "shows": ["any-context"], "how": "read", "reader": "opus"}]}
+  {"test": "pb429_page_counter_receiving", "test-digest": "0f738bea4b0ae07e", "shows": ["any-context"], "how": "read", "reader": "opus"},
+  {"test": "rw85-page-counter-as-a-control", "test-digest": "a79e59638a8cd8c0", "shows": ["page-counter-in-control-clause"], "how": "read", "reader": "opus"}]}

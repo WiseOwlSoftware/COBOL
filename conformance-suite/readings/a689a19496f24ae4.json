@@ -1,7 +1,9 @@
 {"rule-digest": "a689a19496f24ae4",
  "parts": [
   {"id": "same", "text": "the specifications of the DATA RECORDS clause of the Sequential I-O module hold for a sort-merge file", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the DATA RECORDS clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "the DATA RECORDS clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "syntax-rule", "text": "its syntax rule holds for a sort-merge file: a DATA RECORDS clause that names no 01 record of the file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XI_3_2_4-1", "test-digest": "3677f6a0d707ee77", "shows": ["same"], "how": "read", "reader": "opus"},
-  {"test": "obsolete-85-data-records-sort-file", "test-digest": "b6d1152a1920155e", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}
+  {"test": "obsolete-85-data-records-sort-file", "test-digest": "b6d1152a1920155e", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "sort-file-data-record-names-no-record-85", "test-digest": "d37fe179f3c2a69c", "shows": ["syntax-rule"], "how": "read", "reader": "opus"}]}

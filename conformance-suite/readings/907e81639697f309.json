@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "convert_incorrect_arguments", "test-digest": "22fcc5f5000b0457", "shows": ["digits", "bytes"], "how": "read", "reader": "opus"},
+  {"test": "convert_small_hexadecimal_letters", "test-digest": "35322f4c13cc6f12", "shows": ["digits", "usage", "small-letters"], "how": "read", "reader": "opus"},
   {"test": "pb7330_convert_hex_source_trimmed", "test-digest": "3cb35d0380791cb2", "shows": [], "how": "read", "reader": "opus"}]}

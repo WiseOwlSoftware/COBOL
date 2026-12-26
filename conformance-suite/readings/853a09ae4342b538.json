@@ -2,8 +2,12 @@
  "parts": [
   {"id": "symbols", "text": "the string is a combination of A, X, 9, B, 0 and /", "observable": "yes", "restricts": "no"},
   {"id": "at-least-one", "text": "at least one A or X and at least one B, 0 or / suffice: A without X, and 0 or / as the only insertion symbol", "observable": "yes", "restricts": "no"},
-  {"id": "content", "text": "the content is characters of the character set of the computer", "observable": "yes", "restricts": "no"}],
+  {"id": "content", "text": "the content is characters of the character set of the computer", "observable": "yes", "restricts": "no"},
+  {"id": "outside-condition-9-insertion-symbol", "text": "outside the condition: 9 with an insertion symbol and no A or X is not alphanumeric edited", "observable": "yes", "restricts": "no"},
+  {"id": "symbol-outside-alphanumeric-edited-list", "text": "restricted to certain combinations of the symbols A, X, 9, B, 0 and /: a character-string with X and another editing symbol is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-5", "test-digest": "b3033769a2905e16", "shows": ["content"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-alphanumeric-edited-each-symbol-alone", "test-digest": "fbe5105af3caceb6", "shows": ["at-least-one"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["symbols", "content"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "d2776e5f2e8e27db", "shows": ["symbols"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-repetition-of-each-symbol", "test-digest": "eb7f0653e4fc5928", "shows": ["outside-condition-9-insertion-symbol"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-comma", "test-digest": "d6fd5a483e572bb4", "shows": ["symbol-outside-alphanumeric-edited-list"], "how": "read", "reader": "opus"}]}

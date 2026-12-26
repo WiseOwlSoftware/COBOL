@@ -1,5 +1,9 @@
 {"rule-digest": "e6899bf23bb425ed",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-close-updates-i-o", "text": "an unsuccessful CLOSE updates the I-O status (42)", "observable": "yes", "restricts": "no"},
+  {"id": "close-status-07-updates-i", "text": "a CLOSE with status 07 updates the I-O status", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2clo01_not_open_every_form", "test-digest": "302d0eff5e2055c6", "shows": ["unsuccessful-close-updates-i-o"], "how": "read", "reader": "opus"},
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "6be2a94bf2185f59", "shows": ["close-status-07-updates-i"], "how": "read", "reader": "opus"},
   {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

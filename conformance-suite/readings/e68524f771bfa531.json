@@ -28,7 +28,6 @@
   {"test": "call_value_without_by", "test-digest": "67d9efaa9ec7f6d0", "shows": ["prototype", "value", "by-word"], "how": "read", "reader": "opus"},
   {"test": "pb130_call_format2_bare", "test-digest": "25f26a18e99ff4d3", "shows": ["prototype", "content", "value", "by-word"], "how": "read", "reader": "opus"},
   {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["on-exception-alone"], "how": "read", "reader": "opus"},
-  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["prototype", "omitted"], "how": "read", "reader": "opus"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["using", "exception", "end-call"], "how": "read", "reader": "opus"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["prototype", "content", "value"], "how": "read", "reader": "opus"},
   {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": [], "how": "read", "reader": "opus"},

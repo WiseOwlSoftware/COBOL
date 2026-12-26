@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb8110-invoke-returning-shorter-slice
 *> rules: [2002-SR-14.7.2.1-p1, 2014-SR-14.8.2.1-p1, 2014-SR-14.9.22.2-5, SR-14.9.23.3-5]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb8110_returning_into_slice
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB8110 - REFUSED: an INVOKE whose RETURNING item is a slice shorter than the group the method returns.
       *> 14.8.3.2: opposite an alphanumeric group "the receiving operand shall be of the same length as the sending
@@ -24,7 +25,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE C8110C "NEW" RETURNING O
-           INVOKE O "GET4" RETURNING Y(1:2)
+           INVOKE O "GET4" RETURNING Y(1:2) *> <<
            DISPLAY Y
            STOP RUN.
        END PROGRAM P8110C.

@@ -4,4 +4,4 @@
   {"id": "variable", "text": "a GIVING file of variable length records: the record keeps its size", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["variable"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf33_01", "test-digest": "89699dc9975a8b1c", "shows": ["fixed"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf33_01", "test-digest": "9408c6fa501e5dfa", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

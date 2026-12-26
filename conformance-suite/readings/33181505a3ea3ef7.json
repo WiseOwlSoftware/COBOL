@@ -1,6 +1,9 @@
 {"rule-digest": "33181505a3ea3ef7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-every-argument-alphabetic-only", "text": "not every argument is alphabetic (only the first or only the last is): the function is no longer alphabetic", "observable": "yes", "restricts": "no"},
+  {"id": "not-all-arguments-alphabetic-first", "text": "not all arguments alphabetic (the first is, a later one is not): the value is not alphabetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite23-move-concat-alphabetic-to-boolean", "test-digest": "65c5846ac1b8b72c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite23-move-concat-alphabetic-to-boolean", "test-digest": "65c5846ac1b8b72c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_move_concat_control", "test-digest": "74bd8a5e05188e2c", "shows": ["not-every-argument-alphabetic-only", "not-all-arguments-alphabetic-first"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "impossible", "text": "a de-editing MOVE of content that no editing gives sets EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"},
   {"id": "possible", "text": "content that is a possible result does not", "observable": "yes", "restricts": "no"},
-  {"id": "not-deedited", "text": "a MOVE that does not de-edit does not", "observable": "yes", "restricts": "no"}],
+  {"id": "not-deedited", "text": "a MOVE that does not de-edit does not", "observable": "yes", "restricts": "no"},
+  {"id": "arrangement", "text": "content made only of characters the picture can give, in an arrangement no editing gives, sets EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_2-2", "test-digest": "8d69672cdccc3981", "shows": ["impossible"], "how": "read", "reader": "opus"},
+  {"test": "national_numeric_and_edited_content", "test-digest": "3b08547ee8367a61", "shows": ["impossible", "possible"], "how": "read", "reader": "opus"},
   {"test": "pb66_float_edited_algebraic_and_checking", "test-digest": "183e94a2c3cc450f", "shows": ["impossible", "possible"], "how": "read", "reader": "opus"},
-  {"test": "pb9161_numeric_edited_content_not_deedited", "test-digest": "fdb53f4450abdcdb", "shows": ["impossible", "possible", "not-deedited"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9161_numeric_edited_content_not_deedited", "test-digest": "3c10ab560fca6ae8", "shows": ["impossible", "possible", "not-deedited", "arrangement"], "how": "read", "reader": "opus"}]}

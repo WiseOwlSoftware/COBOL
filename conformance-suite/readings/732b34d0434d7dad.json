@@ -2,8 +2,11 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "other-violations-exponentiation-legal-power", "text": "the other violations of exponentiation; a legal power raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "valid-exponentiation-raises-ec-size", "text": "a valid exponentiation raises no EC-SIZE-EXPONENTIATION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_100", "test-digest": "8bdc0f5e29a15323", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-8_8_1_1-6", "test-digest": "102c2393ba3ea26d", "shows": ["other-violations-exponentiation-legal-power", "valid-exponentiation-raises-ec-size"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

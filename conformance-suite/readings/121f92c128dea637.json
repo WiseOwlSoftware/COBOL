@@ -1,7 +1,10 @@
 {"rule-digest": "121f92c128dea637",
  "parts": [
-  {"id": "rule", "text": "an alphanumeric argument gives a numeric function", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "an alphanumeric argument gives a numeric function", "observable": "yes", "restricts": "no"},
+  {"id": "not-integer", "text": "the type is numeric and not integer also for a numeric-edited item without decimal places: the function is refused where an integer is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-RV-15_33-T1_1", "test-digest": "dc50c90fcc47f5e8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 2},
-  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_33-T1_1", "test-digest": "dc50c90fcc47f5e8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb7653-folded-numeric-function-integer-arg", "test-digest": "f7156599e027ec2a", "shows": ["not-integer"], "how": "read", "reader": "opus"},
+  {"test": "rv_lowest_algebraic_edited_no_integer", "test-digest": "ca71d61c2bf4a077", "shows": ["not-integer"], "how": "read", "reader": "opus"},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["rule"], "how": "read", "reader": "opus"}]}

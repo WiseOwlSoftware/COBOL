@@ -2,7 +2,8 @@
  "parts": [
   {"id": "output", "text": "The OUTPUT phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "extend", "text": "The EXTEND phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
-  {"id": "two-divisions", "text": "the same phrase in the declaratives of two Procedure Divisions is allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "two-divisions", "text": "the same phrase in the declaratives of two Procedure Divisions is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-phrase-specified-once", "text": "accepted: the phrase specified once", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7-3", "test-digest": "88bad7a12d60dd68", "shows": ["extend"], "how": "read", "reader": "opus"},
@@ -11,5 +12,5 @@
   {"test": "use-85-extend-phrase-twice", "test-digest": "dfac3fd7c22c3315", "shows": ["extend"], "how": "read", "reader": "opus"},
   {"test": "use-85-extend-phrase-twice-ok", "test-digest": "1546689494d17be8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use-85-output-phrase-twice", "test-digest": "21ca05ce085ac2d5", "shows": ["output"], "how": "read", "reader": "opus"},
-  {"test": "use-85-output-phrase-twice-ok", "test-digest": "fa0669b41cf37b20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-85-output-phrase-twice-ok", "test-digest": "fa0669b41cf37b20", "shows": ["accepted-phrase-specified-once"], "how": "read", "reader": "opus"},
   {"test": "use-open-mode-once-refusal-control", "test-digest": "a510eca69a94a77c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,9 @@
 {"rule-digest": "36ce408b63dd6ed8",
  "parts": [
-  {"id": "rule", "text": "area A is positions 8 to 11", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "area A is positions 8 to 11", "observable": "yes", "restricts": "no"},
+  {"id": "position-12-outside-area-paragraph", "text": "position 12 is outside area A: a paragraph header that begins there is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "item-3-q5-position-12", "text": "item 3 (q5): position 12 is not part of area A", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "paragraph-header-in-area-b-85", "test-digest": "4d4677307921b94b", "shows": ["position-12-outside-area-paragraph"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-division-header-area-b-85", "test-digest": "a9dab718613952a4", "shows": ["item-3-q5-position-12"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_reference_format", "test-digest": "4b185b17d115b803", "shows": ["rule"], "how": "read", "reader": "opus"}]}

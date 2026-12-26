@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: fn85-mod-with-one-argument
-      *> rules: [1985-SR-IV.4.3.8.3.3-1]
+      *> rules: [1985-SR-IV.4.3.8.3.3-1, 1989-AR-A.2.2-p1]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the arguments are counted in the source text"}
       *> control: fn85-integer-arguments-ok

@@ -2,11 +2,13 @@
  "parts": [
   {"id": "start", "text": "Storage association starts at the first bit of the data item referenced by data-name-2", "observable": "yes", "restricts": "no"},
   {"id": "larger", "text": "the storage area allocated is the number of bits required by the data item referenced by the subject of the entry", "observable": "yes", "restricts": "no"},
-  {"id": "size", "text": "The size used for references to the data item referenced by data-name-2 is not changed", "observable": "yes", "restricts": "no"}],
+  {"id": "size", "text": "The size used for references to the data item referenced by data-name-2 is not changed", "observable": "yes", "restricts": "no"},
+  {"id": "first-bit", "text": "the first bit of data-name-2: an item that begins inside a byte is redefined from that bit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_42_3-1", "test-digest": "9c0c0fee32b4099b", "shows": ["larger", "size"], "how": "read", "reader": "opus"},
-  {"test": "g2-redefines-cd-record-storage", "test-digest": "dc4cf7900fa473c9", "shows": ["start"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["start"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-redefines-cd-record-storage", "test-digest": "dc4cf7900fa473c9", "shows": ["start", "first-bit"], "how": "read", "reader": "opus"},
+  {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "pb178_convert_any_redefines_group", "test-digest": "685eae9cc539a05d", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "pb6074_same_record_area_redefines_in_second_record", "test-digest": "4447c561525849b8", "shows": ["start"], "how": "read", "reader": "opus"},
-  {"test": "pb8319_table_of_one_redefines", "test-digest": "d82b0a1ee1c8411c", "shows": ["start"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8319_table_of_one_redefines", "test-digest": "d82b0a1ee1c8411c", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "redefines_bit_item_that_begins_inside_a_byte", "test-digest": "6c1156bd25188781", "shows": ["start", "first-bit"], "how": "read", "reader": "opus"}]}

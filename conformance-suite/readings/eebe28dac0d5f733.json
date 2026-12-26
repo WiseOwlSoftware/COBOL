@@ -4,7 +4,9 @@
   {"id": "permanent", "text": "a permanent error stays in effect for the later operations on the file", "observable": "yes", "restricts": "no"},
   {"id": "procedures", "text": "the exception procedures are executed for a permanent error", "observable": "yes", "restricts": "no"},
   {"id": "implementor", "text": "the conditions of the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.1", "quote": "A condition specified by the implementor occurred"},
-  {"id": "content", "text": "record content error", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.10", "quote": "one or more characters not in the implementor-defined character set for the file"}],
+  {"id": "content", "text": "record content error", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.10", "quote": "one or more characters not in the implementor-defined character set for the file"},
+  {"id": "logic-error-because-limit-defined", "text": "logic error because a limit defined by the user is violated", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["logic-error-because-limit-defined"], "how": "read", "reader": "opus"},
   {"test": "suite23_permanent_error_stays_in_effect", "test-digest": "8d5b71000db78fdd", "shows": ["permanent", "procedures"], "how": "read", "reader": "opus"},
   {"test": "suite23_status_of_each_condition", "test-digest": "54b6ce07467c5c80", "shows": ["classes", "procedures"], "how": "read", "reader": "opus"}]}

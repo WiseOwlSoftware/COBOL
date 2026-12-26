@@ -2,8 +2,10 @@
  "parts": [
   {"id": "index", "text": "Identifier-2 shall not be of class index.", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "Identifier-2 shall not be of class object.", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "Identifier-2 shall not be of class pointer.", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "Identifier-2 shall not be of class pointer.", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-restriction-does-not-apply", "text": "the condition or the restriction does not apply: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-vstat-operand-class-index", "test-digest": "66967ce7c1f6b8b9", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-operand-class-index-control", "test-digest": "0afe49a2a910da7a", "shows": ["condition-restriction-does-not-apply"], "how": "read", "reader": "opus"},
   {"test": "c13d-vstat-operand-class-object", "test-digest": "872da1e25f5fea1b", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "c13d-vstat-operand-class-pointer", "test-digest": "4bffed487525734f", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

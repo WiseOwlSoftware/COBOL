@@ -3,4 +3,5 @@
   {"id": "argument-2", "text": "argument-2 replaces each character that has no national representation, and no other", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "an argument-1 of several characters: each of those without a national representation is replaced, not the first alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_53_3-1", "test-digest": "ad30ddf3062d3c06", "shows": ["argument-2"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-RV-15_53_3-1", "test-digest": "ad30ddf3062d3c06", "shows": ["argument-2"], "how": "read", "reader": "opus"},
+  {"test": "national_of_with_or_without_correspondence", "test-digest": "b80294d8f404fe56", "shows": ["argument-2", "several"], "how": "read", "reader": "opus"}]}

@@ -10,7 +10,8 @@
   {"id": "indexed-alphabet", "text": "the order of an indexed file is selected by an alphabet", "observable": "yes", "restricts": "no"},
   {"id": "indexed-locale", "text": "the order of an indexed file is selected by a locale", "observable": "yes", "restricts": "no"},
   {"id": "locale-compare", "text": "LOCALE-COMPARE orders one comparison", "observable": "yes", "restricts": "no"},
-  {"id": "standard-compare", "text": "STANDARD-COMPARE orders one comparison", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-compare", "text": "STANDARD-COMPARE orders one comparison", "observable": "yes", "restricts": "no"},
+  {"id": "order-table-sort-format-2", "text": "the order of a table SORT (format 2) selected by an alphabet in the SORT statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_23_1-2", "test-digest": "d9a026606965446a", "shows": ["merge-alphabet"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_1_4-p2", "test-digest": "0f8d070ec5638829", "shows": ["program-alphabet"], "how": "read", "reader": "opus"},
@@ -21,4 +22,5 @@
   {"test": "locale_categories_at_run_time", "test-digest": "210e26263ecb0a4b", "shows": ["locale-compare"], "how": "read", "reader": "opus"},
   {"test": "order_of_indexed_file_keys", "test-digest": "36f0bf27b690dafe", "shows": ["indexed-alphabet"], "how": "read", "reader": "opus"},
   {"test": "order_selected_by_a_locale", "test-digest": "2a5f3317a3f1e06d", "shows": ["program-locale", "sort-locale", "merge-locale", "indexed-locale", "locale-compare", "standard-compare"], "how": "read", "reader": "opus"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["indexed-alphabet"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["indexed-alphabet"], "how": "read", "reader": "opus"},
+  {"test": "sort_table_key_collating_by_class", "test-digest": "46c1031e7f1c6836", "shows": ["order-table-sort-format-2"], "how": "read", "reader": "opus"}]}

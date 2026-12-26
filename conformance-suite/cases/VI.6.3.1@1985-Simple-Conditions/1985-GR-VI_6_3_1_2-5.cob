@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_3_1_2-5
-      *> rules: [1985-GR-VI.6.3.1.2-5, 1985-GR-VI.6.3.1.2-p5]
+      *> rules: [1985-GR-VI.6.3.1.2-5, 1985-GR-VI.6.3.1.2-p5,
+      *>    1985-GR-VI.6.3.1.2-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

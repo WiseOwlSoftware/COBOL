@@ -4,10 +4,12 @@
   {"id": "alphanumeric", "text": "a data item of class alphanumeric is an argument", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "a nonnumeric literal is an argument", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "the size of the argument can be used in the value", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-literal", "text": "a numeric literal is refused: the literal must be nonnumeric", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g85_f33_01", "test-digest": "3dfe0dfdec472366", "shows": ["alphabetic", "alphanumeric", "literal", "size"], "how": "read", "reader": "sonnet"},
-  {"test": "lower-case-numeric-argument", "test-digest": "0b87206b9cace72f", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "ord-numeric-argument", "test-digest": "400309f0c606e6a5", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "reverse-numeric-argument", "test-digest": "a3644a2641b56305", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "upper-case-numeric-argument", "test-digest": "15dcf55e4eb0dada", "shows": ["class"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f33_01", "test-digest": "cbc74d3761b8e761", "shows": ["alphabetic", "alphanumeric", "literal", "size"], "how": "read", "reader": "opus"},
+  {"test": "lower-case-numeric-argument", "test-digest": "0b87206b9cace72f", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "ord-numeric-argument", "test-digest": "400309f0c606e6a5", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "reverse-numeric-argument", "test-digest": "a3644a2641b56305", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "reverse-numeric-literal-argument", "test-digest": "152190ac87606726", "shows": ["numeric-literal"], "how": "read", "reader": "opus"},
+  {"test": "upper-case-numeric-argument", "test-digest": "15dcf55e4eb0dada", "shows": ["class"], "how": "read", "reader": "opus"}]}

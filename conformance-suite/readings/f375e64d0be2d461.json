@@ -1,8 +1,9 @@
 {"rule-digest": "f375e64d0be2d461",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "well-formed-expression-define-accepted", "text": "a well-formed expression in DEFINE is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "compile_time_product_and_quotient", "test-digest": "6e3771a2dd0e322b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "compile_time_product_and_quotient", "test-digest": "6e3771a2dd0e322b", "shows": ["well-formed-expression-define-accepted"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "division-by-zero-in-a-define-directive", "test-digest": "c357fa13fcd4ed0d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "exponentiation-in-a-define-directive", "test-digest": "56d72f627ef74b85", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2def01_arith_operand_value", "test-digest": "81695ad2f3352ed9", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

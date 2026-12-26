@@ -1,5 +1,7 @@
 {"rule-digest": "d654da3464339429",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "data-pointer-restricted-weakly-typed", "text": "a data-pointer restricted to a weakly typed description is accepted in UP BY", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb816-set-up-by-strong-restricted-pointer", "test-digest": "2edd57ac29cf2994", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb816-set-up-by-strong-restricted-pointer", "test-digest": "2edd57ac29cf2994", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb816-set-up-by-strong-restricted-pointer-control", "test-digest": "0f4d1466ace47e5a", "shows": ["data-pointer-restricted-weakly-typed"], "how": "read", "reader": "opus"}]}

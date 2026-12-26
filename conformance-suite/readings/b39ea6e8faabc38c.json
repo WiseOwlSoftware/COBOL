@@ -1,11 +1,12 @@
 {"rule-digest": "b39ea6e8faabc38c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "index-data-item-receiver-index", "text": "an index data item receiver with an index-name sender accepted (named tests are refusals)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-3", "test-digest": "5e65c8b01f469e4f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb212-set-index-data-from-literal", "test-digest": "e607f4ce7975da7e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb212-set-index-data-from-literal-control", "test-digest": "f264476af71b0c79", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb212-set-index-data-from-literal-control", "test-digest": "f264476af71b0c79", "shows": ["index-data-item-receiver-index"], "how": "read", "reader": "opus"},
   {"test": "pb212_operand_class_screens", "test-digest": "3255da40e7143db8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-index-data-item-to-an-expression", "test-digest": "21ad8f84903b36ee", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "set-index-data-item-to-an-expression-control", "test-digest": "4812d8983045921b", "shows": [], "how": "read", "reader": "opus"}]}

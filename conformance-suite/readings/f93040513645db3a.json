@@ -6,5 +6,7 @@
  "pairs": [
   {"test": "2002-GR-8_5_2_10-1", "test-digest": "c9e74ff1b24c4b04", "shows": ["numeric", "edited", "no-other"], "how": "read", "reader": "opus"},
   {"test": "g2mov18_cd_de_editing", "test-digest": "d5439c0db3acb9cc", "shows": ["numeric", "edited", "no-other"], "how": "read", "reader": "opus"},
-  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"},
-  {"test": "pb9161_numeric_edited_content_copied", "test-digest": "3c88aacbe2aecff2", "shows": ["no-other"], "how": "read", "reader": "opus"}]}
+  {"test": "pb66_float_edited_algebraic_and_checking", "test-digest": "183e94a2c3cc450f", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb66_float_edited_picture", "test-digest": "616d32d252916a93", "shows": ["numeric", "edited", "no-other"], "how": "read", "reader": "opus"},
+  {"test": "pb9161_numeric_edited_content_copied", "test-digest": "3c88aacbe2aecff2", "shows": ["no-other"], "how": "read", "reader": "opus"},
+  {"test": "pb9161_numeric_edited_content_not_deedited", "test-digest": "3c10ab560fca6ae8", "shows": ["numeric", "no-other"], "how": "read", "reader": "opus"}]}

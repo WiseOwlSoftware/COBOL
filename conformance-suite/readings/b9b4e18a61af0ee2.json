@@ -4,8 +4,10 @@
   {"id": "arg2", "text": "argument-2", "observable": "yes", "restricts": "no"},
   {"id": "locale", "text": "the LOCALE phrase", "observable": "yes", "restricts": "no"},
   {"id": "locale-name", "text": "LOCALE locale-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "anycase", "text": "ANYCASE", "observable": "yes", "restricts": "no"}],
+  {"id": "anycase", "text": "ANYCASE", "observable": "yes", "restricts": "no"},
+  {"id": "alternatives", "text": "LOCALE and argument-2 are alternatives: both written are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["arg1", "arg2", "anycase"], "how": "read", "reader": "sonnet"},
-  {"test": "pb250_test_numvalc_remaining_shapes", "test-digest": "9974999abcda4473", "shows": ["arg1", "locale", "locale-name", "anycase"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["locale", "locale-name"], "how": "read", "reader": "sonnet"}]}
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["arg1", "arg2", "anycase"], "how": "read", "reader": "opus"},
+  {"test": "pb250-test-numvalc-locale-and-argument2-are-alternatives", "test-digest": "51ab9c54cdca3d95", "shows": ["alternatives"], "how": "read", "reader": "opus"},
+  {"test": "pb250_test_numvalc_remaining_shapes", "test-digest": "9974999abcda4473", "shows": ["arg1", "locale", "locale-name", "anycase"], "how": "read", "reader": "opus"},
+  {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["locale", "locale-name"], "how": "read", "reader": "opus"}]}

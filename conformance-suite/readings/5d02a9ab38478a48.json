@@ -4,9 +4,10 @@
   {"id": "with-lock", "text": "WITH LOCK", "observable": "yes", "restricts": "yes"},
   {"id": "no-lock", "text": "WITH NO LOCK", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "the phrases are refused in a READ of format 2 too", "observable": "yes", "restricts": "yes"},
-  {"id": "no-apply-commit-accepted", "text": "the phrases are accepted where the file is not subject to an APPLY COMMIT clause", "observable": "yes", "restricts": "no"}],
+  {"id": "no-apply-commit-accepted", "text": "the phrases are accepted where the file is not subject to an APPLY COMMIT clause", "observable": "yes", "restricts": "no"},
+  {"id": "file-under-apply-commit-read", "text": "a file under APPLY COMMIT read without the phrases is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_30_3-5", "test-digest": "f3668e281ce68b10", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_30_3-5", "test-digest": "f3668e281ce68b10", "shows": ["file-under-apply-commit-read"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-read-lock", "test-digest": "c0d0c7542decc2a8", "shows": ["with-lock"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-read-lock-control", "test-digest": "7ee667d4b085bdb8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["no-apply-commit-accepted"], "how": "read", "reader": "opus"},

@@ -5,10 +5,11 @@
   {"id": "on-exception", "text": "ON EXCEPTION is executed at a successful execution and no other exception processing", "observable": "no", "restricts": "no", "clause": "§2023:14.9.10.4 GR21", "quote": "The ON EXCEPTION phrase is ignored, if it is specified."},
   {"id": "processing", "text": "without ON EXCEPTION the USE procedure is executed", "observable": "yes", "restricts": "no"},
   {"id": "on-exception-runs", "text": "ON EXCEPTION is executed at an unsuccessful execution, and control then goes to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "no-other-processing", "text": "the USE procedure is not executed when ON EXCEPTION is written (unsuccessful execution)", "observable": "yes", "restricts": "no"}],
+  {"id": "no-other-processing", "text": "the USE procedure is not executed when ON EXCEPTION is written (unsuccessful execution)", "observable": "yes", "restricts": "no"},
+  {"id": "warning-not-enabled", "text": "b) the condition is not enabled: it is not set to exist for status 05", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_file_actions_2023", "test-digest": "8c59395b61823de3", "shows": ["status"], "how": "read", "reader": "opus"},
   {"test": "delete_file_each_name_its_own_statement", "test-digest": "f02bb933c8b04b90", "shows": ["status", "on-exception-runs"], "how": "read", "reader": "opus"},
   {"test": "delete_file_exception_phrase_or_use_procedure", "test-digest": "a0d3a32baf4a2955", "shows": ["processing", "on-exception-runs", "no-other-processing"], "how": "read", "reader": "opus"},
   {"test": "delete_file_fixed_attributes_2023", "test-digest": "5b06f628ed50578c", "shows": ["status"], "how": "read", "reader": "opus"},
-  {"test": "delete_file_warning_condition_2023", "test-digest": "e3a76ef0a53cc5e9", "shows": ["warning", "processing"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_file_warning_condition_2023", "test-digest": "4c52555157e54f25", "shows": ["status", "warning", "processing", "warning-not-enabled"], "how": "read", "reader": "opus"}]}

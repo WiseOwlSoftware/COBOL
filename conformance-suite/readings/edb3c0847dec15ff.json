@@ -2,13 +2,15 @@
  "parts": [
   {"id": "numeric", "text": "numeric item: more than 31 digit positions refused", "observable": "yes", "restricts": "yes"},
   {"id": "edited", "text": "numeric-edited item: more than 31 digit positions refused", "observable": "yes", "restricts": "yes"},
-  {"id": "no-digit-position", "text": "a numeric-edited item without a digit position is refused", "observable": "yes", "restricts": "yes", "open-at": ["2014"], "clause": "§2014:13.18.40.2", "quote": "Character-string-1 shall contain", "reason": "before 2023 every string without a digit position also lacks the symbols SR8 asks for, so no refused program is of this rule alone"},
+  {"id": "no-digit-position", "text": "a numeric-edited item without a digit position is refused", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-zero", "text": "numeric item: a character-string without a digit position is refused", "observable": "yes", "restricts": "yes"},
   {"id": "both-sides", "text": "the number is that of the whole character-string: 32 digit positions, 16 on each side of the decimal point, are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "limits", "text": "31 digit positions are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "limits", "text": "31 digit positions are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "scaling", "text": "each symbol P is a digit position: 9(20)P(12) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-11", "test-digest": "88dcd45fbd00a759", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-11-3", "test-digest": "b7242e355a344404", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-11-4", "test-digest": "67e7ad4242901b2d", "shows": ["numeric", "scaling"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-11-legal", "test-digest": "124093e3a61345b9", "shows": ["limits"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_40_3-35", "test-digest": "fe7273c321332361", "shows": ["limits"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},
@@ -17,4 +19,5 @@
   {"test": "pb528_picture_editing_transparency_2023", "test-digest": "4295736c98202b3e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-32-digits-on-both-sides-of-the-point", "test-digest": "71eafdda31c79f7b", "shows": ["numeric", "both-sides"], "how": "read", "reader": "opus"},
   {"test": "picture-editing-for-no-digit-position", "test-digest": "acc347230d1c9d08", "shows": ["no-digit-position"], "how": "read", "reader": "opus"},
-  {"test": "picture-editing-for-no-digit-position-control", "test-digest": "2df4bd196865faf4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "picture-editing-for-no-digit-position-control", "test-digest": "2df4bd196865faf4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-one-currency-symbol-alone", "test-digest": "32d37d6bd722469f", "shows": ["no-digit-position"], "how": "read", "reader": "opus"}]}

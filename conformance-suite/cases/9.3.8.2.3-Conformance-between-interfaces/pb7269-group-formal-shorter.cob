@@ -2,7 +2,8 @@
       *> id: pb7269-group-formal-shorter
       *> rules: [GR-9.3.8.2.3-3, GR-9.3.7-p1, GR-9.3.8.2.3-p3,
       *>    GR-9.3.8.1-p1, 2014-GR-9.3.7-p1, 2014-GR-9.3.8.1.1-p1,
-      *>    2014-GR-9.3.8.1.2-p2, 2002-GR-9.3.7.1.2-p2]
+      *>    2014-GR-9.3.8.1.2-p2, 2002-GR-9.3.7.1.2-p2,
+      *>    2002-GR-9.3.6-p1]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
       *>    rules between interfaces are among those the warning
       *>    mechanism checks (§2023:4.2.2)"}

@@ -1,7 +1,9 @@
 {"rule-digest": "6eb30eb415e9bfdf",
  "parts": [
   {"id": "expected", "text": "the TO phrase gives a value that may be exceeded with a nonfatal exception", "observable": "yes", "restricts": "no"},
-  {"id": "maximum", "text": "the actual limit is the maximum capacity", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.9.1", "quote": "The actual limit for the current capacity imposed by the implementor and by current resource availability is referred to as the maximum capacity."}],
+  {"id": "maximum", "text": "the actual limit is the maximum capacity", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.9.1", "quote": "The actual limit for the current capacity imposed by the implementor and by current resource availability is referred to as the maximum capacity."},
+  {"id": "table-without-phrase-grows-ec", "text": "a table without the TO phrase grows with EC-BOUND-OVERFLOW checking on and raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-table-without-phrase-has", "text": "a dynamic table without the TO phrase has no expected capacity: implicit growth raises no EC-BOUND-OVERFLOW with checking on", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_38_4-17", "test-digest": "3332a1878e7925b9", "shows": ["expected"], "how": "read", "reader": "opus"},
-  {"test": "ec_bound_overflow", "test-digest": "5a47c91f5177920c", "shows": ["expected"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["table-without-phrase-grows-ec", "dynamic-table-without-phrase-has"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,12 @@
 *>--- conformance-case
 *> id: continue_after
-*> rules: [SR-14.9.9.3-2, GR-14.9.9.4-1, FMT-14.9.9.2, GR-14.9.9.1-p1,
-*>    SR-8.10-T3.12, GR-14.6.13.1.6-T13.17, GR-14.6.13.1.6-p1]
+*> rules: [SR-14.9.9.3-2,
+*>    GR-14.9.9.4-1,
+*>    FMT-14.9.9.2,
+*>    GR-14.9.9.1-p1,
+*>    SR-8.10-T3.12,
+*>    GR-14.6.13.1.6-T13.17,
+*>    GR-14.6.13.1.6-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-46]
 *> source-format: free
@@ -12,6 +17,7 @@
       *> SECONDS is a keyword in the CONTINUE statement alone (§2023:8.10), so a data item may have that name: in
       *> CONTINUE AFTER SECONDS SECONDS the first word is the item, 0, and the second the keyword. Fails if the word
       *> after AFTER is always the keyword (no operand), or if the second is taken as the item once one is declared.
+      *> Zero is not less than zero, so AFTER 0 sets no condition though checking is enabled.
       >>TURN EC-CONTINUE-LESS-THAN-ZERO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CONT-AFTER.
@@ -23,6 +29,11 @@
        MAIN.
            DISPLAY "A".
            CONTINUE AFTER 0 SECONDS.
+           IF FUNCTION EXCEPTION-STATUS = SPACES
+               DISPLAY "ZERO: NO CONDITION"
+           ELSE
+               DISPLAY "ZERO: A CONDITION"
+           END-IF.
            DISPLAY "B".
            CONTINUE AFTER WS-N SECONDS.
            DISPLAY "EC=" FUNCTION EXCEPTION-STATUS.

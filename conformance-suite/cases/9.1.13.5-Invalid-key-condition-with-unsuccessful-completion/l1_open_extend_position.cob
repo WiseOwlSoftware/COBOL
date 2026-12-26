@@ -29,7 +29,9 @@
       *> SEQ003, and the read-back order is 001, 002, 003 — the append
       *> landed AFTER the last record written, not at the front.
       *> RELATIVE. The file is seeded SPARSE — records at relative
-      *> record numbers 1 and 4 — through a DYNAMIC connector, so
+      *> record numbers 4 and then 1 — through a DYNAMIC connector, so
+      *> the record with the highest number is not the one written last
+      *> (after which the next number would be 2), and
       *> "highest existing relative record number" (4) and "number of
       *> records" (2) differ. §2023:14.9.51.4 GR29a: in extend mode "the
       *> first record released after the OPEN is assigned a record
@@ -37,7 +39,10 @@
       *> number existing in the physical file", moved into the RELATIVE
       *> KEY item — so RK must read 0005, not 0003. The read-back walks
       *> 1, 4, 5.
-      *> INDEXED. K002 and K006 exist. §2023:14.9.51.4 GR38: under extend
+      *> INDEXED. K006 and then K002 are written through a DYNAMIC
+      *> connector, so the highest key is not that of the record written
+      *> last: K004, offered first in extend mode, is greater than K002
+      *> and is refused with '21' for K006. §2023:14.9.51.4 GR38: under extend
       *> "the first record released … shall have a prime record key
       *> whose value is greater than the highest prime record key value
       *> existing in the physical file when it was opened", else the
@@ -67,6 +72,11 @@
                ACCESS MODE IS SEQUENTIAL
                RELATIVE KEY IS RKS
                FILE STATUS IS ST-S.
+           SELECT FXD ASSIGN TO "l1opn15x.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS Y-KEY
+               FILE STATUS IS ST-Y.
            SELECT FXS ASSIGN TO "l1opn15x.dat"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS SEQUENTIAL
@@ -82,6 +92,10 @@
        FD FRS.
        01 S-REC.
           05 S-VAL PIC X(6).
+       FD FXD.
+       01 Y-REC.
+          05 Y-KEY PIC X(4).
+          05 Y-VAL PIC X(3).
        FD FXS.
        01 X-REC.
           05 X-KEY PIC X(4).
@@ -93,6 +107,7 @@
        01 ST-D PIC XX.
        01 ST-S PIC XX.
        01 ST-X PIC XX.
+       01 ST-Y PIC XX.
        01  RKS-E PIC ZZZ9.
        01  RKD-E PIC ZZZ9.
        PROCEDURE DIVISION.
@@ -122,11 +137,11 @@
            CLOSE FQ
       *> ---- relative: seed a SPARSE file, then extend ------------
            OPEN OUTPUT FRD
-           MOVE 1 TO RKD
-           MOVE "REL001" TO D-VAL
-           WRITE D-REC
            MOVE 4 TO RKD
            MOVE "REL004" TO D-VAL
+           WRITE D-REC
+           MOVE 1 TO RKD
+           MOVE "REL001" TO D-VAL
            WRITE D-REC
            CLOSE FRD
            OPEN EXTEND FRS
@@ -148,16 +163,20 @@
            DISPLAY "D3=" RKD-E " " D-VAL
            CLOSE FRD
       *> ---- indexed ---------------------------------------------
-           OPEN OUTPUT FXS
-           MOVE "K002" TO X-KEY
-           MOVE "V02" TO X-VAL
-           WRITE X-REC
-           MOVE "K006" TO X-KEY
-           MOVE "V06" TO X-VAL
-           WRITE X-REC
-           CLOSE FXS
+           OPEN OUTPUT FXD
+           MOVE "K006" TO Y-KEY
+           MOVE "V06" TO Y-VAL
+           WRITE Y-REC
+           MOVE "K002" TO Y-KEY
+           MOVE "V02" TO Y-VAL
+           WRITE Y-REC
+           CLOSE FXD
            OPEN EXTEND FXS
            DISPLAY "XEXT=" ST-X
+           MOVE "K004" TO X-KEY
+           MOVE "V04" TO X-VAL
+           WRITE X-REC
+           DISPLAY "XW0=" ST-X
            MOVE "K008" TO X-KEY
            MOVE "V08" TO X-VAL
            WRITE X-REC

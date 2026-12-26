@@ -2,7 +2,9 @@
  "parts": [
   {"id": "one", "text": "a) one occurrence of argument-1: zero", "observable": "yes", "restricts": "no"},
   {"id": "two", "text": "b) two occurrences: half the sum of the squared differences from the mean", "observable": "yes", "restricts": "no"},
-  {"id": "n", "text": "c) n occurrences: the sum of the squared differences from the mean divided by n", "observable": "yes", "restricts": "no"}],
+  {"id": "n", "text": "c) n occurrences: the sum of the squared differences from the mean divided by n", "observable": "yes", "restricts": "no"},
+  {"id": "c-value-division-n-1", "text": "c) with a value that division by n - 1 does not give", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_98_3-1", "test-digest": "02ea864b5f45b408", "shows": ["one", "two", "n"], "how": "read", "reader": "opus"},
-  {"test": "pb4111_variance_family_standard_decimal", "test-digest": "39691da97a13d88c", "shows": ["two"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4111_variance_family_standard_decimal", "test-digest": "39691da97a13d88c", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "d71068f6da9172c3", "shows": ["c-value-division-n-1"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "0773a6ac1c89a4ea",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "second-report", "text": "The first entry that follows a report description entry: the one after a second report description entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_13_2-4", "test-digest": "023ea6baa979d12c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-4", "test-digest": "8022867461dd53b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "67102bddff108c5e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-first-entry-not-level-1-control", "test-digest": "58a897e370976003", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-first-entry-not-level-1-control", "test-digest": "58a897e370976003", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "second-report-first-entry-not-level-1", "test-digest": "15ebecff7b0f9d08", "shows": ["rule", "second-report"], "how": "read", "reader": "opus"}]}

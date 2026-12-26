@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.45.3-8, 1985-SR-VI.5.11.3-6,
       *>    2014-GR-13.18.45.3-1, 1985-GR-VI.5.11.4-1, 1985-SR-VI.5.11.3-4,
       *>    1985-SR-VI.5.11.3-3]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB1284 — ISO/IEC 1989:2023 §2023:13.18.45.3 SR8 bars an occurs-depending table WITHIN a RENAMES range

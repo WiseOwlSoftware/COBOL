@@ -2,10 +2,13 @@
  "parts": [
   {"id": "object", "text": "Identifier-1 shall not reference a data item of class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "Identifier-1 shall not reference a data item of class pointer", "observable": "yes", "restricts": "yes"},
-  {"id": "later", "text": "a later operand of the list is refused though the first complies", "observable": "yes", "restricts": "yes"}],
+  {"id": "later", "text": "a later operand of the list is refused though the first complies", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer", "text": "program-pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "other-classes-accepted", "text": "other classes accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "display-later-operand-pointer", "test-digest": "13db339435496bff", "shows": ["later"], "how": "read", "reader": "opus"},
-  {"test": "l1_display_admitted_classes", "test-digest": "a88a42d836976947", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-display-program-pointer-operand", "test-digest": "08c5bb99c775ab56", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "l1_display_admitted_classes", "test-digest": "a88a42d836976947", "shows": ["other-classes-accepted"], "how": "read", "reader": "opus"},
   {"test": "s14-display-object-operand", "test-digest": "1107bab30812b0e7", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "s14-display-object-operand-ok", "test-digest": "22fab030acbcbab1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-display-pointer-operand", "test-digest": "281834fbd0574a51", "shows": ["pointer"], "how": "read", "reader": "opus"},

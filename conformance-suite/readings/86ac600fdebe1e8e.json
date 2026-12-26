@@ -4,7 +4,9 @@
   {"id": "simple-rounded", "text": "format 1: ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "giving", "text": "format 2: with and without TO, literals and identifiers", "observable": "yes", "restricts": "no"},
   {"id": "giving-more", "text": "format 2: several receivers, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
-  {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"}],
+  {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, both SIZE ERROR phrases, END-ADD", "observable": "yes", "restricts": "no"},
+  {"id": "optional-word-on-left-out", "text": "the optional word ON left out of SIZE ERROR and NOT SIZE ERROR, in each of the three formats", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-order", "text": "format 1: NOT ON SIZE ERROR written before ON SIZE ERROR", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_6_2", "test-digest": "24fde6beb7d2c641", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "GR-14_7_7-1", "test-digest": "7f4a4818edd372a1", "shows": [], "how": "read", "reader": "opus"},
@@ -15,4 +17,5 @@
   {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5203_add_giving_two_addends", "test-digest": "30f45d24adeb67e4", "shows": ["giving"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_add_size_error_forms_85", "test-digest": "b2a1eed0cd30f2bd", "shows": ["optional-word-on-left-out"], "how": "read", "reader": "opus"},
+  {"test": "phrase_order_arithmetic", "test-digest": "19e5d94fab33a318", "shows": ["phrase-order"], "how": "read", "reader": "opus"}]}

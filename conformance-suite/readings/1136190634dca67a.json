@@ -1,8 +1,10 @@
 {"rule-digest": "1136190634dca67a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "well-formed-arithmetic-expression-constant", "text": "a well-formed arithmetic expression in a constant conditional expression is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic-expression-constant-condition-for", "text": "an arithmetic expression in a constant condition formed by 7.2.5 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": ["well-formed-arithmetic-expression-constant", "arithmetic-expression-constant-condition-for"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2cce10_arith_standard_range", "test-digest": "14947ab828d216d7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c05-cce-arith-division-by-zero", "test-digest": "d6d57592b6d62d4f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c05-cce-arith-exponentiation", "test-digest": "a3054e77fc98b9bc", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},

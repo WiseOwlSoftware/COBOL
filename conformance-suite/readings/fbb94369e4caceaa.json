@@ -9,7 +9,8 @@
   {"id": "whole", "text": "every position: as before, and spaces for zero", "observable": "yes", "restricts": "no"},
   {"id": "signs", "text": "+ and - by the sign of the value", "observable": "yes", "restricts": "no"},
   {"id": "character", "text": "character-1 with NEGATIVE and with POSITIVE", "observable": "yes", "restricts": "no"},
-  {"id": "truncation", "text": "the value after truncation is edited", "observable": "yes", "restricts": "no"}],
+  {"id": "truncation", "text": "the value after truncation is edited", "observable": "yes", "restricts": "no"},
+  {"id": "floating-currency-string-several-characters", "text": "a single occurrence of the replacement character(s) is (are) placed into the character position(s) immediately preceding the first nonzero numeric character: a floating currency symbol whose currency string has more than one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb2639_floating_char1_digit_positions", "test-digest": "8f480e67d17b3920", "shows": ["limit", "stop-digit", "stop-point", "whole", "truncation"], "how": "read", "reader": "opus"},
   {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["stop-position", "signs"], "how": "read", "reader": "opus"},
@@ -18,6 +19,7 @@
   {"test": "pb490_simple_insertion_comma_mode", "test-digest": "6a78d3a042504957", "shows": ["embedded"], "how": "read", "reader": "opus"},
   {"test": "pb490_simple_insertion_strings_2023", "test-digest": "560bfe03d464f951", "shows": ["embedded", "right", "stop-digit", "stop-position", "signs"], "how": "read", "reader": "opus"},
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["stop-digit"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["floating-currency-string-several-characters"], "how": "read", "reader": "opus"},
   {"test": "pb6116_picture_one_extended_floating_string_2023", "test-digest": "69e070f462d9a5e3", "shows": ["stop-digit"], "how": "read", "reader": "opus"},
   {"test": "pb6177_picture_floating_extended_after_insertion_2023", "test-digest": "af6d81e1966f3cd5", "shows": ["stop-position"], "how": "read", "reader": "opus"},
   {"test": "pb7860_extended_floating_across_implied_point", "test-digest": "c9dbed4693f5db3c", "shows": ["whole", "character", "truncation"], "how": "read", "reader": "opus"},

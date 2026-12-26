@@ -4,8 +4,9 @@
   {"id": "prop-interface", "text": "and when it names an applicable interface", "observable": "yes", "restricts": "no"},
   {"id": "noclass", "text": "when it names neither, EC-OO-EXCEPTION is propagated", "observable": "yes", "restricts": "no"},
   {"id": "other-class", "text": "RAISING names only a class that does not apply: EC-OO-EXCEPTION is propagated", "observable": "yes", "restricts": "no"},
-  {"id": "use-first", "text": "an applicable USE procedure of the activating element comes before PROPAGATE ON", "observable": "yes", "restricts": "no"}],
+  {"id": "use-first", "text": "an applicable USE procedure of the activating element comes before PROPAGATE ON", "observable": "yes", "restricts": "no"},
+  {"id": "no-propagate", "text": "no PROPAGATE ON directive in effect for the activating element: the object is not propagated, though RAISING names its class", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_4-L2_3", "test-digest": "26fc857adcf25438", "shows": ["prop-class", "prop-interface", "use-first"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_12_1_4-L2_3-2", "test-digest": "b5277c4460a5057e", "shows": ["noclass", "other-class"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_4-L2_3-2", "test-digest": "c55341f9dac447c2", "shows": ["noclass", "other-class", "no-propagate"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_13_1_5-L2_3", "test-digest": "55c688bc7f4d8f30", "shows": [], "how": "read", "reader": "opus"}]}

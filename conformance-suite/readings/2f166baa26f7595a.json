@@ -1,6 +1,8 @@
 {"rule-digest": "2f166baa26f7595a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "write-file-not-open-at", "text": "WRITE to a file that is not open at all is unsuccessful; output and extend are the two modes in which it succeeds", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f20_03-input-use-85", "test-digest": "03a0b55d5efe5768", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f20_03-notopen-use-85", "test-digest": "a83426c32ed39289", "shows": ["write-file-not-open-at"], "how": "read", "reader": "opus"}]}

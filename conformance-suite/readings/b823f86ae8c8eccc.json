@@ -2,10 +2,14 @@
  "parts": [
   {"id": "same-entry", "text": "no VALUE in an entry with a REDEFINES clause", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "nor in an entry subordinate to one", "observable": "yes", "restricts": "yes"},
-  {"id": "condition-names", "text": "the rule does not apply to condition-name entries", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-names", "text": "the rule does not apply to condition-name entries", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name-entry-item-subordinate", "text": "a condition-name entry of an item subordinate to a redefining entry is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-deeper", "text": "an entry two levels below the entry with the REDEFINES clause is subordinate to it: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-value-sr10-sub-ws", "test-digest": "431626c89a01fb68", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "g2-value-sr10-sub-ws-ok", "test-digest": "f64de09995a26aba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["same-entry"], "how": "read", "reader": "opus"},
   {"test": "pb550-value-in-redefining-entry-ok", "test-digest": "7e74981d6399d2ec", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": ["condition-names"], "how": "read", "reader": "opus"}]}
+  {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": ["condition-names"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["condition-name-entry-item-subordinate"], "how": "read", "reader": "opus"},
+  {"test": "value-two-levels-below-a-redefines-clause-85", "test-digest": "96a13a284e128790", "shows": ["subordinate", "subordinate-deeper"], "how": "read", "reader": "opus"}]}

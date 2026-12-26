@@ -5,7 +5,9 @@
   {"id": "value", "text": "If a BY VALUE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
   {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"},
   {"id": "later-argument", "text": "a) and b) an argument: only a later argument has a BY phrase that does not agree with its formal parameter", "observable": "yes", "restricts": "yes"},
-  {"id": "conformance-returning", "text": "c) the rules for conformance of returning items apply too: a RETURNING item that does not conform", "observable": "yes", "restricts": "yes"}],
+  {"id": "conformance-returning", "text": "c) the rules for conformance of returning items apply too: a RETURNING item that does not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "invoked-through-universal-object-reference", "text": "invoked through a universal object reference, an item that does not conform is not refused at compile time", "observable": "yes", "restricts": "no"},
+  {"id": "invocation-through-universal-object-referenc", "text": "an invocation through a universal object reference is exempt from the compile-time conformance rules", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-2", "test-digest": "042cddf4b95bf53c", "shows": ["conformance-returning"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_22_2-5", "test-digest": "0af92958bc5674d0", "shows": ["value"], "how": "read", "reader": "opus"},
@@ -20,4 +22,5 @@
   {"test": "invoke-second-argument-by-value", "test-digest": "2ed3bc136755d406", "shows": ["value", "later-argument"], "how": "read", "reader": "opus"},
   {"test": "invoke-second-argument-to-by-value-formal", "test-digest": "4582f01626d4bf39", "shows": ["content", "later-argument"], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["invoked-through-universal-object-reference", "invocation-through-universal-object-referenc"], "how": "read", "reader": "opus"},
   {"test": "value-object-of-unrelated-class", "test-digest": "6fba9591d1d7d474", "shows": ["conformance"], "how": "read", "reader": "opus"}]}

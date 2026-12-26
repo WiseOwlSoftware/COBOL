@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_37_2-3-control
       *> rules: [SR-14.9.41.3-3, 2014-SR-14.9.37.2-3,
-      *>    2002-SR-14.8.37.2-3]
-      *> accept: {from: 2002}
+      *>    2002-SR-14.8.37.2-3, 1985-FMT-VIII.4.7.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> Control of 2002-SR-14_8_37_2-3: the relational operator is IS

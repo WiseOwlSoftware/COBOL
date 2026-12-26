@@ -3,12 +3,15 @@
   {"id": "sending", "text": "the sending operand is an alphanumeric group item: the receiving returning item shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "receiving", "text": "the receiving operand is an alphanumeric group item: the sending returning item shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "length", "text": "the receiving operand shall be of the same length as the sending operand", "observable": "yes", "restricts": "yes"},
-  {"id": "receiver-shorter", "text": "the receiving operand is shorter than the sending operand", "observable": "yes", "restricts": "yes"}],
+  {"id": "receiver-shorter", "text": "the receiving operand is shorter than the sending operand", "observable": "yes", "restricts": "yes"},
+  {"id": "group-alphanumeric-elementary-item-equal", "text": "a group and an alphanumeric elementary item of equal length accepted, in both directions", "observable": "yes", "restricts": "no"},
+  {"id": "variable-length-group-exempt", "text": "a variable length group is exempt from the rule of the same length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_1-p1", "test-digest": "0d4db3cb4b69a685", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8110-call-nested-returning-shorter-slice", "test-digest": "0426874220cfa775", "shows": ["receiver-shorter"], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb965_vlg_into_fixed_boundary", "test-digest": "e4641264a9a66e14", "shows": ["variable-length-group-exempt"], "how": "read", "reader": "opus"},
   {"test": "returning-group-length-differs", "test-digest": "87283323a64f23a0", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "strong02-returning-numeric-into-group", "test-digest": "f14651cb35fc7eb6", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "suite14-returning-group-and-numeric", "test-digest": "0f5ee2dd50a94d9f", "shows": ["sending"], "how": "read", "reader": "opus"},
-  {"test": "suite14_returning_group_and_elementary", "test-digest": "b190f9f906b57e61", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_returning_group_and_elementary", "test-digest": "b190f9f906b57e61", "shows": ["group-alphanumeric-elementary-item-equal"], "how": "read", "reader": "opus"}]}

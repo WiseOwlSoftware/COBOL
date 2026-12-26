@@ -7,7 +7,8 @@
   {"id": "relative-indexed", "text": "format 2: the clauses of a relative or indexed file", "observable": "yes", "restricts": "no"},
   {"id": "report", "text": "format 3: REPORT IS, REPORTS ARE with BLOCK, RECORD, CODE-SET, EXTERNAL, GLOBAL", "observable": "yes", "restricts": "no"},
   {"id": "code-set-short", "text": "CODE-SET without FOR", "observable": "yes", "restricts": "no"},
-  {"id": "code-set-no-is", "text": "CODE-SET without IS", "observable": "yes", "restricts": "no"}],
+  {"id": "code-set-no-is", "text": "CODE-SET without IS", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-format-clause-character", "text": "format 1: the FORMAT clause with CHARACTER, with NUMERIC beside it, and without DATA", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_1_3_4-p4", "test-digest": "dbf859b1bd31430a", "shows": ["external-global"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_4_5_1_3-p1", "test-digest": "5f43c7bef0efeb73", "shows": ["relative-indexed"], "how": "read", "reader": "opus"},
@@ -16,6 +17,7 @@
   {"test": "SR-14_9_16_3-4", "test-digest": "fe8f93d19c17ed58", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_3_14_3-1", "test-digest": "a04809f28424b4e2", "shows": ["block-record"], "how": "read", "reader": "opus"},
   {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": ["format-clause"], "how": "read", "reader": "opus"},
+  {"test": "g2-format-any-order-data-omitted", "test-digest": "2964727b10b69bae", "shows": ["format-1-format-clause-character"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["relative-indexed"], "how": "read", "reader": "opus"},
   {"test": "l1c02_block_contains_forms", "test-digest": "91e9bbdefc37e221", "shows": ["block-record"], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["relative-indexed"], "how": "read", "reader": "opus"},

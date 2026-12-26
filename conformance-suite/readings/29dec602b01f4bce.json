@@ -1,7 +1,11 @@
 {"rule-digest": "29dec602b01f4bce",
  "parts": [
   {"id": "integer-1", "text": "integer-1 must be greater than or equal to zero", "observable": "yes", "restricts": "yes"},
-  {"id": "integer-2", "text": "integer-2 must be greater than integer-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer-2", "text": "integer-2 must be greater than integer-1", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-1-equal-zero-accepted", "text": "integer-1 equal to zero accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-2-one-greater-than", "text": "integer-2 one greater than integer-1 accepted (2 TO 3)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-occurs-integer-1-negative", "test-digest": "f5aa3958d6b5f80f", "shows": ["integer-1"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-integer-2-not-greater", "test-digest": "512e6ef26a867506", "shows": ["integer-2"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-integer-2-not-greater", "test-digest": "512e6ef26a867506", "shows": ["integer-2"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-integer-2-not-greater-control", "test-digest": "2415af4e0b404922", "shows": ["integer-2-one-greater-than"], "how": "read", "reader": "opus"},
+  {"test": "g85_f07_06", "test-digest": "e0bc90db0c0b8a4b", "shows": ["integer-1-equal-zero-accepted"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "23369366837612ad",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "reuse", "text": "all occurrences of literal-1 are reused, in the order specified", "observable": "yes", "restricts": "no"},
+  {"id": "stop", "text": "the repetition is done until the element identified by subscript-2 is initialized: an element beyond it keeps what another FROM phrase gave it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_61_3-13", "test-digest": "1d06d023da467298", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_61_3-13", "test-digest": "414de8802e5a60e6", "shows": ["reuse", "stop"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-cd-initial-image", "test-digest": "5baadd58e099fbf8", "shows": ["reuse"], "how": "read", "reader": "opus"}]}

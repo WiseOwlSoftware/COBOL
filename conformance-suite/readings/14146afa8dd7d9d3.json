@@ -8,7 +8,9 @@
   {"id": "locale", "text": "a locale-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
   {"id": "mnemonic", "text": "a mnemonic-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
   {"id": "ordering", "text": "an ordering-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
-  {"id": "symbolic", "text": "a symbolic-character is referenced nowhere else", "observable": "yes", "restricts": "yes"}],
+  {"id": "symbolic", "text": "a symbolic-character is referenced nowhere else", "observable": "yes", "restricts": "yes"},
+  {"id": "entry-not-only-statement-contained", "text": "an entry (not only a statement) of a contained element references such a name of its container", "observable": "yes", "restricts": "no"},
+  {"id": "element-contained-indirectly-two-levels", "text": "an element contained indirectly (two levels down) references such a name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_7_4-1", "test-digest": "f0c718eab69222b6", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-alphabet", "test-digest": "530e68a49c70c4ee", "shows": ["alphabet"], "how": "read", "reader": "opus"},
@@ -22,7 +24,9 @@
   {"test": "SR-8_4_6_1-p4-ordering", "test-digest": "01942714a5864408", "shows": ["ordering"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-structure", "test-digest": "4d0f0a65bb751817", "shows": ["structure"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-structure-control", "test-digest": "ece8c62773058f55", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["entry-not-only-statement-contained"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-out-of-scope", "test-digest": "ba654c947cf3fc84", "shows": ["alphabet"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-character-out-of-scope", "test-digest": "11e9b8fa99dc242b", "shows": ["symbolic"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_scope_control", "test-digest": "69cde9468d1c25ff", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "suite14_special_names_two_levels_down", "test-digest": "7f3b3bd8e3de7f78", "shows": ["element-contained-indirectly-two-levels"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_character_scope_control", "test-digest": "c1baae9122ec7c89", "shows": ["contained"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: set_condition_name_justified_and_edited
       *> rules: [GR-14.9.39.4-6, GR-14.9.39.4-7, 2014-GR-14.9.35.3-6,
-      *>    2014-GR-14.9.35.3-7, SR-13.16.3-24]
-      *> accept: {from: 2014}
+      *>    2014-GR-14.9.35.3-7, SR-13.16.3-24, 2002-GR-14.8.35.3-5,
+      *>    2002-GR-14.8.35.3-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.39.4 GR6 and GR7 (§2014:14.9.35.3 GR6 and GR7): the

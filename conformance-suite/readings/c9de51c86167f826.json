@@ -3,9 +3,10 @@
   {"id": "strong", "text": "neither a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "index", "text": "nor a data item of class index", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "ordinary-group-item-elementary-item", "text": "an ordinary group item and an elementary item are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_1_2-1-legal", "test-digest": "be361c68b78f7db5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_1_2-1-legal", "test-digest": "be361c68b78f7db5", "shows": ["ordinary-group-item-elementary-item"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr1-object", "test-digest": "8c59aef0199173cf", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr1-pointer", "test-digest": "32f1b1f7e8bbfddf", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr1-strong-group", "test-digest": "5bda0f78c26f2774", "shows": ["strong"], "how": "read", "reader": "opus"},

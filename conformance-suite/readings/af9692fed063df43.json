@@ -7,10 +7,12 @@
   {"id": "only", "text": "no other exception processing is executed beside the AT END phrase", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "without the phrase the applicable USE procedure is executed", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "without the phrase and without an applicable USE procedure control goes to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "not-enabled", "text": "where it is not enabled, EC-I-O-AT-END is not set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "not-enabled", "text": "where it is not enabled, EC-I-O-AT-END is not set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "without the AT END phrase the applicable WHEN phrase of an exception-checking PERFORM is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1-p3", "test-digest": "926998bf34996e75", "shows": ["status", "at-end", "not-enabled"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_8_3-4", "test-digest": "4491a249e29f90c8", "shows": ["status", "none"], "how": "read", "reader": "opus"},
+  {"test": "exception_perform_and_invalid_key_phrases", "test-digest": "55b384dd95e7c868", "shows": ["status", "ec", "at-end", "only", "when-phrase"], "how": "read", "reader": "opus"},
   {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["status", "ec", "at-end"], "how": "read", "reader": "opus"},
   {"test": "l1_read_at_end_transfer", "test-digest": "6429be5524c0caee", "shows": ["position", "only"], "how": "read", "reader": "opus"},
   {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "13dc5ba85f7c39c9", "shows": [], "how": "read", "reader": "opus"},

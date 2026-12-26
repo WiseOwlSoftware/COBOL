@@ -6,4 +6,4 @@
   {"id": "nonnumeric", "text": "any nonnumeric comparisons: a numeric comparison does not follow the sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "b8ea308151ec9909", "shows": ["relation", "condition", "nonnumeric"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["relation", "condition", "control"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "1c6e1a39c82adb4a", "shows": ["relation", "condition", "control"], "how": "read", "reader": "opus"}]}

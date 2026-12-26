@@ -9,9 +9,13 @@
   {"id": "keys", "text": "the record key, an alternate key or DUPLICATES differs", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
   {"id": "sharing", "text": "sharing mode, lock mode or single and multiple locking differs", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
   {"id": "alike", "text": "entries that agree are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "no"}],
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "no"},
+  {"id": "entries-agree-on-alternate-record", "text": "entries that agree on alternate record keys with DUPLICATES are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_6_2-p4", "test-digest": "12c884aa28a9d2e9", "shows": ["alike", "format-3"], "how": "read", "reader": "opus"},
+  {"test": "external_file_same_record_delimiter", "test-digest": "af9bb82c073842d5", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "external_file_same_reserve_and_multiple_locking", "test-digest": "0c637775087239a5", "shows": ["alike"], "how": "read", "reader": "opus"},
   {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "pb5733_external_alternate_keys_agree", "test-digest": "13e7fad5b8be13f4", "shows": ["entries-agree-on-alternate-record"], "how": "read", "reader": "opus"},
   {"test": "pb6741-external-relative-key-under-redefines-85", "test-digest": "88ac157406aacaf9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_external_file_same_entries", "test-digest": "dac521215a5d98b0", "shows": ["alike"], "how": "read", "reader": "opus"}]}

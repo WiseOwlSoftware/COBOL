@@ -1,9 +1,13 @@
 {"rule-digest": "276ac1600957c999",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "each-entry", "text": "A COLUMN clause shall be specified in each elementary entry that has a VALUE clause [each]", "observable": "yes", "restricts": "yes"}],
+  {"id": "each-entry", "text": "A COLUMN clause shall be specified in each elementary entry that has a VALUE clause [each]", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-entry-without-value-clause", "text": "an elementary entry without a VALUE clause needs no COLUMN clause", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-entry-without-value-clause-2", "text": "an elementary entry without a VALUE clause accepted without COLUMN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_13_2-13", "test-digest": "88d356cf20c24443", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-13", "test-digest": "7ebe6d8f00225544", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-value-without-column", "test-digest": "8bdaced449e55b86", "shows": ["rule", "each-entry"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-value-without-column-control", "test-digest": "19202b34dc2d17aa", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-value-without-column-control", "test-digest": "19202b34dc2d17aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5079-format-2-without-format-3-legal", "test-digest": "c5008450eb505018", "shows": ["elementary-entry-without-value-clause-2"], "how": "read", "reader": "opus"},
+  {"test": "pb5079-usage-on-unprinted-format-3-legal", "test-digest": "099236dd6b8204bd", "shows": ["elementary-entry-without-value-clause"], "how": "read", "reader": "opus"}]}

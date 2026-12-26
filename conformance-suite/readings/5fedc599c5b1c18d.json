@@ -1,8 +1,10 @@
 {"rule-digest": "5fedc599c5b1c18d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "one-class-inherits-clause-unqualified", "text": "with ONE class in the INHERITS clause an unqualified SUPER is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-8_4_3_8_3-5", "test-digest": "39ad501328e510a9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["one-class-inherits-clause-unqualified"], "how": "read", "reader": "opus"},
   {"test": "suite14-super-unqualified-inline", "test-digest": "4036f4d6af5e87fd", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14-super-unqualified-invoke", "test-digest": "182c5922b231eac5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14-super-unqualified-property", "test-digest": "1b7459b8e58c8e60", "shows": ["rule"], "how": "read", "reader": "opus"},

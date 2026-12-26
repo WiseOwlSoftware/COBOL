@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: open_several_files_each_with_the_phrases
       *> rules: [2002-GR-14.8.26.3-19, 2014-GR-14.9.26.3-19,
-      *>    GR-14.9.27.4-20]
+      *>    GR-14.9.27.4-20, 2014-FMT-14.9.26.1]
       *> accept: {from: 2002}
       *> requires: [A.3-33, A.4.7, A.4.12]
       *> source-format: fixed

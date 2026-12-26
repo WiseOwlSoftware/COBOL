@@ -8,6 +8,7 @@ HYPHEN 4    <
 HYPHEN      <
 TRAILING    =
 NATIONAL    =
+LEADING     KEPT
 SPACES      =
 NOTHING     >
 TABLE       =

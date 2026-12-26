@@ -1,5 +1,9 @@
 {"rule-digest": "41490015f63565ef",
  "parts": [
-  {"id": "rule", "text": "in the initial state files with internal file connectors are not in the open mode", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "in the initial state files with internal file connectors are not in the open mode", "observable": "yes", "restricts": "no"},
+  {"id": "outside-internal-file-connectors-file", "text": "outside \"internal file connectors\": a file with an external file connector stays open when the program is placed in its initial state", "observable": "yes", "restricts": "no"},
+  {"id": "program-initial-attribute-left-internal", "text": "a program with the initial attribute that left an internal file open finds it not open at its next call", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "cancel-leaves-a-file-of-an-external-connector-open-85", "test-digest": "5547fdcc9ba1a4f3", "shows": ["outside-internal-file-connectors-file"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "a2b3499d6e6847ea", "shows": ["program-initial-attribute-left-internal"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,8 @@
   {"id": "sum", "text": "the elementary items are summed, without redefinitions and renamings", "observable": "yes", "restricts": "no"},
   {"id": "minimum", "text": "the smallest number of table elements gives the minimum", "observable": "yes", "restricts": "no"},
   {"id": "maximum", "text": "the largest number of table elements gives the maximum", "observable": "yes", "restricts": "no"},
-  {"id": "slack", "text": "implicit FILLER due to synchronization is added, where the implementor generates it", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.13.4 GR8", "quote": "Any necessary generation of implicit FILLER, if the elementary item immediately preceding an item containing the SYNCHRONIZED clause does not terminate at an appropriate natural boundary"}],
+  {"id": "slack", "text": "implicit FILLER due to synchronization is added, where the implementor generates it", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.13.4 GR8", "quote": "Any necessary generation of implicit FILLER, if the elementary item immediately preceding an item containing the SYNCHRONIZED clause does not terminate at an appropriate natural boundary"},
+  {"id": "record-size-counts-synchronized-filler", "text": "the number of character positions of a record includes any implicit FILLER due to synchronization", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f18_02-fa05-use-85", "test-digest": "2344a58948066955", "shows": ["sum", "minimum"], "how": "read", "reader": "opus"},
   {"test": "g85_f18_02-fa13-use-85", "test-digest": "dbf1e64a885f8d1f", "shows": ["sum", "maximum"], "how": "read", "reader": "opus"}]}

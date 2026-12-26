@@ -32,6 +32,7 @@ from cobol_text import FIXED_TEXT_END, SEQUENCE_AREA, SOURCE_FORMAT
 
 SUITE_COMPUTER = "SUITE-COMPUTER"
 SUITE_SWITCH = "SUITE-SWITCH"
+SUITE_SWITCH_2 = "SUITE-SWITCH-2"
 SUITE_FEATURE = "SUITE-FEATURE"
 SUITE_DISPLAY_DEVICE = "SUITE-DISPLAY-DEVICE"
 SUITE_ACCEPT_DEVICE = "SUITE-ACCEPT-DEVICE"
@@ -50,6 +51,7 @@ SUITE_LOCALE_NAME = "SUITE-LOCALE-NAME"
 SUITE_LOCALE_MISSING = "SUITE-LOCALE-MISSING"
 SUITE_ORDER_TABLE = "SUITE-ORDER-TABLE"
 SUITE_ORDER_TABLE_MISSING = "SUITE-ORDER-TABLE-MISSING"
+SUITE_OTHER_ORDER_TABLE = "SUITE-OTHER-ORDER-TABLE"
 SUITE_RECORD_DELIMITER = "SUITE-RECORD-DELIMITER"
 SUITE_ENTRY_CONVENTION = "SUITE-ENTRY-CONVENTION"
 SUITE_SEND_FEATURE = "SUITE-SEND-FEATURE"
@@ -83,6 +85,7 @@ class Placeholder:
 PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_COMPUTER: Placeholder(SYSTEM_NAME, "a computer-name the compiler accepts in SOURCE-COMPUTER and OBJECT-COMPUTER"),
     SUITE_SWITCH: Placeholder(SYSTEM_NAME, "a switch-name of an external switch that a SET statement may reference"),
+    SUITE_SWITCH_2: Placeholder(SYSTEM_NAME, "the same for another external switch: the status of one is not that of the other"),
     SUITE_FEATURE: Placeholder(SYSTEM_NAME, "a feature-name whose mnemonic-name WRITE ADVANCING accepts for a sequential file"),
     SUITE_DISPLAY_DEVICE: Placeholder(SYSTEM_NAME, "a device-name of the standard display device: DISPLAY UPON its mnemonic-name "
                                                    "writes where DISPLAY without UPON does"),
@@ -111,7 +114,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                   "letters, none of them I, and is not its currency_symbol, whatever the "
                                                   "case of the letters"),
     SUITE_OTHER_LC_MONETARY_SIGN: Placeholder(LITERAL, "the same for a locale that edits a negative amount by a picture with the symbol + in "
-                                                       "another way than SUITE-LOCALE's; each has a sign of a negative amount"),
+                                                       "another way than SUITE-LOCALE's; each has a sign of a negative amount; the locale has a "
+                                                       "currency string and writes it after a positive and after a negative amount"),
     SUITE_OTHER_LC_MONETARY_GROUP: Placeholder(LITERAL, "the same for a locale that edits the amount 1234567 with more than one digit before the "
                                                         "first separator, and with another number of them than SUITE-LOCALE's, which has a "
                                                         "separator there too"),
@@ -133,6 +137,9 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has"),
     SUITE_ORDER_TABLE_MISSING: Placeholder(LITERAL, "a literal the ORDER TABLE clause accepts though no ordering table of it is available "
                                                     "when the program runs"),
+    SUITE_OTHER_ORDER_TABLE: Placeholder(LITERAL, "a literal the ORDER TABLE clause accepts, of an ordering table that is available "
+                                                  "when the program runs and, at its highest level, puts a^b before a-b, which the "
+                                                  "default table of STANDARD-COMPARE at 2023 puts after it"),
     SUITE_RECORD_DELIMITER: Placeholder(SYSTEM_NAME, "a feature-name the RECORD DELIMITER clause accepts for a sequential file of "
                                                      "variable-length records, whose program may write and read the file; its "
                                                      "method of determining a record's length is not the one of a file control "
@@ -200,6 +207,8 @@ def problems(names: object) -> list[str]:
     for k in OTHER_LOCALES:
         if first is not None and k in names and first[1:-1].casefold() == names[k][1:-1].casefold():
             out.append(f"implementor-names: {SUITE_LOCALE} and {k} name two different locales")
+    if SUITE_SWITCH in names and names[SUITE_SWITCH].casefold() == names.get(SUITE_SWITCH_2, "").casefold():
+        out.append(f"implementor-names: {SUITE_SWITCH} and {SUITE_SWITCH_2} name two different switches")
     if SUITE_LABEL_ITEM in names and names[SUITE_LABEL_ITEM].casefold() == names.get(SUITE_LABEL_ITEM_2, "").casefold():
         out.append(f"implementor-names: {SUITE_LABEL_ITEM} and {SUITE_LABEL_ITEM_2} are two different implementor-names")
     return out

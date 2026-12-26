@@ -6,6 +6,7 @@
   {"id": "low", "text": "LOW-VALUES: the alphanumeric low value character", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "SPACES: the alphanumeric space", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "initialize_low_values_of_the_program_sequence", "test-digest": "f4637ac527fd27a6", "shows": ["low"], "how": "read", "reader": "opus"},
   {"test": "initialize_spaces_fill_a_numeric_item", "test-digest": "584bbb9dcf4a94a0", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb152_options_initialize_figurative", "test-digest": "bb70afb8fb190fb4", "shows": ["zeroes", "high", "low"], "how": "read", "reader": "opus"},
   {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f794b30fbd759697", "shows": ["literal"], "how": "read", "reader": "opus"},

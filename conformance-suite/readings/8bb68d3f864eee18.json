@@ -5,7 +5,9 @@
   {"id": "not-all", "text": "not every name of the hierarchy needs to be written", "observable": "yes", "restricts": "no"},
   {"id": "linage", "text": "an unqualified LINAGE-COUNTER with more than one entry that has it is refused", "observable": "yes", "restricts": "yes"},
   {"id": "report-counter", "text": "an unqualified PAGE-COUNTER with more than one report is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "line-counter", "text": "an unqualified LINE-COUNTER with more than one report is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "line-counter", "text": "an unqualified LINE-COUNTER with more than one report is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified-reference-still-not-unique", "text": "a qualified reference that is still not unique is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "linage-counter-written-unqualified-accepted", "text": "LINAGE-COUNTER written unqualified is accepted where only one entry has a LINAGE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-6", "test-digest": "52ae72a0616f7699", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1-6-control", "test-digest": "0c562beb9fcd888a", "shows": ["qualified"], "how": "read", "reader": "opus"},
@@ -13,4 +15,6 @@
   {"test": "2014-SR-8_4_1_1_2-9", "test-digest": "8bb7fdc20161fa99", "shows": ["line-counter"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "581583860162945d", "shows": ["linage"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified-control", "test-digest": "5aaf9152deff40d8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1049-unqualified-counter-two-reports", "test-digest": "1b86c2ebe6e48647", "shows": ["report-counter"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1049-unqualified-counter-two-reports", "test-digest": "1b86c2ebe6e48647", "shows": ["report-counter"], "how": "read", "reader": "opus"},
+  {"test": "pb859_integer_n_zero_permitted", "test-digest": "6ace0d8dffc45d42", "shows": ["linage-counter-written-unqualified-accepted"], "how": "read", "reader": "opus"},
+  {"test": "qualified-ambiguous-match", "test-digest": "fbf3d44c3e4b3dd9", "shows": ["qualified-reference-still-not-unique"], "how": "read", "reader": "opus"}]}

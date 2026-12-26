@@ -21,6 +21,9 @@
       *>     exceeds 3 digits, so the size error branch runs and SB
       *>     keeps 999 (VI.6.4.2 GR3), printing "OVF" and
       *>     then "SB=999".
+      *>   usage: SC PIC 99 COMP SYNC has the size of two digits, not
+      *>     that of the aligned binary word: 99, ADD 1 prints
+      *>     "OVF C" and SC keeps 99; MOVE 123 leaves 23.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. G85BF1107.
 000300 DATA DIVISION.
@@ -34,6 +37,8 @@
 001100     05  SB    PIC 9(3) SYNC.
 001200     05  P4    PIC X.
 001300     05  SS    PIC S9(3) SIGN IS LEADING SEPARATE SYNC RIGHT.
+           05  P5    PIC X.
+           05  SC    PIC 99 COMP SYNC.
 001400 01  D3        PIC 9(3).
        01  D3-E PIC ZZ9.
        01  SS-E PIC +999.
@@ -54,4 +59,12 @@
 002600     MOVE SB TO D3.
            MOVE D3 TO D3-E
 002700     DISPLAY "SB=" D3-E.
+           MOVE 99 TO SC.
+           ADD 1 TO SC ON SIZE ERROR
+               DISPLAY "OVF C".
+           MOVE SC TO D3-E.
+           DISPLAY "SC=" D3-E.
+           MOVE 123 TO SC.
+           MOVE SC TO D3-E.
+           DISPLAY "SC=" D3-E.
 002800     STOP RUN.

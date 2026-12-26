@@ -2,7 +2,8 @@
  "parts": [
   {"id": "class", "text": "identifier-3 shall be an item of class object", "observable": "yes", "restricts": "yes"},
   {"id": "receiving", "text": "identifier-3 shall be permitted as a receiving item", "observable": "yes", "restricts": "yes"},
-  {"id": "later-receiver", "text": "a later identifier-3 is not of class object, the first one is: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-receiver", "text": "a later identifier-3 is not of class object, the first one is: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference-accepted-as-identifier", "text": "an object reference accepted as identifier-3 (named tests are refusals)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-8", "test-digest": "c6af0408726545db", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-8", "test-digest": "4b9b0c96c6e82b59", "shows": [], "how": "read", "reader": "opus"},
@@ -11,4 +12,4 @@
   {"test": "pb456-set-object-sender-numeric-receiver", "test-digest": "ca474c34f37e89bc", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "pb456-set-object-sender-numeric-receiver-control", "test-digest": "8ec072310ceb7467", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-object-second-receiver-numeric", "test-digest": "14df7b5af6be6b2d", "shows": ["class", "later-receiver"], "how": "read", "reader": "opus"},
-  {"test": "set-object-second-receiver-numeric-control", "test-digest": "bfdd6c8105e75ba8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "set-object-second-receiver-numeric-control", "test-digest": "bfdd6c8105e75ba8", "shows": ["object-reference-accepted-as-identifier"], "how": "read", "reader": "opus"}]}

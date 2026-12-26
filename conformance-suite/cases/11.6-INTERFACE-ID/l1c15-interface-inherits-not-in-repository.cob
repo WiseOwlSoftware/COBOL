@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c15-interface-inherits-not-in-repository
       *> rules: [SR-11.6.3-2, SR-8.4.6.4-p3, 2014-SR-11.6.2-2,
-      *>    2002-SR-11.5.2-2, 2002-SR-8.4.5.3-p3, 2014-SR-8.4.5.3-p3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-11.5.2-2, 2002-SR-8.4.5.3-p3, 2014-SR-8.4.5.3-p3,
+      *>    2002-GR-12.2.7.3-7, 2014-GR-12.3.7.3-7, GR-12.3.8.4-7]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the scope of an
+      *>    interface-name is a matter of the source text: outside it
+      *>    the name is not defined"}
       *> control: l1c15-interface-inherits-not-in-repository-control
       *> source-format: fixed
       *>---

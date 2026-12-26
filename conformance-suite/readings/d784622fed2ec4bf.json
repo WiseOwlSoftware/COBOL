@@ -5,7 +5,8 @@
   {"id": "later-sending", "text": "format 1: a later identifier-1 is a numeric data item too", "observable": "yes", "restricts": "yes"},
   {"id": "later-receiving", "text": "format 1: a later identifier-2 is a numeric data item too", "observable": "yes", "restricts": "yes"},
   {"id": "format-2-sending", "text": "format 2: identifier-1 is a numeric data item", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2-after-to", "text": "format 2: identifier-2, between TO and GIVING, is a numeric data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-2-after-to", "text": "format 2: identifier-2, between TO and GIVING, is a numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-items-every-operand-list", "text": "numeric items of every operand list are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "add-1985-format-1-second-receiving-edited", "test-digest": "37da25c126642208", "shows": ["receiving", "later-receiving"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-1-second-sending-edited", "test-digest": "c0f87e5d8841d58e", "shows": ["sending", "later-sending"], "how": "read", "reader": "opus"},
@@ -39,5 +40,5 @@
   {"test": "suite14-add-sending-pointer", "test-digest": "c2101245ec8217e3", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-sending-program-pointer", "test-digest": "6dcca9891577b2fe", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "suite14_add_operand_boolean_control", "test-digest": "3e44620cf36bdb59", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_add_operand_classes_control", "test-digest": "2a797150bb43f6b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_add_operand_classes_control", "test-digest": "2a797150bb43f6b0", "shows": ["numeric-items-every-operand-list"], "how": "read", "reader": "opus"},
   {"test": "suite14_add_operand_function_pointer_control", "test-digest": "e7db7ff06ec2e307", "shows": [], "how": "read", "reader": "opus"}]}

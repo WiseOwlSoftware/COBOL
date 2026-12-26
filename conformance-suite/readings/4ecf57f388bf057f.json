@@ -1,7 +1,9 @@
 {"rule-digest": "4ecf57f388bf057f",
  "parts": [
   {"id": "subordinate", "text": "shall not be followed immediately by a subordinate data description entry", "observable": "yes", "restricts": "yes"},
-  {"id": "level-88", "text": "or a level 88 entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-88", "text": "or a level 88 entry", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-type-entry-followed-entry", "text": "accepted: a TYPE entry followed by an entry of its own level", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-type-clause-legal", "test-digest": "4ce1b9966f783870", "shows": ["accepted-type-entry-followed-entry"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-followed-by-condition-flagged", "test-digest": "1474619bd50bc34c", "shows": ["level-88"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-followed-by-subordinate-flagged", "test-digest": "407d9e1072662b8d", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,11 @@
   {"id": "last", "text": "a last comma or period with the separator period at once is accepted", "observable": "yes", "restricts": "no"},
   {"id": "clause", "text": "a clause after a last period is refused", "observable": "yes", "restricts": "yes"},
   {"id": "space", "text": "a space between it and the separator period is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "clause-after-comma", "text": "a clause after a last comma is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "clause-after-comma", "text": "a clause after a last comma is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "point-not-last-symbol-another", "text": "a point that is not the last symbol: another clause may follow the PICTURE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_40_3-7", "test-digest": "a9aae54775c6c9bf", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_8_3-1", "test-digest": "cdcd8412bf5974d0", "shows": ["point-not-last-symbol-another"], "how": "read", "reader": "opus"},
   {"test": "pb569-picture-comma-not-last", "test-digest": "dbdd7c673303b5b7", "shows": ["clause-after-comma"], "how": "read", "reader": "opus"},
   {"test": "pb569-picture-comma-not-last-control", "test-digest": "13458275f219ab65", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "pb569_picture_trailing_symbol_last", "test-digest": "09e1bc30a46e67e2", "shows": ["last"], "how": "read", "reader": "opus"},

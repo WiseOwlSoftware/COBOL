@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_2_4_2-1
-      *> rules: [2002-SR-8.3.1.2.4.2-1]
+      *> rules: [2002-SR-8.3.1.2.4.2-1, 2002-FMT-8.3.1.2.4.1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [2002]}
       *> control: 2002-SR-8_3_1_2_4_2-1-control

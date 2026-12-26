@@ -2,8 +2,12 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "program-pointer-not-null-condition", "text": "the program-pointer is not NULL: the condition does not exist", "observable": "yes", "restricts": "no"},
+  {"id": "call-through-non-null-program", "text": "a CALL through a non-null program-pointer with checking on raises no EC-PROGRAM-PTR-NULL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_65", "test-digest": "e6db6ac44ef0336e", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7917_call_returning_one_side_checked", "test-digest": "7bf23cadfac07a76", "shows": ["call-through-non-null-program"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["program-pointer-not-null-condition"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -4,4 +4,4 @@
   {"id": "inside", "text": "so is COPY within a comment-entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XII_2_3-10", "test-digest": "9384653d28425e87", "shows": ["place"], "how": "read", "reader": "opus"},
-  {"test": "r85-copy-and-replace-inside-comment-entries", "test-digest": "477bbed6ba5f43cd", "shows": ["inside"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-copy-and-replace-inside-comment-entries", "test-digest": "d3d169538c45fabe", "shows": ["inside"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: returning-period-symbol-comma-clause-in-the-method-alone
       *> rules: [2002-SR-14.7.2.2-L2.2, 2014-SR-14.8.2.2-L2.2,
-      *>    GR-14.8.3.3-L2.2]
+      *>    GR-14.8.3.3-L2.2, 2002-SR-14.7.2.2-p2]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "the 2023 text states the exception among its general
       *>    rules; the source of both elements is in the compilation

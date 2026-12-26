@@ -1,5 +1,8 @@
 {"rule-digest": "388a6a5f76788536",
  "parts": [
-  {"id": "rule", "text": "zero, one or more sentences, and where a paragraph ends", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "zero, one or more sentences, and where a paragraph ends", "observable": "yes", "restricts": "no"},
+  {"id": "separator-period", "text": "a sentence that no separator period terminates before the next paragraph-name is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_1_2-p3", "test-digest": "87ed12e7d8259d9b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_1_2-p3", "test-digest": "87ed12e7d8259d9b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6018-missing-period-before-paragraph-85", "test-digest": "e6e88f8b4ce49dff", "shows": ["separator-period"], "how": "read", "reader": "opus"},
+  {"test": "pb6018-missing-period-before-paragraph-85-control", "test-digest": "f9063afda8c88ac7", "shows": [], "how": "read", "reader": "opus"}]}

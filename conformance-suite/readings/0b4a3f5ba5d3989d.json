@@ -9,6 +9,7 @@
  "pairs": [
   {"test": "g85_bf05_02", "test-digest": "11e7c54e93bf14cd", "shows": ["order", "once"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-a-later-receiver-85", "test-digest": "b2a4ec54ef1b43f8", "shows": ["rules-of-the-others"], "how": "read", "reader": "opus"},
+  {"test": "move-space-to-a-later-receiver-85-control", "test-digest": "cf0559ca26e03c48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5767_move_corresponding_redefined_subscript_per_pair_85", "test-digest": "fea3a19bd4cf2382", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-move-function-to-several-receivers", "test-digest": "8b2bcd962c03f419", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "r85-move-odo-lengths", "test-digest": "3058752430f2e2b2", "shows": ["order", "the-length-of-a-sending-group-with-depending-on", "the-length-of-a-receiving-group-with-depending-o"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-move-odo-lengths", "test-digest": "557388ed60c86ac1", "shows": ["order", "once", "the-length-of-a-sending-group-with-depending-on", "the-length-of-a-receiving-group-with-depending-o"], "how": "read", "reader": "opus"}]}

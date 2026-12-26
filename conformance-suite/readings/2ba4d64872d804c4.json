@@ -2,7 +2,11 @@
  "parts": [
   {"id": "source", "text": "COLUMN, PICTURE and SOURCE give extent and contents", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "COLUMN, PICTURE and VALUE", "observable": "yes", "restricts": "no"},
-  {"id": "sum", "text": "COLUMN, PICTURE and SUM", "observable": "yes", "restricts": "no"}],
+  {"id": "sum", "text": "COLUMN, PICTURE and SUM", "observable": "yes", "restricts": "no"},
+  {"id": "report-entry-picture-source-sum", "text": "a report entry with PICTURE and SOURCE (or SUM) and no COLUMN NUMBER clause is no printable item: nothing is printed for it", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-report-entry-without-column", "text": "an elementary report entry without a COLUMN clause (SOURCE and PICTURE) is no printable item and prints nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf09_05", "test-digest": "48f180c70f42094d", "shows": ["report-entry-picture-source-sum"], "how": "read", "reader": "opus"},
+  {"test": "pb1288_report_entry_placement", "test-digest": "42ec7e33a0391f14", "shows": ["elementary-report-entry-without-column"], "how": "read", "reader": "opus"},
   {"test": "pb5022_report_sum_crossfoot_same_group", "test-digest": "7e410f7b6527e420", "shows": ["source", "sum"], "how": "read", "reader": "opus"},
   {"test": "pb7028_printable_item_85", "test-digest": "ae1796b3ae43c547", "shows": ["source", "value"], "how": "read", "reader": "opus"}]}

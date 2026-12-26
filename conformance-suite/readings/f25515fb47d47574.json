@@ -5,7 +5,8 @@
   {"id": "one-character", "text": "a nonnumeric literal associated with a THROUGH phrase must be one character in length", "observable": "yes", "restricts": "yes"},
   {"id": "through-second", "text": "the literal after THROUGH must be one character in length", "observable": "yes", "restricts": "yes"},
   {"id": "longer-literal", "text": "a longer nonnumeric literal without THROUGH is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "above", "text": "a numeric literal above the number of characters in the native character set is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "above", "text": "a numeric literal above the number of characters in the native character set is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "class-later-operand-through", "text": "The literals specified in the literal-4 phrase, if nonnumeric and associated with a THROUGH phrase, must each be one character in length: the fault stands in a later literal-4 phrase of the CLASS clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["longer-literal"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_4_5_3-11", "test-digest": "81a6defd887d6c37", "shows": ["one-character"], "how": "read", "reader": "opus"},

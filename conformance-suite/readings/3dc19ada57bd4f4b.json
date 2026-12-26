@@ -2,8 +2,10 @@
  "parts": [
   {"id": "pseudo", "text": "pseudo-text-1 is replaced by pseudo-text-2", "observable": "yes", "restricts": "no"},
   {"id": "text", "text": "text-1, word-1 and literal-3 are replaced", "observable": "yes", "restricts": "no"},
-  {"id": "partial", "text": "partial-word-1 is replaced by partial-word-2", "observable": "yes", "restricts": "no"}],
+  {"id": "partial", "text": "partial-word-1 is replaced by partial-word-2", "observable": "yes", "restricts": "no"},
+  {"id": "without-replacing-phrase-library-text", "text": "without the REPLACING phrase the library text is not modified", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-7_1-1", "test-digest": "2dd99e5f7ca35393", "shows": ["without-replacing-phrase-library-text"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_1_2_3-8", "test-digest": "5bfa227afd512f2c", "shows": ["text"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-text-word-literal", "test-digest": "2587a89835790f10", "shows": ["text"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-word-operands", "test-digest": "70f907bfabecae3c", "shows": ["text"], "how": "read", "reader": "opus"},

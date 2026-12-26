@@ -18,6 +18,12 @@
       *> paragraph (P2, X2).
       *> Fails with AFTER PERFORM if the end of the paragraph still
       *> returns to the PERFORM of the first call.
+      *> M-CALLS is performed and calls SUBG, which ends in GOBACK, and
+      *> SUBE, which ends in EXIT PROGRAM. The range ends only at such a
+      *> statement "specified in the same instance of the same source
+      *> element as the PERFORM statement" (§2014:14.9.27.3 GR10), so
+      *> M-CALLS goes on after each and returns to its PERFORM. Fails if
+      *> the end of a called program discards the PERFORM of its caller.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        PROCEDURE DIVISION.
@@ -26,8 +32,27 @@
            CALL "SUBP"
            CALL "SUBX"
            CALL "SUBX"
+           PERFORM M-CALLS
+           DISPLAY "BACK"
            DISPLAY "DONE"
            STOP RUN.
+       M-CALLS.
+           CALL "SUBG"
+           DISPLAY "IN RANGE AFTER GOBACK"
+           CALL "SUBE"
+           DISPLAY "IN RANGE AFTER EXIT PROGRAM".
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBG.
+       PROCEDURE DIVISION.
+       G-MAIN.
+           GOBACK.
+       END PROGRAM SUBG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBE.
+       PROCEDURE DIVISION.
+       E-MAIN.
+           EXIT PROGRAM.
+       END PROGRAM SUBE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.

@@ -8,10 +8,11 @@
   {"id": "sort-all", "text": "ALL as the rightmost subscript of a table in a SORT statement", "observable": "yes", "restricts": "no"},
   {"id": "screen-from", "text": "no subscript in the FROM phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
   {"id": "screen-to", "text": "no subscript in the TO phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
-  {"id": "screen-using", "text": "no subscript in the USING phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"}],
+  {"id": "screen-using", "text": "no subscript in the USING phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "all-anywhere-but-as-rightmost", "text": "ALL anywhere but as the rightmost subscript in a SORT statement is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-5", "test-digest": "9520c42a1ee80454", "shows": ["screen-from"], "how": "read", "reader": "opus"},
-  {"test": "all-subscript-left-of-the-rightmost-in-sort", "test-digest": "68533590efc49f1f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "all-subscript-left-of-the-rightmost-in-sort", "test-digest": "68533590efc49f1f", "shows": ["all-anywhere-but-as-rightmost"], "how": "read", "reader": "opus"},
   {"test": "all_subscript_rightmost_in_sort", "test-digest": "35ee5804f6e8ac35", "shows": ["sort-all"], "how": "read", "reader": "opus"},
   {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["search", "key", "sort-bare"], "how": "read", "reader": "opus"},
   {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": [], "how": "read", "reader": "opus"},

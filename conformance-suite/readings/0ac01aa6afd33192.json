@@ -7,4 +7,6 @@
  "pairs": [
   {"test": "2002-AR-15_2-5", "test-digest": "f76f959a1c2b2af7", "shows": ["item", "expr", "value"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_3-10", "test-digest": "348cfee754ca1242", "shows": ["item", "expr", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "type-numeric-an-alphanumeric-item", "test-digest": "a382339ca0adce8c", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb1-numeric-arg-numeric-edited", "test-digest": "3f5bf1e2a1a147ca", "shows": ["restrict"], "how": "read", "reader": "opus"},
+  {"test": "type-numeric-an-alphanumeric-item", "test-digest": "a382339ca0adce8c", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
+  {"test": "type_numeric_an_alphanumeric_item_control", "test-digest": "a2c933e07225e777", "shows": ["item", "value"], "how": "read", "reader": "opus"}]}

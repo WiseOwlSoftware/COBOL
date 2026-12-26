@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite14_edited_float_underflow_without_the_phrase
-      *> rules: [2014-GR-14.7.4-L3.5]
+      *> rules: [2014-GR-14.7.4-L3.5, 2014-GR-14.7.4-4]
       *> accept: [2014]
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

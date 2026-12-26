@@ -1,7 +1,9 @@
 {"rule-digest": "ed4bc7548a11d8c3",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later", "text": "a later identifier-1 of the list that is not alphanumeric is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later", "text": "a later identifier-1 of the list that is not alphanumeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-identifier-1-cancel-accepted", "text": "an alphanumeric identifier-1 of CANCEL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_5_2-1", "test-digest": "8b9829efcd374db9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "cancel-second-identifier-numeric", "test-digest": "a3c1f6d4b6d0e060", "shows": ["later"], "how": "read", "reader": "opus"}]}
+  {"test": "cancel-second-identifier-numeric", "test-digest": "a3c1f6d4b6d0e060", "shows": ["later"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_cancel_forms_85", "test-digest": "b05bb7fba5236509", "shows": ["alphanumeric-identifier-1-cancel-accepted"], "how": "read", "reader": "opus"}]}

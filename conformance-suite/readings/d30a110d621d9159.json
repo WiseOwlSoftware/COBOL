@@ -1,6 +1,9 @@
 {"rule-digest": "d30a110d621d9159",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "bit-group-starts-within-byte", "text": "a bit group that starts within a byte: its first bit item starts at that same bit", "observable": "yes", "restricts": "no"},
+  {"id": "group-begins-middle-byte-bit", "text": "a group that begins in the middle of a byte (a bit group after a bit item) begins at the same bit as its first bit item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_1_5_3-p5", "test-digest": "56452e09cb615482", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_6_3-p1", "test-digest": "174866928f7527ed", "shows": ["bit-group-starts-within-byte", "group-begins-middle-byte-bit"], "how": "read", "reader": "opus"},
   {"test": "group_starts_with_its_first_bit_item", "test-digest": "7ae8852903ceb8ae", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

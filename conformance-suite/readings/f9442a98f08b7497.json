@@ -1,8 +1,10 @@
 {"rule-digest": "f9442a98f08b7497",
  "parts": [
   {"id": "rule", "text": "Operands of unequal length: comparison proceeds as though the shorter operand were extended on the right by sufficient national spaces", "observable": "yes", "restricts": "no"},
-  {"id": "shorter-right", "text": "the shorter operand stands on the right of the relation", "observable": "yes", "restricts": "no"}],
+  {"id": "shorter-right", "text": "the shorter operand stands on the right of the relation", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "an order relation: the longer operand goes on with a character below the national space, and is the lesser", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1_8_1-2", "test-digest": "b7d273c2416745ee", "shows": ["rule", "shorter-right"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_10-2", "test-digest": "b925709b7c9d6006", "shows": ["rule", "shorter-right"], "how": "read", "reader": "opus"},
-  {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "order_of_a_shorter_operand_by_its_spaces", "test-digest": "ceaa43b89ec9100c", "shows": ["rule", "shorter-right", "order"], "how": "read", "reader": "opus"}]}

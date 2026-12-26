@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: write_file_from_a_national_function
       *> rules: [SR-14.9.51.3-10, 2014-SR-14.9.47.2-10,
-      *>    2002-SR-14.8.47.2-10, 2014-GR-14.9.47.3-6, GR-14.9.51.4-8]
+      *>    2002-SR-14.8.47.2-10, 2014-GR-14.9.47.3-6, GR-14.9.51.4-8,
+      *>    2002-GR-14.8.47.3-5]
       *> accept: {from: 2002}
       *> requires: [A.4.13]
       *> source-format: fixed

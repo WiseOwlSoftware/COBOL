@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite23_flag_02_acts_on_the_replaced_text
-      *> rules: [GR-7.1-T2.6]
+      *> rules: [GR-7.1-T2.6, GR-7.1-p2]
       *> accept: {from: 2023}
-      *> flag: {kind: directive, at: {from: 2023}}
+      *> flag: {kind: directive, at: {from: 2023}, why: "the
+      *>    directive and the statement are in the source text"}
       *> control: suite23_flag_02_acts_on_the_replaced_text_control
       *> source-format: fixed
       *>---

@@ -3,8 +3,10 @@
   {"id": "file-use", "text": "the USE procedure of the file is not executed", "observable": "yes", "restricts": "no"},
   {"id": "ec-use", "text": "the USE procedure of EC-I-O-INVALID-KEY is not executed", "observable": "yes", "restricts": "no"},
   {"id": "imperative", "text": "the INVALID KEY phrase is executed, then control goes to the end, NOT INVALID KEY ignored", "observable": "yes", "restricts": "no"},
-  {"id": "branch", "text": "an explicit transfer of control in the phrase is taken", "observable": "yes", "restricts": "no"}],
+  {"id": "branch", "text": "an explicit transfer of control in the phrase is taken", "observable": "yes", "restricts": "no"},
+  {"id": "second-input-output-statement-invalid", "text": "a second input-output statement with INVALID KEY and an applicable USE procedure that is not executed (the counted tests with a USE use WRITE only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_13-2", "test-digest": "0d28b57b8c30d71c", "shows": ["file-use", "imperative"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_13-2-2", "test-digest": "17f778526d26079c", "shows": ["ec-use"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-9_1_13-2", "test-digest": "4297a5fd0e1f4c3e", "shows": ["branch"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-9_1_13-2", "test-digest": "4297a5fd0e1f4c3e", "shows": ["branch"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["second-input-output-statement-invalid"], "how": "read", "reader": "opus"}]}

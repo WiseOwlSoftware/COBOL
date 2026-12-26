@@ -1,8 +1,9 @@
 {"rule-digest": "6558f1279bae1635",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "an OCCURS clause with the KEY phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-no-key-phrase", "test-digest": "33ea71797e2f3b73", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb445-search-all-no-key-phrase-control", "test-digest": "2606714474402709", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb445-search-all-no-key-phrase-control", "test-digest": "2606714474402709", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

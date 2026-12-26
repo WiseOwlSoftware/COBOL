@@ -2,7 +2,8 @@
  "parts": [
   {"id": "literal-1", "text": "Literal-1", "observable": "yes", "restricts": "yes"},
   {"id": "literal-2", "text": "literal-2 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
-  {"id": "other-figurative", "text": "a figurative constant that does not begin with the word ALL is accepted, as literal-1 and as literal-2", "observable": "yes", "restricts": "no"}],
+  {"id": "other-figurative", "text": "a figurative constant that does not begin with the word ALL is accepted, as literal-1 and as literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "later-group", "text": "the literal-2 of a later group of sending operands begins with ALL, the first group complying: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_bf02_03", "test-digest": "4cadc387658cc9ce", "shows": ["other-figurative"], "how": "read", "reader": "opus"},
   {"test": "pb1029-string-all-literal", "test-digest": "b10a3aa49097ceed", "shows": ["literal-1"], "how": "read", "reader": "opus"},
@@ -10,5 +11,5 @@
   {"test": "pb1180-string-all-figurative-sender", "test-digest": "51ca742cf8710aea", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "pb1180-string-all-figurative-sender-control", "test-digest": "c6f61d3c09773103", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "string-delimiter-all-literal", "test-digest": "06af81c7314575b0", "shows": ["literal-2"], "how": "read", "reader": "opus"},
-  {"test": "string-delimiter-all-literal-control", "test-digest": "b4d28b4566d463f4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "string-delimiter-all-literal", "test-digest": "8e79feefd79ad328", "shows": ["literal-2", "later-group"], "how": "read", "reader": "opus"},
+  {"test": "string-delimiter-all-literal-control", "test-digest": "4c74fedeb50fbd1c", "shows": [], "how": "read", "reader": "opus"}]}

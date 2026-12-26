@@ -6,6 +6,7 @@
   {"id": "low", "text": "truncation at the low-order end", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c01_move_implied_point", "test-digest": "fbea1775c20974ca", "shows": ["fill-left", "high", "low"], "how": "read", "reader": "opus"},
+  {"test": "move_to_binary_and_packed_truncates_by_the_picture", "test-digest": "08da04791addf885", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "pb7751_36_digit_literal_moved_and_added", "test-digest": "df2a044588206eb9", "shows": ["fill-right", "low"], "how": "read", "reader": "opus"},
   {"test": "pb7751_36_digit_literal_standard_decimal", "test-digest": "6f244bde62c15e5e", "shows": ["low"], "how": "read", "reader": "opus"},
   {"test": "pb7752_low_order_digits_past_38_positions", "test-digest": "624db7f5f3105893", "shows": ["high", "low"], "how": "read", "reader": "opus"},

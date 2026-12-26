@@ -5,5 +5,5 @@
  "pairs": [
   {"test": "RV-15_85_4-1", "test-digest": "79d2b10d307de524", "shows": ["above-base"], "how": "read", "reader": "sonnet"},
   {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["above-base", "highest"], "how": "read", "reader": "sonnet"},
-  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "5f040a3360c9825a", "shows": ["above-base", "highest"], "how": "read", "reader": "opus"},
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "e899a6ce333c0fb8", "shows": ["above-base", "highest"], "how": "read", "reader": "opus"},
   {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": [], "how": "read", "reader": "sonnet"}]}

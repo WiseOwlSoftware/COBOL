@@ -1,6 +1,7 @@
 {"rule-digest": "8bf07d18fec1ca0b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-clause-in-a-report-footing", "text": "only in the description of a control footing report group: another group than the detail, a report footing", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_19_3-3", "test-digest": "553b347516a5c769", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_19_3-3-control", "test-digest": "7e9c597e505f691e", "shows": [], "how": "read", "reader": "opus"},

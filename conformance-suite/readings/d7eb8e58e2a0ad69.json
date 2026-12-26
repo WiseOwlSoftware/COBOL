@@ -1,8 +1,14 @@
 {"rule-digest": "d7eb8e58e2a0ad69",
  "parts": [
   {"id": "content", "text": "If the BY CONTENT phrase is specified for an argument, the BY REFERENCE phrase shall be specified for the corresponding formal parameter", "observable": "yes", "restricts": "yes"},
-  {"id": "reference", "text": "If the BY REFERENCE phrase is specified for an argument, the BY REFERENCE phrase shall be specified for the corresponding formal parameter", "observable": "yes", "restricts": "yes"}],
+  {"id": "reference", "text": "If the BY REFERENCE phrase is specified for an argument, the BY REFERENCE phrase shall be specified for the corresponding formal parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "content-reference-formal-parameter-accepted", "text": "BY CONTENT with a BY REFERENCE formal parameter is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "reference-reference-formal-parameter-accepte", "text": "BY REFERENCE with a BY REFERENCE formal parameter is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-argument", "text": "the phrase of a later argument alone does not agree with its formal parameter: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "call-content-to-a-later-value-formal", "test-digest": "96c2476a2f8b7a79", "shows": ["content", "later-argument"], "how": "read", "reader": "opus"},
+  {"test": "call-content-to-a-later-value-formal-control", "test-digest": "0f70549f4bbfecbd", "shows": ["content-reference-formal-parameter-accepted"], "how": "read", "reader": "opus"},
   {"test": "s14-call-content-to-value-formal", "test-digest": "83cb3e66b9ddb8af", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-content-to-value-formal-ok", "test-digest": "846dbe78b4ec843c", "shows": ["content-reference-formal-parameter-accepted"], "how": "read", "reader": "opus"},
   {"test": "s14-call-reference-to-value-formal", "test-digest": "76c72b2bb2353790", "shows": ["reference"], "how": "read", "reader": "opus"},
-  {"test": "s14-call-reference-to-value-formal-ok", "test-digest": "5692a193236d2349", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "s14-call-reference-to-value-formal-ok", "test-digest": "5692a193236d2349", "shows": ["reference-reference-formal-parameter-accepte"], "how": "read", "reader": "opus"}]}

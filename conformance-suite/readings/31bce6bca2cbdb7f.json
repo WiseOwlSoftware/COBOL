@@ -1,6 +1,8 @@
 {"rule-digest": "31bce6bca2cbdb7f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-receive-on-input-cd", "text": "accepted: RECEIVE on an input CD and on an input-output CD", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "receive-from-output-cd", "test-digest": "98089895e3a819e0", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "receive-from-output-cd-85", "test-digest": "33ebddc6447ee9bd", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "receive-from-output-cd-85", "test-digest": "33ebddc6447ee9bd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_receive_forms_accepted", "test-digest": "c15369f2edacf142", "shows": ["accepted-receive-on-input-cd"], "how": "read", "reader": "opus"}]}

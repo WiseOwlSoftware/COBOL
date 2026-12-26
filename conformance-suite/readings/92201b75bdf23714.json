@@ -1,7 +1,9 @@
 {"rule-digest": "92201b75bdf23714",
  "parts": [
   {"id": "data-name-1", "text": "Data-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "record-key-name-1", "text": "record-key-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "record-key-name-1", "text": "record-key-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-form-key-name-without", "text": "the accepted form: a key name without subscript in the key-level clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_6_2-6", "test-digest": "f4df7bb1084b17ac", "shows": ["record-key-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": ["accepted-form-key-name-without"], "how": "read", "reader": "opus"},
   {"test": "l1-file-collating-key-subscripted", "test-digest": "bdfa8432c99210e1", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

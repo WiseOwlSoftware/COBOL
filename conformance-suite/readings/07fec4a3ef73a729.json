@@ -1,7 +1,8 @@
 {"rule-digest": "07fec4a3ef73a729",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "exit-program-program-not-called", "text": "EXIT PROGRAM in a program that is not called ends nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_14_4-2", "test-digest": "49b758d4efc4faf7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_14_4-2", "test-digest": "49b758d4efc4faf7", "shows": ["exit-program-program-not-called"], "how": "read", "reader": "opus"},
   {"test": "pb4305_exit_program_not_last_2002", "test-digest": "6bf50e705eadf0f6", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

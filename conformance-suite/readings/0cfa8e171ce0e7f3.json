@@ -6,9 +6,11 @@
   {"id": "bottom", "text": "LINES AT BOTTOM data-name-4 and integer-4", "observable": "yes", "restricts": "no"},
   {"id": "no-footing", "text": "the FOOTING phrase left out", "observable": "yes", "restricts": "no"},
   {"id": "no-top", "text": "the TOP phrase left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-bottom", "text": "the BOTTOM phrase left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-bottom", "text": "the BOTTOM phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "lines-at-top-without-lines", "text": "LINES AT TOP without LINES AT BOTTOM, and LINES AT BOTTOM without LINES AT TOP", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_32_1-legal", "test-digest": "1bc0302ad29c120a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["page", "footing", "top", "bottom"], "how": "read", "reader": "sonnet"},
   {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "491bba40f495e1f1", "shows": ["no-footing"], "how": "read", "reader": "opus"},
-  {"test": "pb524_linage_operand_shapes", "test-digest": "6380d48add3ee836", "shows": ["no-top", "no-bottom"], "how": "read", "reader": "opus"}]}
+  {"test": "pb524_linage_operand_shapes", "test-digest": "6380d48add3ee836", "shows": ["no-top", "no-bottom"], "how": "read", "reader": "opus"},
+  {"test": "suite23_linage_logical_page_sizes", "test-digest": "df85e65515073119", "shows": ["lines-at-top-without-lines"], "how": "read", "reader": "opus"}]}

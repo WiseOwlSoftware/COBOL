@@ -20,6 +20,14 @@
       *> class unrelated to EXCB, the class of the object. Each time
       *> EC-OO-EXCEPTION reaches MAINP. Fails (OBJECT DECLARATIVE) if
       *> the object is passed on because there is a RAISING phrase.
+      *> "Otherwise, if a PROPAGATE ON directive is in effect for the
+      *> activating runtime element": for MIDP3 it is not, and the
+      *> header names EXCB, the class of the object. The last rule of
+      *> the list applies: it is as if LOWP had raised
+      *> EC-OO-EXCEPTION, which then exists in MIDP3. Its USE
+      *> procedure runs, MIDP3 goes on, and nothing reaches MAINP. A
+      *> compiler that passes the object on because the header names
+      *> its class displays OBJECT DECLARATIVE.
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. EXCA INHERITS BASE.
@@ -60,6 +68,8 @@
            DISPLAY "AFTER MIDP"
            CALL "MIDP2"
            DISPLAY "AFTER MIDP2"
+           CALL "MIDP3"
+           DISPLAY "AFTER MIDP3"
            STOP RUN.
        END PROGRAM MAINP.
        >>PROPAGATE ON
@@ -84,6 +94,26 @@
            GOBACK.
        END PROGRAM MIDP2.
        >>PROPAGATE OFF
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MIDP3.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS EXCB.
+       PROCEDURE DIVISION RAISING EXCB.
+       DECLARATIVES.
+       OO-SEC SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
+       OO-PARA.
+           DISPLAY "MID3 EC-OO-EXCEPTION"
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MID-SEC SECTION.
+       MID-PARA.
+           CALL "LOWP"
+           DISPLAY "MID3 CONTINUED"
+           GOBACK.
+       END PROGRAM MIDP3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOWP.
        ENVIRONMENT DIVISION.

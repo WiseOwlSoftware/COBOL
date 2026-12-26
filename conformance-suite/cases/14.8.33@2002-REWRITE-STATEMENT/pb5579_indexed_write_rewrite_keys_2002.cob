@@ -13,7 +13,8 @@
 *>    2002-GR-9.1.12.4-1, GR-14.9.30.4-27, GR-14.9.30.4-26,
 *>    SR-14.9.35.3-2, GR-14.9.35.4-22, GR-14.9.51.4-37,
 *>    GR-14.9.51.4-39, GR-14.9.51.4-42, GR-9.1.13.5-1, GR-9.1.13.5-2,
-*>    2014-GR-9.1.12.4-2, 2002-GR-9.1.12.4-2]
+*>    2014-GR-9.1.12.4-2, 2002-GR-9.1.12.4-2, 2014-GR-9.1.13-L2.2,
+*>    2002-GR-9.1.13-L2.2]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-34, A.3-35, A.3-39, A.4.13]
 *> source-format: free
@@ -29,7 +30,8 @@
 *>     desired value prior to the execution of the WRITE statement": the key moved before each WRITE is the record's key.
 *>   §2002:14.8.47.3 GR34 "records shall be released to the operating environment through that file connector in
 *>     ascending order of prime record key values": on the SEQUENTIAL-access file a key below the last one written is
-*>     '21' (W3), and in extend mode a key not above the highest key in the file when it was opened (X1) or written
+*>     '21' (W3), also after that refusal, which writes no key (W4: 25 is above the refused 20 and below the written 30),
+*>     and in extend mode a key not above the highest key in the file when it was opened (X1) or written
 *>     through the connector (X3) is '21'; the INVALID KEY phrase runs each time.
 *>   §2002:14.8.47.3 GR35 "WRITE statements may release records to the operating environment through that connector in
 *>     any order": the DYNAMIC-access file takes 05, 03, 09, 01 with status 00 each, and a prime-key walk reads them
@@ -102,6 +104,7 @@ MAIN.
     MOVE "10" TO SQ-K  MOVE "AAA" TO SQ-D  MOVE "W1" TO TAG  PERFORM WRITE-SQ
     MOVE "30" TO SQ-K  MOVE "CCC" TO SQ-D  MOVE "W2" TO TAG  PERFORM WRITE-SQ
     MOVE "20" TO SQ-K  MOVE "BBB" TO SQ-D  MOVE "W3" TO TAG  PERFORM WRITE-SQ
+    MOVE "25" TO SQ-K  MOVE "EEE" TO SQ-D  MOVE "W4" TO TAG  PERFORM WRITE-SQ
     CLOSE SQ
     OPEN EXTEND SQ
     MOVE "25" TO SQ-K  MOVE "XXX" TO SQ-D  MOVE "X1" TO TAG  PERFORM WRITE-SQ

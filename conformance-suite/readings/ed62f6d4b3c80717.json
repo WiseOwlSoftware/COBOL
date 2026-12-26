@@ -3,5 +3,4 @@
   {"id": "accepted", "text": "the abbreviations are accepted", "observable": "yes", "restricts": "no"},
   {"id": "same-effect", "text": "each abbreviation has the effect of the words it stands for", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_16_37_2-1", "test-digest": "bb9080a563181d24", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_clause_every_word", "test-digest": "6c2bee73f9ebddf7", "shows": ["accepted", "same-effect"], "how": "read", "reader": "opus"}]}

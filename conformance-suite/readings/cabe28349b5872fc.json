@@ -1,10 +1,12 @@
 {"rule-digest": "cabe28349b5872fc",
  "parts": [
   {"id": "ec", "text": "a word beginning EC- is exception-name-1, not file-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "directive-word", "text": "a word that duplicates a compiler-directive word is no file-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "directive-word", "text": "a word that duplicates a compiler-directive word is no file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "ec-of-a-file", "text": "rather than as file-name-1: a word beginning EC- that is a file-name of the program and no exception-name is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-7_2_19_2-1", "test-digest": "b4db6c269d0a85ec", "shows": ["ec"], "how": "read", "reader": "opus"},
   {"test": "pb5599_turn_file_name_flag_85", "test-digest": "dbcdde1eca018a21", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5599_turn_file_name_push", "test-digest": "c0c7d4f11f24e35f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23-turn-directive-word-for-a-file-name", "test-digest": "b4339b400b0fd1f2", "shows": ["directive-word"], "how": "read", "reader": "opus"},
+  {"test": "turn-file-name-that-begins-with-ec", "test-digest": "6d4efb91ef1d1bad", "shows": ["ec-of-a-file"], "how": "read", "reader": "opus"},
   {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": ["ec"], "how": "read", "reader": "opus"}]}

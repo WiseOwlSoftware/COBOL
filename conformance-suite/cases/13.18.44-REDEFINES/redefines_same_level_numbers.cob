@@ -11,7 +11,8 @@
       *> 66 or 88."
       *> The control of pb1280-redefines-level-77-target: the same
       *> program with the violation removed (both entries are of level
-      *> 1).
+      *> 1). SR3: the clause "shall not be specified in level 1 entries
+      *> in the file section"; these are in working storage.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5C036.
        DATA DIVISION.

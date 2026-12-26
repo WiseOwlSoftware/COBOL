@@ -5,7 +5,8 @@
   {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"},
   {"id": "compilation-variable-name-1", "text": "compilation-variable-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "two-expressions", "text": "the specification of arithmetic-expression-1, literal-1, data-name-1, data-name-2, or compilation-variable-name-1 shall be the same as specified in the other constant-name [arithmetic expression 1]", "observable": "yes", "restricts": "yes"}],
+  {"id": "two-expressions", "text": "the specification of arithmetic-expression-1, literal-1, data-name-1, data-name-2, or compilation-variable-name-1 shall be the same as specified in the other constant-name [arithmetic expression 1]", "observable": "yes", "restricts": "yes"},
+  {"id": "duplicated-constant-name-same-specification", "text": "a duplicated constant-name with the same specification accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "constant-dup-byte-length-operand", "test-digest": "9908199146e36749", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "constant-dup-byte-length-operand-ok", "test-digest": "ca233c2f3cf61f16", "shows": [], "how": "read", "reader": "opus"},
@@ -17,6 +18,7 @@
   {"test": "constant-dup-length-operand-ok", "test-digest": "8d55481b8dd57e44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-dup-mismatch", "test-digest": "ee36a9afa8d4b6d1", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "constant-dup-mismatch-ok", "test-digest": "206c9c9c62154b07", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_entry", "test-digest": "c9d561758cee1e01", "shows": ["duplicated-constant-name-same-specification"], "how": "read", "reader": "opus"},
   {"test": "constant_literal_expression_and_duplicate", "test-digest": "1ef53f11a96d12e9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-constant-cd-as-if-written", "test-digest": "3270afb64666dff6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1230-constant-dup-same-value", "test-digest": "d077e5c3bbcd877f", "shows": ["arithmetic-expression-1"], "how": "read", "reader": "opus"},

@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "find_string", "test-digest": "005c19057ac52292", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb314_find_string_overlapping_matches", "test-digest": "a153b618b6a7a684", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

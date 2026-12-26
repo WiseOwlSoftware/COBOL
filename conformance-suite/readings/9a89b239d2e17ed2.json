@@ -2,7 +2,9 @@
  "parts": [
   {"id": "control", "text": "Report-name-1 may be used only if the referenced report description contains a CONTROL clause", "observable": "yes", "restricts": "yes"},
   {"id": "one-detail", "text": "Not more than one detail report group", "observable": "yes", "restricts": "yes"},
-  {"id": "body-group", "text": "At least one body group", "observable": "no", "restricts": "yes", "clause": "§1985:XIII.3.20.3 SR7", "quote": "The description of a report must include at least one body group."}],
+  {"id": "body-group", "text": "At least one body group", "observable": "no", "restricts": "yes", "clause": "§1985:XIII.3.20.3 SR7", "quote": "The description of a report must include at least one body group."},
+  {"id": "generate-data-name-1-report", "text": "GENERATE data-name-1 of a report without a CONTROL clause and with several detail groups is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["generate-data-name-1-report"], "how": "read", "reader": "opus"},
   {"test": "l1-generate-report-name-no-control", "test-digest": "7a85576c0b3d538a", "shows": ["control"], "how": "read", "reader": "opus"},
   {"test": "pb5078-generate-report-two-details", "test-digest": "e64754e48375b5f4", "shows": ["one-detail"], "how": "read", "reader": "opus"}]}

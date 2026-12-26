@@ -1,6 +1,13 @@
 {"rule-digest": "0d1bd7935b89b50e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "only-final-result-truncated-not", "text": "only the final result is truncated, not each operand (0.5 + 0.6 is 1)", "observable": "yes", "restricts": "no"},
+  {"id": "only-final-result-truncated-not-2", "text": "only the final result is truncated, not the result of each operation (100 / 7 * 7 is 100, not 98)", "observable": "yes", "restricts": "no"},
+  {"id": "value-integer-literal-usable-as", "text": "the value is an integer literal: usable as the size in a picture and in OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "only-final-result-truncated-not-3", "text": "Only the final result is truncated, not each operand (0.5 + 0.6 gives 1)", "observable": "yes", "restricts": "no"},
+  {"id": "value-usable-as-integer-numeric", "text": "The value is usable as an integer numeric literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_5_2-2", "test-digest": "6b6df1010d3f4214", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1c05_cce_arith_expression", "test-digest": "a5fcf552ee76bc87", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2def01_arith_operand_value", "test-digest": "81695ad2f3352ed9", "shows": ["only-final-result-truncated-not-2"], "how": "read", "reader": "opus"},
+  {"test": "l1c05_cce_arith_expression", "test-digest": "a5fcf552ee76bc87", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c05_constant_expr_truncated_integer", "test-digest": "be9ebbe7e03c3989", "shows": ["only-final-result-truncated-not", "value-integer-literal-usable-as", "only-final-result-truncated-not-3", "value-usable-as-integer-numeric"], "how": "read", "reader": "opus"}]}

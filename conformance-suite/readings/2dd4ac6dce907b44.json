@@ -2,8 +2,13 @@
  "parts": [
   {"id": "identifier-1", "text": "Identifier-1", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-2", "text": "identifier-2", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-3", "text": "identifier-3 shall not specify a variable-length group", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-3", "text": "identifier-3 shall not specify a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "item-subordinate-variable-length-group", "text": "an item subordinate to a variable-length group is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-items-subordinate-variable-length", "text": "elementary items subordinate to a variable-length group are accepted as sending operand and delimiter", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-length-group-accepted-as", "text": "a fixed-length group is accepted as identifier-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7722-string-delimiter-variable-length-group", "test-digest": "457cf1270408fabf", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "pb7722-string-sender-variable-length-group", "test-digest": "1e617af1b09948d7", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
-  {"test": "pb88-string-into-variable-length-group", "test-digest": "3aed30f78b293b9f", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7722_string_unstring_items_of_variable_length_group", "test-digest": "9ff81b61de3bf728", "shows": ["item-subordinate-variable-length-group", "elementary-items-subordinate-variable-length"], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-variable-length-group", "test-digest": "3aed30f78b293b9f", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-variable-length-group-control", "test-digest": "8510512dafac004e", "shows": ["fixed-length-group-accepted-as"], "how": "read", "reader": "opus"}]}

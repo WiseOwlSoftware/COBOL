@@ -10,7 +10,8 @@
   {"id": "same-positions", "text": "the same character positions are taken as the key in all records", "observable": "yes", "restricts": "no"},
   {"id": "occurs-any-key", "text": "None of the data items identified by key data-names: a later key with an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "minimum-any-key", "text": "all the data items identified by key data-names must be contained: a later key past the first x character positions", "observable": "yes", "restricts": "yes"},
-  {"id": "at-minimum", "text": "a key item that ends exactly at character position x is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "at-minimum", "text": "a key item that ends exactly at character position x is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "group-key-holds-table-fixed", "text": "a group key that holds a table of fixed size is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": ["one-description", "same-positions"], "how": "read", "reader": "opus"},
   {"test": "pb6682_sort_key_past_record_contains_minimum", "test-digest": "579f237fc233d653", "shows": ["minimum-size"], "how": "read", "reader": "opus"},
@@ -21,7 +22,7 @@
   {"test": "sort-key-under-occurs-85", "test-digest": "a84354272ace6698", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
   {"test": "sort-key-under-occurs-85-control", "test-digest": "203754418489d404", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-key-variable-occurrence-85", "test-digest": "cccf8d16070d8c04", "shows": ["variable-occurrence"], "how": "read", "reader": "opus"},
-  {"test": "sort-key-variable-occurrence-85-control", "test-digest": "6c2ffb66138b7b6a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort-key-variable-occurrence-85-control", "test-digest": "6c2ffb66138b7b6a", "shows": ["group-key-holds-table-fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-key-with-occurs-85", "test-digest": "d2de99edcd389c84", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "sort-key-with-occurs-85-control", "test-digest": "45908b34e4b60da4", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "sort-second-key-across-the-minimum", "test-digest": "bc6374bb021c2e30", "shows": ["minimum-size", "minimum-any-key"], "how": "read", "reader": "opus"},

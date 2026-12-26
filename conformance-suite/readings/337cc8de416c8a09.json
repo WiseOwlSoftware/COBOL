@@ -1,7 +1,9 @@
 {"rule-digest": "337cc8de416c8a09",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "exception-record-name-where-specific", "text": "the exception: a record-name where a specific rule of the format disallows it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_1_1_24-p1", "test-digest": "7e7c0b5b07219613", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-2", "test-digest": "674a9ea93473fdf7", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_move_overlap_same_entry", "test-digest": "658906b5b46d22d5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1_move_overlap_same_entry", "test-digest": "658906b5b46d22d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-level-01-record", "test-digest": "9bc9754b96107d0e", "shows": ["exception-record-name-where-specific"], "how": "read", "reader": "opus"}]}

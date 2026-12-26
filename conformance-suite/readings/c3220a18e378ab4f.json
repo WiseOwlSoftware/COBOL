@@ -2,10 +2,13 @@
  "parts": [
   {"id": "absolute", "text": "a report not divided into pages whose LINE clause is absolute is refused", "observable": "yes", "restricts": "yes"},
   {"id": "all", "text": "all its LINE clauses: one absolute LINE clause after a relative one is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "relative", "text": "a report not divided into pages whose LINE clauses are all relative", "observable": "yes", "restricts": "no"}],
+  {"id": "relative", "text": "a report not divided into pages whose LINE clauses are all relative", "observable": "yes", "restricts": "no"},
+  {"id": "page-clause-absolute-line-number", "text": "with a PAGE clause an absolute LINE NUMBER clause is allowed (the condition of the rule false)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": ["page-clause-absolute-line-number"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-unpaged-legal", "test-digest": "05856d89bb2834f7", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-unpaged-absolute-flagged", "test-digest": "aecfbe7edef2896a", "shows": ["absolute"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_01", "test-digest": "2ccc12a18020a1f2", "shows": ["relative", "page-clause-absolute-line-number"], "how": "read", "reader": "opus"},
   {"test": "g85_f30_03", "test-digest": "acbdc3c3997c1605", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "line-unpaged-second-group-absolute", "test-digest": "1f200bd53164dc24", "shows": ["absolute", "all"], "how": "read", "reader": "opus"},
   {"test": "line-unpaged-second-group-absolute-control", "test-digest": "f18ef8147cc5ec47", "shows": ["relative"], "how": "read", "reader": "opus"}]}

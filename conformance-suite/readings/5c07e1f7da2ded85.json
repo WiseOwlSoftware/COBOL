@@ -2,13 +2,18 @@
  "parts": [
   {"id": "self", "text": "the first activation after CANCEL of the program itself gives the initial state", "observable": "yes", "restricts": "no"},
   {"id": "direct", "text": "so does CANCEL of a program that directly contains it", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "and of one that indirectly contains it", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "and of one that indirectly contains it", "observable": "yes", "restricts": "no"},
+  {"id": "first-only", "text": "\"the first time\": the second activation after the CANCEL statement finds the last-used state", "observable": "yes", "restricts": "no"},
+  {"id": "not-referenced", "text": "a CANCEL statement of other programs leaves the data of a program that it neither names nor contains", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_6_2_1_2_1-3", "test-digest": "b56689496dae3c9d", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_6_2_1_2_1-3", "test-digest": "42a445a13b4c8534", "shows": ["indirect", "first-only"], "how": "read", "reader": "opus"},
+  {"test": "g2can06_three_operand_forms", "test-digest": "8de71bfee8d91d12", "shows": ["self", "not-referenced"], "how": "read", "reader": "opus"},
   {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["self", "direct"], "how": "read", "reader": "opus"},
   {"test": "g85_bf06_03", "test-digest": "77883ab474e97957", "shows": ["self"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["self", "direct"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_05", "test-digest": "5d4b34f353bca376", "shows": ["self"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_09", "test-digest": "47c42c33a86a86cd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "a2b3499d6e6847ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1133_recursive_container_file_section", "test-digest": "ee66dfe05fa63bba", "shows": ["self"], "how": "read", "reader": "opus"},
   {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["self", "direct"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["self"], "how": "read", "reader": "opus"}]}

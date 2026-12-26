@@ -1,7 +1,10 @@
 {"rule-digest": "36d485cc8202c51b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "ec-all-off-every-name", "text": "EC-ALL with OFF: every name that was on is off again", "observable": "yes", "restricts": "no"},
+  {"id": "ec-all-checking-off-disables", "text": "EC-ALL with CHECKING OFF disables the names enabled earlier (only also-counted shows it)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_19_3-2", "test-digest": "05722ba1b5aebed2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2trn02_ec_all", "test-digest": "e9793ed8b8b22b4b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_turn_default_is_off", "test-digest": "5662d7371719e0ca", "shows": ["ec-all-off-every-name", "ec-all-checking-off-disables"], "how": "read", "reader": "opus"},
   {"test": "turn_ec_all_every_family", "test-digest": "7bb8c9b95cb3f2f7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

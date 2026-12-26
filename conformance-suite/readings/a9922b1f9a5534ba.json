@@ -1,5 +1,7 @@
 {"rule-digest": "a9922b1f9a5534ba",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "delete-after-read-alternate-key", "text": "DELETE after a READ by an alternate key removes the record of the prime record key, not of the key of reference or the record last read", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-9_1_7_3-p1", "test-digest": "2f0680573c432b3d", "shows": ["delete-after-read-alternate-key"], "how": "read", "reader": "opus"},
   {"test": "suite14_indexed_delete_by_key", "test-digest": "5130f9b61106a7e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,10 @@
   {"id": "overflow", "text": "a) EC-I-O-EOP-OVERFLOW set to exist when the line does not fit the page body", "observable": "yes", "restricts": "no"},
   {"id": "eop", "text": "a) EC-I-O-EOP set to exist when the footing area is reached", "observable": "yes", "restricts": "no"},
   {"id": "phrase", "text": "b) END-OF-PAGE: imperative-statement-1, then the end of the WRITE; NOT END-OF-PAGE is ignored", "observable": "yes", "restricts": "no"},
-  {"id": "transfer", "text": "b) a statement of imperative-statement-1 that transfers control: control goes by its rules", "observable": "yes", "restricts": "no"}],
+  {"id": "transfer", "text": "b) a statement of imperative-statement-1 that transfers control: control goes by its rules", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-overflow", "text": "b) END-OF-PAGE after a page overflow: imperative-statement-1 is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-23", "test-digest": "c45ac5d6daf27d25", "shows": ["phrase", "transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb854_write_eop_exception_conditions", "test-digest": "20649e3150518d2a", "shows": ["overflow", "eop"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_9_47_3-23", "test-digest": "ad28159cef9475ff", "shows": ["phrase-overflow"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["phrase", "phrase-overflow"], "how": "read", "reader": "opus"},
+  {"test": "pb854_write_eop_exception_conditions", "test-digest": "852543af950b3039", "shows": ["overflow", "eop"], "how": "read", "reader": "opus"}]}

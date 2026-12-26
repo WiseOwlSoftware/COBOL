@@ -1,8 +1,10 @@
 {"rule-digest": "66b3469936a1b1a2",
  "parts": [
   {"id": "prototype", "text": "a method of an interface definition is a prototype: the invocation runs the method of the object that implements it", "observable": "yes", "restricts": "no"},
-  {"id": "nocode", "text": "a statement in a method prototype is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "nocode", "text": "a statement in a method prototype is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "conformance", "text": "a method that does not conform to the prototype is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_6-p1", "test-digest": "47b32016d3531c0d", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "GR-11_8_4-2", "test-digest": "8be9f09d55c2918c", "shows": ["prototype"], "how": "read", "reader": "opus"},
-  {"test": "l1c22-method-prototype-statement", "test-digest": "824b7f2042e9db1e", "shows": ["nocode"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c22-method-prototype-statement", "test-digest": "824b7f2042e9db1e", "shows": ["nocode"], "how": "read", "reader": "opus"},
+  {"test": "pb7269-group-formal-shorter", "test-digest": "b3cc9d4d67c46f1b", "shows": ["conformance"], "how": "read", "reader": "opus"}]}

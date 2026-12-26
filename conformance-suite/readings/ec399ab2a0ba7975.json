@@ -1,7 +1,10 @@
 {"rule-digest": "ec399ab2a0ba7975",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "all-procedures-phrase-procedure-name", "text": "no ALL PROCEDURES phrase: procedure-name-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-all-procedures-beside-identifier", "text": "accepted: ALL PROCEDURES beside identifier operands in other statements", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XV_3_2_3-8", "test-digest": "256a196e7d29e5d8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "debugging-85-all-procedures-and-name-in-statement", "test-digest": "e5649dc3a7b8bd65", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "c0ace230a7f5ce2a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "c0ace230a7f5ce2a", "shows": ["accepted-all-procedures-beside-identifier"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": ["all-procedures-phrase-procedure-name"], "how": "read", "reader": "opus"}]}

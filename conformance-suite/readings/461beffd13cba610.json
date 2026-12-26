@@ -1,9 +1,11 @@
 {"rule-digest": "461beffd13cba610",
  "parts": [
   {"id": "over", "text": "a record description entry of more bytes than integer-1 is refused, a variable-length one counted at its maximum", "observable": "yes", "restricts": "yes"},
-  {"id": "among", "text": "it is refused where another record description entry of the file complies", "observable": "yes", "restricts": "yes"}],
+  {"id": "among", "text": "it is refused where another record description entry of the file complies", "observable": "yes", "restricts": "yes"},
+  {"id": "national-record-fewer-characters-than", "text": "A national record of fewer characters than integer-1 but more bytes is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-record-contains-odo-maximum-over", "test-digest": "5d9f0f66a6bd09a8", "shows": ["over", "among"], "how": "read", "reader": "opus"},
   {"test": "g2-record-contains-odo-maximum-over-control", "test-digest": "e5ade0e72cc4dc0b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_bf22_07", "test-digest": "3e51f94d875b39b2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf22_07", "test-digest": "3e51f94d875b39b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record-contains-national-over", "test-digest": "0ce5655065840d97", "shows": ["national-record-fewer-characters-than"], "how": "read", "reader": "opus"}]}

@@ -4,8 +4,10 @@
   {"id": "elsewhere", "text": "a statement of another program, a sibling, is refused", "observable": "yes", "restricts": "yes"},
   {"id": "itself-recursive", "text": "with the recursive attribute, the program itself may refer to it", "observable": "yes", "restricts": "no"},
   {"id": "itself-not-recursive", "text": "without the recursive attribute, a reference in the program itself does not reach it", "observable": "yes", "restricts": "no"},
-  {"id": "two-levels-up", "text": "a statement of a program that contains the containing program does not reach the name", "observable": "yes", "restricts": "no"}],
+  {"id": "two-levels-up", "text": "a statement of a program that contains the containing program does not reach the name", "observable": "yes", "restricts": "no"},
+  {"id": "unnamed-side-condition-program-does", "text": "the unnamed side of the condition: a program that DOES possess the common attribute is referenced by a sibling", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-X_1_3_8_1-2", "test-digest": "0026f1cafb5d526d", "shows": ["unnamed-side-condition-program-does"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_2-1", "test-digest": "e2fbc9456d2adc18", "shows": ["container"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_2-1-2", "test-digest": "028d1a43cd28e1b3", "shows": ["container"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_5_2-1", "test-digest": "87900ee5ee1b75fc", "shows": ["container", "itself-not-recursive"], "how": "read", "reader": "opus"},

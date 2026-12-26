@@ -2,9 +2,12 @@
  "parts": [
   {"id": "name", "text": "EC-REPORT-PAGE-WIDTH is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "line-exactly-as-wide-as", "text": "a line exactly as wide as the page raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "line-ending-exactly-at-page", "text": "a line ending exactly at the page width raises nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_89", "test-digest": "6859a9e930f3b9c6", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_5_12_1_5-T14_89-2", "test-digest": "ce7fdb476fc09f18", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_page_width_line_truncated", "test-digest": "38bb34012a02e05b", "shows": ["line-exactly-as-wide-as", "line-ending-exactly-at-page"], "how": "read", "reader": "opus"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

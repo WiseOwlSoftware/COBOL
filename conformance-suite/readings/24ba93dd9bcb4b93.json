@@ -3,4 +3,4 @@
   {"id": "value", "text": "under standard arithmetic the value is that of 2 + 0.718281828459045235360287471352...", "observable": "yes", "restricts": "no"},
   {"id": "last-digit", "text": "the last digit of the constant, 6, is in the value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-RV-15_24_2-2", "test-digest": "3531bcd0f55b80d9", "shows": ["value", "last-digit"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-RV-15_24_2-2", "test-digest": "ef6d6d403564e688", "shows": ["value", "last-digit"], "how": "read", "reader": "opus"}]}

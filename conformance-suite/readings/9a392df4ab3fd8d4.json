@@ -5,8 +5,10 @@
   {"id": "stored", "text": "the result is stored as the new content of each identifier-3", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "standard arithmetic: the arithmetic expression whose result is the standard intermediate data item", "observable": "yes", "restricts": "no"},
   {"id": "standard-decimal", "text": "the same with STANDARD-DECIMAL arithmetic", "observable": "yes", "restricts": "no"},
-  {"id": "standard-binary", "text": "the same with STANDARD-BINARY arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+  {"id": "standard-binary", "text": "the same with STANDARD-BINARY arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."},
+  {"id": "several-receivers-after-giving-result", "text": "several receivers after GIVING: the result is stored in each of them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_40_3-2", "test-digest": "e539b97921d778f3", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_40_3-2-2", "test-digest": "cdd70d836cd91a3e", "shows": ["single-literal", "sum", "stored"], "how": "read", "reader": "opus"},
-  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "subtract_formats_with_both_phrases", "test-digest": "e7527343cca41b32", "shows": ["several-receivers-after-giving-result"], "how": "read", "reader": "opus"}]}

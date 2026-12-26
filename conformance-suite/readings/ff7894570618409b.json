@@ -1,7 +1,9 @@
 {"rule-digest": "ff7894570618409b",
  "parts": [
   {"id": "indexed-file", "text": "Format 1 shall be specified only for an indexed file", "observable": "yes", "restricts": "yes"},
-  {"id": "not-sort-merge", "text": "shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-sort-merge", "text": "shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-form-format-1-entry", "text": "the accepted form: a format 1 entry of an indexed file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1c11_select_clause_any_order", "test-digest": "3cbc2dde1883f5ef", "shows": ["accepted-form-format-1-entry"], "how": "read", "reader": "opus"},
   {"test": "pb742-indexed-format-on-sort-merge-entry", "test-digest": "36bd4547d3fb21d3", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"},
   {"test": "pb742-record-key-on-sequential-file", "test-digest": "bf12371ce4134b5f", "shows": ["indexed-file"], "how": "read", "reader": "opus"}]}

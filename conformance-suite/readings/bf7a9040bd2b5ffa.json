@@ -4,7 +4,7 @@
   {"id": "synchronized", "text": "SYNCHRONIZED clause", "observable": "yes", "restricts": "yes"},
   {"id": "usage", "text": "all data items subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage DISPLAY", "observable": "yes", "restricts": "yes"},
   {"id": "usage-display-is-asked-only-below-an-alphanumeri", "text": "usage DISPLAY is asked only below an alphanumeric group", "observable": "yes", "restricts": "no"},
-  {"id": "implicit-usage", "text": "\"implicitly described\": an item without a USAGE clause that takes another usage than DISPLAY from an inner group is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "implicit-usage", "text": "\"implicitly described\": an item without a USAGE clause that takes another usage than DISPLAY from an inner group or from the symbol N of its PICTURE is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": ["usage-display-is-asked-only-below-an-alphanumeri"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_63_2-13-3", "test-digest": "8704008bee34ae2a", "shows": ["usage", "implicit-usage"], "how": "read", "reader": "opus"},
@@ -13,6 +13,7 @@
   {"test": "c13n2-group-value-synchronized-ok", "test-digest": "08ea42cec58b78b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "group-value-item-national-by-its-picture", "test-digest": "05d050dfaedc8fa1", "shows": ["usage", "implicit-usage"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-justified", "test-digest": "5cb10cab22478f04", "shows": ["justified"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-justified-ok", "test-digest": "9c4a6cef5ab4393c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-non-display", "test-digest": "72ecb6b1d372478a", "shows": ["usage"], "how": "read", "reader": "opus"},

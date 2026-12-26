@@ -1,5 +1,6 @@
 {"rule-digest": "7b34f4cef50b876c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "converts", "text": "according to the rules of the MOVE statement: a numeric sender of another size is aligned in the numeric record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_4_9_4-3", "test-digest": "ca2cf52ecfcbd00f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_4_9_4-3", "test-digest": "8e8f4e185c316139", "shows": ["rule", "converts"], "how": "read", "reader": "opus"}]}

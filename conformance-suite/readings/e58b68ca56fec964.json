@@ -4,7 +4,8 @@
   {"id": "identifier-2", "text": "identifier-2 shall reference a data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-3", "text": "identifier-3 shall reference a data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-5", "text": "identifier-5 shall reference a data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-1-edited", "text": "the category counts, not the class: an identifier-1 of class alphanumeric but of category alphanumeric-edited is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-1-edited", "text": "the category counts, not the class: an identifier-1 of class alphanumeric but of category alphanumeric-edited is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-1-2-3-5", "text": "identifier-1, -2, -3 and -5 of category national are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_44_2-2", "test-digest": "e05d48a9f842cff9", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
   {"test": "pb155-unstring-edited-sender", "test-digest": "0ea3188444e7d106", "shows": ["identifier-1", "identifier-1-edited"], "how": "read", "reader": "opus"},
@@ -13,4 +14,5 @@
   {"test": "unstring-delimiter-alphabetic", "test-digest": "9681e3e686a9621c", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "unstring-delimiter-in-alphabetic", "test-digest": "9980f503d935df69", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "unstring-delimiter-in-numeric", "test-digest": "bd6113cdbcab7d4d", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": ["identifier-1-2-3-5"], "how": "read", "reader": "opus"},
   {"test": "unstring-sender-numeric", "test-digest": "2481f1d29d8a677f", "shows": ["identifier-1"], "how": "read", "reader": "opus"}]}

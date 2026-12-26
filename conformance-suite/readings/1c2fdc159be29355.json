@@ -14,7 +14,8 @@
   {"id": "universal-returning", "text": "c) the returning item of the method described with ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
   {"id": "condition-in-identifier-2-and-boolean-expression", "text": "Arithmetic-expression-1, boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated ... If an exception condition exists, no method is invoked (condition in identifier 2 and boolean expression)", "observable": "yes", "restricts": "no"},
   {"id": "condition-in-identifier-4", "text": "item identification is done for identifier-4 at the beginning of the execution of the INVOKE statement. If an exception condition exists, no method is invoked (condition in identifier 4)", "observable": "yes", "restricts": "no"},
-  {"id": "external-checking-off-in-activating", "text": "checking for it is enabled for the associated exception in both the activated method and the activating runtime element (external checking off in activating)", "observable": "yes", "restricts": "no"}],
+  {"id": "external-checking-off-in-activating", "text": "checking for it is enabled for the associated exception in both the activated method and the activating runtime element (external checking off in activating)", "observable": "yes", "restricts": "no"},
+  {"id": "condition-in-identifier-1", "text": "a) an exception condition in the evaluation of identifier-1: no method is invoked", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_22_3-7", "test-digest": "961f223e291a69db", "shows": ["condition-in-argument", "condition-in-identifier-4"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_22_3-7-2", "test-digest": "923639dcbbf79496", "shows": ["condition-in-argument", "condition-in-identifier-2-and-boolean-expression"], "how": "read", "reader": "opus"},
@@ -24,7 +25,7 @@
   {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["not-found", "universal", "universal-checking"], "how": "read", "reader": "opus"},
   {"test": "pb6353_unchecked_oo_method_raises_no_condition", "test-digest": "d32bb3653e2d9888", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["not-found", "transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer"], "how": "read", "reader": "opus"},
+  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "1d2fdae4dfa9fe27", "shows": ["condition-in-argument", "transfer", "condition-in-identifier-1"], "how": "read", "reader": "opus"},
   {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["condition-in-argument"], "how": "read", "reader": "opus"},
   {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["universal", "universal-formal", "universal-returning"], "how": "read", "reader": "opus"},
   {"test": "w68r_pb1138_method_external_check", "test-digest": "30055ee319bc7d41", "shows": ["external-format", "external-checking", "external-checking-off-in-activating"], "how": "read", "reader": "opus"}]}

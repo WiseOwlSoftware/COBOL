@@ -1,5 +1,7 @@
 {"rule-digest": "a08cd95b60ec9525",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "sign-condition-optional-word-left", "text": "the sign condition with the optional word IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_5-p1", "test-digest": "d899a8661bd79d63", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_5-p1", "test-digest": "d899a8661bd79d63", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_sign_condition_format1", "test-digest": "cce58a402322d37b", "shows": ["sign-condition-optional-word-left"], "how": "read", "reader": "opus"}]}

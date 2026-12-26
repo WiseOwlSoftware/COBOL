@@ -1,9 +1,15 @@
 {"rule-digest": "4a9a5184f969368b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "same-length", "text": "an argument of the same length as the formal parameter is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nested", "text": "outside the condition: with the NESTED phrase an argument by content of another length is accepted", "observable": "yes", "restricts": "no", "open-at": ["GR-14.8.2.3.2-L2.1"], "clause": "§2023:14.8.2.3.2", "quote": "shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", "reason": "by reference the next rule asks for the same PICTURE clause where the NESTED phrase is written: only an argument by content may have another length"},
+  {"id": "specifier", "text": "outside the condition: with a program-specifier an argument by content of another length is accepted", "observable": "yes", "restricts": "no", "open-at": ["GR-14.8.2.3.2-L2.1"], "clause": "§2023:14.8.2.3.2", "quote": "shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", "reason": "by reference the next rule asks for the same PICTURE clause for a program with a program-specifier: only an argument by content may have another length"}],
  "pairs": [
   {"test": "GR-14_8_2_3_2-L2_1", "test-digest": "e442875af2f5662b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_2_3_3-L2_1", "test-digest": "acfd5580b00c0441", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7951_slice_length_compared", "test-digest": "3d86939491d90f85", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "s14-call-content-length-at-run-time", "test-digest": "3e04a67c294a2f5c", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "strong14-byref-length-at-run-time", "test-digest": "19acbca8e313970a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": ["nested"], "how": "read", "reader": "opus"},
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "f8bc25708e333010", "shows": ["rule", "same-length", "nested"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb7951_slice_length_compared", "test-digest": "3d86939491d90f85", "shows": ["rule", "same-length"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "s14-call-content-length-at-run-time", "test-digest": "3e04a67c294a2f5c", "shows": ["rule", "same-length"], "how": "read", "reader": "opus"},
+  {"test": "strong02_by_content_converts_for_a_specifier_and_a_method", "test-digest": "09548bd37226ff60", "shows": ["specifier"], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-length-at-run-time", "test-digest": "19acbca8e313970a", "shows": ["rule", "same-length"], "how": "read", "reader": "opus"}]}

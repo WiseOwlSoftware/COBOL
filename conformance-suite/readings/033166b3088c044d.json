@@ -4,7 +4,8 @@
   {"id": "output", "text": "The OUTPUT phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "i-o", "text": "The I-O phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "extend", "text": "The EXTEND phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
-  {"id": "two-divisions", "text": "the same phrase in the declaratives of two Procedure Divisions is allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "two-divisions", "text": "the same phrase in the declaratives of two Procedure Divisions is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "each-four-phrases-specified-once", "text": "each of the four phrases specified once in one Procedure Division is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["two-divisions"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus", "places": 3},
@@ -16,4 +17,4 @@
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-use-input-phrase-twice", "test-digest": "14fc74f91357d0ef", "shows": ["input"], "how": "read", "reader": "opus", "places": 3},
-  {"test": "use-open-mode-once-refusal-control", "test-digest": "a510eca69a94a77c", "shows": [], "how": "read", "reader": "opus", "places": 3}]}
+  {"test": "use-open-mode-once-refusal-control", "test-digest": "a510eca69a94a77c", "shows": ["each-four-phrases-specified-once"], "how": "read", "reader": "opus", "places": 3}]}

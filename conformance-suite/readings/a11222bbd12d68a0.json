@@ -3,12 +3,13 @@
   {"id": "required", "text": "with neither option an entry of level 01 shall follow the CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "after-clauses", "text": "the option of clauses may be followed by a level 01 entry", "observable": "yes", "restricts": "no"},
   {"id": "after-series", "text": "the option of the series of data-names may be followed by a level 01 entry", "observable": "yes", "restricts": "no"},
-  {"id": "not-required", "text": "with one of the options no level 01 entry has to follow", "observable": "yes", "restricts": "no"}],
+  {"id": "not-required", "text": "with one of the options no level 01 entry has to follow", "observable": "yes", "restricts": "no"},
+  {"id": "neither-option-level-01-entry", "text": "neither option and a level 01 entry following: accepted (input and input-output)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-A_1_2_1-2", "test-digest": "cefd92a86498f0a0", "shows": ["not-required"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-4", "test-digest": "6544d64653f22873", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["after-clauses"], "how": "read", "reader": "opus"},
-  {"test": "cd-input-record-required-refusal-control", "test-digest": "1ac9e3d6b3eacc13", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-input-record-required-refusal-control", "test-digest": "1ac9e3d6b3eacc13", "shows": ["neither-option-level-01-entry"], "how": "read", "reader": "opus"},
   {"test": "cd-input-without-record", "test-digest": "a48485ea15a27fc0", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "cd-io-without-record", "test-digest": "76c9f85ba2dcf795", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "communication_series_of_names_lays_out_the_record", "test-digest": "9f1e745fe212c37f", "shows": ["after-series"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "dc16899e551340d5",
  "parts": [
-  {"id": "rule", "text": "UPON selects the detail groups that are added", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "UPON selects the detail groups that are added", "observable": "yes", "restricts": "no"},
+  {"id": "second-different-detail-group-one", "text": "a second, different detail group in one UPON list is subtotalled", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["second-different-detail-group-one"], "how": "read", "reader": "opus"}]}

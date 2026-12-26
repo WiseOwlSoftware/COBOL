@@ -10,7 +10,8 @@
   {"id": "instance", "text": "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the file section of an instance object", "observable": "yes", "restricts": "yes"},
   {"id": "prototype", "text": "the prototype format: an address-identifier and a data item BY REFERENCE", "observable": "yes", "restricts": "no"},
   {"id": "refused-prototype", "text": "the prototype format: an identifier-2 BY REFERENCE of the factory or instance object is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "by-content", "text": "outside the restriction: a data item of the factory or instance object passed BY CONTENT is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "by-content", "text": "outside the restriction: a data item of the factory or instance object passed BY CONTENT is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside-restriction-item-method-describes", "text": "outside the restriction: an item that a method describes itself (local-storage or linkage section) is passed BY REFERENCE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_4_2-3", "test-digest": "64d3b185656b4118", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-2", "test-digest": "a3fb607e632625c6", "shows": ["instance"], "how": "read", "reader": "opus"},
@@ -26,4 +27,5 @@
   {"test": "pb4305_call_using_level_05_group_2002", "test-digest": "03e445ad50fcdf91", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["not-section"], "how": "read", "reader": "opus"},
   {"test": "pb7985-call-content-function-identifier-ok", "test-digest": "8b43ca5912e984eb", "shows": ["working-storage"], "how": "read", "reader": "opus"},
-  {"test": "strong02-call-implied-reference-factory-item", "test-digest": "c4bc2808ff489e94", "shows": ["factory"], "how": "read", "reader": "opus"}]}
+  {"test": "strong02-call-implied-reference-factory-item", "test-digest": "c4bc2808ff489e94", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-method-argument-legal", "test-digest": "2d77e4a6cb90b5a6", "shows": ["outside-restriction-item-method-describes"], "how": "read", "reader": "opus"}]}

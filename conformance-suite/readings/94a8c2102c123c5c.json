@@ -4,6 +4,9 @@
   {"id": "not-found", "text": "no match: AT END, or the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "found", "text": "a match: the index shows the occurrence and imperative-statement-2 is executed", "observable": "yes", "restricts": "no"},
   {"id": "next-sentence", "text": "NEXT SENTENCE goes to the next separator period", "observable": "yes", "restricts": "no"},
-  {"id": "manner", "text": "the manner in which the index is varied", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.22.4", "quote": "its setting is varied during the search operation in a manner specified by the implementor"}],
+  {"id": "manner", "text": "the manner in which the index is varied", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.22.4", "quote": "its setting is varied during the search operation in a manner specified by the implementor"},
+  {"id": "element-found-search-all-first", "text": "the element found by SEARCH ALL is the first element of the table", "observable": "yes", "restricts": "no"},
+  {"id": "first-element-table-found-search", "text": "the first element of the table found by SEARCH ALL (the lower bound of the index)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_5_8_4-4", "test-digest": "2c9e94245d3696fa", "shows": ["element-found-search-all-first", "first-element-table-found-search"], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["initial", "not-found", "found", "next-sentence"], "how": "read", "reader": "opus"}]}

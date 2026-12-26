@@ -2,9 +2,11 @@
  "parts": [
   {"id": "accept", "text": "a locale-name from SPECIAL-NAMES accepted", "observable": "yes", "restricts": "no"},
   {"id": "used", "text": "the named locale determines the value", "observable": "yes", "restricts": "no"},
-  {"id": "restrict", "text": "shall be a locale-name defined in SPECIAL-NAMES", "observable": "yes", "restricts": "yes"}],
+  {"id": "restrict", "text": "shall be a locale-name defined in SPECIAL-NAMES", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-side-rule", "text": "the accepted side of the rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_3-8", "test-digest": "7d4d3b7d3307a86d", "shows": ["accept"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["accept", "used"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_locale_date_by_locale_name", "test-digest": "eaac14fa9a0a403e", "shows": ["accept", "used"], "how": "read", "reader": "sonnet"},
-  {"test": "type-locale-name-a-data-item", "test-digest": "1d1097171b37c4b0", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "type-locale-name-a-data-item", "test-digest": "1d1097171b37c4b0", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
+  {"test": "type_locale_name_a_data_item_control", "test-digest": "975fcc6d8ec07654", "shows": ["accepted-side-rule"], "how": "read", "reader": "opus"}]}

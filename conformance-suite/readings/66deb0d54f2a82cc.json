@@ -5,9 +5,13 @@
   {"id": "partial", "text": "a) to the left of the point only: up to the first nonzero digit, the first other position, the point", "observable": "yes", "restricts": "no"},
   {"id": "nonzero", "text": "b) every position, value not zero: as a)", "observable": "yes", "restricts": "no"},
   {"id": "zero-z", "text": "b) Z and zero: spaces", "observable": "yes", "restricts": "no"},
-  {"id": "zero-star", "text": "b) * and zero: asterisks, the decimal separator stays", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-star", "text": "b) * and zero: asterisks, the decimal separator stays", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-sign", "text": "* with fixed $ and sign", "observable": "yes", "restricts": "no"},
+  {"id": "string-of-one-symbol", "text": "a suppression string of exactly one symbol", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-7", "test-digest": "995ddee19f84b364", "shows": ["string", "partial", "nonzero", "zero-z", "zero-star"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "edited_zero_with_each_suppression_and_floating_symbol", "test-digest": "39516d0ce74d302e", "shows": ["fixed-sign"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["string-of-one-symbol"], "how": "read", "reader": "opus"},
   {"test": "g85_f08_04", "test-digest": "441d7c9a7684289e", "shows": ["string", "right", "partial", "nonzero", "zero-z", "zero-star"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "claude-opus-5-6"}]}

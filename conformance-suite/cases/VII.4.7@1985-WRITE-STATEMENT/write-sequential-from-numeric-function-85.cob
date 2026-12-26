@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: write-sequential-from-numeric-function-85
-      *> rules: [1985-SR-VII.4.7.3-1]
+      *> rules: [1985-SR-VII.4.7.3-1, 1985-SR-IV.4.3.8.3.3-4]
       *> flag: {kind: syntax, at: [85]}
       *> control: write-from-sequential-refusal-control-85
       *> requires: [intrinsic-function-module]

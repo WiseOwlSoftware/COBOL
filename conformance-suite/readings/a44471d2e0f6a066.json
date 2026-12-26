@@ -1,5 +1,7 @@
 {"rule-digest": "a44471d2e0f6a066",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "floating-string-one-currency-symbol", "text": "a floating string of one currency symbol is accepted while two currency signs are defined", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-picture-currency-legal", "test-digest": "cbc04eac346935b2", "shows": ["floating-string-one-currency-symbol"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-currency-floating-flagged", "test-digest": "a2c04e795348cdbc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -2,12 +2,14 @@
  "parts": [
   {"id": "same-entry", "text": "the DYNAMIC phrase in the same entry: different subscripts of a higher level are refused", "observable": "yes", "restricts": "yes"},
   {"id": "superordinate", "text": "the DYNAMIC phrase in a superordinate entry: the same", "observable": "yes", "restricts": "yes"},
-  {"id": "a-second-higher-level-the-first-being-equal", "text": "a second higher level, the first being equal", "observable": "yes", "restricts": "yes"}],
+  {"id": "a-second-higher-level-the-first-being-equal", "text": "a second higher level, the first being equal", "observable": "yes", "restricts": "yes"},
+  {"id": "own-level", "text": "the subscripts of the level of the OCCURS clause with the DYNAMIC phrase itself may differ", "observable": "yes", "restricts": "no"},
+  {"id": "to-phrase", "text": "a DYNAMIC phrase with a TO phrase: the subscripts of a higher level may differ", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_63_3-23", "test-digest": "ec9e9e9463ef19d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_63_3-23", "test-digest": "c8200ed2d8733cc7", "shows": ["own-level"], "how": "read", "reader": "opus"},
   {"test": "pb505-table-value-dynamic-span-levels", "test-digest": "9447919324fdfac7", "shows": ["same-entry"], "how": "read", "reader": "opus"},
   {"test": "pb505-table-value-dynamic-span-levels-ok", "test-digest": "4d0150c46a7cccc0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_table_value_carry_at_expected_number", "test-digest": "f6f29f4ba5e54788", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_table_value_carry_at_expected_number", "test-digest": "f6f29f4ba5e54788", "shows": ["to-phrase"], "how": "read", "reader": "opus"},
   {"test": "table-value-below-a-dynamic-table-spans-levels", "test-digest": "1085477b97f4a13c", "shows": ["superordinate"], "how": "read", "reader": "opus"},
   {"test": "table-value-below-a-dynamic-table-spans-levels-ok", "test-digest": "99bfef44321403e9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "table-value-dynamic-second-higher-level", "test-digest": "4a4a2f88e0213e5d", "shows": ["a-second-higher-level-the-first-being-equal"], "how": "read", "reader": "opus"},

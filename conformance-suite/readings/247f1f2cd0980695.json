@@ -1,6 +1,8 @@
 {"rule-digest": "247f1f2cd0980695",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "directive-between-two-compilation-units", "text": "the directive between two compilation units is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-10_5_2-6", "test-digest": "76eaa0e0c5512806", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-cg-flag-directives", "test-digest": "7610df77e57ea9e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-cg-flag-directives", "test-digest": "7610df77e57ea9e3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "propagate_on_for_every_unit_that_follows", "test-digest": "88a5820bc8c315dd", "shows": ["directive-between-two-compilation-units"], "how": "read", "reader": "opus"}]}

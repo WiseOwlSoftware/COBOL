@@ -3,9 +3,12 @@
   {"id": "no-data", "text": "a RECEIVE with the NO DATA phrase is conditional: refused, when it has no END-RECEIVE, where an imperative statement is required", "observable": "yes", "restricts": "no"},
   {"id": "with-data", "text": "a RECEIVE with the WITH DATA phrase is conditional, the same", "observable": "yes", "restricts": "no"},
   {"id": "form", "text": "the phrases are accepted, and the statement ended by END-RECEIVE is imperative", "observable": "yes", "restricts": "no"},
-  {"id": "action", "text": "which phrase is executed", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.3.2.1", "quote": "the interface between the message control system (MCS) and the program"}],
+  {"id": "action", "text": "which phrase is executed", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.3.2.1", "quote": "the interface between the message control system (MCS) and the program"},
+  {"id": "receive-without-data-data-phrases", "text": "RECEIVE without the NO DATA and WITH DATA phrases, and without a scope terminator, is no conditional statement: accepted where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "q1-receive-statement-without-phrase", "text": "q1: the RECEIVE statement without the phrase is not conditional and is accepted where an imperative statement is required", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_6_4_2_1_1-6", "test-digest": "1c2c6e919d2e2613", "shows": ["no-data"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_4_2_1_1-6-control", "test-digest": "907b43f57700a1bd", "shows": ["form"], "how": "read", "reader": "opus"},
   {"test": "pb7028_receive_conditional_phrases_85", "test-digest": "8109dd5916719edc", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "receive-as-an-imperative-statement-85", "test-digest": "8d0b98b01a16b423", "shows": ["receive-without-data-data-phrases", "q1-receive-statement-without-phrase"], "how": "read", "reader": "opus"},
   {"test": "receive-with-data-in-an-in-line-perform-85", "test-digest": "cf7b40ec2c6771cc", "shows": ["with-data"], "how": "read", "reader": "opus"}]}

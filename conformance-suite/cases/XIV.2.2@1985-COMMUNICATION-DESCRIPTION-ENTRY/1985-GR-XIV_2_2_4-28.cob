@@ -22,6 +22,9 @@
       *> message date and time are not the data item GR28 initializes,
       *> so they are neither set nor shown. The program executes no
       *> message statement.
+      *> IOPL has no INITIAL clause, so GR28 does not name it: its
+      *> terminal name keeps the value of its record. Fails if the
+      *> name of every input-output CD is set to spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDGR28.
        DATA DIVISION.
@@ -32,10 +35,16 @@
            02  IO-TIME PIC 9(8)  VALUE 12345678.
            02  IO-TERM PIC X(12) VALUE "TERMINAL".
            02  FILLER  PIC X(7).
+       CD  IOPL FOR I-O.
+       01  IOPL-REC.
+           02  FILLER  PIC X(14).
+           02  PL-TERM PIC X(12) VALUE "PLAIN".
+           02  FILLER  PIC X(7).
        PROCEDURE DIVISION.
        P1.
            IF IO-TERM = SPACES
                DISPLAY "TERMINAL SPACES"
            ELSE
                DISPLAY "TERMINAL NOT SPACES".
+           DISPLAY "[" PL-TERM "]".
            STOP RUN.

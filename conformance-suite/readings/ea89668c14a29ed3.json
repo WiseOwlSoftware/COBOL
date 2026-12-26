@@ -2,8 +2,10 @@
  "parts": [
   {"id": "name", "text": "EC-VALIDATE-VARYING is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "value-integer-raises-condition-integer", "text": "a BY value that is no integer raises the condition, integer values do not", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_124", "test-digest": "10b087773bd37a97", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_ec_validate_varying_is_fatal", "test-digest": "b2edeba4d98c8d5b", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": ["value-integer-raises-condition-integer"], "how": "read", "reader": "opus"}]}

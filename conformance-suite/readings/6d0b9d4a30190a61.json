@@ -6,7 +6,8 @@
   {"id": "registers", "text": "Reserved words naming the special registers require qualification to provide uniqueness of reference whenever a source program would result in more than one occurrence of any of these special registers.", "observable": "yes", "restricts": "yes"},
   {"id": "paragraph-of-other-program", "text": "a paragraph-name of a program may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
   {"id": "section-of-other-program", "text": "a section-name of a program may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
-  {"id": "insufficient", "text": "qualifiers that do not establish uniqueness are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "insufficient", "text": "qualifiers that do not establish uniqueness are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "not-explicitly-referenced-identical-name", "text": "not explicitly referenced: an identical name that no statement references needs no uniqueness and the program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_1-3", "test-digest": "33ff78652bf23b18", "shows": ["enough"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["paragraph-of-other-program"], "how": "read", "reader": "opus"},
@@ -18,5 +19,6 @@
   {"test": "1985-SR-IV_4_3_8_1-L2_8-control", "test-digest": "658de29029a03a8a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["uniqueness"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb466_procedure_name_uniqueness", "test-digest": "705d64a6fe134528", "shows": ["not-explicitly-referenced-identical-name"], "how": "read", "reader": "opus"},
   {"test": "qualified-ambiguous-match", "test-digest": "fbf3d44c3e4b3dd9", "shows": ["insufficient"], "how": "read", "reader": "opus"},
   {"test": "qualified-ambiguous-match-control", "test-digest": "29be39e24f026a4f", "shows": [], "how": "read", "reader": "opus"}]}

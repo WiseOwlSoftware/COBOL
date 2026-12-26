@@ -22,11 +22,13 @@
       *> disabled by it. 4: enabled by the level-2 name EC-OVERFLOW. 4B:
       *> EC-OVERFLOW-STRING alone is disabled, its sibling is not. 5:
       *> disabled by it. 6: enabled by EC-ALL. 7: disabled. 8: the WHEN
-      *> phrase enables it for the PERFORM statement. 9: after the
+      *> phrase enables it for the PERFORM statement. 8B: so does WHEN
+      *> EC-ALL, two levels above the name of the condition. 9: after a
       *> PERFORM statement it is not enabled again.
       *> Fails if checking is enabled by default (a line after 1), if a
       *> name does not reach its subordinate conditions (no line after
-      *> 4 or 6), if WHEN does not enable (no line after 8) or if ON or
+      *> 4 or 6), if WHEN does not enable (no line after 8), if a WHEN
+      *> phrase is matched one level up only (none after 8B) or if ON or
       *> OFF of one name reaches its siblings (two lines after 2, none
       *> after 4B).
        IDENTIFICATION DIVISION.
@@ -73,6 +75,13 @@
            PERFORM
                STRING S DELIMITED BY SIZE INTO R
            WHEN EC-OVERFLOW
+               DISPLAY "  WHEN "
+                   FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
+           END-PERFORM
+           DISPLAY "8B WHEN LEVEL-1"
+           PERFORM
+               STRING S DELIMITED BY SIZE INTO R
+           WHEN EC-ALL
                DISPLAY "  WHEN "
                    FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
            END-PERFORM

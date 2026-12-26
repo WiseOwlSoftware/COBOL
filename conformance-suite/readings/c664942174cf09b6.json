@@ -9,7 +9,7 @@
   {"id": "format-2-accepted", "text": "format 2: 31 digit positions are accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-11", "test-digest": "88dcd45fbd00a759", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-13_16_38_2-9", "test-digest": "4763fc5d2d418f56", "shows": ["edited-zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-9", "test-digest": "3c00bb2e7718478b", "shows": ["edited-zero"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"},
@@ -18,4 +18,5 @@
   {"test": "c13r-picture-strings-2002-legal", "test-digest": "a3f0157adc880b68", "shows": ["limits"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-32-digits-on-both-sides-of-the-point", "test-digest": "71eafdda31c79f7b", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "picture-locale-32-digits-on-both-sides-of-the-point", "test-digest": "5988b9a994dd747f", "shows": ["format-2"], "how": "read", "reader": "opus"}]}
+  {"test": "picture-locale-32-digits-on-both-sides-of-the-point", "test-digest": "5988b9a994dd747f", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "picture-locale-32-digits-with-suppression", "test-digest": "68fce4fa18d8518d", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

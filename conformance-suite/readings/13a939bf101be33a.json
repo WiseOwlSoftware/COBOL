@@ -13,7 +13,7 @@
   {"id": "condition-2", "text": "the operands of condition-2 are identified each time it is tested", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2prf21_varying_sequence", "test-digest": "48252870e3b4f32c", "shows": ["default", "initial-identifier", "initial-literal", "from", "by-varying", "by-after"], "how": "read", "reader": "opus"},
-  {"test": "pb436_varying_after_from_outer", "test-digest": "b5be3a85288a0e54", "shows": ["initial-identifier", "initial-index", "initial-literal"], "how": "read", "reader": "opus"},
+  {"test": "pb436_varying_after_from_outer", "test-digest": "378ba36b869ae46e", "shows": ["initial-identifier", "initial-index", "initial-literal"], "how": "read", "reader": "opus-24"},
   {"test": "pb437_varying_operand_windows", "test-digest": "78ad3d3f02f29d98", "shows": ["initial-identifier", "from", "by-varying"], "how": "read", "reader": "opus"},
   {"test": "pb5386_perform_varying_identified_as_set", "test-digest": "f14cdbb8c72f9ffc", "shows": ["induction-varying"], "how": "read", "reader": "opus"},
   {"test": "perform_after_operands_identified_each_time", "test-digest": "3ceb8768bbbafcf8", "shows": ["initial-identifier", "induction-after", "by-after", "condition-2"], "how": "read", "reader": "opus"},

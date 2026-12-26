@@ -1,7 +1,9 @@
 {"rule-digest": "eaf6562431f7f826",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "single-state", "text": "the saved state of a directive that has one state (PROPAGATE) is restored for what follows", "observable": "yes", "restricts": "no"}],
+  {"id": "single-state", "text": "the saved state of a directive that has one state (PROPAGATE) is restored for what follows", "observable": "yes", "restricts": "no"},
+  {"id": "other-directives", "text": "the directive referenced by the POP directive: the state of every other directive stays, after a PUSH by name and after PUSH ALL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pop_define_restores_every_variable", "test-digest": "811ab5dee655189d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pop_propagate_restores_on", "test-digest": "4a7c035dcce1d9e3", "shows": ["single-state"], "how": "read", "reader": "opus"}]}
+  {"test": "pop_propagate_restores_on", "test-digest": "4a7c035dcce1d9e3", "shows": ["single-state"], "how": "read", "reader": "opus"},
+  {"test": "pop_restores_no_other_directive", "test-digest": "da5f99a8a428b4df", "shows": ["other-directives"], "how": "read", "reader": "opus"}]}

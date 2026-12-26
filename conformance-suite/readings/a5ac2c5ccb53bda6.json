@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "1985-GR-VI_4_4_4-8", "test-digest": "0c1cdda8ea3a75ff", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_4_4-8-merge-85", "test-digest": "a6640432bc6651d0", "shows": ["merge", "unless"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf07_03", "test-digest": "9731a51725f1bd52", "shows": ["sort", "unless", "nonnumeric"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["sort", "unless"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf07_03", "test-digest": "9731a51725f1bd52", "shows": ["sort", "unless", "nonnumeric"], "how": "read", "reader": "opus"}]}

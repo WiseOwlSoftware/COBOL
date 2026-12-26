@@ -2,10 +2,11 @@
  "parts": [
   {"id": "fit", "text": "a report group fits on one page", "observable": "yes", "restricts": "yes"},
   {"id": "split", "text": "the RWCS never splits a report group", "observable": "yes", "restricts": "no"},
-  {"id": "all", "text": "the rule holds for each report group, not for the first alone", "observable": "yes", "restricts": "yes"}],
+  {"id": "all", "text": "the rule holds for each report group, not for the first alone", "observable": "yes", "restricts": "yes"},
+  {"id": "group-takes-exactly-lines-page", "text": "a group that takes exactly the lines of the page is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_8_3-9", "test-digest": "f2de38cb1d6f885a", "shows": ["fit", "all"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XIII_3_8_3-9-control", "test-digest": "15f59c7538a3e1c9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_8_3-9-control", "test-digest": "15f59c7538a3e1c9", "shows": ["group-takes-exactly-lines-page"], "how": "read", "reader": "opus"},
   {"test": "pb7034_page_advance_and_fit_test_85", "test-digest": "731721f9d6da2e65", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9112_saved_next_group_line_counter_85", "test-digest": "74ed04c65c958712", "shows": ["split"], "how": "read", "reader": "opus"}]}

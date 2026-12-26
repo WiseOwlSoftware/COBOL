@@ -1,5 +1,7 @@
 {"rule-digest": "c84dafafff176acb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-relation-condition-greater-equal", "text": "NOT < in a relation condition, with greater, equal and less operands (only also-counted shows it)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2_relop_format1_simple", "test-digest": "0dc9906f8c25a270", "shows": ["not-relation-condition-greater-equal"], "how": "read", "reader": "opus"},
   {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,8 @@
 {"rule-digest": "7269c2bac01b8490",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "group-holds-dynamic-capacity-table", "text": "a group that holds a dynamic-capacity table and an element of the table are operands of DISPLAY, MOVE and CALL", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-capacity-table-second-kind", "text": "a dynamic-capacity table, the second kind of variable-length data item, used in procedural operations", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb189_dynamic_table_element_operand", "test-digest": "3423ec52b3e76928", "shows": ["group-holds-dynamic-capacity-table", "dynamic-capacity-table-second-kind"], "how": "read", "reader": "opus"},
   {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

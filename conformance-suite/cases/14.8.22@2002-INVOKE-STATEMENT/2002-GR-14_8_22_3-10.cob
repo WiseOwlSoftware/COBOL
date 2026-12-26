@@ -13,6 +13,9 @@
       *> section may be specified only in a factory or instance
       *> definition, not in a method definition; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last MOVE references P as the receiving item: that is a
+      *> reference too, and the declarative runs again. Fails if only a
+      *> sending reference is checked.
        >>TURN EC-PROGRAM-ARG-OMITTED CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. OMCLS.
@@ -44,6 +47,8 @@
            END-IF
            MOVE P TO T
            DISPLAY "AFTER"
+           MOVE "STORE" TO P
+           DISPLAY "AFTER STORE"
            EXIT METHOD.
        END METHOD CHK.
        END FACTORY.

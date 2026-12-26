@@ -1,7 +1,10 @@
 {"rule-digest": "dff56dab6cded3ef",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-hexadecimal-digits-letters-both", "text": "accepted: hexadecimal digits, the letters in both cases", "observable": "yes", "restricts": "no"},
+  {"id": "small-letters-hexadecimal-digits-alphanumeri", "text": "small letters are hexadecimal digits in an alphanumeric literal (only also-counted shows it)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": ["accepted-hexadecimal-digits-letters-both", "small-letters-hexadecimal-digits-alphanumeri"], "how": "read", "reader": "opus"},
   {"test": "w73a-hex-literal-non-hex-digit", "test-digest": "6825c987e5065120", "shows": ["rule"], "how": "read", "reader": "opus"}]}

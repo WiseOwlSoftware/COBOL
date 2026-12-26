@@ -1,10 +1,12 @@
 {"rule-digest": "49da1e801ac2f934",
  "parts": [
   {"id": "format-1", "text": "END-SEARCH with NEXT SENTENCE in format 1", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2", "text": "END-SEARCH with NEXT SENTENCE in format 2", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-2", "text": "END-SEARCH with NEXT SENTENCE in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "later-when", "text": "NEXT SENTENCE in a later WHEN phrase only, with END-SEARCH, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb444-search-all-end-search-next-sentence", "test-digest": "cd5fd303cabe6caa", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "pb444-search-all-end-search-next-sentence-control", "test-digest": "cafd6f83fee55739", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb444-search-end-search-next-sentence", "test-digest": "9e3d52bc588b738e", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "pb444-search-end-search-next-sentence-control", "test-digest": "3880bf19a5efa27c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb444_search_next_sentence", "test-digest": "76d85ecf46dece33", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb444_search_next_sentence", "test-digest": "76d85ecf46dece33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-second-when-next-sentence-end-search", "test-digest": "41ea311832cb820a", "shows": ["format-1", "later-when"], "how": "read", "reader": "opus"}]}

@@ -7,13 +7,15 @@
   {"id": "function", "text": "FUNCTION-POINTER shall not be specified in, or subordinate to, a CONSTANT RECORD", "observable": "yes", "restricts": "yes"},
   {"id": "program", "text": "PROGRAM-POINTER shall not be specified in, or subordinate to, a CONSTANT RECORD", "observable": "yes", "restricts": "yes"},
   {"id": "itself", "text": "in a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "in any item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "in any item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-usage-index-record-without", "text": "accepted: USAGE INDEX in a record without CONSTANT RECORD", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-other-usages-constant-record", "text": "accepted: other usages in a CONSTANT RECORD", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb183_usage_index_in_group_ok", "test-digest": "b4e8eca7e9289831", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb183_usage_index_in_group_ok", "test-digest": "b4e8eca7e9289831", "shows": ["accepted-usage-index-record-without"], "how": "read", "reader": "opus"},
   {"test": "pb3129-type-group-pointer-in-constant-record", "test-digest": "3861f5eb6ec36dc8", "shows": ["pointer", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb544-usage-message-tag-in-constant-record", "test-digest": "413f6ed17d93be21", "shows": ["message-tag", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-function-pointer", "test-digest": "aac1cab6560d2284", "shows": ["function", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-level-1-index", "test-digest": "7d059861b5ce05e0", "shows": ["index", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-object-reference", "test-digest": "6b60bff5e982707c", "shows": ["object", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-program-pointer", "test-digest": "514bcd3b87bda5a7", "shows": ["program", "itself"], "how": "read", "reader": "opus"},
-  {"test": "suite14_constant_record_usages", "test-digest": "f866e5b5d82dd73a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_constant_record_usages", "test-digest": "f866e5b5d82dd73a", "shows": ["accepted-other-usages-constant-record"], "how": "read", "reader": "opus"}]}

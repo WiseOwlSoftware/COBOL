@@ -1,6 +1,8 @@
 {"rule-digest": "11ede73116bffb7a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "suppress-inside-use-before-reporting", "text": "SUPPRESS inside a USE BEFORE REPORTING procedure is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_41_2-1", "test-digest": "a385ea6f0e185dd9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1c31-suppress-outside-use-before-reporting", "test-digest": "06246ea761c324fd", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c31-suppress-outside-use-before-reporting", "test-digest": "06246ea761c324fd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suppress-refusal-control", "test-digest": "66a1da9cb121592f", "shows": ["suppress-inside-use-before-reporting"], "how": "read", "reader": "opus"}]}

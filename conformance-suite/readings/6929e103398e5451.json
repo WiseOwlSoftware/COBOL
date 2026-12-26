@@ -1,6 +1,8 @@
 {"rule-digest": "6929e103398e5451",
  "parts": [
-  {"id": "basic", "text": "basic date, T, basic time", "observable": "yes", "restricts": "no"}],
+  {"id": "basic", "text": "basic date, T, basic time", "observable": "yes", "restricts": "no"},
+  {"id": "basic-combined-format-whose-basic", "text": "a basic combined format whose basic date is an ordinal date or a week date", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_date_and_time_argument_classes", "test-digest": "78a761e672b89844", "shows": ["basic"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_rules_2014", "test-digest": "97eec3cec8735393", "shows": ["basic-combined-format-whose-basic"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["basic"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

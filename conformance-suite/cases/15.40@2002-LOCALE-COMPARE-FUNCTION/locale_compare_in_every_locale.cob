@@ -35,7 +35,8 @@
       *>   a single space", so five spaces equal one; ONE-SPACE: they
       *>   do not equal a group of no occurrences, a zero-length item
       *>   (§2002:8.5.4), in a locale where the harness promises that a
-      *>   single space does not.
+      *>   single space does not. LEADING: only trailing spaces are
+      *>   truncated, so in that locale ab after a space is not ab.
       *> §2002:15.40.3 RV4 - "Argument-1 and argument-2 are compared
       *>   using the cultural ordering defined by the locale being
       *>   used": the harness promises that L1 and L2 put i and I in
@@ -110,6 +111,9 @@
            IF FUNCTION LOCALE-COMPARE(SP5 NOTHING L2) = "="
                DISPLAY "ALL SPACES ARE NOTHING"
            ELSE DISPLAY "ONE-SPACE" END-IF
+           IF FUNCTION LOCALE-COMPARE(" ab" "ab" L2) = "="
+               DISPLAY "LEADING SPACE DROPPED"
+           ELSE DISPLAY "LEADING SPACE KEPT" END-IF
            MOVE FUNCTION LOCALE-COMPARE("i" "I" L1) TO C1
            MOVE FUNCTION LOCALE-COMPARE("i" "I" L2) TO C2
            MOVE FUNCTION LOCALE-COMPARE("I" "i" L1) TO R1

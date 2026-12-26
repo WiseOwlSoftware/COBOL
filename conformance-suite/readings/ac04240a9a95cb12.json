@@ -5,8 +5,10 @@
   {"id": "alphabetic", "text": "b) the class test ALPHABETIC", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic-lower", "text": "b) ALPHABETIC-LOWER", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic-upper", "text": "b) ALPHABETIC-UPPER", "observable": "yes", "restricts": "no"},
-  {"id": "alphabet", "text": "b) the class test with an alphabet-name associated with a locale", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.4.3 SR2", "quote": "Alphabet-name-1 shall not reference an alphabet associated with a locale."}],
+  {"id": "alphabet", "text": "b) the class test with an alphabet-name associated with a locale", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.4.3 SR2", "quote": "Alphabet-name-1 shall not reference an alphabet associated with a locale."},
+  {"id": "class-tests-by-named-locale", "text": "b) the class tests ALPHABETIC, ALPHABETIC-LOWER and ALPHABETIC-UPPER use LC_CTYPE of the locale that a locale-name in the clause specifies", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "classification_from_locale_ctype", "test-digest": "90a221ed189bbbf4", "shows": ["alphabetic", "alphabetic-lower", "alphabetic-upper"], "how": "read", "reader": "opus"},
   {"test": "classification_of_a_cd_record_by_the_locale", "test-digest": "adbd854dbb7a309f", "shows": ["upper", "lower"], "how": "read", "reader": "opus"},
-  {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["upper", "lower"], "how": "read", "reader": "opus"}]}
+  {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["upper", "lower"], "how": "read", "reader": "opus"},
+  {"test": "strong14_character_classification_of_a_locale", "test-digest": "0d662b6341032193", "shows": ["class-tests-by-named-locale"], "how": "read", "reader": "opus"}]}

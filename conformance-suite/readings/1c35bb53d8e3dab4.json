@@ -5,7 +5,8 @@
   {"id": "national", "text": "so it is when literal-5 is of class national", "observable": "yes", "restricts": "yes"},
   {"id": "literal-5-equal-to-literal-6-is-refused", "text": "literal-5 equal to literal-6 is refused (numeric)", "observable": "yes", "restricts": "yes"},
   {"id": "a-descending-range-is-accepted-when-a-locale-def", "text": "a descending range is accepted when a locale defines the sequence", "observable": "yes", "restricts": "no"},
-  {"id": "equal-characters", "text": "literal-5 equal to literal-6 is refused when they are of class alphanumeric or national and the sequence is known", "observable": "yes", "restricts": "yes"}],
+  {"id": "equal-characters", "text": "literal-5 equal to literal-6 is refused when they are of class alphanumeric or national and the sequence is known", "observable": "yes", "restricts": "yes"},
+  {"id": "named-alphabet", "text": "the sequence is that of the IN phrase: a range that ascends in the named alphabet and descends in the native order is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_63_3-38", "test-digest": "4e02a91610099c43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-thru-alnum-descending", "test-digest": "b92b17fc561b11cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
@@ -18,4 +19,5 @@
   {"test": "content_range_in_a_locale_sequence", "test-digest": "4a938c7fb7666e54", "shows": ["a-descending-range-is-accepted-when-a-locale-def"], "how": "read", "reader": "opus"},
   {"test": "content_thru_national_ascending", "test-digest": "9a6f2e39942ce12f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-content-entry-descending", "test-digest": "ee21707ec890d7e9", "shows": ["other-class"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-content-entry-descending-ok", "test-digest": "1d999580c3dd7b4d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-content-entry-descending-ok", "test-digest": "1d999580c3dd7b4d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_content_validation_range_in_alphabet", "test-digest": "874cebb221871c71", "shows": ["named-alphabet"], "how": "read", "reader": "opus"}]}

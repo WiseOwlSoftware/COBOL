@@ -1,5 +1,8 @@
 {"rule-digest": "d16d28503a111098",
  "parts": [
-  {"id": "not-eop", "text": "a successful WRITE without the end-of-page condition executes the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "not-eop", "text": "a successful WRITE without the end-of-page condition executes the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "an unsuccessful WRITE does not execute the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "eop-occurs", "text": "a WRITE with the end-of-page condition does not execute the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["not-eop"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["not-eop", "eop-occurs"], "how": "read", "reader": "opus"},
+  {"test": "write_unsuccessful_executes_no_end_of_page_phrase", "test-digest": "98e258d7f435e225", "shows": ["not-eop", "unsuccessful"], "how": "read", "reader": "opus"}]}

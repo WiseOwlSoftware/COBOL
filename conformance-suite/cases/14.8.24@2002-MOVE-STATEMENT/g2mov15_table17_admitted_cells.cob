@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2mov15_table17_admitted_cells
       *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10,
-      *>    2014-GR-14.9.24.3-6, SR-14.9.25.3-10, GR-14.9.25.4-6]
+      *>    2014-GR-14.9.24.3-6, SR-14.9.25.3-10, GR-14.9.25.4-6,
+      *>    2014-GR-14.9.24.3-9]
       *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> source-format: fixed

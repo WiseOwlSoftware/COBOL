@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> A is 17, so - A + 20 is 3: a unary minus that is dropped gives
+      *> 37.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SPCHR.
        DATA DIVISION.
@@ -23,6 +25,9 @@
            COMPUTE B = - (- A) + 1
            MOVE A TO A-E
            DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
+           COMPUTE B = - A + 20
            MOVE B TO B-E
            DISPLAY B-E
            DISPLAY C

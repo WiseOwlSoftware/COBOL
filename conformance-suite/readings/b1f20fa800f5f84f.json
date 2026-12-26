@@ -1,10 +1,11 @@
 {"rule-digest": "b1f20fa800f5f84f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-1-level-66-entry", "text": "an identifier-1 that is no level 66 entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_46_2-4", "test-digest": "b151076fe8917886", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_50_3-4", "test-digest": "bd986c1f91778f3f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": ["identifier-1-level-66-entry"], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-any-length", "test-digest": "422903ee8c4f20d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-entry", "test-digest": "d3e64d1785e9a8a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-inside", "test-digest": "c6c28bf073194a57", "shows": [], "how": "read", "reader": "opus"},

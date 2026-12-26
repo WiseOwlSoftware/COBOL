@@ -2,6 +2,9 @@
  "parts": [
   {"id": "creates", "text": "a successful OPEN OUTPUT creates the file", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "the file contains no records", "observable": "yes", "restricts": "no"},
-  {"id": "page", "text": "the positioning with respect to physical page boundaries", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "the positioning of the output medium with respect to physical page boundaries is implementor-defined"}],
+  {"id": "page", "text": "the positioning with respect to physical page boundaries", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "the positioning of the output medium with respect to physical page boundaries is implementor-defined"},
+  {"id": "existing-sequential-file-emptied-open", "text": "an existing sequential file is emptied by OPEN OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "existing-sequential-file-opened-output", "text": "an existing sequential file opened OUTPUT holds no records afterwards", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_26_3-16", "test-digest": "ed80c73eb6643c5d", "shows": ["existing-sequential-file-emptied-open", "existing-sequential-file-opened-output"], "how": "read", "reader": "opus"},
   {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["creates", "empty"], "how": "read", "reader": "opus"}]}

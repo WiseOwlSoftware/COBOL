@@ -8,7 +8,10 @@
   {"id": "numeric-literal-refused", "text": "may be omitted for an elementary item when an alphanumeric, boolean, or national literal is specified [numeric literal refused]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_16_2-9-3", "test-digest": "9581487c4b6987ff", "shows": ["table-format"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-9-3-control", "test-digest": "27c5ca23cf688bc1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-9-3-ok", "test-digest": "8dc23cc4b472a7a2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-value-zero-length-literal-without-picture", "test-digest": "ff43c149c3d36e2e", "shows": ["zero-length"], "how": "read", "reader": "opus"},
   {"test": "suite14_value_literal_without_picture", "test-digest": "f4f71d2b3320f223", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "value-numeric-literal-without-picture", "test-digest": "ed5daf5809cdec5c", "shows": ["numeric-literal-refused"], "how": "read", "reader": "opus"},
-  {"test": "value_literal_implies_picture", "test-digest": "387973cd22e89afd", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"}]}
+  {"test": "value-numeric-literal-without-picture-ok", "test-digest": "7d5534f7f9bcbbe8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_literal_implies_picture", "test-digest": "f38e3b2f968f7ca0", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"}]}

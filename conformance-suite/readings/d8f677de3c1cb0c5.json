@@ -1,12 +1,13 @@
 {"rule-digest": "d8f677de3c1cb0c5",
  "parts": [
   {"id": "other-sender", "text": "a numeric identifier-1 from an arithmetic expression or literal is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "index-item-sender", "text": "a numeric identifier-1 from an index data item is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "index-item-sender", "text": "a numeric identifier-1 from an index data item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-identifier-1-index-name", "text": "a numeric identifier-1 with index-name-2 accepted (named tests are refusals)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-4", "test-digest": "20d536a8b98a8e48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb212-set-numeric-from-literal", "test-digest": "bcf3e49efa55710e", "shows": ["other-sender"], "how": "read", "reader": "opus"},
-  {"test": "pb212-set-numeric-from-literal-control", "test-digest": "e97a12ed4394e80a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb212-set-numeric-from-literal-control", "test-digest": "e97a12ed4394e80a", "shows": ["numeric-identifier-1-index-name"], "how": "read", "reader": "opus"},
   {"test": "pb212_operand_class_screens", "test-digest": "3255da40e7143db8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-integer-item-to-index-data-item", "test-digest": "875ab433b76bf33d", "shows": ["index-item-sender"], "how": "read", "reader": "opus"},
   {"test": "set-integer-item-to-index-data-item-control", "test-digest": "889a6e18aa1a2082", "shows": [], "how": "read", "reader": "opus"}]}

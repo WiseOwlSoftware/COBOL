@@ -21,7 +21,7 @@
   {"test": "l1-subtract-sr4-giving-alphanumeric", "test-digest": "e7a56db4a0b9bd13", "shows": ["giving-other"], "how": "read", "reader": "opus"},
   {"test": "subtract-1985-second-giving-alphanumeric", "test-digest": "37b2b4abb6bc28fc", "shows": ["later-giving-other"], "how": "read", "reader": "opus"},
   {"test": "subtract-1985-second-receiving-edited", "test-digest": "0d217be46d42df05", "shows": ["later-receiver"], "how": "read", "reader": "opus"},
-  {"test": "subtract-1985-second-sending-alphanumeric", "test-digest": "52a3641ef778bbca", "shows": ["later-sender"], "how": "read", "reader": "opus"},
+  {"test": "subtract-1985-second-sending-alphanumeric", "test-digest": "ac787e5545b22b1b", "shows": ["later-sender"], "how": "read", "reader": "opus"},
   {"test": "subtract-a-group-item", "test-digest": "c4f18bf1fe82f701", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "subtract-a-group-item-control", "test-digest": "8b1611bc02e916b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract-corresponding-elementary-receiver-85", "test-digest": "cb71789069d87ad0", "shows": ["group-2"], "how": "read", "reader": "opus"},
@@ -29,4 +29,6 @@
   {"test": "subtract-corresponding-groups-refusal-control-85", "test-digest": "82becf18cc1f3a93", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract-from-an-edited-minuend-giving", "test-digest": "229be1b2e46b16cb", "shows": ["minuend", "minuend-edited"], "how": "read", "reader": "opus"},
   {"test": "subtract-from-an-edited-minuend-giving-control", "test-digest": "996cc74de41b47fa", "shows": ["giving-edited"], "how": "read", "reader": "opus"},
-  {"test": "subtract-operand-lists-85-control", "test-digest": "68b13f5a452512b7", "shows": ["giving-numeric", "giving-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "subtract-giving-identifier1-nonnumeric", "test-digest": "64289eae6e45f984", "shows": ["sender"], "how": "read", "reader": "opus"},
+  {"test": "subtract-operand-lists-85-control", "test-digest": "68b13f5a452512b7", "shows": ["giving-numeric", "giving-edited"], "how": "read", "reader": "opus"},
+  {"test": "subtract-operand-refusal-control", "test-digest": "785134c100edcc36", "shows": ["giving-numeric", "giving-edited"], "how": "read", "reader": "opus"}]}

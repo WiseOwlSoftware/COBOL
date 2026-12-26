@@ -5,4 +5,5 @@
   {"id": "condition", "text": "c) EC-STORAGE-NOT-AVAIL is set to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_3_3-5", "test-digest": "3fff545a9a2171cd", "shows": ["returning", "condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "allocate_not_available_without_checking", "test-digest": "4f3fbab581430e2b", "shows": ["returning"], "how": "read", "reader": "opus"},
   {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": ["returning", "condition"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-14_9_14_4-6
-      *> rules: [GR-14.9.14.4-6, SR-8.10-T3.3]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.14.4-6, SR-8.10-T3.3, 2014-GR-14.9.13.3-11,
+      *>    2002-GR-14.8.13.3-11]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.14.4 GR6 (EXIT statement). An output test: the

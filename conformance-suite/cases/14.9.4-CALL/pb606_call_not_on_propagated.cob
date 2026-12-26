@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb606_call_not_on_propagated
-*> rules: [GR-14.9.4.4-3, 2014-GR-14.9.31.3-2, 2014-GR-14.9.4.3-3]
+*> rules: [GR-14.9.4.4-3, 2014-GR-14.9.31.3-2, 2014-GR-14.9.4.3-3,
+*>    2002-GR-14.8.4.3-3]
 *> accept: [2002, 2014]
 *> requires: [A.4.12]
 *> source-format: free

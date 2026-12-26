@@ -3,8 +3,10 @@
   {"id": "beyond", "text": "an alternate key that lies beyond the minimum record size is refused", "observable": "yes", "restricts": "yes"},
   {"id": "within", "text": "one that ends at or before the minimum record size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "each alternate key: one lies within the minimum and another beyond it", "observable": "yes", "restricts": "yes"},
-  {"id": "straddles", "text": "a key that begins within the first x positions and ends beyond them is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "straddles", "text": "a key that begins within the first x positions and ends beyond them is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-length", "text": "a file of fixed length records: an alternate key beyond a shorter record description is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "alternate-keys-end-at-the-minimum-record-size", "test-digest": "46ad5c0f3b0015d7", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "keys-past-a-short-description-of-fixed-length-records-85", "test-digest": "beda8f78aba6af8c", "shows": ["fixed-length"], "how": "read", "reader": "opus"},
   {"test": "pb1025-alternate-key-beyond-minimum-85", "test-digest": "47267a4144aa0974", "shows": ["beyond", "each", "straddles"], "how": "read", "reader": "opus"},
   {"test": "pb1025-alternate-key-beyond-minimum-85-control", "test-digest": "df949349f94c4100", "shows": ["within"], "how": "read", "reader": "opus"}]}

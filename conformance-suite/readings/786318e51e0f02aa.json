@@ -1,6 +1,8 @@
 {"rule-digest": "786318e51e0f02aa",
  "parts": [
-  {"id": "currency", "text": "the CURRENCY SIGN clause takes part in the match: equal currency strings match whatever the symbol, different ones do not", "observable": "yes", "restricts": "no"}],
+  {"id": "currency", "text": "the CURRENCY SIGN clause takes part in the match: equal currency strings match whatever the symbol, different ones do not", "observable": "yes", "restricts": "no"},
+  {"id": "no-symbol", "text": "the clauses differ and no PICTURE clause has a currency symbol: the method matches", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_5_3-4", "test-digest": "f94cd2d6c74bde02", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "signature_clauses_of_the_invoking_program_alone", "test-digest": "b7397fe11c9fca82", "shows": ["no-symbol"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

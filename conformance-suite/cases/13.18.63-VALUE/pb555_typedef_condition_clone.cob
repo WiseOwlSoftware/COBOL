@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: pb555_typedef_condition_clone
 *> rules: [SR-13.18.63.3-27, SR-13.18.63.3-31, SR-13.18.63.3-32,
-*>    GR-13.18.63.4-20]
-*> accept: [2002]
+*>    GR-13.18.63.4-20, 2002-SR-13.14.2-22]
+*> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! A TYPEDEF CLONE CARRIES THE WHOLE FORMAT-3 STATE, NOT JUST THE VALUE SET
       *> kb/Work PB555, sibling sweep. ISO 13.18.58.4 GR1 makes a type's condition-names part of the

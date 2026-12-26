@@ -3,9 +3,13 @@
   {"id": "decimal", "text": "standard-decimal: the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"},
   {"id": "add", "text": "ADD is evaluated as an arithmetic expression in standard-decimal arithmetic", "observable": "yes", "restricts": "no"},
   {"id": "subtract", "text": "SUBTRACT is evaluated as an arithmetic expression in standard-decimal arithmetic", "observable": "yes", "restricts": "no"},
-  {"id": "binary", "text": "standard-binary arithmetic in effect", "observable": "yes", "restricts": "no"}],
+  {"id": "binary", "text": "standard-binary arithmetic in effect", "observable": "yes", "restricts": "no"},
+  {"id": "multiply-under-standard-arithmetic-evaluated", "text": "MULTIPLY under standard arithmetic is evaluated as an expression (the standard intermediate)", "observable": "yes", "restricts": "no"},
+  {"id": "divide-under-standard-arithmetic-evaluated", "text": "DIVIDE under standard arithmetic is evaluated as an expression", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_is_standard_binary", "test-digest": "d4212f1183274a17", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "divide_standard_binary", "test-digest": "e3034735442afc07", "shows": ["divide-under-standard-arithmetic-evaluated"], "how": "read", "reader": "opus"},
+  {"test": "multiply_standard_decimal_intermediate_rounded", "test-digest": "c9a43870bdfcf072", "shows": ["multiply-under-standard-arithmetic-evaluated"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["add"], "how": "read", "reader": "opus"},
   {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["subtract"], "how": "read", "reader": "opus"}]}

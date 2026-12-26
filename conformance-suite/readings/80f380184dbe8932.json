@@ -1,5 +1,8 @@
 {"rule-digest": "80f380184dbe8932",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "only-final-result-truncated-not", "text": "only the final result is truncated, not the operands or intermediate results", "observable": "yes", "restricts": "no"},
+  {"id": "truncated-value-serves-as-integer", "text": "the truncated value serves as an integer numeric literal (a PICTURE repetition and an OCCURS count)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_2_5_2-2", "test-digest": "6b6df1010d3f4214", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-7_2_5_2-2", "test-digest": "6b6df1010d3f4214", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c05_constant_expr_truncated_integer", "test-digest": "be9ebbe7e03c3989", "shows": ["only-final-result-truncated-not", "truncated-value-serves-as-integer"], "how": "read", "reader": "opus"}]}

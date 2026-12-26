@@ -1,7 +1,9 @@
 {"rule-digest": "0c7a224348609301",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "off-behind-on-ends-flagging", "text": "OFF behind ON ends the flagging", "observable": "yes", "restricts": "no"},
+  {"id": "off-as-only-directive-flag", "text": "OFF as the only directive: no flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "flag_native_arithmetic_function_control", "test-digest": "7d9817dc6069beb4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "flag_native_arithmetic_off_control", "test-digest": "607837172fc4af7a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_function_control", "test-digest": "7d9817dc6069beb4", "shows": ["off-as-only-directive-flag"], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_off_control", "test-digest": "607837172fc4af7a", "shows": ["off-behind-on-ends-flagging"], "how": "read", "reader": "opus"},
   {"test": "pb5600-flag-native-arithmetic-onoff", "test-digest": "7b647d5c0cdd4705", "shows": ["rule"], "how": "read", "reader": "opus"}]}

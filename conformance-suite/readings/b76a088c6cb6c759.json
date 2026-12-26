@@ -1,6 +1,9 @@
 {"rule-digest": "b76a088c6cb6c759",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "the source unit is contained within one that has the clause: its debugging lines are compiled", "observable": "yes", "restricts": "no"},
+  {"id": "specified", "text": "the clause is specified in the source unit: its debugging lines are compiled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_4_3-5", "test-digest": "31baf9862fdd1683", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002_debugging_lines_are_comments", "test-digest": "8cb054f903fb6f12", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002_debugging_lines_are_comments", "test-digest": "8cb054f903fb6f12", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1705_debugging_lines_per_unit", "test-digest": "f0895235b056ddc4", "shows": ["rule", "contained", "specified"], "how": "read", "reader": "opus"}]}

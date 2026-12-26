@@ -3,6 +3,7 @@
   {"id": "effect", "text": "absent like PRESENT WHEN after the first GENERATE", "observable": "yes", "restricts": "no"},
   {"id": "initiate", "text": "present again after INITIATE", "observable": "yes", "restricts": "no"},
   {"id": "page", "text": "present again after a page advance", "observable": "yes", "restricts": "no"},
-  {"id": "break", "text": "present again after a control break", "observable": "yes", "restricts": "no"}],
+  {"id": "break", "text": "present again after a control break", "observable": "yes", "restricts": "no"},
+  {"id": "indicate-after-minor-and-major-break", "text": "the item is printed again after any control break, in a report with more than one control: after a break of the minor control alone and after a break of the major control (every listed test has one control)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-13_18_28_3-1", "test-digest": "2403f7a6f05e3303", "shows": ["effect", "initiate", "page", "break"], "how": "read", "reader": "claude-opus-5-6"}]}

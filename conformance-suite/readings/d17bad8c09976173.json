@@ -1,5 +1,4 @@
 {"rule-digest": "d17bad8c09976173",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.4.2.1.2", "quote": "Qualified-data-name-with-subscripts-1 is defined by 8.4.1.2, Subscripts."}],
- "pairs": [
-]}
+ "pairs": []}

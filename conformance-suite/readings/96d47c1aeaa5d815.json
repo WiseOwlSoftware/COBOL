@@ -4,10 +4,11 @@
   {"id": "statements", "text": "arithmetic statements", "observable": "yes", "restricts": "no"},
   {"id": "sum", "text": "the SUM clause", "observable": "yes", "restricts": "no"},
   {"id": "functions", "text": "integer and numeric functions", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "standard arithmetic is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "standard arithmetic is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "integer-function", "text": "an integer function: its argument and value have the precision of a standard intermediate data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3_1_3-p1", "test-digest": "b9ef58ab5b063f70", "shows": ["expressions"], "how": "read", "reader": "opus"},
-  {"test": "2014-RV-15_24_2-2", "test-digest": "3531bcd0f55b80d9", "shows": ["expressions", "functions"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_24_2-2", "test-digest": "ef6d6d403564e688", "shows": ["functions", "integer-function"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2014-arithmetic-standard", "test-digest": "eba06235005a845e", "shows": ["obsolete"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2014-arithmetic-standard-control", "test-digest": "c9d260896db3a3e4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7713_standard_report_transfers_2014", "test-digest": "aad7d8eec4666f2d", "shows": ["expressions", "statements", "sum"], "how": "read", "reader": "opus"}]}

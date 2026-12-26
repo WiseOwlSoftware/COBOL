@@ -4,8 +4,10 @@
   {"id": "figurative", "text": "Literal-1 shall not be a figurative constant", "observable": "yes", "restricts": "yes"},
   {"id": "zero-length", "text": "Literal-1 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric literal is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length-national", "text": "a national literal of zero length is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_22_2-3-4", "test-digest": "47cc66cc1d9babe1", "shows": ["zero-length-national"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_22_2-3-legal", "test-digest": "bc7a8561dcaf9ee8", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_22_3-3", "test-digest": "3ce29c1c318d6549", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-as-figurative", "test-digest": "5fbbe01dbdd5eaff", "shows": ["figurative"], "how": "read", "reader": "opus"},

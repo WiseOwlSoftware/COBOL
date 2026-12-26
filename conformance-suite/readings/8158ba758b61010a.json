@@ -6,5 +6,5 @@
   {"id": "copy", "text": "the word COPY is none", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "except comment lines and the word 'COPY'"},
   {"id": "both", "text": "pseudo-text delimiters bound the word on both sides", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "replace-order-and-case-of-the-comparison-85", "test-digest": "bcede338ea097896", "shows": ["other", "delimiter", "both"], "how": "read", "reader": "opus"},
+  {"test": "replace-order-and-case-of-the-comparison-85", "test-digest": "5492992808b14621", "shows": ["other", "delimiter", "both"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_text_word", "test-digest": "1ab50608de484b33", "shows": ["other", "comment", "delimiter"], "how": "read", "reader": "opus"}]}

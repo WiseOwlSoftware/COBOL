@@ -4,8 +4,10 @@
   {"id": "one-report", "text": "with one report description entry LINE-COUNTER need not be qualified in the Procedure Division", "observable": "yes", "restricts": "no"},
   {"id": "implicit", "text": "in the Report Section an unqualified reference to LINE-COUNTER is qualified implicitly by the report in whose entry it is made", "observable": "yes", "restricts": "no"},
   {"id": "different", "text": "the LINE-COUNTER of a different report is referenced with its report-name", "observable": "yes", "restricts": "no"},
-  {"id": "each-time", "text": "each reference: an unqualified one after a qualified one is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "each-time", "text": "each reference: an unqualified one after a qualified one is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "two-reports-qualified-line-counter", "text": "two reports: the qualified LINE-COUNTER in the Procedure Division is accepted and gives the named report's counter", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f29_03", "test-digest": "f7a0c66101a3dfd8", "shows": ["two-reports-qualified-line-counter"], "how": "read", "reader": "opus"},
   {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["implicit", "different"], "how": "read", "reader": "opus"},
   {"test": "r85-line-counter-of-two-reports-not-qualified", "test-digest": "c68f328b6b241be2", "shows": ["procedure", "each-time"], "how": "read", "reader": "opus"},
   {"test": "r85-line-counter-of-two-reports-not-qualified-control", "test-digest": "76cebf04995c1191", "shows": [], "how": "read", "reader": "opus"},

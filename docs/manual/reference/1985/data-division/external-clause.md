@@ -159,10 +159,14 @@ BACK 026
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice`
 - `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice-control`
+- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-linkage-record`
+- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-linkage-record-control`
+- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-record-of-a-file`
+- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-record-of-a-file-control`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-5`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-77`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14_external_level_1`

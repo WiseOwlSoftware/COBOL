@@ -9,7 +9,9 @@
   {"id": "format-4", "text": "ALL FORMATS: an alphanumeric literal in a report section entry of a national item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-5", "text": "ALL FORMATS: an alphanumeric literal in a content-validation entry of a national item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "national-group", "text": "a national group item (GROUP-USAGE NATIONAL, no PICTURE clause): an alphanumeric literal is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "false-phrase", "text": "\"literals in the VALUE clause\": an alphanumeric literal in the FALSE phrase of a national item is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "false-phrase", "text": "\"literals in the VALUE clause\": an alphanumeric literal in the FALSE phrase of a national item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-picture-clause", "text": "\"an explicit PICTURE clause\": an elementary item without a PICTURE clause takes the national literal at its own length", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name-size", "text": "\"of an elementary item\": the national literal of a condition-name may be longer than its conditional variable", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-5", "test-digest": "10fce4988fa75a0a", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": [], "how": "read", "reader": "opus"},
@@ -17,6 +19,7 @@
   {"test": "pb206-national-group-value-oversize", "test-digest": "3d3405f137041472", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "pb4610_value_size_national_edited", "test-digest": "9eee0d247d4feda7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb575-cond-name-national-group-alnum-value", "test-digest": "3d9adc104370d535", "shows": ["format-3", "national-group"], "how": "read", "reader": "opus"},
+  {"test": "pb598_condition_name_value_size_national_bit", "test-digest": "8530056a5420035d", "shows": ["condition-name-size"], "how": "read", "reader": "opus"},
   {"test": "suite14-value-national-oversize", "test-digest": "60cef115cd4d2e49", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "suite14_value_national_exact_size", "test-digest": "3302630a4b4bccba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-for-national-edited-flagged", "test-digest": "25755aade0096a24", "shows": ["national-edited"], "how": "read", "reader": "opus"},
@@ -28,4 +31,5 @@
   {"test": "value-literal-fits-content-entry-ok", "test-digest": "488bd241849a488d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-literal-fits-report-item-ok", "test-digest": "ba6da26739327af3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-literal-fits-table-and-condition-ok", "test-digest": "f550ac1ac226e846", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_literal_implies_picture", "test-digest": "f38e3b2f968f7ca0", "shows": ["no-picture-clause"], "how": "read", "reader": "opus"},
   {"test": "value_national_for_national_edited", "test-digest": "0ae9386218b36b3a", "shows": [], "how": "read", "reader": "opus"}]}

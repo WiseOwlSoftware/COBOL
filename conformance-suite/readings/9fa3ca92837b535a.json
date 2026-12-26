@@ -1,7 +1,8 @@
 {"rule-digest": "9fa3ca92837b535a",
  "parts": [
   {"id": "delimiter-in", "text": "The DELIMITER IN phrase may be specified only if the DELIMITED BY phrase is specified", "observable": "yes", "restricts": "yes"},
-  {"id": "count-in", "text": "the COUNT IN phrase may be specified only if the DELIMITED BY phrase is specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "count-in", "text": "the COUNT IN phrase may be specified only if the DELIMITED BY phrase is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "with-delimited-by-accepted", "text": "the DELIMITER IN and the COUNT IN phrase with the DELIMITED BY phrase are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_44_2-7", "test-digest": "26a16a662f945c3f", "shows": ["delimiter-in"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_48_3-7", "test-digest": "8768063e07bad471", "shows": [], "how": "read", "reader": "opus"},
@@ -9,5 +10,5 @@
   {"test": "unstring-count-in-without-delimited", "test-digest": "68f19d54db2ede86", "shows": ["count-in"], "how": "read", "reader": "opus"},
   {"test": "unstring-count-in-without-delimited-85", "test-digest": "2b9d0c6520008e6a", "shows": ["count-in"], "how": "read", "reader": "opus"},
   {"test": "unstring-delimiter-in-without-delimited-85", "test-digest": "2a61fa5456e77f8e", "shows": ["delimiter-in"], "how": "read", "reader": "opus"},
-  {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": ["with-delimited-by-accepted"], "how": "read", "reader": "opus"},
+  {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": ["with-delimited-by-accepted"], "how": "read", "reader": "opus"}]}

@@ -19,6 +19,8 @@
       *> "If the value is zero, all character positions of the item will
       *> contain the character space", the point too (§2014:13.18.40.4
       *> GR15, §2002:13.16.38.4 GR15).
+      *> So it is in E16, where the sign and the currency string are
+      *> spaces too.
       *> The PICTURE clause with the LOCALE phrase, format 2.
       *> §2014:13.18.40.2 SR30: "Character-string-1 shall contain at
       *> least one of the symbols 'Z' or '9'." E1 has the 9 alone, E2
@@ -57,6 +59,7 @@
        01  E13 PIC ZZ.99 LOCALE SIZE IS 12.
        01  E14 PIC .99 LOCALE SIZE IS 12.
        01  E15 PIC ZZ.ZZ LOCALE SIZE IS 12.
+       01  E16 PIC +$ZZ LOCALE SIZE IS 12.
        01  L PIC 999.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -105,5 +108,11 @@
                DISPLAY "ALL Z, ZERO: SPACES"
            ELSE
                DISPLAY "WRONG: THE POINT OF A ZERO STAYS"
+           END-IF
+           MOVE 0 TO E16
+           IF E16 = SPACES
+               DISPLAY "ZERO BY +$ZZ IS SPACES"
+           ELSE
+               DISPLAY "WRONG: SIGN OR CURRENCY OF A ZERO"
            END-IF
            STOP RUN.

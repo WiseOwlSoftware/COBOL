@@ -13,7 +13,8 @@
       *> the power 2. The exponent is written with one, two, three and
       *> four digits, each 12 times 10; five digits are not the format,
       *> so the condition EC-ARGUMENT-FUNCTION exists and the receiver
-      *> keeps zero. A compiler that takes no national argument, limits
+      *> keeps zero. So it is with a sign and no digit after it. A
+      *> compiler that takes no national argument, limits
       *> the exponent to three digits (the 2002 rule) or takes five
       *> fails.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
@@ -28,8 +29,9 @@
           05 PIC X(10) VALUE "12E+001".
           05 PIC X(10) VALUE "12E+0001".
           05 PIC X(10) VALUE "12E+00001".
+          05 PIC X(10) VALUE "12E+".
        01 REDEFINES X.
-          05 V PIC X(10) OCCURS 5.
+          05 V PIC X(10) OCCURS 6.
        01 I PIC 9.
        01 R PIC -ZZ9.9.
        PROCEDURE DIVISION.
@@ -44,7 +46,7 @@
        M-P.
            MOVE FUNCTION NUMVAL-F(N) TO R
            DISPLAY "NATIONAL " R
-           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 6
                MOVE ZERO TO R
                MOVE FUNCTION NUMVAL-F(V(I)) TO R
                DISPLAY V(I) R

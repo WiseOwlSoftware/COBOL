@@ -2,11 +2,13 @@
  "parts": [
   {"id": "more-than-one", "text": "LINAGE-COUNTER shall be qualified if more than one file description entry containing a LINAGE clause has been specified", "observable": "yes", "restricts": "yes"},
   {"id": "source-element", "text": "in the source element: an entry of a containing source element does not count", "observable": "yes", "restricts": "no"},
-  {"id": "containing-linage", "text": "an entry without a LINAGE clause does not count", "observable": "yes", "restricts": "no"}],
+  {"id": "containing-linage", "text": "an entry without a LINAGE clause does not count", "observable": "yes", "restricts": "no"},
+  {"id": "linage-counter-qualified-each-two", "text": "LINAGE-COUNTER qualified by each of two files is accepted and names that file", "observable": "yes", "restricts": "no"},
+  {"id": "qualified-linage-counter-two-linage", "text": "a qualified LINAGE-COUNTER with two LINAGE entries is accepted and gives the counter of the file named", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1_2-6", "test-digest": "78f36bfc13a8d21f", "shows": ["more-than-one"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-6-control", "test-digest": "bd49e860626c66e7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["linage-counter-qualified-each-two", "qualified-linage-counter-two-linage"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "581583860162945d", "shows": ["more-than-one"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified-control", "test-digest": "5aaf9152deff40d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5166-linage-counter-own-entries-2002", "test-digest": "06e92ae640aaa65a", "shows": ["source-element"], "how": "read", "reader": "opus"},

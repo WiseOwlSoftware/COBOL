@@ -1,7 +1,9 @@
 {"rule-digest": "6e62a05b0eb7e254",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "locale-effect-for-classification-corresponde", "text": "no locale in effect for classification: the correspondence is not taken from LC_CTYPE (SET LOCALE without the clause changes nothing)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_2_1-T1_2", "test-digest": "15cc79307f4dee38", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "case_functions_follow_the_locale_classes", "test-digest": "f8e67f242cc3fa4e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_classification_of_a_named_locale", "test-digest": "681aba18be62ca56", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_classification_of_a_named_locale", "test-digest": "681aba18be62ca56", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "upper_case_by_the_locale_of_the_classification", "test-digest": "f2cc82fa93b4e8b5", "shows": ["locale-effect-for-classification-corresponde"], "how": "read", "reader": "opus"}]}

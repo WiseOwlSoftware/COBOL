@@ -2,7 +2,9 @@
  "parts": [
   {"id": "kept", "text": "checking that a TURN directive enabled before the PERFORM remains enabled after it", "observable": "yes", "restricts": "no"},
   {"id": "within", "text": "checking set by a TURN directive in the range of the PERFORM is retained after it", "observable": "yes", "restricts": "no"},
-  {"id": "off", "text": "checking that only the WHEN phrase enabled is not enabled after it", "observable": "yes", "restricts": "no"}],
+  {"id": "off", "text": "checking that only the WHEN phrase enabled is not enabled after it", "observable": "yes", "restricts": "no"},
+  {"id": "within-off", "text": "a TURN directive with OFF in the range is retained: checking that was on before the PERFORM is off after it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_perform_f3_turn_after_end_perform", "test-digest": "3f7baf83f55b4dd6", "shows": ["kept", "off"], "how": "read", "reader": "opus"},
-  {"test": "perform_retains_a_turn_directive_within", "test-digest": "48fcd30e7854093e", "shows": ["within", "off"], "how": "read", "reader": "opus"}]}
+  {"test": "perform_retains_a_turn_directive_within", "test-digest": "48fcd30e7854093e", "shows": ["within", "off"], "how": "read", "reader": "opus"},
+  {"test": "perform_retains_checking_turned_off_within", "test-digest": "efe8bda45e34a88e", "shows": ["within-off"], "how": "read", "reader": "opus"}]}

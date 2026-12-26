@@ -5,9 +5,11 @@
   {"id": "internal", "text": "only another external data item is restricted: an internal item of the run unit may have the name of an external record", "observable": "yes", "restricts": "no"},
   {"id": "global-subordinate", "text": "an item subordinate to a GLOBAL record does not itself possess the global attribute: its name may be the name of another item of the source element", "observable": "yes", "restricts": "no"},
   {"id": "other-element", "text": "only the source element that describes the global data item is restricted: a contained program may describe an item of the same name", "observable": "yes", "restricts": "no"},
-  {"id": "run-unit", "text": "the other external data item may be described in another program of the run unit: the name is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "run-unit", "text": "the other external data item may be described in another program of the run unit: the name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-record", "text": "the name of an external record: two external data items of one name, neither an external record, are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-p3-legal", "test-digest": "a50cf623029f5fdc", "shows": ["other-element"], "how": "read", "reader": "opus"},
+  {"test": "external_items_of_one_name_in_two_records", "test-digest": "b30a49af3af1e9df", "shows": ["no-record"], "how": "read", "reader": "opus"},
   {"test": "external_record_name_of_an_internal_item_of_another_program", "test-digest": "a3a27058b5122026", "shows": ["internal"], "how": "read", "reader": "opus"},
   {"test": "pb5629_global_subordinate_names_told_apart_by_qualification", "test-digest": "5a4e653683472d1c", "shows": ["global-subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb7730-external-record-name-in-two-programs", "test-digest": "bbfe5c8fc5c0a9a1", "shows": ["external", "run-unit"], "how": "read", "reader": "opus"},

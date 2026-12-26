@@ -1,5 +1,9 @@
 {"rule-digest": "6deb5e3efa7b59c7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer-without-type-name-needs", "text": "POINTER without a type-name needs no TYPEDEF", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-type-typedef-accepted", "text": "POINTER TO type in TYPEDEF accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb153-pointer-to-type-without-typedef", "test-digest": "86d01a95b63bb6b8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb153-pointer-to-type-without-typedef", "test-digest": "86d01a95b63bb6b8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage_pointer_level_01", "test-digest": "ab39d070241bb57e", "shows": ["pointer-without-type-name-needs"], "how": "read", "reader": "opus"},
+  {"test": "usage_restricted_pointer_in_typedef", "test-digest": "0c50e0ae4aa78948", "shows": ["pointer-type-typedef-accepted"], "how": "read", "reader": "opus"}]}

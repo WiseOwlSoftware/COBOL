@@ -1,7 +1,9 @@
 {"rule-digest": "4ed63ac2234d835e",
  "parts": [
   {"id": "condition", "text": "a LINAGE data item out of range sets EC-I-O-LINAGE", "observable": "yes", "restricts": "no"},
-  {"id": "fatal", "text": "the condition is fatal", "observable": "yes", "restricts": "no"}],
+  {"id": "fatal", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "linage-data-items-within-required", "text": "LINAGE data items WITHIN the required range with checking on raise nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "strong14_ec_i_o_linage_is_fatal", "test-digest": "3be32d70c34c1079", "shows": ["fatal"], "how": "read", "reader": "opus"},
-  {"test": "suite14_linage_exception_name", "test-digest": "128c455a20a7387e", "shows": ["condition"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_linage_exception_name", "test-digest": "128c455a20a7387e", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "suite14_linage_footing_above_page_size", "test-digest": "37f2fcd825a6f066", "shows": ["linage-data-items-within-required"], "how": "read", "reader": "opus"}]}

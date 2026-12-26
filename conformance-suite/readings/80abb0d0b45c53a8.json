@@ -1,5 +1,7 @@
 {"rule-digest": "80abb0d0b45c53a8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "binary-packed-decimal-operands-compared", "text": "BINARY and PACKED-DECIMAL operands compared with DISPLAY ones", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf12_03", "test-digest": "f0375cdce1a0865e", "shows": ["binary-packed-decimal-operands-compared"], "how": "read", "reader": "opus"}]}

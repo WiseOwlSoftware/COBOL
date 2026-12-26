@@ -2,10 +2,13 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "value-fits-raises-nothing", "text": "a value that fits raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "value-fits-raises-ec-size", "text": "a value that fits raises no EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_103", "test-digest": "78b6f48bac939387", "shows": ["name", "condition"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_12_1_5-T14_103-2", "test-digest": "dceeefb056032754", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_13_1_3-7", "test-digest": "eb2c38fc4216b20e", "shows": ["category", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_size_truncation_raised", "test-digest": "796ecdf05e038f53", "shows": ["value-fits-raises-nothing", "value-fits-raises-ec-size"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -9,5 +9,5 @@
   {"id": "conditional-transfer", "text": "a conditional statement in it that causes an explicit transfer of control is obeyed", "observable": "yes", "restricts": "no"},
   {"id": "later-resultant", "text": "the size error arises for a later resultant identifier only: it is unchanged, the first has its result, and ON SIZE ERROR is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "400dc1eac01513de", "shows": ["unchanged", "others", "exec", "transfer", "end", "notse", "conditional-transfer"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "4e685a88802ce5f5", "shows": ["unchanged", "others", "exec", "transfer", "end", "notse", "conditional-transfer"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_multi_sizeerr", "test-digest": "b77ea526f4ade4dc", "shows": ["unchanged", "others", "exec", "notse", "later-resultant"], "how": "read", "reader": "opus"}]}

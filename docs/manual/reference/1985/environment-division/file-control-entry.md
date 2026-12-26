@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-151 conformance-suite test(s) name a rule of this entry in their header:
+153 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -473,6 +473,8 @@ CLOSE: 00
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-description-control`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-entry`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-entry-control`
+- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-described-in-both-programs-85`
+- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-described-in-the-container-only-85`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/suite85_sort_file_with_several_assign_operands`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-FMT-XI_3_2_2`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`

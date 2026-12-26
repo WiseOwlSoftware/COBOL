@@ -9,7 +9,8 @@
   {"id": "literal-floating", "text": "if that operand is a literal, it shall be an integer literal: a floating-point literal of integral value is refused", "observable": "yes", "restricts": "yes"},
   {"id": "trailing-p", "text": "whose description does not include any digit positions to the right of the radix point: an item with a trailing P is an integer", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "a fixed-point numeric data item: an alphanumeric item is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name", "text": "if that operand is a data-name: an item with a digit to the right of the radix point is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name", "text": "if that operand is a data-name: an item with a digit to the right of the radix point is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-literal-accepted-where-integer", "text": "an integer literal is accepted where an integer is required", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-5_5-2", "test-digest": "564a3d5fec18fdc2", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["data-name"], "how": "read", "reader": "opus"},
@@ -27,5 +28,5 @@
   {"test": "perform-varying-index-by-floating-literal", "test-digest": "e959eda12834a8ff", "shows": ["literal-floating"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-index-by-fraction", "test-digest": "4fae104aceb99f66", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "perform_times_integer_function_and_item", "test-digest": "10ce4f814e69e340", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "perform_varying_index_by_integer", "test-digest": "85c374297d37a5e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform_varying_index_by_integer", "test-digest": "85c374297d37a5e2", "shows": ["integer-literal-accepted-where-integer"], "how": "read", "reader": "opus"},
   {"test": "stop-run-status-with-a-zero-fraction", "test-digest": "c2fdad7e59c31003", "shows": ["literal-zero-fraction"], "how": "read", "reader": "opus"}]}

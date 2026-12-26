@@ -1,6 +1,8 @@
 {"rule-digest": "f5ede68f6877e84b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "resource-container-not-global-not", "text": "a resource of the container that is not global is not visible in the contained unit", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_6-p1", "test-digest": "9d1cb4abcbbe6991", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_6_2_3-p1-index", "test-digest": "e77e82fc1268b066", "shows": ["resource-container-not-global-not"], "how": "read", "reader": "opus"},
   {"test": "oo_hello", "test-digest": "248f62439741ed0e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

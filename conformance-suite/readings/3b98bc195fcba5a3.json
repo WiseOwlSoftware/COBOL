@@ -5,7 +5,8 @@
   {"id": "based", "text": "no BASED clause", "observable": "yes", "restricts": "yes"},
   {"id": "redefines", "text": "no REDEFINES clause in its own entry", "observable": "yes", "restricts": "yes"},
   {"id": "77", "text": "a level 77 entry is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "yes"},
+  {"id": "level-01-returning-item-linkage", "text": "a level 01 returning item of the linkage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_2_2-5", "test-digest": "c1d779816d6d9c99", "shows": ["77"], "how": "read", "reader": "opus"},
   {"test": "g2_exit_method_ends_method", "test-digest": "9d3e77328f06dd47", "shows": [], "how": "read", "reader": "opus"},
@@ -15,7 +16,7 @@
   {"test": "procedure_header_with_sections_control", "test-digest": "cbdb46f482482661", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-returning-not-in-linkage", "test-digest": "ff0f471c9905bb31", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "strong14-returning-redefines", "test-digest": "10910587c2bc78f3", "shows": ["redefines"], "how": "read", "reader": "opus"},
-  {"test": "strong14_returning_item_control", "test-digest": "7d077c1d55d780f0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14_returning_item_control", "test-digest": "7d077c1d55d780f0", "shows": ["level-01-returning-item-linkage"], "how": "read", "reader": "opus"},
   {"test": "suite14-returning-item-based", "test-digest": "3fd4adf76cc6203e", "shows": ["based"], "how": "read", "reader": "opus"},
   {"test": "suite14-returning-item-subordinate", "test-digest": "88586269f3687dc2", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14_returning_item_redefined_later", "test-digest": "bda933b541f9c189", "shows": [], "how": "read", "reader": "opus"}]}

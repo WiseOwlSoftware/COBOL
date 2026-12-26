@@ -3,9 +3,11 @@
   {"id": "source", "text": "the sum counter acts as a source data item: with no size error its content is moved to the printable item", "observable": "yes", "restricts": "no"},
   {"id": "rounded", "text": "If the ROUNDED phrase is specified, the content of the sum counter is computed as by COMPUTE with the ROUNDED phrase", "observable": "yes", "restricts": "no"},
   {"id": "exception", "text": "If the size error indicator is set, an EC-REPORT-SUM-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"},
-  {"id": "spaces", "text": "and the printable item is filled with spaces", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "and the printable item is filled with spaces", "observable": "yes", "restricts": "no"},
+  {"id": "no-column", "text": "if the entry contains no COLUMN clause, the sum counter is not printed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1296_sum_counter_digits_85", "test-digest": "2b181cdbe2a7256c", "shows": ["source", "spaces"], "how": "read", "reader": "opus"},
   {"test": "pb5248_sum_size_error_presentation", "test-digest": "e465d37e17c24cb9", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "sum_counter_printed_rounded", "test-digest": "a721ebdb53214273", "shows": ["source", "rounded"], "how": "read", "reader": "opus"},
-  {"test": "sum_counter_size_error_raised_when_printed", "test-digest": "56d14548a57adff6", "shows": ["exception"], "how": "read", "reader": "opus"}]}
+  {"test": "sum_counter_size_error_raised_when_printed", "test-digest": "56d14548a57adff6", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "sum_entry_without_column_prints_nothing", "test-digest": "68bd9541898fa3a8", "shows": ["no-column"], "how": "read", "reader": "opus"}]}

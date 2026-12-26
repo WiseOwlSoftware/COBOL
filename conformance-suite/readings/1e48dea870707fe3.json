@@ -12,7 +12,9 @@
   {"id": "contained-condition", "text": "a condition-name of a configuration section may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"},
   {"id": "contained-mnemonic", "text": "a mnemonic-name may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"},
   {"id": "contained-locale", "text": "a locale-name may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"},
-  {"id": "contained-ordering", "text": "an ordering-name may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"}],
+  {"id": "contained-ordering", "text": "an ordering-name may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"},
+  {"id": "contained-entry", "text": "statements and entries: an entry (a VALUE clause) of a contained element may refer to such a word", "observable": "yes", "restricts": "no"},
+  {"id": "contained-indirect", "text": "any source element contained: an element contained two levels down may refer to such a word", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5-p5", "test-digest": "94899fcd5360d390", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-alphabet", "test-digest": "530e68a49c70c4ee", "shows": ["alphabet"], "how": "read", "reader": "opus"},
@@ -28,9 +30,11 @@
   {"test": "SR-8_4_6_1-p4-structure", "test-digest": "4d0f0a65bb751817", "shows": ["structure"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-structure-control", "test-digest": "ece8c62773058f55", "shows": [], "how": "read", "reader": "opus"},
   {"test": "container_locale_name_in_a_contained_program", "test-digest": "3244222e97f50c88", "shows": ["contained-locale"], "how": "read", "reader": "opus"},
-  {"test": "container_names_in_a_contained_program", "test-digest": "ec978dceaebe513d", "shows": ["contained", "contained-condition", "contained-mnemonic"], "how": "read", "reader": "opus"},
+  {"test": "container_names_in_a_contained_program", "test-digest": "bea734f3f7a7d788", "shows": ["contained", "contained-condition", "contained-mnemonic", "contained-entry"], "how": "read", "reader": "opus"},
   {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-out-of-scope", "test-digest": "ba654c947cf3fc84", "shows": ["alphabet"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-character-out-of-scope", "test-digest": "11e9b8fa99dc242b", "shows": ["symbolic"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_scope_control", "test-digest": "69cde9468d1c25ff", "shows": ["contained"], "how": "read", "reader": "opus"},
-  {"test": "suite14_symbolic_character_scope_control", "test-digest": "c1baae9122ec7c89", "shows": ["contained"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_special_names_two_levels_down", "test-digest": "7f3b3bd8e3de7f78", "shows": ["contained", "contained-indirect"], "how": "read", "reader": "opus"},
+  {"test": "suite14_symbolic_character_scope_control", "test-digest": "c1baae9122ec7c89", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "suite23_entries_apply_to_contained_units", "test-digest": "e6c65bf0010f8b5c", "shows": ["contained", "contained-indirect"], "how": "read", "reader": "opus"}]}

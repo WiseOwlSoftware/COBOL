@@ -1,6 +1,10 @@
 {"rule-digest": "6e6c77b43346c04c",
  "parts": [
   {"id": "test", "text": "the CHARACTER CLASSIFICATION locale's LC_CTYPE classifies in the class test", "observable": "yes", "restricts": "no"},
-  {"id": "case", "text": "and in UPPER-CASE and LOWER-CASE", "observable": "yes", "restricts": "no"}],
+  {"id": "case", "text": "and in UPPER-CASE and LOWER-CASE", "observable": "yes", "restricts": "no"},
+  {"id": "class-test-national-data-locale", "text": "class test of national data by the locale of the clause", "observable": "yes", "restricts": "no"},
+  {"id": "upper-lower-national-arguments-locale", "text": "UPPER-CASE and LOWER-CASE of national arguments by the locale of the clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "classification_from_locale_ctype", "test-digest": "90a221ed189bbbf4", "shows": ["class-test-national-data-locale"], "how": "read", "reader": "opus"},
+  {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["upper-lower-national-arguments-locale"], "how": "read", "reader": "opus"},
   {"test": "strong14_character_classification_of_a_locale", "test-digest": "0d662b6341032193", "shows": ["test", "case"], "how": "read", "reader": "sonnet"}]}

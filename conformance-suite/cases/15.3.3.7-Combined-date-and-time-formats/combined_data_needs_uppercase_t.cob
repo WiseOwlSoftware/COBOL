@@ -10,7 +10,7 @@
       *> format portion from the time format portion, appears in the
       *> data associated with the format."
       *> Data with a space or a lowercase t where the format has T is
-      *> rejected.
+      *> rejected, in the basic form and in the extended one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D.
        DATA DIVISION.
@@ -23,5 +23,8 @@
            DISPLAY R
            COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME
                ("YYYYMMDDThhmmss" "19950215t123456")
+           DISPLAY R
+           COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME
+               ("YYYY-MM-DDThh:mm:ss" "1995-02-15t12:34:56")
            DISPLAY R
            STOP RUN.

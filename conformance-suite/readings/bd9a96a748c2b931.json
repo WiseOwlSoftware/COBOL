@@ -1,7 +1,9 @@
 {"rule-digest": "bd9a96a748c2b931",
  "parts": [
   {"id": "level-66", "text": "shall not be specified in a data description entry that has a level-number of 66", "observable": "yes", "restricts": "yes"},
-  {"id": "level-88", "text": "or 88", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-88", "text": "or 88", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-usage-clause-at-other", "text": "accepted: the USAGE clause at other levels", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb488-usage-clause-on-level-66", "test-digest": "458586f7870d8128", "shows": ["level-66"], "how": "read", "reader": "opus"},
-  {"test": "pb488-usage-clause-on-level-88", "test-digest": "6f0db46ad5983795", "shows": ["level-88"], "how": "read", "reader": "opus"}]}
+  {"test": "pb488-usage-clause-on-level-88", "test-digest": "6f0db46ad5983795", "shows": ["level-88"], "how": "read", "reader": "opus"},
+  {"test": "usage_not_on_level_66", "test-digest": "8c4821ddf89adf79", "shows": ["accepted-usage-clause-at-other"], "how": "read", "reader": "opus"}]}

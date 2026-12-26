@@ -1,5 +1,7 @@
 {"rule-digest": "0a5e314d8210c8ce",
  "parts": [
-  {"id": "rule", "text": "the value is the characters written, spaces and punctuation included", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the value is the characters written, spaces and punctuation included", "observable": "yes", "restricts": "no"},
+  {"id": "lower-characters-keep-their-value", "text": "lower-case characters keep their case in the value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_2_2_2_1_3-1", "test-digest": "6ebbfc55a2e3533f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_2_2_2_1_3-1", "test-digest": "6ebbfc55a2e3533f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_2_1_2-1", "test-digest": "2a305f453da25190", "shows": ["lower-characters-keep-their-value"], "how": "read", "reader": "opus"}]}

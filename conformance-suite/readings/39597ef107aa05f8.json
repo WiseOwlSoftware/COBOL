@@ -1,5 +1,7 @@
 {"rule-digest": "39597ef107aa05f8",
  "parts": [
-  {"id": "unchanged", "text": "a size error during the arithmetic operations leaves all resultants unchanged", "observable": "yes", "restricts": "no"}],
+  {"id": "unchanged", "text": "a size error during the arithmetic operations leaves all resultants unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "size-error-arises-when-storing", "text": "a size error that arises when storing, not during the arithmetic operations, leaves the other resultants stored", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_7_5-L2_2", "test-digest": "67e90fdea8cb8b20", "shows": ["size-error-arises-when-storing"], "how": "read", "reader": "opus"},
   {"test": "size_error_zero_divide_2023", "test-digest": "05f34874ff5be035", "shows": ["unchanged"], "how": "read", "reader": "sonnet"}]}

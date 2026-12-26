@@ -2,7 +2,9 @@
  "parts": [
   {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"},
+  {"id": "argument-1-not-integer", "text": "an argument-1 that is not an integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_acos_domain_accept", "test-digest": "a264da6e6a863c83", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_acos_domain_accept", "test-digest": "a264da6e6a863c83", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["argument-1-not-integer"], "how": "read", "reader": "opus"}]}

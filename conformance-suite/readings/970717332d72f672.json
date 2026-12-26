@@ -4,9 +4,11 @@
   {"id": "literal-kinds", "text": "a nonnumeric literal and a figurative constant are accepted", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "the group area is initialized without consideration for the individual items", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "The VALUE clause cannot be stated at the subordinate levels within this group", "observable": "yes", "restricts": "yes"},
-  {"id": "deeper-level", "text": "a VALUE clause below the first subordinate level: the subordinate levels", "observable": "yes", "restricts": "yes"}],
+  {"id": "deeper-level", "text": "a VALUE clause below the first subordinate level: the subordinate levels", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name-entry", "text": "a condition-name entry of an item in the group is no subordinate level: its VALUE clause is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_15_6-3", "test-digest": "65d10c2bb1a0b8d7", "shows": ["literal-kinds", "area"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-below-a-group-with-a-value-85", "test-digest": "1753535fc5ea1a96", "shows": ["condition-name-entry"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-subordinate-value", "test-digest": "6bc0437978504f35", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-subordinate-value-ok", "test-digest": "73cb915d2e5cec7e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb206-group-value-numeric-literal", "test-digest": "e521b9e788dbf382", "shows": ["literal"], "how": "read", "reader": "opus"},

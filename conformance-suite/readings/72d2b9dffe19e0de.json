@@ -1,7 +1,8 @@
 {"rule-digest": "72d2b9dffe19e0de",
  "parts": [
-  {"id": "rule", "text": "LOCK MODE clause (12.4.4.8)", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "LOCK MODE clause (12.4.4.8)", "observable": "yes", "restricts": "no"},
+  {"id": "lock-mode-manual", "text": "LOCK MODE MANUAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["lock-mode-manual"], "how": "read", "reader": "opus"},
   {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": [], "how": "read", "reader": "opus"}]}

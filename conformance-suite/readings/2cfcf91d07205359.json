@@ -1,7 +1,9 @@
 {"rule-digest": "2cfcf91d07205359",
  "parts": [
   {"id": "before", "text": "the BEFORE ADVANCING phrase is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "after", "text": "the AFTER ADVANCING phrase is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "after", "text": "the AFTER ADVANCING phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "advancing-mnemonic-name", "text": "ADVANCING mnemonic-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_51_3-13", "test-digest": "9d25d6e0927b9d0e", "shows": ["before", "after"], "how": "read", "reader": "opus"},
+  {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["advancing-mnemonic-name"], "how": "read", "reader": "opus"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["before"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "1e465230ca31c879",
  "parts": [
   {"id": "omitted", "text": "If data-name-1 is specified, the RETURNING phrase may be omitted", "observable": "yes", "restricts": "no"},
-  {"id": "required", "text": "otherwise, the RETURNING phrase shall be specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "required", "text": "otherwise, the RETURNING phrase shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-characters-form-returning", "text": "the accepted CHARACTERS form with RETURNING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_3_3-2", "test-digest": "7b742943643bcec2", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "allocate-chars-no-returning", "test-digest": "f1722993787c5b84", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "allocate-chars-no-returning-ok", "test-digest": "2fa7145d10c416cc", "shows": ["accepted-characters-form-returning"], "how": "read", "reader": "opus"},
   {"test": "pointer_alloc", "test-digest": "f900a9f376004411", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

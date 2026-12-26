@@ -1,7 +1,10 @@
 {"rule-digest": "58143c433feecba4",
  "parts": [
   {"id": "creates", "text": "EXTEND and I-O create an absent optional file", "observable": "yes", "restricts": "no"},
-  {"id": "output", "text": "OUTPUT creates a file with no records", "observable": "yes", "restricts": "no"}],
+  {"id": "output", "text": "OUTPUT creates a file with no records", "observable": "yes", "restricts": "no"},
+  {"id": "condition-false-optional-relative-file", "text": "the condition false: an optional file that is available is not created anew by OPEN I-O", "observable": "yes", "restricts": "no"},
+  {"id": "available-optional-relative-file-opened", "text": "the condition false: an optional file that is available is not created anew by OPEN EXTEND", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f19_02", "test-digest": "dd7bc87cafd59e22", "shows": ["creates", "output"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f19_03", "test-digest": "f90c1d4658bcca59", "shows": ["creates", "output"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VIII_4_4_4-1", "test-digest": "c8182d6e359307e4", "shows": ["condition-false-optional-relative-file", "available-optional-relative-file-opened"], "how": "read", "reader": "opus"},
+  {"test": "g85_f19_02", "test-digest": "65ccbf09725ebba6", "shows": ["creates", "output", "condition-false-optional-relative-file", "available-optional-relative-file-opened"], "how": "read", "reader": "opus"},
+  {"test": "g85_f19_03", "test-digest": "f90c1d4658bcca59", "shows": ["creates", "output"], "how": "read", "reader": "opus"}]}

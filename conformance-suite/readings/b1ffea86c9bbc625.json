@@ -2,6 +2,12 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "local-name-in-a-contained-program", "test-digest": "6a25d1afcc451f32", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"},
-  {"test": "local-name-referenced-by-a-contained-program", "test-digest": "bddc7753fde52fdb", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-SR-8_4_5_1-p1", "test-digest": "3059a010e80d4b6c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "global-name-in-a-contained-program", "test-digest": "b3f75f3a1fd3dc67", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "local-name-in-a-contained-program", "test-digest": "d252fcfb8cb12431", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "local-name-referenced-by-a-contained-program", "test-digest": "7fe415fbf66c4a54", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "local-name-referenced-by-a-contained-program-control", "test-digest": "d36699ea443770cd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "local_name_in_three_nested_programs", "test-digest": "6c7093e2da7a9b7b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "pb1303-local-typedef-not-inherited", "test-digest": "b74c23ae8f2b6144", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1303-local-typedef-not-inherited-control", "test-digest": "3fa624ea9d02dbcd", "shows": [], "how": "read", "reader": "opus"}]}

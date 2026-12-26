@@ -1,5 +1,7 @@
 {"rule-digest": "863b7bdad061c63f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "record-renames-entry-beside-accepted", "text": "a record with a RENAMES entry beside it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "initialize-renames-item", "test-digest": "2cad6656ff857c86", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "initialize-renames-item", "test-digest": "2cad6656ff857c86", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb416_initialize_operand_screens_85", "test-digest": "b02e09d966575d20", "shows": ["record-renames-entry-beside-accepted"], "how": "read", "reader": "opus"}]}

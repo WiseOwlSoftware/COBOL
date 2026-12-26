@@ -1,7 +1,9 @@
 {"rule-digest": "a86ff2f0aad68ac3",
  "parts": [
   {"id": "relative-file", "text": "Format 2 shall be specified only for a relative file", "observable": "yes", "restricts": "yes"},
-  {"id": "not-sort-merge", "text": "shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-sort-merge", "text": "shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-form-format-2-entry", "text": "the accepted form: a format 2 entry of a relative file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb742-relative-format-on-sort-merge-entry", "test-digest": "fe9246a1ff680ca4", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"},
-  {"test": "pb742-relative-key-on-sequential-file", "test-digest": "9d302172c1c5e17e", "shows": ["relative-file"], "how": "read", "reader": "opus"}]}
+  {"test": "pb742-relative-key-on-sequential-file", "test-digest": "9d302172c1c5e17e", "shows": ["relative-file"], "how": "read", "reader": "opus"},
+  {"test": "select_clauses_any_order_relative_and_sort", "test-digest": "edbe4b9f2598c3be", "shows": ["accepted-form-format-2-entry"], "how": "read", "reader": "opus"}]}

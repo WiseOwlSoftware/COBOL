@@ -4,6 +4,10 @@
   {"id": "expression", "text": "an argument is an arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "an argument is a literal", "observable": "yes", "restricts": "no"},
   {"id": "count", "text": "zero, one, more or a variable number of arguments", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "the order of the arguments determines the interpretation given to each", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "the order of the arguments determines the interpretation given to each", "observable": "yes", "restricts": "no"},
+  {"id": "too-few-arguments-85", "text": "fewer arguments than the definition of the function requires", "observable": "yes", "restricts": "yes"},
+  {"id": "too-many-arguments-85", "text": "more arguments than the definition of the function has", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-AR-A_2_2-p1", "test-digest": "d2de211fe7977b02", "shows": ["identifier", "expression", "literal", "count", "order"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-AR-A_2_2-p1", "test-digest": "d2de211fe7977b02", "shows": ["identifier", "expression", "literal", "count", "order"], "how": "read", "reader": "opus"},
+  {"test": "fn85-mod-with-one-argument", "test-digest": "9f3767c94c2202fc", "shows": ["too-few-arguments-85"], "how": "read", "reader": "opus"},
+  {"test": "fn85-upper-case-with-two-arguments", "test-digest": "ca7f01d325c8f4a1", "shows": ["too-many-arguments-85"], "how": "read", "reader": "opus"}]}

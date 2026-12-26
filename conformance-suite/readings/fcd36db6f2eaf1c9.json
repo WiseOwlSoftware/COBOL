@@ -3,7 +3,9 @@
   {"id": "simple", "text": "a simple condition", "observable": "yes", "restricts": "no"},
   {"id": "complex", "text": "a complex condition", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean condition", "observable": "yes", "restricts": "no"},
-  {"id": "omitted", "text": "an omitted-argument condition", "observable": "yes", "restricts": "no"}],
+  {"id": "omitted", "text": "an omitted-argument condition", "observable": "yes", "restricts": "no"},
+  {"id": "switch-status", "text": "a switch-status condition, true and false", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_34_2-4", "test-digest": "58e837d4ea5562c9", "shows": ["simple", "complex"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1_search_when_boolean_omitted", "test-digest": "fa88b0f30874908e", "shows": ["boolean", "omitted"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-14_8_34_2-4", "test-digest": "58e837d4ea5562c9", "shows": ["simple", "complex"], "how": "read", "reader": "opus"},
+  {"test": "l1_search_when_boolean_omitted", "test-digest": "fa88b0f30874908e", "shows": ["boolean", "omitted"], "how": "read", "reader": "opus"},
+  {"test": "l1_search_when_condition_forms", "test-digest": "4dffc1508380ebec", "shows": ["simple", "complex", "switch-status"], "how": "read", "reader": "opus"}]}

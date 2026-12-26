@@ -1,7 +1,8 @@
 {"rule-digest": "e1d0d38d260e4d17",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "division", "text": "the same file-name in a USE statement of each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "division", "text": "the same file-name in a USE statement of each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "two-use-statements-different-file", "text": "two USE statements with different file-names are accepted in one procedure division", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_49_3-8", "test-digest": "ae3e02107c117719", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": [], "how": "read", "reader": "opus"},
@@ -9,5 +10,5 @@
   {"test": "l1-use-sr8-file-in-two-statements", "test-digest": "47c7cd0337719dcc", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_use_sr8_file_named_twice", "test-digest": "53ea9f2d1d8e8aa6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb370_use_file_beats_mode-use-85", "test-digest": "67584603e16e8020", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "use-file-and-exception-once-refusal-control", "test-digest": "88c7b2cee96b0a50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-file-and-exception-once-refusal-control", "test-digest": "88c7b2cee96b0a50", "shows": ["two-use-statements-different-file"], "how": "read", "reader": "opus"},
   {"test": "use_global_procedure_selected_at_end_of_file", "test-digest": "b271d16c2072f48c", "shows": ["division"], "how": "read", "reader": "opus"}]}

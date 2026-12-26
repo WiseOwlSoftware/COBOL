@@ -1,6 +1,8 @@
 {"rule-digest": "295d29da1895f8e5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a BASED clause of a group that holds data-name-1: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "own-entry", "text": "a BASED clause in the entry of data-name-1 itself: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_5_8_3-4", "test-digest": "4491a249e29f90c8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "file-status-item-based-itself", "test-digest": "f0b13bca05939e91", "shows": ["own-entry"], "how": "read", "reader": "opus"},
   {"test": "pb7693-file-status-based", "test-digest": "e7c0100c53f3b1ac", "shows": ["rule"], "how": "read", "reader": "opus"}]}

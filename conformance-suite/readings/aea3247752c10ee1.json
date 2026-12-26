@@ -1,6 +1,7 @@
 {"rule-digest": "aea3247752c10ee1",
  "parts": [
-  {"id": "status2", "text": "the invalid key condition exists when the first character of the I-O status is 2 (not a sort-merge file)", "observable": "yes", "restricts": "no"}],
+  {"id": "status2", "text": "the invalid key condition exists when the first character of the I-O status is 2 (not a sort-merge file)", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-status-does-not-begin", "text": "an unsuccessful status that does not begin with 2: no invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["status2"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["status2"], "how": "read", "reader": "sonnet"}]}
+  {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["unsuccessful-status-does-not-begin"], "how": "read", "reader": "opus"},
+  {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["status2"], "how": "read", "reader": "sonnet"}]}

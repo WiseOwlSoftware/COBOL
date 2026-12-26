@@ -2,7 +2,9 @@
  "parts": [
   {"id": "sequential", "text": "48 in sequential access when not open in extend or output mode", "observable": "yes", "restricts": "no"},
   {"id": "random", "text": "48 in random access when not open in i-o or output mode", "observable": "yes", "restricts": "no"},
-  {"id": "dynamic", "text": "48 in dynamic access when not open in i-o or output mode", "observable": "yes", "restricts": "no"}],
+  {"id": "dynamic", "text": "48 in dynamic access when not open in i-o or output mode", "observable": "yes", "restricts": "no"},
+  {"id": "write-file-not-open-sequential", "text": "WRITE to a file that is not open, sequential and random access (the division lacks the case)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_6-8", "test-digest": "94ad132cb539d412", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"},
-  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"},
+  {"test": "write_open_mode_48", "test-digest": "1d39b3f2a71990f2", "shows": ["write-file-not-open-sequential"], "how": "read", "reader": "opus"}]}

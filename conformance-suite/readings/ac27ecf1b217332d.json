@@ -1,6 +1,8 @@
 {"rule-digest": "ac27ecf1b217332d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "redefines-immediately-after-subject-accepted", "text": "REDEFINES immediately after the subject accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb7029-redefines-working-storage-85", "test-digest": "a4ac6f105cf6b6ee", "shows": ["redefines-immediately-after-subject-accepted"], "how": "read", "reader": "opus"},
   {"test": "redefines-after-picture-clause", "test-digest": "c42ad9cb764f1035", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["rule"], "how": "read", "reader": "opus"}]}

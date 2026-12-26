@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: report_upper_limits
-*> rules: [2002-GR-13.16.55.3-7, 2014-GR-13.18.57.3-7, GR-13.18.57.4-7]
+*> rules: [2002-GR-13.16.55.3-7, 2014-GR-13.18.57.3-7, GR-13.18.57.4-7,
+*>    2014-FMT-13.18.35.1, 2002-FMT-13.16.33.1]
 *> accept: {from: 2002}
 *> requires: [A.4.11, A.1-159]
 *> source-format: free

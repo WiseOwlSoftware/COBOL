@@ -5,3 +5,6 @@ FILE-N [10Read-F    ]
 WRITE   00
 FILE   [10Read-F]
 FILE-N [10Read-F    ]
+OTHER-F 10
+FILE   [10Other-F]
+FILE-N [10Other-F   ]

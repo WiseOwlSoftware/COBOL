@@ -1,7 +1,9 @@
 {"rule-digest": "683871cf20509367",
  "parts": [
   {"id": "no-effect", "text": "the clause has no effect in the sharing with no other mode", "observable": "yes", "restricts": "no"},
-  {"id": "otherwise", "text": "the general rules that follow", "observable": "no", "restricts": "no", "clause": "§2014:12.4.4.8.3", "quote": "the LOCK MODE clause has the effects described in the general rules that follow"}],
+  {"id": "otherwise", "text": "the general rules that follow", "observable": "no", "restricts": "no", "clause": "§2014:12.4.4.8.3", "quote": "the LOCK MODE clause has the effects described in the general rules that follow"},
+  {"id": "lock-mode-effective-under-both-others", "text": "Otherwise, the LOCK MODE clause has the effects described in the general rules that follow: open in the sharing with read only mode (no edition) and in the sharing with all other mode (2002 and 2014)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_3_4_8_3-3", "test-digest": "ddd9cf5ca538a517", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "no_other_and_locks_without_end", "test-digest": "1e585a9371fe8004", "shows": ["no-effect"], "how": "read", "reader": "opus"}]}
+  {"test": "no_other_and_locks_without_end", "test-digest": "1e585a9371fe8004", "shows": ["no-effect"], "how": "read", "reader": "opus"},
+  {"test": "record_locks_under_each_sharing_mode", "test-digest": "fe5c070ef168fdf6", "shows": ["lock-mode-effective-under-both-others"], "how": "read", "reader": "opus"}]}

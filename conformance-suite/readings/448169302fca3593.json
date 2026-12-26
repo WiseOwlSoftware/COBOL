@@ -9,9 +9,11 @@
   {"id": "function", "text": "the digits of an intrinsic function are left out of the composite", "observable": "yes", "restricts": "no"},
   {"id": "binary-long", "text": "those of a binary-long item are left out", "observable": "yes", "restricts": "no"},
   {"id": "other-usages", "text": "those of binary-char, binary-short, binary-double, float-short, float-long and float-extended items are left out", "observable": "yes", "restricts": "no"},
-  {"id": "excluded-function", "text": "beside an intrinsic function the composite of the other operands has at most 31 digits", "observable": "yes", "restricts": "yes"}],
+  {"id": "excluded-function", "text": "beside an intrinsic function the composite of the other operands has at most 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "alone-add-without-function-binary", "text": "case a) alone: an ADD without a function or binary operand whose composite is over 31 digits is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_8_2_3-3", "test-digest": "3a10087ada1ac1a1", "shows": ["native-only"], "how": "read", "reader": "opus"},
+  {"test": "add-composite-of-all-operands", "test-digest": "e94f49b3bce8bc6b", "shows": ["alone-add-without-function-binary"], "how": "read", "reader": "opus"},
   {"test": "composite-beside-an-intrinsic-function", "test-digest": "01737fc9ce503404", "shows": ["add", "excluded-function"], "how": "read", "reader": "opus"},
   {"test": "composite-beside-an-intrinsic-function-control", "test-digest": "0569e2f6abceb6a8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "composite_leaves_out_each_kind_2002", "test-digest": "528c2044220cbdf3", "shows": ["function", "binary-long", "other-usages"], "how": "read", "reader": "opus"},

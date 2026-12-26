@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-RV-15_81-T1_2
       *> rules: [2002-RV-15.71-T1.2, 2014-RV-15.81-T1.2, RV-15.88.1-T1.2,
-      *>    RV-15.88.1-T1.1]
+      *>    RV-15.88.1-T1.1, 2002-RV-15.71-T1.1, 2014-RV-15.81-T1.1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "the types of the arguments decide the type of the

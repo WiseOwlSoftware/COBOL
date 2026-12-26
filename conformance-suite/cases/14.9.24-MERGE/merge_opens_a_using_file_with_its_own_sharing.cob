@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: merge_opens_a_using_file_with_its_own_sharing
       *> rules: [GR-14.9.24.4-7, 2014-GR-14.9.23.3-7,
-      *>    2002-GR-14.8.23.3-7]
+      *>    2002-GR-14.8.23.3-7, 2014-GR-14.9.26.3-2,
+      *>    2002-GR-14.8.26.3-2]
       *> accept: {from: 2002}
       *> requires: [A.3-34, A.4.7]
       *> source-format: fixed

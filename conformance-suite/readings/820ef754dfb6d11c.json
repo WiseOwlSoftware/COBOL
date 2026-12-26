@@ -4,7 +4,11 @@
   {"id": "entry-implied", "text": "a condition true at the start prevents the execution without a TEST phrase", "observable": "yes", "restricts": "no"},
   {"id": "entry-before", "text": "a condition true at the start prevents the execution with the TEST BEFORE phrase", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "with TEST AFTER the condition is tested after the statements", "observable": "yes", "restricts": "no"},
-  {"id": "identification", "text": "the operands of the condition are identified each time it is tested", "observable": "yes", "restricts": "no"}],
+  {"id": "identification", "text": "the operands of the condition are identified each time it is tested", "observable": "yes", "restricts": "no"},
+  {"id": "out-of-line-repeated", "text": "the out-of-line PERFORM whose until-phrase needs more than one pass", "observable": "yes", "restricts": "no"},
+  {"id": "test-after-repeated", "text": "TEST AFTER with a condition that is false after the first pass", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["entry-implied", "entry-before", "after"], "how": "read", "reader": "opus"},
-  {"test": "l1_perform_until_semantics", "test-digest": "d0decef5d1607c8f", "shows": ["until", "entry-implied", "after", "identification"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_perform_until_semantics", "test-digest": "d0decef5d1607c8f", "shows": ["until", "entry-implied", "after", "identification"], "how": "read", "reader": "opus"},
+  {"test": "perform-until-exit-out-of-line-under-varying-control", "test-digest": "04a429eae119e1a0", "shows": ["out-of-line-repeated"], "how": "read", "reader": "opus"},
+  {"test": "suite14_exit_perform_cycle_after_and_times", "test-digest": "94ef0ff0fa517e16", "shows": ["test-after-repeated"], "how": "read", "reader": "opus"}]}

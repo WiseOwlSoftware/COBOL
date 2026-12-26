@@ -13,6 +13,8 @@
 *> the sixth of 1.5E+9999. The exponents of that data item end at 6144,
 *> so 1E+99 is correct, and 1E+6000 too, whose four digits a compiler
 *> with the capacity of the standard-binary item (about 1.19E+4932) refuses.
+*> The limit: 9.9E+6144 is a value of the item and 1E+6145 is not. 10E+6144
+*> has an exponent within the limit and a magnitude beyond it.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TNVFEXP.
 OPTIONS.
@@ -28,4 +30,7 @@ MAIN-P.
     MOVE FUNCTION TEST-NUMVAL-F("1E+12345") TO P DISPLAY X
     MOVE FUNCTION TEST-NUMVAL-F("1E+9999") TO P DISPLAY X
     MOVE FUNCTION TEST-NUMVAL-F("1.5E+9999") TO P DISPLAY X
+    MOVE FUNCTION TEST-NUMVAL-F("9.9E+6144") TO P DISPLAY X
+    MOVE FUNCTION TEST-NUMVAL-F("1E+6145") TO P DISPLAY X
+    MOVE FUNCTION TEST-NUMVAL-F("10E+6144") TO P DISPLAY X
     STOP RUN.

@@ -18,7 +18,9 @@
 *> Trailing spaces are truncated, alphanumeric and national ones, but an operand of spaces keeps one
 *> (§2023:15.85.4 RV4): it equals an operand of one space, and is greater
 *> than one without any character, because the space counts at the fourth
-*> level. A compiler that truncates all spaces gives = there. The named
+*> level. A compiler that truncates all spaces gives = there. A leading
+*> space is not truncated and counts at the fourth level, so " ab" and "ab"
+*> differ (LEADING). The named
 *> table is any that the implementor supplies, so with it only operands
 *> that are the same are compared.
 IDENTIFICATION DIVISION.
@@ -45,6 +47,11 @@ MAIN-P.
     DISPLAY "HYPHEN      " FUNCTION STANDARD-COMPARE("a-b" "ab")
     DISPLAY "TRAILING    " FUNCTION STANDARD-COMPARE("ab  " "ab")
     DISPLAY "NATIONAL    " FUNCTION STANDARD-COMPARE(N"ab  " N"ab")
+    IF FUNCTION STANDARD-COMPARE(" ab" "ab") = "="
+        DISPLAY "LEADING     DROPPED"
+    ELSE
+        DISPLAY "LEADING     KEPT"
+    END-IF
     DISPLAY "SPACES      " FUNCTION STANDARD-COMPARE(SP5 " ")
     DISPLAY "NOTHING     " FUNCTION STANDARD-COMPARE(SP5 NOTHING)
     DISPLAY "TABLE       " FUNCTION STANDARD-COMPARE("ab" "ab" OT)

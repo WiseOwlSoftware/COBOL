@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: r85-replace-without-period
-      *> rules: [1985-SR-XII.3.3-2]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-XII.3.3-2, 2002-FMT-7.1.3.1,
+      *>    2014-FMT-7.2.3.1, FMT-7.2.4.2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: r85-replace-without-period-control
       *> source-format: fixed
       *>---
@@ -9,6 +10,8 @@
       *> a separator period." No separator period follows
       *> pseudo-text-2; the period of the line ends the DISPLAY
       *> statement.
+      *> The general format ends with the period from 2002 on too
+      *> (§2002:7.1.3.1, §2014:7.2.3.1, §2023:7.2.4.2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85ZLF.
        PROCEDURE DIVISION.

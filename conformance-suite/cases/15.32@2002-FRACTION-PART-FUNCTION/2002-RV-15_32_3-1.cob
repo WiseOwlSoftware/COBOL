@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_32_3-1
       *> rules: [2002-RV-15.32.3-1, 2014-RV-15.38.3-1, 2014-RV-15.38-p2,
-      *>    2002-RV-15.32-p2]
-      *> accept: [2002, 2014]
+      *>    2002-RV-15.32-p2, RV-15.42.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.32.3 RV1 (FRACTION-PART function). An output test: the

@@ -1,5 +1,7 @@
 {"rule-digest": "2b67ecfff8cd7ce6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-record-file-section-without", "text": "accepted: a record of the file section without the clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb183-usage-objref-file-section", "test-digest": "dbf6ba9d5bf872c2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb183-usage-objref-file-section", "test-digest": "dbf6ba9d5bf872c2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage_file_section_record_not_object", "test-digest": "5227286b03adf534", "shows": ["accepted-record-file-section-without"], "how": "read", "reader": "opus"}]}

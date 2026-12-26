@@ -1,10 +1,12 @@
 {"rule-digest": "02a35c9c78ab431c",
  "parts": [
   {"id": "literal", "text": "literal-1 shall be specified", "observable": "yes", "restricts": "yes"},
-  {"id": "factory", "text": "The value of literal-1 shall be the name of a method defined in the factory interface of class-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "The value of literal-1 shall be the name of a method defined in the factory interface of class-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "method-factory-accepted", "text": "method in factory accepted", "observable": "yes", "restricts": "no"},
+  {"id": "inherited-factory-method-accepted", "text": "inherited factory method accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_22_2-3", "test-digest": "d95b819474c1d4c4", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_22_2-3-control", "test-digest": "f261e6aacc84bf50", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "oo_factory", "test-digest": "7db009b1ccce2dfa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_22_2-3-control", "test-digest": "f261e6aacc84bf50", "shows": ["method-factory-accepted"], "how": "read", "reader": "opus"},
+  {"test": "oo_factory", "test-digest": "7db009b1ccce2dfa", "shows": ["inherited-factory-method-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb1136-invoke-class-name-identifier-2-control", "test-digest": "f7d08667378782c7", "shows": [], "how": "read", "reader": "opus"}]}

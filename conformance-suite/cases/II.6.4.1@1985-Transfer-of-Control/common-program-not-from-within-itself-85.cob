@@ -12,8 +12,12 @@
       *> program, calls CPNWC1 as well, and there the name is not the
       *> common program's: it is that of the separately compiled
       *> CPNWC1, "OUTERMOST C1", which nothing has called before;
-      *> control comes back, "BACK IN SUB". A compiler without the
-      *> exception calls the common program again while it is active.
+      *> control comes back, "BACK IN SUB". CPNWDEP is contained in
+      *> CPNWSUB, so it too is contained within the common program,
+      *> indirectly: its call gives a second "OUTERMOST C1". A compiler
+      *> without the exception, or with one for the directly contained
+      *> program alone, calls the common program again while it is
+      *> active.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CPNWOUT.
        PROCEDURE DIVISION.
@@ -34,9 +38,18 @@
        PROCEDURE DIVISION.
        S-1.
            CALL "CPNWC1".
+           CALL "CPNWDEP".
            DISPLAY "BACK IN SUB".
        S-2.
            EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CPNWDEP.
+       PROCEDURE DIVISION.
+       D-1.
+           CALL "CPNWC1".
+       D-2.
+           EXIT PROGRAM.
+       END PROGRAM CPNWDEP.
        END PROGRAM CPNWSUB.
        END PROGRAM CPNWC1.
        IDENTIFICATION DIVISION.

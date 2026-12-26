@@ -7,6 +7,7 @@
   {"id": "open-period", "text": "DECLARATIVES must be followed by the separator period", "observable": "yes", "restricts": "yes"},
   {"id": "end-period", "text": "END DECLARATIVES must be followed by the separator period", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "declaratives-followed-by-a-section-header-85", "test-digest": "d9ef665878a3026a", "shows": ["open-line"], "how": "read", "reader": "opus"},
   {"test": "pb5924-declaratives-after-header-85", "test-digest": "2d5b82ef0e47525f", "shows": ["open-line"], "how": "read", "reader": "opus"},
   {"test": "pb5924-declaratives-area-b-85", "test-digest": "02cec9790a7b8f4e", "shows": ["open-area"], "how": "read", "reader": "opus"},
   {"test": "pb5924-declaratives-no-period-85", "test-digest": "23c4abb4c13d268c", "shows": ["open-period"], "how": "read", "reader": "opus"},

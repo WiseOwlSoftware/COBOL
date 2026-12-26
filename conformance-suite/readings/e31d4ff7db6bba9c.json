@@ -1,5 +1,7 @@
 {"rule-digest": "e31d4ff7db6bba9c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "plain-subscripted-qualified-accepted", "text": "plain/subscripted/qualified accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-vstat-operand-ref-modified", "test-digest": "90126839c210e922", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-vstat-operand-ref-modified", "test-digest": "90126839c210e922", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-operand-ref-modified-control", "test-digest": "b69034a325245448", "shows": ["plain-subscripted-qualified-accepted"], "how": "read", "reader": "opus"}]}

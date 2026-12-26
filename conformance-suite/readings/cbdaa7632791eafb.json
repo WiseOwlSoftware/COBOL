@@ -10,5 +10,5 @@
   {"test": "2002-RV-15_24-p1", "test-digest": "4c8de6dd9242b710", "shows": ["io"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24-p2-legal", "test-digest": "0465f4187ad02ad1", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24_2-1", "test-digest": "99e5ea5bb23f7a9e", "shows": ["none"], "how": "read", "reader": "opus"},
-  {"test": "exception_file_after_a_later_success_on_another_file", "test-digest": "a64390237fc48e84", "shows": ["type", "io", "later-success"], "how": "read", "reader": "opus"},
+  {"test": "exception_file_after_a_later_success_on_another_file", "test-digest": "77974371fae0c4b6", "shows": ["type", "io", "last", "later-success"], "how": "read", "reader": "opus"},
   {"test": "exception_file_of_a_raised_io_condition", "test-digest": "727bd6e08c5b9496", "shows": ["type", "io", "none", "last"], "how": "read", "reader": "opus"}]}

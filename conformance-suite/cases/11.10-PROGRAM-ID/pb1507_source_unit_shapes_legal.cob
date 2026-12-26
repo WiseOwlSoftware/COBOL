@@ -14,7 +14,8 @@
       *>     contained.
       *>   11.10.2 Format 1 + 5.2.6.4: the attribute group `IS { COMMON | { INITIAL | RECURSIVE } } PROGRAM` takes any
       *>     order, each alternative once: LEAF1507 is `IS INITIAL COMMON PROGRAM` - COMMON is allowed because it is
-      *>     contained (11.10.3 SR4), INITIAL because no container is recursive (SR5).
+      *>     contained (11.10.3 SR4), INITIAL because no container is recursive (SR5). CI1507 has the other order, COMMON
+      *>     INITIAL, and RC1507 is RECURSIVE COMMON: a compiler that fixes one order of the two words refuses one of them.
       *>   Derived output: F=7 (the function); MID's working-storage is last-used (MID 1, MID 2) while the INITIAL
       *>     LEAF1507 starts from its VALUE on every activation (LEAF 1 twice).
        IDENTIFICATION DIVISION.
@@ -42,6 +43,8 @@
            DISPLAY "F=" X-E
            CALL "MID1507"
            CALL "MID1507"
+           CALL "CI1507"
+           CALL "RC1507"
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MID1507.
@@ -68,4 +71,16 @@
            GOBACK.
        END PROGRAM LEAF1507.
        END PROGRAM MID1507.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CI1507 IS COMMON INITIAL PROGRAM.
+       PROCEDURE DIVISION.
+           DISPLAY "COMMON INITIAL"
+           GOBACK.
+       END PROGRAM CI1507.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RC1507 RECURSIVE COMMON.
+       PROCEDURE DIVISION.
+           DISPLAY "RECURSIVE COMMON"
+           GOBACK.
+       END PROGRAM RC1507.
        END PROGRAM PB1507OK.

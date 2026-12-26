@@ -1,6 +1,8 @@
 {"rule-digest": "5f067a13e4d591b4",
  "parts": [
   {"id": "alphanumeric", "text": "the alphanumeric spaces at the right end of the record are not written", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "in a national record the national spaces at the right end are not written", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "in a national record the national spaces at the right end are not written", "observable": "yes", "restricts": "no"},
+  {"id": "depending-on-phrase-spaces-up", "text": "with a DEPENDING ON phrase the spaces up to the length stay in the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "45976546b4cf5871", "shows": ["depending-on-phrase-spaces-up"], "how": "read", "reader": "opus"},
   {"test": "write_line_sequential_trailing_spaces_2023", "test-digest": "2023f81f5eee3f79", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

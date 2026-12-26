@@ -3,10 +3,14 @@
   {"id": "others-input", "text": "other file connectors may open the file for input", "observable": "yes", "restricts": "no"},
   {"id": "refused-self", "text": "the OPEN is refused when the file is open elsewhere in another mode than input", "observable": "yes", "restricts": "no"},
   {"id": "refused-later", "text": "a later OPEN in another mode than input is refused", "observable": "yes", "restricts": "no"},
-  {"id": "locks", "text": "record locks are in effect", "observable": "yes", "restricts": "no"}],
+  {"id": "locks", "text": "record locks are in effect", "observable": "yes", "restricts": "no"},
+  {"id": "other-two-modes-not-input", "text": "the other two modes that are not input, EXTEND and OUTPUT: an OPEN sharing with READ ONLY is refused while another file connector has the file open in one of them, and a later OPEN EXTEND beside a READ ONLY one is refused", "observable": "yes", "restricts": "no"},
+  {"id": "after-file-connector-shares-read", "text": "after the file connector that shares with READ ONLY is closed, another one opens the file I-O (status 00)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_14-2", "test-digest": "88356d1983d18443", "shows": ["others-input", "refused-self", "refused-later", "locks"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_14-2-2", "test-digest": "6a5f0c2b4f2ca755", "shows": ["others-input", "refused-later", "locks"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["other-two-modes-not-input"], "how": "read", "reader": "opus"},
+  {"test": "open_against_two_connectors_most_restrictive", "test-digest": "fb04d1dbe5790f51", "shows": ["after-file-connector-shares-read"], "how": "read", "reader": "opus"},
   {"test": "pb1587_write_released_line_sequential", "test-digest": "fd2b11f72d238956", "shows": ["others-input", "refused-self"], "how": "read", "reader": "opus"},
   {"test": "pb683_open_sharing_read_only", "test-digest": "2439781324ff8bdf", "shows": ["locks"], "how": "read", "reader": "opus"},
   {"test": "pb771_keyed_file_lock_2023", "test-digest": "a9fe4c26b2fee240", "shows": [], "how": "read", "reader": "opus"}]}

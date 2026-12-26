@@ -1,6 +1,8 @@
 {"rule-digest": "f647ce0171eb9db8",
  "parts": [
   {"id": "shape", "text": "hhmmss.s, at least eight format characters", "observable": "yes", "restricts": "no"},
-  {"id": "nosep", "text": "the decimal separator does not appear in the data", "observable": "yes", "restricts": "no"}],
+  {"id": "nosep", "text": "the decimal separator does not appear in the data", "observable": "yes", "restricts": "no"},
+  {"id": "data-decimal-separator-for-basic", "text": "data with a decimal separator, for the basic fractional format, rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-15_3_1_2_1_3-p1", "test-digest": "c972ce5182344d6f", "shows": ["data-decimal-separator-for-basic"], "how": "read", "reader": "opus"},
   {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["shape", "nosep"], "how": "read", "reader": "sonnet"}]}

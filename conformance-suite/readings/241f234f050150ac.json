@@ -15,7 +15,8 @@
   {"id": "set-object", "text": "class object: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-pointer", "text": "class pointer: SET", "observable": "yes", "restricts": "no"},
   {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"},
-  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "by-content-argument-of-a-method", "text": "the activated element is a method: the argument passed by content is moved to the record by the conversions of COMPUTE or MOVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": ["copy"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_2_3-9", "test-digest": "e072271ccab9e207", "shows": ["copy", "noproto"], "how": "read", "reader": "opus"},
@@ -28,5 +29,6 @@
   {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["function", "move"], "how": "read", "reader": "opus"},
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "standard_decimal_value_to_floating_point_formal", "test-digest": "094f9d66e88de785", "shows": ["nested", "compute"], "how": "read", "reader": "opus"},
+  {"test": "strong02_by_content_converts_for_a_specifier_and_a_method", "test-digest": "09548bd37226ff60", "shows": ["by-content-argument-of-a-method"], "how": "read", "reader": "opus"},
   {"test": "strong14_content_argument_record", "test-digest": "645ff14d7890c38d", "shows": ["noproto", "noproto-odo", "nested", "any-length", "compute"], "how": "read", "reader": "opus"},
   {"test": "suite02_index_argument_by_content", "test-digest": "45c85a947a42ae92", "shows": ["specifier", "set-index"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,8 @@
   {"id": "trail-format", "text": "the trailing format: +, -, CR or DB", "observable": "yes", "restricts": "no"},
   {"id": "crdb-alnum", "text": "alphanumeric CR/DB in any case", "observable": "yes", "restricts": "no"},
   {"id": "crdb-national", "text": "national CR/DB in any case", "observable": "yes", "restricts": "no"},
-  {"id": "not-the-format", "text": "content in neither of the two formats is an incorrect argument of NUMVAL", "observable": "yes", "restricts": "no"}],
+  {"id": "not-the-format", "text": "content in neither of the two formats is an incorrect argument of NUMVAL", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "an argument-1 of class alphanumeric and of another category (numeric-edited) is refused: the rule names the category", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "opus"},
@@ -13,5 +14,6 @@
   {"test": "numval_national_and_mixed_case_signs", "test-digest": "9d8ae3387d9bbd1f", "shows": ["lead-format", "trail-format", "crdb-alnum", "crdb-national"], "how": "read", "reader": "opus"},
   {"test": "numval_signs_and_letters", "test-digest": "44d9000e4135d33d", "shows": ["lead-format", "trail-format", "crdb-alnum", "crdb-national"], "how": "read", "reader": "opus"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["trail-format"], "how": "read", "reader": "opus"},
+  {"test": "pb658-numval-numeric-edited-argument", "test-digest": "dc59417584f5808d", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "pb658_numval_category_positions", "test-digest": "6ad9053cc481217e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7654_test_numval_lone_point", "test-digest": "14db6d3cccdf7ab6", "shows": ["lead-format", "not-the-format"], "how": "read", "reader": "opus"}]}

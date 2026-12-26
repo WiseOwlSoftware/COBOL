@@ -1,9 +1,10 @@
 {"rule-digest": "c9d56bd43c609108",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-accepted", "text": "integer accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-14", "test-digest": "8860d17aa1b7e2ab", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-14-legal", "test-digest": "646aae5bdea10a70", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1421_goto_depending_function_identifier", "test-digest": "6f8451b1fe47ad68", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w-advancing-alphanumeric-item", "test-digest": "3ca970f503408b10", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": ["integer-accepted"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,4 @@
 {"rule-digest": "1dffe5146d23d38c",
  "parts": [
   {"id": "rule", "text": "the columns of Table 13", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.1.6", "quote": "is a list of the exception-names and their attributes"}],
- "pairs": [
-  {"test": "continue_after", "test-digest": "d59ad300f6f8d74b", "shows": [], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

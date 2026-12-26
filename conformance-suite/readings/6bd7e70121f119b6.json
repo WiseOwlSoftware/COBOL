@@ -1,5 +1,10 @@
 {"rule-digest": "6bd7e70121f119b6",
  "parts": [
-  {"id": "rule", "text": "one or more characters between quotation marks", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "one or more characters between quotation marks", "observable": "yes", "restricts": "no"},
+  {"id": "character-1-written-once-literal", "text": "character-1 written once: a literal of one character", "observable": "yes", "restricts": "no"},
+  {"id": "character-1-at-all-refused", "text": "no character-1 at all is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "empty-pair-quotation-marks-refused", "text": "an empty pair of quotation marks is refused (one or more characters)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-FMT-IV_4_2_2_2_1_1", "test-digest": "30d6bad3eecc5229", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-IV_4_2_2_2_1_1", "test-digest": "30d6bad3eecc5229", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2002-alnum-literal-zero-length-quote", "test-digest": "aa4174ff399e3a6f", "shows": ["character-1-at-all-refused", "empty-pair-quotation-marks-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-nonnumeric-literal-160-85", "test-digest": "06f688adbcb4c753", "shows": ["character-1-written-once-literal"], "how": "read", "reader": "opus"}]}

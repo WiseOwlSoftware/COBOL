@@ -1,7 +1,11 @@
 {"rule-digest": "8863c0605dbda557",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-all-procedures-once", "text": "accepted: ALL PROCEDURES once", "observable": "yes", "restricts": "no"},
+  {"id": "each-program", "text": "the phrase is counted for each program: two programs of one source with the phrase once each are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XV_3_2_3-7", "test-digest": "c470daf5e40b6220", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-all-procedures-in-each-program", "test-digest": "3bd8608490d88928", "shows": ["accepted-all-procedures-once", "each-program"], "how": "read", "reader": "opus"},
   {"test": "debugging-85-all-procedures-in-two-statements", "test-digest": "ce0d997e4923d6ed", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-all-procedures-in-two-statements-ok", "test-digest": "883375b20b0aac09", "shows": ["accepted-all-procedures-once"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "c0ace230a7f5ce2a", "shows": [], "how": "read", "reader": "opus"}]}

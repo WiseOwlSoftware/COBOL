@@ -5,3 +5,5 @@ OFXM= 13
 OFX0=  0
 CMBH= 11
 CMBT=  9
+LONG=  9
+SHRT=  8

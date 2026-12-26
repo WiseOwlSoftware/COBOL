@@ -5,5 +5,4 @@
   {"test": "2002-SR-7_2_10_2-12", "test-digest": "891c000fb48a5906", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-7_3_13_3-12", "test-digest": "da8375d690192a1f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "evaluate_directive_alphanumeric_operands", "test-digest": "f7b96eaf403073d5", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c07_evaldir_thru_through", "test-digest": "7ed778b6fb95f7e4", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "when-directive-through-alphanumeric", "test-digest": "f470316bc7158636", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

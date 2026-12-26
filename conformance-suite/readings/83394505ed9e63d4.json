@@ -1,8 +1,10 @@
 {"rule-digest": "83394505ed9e63d4",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "below-01", "text": "an entry below level 01 of the Communication Section may have the clause", "observable": "yes", "restricts": "no"}],
+  {"id": "below-01", "text": "an entry below level 01 of the Communication Section may have the clause", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-level-01-working", "text": "outside the qualifier: level 01 in the Working-Storage Section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-redefines-cd-level-01", "test-digest": "37a1582b7c43cde6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7029-redefines-file-and-communication-sections-85", "test-digest": "48afb9bbc8e8b8a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-working-storage-85", "test-digest": "a4ac6f105cf6b6ee", "shows": ["outside-qualifier-level-01-working"], "how": "read", "reader": "opus"},
   {"test": "redefines_below_level_1_in_communication", "test-digest": "5ccf3e7f9ccc3fd9", "shows": ["below-01"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,11 @@
   {"id": "a", "text": "without KEY the prime key is the key of reference", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "with KEY that record key is the key of reference", "observable": "yes", "restricts": "no"},
   {"id": "c", "text": "with a leading part of a key that key is the key of reference", "observable": "yes", "restricts": "no"},
-  {"id": "later", "text": "the following sequential READs use this key of reference", "observable": "yes", "restricts": "no"}],
+  {"id": "later", "text": "the following sequential READs use this key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "key-phrase-names-later-one", "text": "the KEY phrase names a later one of several alternate record keys", "observable": "yes", "restricts": "no"},
+  {"id": "key-names-second-two-alternate", "text": "KEY names the second of two alternate record keys: that key becomes the key of reference", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-idx-rewrite-order-of-each-alternate-key", "test-digest": "0a880b394f7dec47", "shows": ["key-phrase-names-later-one", "key-names-second-two-alternate"], "how": "read", "reader": "opus"},
   {"test": "e85-start-no-key-after-alternate", "test-digest": "dff6f999c423e208", "shows": ["a", "b", "later"], "how": "read", "reader": "sonnet"},
   {"test": "e85-start-on-part-of-alternate-key", "test-digest": "4f362fcb9e50079c", "shows": ["c", "later"], "how": "read", "reader": "sonnet"},
   {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": [], "how": "read", "reader": "opus"}]}

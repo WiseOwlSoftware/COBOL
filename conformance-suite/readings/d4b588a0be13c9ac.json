@@ -3,8 +3,10 @@
   {"id": "string", "text": "literal-7 is the currency string of any length, literal-8 the symbol", "observable": "yes", "restricts": "no"},
   {"id": "nonspace", "text": "a) at least one nonspace character", "observable": "yes", "restricts": "yes"},
   {"id": "digits", "text": "b) no digit", "observable": "yes", "restricts": "yes"},
-  {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"}],
+  {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"},
+  {"id": "later-clause", "text": "b) the currency string of a later CURRENCY SIGN clause breaks the rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "currency-string-plus-in-the-second-clause", "test-digest": "9d20958d782601bf", "shows": ["later-clause"], "how": "read", "reader": "opus"},
   {"test": "currency-string-with-digit-nine", "test-digest": "0eb1ac26569e98c3", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "currency-string-with-digit-zero", "test-digest": "b5e48cd976894cac", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "pb1920-currency-string-refused-symbol-stands", "test-digest": "39c0a6356c618eda", "shows": ["digits"], "how": "read", "reader": "opus"},

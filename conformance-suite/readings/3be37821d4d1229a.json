@@ -7,5 +7,6 @@
   {"test": "2002-SR-13_16_62_2-3", "test-digest": "d03dfcca56c519d1", "shows": ["own-expression-2"], "how": "read", "reader": "opus"},
   {"test": "pb1306-varying-from-names-its-own-counter", "test-digest": "ea62bdc3cf84184d", "shows": ["expression-1"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying-from-own-counter", "test-digest": "958045ab708c6d7d", "shows": ["expression-1"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying-from-own-counter-control", "test-digest": "3f59604af3fd1050", "shows": ["own-expression-2"], "how": "read", "reader": "opus"},
   {"test": "report_varying_from_names_no_counter_of_its_clause", "test-digest": "a756475eac2d0cce", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "91fd8577a855216c", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "98f0c82cd6fff9f6", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

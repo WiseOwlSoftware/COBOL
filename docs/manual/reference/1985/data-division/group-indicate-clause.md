@@ -202,7 +202,7 @@ advances the page, and the first detail after the page advance prints `S` again
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+16 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-no-column`
 - `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-no-column-ok`
@@ -213,8 +213,11 @@ advances the page, and the first detail after the page advance prints `S` again
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/1985-GR-XIII_3_13_4-1`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/1985-GR-XIII_3_13_4-2`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/g85_f30_02`
+- `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/group_indicate_minor_and_major_break_85`
+- `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/group_indicate_page_without_control_85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5246_group_indicate_suppressed_generate_85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5495_group_indicate_only_line_85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5806-group-indicate-no-column-85`
+- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-group-indicate-not-detail`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
 <!-- /generated:proven-by -->

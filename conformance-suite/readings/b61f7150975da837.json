@@ -3,6 +3,11 @@
   {"id": "once", "text": "the item is presented the first time after INITIATE", "observable": "yes", "restricts": "no"},
   {"id": "again", "text": "and again after the next INITIATE", "observable": "yes", "restricts": "no"},
   {"id": "spaces-value", "text": "thereafter spaces for an item with VALUE", "observable": "yes", "restricts": "no"},
-  {"id": "spaces-source", "text": "thereafter spaces for an item with SOURCE", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces-source", "text": "thereafter spaces for an item with SOURCE", "observable": "yes", "restricts": "no"},
+  {"id": "control-only", "text": "a report with a CONTROL clause and no PAGE clause: the condition is false, the item is presented again after a control break", "observable": "yes", "restricts": "no"},
+  {"id": "page-only", "text": "a report with a PAGE clause and no CONTROL clause: the condition is false, the item is presented again after a page advance", "observable": "yes", "restricts": "no"},
+  {"id": "indicated-items-of-two-details", "text": "with neither a PAGE nor a CONTROL clause, each GROUP INDICATE item is presented the first time ITS detail is presented after INITIATE: a second detail has its own first presentation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_13_4-2", "test-digest": "1e837f499cb65f68", "shows": ["once", "again", "spaces-value", "spaces-source"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_13_4-2", "test-digest": "1e837f499cb65f68", "shows": ["once", "again", "spaces-value", "spaces-source"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_02", "test-digest": "69ac89199347b62d", "shows": ["control-only"], "how": "read", "reader": "opus"},
+  {"test": "group_indicate_page_without_control_85", "test-digest": "40c9e9d8e89f4b35", "shows": ["page-only"], "how": "read", "reader": "opus"}]}

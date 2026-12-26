@@ -1,7 +1,9 @@
 {"rule-digest": "3e2b3cd102f71e12",
  "parts": [
   {"id": "locale", "text": "Locale-based comparison is used when the national program collating sequence in effect is locale based", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "otherwise, standard comparison is used", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "otherwise, standard comparison is used", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-sequence-locale", "text": "the alphanumeric program collating sequence alone is locale based: standard comparison of national operands", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "national_comparison_beside_an_alphanumeric_locale", "test-digest": "0d99813a102a5b55", "shows": ["standard", "alphanumeric-sequence-locale"], "how": "read", "reader": "opus"},
   {"test": "national_comparison_by_locale_or_standard", "test-digest": "1d441e8b474cbb93", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "standard_and_locale_based_comparison", "test-digest": "cac37a78ac847779", "shows": ["standard"], "how": "read", "reader": "opus"}]}

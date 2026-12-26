@@ -2,7 +2,8 @@
  "parts": [
   {"id": "formed", "text": "a floating-point numeric literal is two fixed-point numeric literals separated by the letter 'E'", "observable": "yes", "restricts": "no"},
   {"id": "no-spaces", "text": "without intervening spaces", "observable": "yes", "restricts": "yes"},
-  {"id": "no-space-after", "text": "without a space between the letter E and the second literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-space-after", "text": "without a space between the letter E and the second literal", "observable": "yes", "restricts": "yes"},
+  {"id": "small-e", "text": "the letter 'E' written as the small letter e", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_2_2_2-1", "test-digest": "919dcd568ac5fe71", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_2_2_2-2-legal", "test-digest": "febacd6cf8ece18a", "shows": ["formed"], "how": "read", "reader": "opus"},
@@ -10,6 +11,7 @@
   {"test": "2014-SR-8_3_1_2_2_2-1-2", "test-digest": "aaffe2097466c704", "shows": ["no-space-after"], "how": "read", "reader": "opus"},
   {"test": "floating-literal-with-a-space", "test-digest": "46d001f09befc026", "shows": ["no-spaces"], "how": "read", "reader": "opus"},
   {"test": "floating-literal-with-a-space-control", "test-digest": "7aecadff7133583f", "shows": ["formed"], "how": "read", "reader": "opus"},
+  {"test": "floating_literal_with_a_lower_case_e", "test-digest": "9f341cebfbec5f06", "shows": ["formed", "small-e"], "how": "read", "reader": "opus"},
   {"test": "pb66_float_edited_comma_mode", "test-digest": "22a6d506cadd613d", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "pb674_floating_point_literal_2002", "test-digest": "109dd6119cc8d422", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "pb99_floating_literal_extremes", "test-digest": "5d9435cbe5787014", "shows": ["formed"], "how": "read", "reader": "opus"}]}

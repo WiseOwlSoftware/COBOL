@@ -1,9 +1,13 @@
 {"rule-digest": "860cad55bcfa8091",
  "parts": [
   {"id": "subject", "text": "a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "any data item subordinate to one", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "any data item subordinate to one", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1-picture-item-under", "text": "A format 1 PICTURE in an item under a CONSTANT RECORD is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-picture-item-not", "text": "A format 2 PICTURE in an item that is not under a CONSTANT RECORD is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-picture-locale-constant-self-flagged", "test-digest": "782261392bee823c", "shows": ["subject"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-locale-constant-subordinate-flagged", "test-digest": "5b765e7067c0d84a", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-legal", "test-digest": "1630f5eedf55a2f9", "shows": ["format-2-picture-item-not"], "how": "read", "reader": "opus"},
+  {"test": "dde-constant-record-typedef-ok", "test-digest": "5aa8255573d5cfa3", "shows": ["format-1-picture-item-under"], "how": "read", "reader": "opus"},
   {"test": "pb7866_constant_record_from_type_or_same_as", "test-digest": "c3c4870b91bf495e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-locale-two-levels-below-a-constant-record", "test-digest": "36c4639b062c67eb", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

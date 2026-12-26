@@ -6,4 +6,5 @@
   {"id": "collating", "text": "an alphabet-name is related to a collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["others", "point"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["collating"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "0dbf7bb6c88cd6bc", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "1c6e1a39c82adb4a", "shows": ["collating"], "how": "read", "reader": "opus"}]}

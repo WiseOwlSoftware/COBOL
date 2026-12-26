@@ -2,9 +2,12 @@
  "parts": [
   {"id": "name", "text": "EC-I-O-PERMANENT-ERROR is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists when the I-O status is 3x", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists when the I-O status is 3x", "observable": "yes", "restricts": "no"},
+  {"id": "second-status", "text": "a status of the class 3 other than 35 raises the condition too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_33", "test-digest": "9364cab71f24dc0a", "shows": ["name", "meaning"], "how": "read", "reader": "opus"},
+  {"test": "ec_i_o_permanent_error_of_a_locked_file", "test-digest": "a35d927245ff48cb", "shows": ["name", "meaning", "second-status"], "how": "read", "reader": "opus"},
+  {"test": "ec_i_o_permanent_error_of_a_record_too_long", "test-digest": "9834077181b23df4", "shows": ["name", "meaning", "second-status"], "how": "read", "reader": "opus"},
   {"test": "strong02_ec_i_o_permanent_error_is_fatal", "test-digest": "e53f5fe439788253", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal-i-o", "test-digest": "0985f01d8bdea8b8", "shows": ["name", "meaning"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal-i-o-ends-the-sort", "test-digest": "3f2fc563ebfb88bd", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

@@ -9,7 +9,9 @@
   {"id": "page-physical", "text": "d and h, a mnemonic-name, and PAGE without LINAGE", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.7.4", "quote": "The repositioning to the next physical page is accomplished in accordance with an implementor-defined technique."},
   {"id": "lines-identifier", "text": "a, identifier-2 positive: advanced that number of lines", "observable": "yes", "restricts": "no"},
   {"id": "zero-identifier", "text": "c, identifier-2 zero: no repositioning", "observable": "yes", "restricts": "no"},
-  {"id": "before-page", "text": "g, BEFORE ADVANCING PAGE with LINAGE", "observable": "yes", "restricts": "no"}],
+  {"id": "before-page", "text": "g, BEFORE ADVANCING PAGE with LINAGE", "observable": "yes", "restricts": "no"},
+  {"id": "line-before-or-after-the-advance", "text": "e and f: with BEFORE the line is presented before the page is advanced, with AFTER it is presented after", "observable": "yes", "restricts": "no"},
+  {"id": "page-advance-before-or-after", "text": "g and h: with PAGE the record is presented before or after the device is repositioned to the next logical page, and without a LINAGE clause to the next physical page", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_4_7_4-16", "test-digest": "2ffbc83698a40352", "shows": ["default", "lines", "zero"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_7_4-16-external", "test-digest": "b9a70124f2f5215c", "shows": ["default", "lines"], "how": "read", "reader": "opus"},
@@ -17,4 +19,5 @@
   {"test": "e85-linage-counter-advancing-page", "test-digest": "b85686ffaf0cc5e5", "shows": ["lines", "page-linage", "before-page"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-write-advancing-zero-item", "test-digest": "57d9464dd9993a34", "shows": ["lines-identifier", "zero-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["zero", "lines-identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb1027_plain_write_is_after_advancing_85", "test-digest": "9f45c4825d779693", "shows": ["line-before-or-after-the-advance"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["page-linage"], "how": "read", "reader": "opus"}]}

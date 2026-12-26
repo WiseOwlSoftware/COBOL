@@ -3,5 +3,8 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "when-phrase", "text": "without the INVALID KEY phrase the applicable WHEN phrase of an enclosing exception-checking PERFORM is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_perform_and_invalid_key_phrases", "test-digest": "cb05b75e6c9f7367", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "exception_perform_and_invalid_key_phrases", "test-digest": "55b384dd95e7c868", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_invalid_key_transfer_of_control", "test-digest": "47ecc3d30b91687b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

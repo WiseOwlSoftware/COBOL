@@ -7,7 +7,6 @@
   {"id": "literal-5-and-literal-6-national-with-an-alphanu", "text": "literal-5 and literal-6 national with an alphanumeric alphabet", "observable": "yes", "restricts": "yes"},
   {"id": "literal-5-and-literal-6-alphanumeric-with-a-nati", "text": "literal-5 and literal-6 alphanumeric with a national alphabet", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_61_2-23", "test-digest": "3f2ae9bc00abed04", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_63_2-26", "test-digest": "e361761fe1a97d62", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-alphabet-numeric", "test-digest": "a256f7c602139dc9", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-alphabet-numeric-ok", "test-digest": "83f80e228a7ef0f3", "shows": [], "how": "read", "reader": "opus"},

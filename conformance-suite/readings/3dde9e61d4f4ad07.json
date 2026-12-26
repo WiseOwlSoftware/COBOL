@@ -4,4 +4,5 @@
   {"id": "length", "text": "the result has length n", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_78_4-1", "test-digest": "6f5b51b7d23347a1", "shows": ["order", "length"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f39_03", "test-digest": "5f8af3d3395d20cc", "shows": ["order", "length"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f39_03", "test-digest": "5f8af3d3395d20cc", "shows": ["order", "length"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2002", "test-digest": "6c87165a74c5ef28", "shows": ["order"], "how": "read", "reader": "opus"}]}

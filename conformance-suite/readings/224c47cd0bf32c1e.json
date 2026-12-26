@@ -1,5 +1,10 @@
 {"rule-digest": "224c47cd0bf32c1e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "item-based-clause-accepted", "text": "an item with the BASED clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "an item subordinate to a BASED record, without a BASED clause of its own, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "allocate-non-based", "test-digest": "426622175fdbb91a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "allocate-item-subordinate-to-based", "test-digest": "d2fee7e1c40cf6e1", "shows": ["rule", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "allocate-item-subordinate-to-based-control", "test-digest": "d0947fd111815c0d", "shows": ["item-based-clause-accepted"], "how": "read", "reader": "opus"},
+  {"test": "allocate-non-based", "test-digest": "426622175fdbb91a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "allocate-non-based-ok", "test-digest": "dd3edfd20c40e83d", "shows": ["item-based-clause-accepted"], "how": "read", "reader": "opus"}]}

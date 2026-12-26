@@ -5,7 +5,7 @@
   {"id": "exists", "text": "with the method the property is a sending item", "observable": "yes", "restricts": "no"},
   {"id": "sending-and-receiving", "text": "a property without a get property method is refused as an operand that is both sending and receiving", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2opr03_property_accessor_present", "test-digest": "add9d9e22e7a50db", "shows": ["exists"], "how": "read", "reader": "opus"},
+  {"test": "g2opr03_property_accessor_present", "test-digest": "7bde565f94827b3e", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "g2opr04-factory-property-sender-no-get", "test-digest": "0746f05b608f26a6", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "g2opr04-factory-property-sender-no-get-control", "test-digest": "ce55d6846fce67eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2opr06-instance-property-sender-no-get", "test-digest": "428669eeabd32302", "shows": ["instance"], "how": "read", "reader": "opus"},

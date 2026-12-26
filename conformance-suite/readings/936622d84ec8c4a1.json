@@ -10,7 +10,7 @@
   {"id": "aligned", "text": "the ALIGNED clause does", "observable": "yes", "restricts": "no"},
   {"id": "each-parameter", "text": "each parameter takes part in the match, the second one too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "19c2c708aeafee93", "shows": ["picture", "usage", "sign", "zero-just"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "3ef5527c006af4b0", "shows": ["picture", "usage", "sign", "zero-just"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-3", "test-digest": "ad53d59155c63019", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_5_3-6", "test-digest": "6cb8941f280f86a6", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "pb2076_universal_returning_move_match", "test-digest": "95fb6ee34d268483", "shows": ["returning"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "21bff8d11e91af8a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "several-different-categories-one-replacing", "text": "several different categories in one REPLACING phrase are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1-initialize-replacing-category-repeat", "test-digest": "0594f07f714ec4f7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1-initialize-replacing-category-repeat", "test-digest": "0594f07f714ec4f7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_initialize_categories_85", "test-digest": "66115ec29c57b695", "shows": ["several-different-categories-one-replacing"], "how": "read", "reader": "opus"}]}

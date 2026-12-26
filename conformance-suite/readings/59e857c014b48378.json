@@ -1,8 +1,13 @@
 {"rule-digest": "59e857c014b48378",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "an output CD with the OUTPUT phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-A_2_2_2-3-legal", "test-digest": "a7db0b2c1c743599", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_3_2-3", "test-digest": "19e8c0108bd57f39", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_2_3_2-3-2", "test-digest": "5fa37ab9dc70118d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-disable-output-input-cd", "test-digest": "77c411f305940c0a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-disable-output-io-cd", "test-digest": "0d24a32ec807fa5f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "comm-enable-output-input-cd", "test-digest": "c168fb0aa608a7cd", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "comm-disable-refusal-control", "test-digest": "12a45fa62cec33a7", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "comm-enable-output-input-cd", "test-digest": "c168fb0aa608a7cd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-enable-refusal-control", "test-digest": "413e71ea86b1e3e9", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

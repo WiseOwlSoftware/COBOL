@@ -3,5 +3,4 @@
   {"id": "actual", "text": "without a default value the actual content is moved", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5577-destination-contained-program", "test-digest": "83f5ee71c89214e5", "shows": ["actual"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-destination-method-scope", "test-digest": "c1faf60a652a5cf6", "shows": ["actual"], "how": "read", "reader": "opus"},
-  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "775d55a27d1486bb", "shows": ["actual"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-destination-method-scope", "test-digest": "c1faf60a652a5cf6", "shows": ["actual"], "how": "read", "reader": "opus"}]}

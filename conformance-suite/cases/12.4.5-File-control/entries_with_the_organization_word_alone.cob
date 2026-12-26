@@ -15,6 +15,9 @@
       *> gives back what was written to it, and the sort returns 1, 2,
       *> 3. Fails if ORGANIZATION, AREA, AREAS, MULTIPLE, WITH or OTHER
       *> is asked for.
+      *> The entry of SQF (format 3) leaves out each optional word: TO,
+      *> ORGANIZATION IS, MODE IS of ACCESS, FILE and IS of STATUS, MODE
+      *> IS and WITH of LOCK, and AREAS; that of SRT (format 4) TO.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORGALON.
        ENVIRONMENT DIVISION.
@@ -29,7 +32,13 @@
                RELATIVE
                LOCK MODE IS AUTOMATIC WITH LOCK ON RECORDS
                SHARING ALL.
-           SELECT SRT ASSIGN TO "ORGALS.TMP"
+           SELECT SQF ASSIGN "ORGALQ.DAT"
+               SEQUENTIAL
+               ACCESS SEQUENTIAL
+               STATUS SQ-ST
+               LOCK AUTOMATIC LOCK ON RECORD
+               RESERVE 2.
+           SELECT SRT ASSIGN "ORGALS.TMP"
                SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
@@ -39,9 +48,13 @@
           05 IX-D PIC X(3).
        FD RLF.
        01 RL-REC PIC X(3).
+       FD SQF.
+       01 SQ-REC PIC X(3).
        SD SRT.
        01 SRT-REC.
           05 SRT-K PIC 9.
+       WORKING-STORAGE SECTION.
+       01 SQ-ST PIC XX VALUE "--".
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT IXF
@@ -62,6 +75,15 @@
            READ RLF AT END MOVE "END" TO RL-REC END-READ
            DISPLAY "RELATIVE " RL-REC
            CLOSE RLF
+           OPEN OUTPUT SQF
+           MOVE "TEN" TO SQ-REC
+           WRITE SQ-REC
+           CLOSE SQF
+           OPEN INPUT SQF
+           MOVE SPACES TO SQ-REC
+           READ SQF
+           DISPLAY "SEQUENTIAL " SQ-REC " " SQ-ST
+           CLOSE SQF
            SORT SRT ON ASCENDING KEY SRT-K
                INPUT PROCEDURE IS PUT-P
                OUTPUT PROCEDURE IS GET-P

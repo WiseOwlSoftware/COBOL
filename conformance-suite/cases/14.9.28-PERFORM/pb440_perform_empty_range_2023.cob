@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb440_perform_empty_range_2023
 *> rules: [GR-14.9.28.4-4, GR-14.9.28.4-5, GR-14.9.28.4-6,
-*>    GR-14.9.28.4-8, GR-14.9.28.4-9, GR-14.9.28.4-13]
-*> accept: {from: 2023}
+*>    GR-14.9.28.4-8, GR-14.9.28.4-9, GR-14.9.28.4-13,
+*>    2014-FMT-14.2.1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB440 - PERFORM of an EMPTY procedure range. A section with ZERO paragraphs is legal:

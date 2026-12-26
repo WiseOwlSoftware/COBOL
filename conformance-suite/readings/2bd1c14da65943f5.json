@@ -1,6 +1,12 @@
 {"rule-digest": "2bd1c14da65943f5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "for-paragraph-name-qualified-section", "text": "IN and OF for a paragraph-name qualified by a section-name and for LINAGE-COUNTER by a file-name", "observable": "yes", "restricts": "no"},
+  {"id": "for-text-name-qualified-library", "text": "IN and OF for a text-name qualified by a library-name", "observable": "yes", "restricts": "no"},
+  {"id": "for-sum-counter-qualified-report", "text": "IN and OF for a sum counter qualified by its report group and report", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["for-text-name-qualified-library"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-p3", "test-digest": "aaa4e7244793834b", "shows": ["for-paragraph-name-qualified-section"], "how": "read", "reader": "opus"},
   {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "qualified_unique_match", "test-digest": "86a6aa21ac9b97e2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "qualified_unique_match", "test-digest": "86a6aa21ac9b97e2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "sum-counter-qualified-by-its-report-group-85", "test-digest": "edccb00561d8dcc7", "shows": ["for-sum-counter-qualified-report"], "how": "read", "reader": "opus"}]}

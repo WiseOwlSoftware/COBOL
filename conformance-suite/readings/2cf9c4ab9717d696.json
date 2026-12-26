@@ -1,5 +1,7 @@
 {"rule-digest": "2cf9c4ab9717d696",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified-identifier-other-than", "text": "a reference-modified identifier other than identifier-3 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IV_4_3_8-p4", "test-digest": "10ae4fb6ee8bda49", "shows": ["reference-modified-identifier-other-than"], "how": "read", "reader": "opus"},
   {"test": "pb88-string-into-refmod", "test-digest": "c6e68039b50b7120", "shows": ["rule"], "how": "read", "reader": "opus"}]}

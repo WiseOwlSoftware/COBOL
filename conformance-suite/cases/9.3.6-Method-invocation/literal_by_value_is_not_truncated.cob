@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: literal_by_value_is_not_truncated
-*> rules: [GR-9.3.6-L3.5, 2014-GR-9.3.6-L3.5]
+*> rules: [GR-9.3.6-L3.5,
+*>    2014-GR-9.3.6-L3.5]
 *> accept: {from: 2014}
 *> requires: [A.4.10]
 *> source-format: free

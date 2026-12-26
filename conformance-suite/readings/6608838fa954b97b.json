@@ -3,7 +3,9 @@
   {"id": "noarg", "text": "without argument-1 the information is of the file that raised the last exception", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "argument-1 names a file connector", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the information about the file exception", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the information about the file exception", "observable": "yes", "restricts": "no"},
+  {"id": "without-argument-1-several-files", "text": "without argument-1, several files have raised exceptions and the last one is reported", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exception_file_arg", "test-digest": "11d73b2b04914268", "shows": ["file", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "2b98622979856359", "shows": ["without-argument-1-several-files"], "how": "read", "reader": "opus"},
   {"test": "table_exception_functions", "test-digest": "5faecb145b7ecb08", "shows": ["noarg", "type", "value"], "how": "read", "reader": "sonnet"}]}

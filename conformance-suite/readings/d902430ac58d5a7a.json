@@ -2,7 +2,11 @@
  "parts": [
   {"id": "add", "text": "the value of identifier-1 is added", "observable": "yes", "restricts": "no"},
   {"id": "arithmetic", "text": "the addition follows the rules of arithmetic statements", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "the values of several identifiers are all added", "observable": "yes", "restricts": "no"}],
+  {"id": "each", "text": "the values of several identifiers are all added", "observable": "yes", "restricts": "no"},
+  {"id": "addition-follows-arithmetic-rules-decimal", "text": "the addition follows the arithmetic rules: decimal points aligned, the excess decimal places truncated at each addition", "observable": "yes", "restricts": "no"},
+  {"id": "negative-addend-subtracted-from-counter", "text": "a negative addend is subtracted from the counter", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_3_19_4-1", "test-digest": "c41f226978975ccd", "shows": ["addition-follows-arithmetic-rules-decimal"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_19_4-2", "test-digest": "7c9b80e23cbff32d", "shows": ["add", "arithmetic"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["add", "each"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["add", "each"], "how": "read", "reader": "opus"},
+  {"test": "rw85-sum-counter-sign-and-edited-size", "test-digest": "d652a7808f80c5af", "shows": ["negative-addend-subtracted-from-counter"], "how": "read", "reader": "opus"}]}

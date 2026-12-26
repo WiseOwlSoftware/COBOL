@@ -1,6 +1,10 @@
 {"rule-digest": "8b5387e5c0196213",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "cd-entry-i-o-output", "text": "a CD entry of an I-O (or output) CD outside the Communication Section is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-cd-entries-communication-section", "text": "accepted: CD entries in the Communication Section", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-1-2", "test-digest": "be07105c44b54fa9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "cd-entry-in-linkage-section", "test-digest": "e4071911344d2fa5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "cd-entry-in-linkage-section", "test-digest": "e4071911344d2fa5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "cd-io-entry-in-working-storage", "test-digest": "0e8befc8af010fa8", "shows": ["cd-entry-i-o-output"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "ad7c70cc3f5ca1c8", "shows": ["accepted-cd-entries-communication-section"], "how": "read", "reader": "opus"}]}

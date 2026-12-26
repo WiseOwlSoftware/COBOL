@@ -1,7 +1,9 @@
 {"rule-digest": "eb8e27a0d5b96439",
  "parts": [
   {"id": "others-allow", "text": "the other connectors allow the mode of this OPEN", "observable": "yes", "restricts": "no"},
-  {"id": "this-permits", "text": "the mode of this OPEN permits those of the other connectors", "observable": "yes", "restricts": "no"}],
+  {"id": "this-permits", "text": "the mode of this OPEN permits those of the other connectors", "observable": "yes", "restricts": "no"},
+  {"id": "two-other-connectors-which-only", "text": "two other connectors of which only the LATER one conflicts with the OPEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_14-p5", "test-digest": "80be41463c9daa64", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
+  {"test": "open_against_two_connectors_most_restrictive", "test-digest": "fb04d1dbe5790f51", "shows": ["two-other-connectors-which-only"], "how": "read", "reader": "opus"}]}

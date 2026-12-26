@@ -1,7 +1,12 @@
 {"rule-digest": "04f2d180d07ace44",
  "parts": [
   {"id": "infinity", "text": "the content is set to infinity", "observable": "yes", "restricts": "no"},
-  {"id": "sign", "text": "with the sign that the SIGN phrase gives", "observable": "yes", "restricts": "no"}],
+  {"id": "sign", "text": "with the sign that the SIGN phrase gives", "observable": "yes", "restricts": "no"},
+  {"id": "sign-positive", "text": "SIGN POSITIVE: positive infinity", "observable": "yes", "restricts": "no"},
+  {"id": "sign-omitted", "text": "no SIGN phrase: the sign is positive, also when the content was negative", "observable": "yes", "restricts": "no"},
+  {"id": "decimal-format", "text": "the format that corresponds to the usage: a standard decimal floating-point item gets the infinity of its format", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_39_4-33", "test-digest": "3d845c7c581912b0", "shows": ["sign", "sign-positive", "sign-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb452_set_content_float", "test-digest": "8e536ef4987dffb8", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "set_content_special_values_of_float_decimal_34", "test-digest": "4a64ca5cc493bde7", "shows": ["infinity", "sign", "decimal-format"], "how": "read", "reader": "opus"},
   {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["infinity"], "how": "read", "reader": "opus"}]}

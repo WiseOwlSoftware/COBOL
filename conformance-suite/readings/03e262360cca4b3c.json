@@ -2,8 +2,10 @@
  "parts": [
   {"id": "elementary", "text": "only for an elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "category", "text": "category numeric-edited or numeric", "observable": "yes", "restricts": "yes"},
-  {"id": "no-s", "text": "without the picture symbol 'S'", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-s", "text": "without the picture symbol 'S'", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-edited-item-blank-when", "text": "a numeric-edited item with BLANK WHEN ZERO is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_8_3-2", "test-digest": "11dad3bbc8408355", "shows": ["numeric-edited-item-blank-when"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-alphanumeric-item-flagged", "test-digest": "259046fe959ccb93", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-group-item-flagged", "test-digest": "eebfa757befd5f45", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-s-blank-when-zero-flagged", "test-digest": "0c03e9a895b56ea4", "shows": ["no-s"], "how": "read", "reader": "opus"},

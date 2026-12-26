@@ -2,6 +2,8 @@
  "parts": [
   {"id": "unsigned", "text": "digits without an operational sign are numeric, any other character is not", "observable": "yes", "restricts": "no"},
   {"id": "signed", "text": "digits with an operational sign are numeric", "observable": "yes", "restricts": "no"},
-  {"id": "digit-ends", "text": "the digits run from 0 to 9, both included", "observable": "yes", "restricts": "no"}],
+  {"id": "digit-ends", "text": "the digits run from 0 to 9, both included", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-space-or-sign-in-alphanumeric", "text": "consists entirely of the characters 0 to 9: an alphanumeric operand that holds a space or a sign character among digits is not numeric (the only listed non-digit is a letter)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_2-1", "test-digest": "f41092c41d444cc2", "shows": ["unsigned", "signed", "digit-ends"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_2-1", "test-digest": "f41092c41d444cc2", "shows": ["unsigned", "signed", "digit-ends"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_2-5", "test-digest": "8f8b801d5018f7c7", "shows": ["numeric-space-or-sign-in-alphanumeric"], "how": "read", "reader": "opus"}]}

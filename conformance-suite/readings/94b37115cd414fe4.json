@@ -1,5 +1,7 @@
 {"rule-digest": "94b37115cd414fe4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-accepted", "text": "elementary accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-synchronized-elementary-legal", "test-digest": "7ff492df230cb06a", "shows": ["elementary-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13r-synchronized-group-item-flagged", "test-digest": "4a6dc13b478503ca", "shows": ["rule"], "how": "read", "reader": "opus"}]}

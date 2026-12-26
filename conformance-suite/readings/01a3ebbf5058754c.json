@@ -5,11 +5,15 @@
   {"id": "farthest", "text": "for which the absolute value of the positive value farthest from zero is different from the absolute value of the negative value farthest from zero, the SIGN phrase shall be specified", "observable": "implementor", "restricts": "yes", "clause": "§2014:13.18.60.3", "quote": "The size and permitted range of values for these fields is defined by the implementor"},
   {"id": "nearest", "text": "for which the absolute value of the positive nonzero value nearest to zero is different from the absolute value of the corresponding negative nonzero value nearest to zero, the SIGN phrase shall be specified", "observable": "implementor", "restricts": "yes", "clause": "§2014:13.18.60.3", "quote": "The size and permitted range of values for these fields is defined by the implementor"},
   {"id": "later-item", "text": "only a later identifier-14 of the list is not numeric: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "unsigned-nearest", "text": "the SIGN phrase on an unsigned item is refused with NEAREST-TO-ZERO as with FARTHEST-FROM-ZERO", "observable": "yes", "restricts": "yes"}],
+  {"id": "unsigned-nearest", "text": "the SIGN phrase on an unsigned item is refused with NEAREST-TO-ZERO as with FARTHEST-FROM-ZERO", "observable": "yes", "restricts": "yes"},
+  {"id": "farthest-symmetric", "text": "FARTHEST-FROM-ZERO: the two absolute values are equal, SIGN is not required", "observable": "yes", "restricts": "no"},
+  {"id": "nearest-symmetric", "text": "NEAREST-TO-ZERO: the two absolute values are equal, SIGN is not required", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_39_4-32", "test-digest": "e2334381b55cca44", "shows": ["farthest-symmetric"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-numeric-edited", "test-digest": "7bde00b24b696e6d", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "set-content-later-item-numeric-edited", "test-digest": "2dcfe8cb760bda9e", "shows": ["later-item"], "how": "read", "reader": "opus"},
   {"test": "set-content-nearest-of-edited-item", "test-digest": "4531dd659c332781", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "set-content-nearest-of-edited-item-control", "test-digest": "f5925fb6d677cfe9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-content-nearest-sign-of-unsigned-item", "test-digest": "4c55ec682cacf84d", "shows": ["unsigned-nearest"], "how": "read", "reader": "opus"},
-  {"test": "set-content-sign-of-unsigned-item", "test-digest": "c6422691d1badfde", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}
+  {"test": "set-content-sign-of-unsigned-item", "test-digest": "c6422691d1badfde", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "set_nearest_to_zero_fixed_point", "test-digest": "65e0422b9c5004ce", "shows": ["nearest-symmetric"], "how": "read", "reader": "opus"}]}

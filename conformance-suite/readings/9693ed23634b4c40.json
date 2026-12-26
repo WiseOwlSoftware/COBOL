@@ -1,8 +1,10 @@
 {"rule-digest": "9693ed23634b4c40",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later-file", "text": "the report file is a later file-name, in the second phrase of the statement, INPUT: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-file", "text": "the report file is a later file-name, in the second phrase of the statement, INPUT: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "file-report-file-opened-input", "text": "a file that is no report file is opened INPUT in a program with a report file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf37_04", "test-digest": "4ed9f9fd676d4533", "shows": ["file-report-file-opened-input"], "how": "read", "reader": "opus"},
   {"test": "open-85-report-file-i-o", "test-digest": "9ebdcb14ffc70eb2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "open-85-report-file-input", "test-digest": "aa8c4266d599af4d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "open-85-report-file-later-in-input-phrase", "test-digest": "77e904e04256d3c4", "shows": ["rule", "later-file"], "how": "read", "reader": "opus"},

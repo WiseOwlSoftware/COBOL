@@ -1,12 +1,18 @@
 {"rule-digest": "1af2bc33494e3561",
  "parts": [
   {"id": "category", "text": "the corresponding returning item shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "yes", "restricts": "yes"},
-  {"id": "length", "text": "the receiving operand shall be of the same length as the sending operand", "observable": "yes", "restricts": "yes"}],
+  {"id": "length", "text": "the receiving operand shall be of the same length as the sending operand", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-group-returned-elementary-alphanume", "text": "accepted: a group returned to an elementary alphanumeric item, and the reverse", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed-sender-opposite-plain", "text": "a strongly typed sender opposite a plain group of the same length is outside the rule, so this rule does not accept it", "observable": "yes", "restricts": "yes"},
+  {"id": "strongly-typed-receiver-opposite-plain", "text": "a strongly typed receiver opposite a plain group of the same length is outside the rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_1-p1", "test-digest": "0d4db3cb4b69a685", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_8_2_1-p2", "test-digest": "3190147ed03afb74", "shows": ["strongly-typed-sender-opposite-plain"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_8_2_1-p2-2", "test-digest": "cdd465f361b726ea", "shows": ["strongly-typed-receiver-opposite-plain"], "how": "read", "reader": "opus"},
   {"test": "pb8110-call-nested-returning-shorter-slice", "test-digest": "0426874220cfa775", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "pb8110-invoke-returning-shorter-slice", "test-digest": "7d8b4bf91c956971", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "returning-group-length-differs", "test-digest": "87283323a64f23a0", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "strong02-returning-numeric-into-group", "test-digest": "f14651cb35fc7eb6", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "suite14-returning-group-and-numeric", "test-digest": "0f5ee2dd50a94d9f", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "suite14_returning_group_and_elementary", "test-digest": "b190f9f906b57e61", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_returning_group_and_elementary", "test-digest": "b190f9f906b57e61", "shows": ["accepted-group-returned-elementary-alphanume"], "how": "read", "reader": "opus"}]}

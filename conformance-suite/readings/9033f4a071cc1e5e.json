@@ -3,8 +3,9 @@
   {"id": "invalid", "text": "INVALID KEY phrase on an invalid key condition", "observable": "yes", "restricts": "no"},
   {"id": "not-invalid", "text": "NOT INVALID KEY phrase on success", "observable": "yes", "restricts": "no"},
   {"id": "absent", "text": "without the phrases: the USE procedure or the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "indexed", "text": "the phrases of a REWRITE statement of an indexed file", "observable": "yes", "restricts": "no"}],
+  {"id": "indexed", "text": "the phrases of a REWRITE statement of an indexed file", "observable": "yes", "restricts": "no"},
+  {"id": "each-alone", "text": "each phrase alone: INVALID KEY alone is not executed on success, NOT INVALID KEY alone is not executed on an invalid key", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_33_3-18", "test-digest": "cd610fea972dbfc0", "shows": ["invalid", "not-invalid"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_33_3-18", "test-digest": "0f27f95269557a19", "shows": ["invalid", "not-invalid", "each-alone"], "how": "read", "reader": "opus"},
   {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["invalid", "not-invalid", "indexed"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["invalid", "not-invalid", "absent"], "how": "read", "reader": "opus"}]}

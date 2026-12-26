@@ -1,16 +1,19 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_11_2-7-legal
-      *> rules: [2014-SR-8.4.2.11.2-7]
-      *> accept: [2014]
+      *> rules: [2014-SR-8.4.2.11.2-7, SR-8.4.3.11.3-6]
+      *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.4.2.11.2 SR7 (Data-address-identifier). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r6 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.4.2.11.2 SR7 (§2023:8.4.3.11.3 SR6): "Identifier-1
+      *> shall not reference a dynamic-length elementary item, an element
+      *> of a dynamic-capacity table, an item subordinate to a
+      *> dynamic-capacity table, or an item subordinate to a group that
+      *> contains a dynamic-length elementary item." DR is the group
+      *> itself that contains such an item, and F1 an item of a record
+      *> without one: neither is named by the rule.
+      *> Fails if a compiler refuses the address of every item of a
+      *> record that has a dynamic-length item, the record included.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PSR7E.
        DATA DIVISION.

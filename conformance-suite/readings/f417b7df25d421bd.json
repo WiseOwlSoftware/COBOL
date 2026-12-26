@@ -4,5 +4,4 @@
   {"id": "table", "text": "the characters of table 2", "observable": "no", "restricts": "no", "clause": "§2014:8.1.2", "quote": "The COBOL character repertoire consists of the basic letters"}],
  "pairs": [
   {"test": "2002-GR-8_1_2-T2_2", "test-digest": "a4646277cb582fd3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_1_2-T2_3", "test-digest": "51ba4b11d6703d96", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1402_basic_letters_case_2002", "test-digest": "980c9c253c3978e5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_1_2-T2_3", "test-digest": "51ba4b11d6703d96", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,9 +5,12 @@
   {"id": "until", "text": "format 3 with TEST BEFORE and AFTER", "observable": "yes", "restricts": "no"},
   {"id": "varying", "text": "format 4 with TEST, AFTER and literals", "observable": "yes", "restricts": "no"},
   {"id": "operands", "text": "format 4 with index-names, and with identifiers after FROM and BY", "observable": "yes", "restricts": "no"},
-  {"id": "repeated", "text": "format 4 with several AFTER phrases", "observable": "yes", "restricts": "no"}],
+  {"id": "repeated", "text": "format 4 with several AFTER phrases", "observable": "yes", "restricts": "no"},
+  {"id": "after-operands", "text": "format 4: an index-name as the AFTER item and after its FROM, and identifiers after the FROM and BY of an AFTER phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_6_21_2", "test-digest": "54fdbaa86e26bc93", "shows": ["basic", "times", "until", "varying"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VI_6_21_2", "test-digest": "6569b63473df006e", "shows": ["basic", "times", "until", "varying"], "how": "read", "reader": "opus"},
   {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["repeated"], "how": "read", "reader": "opus"},
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": ["operands"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["times", "until", "varying"], "how": "read", "reader": "opus"}]}
+  {"test": "pb440_perform_empty_range_85", "test-digest": "5459d09f8dd9212a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["times", "until", "varying"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-after-with-index-names", "test-digest": "10a82263d0c37f7d", "shows": ["after-operands"], "how": "read", "reader": "opus"}]}

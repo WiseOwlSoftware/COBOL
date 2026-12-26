@@ -9,7 +9,8 @@
   {"id": "b2", "text": "b2, the procedures in the same independent segment are allowed", "observable": "yes", "restricts": "no"},
   {"id": "a-output", "text": "a, the same limits hold for the output procedure", "observable": "yes", "restricts": "yes"},
   {"id": "a-partly", "text": "a1, a procedure lies totally within non-independent segments: one partly in an independent segment is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "b-output", "text": "b, a statement in an independent segment: the output procedure must not lie in another independent segment", "observable": "yes", "restricts": "yes"}],
+  {"id": "b-output", "text": "b, a statement in an independent segment: the output procedure must not lie in another independent segment", "observable": "yes", "restricts": "yes"},
+  {"id": "b-partly", "text": "b2, wholly within the same independent segment: a procedure partly there and partly in a non-independent segment is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-14", "test-digest": "a151206a874140d4", "shows": ["applies", "b1", "b2"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-output-proc-other-independent-segment", "test-digest": "821522a5c3800226", "shows": ["b-output"], "how": "read", "reader": "opus"},
@@ -20,4 +21,5 @@
   {"test": "e85-sort-proc-other-independent-segment-control", "test-digest": "226f46dc83a10b39", "shows": ["b1", "b2"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-procs-two-independent-segments", "test-digest": "41118b2c58eaea4a", "shows": ["not-independent"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-procs-two-independent-segments-control", "test-digest": "4a148a4f5a017f77", "shows": ["a1", "a2"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-seg-sort-procs-one-independent-85", "test-digest": "e5d7a2a116d268d8", "shows": ["applies", "a2"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-seg-sort-procs-one-independent-85", "test-digest": "e5d7a2a116d268d8", "shows": ["applies", "a2"], "how": "read", "reader": "opus"},
+  {"test": "sort-in-independent-segment-input-proc-partly-85", "test-digest": "5568ca4a2fa38f5e", "shows": ["b-partly"], "how": "read", "reader": "opus"}]}

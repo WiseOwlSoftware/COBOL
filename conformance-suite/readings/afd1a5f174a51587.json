@@ -8,7 +8,8 @@
   {"test": "2002-AR-15_40_2-1", "test-digest": "bd9d905e7b2475f6", "shows": ["alph", "alnum"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_51_3-1", "test-digest": "d02616e075b9cf04", "shows": ["alph", "alnum"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_85_3-1", "test-digest": "311f4fe4341b1a2f", "shows": ["alph", "alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "character_arguments_of_the_compare_functions", "test-digest": "16fc429ed456ffb2", "shows": ["alnum"], "how": "read", "reader": "opus", "places": 2},
   {"test": "g2-stdcmp-argument-classes", "test-digest": "4238ea09bf0037d2", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "sonnet"},
   {"test": "locale-compare-numeric-argument-1", "test-digest": "1aa6435cd2b1f46f", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["alnum", "nat"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "2cb19e0527d8866e", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
   {"test": "standard-compare-numeric-argument-1", "test-digest": "4f15c2afa85b895a", "shows": ["refuse"], "how": "read", "reader": "sonnet"}]}

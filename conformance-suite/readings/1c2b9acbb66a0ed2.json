@@ -2,8 +2,9 @@
  "parts": [
   {"id": "scheduled", "text": "the terminal name when the MCS schedules the program", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR28", "quote": "Whenever a program is scheduled by the MCS to process a message"},
   {"id": "spaces", "text": "in all other cases data-name-3 is initialized to spaces before the first statement", "observable": "yes", "restricts": "no"},
-  {"id": "no-initial", "text": "the item of an input-output CD without the INITIAL clause is left alone", "observable": "yes", "restricts": "no"}],
+  {"id": "no-initial", "text": "the item of an input-output CD without the INITIAL clause is left alone", "observable": "yes", "restricts": "no"},
+  {"id": "other-items", "text": "the data item referenced by data-name-3 alone is initialized to spaces: another item of the CD keeps its initial value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-A_1_2_3-28", "test-digest": "539988821066bacf", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-A_1_2_3-28-value", "test-digest": "0cad4a8ca51cd9ff", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_1_2_3-28-value", "test-digest": "bbbd459a6299a32c", "shows": ["spaces", "other-items"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-14-legal", "test-digest": "e04b7d154ecc2b37", "shows": ["no-initial"], "how": "read", "reader": "opus"}]}

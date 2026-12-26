@@ -2,8 +2,11 @@
  "parts": [
   {"id": "sort-input", "text": "the input procedure of a file SORT statement", "observable": "yes", "restricts": "yes"},
   {"id": "sort-output", "text": "the output procedure of a file SORT statement", "observable": "yes", "restricts": "yes"},
-  {"id": "merge-output", "text": "the output procedure of a MERGE statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "merge-output", "text": "the output procedure of a MERGE statement", "observable": "yes", "restricts": "yes"},
+  {"id": "commit-outside-procedures-sort-merge", "text": "COMMIT outside the procedures of a SORT and a MERGE is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-side-statement-outside-procedures", "text": "the accepted side: the statement outside the procedures", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb137-commit-in-sort-proc", "test-digest": "58be7761e895b3b7", "shows": ["sort-input"], "how": "read", "reader": "opus"},
   {"test": "strong14-commit-merge-output", "test-digest": "e4d5b4d17b2fb167", "shows": ["merge-output"], "how": "read", "reader": "opus"},
+  {"test": "strong14-commit-placement-legal", "test-digest": "2362ba74a9a5592b", "shows": ["commit-outside-procedures-sort-merge", "accepted-side-statement-outside-procedures"], "how": "read", "reader": "opus"},
   {"test": "strong14-commit-sort-output", "test-digest": "0017cac16fb463cb", "shows": ["sort-output"], "how": "read", "reader": "opus"}]}

@@ -6,9 +6,11 @@
   {"id": "national", "text": "a noninteger sender is not valid for a national or national-edited receiver", "observable": "yes", "restricts": "yes"},
   {"id": "numeric", "text": "alphabetic, alphanumeric-edited, boolean and national-edited senders are not valid for a numeric or numeric-edited receiver", "observable": "yes", "restricts": "yes"},
   {"id": "type", "text": "only a sender of the type is valid for a type-name receiver", "observable": "yes", "restricts": "yes"},
-  {"id": "yes", "text": "the moves the table marks Yes are valid", "observable": "yes", "restricts": "no"}],
+  {"id": "yes", "text": "the moves the table marks Yes are valid", "observable": "yes", "restricts": "no"},
+  {"id": "tells-this-mutant-table-looked", "text": "the case that tells this mutant: the table is looked up for the first receiver only", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["yes"], "how": "read", "reader": "opus"},
+  {"test": "move-to-a-second-receiver-of-no-valid-category", "test-digest": "6cefb6af820c2828", "shows": ["tells-this-mutant-table-looked"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-boolean", "test-digest": "1c5eea303736549a", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric", "test-digest": "34a5064b011130a7", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric-edited", "test-digest": "2947f1913c3af2d4", "shows": ["numeric"], "how": "read", "reader": "opus"},

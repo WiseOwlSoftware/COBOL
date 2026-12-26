@@ -5,6 +5,5 @@
   {"id": "copy", "text": "the word COPY is no text-word", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_1_4-3", "test-digest": "3fd39d74bca6d3dc", "shows": ["sequence"], "how": "read", "reader": "opus"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["sequence"], "how": "read", "reader": "opus"},
   {"test": "suite14-replace-the-word-copy", "test-digest": "23b3993bfccdd66c", "shows": ["copy"], "how": "read", "reader": "opus"},
   {"test": "suite14_copy_matching_literals_and_comments", "test-digest": "78b544472e215ef5", "shows": ["comments"], "how": "read", "reader": "opus"}]}

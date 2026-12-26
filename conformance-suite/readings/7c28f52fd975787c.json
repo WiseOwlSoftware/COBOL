@@ -2,9 +2,13 @@
  "parts": [
   {"id": "equivalent", "text": "a group item that is not strongly typed corresponds to an elementary alphanumeric item of the same length", "observable": "yes", "restricts": "no"},
   {"id": "same-length", "text": "a group of another length than the elementary item does not correspond to it", "observable": "yes", "restricts": "yes"},
-  {"id": "not-strongly-typed", "text": "a strongly typed group is not equivalent to an alphanumeric item", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-strongly-typed", "text": "a strongly typed group is not equivalent to an alphanumeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "group-in-interface-2", "text": "the group stands in the prototype (interface-2) and the elementary item in the class (interface-1)", "observable": "yes", "restricts": "no"},
+  {"id": "national-group", "text": "a national group is not equivalent to an elementary alphanumeric item of the same length in bytes", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-p2", "test-digest": "ab9208c035eaeb58", "shows": ["equivalent"], "how": "read", "reader": "opus"},
+  {"test": "implements-national-group-for-an-alphanumeric-item", "test-digest": "5071525911882d08", "shows": ["national-group"], "how": "read", "reader": "opus"},
+  {"test": "implements_group_of_the_prototype", "test-digest": "ff48ec31c93ad7e9", "shows": ["equivalent", "group-in-interface-2"], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-strong-type-vs-plain-group", "test-digest": "b793811e36d96974", "shows": ["not-strongly-typed"], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-strong-type-vs-plain-group-control", "test-digest": "f42bb56a39c9e99c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7269-group-formal-shorter", "test-digest": "b3cc9d4d67c46f1b", "shows": ["same-length"], "how": "read", "reader": "opus"},

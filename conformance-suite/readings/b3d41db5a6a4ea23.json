@@ -1,6 +1,8 @@
 {"rule-digest": "b3d41db5a6a4ea23",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "procedure-name-resume-section", "text": "the procedure-name of RESUME is a section", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_31_3-3", "test-digest": "0f7adfc6c7fc8b87", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_31_3-3", "test-digest": "a975fae4555b8c86", "shows": ["procedure-name-resume-section"], "how": "read", "reader": "opus"},
   {"test": "pb7601_resume_at_before_reporting", "test-digest": "1cfd7caacba9b8c3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

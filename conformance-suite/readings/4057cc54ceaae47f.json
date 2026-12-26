@@ -3,7 +3,9 @@
   {"id": "identifier-2", "text": "Identifier-2 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-3", "text": "Identifier-3 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "prototype", "text": "outside the restriction: an ANY LENGTH item is accepted in the prototype format", "observable": "yes", "restricts": "no"},
-  {"id": "by-content", "text": "identifier-2 after BY CONTENT in format 1 shall not be described with the ANY LENGTH clause either", "observable": "yes", "restricts": "yes"}],
+  {"id": "by-content", "text": "identifier-2 after BY CONTENT in format 1 shall not be described with the ANY LENGTH clause either", "observable": "yes", "restricts": "yes"},
+  {"id": "items-without-any-length-clause", "text": "items without the ANY LENGTH clause are accepted as identifier-2 and identifier-3 in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-side-identifier-2-identifier", "text": "the accepted side: identifier-2 and identifier-3 of fixed length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_4_2-11", "test-digest": "e41ab1a8dbbce34b", "shows": ["identifier-2", "by-content"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-11-ok", "test-digest": "bee30e200914f072", "shows": [], "how": "read", "reader": "opus"},
@@ -13,4 +15,4 @@
   {"test": "s14anyref-ok", "test-digest": "24239446926c3c80", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14anyret", "test-digest": "6a787228c242312d", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
   {"test": "s14anyret-ok", "test-digest": "9fdc2fa6e1786d57", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_call_operands_fixed_length", "test-digest": "3526ec05dae27386", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_call_operands_fixed_length", "test-digest": "3526ec05dae27386", "shows": ["items-without-any-length-clause", "accepted-side-identifier-2-identifier"], "how": "read", "reader": "opus"}]}

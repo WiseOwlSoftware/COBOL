@@ -1,9 +1,11 @@
 {"rule-digest": "98b0db95f63235fb",
  "parts": [
   {"id": "factory", "text": "the data item shall be described with the FACTORY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "subclass", "text": "class-name-1 shall reference the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "subclass", "text": "class-name-1 shall reference the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "receiving-object-reference-described-interfa", "text": "a receiving object reference described with an interface-name, not with a class-name, needs no FACTORY phrase for a class-name sender", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-13-legal", "test-digest": "d78f43fd57add851", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-factory-not-implements-control", "test-digest": "219269029d8aa7a1", "shows": ["receiving-object-reference-described-interfa"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-receiver-without-factory", "test-digest": "f17c06bcb9a48a88", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-receiver-without-factory-control", "test-digest": "056575f27ff242aa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-superclass-name", "test-digest": "ea0ce61e0a867a5b", "shows": ["subclass"], "how": "read", "reader": "opus"},

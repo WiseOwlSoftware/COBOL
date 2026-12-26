@@ -1,5 +1,6 @@
 {"rule-digest": "32c97a0627dc7519",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "integer-returns-greatest-integer-not", "text": "INTEGER returns the greatest integer not above a negative, a positive and a zero argument: no test claims this row", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_l1_integer_floor_85", "test-digest": "6258b2a073ade514", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "w85_l1_integer_floor_85", "test-digest": "6258b2a073ade514", "shows": ["rule", "integer-returns-greatest-integer-not"], "how": "read", "reader": "sonnet"}]}

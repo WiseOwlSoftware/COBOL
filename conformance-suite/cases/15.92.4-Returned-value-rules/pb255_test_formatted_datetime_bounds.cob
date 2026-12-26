@@ -33,6 +33,9 @@
       *>         part. "19950215T240000" - hours "24" at positions 10-11, and 24 > 23 shows at the '4': 11.
       *>         "19950215 123456" - a space at position 9, where the format has the T: 9.
       *>
+      *>   LONG and SHRT: the format YYYYMMDD has 8 positions. "202402291" has a character more, in error at 9;
+      *>         "2024022" ends before the second digit of the day, which is missing at position 8.
+      *>
       *> NOTE - the 15.92.4 NOTE's own examples are written in LOWERCASE ('yyyymmdd'), which 15.3.1.2 does not
       *> admit ("four uppercase 'Y' characters ...") and this compiler rejects at bind time; the formats here
       *> are spelled in uppercase, and docs/CONFORMANCE.md D-TFD2 records that substitution.
@@ -75,4 +78,12 @@
                ("YYYYMMDDThhmmss" "19950215 123456")
            MOVE W-R TO W-R-E
            DISPLAY "CMBT=" W-R-E
+           COMPUTE W-R = FUNCTION TEST-FORMATTED-DATETIME
+               ("YYYYMMDD" "202402291")
+           MOVE W-R TO W-R-E
+           DISPLAY "LONG=" W-R-E
+           COMPUTE W-R = FUNCTION TEST-FORMATTED-DATETIME
+               ("YYYYMMDD" "2024022")
+           MOVE W-R TO W-R-E
+           DISPLAY "SHRT=" W-R-E
            STOP RUN.

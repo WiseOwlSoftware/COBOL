@@ -1,6 +1,8 @@
 {"rule-digest": "89b13fd53d983834",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "national-symbolic-character-symbolic-charact", "text": "a national symbolic-character (SYMBOLIC CHARACTERS FOR NATIONAL) stands for the character of the national alphabet", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_3_3_6_4-10", "test-digest": "d1e92b11b12dec76", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002_figurative_low_all_symbolic_cd", "test-digest": "2a9cd378a7429f6f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002_figurative_low_all_symbolic_cd", "test-digest": "2a9cd378a7429f6f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "move_all_symbolic_character", "test-digest": "ac976f495623e90b", "shows": ["national-symbolic-character-symbolic-charact"], "how": "read", "reader": "opus"}]}

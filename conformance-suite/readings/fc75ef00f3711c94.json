@@ -4,5 +4,6 @@
   {"id": "relative", "text": "a page heading of relative lines follows them", "observable": "yes", "restricts": "no"},
   {"id": "no-line", "text": "a page heading without LINE clauses follows them", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["absolute", "relative"], "how": "read", "reader": "opus"},
-  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["no-line"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf36_01", "test-digest": "2ccc12a18020a1f2", "shows": ["absolute", "relative"], "how": "read", "reader": "opus"},
+  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["no-line"], "how": "read", "reader": "opus"},
+  {"test": "pb5789_page_heading_relative_after_rh_85", "test-digest": "ec69bb690000cbc4", "shows": ["relative"], "how": "read", "reader": "opus"}]}

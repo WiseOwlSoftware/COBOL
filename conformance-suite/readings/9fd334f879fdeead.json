@@ -1,8 +1,14 @@
 {"rule-digest": "9fd334f879fdeead",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "record-shared-factory-object-instance", "text": "the record is shared with a factory object and an instance object", "observable": "yes", "restricts": "no"},
+  {"id": "record-shared-function", "text": "the record is shared with a function", "observable": "yes", "restricts": "no"},
+  {"id": "record-same-name-without-external", "text": "a record of the same name without the EXTERNAL clause in another program is not shared", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_4_3_4-1", "test-digest": "0cbc972e13d772d9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-GR-13_16_20_3-4", "test-digest": "539c19f6042fa518", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "external_record_name_of_an_internal_item_of_another_program", "test-digest": "a3a27058b5122026", "shows": ["record-same-name-without-external"], "how": "read", "reader": "opus"},
+  {"test": "g2fni02_argument_forms_and_passing_manner", "test-digest": "f29169df8beb7724", "shows": ["record-shared-function"], "how": "read", "reader": "opus"},
   {"test": "g85_bf31_05", "test-digest": "0c92575ccd48b074", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_external_record_in_factory_and_object", "test-digest": "009e7865d186506f", "shows": ["record-shared-factory-object-instance"], "how": "read", "reader": "opus"}]}

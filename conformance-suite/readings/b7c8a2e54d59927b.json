@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the words that make the reference unique", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb5924-identifier-subscript-unqualified-85", "test-digest": "fcf60ea2bdaffe17", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7028_identifier_forms_85", "test-digest": "1739d63b2a6cc289", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -4,11 +4,14 @@
   {"id": "filler-position", "text": "the FILLER clause, if specified, must immediately follow the level-number", "observable": "yes", "restricts": "yes"},
   {"id": "redefines-position", "text": "The REDEFINES clause, if specified, must immediately follow the data-name-1 or FILLER clause", "observable": "yes", "restricts": "yes"},
   {"id": "redefines-placed", "text": "REDEFINES after data-name-1, after FILLER, and after the level-number when neither is specified", "observable": "yes", "restricts": "no"},
-  {"id": "any-order", "text": "The remaining clauses may be written in any order", "observable": "yes", "restricts": "no"}],
+  {"id": "any-order", "text": "The remaining clauses may be written in any order", "observable": "yes", "restricts": "no"},
+  {"id": "entry-neither-data-name-nor", "text": "an entry with neither data-name nor FILLER: REDEFINES after another clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "redefines-after-another-clause-entry", "text": "REDEFINES after another clause in an entry with neither data-name nor FILLER is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "dde-entry-name-after-a-clause", "test-digest": "ca0e659eefb52db0", "shows": ["data-name-position"], "how": "read", "reader": "opus"},
   {"test": "dde-entry-name-after-a-clause-ok", "test-digest": "e7c8eb8acc18e7d6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf09_01", "test-digest": "aa2a2810fddf95de", "shows": ["redefines-placed", "any-order"], "how": "read", "reader": "opus"},
   {"test": "pb1280-redefines-after-picture", "test-digest": "70d4c5aaf0109b84", "shows": ["redefines-position"], "how": "read", "reader": "opus"},
   {"test": "pb1280-redefines-after-picture-ok", "test-digest": "1075be7d3e790c60", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-filler-after-picture", "test-digest": "2da7484e8448df04", "shows": ["filler-position"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-filler-after-picture", "test-digest": "2da7484e8448df04", "shows": ["filler-position"], "how": "read", "reader": "opus"},
+  {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["entry-neither-data-name-nor", "redefines-after-another-clause-entry"], "how": "read", "reader": "opus"}]}

@@ -28,6 +28,9 @@
       *> and after the match of the operand TAG-B the comparison starts
       *> again with TAG-A: ob, BB, ob (e). Pairs applied one after the
       *> other give BBBBBB.
+      *> Line 7: the equivalence holds "Except when used in nonnumeric
+      *> literals" (§1985:III.2): the literal "zq" is not the operand
+      *> "ZQ" and stays, the literal "ZQ" is replaced.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLORDER.
        DATA DIVISION.
@@ -50,7 +53,8 @@
                    ==TAG-S, TAG-T== BY =="ST"==
                    ==TAG-T; TAG-S== BY =="TS"==
                    ==TAG-A== BY ==TAG-B==
-                   ==TAG-B== BY =="BB"==.
+                   ==TAG-B== BY =="BB"==
+                   =="ZQ"== BY =="FOLDED"==.
        M-P.
            DISPLAY tag-x TAG-Y.
            DISPLAY TAG-P TAG-Q.
@@ -58,4 +62,5 @@
            DISPLAY TAG-S TAG-T.
            DISPLAY TAG-T TAG-S.
            DISPLAY TAG-A TAG-B TAG-A.
+           DISPLAY "zq" "ZQ".
            STOP RUN.

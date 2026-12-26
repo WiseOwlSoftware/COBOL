@@ -2,8 +2,10 @@
  "parts": [
   {"id": "procedure", "text": "applies to the explicit identification of data items within a procedure division statement", "observable": "yes", "restricts": "no"},
   {"id": "environment", "text": "the explicit identification in the environment division", "observable": "yes", "restricts": "no"},
-  {"id": "data", "text": "the explicit identification in the data division", "observable": "yes", "restricts": "no"}],
+  {"id": "data", "text": "the explicit identification in the data division", "observable": "yes", "restricts": "no"},
+  {"id": "environment-division-file-status-contained", "text": "environment division: FILE STATUS of a contained program names a GLOBAL item of its container", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_5_1-3", "test-digest": "e94f5b9b2325d984", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "odo_object_named_by_the_nearest_program", "test-digest": "6c2d431ea4765a49", "shows": ["data"], "how": "read", "reader": "opus"},
-  {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["environment"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["environment"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["environment-division-file-status-contained"], "how": "read", "reader": "opus"}]}

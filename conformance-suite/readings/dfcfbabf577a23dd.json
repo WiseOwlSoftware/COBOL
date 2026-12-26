@@ -2,6 +2,8 @@
  "parts": [
   {"id": "rule", "text": "unsigned binary value of argument-1 as bits of the same number of boolean positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "intrinsics_boolean_conv", "test-digest": "c70115a92fc4c70a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4635_parenthesized_boolean_argument", "test-digest": "fae93a63b86a2c7f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb8140_integer_of_boolean_standard_arithmetic", "test-digest": "501264d5b9b1f7bc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb8140_integer_of_boolean_standard_decimal", "test-digest": "2a905bc5d92645e9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

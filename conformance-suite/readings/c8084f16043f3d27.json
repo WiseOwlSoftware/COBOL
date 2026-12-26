@@ -7,5 +7,5 @@
   {"test": "AR-15_85_3-4", "test-digest": "0618e9a772dd8808", "shows": [], "how": "read", "reader": "opus"},
   {"test": "standard-compare-zero-length-literal-1", "test-digest": "ce4e7cb0be7042ff", "shows": ["arg1"], "how": "read", "reader": "opus"},
   {"test": "standard-compare-zero-length-literal-2", "test-digest": "221d76df5ae6c445", "shows": ["arg2"], "how": "read", "reader": "opus"},
-  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "5f040a3360c9825a", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "e899a6ce333c0fb8", "shows": ["item"], "how": "read", "reader": "opus"},
   {"test": "standard_compare_literals_as_arguments", "test-digest": "d0a17d6f9c0f577b", "shows": [], "how": "read", "reader": "opus"}]}

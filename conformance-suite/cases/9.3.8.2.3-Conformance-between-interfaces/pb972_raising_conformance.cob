@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb972_raising_conformance
 *> rules: [GR-9.3.8.2.3-9, SR-11.7.3-9, 2002-SR-11.6.2-9,
-*>    2014-GR-9.3.8.1.2-9, 2002-GR-9.3.7.1.2-9, 2002-FMT-10.5.1]
+*>    2014-GR-9.3.8.1.2-9, 2002-GR-9.3.7.1.2-9, 2002-FMT-10.5.1,
+*>    2014-FMT-10.6.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

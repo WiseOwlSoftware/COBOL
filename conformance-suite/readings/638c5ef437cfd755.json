@@ -12,7 +12,6 @@
  "pairs": [
   {"test": "2014-GR-14_9_47_3-30", "test-digest": "207c3e3a30d8b249", "shows": ["exists-22"], "how": "read", "reader": "opus"},
   {"test": "g2_write_relative_extend_key", "test-digest": "7d7fbe79f21ce425", "shows": ["extend", "key-moved", "released"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["extend"], "how": "read", "reader": "opus"},
   {"test": "l1c37_relative_io_insert", "test-digest": "541ada6e1fa77798", "shows": ["released"], "how": "read", "reader": "opus"},
   {"test": "pb1192_relative_write_boundary_85", "test-digest": "c985ff41d7f101bb", "shows": ["numbering", "key-moved", "max-24", "released"], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["key-moved"], "how": "read", "reader": "opus"},

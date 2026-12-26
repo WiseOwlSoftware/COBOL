@@ -1,5 +1,8 @@
 {"rule-digest": "c9b6f534093f2406",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-delete-record-another-file", "text": "REWRITE and DELETE of a record that another file connector locks: status 51", "observable": "yes", "restricts": "no"},
+  {"id": "second-statement-class-input-output", "text": "a second statement of the class 'input-output statement' with a record locked by another connector (REWRITE or DELETE); the counted test shows READ only", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_1_12-7", "test-digest": "1d05ed5b00b60f7a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_12-7", "test-digest": "1d05ed5b00b60f7a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rewrite-delete-record-another-file", "second-statement-class-input-output"], "how": "read", "reader": "opus"}]}

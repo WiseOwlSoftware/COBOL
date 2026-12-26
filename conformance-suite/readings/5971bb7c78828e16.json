@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_10-2", "test-digest": "d7e27c3bd16a4a7d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "l1c09_overlap_same_entry", "test-digest": "a286c0fac1f001dd", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

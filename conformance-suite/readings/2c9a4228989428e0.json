@@ -22,7 +22,9 @@
   {"id": "file-words-omitted", "text": "format 1: DUPLICATES and SEQUENCE without the optional words", "observable": "yes", "restricts": "no"},
   {"id": "file-both-for", "text": "format 1: FOR ALPHANUMERIC and FOR NATIONAL together, in either order", "observable": "yes", "restricts": "no"},
   {"id": "table-collating-forms", "text": "format 2: IS alphabet-name-1 alphabet-name-2, FOR NATIONAL before FOR ALPHANUMERIC", "observable": "yes", "restricts": "no"},
-  {"id": "table-keys-in-one", "text": "format 2: several data-names in one KEY phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "table-keys-in-one", "text": "format 2: several data-names in one KEY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "file-national-bare", "text": "format 1: SEQUENCE NATIONAL alphabet-name-2, FOR and IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "table-national-bare", "text": "format 2: SEQUENCE NATIONAL alphabet-name-2, FOR and IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-14_9_36_1-legal", "test-digest": "e30c97ffdf2897ef", "shows": ["using-giving", "on-omitted", "key-omitted", "duplicates-bare", "procedure-bare", "giving-several", "table-collating", "file-words-omitted"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_32_3-1", "test-digest": "eb9df698c23d74fb", "shows": ["procedures", "procedure-bare"], "how": "read", "reader": "opus"},
@@ -38,8 +40,9 @@
   {"test": "pb704_sort_duplicates_in_order_2023", "test-digest": "96402f0844ea6165", "shows": ["file-duplicates"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys", "table"], "how": "read", "reader": "opus"},
   {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": ["using-giving", "on-omitted"], "how": "read", "reader": "opus"},
+  {"test": "sort_file_national_sequence_without_for_and_is", "test-digest": "7e26a10c082c3b29", "shows": ["on-omitted", "key-omitted", "procedure-bare", "file-national-bare"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_collating_precedence", "test-digest": "c591b27eec132c57", "shows": ["collating-one", "collating-for", "file-both-for"], "how": "read", "reader": "opus"},
-  {"test": "sort_optional_words_left_out", "test-digest": "379a7c966755314d", "shows": ["keys", "on-omitted", "key-omitted", "duplicates-bare", "collating-bare", "table-collating"], "how": "read", "reader": "opus"},
+  {"test": "sort_optional_words_left_out", "test-digest": "27dc394722bb24f6", "shows": ["on-omitted", "key-omitted", "duplicates-bare", "collating-bare", "table-collating", "table-national-bare"], "how": "read", "reader": "opus"},
   {"test": "sort_table_key_collating_by_class", "test-digest": "46c1031e7f1c6836", "shows": ["keys", "collating-for", "table-collating", "table-collating-forms"], "how": "read", "reader": "opus"},
   {"test": "suite14-sort-output-procedure-and-giving", "test-digest": "2267218e027df213", "shows": ["alternatives"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": ["using-giving"], "how": "read", "reader": "opus"}]}

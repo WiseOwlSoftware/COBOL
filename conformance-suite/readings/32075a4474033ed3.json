@@ -13,7 +13,7 @@
   {"test": "1985-GR-XIII_3_10_8-4", "test-digest": "16eb45abcd0d16af", "shows": ["body"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_9-3", "test-digest": "25becde716a5f2cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["absolute", "heading", "unpaged"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_01", "test-digest": "2ccc12a18020a1f2", "shows": ["absolute", "heading", "unpaged"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["report-footing"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": [], "how": "read", "reader": "opus"},
@@ -21,5 +21,5 @@
   {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["unpaged"], "how": "read", "reader": "opus"},
   {"test": "pb5853_unpaged_report_heading_line_zero_85", "test-digest": "034a967aca5d1b7b", "shows": ["unpaged"], "how": "read", "reader": "opus"},
   {"test": "pb6778_report_footing_next_page_empty_page", "test-digest": "671528ec19effeff", "shows": ["next-page"], "how": "read", "reader": "opus"},
-  {"test": "suite02_line_of_each_report_group", "test-digest": "3f4f0c6955a0c5c3", "shows": ["absolute", "next-page", "heading", "body", "page-footing", "report-footing", "unpaged", "report-footing-same-page"], "how": "read", "reader": "opus"},
+  {"test": "suite02_line_of_each_report_group", "test-digest": "55d7eb033eff16d0", "shows": ["absolute", "next-page", "heading", "body", "page-footing", "report-footing", "unpaged", "report-footing-same-page"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["present"], "how": "read", "reader": "opus"}]}

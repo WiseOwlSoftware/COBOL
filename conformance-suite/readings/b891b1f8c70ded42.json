@@ -4,7 +4,8 @@
   {"id": "higher", "text": "a control of a higher level is accepted", "observable": "yes", "restricts": "no"},
   {"id": "equal", "text": "the control of the report group itself is accepted: it is not lower", "observable": "yes", "restricts": "no"},
   {"id": "not-lower", "text": "a control of a lower level is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "final", "text": "FINAL must appear in the CONTROL clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "final", "text": "FINAL must appear in the CONTROL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "another-report", "text": "data-name-2 is a control of another report only, and not of the CONTROL clause for this report: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-sum-reset-final-not-a-control", "test-digest": "82b121820c8c0b57", "shows": ["final"], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-reset-final-not-a-control-ok", "test-digest": "03d1a8c3f531d2c8", "shows": [], "how": "read", "reader": "opus"},
@@ -13,4 +14,6 @@
   {"test": "pb5079-reset-higher-control", "test-digest": "0dfe5def6ee3dd28", "shows": ["higher"], "how": "read", "reader": "opus"},
   {"test": "pb5079-reset-lower-control", "test-digest": "3d37a90afc3c9cda", "shows": ["not-lower"], "how": "read", "reader": "opus"},
   {"test": "pb5910_reset_plain_qualified_control_85", "test-digest": "51ddcbff581fec4c", "shows": ["higher"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["higher", "equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["higher", "equal"], "how": "read", "reader": "opus"},
+  {"test": "sum-reset-control-of-another-report", "test-digest": "c9c90858a2521cc6", "shows": ["data-name-2", "another-report"], "how": "read", "reader": "opus"},
+  {"test": "sum-reset-control-of-another-report-control", "test-digest": "a6bb75922eebb56e", "shows": [], "how": "read", "reader": "opus"}]}

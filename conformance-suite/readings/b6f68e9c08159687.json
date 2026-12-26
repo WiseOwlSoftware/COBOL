@@ -1,5 +1,8 @@
 {"rule-digest": "b6f68e9c08159687",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "one-is-enough", "text": "one sort file that is not the first file-name of the clause, beside other files: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-12_4_6_4_3-8", "test-digest": "fdc0e7d80ee13d8e", "shows": ["one-is-enough"], "how": "read", "reader": "opus"},
+  {"test": "g2002-sort-file-in-two-same-sort-areas-control", "test-digest": "9b11d97331713a14", "shows": ["one-is-enough"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-sort-area-without-sort-file", "test-digest": "6bfec1ece1bce9b8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

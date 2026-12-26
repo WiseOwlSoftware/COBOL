@@ -10,7 +10,6 @@
   {"id": "significand", "text": "neither floating insertion nor zero suppression with replacement in the significand (the precedence table, a syntax rule, forbids both too)", "observable": "yes", "restricts": "yes"},
   {"id": "other-exponent", "text": "no other exponent: +99999 and an exponent without a sign, a restriction of the general rule alone", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
  "pairs": [
-  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["float"], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_numeric_edited_by_character_1", "test-digest": "e3871a4bc8f73108", "shows": ["character-1"], "how": "read", "reader": "opus"},
   {"test": "picture_numeric_edited_compositions", "test-digest": "da914765fdb40a68", "shows": ["fixed", "pairs", "insertion", "float"], "how": "read", "reader": "opus"},

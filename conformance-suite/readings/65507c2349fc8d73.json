@@ -5,4 +5,4 @@
   {"id": "level", "text": "the optional argument-4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-15_85_2", "test-digest": "abef1e0c582362ed", "shows": ["two"], "how": "read", "reader": "sonnet"},
-  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "5f040a3360c9825a", "shows": ["two", "ordering", "level"], "how": "read", "reader": "opus"}]}
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "e899a6ce333c0fb8", "shows": ["two", "ordering", "level"], "how": "read", "reader": "opus"}]}

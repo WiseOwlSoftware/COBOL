@@ -4,7 +4,12 @@
   {"id": "last", "text": "LAST", "observable": "yes", "restricts": "no"},
   {"id": "anycase", "text": "ANYCASE", "observable": "yes", "restricts": "no"},
   {"id": "repeat", "text": "more than one argument-2 argument-3 pair", "observable": "yes", "restricts": "no"},
-  {"id": "later-pair", "text": "ANYCASE, FIRST or LAST before a pair other than the first", "observable": "yes", "restricts": "no"}],
+  {"id": "later-pair", "text": "ANYCASE, FIRST or LAST before a pair other than the first", "observable": "yes", "restricts": "no"},
+  {"id": "both-keywords", "text": "ANYCASE and FIRST or LAST written together before one pair, in this order", "observable": "yes", "restricts": "no"},
+  {"id": "alternatives", "text": "FIRST and LAST are alternatives: both before one pair are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb124_keyword_positions", "test-digest": "687ab6cb34336342", "shows": ["first", "anycase", "both-keywords"], "how": "read", "reader": "opus"},
   {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["first", "anycase", "repeat"], "how": "read", "reader": "opus"},
-  {"test": "substitute", "test-digest": "ac5bfac4ad714be6", "shows": ["first", "last", "anycase", "repeat", "later-pair"], "how": "read", "reader": "opus"}]}
+  {"test": "substitute", "test-digest": "0feba47903c8962d", "shows": ["first", "last", "anycase", "repeat", "later-pair"], "how": "read", "reader": "opus"},
+  {"test": "substitute-first-and-last-of-one-pair", "test-digest": "c3312155450800e7", "shows": ["alternatives"], "how": "read", "reader": "opus"},
+  {"test": "substitute-first-and-last-of-one-pair-control", "test-digest": "5cf307db5d26b3f2", "shows": ["first"], "how": "read", "reader": "opus"}]}

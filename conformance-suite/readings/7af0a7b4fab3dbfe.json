@@ -4,7 +4,9 @@
   {"id": "type-format-1", "text": "Formats 2 and 3 have no TYPE clause", "observable": "yes", "restricts": "yes"},
   {"id": "next-group-format-1", "text": "Formats 2 and 3 have no NEXT GROUP clause", "observable": "yes", "restricts": "yes"},
   {"id": "forms", "text": "The clauses and options each of the three formats admits", "observable": "yes", "restricts": "no"},
-  {"id": "next-page-format-2", "text": "Format 2: LINE NUMBER IS integer-1 ON NEXT PAGE", "observable": "yes", "restricts": "no"}],
+  {"id": "next-page-format-2", "text": "Format 2: LINE NUMBER IS integer-1 ON NEXT PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-line-number-integer", "text": "format 2: LINE NUMBER IS integer-1 NEXT PAGE without the word ON", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-line-number-clause", "text": "format 2 LINE NUMBER clause with NEXT PAGE and the optional word ON left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_4-p1", "test-digest": "a1dbd86f6521ac28", "shows": ["forms", "next-page-format-2"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-level-1-without-type", "test-digest": "131e5c8fa3bd9bb1", "shows": ["type-required"], "how": "read", "reader": "opus"},
@@ -14,6 +16,7 @@
   {"test": "c13d-rgd-type-below-level-1", "test-digest": "15dc8c7bfb444662", "shows": ["type-format-1"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-type-below-level-1-control", "test-digest": "273a88a405204020", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["forms"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["format-2-line-number-integer", "format-2-line-number-clause"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["forms"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["forms"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["forms"], "how": "read", "reader": "opus"},

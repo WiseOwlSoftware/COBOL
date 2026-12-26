@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf03_02
       *> rules: [1985-GR-VI.4.5.4-5, 1985-GR-VI.4.5.4-6,
-      *>    2002-GR-12.2.6.3-9]
+      *>    2002-GR-12.2.6.3-9, 1985-GR-VI.4.5.4-4]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
@@ -31,6 +31,10 @@
       *> reference to a variable" (§1985:VI.6.3.1.1).
       *> Each leg fails if LOW-VALUE is "M" or "P", or if HIGH-VALUE
       *> precedes a character of the sequence.
+      *> The last three lines compare the two ALSO characters with
+      *> literal-1: "M" and "P" are equal to "N", and "P", like "N", is
+      *> before "B". "P=N" and "P<B" fail if only the first ALSO
+      *> phrase of a literal has an effect.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0302.
        ENVIRONMENT DIVISION.
@@ -56,4 +60,7 @@
            IF HIGH-VALUE > CP DISPLAY "HIGH>P".
            IF HIGH-VALUE > CB DISPLAY "HIGH>B".
            IF HIGH-VALUE > CA DISPLAY "HIGH>A".
+           IF CM = CN DISPLAY "M=N".
+           IF CP = CN DISPLAY "P=N".
+           IF CP < CB DISPLAY "P<B".
            STOP RUN.

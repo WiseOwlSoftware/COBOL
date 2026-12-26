@@ -3,8 +3,10 @@
   {"id": "numeric", "text": "a numeric item is compared as two numeric operands", "observable": "yes", "restricts": "no"},
   {"id": "index", "text": "an index data item whose value changed gives a break", "observable": "yes", "restricts": "no"},
   {"id": "index-same", "text": "an index data item whose value is the same gives none", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "another item is compared as two nonnumeric operands", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "another item is compared as two nonnumeric operands", "observable": "yes", "restricts": "no"},
+  {"id": "control-compared-as-nonnumeric-operands", "text": "c. for a control data item that is neither numeric nor an index data item the test is the comparison of two nonnumeric operands (§1985:VI.6.3.1.1.2: under the program collating sequence), not of the images", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf35_01", "test-digest": "43ddf9bc76c450f3", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb1131_control_break_collating_85", "test-digest": "2644d4549b78b601", "shows": ["control-compared-as-nonnumeric-operands"], "how": "read", "reader": "opus"},
   {"test": "pb5774_control_index_data_item_85", "test-digest": "cfccaab480cd2b69", "shows": ["index", "index-same"], "how": "read", "reader": "opus"},
   {"test": "pb5782_numeric_control_signed_zero", "test-digest": "c6f5f184feccc994", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

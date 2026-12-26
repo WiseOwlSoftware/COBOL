@@ -1,5 +1,7 @@
 {"rule-digest": "8b90b4d9b6391c50",
  "parts": [
-  {"id": "rule", "text": "a Procedure Division statement alters PAGE-COUNTER", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a Procedure Division statement alters PAGE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "page-counter-altered-by-arithmetic", "text": "may be altered by Procedure Division statements: another statement than MOVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XIII_3_5_5-6", "test-digest": "4a9678eb786e316a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XIII_3_5_5-6", "test-digest": "4a9678eb786e316a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb429_page_counter_receiving", "test-digest": "0f738bea4b0ae07e", "shows": ["page-counter-altered-by-arithmetic"], "how": "read", "reader": "opus"}]}

@@ -28,7 +28,7 @@
   {"test": "g2002-prototype-special-names-class-control", "test-digest": "e1fcaa93511e01c7", "shows": ["c-currency"], "how": "read", "reader": "opus"},
   {"test": "l1c22-method-prototype-statement", "test-digest": "824b7f2042e9db1e", "shows": ["f", "method"], "how": "read", "reader": "opus"},
   {"test": "one_locale_specification_in_two_declarations", "test-digest": "3fc30e7a5430c5e5", "shows": ["c-locale"], "how": "read", "reader": "opus"},
-  {"test": "pb5706-prototype-special-names-alphabet-2023", "test-digest": "91d686f00d3f30bc", "shows": ["c-alphabet", "c-symbolic"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "pb5706-prototype-special-names-alphabet-2023", "test-digest": "91d686f00d3f30bc", "shows": ["c-alphabet", "c-symbolic"], "how": "read", "reader": "opus"},
   {"test": "pb7690_prototype_signature_same", "test-digest": "c3eb8282c09bf102", "shows": ["c-currency", "c-decimal-point"], "how": "read", "reader": "opus"},
-  {"test": "scr-sr-screen-section-in-an-interface", "test-digest": "c2facf7cad3d1ddf", "shows": [], "how": "read", "reader": "opus-screen-21"},
-  {"test": "scr-sr-screen-section-in-an-interface-control", "test-digest": "0243e3701b722060", "shows": [], "how": "read", "reader": "opus-screen-21"}]}
+  {"test": "scr-sr-screen-section-in-an-interface", "test-digest": "c2facf7cad3d1ddf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "scr-sr-screen-section-in-an-interface-control", "test-digest": "0243e3701b722060", "shows": [], "how": "read", "reader": "opus"}]}

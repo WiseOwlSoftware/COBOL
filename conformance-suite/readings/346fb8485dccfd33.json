@@ -1,8 +1,10 @@
 {"rule-digest": "346fb8485dccfd33",
  "parts": [
   {"id": "implied", "text": "a group subordinate to a national group has an implied GROUP-USAGE NATIONAL", "observable": "yes", "restricts": "no"},
-  {"id": "implied-deeper", "text": "a group item that is subordinate to such a group two levels below it", "observable": "yes", "restricts": "no"}],
+  {"id": "implied-deeper", "text": "a group item that is subordinate to such a group two levels below it", "observable": "yes", "restricts": "no"},
+  {"id": "group-national-items-not-subordinate", "text": "a group of national items that is not subordinate to a national group gets no GROUP-USAGE NATIONAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-2", "test-digest": "41fddf93d57535d2", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": ["implied"], "how": "read", "reader": "opus"},
-  {"test": "group_usage_implied_two_levels_below", "test-digest": "ddeff6b7b5042cbf", "shows": ["implied", "implied-deeper"], "how": "read", "reader": "opus"}]}
+  {"test": "group_usage_implied_two_levels_below", "test-digest": "ddeff6b7b5042cbf", "shows": ["implied", "implied-deeper"], "how": "read", "reader": "opus"},
+  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "c93c852a4c5da011", "shows": ["group-national-items-not-subordinate"], "how": "read", "reader": "opus"}]}

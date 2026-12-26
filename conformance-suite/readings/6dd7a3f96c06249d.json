@@ -1,6 +1,8 @@
 {"rule-digest": "6dd7a3f96c06249d",
  "parts": [
   {"id": "section", "text": "the section is composed of one or more communication description areas", "observable": "yes", "restricts": "no"},
-  {"id": "interface", "text": "the areas between the MCS and the program", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "the interface areas between the message control system (MCS) and the program"}],
+  {"id": "interface", "text": "the areas between the MCS and the program", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "the interface areas between the message control system (MCS) and the program"},
+  {"id": "communication-section-one-communication-desc", "text": "a Communication Section of ONE communication description area", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p37", "test-digest": "00ae90e011c74713", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p37", "test-digest": "00ae90e011c74713", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-15", "test-digest": "4e44b668e49ba310", "shows": ["communication-section-one-communication-desc"], "how": "read", "reader": "opus"}]}

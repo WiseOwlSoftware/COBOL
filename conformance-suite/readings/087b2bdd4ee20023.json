@@ -3,4 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-7_1-T1_8-flag-02-stage", "test-digest": "358799b756dc6bf5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_flag_02_acts_on_the_replaced_text", "test-digest": "b195646d582264c8", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite23_flag_02_acts_on_the_replaced_text", "test-digest": "14608b68ae0b018c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

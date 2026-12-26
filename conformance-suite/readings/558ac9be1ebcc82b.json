@@ -3,7 +3,8 @@
   {"id": "global", "text": "data-name-1 of a data description entry under GLOBAL shall be a global name", "observable": "yes", "restricts": "yes"},
   {"id": "same-division", "text": "data-name-1 of a data description entry under GLOBAL is described in the same data division", "observable": "yes", "restricts": "yes"},
   {"id": "format-3", "text": "FORMATS 2 AND 3: under a report description entry with GLOBAL, data-name-1 is a global name described in the same data division", "observable": "yes", "restricts": "yes"},
-  {"id": "no-global-entry", "text": "without an entry with GLOBAL above it the table may depend on a global item of a containing program", "observable": "yes", "restricts": "no"}],
+  {"id": "no-global-entry", "text": "without an entry with GLOBAL above it the table may depend on a global item of a containing program", "observable": "yes", "restricts": "no"},
+  {"id": "counter-within-a-global-record", "text": "data-name-1 is a global name because it is subordinate to a record with the GLOBAL clause, with no GLOBAL clause in its own entry: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_36_2-17-legal", "test-digest": "1ee680de64da1a98", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_38_3-18", "test-digest": "2d371f98d52b3c11", "shows": [], "how": "read", "reader": "opus"},

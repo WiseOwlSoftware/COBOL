@@ -4,9 +4,13 @@
   {"id": "boolean", "text": "so may that of a boolean data item", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "so may that of a national data item", "observable": "yes", "restricts": "no"},
   {"id": "sending", "text": "as a sending operand or an operand of a condition", "observable": "yes", "restricts": "no"},
-  {"id": "receiving", "text": "as a receiving operand", "observable": "yes", "restricts": "no"}],
+  {"id": "receiving", "text": "as a receiving operand", "observable": "yes", "restricts": "no"},
+  {"id": "refmod-where-otherwise-specified", "text": "unless otherwise specified: a place where the rules prohibit reference modification", "observable": "yes", "restricts": "yes"},
+  {"id": "refmod-as-numeric-operand", "text": "allowed where an identifier of class alphanumeric, boolean or national is permitted: not where a numeric data item is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_3_3-1", "test-digest": "bff33b4f6c766277", "shows": ["alphanumeric", "national", "sending"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-SR-8_4_2_3_2-5", "test-digest": "b34b5da229344456", "shows": ["alphanumeric", "sending", "receiving"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb202_odo_refmod_national_group", "test-digest": "db6c64dc49b8cc5c", "shows": ["national", "sending", "receiving"], "how": "read", "reader": "opus"},
   {"test": "pb4305_unstring_sender_reference_modified_2002", "test-digest": "0ccb2bb83f595806", "shows": ["alphanumeric", "sending"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "reference_modification_of_every_class", "test-digest": "f0a70abfdcf7bf62", "shows": ["alphanumeric", "boolean", "national", "sending"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb88-string-into-refmod", "test-digest": "c6e68039b50b7120", "shows": ["refmod-where-otherwise-specified"], "how": "read", "reader": "opus"},
+  {"test": "reference_modification_of_every_class", "test-digest": "b5a88f8151da31ab", "shows": ["alphanumeric", "boolean", "national", "sending", "receiving"], "how": "read", "reader": "opus"}]}

@@ -12,7 +12,8 @@
   {"id": "locale", "text": "g) an alphabet of a locale", "observable": "yes", "restricts": "yes"},
   {"id": "integer-without-a-name", "text": "c) an integer without a symbolic-character", "observable": "yes", "restricts": "yes"},
   {"id": "native-national-position-accepted", "text": "f 2) a position of the native national set is accepted without the IN phrase", "observable": "yes", "restricts": "no"},
-  {"id": "exists-later-integer", "text": "e 2) the position of a later integer-1 does not exist in the native set while that of the first one does", "observable": "yes", "restricts": "yes"}],
+  {"id": "exists-later-integer", "text": "e 2) the position of a later integer-1 does not exist in the native set while that of the first one does", "observable": "yes", "restricts": "yes"},
+  {"id": "locale-national", "text": "g) a national alphabet of a locale", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-16", "test-digest": "e98d9a83a2687bf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb110-symbolic-locale-alphabet", "test-digest": "0775e33ea7b0a244", "shows": ["locale"], "how": "read", "reader": "opus"},
@@ -28,6 +29,8 @@
   {"test": "suite14-symbolic-repeated", "test-digest": "56495d5c59fd5b87", "shows": ["once"], "how": "read", "reader": "opus"},
   {"test": "suite14_ordinal_positions_of_the_native_set", "test-digest": "25d0bae55971669c", "shows": ["native-national-position-accepted"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["position", "implied"], "how": "read", "reader": "opus"},
+  {"test": "symbolic-in-a-national-locale-alphabet", "test-digest": "2375e330554b64c5", "shows": ["locale-national"], "how": "read", "reader": "opus"},
   {"test": "symbolic-integer-without-a-name", "test-digest": "a76640d0fceb01ea", "shows": ["integer-without-a-name"], "how": "read", "reader": "opus"},
+  {"test": "symbolic-ordinal-zero", "test-digest": "d655efb20e659a2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "symbolic-second-ordinal-beyond-native", "test-digest": "b037c9fff63e4c87", "shows": ["exists-native-alphanumeric", "exists-later-integer"], "how": "read", "reader": "opus"},
   {"test": "symbolic_character_of_a_native_position", "test-digest": "5b8232b161a40a77", "shows": ["native-national-position-accepted"], "how": "read", "reader": "opus"}]}

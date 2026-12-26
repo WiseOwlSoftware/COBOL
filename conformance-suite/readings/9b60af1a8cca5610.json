@@ -10,10 +10,12 @@
   {"id": "insertion", "text": "B, 0, slant, comma and period", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "+ - CR DB", "observable": "yes", "restricts": "no"},
   {"id": "exponent", "text": "E is inserted and counted", "observable": "yes", "restricts": "no"},
-  {"id": "currency", "text": "cs: the first adds the length of the currency string, each other one", "observable": "yes", "restricts": "no"}],
+  {"id": "currency", "text": "cs: the first adds the length of the currency string, each other one", "observable": "yes", "restricts": "no"},
+  {"id": "size-national-usage-signed-item", "text": "the size of a national-usage signed item: S is counted when SIGN SEPARATE is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-13", "test-digest": "ebd9291f32f724f6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_4-3", "test-digest": "ea00a3e147b79623", "shows": ["insertion"], "how": "read", "reader": "opus"},
+  {"test": "g2-group-usage-national-sign-separate", "test-digest": "13d2cc6a8bd4934c", "shows": ["size-national-usage-signed-item"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_picture_special_insertion", "test-digest": "4e82877071d2b91f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["x", "digits", "sign"], "how": "read", "reader": "opus"},

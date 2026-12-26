@@ -1,9 +1,18 @@
 {"rule-digest": "e5dd3e39a506acd6",
  "parts": [
   {"id": "access", "text": "the access mode of the file connector referenced by file-name-1 is sequential", "observable": "yes", "restricts": "yes"},
-  {"id": "linage", "text": "the LINAGE clause is not specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "linage", "text": "the LINAGE clause is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "access-dynamic", "text": "EXTEND is refused for a file in the dynamic access mode, not in the random one alone", "observable": "yes", "restricts": "yes"},
+  {"id": "sequential-accepted", "text": "EXTEND is accepted for a file in the sequential access mode without LINAGE", "observable": "yes", "restricts": "no"},
+  {"id": "later-file", "text": "a later file-name of the EXTEND phrase that breaks the rule is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_26_2-2-2", "test-digest": "bde11ed8f9997588", "shows": ["access"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-indexed-dynamic", "test-digest": "5732260ab057b585", "shows": ["access", "access-dynamic"], "how": "read", "reader": "opus"},
   {"test": "open-extend-indexed-random", "test-digest": "833edc6f86d55175", "shows": ["access"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-indexed-random-control", "test-digest": "4a9f407b142c2d6a", "shows": ["sequential-accepted"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-relative-dynamic", "test-digest": "55dcbe2e558732ba", "shows": ["access", "access-dynamic"], "how": "read", "reader": "opus"},
   {"test": "open-extend-relative-random", "test-digest": "977599041cbe56c6", "shows": ["access"], "how": "read", "reader": "opus"},
-  {"test": "open-extend-with-linage", "test-digest": "afaf0ffeb9973ea8", "shows": ["linage"], "how": "read", "reader": "opus"}]}
+  {"test": "open-extend-with-linage", "test-digest": "afaf0ffeb9973ea8", "shows": ["linage"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-with-linage-control", "test-digest": "4b81e7d5a96b6a33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "open-extend-with-linage-on-the-second-file", "test-digest": "a73efefa84b2a893", "shows": ["linage", "later-file"], "how": "read", "reader": "opus"},
+  {"test": "pb318_open_extend_sequential_access", "test-digest": "5d56377ecb9f99dc", "shows": ["sequential-accepted"], "how": "read", "reader": "opus"}]}

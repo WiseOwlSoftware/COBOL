@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1034_is_not_equal_symbol", "test-digest": "116573b7808c4b32", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1034_is_not_equal_symbol", "test-digest": "e128d2360d50d94c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,12 @@
 {"rule-digest": "1d0645170d06d5fa",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "returning-item-fixed-length-accepted", "text": "a returning item of fixed length is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "invoke-statement-may-activate-method", "text": "an INVOKE statement may activate a method whose returning item has ANY LENGTH", "observable": "yes", "restricts": "no"},
+  {"id": "inline-invocation-method-whose-returning", "text": "an inline invocation of a method whose returning item has no ANY LENGTH clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "invoke-statement-method-whose-returning", "text": "an INVOKE statement of a method whose returning item has ANY LENGTH is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2imi04-inline-invocation-returning-any-length", "test-digest": "8001e05e717e3f58", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "any-length-returning-item-of-length-zero", "test-digest": "4d552d9ad4ae8f43", "shows": ["invoke-statement-method-whose-returning"], "how": "read", "reader": "opus"},
+  {"test": "any_length_returning_item_of_a_method", "test-digest": "1edddd09fd772da4", "shows": ["invoke-statement-may-activate-method"], "how": "read", "reader": "opus"},
+  {"test": "g2imi04-inline-invocation-returning-any-length", "test-digest": "8001e05e717e3f58", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2imi04-inline-invocation-returning-any-length-control", "test-digest": "e78fe0a8d9e314fc", "shows": ["returning-item-fixed-length-accepted", "inline-invocation-method-whose-returning"], "how": "read", "reader": "opus"}]}

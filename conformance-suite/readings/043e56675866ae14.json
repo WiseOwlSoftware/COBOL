@@ -14,7 +14,8 @@
   {"id": "occurs", "text": "a key has no OCCURS clause of its own", "observable": "yes", "restricts": "yes"},
   {"id": "under-occurs", "text": "a key is not subordinate to an entry with an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "minimum", "text": "a key lies within the smallest record", "observable": "yes", "restricts": "yes"},
-  {"id": "every-key-ends-within", "text": "all the data items identified by key data-names shall be contained: a later key that begins within the first x bytes and ends beyond them", "observable": "yes", "restricts": "yes"}],
+  {"id": "every-key-ends-within", "text": "all the data items identified by key data-names shall be contained: a later key that begins within the first x bytes and ends beyond them", "observable": "yes", "restricts": "yes"},
+  {"id": "g-key-ending-exactly-at", "text": "g) a key ending exactly at the minimum record size of a variable-length file is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-6-legal", "test-digest": "bed62f635f5bc663", "shows": ["qualified", "several-records"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-sort-file-key", "test-digest": "36d2476e76a23fe5", "shows": ["class-message-tag"], "how": "read", "reader": "opus"},
@@ -44,6 +45,6 @@
   {"test": "sort_key_not_of_the_message_tag_file", "test-digest": "3fd826deb8f530db", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_not_of_the_pointer_file", "test-digest": "b5491a073dba64fd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_of_the_record", "test-digest": "2984a2dfc447c73e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "sort_key_within_the_smallest_record", "test-digest": "1178b6ed5ca712e7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort_key_within_the_smallest_record", "test-digest": "1178b6ed5ca712e7", "shows": ["g-key-ending-exactly-at"], "how": "read", "reader": "opus"},
   {"test": "suite14-sort-key-subscripted", "test-digest": "24fe1cb06b910b34", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": [], "how": "read", "reader": "opus"}]}

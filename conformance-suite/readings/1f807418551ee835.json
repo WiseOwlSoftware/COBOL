@@ -2,8 +2,10 @@
  "parts": [
   {"id": "after-break", "text": "subtotalling is after the control break processing", "observable": "yes", "restricts": "no"},
   {"id": "before-detail", "text": "subtotalling is before the processing of the detail group", "observable": "yes", "restricts": "no"},
-  {"id": "footing", "text": "crossfooting and rolling forward are at the processing of the control footing", "observable": "yes", "restricts": "no"}],
+  {"id": "footing", "text": "crossfooting and rolling forward are at the processing of the control footing", "observable": "yes", "restricts": "no"},
+  {"id": "subtotalling-generate-report-name", "text": "subtotalling by GENERATE report-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_19_4-7", "test-digest": "cb774fc0b9240ca7", "shows": ["after-break"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_19_4-9", "test-digest": "e1e45f17f4920ece", "shows": ["footing"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5789_generate_report_name_no_detail_85", "test-digest": "2861e0879792d93d", "shows": ["subtotalling-generate-report-name"], "how": "read", "reader": "opus"},
   {"test": "rw85-subtotal-before-the-detail", "test-digest": "051fa9278c19aecc", "shows": ["before-detail"], "how": "read", "reader": "sonnet"}]}

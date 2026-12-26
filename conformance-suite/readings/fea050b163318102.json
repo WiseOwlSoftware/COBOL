@@ -2,10 +2,13 @@
  "parts": [
   {"id": "name", "text": "EC-REPORT-LINE-OVERLAP is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "lines-do-not-overlap-raise", "text": "lines that do not overlap raise nothing", "observable": "yes", "restricts": "no"},
+  {"id": "lines-do-not-overlap-raise-2", "text": "lines that do not overlap raise no EC-REPORT-LINE-OVERLAP", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_86", "test-digest": "f0bbadcd4fb53910", "shows": ["name"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_5_12_1_5-T14_86-2", "test-digest": "470f7a0917ddf3b5", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
   {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "abbea95bb6387c0f", "shows": ["name", "meaning"], "how": "read", "reader": "opus"},
+  {"test": "pb9610_groups_of_lines_overlap", "test-digest": "83ba94adc1d3b35a", "shows": ["lines-do-not-overlap-raise", "lines-do-not-overlap-raise-2"], "how": "read", "reader": "opus"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

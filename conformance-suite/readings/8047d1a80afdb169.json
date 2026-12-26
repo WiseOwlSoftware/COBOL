@@ -8,5 +8,4 @@
   {"test": "g2inv-sr20-cd-sending-operands", "test-digest": "403336e980390e0c", "shows": ["identifier-5", "in-expression"], "how": "read", "reader": "opus"},
   {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["identifier-5", "in-expression"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "invoke_sends_function_identifiers", "test-digest": "6c317ea7985fecf3", "shows": ["identifier-5", "in-expression", "operand-that-cannot-receive"], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

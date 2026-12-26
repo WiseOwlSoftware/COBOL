@@ -1,10 +1,10 @@
 {"rule-digest": "2ae37c0df656f853",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "omitted-for-parameter-optional-accepted", "text": "OMITTED for a parameter with OPTIONAL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_23_3-18", "test-digest": "b5bf817e4cac686f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "invoke-second-argument-omitted-not-optional", "test-digest": "93905181deb490f6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "invoke-second-argument-omitted-not-optional-control", "test-digest": "957dff97606c726c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb757-invoke-omitted-not-optional", "test-digest": "c511351f4dc03a56", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb757-invoke-omitted-not-optional-control", "test-digest": "d45590841ec9ef39", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["omitted-for-parameter-optional-accepted"], "how": "read", "reader": "opus"}]}

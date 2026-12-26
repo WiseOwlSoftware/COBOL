@@ -4,17 +4,10 @@
       *>    SR-8.8.4.6.1-p1, GR-8.8.4.1-p1, GR-8.8.4.2.1-p2,
       *>    GR-8.8.4.9-T1.1, GR-8.8.4.9-T1.3, GR-8.8.4.9-T1.4,
       *>    2014-SR-14.9.34.2-4, 2014-SR-8.8.4.1.5-p1,
-      *>    2014-GR-8.8.4.1.5.2-p1]
+      *>    2014-GR-8.8.4.1.5.2-p1, 2002-SR-14.8.34.2-4]
       *> accept: {from: 85}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
-      *>   SWITCH-1, an implementor-name (§1985:C.2 item 12), and an
-      *>   external switch is "defined and named by the implementor"
-      *>   (§1985:C.2 item 5); the switch-status condition the test
-      *>   evaluates reaches a switch only through such a name, so no
-      *>   conforming implementation is bound to accept it.
       *> ISO §2023:14.9.37.3 SR6 — "Condition-1 may be any conditional
       *> expression evaluated as specified in 8.8.4, Conditional
       *> expressions." SR6 is a PERMISSION, so its testable content is
@@ -30,7 +23,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SW1-ON
+           SUITE-SWITCH IS SW1 ON STATUS IS SW1-ON
                            OFF STATUS IS SW1-OFF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.

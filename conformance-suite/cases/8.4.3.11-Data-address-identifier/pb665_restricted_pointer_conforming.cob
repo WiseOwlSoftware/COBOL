@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb665_restricted_pointer_conforming
 *> rules: [SR-8.4.3.11.3-2, SR-14.9.39.3-19, SR-14.9.39.3-24, 2002-SR-8.4.2.11.2-2,
-*>    2014-SR-14.9.35.2-24, 2014-SR-8.4.2.11.2-2, 2014-SR-14.9.35.2-19,
+*>    2014-SR-14.9.35.2-24, 2014-SR-8.4.2.11.2-2,
+*>    2002-GR-8.4.2.11.3-2, 2014-GR-8.4.2.11.3-2, GR-8.4.3.11.4-2,
+*>    2014-SR-14.9.35.2-19,
 *>    2002-SR-14.8.35.2-19]
 *> accept: {from: 2002}
 *> source-format: free
@@ -22,7 +24,9 @@
       *> 8.4.3.11.4 GR2 makes ADDRESS OF a strongly-typed group item a
       *> restricted data-pointer; the address of a leaf of a WEAKLY typed
       *> record is unrestricted (8.4.3.11.3 SR2 bars only a leaf of a
-      *> STRONGLY typed group).
+      *> STRONGLY typed group), and so is the address of the weakly
+      *> typed record WH itself (GROUP): the rule names a
+      *> strongly-typed group item alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB665OK.
        DATA DIVISION.
@@ -66,4 +70,7 @@
            SET PU UP BY 4
            SET ADDRESS OF UB TO PU
            DISPLAY "LEAF=" UB
+           SET PU TO ADDRESS OF WH
+           SET ADDRESS OF UB TO PU
+           DISPLAY "GROUP=" UB
            STOP RUN.

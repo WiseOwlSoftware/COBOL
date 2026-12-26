@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_2_3_4-1
-      *> rules: [1985-GR-XIII.2.3.4-1]
+      *> rules: [1985-GR-XIII.2.3.4-1, 1985-GR-VII.2.7.4-6]
       *> accept: [85]
       *> requires: [A.4.11, padding-character-removed-2014]
       *> source-format: fixed

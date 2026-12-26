@@ -5,4 +5,4 @@
   {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-RV-A_2_38_1-p1", "test-digest": "d28eb6dba468f5c2", "shows": ["order", "type"], "how": "read", "reader": "opus"},
-  {"test": "g85_f33_01", "test-digest": "3dfe0dfdec472366", "shows": ["length"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f33_01", "test-digest": "cbc74d3761b8e761", "shows": ["order", "length"], "how": "read", "reader": "opus"}]}

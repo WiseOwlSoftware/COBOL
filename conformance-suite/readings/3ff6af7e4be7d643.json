@@ -74,6 +74,7 @@
   {"test": "midrange-alphanumeric-argument", "test-digest": "372d7f041c0712d1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "midrange-alphanumeric-later-argument", "test-digest": "0379f797d74960d2", "shows": ["later"], "how": "read", "reader": "opus"},
   {"test": "numeric_arguments_of_integer_part_and_log10", "test-digest": "45a3ac967dadaf66", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "numeric_arguments_of_the_numeric_functions", "test-digest": "d622ded4aead8b01", "shows": [], "how": "read", "reader": "opus", "places": 19},
   {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb52_intrinsic_argument_stage", "test-digest": "6f959732d1fba8c0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": [], "how": "read", "reader": "opus"},

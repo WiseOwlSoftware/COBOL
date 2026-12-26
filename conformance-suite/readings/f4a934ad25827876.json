@@ -3,9 +3,11 @@
   {"id": "qualified", "text": "qualification makes it unique", "observable": "yes", "restricts": "no"},
   {"id": "subscripted", "text": "subscripts do", "observable": "yes", "restricts": "no"},
   {"id": "scope", "text": "names in different programs need neither", "observable": "yes", "restricts": "no"},
-  {"id": "required", "text": "a reference that is not unique is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "required", "text": "a reference that is not unique is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "not-referenced", "text": "condition-names of one spelling that nothing references explicitly are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_6-p1", "test-digest": "cbda81e443954745", "shows": ["qualified", "subscripted"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_1_3_8_2-p5", "test-digest": "fb63742eeda9cdfe", "shows": ["scope"], "how": "read", "reader": "opus"},
+  {"test": "duplicate_condition_names_that_nothing_references_85", "test-digest": "67f6df2b30c6b166", "shows": ["not-referenced"], "how": "read", "reader": "opus"},
   {"test": "pb5924-condname-ambiguous-85", "test-digest": "85b78000154ee2ef", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "pb5924-condname-qualified-85", "test-digest": "f6d7d1827fdc9c2d", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

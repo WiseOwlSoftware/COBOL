@@ -1,7 +1,9 @@
 {"rule-digest": "fadcb3c24891af63",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "working-storage-data-name-1", "text": "a Working-Storage data-name-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "value-of-item-in-linkage-section", "text": "data-name-1 must be in the Working-Storage Section: an item of the Linkage Section", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VII_3_9_3-2", "test-digest": "91bdcbdf9f9cb546", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-VII_3_9_3-2-control", "test-digest": "7e4b411dd1fc0c68", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_3_9_3-2-control", "test-digest": "7e4b411dd1fc0c68", "shows": ["working-storage-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb7031_value_of_literal_and_data_name_85", "test-digest": "a1941b8d766343d7", "shows": [], "how": "read", "reader": "opus"}]}

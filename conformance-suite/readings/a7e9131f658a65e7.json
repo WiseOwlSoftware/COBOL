@@ -4,4 +4,5 @@
   {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_19_3-3", "test-digest": "c0fe915629e99917", "shows": ["context"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "function_argument_words_as_data_names_2023", "test-digest": "53b4863f08f5b1d9", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"}]}

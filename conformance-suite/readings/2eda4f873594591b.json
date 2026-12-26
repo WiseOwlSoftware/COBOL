@@ -2,7 +2,7 @@
  "parts": [
   {"id": "numeric", "text": "all literals in the VALUE clause shall be numeric", "observable": "yes", "restricts": "yes"},
   {"id": "picture-range", "text": "shall be permissible values within the range indicated by the PICTURE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "truncation", "text": "The values specified shall be representable exactly in the subject of the entry, without truncation of leading or trailing nonzero digits", "observable": "yes", "restricts": "yes"},
+  {"id": "truncation", "text": "The values specified shall be representable exactly in the subject of the entry, without truncation of trailing nonzero digits", "observable": "yes", "restricts": "yes"},
   {"id": "float-exception", "text": "When the usage of the subject of the entry is float-short, float-long, or float-extended, the implementor defines whether truncation of any nonzero leading or trailing digits may occur", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.63.3 SR2", "quote": "the implementor defines whether truncation of any nonzero leading or trailing digits may occur"},
   {"id": "binary-float-exception", "text": "When the usage of the subject of the entry is a standard binary floating-point usage and the value is a noninteger literal, truncation of trailing nonzero digits", "observable": "yes", "restricts": "no"},
   {"id": "the-range-that-the-usage-clause-gives-for-an-ite", "text": "the range that the USAGE clause gives, for an item without a PICTURE", "observable": "yes", "restricts": "yes"},
@@ -10,8 +10,10 @@
   {"id": "format-2", "text": "ALL FORMATS: the rule in format 2", "observable": "yes", "restricts": "yes"},
   {"id": "format-3", "text": "ALL FORMATS: the rule in format 3", "observable": "yes", "restricts": "yes"},
   {"id": "format-4", "text": "ALL FORMATS: the rule in format 4", "observable": "yes", "restricts": "yes"},
-  {"id": "format-5", "text": "ALL FORMATS: the rule in format 5", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-5", "text": "ALL FORMATS: the rule in format 5", "observable": "yes", "restricts": "yes"},
+  {"id": "leading", "text": "without truncation of leading nonzero digits: a literal with more integer digits than the picture is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_61_2-2", "test-digest": "3bed99399a0cd873", "shows": ["picture-range", "leading"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-p-position", "test-digest": "e8e0c0cb87a1d832", "shows": ["truncation"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-p-position-ok", "test-digest": "ad85f83174a979d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-truncation", "test-digest": "0205ca152775bdeb", "shows": ["truncation"], "how": "read", "reader": "opus"},
@@ -20,7 +22,7 @@
   {"test": "content-entry-nonnumeric-literal-of-a-numeric-item", "test-digest": "74cba6b53dcd069c", "shows": ["numeric", "format-5"], "how": "read", "reader": "opus"},
   {"test": "float-binary-32-value-above-its-range", "test-digest": "917ee483cc481fa6", "shows": ["the-range-that-the-usage-clause-gives-for-an-ite"], "how": "read", "reader": "opus"},
   {"test": "float-binary-32-value-near-its-largest", "test-digest": "63a589f9c2f69968", "shows": ["binary-float-exception"], "how": "read", "reader": "opus"},
-  {"test": "pb586-level88-literal-out-of-range", "test-digest": "9719eff3503e4bf2", "shows": ["picture-range", "format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb586-level88-literal-out-of-range", "test-digest": "9719eff3503e4bf2", "shows": ["picture-range", "format-3", "leading"], "how": "read", "reader": "opus"},
   {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7715-float-binary-32-value-not-exact", "test-digest": "3aa4f4e89259f3ae", "shows": ["binary-float-integer"], "how": "read", "reader": "opus"},
   {"test": "pb7715-float-binary-32-value-not-exact-ok", "test-digest": "4e41fefd111972fb", "shows": [], "how": "read", "reader": "opus"},
@@ -33,4 +35,4 @@
   {"test": "value-one-of-several-literals-not-numeric", "test-digest": "d8b858ceaaf7d859", "shows": ["numeric", "format-2"], "how": "read", "reader": "opus"},
   {"test": "value-one-of-several-literals-not-numeric-control", "test-digest": "d2b012f045809c18", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-second-literal-nonnumeric", "test-digest": "448a2ee6bde14256", "shows": ["numeric", "format-3"], "how": "read", "reader": "opus"},
-  {"test": "value-second-literal-out-of-range", "test-digest": "7571e18e894a1155", "shows": ["picture-range", "format-3"], "how": "read", "reader": "opus"}]}
+  {"test": "value-second-literal-out-of-range", "test-digest": "7571e18e894a1155", "shows": ["picture-range", "format-3", "leading"], "how": "read", "reader": "opus"}]}

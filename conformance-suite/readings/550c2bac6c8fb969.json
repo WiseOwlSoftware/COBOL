@@ -1,5 +1,9 @@
 {"rule-digest": "550c2bac6c8fb969",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed-accepted", "text": "the LENGTH phrase with a file of indexed organization is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_37_2-8", "test-digest": "045becbcf96fffee", "shows": ["indexed-accepted"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_41_3-8", "test-digest": "f7b2f89fe88d6b3d", "shows": ["indexed-accepted"], "how": "read", "reader": "opus"},
+  {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["indexed-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb352-start-length-non-indexed", "test-digest": "280f174befcf266c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

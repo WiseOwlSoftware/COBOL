@@ -1,5 +1,7 @@
 {"rule-digest": "f208cbfe334df20c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2-without-subscript", "text": "data-name-2 without a subscript accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-VI_5_8_3-legal", "test-digest": "5459c1f2df9ce5ec", "shows": ["data-name-2-without-subscript"], "how": "read", "reader": "opus"}]}

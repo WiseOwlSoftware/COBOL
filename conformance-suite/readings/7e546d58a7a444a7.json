@@ -4,10 +4,12 @@
   {"id": "sender", "text": "an identifier-2 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
   {"id": "sender-integer", "text": "a numeric identifier-2 that is not an integer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "index-data-item", "text": "an index data item is accepted as identifier-1 and as identifier-2", "observable": "yes", "restricts": "no"},
-  {"id": "integer", "text": "an elementary integer is accepted as identifier-1 and as identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "integer", "text": "an elementary integer is accepted as identifier-1 and as identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "receiver-not-numeric", "text": "an identifier-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_6_23_3-2", "test-digest": "95ca434cdcce771a", "shows": ["sender-integer"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_6_23_3-2-control", "test-digest": "6c507febbe733706", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "g2set05-set-receiver-alphanumeric", "test-digest": "673e05e9545f7e89", "shows": ["receiver", "receiver-not-numeric"], "how": "read", "reader": "opus"},
   {"test": "pb155-set-to-edited", "test-digest": "e19d7938f5da5713", "shows": ["sender"], "how": "read", "reader": "opus"},
   {"test": "pb155-set-to-edited-control", "test-digest": "4443126f7e7712bf", "shows": ["index-data-item"], "how": "read", "reader": "opus"},
   {"test": "pb212-set-receiver-noninteger", "test-digest": "93d0d68bf6919484", "shows": ["receiver"], "how": "read", "reader": "opus"},

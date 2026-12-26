@@ -9,9 +9,10 @@
   {"id": "one", "text": "INITIAL and RECURSIVE are alternatives", "observable": "yes", "restricts": "yes"},
   {"id": "as", "text": "AS literal-1 in a definition", "observable": "yes", "restricts": "no"},
   {"id": "prototype", "text": "Format 2: program-prototype-name-1 [AS literal-1] IS PROTOTYPE", "observable": "yes", "restricts": "no"},
-  {"id": "prototype-short", "text": "Format 2 without AS literal-1", "observable": "yes", "restricts": "no"}],
+  {"id": "prototype-short", "text": "Format 2 without AS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "together", "text": "COMMON and one of INITIAL and RECURSIVE in one paragraph, in either order", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1507_source_unit_shapes_legal", "test-digest": "76a40a7ca58b64e6", "shows": ["common", "initial", "none"], "how": "read", "reader": "opus"},
+  {"test": "pb1507_source_unit_shapes_legal", "test-digest": "b057f4ad2cc0d1ec", "shows": ["common", "initial", "recursive", "none", "is-omitted", "program-omitted", "together"], "how": "read", "reader": "opus"},
   {"test": "pb7029-program-name-user-defined-word-85", "test-digest": "bcf2162b13afeed2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726-initial-and-recursive", "test-digest": "19d9db10ef331b4b", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": ["initial"], "how": "read", "reader": "opus"},

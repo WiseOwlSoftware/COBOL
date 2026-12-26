@@ -38,6 +38,11 @@
            MOVE FUNCTION FIND-STRING(WS-TXT "WORLD") TO WS-P.
            MOVE WS-P TO WS-P-E
            DISPLAY "CASED=" WS-P-E.
+      *> NATIONAL: ANYCASE (rule 4) with arguments of class national.
+           MOVE FUNCTION FIND-STRING(N"Hello World" N"WORLD" ANYCASE)
+               TO WS-P.
+           MOVE WS-P TO WS-P-E
+           DISPLAY "NATIONAL=" WS-P-E.
            MOVE FUNCTION FIND-STRING(WS-HAY "ZZZ") TO WS-P.
            MOVE WS-P TO WS-P-E
            DISPLAY "NONE=" WS-P-E.

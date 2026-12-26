@@ -1,7 +1,9 @@
 {"rule-digest": "da26bf4b7abefb18",
  "parts": [
   {"id": "alphanumeric", "text": "the record is filled with alphanumeric spaces up to the size in the DEPENDING ON item", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national record is filled with national spaces", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a national record is filled with national spaces", "observable": "yes", "restricts": "no"},
+  {"id": "without-depending-on-phrase-record", "text": "without a DEPENDING ON phrase the record is not filled with spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "45976546b4cf5871", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "write_line_sequential_national_record_filled", "test-digest": "8ca5237579c7226b", "shows": ["national"], "how": "read", "reader": "sonnet"}]}
+  {"test": "write_line_sequential_national_record_filled", "test-digest": "8ca5237579c7226b", "shows": ["national"], "how": "read", "reader": "sonnet"},
+  {"test": "write_line_sequential_trailing_spaces_2023", "test-digest": "2023f81f5eee3f79", "shows": ["without-depending-on-phrase-record"], "how": "read", "reader": "opus"}]}

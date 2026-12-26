@@ -11,6 +11,10 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2014 r33 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Checking is on for every DIVIDE. A divisor that is not zero
+      *> sets no condition, also where the dividend and the quotient
+      *> are zero: BY 2 and ZERO BY 2 are printed. Fails if the
+      *> condition is raised for them, or not for the divisor B.
        >>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T14X116.
@@ -19,6 +23,7 @@
        01 A PIC S9(4) VALUE 10.
        01 B PIC S9(4) VALUE 0.
        01 R PIC S9(4) VALUE 7.
+       01 R-E PIC Z(3)9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -28,6 +33,12 @@
        END DECLARATIVES.
        MAIN SECTION.
        M1.
+           DIVIDE A BY 2 GIVING R
+           MOVE R TO R-E
+           DISPLAY "BY 2" R-E
+           DIVIDE B BY 2 GIVING R
+           MOVE R TO R-E
+           DISPLAY "ZERO BY 2" R-E
            DISPLAY "BEFORE"
            DIVIDE A BY B GIVING R
            DISPLAY "AFTER"

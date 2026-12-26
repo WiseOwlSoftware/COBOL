@@ -5,7 +5,8 @@
   {"id": "neither", "text": "otherwise INTO may not be specified: a record that is an elementary numeric item", "observable": "yes", "restricts": "yes"},
   {"id": "neither-identifier", "text": "nor with an identifier-1 that is an elementary numeric item", "observable": "yes", "restricts": "yes"},
   {"id": "single-any-identifier", "text": "with one record description the category of identifier-1 does not matter", "observable": "yes", "restricts": "no"},
-  {"id": "identifier-group", "text": "with several record descriptions identifier-1 may be a group item", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-group", "text": "with several record descriptions identifier-1 may be a group item", "observable": "yes", "restricts": "no"},
+  {"id": "single-any-record", "text": "with one record description its category does not matter: an elementary numeric record is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_3_4-5", "test-digest": "50453efb55a05b0b", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XI_4_3_4-6", "test-digest": "e98d42f3eb2bbf55", "shows": ["single"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "e85-return-into-varying-group-move", "test-digest": "e745610a7d179a5b", "shows": ["single", "single-any-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb337_into_receiver_admissible_85", "test-digest": "5dcededec17d418e", "shows": ["several", "identifier-group"], "how": "read", "reader": "opus"},
   {"test": "r85-return-into-numeric-identifier", "test-digest": "0e9a627635f44e2d", "shows": ["neither-identifier"], "how": "read", "reader": "opus"},
-  {"test": "r85-return-into-numeric-identifier-control", "test-digest": "1f46cc61f387b3d1", "shows": ["several"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-return-into-numeric-identifier-control", "test-digest": "1f46cc61f387b3d1", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "suite14_return_into_varying_group_move", "test-digest": "64d2c8792f472df7", "shows": ["single", "single-any-identifier", "single-any-record"], "how": "read", "reader": "opus"}]}

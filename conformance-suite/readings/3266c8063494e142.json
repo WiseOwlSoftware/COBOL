@@ -1,5 +1,7 @@
 {"rule-digest": "3266c8063494e142",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"},
+  {"id": "lock-mode-manual", "text": "LOCK MODE IS MANUAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb683_open_sharing_read_only", "test-digest": "2439781324ff8bdf", "shows": ["lock-mode-manual"], "how": "read", "reader": "opus"}]}

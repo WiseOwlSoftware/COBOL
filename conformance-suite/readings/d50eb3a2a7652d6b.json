@@ -1,1 +1,6 @@
-{"rule-digest": "d50eb3a2a7652d6b", "parts": [{"id": "order", "text": "the access mode gives the order of access", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["order"], "how": "read", "reader": "opus"}, {"test": "g85_bf19_05", "test-digest": "4ca8f4703977cd59", "shows": ["order"], "how": "read", "reader": "sonnet"}]}
+{"rule-digest": "d50eb3a2a7652d6b",
+ "parts": [
+  {"id": "order", "text": "the access mode gives the order of access", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf19_05", "test-digest": "4ca8f4703977cd59", "shows": ["order"], "how": "read", "reader": "sonnet"}]}

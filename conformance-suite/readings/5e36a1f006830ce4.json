@@ -5,4 +5,5 @@
   {"test": "1985-SR-VI_6_27_3-7", "test-digest": "7f1f26899a6415b7", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "1985-SR-VI_6_27_3-7-control", "test-digest": "cfbf6665ddbdd43a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "1985-SR-XV_3_2_3-12", "test-digest": "83e86fbf5d783624", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb979_unstring_receiver_size", "test-digest": "45223e196b2d1727", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "c0ace230a7f5ce2a", "shows": [], "how": "read", "reader": "opus"}]}

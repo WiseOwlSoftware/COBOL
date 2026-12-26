@@ -15,11 +15,14 @@
   {"id": "no-key-word", "text": "INVALID with the word KEY left out", "observable": "yes", "restricts": "no"},
   {"id": "no-invalid", "text": "neither INVALID phrase", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "END-START", "observable": "yes", "restricts": "no"},
-  {"id": "no-end", "text": "END-START left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-end", "text": "END-START left out", "observable": "yes", "restricts": "no"},
+  {"id": "length-expression", "text": "WITH LENGTH an arithmetic expression that is no literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_37_1", "test-digest": "de0bf229766df16c", "shows": ["first", "last", "key-data-name", "length", "no-length", "invalid", "both", "end"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-14_8_37_1-2", "test-digest": "ac4db321a5d70c7b", "shows": ["record-key-name", "no-length", "invalid", "both", "end"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_37_2-7", "test-digest": "ef878bbb1369e40b", "shows": ["record-key-name", "no-length", "invalid", "end"], "how": "read", "reader": "opus"},
   {"test": "g2-start-relative-no-key", "test-digest": "84827e7228d6902a", "shows": ["no-position", "not-invalid", "both", "no-key-word", "no-invalid", "end", "no-end"], "how": "read", "reader": "opus"},
   {"test": "pb332_start_length_optional_with", "test-digest": "72507e38709f6d85", "shows": ["key-data-name", "length", "no-length", "no-with", "invalid", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["reversed"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["reversed"], "how": "read", "reader": "opus"},
+  {"test": "start_length_noninteger_and_negative", "test-digest": "bb43e0c18672fe27", "shows": ["key-data-name", "length", "both", "end", "length-expression"], "how": "read", "reader": "opus"},
+  {"test": "start_length_not_positive", "test-digest": "a95fe9f780d96df1", "shows": ["key-data-name", "length", "both", "end", "length-expression"], "how": "read", "reader": "opus"}]}

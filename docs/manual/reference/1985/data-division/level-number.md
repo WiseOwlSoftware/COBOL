@@ -143,13 +143,15 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.15-Report-group-description/pb485-level-66-report-group`
 - `conformance-suite/cases/13.15-Report-group-description/report-group-level-00`
 - `conformance-suite/cases/13.16.31@2002-LEVEL-NUMBER/level-77-after-a-cd-record`
 - `conformance-suite/cases/13.16.31@2002-LEVEL-NUMBER/level-77-after-a-cd-record-ok`
+- `conformance-suite/cases/13.18.33-Level-number/level-00-under-an-fd`
+- `conformance-suite/cases/13.18.33-Level-number/level-00-under-an-fd-control`
 - `conformance-suite/cases/13.18.33-Level-number/level-50-in-working-storage`
 - `conformance-suite/cases/13.18.33-Level-number/level-50-in-working-storage-ok`
 - `conformance-suite/cases/13.18.33-Level-number/level-77-after-a-sort-record`
@@ -177,6 +179,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-SR-VI_5_7_3-1-control`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-SR-VI_5_7_3-2`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/g85_bf10_02`
+- `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/level-77-with-a-renames-clause-85`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/level-number-50-in-a-file-record-85`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/level-number-50-in-a-file-record-85-control`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/pb7029-level-numbers-85`

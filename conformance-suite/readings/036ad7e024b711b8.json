@@ -7,7 +7,8 @@
   {"id": "level-1", "text": "each of the three phrases is accepted at level 1", "observable": "yes", "restricts": "no"},
   {"id": "strong", "text": "the POINTER phrase is accepted below a type declaration with STRONG", "observable": "yes", "restricts": "no"},
   {"id": "type-not-strong", "text": "a phrase below a type declaration without STRONG is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "strong-others", "text": "the OBJECT REFERENCE and PROGRAM-POINTER phrases are accepted below a type declaration with STRONG", "observable": "yes", "restricts": "no"}],
+  {"id": "strong-others", "text": "the OBJECT REFERENCE and PROGRAM-POINTER phrases are accepted below a type declaration with STRONG", "observable": "yes", "restricts": "no"},
+  {"id": "three-phrases-at-level-77", "text": "the three phrases at level 77 are accepted (such an item is subordinate to nothing; kb/Work PB183)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2002_cd_record_pointer_level_1", "test-digest": "7b4655640fef7c15", "shows": ["level-1", "strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-objref-in-group", "test-digest": "ad496f86ffee6ad6", "shows": ["object-reference"], "how": "read", "reader": "opus"},
@@ -15,6 +16,7 @@
   {"test": "pb183-usage-pointer-in-strong-typedef", "test-digest": "8c6d73ed6303404c", "shows": ["strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-pointer-in-weak-typedef", "test-digest": "cbb9b2640c0c549f", "shows": ["type-not-strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-progptr-in-group", "test-digest": "65cd1c172bd2a430", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb183_usage_pointer_placement_ok", "test-digest": "44c28b93b87b784f", "shows": ["three-phrases-at-level-77"], "how": "read", "reader": "opus"},
   {"test": "pointer-below-a-weak-type", "test-digest": "df557f471453bc97", "shows": ["type-not-strong"], "how": "read", "reader": "opus"},
   {"test": "pointer-below-a-weak-type-control", "test-digest": "581f2c6dd89c5603", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f3a14b7057fa319e", "shows": ["strong", "strong-others"], "how": "read", "reader": "opus"},

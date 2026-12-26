@@ -9,7 +9,9 @@
       *> a sign + or - before the currency string, or +, -, CR or DB
       *> after the digits; the digits may end with a decimal point, or
       *> begin with one; the currency string may be left out, as in
-      *> the last form. Each value is that of its digits with its sign
+      *> the last two forms. "digit is a string of one or more digits",
+      *> so the strings between the commas may have any length, as in
+      *> 1,23,4. Each value is that of its digits with its sign
       *> (§1989:A.2.30.4 RV1). Fails if a form is refused, or read with
       *> another sign or value.
        IDENTIFICATION DIVISION.
@@ -26,13 +28,14 @@
            02  FILLER PIC X(8) VALUE "$12.".
            02  FILLER PIC X(8) VALUE "$.5".
            02  FILLER PIC X(8) VALUE "1,234".
+           02  FILLER PIC X(8) VALUE "1,23,4".
        01  WS-LIST REDEFINES WS-FORMS.
-           02  WS-FORM PIC X(8) OCCURS 9.
+           02  WS-FORM PIC X(8) OCCURS 10.
        01  WS-I        PIC 99.
        01  WS-VALUE    PIC +9999.9.
        PROCEDURE DIVISION.
        P-1.
-           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 9
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
                COMPUTE WS-VALUE =
                    FUNCTION NUMVAL-C (WS-FORM (WS-I))
                DISPLAY "[" WS-FORM (WS-I) "] " WS-VALUE

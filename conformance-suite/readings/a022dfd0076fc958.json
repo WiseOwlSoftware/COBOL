@@ -2,9 +2,10 @@
  "parts": [
   {"id": "redefines", "text": "REDEFINES", "observable": "yes", "restricts": "yes"},
   {"id": "typedef", "text": "TYPEDEF", "observable": "yes", "restricts": "yes"},
-  {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"}],
+  {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"},
+  {"id": "external-redefines-subordinate-entry-accepte", "text": "EXTERNAL with REDEFINES in a subordinate entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_14_2-5", "test-digest": "ac79204fd1947fa0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_14_2-5", "test-digest": "ac79204fd1947fa0", "shows": ["external-redefines-subordinate-entry-accepte"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_16_2-5", "test-digest": "b4a9c7a3ca700416", "shows": ["based"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_16_2-5-ok", "test-digest": "ad64299faf63f6a0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-external-with-typedef", "test-digest": "d3f7f71112751660", "shows": ["typedef"], "how": "read", "reader": "opus"},

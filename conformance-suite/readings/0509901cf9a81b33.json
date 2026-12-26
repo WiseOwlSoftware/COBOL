@@ -1,6 +1,8 @@
 {"rule-digest": "0509901cf9a81b33",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "unary-minus-acts-before-binary", "text": "the unary minus acts before the binary operators", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-7_3_6_3-1", "test-digest": "0ca3fdbf7922e68d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_6_2-1", "test-digest": "6863b61a304a694f", "shows": ["unary-minus-acts-before-binary"], "how": "read", "reader": "opus"},
   {"test": "suite23_compile_time_result_as_a_size", "test-digest": "de616a5c03f1db66", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

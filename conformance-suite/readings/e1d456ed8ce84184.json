@@ -2,11 +2,14 @@
  "parts": [
   {"id": "rounds", "text": "rounded to 31 digits when it is moved to a resultant-identifier without the ROUNDED phrase", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "Rounding may cause the size error condition to be raised", "observable": "yes", "restricts": "no"},
-  {"id": "overflow", "text": "Rounding may cause the EC-SIZE-OVERFLOW exception condition to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "overflow", "text": "Rounding may cause the EC-SIZE-OVERFLOW exception condition to exist", "observable": "yes", "restricts": "no"},
+  {"id": "with-rounded", "text": "with the ROUNDED phrase, outside the condition of the rule, the item is not rounded to 31 digits first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3_1_3-p1", "test-digest": "b9ef58ab5b063f70", "shows": ["rounds"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_8_1_3_1_3_2-3", "test-digest": "23cfbb62ea259cae", "shows": ["rounds", "size"], "how": "read", "reader": "opus"},
-  {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["rounds", "size"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "2014-GR-8_8_1_3_1_3_2-p2", "test-digest": "273ab59de2d4b9c5", "shows": ["with-rounded"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_4-p2", "test-digest": "ae4727617d6fdef4", "shows": ["with-rounded"], "how": "read", "reader": "opus"},
+  {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["rounds", "size", "with-rounded"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb7714_truncation_rounds_as_rounded_does", "test-digest": "590ce41fd944c2d8", "shows": ["rounds"], "how": "read", "reader": "opus"},
   {"test": "pb7751_36_digit_literal_standard", "test-digest": "673766bf69c1152d", "shows": ["rounds"], "how": "read", "reader": "opus"},
   {"test": "rounding_to_31_digits_raises_overflow", "test-digest": "ec0d30120d3aa7c1", "shows": ["rounds", "overflow"], "how": "read", "reader": "opus"},

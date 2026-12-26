@@ -4,6 +4,8 @@
   {"id": "s35", "text": "35, OPEN INPUT, I-O or EXTEND of a file that is not present", "observable": "yes", "restricts": "no"},
   {"id": "s37", "text": "37, a file that does not support the open mode, a property of the file and its medium", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "that file will not support the open mode specified in the OPEN statement"},
   {"id": "s38", "text": "38, a file closed with lock", "observable": "yes", "restricts": "no"},
-  {"id": "s39", "text": "39, a conflict of fixed file attributes", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement."}],
+  {"id": "s39", "text": "39, a conflict of fixed file attributes", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement."},
+  {"id": "open-input-i-o-extend", "text": "OPEN INPUT, I-O and EXTEND of an optional file that is not present do not end with 35", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_1_3_4-L2_4", "test-digest": "88b8f61f581d079b", "shows": ["s35", "s38"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_1_3_4-L2_4", "test-digest": "88b8f61f581d079b", "shows": ["s35", "s38"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf19_02-use-85", "test-digest": "cb37616f00d92308", "shows": ["open-input-i-o-extend"], "how": "read", "reader": "opus"}]}

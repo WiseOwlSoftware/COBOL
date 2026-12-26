@@ -1,5 +1,7 @@
 {"rule-digest": "00fddd84f4f57073",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "communication-section-program-accepted", "text": "a communication section in a program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-10_5_2-4", "test-digest": "506ec2af2e82c239", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-10_5_2-4", "test-digest": "506ec2af2e82c239", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_5_2-4-control", "test-digest": "dc2d8b4b2dac042f", "shows": ["communication-section-program-accepted"], "how": "read", "reader": "opus"}]}
