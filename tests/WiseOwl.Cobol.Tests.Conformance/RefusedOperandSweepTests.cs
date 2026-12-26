@@ -376,7 +376,7 @@ public sealed class RefusedOperandSweepTests
         PERFORM VARYING NU FROM 1 BY 1 UNTIL NU > 1 AFTER @ FROM NU BY NV UNTIL NU > 1 MOVE AN TO NU END-PERFORM
         SEARCH TE1 AT END MOVE NU TO NV WHEN TE1(TI) = @ MOVE AN TO NU END-SEARCH
         SEARCH ALL TE1 AT END MOVE AN TO NU WHEN TE1(TI) = @ MOVE AN TO A9 END-SEARCH
-        ACCEPT @ ON EXCEPTION MOVE AN TO NU END-ACCEPT
+        ACCEPT @ AT LINE 1 ON EXCEPTION MOVE AN TO NU END-ACCEPT
         SET @ TI UP BY NU
         SET @ OBR TO NULL
         SET @ PTR TO NULL
@@ -397,6 +397,19 @@ public sealed class RefusedOperandSweepTests
         RETURN SF INTO @ AT END MOVE AN TO NU END-RETURN
         ACCEPT NU AT LINE @
         DISPLAY AN AT COLUMN @
+        ACCEPT SCN AT LINE @
+        ACCEPT SCN AT COLUMN @
+        ACCEPT SCN AT LINE @ COLUMN @ ON EXCEPTION MOVE AN TO NU END-ACCEPT
+        ACCEPT SCN AT LINE FUNCTION ABS(@)
+        DISPLAY SCN AT LINE @
+        DISPLAY SCN AT COLUMN @
+        DISPLAY SCN AT COLUMN @ LINE @ ON EXCEPTION MOVE AN TO NU END-DISPLAY
+        DISPLAY SCN AT LINE NU COLUMN @
+        DISPLAY SCN AT LINE TE1(@)
+        DISPLAY SCN AT COLUMN FUNCTION ABS(@)
+        DISPLAY SCN AT LINE OBC :: "M" (@)
+        DISPLAY SCN AT COLUMN @ AS UNIVERSAL
+        DISPLAY SCN AT LINE ADDRESS OF @
         DISPLAY ADDRESS OF @
         DISPLAY FUNCTION UPPER-CASE(@)
         DISPLAY @ :: "M"
@@ -550,7 +563,8 @@ public sealed class RefusedOperandSweepTests
             WORKING-STORAGE SECTION.
             {(edition == 85 ? Data1985 : Data2023) + (edition >= 2014 ? Data2014 : "") + (edition >= 2023 ? DataOf2023 : "")}
             {description}
-            {(edition == 85 ? "COMMUNICATION SECTION. CD CI FOR INPUT. 01 CIR PIC X(87). CD CO FOR OUTPUT. 01 COR PIC X(23)." : "")}
+            {(edition == 85 ? "COMMUNICATION SECTION. CD CI FOR INPUT. 01 CIR PIC X(87). CD CO FOR OUTPUT. 01 COR PIC X(23)."
+                : "SCREEN SECTION. 01 SCN. 05 LINE 1 COLUMN 1 PIC X(5) USING AN.")}
             PROCEDURE DIVISION.
             M0.
 
@@ -594,11 +608,12 @@ public sealed class RefusedOperandSweepTests
         return rows;
     }
 
-    /// <summary>The forms that are wrong whatever P is, with the message of that mistake: an address-identifier is of class pointer, which neither
-    /// statement takes (§2023:14.9.11.3 SR1; §2023:14.9.25.3 SR1).</summary>
+    /// <summary>The forms that are wrong whatever P is, with the message of that mistake: an address-identifier is of class pointer, which no
+    /// statement here takes (§2023:14.9.11.3 SR1 and SR3; §2023:14.9.25.3 SR1).</summary>
     private static readonly Dictionary<string, string> WrongByThemselves = new(StringComparer.Ordinal)
     {
         ["DISPLAY ADDRESS OF @"] = "COBOL1694",
+        ["DISPLAY SCN AT LINE ADDRESS OF @"] = "COBOL9813",
         ["MOVE ADDRESS OF @ TO AN"] = "COBOL0809",
     };
 

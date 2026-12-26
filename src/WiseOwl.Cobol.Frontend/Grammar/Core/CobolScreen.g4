@@ -164,7 +164,8 @@ screenUsingClause
 //
 //     [ AT {| [ LINE NUMBER {identifier|integer} ] [ {COLUMN|COL} NUMBER {identifier|integer} ] |} ]
 //
-// AT and NUMBER are NOT underlined (optional words); LINE, COLUMN and COL are. The inner group carries CHOICE
+// AT and NUMBER are NOT underlined (optional words); LINE, COLUMN and COL are. The formats print no IS, which the LINE and
+// COLUMN clauses of the screen description entry print. The inner group carries CHOICE
 // INDICATORS (§2023:5.2.6.4 — one or more, each at most once, ANY ORDER), which is why this is a `+` over the two
 // legs and not a fixed LINE-then-COLUMN sequence: `DISPLAY SG COLUMN 5` with no LINE is legal, and it is exactly
 // the shape kb/Work PB260 measured binding as a THREE-operand device DISPLAY.
@@ -186,9 +187,14 @@ screenPositionPhrase
     : AT? screenPositionLeg+
     ;
 
+// ⛔ THE IDENTIFIER OF A LEG IS THE ONE sendingIdentifier (CobolExpressions.g4). The formats print `identifier-n` and the statement only
+// reads it, so it is "any of the formats for an identifier" (§2023:8.4.3.1.3 SR1): the integer form of FUNCTION ABS may stand here, which
+// §2023:8.4.3.2.3 SR12 excepts by name. The rule that it is an unsigned integer data item (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3) is asked of
+// the bound identifier (ScreenStatementBinder). The identifier-1 of a clause of the screen description entry, above, stays a dataReference: each
+// clause wants an item "described in the file, working-storage, local-storage, or linkage section", which no temporary data item is.
 screenPositionLeg
-    : LINE NUMBER? IS? (refDataReference1=dataReference | integerLiteral)
-    | (COLUMN | COL | COLUMNS | COLS) NUMBER? IS? (refDataReference2=dataReference | integerLiteral)
+    : LINE NUMBER? (sendingIdentifier | integerLiteral)
+    | (COLUMN | COL | COLUMNS | COLS) NUMBER? (sendingIdentifier | integerLiteral)
     ;
 
 // SET screen-name-1 ATTRIBUTE {| BELL | BLINK | HIGHLIGHT | LOWLIGHT | REVERSE-VIDEO | UNDERLINE |} {OFF|ON} …
