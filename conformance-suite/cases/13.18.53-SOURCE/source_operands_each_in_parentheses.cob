@@ -24,8 +24,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT 20 LINES.
        01  D1 TYPE DE LINE PLUS 1.
-           03  COLUMNS ARE 1 5 PIC 9(3)
-               SOURCES ARE (N (1)) (M + 1).
+           03  COLUMNS ARE 1 5 PIC 9(3) SOURCES ARE (N (1)) (M + 1).
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT RPT
