@@ -97,14 +97,14 @@ public sealed class CobolIntrinsicsMinValueTests
         // unscaled landing at scale 5 (which would leave the Int128 carrier) is the RECEIVER's size condition, never the
         // function's value.
         Assert.Equal(Int128.Parse(ThirtyFourNines),
-            CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, ThirtyFourNines, digitCap: 34).ToUnscaled(0, CobolRounding.Truncation));
+            NumvalFunctions.NumvalFDec(CobolRounding.NearestAwayFromZero, ThirtyFourNines, digitCap: 34).ToUnscaled(0, CobolRounding.Truncation));
         Assert.Equal(-Int128.Parse(ThirtyFourNines),
-            CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, "-" + ThirtyFourNines, digitCap: 34).ToUnscaled(0, CobolRounding.Truncation));
+            NumvalFunctions.NumvalFDec(CobolRounding.NearestAwayFromZero, "-" + ThirtyFourNines, digitCap: 34).ToUnscaled(0, CobolRounding.Truncation));
     }
 
     [Fact]
     public void NumvalFSingle_AtTheLargestAdmittedSignificand_IsTheFiniteBinary32() =>
-        Assert.Equal(-1e34f, (float)CobolIntrinsics.NumvalFSingle("-" + ThirtyFourNines, digitCap: 34));
+        Assert.Equal(-1e34f, (float)NumvalFunctions.NumvalFSingle("-" + ThirtyFourNines, digitCap: 34));
 
     // ── CobolNum.Divide with a divisor of Int128.MinValue on the SDIDI arm (exp < 0, the divisor cannot be scaled) ──
     // a is at scale 4, the result at scale 0, so the alignment would multiply the divisor by 10^4 and leave the carrier.

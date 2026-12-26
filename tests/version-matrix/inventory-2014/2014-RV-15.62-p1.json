@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.62-p1",
  "rule-digest": "8652e79cc4d2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.NumvalDec",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_54-p1",
  "notes": "§2014:15.62: numeric value of the string, leading and trailing spaces ignored. 54-p1 prints 123 for \"  123  \" and -12.5 for \" -12.5 \"; spaces not ignored or a wrong value changes a line."
 }

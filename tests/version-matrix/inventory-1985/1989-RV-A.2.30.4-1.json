@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.30.4-1",
  "rule-digest": "b9ce1d908672",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#StaticScaleOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NvScan; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#StaticScaleOf",
  "test-ref": "conformance:cases/A.2.30@1985-NUMVAL-C-FUNCTION/g85_f38_05",
  "notes": "§1989:A.2.30.4 RV1 \"The returned value is the numeric value represented by argument-1.\" As NUMVAL, with commas, \"$\", \"EUR\" by literal and by item, 18 digits with commas and CR; 9 malformed strings terminate. More than 18 digits is PB9203, not this rule. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.76.2-3",
  "rule-digest": "f233189c4339",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.NvScanLocale",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalCLocaleScan.cs#NumvalCLocaleScan.NvScanLocale",
  "test-ref": "conformance:cases/15.76@2002-TEST-NUMVAL-C-FUNCTION/2002-AR-15_76_2-3-2",
  "notes": "§2002:15.76.2 AR3: the locale-name of TEST-NUMVAL-C shall be associated with a locale. LOC-B names an ALPHABET, not a locale, and the use is refused COBOL1664 at --std 2002; the control with LOC-A (a LOCALE) runs and prints DONE. The cited case guards its only call behind a never-true test. Code: IntrinsicBinder.BindNumvalCFamily."
 }

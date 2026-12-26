@@ -21,7 +21,7 @@ public sealed class NumvalCLocaleScanTests
     /// a scaled-<c>Int128</c> twin of the same rule, and a twin only one caller reaches is a copy nothing
     /// contradicts.</summary>
     private static Int128 Scaled2(string text, string tag = "") =>
-        CobolIntrinsics.NumvalCLocaleDec(text, tag).ToUnscaled(2, CobolRounding.Truncation);
+        NumvalFunctions.NumvalCLocaleDec(text, tag).ToUnscaled(2, CobolRounding.Truncation);
 
     [Theory]
     // The default path IS the parentheses convention: §2023:15.68.4 RV3 with the derived n_sign_posn 0.
@@ -37,7 +37,7 @@ public sealed class NumvalCLocaleScanTests
     [InlineData("¤1.5", 0)]                    // ⚖ fraction width not constrained by frac_digits (2)
     public void Conforming_ReturnsZero(string text, long expected)
     {
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalCLocale(text, ""));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalCLocale(text, ""));
     }
 
     [Theory]
@@ -57,7 +57,7 @@ public sealed class NumvalCLocaleScanTests
     [InlineData("   ", 4)]                     // all spaces ⇒ n+1 (r1 c NOTE)
     public void NonConforming_ReportsTheFirstErrorPosition(string text, long expected)
     {
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalCLocale(text, ""));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalCLocale(text, ""));
     }
 
     [Fact]
@@ -66,8 +66,8 @@ public sealed class NumvalCLocaleScanTests
         // §2023:15.68.3 AR4 d (the DECIMAL-POINT IS COMMA role swap) opens "If the LOCALE keyword is not specified" —
         // the separators are mon_decimal_point/mon_thousands_sep, full stop. There is no commaMode parameter on
         // the LOCALE entry points at all; this pins that the invariant separators hold regardless.
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("1,234.56", ""));
-        Assert.Equal(6, CobolIntrinsics.TestNumvalCLocale("1.234,56", ""));   // the ',' right of '.' is in error
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("1,234.56", ""));
+        Assert.Equal(6, NumvalFunctions.TestNumvalCLocale("1.234,56", ""));   // the ',' right of '.' is in error
     }
 
     [Fact]
@@ -95,10 +95,10 @@ public sealed class NumvalCLocaleScanTests
             "(¤1,234.56)", "¤1,234.56", "1234", "  12.5  ", "-1", "¤¤1", "1.2.3", "( 1 )", "ABC", ".5", "+.5",
         })
         {
-            long verdict = CobolIntrinsics.TestNumvalCLocale(probe, "");
+            long verdict = NumvalFunctions.TestNumvalCLocale(probe, "");
             if (verdict == 0)
                 // A conforming probe must parse to SOME value without tripping the scan again.
-                _ = CobolIntrinsics.NumvalCLocaleDec(probe, "");
+                _ = NumvalFunctions.NumvalCLocaleDec(probe, "");
             else
                 Assert.NotEqual(0, verdict);
         }
@@ -108,12 +108,12 @@ public sealed class NumvalCLocaleScanTests
     public void DigitCap_ReportsTheCapDigitsOrdinal_PerArithmeticMode()
     {
         string d40 = new('1', 40);
-        Assert.Equal(32, CobolIntrinsics.TestNumvalCLocale(d40, ""));                    // native — r1 b.2
-        Assert.Equal(35, CobolIntrinsics.TestNumvalCLocale(d40, "", digitCap: 34));      // standard-decimal — r1 b.4
+        Assert.Equal(32, NumvalFunctions.TestNumvalCLocale(d40, ""));                    // native — r1 b.2
+        Assert.Equal(35, NumvalFunctions.TestNumvalCLocale(d40, "", digitCap: 34));      // standard-decimal — r1 b.4
         // The cap counts DIGIT CHARACTERS and the position is the ordinal IN THE ORIGINAL — a currency prefix
         // shifts it.
-        Assert.Equal(33, CobolIntrinsics.TestNumvalCLocale("¤" + d40, ""));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale(new string('1', 31), ""));
+        Assert.Equal(33, NumvalFunctions.TestNumvalCLocale("¤" + d40, ""));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale(new string('1', 31), ""));
     }
 
     [Fact]
@@ -122,9 +122,9 @@ public sealed class NumvalCLocaleScanTests
         // DETERMINATION L12 + LAT-6: fr-FR's mon_thousands_sep normalizes to the plain space, and a user-typed
         // U+00A0 or U+202F matches it through the same equivalence class — "1 234,56" is conforming in fr-FR
         // however the space was typed.
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("1 234,56", "fr-FR"));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("1 234,56", "fr-FR"));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("1 234,56", "fr-FR"));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("1 234,56", "fr-FR"));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("1 234,56", "fr-FR"));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("1 234,56", "fr-FR"));
     }
 
     /// <summary>DETERMINATION L12 is ONE equivalence for both sides: the snapshot drops every Cf
@@ -134,13 +134,13 @@ public sealed class NumvalCLocaleScanTests
     public void L12Equivalence_ACfCharacterInTheArgumentIsIgnorable_AndPositionsStayTheArgumentsOwn()
     {
         const string rlm = "\u200F";
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale(rlm + "¤1,234.56", ""));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("¤" + rlm + "1,2" + rlm + "34.56" + rlm, ""));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale(rlm + "¤1,234.56", ""));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("¤" + rlm + "1,2" + rlm + "34.56" + rlm, ""));
         Assert.Equal((Int128)(-123456), Scaled2("(" + rlm + "¤1,234.56)"));
-        Assert.Equal(4, CobolIntrinsics.TestNumvalCLocale("0" + rlm + " 1", ""));          // "0 1" reports 3; the mark shifts the '1'
-        Assert.Equal(3, CobolIntrinsics.TestNumvalCLocale(rlm + rlm + "-¤1,234.56", ""));  // the '-' is in error
-        Assert.Equal(6, CobolIntrinsics.TestNumvalCLocale("1,23" + rlm, ""));              // r1 c: LENGTH + 1 of the argument
-        Assert.Equal(34, CobolIntrinsics.TestNumvalCLocale(rlm + "¤" + new string('1', 40), ""));   // the cap digit's ordinal
+        Assert.Equal(4, NumvalFunctions.TestNumvalCLocale("0" + rlm + " 1", ""));          // "0 1" reports 3; the mark shifts the '1'
+        Assert.Equal(3, NumvalFunctions.TestNumvalCLocale(rlm + rlm + "-¤1,234.56", ""));  // the '-' is in error
+        Assert.Equal(6, NumvalFunctions.TestNumvalCLocale("1,23" + rlm, ""));              // r1 c: LENGTH + 1 of the argument
+        Assert.Equal(34, NumvalFunctions.TestNumvalCLocale(rlm + "¤" + new string('1', 40), ""));   // the cap digit's ordinal
     }
 
     /// <summary>DETERMINATION L12: U+00A0 / U+202F / U+2009 is the plain space wherever r5b.7 or a token adjacency admits
@@ -148,9 +148,9 @@ public sealed class NumvalCLocaleScanTests
     [Fact]
     public void L12Equivalence_ANoBreakSpaceIsASpaceWhereverASpaceIsAdmitted()
     {
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("\u00A0¤\u202F1,234.56\u2009", ""));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("(\u00A0¤1,234.56\u00A0)", ""));
-        Assert.Equal(4, CobolIntrinsics.TestNumvalCLocale("0\u00A0\u00A01", ""));           // still one ordinal per character
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("\u00A0¤\u202F1,234.56\u2009", ""));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("(\u00A0¤1,234.56\u00A0)", ""));
+        Assert.Equal(4, NumvalFunctions.TestNumvalCLocale("0\u00A0\u00A01", ""));           // still one ordinal per character
     }
 
     /// <summary>The scenario over the whole host population: every culture's OWN formatted currency
@@ -174,10 +174,10 @@ public sealed class NumvalCLocaleScanTests
             decimal value = decimal.Round(1234567.891234m, d, MidpointRounding.AwayFromZero);
             string text = value.ToString("C", culture);
             examined++;
-            long verdict = CobolIntrinsics.TestNumvalCLocale(text, culture.Name);
+            long verdict = NumvalFunctions.TestNumvalCLocale(text, culture.Name);
             if (verdict != 0) { failures.Add($"{culture.Name} '{text}': position {verdict}"); continue; }
             Int128 expected = (Int128)(value * 100m);
-            Int128 actual = CobolIntrinsics.NumvalCLocaleDec(text, culture.Name).ToUnscaled(2, CobolRounding.Truncation);
+            Int128 actual = NumvalFunctions.NumvalCLocaleDec(text, culture.Name).ToUnscaled(2, CobolRounding.Truncation);
             if (actual != expected) failures.Add($"{culture.Name} '{text}': {actual} != {expected}");
         }
         if (LocaleFacts.InvariantMode) return;
@@ -191,19 +191,19 @@ public sealed class NumvalCLocaleScanTests
     {
         // §2023:15.68.3 AR5b.3 — either currency_symbol or the FIRST THREE characters of int_curr_symbol; the
         // appended space is never required. en-US: ISOCurrencySymbol "USD".
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("USD1,234.56", "en-US"));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("USD 1,234.56", "en-US"));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("USD1,234.56", "en-US"));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("USD 1,234.56", "en-US"));
         Assert.Equal((Int128)123456, Scaled2("USD1,234.56", "en-US"));
         // The INVARIANT locale has no region ⇒ no int_curr_symbol ⇒ "USD" can never match (a determination).
-        Assert.NotEqual(0, CobolIntrinsics.TestNumvalCLocale("USD1,234.56", ""));
+        Assert.NotEqual(0, NumvalFunctions.TestNumvalCLocale("USD1,234.56", ""));
     }
 
     [Fact]
     public void Anycase_FoldsOnlyTheCurrencyString()
     {
         // §2023:15.68.3 AR5b.1 scopes ANYCASE to "the matching rules for detecting a currency string".
-        Assert.NotEqual(0, CobolIntrinsics.TestNumvalCLocale("usd1,234.56", "en-US"));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("usd1,234.56", "en-US", anycase: true));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("Usd 1,234.56", "en-US", anycase: true));
+        Assert.NotEqual(0, NumvalFunctions.TestNumvalCLocale("usd1,234.56", "en-US"));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("usd1,234.56", "en-US", anycase: true));
+        Assert.Equal(0, NumvalFunctions.TestNumvalCLocale("Usd 1,234.56", "en-US", anycase: true));
     }
 }

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <c>DecUnscaled</c> target of DESIGN-architecture-review §8.3's <c>Runtime.CobolDec</c> row), beside <see cref="Pow10"/>,
 /// whose table both read. Before this, the divide-by-ten loop was spelled six times in <c>CobolDec</c> (two
 /// <c>DigitCount</c> overloads, the SQRT digit count, the binary64 lift's trailing-zero strip, <c>TryIntegerValue</c> and
-/// <c>IsUnitMagnitude</c>), once in <c>CobolIntrinsics.NvfScan</c> and once in <c>CobolIntrinsics.TryExactInteger</c>.
+/// <c>IsUnitMagnitude</c>), once in <c>NumvalFunctions.NvfScan</c> and once in <c>CobolIntrinsics.TryExactInteger</c>.
 /// ⛔ Do not write another: a digit count or a trailing-zero strip over an <see cref="Int128"/> significand reads this.
 /// </summary>
 internal static class DecUnscaled

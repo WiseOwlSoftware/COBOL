@@ -5,47 +5,14 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// Family F2 — exact numeric / integer / statistics / NUMVAL intrinsics (ISO §15; deep-dive D1: exact-numeric
-/// functions stay base-10 EXACT as unscaled <see cref="Int128"/> values at a known decimal scale — never double,
-/// never decimal). The "<c>…Scaled</c>" variadic entries take arguments ALREADY ALIGNED by the emitter to one
-/// common scale (the same Align machinery the arithmetic verbs use, ISO §2023:8.8.1), so value comparison/arithmetic on
-/// the unscaled longs IS comparison/arithmetic on the algebraic values.
-/// <para>
-/// ⚠ <b>"Never double" scopes the ARGUMENT REPRESENTATION these bodies accept, not the family's whole surface.</b>
-/// A floating-point argument is legal for every one of these functions (§2023:15.7.3 AR1 and siblings require class
-/// NUMERIC; §2023:8.5.2.12 GR2 makes COMP-1/COMP-2 category numeric, hence class numeric by §2023:8.5.2.1 Table 2), and
-/// it is served by the <c>…Real</c> twins in <c>CobolIntrinsics.RealArgs.cs</c> — reached by routing on the
-/// ARGUMENT's type rather than the function's family. Nothing exact is surrendered: once the operand arrives as
-/// binary64 there is no exact value left to preserve, and §2023:15.4.1 makes the returned value implementor-defined
-/// under native arithmetic. Read as an absolute, the sentence above would say a legal program had no path at all —
-/// which is what a raw Roslyn <c>CS1503</c> compile error would convey for such a program.
-/// </para>
-/// <para><b>Standard arithmetic (ISO §2023:15.4.1 r1 / §2023:8.8.1.5, P10 Step 12).</b> Under ARITHMETIC IS STANDARD /
-/// STANDARD-DECIMAL a function with an equivalent arithmetic expression must return EXACTLY that expression's
-/// SDIDI-evaluated value. Where the two carriers agree they agree DIGIT-FOR-DIGIT (§2023:8.8.1.5.2 — an exact ≤34-digit
-/// result never rounds), which covers ABS/SIGN/INTEGER/INTEGER-PART/FRACTION-PART and the pure-SELECTION
-/// MAX/MIN/ORD-MAX/ORD-MIN outright.
-/// <para>⛔ <b>They do NOT agree wherever the emitter first ALIGNS the arguments to one common scale</b>.
-/// The bounds "MOD/REM … ≤31 digits" and "SUM (≤32-digit sums per step)" hold only for UNALIGNED arguments.
-/// Alignment multiplies: a 31-digit integer beside a scale-18 operand needs 49
-/// digits, past this carrier entirely, and three aligned 38-digit SUM arguments exceed it while each one passes the
-/// per-argument escape. Bounding one arm at a time cannot catch that, so the always-SDIDI routing is
-/// structural and lives in ONE place — the compiler's
-/// <c>ValueShapes.StandardValueIsTheSdidiBodys</c>: <b>every function whose native arm cross-aligns (MOD · REM · SUM ·
-/// RANGE · MEDIAN · MIDRANGE) routes to its <c>…Dec</c> body under a standard mode</b>, so §2023:15.4.1 r1 is satisfied by the
-/// SDIDI and not by a bound on this carrier; MEAN, whose quotient is inexact, takes <c>MeanDec</c> in every mode.
-/// Under NATIVE arithmetic these bodies keep the exact-Int128 lane unless the aligned arguments may
-/// leave it (<c>IntrinsicCarrierRules.AlignmentMayLeaveCarrier</c>), and reaching the D1 boundary is the
-/// §2023:14.7.5 SIZE ERROR condition, never a wrap (see <c>SizeEscape</c>).</para>
-/// <para>The ONE recorded residue: a result whose exact form exceeds 34 significant digits (FACTORIAL of 31–33)
-/// stays exact-Int128 here where the SDIDI evaluation would round each step to 34 digits — a divergence in the
-/// direction of MORE precision, undetectable at bind time (argument values are runtime data) and recorded in
-/// NUMERIC_DESIGN §D3 rather than staged.</para>
+/// NUMVAL, NUMVAL-C, NUMVAL-F and their validators TEST-NUMVAL, TEST-NUMVAL-C and TEST-NUMVAL-F (ISO §2023:15.67 to §2023:15.69, §2023:15.93 to
+/// §2023:15.95). One positional scan per format family answers both a function and its validator, so a value is never taken from a text that the
+/// validator refuses: <see cref="NvScan"/> for NUMVAL and NUMVAL-C, <see cref="NvfScan"/> for NUMVAL-F, and <see cref="NumvalCLocaleScan"/> for
+/// NUMVAL-C with the LOCALE keyword.
 /// </summary>
-public static partial class CobolIntrinsics
+[GeneratedCodeCallable]
+public static class NumvalFunctions
 {
-    // ── NUMVAL / NUMVAL-C (ISO §2023:15.67 / §2023:15.68) ───────────────────────────────────────────────────────────────
-
     /// <summary>
     /// ⛔ THE NUMVAL-FAMILY DIGIT CAP — ONE RAISE SITE FOR THE VALUE-PRODUCING HALF.
     /// </summary>
@@ -306,6 +273,37 @@ public static partial class CobolIntrinsics
         return NvScan(text, commaMode, currency, anycase, digitCap, allowGroup: true, classification).ErrPos;
     }
 
+    // ── NUMVAL-C and TEST-NUMVAL-C with the LOCALE keyword (ISO §2023:15.68.3 AR5, §2023:15.94.3 AR1) ─────────────────────────
+
+    /// <summary>NUMVAL-C LOCALE's §2023:15.68.4 RV1 value as an SDIDI, exact at the parsed scale (the same lift as
+    /// <see cref="NumvalCDec"/>) — the projection EVERY arithmetic mode uses; the omitted
+    /// <paramref name="digitCap"/> is the family's one convention, the NATIVE §2023:15.67.3 AR3 cap.</summary>
+    [GeneratedCodeCallable]
+    public static CobolDec NumvalCLocaleDec(string text, string? localeTag, bool anycase = false, int digitCap = 31)
+    {
+        NvParse p = NumvalCLocaleScan.NvScanLocale(text, localeTag, anycase, digitCap, "NUMVAL-C");
+        if (p.ErrPos != 0) return CobolDec.From(NumvalCLocaleReject(p, text, digitCap), 0);
+        return CobolDec.From(p.Neg ? -p.Unscaled : p.Unscaled, p.Frac);
+    }
+
+    /// <summary>TEST-NUMVAL-C with the LOCALE keyword (§2023:15.94.4 over the §2023:15.68.3 AR5 language): 0, the first
+    /// error position (r1 b — under a template ALTERNATION the reported position is 1 + the longest prefix any
+    /// admissible template consumes, which realizes r1 b.1's "first non-space character following the spaces"
+    /// example verbatim), or LENGTH+1 (r1 c — every character admissible but the scan ran off the end).
+    /// Never raises EC-ARGUMENT-FUNCTION for content (reporting it is the function's purpose); the locale
+    /// conditions still gate.</summary>
+    [GeneratedCodeCallable]
+    public static long TestNumvalCLocale(string text, string? localeTag, bool anycase = false, int digitCap = 31)
+        => NumvalCLocaleScan.NvScanLocale(text, localeTag, anycase, digitCap, "TEST-NUMVAL-C").ErrPos;
+
+    private static Int128 NumvalCLocaleReject(NvParse p, string text, int digitCap) =>
+        p.CapHit
+            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, "ISO §2023:15.68.3 AR6, AR7")
+            : Exceptions.ExceptionState.ArgumentError(
+                $"NUMVAL-C argument-1 \"{text}\" is not in a format consistent with locale category LC_MONETARY "
+                + $"in the locale in use (ISO §2023:15.68.3 AR5 b; first character in error at position {p.ErrPos}; "
+                + "§2023:15.94 TEST-NUMVAL-C reports the same position)");
+
     // ── The ONE positional format scan per family ─────────────────────────────────────────────
     // §2023:15.67.3 (NUMVAL) and §2023:15.68.3 AR4a (NUMVAL-C) share one grammar shape — [sp] [sign] [sp] [currency] [sp]
     // digit-groups [dec [digits]] [sp] [trailing sign|CR|DB] [sp] — differing only in whether a currency and
@@ -322,7 +320,7 @@ public static partial class CobolIntrinsics
     /// error position (LENGTH+1 for the no-specific-character legs); <c>CapHit</c> distinguishes the digit-cap
     /// error so value projections raise the dedicated §2023:15.67.3 AR3/r4-family message; the value fields are
     /// meaningful only when <c>ErrPos</c> is 0.</summary>
-    private readonly record struct NvParse(long ErrPos, bool CapHit, bool Neg, Int128 Unscaled, int Frac);
+    internal readonly record struct NvParse(long ErrPos, bool CapHit, bool Neg, Int128 Unscaled, int Frac);
 
     /// <param name="spacesBeforeFirstDigitIgnored">NUMVAL's §2014:15.62.2 AR2 (§2023:15.67.3 AR2): "Embedded spaces in argument-1
     /// are ignored only if they appear before the first digit" - from 2014, for NUMVAL alone (NUMVAL-C has no such rule,

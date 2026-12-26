@@ -146,5 +146,5 @@ public sealed class ScaledToSingleTests
     [InlineData("10000000596046448E-16", 1.00000011920928955078125)]
     [InlineData("0.1", 0.100000001490116119384765625)]
     public void NumvalFSingle_IsOneRoundingOfTheExactText(string text, double expected) =>
-        Assert.Equal(expected, CobolIntrinsics.NumvalFSingle(text));
+        Assert.Equal(expected, NumvalFunctions.NumvalFSingle(text));
 }

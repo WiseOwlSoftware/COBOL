@@ -32,37 +32,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// the negative convention is tried before the positive one (an empty positive sign matches only by
 /// absence); when both currency candidates match, the longer wins.</para>
 /// </summary>
-public static partial class CobolIntrinsics
+internal static class NumvalCLocaleScan
 {
-    /// <summary>NUMVAL-C LOCALE's §2023:15.68.4 RV1 value as an SDIDI, exact at the parsed scale (the same lift as
-    /// <see cref="NumvalCDec"/>) — the projection EVERY arithmetic mode uses; the omitted
-    /// <paramref name="digitCap"/> is the family's one convention, the NATIVE §2023:15.67.3 AR3 cap.</summary>
-    [GeneratedCodeCallable]
-    public static CobolDec NumvalCLocaleDec(string text, string? localeTag, bool anycase = false, int digitCap = 31)
-    {
-        NvParse p = NvScanLocale(text, localeTag, anycase, digitCap, "NUMVAL-C");
-        if (p.ErrPos != 0) return CobolDec.From(NumvalCLocaleReject(p, text, digitCap), 0);
-        return CobolDec.From(p.Neg ? -p.Unscaled : p.Unscaled, p.Frac);
-    }
-
-    /// <summary>TEST-NUMVAL-C with the LOCALE keyword (§2023:15.94.4 over the §2023:15.68.3 AR5 language): 0, the first
-    /// error position (r1 b — under a template ALTERNATION the reported position is 1 + the longest prefix any
-    /// admissible template consumes, which realizes r1 b.1's "first non-space character following the spaces"
-    /// example verbatim), or LENGTH+1 (r1 c — every character admissible but the scan ran off the end).
-    /// Never raises EC-ARGUMENT-FUNCTION for content (reporting it is the function's purpose); the locale
-    /// conditions still gate.</summary>
-    [GeneratedCodeCallable]
-    public static long TestNumvalCLocale(string text, string? localeTag, bool anycase = false, int digitCap = 31)
-        => NvScanLocale(text, localeTag, anycase, digitCap, "TEST-NUMVAL-C").ErrPos;
-
-    private static Int128 NumvalCLocaleReject(NvParse p, string text, int digitCap) =>
-        p.CapHit
-            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, "ISO §2023:15.68.3 AR6, AR7")
-            : Exceptions.ExceptionState.ArgumentError(
-                $"NUMVAL-C argument-1 \"{text}\" is not in a format consistent with locale category LC_MONETARY "
-                + $"in the locale in use (ISO §2023:15.68.3 AR5 b; first character in error at position {p.ErrPos}; "
-                + "§2023:15.94 TEST-NUMVAL-C reports the same position)");
-
     /// <summary>One template's token kinds — the layout order comes from the convention, spaces are admitted at
     /// every adjacency.</summary>
     private enum LocTok { Open, Close, Cs, Sign, Num }
@@ -77,7 +48,7 @@ public static partial class CobolIntrinsics
     /// convention first when it is distinguishable (parentheses or a nonempty negative_sign), then the positive,
     /// then the unsigned reduction; each × currency-present (both r5b.3 candidates, longer preferred) /
     /// currency-absent.</summary>
-    private static NvParse NvScanLocale(string text, string? localeTag, bool anycase, int digitCap, string fn)
+    internal static NumvalFunctions.NvParse NvScanLocale(string text, string? localeTag, bool anycase, int digitCap, string fn)
     {
         string tag = localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Monetary);
         var lf = LocaleFacts.For(tag).Require(LocaleCategory.Monetary,

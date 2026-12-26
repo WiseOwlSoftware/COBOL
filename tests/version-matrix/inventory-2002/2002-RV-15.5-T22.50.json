@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.50",
  "rule-digest": "1871f5cf4924",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalCDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalCDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_50",
  "notes": "§2002:15.5 Table 22 row 50 + §2002:15.55 (currency string and grouping separators ignored). Case passes: \" $1,234.56 \" with \"$\" = 1234.56 and \"$1,234.56CR\" = -1234.56; ignoring the rule changes both lines. My probe: NUMVAL-C(N\" $1,234.50\", N\"$\") = 1234.5. LOCALE/ANYCASE forms not run by me."
 }

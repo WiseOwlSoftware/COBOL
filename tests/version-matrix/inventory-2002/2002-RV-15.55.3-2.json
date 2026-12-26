@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.55.3-2",
  "rule-digest": "d4ba022351ea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#NvScanLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalCLocaleScan.cs#NvScanLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NvScan",
  "test-ref": "conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan",
  "notes": "§2002:15.55.3 RV2: \"When the LOCALE keyword is specified, the returned value is negative if argument-1 contains a negative sign convention as specified by locale fields negative_sign and n_sign_posn\". Observed at --std 2002: CR, DB and a leading or trailing minus give negative values, a plus sign a positive one. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.68.4-3).",
  "next": {
