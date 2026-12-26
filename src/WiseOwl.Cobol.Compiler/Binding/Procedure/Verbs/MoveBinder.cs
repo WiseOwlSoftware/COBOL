@@ -190,7 +190,7 @@ internal sealed record FilePhraseCites(EditionCite From, EditionCite Literal, Ed
 /// case is itself obsolete at 2023 (the SR5 NOTE; Annex F.2 item 2) — row "move-all-digit-integer-obsolete-2023",
 /// a 0903 warning at ≥2023 and silent below.
 /// </remarks>
-internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, CorrespondingBinder corr)
+internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, CorrespondingBinder corr)
 {
     private int _elementLoopVar;   // program-unique §2023:14.6.9.2 element-loop ordinal (a StatementLocalRole.ElementMoveOccurrence local)
 

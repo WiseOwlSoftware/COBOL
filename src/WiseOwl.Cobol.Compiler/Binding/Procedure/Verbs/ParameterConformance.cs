@@ -178,7 +178,7 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 /// §2023:14.9.23.4 GR6a, CALL's §2023:14.9.4.3 SR3/SR7 and §2023:14.9.4.4 GR9a), the bit-alignment proof (SR12, CALL's SR6/SR8)
 /// and the literal-2 verdict (<see cref="ContentConformanceReason"/>).</para>
 /// </summary>
-internal sealed class ParameterConformance(BinderContext ctx, StatementBinder host)
+internal sealed class ParameterConformance(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ IS THE §2023:4.2.2 CONFORMANCE-CHECKING SUBOPTION ON? The one question every asker of a rule of
     /// §2023:14.8.2 (Parameters) or §2023:14.8.3 (Returning items) puts before it (<see cref="EditionContext.ConformanceChecking"/>):

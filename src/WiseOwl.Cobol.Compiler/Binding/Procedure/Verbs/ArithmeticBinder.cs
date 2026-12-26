@@ -23,7 +23,7 @@ using Core = CobolParserCore;
 /// BindSoleBooleanOperand) go to <see cref="ConditionBinder"/> through the host's <c>Cond</c> accessor.
 /// The COBOL1511 Format-2 SR bodies stay in-binder pending the 10t pure-lift sweep (10o deviation (b)).
 /// </summary>
-internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext host)
 {
     public BoundStatement BindAdd(Core.AddStatementContext add)
     {
@@ -31,7 +31,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.6.4 GR7: the operands are evaluated left to right. The composite is asked of them as written.
         var order = host.OperandOrder.Operands();
         var addends = operands.Select(o => order.Expr(() => host.Expr.BindArithmeticStatementOperand(o, ArithmeticStatementRule.Add))).ToList();
-        var sizeErr = host.BindSizeError(add.conditionalPhrases());
+        var sizeErr = host.Statements.BindSizeError(add.conditionalPhrases());
         var to = add.addToPhrase()?.arithmeticPhraseOperand();
         if (add.arithmeticGivingPhrase() is { } giving)
         {
@@ -75,7 +75,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         if (sub.sendingOperand() is not { Length: > 0 } operands) return host.Corr.BindSubtractCorresponding(sub);   // Format 3 (§2023:14.9.44.2)
         var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
         var minuends = operands.Select(o => order.Expr(() => host.Expr.BindArithmeticStatementOperand(o, ArithmeticStatementRule.Subtract))).ToList();
-        var sizeErr = host.BindSizeError(sub.conditionalPhrases());
+        var sizeErr = host.Statements.BindSizeError(sub.conditionalPhrases());
         if (sub.subtractFromPhrase()?.arithmeticPhraseOperand() is not { } from)
             // §2023:14.9.44.2: every SUBTRACT format prints FROM.
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ArithmeticFormatOperand,
@@ -105,7 +105,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
         var a = order.Expr(() => host.Expr.BindArithmeticStatementOperand(aCtx, ArithmeticStatementRule.Multiply));
         var byOps = mul.arithmeticPhraseOperand();
-        var sizeErr = host.BindSizeError(mul.conditionalPhrases());
+        var sizeErr = host.Statements.BindSizeError(mul.conditionalPhrases());
         if (mul.arithmeticGivingPhrase() is { } giving)
         {
             var b = GivingSendingOperand(order, "MULTIPLY", ArithmeticStatementRule.Multiply, "BY", ctx.Edition.Edition.Cite("§1985:VI.6.20.2 Format 2", "§2023:14.9.26.2 Format 2", y2002: "§2002:14.8.25.1 Format 2", y2014: "§2014:14.9.25.1 Format 2"), byOps);
@@ -126,7 +126,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         if (div.sendingOperand() is not { } aCtx) return DivideShape();
         var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
         var a = order.Expr(() => host.Expr.BindArithmeticStatementOperand(aCtx, ArithmeticStatementRule.Divide));   // INTO: the divisor; BY: the dividend
-        var sizeErr = host.BindSizeError(div.conditionalPhrases());
+        var sizeErr = host.Statements.BindSizeError(div.conditionalPhrases());
         var into = div.divideIntoPhrase()?.arithmeticPhraseOperand();
         var by = div.divideByPhrase()?.arithmeticPhraseOperand();
 
@@ -296,7 +296,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             return BuildComputeBoolean(compute, rerouted);
         }
         var rhs = host.Expr.BindExpr(expr);
-        return new BoundCompute(rhs, host.Expr.Receivers(compute.computeStore()), host.BindSizeError(compute.conditionalPhrases()));
+        return new BoundCompute(rhs, host.Expr.Receivers(compute.computeStore()), host.Statements.BindSizeError(compute.conditionalPhrases()));
     }
 
     /// <summary>The COMPUTE statement's clause, whose format 2 is the boolean one, as the edition in force numbers it.</summary>
@@ -357,7 +357,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // rule, not a boolean one; the operand takes the numeric reading every arithmetic operand takes and is refused
             // as a non-numeric arithmetic operand citing 1985.
             return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Expr.Receivers(compute.computeStore()),
-                host.BindSizeError(compute.conditionalPhrases()));
+                host.Statements.BindSizeError(compute.conditionalPhrases()));
         }
 
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
@@ -374,7 +374,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         {
             if (ComputeFormats.SoleValueOperand(boolExpr)?.arithmeticExpression() is { } arithmetic)
                 return new BoundCompute(host.Expr.BindExpr(arithmetic), host.Expr.Receivers(compute.computeStore()),
-                    host.BindSizeError(compute.conditionalPhrases()));
+                    host.Statements.BindSizeError(compute.conditionalPhrases()));
             return BooleanOperatorGate.Refuses(ctx.Edition.Edition, boolExpr)
                 ? new BoundNop()
                 : throw new InvalidOperationException($"COMPUTE right side '{WrittenSource.Of(boolExpr)}' below COBOL-2002 is "

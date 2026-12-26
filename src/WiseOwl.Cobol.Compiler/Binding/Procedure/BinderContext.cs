@@ -8,16 +8,10 @@ using WiseOwl.Cobol.Compiler.Binding.Validation;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// The binder collaborators' shared spine (P7 Step 10c — the phase doc's §Step 10 AS-BUILT PLAN; the
-/// <c>EmitContext</c> precedent: core refs + derived accessors, ONE instance per bound unit / class roster,
-/// constructed and held by <c>StatementBinder</c> — the transitional host until the 10t final wiring). The
-/// as-built shape supersedes the design sketch's names: <see cref="Edition"/> (the ONE diagnostic sink AND
-/// edition surface — there is no separate <c>IDiagnosticSink</c>/<c>EditionInfo</c> split), <see cref="Symbols"/>
-/// (the ONE per-binder scope-aware <c>SymbolTable</c> from Exec Step B — the sketch's <c>SymbolTableBuilder</c>
-/// was superseded), and <see cref="ActiveScope"/> (recomputed per READ — callers must never capture it at
-/// construction; the scoped <c>EnterMethodScope</c> model lands with the OO conversion, batch 10s).
-/// Collaborator handles register here as their batches land — exactly ONE instance each, because per-verb
-/// counters/memos are per-unit lifetime.
+/// What a unit's binders share: the data model, the resolver, the diagnostic sink and edition surface (<see cref="Edition"/>), the
+/// validation rules, and the position binding stands at. ONE instance per bound unit or class roster, built by
+/// <see cref="StatementBindContext"/>, which holds the binders themselves. <see cref="ActiveScope"/> and <see cref="Enclosing"/> are
+/// recomputed at each read, because the method overlay and the bind position change as the unit binds: never capture either.
 /// </summary>
 internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : IOperandFacts
 {

@@ -120,7 +120,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     // The WHEN / WHEN OTHER / WHEN COMMON handler bodies (imp-2/3/4) are bound IN LEXICAL CONTEXT (in
     // EcBindExceptionPerform — correct §2023:8.4.2.2 scope + the GR14 overlay already popped) and registered here as
     // synthetic, UNREFERENCEABLE pc-range paragraphs. They are APPENDED ABOVE the whole main pc space by
-    // StatementBinder after the main bind loop (so `_paras.Count` is the frozen main count throughout binding),
+    // ProcedureDivisionBinder after the main bind loop (so `_paras.Count` is the frozen main count throughout binding),
     // then walled off the top-level fall-through by the dispatcher (design §9.5.3). imp-1 and imp-5 (FINALLY) stay
     // inline in the host paragraph; only imp-2/3/4 become pc-ranges (run via the reused __RunUse).
     private readonly List<BoundParagraph> _f3Handlers = [];
@@ -138,7 +138,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
 
     /// <summary>Register one already-bound Format-3 handler body (imp-2/3/4) as a synthetic pc-range paragraph and
     /// return its pc: the frozen main paragraph count (declaratives + all nondeclarative paragraphs) + the
-    /// registration ordinal — dense, collision-free, and equal to its index once StatementBinder appends the
+    /// registration ordinal — dense, collision-free, and equal to its index once ProcedureDivisionBinder appends the
     /// side-list (the base it records as <c>BoundProgram.F3HandlerBasePc</c>). The body is a
     /// single sentence-group (a handler has no paragraph structure); an empty body still gets one no-op pc (the
     /// bounded <c>__RunUse</c>/<c>__Dispatch(pc,pc)</c> needs a range). Registered in NO name map — unreferenceable
@@ -154,7 +154,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     }
 
     /// <summary>The NONDECLARATIVE portion's walk, ONE for a program's procedure division (<see cref="CollectParagraphs"/>)
-    /// and a method's (<c>StatementBinder.BindClassBody</c>, with <see cref="BinderContext.CurrentMethodScope"/> set, so
+    /// and a method's (<c>ProcedureDivisionBinder.BindMethodRoster</c>, with <see cref="BinderContext.CurrentMethodScope"/> set, so
     /// every name registers method-locally): the unnamed lead sentences at the next pc, then each paragraph and section
     /// at its header's position, every procedure-name declared through the one funnel. The method arm kept its own copy
     /// of this walk, which declared no section-name and reported a procedure-name's §2023:8.3.2.2 conflict without a

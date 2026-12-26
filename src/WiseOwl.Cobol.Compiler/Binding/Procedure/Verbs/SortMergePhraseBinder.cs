@@ -21,7 +21,7 @@ internal readonly record struct NamedFile(FileModel File, Core.DataReferenceCont
 /// screens over the files a statement names (same SAME clause, record sizes, an indexed GIVING file's key, a MERGE's
 /// reels). <see cref="SortBinder"/> binds the statements and asks these; a rule both verbs print is written here once,
 /// each message citing the verb being bound.</summary>
-internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ THE DECLARATIVE LEG OF THE SORT/MERGE PLACEMENT RULES: at COBOL-85 a SORT "may appear
     /// anywhere in the Procedure Division except in the declarative portion" (§1985:XI.4.4.3 SR1), a MERGE "may appear anywhere in the

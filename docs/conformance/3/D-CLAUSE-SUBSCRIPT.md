@@ -106,7 +106,7 @@
     outside the record (`RepositoryCodec.Table`, `OccursRecord.OutsideTheRecord`).
   - Every clause above reads a run-time subscript's item through the item's access path, which a later data-phase pass may still move
     into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). So the procedure phase reads each run-time
-    subscript again over the settled storage, with the statement binder as its materializer (`StatementBinder.BindClauseOccurrences`,
+    subscript again over the settled storage, with the statement site as its materializer (`ClauseOccurrenceBinder.BindClauseOccurrences`,
     `ClauseOccurrence.Rebind`); a form the data phase cannot read at all waits for that read (`ClauseOccurrence.Pending`).
   - **Every subscript form, on every clause above and on FILE STATUS and RELATIVE KEY** (kb/Work PB7522): a subscript is an arithmetic
     expression (§2002:8.4.1.2.1) and "the subscript is the result of the evaluation of arithmetic-expression-1" (§2002:8.4.1.2.3 GR1b),

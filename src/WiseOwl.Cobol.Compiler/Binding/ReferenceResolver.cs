@@ -320,7 +320,7 @@ public sealed class ReferenceResolver
             if (report && answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
             // ⛔ A REFERENCE UNDER OR OVER AN OCCURS DEPENDING ON TABLE WHOSE data-name-1 SUBSCRIPT RUNS STEPS evaluates them at each
             // reference (§2002:13.16.36.3 GR7), as operand evaluations of the statement that writes it, which takes the activation site
-            // a RESUME lands after (§2023:14.9.33.4 GR2 a); StatementBinder.BindClauseOccurrences).
+            // a RESUME lands after (§2023:14.9.33.4 GR2 a); ClauseOccurrenceBinder.BindClauseOccurrences).
             if (report && Site is not null && answer.Place is { } place)
             {
                 if (_data.EvaluatedOdoItems.Contains(place.Item) || _data.IsUnderContainerTableEvaluatedAtReference(place.Item))

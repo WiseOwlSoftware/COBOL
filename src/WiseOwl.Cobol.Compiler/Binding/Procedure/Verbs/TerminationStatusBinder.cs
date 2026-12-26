@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 /// <summary>The termination status of STOP RUN and GOBACK: the WITH ... STATUS phrase's operand and its screens
 /// (§2023:14.9.42.3 for STOP, §2023:14.9.18.3 for GOBACK) and the GOBACK RETURNING extension's implicit status. Its askers are
 /// the STOP statement and the GOBACK statement; the members read only <c>ctx</c>, <c>host</c> and each other.</summary>
-internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder host)
+internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Decode a shared <c>statusPhrase</c> (<c>WITH? (ERROR|NORMAL) STATUS? sendingOperand?</c>,
     /// ISO §2023:14.9.42.2 / §2023:14.9.18.2) into a <see cref="TerminationStatus"/>, or null when the phrase is absent. The

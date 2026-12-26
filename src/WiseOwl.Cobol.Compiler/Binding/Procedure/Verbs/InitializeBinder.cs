@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// <para>It binds the statement and expands each identifier-1 into its stores (§2023:14.9.20.4 GR3-GR10). The REPLACING
 /// phrase is <see cref="ReplacingPhraseBinder"/>'s and an item's INITIALIZE category is <see cref="InitializeCategories"/>'
 /// rows (docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
-internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
+internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext host)
 {
     private readonly ReplacingPhraseBinder _replacing = new(ctx, host);
 
@@ -157,7 +157,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // (§2023:14.9.25.3 SR5) is asked of it by VersionConformancePass.
         foreach (var dref in host.Expr.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
         {
-            members.Add(host.ImplicitStatement(() =>   // GR3 — per identifier-1, in source order
+            members.Add(host.Statements.ImplicitStatement(() =>   // GR3 — per identifier-1, in source order
             {
                 var actions = new List<InitializeAction>();
                 BindInitializeTarget(dref, spec, actions, out var written);

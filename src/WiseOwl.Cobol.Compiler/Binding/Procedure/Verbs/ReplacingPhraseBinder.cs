@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// decodes the VALUE phrase's category-name, the same grammar rule (<c>initializeCategory</c>) under §2023:5.2.6.4's
 /// "only once" alone. <see cref="InitializeBinder"/> binds the statement and walks the receivers; the categories an
 /// item belongs to are <see cref="InitializeCategories"/>' rows.</summary>
-internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind the REPLACING phrase: one <see cref="InitializeReplacingItem"/> per item whose category-name names a
     /// category not already named (an item whose every word repeats is reported and dropped).</summary>
