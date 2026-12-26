@@ -7,9 +7,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>The edited-mask (digits, scale) geometry — ISO §2023:13.18.40.3's P scaling against EVERY kind of
 /// digit position, not only the literal 9/Z/* (`PIC $$$$PP` has no 9/Z/* at all, so its
-/// rightmost P run classified as LEADING and MaskScale answered +2 where the value is a multiple of 10^2,
+/// rightmost P run classified as LEADING and the scale came out +2 where the value is a multiple of 10^2,
 /// scale −2 — mis-shaping both the §2023:14.7.7 composite of operands and the §2023:13.18.63.3 VALUE window).
-/// <see cref="CobolEdit.MaskScale"/>/<see cref="CobolEdit.MaskCapacity"/> are the ONE canonical geometry
+/// <see cref="EditMask.Scale"/>/<see cref="EditMask.Capacity"/> are the ONE canonical geometry
 /// (PicInfo.StoredShape consumes them), so these facts are its drift pin.</summary>
 public class CobolEditMaskGeometryTests
 {
@@ -39,7 +39,7 @@ public class CobolEditMaskGeometryTests
     [InlineData("Z9.9(29)", 29)]
     [InlineData("9(5)", 0)]
     public void MaskScale_ShapesThePDecimalGeometry(string picture, int expected) =>
-        Assert.Equal(expected, CobolEdit.MaskScale(Expand(picture), null));
+        Assert.Equal(expected, new EditMask(Expand(picture), null).Scale);
 
     [Theory]
     // Capacity = digit positions (9/Z/* + floating members less the one symbol position); P holds none.
@@ -48,7 +48,7 @@ public class CobolEditMaskGeometryTests
     [InlineData("ZZZPP", 3)]
     [InlineData("ZZ9.99", 5)]
     public void MaskCapacity_CountsDigitPositionsOnly(string picture, int expectedCapacity) =>
-        Assert.Equal(expectedCapacity, CobolEdit.MaskCapacity(Expand(picture), null).Capacity);
+        Assert.Equal(expectedCapacity, new EditMask(Expand(picture), null).Capacity);
 
     /// <summary>THE DECIMAL POINT POSITION ENDS THE EDITING STRING. ISO §2023:13.18.40.5 GR6 a) and GR7 a) stop the floating
     /// symbol and the suppression at "the decimal point position", and GR6 b) and GR7 b) read a nonzero value as if the
@@ -68,8 +68,8 @@ public class CobolEditMaskGeometryTests
     [InlineData("$$.B9", 4, " $. 4")]
     public void Format_TheDecimalPointEndsTheString(string picture, long unscaled, string expected)
     {
-        Assert.Equal(expected, CobolEdit.Format(unscaled, CobolEdit.MaskScale(picture, null), picture));
-        Assert.Equal((Int128)unscaled, CobolEdit.DeEdit(expected, picture));
+        Assert.Equal(expected, CobolEdit.Format(unscaled, new EditMask(picture, null).Scale, new EditMask(picture, null)));
+        Assert.Equal((Int128)unscaled, CobolEdit.DeEdit(expected, new EditMask(picture, null)));
     }
 
     /// <summary>The same place for the strings whose landed text is their own: a floating extended editing sign control
@@ -79,12 +79,12 @@ public class CobolEditMaskGeometryTests
     public void Format_TheDecimalPointEndsTheString_ForEditingAndCurrencyStrings()
     {
         CobolEdit.EditRule[] sign = [new('L', "-", "+", SimpleInsertion: false, Floating: true)];
-        Assert.Equal("- 4", CobolEdit.Format(-4, 1, "LVBL", edits: sign));
-        Assert.Equal((Int128)(-4), CobolEdit.DeEdit("- 4", "LVBL", edits: sign));
+        Assert.Equal("- 4", CobolEdit.Format(-4, 1, new EditMask("LVBL", sign)));
+        Assert.Equal((Int128)(-4), CobolEdit.DeEdit("- 4", new EditMask("LVBL", sign)));
         CobolEdit.EditRule[] gap = [new('T', " ", " ", SimpleInsertion: true, Floating: false)];
-        Assert.Equal("$ 4", CobolEdit.Format(4, 1, "$VT$", edits: gap));
-        Assert.Equal(" EUR 4", CobolEdit.Format(4, 1, "$$VB$", currencyString: "EUR"));
-        Assert.Equal((Int128)4, CobolEdit.DeEdit(" EUR 4", "$$VB$", currencyString: "EUR"));
+        Assert.Equal("$ 4", CobolEdit.Format(4, 1, new EditMask("$VT$", gap)));
+        Assert.Equal(" EUR 4", CobolEdit.Format(4, 1, new EditMask("$$VB$", null, currencyString: "EUR")));
+        Assert.Equal((Int128)4, CobolEdit.DeEdit(" EUR 4", new EditMask("$$VB$", null, currencyString: "EUR")));
     }
 
     private static string Expand(string picture)

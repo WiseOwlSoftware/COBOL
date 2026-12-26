@@ -34,7 +34,7 @@ public sealed class StandardDataFormatTests
     {
         var binary = Profile(Usage.Binary, 4);
         var packed = Profile(Usage.Packed, 3);
-        string storage = "AB" + CobolNum.FormatImage(12, binary) + CobolNum.FormatImage(123, packed);
+        string storage = "AB" + NumericImage.FormatImage(12, binary) + NumericImage.FormatImage(123, packed);
         Assert.NotEqual(9, storage.Length);   // the storage is not the standard characters: that is the point
         var parts = new[]
         {
@@ -50,11 +50,11 @@ public sealed class StandardDataFormatTests
     {
         var binary = Profile(Usage.Binary, 2);
         int width = binary.StorageLength;
-        string two = CobolNum.FormatImage(5, binary) + CobolNum.FormatImage(7, binary);
+        string two = NumericImage.FormatImage(5, binary) + NumericImage.FormatImage(7, binary);
         var element = new[] { new StandardDataPart(0, width, binary) };
         var table = new[] { new StandardDataPart(0, width, null, 3, element) };
         Assert.Equal("0507", CobolStandardData.Image(two, table));
-        Assert.Equal("0507", CobolStandardData.Image(two + CobolNum.FormatImage(9, binary), new[] { new StandardDataPart(0, width, null, 2, element) }));
+        Assert.Equal("0507", CobolStandardData.Image(two + NumericImage.FormatImage(9, binary), new[] { new StandardDataPart(0, width, null, 2, element) }));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class StandardDataFormatTests
         Assert.Equal(4, positive.Length);
         Assert.Equal("001", negative[..3]);
         Assert.NotEqual(negative, positive);   // the sign is carried, by the last character
-        string storage = "AB" + CobolNum.FormatImage(-12, binary);
+        string storage = "AB" + NumericImage.FormatImage(-12, binary);
         Assert.Equal("AB" + negative, CobolStandardData.Image(storage, new[] { new StandardDataPart(0, 2), new StandardDataPart(2, binary.StorageLength, binary) }));
     }
 }

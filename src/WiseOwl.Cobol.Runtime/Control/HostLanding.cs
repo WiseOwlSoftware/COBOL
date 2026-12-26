@@ -18,11 +18,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="ArgumentException"/> naming the parameter (and the member, for a group) otherwise.
 /// <para>Every landing, alias and validity decision a host entry makes is a call to this class, never an inline test in
 /// emitted code (§17.3 "The door rules are one function"). The numeric landings run the runtime's own COMPUTE store
-/// (<see cref="CobolNum.TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/> under
+/// (<see cref="FixedPointStore.TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/> under
 /// <see cref="CobolRounding.Prohibited"/>, which refuses an inexact transfer), so "exact" is decided by the same capacity
 /// rule every COBOL receiver of that description obeys; the text landing is the MOVE's own alignment
 /// (<see cref="CobolString.Store"/>); the validity decode is the class test NUMERIC (ISO §2023:8.8.4.4.4 GR3n) as
-/// <see cref="CobolNum.IsNumericImage"/> answers it.</para>
+/// <see cref="NumericImage.IsNumericImage"/> answers it.</para>
 /// <para>It is the generated code's ABI, called by host entries compiled into other assemblies, and carries no contract
 /// for a hand-written caller: a .NET host calls the generated entry, never this class.</para>
 /// </summary>
@@ -47,14 +47,14 @@ public static class HostLanding
     /// <summary>Land an unsigned 128-bit host value — the host type of an UNSIGNED 16-byte binary item with no fraction
     /// positions, whose container holds [0, 2^128) (DOC-A.1-208; kb/Work R10) — into <paramref name="formal"/>.
     /// For a 16-byte container the result is the container's BITS, which the emitted <c>unchecked((UInt128))</c> store
-    /// reinterprets exactly (<see cref="CobolNum.StoreU"/>).</summary>
+    /// reinterprets exactly (<see cref="FixedPointStore.StoreU"/>).</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit.</exception>
     [GeneratedCodeCallable]
     public static Int128 Land(UInt128 value, in NumProfile formal, string parameter, string? member) =>
-        CobolNum.TryStoreU(value, 0, formal, CobolRounding.Prohibited, out Int128 stored)
+        FixedPointStore.TryStoreU(value, 0, formal, CobolRounding.Prohibited, out Int128 stored)
             ? stored
             : throw Lossy(parameter, member, value.ToString(System.Globalization.CultureInfo.InvariantCulture), formal,
-                CobolNum.TryStoreU(value, 0, formal, CobolRounding.Truncation, out _) ? Loss.LowOrder : Loss.HighOrder);
+                FixedPointStore.TryStoreU(value, 0, formal, CobolRounding.Truncation, out _) ? Loss.LowOrder : Loss.HighOrder);
 
     /// <summary>Land a <see cref="decimal"/> host value — the host type of a fixed-point item with fraction positions —
     /// into <paramref name="formal"/>. The decimal's own scale is the sending operand's, so <c>1.50m</c> and <c>1.5m</c>
@@ -78,10 +78,10 @@ public static class HostLanding
     {
         if (value.Sig < 0 && !formal.Signed)
             throw Lossy(parameter, member, Text(value), formal, Loss.Sign);
-        return CobolNum.TryStore(value, formal, CobolRounding.Prohibited, out Int128 stored)
+        return FixedPointStore.TryStore(value, formal, CobolRounding.Prohibited, out Int128 stored)
             ? stored
             : throw Lossy(parameter, member, Text(value), formal,
-                CobolNum.TryStore(value, formal, CobolRounding.Truncation, out _) ? Loss.LowOrder : Loss.HighOrder);
+                FixedPointStore.TryStore(value, formal, CobolRounding.Truncation, out _) ? Loss.LowOrder : Loss.HighOrder);
     }
 
     private static Int128 LandUnscaled(Int128 value, int scale, in NumProfile formal, string parameter, string? member)
@@ -92,11 +92,11 @@ public static class HostLanding
         // A negative value into an unsigned item: "the absolute value of the sending value is used, and no operational
         // sign is generated for the receiving item" (ISO §2023:14.9.25.4 GR6), which drops the sign — a loss.
         if (value < 0 && !formal.Signed)
-            throw Lossy(parameter, member, CobolNum.PlainValue(value, scale), formal, Loss.Sign);
-        if (CobolNum.TryStore(value, scale, formal, CobolRounding.Prohibited, out Int128 stored))
+            throw Lossy(parameter, member, NumericText.PlainValue(value, scale), formal, Loss.Sign);
+        if (FixedPointStore.TryStore(value, scale, formal, CobolRounding.Prohibited, out Int128 stored))
             return stored;
-        throw Lossy(parameter, member, CobolNum.PlainValue(value, scale), formal,
-            CobolNum.TryStore(value, scale, formal, CobolRounding.Truncation, out _) ? Loss.LowOrder : Loss.HighOrder);
+        throw Lossy(parameter, member, NumericText.PlainValue(value, scale), formal,
+            FixedPointStore.TryStore(value, scale, formal, CobolRounding.Truncation, out _) ? Loss.LowOrder : Loss.HighOrder);
     }
 
     // ── Text landings: a host string → the formal's character content (§2023:14.2.3 GR9's MOVE, exact) ─────────────────────
@@ -323,7 +323,7 @@ public static class HostLanding
             return true;
         }
         value = default;
-        failure ??= new FormatException($"'{name}' holds {CobolNum.PlainValue(unscaled, scale)}, which is 2^127 units or "
+        failure ??= new FormatException($"'{name}' holds {NumericText.PlainValue(unscaled, scale)}, which is 2^127 units or "
             + "more: an unsigned 16-byte binary item with fraction or P positions crosses to .NET only below 2^127 units "
             + "(ISO §2023:14.2.3 GR13; DESIGN-external-repository §4.3), so its .NET variable is unchanged.");
         return false;
@@ -332,7 +332,7 @@ public static class HostLanding
     /// <summary>⛔ THE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING — one validity rule"): decode
     /// the character <paramref name="image"/> of a numeric item of description <paramref name="item"/> only when it is a
     /// valid representation of that description — the class test NUMERIC is true of it (ISO §2023:8.8.4.4.4 GR3n), as
-    /// <see cref="CobolNum.IsNumericImage"/>, the runtime's one implementation of that test, answers. Content a
+    /// <see cref="NumericImage.IsNumericImage"/>, the runtime's one implementation of that test, answers. Content a
     /// REDEFINES alias, a reference modification or a non-conforming activator left there is refused: the method returns
     /// false, the host variable is left unchanged, and the FIRST such refusal is kept in <paramref name="failure"/> as the
     /// <see cref="FormatException"/> naming <paramref name="name"/> and quoting the characters, which the entry throws
@@ -341,9 +341,9 @@ public static class HostLanding
     public static bool TryDecode(string? image, in NumProfile item, string name, ref FormatException? failure,
         out Int128 unscaled)
     {
-        if (image is not null && CobolNum.IsNumericImage(image, item))
+        if (image is not null && NumericImage.IsNumericImage(image, item))
         {
-            unscaled = CobolNum.ParseImage(image, item);
+            unscaled = NumericImage.ParseImage(image, item);
             return true;
         }
         unscaled = 0;
@@ -380,5 +380,5 @@ public static class HostLanding
     private static string Quote(string text) => $"[{text}]";
 
     private static string Text(CobolDec value) =>
-        value.Exp <= 0 ? CobolNum.PlainValue(value.Sig, -value.Exp) : $"{value.Sig}E{value.Exp}";
+        value.Exp <= 0 ? NumericText.PlainValue(value.Sig, -value.Exp) : $"{value.Sig}E{value.Exp}";
 }

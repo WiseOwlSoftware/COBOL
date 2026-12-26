@@ -232,7 +232,7 @@ CALLEE side — LINKAGE + PROCEDURE DIVISION USING:
   LINKAGE SECTION. 01 LK-CTR PIC 9(4).   PROCEDURE DIVISION USING LK-CTR RETURNING LK-R.
   ->  private ManagedRef<long> LK_CTR;
       public long Run(ManagedRef<long> p0){ LK_CTR = p0; /*proc body*/ return _ret; }   // refs to LK-CTR read/write LK_CTR.Value
-  ADD 1 TO LK-CTR.  ->  LK_CTR.Value = CobolNum.Store(LK_CTR.Value + 1L, 0, _P_LK_CTR);   // the one unavoidable indirection
+  ADD 1 TO LK-CTR.  ->  LK_CTR.Value = FixedPointStore.Store(LK_CTR.Value + 1L, 0, _P_LK_CTR);   // the one unavoidable indirection
   header BY VALUE (ISO §2023:14.2.2 using-phrase; 2002): PROCEDURE DIVISION USING BY VALUE LK-V.
   ->  __lnk{Uid} = CobolArgAdapt.NumValue(__args, 0, _P_LK_V, scale);   // a DETACHED cell conformed to the formal — the §2023:14.2.3
       // GR10 "COMPUTE without ROUNDED" value copy; stores hit only the cell (NO copy-out — never the caller). Modes thread
@@ -538,7 +538,7 @@ implied TRUNCATION (§2023:14.7.4.3 GR10 — the representable value nearer to z
 is the binary32 just BELOW 0.1), a fixed-point or integer sender converted EXACTLY in one rounding (never through
 binary64 first), and a value past the format's range is §2023:14.7.5 case 3's size error (and, at 2014, a nonzero value the
 format holds as zero, for the formals `FloatUnderflow` names: §2014:14.7.4 no-phrase rules 5 and 6): raised as
-EC-SIZE-TRUNCATION (`FloatResultant.From…OrRaise`, the float twin of `CobolNum.StoreOrRaise`) when checking is
+EC-SIZE-TRUNCATION (`FloatResultant.From…OrRaise`, the float twin of `FixedPointStore.StoreOrRaise`) when checking is
 enabled at the activating statement, the no-phrase unchecked landing (DOC-A.1-70) otherwise. One predicate,
 `CallAbi.IsFloatFormal`, sends the crossing to that lane at every arm that has a fixed-point and a float landing:
 `LandForFormal` (activating side), `NumValue` (BY VALUE residue), `TextValue` (an image-carried float formal) and the `Num` converting view (the callee-side GR8
@@ -553,7 +553,7 @@ boolean value).
 
 **The INVOKE lane is the same rule.** `OoStatements`' BY CONTENT arms land caller-side (§2023:14.8.2.3.3 rule 2 a): *"If the formal parameter is numeric, the conformance rules are the
 same as for a COMPUTE statement"*), through `NumericRenderer.StoreNode(…, raiseOnSizeError:)`, whose raising kernel is
-`CobolNum.StoreOrRaise`, the primitive `LandForFormal`'s checked lane uses. The identifier, arithmetic-expression and
+`FixedPointStore.StoreOrRaise`, the primitive `LandForFormal`'s checked lane uses. The identifier, arithmetic-expression and
 numeric-LITERAL arms take that one store (`OoStatements.MethodNumericContent` for a literal-2 or an expression), the
 unsigned-wide lane included. Witnessed per edition by `conformance:cases/14.2-Procedure-division-structure/pb640_call_argument_landing_checked_2002 and conformance:cases/14.2-Procedure-division-structure/pb640_call_argument_landing_checked_2014 and conformance:cases/14.2-Procedure-division-structure/pb640_call_argument_landing_checked_2023` and
 `conformance:cases/14.2-Procedure-division-structure/pb640_invoke_argument_landing_checked_2002 and conformance:cases/14.2-Procedure-division-structure/pb640_invoke_argument_landing_checked_2014 and conformance:cases/14.2-Procedure-division-structure/pb640_invoke_argument_landing_checked_2023`. A FLOATING-POINT method
@@ -601,7 +601,7 @@ landing has two halves, and each was independently missing somewhere before the 
    LOW-ORDER digits at its own scale. It is never the two's complement of an `Int128` intermediate, which is not
    any rule — `BY CONTENT 1000000000000000000000000000000` into a `PIC S9(9)V9(9)` formal arrives as the exact value; a widening that forms 10³⁹ and wraps would give
    `873995514.006732800`.
-2. **The digit-capacity conformance** — `CobolNum.Store` through the formal's own `NumProfile`. Without it the
+2. **The digit-capacity conformance** — `FixedPointStore.Store` through the formal's own `NumProfile`. Without it the
    adapter's closing `T.CreateTruncating` is itself a BINARY truncation to the carrier, so an 18-digit argument
    viewed through a `PIC S9(4)V99` formal arrived as `−9838.16` where the low-order digits are `5678.00`.
 
@@ -625,7 +625,7 @@ argument reached a REDEFINED (image-carried) `PIC S9(4)V99` formal as `00123D` (
 - the ACTIVATING side emits the argument's own `PicInfo.ProfileValues` (as `NumProfileTree.Of`) for every elementary numeric place
   (a reference-modified view and a USAGE INDEX item carry `null`), and a signed DISPLAY profile of the value's own
   digits and scale for a literal or a computed expression (signed exactly when the value can be negative);
-- `Text` renders the cell through THE record-image codec under that description (`CobolNum.FormatImage` /
+- `Text` renders the cell through THE record-image codec under that description (`NumericImage.FormatImage` /
   `FormatImageFloat`) and writes back through its inverse, splicing only the formal's positions (GR8);
 - `TextValue` is GR10's record, "a data item of the same description as the formal parameter": it lands the
   argument through the shared `LandScalar` into the FORMAL's profile (emitted beside it) and renders that;
@@ -638,7 +638,7 @@ sides, in both directions, for every pass mode and for RETURNING. The activating
 numeric place (an image-stored leaf or a REDEFINES view — `CallEmitter.IsImageCarriedNumeric`, the ONE predicate
 the read and write halves share) as its window, which already holds those bytes, and stores a returned text into it
 as it stands; the ABI's numeric legs over a string carrier (`LandScalar`, `LandFloat`, `Num`'s GR8 view,
-`StoreReturn`) decode and encode with THE record-image codec (`CobolNum.ParseImage`/`FormatImage`, the float lane on
+`StoreReturn`) decode and encode with THE record-image codec (`NumericImage.ParseImage`/`FormatImage`, the float lane on
 `ParseImageFloat`/`FormatImageFloat`), never the DISPLAY codec — whose zoned arm is the same code, so a zoned item
 is unchanged. The image-carried side speaks the OPERAND text (`OperandText.FieldImage`) and the
 native side's `Text` adapter speaks the same, never storage: `PIC S9(5) COMP-3` −42 passed BY REFERENCE to a
@@ -1091,9 +1091,9 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   transfer** — §2023:14.6.5: the result "is the content of the data item referenced by that RETURNING phrase" — under
   the one description a conforming pair shares (§2023:14.8.3.3 requires the same PICTURE and USAGE): a fixed-point
   item's native value lands in a native cell and, in an image-carried receiver, as its representation under the
-  description (`CobolNum.FormatImage` — the value's C# text dropped the sign's over-punch); an image-carried
+  description (`NumericImage.FormatImage` — the value's C# text dropped the sign's over-punch); an image-carried
   item's STORAGE image lands as it stands in an image-carried receiver and decoded under the description
-  (`CobolNum.ParseImage`, whose zoned arm answers for any content) in a native cell. The text leg does not re-parse
+  (`NumericImage.ParseImage`, whose zoned arm answers for any content) in a native cell. The text leg does not re-parse
   the content as a C# number, which would ABORT the run unit whenever it was not a digit run (spaces). ⚠ A NATIVE cell
   holds a value, so content that is not a valid numeric representation reads as the value `ParseImage` gives
   it — the same residue every character view of a native numeric cell has. The character legs of a

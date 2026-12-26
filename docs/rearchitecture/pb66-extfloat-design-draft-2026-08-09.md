@@ -1,7 +1,7 @@
 > # NOT A DESIGN SSOT — data-model design D21 (`docs/DATA_MODEL_DESIGN.md`) governs
 > This file is the source draft D21 was derived from. D21 differs from it in two decisions: there is no per-item
 > `FloatEditSpec` projection or static mask field; `IsFloatEdited` alone discriminates and
-> `CobolEdit.FloatMask.Parse` is the one parser. Where this draft and D21 differ, D21 governs, and the draft's
+> `FloatEdit.FloatMask.Parse` is the one parser. Where this draft and D21 differ, D21 governs, and the draft's
 > statements about the code ("today", "live defect", the landing checklist) are not current.
 > docs/DESIGN.md §0.5 does NOT list this file.
 > The draft's terminology finding stands on its own citations (the 2023 standard calls the category a

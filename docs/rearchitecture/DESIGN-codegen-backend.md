@@ -316,6 +316,7 @@ public render entries save and restore, so the mid-render default-receiver call 
 | `RuntimeRefs` | the typed runtime catalogue (§3) |
 | `NameAllocator` | C#-identifier generation (SSOT §2) |
 | `GroupAtomTable` | the ONE place an ISO §2023:8.5.1.12 atom array enters the emitted module: one per run unit, on `EmitContext.Atoms`; each distinct array is a `static readonly` field of the module's `__GroupAtoms` class, every use names the field, and the runtime caches its pair plans on the arrays' references |
+| `EditMaskTable` | the ONE place an edited item's mask enters the emitted module: one per run unit, on `EmitContext.Masks`; each distinct mask (`EditMask`, or `FloatEdit.FloatMask` for the floating-point form: the picture with the item's BLANK WHEN ZERO, DECIMAL-POINT IS COMMA, PICTURE EDITING rules and currency string) is a `static readonly` field of the module's `__EditMasks` class, every edit, de-edit and VALIDATE test names the field, and no statement analyzes a picture when it runs |
 | `MethodResolutionTable` | the ONE place what a typed INVOKE states of itself for the class of the object to resolve (`InvocationMatch`, a runtime `MethodInvocation`) and the returning descriptions a class selects among its methods by enter the emitted module: one per run unit; each distinct value is a `static readonly` field of the module's `__MethodResolution` class (OO_DESIGN, "Method resolution") |
 
 OO orchestration is bind orchestration (`CompilationGroupBinder.Bind`); `ProgramEmitter` emits the already-bound

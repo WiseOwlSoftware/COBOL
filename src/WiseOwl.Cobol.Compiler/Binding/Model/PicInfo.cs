@@ -395,7 +395,7 @@ public static class UsageFamilies
 /// <remarks>
 /// <para><b>Numeric profile.</b> <see cref="Digits"/> is the count of <c>9</c> positions, <see cref="Scale"/> the
 /// number of them after the implied decimal point (<c>V</c>), <see cref="Signed"/> whether an <c>S</c> is present.
-/// These drive every <c>CobolNum</c> operation (PIC truncation / ROUNDED / SIZE ERROR).</para>
+/// These drive every <c>FixedPointStore</c> operation (PIC truncation / ROUNDED / SIZE ERROR).</para>
 /// <para>Slice scope: <c>X/A/9/S/V</c> with <c>(n)</c> repetition, and the common usages. Editing symbols and
 /// <c>P</c> scaling are recognized into <see cref="PicCategory.NumericEdited"/> / profile but full formatting is a
 /// later slice.</para>
@@ -586,7 +586,7 @@ public sealed record PicInfo(
     /// significand with its own power of ten (the exact <c>CobolDec</c> lane), it has no fixed <see cref="Scale"/>
     /// (0 here) and no <see cref="DigitPositions"/> (0), and every edited store / read dispatches on THIS flag inside
     /// the runtime entry helpers (<c>CobolEdit.Format</c> / <c>TryFormat</c> / <c>NumericRenderer.FieldNum</c>)
-    /// — never at a call site. The mask's structure is <c>CobolEdit.FloatMask.Parse(EditMask, commaMode)</c>, the ONE
+    /// — never at a call site. The mask's structure is <c>FloatEdit.FloatMask.Parse(EditMask, commaMode)</c>, the ONE
     /// parser (the analyzer validated the form; consumers read it through the runtime type).</summary>
     public bool IsFloatEdited { get; init; }
 
@@ -607,12 +607,12 @@ public sealed record PicInfo(
         : this is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
         : null;
 
-    /// <summary>The digit positions of a FLOATING-POINT numeric-edited item's significand (<c>CobolEdit.FloatMask.SigDigits</c>,
+    /// <summary>The digit positions of a FLOATING-POINT numeric-edited item's significand (<c>FloatEdit.FloatMask.SigDigits</c>,
     /// §2023:13.18.40.3 SR15); 0 for every other item. The compile-time reader of the ONE mask parser, so a final-transfer
     /// quotient can ask whether the receiver is coarse enough for a 34-digit round-to-odd quotient.</summary>
     public int FloatSignificandDigits() =>
         IsFloatEdited && EditMask is { } mask
-            ? WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(mask, DecimalPointIsComma).SigDigits : 0;
+            ? new WiseOwl.Cobol.Runtime.FloatEdit.FloatMask(mask, commaMode: DecimalPointIsComma).SigDigits : 0;
 
     /// <summary>PICTURE format 2 — the LOCALE phrase (ISO §2023:13.18.40.2): the item is fixed-point
     /// numeric-edited (§2023:13.18.40.4 GR16) whose length is the SIZE phrase's integer-1 (GR17 — <see cref="Length"/>
@@ -827,7 +827,7 @@ public sealed record PicInfo(
     /// USAGE INDEX item (see <see cref="IsClassNumericFixedPoint"/> for the trap). The population §2023:14.2.3 GR9's
     /// numeric alternative and §2023:14.8.2.3.3 2) a) speak of — "if the formal parameter is numeric, a COMPUTE statement
     /// without the ROUNDED phrase" — which has NO floating-point exemption: a FLOAT-SHORT or FLOAT-LONG formal is such a
-    /// receiver, landed by <c>FloatResultant</c> rather than <c>CobolNum.Store</c>.</summary>
+    /// receiver, landed by <c>FloatResultant</c> rather than <c>FixedPointStore.Store</c>.</summary>
     public bool IsClassNumeric => Category is PicCategory.Numeric && Usage is not Usage.Index;
 
     /// <summary>True for an UNSIGNED BinaryCapacity item whose 16-byte container range [0, 2^128) exceeds every
@@ -905,7 +905,7 @@ public sealed record PicInfo(
     /// (<c>+</c>, <c>-</c>, <c>CR</c>, <c>DB</c>, §2023:13.18.40.5) or an extended editing sign control symbol, a character-1 of a FOR
     /// phrase (§2023:13.18.40.3 SR12), and a format-2 (LOCALE) item, which has no mask, by the
     /// picture's <c>+</c> (<see cref="Signed"/>, §2023:13.18.40.4 GR18). A floating-point numeric-edited item's sign is its
-    /// significand's, which <c>CobolEdit.FloatMask.SigSign</c> reads (its exponent <c>+</c> is not the value's sign).</summary>
+    /// significand's, which <c>FloatEdit.FloatMask.SigSign</c> reads (its exponent <c>+</c> is not the value's sign).</summary>
     public bool HoldsSign =>
         this is { Category: PicCategory.NumericEdited, EditMask: { } mask, LocaleEdit: null }
             ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
@@ -913,9 +913,9 @@ public sealed record PicInfo(
 
     /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric
     /// (Digits/Scale), numeric-edited (the MASK's geometry: DigitPositions less its P positions, at
-    /// <c>CobolEdit.MaskScale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
+    /// <c>EditMask.Scale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
     /// digit positions, P excluded because P scales and stores nothing), or locale-edited format 2
-    /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
+    /// (DigitPositions at the analyzer's Scale — there is no mask for a scale to be read from, and 'P' does not
     /// exist in format 2). The scale is <see cref="ReceiverScale"/>, the ONE receiver-scale rule, never a
     /// second spelling of it here. The ONE (digits, scale) shape the §2023:13.18.63.3
     /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on. Callers exclude floating-point forms
@@ -929,7 +929,7 @@ public sealed record PicInfo(
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the
     /// picture's digits right of '.' (<see cref="Scale"/> — the analyzer set it; there is no mask); a masked
-    /// numeric-edited receiver's is the MASK's (<c>CobolEdit.MaskScale</c> — an edited PicInfo's own
+    /// numeric-edited receiver's is the MASK's (<c>EditMask.Scale</c> — an edited PicInfo's own
     /// <see cref="Scale"/> is 0); everything else <see cref="Scale"/>. ⛔ A FLOATING-POINT edited receiver rides the
     /// mask arm too, and what it answers is a WORKING-SCALE HINT, not a decimal point location: the item has no fixed
     /// scale (its <see cref="Scale"/> is 0), its value is a significand at its own exponent, and the hint only sizes an
@@ -939,7 +939,7 @@ public sealed record PicInfo(
     public int ReceiverScale() =>
         LocaleEdit is not null ? Scale
         : this is { Category: PicCategory.NumericEdited, EditMask: { } mask }
-            ? WiseOwl.Cobol.Runtime.CobolEdit.MaskScale(mask, EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], '$', DecimalPointIsComma)
+            ? new WiseOwl.Cobol.Runtime.EditMask(mask, EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], commaMode: DecimalPointIsComma).Scale
         : Scale;
 
     /// <summary>⛔ THE ONE FOLD OF "WHAT A SET OF RESULTANTS CAN HOLD": the widest

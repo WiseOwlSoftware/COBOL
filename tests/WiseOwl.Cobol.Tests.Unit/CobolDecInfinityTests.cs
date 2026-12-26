@@ -112,9 +112,9 @@ public sealed class CobolDecInfinityTests
     [Fact]
     public void TheDeviceText_IsAFloatingPointItems()
     {
-        Assert.Equal("Infinity", CobolNum.DeviceFunctionText(Infinity, commaMode: false));
-        Assert.Equal("-Infinity", CobolNum.DeviceFunctionText(Minus, commaMode: false));
-        Assert.Equal("NaN", CobolNum.DeviceFunctionText(CobolDec.FromBinary64(double.NaN, Mode), commaMode: false));
+        Assert.Equal("Infinity", DeviceNumber.DeviceFunctionText(Infinity, commaMode: false));
+        Assert.Equal("-Infinity", DeviceNumber.DeviceFunctionText(Minus, commaMode: false));
+        Assert.Equal("NaN", DeviceNumber.DeviceFunctionText(CobolDec.FromBinary64(double.NaN, Mode), commaMode: false));
     }
 
     /// <summary>The conversion of an infinity into the item of COBOL 2014's standard arithmetic, which holds none, stays EC-SIZE-OVERFLOW (§2014:8.8.1.3.1 GR2).</summary>

@@ -65,7 +65,7 @@ public readonly struct CobolWide
 
     /// <summary>An <see cref="Int128"/> value (any scale) as a wide value of the same unscaled magnitude.</summary>
     [GeneratedCodeCallable]
-    public static CobolWide From(Int128 value) => new(value < 0, 0, CobolDec.UAbs(value));
+    public static CobolWide From(Int128 value) => new(value < 0, 0, DecUnscaled.UAbs(value));
 
     /// <summary>An unsigned 16-byte value (a <see cref="UInt128"/> container, any scale) as a wide value of the same unscaled
     /// magnitude. A distinct NAME, not an overload of <see cref="From"/>: a <c>ulong</c> converts implicitly to both
@@ -111,7 +111,7 @@ public readonly struct CobolWide
     }
 
     /// <summary>The decimal digits of the magnitude, unpadded ("0" for zero) — the digit string the returned value's temporary is
-    /// described by (<c>CobolNum.ReturnedValueProfile</c>). Long division of the four 64-bit limbs by 10^19: each partial
+    /// described by (<c>DeviceNumber.ReturnedValueProfile</c>). Long division of the four 64-bit limbs by 10^19: each partial
     /// remainder is below 10^19 &lt; 2^64, so <c>(remainder &lt;&lt; 64) | limb</c> fits one <see cref="UInt128"/>.</summary>
     internal string MagnitudeDigits()
     {
@@ -214,7 +214,7 @@ public readonly struct CobolWide
             inexact = rHi != 0 || rLo != 0;
         }
         int exp = preferred - steps;
-        if (!inexact && steps > 0) lo = CobolDec.ToPreferredExponent(lo, ref exp, preferred);   // below 2^128: 36 or 37 digits, or fewer when exact
+        if (!inexact && steps > 0) lo = DecUnscaled.ToPreferredExponent(lo, ref exp, preferred);   // below 2^128: 36 or 37 digits, or fewer when exact
         return CobolDec.Round34Wide(hi, lo, _negative != divisor._negative, exp, mode, extraSticky: inexact, jam: jam);
     }
 
@@ -515,12 +515,12 @@ public readonly struct CobolWide
 
     /// <summary>⛔ THE FINAL TRANSFER: this value, at <paramref name="scale"/>, moved to the receiver's
     /// <paramref name="toScale"/> and rounded ONCE with the receiver's <paramref name="mode"/> —
-    /// <see cref="CobolDec.TransferWide"/>, the kernel <see cref="CobolDec.MulAtScale"/> shares, with its two statement
+    /// <see cref="DecUnscaled.TransferWide"/>, the kernel <see cref="CobolDec.MulAtScale"/> shares, with its two statement
     /// dispositions (<paramref name="checkedTransfer"/>: a value past the carrier is EC-SIZE-TRUNCATION and PROHIBITED
     /// raises on an inexact one; unchecked, the low-order digits a store can use).</summary>
     [GeneratedCodeCallable]
     public Int128 ToUnscaled(int scale, int toScale, CobolRounding mode, bool checkedTransfer) =>
-        IsZero ? 0 : CobolDec.TransferWide(_negative, _hi, _lo, scale - toScale, mode, checkedTransfer);
+        IsZero ? 0 : DecUnscaled.TransferWide(_negative, _hi, _lo, scale - toScale, mode, checkedTransfer);
 
     /// <summary>This value, at <paramref name="scale"/>, as the SDIDI reduced to 34 significant digits by ROUND-TO-ODD
     /// (<see cref="CobolDec.FromWideToOdd"/>'s rule): the lowering a consumer that has no wide form takes, so that

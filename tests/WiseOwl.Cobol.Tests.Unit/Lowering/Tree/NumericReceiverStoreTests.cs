@@ -44,7 +44,7 @@ public sealed class NumericReceiverStoreTests
 
     /// <summary>Each MOVE is one Move statement node with no hole and no text, and prints as the decode or the image store the text writes: the group's image fitted to the
     /// bytes of a binary receiver held as its image (a group MOVE makes it one) and stored as it is, or of a binary64 receiver and parsed on its own lane; a fill decoded
-    /// into a native binary carrier (<c>CobolNum.StoreImage</c>) or stored as the image of a receiver that holds one; the image of a receiver held as its image sent as it
+    /// into a native binary carrier (<c>NumericImage.StoreImage</c>) or stored as the image of a receiver that holds one; the image of a receiver held as its image sent as it
     /// is; and an overlapping MOVE converted in place.</summary>
     [Fact]
     public void EachNumericReceiverOfAnImage_IsAMoveStatementNode()
@@ -57,8 +57,8 @@ public sealed class NumericReceiverStoreTests
         string[] expected =
         [
             "NC = CobolString.Store(G.AsImage(), 2);",
-            "NF = (double)(CobolNum.ParseImageFloat(CobolString.Store(G.AsImage(), 8), _P_",
-            $"NH = CobolNum.StoreImage(new string('{(char)92}uffff', 2), _P_3, default(long));",
+            "NF = (double)(NumericImage.ParseImageFloat(CobolString.Store(G.AsImage(), 8), _P_",
+            $"NH = NumericImage.StoreImage(new string('{(char)92}uffff', 2), _P_3, default(long));",
             "ND = new string('\"', 4);",
             "G.FromImage(CobolString.Store(ND, 4));",
             "OverlappingMove.DisplayToPacked(",

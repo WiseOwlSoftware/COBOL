@@ -68,7 +68,7 @@ internal static class AlgebraicRanges
         // negative extreme at all (the standard's own §2023:15.43.4 NOTE table shows `$**,**9.99` reaching 0 downward).
         if (edited && pic.IsFloatEdited)
         {
-            var fm = WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(pic.EditMask!, decimalPointIsComma);
+            var fm = new WiseOwl.Cobol.Runtime.FloatEdit.FloatMask(pic.EditMask!, commaMode: decimalPointIsComma);
             int intDigits = fm.SigDigits - fm.SigScale;
             string nines = new('9', fm.SigDigits);
             string mantissa = fm.SigScale > 0 ? nines[..intDigits] + "." + nines[intDigits..] : nines;
@@ -93,10 +93,10 @@ internal static class AlgebraicRanges
             // The EDITING rules travel with the mask: a FLOATING extended editing sign control symbol's
             // repetitions are digit positions (§2023:13.18.40.5 GR6), so the capacity is wrong without them.
             //
-            var (cap, frac) = WiseOwl.Cobol.Runtime.CobolEdit.MaskCapacity(pic.EditMask!,
-                pic.EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], '$', decimalPointIsComma);
-            scale = frac;
-            unscaled = Pow10(cap) - 1;      // all-nines over the mask's digit positions (§2023:13.18.40.4)
+            var mask = new WiseOwl.Cobol.Runtime.EditMask(pic.EditMask!,
+                pic.EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], commaMode: decimalPointIsComma);
+            scale = mask.Scale;
+            unscaled = Pow10(mask.Capacity) - 1;      // all-nines over the mask's digit positions (§2023:13.18.40.4)
             signable = pic.HoldsSign;
         }
         else if (pic.Truncation == WiseOwl.Cobol.Runtime.NumericTruncation.BinaryCapacity)
@@ -315,7 +315,7 @@ internal static class AlgebraicRanges
     /// decimal literal string ('.' radix always — an internal C#-facing literal, never COBOL source, so
     /// DECIMAL-POINT IS COMMA does not apply). A negative scale (trailing P) appends |scale| zeros; a positive
     /// scale inserts the point.
-    /// <para>⛔ DELEGATES to <see cref="WiseOwl.Cobol.Runtime.CobolNum.FormatFunctionText"/> — the SAME rule the
+    /// <para>⛔ DELEGATES to <see cref="WiseOwl.Cobol.Runtime.NumericText.FormatFunctionText"/> — the SAME rule the
     /// RUNTIME uses to render a computed intrinsic's value as text (DA2). These are the two halves of one job:
     /// this one folds a constant-argument intrinsic (or a Format-15 SET) to a literal at COMPILE time, that one
     /// renders a runtime-computed result, and a COBOL programmer cannot tell which fired. A hand-written second
@@ -331,7 +331,7 @@ internal static class AlgebraicRanges
         if (mag <= (BigInteger)Int128.MaxValue)
         {
             Int128 v = (Int128)mag;
-            return WiseOwl.Cobol.Runtime.CobolNum.FormatFunctionText(negative ? -v : v, scale);
+            return WiseOwl.Cobol.Runtime.NumericText.FormatFunctionText(negative ? -v : v, scale);
         }
         string s = mag.ToString();
         string sign = negative ? "-" : "";

@@ -62,7 +62,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             return (cls.BackingClrName, SeedNodes.Area(b, SeedNodes.StrStore(b, images.BackingSeedOver(c, slice), cls.Width)));
         if (c.IsGroup) return (c.ClrName, sliceGroup(c, slice));
         if (!c.StoreAsImage && c.Pic is { IsCharacterFormNumeric: true })
-            return (c.ClrName, SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseDisplay, null, SeedNodes.Text(b, slice.Text), ctx.RequiredTree("a seed\'s profile").Places.Profile(c, b.Current)), c.ElementTreeType()));
+            return (c.ClrName, SeedNodes.FromInt128(b, b.Call(RuntimeRefs.ZonedImage.ParseDisplay, null, SeedNodes.Text(b, slice.Text), ctx.RequiredTree("a seed\'s profile").Places.Profile(c, b.Current)), c.ElementTreeType()));
         if (c.IsStringCarrier)
             return (c.ClrName, SeedNodes.Text(b, slice.Text));
         throw new InvalidOperationException(

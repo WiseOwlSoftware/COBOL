@@ -228,30 +228,17 @@ WiseOwl.Cobol.Runtime.CobolEdit.EditRule.Pos.init -> void
 WiseOwl.Cobol.Runtime.CobolEdit.EditRule.SimpleInsertion.get -> bool
 WiseOwl.Cobol.Runtime.CobolEdit.EditRule.SimpleInsertion.init -> void
 WiseOwl.Cobol.Runtime.CobolEdit.EditRule.Width.get -> int
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Deconstruct(out string! SigPattern, out int SigDigits, out int SigScale, out char SigSign, out int ExpDigits, out WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? Edits) -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Edits.get -> WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]?
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Edits.init -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Equals(WiseOwl.Cobol.Runtime.CobolEdit.FloatMask other) -> bool
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.ExpDigits.get -> int
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.ExpDigits.init -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.FloatMask() -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.FloatMask(string! SigPattern, int SigDigits, int SigScale, char SigSign, int ExpDigits, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? Edits = null) -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Length.get -> int
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.MaxExp.get -> int
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigDigits.get -> int
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigDigits.init -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigPattern.get -> string!
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigPattern.init -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigScale.get -> int
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigScale.init -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigSign.get -> char
-WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.SigSign.init -> void
-WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome
-WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome.Inexact = 3 -> WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome
-WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome.Ok = 0 -> WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome
-WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome.Overflow = 1 -> WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome
-WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome.Underflow = 2 -> WiseOwl.Cobol.Runtime.CobolEdit.FloatStoreOutcome
+WiseOwl.Cobol.Runtime.FloatEdit.FloatMask
+WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.ExpDigits.get -> int
+WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.MaxExp.get -> int
+WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigDigits.get -> int
+WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigScale.get -> int
+WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.SigSign.get -> char
+WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
+WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome.Inexact = 3 -> WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
+WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome.Ok = 0 -> WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
+WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome.Overflow = 1 -> WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
+WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome.Underflow = 2 -> WiseOwl.Cobol.Runtime.FloatEdit.FloatStoreOutcome
 WiseOwl.Cobol.Runtime.CobolFloat
 WiseOwl.Cobol.Runtime.CobolFloatClass
 WiseOwl.Cobol.Runtime.CobolIndex
@@ -2070,7 +2057,7 @@ const WiseOwl.Cobol.Runtime.CobolInspect.TallyAll = 0 -> int
 const WiseOwl.Cobol.Runtime.CobolInspect.TallyCharacters = 2 -> int
 const WiseOwl.Cobol.Runtime.CobolInspect.TallyLeading = 1 -> int
 const WiseOwl.Cobol.Runtime.CobolIntrinsics.ReturnedValueMaximum = 1073741791 -> int
-const WiseOwl.Cobol.Runtime.CobolNum.MaxSendingCharacterPositions = 31 -> int
+const WiseOwl.Cobol.Runtime.NumericText.MaxSendingCharacterPositions = 31 -> int
 const WiseOwl.Cobol.Runtime.CobolPtr.MaxAddress = 9223372036854775807 -> long
 const WiseOwl.Cobol.Runtime.CobolPtr.MinAddress = -9223372036854775808 -> long
 const WiseOwl.Cobol.Runtime.CobolString.OmittedRefModLength = -2147483648 -> int
@@ -2176,7 +2163,6 @@ override WiseOwl.Cobol.Runtime.CellPointer.IsNull.get -> bool
 override WiseOwl.Cobol.Runtime.CobolArg.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolDec.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.GetHashCode() -> int
-override WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolVarGroup.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.CobolVarGroup.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolVarGroup.ToString() -> string!
@@ -2448,8 +2434,6 @@ static WiseOwl.Cobol.Runtime.CobolDec.Mul(WiseOwl.Cobol.Runtime.CobolDec a, Wise
 static WiseOwl.Cobol.Runtime.CobolDec.MulAtScale(System.Int128 a, int aScale, System.Int128 b, int bScale, int resultScale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool checkedTransfer) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolDec.MulToOdd(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.Pow(WiseOwl.Cobol.Runtime.CobolDec b, WiseOwl.Cobol.Runtime.CobolDec e, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolDec.QuotientAtScale(System.Int128 a, System.Int128 b, int exp, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolDec.QuotientHasRemainder(System.Int128 a, System.Int128 b, int exp) -> bool
 static WiseOwl.Cobol.Runtime.CobolDec.Sqrt(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.Sub(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.operator !=(WiseOwl.Cobol.Runtime.CobolDec left, WiseOwl.Cobol.Runtime.CobolDec right) -> bool
@@ -2465,26 +2449,12 @@ static WiseOwl.Cobol.Runtime.CobolDynString.Store(string? value, int maxSize) ->
 static WiseOwl.Cobol.Runtime.CobolDynStructure.FrameWith(int code, string! content) -> string!
 static WiseOwl.Cobol.Runtime.CobolDynStructure.FromCode(int code) -> WiseOwl.Cobol.Runtime.CobolDynStructure?
 static WiseOwl.Cobol.Runtime.CobolDynStructure.UnframeWith(int code, string! record) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.DeEdit(string! image, string! picture, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolEdit.DeEditFloat(string! image, string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolEdit.EditRule.operator !=(WiseOwl.Cobol.Runtime.CobolEdit.EditRule left, WiseOwl.Cobol.Runtime.CobolEdit.EditRule right) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.EditRule.operator ==(WiseOwl.Cobol.Runtime.CobolEdit.EditRule left, WiseOwl.Cobol.Runtime.CobolEdit.EditRule right) -> bool
-static WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> WiseOwl.Cobol.Runtime.CobolEdit.FloatMask
-static WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.operator !=(WiseOwl.Cobol.Runtime.CobolEdit.FloatMask left, WiseOwl.Cobol.Runtime.CobolEdit.FloatMask right) -> bool
-static WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.operator ==(WiseOwl.Cobol.Runtime.CobolEdit.FloatMask left, WiseOwl.Cobol.Runtime.CobolEdit.FloatMask right) -> bool
-static WiseOwl.Cobol.Runtime.CobolEdit.Format(System.Int128 value, int valueScale, string! picture, bool blankWhenZero = false, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.FormatFloatStore(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.FormatFloatStore(System.Int128 value, int valueScale, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.FormatFloatStore(double value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.FormatFloatStoreU(System.UInt128 value, int valueScale, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
-static WiseOwl.Cobol.Runtime.CobolEdit.FormatSimpleInsertion(string! source, string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> string!
 static WiseOwl.Cobol.Runtime.CobolEdit.IsBlanked(string? image) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.IsEditedCategorySymbol(char maskChar, System.Collections.Generic.IReadOnlySet<char>? char1 = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.IsSimpleInsertionSymbol(char maskChar, char grouping = ',') -> bool
-static WiseOwl.Cobol.Runtime.CobolEdit.MaskCapacity(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits, char currency = '$', bool commaMode = false) -> (int Capacity, int FracDigits)
-static WiseOwl.Cobol.Runtime.CobolEdit.MaskScale(string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits, char currency = '$', bool commaMode = false) -> int
 static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionSymbols.get -> System.ReadOnlySpan<char>
-static WiseOwl.Cobol.Runtime.CobolEdit.TryFormat(System.Int128 value, int valueScale, string! picture, out string! image, bool blankWhenZero = false, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(System.Int128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(double value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
@@ -2698,38 +2668,38 @@ static WiseOwl.Cobol.Runtime.CobolNum.Compare(System.Int128 a, int aScale, Syste
 static WiseOwl.Cobol.Runtime.CobolNum.CompareU(System.Int128 a, int aScale, System.UInt128 b, int bScale) -> int
 static WiseOwl.Cobol.Runtime.CobolNum.CompareU(System.UInt128 a, int aScale, System.Int128 b, int bScale) -> int
 static WiseOwl.Cobol.Runtime.CobolNum.CompareU(System.UInt128 a, int aScale, System.UInt128 b, int bScale) -> int
-static WiseOwl.Cobol.Runtime.CobolNum.DigitMagnitude(System.ReadOnlySpan<char> image) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.DigitMagnitude(string! image) -> System.Int128
+static WiseOwl.Cobol.Runtime.NumericText.DigitMagnitude(System.ReadOnlySpan<char> image) -> System.Int128
+static WiseOwl.Cobol.Runtime.NumericText.DigitMagnitude(string! image) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.Divide(System.Int128 a, int aScale, System.Int128 b, int bScale, int resultScale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.FormatDisplay(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatDisplaySigned(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatDisplayU(System.UInt128 value, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatFunctionText(System.Int128 unscaled, int scale, bool deSign = false, bool commaMode = false) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatImage(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatImage(System.UInt128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatImage(ulong unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatImageFloat(double value, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatImageSingle(float value, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatUnsignedDisplay(System.Int128 value, int digits) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FormatUnsignedDisplayU(System.UInt128 value, int digits) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.FromAlphanumeric(string! image) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.FromAlphanumericSending(string! image) -> System.Int128
+static WiseOwl.Cobol.Runtime.ZonedImage.FormatDisplay(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
+static WiseOwl.Cobol.Runtime.ZonedImage.FormatDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
+static WiseOwl.Cobol.Runtime.ZonedImage.FormatDisplaySigned(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
+static WiseOwl.Cobol.Runtime.ZonedImage.FormatDisplayU(System.UInt128 value, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
+static WiseOwl.Cobol.Runtime.NumericText.FormatFunctionText(System.Int128 unscaled, int scale, bool deSign = false, bool commaMode = false) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.FormatImage(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.FormatImage(System.UInt128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.FormatImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.FormatImage(ulong unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.FormatImageFloat(double value, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.FormatImageSingle(float value, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.ZonedImage.FormatUnsignedDisplay(System.Int128 value, int digits) -> string!
+static WiseOwl.Cobol.Runtime.ZonedImage.FormatUnsignedDisplayU(System.UInt128 value, int digits) -> string!
+static WiseOwl.Cobol.Runtime.NumericText.FromAlphanumeric(string! image) -> System.Int128
+static WiseOwl.Cobol.Runtime.NumericText.FromAlphanumericSending(string! image) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.HasFraction(System.Int128 unscaled, int scale) -> bool
 static WiseOwl.Cobol.Runtime.CobolNum.HasFraction(double value) -> bool
-static WiseOwl.Cobol.Runtime.CobolNum.ImageFloatBits(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> ulong
-static WiseOwl.Cobol.Runtime.CobolNum.ImageIsNegative(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> bool
+static WiseOwl.Cobol.Runtime.NumericImage.ImageFloatBits(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> ulong
+static WiseOwl.Cobol.Runtime.ZonedImage.ImageIsNegative(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> bool
 static WiseOwl.Cobol.Runtime.CobolNum.IntegerLiteralValue(string! literal) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.IsNumericImage(string? image, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
-static WiseOwl.Cobol.Runtime.CobolNum.ParseDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.ParseImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.ParseImageFloat(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> double
-static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSending(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSingle(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> float
-static WiseOwl.Cobol.Runtime.CobolNum.ParseImageU128(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.UInt128
-static WiseOwl.Cobol.Runtime.CobolNum.ParseImageU128Sending(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.UInt128
-static WiseOwl.Cobol.Runtime.CobolNum.PlainValue(System.Int128 unscaled, int scale) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.IsNumericImage(string? image, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
+static WiseOwl.Cobol.Runtime.ZonedImage.ParseDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> System.Int128
+static WiseOwl.Cobol.Runtime.NumericImage.ParseImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.NumericImage.ParseImageFloat(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> double
+static WiseOwl.Cobol.Runtime.NumericImage.ParseImageSending(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.NumericImage.ParseImageSingle(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> float
+static WiseOwl.Cobol.Runtime.NumericImage.ParseImageU128(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.UInt128
+static WiseOwl.Cobol.Runtime.NumericImage.ParseImageU128Sending(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.UInt128
+static WiseOwl.Cobol.Runtime.NumericText.PlainValue(System.Int128 unscaled, int scale) -> string!
 static WiseOwl.Cobol.Runtime.CobolNum.Position(System.Int128 value) -> long
 static WiseOwl.Cobol.Runtime.CobolNum.Position(System.UInt128 value) -> long
 static WiseOwl.Cobol.Runtime.CobolNum.Position32(System.Int128 value) -> int
@@ -2743,30 +2713,30 @@ static WiseOwl.Cobol.Runtime.CobolNum.RescaleCheckedU(System.UInt128 value, int 
 static WiseOwl.Cobol.Runtime.CobolNum.RescaleEscape(System.Int128 value, int fromScale, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.RescaleStoreCap(System.Int128 value, int fromScale, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.RescaleStoreCapU(System.UInt128 value, int fromScale, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.RetainSign(string! digits, string! current, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.SendingImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.Store(WiseOwl.Cobol.Runtime.CobolDec value, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.Store(System.Int128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, System.Int128 current) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, System.UInt128 current) -> System.UInt128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, long current) -> long
-static WiseOwl.Cobol.Runtime.CobolNum.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, string! current) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, ulong current) -> ulong
-static WiseOwl.Cobol.Runtime.CobolNum.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, System.Int128 current) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, System.UInt128 current) -> System.UInt128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, double current) -> double
-static WiseOwl.Cobol.Runtime.CobolNum.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, float current) -> float
-static WiseOwl.Cobol.Runtime.CobolNum.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, long current) -> long
-static WiseOwl.Cobol.Runtime.CobolNum.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, string! current) -> string!
-static WiseOwl.Cobol.Runtime.CobolNum.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, ulong current) -> ulong
-static WiseOwl.Cobol.Runtime.CobolNum.StoreOrRaise(WiseOwl.Cobol.Runtime.CobolDec value, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreOrRaise(System.Int128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreU(System.UInt128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.StoreUOrRaise(System.UInt128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
+static WiseOwl.Cobol.Runtime.ZonedImage.RetainSign(string! digits, string! current, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.SendingImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.FixedPointStore.Store(WiseOwl.Cobol.Runtime.CobolDec value, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
+static WiseOwl.Cobol.Runtime.FixedPointStore.Store(System.Int128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
+static WiseOwl.Cobol.Runtime.ZonedImage.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, System.Int128 current) -> System.Int128
+static WiseOwl.Cobol.Runtime.ZonedImage.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, System.UInt128 current) -> System.UInt128
+static WiseOwl.Cobol.Runtime.ZonedImage.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, long current) -> long
+static WiseOwl.Cobol.Runtime.ZonedImage.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, string! current) -> string!
+static WiseOwl.Cobol.Runtime.ZonedImage.StoreDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver, ulong current) -> ulong
+static WiseOwl.Cobol.Runtime.NumericImage.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, System.Int128 current) -> System.Int128
+static WiseOwl.Cobol.Runtime.NumericImage.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, System.UInt128 current) -> System.UInt128
+static WiseOwl.Cobol.Runtime.NumericImage.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, double current) -> double
+static WiseOwl.Cobol.Runtime.NumericImage.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, float current) -> float
+static WiseOwl.Cobol.Runtime.NumericImage.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, long current) -> long
+static WiseOwl.Cobol.Runtime.NumericImage.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, string! current) -> string!
+static WiseOwl.Cobol.Runtime.NumericImage.StoreImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, ulong current) -> ulong
+static WiseOwl.Cobol.Runtime.FixedPointStore.StoreOrRaise(WiseOwl.Cobol.Runtime.CobolDec value, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
+static WiseOwl.Cobol.Runtime.FixedPointStore.StoreOrRaise(System.Int128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
+static WiseOwl.Cobol.Runtime.FixedPointStore.StoreU(System.UInt128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
+static WiseOwl.Cobol.Runtime.FixedPointStore.StoreUOrRaise(System.UInt128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.SubChecked(System.Int128 a, System.Int128 b) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.TryStore(WiseOwl.Cobol.Runtime.CobolDec value, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode, out System.Int128 stored) -> bool
-static WiseOwl.Cobol.Runtime.CobolNum.TryStore(System.Int128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode, out System.Int128 stored) -> bool
-static WiseOwl.Cobol.Runtime.CobolNum.TryStoreU(System.UInt128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode, out System.Int128 stored) -> bool
+static WiseOwl.Cobol.Runtime.FixedPointStore.TryStore(WiseOwl.Cobol.Runtime.CobolDec value, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode, out System.Int128 stored) -> bool
+static WiseOwl.Cobol.Runtime.FixedPointStore.TryStore(System.Int128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode, out System.Int128 stored) -> bool
+static WiseOwl.Cobol.Runtime.FixedPointStore.TryStoreU(System.UInt128 value, int valueScale, in WiseOwl.Cobol.Runtime.NumProfile receiver, WiseOwl.Cobol.Runtime.CobolRounding mode, out System.Int128 stored) -> bool
 static WiseOwl.Cobol.Runtime.CobolNum.Widen(System.UInt128 value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what) -> T?
 static WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(string! raw) -> string!
@@ -3487,8 +3457,6 @@ virtual WiseOwl.Cobol.Runtime.ManagedPointer.IsNull.get -> bool
 ~override WiseOwl.Cobol.Runtime.CobolDec.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.ToString() -> string
-~override WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Equals(object obj) -> bool
-~override WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Collation.CollationElement.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.DialectBehaviors.Row.Equals(object obj) -> bool

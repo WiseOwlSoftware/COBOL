@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-11.9.7.2-3",
  "rule-digest": "f5e1f359c7ef",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#FormatImageFloat; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#EntryOptions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Runtime/Values/Numeric/NumericImage.cs#FormatImageFloat; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#EntryOptions",
  "test-ref": "conformance:cases/11.9.8-FLOAT-BINARY/pb164_float_hor_image; conformance:cases/13.18.60-USAGE/pb174_float_item_endianness; conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary",
  "notes": "§2014:11.9.7.2 SR3. pb164_float_hor_image: lines B32=[1 64] and B64=[1 3 193] become big-endian if the clause were ignored; COMP-1 stays big-endian (not a standard usage). Own HIGH-ORDER-LEFT phrase wins over the clause: pb174_float_item_endianness line L=[64 1]."
 }

@@ -69,7 +69,7 @@ public sealed class NumericByteFormDriftTests
             // representing a character position defines a national character position" — makes its digits, its
             // separate-sign position and its insertion characters the SAME characters the twin holds, in a
             // different character set, and §2023:13.18.60.4 GR8 pins only the SIZE of one of those characters (D-N1:
-            // two bytes, UTF-16BE). So the FORM those characters take is the zoned digit run and CobolNum owns
+            // two bytes, UTF-16BE). So the FORM those characters take is the zoned digit run and NumericImage owns
             // every digit / sign / de-edit rule ONCE; the CHARACTER→BYTE step is applied separately and once, by
             // NationalWindow.PositionsOf + NationalImage.Bytes at every byte boundary. A second "NationalZoned"
             // byte form would have had to re-derive all of them. ⛔ This row read None while §2023:13.18.60.3 SR12's
@@ -192,19 +192,19 @@ public sealed class NumericByteFormDriftTests
             ByteForm = NumericByteForm.Binary,
             StorageLength = 8,
         };
-        string image = CobolNum.FormatImage(3L, profile);
+        string image = NumericImage.FormatImage(3L, profile);
         Assert.Equal(8, image.Length);
         for (int i = 0; i < 7; i++) Assert.Equal((char)0, image[i]);
         Assert.Equal((char)3, image[7]);
-        Assert.Equal(3, (long)CobolNum.ParseImage(image, profile));
+        Assert.Equal(3, (long)NumericImage.ParseImage(image, profile));
         // TWO'S COMPLEMENT, not magnitude (the R40 review fleet — an unsigned profile over the signed long
         // carrier encoded |value| and decoded zero-extended, so the codec was not an involution and a group
         // MOVE of HIGH-VALUES rewrote the index window where §2023:14.9.25.4 GR4 requires a representation copy):
         // −1 is eight 0xFF bytes (each imaged U+FFFF by the storage-byte law), and those bytes
         // parse back to −1.
-        string neg = CobolNum.FormatImage(-1L, profile);
+        string neg = NumericImage.FormatImage(-1L, profile);
         for (int i = 0; i < 8; i++) Assert.Equal(StorageByte.ToChar(0xFF), neg[i]);
-        Assert.Equal(-1, (long)CobolNum.ParseImage(neg, profile));
+        Assert.Equal(-1, (long)NumericImage.ParseImage(neg, profile));
     }
 
     /// <summary>The FLOAT-BINARY endianness axis (§2023:13.18.60.4 GR19 + §2023:11.9.8), applied

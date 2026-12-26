@@ -54,7 +54,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindCo
     /// zero) becomes the exit code; a non-integer display/national operand is interpreted numerically" — so the
     /// mapping here is not a new decision, it is the published one finally implemented. The renderer already had
     /// it: <c>NumericRenderer.ReadOf</c> decodes an alphanumeric/national place through
-    /// <c>CobolNum.FromAlphanumeric</c>, and <c>Visit(BoundStringLiteral)</c> does the same for a literal.</para></summary>
+    /// <c>NumericText.FromAlphanumeric</c>, and <c>Visit(BoundStringLiteral)</c> does the same for a literal.</para></summary>
     internal TerminationStatus? BindTerminationStatus(Core.StatusPhraseContext? sp)
     {
         if (sp is null) return null;

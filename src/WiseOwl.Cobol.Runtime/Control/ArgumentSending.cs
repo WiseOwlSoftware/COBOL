@@ -11,7 +11,7 @@ internal static class ArgumentSending
     /// <summary>⛔ AN EVALUATED ARGUMENT AS GR9's MOVE SENDS IT: <paramref name="arg"/> — the cell an
     /// arithmetic expression or a function-identifier was evaluated into ONCE, at call initiation (§2023:14.9.4.4 GR3a) — with
     /// its <see cref="CobolArg.Sending"/> read back from that cell, so the expression is never evaluated a second time. A
-    /// fixed-point value sends the characters a MOVE of an intrinsic function's value sends (<see cref="CobolNum.FormatFunctionText"/>
+    /// fixed-point value sends the characters a MOVE of an intrinsic function's value sends (<see cref="NumericText.FormatFunctionText"/>
     /// without its sign, §2023:14.9.25.4 GR6a) and its algebraic value; a binary64 one its display form
     /// (<see cref="CobolFloat.Display"/>) and its value; a character value its characters, and - when the value is of usage
     /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).
@@ -27,20 +27,20 @@ internal static class ArgumentSending
             ManagedPointer<string> s => new MoveSending(s.Value ?? "", StorageImage: storageImage?.Invoke(s.Value ?? "")),
             // ⛔ A NUMERIC VALUE STATES ITS DIGITS AS ITS GROUP-MOVE IMAGE: a numeric or integer function's value has
             // no representation for §2023:14.9.25.4 GR4 to preserve (§2023:15.2 4)-5), §2023:15.4.1), so a plain-group formal reads the digits of
-            // the value, as a numeric literal and a MOVE of the function to a group send them (CobolNum.GroupDigits; D-B4).
+            // the value, as a numeric literal and a MOVE of the function to a group send them (NumericText.GroupDigits; D-B4).
             ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value, Approximate: approximate,
-                StorageImage: CobolNum.GroupDigits(CobolFloat.Display(d.Value)), Computed: true),
+                StorageImage: NumericText.GroupDigits(CobolFloat.Display(d.Value)), Computed: true),
             var c when NumericCell.ReadUnscaled(c) is { } v => NumericSending(v, arg.Scale),
             _ => null,
         },
     };
 
     /// <summary>The sending operand of an evaluated fixed-point value (<see cref="WithValueSending"/>): its characters and
-    /// algebraic value, and its digits as the group-move image (<see cref="CobolNum.GroupDigits"/>).</summary>
+    /// algebraic value, and its digits as the group-move image (<see cref="NumericText.GroupDigits"/>).</summary>
     private static MoveSending NumericSending(Int128 unscaled, int scale, string? characters = null)
     {
-        characters ??= CobolNum.FormatFunctionText(unscaled, scale, deSign: true);
-        return new MoveSending(characters, Numeric: true, Unscaled: unscaled, Scale: scale, StorageImage: CobolNum.GroupDigits(characters),
+        characters ??= NumericText.FormatFunctionText(unscaled, scale, deSign: true);
+        return new MoveSending(characters, Numeric: true, Unscaled: unscaled, Scale: scale, StorageImage: NumericText.GroupDigits(characters),
             Computed: true);
     }
 

@@ -37,7 +37,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// filler (<paramref name="FillerBits"/>). It is what <see cref="FieldInitializer.InitOf"/> composes the field's
     /// initializer from. <paramref name="NumLeaf"/> is the source leaf when the
     /// field stores a NATIVE fixed-point numeric (<c>long</c>/<c>Int128</c>; DISPLAY, BINARY, or PACKED usage) — the
-    /// image facility then encodes/decodes it through <c>CobolNum.FormatDisplay</c>/<c>ParseDisplay</c> with the
+    /// image facility then encodes/decodes it through <c>ZonedImage.FormatDisplay</c>/<c>ParseDisplay</c> with the
     /// leaf's IMAGE profile (<see cref="ImageProfileOf"/>); null for every string-shaped field (alphanumeric, edited,
     /// <see cref="DataItem.StoreAsImage"/>, a Tier-B class backing) and for nested group structs.</summary>
     /// <param name="BitRun">⛔ Set ONLY on the FIRST field of a <c>USAGE BIT</c> run, and it is what lets a run
@@ -168,7 +168,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
             // StoreAsImage leaves, edited items — and floats): its slice of the group image is its BYTE FORM
             // (zoned digits, radix-2, BCD — PicInfo.HasImageByteForm, THE ONE image predicate
             // admitted COMP-5/BINARY-CHAR..DOUBLE, whose drifted exclusion here was the second copy of the
-            // union), encoded/decoded through CobolNum (DESIGN §14.4). INDEX qualifies since the R40
+            // union), encoded/decoded through NumericImage (DESIGN §14.4). INDEX qualifies since the R40
             // pin (ByteForm Binary, 8 bytes; see DataItem.IsImageCapable).
             // ⛔ DERIVED from the predicate alone (the review fleet caught the carrier-name
             // list `"long" or "Int128"` surviving as a FIFTH drifted copy: an unsigned wide COMP-5/

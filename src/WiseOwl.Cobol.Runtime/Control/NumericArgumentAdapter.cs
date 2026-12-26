@@ -18,7 +18,7 @@ internal static class NumericArgumentAdapter
     {
         if (!ArgumentAdoption.Present(args, i)) return ArgumentAdoption.Omitted<T>();
         if (ReferenceArgumentAdapter.IsPointerContent(args[i]))
-            args = ReferenceArgumentAdapter.WithPointerContent(args, i, formal.StorageLength > 0 ? formal.StorageLength : CobolNum.FormatImage(Int128.Zero, formal).Length);
+            args = ReferenceArgumentAdapter.WithPointerContent(args, i, formal.StorageLength > 0 ? formal.StorageLength : NumericImage.FormatImage(Int128.Zero, formal).Length);
         switch (args[i].Carrier)
         {
             case ManagedPointer<T> tp when args[i].Scale == formalScale:
@@ -29,8 +29,8 @@ internal static class NumericArgumentAdapter
                 // written as the formal's own usage. The fixed-point decode below throws on this profile (and
                 // would read the bytes as DISPLAY digits).
                 return ManagedPointer<T>.OverField(
-                    () => T.CreateTruncating(CobolNum.ParseImageFloat(sp.Value, formal)),
-                    v => sp.Value = CobolNum.FormatImageFloat(double.CreateTruncating(v), formal));
+                    () => T.CreateTruncating(NumericImage.ParseImageFloat(sp.Value, formal)),
+                    v => sp.Value = NumericImage.FormatImageFloat(double.CreateTruncating(v), formal));
             case ManagedPointer<string> sp:
                 // The D5 boundary: the caller's CHARACTER storage viewed as the callee's numeric — decode and
                 // re-encode through the callee's profile on each access (same storage area, §2023:14.2.3 GR8). The
@@ -47,9 +47,9 @@ internal static class NumericArgumentAdapter
                     // value to zero. Reached once an index data item passed BY REFERENCE lives in a cell
                     // (NIST IC207A/IC106A's SET IN1 TO INDEX-1 would read 0).
                     () => T.CreateTruncating(formal.Digits == 0
-                        ? CobolNum.ParseImage(sp.Value, formal)
-                        : NumericLanding.Land(CobolNum.ParseImage(sp.Value, formal), formalScale, formalScale, formal)),
-                    v => sp.Value = CobolNum.FormatImage(Int128.CreateTruncating(v), formal));
+                        ? NumericImage.ParseImage(sp.Value, formal)
+                        : NumericLanding.Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal)),
+                    v => sp.Value = NumericImage.FormatImage(Int128.CreateTruncating(v), formal));
             case { } fc when NumericLanding.IsFloatFormal(formal) && (NumericCell.ReadReal(fc) is not null || NumericCell.ReadUnscaled(fc) is not null
                                                         || fc is ManagedPointer<UInt128>):
             {
@@ -101,7 +101,7 @@ internal static class NumericArgumentAdapter
     /// data item OF THE FORMAL'S OWN DESCRIPTION that does NOT alias the argument, filled as if by "a COMPUTE
     /// statement without the ROUNDED phrase" with the argument as the sending operand. Realized as a DETACHED
     /// cell: the argument's value is rescaled to the formal's scale (truncation — the un-ROUNDED COMPUTE) and
-    /// conformed to the formal's digit capacity via <see cref="CobolNum.Store"/>; the callee's stores reach only
+    /// conformed to the formal's digit capacity via <see cref="FixedPointStore.Store"/>; the callee's stores reach only
     /// the cell, never the caller's storage (contrast <see cref="Num"/>, the §2023:14.2.3 GR8 aliasing view).</summary>
     /// <remarks>⛔ THE RESIDUAL LANDING, NOT THE ONLY ONE. When the activating element could
     /// know the formal's description it has ALREADY performed this COMPUTE — <see cref="NumericLanding.LandForFormal"/>, which

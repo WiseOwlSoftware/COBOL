@@ -73,26 +73,26 @@ public sealed class FixedFormAndWideTransferEdgeTests
     [InlineData(CobolRounding.TowardGreater, "-3086419725308641972530864197253086419")]
     [InlineData(CobolRounding.TowardLesser, "-3086419725308641972530864197253086420")]
     public void ANegativeQuotientTie_RoundsByItsSign(CobolRounding mode, string expected) =>
-        Assert.Equal(Big(expected), CobolDec.QuotientAtScale(-A38, Four, 30, mode));
+        Assert.Equal(Big(expected), DecUnscaled.QuotientAtScale(-A38, Four, 30, mode));
 
     [Fact]
     public void ANegativeDivisor_FlipsTheSign_AndAnExactQuotientHasNoRemainder()
     {
-        Assert.Equal(-A38, CobolDec.QuotientAtScale(A38, -Big("1000000000000000000000000000000"), 30, CobolRounding.Prohibited));
-        Assert.False(CobolDec.QuotientHasRemainder(A38, Big("1000000000000000000000000000000"), 30));
-        Assert.True(CobolDec.QuotientHasRemainder(A38, Four, 30));
+        Assert.Equal(-A38, DecUnscaled.QuotientAtScale(A38, -Big("1000000000000000000000000000000"), 30, CobolRounding.Prohibited));
+        Assert.False(DecUnscaled.QuotientHasRemainder(A38, Big("1000000000000000000000000000000"), 30));
+        Assert.True(DecUnscaled.QuotientHasRemainder(A38, Four, 30));
         // An exponent past 10^38 is exact too (the old test answered "inexact" without looking): 1 / 0.1 at scale 31 → 10^32.
-        Assert.False(CobolDec.QuotientHasRemainder(1, Big("1000000000000000000000000000000"), 62));
+        Assert.False(DecUnscaled.QuotientHasRemainder(1, Big("1000000000000000000000000000000"), 62));
     }
 
     [Fact]
     public void AQuotientPastTheCarrier_IsTheSizeError_OnBothOfItsPaths()
     {
         // The numerator's high half reaches the divisor: the quotient is 2^128 or more.
-        var wide = Assert.Throws<CobolSizeError>(() => CobolDec.QuotientAtScale(Int128.MaxValue, 1, 38, CobolRounding.Truncation));
+        var wide = Assert.Throws<CobolSizeError>(() => DecUnscaled.QuotientAtScale(Int128.MaxValue, 1, 38, CobolRounding.Truncation));
         Assert.Equal("EC-SIZE-OVERFLOW", wide.EcName);
         // 1.2e38 × 10 / 5 = 2.4e38: below 2^128 but past Int128.MaxValue.
-        var past = Assert.Throws<CobolSizeError>(() => CobolDec.QuotientAtScale(Big("120000000000000000000000000000000000000"), 5, 1, CobolRounding.Truncation));
+        var past = Assert.Throws<CobolSizeError>(() => DecUnscaled.QuotientAtScale(Big("120000000000000000000000000000000000000"), 5, 1, CobolRounding.Truncation));
         Assert.Equal("EC-SIZE-OVERFLOW", past.EcName);
     }
 }

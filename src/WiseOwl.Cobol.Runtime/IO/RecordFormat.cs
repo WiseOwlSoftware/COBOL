@@ -433,7 +433,7 @@ public sealed class RecordFormat
     private static int CountOf(RecordGuard guard, ReadOnlySpan<char> image, int outside)
     {
         Int128 value = guard.Outside ? outside
-            : CobolNum.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
+            : NumericImage.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
                 guard.CountProfile);
         return value < guard.Min ? guard.Min : value > guard.Max ? guard.Max : (int)value;
     }

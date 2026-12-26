@@ -78,7 +78,7 @@ WiseOwl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 12
 
 ### D9. A view suppresses only its stored VALUE field; a numeric view STILL emits its NumProfile and carries its PICTURE's natural C# surface type.
 
-**Rationale.** EmitArithAssign emits `<ClrName> = CobolNum.Store(value, scale, _P_<ClrName>)`; if a numeric view is an arithmetic target and ALL its emit were suppressed, _P_<view> would not exist and generated C# would not compile. Keeping the NumProfile + natural type lets the existing FieldNum/ReadAsString/Store/Compare paths operate on a view unchanged.
+**Rationale.** EmitArithAssign emits `<ClrName> = FixedPointStore.Store(value, scale, _P_<ClrName>)`; if a numeric view is an arithmetic target and ALL its emit were suppressed, _P_<view> would not exist and generated C# would not compile. Keeping the NumProfile + natural type lets the existing FieldNum/ReadAsString/Store/Compare paths operate on a view unchanged.
 
 **Rejected alternatives.** "Views emit nothing" (too absolute — breaks the emitter contract on the first numeric view targeted by arithmetic).
 
@@ -112,8 +112,8 @@ TIER B (string canonical — IC101A CCVS pattern): 03 COMPUTED-A PIC X(20) VALUE
   // The ORIGINAL is itself a VIEW over the backing (so exactly one stored member):
   private static string COMPUTED_A { get => _redef_COMPUTED_A; set => _redef_COMPUTED_A = CobolString.Store(value, 20); }
   // Alphanumeric/edited view (off,len): get=backing.Substring(off,len); set=StorePunch(backing, off, len, CobolString.Store(value,len)).
-  // DISPLAY-numeric view (off,len,scale,signed): get-as-number = CobolNum.ParseDisplay(backing.Substring(off,len), _P_view) → scaled long;
-  //   set-from-number = StorePunch(backing, off, len, CobolNum.FormatDisplaySigned(value, scale, _P_view)).
+  // DISPLAY-numeric view (off,len,scale,signed): get-as-number = ZonedImage.ParseDisplay(backing.Substring(off,len), _P_view) → scaled long;
+  //   set-from-number = StorePunch(backing, off, len, ZonedImage.FormatDisplaySigned(value, scale, _P_view)).
   // IMPORTANT: a view SUPPRESSES only its stored VALUE field; a NUMERIC view STILL EMITS its NumProfile (_P_<view>) —
   //   the accessor needs it, and EmitArithAssign already references _P_<ClrName>. Each view's C# surface type = its PICTURE's natural type
   //   (numeric→long, Int128 above 18 digits, alphanumeric/edited→string) so the existing FieldNum/ReadAsString/Store/Compare paths work unchanged.
@@ -124,7 +124,7 @@ RENAMES THRU (GR2 — NC252A: 66 RENAME1 RENAMES NAME1 THRU NAME3): composed acc
   private static string RENAME1 {
     get => ReadImage(NAME1A) + ReadImage(NAME1B) + ReadImage(NAME2) + ReadImage(NAME3A) + ReadImage(NAME3B); // each leaf's DISPLAY image
     set { /* distribute value left-to-right back into the spanned fields by width via each leaf's MOVE-into path */ } }
-  (all-PIC X span → plain string concat; a numeric leaf in the span → CobolNum.FormatDisplay on get, the numeric MOVE path on set.)
+  (all-PIC X span → plain string concat; a numeric leaf in the span → ZonedImage.FormatDisplay on get, the numeric MOVE path on set.)
   ⛔ THE THROUGH ALIAS IS AN ALPHANUMERIC **GROUP ITEM**, not one composed elementary item, and statements whose rules turn on
   that distinction must read it that way. §2023:13.18.45.4 GR2: "When the THROUGH phrase is specified, data-name-1 defines an
   alphanumeric group item that includes all elementary items starting with data-name-2 …" — so in a MOVE it is NOT an
@@ -190,11 +190,11 @@ Suppress only the stored VALUE field; STILL emit the view's NumProfile (_P_<view
 
 ### RENAMES THRU over a heterogeneous span (a numeric leaf inside an alphanumeric group view).
 
-Compose via each leaf's EXISTING read/write: get = concat each leaf's DISPLAY image (CobolNum.FormatDisplay for a numeric leaf, the field for an alphanumeric one); set = distribute the value left-to-right back into each leaf by width via its MOVE-into path. Not raw `+` on a long.
+Compose via each leaf's EXISTING read/write: get = concat each leaf's DISPLAY image (ZonedImage.FormatDisplay for a numeric leaf, the field for an alphanumeric one); set = distribute the value left-to-right back into each leaf by width via its MOVE-into path. Not raw `+` on a long.
 
 ### Signed-DISPLAY overpunch: the byte image of S9(n) carries the sign as an overpunch on a digit, so a numeric view's encode/decode is not plain ASCII digits.
 
-A numeric view's encode/decode is not plain ASCII digits — the sign rides as an overpunch on a digit. `CobolNum` provides `FormatDisplaySigned` (overpunch + leading/trailing separate + binary-minus) and `ParseDisplay` (its full inverse incl. overpunch decode), so Tier-B numeric-view accessors are exact. (A Tier-B numeric view rides the `StoreAsImage` path: its `Read()` is the character window, decoded by `CobolNum.ParseDisplay` in the numeric pipeline.)
+A numeric view's encode/decode is not plain ASCII digits — the sign rides as an overpunch on a digit. `CobolNum` provides `FormatDisplaySigned` (overpunch + leading/trailing separate + binary-minus) and `ParseDisplay` (its full inverse incl. overpunch decode), so Tier-B numeric-view accessors are exact. (A Tier-B numeric view rides the `StoreAsImage` path: its `Read()` is the character window, decoded by `ZonedImage.ParseDisplay` in the numeric pipeline.)
 
 ### Lossless byte↔char carrier for alphanumeric content that holds binary (0x00–0xFF).
 
@@ -214,7 +214,7 @@ The overlay is PER ELEMENT: the array element type (the record struct for the OC
 - Larger level-01 redefiner (SR8 exception): class width = max across views, not the original's width.
 - Partial cross-field overlap: leaves are (offset,length) windows over the concatenated image.
 - REDEFINES inside OCCURS (SR5): overlay is per array element; element type carries canonical+accessors.
-- Signed-DISPLAY overpunch (SR-numeric): numeric view encode/decode is not plain ASCII digits; handled by `CobolNum.FormatDisplaySigned`/`ParseDisplay`.
+- Signed-DISPLAY overpunch (SR-numeric): numeric view encode/decode is not plain ASCII digits; handled by `ZonedImage.FormatDisplaySigned`/`ParseDisplay`.
 - Alphanumeric view over binary content: needs a lossless 8-bit (Latin-1) carrier — shared with whole-group-alphanumeric + file I/O.
 - Multiple redefinitions of one area (SR7): all redefiners name the original → one class, one canonical, anchored via RedefinesTarget closure.
 - Group redefiner over an elementary target and vice-versa: width/offsets over leaves; tier decided by the union of all leaves' usages.
@@ -277,7 +277,7 @@ Every edition-varying construct carries TWO co-equal obligations: (1) the comple
 
 - OWNER FORK — RESOLVED (`DESIGN.md` §18 #1): Tier C's PERSISTENT class-scoped byte[] canonical IS the accepted realization of "bytes only at a boundary" (Tiers A/B stay 100% typed incl. the entire near-term DISPLAY-homogeneous NIST path). The alternative (collapse C into D for zero-byte purity) remains owner-VETOABLE per §18 #1 but is not the plan. Implementation status: the RedefCodec is not yet built — `ComputeTier` interim-rejects would-be Tier-C classes loudly.
 - Latin-1 lossless 8-bit carrier: **SETTLED** (`DESIGN.md` §14.9 + §18 #13) — `Encoding.Latin1` is the ONE byte↔char boundary codepage constant in `WiseOwl.Cobol.Runtime`, shared by file serialization, REDEFINES Tier-C, and the whole-group image.
-- Signed-DISPLAY overpunch: **SETTLED** — `CobolNum.FormatDisplaySigned`/`ParseDisplay` (overpunch + leading/trailing separate sign) implement the exact encode/decode; Tier-B numeric-view accessors are exact.
+- Signed-DISPLAY overpunch: **SETTLED** — `ZonedImage.FormatDisplaySigned`/`ParseDisplay` (overpunch + leading/trailing separate sign) implement the exact encode/decode; Tier-B numeric-view accessors are exact.
 - EXTERNAL/GLOBAL redefines identity: defer cross-program canonical-member selection to the LINKAGE/EXTERNAL subsystem.
 - Int128 views (>18 digits): align numeric-view parsing with the numeric subsystem's Int128 escape hatch.
 - Tier C distinction from materialize-on-demand: **SETTLED** (`DESIGN.md` §14.4) — they ARE separate mechanisms: Tier C's byte[] is PERSISTENT (the only storage for a mixed-usage class); the whole-group `AsImage()`/`FromImage()` image is transient, built on demand, never persisted.
