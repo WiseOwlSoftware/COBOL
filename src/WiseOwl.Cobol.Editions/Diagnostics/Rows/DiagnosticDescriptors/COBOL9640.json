@@ -1,0 +1,9 @@
+{
+  "name": "COBOL9640",
+  "twinOf": "DiagnosticCatalog.DeclarativesDelimiters",
+  "template": "{0}",
+  "comment": [
+    "COBOL9640-9642: the delimiters of the declaratives, a period that ends no statement, a conditional phrase after the period that",
+    "ended its statement: the sentences are composed at the arms of ParseErrorDiagnoses. Same single-sourcing as 2269."
+  ]
+}

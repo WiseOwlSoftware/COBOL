@@ -1,0 +1,18 @@
+{
+  "name": "RedefinitionWithoutOverride",
+  "code": "COBOL0837",
+  "id": "redefinition-without-override",
+  "severity": "error",
+  "title": [
+    "A method of a class definition has the same method resolution signature as an inherited method, and its ",
+    "METHOD-ID does not specify OVERRIDE: no inherited method shall have the same method resolution signature ",
+    "as a method this class definition declares without the OVERRIDE phrase. A warning under --permissive."
+  ],
+  "citation": "ISO §2023:11.7.3 SR4 a)",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL0837 — a method redefines an inherited method without OVERRIDE (§2023:11.7.3 SR4a). Reported",
+    "through <c>EditionContext.Removed</c>: an error, a warning under <c>--permissive</c> (the documented migration",
+    "leniency, which infers the override)."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "FileDescriptionClauseFormat",
+  "code": "COBOL2604",
+  "id": "file-description-clause-format",
+  "severity": "error",
+  "title": [
+    "A clause is written in a file description entry whose general format does not contain it. ISO §2023:13.4.5.2 ",
+    "prints three closed formats and §2023:13.4.5.3 binds each entry to exactly one of them: \"Format 1 is the file ",
+    "description entry for a sequential file\" (SR5), \"Format 2 is the file description entry for a relative ",
+    "file or an indexed file\" (SR7), \"Format 3 is the file description entry for a report file\" (SR8). ",
+    "Format 1 admits IS EXTERNAL, IS GLOBAL, FORMAT, BLOCK CONTAINS, the RECORD clause, the LINAGE clause and ",
+    "CODE-SET; Format 2 only IS EXTERNAL, IS GLOBAL, BLOCK CONTAINS and the RECORD clause; Format 3 IS EXTERNAL, ",
+    "IS GLOBAL, BLOCK CONTAINS, the RECORD clause, CODE-SET and the REPORT clause. The ORGANIZATION, ACCESS ",
+    "MODE, RECORD KEY, ALTERNATE RECORD KEY and FILE STATUS clauses are clauses of the file control entry ",
+    "(§2023:12.4.5.1) and belong in the SELECT entry, never in the FD."
+  ],
+  "citation": "ISO §2023:13.4.5.2; §2023:13.4.5.3 SR5/SR7/SR8",
+  "rule1985": "§1985:VII.3.2.2 / §1985:VIII.3.2.2 / §1985:IX.3.2.2 / §1985:XIII.3.2.2 / §1985:VII.3.2.1 / §1985:VIII.3.2.1 / §1985:IX.3.2.1 / §1985:XIII.3.2.1"
+}

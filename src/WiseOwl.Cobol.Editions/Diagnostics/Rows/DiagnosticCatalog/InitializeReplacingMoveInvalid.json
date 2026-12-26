@@ -1,0 +1,23 @@
+{
+  "name": "InitializeReplacingMoveInvalid",
+  "code": "COBOL2031",
+  "id": "initialize-replacing-move-invalid",
+  "severity": "error",
+  "title": [
+    "§2023:14.9.20.3 SR4, second paragraph: \"For each of the other categories specified in the REPLACING phrase, ",
+    "a MOVE statement with identifier-2 or literal-1 as the sending item and an item of the specified ",
+    "category as the receiving operand shall be valid.\" §2023:14.9.20.4 GR4 is what makes that a statement ",
+    "about INITIALIZE — \"the effect of the execution of the INITIALIZE statement is as though a series of ",
+    "implicit MOVE or SET statements\" — so every cell §2023:14.9.25.3 refuses an explicit MOVE, it refuses ",
+    "here. The receiving operand is the CATEGORY the REPLACING phrase names, not any particular item ",
+    "identifier-1 contains, so the rule is decided once per REPLACING item and holds whether or not the ",
+    "group happens to contain an item of that category. An INITIALIZE REPLACING pair is accepted exactly ",
+    "when the MOVE a programmer would write by hand is."
+  ],
+  "citation": "ISO §2023:14.9.20.3 / §2023:14.9.20.4 / §2023:14.9.25.3",
+  "rule1985": "§1985:VI.6.17.3 SR2, SR5",
+  "doc": [
+    "COBOL2031 — §2023:14.9.20.3 SR4's MOVE half: the implicit MOVE the REPLACING phrase names would not",
+    "be a valid MOVE statement."
+  ]
+}

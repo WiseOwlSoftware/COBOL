@@ -1,0 +1,20 @@
+{
+  "name": "ParagraphInteriorPeriod",
+  "code": "COBOL3407",
+  "id": "paragraph-interior-period",
+  "severity": "error",
+  "title": [
+    "A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or ",
+    "an I-O-CONTROL paragraph has one more than its format prints. ",
+    "Each of these general formats prints ONE separator period after the paragraph's entries (ISO §2023:12.3.7.2, ",
+    "§2023:12.3.8.2; §2023:12.4.6.2 prints a second one only around the APPLY COMMIT clause, which is a sentence of its ",
+    "own), and §2023:5.2.1 binds the punctuation a format prints. Delete the period and keep the one after the last ",
+    "entry."
+  ],
+  "citation": "ISO §2023:5.2.1",
+  "rule1985": "§1985:VI.4.5.2 / §1985:VII.2.10.2 / §1985:IV.4.2.1 SR3",
+  "doc": [
+    "A separator period inside an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph ends a sentence the",
+    "general format does not end — refused by name in ClosedFormatPass through ParagraphPeriods."
+  ]
+}

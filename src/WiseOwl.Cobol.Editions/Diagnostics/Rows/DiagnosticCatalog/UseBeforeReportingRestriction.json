@@ -1,0 +1,20 @@
+{
+  "name": "UseBeforeReportingRestriction",
+  "code": "COBOL2378",
+  "id": "use-before-reporting-restriction",
+  "severity": "error",
+  "title": [
+    "A USE BEFORE REPORTING procedure contains a statement its syntax rules forbid. ISO §2023:14.9.49.3 SR10: \"The ",
+    "GENERATE, INITIATE, or TERMINATE statements shall not appear in a paragraph within a USE BEFORE ",
+    "REPORTING procedure.\" SR11: \"A USE BEFORE REPORTING procedure shall not alter the value of any ",
+    "control data item.\" The procedure runs inside the report writer's processing of a report group, and ",
+    "the report's control break detection has already read the control data items."
+  ],
+  "citation": "ISO §2023:14.9.49.3 SR10 / SR11",
+  "rule1985": "§1985:XIII.4.9.3 SR3 / §1985:XIII.4.9.3 SR4",
+  "doc": [
+    "§2023:14.9.49.3 SR10 / SR11 — the two restrictions on a USE BEFORE REPORTING procedure:",
+    "no GENERATE, INITIATE, or TERMINATE statement in its paragraphs, and no alteration of a control data",
+    "item."
+  ]
+}

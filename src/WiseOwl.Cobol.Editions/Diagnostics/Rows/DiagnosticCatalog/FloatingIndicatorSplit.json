@@ -1,0 +1,22 @@
+{
+  "name": "FloatingIndicatorSplit",
+  "code": "COBOL2496",
+  "id": "floating-indicator-split",
+  "severity": "error",
+  "title": [
+    "A continuation line completes a floating indicator (*> or >>) begun at the end of the line it continues. ",
+    "ISO §2023:6.2.3.2 SR3: \"All the characters forming a multiple-character floating indicator shall be specified ",
+    "on the same line.\" Write the whole indicator on one line."
+  ],
+  "citation": "ISO §2023:6.2.3.2 SR3",
+  "no1985Rule": [
+    "The floating comment indicator (*>) and floating directive indicator (>>) are not in ANSI X3.23-1985, whose ",
+    "reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility ",
+    "begins in COBOL-2002."
+  ],
+  "doc": [
+    "COBOL2496 — a multiple-character floating indicator split across a fixed-form continued line and",
+    "its continuation line: the continued line ends with the indicator's first character and the",
+    "continuation line's program text begins with the rest, so the join spells it without its being written."
+  ]
+}

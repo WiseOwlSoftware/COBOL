@@ -1,0 +1,13 @@
+{
+  "name": "FunctionOmittedNeedsOptional",
+  "code": "COBOL2238",
+  "id": "function-omitted-needs-optional",
+  "severity": "error",
+  "title": [
+    "ISO §2023:8.4.3.2.3 syntax rule 9: \"If the word OMITTED is specified, the OPTIONAL phrase shall be specified ",
+    "for the corresponding formal parameter.\" The user-defined-function twin of COBOL1685 (CALL) and ",
+    "COBOL2237 (INVOKE)."
+  ],
+  "citation": "ISO §2023:8.4.3.2.3 SR9",
+  "no1985Reason": "No1985Function"
+}

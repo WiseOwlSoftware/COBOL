@@ -1,0 +1,5 @@
+{
+  "name": "COBOL0306",
+  "code": "COBOL0306",
+  "template": "{0} appears without a matching {1} statement. {2}"
+}

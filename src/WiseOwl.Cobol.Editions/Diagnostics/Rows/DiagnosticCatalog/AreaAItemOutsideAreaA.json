@@ -1,0 +1,21 @@
+{
+  "name": "AreaAItemOutsideAreaA",
+  "code": "COBOL3734",
+  "id": "area-a-item-outside-area-a",
+  "severity": "error",
+  "title": [
+    "COBOL-85 fixed-form reference format places a division, section or paragraph header, a level indicator, ",
+    "level-number 01 or 77, DECLARATIVES, END DECLARATIVES and an end marker in area A: each begins its line, in ",
+    "character positions 8-11. Begin the item on a line of its own in area A, or target COBOL-2002 or later, ",
+    "whose program-text area has no areas (ISO §2023:6.3.1)."
+  ],
+  "citation": "ANSI X3.23-1985 reference format (area A); ISO §2023:6.3.1",
+  "rule1985": "§1985:IV.7.3.1 / §1985:IV.7.3.2 / §1985:IV.7.3.3 / §1985:IV.7.4 / §1985:IV.7.5",
+  "doc": [
+    "COBOL3734 — at COBOL-85, an AREA-A ITEM of a fixed-form line that does not begin in area A:",
+    "a division, section or paragraph header, a level indicator (FD, SD, RD), level-number 01 or 77,",
+    "DECLARATIVES, END DECLARATIVES or an end marker that is not the first text of its line or begins in area B.",
+    "ANSI X3.23-1985's reference format places each of them in area A (positions 8–11); ISO/IEC 1989:2002 removed the",
+    "areas (ISO §2023:6.3.1), so the rule is the <c>fixed-form-area-a-item-outside-area-a-2002</c> construct row's."
+  ]
+}

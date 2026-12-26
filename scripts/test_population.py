@@ -557,12 +557,16 @@ _FILTER_FLAG = "--" + "filter"
 #: The retried artifact actions (.github/actions/): the shards upload their trx, the checking job downloads them.
 UPLOAD_ACTION, DOWNLOAD_ACTION = "./.github/actions/upload-results", "./.github/actions/download-results"
 #: The filtered runs the scan must see on this tree, or it is broken (the gate does not filter: the
-#: diagnostics regenerator is the filtered invocation).
-FILTER_SITES = ("scripts/gen-diagnostics-doc.ps1",)
+#: ABI pin's measurement is the filtered invocation).
+FILTER_SITES = ("scripts/abi_pin.py",)
+
+
+#: The command as a shell line writes it, and as a list of arguments does (`["dotnet", "test", ...]`).
+_DOTNET_TEST = re.compile(r"""dotnet(?: |["']\s*,\s*["'])test\b""")
 
 
 def _filtered(code: str) -> bool:
-    return "dotnet test" in code and _FILTER_FLAG in code
+    return bool(_DOTNET_TEST.search(code)) and _FILTER_FLAG in code
 
 
 #: The command that lists a shard's population through `list_population`: this file's own `list`.
@@ -908,8 +912,7 @@ def self_test() -> int:
     # also SEE its population: a scan that stopped seeing the callers, writers or readers it names would report a clean
     # tree over nothing.
     sites, offenders = audit_callers(REPO)
-    want_sites = ("scripts/build-local.sh", "scripts/gen-diagnostics-doc.ps1",
-                  "scripts/abi_pin.py", ".github/workflows/build-and-test.yml")
+    want_sites = ("scripts/build-local.sh", "scripts/abi_pin.py", ".github/workflows/build-and-test.yml")
     arm("arm (6), the real tree: every `dotnet test` caller under scripts/ and .github/workflows/ runs scrubbed, and the "
         "audit sees the callers DESIGN-test-build-ci.md §3.14.3 names",
         not offenders and all(s in sites for s in want_sites),
@@ -929,6 +932,7 @@ def self_test() -> int:
             "scripts/guarded.ps1": f"python scripts/{FILTER_GUARD} {_FILTER_FLAG} A --filtered X\n{run}\n",
             "scripts/banner.sh": f"# python scripts/{FILTER_GUARD} is what guards it\n{run}\n",
             "scripts/talks.sh": f"# {run}\necho done\n",
+            "scripts/listed.py": f"run = ['dotnet', 'test', 'X.csproj', '{_FILTER_FLAG}', 'A']\n",
             "scripts/hooks/quotes.py": f"SHAPES = ['{run}']\n",
             f"scripts/{FILTER_GUARD}": f"\"\"\"{run}\"\"\"\n",
             ".github/workflows/ci.yml": (
@@ -944,12 +948,12 @@ def self_test() -> int:
             (planted / rel).parent.mkdir(parents=True, exist_ok=True)
             (planted / rel).write_text(text, encoding="utf-8", newline="\n")
         got = audit_filtered_runs(planted)
-        arm("the filtered-run audit: a filtered run with no guard is an offender, in a script and in a CI job; a guarded "
+        arm("the filtered-run audit: a filtered run with no guard is an offender, in a script, as a list of arguments and in a CI job; a guarded "
             "one, the sharded form and a run only a comment names are not; a comment naming the guard is no guard; the "
             "guard and the hooks are out of scope",
-            got == (["scripts/banner.sh", "scripts/bare.ps1", "scripts/guarded.ps1"],
+            got == (["scripts/banner.sh", "scripts/bare.ps1", "scripts/guarded.ps1", "scripts/listed.py"],
                     ["ci.yml:open", "ci.yml:shard", "ci.yml:guarded"],
-                    ["scripts/banner.sh", "scripts/bare.ps1", "ci.yml job 'open'"]), str(got))
+                    ["scripts/banner.sh", "scripts/bare.ps1", "scripts/listed.py", "ci.yml job 'open'"]), str(got))
         workflow = files[".github/workflows/ci.yml"]
         union = (shard_union_checks(workflow), shard_union_checks(workflow.replace(" --trx s.trx", " | grep -c x")),
                  len(shard_union_checks(workflow.replace(DOWNLOAD_ACTION, "./elsewhere"))),

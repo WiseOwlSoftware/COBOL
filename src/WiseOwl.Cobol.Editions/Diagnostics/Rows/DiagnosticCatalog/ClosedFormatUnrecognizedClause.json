@@ -1,0 +1,38 @@
+{
+  "name": "ClosedFormatUnrecognizedClause",
+  "code": "COBOL1970",
+  "id": "closed-format-unrecognized-clause",
+  "severity": "error",
+  "title": [
+    "A word in this entry is not a clause of the ISO general format named in the message, whose printed ",
+    "syntax diagram is a CLOSED list: it enumerates the clauses that may be specified and admits nothing ",
+    "else, so a misspelled clause word or a clause written in the wrong paragraph is refused rather than ",
+    "discarded with its intended effect. It is an error, not the §2023:4.2.2 warning: that ",
+    "subclause's second paragraph obliges an implementation to be ABLE to \"indicate violations of the ",
+    "general formats and the explicit syntax rules of standard COBOL\", which is the floor; its FIRST ",
+    "paragraph fixes what may be accepted — \"An implementation shall accept the syntax and provide the ",
+    "functionality for all standard language elements required by this Working Draft International ",
+    "Standard and the optional or processor-dependent language elements for which support is claimed\" — ",
+    "and an unrecognized word run is neither. Refused at every edition and every strictness, because this ",
+    "implementation declares no vendor dialect under which an extension clause could be admitted, and a ",
+    "vendor extension is admitted only under the dialect that owns it, never by a catch-all. The clauses ",
+    "each format admits are listed in its own subclause."
+  ],
+  "citation": "ISO §2023:4.2.2 / §2023:13.4.5.2 / §2023:13.4.6.2 / §2023:12.4.5.1 / §2023:12.4.6.2 / §2023:12.3.7.2 / §2023:12.3.5.2 / §2023:12.3.6.2",
+  "rule1985": "§1985:IX.2.3.2 / §1985:IX.2.8.2 / §1985:IX.3.2.2 / §1985:VI.4.3.2 / §1985:VI.4.4.2 / §1985:VI.4.5.2 / §1985:VIII.2.3.2 / §1985:VIII.2.6.2 / §1985:VIII.3.2.2 / §1985:XI.2.3.2 / §1985:XI.2.4.2 / §1985:XI.3.2.2",
+  "doc": [
+    "COBOL1970 — a word run inside a closed general format's CLAUSE list that the format does not",
+    "define: the file description entry (§2023:13.4.5.2), the sort-merge file description entry (§2023:13.4.6.2), the",
+    "file control entry (§2023:12.4.5.1), the I-O-CONTROL paragraph (§2023:12.4.6.2) and the SPECIAL-NAMES paragraph",
+    "(§2023:12.3.7.2). Every one of those formats would otherwise accept <c>WIBBLE WOBBLE</c> and run."
+  ],
+  "comment": [
+    "COBOL1970/1971 — the CLOSED general formats OUTSIDE the data description entry.",
+    "ONE grammar rule — `genericClause : IDENTIFIER (IDENTIFIER|literal)*`, described in the grammar as a",
+    "\"vendor/extension hook\" — was wired into SIX sites spanning EIGHT closed general formats and swallowed",
+    "any word run the format did not define, at every edition and every strictness, with no diagnostic",
+    "anywhere. COBOL1941 closes ONE of them (§2023:13.16.2); these two close the other seven.",
+    "1970 is for the formats whose list is a list of CLAUSES, 1971 for the two whose list is a list of",
+    "PARAGRAPHS — the distinction is not cosmetic: it decides which subclause the reader is sent to."
+  ]
+}

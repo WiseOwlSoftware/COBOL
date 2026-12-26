@@ -1,0 +1,13 @@
+{
+  "name": "ReportGenerateNeedsControl",
+  "code": "COBOL9506",
+  "id": "report-generate-needs-control",
+  "severity": "error",
+  "title": "GENERATE report-name requires a CONTROL clause in the report description.",
+  "citation": "ISO §2023:14.9.16.3 SR2",
+  "rule1985": "§1985:XIII.4.3.3 SR2",
+  "comment": [
+    "COBOL9501-9507: the report writer's own syntax rules, each its own code (kb/Work PB7366) — a rule the program broke, never",
+    "the recognized-but-not-implemented COBOL0899."
+  ]
+}

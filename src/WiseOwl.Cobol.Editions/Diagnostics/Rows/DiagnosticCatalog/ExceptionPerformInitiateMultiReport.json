@@ -1,0 +1,17 @@
+{
+  "name": "ExceptionPerformInitiateMultiReport",
+  "code": "COBOL1605",
+  "id": "exception-perform-initiate-multi-report",
+  "severity": "error",
+  "title": [
+    "An INITIATE statement that names more than one report-name is specified within an exception-checking ",
+    "PERFORM. §2023:14.9.21.3 SR3: \"An INITIATE statement that specifies more than one report-name-1 shall not ",
+    "be specified in an exception checking PERFORM statement.\""
+  ],
+  "citation": "ISO §2023:14.9.21.3 SR3",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1605 — §2023:14.9.21.3 SR3: an INITIATE naming more than one report-name within an",
+    "exception-checking PERFORM (an unsuccessful implicit INITIATE would abandon the rest)."
+  ]
+}

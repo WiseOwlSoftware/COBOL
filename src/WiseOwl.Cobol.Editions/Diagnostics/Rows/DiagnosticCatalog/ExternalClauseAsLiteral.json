@@ -1,0 +1,16 @@
+{
+  "name": "ExternalClauseAsLiteral",
+  "code": "COBOL2156",
+  "id": "external-clause-as-literal",
+  "severity": "error",
+  "title": "The EXTERNAL clause's AS literal-1 is not an admissible externalized name.",
+  "citation": "ISO §2023:13.18.22.3 SR3",
+  "no1985Reason": "No1985Externalized",
+  "doc": [
+    "The literal of the EXTERNAL clause's <c>AS</c> phrase violated §2023:13.18.22.3 SR3: \"Literal-1",
+    "shall be an alphanumeric or national literal and shall be neither a figurative constant nor a",
+    "zero-length literal.\" The SEVENTH restatement of the one externalized-name sentence, screened through",
+    "the one shared <c>ExternalizedName.Screen</c> the five identification-division paragraphs and the",
+    "REPOSITORY program-specifier already use."
+  ]
+}

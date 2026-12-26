@@ -1,0 +1,23 @@
+{
+  "name": "LiteralUnterminated",
+  "code": "COBOL5563",
+  "id": "literal-unterminated",
+  "severity": "error",
+  "title": [
+    "An alphanumeric, boolean or national literal has no closing delimiter: its line ends inside it, and no ",
+    "continuation line continues it."
+  ],
+  "citation": "ISO §2023:6.3.5 1) · §2023:6.4.2 · §2023:8.3.3.2.2",
+  "rule1985": "§1985:IV.7.2.2",
+  "doc": [
+    "COBOL5563 — an alphanumeric, boolean or national literal its line ends inside. The general",
+    "formats close every such literal (ISO §2023:8.3.3.2.2, §2023:8.3.3.4.2, §2023:8.3.3.5.2), and one may be left open at the end of a",
+    "line only when a continuation line continues it: §2023:6.3.5 SR1 with the fixed continuation indicator, §2023:6.4.2 with the",
+    "floating one (\"When such a literal is incomplete at the end of a line, the incomplete portion of the literal shall be",
+    "terminated by a floating continuation indicator\"). The reference-format stage joins every continued literal, so one",
+    "still open when the text is lexed was never closed. The lexer makes it the literal's own token, running to the end of",
+    "its line (CobolLexer.g4 STR_BODY), so the parser reads it as the literal it was meant to be, and",
+    "<c>LiteralScreen.ReportUnterminated</c> names it over every token of the unit and of each compiler-directive",
+    "fragment."
+  ]
+}

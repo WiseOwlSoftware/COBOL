@@ -1,0 +1,15 @@
+{
+  "name": "ScreenPictureOmitted",
+  "code": "COBOL9820",
+  "id": "screen-picture-omitted",
+  "severity": "error",
+  "title": [
+    "An elementary screen description entry has a FROM, TO or USING clause, or a VALUE clause with a numeric or a zero-length ",
+    "literal, and no PICTURE clause, so the item has no size and no category. ISO §2023:13.17.3 SR10: \"The PICTURE clause may ",
+    "be omitted when an alphanumeric, boolean, or national literal that is not a zero-length literal is specified in the VALUE ",
+    "clause.\" A BLANK, ERASE or BELL clause in the same entry does not replace the PICTURE clause."
+  ],
+  "citation": "ISO §2023:13.17.3 SR10",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9820: an entry with content and no PICTURE clause, written or implied."
+}

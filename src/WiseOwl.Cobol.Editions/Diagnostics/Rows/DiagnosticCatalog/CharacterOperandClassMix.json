@@ -1,0 +1,23 @@
+{
+  "name": "CharacterOperandClassMix",
+  "code": "COBOL2306",
+  "id": "character-operand-class-mix",
+  "severity": "error",
+  "title": [
+    "A STRING, UNSTRING or INSPECT statement mixes operands of class national (or, for INSPECT, class boolean) ",
+    "with operands of another class. STRING §2023:14.9.43.3 SR1: \"If any one of literal-1, literal-2, ",
+    "identifier-1, identifier-2, or identifier-3 is of class national, then all shall be of class national.\" ",
+    "UNSTRING §2023:14.9.48.3 SR3 says the same of identifier-1 through identifier-5 and both literals (a numeric ",
+    "INTO receiver answers with its usage — SR4 pairs usage national with the national operands and usage ",
+    "display with the others). INSPECT §2023:14.9.22.3 SR4 says it of every operand except the TALLYING counter, for ",
+    "class boolean and for class national. A figurative constant takes identifier-1's class and never mixes."
+  ],
+  "citation": "ISO §2023:14.9.43.3 SR1; §2023:14.9.48.3 SR3; §2023:14.9.22.3 SR4",
+  "no1985Rule": "1985 has no national or boolean class for a STRING, UNSTRING or INSPECT operand to mix with another: its data items are 'grouped into three classes: alphabetic, numeric, and alphanumeric' (§1985:IV.4.3.3), and the national and boolean data, literals and functions are 2002 constructs (national-data-2002, national-literal-2002, boolean-data-2002, boolean-literal-2002), so the rule is the later editions' own.",
+  "doc": [
+    "The all-or-nothing operand-class rule of STRING, UNSTRING and INSPECT — ONE",
+    "diagnostic for one rule shape, reported through <c>AllOrNothingClass</c>. STRING's half is not reported as",
+    "COBOL1626 (it shares a numbered rule with STRING's usage sentence); UNSTRING's and INSPECT's are",
+    "enforced here."
+  ]
+}

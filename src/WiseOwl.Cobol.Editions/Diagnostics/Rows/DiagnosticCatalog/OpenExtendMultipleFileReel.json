@@ -1,0 +1,19 @@
+{
+  "name": "OpenExtendMultipleFileReel",
+  "code": "COBOL6814",
+  "id": "open-extend-multiple-file-reel",
+  "severity": "error",
+  "title": [
+    "An OPEN statement's EXTEND phrase names a file that a MULTIPLE FILE TAPE clause places on a multiple file reel. ",
+    "X3.23-1985 syntax rule 2 of OPEN: \"The EXTEND phrase must not be specified for a multiple file reel.\" The clause ",
+    "is the source text that states which files share a reel (\"required when more than one file shares the same ",
+    "physical reel of tape\"), and the rule is the OPEN statement's, not the clause's: it holds whatever the ",
+    "processor's reel support."
+  ],
+  "citation": "X3.23-1985 OPEN syntax rule 2 (§1985:VII.4.3.3 SR2; §1985:VII.2.11.3 GR1)",
+  "comment": [
+    "The MULTIPLE FILE TAPE clause's membership was parsed and dropped, so the three rules that read it had",
+    "nothing to ask. Emitted by StatementValidation.CheckOpenModeForFile (EXTEND, GR20 d) and SortMergePhraseBinder.ScreenMultipleFileReels",
+    "(MERGE), wherever the clause compiles (from 2002 it is also COBOL0902, removed)."
+  ]
+}

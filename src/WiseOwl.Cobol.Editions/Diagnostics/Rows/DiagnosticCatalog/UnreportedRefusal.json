@@ -1,0 +1,20 @@
+{
+  "name": "UnreportedRefusal",
+  "code": "COBOL2362",
+  "id": "unreported-refusal",
+  "severity": "error",
+  "title": [
+    "WiseOwl COBOL internal error: the binder refused a statement or an operand without reporting the rule it ",
+    "breaks. The compile is failed rather than let the refused node reach the generated program, where it ",
+    "would abort the run unit when executed. Please report the source that produced it."
+  ],
+  "citation": "WiseOwl COBOL internal (no ISO rule)",
+  "doc": [
+    "The internal-error net under EVERY refusal node — the statement-level",
+    "<c>BoundRejected</c> and the operand-level <c>BoundExprError</c> / <c>BoundOperandError</c> /",
+    "<c>BoundBoolError</c> refusals — raised by the one statement funnel when a statement bound a refusal and",
+    "drew no error, and by the refusal factory itself when no error has been recorded anywhere. Either way the",
+    "refused node would otherwise compile clean and abort the run unit when reached. (A refused CONDITION keeps",
+    "its own COBOL2319.)"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ProgramInitialRecursiveExclusive",
+  "code": "COBOL0886",
+  "id": "program-initial-recursive-exclusive",
+  "severity": "error",
+  "title": [
+    "A PROGRAM-ID paragraph specifies both INITIAL and RECURSIVE. The §2023:11.10.2 general format prints them as the ",
+    "alternatives of one brace."
+  ],
+  "citation": "ISO §2023:11.10.2",
+  "no1985Reason": "No1985Recursive",
+  "doc": "COBOL0886 — program initial recursive exclusive."
+}

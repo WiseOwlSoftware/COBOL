@@ -66,7 +66,7 @@ WiseOwl.Cobol.Editions           (NEW — bottom of the compiler stack)
   EditionSeverityPolicy.cs   the ONE strict/permissive decision
   EditionDiagnostic.cs       structured diagnostic record
   IDiagnosticSink.cs         report channel (frontend + compiler both implement/consume)
-  EditionCodes.cs            (moved) 0900-0903 band + pinned 08xx consts
+  EditionCodes.g.cs          (generated) 0900-0903 band + pinned 08xx consts
   Constructs.g.cs            (GENERATED) const id per the construct catalogue row
   ConstructDialectStatus.cs  (moved) verdict record
   ConstructRegistry.g.cs     (GENERATED from the construct catalogue) Entries + Find + Check
@@ -369,7 +369,7 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 
 1. **Q1 — Registry generation mechanism? ✅ RESOLVED: committed PowerShell script.** `scripts/gen-constructs.ps1`
    emits the committed `.g.cs` (mirroring `gen-reserved-words.ps1`), NOT a Roslyn source generator; the
-   diagnostics doc uses the same discipline via `scripts/gen-diagnostics-doc.ps1`.
+   diagnostics doc uses the same discipline via `scripts/gen_diagnostics.py`.
 2. **Q2 — Delete `EditionGateHints` outright, or keep a registry-driven thin recognizer? ✅ RESOLVED:
    deleted — the recognizer does not exist in the end state.** Forward predicate stamping was disproved
    (R1); the bind-time gating migration then folds EVERY gated construct — including the

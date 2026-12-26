@@ -1,0 +1,13 @@
+{
+  "name": "ScreenOccursDimensions",
+  "code": "COBOL9790",
+  "id": "screen-occurs-dimensions",
+  "severity": "error",
+  "title": [
+    "A screen description entry is in a table of more than two dimensions. ISO §2023:13.18.38.3 SR12: \"The maximum number of ",
+    "dimensions for a table described in a screen description entry is two.\""
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR12",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9790: more than two dimensions."
+}

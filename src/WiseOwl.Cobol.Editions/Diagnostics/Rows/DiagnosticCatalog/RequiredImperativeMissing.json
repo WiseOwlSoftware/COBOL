@@ -1,0 +1,24 @@
+{
+  "name": "RequiredImperativeMissing",
+  "code": "COBOL2072",
+  "id": "required-imperative-missing",
+  "severity": "error",
+  "title": "An imperative-statement operand that the general format leaves unbracketed was written empty.",
+  "citation": "ISO §2023:5.2.6.2 / §2023:5.2.6.3 / §2023:14.9.19.3 SR1",
+  "rule1985": "§1985:IV.2.1.4 / §1985:VI.6.13.2",
+  "doc": [
+    "An imperative-statement the general format shows OUTSIDE brackets (or stacked inside braces) was",
+    "written empty — `IF X = 1 END-IF`, a WHEN with no body, `PERFORM UNTIL … END-PERFORM` with no body. The",
+    "omission licence of §2023:5.2.6.2 belongs to BRACKETED portions only, and §2023:5.2.6.3 requires one alternative of",
+    "a brace group to be explicitly specified; §2023:14.9.19.3 SR1 states the same cardinality for IF a second",
+    "way. Detected structurally from the ATN (the expected set admits everything that can start a statement",
+    "block and the token starts none of it), so a general format added later is covered without new code."
+  ],
+  "comment": [
+    "COBOL2072 / COBOL2073 — THE REQUIRED IMPERATIVE-STATEMENT OPERAND",
+    "Both are PARSE-layer diagnostics: the grammar rules that carry an imperative-statement operand cannot",
+    "match empty (`statementBlock` = `statement+`), so the violation arrives as a syntax error and",
+    "CobolErrorStrategy re-codes it. Registered here because every emitted code is a catalog descriptor —",
+    "that is what the next-free allocation scan and docs/DIAGNOSTICS.md read."
+  ]
+}

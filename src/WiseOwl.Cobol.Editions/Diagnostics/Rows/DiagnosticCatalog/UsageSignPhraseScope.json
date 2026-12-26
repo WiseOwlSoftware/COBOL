@@ -1,0 +1,26 @@
+{
+  "name": "UsageSignPhraseScope",
+  "code": "COBOL4733",
+  "id": "usage-sign-phrase-scope",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.60.2 general format: the SIGNED / UNSIGNED choice is printed only on the BINARY-CHAR, ",
+    "BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE lines of the figure; no other usage carries it. ",
+    "§2023:13.18.60.4 general rule 12 reads it only there, as the signed and unsigned ranges of those four ",
+    "usages (\"The usages binary-char, binary-short, binary-long, and binary-double define integer numeric ",
+    "data items\"). A sign on any other usage is the PICTURE's (symbol S) or the SIGN clause's."
+  ],
+  "citation": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR12",
+  "rule1985": "§1985:VI.5.14.2",
+  "comment": [
+    "⛔ THE SCREENS THAT NARROW THE USAGE CLAUSE'S OPTIONAL PHRASES TO THE USAGES §2023:13.18.60.2 PRINTS THEM ON.",
+    "The grammar parses `binarySign? noSignPhrase? floatFormatPhrase*` after ANY",
+    "usageKeyword — a superset parse the binder narrows (DESIGN-version-conformance-pipeline's",
+    "parse-wide/bind-narrow direction) — and the general format is what scopes each phrase (verified against the",
+    "PRINTED page, PDF p.533 = printed 503): SIGNED / UNSIGNED only on BINARY-CHAR/-SHORT/-LONG/-DOUBLE, WITH NO",
+    "SIGN only on PACKED-DECIMAL, the endianness-phrase only on FLOAT-BINARY-32/-64/-128 and FLOAT-DECIMAL-16/-34,",
+    "the encoding-phrase only on FLOAT-DECIMAL-16/-34. One descriptor per phrase, and ONE table",
+    "(Binding/Model/UsagePhrase.cs, UsagePhraseRules) is the only reader of the four scope descriptors: the rule",
+    "and its refusal are written in one place."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ScreenSourceChoice",
+  "code": "COBOL9774",
+  "id": "screen-source-choice",
+  "severity": "error",
+  "title": [
+    "A screen description entry writes more than one of the choices of its source and destination: the FROM and TO clauses, the ",
+    "USING clause, the VALUE clause. Format 2 of the screen description entry (ISO §2023:13.17.2) prints them as alternatives."
+  ],
+  "citation": "ISO §2023:13.17.2",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9774: more than one of the source and destination choices."
+}

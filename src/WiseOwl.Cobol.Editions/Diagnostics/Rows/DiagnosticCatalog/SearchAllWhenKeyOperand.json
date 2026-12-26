@@ -1,0 +1,26 @@
+{
+  "name": "SearchAllWhenKeyOperand",
+  "code": "COBOL1965",
+  "id": "search-all-when-key-operand",
+  "severity": "error",
+  "title": [
+    "The four ISO §2023:14.9.37.3 syntax rules about the KEY side of a Format-2 WHEN phrase. SR8: data-name-1 ",
+    "and all repetitions of data-name-2 \"shall be subscripted by the first index-name associated with ",
+    "identifier-1 along with any subscripts required to uniquely identify the data item, and shall be ",
+    "referenced in the KEY phrase in the OCCURS clause associated with identifier-1. The index-name ",
+    "subscript shall not be followed by a '+' or a '–'.\" SR9 states the same two requirements for a ",
+    "condition-name and adds that it \"shall be defined as having only a single value\" and that its ",
+    "associated data-name \"shall be specified in the KEY phrase\". SR11: when a key is referenced, \"all ",
+    "preceding data-names in that KEY phrase or their associated condition-names shall also be ",
+    "referenced\" — the phrase's order is its order of significance (§2023:13.18.38.4 GR3), so a search that ",
+    "skips a more significant key is not a search of an ordered table. SR12 forbids a variable-length ",
+    "group as data-name-1 or data-name-2."
+  ],
+  "citation": "ISO §2023:14.9.37.3 SR8, SR9, SR11, SR12",
+  "rule1985": "§1985:VI.6.22.3 SR4 / §1985:VI.5.8.4 GR4",
+  "doc": [
+    "COBOL1965 — the KEY side of a Format-2 WHEN comparison: data-name-1 / data-name-2 or a",
+    "condition-name, and the subscript it is written with (§2023:14.9.37.3 SR8, SR9, SR11, and SR12's data-name",
+    "arm)."
+  ]
+}

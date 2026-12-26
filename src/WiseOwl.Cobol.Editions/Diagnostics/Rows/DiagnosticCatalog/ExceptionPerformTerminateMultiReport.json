@@ -1,0 +1,17 @@
+{
+  "name": "ExceptionPerformTerminateMultiReport",
+  "code": "COBOL1606",
+  "id": "exception-perform-terminate-multi-report",
+  "severity": "error",
+  "title": [
+    "A TERMINATE statement that names more than one report-name is specified within an exception-checking ",
+    "PERFORM. §2023:14.9.46.3 SR3: \"A TERMINATE statement that specifies more than one report-name shall not be ",
+    "specified in an exception checking PERFORM statement.\""
+  ],
+  "citation": "ISO §2023:14.9.46.3 SR3",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1606 — §2023:14.9.46.3 SR3: a TERMINATE naming more than one report-name within an",
+    "exception-checking PERFORM."
+  ]
+}

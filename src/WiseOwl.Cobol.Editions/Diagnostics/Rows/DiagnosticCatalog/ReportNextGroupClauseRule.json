@@ -1,0 +1,24 @@
+{
+  "name": "ReportNextGroupClauseRule",
+  "code": "COBOL2284",
+  "id": "report-next-group-clause-rule",
+  "severity": "error",
+  "title": [
+    "A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry ",
+    "(§2023:13.15.3 SR6); integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is not ",
+    "divided into pages (§2023:13.18.37.3 SR1); if the report is not divided into pages, only the relative form ",
+    "may be specified (SR3); the clause shall not be specified in a page heading or report footing (SR4); ",
+    "the NEXT PAGE phrase shall not be specified in a page footing (SR5); and the absolute and relative ",
+    "integers shall lie within the bounds SR6 and SR7 set for a report heading, a body group and a page ",
+    "footing."
+  ],
+  "citation": "ISO §2023:13.18.37.3 SR1/SR3–SR7; §2023:13.15.3 SR6",
+  "rule1985": "§1985:XIII.3.9.2 / §1985:XIII.3.16.3 SR1 / §1985:XIII.3.16.3 SR2 / §1985:XIII.3.16.3 SR3 / §1985:XIII.3.16.3 SR4 / §1985:XIII.3.16.3 SR5 / §1985:XIII.3.10.8 GR5 / §1985:XIII.3.10.6 GR4a / §1985:XIII.3.10.6 GR4b / §1985:XIII.3.10.9 GR4a / §1985:XIII.3.10.9 GR4b",
+  "doc": [
+    "A NEXT GROUP clause (ISO §2023:13.18.37) that a syntax rule forbids where it is written:",
+    "outside a level 1 entry (§2023:13.15.3 SR6); an integer beyond the page limit, or 9999 when the report is not",
+    "divided into pages (§2023:13.18.37.3 SR1); an absolute or NEXT PAGE form in a report that is not divided into",
+    "pages (SR3); in a page heading or a report footing (SR4); NEXT PAGE in a page footing (SR5); or an",
+    "integer outside the region SR6 (absolute) or SR7 (relative) fixes for the group's type."
+  ]
+}

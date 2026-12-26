@@ -1,0 +1,24 @@
+{
+  "name": "FormatClauseViolation",
+  "code": "COBOL7342",
+  "id": "format-clause-violation",
+  "severity": "error",
+  "title": [
+    "A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT WHEN ",
+    "clause (SR1); a REDEFINES or RENAMES clause in an associated record description entry, or in the data description entry of the ",
+    "identifier of a WRITE or REWRITE FROM phrase (SR2); a data item of class index, message-tag, object or pointer in one (SR3); ",
+    "records that are not variable-length (the file description entry's SR); an OPEN I-O of the file; or a record the FORMAT clause has no external ",
+    "form for. The message names the rule, as the edition being compiled numbers it."
+  ],
+  "citation": "ISO §2023:13.18.24.3 SR1 - SR3; §2023:13.4.5.3 SR6; §2023:13.18.44.3 SR3; §2023:14.9.27.3 SR9; §2002:13.16.22.2",
+  "no1985Reason": "No1985RecordFormat",
+  "doc": [
+    "COBOL7342 — an FD FORMAT clause (or the data description of a WRITE / REWRITE FROM operand) breaks one of the clause's",
+    "syntax rules. §2023:13.18.24.3 SR1: \"If more than one record description entry is associated with a file",
+    "description entry in which the FORMAT clause is specified, each of these record description entries shall contain a SELECT WHEN",
+    "clause.\" SR2: \"The REDEFINES clause and the RENAMES clause shall not be specified in a record description entry associated with",
+    "a file description entry in which a FORMAT clause is specified\". SR3: \"Data items of class index, message-tag, object, and",
+    "pointer shall not be specified\". §2023:13.4.5.3 SR6: \"If the FORMAT clause is specified, variable-length records shall be",
+    "specified for the file.\" The message names the rule and the edition's own number for it."
+  ]
+}

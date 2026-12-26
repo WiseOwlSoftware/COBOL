@@ -1,0 +1,14 @@
+{
+  "name": "ResumeOutsideDeclarativeOrWhen",
+  "code": "COBOL0712",
+  "id": "resume-outside-declarative-or-when",
+  "severity": "error",
+  "title": [
+    "A RESUME statement is neither in a declarative nor in an imperative statement of a WHEN phrase of an ",
+    "exception-checking PERFORM. §2023:14.9.33.3 SR1: \"The RESUME statement may be specified only in a declarative or in ",
+    "an imperative statement in a WHEN phrase of an exception-checking PERFORM statement.\""
+  ],
+  "citation": "ISO §2023:14.9.33.3 SR1",
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL0712 — RESUME outside a declarative or a WHEN phrase."
+}

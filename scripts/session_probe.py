@@ -147,12 +147,12 @@ def memory_index() -> list[str]:
 # ── the diagnostic band ──
 DIAG_CODE = re.compile(r"\bCOBOL(\d{4})\b")
 DIAG_CATALOG_CODE = re.compile(r'"COBOL(\d{4})"')
-DIAG_CATALOG = "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs"
+DIAG_ROWS = "src/WiseOwl.Cobol.Editions/Diagnostics/Rows"
 
 
 def diag() -> list[str]:
     """The next free diagnostic code: one above the CEILING of every COBOL#### code in src/**/*.cs (outside bin/obj) and
-    every quoted code in the catalog. Both scans count: the compiler's raw codes are not all catalog descriptors, and a
+    every quoted code in the diagnostic rows, the retired codes among them. Both scans count: the compiler's raw codes are not all catalog descriptors, and a
     catalog code above every emitted one is an orphan descriptor (the COBOL1573/1518 collision)."""
     src_max = 0
     for p in (REPO / "src").rglob("*.cs"):
@@ -160,8 +160,8 @@ def diag() -> list[str]:
             continue
         text = p.read_text(encoding="utf-8", errors="replace")
         src_max = max([src_max, *(int(m.group(1)) for m in DIAG_CODE.finditer(text))])
-    cat = (REPO / DIAG_CATALOG).read_text(encoding="utf-8", errors="replace")
-    cat_max = max((int(m.group(1)) for m in DIAG_CATALOG_CODE.finditer(cat)), default=0)
+    cat_max = max((int(m.group(1)) for p in (REPO / DIAG_ROWS).rglob("*.json")
+                   for m in DIAG_CATALOG_CODE.finditer(p.read_text(encoding="utf-8"))), default=0)
     return [f"diag   : src max COBOL{src_max:04d} · catalog max COBOL{cat_max:04d} → next free = "
             f"COBOL{max(src_max, cat_max) + 1:04d}"]
 

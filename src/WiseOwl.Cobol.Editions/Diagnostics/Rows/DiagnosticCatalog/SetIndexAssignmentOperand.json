@@ -1,0 +1,18 @@
+{
+  "name": "SetIndexAssignmentOperand",
+  "code": "COBOL2326",
+  "id": "set-index-assignment-operand",
+  "severity": "error",
+  "title": [
+    "A SET … TO statement of Format 1 (index-assignment, ISO §2023:14.9.39.2) pairs operands its syntax rules do ",
+    "not admit. SR1: identifier-1 shall reference a data item of class index or an integer data item. SR2: ",
+    "identifier-2 shall reference a data item of class index. SR3: a class-index receiver shall not be ",
+    "sent arithmetic-expression-1. SR4: a numeric receiver shall be sent index-name-2. §2023:14.9.39.4 GR2 ",
+    "defines the statement for exactly the admitted pairings. SR1 and SR2 are refused in both dialect ",
+    "lanes; under --permissive, SR3 and SR4 (an arithmetic value or index data item sent to an integer ",
+    "item, an arithmetic value sent to an index data item) are warnings and the value is stored."
+  ],
+  "citation": "ISO §2023:14.9.39.3 SR1-SR4",
+  "rule1985": "§1985:VI.6.23.3 SR2 / §1985:VI.6.23.4 GR3b / §1985:VI.6.23.4 GR3c",
+  "doc": "A SET Format-1 (index-assignment) operand violates §2023:14.9.39.3 SR1–SR4."
+}

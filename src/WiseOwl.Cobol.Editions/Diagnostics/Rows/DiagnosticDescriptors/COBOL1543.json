@@ -1,0 +1,6 @@
+{
+  "name": "COBOL1543",
+  "twinOf": "DiagnosticCatalog.FunctionKeywordOrArgumentListForm",
+  "template": "{0}",
+  "comment": "COBOL1543: a condition written as a function's argument, the parse-layer twin of the argument list's other rules."
+}

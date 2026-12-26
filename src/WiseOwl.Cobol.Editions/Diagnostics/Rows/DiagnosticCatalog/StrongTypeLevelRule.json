@@ -1,0 +1,20 @@
+{
+  "name": "StrongTypeLevelRule",
+  "code": "COBOL1532",
+  "id": "strong-type-level-rule",
+  "severity": "error",
+  "title": [
+    "A strongly-typed item is specified at a level other than 1 outside a STRONG type declaration. §2023:13.18.57.3 SR6: ",
+    "\"If type-name-1 is described with the STRONG phrase, the subject of the entry shall be specified only with level ",
+    "number 1 or be subordinate to a type declaration that includes the STRONG phrase.\""
+  ],
+  "citation": "ISO §2023:13.18.57.3 SR6",
+  "no1985Reason": "No1985Type",
+  "doc": "COBOL1532 — strong type level rule.",
+  "comment": [
+    "⛔ COBOL5990 (`order-table-repeated`) LIVED HERE AND IS GONE, and this comment stands where it did so it is not",
+    "re-added. It reported a second ORDER TABLE clause, which the SPECIAL-NAMES figure of ClauseCardinalities already",
+    "counts as a once-only element, so ClosedFormatPass reported the same violation as COBOL2423 and one clause drew",
+    "two codes (kb/Work PB7390). The id is retired, never reallocated."
+  ]
+}

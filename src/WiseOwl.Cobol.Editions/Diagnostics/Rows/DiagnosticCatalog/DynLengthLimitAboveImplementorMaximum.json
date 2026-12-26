@@ -1,0 +1,25 @@
+{
+  "name": "DynLengthLimitAboveImplementorMaximum",
+  "code": "COBOL2027",
+  "id": "dyn-length-limit-above-implementor-maximum",
+  "severity": "warning",
+  "title": [
+    "ISO §2023:8.5.1.10.1: \"The maximum size of a dynamic-length elementary item is smallest of: the value ",
+    "declared in the LIMIT phrase; the largest integer that can be stored in an item of the usage specified ",
+    "in the PREFIXED phrase; the maximum permitted by the implementor.\" The LIMIT phrase written here is ",
+    "larger than the maximum permitted by this implementor (see the conformance statement, section 7 row DOC-A.1-62), so ",
+    "the implementor maximum is the item's maximum size and the phrase cannot raise it. The entry is LEGAL ",
+    "— §2023:13.18.19.3 states no rule bounding integer-1 unless a dynamic-length-structure-name is also written ",
+    "(SR4) — which is why this reports rather than rejects; it exists so a program that plans on the larger ",
+    "bound learns of the smaller one at compile time instead of through a clamped SET SIZE and a runtime ",
+    "EC-STORAGE-NOT-AVAIL."
+  ],
+  "citation": "ISO §2023:8.5.1.10.1 / §2023:13.18.19.4 GR2 / Annex A.1 item 62",
+  "no1985Reason": "No1985Dynamic",
+  "doc": [
+    "COBOL2027 — the DYNAMIC LENGTH clause's LIMIT phrase asks for more characters than this",
+    "implementation's maximum for a dynamic-length elementary item (ISO §2023:8.5.1.10.1 / Annex A.1 item 62).",
+    "An out-of-range LIMIT is refused, not dropped by an <c>int.TryParse</c> that would leave the item with",
+    "NO bound at all, which is how a SET SIZE request past 2³² would wrap to its low bits."
+  ]
+}

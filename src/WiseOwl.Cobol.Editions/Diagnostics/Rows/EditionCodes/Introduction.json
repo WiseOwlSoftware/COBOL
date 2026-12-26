@@ -1,0 +1,8 @@
+{
+  "name": "Introduction",
+  "code": "COBOL0900",
+  "doc": [
+    "Construct requires COBOL-YYYY — introduction gating, validator-visible. Error on both axes",
+    "(there is nothing to run: the targeted edition has no semantics for the construct)."
+  ]
+}

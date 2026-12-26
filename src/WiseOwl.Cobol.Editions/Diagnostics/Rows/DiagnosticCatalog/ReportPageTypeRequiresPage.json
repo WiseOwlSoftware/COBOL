@@ -1,0 +1,12 @@
+{
+  "name": "ReportPageTypeRequiresPage",
+  "code": "COBOL9501",
+  "id": "report-page-type-requires-page",
+  "severity": "error",
+  "title": [
+    "A PAGE HEADING/FOOTING group, or a control heading with the OR PAGE phrase, requires a PAGE clause defining ",
+    "the page limit."
+  ],
+  "citation": "ISO §2023:13.18.57.3 SR12",
+  "rule1985": "§1985:XIII.3.20.3 SR3"
+}

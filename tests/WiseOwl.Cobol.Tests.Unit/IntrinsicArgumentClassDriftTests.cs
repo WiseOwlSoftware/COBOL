@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -39,13 +40,9 @@ public sealed class IntrinsicArgumentClassDriftTests
     [Fact]
     public void TheDiagnostic_CitesTheGoverningClauses()
     {
-        string catalog = File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Editions", "Diagnostics", "DiagnosticCatalog.cs"));
-        int at = catalog.IndexOf("COBOL1627", StringComparison.Ordinal);
-        Assert.True(at > 0, "COBOL1627 (intrinsic-argument-class) is not in the catalog");
-        string block = catalog[at..Math.Min(catalog.Length, at + 2400)];
+        var descriptor = Assert.Single(DiagnosticCatalog.All, d => d.Code == "COBOL1627");
         foreach (string cite in new[] { "§2023:15.3", "§2023:8.5.2.1", "§2023:4.2.2" })
-            Assert.True(block.Contains(cite, StringComparison.Ordinal), $"COBOL1627 no longer cites {cite}");
+            Assert.Contains(cite, descriptor.Title + " " + descriptor.IsoSection, StringComparison.Ordinal);
     }
 
     /// <summary>The LOCALE functions' arity is the catalog row's (<c>BindLocaleFunction</c> asks

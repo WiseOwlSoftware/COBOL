@@ -1,0 +1,18 @@
+{
+  "name": "InlineInvocationReturningShape",
+  "code": "COBOL2140",
+  "id": "inline-invocation-returning-shape",
+  "severity": "error",
+  "title": "The RETURNING item of an inline-invoked method is ANY LENGTH or ACTIVE-CLASS.",
+  "citation": "ISO §2023:8.4.3.4.3 SR4",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "§2023:8.4.3.4.3 SR4: \"The data item referenced in the RETURNING phrase of the invoked method's",
+    "procedure division header shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS",
+    "phrase.\" Both would leave GR1 b)'s \"same description, class, and category\" temporary undescribable at",
+    "the point of reference — an ANY LENGTH item has no length until activation, and an ACTIVE-CLASS",
+    "reference has no class until the runtime class of the receiver is known.",
+    "<para>Both arms have a negative golden (<c>pb428-inline-invocation-returning-active-class</c>;",
+    "<c>pb1167-inline-invocation-returning-any-length</c>).</para>"
+  ]
+}

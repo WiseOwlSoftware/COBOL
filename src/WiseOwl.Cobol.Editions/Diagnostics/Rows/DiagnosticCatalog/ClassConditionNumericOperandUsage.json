@@ -1,0 +1,17 @@
+{
+  "name": "ClassConditionNumericOperandUsage",
+  "code": "COBOL6003",
+  "id": "class-condition-numeric-operand-usage",
+  "severity": "error",
+  "title": [
+    "A NUMERIC class condition is written over a data item whose usage is neither display nor national and whose ",
+    "category is not numeric. §2023:8.8.4.4.3 SR8: \"If the NUMERIC phrase is specified, identifier-1 shall reference a ",
+    "data item whose usage is display or national or whose category is numeric.\""
+  ],
+  "citation": "ISO §2023:8.8.4.4.3 SR8",
+  "rule1985": "§1985:IV.4.3.3 / §1985:VI.6.3.1.2",
+  "doc": [
+    "COBOL6003 — the NUMERIC class condition over an operand of the wrong usage and category; split from",
+    "COBOL0844."
+  ]
+}

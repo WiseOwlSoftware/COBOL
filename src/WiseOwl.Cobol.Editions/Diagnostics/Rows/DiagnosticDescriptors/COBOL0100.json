@@ -1,0 +1,6 @@
+{
+  "name": "COBOL0100",
+  "code": "COBOL0100",
+  "template": "{0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase ({1}).",
+  "comment": "COBOL0100: Parser — a misplaced OCCURS KEY phrase ({0} the word as written, {1} the edition's general format)"
+}

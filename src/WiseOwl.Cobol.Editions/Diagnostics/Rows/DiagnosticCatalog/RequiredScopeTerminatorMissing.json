@@ -1,0 +1,18 @@
+{
+  "name": "RequiredScopeTerminatorMissing",
+  "code": "COBOL2996",
+  "id": "required-scope-terminator-missing",
+  "severity": "error",
+  "title": [
+    "An inline PERFORM statement is written without END-PERFORM. The general format prints the word outside brackets, so it ",
+    "cannot be omitted: write END-PERFORM after the last statement the PERFORM repeats. A separator period inside the ",
+    "PERFORM ends its sentence, so every statement before END-PERFORM is written without one."
+  ],
+  "citation": "ISO §2023:14.9.28.2 · §2023:5.2.6.2",
+  "rule1985": "§1985:VI.6.21.2 / §1985:IV.2.1.4",
+  "doc": [
+    "COBOL2996 — a statement whose general format prints its explicit scope terminator outside brackets (the inline",
+    "PERFORM's END-PERFORM) ends without it. The fault is reported at the statement that opened the scope, never at the",
+    "period or the enclosing statement's word that ends it."
+  ]
+}

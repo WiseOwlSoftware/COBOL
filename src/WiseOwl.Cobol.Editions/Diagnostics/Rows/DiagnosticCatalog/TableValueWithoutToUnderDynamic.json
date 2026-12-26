@@ -1,0 +1,19 @@
+{
+  "name": "TableValueWithoutToUnderDynamic",
+  "code": "COBOL1588",
+  "id": "table-value-without-to-under-dynamic",
+  "severity": "error",
+  "title": [
+    "A Format 2 VALUE clause without the TO phrase is specified in, or subordinate to, an OCCURS DYNAMIC entry that ",
+    "has no TO phrase. §2023:13.18.63.3 SR22: \"A VALUE clause without the TO phrase shall not be specified in the same ",
+    "entry as an OCCURS clause with a DYNAMIC phrase but no TO phrase, or in any entry subordinate to such an OCCURS ",
+    "clause.\""
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR22",
+  "no1985Rule": [
+    "The OCCURS DYNAMIC phrase and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, whose VALUE clause",
+    " has no table format (§1985:VI.5.15), so there is no 1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, ",
+    "the table VALUE clause in COBOL-2002)."
+  ],
+  "doc": "COBOL1588 — table value without to under dynamic."
+}

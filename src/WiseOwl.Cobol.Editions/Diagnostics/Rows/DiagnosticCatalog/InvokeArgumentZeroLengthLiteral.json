@@ -1,0 +1,13 @@
+{
+  "name": "InvokeArgumentZeroLengthLiteral",
+  "code": "COBOL2454",
+  "id": "invoke-argument-zero-length-literal",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.23.3 syntax rule 17: \"Literal-2 shall not be a zero-length literal.\" It binds every INVOKE ",
+    "argument literal and, through §2023:8.4.3.4.3 SR3, every argument of an inline method invocation."
+  ],
+  "citation": "ISO §2023:14.9.23.3 SR17",
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL2454 — a zero-length literal-2 INVOKE argument."
+}

@@ -1,0 +1,33 @@
+{
+  "name": "EvaluateSelectionObjectCount",
+  "code": "COBOL2106",
+  "id": "evaluate-selection-object-count",
+  "severity": "error",
+  "title": [
+    "A WHEN phrase writes the wrong number of selection objects. ISO §2023:14.9.13.3 SR2: \"The number of ",
+    "selection objects within each set of selection objects shall be equal to the number of selection ",
+    "subjects.\" The subjects are the operands of EVALUATE itself, separated by ALSO; the objects are the ",
+    "operands of one WHEN phrase, separated by ALSO. Count them and make them equal — write ANY for a ",
+    "position the phrase does not care about (SR7 c): \"The word ANY may correspond to a selection subject ",
+    "of any type.\"Each WHEN phrase is counted on its own: `WHEN 1 ALSO 2 WHEN 3` is TWO phrases ",
+    "sharing one imperative-statement, and the second is a one-object phrase."
+  ],
+  "citation": "ISO §2023:14.9.13.3 SR2",
+  "rule1985": "§1985:VI.6.13.3 SR5 / §1985:VI.6.13.3 SR6c",
+  "doc": [
+    "COBOL2106 — §2023:14.9.13.3 SR2: a WHEN phrase writes a number of selection objects other than the",
+    "number of selection subjects the EVALUATE statement declares. BOTH directions, because the rule is an",
+    "equality and the positional correspondence SR7's stem requires is undefined the moment the counts",
+    "differ."
+  ],
+  "comment": [
+    "COBOL2106 / COBOL2107 — EVALUATE's TWO REMAINING SYNTAX-RULE SCREENS",
+    "§2023:14.9.13.3 SR2 (the selection-object count) and SR4/SR9 (the range-expression's operands). Both were",
+    "SYNTAX rules with no compile-time mechanism at all: SR2 was stood in for by a defensive index guard",
+    "that returned a BoundUnsupported — a run-time abort, and only in the MORE-objects direction, while",
+    "FEWER objects than subjects silently bound the written prefix of the pairs and branched on a strict",
+    "subset of the statement's own selection subjects — and the range operands were handed straight to the",
+    "operand binder with no admissibility question of any kind. §2023:4.2.2 requires a compile-time mechanism",
+    "for a syntax-rule violation."
+  ]
+}

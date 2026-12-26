@@ -1,0 +1,18 @@
+{
+  "name": "InterfaceInheritedPrototypesConflict",
+  "code": "COBOL2762",
+  "id": "interface-inherited-prototypes-conflict",
+  "severity": "error",
+  "title": [
+    "A method-name inherited from more than one interface has prototypes that do not all conform to one another, so ",
+    "the inheriting interface cannot conform to all of them. ISO §2023:11.6.3 SR5; §2023:9.3.10."
+  ],
+  "citation": "ISO §2023:11.6.3 SR5",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2762 — an interface inherits one method-name from several interfaces whose prototypes do not",
+    "all conform to one another. ISO §2023:11.6.3 SR5: \"the method prototype in each inherited interface",
+    "shall be such that this interface conforms to all inherited interfaces\"; §2023:9.3.10: \"The inheriting interface",
+    "shall always conform to each of the inherited interfaces\". Raised on the INHERITING interface."
+  ]
+}

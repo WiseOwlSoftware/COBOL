@@ -1,0 +1,18 @@
+{
+  "name": "NationalLiteralFixedContinuation",
+  "code": "COBOL2685",
+  "id": "national-literal-fixed-continuation",
+  "severity": "error",
+  "title": [
+    "A national literal is continued with the fixed continuation indicator (a hyphen in column 7). ISO §2023:6.3.5 ",
+    "p5: \"National literals may be continued only with a floating literal continuation indicator.\" End the ",
+    "continued line with the literal's quotation symbol followed by a hyphen, and begin the continuation line ",
+    "with the quotation symbol."
+  ],
+  "citation": "ISO §2023:6.3.5 p5",
+  "no1985Reason": "No1985National",
+  "doc": [
+    "COBOL2685 — a national literal continued by the fixed continuation indicator.",
+    "§2023:6.3.5 p5: \"National literals may be continued only with a floating literal continuation indicator.\""
+  ]
+}

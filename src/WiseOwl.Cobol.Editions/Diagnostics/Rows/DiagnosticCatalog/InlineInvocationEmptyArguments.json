@@ -1,0 +1,20 @@
+{
+  "name": "InlineInvocationEmptyArguments",
+  "code": "COBOL2994",
+  "id": "inline-invocation-empty-arguments",
+  "severity": "error",
+  "title": [
+    "An inline method invocation is written with an empty parenthesis pair; the parentheses, when written, ",
+    "hold at least one argument. Omit them to invoke the method without arguments."
+  ],
+  "citation": "ISO §2023:8.4.3.4.2 / §2023:5.2.6.3",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2994 — an inline method invocation written with an empty parenthesis pair, <c>O :: \"M\" ( )</c>.",
+    "§2023:8.4.3.4.2 brackets the whole parenthesised group (so it may be omitted) but encloses the five",
+    "argument forms in braces repeated by the ellipsis INSIDE the one pair, and §2023:5.2.6.3 requires one alternative",
+    "of a brace group to be explicitly specified — so a written pair holds at least one argument. No edition admits",
+    "the shape, so the grammar refuses it (<c>inlineInvocationSegment</c>) and <c>CobolErrorStrategy</c> names it.",
+    "Contrast the function-identifier, whose argument group is bracketed inside its parentheses (§2023:8.4.3.2.2)."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "TableElementNotSubscripted",
+  "code": "COBOL2270",
+  "id": "table-element-not-subscripted",
+  "severity": "error",
+  "title": [
+    "A table element is referenced without subscripts. ISO §2023:8.4.2.3.3 SR5: \"Each table element reference ",
+    "shall be subscripted except when such reference appears: a) As the subject of a SEARCH statement. b) In ",
+    "a REDEFINES clause. c) In the KEY IS phrase of an OCCURS clause. d) In the KEY phrase of a SORT statement ",
+    "that references a table. e) As the subject of a SORT statement that references a table … f) In the FROM, ",
+    "TO, or USING clause of a screen description entry when the subject of the entry has an OCCURS clause. g) ",
+    "As a data-name addend in the SUM clause of a report description entry.\" A table element is an item whose ",
+    "description contains an OCCURS clause or is subordinate to one; write one subscript per OCCURS clause, ",
+    "outermost first (SR3), or name the containing group instead if the whole table was meant."
+  ],
+  "citation": "ISO §2023:8.4.2.3.3 SR5",
+  "rule1985": "§1985:IV.4.3.8.2.3 SR4",
+  "doc": [
+    "COBOL2270 — §2023:8.4.2.3.3 SR5: a table element referenced with NO subscript outside the seven",
+    "contexts that rule lists. The third member of the written-subscript family 2096/2097 opened,",
+    "screened at the same place: before it, the reference resolver returned an unreported null for the omitted",
+    "list and the statement compiled into a run-time <c>NotImplemented</c> — <c>MOVE E TO B</c> over a table",
+    "element compiled clean at every edition and aborted the run unit when the MOVE executed."
+  ]
+}

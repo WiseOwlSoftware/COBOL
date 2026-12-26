@@ -1,0 +1,25 @@
+{
+  "name": "OoEnvironmentPlacement",
+  "code": "COBOL2644",
+  "id": "oo-environment-placement",
+  "severity": "error",
+  "title": [
+    "The environment division of a method, factory, instance, interface or class definition carries a part that ",
+    "kind of definition may not: \"The configuration section shall not be specified in a method definition.\" ",
+    "(ISO §2023:12.3.3 SR2); \"The SOURCE-COMPUTER, OBJECT-COMPUTER, and REPOSITORY paragraphs shall not be specified ",
+    "in a factory definition or an instance definition.\" (ISO §2023:12.3.3 SR3); \"The input-output section ",
+    "shall not be specified within an interface definition.\" (ISO §2023:12.4.3 SR1); \"In a factory ",
+    "definition or instance definition, the only clauses that may be specified are the CURSOR and CRT STATUS ",
+    "clauses.\" (ISO §2023:12.3.7.3 SR2); \"In an interface definition, the ALPHABET clause, the CURRENCY clause, the ",
+    "DECIMAL-POINT clause, and the LOCALE clause are the only permitted clauses.\" (ISO §2023:12.3.7.3 SR3). Within a ",
+    "class definition the input-output section is admitted only in a factory definition or an instance ",
+    "definition, so it is refused in a method definition and in the class definition's own environment ",
+    "division too (ISO §2023:12.4.3 SR1)."
+  ],
+  "citation": "ISO §2023:12.3.3 SR2/SR3, §2023:12.4.3 SR1, §2023:12.3.7.3 SR2/SR3",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2644 — an OO definition's environment division carries a part its kind may not.",
+    "ONE code for the one placement table, <c>OoEnvironmentRules.Screen</c>, its only reporter."
+  ]
+}

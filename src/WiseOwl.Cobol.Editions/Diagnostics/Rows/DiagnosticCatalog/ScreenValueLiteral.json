@@ -1,0 +1,14 @@
+{
+  "name": "ScreenValueLiteral",
+  "code": "COBOL9780",
+  "id": "screen-value-literal",
+  "severity": "error",
+  "title": [
+    "The VALUE clause of a screen description entry has a literal the screen section does not admit. ISO §2023:13.18.63.3 SR15: ",
+    "\"In the screen section, literal-1 shall be an alphanumeric literal if usage display is specified or a national literal if ",
+    "usage national is specified. Literal-1 shall not be a figurative constant.\""
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR15",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9780: the literal of a screen item's VALUE clause."
+}

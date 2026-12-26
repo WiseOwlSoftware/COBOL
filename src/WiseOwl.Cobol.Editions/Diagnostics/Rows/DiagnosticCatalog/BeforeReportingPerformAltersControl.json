@@ -1,0 +1,22 @@
+{
+  "name": "BeforeReportingPerformAltersControl",
+  "code": "COBOL9760",
+  "id": "before-reporting-perform-alters-control",
+  "severity": "warning",
+  "title": [
+    "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The standard forbids the ",
+    "procedure to alter the item (ISO §2023:14.9.49.3 SR11: \"A USE BEFORE REPORTING procedure shall not alter the value of any control ",
+    "data item.\") and does not say whether a performed statement counts, so the program compiles. The store affects the control ",
+    "break: \"A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE ",
+    "statement\" (§2023:13.8.6.3), and the changed value is the one the next GENERATE statement tests."
+  ],
+  "citation": "ISO §2023:14.9.49.3 SR11",
+  "rule1985": "§1985:XIII.4.9.3 SR4",
+  "doc": [
+    "COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11:",
+    "\"A USE BEFORE REPORTING procedure shall not alter the value of any control data item.\" The rule speaks of the effect of the",
+    "procedure and does not say whether a performed statement counts (§1985:XIII.4.9.3 SR3 names the range of a PERFORM for",
+    "GENERATE, INITIATE and TERMINATE; SR4 does not), so this is a warning, never a refusal (docs/CONFORMANCE.md",
+    "D-RW-PERFORMED-CONTROL-STORE): the store changes the value the control break test compares."
+  ]
+}

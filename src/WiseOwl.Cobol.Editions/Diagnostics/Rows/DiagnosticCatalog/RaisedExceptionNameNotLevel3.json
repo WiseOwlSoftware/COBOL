@@ -1,0 +1,15 @@
+{
+  "name": "RaisedExceptionNameNotLevel3",
+  "code": "COBOL0710",
+  "id": "raised-exception-name-not-level-3",
+  "severity": "error",
+  "title": [
+    "The exception-name of a RAISE, GOBACK, EXIT or STOP statement is not a level-3 exception-name. §2023:14.9.29.3 SR1: ",
+    "\"Exception-name-1 shall be a level-3 exception-name as specified in 14.6.13.1, Exception conditions.\" The ",
+    "statements GOBACK, EXIT and STOP carry the same rule in their own syntax rules."
+  ],
+  "citation": "ISO §2023:14.9.29.3 SR1; §2023:14.9.14.3 SR3; §2023:14.9.18.3 SR2",
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL0710 — raised exception name not level 3.",
+  "comment": "One descriptor per rule: SPECIAL-NAMES, declaratives, MOVE, INITIALIZE, WRITE, READ, OO, expressions"
+}

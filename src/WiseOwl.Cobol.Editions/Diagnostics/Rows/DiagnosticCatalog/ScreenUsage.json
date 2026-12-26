@@ -1,0 +1,13 @@
+{
+  "name": "ScreenUsage",
+  "code": "COBOL9779",
+  "id": "screen-usage",
+  "severity": "error",
+  "title": [
+    "The USAGE clause of a screen description entry names a usage other than DISPLAY or NATIONAL. ISO §2023:13.18.60.3 SR17: \"In ",
+    "a screen description entry, only DISPLAY or NATIONAL may be specified.\""
+  ],
+  "citation": "ISO §2023:13.18.60.3 SR17",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9779: a USAGE other than DISPLAY or NATIONAL."
+}

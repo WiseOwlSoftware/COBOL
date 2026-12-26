@@ -1,0 +1,20 @@
+{
+  "name": "CapacityRegisterQualifier",
+  "code": "COBOL2127",
+  "id": "capacity-register-qualifier",
+  "severity": "error",
+  "title": [
+    "The OF/IN qualifiers written on a reference to a dynamic-capacity table's CAPACITY register do not name ",
+    "its context. ISO §2023:13.18.38.3 SR30 treats data-name-3 \"as though implicitly defined at the same level ",
+    "as the entry containing the OCCURS clause\", so its qualifiers are the group names above that entry, ",
+    "and ISO §2023:8.4.2.2.3 SR4 requires them \"in the order of successively more inclusive levels in the ",
+    "hierarchy\". Qualification is never REQUIRED here — SR30's first sentence makes data-name-3 unique in ",
+    "the source element — but §2023:8.4.2.2.3 SR2 permits it, and a written qualifier shall still be correct."
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR30 · §2023:8.4.2.2.3 SR4",
+  "no1985Reason": "No1985Dynamic",
+  "doc": [
+    "COBOL2127 — §2023:13.18.38.3 SR30 with §2023:8.4.2.2.3 SR4: the OF/IN qualifiers written on a CAPACITY",
+    "register reference do not name successively more inclusive context of its implied position."
+  ]
+}

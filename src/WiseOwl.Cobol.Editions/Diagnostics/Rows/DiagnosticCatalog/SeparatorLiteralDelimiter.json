@@ -1,0 +1,21 @@
+{
+  "name": "SeparatorLiteralDelimiter",
+  "code": "COBOL2633",
+  "id": "separator-literal-delimiter",
+  "severity": "error",
+  "title": [
+    "A literal's opening delimiter is not immediately preceded by a space, left parenthesis or opening ",
+    "pseudo-text delimiter, or its closing delimiter is not immediately followed by a space, comma, semicolon, ",
+    "period, right parenthesis or closing pseudo-text delimiter."
+  ],
+  "citation": "ISO §2023:8.3.5 5)",
+  "rule1985": "§1985:IV.4.2.1 SR5",
+  "doc": [
+    "COBOL2633 — a literal whose opening or closing delimiter is not separated as §2023:8.3.5 SR5 requires:",
+    "\"The opening delimiter shall be immediately preceded by a space, left parenthesis, or opening",
+    "pseudo-text delimiter. The closing delimiter shall be immediately followed by one of the separators space,",
+    "comma, semicolon, period, right parenthesis, or closing pseudo-text delimiter.\" Decided by <c>SeparatorRule</c>, post-lex",
+    "over every literal token of either lexer mode, and by <c>InitialTextLiterals</c> over the literals text manipulation takes",
+    "away before the lexer."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "WordLengthExceeded",
+  "code": "COBOL1567",
+  "id": "word-length-exceeded",
+  "severity": "error",
+  "title": [
+    "A COBOL word exceeds the edition's length ceiling: 63 characters at COBOL-2023 (Annex E.3.3 item 11 — ",
+    "a relaxation, so a 32..63-character word below 2023 is a length error, not an introduction gate), ",
+    "31 at 2002/2014, 30 at 1985."
+  ],
+  "citation": "ISO §2023:8.3.2.1",
+  "rule1985": "§1985:IV.4.2.2.1",
+  "comment": [
+    "The §2023:8.3.2.1 word-length ceiling — ONE rule (CobolWordRule), reported from the tree-walk funnel",
+    "(VersionConformancePass.VisitCobolWord) AND the directive stages (>>TURN operands, >>DEFINE names),",
+    "which never reach the tree walk (kb/Work R05's sweep)."
+  ]
+}

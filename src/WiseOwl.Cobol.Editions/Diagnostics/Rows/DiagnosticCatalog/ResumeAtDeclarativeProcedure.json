@@ -1,0 +1,14 @@
+{
+  "name": "ResumeAtDeclarativeProcedure",
+  "code": "COBOL0714",
+  "id": "resume-at-declarative-procedure",
+  "severity": "error",
+  "title": [
+    "The procedure-name of a RESUME AT phrase is not in the nondeclarative portion of the program. §2023:14.9.33.3 SR3: ",
+    "\"Procedure-name-1 shall be a procedure-name in the nondeclarative portion of the function, method, or ",
+    "program.\""
+  ],
+  "citation": "ISO §2023:14.9.33.3 SR3",
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL0714 — RESUME AT a procedure in the declarative portion."
+}

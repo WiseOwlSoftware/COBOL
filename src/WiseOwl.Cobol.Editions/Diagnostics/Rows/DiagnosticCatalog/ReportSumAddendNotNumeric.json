@@ -1,0 +1,29 @@
+{
+  "name": "ReportSumAddendNotNumeric",
+  "code": "COBOL2045",
+  "id": "report-sum-addend-not-numeric",
+  "severity": "error",
+  "title": [
+    "§2023:13.18.54.3 SR5: \"If the addend is identifier-1, it shall specify a numeric data item not defined in ",
+    "the report section.\" The addend's content is added into the sum counter by the implicit ADD of ",
+    "§2023:13.18.54.4 GR3, which has no meaning for a group item or a non-numeric category. A REFERENCE-MODIFIED ",
+    "addend fails the same rule for a reason worth spelling out: §2023:8.4.3.3.4 GR6c makes the unique data ",
+    "item reference modification creates \"class and category alphanumeric\" unless the usage is national, ",
+    "so no reference-modified spelling can be the numeric data item SR5 requires. (The SUBSCRIPTED ",
+    "spelling is legal and supported — identifier-1 is §2023:8.4.3.1.2 Format 2's ",
+    "qualified-data-name-with-subscripts.)"
+  ],
+  "citation": "ISO §2023:13.18.54.3 / §2023:13.18.54.4 / §2023:8.4.3.3.4",
+  "rule1985": "§1985:IV.4.3.8.4.4 GR5 / §1985:XIII.3.19.3 SR1",
+  "doc": [
+    "COBOL2045 — a SUM addend that is not a numeric data item (§2023:13.18.54.3 SR5), including every",
+    "reference-modified spelling."
+  ],
+  "comment": [
+    "COBOL2045/2046 — the SUM clause's OPERANDS, once the addend became the written reference it always",
+    "was. Both rules had NO site at all: the addend's category (SR5) and the UPON operand's",
+    "identity as a DETAIL (SR7) were never asked, so `SUM WS-TXT` over a PIC X(6) and `UPON <a control",
+    "footing>` both compiled clean and produced a wrong total. The cross-report halves stay in the shared",
+    "COBOL0899 staging family, which is where every other unimplemented Report Writer feature lives."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "WriteAdvancingPageWithEndOfPage",
+  "code": "COBOL0861",
+  "id": "write-advancing-page-with-end-of-page",
+  "severity": "error",
+  "title": [
+    "A WRITE statement specifies both ADVANCING PAGE and END-OF-PAGE. §2023:14.9.51.3 SR18: \"The phrases ADVANCING PAGE ",
+    "and END-OF-PAGE shall not both be specified in a single WRITE statement.\""
+  ],
+  "citation": "ISO §2023:14.9.51.3 SR18",
+  "rule1985": "§1985:VII.4.7.3 SR7",
+  "doc": "COBOL0861 — write advancing page with end of page."
+}

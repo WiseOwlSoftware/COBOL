@@ -1,0 +1,5 @@
+{
+  "name": "COBOL2073",
+  "twinOf": "DiagnosticCatalog.WhenOtherOutOfPosition",
+  "template": "{0}"
+}

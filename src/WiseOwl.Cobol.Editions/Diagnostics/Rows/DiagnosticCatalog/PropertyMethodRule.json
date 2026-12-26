@@ -1,0 +1,24 @@
+{
+  "name": "PropertyMethodRule",
+  "code": "COBOL2790",
+  "id": "property-method-rule",
+  "severity": "error",
+  "title": [
+    "A GET or SET PROPERTY method breaks a syntax rule of the METHOD-ID paragraph: SR5 — a property-name that is a ",
+    "data-name in the working-storage section of the containing object definition shall not carry a PROPERTY ",
+    "clause; SR6 — a get property method has no USING parameters and a single RETURNING phrase whose item is not ",
+    "an ACTIVE-CLASS object reference; SR7 — a set property method has a single USING parameter, not an ",
+    "ACTIVE-CLASS object reference, and no RETURNING phrase. The site names the rule it caught."
+  ],
+  "citation": "ISO §2023:11.7.3 SR5/SR6/SR7",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2790 — a GET or SET PROPERTY method (an explicit METHOD-ID, or an interface's prototype) breaks",
+    "one of §2023:11.7.3's property-method syntax rules: SR5, an explicit accessor for a data-name of the",
+    "containing object's working storage that carries a PROPERTY clause (ANY PROPERTY clause, WITH NO GET / WITH NO SET",
+    "included — asked by <c>OoDataBinder.BindPropertyClauses</c>); SR6 / SR7, the accessor's BOUND procedure division",
+    "header — the number of USING parameters, the RETURNING phrase, and an ACTIVE-CLASS formal or returning item",
+    "(asked by <c>OoDataBinder.BindMethodData</c>, the first point where the header is resolved). The site names the",
+    "rule it caught."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "FileStatusItemRule",
+  "code": "COBOL2455",
+  "id": "file-status-item-rule",
+  "severity": "error",
+  "title": [
+    "The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it ",
+    "shall not be subject to any OCCURS clauses; SR2 — it shall reference a two-character data item of the ",
+    "category alphanumeric, defined in the working-storage, local-storage, or linkage section; SR3 — it shall ",
+    "not reference a dynamic-length elementary item or a variable-length group (from COBOL-2014); SR4 — it shall ",
+    "not be subject to a BASED clause (from COBOL-2023: COBOL-2002 and COBOL-2014 have no such rule, and the ",
+    "status goes to the item the address refers to). The site names the rule it caught."
+  ],
+  "citation": "ISO §2023:12.4.5.8.3",
+  "rule1985": "§1985:IV.4.3.8.2.3 SR4 / §1985:VII.2.5.3 SR2",
+  "doc": [
+    "COBOL2455 — the FILE STATUS clause's data-name-1 breaks one of the clause's four syntax rules.",
+    "None was screened: an OCCURS item compiled and died at OPEN, a PIC 99 item crashed the C#",
+    "backend, a BASED item died EC-DATA-PTR-NULL at OPEN, and a one-, three-character, national, FD-record,",
+    "dynamic-length or variable-length item ran with a truncated, padded or wrong-category status. The site names",
+    "the rule it caught; <c>FileControlBinder.ScreenFileStatusItem</c> is the one screen."
+  ]
+}

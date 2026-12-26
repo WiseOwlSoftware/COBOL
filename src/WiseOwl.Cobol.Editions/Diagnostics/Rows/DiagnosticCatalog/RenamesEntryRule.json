@@ -1,0 +1,22 @@
+{
+  "name": "RenamesEntryRule",
+  "code": "COBOL2740",
+  "id": "renames-entry-rule",
+  "severity": "error",
+  "title": [
+    "A RENAMES entry violates one of its entry-level syntax rules. All RENAMES entries of a record immediately ",
+    "follow the last data description entry of that record (SR2); data-name-1, data-name-2 and data-name-3 are ",
+    "not subject to any OCCURS clause (SR3); data-name-2 and data-name-3 do not refer to a level-1, 66, 77 or 88 ",
+    "entry (SR5) nor to an entry within a CONSTANT RECORD (SR6); and data-name-3 does not begin before ",
+    "data-name-2 and ends after it (SR11)."
+  ],
+  "citation": "ISO §2023:13.18.45.3 SR2, SR3, SR5, SR6, SR11",
+  "rule1985": "§1985:VI.5.11.3 SR2 / §1985:VI.5.11.3 SR3 / §1985:VI.5.11.3 SR4 / §1985:VI.5.11.3 SR8",
+  "doc": [
+    "COBOL2740 — a RENAMES entry violates one of its entry-level syntax rules: it does not",
+    "immediately follow the last entry of its record (§2023:13.18.45.3 SR2), an operand is subject to an OCCURS clause",
+    "(SR3), is a level-1 or level-77 entry (SR5) or lies within a CONSTANT RECORD (SR6), or data-name-3 begins before",
+    "data-name-2 or does not end after it (SR11). SR4 (the operands name items of this record) is COBOL1655, SR8",
+    "the range content and SR10 the whole-byte area. One code for the rule family; the message names the rule."
+  ]
+}

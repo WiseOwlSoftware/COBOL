@@ -1,0 +1,24 @@
+{
+  "name": "FromPhraseFunctionClass",
+  "code": "COBOL1914",
+  "id": "from-phrase-function-class",
+  "severity": "error",
+  "title": [
+    "A function-identifier written as identifier-1 of a FROM phrase references a function whose result class ",
+    "that phrase's own syntax rule does not admit. The rule is stated once per verb and the admitted set ",
+    "DIFFERS: ISO §2023:14.9.32.3 syntax rule 2 (RELEASE) and §2023:14.9.51.3 syntax rule 4 (WRITE) each say \"If ",
+    "identifier-1 is a function-identifier, it shall reference an alphanumeric or national function\", ",
+    "while §2023:14.9.35.3 syntax rule 9 (REWRITE, the FILE phrase not specified) admits \"an alphanumeric, ",
+    "boolean, or national function\". The FILE-phrase readings (§2023:14.9.51.3 SR10, §2023:14.9.35.3 SR8) have the ",
+    "narrower set of an alphanumeric or national function for both verbs. The class is ",
+    "the function's §2023:15.2 TYPE, so an integer function such as FUNCTION LENGTH is refused in every one of ",
+    "these positions even though its value would move."
+  ],
+  "citation": "ISO §2023:14.9.32.3 SR2 / §2023:14.9.51.3 SR4 / §2023:14.9.35.3 SR9",
+  "rule1985": "§1985:VII.4.7.3 SR1 / §1985:VIII.4.9.3 SR1 / §1985:IX.4.9.3 SR1 / §1985:VII.4.5.3 SR1 / §1985:VIII.4.6.3 SR1 / §1985:IX.4.6.3 SR1 / §1985:XI.4.2.3 SR3",
+  "doc": [
+    "COBOL1914 — the FUNCTION-IDENTIFIER class restriction the <c>… FROM</c> phrase of RELEASE,",
+    "WRITE and REWRITE each state for themselves. ONE descriptor because it is one rule with",
+    "a per-verb admitted SET, and the site names the verb, the clause and the category it saw."
+  ]
+}

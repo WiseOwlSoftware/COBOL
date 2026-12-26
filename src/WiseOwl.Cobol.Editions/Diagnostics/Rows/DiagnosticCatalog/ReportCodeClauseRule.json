@@ -1,0 +1,29 @@
+{
+  "name": "ReportCodeClauseRule",
+  "code": "COBOL2713",
+  "id": "report-code-clause-rule",
+  "severity": "error",
+  "title": [
+    "A CODE clause breaks a syntax rule of ISO §2023:13.18.12.3: literal-1 shall be an alphanumeric literal (SR1); ",
+    "identifier-1 shall reference an alphanumeric data item that is not an occurs-depending-on group item, a ",
+    "variable-length group, or a dynamic-length elementary item (SR2); and if the CODE clause is specified for ",
+    "any report it shall be specified for each report associated with the same report file (SR3)."
+  ],
+  "citation": "ISO §2023:13.18.12.3 SR1–SR3",
+  "rule1985": "§1985:XIII.3.6.2 / §1985:XIII.3.6.3 SR1 / §1985:XIII.3.6.3 SR2",
+  "doc": [
+    "COBOL2713 — an RD CODE clause that breaks one of its three syntax rules (ISO §2023:13.18.12.3): SR1 literal-1",
+    "shall be an alphanumeric literal; SR2 identifier-1 shall reference an alphanumeric data item that is not an",
+    "occurs-depending-on group, a variable-length group or a dynamic-length elementary item; SR3 the clause is",
+    "specified for every report of a report file or for none. The message names the rule."
+  ],
+  "comment": [
+    "COBOL0899 — Report Writer, deferred features",
+    "⛔ `ReportGlobalClause` (`report-global-clause`) LIVED HERE AND IS GONE: the GLOBAL clause on",
+    "a report description entry (§2023:13.18.27.3 SR1e) is implemented — contained-program visibility of the",
+    "report-name, its groups and its sum counters, and the §2023:14.9.49.4 GR4 Format-2 declarative selection.",
+    "⛔ `ReportCodeClause` (`report-code-clause`) LIVED HERE AND IS GONE: the RD CODE clause",
+    "(§2023:13.18.12) is implemented — the code prefixes every logical record the report writes, an identifier is",
+    "evaluated per body group, and its three syntax rules report as `ReportCodeClauseRule` (COBOL2713)."
+  ]
+}

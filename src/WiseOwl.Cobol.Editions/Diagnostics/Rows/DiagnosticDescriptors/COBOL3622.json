@@ -1,0 +1,5 @@
+{
+  "name": "COBOL3622",
+  "code": "COBOL3622",
+  "template": "COPY nesting too deep (limit {0}); possible recursive include ({1})"
+}

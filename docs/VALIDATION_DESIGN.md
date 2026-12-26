@@ -89,7 +89,7 @@ semantics).
   A new walker positions the cursor once at its loop; a new line-count-changing preprocessing stage is written
   MAPPED (its string overload = the mapped one's `.Text`). Tests: `DiagnosticPositionTests`,
   `SourceLineMapTests`, `conformance:cases/15.30.3-Returned-value-rules/pb82_exception_location_source_line`.
-- **The band** (`WiseOwl.Cobol.Editions/EditionCodes.cs`): 0900 introduction / 0901 reserved word / 0902 removed /
+- **The band** (`WiseOwl.Cobol.Editions/EditionCodes.g.cs`): 0900 introduction / 0901 reserved word / 0902 removed /
   0903 obsolete-archaic. Pinned pre-band codes kept: 0801/0802 (digit capacity), 0873 (DATA RECORDS),
   0810/0811 (ALTER / bare GO TO), 0882 (CALL ON OVERFLOW) — their sites route through `Removed()` unrenumbered.
 - **Reserved words**: `scripts/gen-reserved-words.ps1` derives the

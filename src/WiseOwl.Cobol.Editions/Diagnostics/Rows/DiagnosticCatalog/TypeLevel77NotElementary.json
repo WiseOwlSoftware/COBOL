@@ -1,0 +1,13 @@
+{
+  "name": "TypeLevel77NotElementary",
+  "code": "COBOL1536",
+  "id": "type-level-77-not-elementary",
+  "severity": "error",
+  "title": [
+    "A level 77 item references a type that is not elementary. §2023:13.18.57.3 SR7: \"If the subject of the entry is a ",
+    "level 77 item, type-name-1 shall be an elementary item.\""
+  ],
+  "citation": "ISO §2023:13.18.57.3 SR7",
+  "no1985Reason": "No1985Type",
+  "doc": "COBOL1536 — type level 77 not elementary."
+}
