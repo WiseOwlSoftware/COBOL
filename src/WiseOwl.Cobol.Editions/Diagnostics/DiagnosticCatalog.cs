@@ -196,7 +196,7 @@ public static class DiagnosticCatalog
         EditionCodes.RemovedConstruct, "edition-removed-construct", DiagnosticSeverity.Error,
         "A construct removed by the targeted edition is used (error strict / warning permissive).",
         "ISO ann. §2023:E.2; §2023:6, §2023:8, §2023:12, §2023:13 and §2023:14 (the clause of each removed construct)",
-        No1985Rule: "a construct is removed by a later edition than 1985, the first this compiler targets; §1985:I.1.5.2.3 is on the obsolete elements it keeps");
+        Rule1985: "§1985:VI.3.2.1.1 (the REMARKS paragraph, the one construct removed at 85)");
     public static readonly DiagnosticDescriptor EditionObsoleteFlag = new(
         EditionCodes.ObsoleteFlag, "edition-obsolete-flag", DiagnosticSeverity.Warning,
         "An obsolete/archaic element is used (still conforming; flagged).",
