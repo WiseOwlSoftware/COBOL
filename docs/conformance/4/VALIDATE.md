@@ -48,9 +48,14 @@ order: 3
      `conformance:cases/13.18.11-CLASS/pb7235-group-class-numeric-subordinate`. Over a subordinate whose usage is neither, only NUMERIC over
      a numeric item applies, as the class condition over the item; every other test leaves it unchecked (section 3,
      D-VALIDATE-CLASS-NON-CHARACTER): `conformance:cases/13.18.11-CLASS/pb7235-group-class-non-character-subordinate`. Pinned by
-     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals. Stage three checks a subordinate before its group
+     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals. At `--std 2023` no
+     content-validation entry stands below a group that has one (§2023:13.18.63.3 SR36 applies SR13 to format 5; **COBOL1702**,
+     `conformance:cases/13.18.63-VALUE/content-entry-group-and-subordinate`); the rule weighs entries of format 5 with one another only, and
+     COBOL-2002 and COBOL-2014 state it for formats 1 and 2 (§2002:13.16.61.2 SR11, §2014:13.18.63.2 SR12), so a condition-name or an initial
+     value there, and such an entry at those editions, stay legal. Stage three checks a subordinate before its group
      (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1):
-     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`. Each entry's WHEN condition activates its functions once per
+     `conformance:cases/14.8.46@2002-VALIDATE-statement/pb5577-validate-content-order` and, at 2023,
+     `conformance:cases/14.9.50-VALIDATE/validate-content-of-a-group-and-its-items`. Each entry's WHEN condition activates its functions once per
      check, in entry order, however many entries the check asks (§2002:13.16.61.3 GR22):
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-when-once`.
    * the **`INVALID` clause** (§2023:13.18.31), built with the statement's stage four: every one an entry writes is kept and the
