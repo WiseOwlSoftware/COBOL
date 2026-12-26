@@ -377,7 +377,7 @@ build; there was a predicate that stopped short.
   and `StorageForm.TierCWindow` are deleted outright rather than left quarantined, since a name nothing can
   return is a name the next reader has to re-derive. There is **no** `RedefinesClassifier` type; classification
   lives in `ClassifyRedefinesClassesPass` + `ComputeTier`, applied through the ONE
-  `RedefinesClass.Classify` mutator, with the reason threaded to references by `ExpressionBinder.RefFailure`.
+  `RedefinesClass.Classify` mutator, with the reason threaded to references by `RefResolution.Refusal`.
   The de-facto loud backstop is `PlaceBuilder.PlaceForItem` returning null → the caller fails loud.
   - **One area per overlay nest.** `ClassifyRedefinesClassesPass.Run` dissolves a class whose ANCHOR lies
     inside another class's subtree into the outer class. The ancestor test is `DataItem.RedefinesTarget` (any redefiner: a
@@ -423,7 +423,7 @@ build; there was a predicate that stopped short.
      the dissolve loop (a per-class screen lets a nested entry's violation escape into the outer class's
      staged-loud arm). "Variable-length group" is §2023:8.5.1.12.1's defined term — a group with a dynamic-length
      elementary item or a dynamic-CAPACITY table subordinate — so the predicate is
-     `DataItem.HasVariableLengthSubordinate`, the standard's own definition, not a second walk.
+     `RecordTree.HasVariableLengthSubordinate`, the standard's own definition, not a second walk.
      COBOL1698, two negative fixtures (one per side), and the class TIER is set Rejected as well as the
      diagnostic raised. The underlying defect was not merely an under-rejection: `StorageFormPass.Classify`
      returns `DynamicString` for an `IsDynamicLength` item BEFORE reaching its Tier-B view arm, so such a view
@@ -471,7 +471,7 @@ build; there was a predicate that stopped short.
      was the right instruction and it was still not enough — widening `ComputeTier` to USAGE BIT
      leaves while the cell gate stayed narrow was the NINTH instance of the same shape on the same pair. The
      structural answer replaced both hand-written lists with ONE allow-list predicate,
-     `DataBinder.ByteWindowResidueOf` (data-model design **D-BW1**), which each caller wraps in its own
+     `RedefinesClassLayout.ByteWindowResidueOf` (data-model design **D-BW1**), which each caller wraps in its own
      surface phrasing: the four surfaces — REDEFINES, EXTERNAL,
      BASED+ALLOCATE, ADDRESS OF — give one verdict per leaf. A future widening is one edit by construction,
      which is the point: prefer the shape that makes the NEXT case automatic.
@@ -775,7 +775,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   `PicInfo.Recovery(int)` factory — a plain value shared by the analyzer's inline recovery paths, the 0881
   elementary arm, every refused USAGE × PICTURE pair (`ScreenUsageAgainstPicture` returns null and its callers, the
   inherited-usage one included, bind the recovery profile) and a digit-position count SR14 refuses
-  (`ScreenPictureDigitCapacity`). `ParseUsage` lives in `PictureAnalyzer` too, its constant-false `out bool skeleton`
+  (`ScreenPictureDigitCapacity`). `ParseUsage` lives in `UsageKeywords`, its constant-false `out bool skeleton`
   overload deleted.)*
   **A recovery profile is never read as a description** (kb/Work PB7360): its category is a storage placeholder, so the
   §2023:8.5.2.1 category readers ask `PicInfo.AnalyzedCategory` (null for it), the VALUE screen
@@ -783,9 +783,9 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
   draws one diagnostic, at its own entry.
   **Nor is it read as a size** (kb/Work PB7383): its length is a storage placeholder (one position when the PICTURE gave
-  nothing usable), and a group that contains one has no declared size either. `DataItem.HasRefusedDescription` is the one
+  nothing usable), and a group that contains one has no declared size either. `RecordTree.HasRefusedDescription` is the one
   walk, and every size rule asks it: the reference-modification range (`RefModBinder.FixedPositionCount`,
-  `RefModPlace.StaticInnerPositions`), an operand's compile-time width (`IntrinsicBinder.KnownWidth`), a group VALUE's
+  `RefModPlace.StaticInnerPositions`), an operand's compile-time width (`OperandWidth.KnownWidth`), a group VALUE's
   size (`ValueSubject.ForGroup`), REDEFINES SR8, a STRING pointer's capacity and the external-record agreement. The
   category screens that are not Table 2 readers stand down for it too (the INSPECT counter, the OCCURS DEPENDING object,
   the PERFORM TIMES count), and an undecidable class is no class index to SET's SR3 (`OperandClassScreen.IsDecidable`).
@@ -807,7 +807,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   `PicInfo.NotProvided`: the analysed profile marked `IsRecovery`.
   **A storage area that holds a refused description has no layout, and neither its layout report nor a reference to it is a
   second diagnostic** (kb/Work PB8596). The reports that an area cannot be laid out (a file's shared record area, a file
-  record, an EXTERNAL record's or a BASED item's cell) ask `DataItem.AreaHasRefusedDescription` first. A reference that finds
+  record, an EXTERNAL record's or a BASED item's cell) ask `RecordTree.AreaHasRefusedDescription` first. A reference that finds
   no place asks `EditionContext.IsEntryRefusalReported`, which the `IsRecovery` marker itself answers, so a refused
   description needs no ledger entry and the internal-error net (COBOL2362) stays for a refusal nobody reported.
   **A statement has no place for an item whose description tells nothing** (kb/Work PB9122). `PicInfo.IsPlaceholder` is a refused description that gives
@@ -823,7 +823,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   **The rules that compare two declarations stand down for a refused side.** Parameter, returning-item and override conformance ask `ActivationDescriptions` whether a side is refused
   (kb/Work PB9121), and RELATIVE KEY and RECORD DEPENDING ON ask the item (kb/Work PB9123). A SEARCH ALL reads no keys from a refused KEY phrase (kb/Work PB9126).
   **An entry with a refused level-number keeps a place in its record** (kb/Work PB9120, PB9221). `LevelNumberCst` holds the numbers §2023:13.18.33.3 admits. The entry's name is defined and its
-  own clauses are judged (`DataItem.LevelRefused`), and `DataBinder.BindEntries` places it by what it is:
+  own clauses are judged (`DataItem.LevelRefused`), and `DataEntryBinder.BindEntries` places it by what it is:
   - An entry that describes an elementary item, or that has no entry below it, stands beside its neighbours: it opens no level and closes none, so the entry before it gains no subordinate.
   - The header of subordinate entries stands where the entry written after it can be subordinate to it (`HeaderLevel`), so its subordinates keep their group, their table and their record.
   - A record whose first entry is not at level 1 or 77 is reported once, at that entry (COBOL2771), and is read as a record.
@@ -847,8 +847,8 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   - **Bound operands.** A bound literal built from a written one carries `IsRefused`
     (`BoundStringLiteral.IsRefused`, `BoundAllLiteral.IsRefused`), set by its one constructor (`ConcatFolder.StringLiteral`,
     `ConcatFolder.AllLiteral`) from `LiteralScreen.EditionHasClass`. The operand classifiers answer "not statically
-    decidable" for it, as they do for a recovery profile: `IntrinsicResultType.OperandCategory` null,
-    `IntrinsicArgumentRules.CandidateClasses` empty, `MoveTable16.SenderPosition` no Table 16 heading. So every rule they
+    decidable" for it, as they do for a recovery profile: `OperandClass.OperandCategory` null,
+    `OperandClass.CandidateClasses` empty, `MoveTable16.SenderPosition` no Table 16 heading. So every rule they
     serve fails open: MOVE, the relation and EVALUATE checkpoints, INITIALIZE REPLACING, and the STRING, UNSTRING and
     INSPECT class rules. A reader that tests a literal's category directly asks the same flag: the UNSTRING delimiter, the
     program-name literal (`ProgramNameFault.RefusedLiteral`, the CALL binding quietly), and the arithmetic operand.
@@ -864,9 +864,9 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     literal) and an identity record could not follow the copies: `PicInfo.IsRecovery` on a data item's profile
     (`PicInfo.Recovery`, and `PicInfo.RefusedByGate`, the same profile naming the gate that refused it in `RefusingGate`),
     and `IsRefused` on a bound literal (`BoundStringLiteral`, `BoundAllLiteral`). The rest are views of that one marker, not
-    records of their own: `DataItem.HasRefusedDescription` is the subtree walk the size rules ask, `Table16Operand.IsRefused`
+    records of their own: `RecordTree.HasRefusedDescription` is the subtree walk the size rules ask, `Table16Operand.IsRefused`
     is either marker seen from Table 16, and the operand classifiers answer "not statically decidable" for either. A rule
-    that reads a refused description fails open; the net is the end of the group bind (`BinderDriver.Bind`): a group that
+    that reads a refused description fails open; the net is the end of the group bind (`CompilationGroupBinder.Bind`): a group that
     recorded no error and still holds a refused description draws COBOL2362.
   - *The reference face* — what a reference to the declaration answers. ONE ledger on `EditionContext`, keyed by the
     declaration's IDENTITY (reference equality): `NoteEntryRefusalReported(entry)` at the one site that reports the refusal,
@@ -913,7 +913,7 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    a disjoint three-member usage set, and every usage in neither fell through in SILENCE.
 2. **the leaf's representation** — `ApplyEffectiveUsage`, which is also the ONE site the §2023:13.18.49.4 GR3 SAME-AS
    ancestor transform calls (it carried its own copy of the same three-member list).
-3. **the screens** — `PictureAnalyzer.ScreenUsageAgainstPicture` (§2023:13.18.60.3 SR3 / SR5 / SR12 / SR20), extracted
+3. **the screens** — `UsagePictureScreen.ScreenUsageAgainstPicture` (§2023:13.18.60.3 SR3 / SR5 / SR12 / SR20), extracted
    from `Analyze` so the written-clause path and the inherited path run the SAME code, plus §2023:13.16.3 SR8's
    prohibition over the ONE set `UsageFamilies.IsPictureless` and §2023:13.18.60.3 SR2's equality check
    (`COBOL1927`, against the nearest enclosing WRITTEN clause). SR2's "usage" is a `UsageSpecification`: the
@@ -933,7 +933,7 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    transform records it rather than applying it (one adjudication, in this pass, not two). Only the
    GENERAL-FORMAT half stays at entry bind: which usage WORD the phrase may be written on (`COBOL1565`),
    which is a fact about the written clause and needs no forest, decided with the clause's other optional phrases
-   by the one table `UsagePhraseRules` through `DataBinder.ScreenUsagePhrases`. The phrase is not a
+   by the one table `UsagePhraseRules` through `UsageClauseRules.ScreenUsagePhrases`. The phrase is not a
    BindEntry local adjudicated against the entry's own PICTURE — which a group header has not got — because
    `01 GRP USAGE PACKED-DECIMAL WITH NO SIGN. 05 EG PIC 9(4).` would keep the 3-byte SIGNED layout and a subordinate
    `PIC S9(4)` would draw no diagnostic at all, at every nesting depth.
@@ -952,7 +952,7 @@ the `CheckPictureRequired` closing guard; its SR9 VALUE-implied exception is §2
 **Every written tree — the TYPE declarations too — and a copy answers for its declaration.** A TYPEDEF
 template is off `Roots` but its clauses are source (§2023:4.3), and §2023:13.18.57.4 GR1 makes a TYPE subject "as though the data
 description identified by type-name-1 had been coded in place", so the rules above hold of a declaration whether or not
-anything references it. `UsageInheritancePass` therefore walks the roots and then every `DataBinder.AllTypeDecls()`
+anything references it. `UsageInheritancePass` therefore walks the roots and then every `DataForests.AllTypeDecls()`
 template; before this a `TYPEDEF GROUP-USAGE NATIONAL` over a `GROUP-USAGE BIT` subgroup (§2023:13.18.29.3 SR3), a group usage
 its member contradicts (§2023:13.18.60.3 SR2) or cannot describe (SR3), a `WITH NO SIGN` over a signed picture, a VALUE on an
 INDEX member compiled clean unreferenced, and a *valid* template with a picture-less group usage (`01 TG TYPEDEF USAGE

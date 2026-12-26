@@ -1,0 +1,80 @@
+{
+  "name": "IntrinsicArgumentDataItemRule",
+  "code": "COBOL1516",
+  "id": "intrinsic-argument-data-item-rule",
+  "severity": "error",
+  "title": [
+    "The argument of HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC or SMALLEST-ALGEBRAIC is not the data item its argument rule 1 ",
+    "requires — a data item of category numeric (and, for HIGHEST and LOWEST, numeric-edited) that \"shall not be an integer ",
+    "function or numeric function\" (ISO §2023:15.43.3 AR1, §2023:15.58.3 AR1, §2023:15.83.3 AR1): a FUNCTION RESULT, a ",
+    "literal, an arithmetic expression, a group item, a reference-modified item or an index — or it specifies a ",
+    "floating-point usage the ARITHMETIC mode in effect excludes (rules 2 and 3)."
+  ],
+  "citation": "ISO §2023:15.43.3; §2023:15.58.3; §2023:15.83.3",
+  "no1985Rule": "It is reported only for the HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC and SMALLEST-ALGEBRAIC functions, which are not in the 1989 intrinsic function module (its list of functions, §1989:A.2.4, which \"summarizes the functions that are available\", has none of them), so the COBOL1502 function-introduction gate refuses them at 85 first.",
+  "doc": "COBOL1516 — intrinsic argument data item rule.",
+  "arms": [
+    {
+      "name": "Argument1FunctionResultAdmitsData",
+      "template": [
+        "FUNCTION {0}: argument-1 is a FUNCTION RESULT, and {1} admits a data item and \"shall not be an integer function or ",
+        "numeric function\" — name the data item whose description defines the range instead"
+      ],
+      "citations": []
+    },
+    {
+      "name": "UnderArithmeticStandardArgument1Not",
+      "template": [
+        "FUNCTION {0}: under ARITHMETIC IS STANDARD argument-1 shall not be a data item whose data description entry specifies ",
+        "FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:15.39.2 AR2",
+          "later": "§2014:15.39.2 AR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UnderArithmeticStandardArgument1NotData",
+      "template": [
+        "FUNCTION {0}: under ARITHMETIC IS STANDARD argument-1 shall not be a data item whose data description entry specifies ",
+        "FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:15.54.2 AR2",
+          "later": "§2014:15.54.2 AR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UnderStandardDecimalArithmeticArgument1",
+      "template": [
+        "FUNCTION {0}: under STANDARD-DECIMAL arithmetic argument-1 shall not specify a standard binary floating-point usage ",
+        "({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "UnderStandardBinaryArithmeticArgument1",
+      "template": [
+        "FUNCTION {0}: under STANDARD-BINARY arithmetic argument-1 shall not specify a standard decimal floating-point usage ",
+        "({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionArgument1DataItemNot",
+      "template": [
+        "FUNCTION {0} argument-1 shall be a {1} DATA ITEM — not a literal, an arithmetic expression, a group item, a ",
+        "reference-modified item, an index, or another function ({2})"
+      ],
+      "citations": []
+    }
+  ]
+}

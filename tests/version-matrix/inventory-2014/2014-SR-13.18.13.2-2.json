@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.13.2-2",
  "rule-digest": "96ba9ae6d00d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindCodeSetClause",
  "test-ref": "conformance:cases/13.18.13@2014-CODE-SET-clause/2014-SR-13_18_13_2-2; conformance:cases/13.18.13-CODE-SET/SR-13_18_13_3-2; conformance:cases/13.18.13-CODE-SET/select_when_code_set_both_alphabets",
  "notes": "§2014:13.18.13.2 SR2. A national alphabet accepted as alphabet-name-2 (SR-13_18_13_3-2, select_when_code_set_both_alphabets); an alphanumeric alphabet refused there (the placed program, COBOL1672)."
 }

@@ -36,7 +36,7 @@ internal sealed record ClausePlacementRule(
         edition.Cite(Sentence1985 ?? Sentence, Sentence, y2002: Sentence2002 ?? Sentence, y2014: Sentence2014 ?? Sentence);
 
     /// <summary>Why an entry with the clauses <paramref name="present"/> breaks this row, in words for the diagnostic, or null
-    /// when it does not. The clauses are the WRITTEN ones for <c>DataBinder.ScreenClausePlacement</c>, and the ones the entry has
+    /// when it does not. The clauses are the WRITTEN ones for <c>EntryClausePlacement.ScreenClausePlacement</c>, and the ones the entry has
     /// once a TYPE or SAME AS clause has composed it for <c>TypeExpansion.RefusesComposedExternal</c>. An
     /// <see cref="ClausePlacementKind.ElementaryOnly"/> row is asked of the finished forest, so it has no fault here.</summary>
     public string? Fault(DataClauseKind present, int level, bool isFiller, EntrySection? section) => Kind switch
@@ -54,7 +54,7 @@ internal sealed record ClausePlacementRule(
 
     /// <summary>Why an entry at <paramref name="level"/> in <paramref name="section"/> breaks this
     /// <see cref="ClausePlacementKind.Residence"/> row, in words for the diagnostic — or null when it does not.
-    /// ⛔ THE ONE residence test: <c>DataBinder.ScreenClausePlacement</c> asks it of a WRITTEN clause and
+    /// ⛔ THE ONE residence test: <c>EntryClausePlacement.ScreenClausePlacement</c> asks it of a WRITTEN clause and
     /// <c>TypeExpansion.ScreenComposedBased</c> of a BASED clause a TYPE or SAME AS clause composed into the entry, so
     /// the two arms cannot hold different halves of one sentence (the SECTION half of SR16 is asked
     /// by neither). <paramref name="section"/> is null for an entry no section describes (a compiler temporary).</summary>

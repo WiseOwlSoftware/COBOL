@@ -1,0 +1,36 @@
+{
+  "name": "RaisingLastOutOfPlace",
+  "code": "COBOL2103",
+  "id": "raising-last-out-of-place",
+  "severity": "error",
+  "title": [
+    "A RAISING LAST EXCEPTION phrase is written outside the two positions its syntax rule admits. ISO ",
+    "§2023:14.9.18.3 SR5: \"The LAST phrase may be specified only in a declarative procedure or WHEN phrase of a ",
+    "PERFORM statement\", and §2023:14.9.14.3 SR6 states the same for the EXIT statement. LAST names the ",
+    "run-unit's last exception status (§2023:14.9.18.4 GR1b.3), which only a declarative procedure or an ",
+    "exception-checking PERFORM's WHEN phrase is guaranteed to be running under. Write ",
+    "RAISING EXCEPTION exception-name-1 instead, or move the statement into a declarative or a WHEN phrase. ",
+    "The rule carries NO method qualifier: inside a method definition the WHEN-phrase position is ",
+    "admitted exactly as it is in a program."
+  ],
+  "citation": "ISO §2023:14.9.18.3 SR5 / §2023:14.9.14.3 SR6",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL2103 — the RAISING LAST placement rule: ISO §2023:14.9.18.3 SR5 (GOBACK) and §2023:14.9.14.3 SR6",
+    "(EXIT), which admit the phrase in exactly two positions."
+  ],
+  "arms": [
+    {
+      "name": "LastPhraseMaySpecifiedOnlyDeclarative",
+      "template": "{0} LAST EXCEPTION: the LAST phrase may be specified only in a declarative procedure{cite0} ({1})",
+      "citations": [
+        {
+          "y1985": "",
+          "later": " or a WHEN phrase of a PERFORM statement",
+          "y2002": "",
+          "y2014": ""
+        }
+      ]
+    }
+  ]
+}

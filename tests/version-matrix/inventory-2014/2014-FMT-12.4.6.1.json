@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-12.4.6.1",
  "rule-digest": "4d71c4967cb0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6@2014-SAME-clause/2014-FMT-12_4_6_1; conformance:cases/VII.2.13@1985-SAME-CLAUSE/1985-FMT-VII_2_13_2; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/l1c28_same_sort_merge_area; conformance:cases/12.4.6.4-SAME/pb1087-same-one-file; conformance:cases/12.4.6@2014-SAME-clause/2014-FMT-12_4_6_1-2",
  "notes": "§2014:12.4.6.1. SAME with no RECORD, AREA or FOR, SAME RECORD without AREA, three or more files: 1985-FMT-VII_2_13_2; SORT and SORT-MERGE AREA FOR: pb1087_same_clauses_legal, l1c28_same_sort_merge_area; two names required: pb1087-same-one-file; AREA without FOR and SORT without AREA: the two drafts."
 }

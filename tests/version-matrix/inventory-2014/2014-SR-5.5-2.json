@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-5.5-2",
  "rule-digest": "b3a44d1c0e2d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsIntegerDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandPositions; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#IsIntegerLiteralForm",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsIntegerDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandPositions; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#IsIntegerLiteralForm",
  "test-ref": "conformance:cases/5.5-Integer-operands/pb169-status-non-integer-numeric-literal; conformance:cases/5.5-Integer-operands/pb86-perform-times-non-integer-item; conformance:cases/14.9.28-PERFORM/pb86-perform-times-non-integer-function; conformance:cases/_unassigned/pb248-perform-times-float; conformance:cases/5-Description-techniques/SR-5_5-2",
  "notes": "§2014:5.5 SR2. Arms: a) non-integer literal, pb169 (COBOL1704 would go); b) item with fraction positions, pb86 item; non-integer function, pb86 function; floating-point item, pb248-perform-times-float (COBOL1646 would go); accepted integer items and integer function, SR-5_5-2 output. Probed: PIC VPP9 refused, PIC 9PPP accepted. The boolean shift count of pb1413 is 2023 only and is not credited."
 }

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// SR33 makes that level-88 entry the subject; §2023:8.5.1.3.2 GR3 gives a condition-name entry "no true concept of
 /// level", so it is neither of §2023:8.5.1.3.1's record subdivisions; and §2023:13.18.63.4 GR19 gives it its conditional
 /// variable's characteristics only IMPLICITLY — which is what "explicit" excludes. The three level-88 call sites
-/// in <c>DataBinder.BindCondition</c> nevertheless handed the screen the CONDITIONAL VARIABLE's size, so all three
+/// in <c>ConditionNameEntryBinder.BindCondition</c> nevertheless handed the screen the CONDITIONAL VARIABLE's size, so all three
 /// arms rejected legal source.</para>
 ///
 /// <para>⛔ THIS CLASS HOLDS BOTH ARMS OF THE DISPATCH IN ONE PLACE — the withheld size for a condition-name
@@ -64,13 +64,13 @@ public sealed class ConditionNameValueSizeTests
         var (ok, errors, _) = EditionHarness.CompileFull(Program(Alnum, "    DISPLAY XV"), 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1740");
-        Assert.Equal(2, errors.Count(e => e.Contains("COBOL1740")));   // XC "cd", and XR "aa" THRU "zz" (its two ends are one report)
+        Assert.Equal(2, errors.Count(e => e.Code == "COBOL1740"));   // XC "cd", and XR "aa" THRU "zz" (its two ends are one report)
         // Each report cites the 1985 rule that reaches the entry, never §2023:13.18.63.3 SR4, which bounds only an
         // elementary or group item (ValueSubject.CharacterSizeRule).
-        Assert.All(errors.Where(e => e.Contains("COBOL1740")), e =>
+        Assert.All(errors.Where(e => e.Code == "COBOL1740"), e =>
         {
-            Assert.Contains("§1985:VI.5.15.3 SR3", e);
-            Assert.DoesNotContain("13.18.63.3 SR4", e);
+            Assert.Contains("§1985:VI.5.15.3 SR3", e.Message);
+            Assert.DoesNotContain("13.18.63.3 SR4", e.Message);
         });
 
         var (fits, ferrors, _) = EditionHarness.CompileFull(

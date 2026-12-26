@@ -24,7 +24,7 @@ public sealed class CollationTailoringTests
     [Fact]
     public void ShippedTailorings_AreEmbedded()
     {
-        var names = TailoringRules.EmbeddedNames().ToArray();
+        var names = TailoringSearch.EmbeddedNames().ToArray();
         Assert.Contains("en-US", names);
         Assert.Contains("fr-FR", names);
         Assert.Contains("es-ES", names);
@@ -34,40 +34,40 @@ public sealed class CollationTailoringTests
     [Fact]
     public void ForLocale_ResolvesExactThenLanguage_ThenRoot()
     {
-        Assert.NotNull(TailoringRules.ForLocale("es-ES"));
-        Assert.Equal("es-ES", TailoringRules.ForLocale("es-ES")!.Locale);
-        Assert.Equal("es-ES", TailoringRules.ForLocale("es_es")!.Locale);      // underscore and case tolerant
-        Assert.Equal("es", TailoringRules.ForLocale("es-MX")!.Locale);         // language fallback
-        Assert.Equal("es", TailoringRules.ForLocale("es")!.Locale);
-        Assert.Empty(TailoringRules.ForLocale("en-US")!.Entries);              // English: the root order, explicitly
-        Assert.Empty(TailoringRules.ForLocale("fr-FR")!.Entries);
-        Assert.Null(TailoringRules.ForLocale("de"));                            // no file → the root order
-        Assert.Null(TailoringRules.ForLocale("xx-YY"));
-        Assert.Null(TailoringRules.ForLocale(null));
-        Assert.Equal(["es-MX", "es-419", "es"], TailoringRules.Candidates("es_MX"));   // the CLDR chain
-        Assert.Equal(["nb", "no"], TailoringRules.Candidates("nb"));
-        Assert.Equal(["sr-Latn-RS", "sr-Latn", "sr"], TailoringRules.Candidates("sr_latn_rs"));
-        Assert.Empty(TailoringRules.Candidates("und-u-co-search"));
+        Assert.NotNull(TailoringSearch.ForLocale("es-ES"));
+        Assert.Equal("es-ES", TailoringSearch.ForLocale("es-ES")!.Locale);
+        Assert.Equal("es-ES", TailoringSearch.ForLocale("es_es")!.Locale);      // underscore and case tolerant
+        Assert.Equal("es", TailoringSearch.ForLocale("es-MX")!.Locale);         // language fallback
+        Assert.Equal("es", TailoringSearch.ForLocale("es")!.Locale);
+        Assert.Empty(TailoringSearch.ForLocale("en-US")!.Entries);              // English: the root order, explicitly
+        Assert.Empty(TailoringSearch.ForLocale("fr-FR")!.Entries);
+        Assert.Null(TailoringSearch.ForLocale("de"));                            // no file → the root order
+        Assert.Null(TailoringSearch.ForLocale("xx-YY"));
+        Assert.Null(TailoringSearch.ForLocale(null));
+        Assert.Equal(["es-MX", "es-419", "es"], TailoringSearch.Candidates("es_MX"));   // the CLDR chain
+        Assert.Equal(["nb", "no"], TailoringSearch.Candidates("nb"));
+        Assert.Equal(["sr-Latn-RS", "sr-Latn", "sr"], TailoringSearch.Candidates("sr_latn_rs"));
+        Assert.Empty(TailoringSearch.Candidates("und-u-co-search"));
     }
 
     [Fact]
     public void ForLocale_SiteFileOfACldrParentApplies()   // nb -> no, es-MX -> es-419
     {
         string dir = ScratchDirectory.Create("tailor-chain-");
-        string? saved = Environment.GetEnvironmentVariable(TailoringRules.EnvDirectory);
+        string? saved = Environment.GetEnvironmentVariable(TailoringSearch.EnvDirectory);
         try
         {
             File.WriteAllText(Path.Combine(dir, "no.tailor"), "@locale no\n");
             File.WriteAllText(Path.Combine(dir, "es-419.tailor"), "@locale es-419\n");
-            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, dir);
-            Assert.Equal("no", TailoringRules.ForLocale("nb")!.Locale);
-            Assert.Equal("es-419", TailoringRules.ForLocale("es-MX")!.Locale);   // before the shipped es.tailor
-            Assert.Equal("es-419", TailoringRules.ForLocale("es-419")!.Locale);
-            Assert.Equal("es-ES", TailoringRules.ForLocale("es-ES")!.Locale);    // es-ES has no es-419 parent
+            Environment.SetEnvironmentVariable(TailoringSearch.EnvDirectory, dir);
+            Assert.Equal("no", TailoringSearch.ForLocale("nb")!.Locale);
+            Assert.Equal("es-419", TailoringSearch.ForLocale("es-MX")!.Locale);   // before the shipped es.tailor
+            Assert.Equal("es-419", TailoringSearch.ForLocale("es-419")!.Locale);
+            Assert.Equal("es-ES", TailoringSearch.ForLocale("es-ES")!.Locale);    // es-ES has no es-419 parent
         }
         finally
         {
-            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, saved);
+            Environment.SetEnvironmentVariable(TailoringSearch.EnvDirectory, saved);
             ScratchDirectory.Remove(dir);
         }
     }

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-10.6.2-2",
  "rule-digest": "e8afa6234c9e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckPrototypeSignaturePairs; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CompilationGroupRules.cs#CheckPrototypeSignaturePairs; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
  "test-ref": "conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-2; conformance:cases/10.6-COBOL-compilation-group/pb7690-prototype-currency-differs; conformance:cases/10.6-COBOL-compilation-group/pb7690-prototype-decimal-point-differs; conformance:cases/10.6-COBOL-compilation-group/pb7690-prototype-raising-differs; conformance:cases/10.6-COBOL-compilation-group/pb7690_prototype_signature_same; conformance:cases/10.6-COBOL-compilation-group/pb894-program-prototype-signature; conformance:cases/10.6-COBOL-compilation-group/SR-10_6_2-2",
  "notes": "§2014:10.6.2 SR2. Differing signatures of a program prototype and definition are refused (pb894-program-prototype-signature and the pb7690 cases), the same signature accepted (SR-10_6_2-2, pb7690_prototype_signature_same); pairing by the externalized name of an AS phrase where the program-names differ: the placed program (COBOL1513)."
 }

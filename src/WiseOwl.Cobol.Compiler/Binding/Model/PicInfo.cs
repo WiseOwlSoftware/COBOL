@@ -64,6 +64,17 @@ public enum PicCategory
     MessageTag,
 }
 
+/// <summary>The decisions a <see cref="PicCategory"/> alone settles.</summary>
+internal static class PicCategoryRules
+{
+    /// <summary>⛔ WHETHER AN OPERAND OF THIS CATEGORY IS COMPARED AS TEXT, not by its algebraic value: the categories of the classes alphanumeric (numeric-edited
+    /// among them), national and boolean (§2023:8.5.2.1; the relation rules §2023:8.8.4.2). The ONE list, read by the relation renderer, the condition-name
+    /// test and the MAX/MIN argument classification. A group answers <see cref="PicCategory.Group"/> or no category at all: each reader asks
+    /// <c>IsGroup</c> itself. This is the COMPARISON rule; whether a leaf is held in a C# string is <see cref="PicInfo.IsStringCarrier"/>'s, a separate one.</summary>
+    public static bool IsComparedAsText(this PicCategory category) => category is PicCategory.Alphanumeric or PicCategory.NumericEdited
+        or PicCategory.National or PicCategory.Boolean;
+}
+
 /// <summary>A SIGN clause's content (ISO §2023:13.18.52): position (LEADING/TRAILING) and SEPARATE CHARACTER mode.
 /// Captured per data-description entry — including on a GROUP item, whose clause applies to every subordinate
 /// signed numeric item with the NEAREST enclosing clause taking precedence (§2023:13.18.52.4 GR1–3).</summary>
@@ -114,7 +125,7 @@ public enum Usage
     ObjectReference,
 
     // ── The post-'85 §2023:13.18.60 usage inventory — every member is LIVE (each keyword's ConstructRegistry
-    // introduction gate fires COBOL0900 below its edition, silent at/above; PictureAnalyzer.ParseUsage maps
+    // introduction gate fires COBOL0900 below its edition, silent at/above; UsageKeywords.ParseUsage maps
     // the full grammar inventory explicitly). The former W2 usage-skeleton scaffolding — the sentinel shapes,
     // IsUnimplementedSkeleton, and the throw guards on the storage-mapping switches — is DELETED (P5.11c):
     // nothing had constructed a skeleton usage since the 14g.1 introduction-gate migration. ──
@@ -219,7 +230,7 @@ public static class UsageFamilies
 
     /// <summary>⛔ THE USAGES THIS IMPLEMENTATION DOES NOT PROVIDE: FLOAT-BINARY-128 (Annex A.3 item 17) and the standard decimal
     /// floating-point usages (item 19), processor-dependent elements whose formats §2023:13.18.60.4 GR16 to GR18 pin and .NET has no type
-    /// for. <c>PictureAnalyzer.ParseUsage</c> refuses each where it is written (COBOL1564), and an item of one binds as a refused description
+    /// for. <c>UsageKeywords.ParseUsage</c> refuses each where it is written (COBOL1564), and an item of one binds as a refused description
     /// (<c>DataDescriptionGates.RefuseIfUnavailable</c>), so nothing that reads the item reports again.</summary>
     public static bool IsNotProvided(Usage u) => u is Usage.FloatBinary128 || IsStandardDecimalFloat(u);
 
@@ -259,7 +270,7 @@ public static class UsageFamilies
     /// violation and the usage alone fixes the representation; false ⇒ a PICTURE is REQUIRED (SR9's
     /// VALUE-implied picture aside), and an elementary item without one is nonconforming, not a zero-length cell.
     ///
-    /// <para>⛔ ONE table, THREE readers — <c>DataBinder.BindEntry</c> screens an entry's OWN clause against it,
+    /// <para>⛔ ONE table, THREE readers — <c>DataEntryBinder.BindEntry</c> screens an entry's OWN clause against it,
     /// <c>UsageInheritancePass</c> screens the usage an elementary item acquires by §2023:13.18.60.4 GR1
     /// group inheritance, and the drift test <c>UsageInheritanceTests</c> enumerates <see cref="Usage"/> against
     /// it. The same fact written down twice as two hand-lists (the shed list
@@ -493,8 +504,8 @@ public sealed record PicInfo(
     /// doomed emit crash-free. <see cref="Category"/> answers "what shape does the carrier have";
     /// this answers "what category did the program declare", and for an entry whose declaration was already
     /// rejected the honest answer is <i>none known</i>. Every §2023:8.5.2.1 class/category READER that a syntax-rule
-    /// screen consults (<c>IntrinsicArgumentRules.ClassOfItem</c>, <c>IntrinsicResultType.OperandCategory</c>,
-    /// <c>ExpressionBinder.ScreenResultant</c>) reads THIS, so the nullable type forces it to handle the recovery
+    /// screen consults (<c>ItemClass.ClassOfItem</c>, <c>OperandClass.OperandCategory</c>,
+    /// <c>ArithmeticReceiverBinder.ScreenResultant</c>) reads THIS, so the nullable type forces it to handle the recovery
     /// case, and each handles it by their existing contract — "not statically decidable" fails OPEN. Reading
     /// <see cref="Category"/> there turned <c>PIC 9V9V9</c> into "item 'W-BAD' of category alphanumeric is not
     /// a numeric operand" beside the real COBOL1934, at every operand position the item appeared in.</summary>
@@ -732,7 +743,7 @@ public sealed record PicInfo(
     /// (§2023:14.6.8.3 — "a data item described with the FLOAT-SHORT usage, the FLOAT-LONG usage, the FLOAT-EXTENDED
     /// usage, or any standard floating-point usage", plus the COMP-1/COMP-2 synonyms) is PICTURE-less, so
     /// <see cref="FloatItem"/> gives it <c>Scale: 0</c> and the radix-point conjunct is VACUOUSLY satisfied.
-    /// Both the §2023:15.3 type-6 intrinsic-argument screen and <c>IntrinsicResultType.IsIntegerOperand</c> tested
+    /// Both the §2023:15.3 type-6 intrinsic-argument screen and <c>OperandClass.IsIntegerOperand</c> tested
     /// the scale alone; a <c>USAGE COMP-2</c> item therefore read as an integer at both, and
     /// <c>PERFORM … F TIMES</c> over 3.7 iterated three times with no diagnostic (§2023:14.9.28.3 SR2). The two
     /// screens are complements over <see cref="Scale"/> (one asks <c>&gt; 0</c>, the other <c>&lt;= 0</c>), so a
@@ -899,6 +910,19 @@ public sealed record PicInfo(
         this is { Category: PicCategory.NumericEdited, EditMask: { } mask, LocaleEdit: null }
             ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
+
+    /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric
+    /// (Digits/Scale), numeric-edited (the MASK's geometry: DigitPositions less its P positions, at
+    /// <c>CobolEdit.MaskScale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
+    /// digit positions, P excluded because P scales and stores nothing), or locale-edited format 2
+    /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
+    /// exist in format 2). The scale is <see cref="ReceiverScale"/>, the ONE receiver-scale rule, never a
+    /// second spelling of it here. The ONE (digits, scale) shape the §2023:13.18.63.3
+    /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on. Callers exclude floating-point forms
+    /// first (<see cref="IsFloat"/> / <see cref="IsFloatEdited"/> — no fixed decimal
+    /// alignment exists for them).</summary>
+    internal (int Digits, int Scale) StoredShape =>
+        (Category is PicCategory.NumericEdited ? DigitPositions - (EditMask ?? "").Count(c => c == 'P') : Digits, ReceiverScale());
 
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ReceiverContext.SendingTo</c>,
     /// <c>NumericStoreEmitter.ScaleOf</c> and the

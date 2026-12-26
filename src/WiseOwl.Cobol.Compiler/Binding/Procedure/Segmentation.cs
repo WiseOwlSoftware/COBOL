@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// COBOL-85: from 2002 the segment-number is removed (COBOL0902), and --permissive, which accepts it with a warning, keeps
 /// its run-time meaning and the rules that keep that meaning well-defined (<see cref="MeaningKept"/>: the number's range and
 /// <see cref="CheckAlter"/>), not the PERFORM / SORT / MERGE syntax rules of <see cref="CheckProcedures"/>.
-/// <para>Every reader asks here: the range screen (<c>VersionConformancePass.ParseArm.ScreenSegmentNumber</c>, COBOL6819),
+/// <para>Every reader asks here: the range screen (<c>SegmentNumberScreen.Check</c>, COBOL6819),
 /// the section's own number (<see cref="SectionInfo.Segment"/>), the restrictions on program flow of §1985:XVI.3.3
 /// (<see cref="CheckAlter"/> and <see cref="CheckProcedures"/>, COBOL6877, asked where each statement binds, because
 /// every section's number is collected before any statement binds) and the run-time initial state of an independent
@@ -66,10 +66,7 @@ internal static class Segmentation
         if (!SegmentNumber.HasMeaning(goTo) || !SegmentNumber.HasMeaning(alter)) return true;
         if (!SegmentNumber.IsIndependent(goTo) || goTo == alter || !MeaningKept(ctx.Edition.Edition)) return true;
         using (ctx.Edition.At(written))
-            ctx.Edition.Error(DiagnosticCatalog.SegmentationFlowRestriction,
-                $"ALTER '{asWritten}': the GO TO it refers to is in independent segment {goTo} and this ALTER statement is in "
-                + $"segment {alter} — §1985:XVI.3.3.1: \"A GO TO statement in a section whose segment-number is greater than or "
-                + "equal to 50 must not be referred to by an ALTER statement in a section with a different segment-number.\"");
+            ctx.Edition.Error(DiagnosticArms.SegmentationFlowRestriction.GoRefersIndependentSegmentAlterStatement, asWritten, goTo, alter);
         return false;
     }
 
@@ -117,11 +114,10 @@ internal static class Segmentation
             int from = pending.From;
             string verb = pending.Verb;
             using (ctx.Edition.At(pending.At))
-                ctx.Edition.Error(DiagnosticCatalog.SegmentationFlowRestriction,
-                    $"the procedures this {verb} statement in segment {from} names lie in segments {string.Join(", ", reached)}: they "
-                    + "shall lie wholly in non-independent segments or wholly in one independent segment"
-                    + (SegmentNumber.IsIndependent(from) ? $", which for a {verb} statement in an independent segment is its own, {from}" : "")
-                    + $" ({pending.Rule})");
+                ctx.Edition.Error(DiagnosticArms.SegmentationFlowRestriction.TheyLieWhollyNonIndependentSegments, verb, from,
+                    string.Join(", ", reached),
+                    SegmentNumber.IsIndependent(from) ? $", which for a {verb} statement in an independent segment is its own, {from}" : "",
+                    pending.Rule);
         }
         ctx.SegmentedRanges.Clear();
     }

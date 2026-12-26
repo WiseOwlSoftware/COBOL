@@ -1,0 +1,23 @@
+{
+  "name": "FreeFormLineTooLong",
+  "code": "COBOL2653",
+  "id": "free-form-line-too-long",
+  "severity": "error",
+  "title": [
+    "A free-form line has more than 255 character positions. ISO §2023:6.1 SR3a: \"The number of character positions ",
+    "on a line may vary from line to line, ranging from a minimum of 0 to a maximum of 255.\" Break the line ",
+    "(the floating literal continuation indicator continues a literal) or split the statement."
+  ],
+  "citation": "ISO §2023:6.1 SR3a",
+  "no1985Rule": [
+    "The free-form reference format, and so its limit of 255 character positions on a line, is not in ANSI X3.23-1985: ",
+    "its one reference format is the fixed one (§1985:IV.7.1), so there is no 1985 rule to cite; a free-form line at COBOL-85 is ",
+    "an edition gate and cites the edition where free form begins (COBOL-2002)."
+  ],
+  "doc": [
+    "COBOL2653 — a free-form line longer than 255 character positions. §2023:6.1 SR3a bounds",
+    "the number of positions on a free-form line at 255; only a fixed-form line logically converted to free form may",
+    "be longer (§2023:6.1 GR2b). Asked on the EXPANDED line — a tab counts the positions it advances over",
+    "(DOC-A.1-157) — once per offending line; the line is still read in full after the diagnostic."
+  ]
+}

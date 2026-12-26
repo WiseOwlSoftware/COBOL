@@ -1,0 +1,50 @@
+{
+  "name": "CallContentOperandFormat",
+  "code": "COBOL9500",
+  "id": "call-content-operand-format",
+  "severity": "error",
+  "title": [
+    "This CALL argument belongs to the program-prototype CALL format. A CALL that names no prototype admits in its ",
+    "USING phrase \"[ BY REFERENCE ] { identifier-2 } …\" and \"BY CONTENT { identifier-2 } …\" and nothing else ",
+    "(ISO §2023:14.9.4.2 Format 1); BY VALUE, the OMITTED phrase and the expression operands (arithmetic-expression-1, ",
+    "boolean-expression-1, literal-2) are the program-prototype format's (Format 2, which a CALL selects by writing ",
+    "NESTED or a program-prototype-name; Format 3 in COBOL-2002 and COBOL-2014)."
+  ],
+  "citation": "ISO §2023:14.9.4.2 Formats 1 and 2",
+  "no1985Rule": "Every spelling this descriptor refuses (BY VALUE, a literal or expression argument, OMITTED) is a 2002 construct gated at --std 85 (call-by-value-2002, call-literal-expression-argument-2002, omitted-arguments-2002); the 1985 CALL statement prints one USING list of identifier-2 BY REFERENCE or BY CONTENT (§1985:X.5.2.2), and each operand must be a data item (§1985:X.5.2.3 SR3).",
+  "comment": [
+    "⛔ ITS OWN CODE, NOT THE 0899 BAND (kb/Work PB7366): an argument only the program-prototype format prints, written in a CALL",
+    "that names no prototype, is a rule the program broke, never a construct WiseOwl COBOL has yet to implement."
+  ],
+  "arms": [
+    {
+      "name": "CallUsingCallNamesNoPrototype",
+      "template": "CALL USING {0}{1} — a CALL that names no prototype admits BY REFERENCE and BY CONTENT only",
+      "citations": []
+    },
+    {
+      "name": "ExpressionOperandContentPhraseCallNames",
+      "template": [
+        "CALL USING {0}: an expression operand{1}. The BY CONTENT phrase of a CALL that names no prototype admits `{{ ",
+        "identifier-2 }} …` only"
+      ],
+      "citations": []
+    },
+    {
+      "name": "KeywordLessLiteralExpressionArgumentBare",
+      "template": [
+        "CALL USING {0}: a keyword-less literal or expression argument{1} — the bare argument of a CALL that names no ",
+        "prototype is identifier-2 only"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OmittedPhraseUsingPhraseCallNames",
+      "template": [
+        "CALL USING {0}: the OMITTED phrase{1} — the USING phrase of a CALL that names no prototype prints `{{ identifier-2 }} ",
+        "…` only"
+      ],
+      "citations": []
+    }
+  ]
+}

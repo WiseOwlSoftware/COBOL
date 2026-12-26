@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -29,7 +30,7 @@ public sealed class KeyedOffsetSpecTests
             src = CompiledProgramCache.StageSource(src, source);
             string dll = Path.Combine(dir, "prog.dll");
             var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(src, EditionInfo.Of(85), dll, SourceFormat: TestSourceFormat.Inline));
-            Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Diagnostics.Errors()));
             return CutRunner.Run(dll, dir);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -60,7 +61,7 @@ public sealed class KeyedOffsetSpecTests
             var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(
                 src, EditionInfo.Of(85), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
             Assert.False(r.Success, "an SR8-illegal wider redefinition must be rejected");
-            Assert.Contains(r.Errors, e => e.Contains("COBOL1539"));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL1539");
         }
         finally { ScratchDirectory.Remove(dir); }
     }

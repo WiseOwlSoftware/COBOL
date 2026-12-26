@@ -1,0 +1,39 @@
+{
+  "name": "PictureItemTooLarge",
+  "code": "COBOL2148",
+  "id": "picture-item-too-large",
+  "severity": "error",
+  "title": [
+    "IMPLEMENTOR-DEFINED LIMIT. The standard bounds a picture character-string two ways and neither ",
+    "bounds its EXPANSION: §2023:13.18.40.3 SR4 bounds the 63 characters it is WRITTEN in, and SR14 bounds a ",
+    "numeric or fixed-point numeric-edited item to 1 through 31 DIGIT positions — an alphanumeric, ",
+    "alphabetic, national or boolean character-string has no such cap, and Annex A.1 carries no ",
+    "implementor-defined item for the maximum size of a data item. WiseOwl COBOL therefore fixes the maximum ",
+    "number of character positions in one elementary item at 134 217 728 (2^27), the largest power of two ",
+    "whose image of 2 bytes per character position, alphanumeric and national alike, fits one object of the ",
+    ".NET runtime."
+  ],
+  "citation": "§2023:13.18.40.3 SR14 / Annex A.1 (no maximum-item-size item)",
+  "rule1985": "§1985:VI.5.9.3 SR4",
+  "doc": [
+    "COBOL2148 — the repeat-expanded character-string describes more character positions than",
+    "WiseOwl COBOL's implementor-defined maximum for one elementary item."
+  ],
+  "arms": [
+    {
+      "name": "PictureDescribesCharacterPositionsWiseOwlCobol",
+      "template": [
+        "{0}: PICTURE {1} describes {2}{3} character positions — WiseOwl COBOL's maximum for one elementary item is {4} (⚠ ",
+        "implementor-defined: {rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.3 SR4 bounds only the WRITTEN character-string",
+          "later": "§2023:13.18.40.3 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item",
+          "y2002": "§2002:13.16.38.2 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item",
+          "y2014": "§2014:13.18.40.2 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item"
+        }
+      ]
+    }
+  ]
+}

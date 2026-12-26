@@ -1,0 +1,25 @@
+{
+  "name": "ConcatResultTooLong",
+  "code": "COBOL1545",
+  "id": "concat-result-too-long",
+  "severity": "error",
+  "title": [
+    "The value resulting from concatenation shall be at most 8,191 character positions (alphanumeric, ",
+    "boolean, or national); 160 below COBOL-2014, the bound a literal itself has there."
+  ],
+  "no1985Reason": "No1985Concat",
+  "arms": [
+    {
+      "name": "ConcatenatedValueCharacterPositionsMaximum",
+      "template": "the concatenated {0} value is {1} character positions — the maximum is {2}{3} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.8.3.2 SR2–SR4",
+          "later": "§2023:8.8.3.2 SR2–SR4",
+          "y2002": "§2002:8.8.3.2 SR2–SR4",
+          "y2014": "§2014:8.8.3.2 SR2–SR4"
+        }
+      ]
+    }
+  ]
+}

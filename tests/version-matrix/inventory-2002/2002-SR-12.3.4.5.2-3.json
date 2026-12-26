@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.3.4.5.2-3",
  "rule-digest": "05ce6ffbad40",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules2002; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasOdoBeneath",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules2002; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordTree.cs#HasOdoBeneath",
  "test-ref": "conformance:cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-3; conformance:cases/12.3.4.5@2002-ALTERNATE-RECORD-KEY-CLAUSE/2002-SR-12_3_4_5_2-3",
  "notes": "§2002:12.3.4.5.2 SR3 'Data-name-1 and data-name-2 shall not reference a variable-length data item'. §2002:13.16.36.3 GR8 makes a group with a subordinate variable-table OCCURS such an item. The FileControlKeyRules.Rules2002 row 2002-SR-12.3.4.5.2-3 refuses a group with HasOdoBeneath (COBOL0863), windowed to 2002 only. 1985-SR-IX_2_5_3-3 cites this row, refuse-at includes 2002, and it is refused at --std 2002 with COBOL0863 citing §2002:12.3.4.5.2 SR3. The citing case (fixed-length key, accepted) matches. The read's lead (p14-odo-alt-key accepted) is fixed on the pinned build: drafts/s09/p14-odo-alt-key.cob gives COBOL0863. The data-name-2 arm is also refused: drafts/s09/sr3-odo-dn2.cob (SOURCE IS an ODO group) gives COBOL0863 'SOURCE operand'. That draft is worth placing, because no suite case pins it."
 }

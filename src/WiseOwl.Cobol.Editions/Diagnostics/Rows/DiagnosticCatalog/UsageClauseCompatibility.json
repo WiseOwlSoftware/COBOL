@@ -1,0 +1,244 @@
+{
+  "name": "UsageClauseCompatibility",
+  "code": "COBOL0881",
+  "id": "usage-clause-compatibility",
+  "severity": "error",
+  "title": "A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO §2023:13.18.60.3 / §2023:13.18.60.4) — a PICTURE (§2023:13.18.40.3) or VALUE (§2023:13.18.63) clause on a usage that admits neither, a restricted `USAGE POINTER TO type-name` whose subject carries no TYPEDEF clause (SR18), and the neighbouring clause exclusions. The site names the rule it caught.",
+  "citation": "§2023:13.18.63",
+  "rule1985": "§1985:VI.5.14.3 SR3 / §1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1 / §1985:VI.5.3.3 SR3",
+  "doc": [
+    "COBOL0881 — the USAGE-CLAUSE COMPATIBILITY band: which other data description clauses may",
+    "share an entry with which usage. Covers ISO §2023:13.18.60.3 (the USAGE clause's own syntax rules, incl.",
+    "SR18's restricted-pointer TYPEDEF requirement) and §2023:13.18.60.4, plus the clauses those rules exclude —",
+    "PICTURE (§2023:13.18.40.3), VALUE (§2023:13.18.63), BLANK WHEN ZERO, JUSTIFIED, SIGN and SYNCHRONIZED."
+  ],
+  "arms": [
+    {
+      "name": "PictureClauseSpecifiedElementaryItemMay",
+      "template": [
+        "data item '{0}': a PICTURE clause shall be specified for an elementary item ({rule0}) — it may be omitted only for ",
+        "{cite1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.3.3 SR3",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        },
+        {
+          "y1985": "an index data item or the subject of the RENAMES clause",
+          "later": "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, message-tag, object reference, pointer, function-pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)",
+          "y2002": "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, object reference, pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)",
+          "y2014": "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, object reference, pointer, function-pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)"
+        }
+      ]
+    },
+    {
+      "name": "BasedRedefinesMayNotSpecifiedTogether",
+      "template": "{0}: BASED and REDEFINES may not be specified together ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR3",
+          "later": "§2023:13.16.3 SR3",
+          "y2002": "§2002:13.14.2 SR3",
+          "y2014": "§2014:13.16.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "UsagePointerDeclaresRestrictedDataPointer",
+      "template": [
+        "{0}: USAGE POINTER TO {1} declares a RESTRICTED data-pointer, and the TYPEDEF clause shall be specified for the ",
+        "subject of such an entry ({rule0}) — declare the restricted pointer as a type declaration and reference it with a ",
+        "TYPE clause"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR18",
+          "later": "§2023:13.18.60.3 SR18",
+          "y2002": "§2002:13.16.58.2 SR17",
+          "y2014": "§2014:13.18.60.2 SR18"
+        }
+      ]
+    },
+    {
+      "name": "UsageProgramPointerDeclaresRestrictedProgram",
+      "template": [
+        "{0}: USAGE PROGRAM-POINTER TO {1} declares a RESTRICTED program-pointer, and the TYPEDEF clause shall be specified ",
+        "for the subject of such an entry ({rule0}) — declare the restricted pointer as a type declaration and reference it ",
+        "with a TYPE clause"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR19",
+          "later": "§2023:13.18.60.3 SR19",
+          "y2002": "§2002:13.16.58.2 SR18",
+          "y2014": "§2014:13.18.60.2 SR19"
+        }
+      ]
+    },
+    {
+      "name": "ElementaryItemUsageRequiresPictureClause",
+      "template": [
+        "data item '{0}': an elementary item with USAGE {1}{2} requires a PICTURE clause ({rule0} — not a picture-less usage; ",
+        "{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.4",
+          "later": "§2023:13.18.60.4",
+          "y2002": "§2002:13.16.58.3",
+          "y2014": "§2014:13.18.60.3"
+        },
+        {
+          "y1985": "§2023:13.18.60.4 GR1",
+          "later": "§2023:13.18.60.4 GR1",
+          "y2002": "§2002:13.16.58.3 GR1",
+          "y2014": "§2014:13.18.60.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "ElementaryItemUsageRequiresPictureClauseNot",
+      "template": "data item '{0}': an elementary item with USAGE {1}{2} requires a PICTURE clause ({rule0} — not a picture-less usage)",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.4",
+          "later": "§2023:13.18.60.4",
+          "y2002": "§2002:13.16.58.3",
+          "y2014": "§2014:13.18.60.3"
+        }
+      ]
+    },
+    {
+      "name": "NationalPictureSymbolNAdmitsOnly",
+      "template": [
+        "{0}: a national PICTURE (symbol N) admits only USAGE NATIONAL, not {1} ({rule0}; SR13a implies NATIONAL when no USAGE ",
+        "clause is specified)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR20",
+          "later": "§2023:13.18.60.3 SR20",
+          "y2002": "§2002:13.16.58.2 SR19",
+          "y2014": "§2014:13.18.60.2 SR20"
+        }
+      ]
+    },
+    {
+      "name": "BooleanPictureSymbol1AdmitsOnly",
+      "template": "{0}: a boolean PICTURE (symbol 1) admits only USAGE DISPLAY, BIT, or NATIONAL, not {1} ({rule0}/SR12/SR13b)",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR5",
+          "later": "§2023:13.18.60.3 SR5",
+          "y2002": "§2002:13.16.58.2 SR4",
+          "y2014": "§2014:13.18.60.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "UsageBitRequiresBooleanPictureSymbol",
+      "template": "{0}: USAGE BIT requires a boolean PICTURE (symbol 1 only) — PICTURE {1} is not boolean ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR5",
+          "later": "§2023:13.18.60.3 SR5",
+          "y2002": "§2002:13.16.58.2 SR4",
+          "y2014": "§2014:13.18.60.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "UsageNationalMayNotSpecifiedAlphabetic",
+      "template": [
+        "{0}: USAGE NATIONAL may not be specified with an alphabetic or alphanumeric PICTURE ({1}) — it admits boolean, ",
+        "national, national-edited, numeric, and numeric-edited pictures only ({rule0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR12",
+          "later": "§2023:13.18.60.3 SR12",
+          "y2002": "§2002:13.16.58.2 SR11",
+          "y2014": "§2014:13.18.60.2 SR12"
+        },
+        {
+          "y1985": "§2023:13.18.40.3 SR30",
+          "later": "§2023:13.18.40.3 SR30",
+          "y2002": "§2002:13.16.38.2 SR27",
+          "y2014": "§2014:13.18.40.2 SR28"
+        }
+      ]
+    },
+    {
+      "name": "UsageRequiresPictureDescribesNumericItem",
+      "template": "{0}: USAGE {1} requires a PICTURE that describes a numeric item — PICTURE {2} is {3} ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.60.3 SR3",
+          "y2002": "§2002:13.16.58.2 SR3",
+          "y2014": "§2014:13.18.60.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsageItem",
+      "template": "{0}: PICTURE may not be specified with USAGE {1} — the item is picture-less ({rule0}){2}",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsagePointer",
+      "template": "{0}: PICTURE may not be specified with USAGE POINTER — a data-pointer item is picture-less ({rule0}){1}",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsageIndex",
+      "template": [
+        "{0}: PICTURE may not be specified with USAGE INDEX — an index data item is picture-less, and its content is an ",
+        "occurrence number rather than a pictured value ({rule0}){1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.3 SR6; §1985:VI.5.9.3 SR5",
+          "later": "§2023:13.16.3 SR8; §2023:13.18.60.4 GR10",
+          "y2002": "§2002:13.14.2 SR8; §2002:13.16.58.3 GR9",
+          "y2014": "§2014:13.16.2 SR8; §2014:13.18.60.3 GR9"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsageMessage",
+      "template": "{0}: PICTURE may not be specified with USAGE MESSAGE-TAG — a message-tag item is picture-less ({rule0}; {cite1}){1}",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.18.60.4 GR9",
+          "later": "§2023:13.18.60.4 GR9",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

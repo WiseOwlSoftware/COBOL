@@ -347,9 +347,9 @@ public sealed class NationalBooleanLiteralTests
             return;
         }
         Assert.False(ok, $"{literal} must be refused at COBOL-{edition}");
-        string gate = Assert.Single(errors, e => e.Contains("COBOL0900"));
-        Assert.Contains($"{construct} requires COBOL-2002", gate);
-        Assert.Contains(literal, gate);
-        Assert.DoesNotContain(dataConstruct!, gate);
+        var gate = Assert.Single(errors, e => e.Code == "COBOL0900");
+        Assert.Contains($"{construct} requires COBOL-2002", gate.Message);
+        Assert.Contains(literal, gate.ToString());
+        Assert.DoesNotContain(dataConstruct!, gate.ToString());
     }
 }

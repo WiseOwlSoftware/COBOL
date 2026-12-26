@@ -2,7 +2,7 @@
  "rule-id": "1985-FMT-VI.5.11.2",
  "rule-digest": "11907b6f3a05",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#EntryNameObligation; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ClauseCardinalities; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#EntryNameObligation; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ClauseCardinalities; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
  "test-ref": "conformance:cases/14.9.25-MOVE/pb430_gr4_no_conversion; conformance:cases/13.16-Data-description/pb917_clause_lists_repeat_where_printed",
  "notes": "§1985:VI.5.11.2 (general format). Observed at --std 85: 66 with and without THROUGH/THRU gives the derived images; an extra clause or a missing data-name-1 refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-13.18.45.2, FMT-13.16.2).",
  "next": {

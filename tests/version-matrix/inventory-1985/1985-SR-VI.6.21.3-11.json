@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.6.21.3-11",
  "rule-digest": "9c2885026710",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckDeclarativesRange",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureReferenceRules.cs#CheckDeclarativesRange",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb433_perform_range_one_declarative_section; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-out-of-declaratives; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-two-declarative-sections",
  "notes": "§1985:VI.6.21.3 SR11: A range between two declarative sections, or between declaratives and other procedures, is rejected; one within a section accepted.",
  "next": {

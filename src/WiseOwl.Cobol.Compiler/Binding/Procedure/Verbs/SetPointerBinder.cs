@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Formats 7 (without an ADDRESS phrase), 8, 9 and 17: a data-, function-, program-pointer or message-tag receiver assigned NULL or another item of its category (ISO §2023:14.9.39.3 SR17, SR20, SR21, SR22, SR35): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetPointerBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The formats this binder binds from a <c>SET … TO</c> statement: 7 (without an ADDRESS phrase), 8, 9 and 17.</summary>
     internal static bool Binds(SetFormat format) => format is SetFormat.F7 or SetFormat.F8 or SetFormat.F9 or SetFormat.F17;
@@ -51,12 +51,9 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     private bool SetIndexNameOperand(Core.DataReferenceContext? dref, string position, string carrier,
                                      string cite)
     {
-        if (dref is null || host.Expr.IndexFieldOf(dref) is null) return false;
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-            $"SET '{WrittenSource.Of(dref)}': an index-name cannot be the {position} of a {carrier} SET — that operand "
-            + $"shall be of category {carrier} ({cite}). An index-name operand belongs to Format 1, whose "
-            + "receiver is a data item of class index or an integer data item ("
-            + ctx.Edition.Edition.CiteRule("§1985:VI.6.23.3 SR2", "§2023:14.9.39.3 SR1", y2002: "§2002:14.8.35.2 SR1", y2014: "§2014:14.9.35.2 SR1") + ")");
+        if (dref is null || host.Operand.IndexFieldOf(dref) is null) return false;
+        ctx.Edition.Error(DiagnosticArms.PointerOperandShape.IndexNameCannotSetOperandCategory, WrittenSource.Of(dref), position, carrier,
+            cite);
         return true;
     }
 
@@ -75,7 +72,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             refusal = BoundRejected.Reported(ctx.Edition);
             return null;
         }
-        var answer = host.Expr.ResolveSending(senderRef);
+        var answer = host.Operand.ResolveSending(senderRef);
         if (answer.Place is { } place) return place;
         refusal = answer.Refusal(ctx.Edition);   // the resolver's answer
         return null;
@@ -104,12 +101,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // ⛔ NAME THE RECEIVERS AND THE WORD THE PROGRAM WROTE. The statement reads
             // `SET … TO SELF/SUPER`, and the diagnostic renderer transliterates U+2026 to ASCII, so the user
             // would be shown `SET . TO SELF/SUPER` — neither the receivers they wrote nor the sender they wrote.
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText ?? "SELF/SUPER"}: SELF and SUPER "
-                + "are object references, not data pointers "
-                + $"({ctx.Edition.Edition.CiteRule("§2023:14.9.39.2 Format 7", "§2023:14.9.39.2 Format 7", y2002: "§2002:14.8.35.1 Format 7", y2014: "§2014:14.9.35.1 Format 7")} — "
-                + "the sender of a data-pointer SET is NULL or another pointer; "
-                + "SELF and SUPER belong to Format 5, the object-reference assignment)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.SelfSuperObjectReferencesNotData,
+                SetFormatSelection.Written(targetRefs), senderText ?? "SELF/SUPER");
         }
         var targets = new List<Place>(targetRefs.Count);
         var written = new List<Core.DataReferenceContext>(targetRefs.Count);   // the reference of each target
@@ -118,16 +111,15 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         {
             using var atReceiver = ctx.Edition.At(t);
             if (SetIndexNameOperand(t, "receiving operand", "data-pointer", DataPointerSetRule())) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
+            if (host.Receiving.ResolveReceivingAtStore(t) is not { } tp)
             {
                 unresolved = true;   // reported by the receiving chokepoint; the other receivers and the sender report their own faults
                 continue;
             }
             if (tp.Item.Pic?.Category is not PicCategory.Pointer)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET '{WrittenSource.Of(t)}': the receiving operand of a data-pointer SET shall be of category "
-                    + $"data-pointer ({DataPointerSetRule()})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.ReceivingOperandDataPointerSetCategory,
+                    WrittenSource.Of(t));
             }
             targets.Add(tp);
             written.Add(t);
@@ -144,12 +136,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: "
-                    + "identifier-6 shall be of category data-pointer — a data-pointer sender is the predefined "
-                    + "address NULL, another USAGE POINTER item, a function-identifier or inline method invocation "
-                    + "of category data-pointer, or ADDRESS OF an identifier, never a literal or "
-                    + $"an arithmetic expression ({DataPointerSetRule()})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.Identifier6CategoryDataPointerData,
+                    SetFormatSelection.Written(targetRefs), senderText);
             }
             var sp = CarrierSenderPlace(sender, "data-pointer", DataPointerSetRule(), out var senderRefusal);
             if (senderRefusal is not null) return senderRefusal;
@@ -160,11 +148,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                 // — a statement nobody wrote. The receivers are in hand.
                 // The message carries no "ADDRESS OF senders are a later increment" tail: `SET p TO ADDRESS OF x` binds through PtrBinder's sender
                 // form, so there is no non-support to name.
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET {SetFormatSelection.Written(targetRefs)} TO "
-                    + $"'{sender.Text}': a data-pointer sender shall be the predefined address NULL, "
-                    + "another USAGE POINTER item, a function-identifier or inline method invocation of category "
-                    + $"data-pointer, or ADDRESS OF an identifier ({ctx.Edition.Edition.CiteRule("§2023:14.9.39 Format 7", "§2023:14.9.39 Format 7", y2002: "§2002:14.8.35 Format 7", y2014: "§2014:14.9.35 Format 7")})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.DataPointerSenderPredefinedAddressNull,
+                    SetFormatSelection.Written(targetRefs), sender.Text);
             }
             source = sp;
             // ⛔ THE THIRD ARM. §2023:14.9.39.3 SR19 — "If identifier-5 references a restricted
@@ -204,39 +189,32 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// receivers is refused.</para>
     /// <para>⛔ BELOW 2023 THE STATEMENT DOES NOT REACH HERE WHEN THE GATE REFUSED IT:
     /// <c>StatementBinder.BindStatement</c> binds a statement naming a gated message-tag item to a no-op for every verb and
-    /// every SET format (<c>StatementBinder.NamesGatedMessageTag</c>), so the SR35 class refusals below speak only where the usage
+    /// every SET format (<c>GatedMessageTagScreen.NamesGatedMessageTag</c>), so the SR35 class refusals below speak only where the usage
     /// exists, or where the operand is imported and so ungated (§2023:8.4.3.9.2).</para></summary>
     private BoundStatement BindMessageTagSet(
         IReadOnlyList<Core.DataReferenceContext> receivers, SetSender? sender, bool toNull, string senderText)
     {
         string written = SetFormatSelection.Written(receivers);
         if (receivers.Count != 1)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                $"SET {written} TO {senderText}: a message-tag SET names exactly one receiving data-name-4 "
-                + "(ISO §2023:14.9.39.2 Format 17 prints no repetition of the receiving operand)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.MessageTagSetNamesExactlyOne, written, senderText);
         var t = receivers[0];
         using var atReceiver = ctx.Edition.At(t);
         if (SetIndexNameOperand(t, "receiving operand", "message-tag", "ISO §2023:14.9.39 Format 17, §2023:14.9.39.3 SR35")) return BoundRejected.Reported(ctx.Edition);
-        if (host.Expr.ResolveReceiving(t) is not { } target) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+        if (host.Receiving.ResolveReceiving(t) is not { } target) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
         if (target.Item.Pic?.Category is not PicCategory.MessageTag)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                $"SET '{WrittenSource.Of(t)}': the receiving operand of a message-tag SET shall be a message-tag data item "
-                + "(ISO §2023:14.9.39.3 SR35 — \"Data-name-4 and data-name-5 shall be message-tag data items\")");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.ReceivingOperandMessageTagSetMessage,
+                WrittenSource.Of(t));
         Place? source = null;
         if (!toNull)
         {
             using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET {written} TO {senderText}: data-name-5 shall be a message-tag data item — the sender of a "
-                    + "message-tag SET is NULL or another message-tag item, never a literal or an arithmetic expression "
-                    + "(ISO §2023:14.9.39.2 Format 17, §2023:14.9.39.3 SR35)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.DataName5MessageTagData, written, senderText);
             var sp = CarrierSenderPlace(sender, "message-tag", "ISO §2023:14.9.39 Format 17, §2023:14.9.39.3 SR35", out var senderRefusal);
             if (senderRefusal is not null) return senderRefusal;
             if (sp?.Item.Pic?.Category is not PicCategory.MessageTag)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET {written} TO '{sender.Text}': data-name-5 shall be a message-tag data item or NULL "
-                    + "(ISO §2023:14.9.39.3 SR35 — \"Data-name-4 and data-name-5 shall be message-tag data items\")");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.DataName5MessageTagDataItem, written,
+                    sender.Text);
             source = sp;
         }
         return new BoundSetMessageTag(target, source, toNull);
@@ -274,12 +252,9 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         if (senderIsSelfSuper)
         {
             using var atWord = ctx.Edition.At(sender?.Written);   // the refusal is about the SELF / SUPER word
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText ?? "SELF/SUPER"}: SELF and SUPER "
-                + $"are object references, not {format.Plural} "
-                + $"({format.General(ctx.Edition.Edition)} — the sender of a {format.Kind} SET is NULL, another "
-                + $"{format.Kind}, or {format.AddressSender}; SELF and SUPER belong to Format 5, "
-                + "the object-reference assignment)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.SelfSuperObjectReferencesNotSender,
+                SetFormatSelection.Written(targetRefs), senderText ?? "SELF/SUPER", format.Plural, format.General(ctx.Edition.Edition),
+                format.Kind, format.AddressSender);
         }
         string rules = format.Rules(ctx.Edition.Edition);
         var targets = new List<Place>(targetRefs.Count);
@@ -288,16 +263,15 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         {
             using var atReceiver = ctx.Edition.At(t);
             if (SetIndexNameOperand(t, "receiving operand", format.Kind, rules)) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
+            if (host.Receiving.ResolveReceivingAtStore(t) is not { } tp)
             {
                 unresolved = true;   // reported by the receiving chokepoint; the other receivers and the sender report their own faults
                 continue;
             }
             if (tp.Item.Pic?.Category != format.Carrier)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET '{WrittenSource.Of(t)}': the receiving operand of a {format.Kind} SET shall be USAGE "
-                    + $"{UsageFamilies.UsageWord(format.Usage)} ({format.ReceiverRules(ctx.Edition.Edition)})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.ReceivingOperandSetUsage, WrittenSource.Of(t),
+                    format.Kind, UsageFamilies.UsageWord(format.Usage), format.ReceiverRules(ctx.Edition.Edition));
             }
             targets.Add(tp);
         }
@@ -307,25 +281,20 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })   // SR20 / SR21 over a literal / expression sender
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: "
-                    + $"{format.SenderIdentifier} shall be of category {format.Kind} — a {format.Kind} sender is NULL, "
-                    + $"another USAGE {UsageFamilies.UsageWord(format.Usage)} item, a function-identifier or inline method invocation of "
-                    + $"category {format.Kind}, or {format.AddressSender}, "
-                    + $"never a literal or an arithmetic expression ({format.General(ctx.Edition.Edition)}, {format.Rule(ctx.Edition.Edition)})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.CategorySenderNullAnotherUsageItem,
+                    SetFormatSelection.Written(targetRefs), senderText, format.SenderIdentifier, format.Kind,
+                    UsageFamilies.UsageWord(format.Usage), format.AddressSender, format.General(ctx.Edition.Edition),
+                    format.Rule(ctx.Edition.Edition));
             }
             var sp = CarrierSenderPlace(sender, format.Kind, rules, out var senderRefusal);
             if (senderRefusal is not null) return senderRefusal;
             if (sp?.Item.Pic?.Category != format.Carrier)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    // ⛔ NAME THE RECEIVERS: the renderer transliterates U+2026 to ASCII, so
-                    // `SET … TO 'x'` would reach the user as `SET . TO 'x'` — a statement nobody wrote.
-                    $"SET {SetFormatSelection.Written(targetRefs)} TO "
-                    + $"'{sender.Text}': a {format.Kind} sender shall be NULL, another "
-                    + $"USAGE {UsageFamilies.UsageWord(format.Usage)} item, a function-identifier or inline method invocation of category "
-                    + $"{format.Kind}, or {format.AddressSender} "
-                    + $"({format.ReceiverRules(ctx.Edition.Edition)} / {format.AddressIdentifierClause(ctx.Edition.Edition)})");
+                // ⛔ NAME THE RECEIVERS: the renderer transliterates U+2026 to ASCII, so
+                // `SET … TO 'x'` would reach the user as `SET . TO 'x'` — a statement nobody wrote.
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.PointerOperandShape.SenderNullAnotherUsageItemFunction,
+                    SetFormatSelection.Written(targetRefs), sender.Text, format.Kind, UsageFamilies.UsageWord(format.Usage),
+                    format.AddressSender, format.ReceiverRules(ctx.Edition.Edition), format.AddressIdentifierClause(ctx.Edition.Edition));
             }
             source = sp;
             // SR20's last sentence and SR22, over every receiver: the associated prototypes shall have the same signature.
@@ -333,8 +302,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // its unbracketed TO phrase names.
             foreach (var t in targets)
                 if (host.PointerStore.PointerAssignmentReason(t.Item, sp.Item) is { } why)
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                        $"SET '{t.Item.DisplayName}' TO '{sp.Item.DisplayName}': {why}");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.PrototypePointerSignature.Set, t.Item.DisplayName,
+                        sp.Item.DisplayName, why);
         }
         if (unresolved) return BoundRejected.Reported(ctx.Edition);
         ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR14 and GR16: each identified immediately before its store

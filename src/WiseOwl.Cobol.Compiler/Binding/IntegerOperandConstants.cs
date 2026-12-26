@@ -33,7 +33,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// that a format specifies a literal of the class and category of constant-name-1"; §2023:13.10.4 GR1/GR3 — "as if
     /// literal-1 … were written where constant-name-1 is written"). Because the constant stands for the literal, the
     /// substituted value meets what the WRITTEN literal meets: §2023:5.5 SR1's "unsigned and nonzero unless otherwise
-    /// specified in the associated rules" (the clause's own exception, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify"/>)
+    /// specified in the associated rules" (the clause's own exception, <see cref="IntegerOperandRules.Classify"/>)
     /// and the host limit (COBOL2427, which <c>IntegerOperandPass</c> raises for a literal pre-bind and which a
     /// constant can only meet here, where its value is known). Null (reported) for a non-integer, a negative or zero-
     /// where-nonzero, an over-limit or an unknown constant-name, and for a written literal <c>IntegerOperandPass</c> refused, which
@@ -41,15 +41,15 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// <param name="operand">The operand node of the clause that prints the <c>integer-n</c>.</param>
     /// <param name="where">The construct as the calling site names it, for a diagnostic.</param>
     internal int? IntegerOperandValue(Core.IntegerOperandContext operand, string where) =>
-        IntegerOperandText(operand, where) is { } text ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(text) : null;
+        IntegerOperandText(operand, where) is { } text ? IntegerOperandRules.HostValue(text) : null;
 
     /// <summary>The same reader for a clause whose <c>integer-n</c> is read at FULL width, not as an
-    /// <see cref="int"/> (<see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.FullValueSlots"/>: the DYNAMIC LENGTH LIMIT):
+    /// <see cref="int"/> (<see cref="IntegerOperandRules.FullValueSlots"/>: the DYNAMIC LENGTH LIMIT):
     /// the operand's integer as digits, the literal as written or the constant's canonical integer, with every refusal
     /// of <see cref="IntegerOperandValue"/> except the host limit, which a full-width slot does not have.</summary>
     internal string? IntegerOperandText(Core.IntegerOperandContext operand, string where) =>
         operand.integerLiteral() is not { } il ? ConstantIntegerText(operand, operand.cobolWord(), where)
-            : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ValueRefused(il, edition.DialectLevel) ? null
+            : IntegerOperandRules.ValueRefused(il, edition.DialectLevel) ? null
             : il.Digits();
 
     /// <summary>The value of a BARE <c>dataReference</c> that names a constant (<see cref="ConstantEntryBinder.ConstantOf"/>) where the
@@ -59,7 +59,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// <c>integerOperand</c>. Null when refused (and reported).</summary>
     internal int? ConstantOperandValue(Core.DataReferenceContext dref, string where) =>
         ConstantIntegerText(dref, dref.cobolWord(), where) is { } text
-            ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(text) : null;
+            ? IntegerOperandRules.HostValue(text) : null;
 
     /// <summary>⛔ A CONSTANT-NAME THAT STANDS FOR AN <c>integer-n</c> (ISO §2023:13.10.3 SR2), asked once per operand node
     /// — the <c>integerOperand</c> grammar rule's cobolWord arm, and the bare <c>dataReference</c> a clause that prints
@@ -76,11 +76,11 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
         using var atOperand = edition.At(written);
         string word = written.GetText();
         string what = "the OCCURS bound";
-        if (WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.OwnerOf(operand) is not Core.OccursClauseContext)
+        if (IntegerOperandRules.OwnerOf(operand) is not Core.OccursClauseContext)
         {
             // The clause is named once, in the construct position of the sentence, so the operand reads as itself.
             what = "the integer operand";
-            where = $"{where} ({WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ConstructName(operand)})";
+            where = $"{where} ({IntegerOperandRules.ConstructName(operand)})";
         }
         if (symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k)
         {
@@ -90,14 +90,13 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
             // LITERAL pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here
             // — never a saturated bound handed to the layout, which then tried to allocate it.
             if (k is { Category: PicCategory.Numeric, IntegerText: { } it }
-                && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(it, out int kv, out bool beyondLimit))
+                && HostIntegers.TryHostValue(it, out int kv, out bool beyondLimit))
             {
                 // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass — the same
                 // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.
-                if (beyondLimit && !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.IsFullValueSlot(operand))
+                if (beyondLimit && !IntegerOperandRules.IsFullValueSlot(operand))
                 {
-                    edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                        WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where, $"{what} '{word}', the integer {it},", edition.DialectLevel));
+                    edition.Error(IntegerOperandRules.BeyondLimit(where, $"{what} '{word}', the integer {it},", edition.Edition));
                     return null;
                 }
                 // §2023:5.5 SR1 — "unsigned": a signed literal is not an integer-n, so a constant that is one is not the
@@ -105,35 +104,29 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                 // clause's own exception is the ONE table IntegerOperandPass asks of a written literal.
                 if (k.IsSigned)
                 {
-                    edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {what} '{word}' stands for the signed literal "
-                        + $"{k.Text}: an integer-n shall be unsigned ({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1), with {edition.Edition.Cite("§2023:13.10.4 GR1", "§2023:13.10.4 GR1", y2002: "§2002:13.9.3 GR1", y2014: "§2014:13.10.3 GR1")}'s substitution as if the "
-                        + "literal were written)");
+                    edition.Error(DiagnosticArms.ConstantEntryRule.StandsSignedLiteralIntegerNUnsigned, where, what, word, k.Text);
                     return null;
                 }
-                if (kv == 0 && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify(operand, edition.DialectLevel).Kind
-                        == WiseOwl.Cobol.Compiler.Validation.IntegerSlotKind.NonZero)
+                if (kv == 0 && IntegerOperandRules.Classify(operand, edition.DialectLevel).Kind
+                        == IntegerSlotKind.NonZero)
                 {
-                    edition.Error(DiagnosticCatalog.IntegerOperandZero, WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ZeroMessage(
-                        where, $"{what} '{word}', which stands for the integer 0,", edition.DialectLevel));
+                    edition.Error(DiagnosticArms.IntegerOperandZero.StandsInteger0NonzeroNoRule, where, what, word);
                     return null;
                 }
                 return it;
             }
-            edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {what} '{word}' shall be "
-                + $"an INTEGER constant-name ({edition.Edition.CiteRule("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")} — only an integer constant may specify an integer-n "
-                + "position)");
+            edition.Error(DiagnosticArms.ConstantEntryRule.IntegerConstantNameOnlyIntegerConstant, where, what, word);
             return null;
         }
         if (symbols.Constants.IsFailedConstant(written)) return null;   // its own entry was reported
-        edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantEntryBinder.ConstantNamesExist(edition)
-            ? $"{where}: {what} '{word}' is not a defined constant-name — an integer-n position admits an integer "
-              + $"literal or an integer constant-name ({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1) / {edition.Edition.Cite("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})"
-            : $"{where}: {what} '{word}' is not an integer literal — an integer-n position admits an integer literal "
-              + edition.Edition.Cite(
-                  "(§1985:III.2, \"integer must be a numeric literal which is an integer\"), and COBOL-85 has no constant-name to stand for one",
-                  $"({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1)), and COBOL-85 has no constant-name to stand for one",
-                  y2002: "(ISO §2002:5.4 SR1), and COBOL-85 has no constant-name to stand for one",
-                  y2014: "(ISO §2014:5.5 SR1), and COBOL-85 has no constant-name to stand for one"));
+        if (ConstantEntryBinder.ConstantNamesExist(edition))
+            edition.Error(DiagnosticArms.ConstantEntryRule.NotDefinedConstantNameIntegerN, where, what, word);
+        else
+            edition.Error(DiagnosticArms.ConstantEntryRule.NotIntegerLiteralIntegerNPosition, where, what, word, edition.Edition.Cite(
+                      "(§1985:III.2, \"integer must be a numeric literal which is an integer\"), and COBOL-85 has no constant-name to stand for one",
+                      $"({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1)), and COBOL-85 has no constant-name to stand for one",
+                      y2002: "(ISO §2002:5.4 SR1), and COBOL-85 has no constant-name to stand for one",
+                      y2014: "(ISO §2014:5.5 SR1), and COBOL-85 has no constant-name to stand for one"));
         return null;
     }
 
@@ -165,18 +158,13 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                     // A signed literal keeps its sign, so X(K) with K AS +5 is refused as X(+5) is (§2023:13.10.4 GR1).
                     if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + (k.IsSigned ? k.Text : it) + ")";
                     if (diagnose)
-                        edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: '{word}' in the PICTURE "
-                            + $"repetition position shall be an INTEGER constant-name ({edition.Edition.CiteRule("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})");
+                        edition.Error(DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionIntegerConstantName, where, word);
                     return "(1)";   // recovery shape — the compile has already failed
                 }
                 if (diagnose && !symbols.Constants.IsFailedConstant(repetition))
-                    edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantEntryBinder.ConstantNamesExist(edition)
-                        ? $"{where}: '{word}' in the PICTURE repetition position is not a defined constant-name (ISO "
-                          + $"{edition.Edition.Cite("§2023:13.18.40.3 SR6", "§2023:13.18.40.3 SR6", y2002: "§2002:13.16.38.2 SR7", y2014: "§2014:13.18.40.2 SR6")} — a repetition count is an unsigned nonzero integer, or an integer "
-                          + $"constant-name, {edition.Edition.Cite("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})"
-                        : $"{where}: '{word}' in the PICTURE repetition position is not an unsigned integer (ISO "
-                          + $"{edition.Edition.Cite("§2023:13.18.40.3 SR6", "§2023:13.18.40.3 SR6", y2002: "§2002:13.16.38.2 SR7", y2014: "§2014:13.18.40.2 SR6")} — a repetition count is an unsigned nonzero integer), and COBOL-85 has no "
-                          + "constant-name to stand for one");
+                    edition.Error(ConstantEntryBinder.ConstantNamesExist(edition)
+                        ? DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionNotDefinedConstant
+                        : DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionNotUnsignedInteger, where, word);
                 return "(1)";
             });
     }

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `file-collating-alphabet`
-- **Rule:** ISO [§2023:12.4.5.7.3 SR1](../../../standard/2023/clause-12/#12-4-5-7-3-sr1)/SR2/SR7
+- **Rule:** ISO [§2023:12.4.5.7.3 SR1](../../../standard/2023/clause-12/#12-4-5-7-3-sr1), SR2, SR7
 - **At `--std 85`:** The file-control COLLATING SEQUENCE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 A file-control COLLATING SEQUENCE clause names an alphabet that is not declared in SPECIAL-NAMES or that defines no collating sequence of the class the rule requires: alphabet-name-1 alphanumeric (SR1), alphabet-name-2 national (SR2), alphabet-name-3 the class of each key it names (SR7). Screened on the clause as written, whatever keys it ends up reaching.

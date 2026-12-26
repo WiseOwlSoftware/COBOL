@@ -21,7 +21,7 @@
 // ⛔ NO RULE HERE IS EDITION-GATED: THE UNION GRAMMAR SPELLS THE FACILITY AT EVERY EDITION (kb/Work PB5007). The
 // VALIDATE facility is a COBOL-2002 introduction, and its data description syntax does not exist at COBOL-85. Below
 // 2002 `VersionConformancePass` names that edition on RECOGNITION (COBOL0900; the construct catalogue row
-// `validation-clauses-2002`; ParseArm.VisitValidationClause and VisitValidateValidPhrase). That is D7 (DESIGN
+// `validation-clauses-2002`; ValidationConstructGate.CheckValidationClause and VisitValidateValidPhrase). That is D7 (DESIGN
 // §1.1): the parse reads the edition only for §2023:8.9 word status, and every construct gate is the post-bind
 // pass's. Until PB5007 both entries into this file sat behind {is2002()}? predicates, which kb/Work PB2291 split in
 // two: (a) WORD STATUS, for the arms whose leading word is a §2023:8.9 user-defined word below 2002 (DEFAULT,
@@ -59,7 +59,7 @@ options {
 //    item, to be checked during the content validation stage of the execution of a VALIDATE statement."
 //    A.4.1's second sentence carries the licence to an optional element's unlisted associated rules.
 // ⛔ THE OPERAND ALTERNATION IS ITS OWN RULE, AND THAT IS LOAD-BEARING, NOT COSMETIC. VersionConformancePass
-// names a clause by its LEADING TERMINAL RUN (ParseArm.ClauseName: the terminals before the first sub-rule) when
+// names a clause by its LEADING TERMINAL RUN (ValidationConstructGate.ClauseName: the terminals before the first sub-rule) when
 // the introduction gate refuses it below 2002. CLASS is the first clause of the group whose operands are RESERVED
 // WORDS rather than sub-rules, so inlining `CLASS IS? (NUMERIC | ALPHABETIC | …)` would make the derived name
 // "CLASS NUMERIC" / "CLASS ALPHABETIC" — a diagnostic that renames the clause after whatever the user wrote. A
@@ -118,7 +118,7 @@ validateDefaultClause
     ;
 
 defaultNoneWord
-    : {wordAhead("NONE")}? IDENTIFIER
+    : {Words.wordAhead("NONE")}? IDENTIFIER
     ;
 
 // ISO §2023:13.18.18.2 — DESTINATION IS { identifier-1 } … (DESTINATION underlined, IS not).

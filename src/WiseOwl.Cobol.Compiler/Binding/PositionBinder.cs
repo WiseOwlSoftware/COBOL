@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -26,7 +27,7 @@ internal sealed record PositionSegment(List<IToken> Tokens, Core.FunctionArgumen
 /// §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT for a subscript, §2023:8.4.3.3.4 GR5)c) names EC-BOUND-REF-MOD for a
 /// leftmost-position/length. Carried by parameter rather than a field — the renderer is
 /// re-entrant through <see cref="RefModBinder.ReadRefMod(CobolParserCore.RefModPartContext)"/>, and ambient
-/// state goes stale across a re-entrant descent (the ExpressionBinder OperandContext discipline).</summary>
+/// state goes stale across a re-entrant descent (the ArithmeticExpressionBinder OperandContext discipline).</summary>
 internal enum SegmentPosition
 {
     /// <summary>A subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>) — EC-BOUND-SUBSCRIPT.</summary>
@@ -70,16 +71,19 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// D18 reroute discards the queue, which makes the deduplication a property of the control flow.</para></summary>
     /// <param name="indexNames">§2023:8.4.2.3.3 SR4's collector — see
     /// <see cref="ResolveSubscriptName"/>.</param>
-    internal Position? BindPosition(PositionSegment seg, SegmentPosition position, List<IndexUse>? indexNames = null)
+    /// <param name="deferred">Whether a null answer is a DEFERRAL, not a refusal: an operand of the position is itself a deferred shape
+    /// (the statement site answered <see cref="SegmentValue.Unbuilt"/>), and the reference it is written in is deferred with it.</param>
+    internal Position? BindPosition(PositionSegment seg, SegmentPosition position, out bool deferred, List<IndexUse>? indexNames = null)
     {
+        deferred = false;
         var tokens = seg.Tokens;
         if (seg.Operand?.arithmeticExpression() is not { } expr)
-            return MaterializePosition(seg, position);
+            return MaterializePosition(seg, position, out deferred);
         // A QUOTIENT-bearing position routes to D18 UNCONDITIONALLY — the direct form would be C#
         // integer division over long reads, truncating where §2023:8.4.2.3.4 GR1b evaluates the exact result of the whole
         // expression and requires EC-BOUND-SUBSCRIPT on a non-integer (`E((W-A + W-B) / 2)` with the sum 7 silently
         // selected occurrence 3).
-        if (tokens.Any(t => t.Type is Core.SLASH)) return MaterializePosition(seg, position);
+        if (tokens.Any(t => t.Type is Core.SLASH)) return MaterializePosition(seg, position, out deferred);
         // ⛔ A COMPOUND position (one carrying an arithmetic operator) whose operands include a SCALED item cannot be
         // read operand by operand, because §2023:8.4.2.3.4 GR1b tests the integrality of THE RESULT of the whole
         // expression, not of each operand: `W-E(W-P + W-Q)` with W-P = W-Q = 1.5 has the integral result 3.0 and is
@@ -90,14 +94,14 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         bool compound = tokens.Any(t => t.Type is Core.PLUS or Core.MINUS or Core.STAR or Core.SLASH or Core.POWER);
         List<PendingScreen>? pending = null;
         bool functionChecked = false;
-        if (Additive(expr.additiveExpression()) is not { } bound) return MaterializePosition(seg, position);
+        if (Additive(expr.additiveExpression()) is not { } bound) return MaterializePosition(seg, position, out deferred);
         // ⛔ AN EXPRESSION THAT CAN PASS THE HOST'S long IS NOT A DIRECT SHAPE: §2023:8.4.2.3.4 GR1b takes the
         // subscript from "the evaluation of arithmetic-expression-1", and the typed walk renders + - * as C# long
         // arithmetic, so `A * B - C * D` over PIC 9(21) operands wrapped and selected another element. Decided at
         // compile time from the operands' digit bounds (Position.ExceedsLongArithmetic); the narrow common case
         // keeps the fast path, the rest is bound through the ONE expression binder, like every other shape the walk
         // cannot render.
-        if (bound.ExceedsLongArithmetic) return MaterializePosition(seg, position);
+        if (bound.ExceedsLongArithmetic) return MaterializePosition(seg, position, out deferred);
         if (pending is not null && !refs.Probing)   // R30 purity: a probe never diagnoses
             foreach (var ps in pending)
             {
@@ -181,7 +185,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             if (written.PropertyObject is not null) return null;
             // ⛔ AN UNRESOLVABLE NAME ROUTES TO D18 — IT IS NOT A VERDICT: the expression binder
             // reports a genuinely undefined name at the operand itself.
-            if (ResolveSubscriptName(dref, WrittenQualifiedName.OfRead(dref, written.Qualifiers), position,
+            if (ResolveSubscriptName(dref, written.Name, position,
                     ref pending, out bool scaled, (dref.Start, indexNames)) is not { } read)
                 return null;
             // A scaled operand inside a compound position — evaluate the whole expression instead (above).
@@ -210,7 +214,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// saturated by sign at <see cref="Int128.MaxValue"/> past 38 digits (the standard's numeric literal
     /// maximum, and the 38-digit position temporary's capacity). Null when <paramref name="text"/> is not an integer.</summary>
     private static Position? HostPosition(string text) =>
-        !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostPosition(text, out long value, out bool saturated) ? null
+        !HostIntegers.TryHostPosition(text, out long value, out bool saturated) ? null
         : saturated ? new PositionWideConstant(Int128.TryParse(text, System.Globalization.NumberStyles.AllowLeadingSign,
                 System.Globalization.CultureInfo.InvariantCulture, out Int128 wide)
             ? wide : text[0] == '-' ? -Int128.MaxValue : Int128.MaxValue)
@@ -259,7 +263,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 
         // The function-identifier's head token IS an activation site (ISO §2023:7.3.14.4 GR4 b reads it back from
         // DataBindState.ActivationSites — the subscript has no FunctionCall parse node of its own). A clause's subscript is recorded where the
-        // procedure phase reads it again (StatementBinder.BindClauseOccurrences); the data phase has no statement site and records nothing.
+        // procedure phase reads it again (ClauseOccurrenceBinder.BindClauseOccurrences); the data phase has no statement site and records nothing.
         bool Activation(IToken head)
         {
             if (refs.Site is not null) data.State.ActivationSites.Add(head);
@@ -282,10 +286,11 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// computes the same integer for it, and otherwise keeps what it is written with beside the temporary's read
     /// (<see cref="PositionLiteralExpression"/>).</para>
     /// <para>Null when there is no site (a data-division resolver, which no statement owns) or the site refuses or defers
-    /// the position — in every such case the caller's loud posture stands; a deferral marks the resolution
-    /// (<see cref="ReferenceResolver.SegmentDeferred"/>), so its null is a deferral, not a refusal.</para></summary>
-    private Position? MaterializePosition(PositionSegment seg, SegmentPosition position)
+    /// the position — in every such case the caller's loud posture stands; <paramref name="deferred"/> says that
+    /// its null is a deferral, not a refusal.</para></summary>
+    private Position? MaterializePosition(PositionSegment seg, SegmentPosition position, out bool deferred)
     {
+        deferred = false;
         // R30 PURITY: a probe must not BIND the position — the site registers a §2023:15.4 pre-op and a
         // function-bearing position would activate TWICE (once per probe+commit). The probe's Place is discarded
         // after its Item is read, so the dummy occurrence is never emitted.
@@ -315,44 +320,23 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             string text = tokens[0].InputStream is { } stream
                 ? stream.GetText(new Antlr4.Runtime.Misc.Interval(tokens[0].StartIndex, tokens[^1].StopIndex))
                 : string.Join(" ", tokens.Select(t => t.Text));
-            data.Edition.Error(DiagnosticCatalog.NotASubscript, IllegalPositionMessage(text.Trim(), position, data.Edition.Edition));
+            data.Edition.Error(IllegalPosition(text.Trim(), position, data.Edition.Edition));
             return null;
         }
         var value = site.MaterializeSegment(expr, position, tokens[0].Line);
-        if (value.Unbuilt) refs.SegmentDeferred = true;
+        deferred = value.Unbuilt;
         if (value.Temp is not { } temp || PositionRead(temp, position) is not { } read) return null;
         return literals is { } of ? new PositionLiteralExpression(read, of.Operands, of.Integer, of.IsPositiveInteger) : read;
     }
 
     /// <summary>The COBOL2363 text for a position that is not an arithmetic expression — the
     /// word ALL in a subscript names §2023:8.4.2.3.3 SR6's two contexts; anything else names the position's own rule.</summary>
-    private static string IllegalPositionMessage(string segment, SegmentPosition position, EditionInfo edition) =>
+    private static DiagnosticMessage IllegalPosition(string segment, SegmentPosition position, EditionInfo edition) =>
         position == SegmentPosition.RefMod
-            ? $"'{segment}' is written as a reference-modification bound, but a leftmost-position and a length shall "
-              + $"be arithmetic expressions ({edition.CiteRuleByChain("§2023:8.4.3.3.3 SR4",
-                  y2002: "§2002:8.4.2.3.2 SR4",
-                  y2014: "§2014:8.4.2.3.2 SR4")})."
+            ? DiagnosticArms.NotASubscript.WrittenReferenceModificationBoundLeftmostPosition.With(segment)
         : CobolNames.Same(segment, "ALL")
-            ? "the subscript ALL is written where it is not permitted: "
-              + edition.CiteRule(
-                  "§1985:IV.4.3.8.2.3 SR7 — \"The subscript ALL may be used only\" when the subscripted identifier is used as a "
-                  + "function argument. Write the occurrence you mean.",
-                  AllSubscriptRule2023,
-                  y2002: "§2002:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic "
-                      + "function argument, or to identify the table in the table format of the SORT statement. Write the occurrence you mean.",
-                  y2014: "§2014:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic "
-                      + "function argument, or as the rightmost or only subscript of a table in the table format of a SORT statement. "
-                      + "Write the occurrence you mean.")
-        : $"'{segment}' is written as a subscript, but a subscript is "
-          + edition.Cite("ALL, an integer, a data-name or an index-name, the last two optionally followed by + or - and an integer (§1985:IV.4.3.8.2.2).",
-              "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2023:8.4.2.3.2).",
-              y2002: "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2002:8.4.1.2.1).",
-              y2014: "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2014:8.4.1.2.1).");
-
-    /// <summary>§2023:8.4.2.3.3 SR6 as the 2002 and later editions word the places the subscript ALL is admitted.</summary>
-    private const string AllSubscriptRule2023 =
-        "§2023:8.4.2.3.3 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic function "
-        + "argument, or as the rightmost or only subscript of a table in the table format of a SORT statement. Write the occurrence you mean.";
+            ? DiagnosticArms.NotASubscript.SubscriptAllWrittenWhereNotPermitted.With()
+        : DiagnosticArms.NotASubscript.WrittenSubscriptSubscriptAllArithmeticExpression.With(segment);
 
     /// <summary>A subscript data-name → its C# read expression: an INDEXED BY index-name (a <c>long</c> field), or
     /// a (possibly OF/IN-qualified, ISO §2023:8.4.2.3.2) numeric data item read; <see langword="null"/> if unresolvable.
@@ -377,7 +361,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // ⛔ BUT ONLY IN THE POSITION r7 LISTS. §2023:13.18.38.3 SR7's five contexts include "as a
         // subscript" and do NOT include a reference-modification position, and this line returned the index
         // field regardless of `position` — so `W(IX:2)` compiled clean. The R16 screen for exactly this rule
-        // already existed (ExpressionBinder.ScreenIndexNameOperand); it simply was not applied here.
+        // already existed (OperandBinder.ScreenIndexNameOperand); it simply was not applied here.
         // The name may be QUALIFIED (§2023:8.4.2.2.2 Format 3 / §2023:8.4.2.2.3 SR6 — `E(IX OF T)`), and a duplicated one
         // must be (SR1): the ONE resolution decides both.
         if (refs.Names.ResolveIndexName(written, nameToken.Token) is { Outcome: not IndexRefOutcome.NotAnIndexName } ix)
@@ -403,7 +387,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             return HostPosition(integer);
         // A report VARYING counter in scope (§2023:13.18.64.4 GR4's NOTE: "data-name-1 [may] be used … as a subscript to a source
         // data item") is the compose-local integer the placement declares; it is no data item and has no scale.
-        if (qualifiers.Count == 0 && refs.VaryingScope is not null
+        if (qualifiers.Count == 0 && refs.ReportSite.Varyings is not null
             && data.Symbols.Identify(dref.cobolWord(), NameClasses.VaryingCounter, report: true, reportSite: refs.ReportSite)?.Symbol
                 is { } counter)
             return new PositionLocal(counter.Local, AsLong: true);
@@ -422,7 +406,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // as a member of its record (GR.RN) was C# that does not compile. A THROUGH span has no field either; PositionRead
         // returns null for it and the segment reroutes to the D18 route, which reads it through its place.
         item = item.AttributeItem;
-        if (!IntrinsicArgumentRules.IsArithmeticOperandClass(item)) (pending ??= []).Add(new PendingScreen(item, name, dref));
+        if (!OperandClass.IsArithmeticOperandClass(item)) (pending ??= []).Add(new PendingScreen(item, name, dref));
         scaled = item.Pic?.Scale > 0;
         return PositionRead(item, position);
     }
@@ -431,12 +415,12 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// BY THE SLOT KIND</b>. r7 is enforced at four sites and they do not all share one
     /// disposition; the axis that settles each one is what the slot IS, never which route reached it:
     /// <list type="bullet">
-    ///   <item><b>An ARITHMETIC-expression position</b> — <c>ExpressionBinder.IndexNameExpr</c> (R29) and THIS
+    ///   <item><b>An ARITHMETIC-expression position</b> — <c>ArithmeticOperandScreen.IndexNameExpr</c> (R29) and THIS
     ///   site. §2023:8.4.3.3.3 SR4 makes a reference-modification leftmost-position/length an arithmetic expression,
     ///   so the ref-mod bound is R29's family, not R16's. Posture: strict REJECTS with the r7 citation;
     ///   <c>--permissive</c> WARNS and computes the occurrence number (the documented GnuCOBOL coercion). The
     ///   emit floor is identical either way — this method's caller renders <c>field</c> in both lanes.</item>
-    ///   <item><b>An IDENTIFIER slot</b> — <c>ExpressionBinder.ScreenIndexNameOperand</c> (R16: DISPLAY, MOVE,
+    ///   <item><b>An IDENTIFIER slot</b> — <c>OperandBinder.ScreenIndexNameOperand</c> (R16: DISPLAY, MOVE,
     ///   STRING, the STOP RUN/GOBACK status operand) and <c>InspectBinder</c>. Posture: an unconditional Error in
     ///   BOTH lanes, and the written reason is that THERE IS NO COERCION TO OFFER — the slot needs an identifier,
     ///   and an occurrence number is not one. That is a leniency this compiler declines to invent, not an
@@ -453,11 +437,9 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             + $"{ed.ReferenceModificationContext()} — {EditionInfo.Designated(ed.ReferenceModificationBounds())} makes both bounds "
             + "arithmetic expressions";
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticCatalog.IndexNameContext,
-                $"{what}; accepted under --permissive, computing the occurrence number");
+            data.Edition.Warning(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
         else
-            data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"{what}. SET a data item to the index first (SET data-item TO {name})");
+            data.Edition.Error(DiagnosticArms.IndexNameContext.SetDataItemIndexFirstSet, what, name);
     }
 
     /// <summary>⛔ THE §2023:8.8.1.1 CLASS SCREEN FOR THE TOKEN RENDERER'S FAST PATH — the funnel entry
@@ -471,7 +453,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// <c>W(XE:2)</c> with <c>XE PIC X(4)</c> are illegal, and <c>T(IDX)</c> with an index DATA item is illegal
     /// twice over (§2023:13.18.60.3 SR10's closed reference list has no subscript entry).</para>
     /// <para><b>Why the screen has to be HERE.</b> <see cref="ResolveSubscriptName"/> renders the position read
-    /// straight from the token — <c>ExpressionBinder.OperandRef</c> never runs, because the operand never enters
+    /// straight from the token — <c>ArithmeticOperandScreen.OperandRef</c> never runs, because the operand never enters
     /// the expression binder at all. Measured on 02c72682: <c>E(XE)</c> compiled clean and digit-decoded "0002"
     /// to occurrence 2, and so did the COMPOUND <c>E(XE + 1)</c> — the renderer routes to the screened D18 path
     /// only for a slash, a function, an unresolvable name, a SCALED operand inside a compound, or a token with no
@@ -487,7 +469,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// defect falsified it. Asking the ONE classifier the question the binder would have asked is what makes the
     /// sentence true again — the fast path now reaches the same verdict, not a different one.</para>
     /// <para>⚠ PRECONDITION: the class question is asked in <see cref="ResolveSubscriptName"/>
-    /// (<c>IntrinsicArgumentRules.IsArithmeticOperandClass</c>) and only a REJECTED item is queued, so this
+    /// (<c>OperandClass.IsArithmeticOperandClass</c>) and only a REJECTED item is queued, so this
     /// method composes the message and nothing else. The <c>Probing</c> purity guard lives at the queue's flush
     /// in <see cref="BindPosition"/> — ONE place, since that is also where the ordering fix lives.</para></summary>
     private void ScreenPositionOperandClass(DataItem item, string name, SegmentPosition position)
@@ -496,10 +478,10 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // This method runs only when the fast path COMMITS to rendering the segment, and
         // HasDirectRead lets it commit only for a non-float numeric item, a character-category item or a promoted
         // image. A group, a pointer and an object reference route to D18 and are screened by
-        // <c>ExpressionBinder.OperandRef</c> instead — the same COBOL0844 over the same §2023:8.8.1.1, minus this
+        // <c>ArithmeticOperandScreen.OperandRef</c> instead — the same COBOL0844 over the same §2023:8.8.1.1, minus this
         // method's position phrase.
         // ⚠ THE INTERSECTION IS NARROWER THAN THAT LIST, and it is the second precondition that narrows it: only
-        // an item <c>IntrinsicArgumentRules.IsArithmeticOperandClass</c> REJECTED is ever queued, and it accepts
+        // an item <c>OperandClass.IsArithmeticOperandClass</c> REJECTED is ever queued, and it accepts
         // every class NUMERIC item. So what reaches HERE is exactly: an index DATA item and the character categories
         // — alphanumeric, national, boolean, numeric-edited and their edited forms.
         var edition = data.Edition.Edition;
@@ -511,7 +493,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             // The class SPELLED by the one Table-2 spelling: `ToString().ToLowerInvariant()` of the
             // enum printed a numeric-edited subscript as "class numericediteddeediting".
             : $"item '{name}' of class "
-              + $"{IntrinsicArgumentRules.ClassNameOf(item)} "
+              + $"{OperandClass.ClassNameOf(item)} "
               + $"({EditionInfo.Designated(edition.ClassRule())})";
         string where = position == SegmentPosition.Subscript
             ? "a subscript is " + edition.Cite("an integer data-name or literal (§1985:IV.4.3.8.2.3 SR5)",
@@ -524,12 +506,9 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // dialect-gated): --permissive keeps the CobolPosition.Digits(string) digit decode, which is the leniency
         // already implemented by that overload, and the emitted text is unchanged either way.
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand — {where}, and {EditionInfo.Designated(edition.ArithmeticCitation())} "
-                + $"{edition.Admits()}; accepted under --permissive, decoding its digit characters as an "
-                + "unsigned integer");
+            data.Edition.Warning(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAdmitsOnlyIdentifier, what, where);
         else
-            data.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {where}, and {EditionInfo.Designated(edition.ArithmeticCitation())} "
-                + $"{edition.Admits()}. --permissive accepts it as a digit-decoding extension");
+            data.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.AdmitsOnlyIdentifierReferencingNumericData, what, where);
     }
 
     /// <summary>⛔ THE ONE ORDINAL-POSITION READ: an already-resolved numeric item → the C#
@@ -561,9 +540,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // An unsubscripted read: an item inside a table has no path without its subscripts (§2023:8.4.2.3.3 SR3's count).
         if (PlaceBuilder.BuildAccessPath(item, []) is not { } path) return null;
         return new PositionItemRead(path, item,
-            !numeric ? PositionReadForm.Digits
-            : position == SegmentPosition.Subscript ? PositionReadForm.Subscript
-            : PositionReadForm.RefMod);
+            PositionItemRead.FormOf(item, position == SegmentPosition.Subscript ? PositionReadForm.Subscript : PositionReadForm.RefMod));
     }
 
     /// <summary>An index-name reference as a position: its declaration's cell, or — for a failed reference whose

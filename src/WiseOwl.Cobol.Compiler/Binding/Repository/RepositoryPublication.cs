@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
@@ -10,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// ⛔ WHAT A COMPILATION PUBLISHES TO THE EXTERNAL REPOSITORY, DECIDED AT BIND TIME (ISO §2023:8.13; DESIGN-external-repository §7.2,
 /// §2023:9.1). Which units publish a host entry (<see cref="EntryUnitsOf"/>), and, when the compilation updates the
 /// repository, each published unit's record, written by the one encoder (<see cref="RepositoryCodec"/>) over the bound data
-/// once <c>BinderDriver.Bind</c> has finished everything else. The bound compilation carries the records as model data
+/// once <c>CompilationGroupBinder.Bind</c> has finished everything else. The bound compilation carries the records as model data
 /// (<see cref="BoundUnit.Record"/>, <see cref="OoClassUnit.Record"/>, <see cref="BoundCompilation.InterfaceRecords"/>), so a
 /// backend transcribes a value and never runs the encoder (DESIGN-codegen-backend §2.2; DESIGN-backend-abstraction §1.3).
 /// </summary>

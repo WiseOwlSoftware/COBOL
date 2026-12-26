@@ -1,0 +1,104 @@
+{
+  "name": "PrototypeBody",
+  "code": "COBOL2272",
+  "id": "prototype-body",
+  "severity": "error",
+  "title": [
+    "A program prototype, function prototype or method prototype carries a part its definition may not. ISO ",
+    "§2023:10.6.2 SR4: \"The following restrictions apply to program prototypes, function prototypes, and method ",
+    "prototypes: a) The identification division shall not contain an ARITHMETIC clause. b) The environment ",
+    "division shall not contain an object-computer paragraph. c) The only clauses that may be specified in ",
+    "the SPECIAL-NAMES paragraph are the ALPHABET clause, the CURRENCY clause, the DECIMAL-POINT clause, the ",
+    "LOCALE clause, and the SYMBOLIC-CHARACTERS clause. d) The environment division shall not contain an ",
+    "input-output section. e) The data division may contain only a linkage section. f) The procedure ",
+    "division shall contain only a procedure division header.\" A prototype describes a signature; it has ",
+    "no storage and no statements of its own. At COBOL-2002 and COBOL-2014 item c) lists only the LOCALE, ",
+    "CURRENCY and DECIMAL-POINT clauses (§2002:10.5.2 SR5c; §2014:10.6.2 SR4c)."
+  ],
+  "no1985Reason": "No1985Function",
+  "doc": [
+    "COBOL2272 — the body of a program, function or method PROTOTYPE carries something ISO §2023:10.6.2",
+    "SR4 a)–f) forbids. ONE code for the one rule, whichever kind of prototype and whichever of",
+    "the six restrictions — <c>PrototypeUnitRules.ScreenBody</c> is its only reporter."
+  ],
+  "arms": [
+    {
+      "name": "PrototypeIdentificationDivisionNotContainArithmetic",
+      "template": "{0}: a prototype's identification division shall not contain an ARITHMETIC clause ({rule0} a))",
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2 SR4",
+          "later": "§2023:10.6.2 SR4",
+          "y2002": "§2002:10.5.2 SR5",
+          "y2014": "§2014:10.6.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "PrototypeEnvironmentDivisionNotContainObject",
+      "template": "{0}: a prototype's environment division shall not contain an OBJECT-COMPUTER paragraph ({rule0} b))",
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2 SR4",
+          "later": "§2023:10.6.2 SR4",
+          "y2002": "§2002:10.5.2 SR5",
+          "y2014": "§2014:10.6.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "OnlyClausesPrototypeSpecialNamesParagraph",
+      "template": [
+        "{0}: the only clauses a prototype's SPECIAL-NAMES paragraph may specify are CURRENCY, DECIMAL-POINT and LOCALE, and ",
+        "from COBOL-2023 ALPHABET and SYMBOLIC CHARACTERS ({rule0} c))"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2 SR4",
+          "later": "§2023:10.6.2 SR4",
+          "y2002": "§2002:10.5.2 SR5",
+          "y2014": "§2014:10.6.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "PrototypeEnvironmentDivisionNotContainInput",
+      "template": "{0}: a prototype's environment division shall not contain an INPUT-OUTPUT SECTION ({rule0} d))",
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2 SR4",
+          "later": "§2023:10.6.2 SR4",
+          "y2002": "§2002:10.5.2 SR5",
+          "y2014": "§2014:10.6.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "PrototypeDataDivisionMayContainOnly",
+      "template": "{0}: a prototype's data division may contain only a LINKAGE SECTION ({rule0} e))",
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2 SR4",
+          "later": "§2023:10.6.2 SR4",
+          "y2002": "§2002:10.5.2 SR5",
+          "y2014": "§2014:10.6.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "PrototypeProcedureDivisionContainOnlyProcedure",
+      "template": [
+        "{0}: a prototype's procedure division shall contain only a procedure division header — no declaratives, sections, ",
+        "paragraphs or statements ({rule0} f))"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2 SR4",
+          "later": "§2023:10.6.2 SR4",
+          "y2002": "§2002:10.5.2 SR5",
+          "y2014": "§2014:10.6.2 SR4"
+        }
+      ]
+    }
+  ]
+}

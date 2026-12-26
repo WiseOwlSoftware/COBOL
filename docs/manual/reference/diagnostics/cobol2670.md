@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `refmod-literal-out-of-range`
-- **Rule:** ISO [§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) 5) b)/c) / [§2023:14.6.13.1.3](../../../standard/2023/clause-14-6/#14-6-13-1-3) 8)
+- **Rule:** ISO [§2023:8.4.3.3.4 GR5b](../../../standard/2023/clause-8-4/#8-4-3-3-4-gr5), GR5c / [§2023:14.6.13.1.3](../../../standard/2023/clause-14-6/#14-6-13-1-3) 8)
 - **At `--std 85`:** [§1985:IV.4.3.8.4.4 GR4a](../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4) / [§1985:IV.4.3.8.4.4 GR4b](../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4)
 
 A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item, and checking for EC-BOUND-REF-MOD is not enabled at this statement. ISO [§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) 5) b) and c): the leftmost position shall be positive and not exceed the number of positions in the data item, and "The sum of leftmost-position and length minus the value one shall be less than or equal to the number of positions in the data item referenced by identifier-1"; a violation is the fatal EC-BOUND-REF-MOD. [§2023:14.6.13.1.3](../../../standard/2023/clause-14-6/#14-6-13-1-3) 8) (last paragraph) licenses the compiler, when checking is not enabled and it detects a fatal condition, to produce no executable code, and WiseOwl COBOL (as GnuCOBOL) refuses the statement rather than build a program that can only terminate. Correct the literal, or enable checking (&gt;&gt;TURN EC-BOUND-REF-MOD CHECKING ON) to have the run unit raise the condition at run time.

@@ -1,0 +1,26 @@
+{
+  "name": "PerformWhenFileUnknown",
+  "code": "COBOL5998",
+  "id": "perform-when-file-unknown",
+  "severity": "error",
+  "title": [
+    "A WHEN phrase of an exception-checking PERFORM names a file the program does not define. The Format 3 general ",
+    "format (§2023:14.9.28.2) takes a file-name there."
+  ],
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL5998 — perform when file unknown.",
+  "arms": [
+    {
+      "name": "WhenNamesUnknownFile",
+      "template": "WHEN names unknown file '{0}' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.2 Format 3",
+          "later": "§2023:14.9.28.2 Format 3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

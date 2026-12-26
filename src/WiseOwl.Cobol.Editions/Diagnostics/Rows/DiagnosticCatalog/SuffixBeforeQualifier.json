@@ -1,0 +1,21 @@
+{
+  "name": "SuffixBeforeQualifier",
+  "code": "COBOL2776",
+  "id": "suffix-before-qualifier",
+  "severity": "error",
+  "title": [
+    "A subscript or a reference modifier is written before a qualifier of the same identifier. Subscripts follow ",
+    "the WHOLE qualified name — §2023:8.4.2.3.2 Format 1 is `qualified-data-name-1 [ ( subscript … ) ]` and Format 2 ",
+    "`qualified-condition-name-1 [ ( subscript … ) ]` — and a reference modifier follows the whole identifier ",
+    "(§2023:8.4.3.1.2 Format 3, `identifier-1 reference-modifier-1`). Write `E OF T (1)`, not `E (1) OF T`, and ",
+    "`S OF G (2:2)`, not `S (2:2) OF G`."
+  ],
+  "citation": "ISO §2023:8.4.2.3.2; §2023:8.4.3.1.2; §2023:8.4.3.1.3 SR3",
+  "rule1985": "§1985:IV.4.3.8.2.2 / §1985:IV.4.3.8.4.2",
+  "doc": [
+    "COBOL2776 — a subscript or a reference modifier is written BETWEEN the qualifiers of an identifier:",
+    "`E (1) OF T`, `S (2:2) OF G`. The grammar admits the interleaving (a superset parse,",
+    "so the refusal can name the rule); <c>ExpressionFormationPass</c> refuses it at every edition and every",
+    "strictness, because no edition of the standard prints it and no dialect this compiler declares owns it."
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.4.1.1.2-3",
  "rule-digest": "adebc16a81e6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32-relation-boolean-literal; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-SR-8_8_4_1_1_2-3",
  "notes": "Own verdict from the read lineage-reads-2002/u-07.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-8.8.4.2.3-3, witnessed at 2002 by the cases test-ref names. The read: Words identical; the set of literal classes is the same in both editions (alphanumeric, boolean, national, numeric). Pointer chosen as the renumbered word-identical rule. Cited: §2002:8.8.4.1.1.2 SR3. retired-witness: conformance:cases/8.8.4.1.1@2002-Relation-conditions/2002-SR-8_8_4_1_1_2-3 (the suite's case folder is spelled 8.8.4.1.1@2002-RELATION-CONDITIONS; the reference re-spelled to it (kb/Work PB7511))"
 }

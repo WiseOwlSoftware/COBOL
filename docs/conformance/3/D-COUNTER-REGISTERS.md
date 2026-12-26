@@ -50,7 +50,7 @@
   UNSTRING's identifiers "shall reference data items of category alphanumeric or national" (§2023:14.9.48.3 SR2), which a
   numeric register is not, so **all three registers are refused as an UNSTRING sender or delimiter** (COBOL1651: the register's image would otherwise be split). `AlgebraicRanges.CounterRegisterDigits` /
   `CounterRegisterByteLength` / `CounterRegisterIsUsageDisplay` / `IsCounterRegister` are the one reader every consumer
-  asks (`OperandText.AsString`, `IntrinsicResultType.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
+  asks (`OperandText.AsString`, `OperandClass.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
   and INSPECT binders, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
   `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
   `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*` and `pb9101-*` refusals.

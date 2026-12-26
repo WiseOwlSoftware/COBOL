@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// loops, DEFAULT in INITIALIZE, five phrase words in DELETE FILE) and is not left to ALL(*) lookahead luck. It is
 /// ONE predicate, <c>{!keywordContinuesHere()}?</c> at the body of every loop that can take a name and end
 /// at a keyword (not on the alternatives of <c>cobolWord</c>), whose follow set is computed from the ATN
-/// (CobolParserCoreBase).</para>
+/// (EditionWordPredicates).</para>
 /// <para>These tests are DERIVED: the words from <c>reserved-words.json</c>, the clause-initial tokens from the
 /// parser's own ATN, the predicate's presence from the generated grammar — so the next restored word, the next
 /// clause and the next list are covered with no edit here (CLAUDE.md rule 5).</para>
@@ -92,7 +92,7 @@ public sealed class OperandListKeywordDriftTests
         Assert.Equal(bodyBeginsWithTheKeywords.Order(StringComparer.Ordinal), exemptSeen.Order(StringComparer.Ordinal));
         Assert.True(needing >= 20, $"only {needing} loops need the list-end predicate — the ATN reading broke");
         Assert.True(missing.Count == 0, $"{missing.Count} loop(s) can take a name and end at a keyword but carry no "
-            + $"{{!keywordContinuesHere()}}? at the body's left edge: {string.Join(", ", missing)} (kb/Work PB805, PB6811)");
+            + $"{{!EditionWords.keywordContinuesHere()}}? at the body's left edge: {string.Join(", ", missing)} (kb/Work PB805, PB6811)");
 
         // And cobolWord itself carries no predicate, so every decision that reaches it stays LL(1)-able.
         string path = TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolWords.g4");

@@ -1,0 +1,30 @@
+{
+  "name": "TypeObjectReferenceFileSection",
+  "code": "COBOL2960",
+  "id": "type-object-reference-file-section",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.57.3 SR8: \"When the TYPE clause is specified in the file section, the description of ",
+    "type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE ",
+    "OBJECT REFERENCE clause.\" A file record is external storage, which an object reference cannot occupy; ",
+    "describe the record without the object reference, or keep the typed item in working-storage."
+  ],
+  "citation": "ISO §2023:13.18.57.3 SR8",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2960 — a TYPE clause in the file section whose type-name-1 describes a USAGE OBJECT REFERENCE",
+    "item, at any depth. The third route of one prohibition: the direct USAGE clause is",
+    "COBOL1725 (§2023:13.18.60.3 SR15) and the SAME AS twin COBOL1556 (§2023:13.18.49.3 SR6); the TYPE copy of a",
+    "working-storage declaration was the route no screen asked."
+  ],
+  "arms": [
+    {
+      "name": "ClauseFileSectionNotReferenceWhose",
+      "template": [
+        "'{0}': a {1} clause in the file section shall not reference '{2}', whose description contains a USAGE OBJECT ",
+        "REFERENCE data item ({3})"
+      ],
+      "citations": []
+    }
+  ]
+}

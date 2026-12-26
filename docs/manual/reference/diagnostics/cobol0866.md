@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `invoke-universal-reference-rule`
-- **Rule:** ISO [§2023:14.9.23.3 SR6](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr6), SR7, SR8
+- **Rule:** ISO [§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3), SR6, SR7, SR8
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 An INVOKE breaks a rule of the universal object reference and the data-name method name. [§2023:14.9.23.3 SR6](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr6): "If identifier-1 references a universal object reference, neither the BY CONTENT nor the BY VALUE phrase shall be specified and the BY REFERENCE phrase, if not specified explicitly, is assumed implicitly." SR7: "Identifier-2 may be specified only when identifier-1 is a universal object reference." SR8: "Identifier-2 shall reference an alphanumeric or national data item." An argument or returning item with no crossing form is refused with them.

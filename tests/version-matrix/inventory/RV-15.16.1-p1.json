@@ -2,7 +2,7 @@
  "rule-id": "RV-15.16.1-p1",
  "rule-digest": "4f83838ca008",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CharNational",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CharNational",
  "test-ref": "conformance:cases/15.16-CHAR-NATIONAL-function/RV-15_16_4-1",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.16.1. Lines POS1 Q, POS2 R: the character at the ordinal position in the national program collating sequence.",

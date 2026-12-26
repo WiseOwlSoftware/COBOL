@@ -39,9 +39,9 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// DEPENDING ON table is held (its storage is the maximum allocation, ISO §2023:8.5.1.8, the image the CALL lane's text
     /// crossing carries), and so is a pointer or object reference (its managed slot, <see cref="HoldsSlots"/>). A
     /// VARIABLE-LENGTH group (<see cref="HoldsComponents"/>) whenever the CALL lane carries it — its current extent
-    /// composes (<see cref="DataItem.CurrentExtentTransferImageCapable"/>: the current-extent member law with a reference
+    /// composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentTransferImageCapable"/>: the current-extent member law with a reference
     /// leaf a fixed placeholder; for a group holding no reference it is the §2023:8.5.1.12 carrier's own
-    /// <see cref="DataItem.CurrentExtentImageCapable"/>) — as the CALL lane's variable-length carrier (<c>CobolVarGroup</c>, <see cref="EmitVar"/>)
+    /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>) — as the CALL lane's variable-length carrier (<c>CobolVarGroup</c>, <see cref="EmitVar"/>)
     /// or, when it also holds a pointer or object reference, as the CALL lane's cell AREA holding the references and the
     /// components together (<see cref="EmitArea"/>).
     /// <para>⛔ <b>THERE IS NO GR13 RESTRICTION</b> (ISO §2023:14.2.3 GR13) obliges the implementor to STATE
@@ -53,7 +53,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// reference in its managed slot (<c>__PutSlots</c>, a dynamic-capacity table's element cells included) — and reads it
     /// back by the same walk (<c>__TryGetArea</c>). <c>HostEntryShapeDriftTests</c> pins the entry.</para></summary>
     internal static bool Renders(DataItem group) =>
-        group.IsGroup && DataItem.DescendantsOf(group).Where(Occupies).All(d => !d.IsAnyLength)
+        group.IsGroup && RecordTree.DescendantsOf(group).Where(Occupies).All(d => !d.IsAnyLength)
         && (!HoldsComponents(group) || group.CurrentExtentTransferImageCapable);
 
     /// <summary>Whether <paramref name="item"/> is or holds a §2023:8.5.1.12 VARIABLE-LENGTH COMPONENT — a dynamic-length
@@ -83,7 +83,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// than its bytes — a pointer or object reference (<see cref="SlotWindow.CarriedBySlot"/>, the data model's one
     /// test) — so a group of it crosses as the CALL lane's cell area (<c>__Area</c>), never as its image alone.</summary>
     internal static bool HoldsSlots(DataItem item) =>
-        SlotWindow.CarriedBySlot(item) || DataItem.DescendantsOf(item).Any(SlotWindow.CarriedBySlot);
+        SlotWindow.CarriedBySlot(item) || RecordTree.DescendantsOf(item).Any(SlotWindow.CarriedBySlot);
 
     /// <summary>The DEPENDING ON item of an OCCURS DEPENDING ON member <paramref name="table"/> whose count the record
     /// <paramref name="root"/> itself holds — data-name-1 inside the record, which §2023:13.18.38.3 SR20 places before the
@@ -253,7 +253,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         var members = new List<Member>();
         foreach (var m in MembersOf(group))
         {
-            string word = DataItem.Sanitize(m.CobolName!);
+            string word = CsNames.Sanitize(m.CobolName!);
             string prop = CsNames.Allocate(word, scope);
             HostType type = HostSurface.TypeOf(m);
             string? record = type.Kind is HostTypeKind.Group ? CsNames.Allocate($"{word}_Record", scope) : null;
@@ -268,7 +268,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         // A DEPENDING ON item this struct presents, with the fewest occurrences of the table it counts: the constructor gives it that count, so `new R()` is a whole record
         // whose table has its minimum number of entries.
         var counts = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
-        foreach (var t in DataItem.DescendantsOf(root))
+        foreach (var t in RecordTree.DescendantsOf(root))
             if (DependingInRecord(root, t) is { } dep)
                 counts[dep] = Math.Max(counts.GetValueOrDefault(dep), t.OccursSpec!.Min);
         int width = Width(group);

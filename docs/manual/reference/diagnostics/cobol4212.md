@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `method-prototype-override-or-final`
-- **Rule:** ISO [§2023:11.7.3 SR2](../../../standard/2023/clause-11/#11-7-3-sr2)/SR8
+- **Rule:** ISO [§2023:11.7.3 SR2](../../../standard/2023/clause-11/#11-7-3-sr2), SR8
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 A method prototype breaks a syntax rule of the METHOD-ID paragraph: SR2 — the OVERRIDE phrase shall not be specified in a method prototype; SR8 — the FINAL clause shall not be specified in a method prototype.

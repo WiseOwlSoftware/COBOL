@@ -1,0 +1,49 @@
+{
+  "name": "OccursDependingObjectUndefined",
+  "code": "COBOL0851",
+  "id": "occurs-depending-object-undefined",
+  "severity": "error",
+  "title": [
+    "The data-name-1 of an OCCURS DEPENDING ON phrase names no data item that the reference uniquely identifies: it ",
+    "is not defined (or not under the given qualifiers), or it is declared as something other than a data item. ",
+    "§2023:8.4.2.1: a statement \"shall contain a reference that uniquely identifies that resource\"; §2023:13.18.38.2 format 2 ",
+    "names data-name-1 as the object of DEPENDING ON."
+  ],
+  "citation": "ISO §2023:8.4.2.1; §2023:13.18.38.2 Format 2",
+  "rule1985": "§1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:VI.5.8",
+  "doc": "COBOL0851 — occurs depending object undefined.",
+  "arms": [
+    {
+      "name": "DataName1",
+      "template": "OCCURS DEPENDING ON '{0}' on '{1}': data-name-1 '{0}' {2} ({3}){4}",
+      "citations": []
+    },
+    {
+      "name": "DataName1NotDefinedUnder",
+      "template": [
+        "OCCURS DEPENDING ON '{0}' on '{1}': data-name-1 is not defined under the given qualifiers ({rule0}: uniqueness shall ",
+        "be established through qualification){2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SR3",
+          "later": "§2023:8.4.2.2.1",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "DataName1NotDefinedFormat",
+      "template": "OCCURS DEPENDING ON '{0}' on '{1}': data-name-1 is not defined ({rule0} Format 2){2}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8",
+          "later": "§2023:13.18.38",
+          "y2002": "§2002:13.16.36",
+          "y2014": "§2014:13.18.38"
+        }
+      ]
+    }
+  ]
+}

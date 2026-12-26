@@ -1,0 +1,21 @@
+{
+  "name": "COBOL0305",
+  "code": "COBOL0305",
+  "template": "Unexpected token in SPECIAL-NAMES. Check implementor-name or mnemonic-name syntax.",
+  "comment": [
+    "COBOL0101-0107 were \"may not be supported\" / \"not yet supported\" hints keyed on a word's spelling, each",
+    "claiming a limitation the compiler does not have: 0104 (OCCURS DEPENDING ON), 0105 (INSPECT CONVERTING) and",
+    "0106 (INITIALIZE REPLACING) are not defined; neither are 0101 (BLANK WHEN ZERO), 0102 (SET), 0103 (SEARCH) and",
+    "0107 (EVALUATE ALSO).",
+    "",
+    "COBOL0200 (\"STATUS is a reserved word here\") and COBOL0201 (\"PROGRAM is a reserved word\") are not defined: a reserved",
+    "word where a user-defined word is due is COBOL0901 or COBOL5506, which name the word and the rule (kb/Work PB7361).",
+    "",
+    "COBOL0300–0312: Parser — syntax guidance",
+    "COBOL0300 (\"THROUGH/THRU is not recognized in this context\") and COBOL0303 (\"did you forget TO\") are not defined: a",
+    "THRU no format prints is the closed-format refusal (COBOL1941, COBOL1970) or COBOL2269, and a missing TO is COBOL5506's",
+    "\"expected TO\" (kb/Work PB7361).",
+    "COBOL0304 (\"Missing period after paragraph name\") is not defined: a check keyed on a token's text containing \".MOVE\" and its",
+    "siblings would fire on text only a literal or a PICTURE string can contain."
+  ]
+}

@@ -108,7 +108,7 @@ public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int R
 /// THROW, so a call site that forgets the question fails every compilation that reaches it without a listing, the
 /// no-work drift test (<c>ListingOffDoesNoWorkDriftTests</c>) first.</para>
 /// <para>The inclusions are recorded in the merged driver's OUTPUT frame (<c>CopyProcessor.ExpandCopiesOneLevel</c> begins
-/// one, <c>ConditionalCompilationProcessor.Run.RenderCopybook</c> places its library text) and carried through REPLACE to
+/// one, <c>TextManipulationRun.RenderCopybook</c> places its library text) and carried through REPLACE to
 /// the resultant frame by the one line map REPLACE answers (<c>ReplaceStatementProcessor.ReplaceLineMap</c>), so a copybook copied
 /// twice is two inclusions with two resultant ranges. A directive, a DISPLAY transfer and a COPY REPLACING match are recorded
 /// with the inclusion OPEN when the stage meets them, so the listing places them in the right copy of a copybook copied twice;
@@ -179,7 +179,7 @@ public class TextStageTrace
     }
 
     /// <summary>The REPLACING phrase of the inclusion now open matched on physical <paramref name="origin"/> of its library text
-    /// (<c>ConditionalCompilationProcessor.Run.RenderCopybook</c>).</summary>
+    /// (<c>TextManipulationRun.RenderCopybook</c>).</summary>
     internal virtual void ReplacedByCopy(SourceOrigin origin) => _replaced.Add(new TextReplacedLine(_open.Peek().Id, origin, 0));
 
     /// <summary>The REPLACING phrase of the inclusion now open made its library text anew, and <paramref name="replacedLine"/>
@@ -197,7 +197,7 @@ public class TextStageTrace
     }
 
     /// <summary>The library text of the inclusion now open was rendered at 0-based line <paramref name="outputFirst"/> of the
-    /// merged driver's output frame, <paramref name="lineCount"/> lines (<c>ConditionalCompilationProcessor.Run.RenderCopybook</c>).</summary>
+    /// merged driver's output frame, <paramref name="lineCount"/> lines (<c>TextManipulationRun.RenderCopybook</c>).</summary>
     internal virtual void PlaceInclusion(int outputFirst, int lineCount)
     {
         var open = _open.Peek();
@@ -209,7 +209,7 @@ public class TextStageTrace
     internal virtual void EndInclusion() => _open.Pop();
 
     /// <summary>The LISTING directive at physical <paramref name="at"/> of the text now processed set the state to
-    /// <paramref name="on"/> (<c>ConditionalCompilationProcessor.Run.Render</c>, an emitting branch only).</summary>
+    /// <paramref name="on"/> (<c>TextManipulationRun.Render</c>, an emitting branch only).</summary>
     internal virtual void ListingDirective(SourceOrigin at, bool on) =>
         _listingSwitches.Add(new TextListingSwitch(TextListingSwitchCause.Directive, on, Current, at.Line));
 

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -30,7 +32,7 @@ using Core = CobolParserCore;
 /// <para>Stage five (GR6 e): every entry whose VALIDATE-STATUS clause names an element of the operand (§2002:13.16.60), in data-division order, with
 /// the elements it names marked in the walk (<see cref="ValidateStatusMark"/>) so the emitter keeps an indicator per occurrence of each.</para>
 /// </summary>
-internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The entries whose DEFAULT or DESTINATION clause <see cref="ScreenClauses"/> refused: reported there, once, and left out of every
     /// statement's stage two under the failed compile.</summary>
@@ -69,10 +71,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>An entry as a message about its clauses names it: its name, and for a member of a copied description the entry whose TYPE or SAME AS
     /// clause copied it (<see cref="DataItem.ViaReference"/>), the clause's own position being the declaration's.</summary>
-    private static string Subject(DataItem item) =>
+    private string Subject(DataItem item) =>
         $"'{item.DisplayName}'" + (item.ReferenceSite is var site && !ReferenceEquals(site, item)
             ? $" (in the description '{site.DisplayName}' copies through its TYPE or SAME AS clause)"
-            : item.Validation is { CopiedFrom: not null } ? " (whose TYPE or SAME AS clause copies the description)" : "");
+            : ctx.Data.ClauseSyntax.ValidationOf(item) is { CopiedFrom: not null } ? " (whose TYPE or SAME AS clause copies the description)" : "");
 
     /// <summary>Whether <paramref name="item"/>'s entry decides what <paramref name="operand"/> names. A data item's always does. A TYPE DECLARATION's
     /// does when every name written in it is a member of the declaration or a counter of its VARYING clauses; any other name is one the entry that
@@ -81,7 +83,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="DataBinder.EnterEntryClauseOf"/>).</summary>
     private bool Decides(DataItem item, Antlr4.Runtime.ParserRuleContext operand, IReadOnlyList<VaryingCounterModel>? counters = null)
     {
-        if (!DataBinder.InTypeDeclaration(item)) return true;
+        if (!DataForests.InTypeDeclaration(item)) return true;
         counters ??= CountersInScope(item);
         var tokens = ParseTreeWalk.SelfAndDescendants(operand).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
         for (int i = 0; i < tokens.Count; i++)
@@ -146,7 +148,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Whether a program this element contains may validate <paramref name="item"/>: a global name of the data division. A GLOBAL type
     /// declaration's entry is no operand of a VALIDATE statement (§2023:13.18.58.4 GR2).</summary>
-    private static bool IsBoundForContained(DataItem item) => item.IsGlobalName && !DataBinder.InTypeDeclaration(item);
+    private static bool IsBoundForContained(DataItem item) => item.IsGlobalName && !DataForests.InTypeDeclaration(item);
 
     /// <summary>Whether the validation clauses are syntax of the edition in force. Where they are not, VersionConformancePass refuses each by its
     /// edition (COBOL0900; the binder reads that gate's verdict, never asks one), and no syntax rule of a clause is asked beside that refusal.</summary>
@@ -162,6 +164,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private void DeclareCounters()
     {
         var bindings = ctx.Data.State.ValidationBindings;
+        var syntax = ctx.Data.ClauseSyntax.VaryingCounters;
         // Where the clause is no syntax of the edition its syntax rules are not asked (ClausesAreSyntax), but its counters are still declared, so a
         // reference to one is not reported as an undefined name beside the edition's refusal; so are those of a copy whose source was refused.
         foreach (var clauses in EntriesSourceFirst())
@@ -174,9 +177,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             bool asks = ClausesAreSyntax && !sourceRefused;
             using var at = ctx.Edition.At(varying);
             if (asks && !item.IsTable)
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    $"{name} has a VARYING clause and no OCCURS clause; the entry containing the VARYING clause shall also contain an OCCURS clause "
-                    + $"({Rule("§2002:13.16.62.2 SR1", "§2014:13.18.64.2 SR1", "§2023:13.18.64.3 SR1")})");
+                ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.VaryingClauseNoOccursClauseEntry, name);
             var enclosing = item.Parent is { } parent ? CountersInScope(parent) : [];
             var group = new List<ValidateVaryingModel>();
             var method = ctx.Data.Oo.RootOwner.GetValueOrDefault(item.Root);   // the source element of the entry: a method, or this one
@@ -194,35 +195,33 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                               ?? ctx.Data.Symbols.CapacityRegisters.Defines(method?.DataScope, counter)) is { } elsewhere ? $"is also {elsewhere}" : null,
                     };
                 if (asks && conflict is not null)
-                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"{name} has a VARYING clause whose data-name-1 '{counter}' {conflict}; data-name-1 shall not be defined elsewhere in the source "
-                        + "element, except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry "
-                        + $"({Rule("§2002:13.16.62.2 SR2", "§2014:13.18.64.2 SR2", "§2023:13.18.64.3 SR2")})");
-                group.Add(new ValidateVaryingModel
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.VaryingClauseWhoseDataName1, name, counter, conflict);
+                var fromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null;
+                var byCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null;
+                var declared = new ValidateVaryingModel
                 {
                     Name = counter,
-                    Word = word,
-                    FromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null,
-                    ByCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null,
+                    FromWords = fromCtx is null ? null : ReportGroupRules.WordsOf(fromCtx),
+                    ByWords = byCtx is null ? null : ReportGroupRules.WordsOf(byCtx),
                     Uid = ctx.Data.TakeUid(),
                     Item = item,
                     Enclosing = enclosing,
-                });
+                };
+                syntax.Add(declared, new(word, fromCtx, byCtx));
+                group.Add(declared);
             }
             foreach (var v in group) v.Group = group;
             bindings.RecordCounters(item, group);
             foreach (var v in group)
-                if (asks && v.FromCtx is { } from && group.FirstOrDefault(g => ReportGroupRules.HasWord(from, g.Name)) is { } own)
-                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"{name} has a VARYING clause whose data-name-1 '{own.Name}' is referenced in arithmetic-expression-1 of the same clause; "
-                        + "data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause "
-                        + $"({Rule("§2002:13.16.62.2 SR3", "§2014:13.18.64.2 SR3", "§2023:13.18.64.3 SR3")})");
+                if (asks && v.FromWords is { } from && group.FirstOrDefault(g => from.Contains(g.Name)) is { } own)
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.VaryingClauseWhoseDataName1Referenced, name, own.Name);
             // The expressions' faults, reported once.
             IReadOnlyList<VaryingCounterModel> scope = [.. enclosing, .. group];
             foreach (var v in group)
             {
-                if (v.FromCtx is { } from) v.From = BindCounterExpr(from, item, scope);
-                if (v.ByCtx is { } by) v.By = BindCounterExpr(by, item, scope);
+                var (_, from, by) = syntax[v];
+                if (from is not null) v.From = BindCounterExpr(from, item, scope);
+                if (by is not null) v.By = BindCounterExpr(by, item, scope);
             }
             if (sourceRefused || ctx.Edition.ErrorsRecorded != errors) _refusedCounters.Add(item);
         }
@@ -275,14 +274,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return [.. chain.SelectMany(CountersOf)];
     }
 
-    /// <summary>Bind with <paramref name="counters"/> nameable (<see cref="ReferenceResolver.VaryingScope"/>, the one scope a VARYING counter's
-    /// reference is identified in; <c>ReportWriterBinder.VaryingExpr</c>, <c>PositionBinder</c>), restored after.</summary>
+    /// <summary>Bind with <paramref name="counters"/> nameable (<see cref="ReferenceResolver.ReportSite"/>, the one scope a VARYING counter's
+    /// reference is identified in; <c>ReportWriterBinder.VaryingExpr</c>, <c>PositionBinder</c>) for the span of the binding.</summary>
     private T InCounterScope<T>(IReadOnlyList<VaryingCounterModel> counters, Func<T> bind)
     {
-        var saved = ctx.Refs.VaryingScope;
-        ctx.Refs.VaryingScope = counters.Count == 0 ? null : counters;
-        try { return bind(); }
-        finally { ctx.Refs.VaryingScope = saved; }
+        using var scope = ctx.InVaryingScope(counters.Count == 0 ? null : counters);
+        return bind();
     }
 
     /// <summary>The counters <paramref name="child"/>'s VARYING clause declares, bound for one statement's loop over its occurrences
@@ -298,13 +295,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         string phrase = $"the VARYING clause of '{child.DisplayName}'";
         foreach (var counter in counters)
         {
-            if (counter.FromCtx is null && counter.ByCtx is null)
+            var (_, fromCtx, byCtx) = ctx.Data.ClauseSyntax.VaryingCounters[counter];
+            if (fromCtx is null && byCtx is null)
             {
                 bound.Add(new ValidateCounter(counter.Local, counter.Name, null, null));
                 continue;
             }
             BoundExpr? from = null, by = null;
-            foreach (var (e, declared, isFrom) in new[] { (counter.FromCtx, counter.From, true), (counter.ByCtx, counter.By, false) })
+            foreach (var (e, declared, isFrom) in new[] { (fromCtx, counter.From, true), (byCtx, counter.By, false) })
             {
                 if (e is null) continue;
                 if (declared is null) return null;   // its binding was refused where the entry is declared (reported there)
@@ -359,14 +357,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             DataItem? strong = null;
             for (DataItem? x = item; x is not null; x = x.Parent) if (StrongTypeModel.DeclaredStrong(x)) strong = x;
             if (item.Level is 1 or 77)
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    $"{name} is a level-{item.Level:00} entry and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified in a "
-                    + $"data description entry that has a level number of 1 or 77 ({Rule("§2002:13.14.2 SR18", "§2014:13.16.2 SR20", "§2023:13.16.3 SR20")})");
+                ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.LevelEntryPresentWhenClausePresent, name, $"{item.Level:00}");
             else if (strong is not null)
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    $"{name} is {(ReferenceEquals(strong, item) ? "a strongly-typed group item" : "subordinate to a strongly-typed group item")} "
-                    + "and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified for a strongly-typed group item or any item "
-                    + $"subordinate to a strongly-typed group item ({Rule("§2002:13.16.39.2 SR1", "§2014:13.18.41.2 SR1", "§2023:13.18.41.3 SR1")})");
+                ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.PresentWhenClausePresentWhenClause, name,
+                    ReferenceEquals(strong, item) ? "a strongly-typed group item" : "subordinate to a strongly-typed group item");
             else ScreenCondition(present.condition(), item);
         }
         // The subject as a sending or receiving operand: its first occurrence when it is a table element. The MOVE rules ask its class and
@@ -389,18 +383,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 using var at = ctx.Edition.At(dref);
                 if (!Decides(item, dref)) continue;
-                if (host.Expr.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
+                if (host.Receiving.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
                 if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.DisplayName : LocalNameInPositions(dref)) is { } local)
-                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"{name} is a global name and its DESTINATION clause names '{local}', which is not; if the subject of the "
-                        + "entry is a global name, every data-name appearing in identifier-1 shall be a global name ("
-                        + $"{Rule("§2002:13.16.17.2 SR3", "§2014:13.18.18.2 SR3", "§2023:13.18.18.3 SR3")})");
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.GlobalNameDestinationClauseNamesNot, name, local);
                 if (StatusEntries().FirstOrDefault(e => IsWithin(e.Clauses.Item, receiver.Item)).Clauses is { } status)
-                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"{name} has a DESTINATION clause naming '{WrittenSource.Of(dref)}', and the entry of '{status.Item.DisplayName}' "
-                        + $"{(ReferenceEquals(status.Item, receiver.Item) ? "" : "subordinate to it ")}contains a VALIDATE-STATUS clause; the data description "
-                        + "entry for the data item referenced by identifier-1 or any data item subordinate to identifier-1 shall not contain a VALIDATE-STATUS "
-                        + $"clause ({Rule("§2002:13.16.17.2 SR2", "§2014:13.18.18.2 SR2", "§2023:13.18.18.3 SR2")})");
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.DestinationClauseNamingEntryContainsValidate, name,
+                        WrittenSource.Of(dref), status.Item.DisplayName,
+                        ReferenceEquals(status.Item, receiver.Item) ? "" : "subordinate to it ");
                 host.Move.ScreenImplicitMove(new BoundFieldOperand(subject), [receiver], ImplicitMovePhrase.ValidateDestination);
                 receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
             }
@@ -408,11 +397,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             using var at = ctx.Edition.At(classClause);
             if (!IsCharacterClass(subject))
-                ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
-                    $"{name} has a CLASS clause and is of class "
-                    + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? IntrinsicArgumentRules.Name(c) : "none of the classes")}; "
-                    + "the subject of the entry shall be of class alphabetic, alphanumeric, or national "
-                    + $"({Rule("§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1", "§2023:13.18.11.3 SR1")})");
+                ctx.Edition.Error(DiagnosticArms.ContentValidationRule.ClassClauseClassSubjectEntryClass, name,
+                    StrongTypeModel.IsStrongGroup(item) ? "its type-name" : OperandClass.ClassOfPlace(subject) is { } c ? OperandClass.Name(c) : "none of the classes");
             else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(ViewPlace(subject, ClassViewOf(subject)))) is { } test)
                 ctx.Data.State.ValidationBindings.RecordClassTest(item, test);
         }
@@ -447,10 +433,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             using var at = ctx.Edition.At(clauses.Status[0]);
             using var atPhrase = ctx.Edition.At(odo.OccursSpec!.DependingAt);
-            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                $"{name} has a VALIDATE-STATUS clause and {(ReferenceEquals(odo, item) ? "its entry contains" : $"is subordinate to '{odo.DisplayName}', whose entry contains")} "
-                + "an OCCURS clause with the DEPENDING phrase; the entry containing the VALIDATE-STATUS clause shall not contain or be subordinate to an OCCURS "
-                + $"clause with the DEPENDING phrase ({Rule("§2002:13.16.60.2 SR2", "§2014:13.18.62.2 SR3", "§2023:13.18.62.3 SR3")})");
+            ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseOccursClauseDepending, name,
+                ReferenceEquals(odo, item) ? "its entry contains" : $"is subordinate to '{odo.DisplayName}', whose entry contains");
             clean = false;
         }
         var facts = new List<ValidateStatusFacts>(clauses.Status.Count);
@@ -466,17 +450,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     : ValidateStatusStages.None;
                 if (named == ValidateStatusStages.None)
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"the ON phrase of the VALIDATE-STATUS clause of {name} names '{stage.GetText()}'; it names FORMAT, CONTENT or RELATION "
-                        + $"({Rule("§2002:13.16.60.1", "§2014:13.18.62.1", "§2023:13.18.62.2")})");
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.PhraseValidateStatusClauseNamesNames, name, stage.GetText());
                     clean = false;
                 }
                 else if ((on & named) != 0)
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"the ON phrase of the VALIDATE-STATUS clause of {name} names {stage.GetText().ToUpperInvariant()} twice; one or more of the "
-                        + "alternatives contained within the choice indicators shall be specified, but any single alternative shall be specified only once "
-                        + $"({EditionInfo.Designated(ctx.Edition.Edition.ChoiceIndicatorRule)})");
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.PhraseValidateStatusClauseNamesTwice, name,
+                        stage.GetText().ToUpperInvariant(), EditionInfo.Designated(ctx.Edition.Edition.ChoiceIndicatorRule));
                     clean = false;
                 }
                 on |= named;
@@ -489,9 +469,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 using var atSender = ctx.Edition.At(status.sendingOperand());
                 if (sender is BoundStringLiteral { IsZeroLength: true } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"the VALIDATE-STATUS clause of {name} specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "
-                        + $"({EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2014("§2014:13.18.62.2 SR2", "§2023:13.18.62.3 SR2"))})");
+                    ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseSpecifiesZeroLength, name);
                     clean = false;
                 }
                 else
@@ -518,44 +496,35 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private ValidateStatusFor? ScreenStatusTarget(DataItem subject, Core.DataReferenceContext dref)
     {
         string name = Subject(subject), written = WrittenSource.Of(dref);
-        string Says(string why) => $"{name} has a VALIDATE-STATUS clause whose FOR phrase names '{written}'; {why}";
         if (ctx.Refs.ResolveTableOperand(dref) is not { } named) return null;   // reported by the resolver
         var item = named.Item;
         if (named.IsReferenceModified)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                Says($"identifier-2 shall not be reference modified ({Rule("§2002:13.16.60.2 SR4", "§2014:13.18.62.2 SR5", "§2023:13.18.62.3 SR5")})"));
+            ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNames, name, written);
             return null;
         }
         int arity = item.SubscriptArity, subjectArity = subject.SubscriptArity;
-        Place? place = named.SubscriptCount > 0 || arity == 0 ? host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition) : SubjectPlace(item);
+        Place? place = named.SubscriptCount > 0 || arity == 0 ? host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition) : SubjectPlace(item);
         if (place is null) return null;   // reported by the resolver
         // SR4 of a level 66 entry is settled here: no VALIDATE statement may reference one (§2023:14.9.50.3 SR4), and its level-number states
         // no hierarchy (§2023:8.5.1.3.2: entries "introduced by a RENAMES clause" have "no true concept of level"), so it is subordinate to nothing.
         if (place.NamedItem.Level == 66)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                Says("it is a level 66 entry, which no VALIDATE statement may reference "
-                    + $"({Rule("§2002:14.8.46.2 SR4", "§2014:14.9.46.2 SR4", "§2023:14.9.50.3 SR4")}) and which is subordinate to no item; the data item referenced by "
-                    + $"identifier-2 shall be the operand of a VALIDATE statement, or shall be subordinate to such an item ({Rule("§2002:13.16.60.2 SR3", "§2014:13.18.62.2 SR4", "§2023:13.18.62.3 SR4")})"));
+            ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesLevel, name, written);
             return null;
         }
-        if (IntrinsicArgumentRules.ClassOfPlace(place) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
+        if (OperandClass.ClassOfPlace(place) is { } cls and (Table2Class.Index or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer))
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                Says($"it is of class {IntrinsicArgumentRules.Name(cls)}, and identifier-2 shall not be of class index, "
-                    + $"{(ctx.Edition.Edition.Cite("", "message-tag, ", y2002: "", y2014: ""))}object, or pointer "
-                    + $"({Rule("§2002:13.16.60.2 SR5", "§2014:13.18.62.2 SR6", "§2023:13.18.62.3 SR6")})"));
+            ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesClass, name, written,
+                OperandClass.Name(cls));
             return null;
         }
-        string subscripts = Rule("§2002:13.16.60.2 SR6", "§2014:13.18.62.2 SR7", "§2023:13.18.62.3 SR7");
         IReadOnlyList<long>? literals = null;
         if (arity == 0)
         {
             if (subjectArity > 0)
             {
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    Says($"it is subject to no OCCURS clause, so the VALIDATE-STATUS clause shall not be specified in an entry that is subject to any OCCURS clause ({subscripts})"));
+                ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesSubject, name, written);
                 return null;
             }
         }
@@ -564,10 +533,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var positions = named.SubscriptCount == arity ? PlaceCursor.OccurrencePositions(place) : null;
             if (positions is null || positions.Count != arity || positions.Any(p => p is not PositionConstant))
             {
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    Says($"the entry is subject to no OCCURS clause, so identifier-2 shall be subscripted, the number of subscripts shall be the same as the number "
-                        + $"of nested OCCURS clauses to which the data item referenced by identifier-2 is subject ({arity}), and only literal subscripts may be "
-                        + $"specified ({subscripts})"));
+                ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesEntry, name, written, arity);
                 return null;
             }
             literals = positions.Select(p => ((PositionConstant)p).Value).ToList();
@@ -579,23 +545,18 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (named.SubscriptCount > 0 || arity != subjectArity
                 || Enumerable.Range(0, arity).Any(d => levels[d].Occurs is not { } n || subjectLevels[d].Occurs != n))
             {
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    Says("the entry is subject to an OCCURS clause, so identifier-2 shall not be subscripted, and the data item it references and the subject "
-                        + "of the entry shall both be subject to the same number of OCCURS clauses with equal numbers of occurrences in the corresponding OCCURS "
-                        + $"clauses ({subscripts})"));
+                ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesEntrySubject, name, written);
                 return null;
             }
         }
         if (item.IsGlobalName && !subject.IsGlobalName)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                Says($"it is a global name, so the subject of the entry shall be global ({Rule("§2002:13.16.60.2 SR7", "§2014:13.18.62.2 SR8", "§2023:13.18.62.3 SR8")})"));
+            ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesGlobal, name, written);
             return null;
         }
         // A type declaration's clause names no operand of a statement; each copy of it does.
-        if (!DataBinder.InTypeDeclaration(subject)) ctx.Data.State.ValidationBindings.RecordOperandRule(new ValidateStatusOperandRule(item, ctx.Edition, ctx.Edition.Cursor,
-            Says($"no VALIDATE statement of the compilation group references it or an item it is subordinate to; the data item referenced by identifier-2 "
-                + $"shall be the operand of a VALIDATE statement, or shall be subordinate to such an item ({Rule("§2002:13.16.60.2 SR3", "§2014:13.18.62.2 SR4", "§2023:13.18.62.3 SR4")})")));
+        if (!DataForests.InTypeDeclaration(subject)) ctx.Data.State.ValidationBindings.RecordOperandRule(new ValidateStatusOperandRule(item, ctx.Edition, ctx.Edition.Cursor,
+            DiagnosticArms.ValidationClauseRule.ValidateStatusClauseWhosePhraseNamesNo.With(name, written)));
         return new ValidateStatusFor(item, literals);
     }
 
@@ -613,7 +574,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 for (DataItem? x = rule.Target; x is not null && !reached; x = x.Parent) reached = validated.Contains(x);
                 if (reached) continue;
                 using var at = rule.Edition.At(rule.At);
-                rule.Edition.Error(DiagnosticCatalog.ValidationClauseRule, rule.Message);
+                rule.Edition.Error(rule.Message);
             }
     }
 
@@ -625,7 +586,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Literal-1 or identifier-1 of a DEFAULT or VALIDATE-STATUS clause, identifier-1 being a sending operand of the MOVE the clause makes (§2023:13.18.17.3 SR2), classified
-    /// as every procedure operand is (<c>ExpressionBinder.ClassifyBareReference</c>): a VARYING counter of the entry or of an entry above it in scope
+    /// as every procedure operand is (<c>OperandBinder.ClassifyBareReference</c>): a VARYING counter of the entry or of an entry above it in scope
     /// (§2023:13.18.64.4 GR4 NOTE: "as a source data item ... or as part of the identifier in the DEFAULT clause"), a constant-name or symbolic-character
     /// standing for a literal (§2023:13.10.3 SR2), a register, the data item the reference resolves to, or the temporary item of any other identifier format. An index-name
     /// is no MOVE sending operand (§2023:13.18.38.3 SR7). Null when the reference is refused (reported).</summary>
@@ -634,7 +595,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (operand is null) return null;
         using var at = ctx.Edition.At(operand);
         var sender = host.SendingId.Bind(operand, where);
-        if (host.Expr.ScreenIndexNameOperand(sender, WrittenSource.Of(operand), where)) return null;
+        if (host.Operand.ScreenIndexNameOperand(sender, WrittenSource.Of(operand), where)) return null;
         return sender is BoundOperandError ? null : sender;
     }
 
@@ -657,24 +618,22 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// article.</summary>
     private bool SubjectClassAdmits(Place subject, string clause, string rule)
     {
-        if (IntrinsicArgumentRules.ClassOfPlace(subject) is not ({ } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)))
+        if (OperandClass.ClassOfPlace(subject) is not ({ } cls and (Table2Class.Index or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer)))
             return true;
-        ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-            $"{Subject(subject.Item)} is of class {IntrinsicArgumentRules.Name(cls)} and has {clause} clause; the subject of the entry shall not be of class "
-            + ctx.Edition.Edition.Cite("", "index, message-tag, object, or pointer", y2002: "index, object, or pointer", y2014: "index, object, or pointer")
-            + $" ({rule})");
+        ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.ClassClauseSubjectEntryNotClass, Subject(subject.Item),
+            OperandClass.Name(cls), clause, rule);
         return false;
     }
 
     /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
     /// written for (§2002:13.16.11.2 SR1, §2014:13.18.11.2 SR1, §2023:13.18.11.3 SR1) and so the classes this stage checks: the class lattice's
-    /// answer read through its Table 2 class column (<see cref="IntrinsicArgumentRules.TableTwoClass"/>), so a numeric-edited item is of class
+    /// answer read through its Table 2 class column (<see cref="ItemClass.TableTwoClass"/>), so a numeric-edited item is of class
     /// alphanumeric when its usage is display and of class national when its usage is national (§2002:8.5.2 Table 3; §2023:8.5.2.1 Table 2).
     /// A strongly-typed group's class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name",
     /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone.</summary>
     private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
-        && IntrinsicArgumentRules.ClassOfPlace(p) is { } cls
-        && IntrinsicArgumentRules.TableTwoClass(cls) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+        && OperandClass.ClassOfPlace(p) is { } cls
+        && ItemClass.TableTwoClass(cls) is Table2Class.Alphabetic or Table2Class.Alphanumeric or Table2Class.National;
 
     /// <summary>Whether a CLASS test reads the item at <paramref name="p"/> as itself: an item whose category every class test admits as
     /// identifier-1, of class alphabetic, alphanumeric or national and not numeric-edited. A numeric-edited item is of class alphanumeric or
@@ -683,7 +642,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// while the CLASS clause checks "each character of the value of the data item" (§2002:13.16.11.3 GR3), so such an item is checked on its
     /// characters, as NUMERIC already reads them for every category but numeric (§2002:8.8.4.1.3.3 GR2a2).</summary>
     private static bool IsReadAsItself(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
-        && IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+        && OperandClass.ClassOfPlace(p) is Table2Class.Alphabetic or Table2Class.Alphanumeric or Table2Class.National;
 
     /// <summary>The view a CLASS test reads of an item of usage display or national (<see cref="IsReadAsItself"/>).</summary>
     private static ClassView ClassViewOf(Place p) => IsReadAsItself(p) ? ClassView.Item : ClassView.Characters;
@@ -736,10 +695,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (entries.FirstOrDefault(e => e.Valid != entries[0].Valid) is { } other)
         {
             using var at = ctx.Edition.At(other.Values.DeclaredAt);
-            ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
-                $"{Subject(clauses.Item)} is followed by content-validation entries with the VALID phrase and with the INVALID phrase; the VALID "
-                + "phrase and the INVALID phrase shall not both be specified for the same conditional variable "
-                + $"({Rule("§2002:13.16.61.2 SR27", "§2014:13.18.63.2 SR30", "§2023:13.18.63.3 SR37")})");
+            ctx.Edition.Error(DiagnosticArms.ContentValidationRule.FollowedContentValidationEntriesValidPhrase, Subject(clauses.Item));
         }
         foreach (var entry in entries)
             if (entry.When is { } when)
@@ -813,7 +769,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The operands of <paramref name="clauses"/> for one VALIDATE statement. For this element's own entry they are resolved here, once
     /// per statement (<see cref="OperandState.Operands"/>), in the scope of the source element that declares the entry. Each DESTINATION receiver
-    /// is identified at its store (<c>ExpressionBinder.ResolveReceivingAtStore</c>; §2023:14.9.25.4 GR1, the rules of the MOVE statement the clause
+    /// is identified at its store (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>; §2023:14.9.25.4 GR1, the rules of the MOVE statement the clause
     /// makes, §2023:13.18.18.4 GR1), so a subscript lowered to a temporary reads the VARYING counter of the occurrence being distributed and every
     /// store stage two made before it. Each identification is kept with its operand and placed where the statement identifies it, its references to
     /// elements of the operand reading their defaults (§2023:13.18.17.4 GR1): a DESTINATION receiver's at its store
@@ -861,7 +817,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var receivers = new List<ClauseReceiver>();
             foreach (var dref in clauses.Destination?.dataReference() ?? [])
             {
-                var (receiver, steps) = host.Window.Capture(() => host.Expr.ResolveReceiving(dref));
+                var (receiver, steps) = host.Window.Capture(() => host.Receiving.ResolveReceiving(dref));
                 if (receiver is null) return null;   // reported by ScreenClauses' resolution
                 receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)) { Identification = steps ?? [] });
             }
@@ -904,7 +860,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         var members = new List<BoundStatement>();
         foreach (var dref in v.dataReference())
-            if (host.ImplicitStatement(() => BindOperand(dref)) is { } node) members.Add(node);
+            if (host.Statements.ImplicitStatement(() => BindOperand(dref)) is { } node) members.Add(node);
         return BoundImplicitSeries.Of(members);
     }
 
@@ -948,7 +904,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// hold cannot be made.</summary>
     private List<BoundStatement>? HoldCounts(Operand operand)
     {
-        if (DataItem.OdoTableBeneath(operand.Place.Item) is not { OccursSpec: { Depending: { } depending } spec } table
+        if (RecordTree.OdoTableBeneath(operand.Place.Item) is not { OccursSpec: { Depending: { } depending } spec } table
             || ctx.Refs.Places.ResolveDepending(spec) is not { } read)
             return [];
         var temp = ctx.Data.Temps.Create(depending, "__VALCNT-", "__valcnt", table.DisplayName);
@@ -993,8 +949,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// occurs-depending table <paramref name="item"/> holds, for the table's copy (<see cref="OperandState.HeldCounts"/>).</summary>
     private static void ShareHeldCount(DataItem item, DataItem copy, Operand operand)
     {
-        if (DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } && operand.State.HeldCounts.TryGetValue(spec, out var held)
-            && DataItem.OdoTableBeneath(copy) is { OccursSpec: { } copied })
+        if (RecordTree.OdoTableBeneath(item) is { OccursSpec: { } spec } && operand.State.HeldCounts.TryGetValue(spec, out var held)
+            && RecordTree.OdoTableBeneath(copy) is { OccursSpec: { } copied })
             operand.State.HeldCounts[copied] = held;
     }
 
@@ -1013,11 +969,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var item = clauses.Item;
             if (IsWithin(item, o))
             {
-                ctx.Edition.Error(DiagnosticCatalog.ValidateOperandDescription,
-                    $"VALIDATE '{operand.Written}' — the entry of '{item.DisplayName}' {(ReferenceEquals(item, o) ? "is identifier-1's" : "is subordinate to identifier-1")} and "
-                    + "contains a VALIDATE-STATUS clause referencing identifier-1 or an item subordinate to it; the data description entry for the data item "
-                    + "referenced by identifier-1 or any data item subordinate to identifier-1 shall not contain a VALIDATE-STATUS clause referencing identifier-1 "
-                    + $"or an item subordinate to identifier-1 ({Rule("§2002:14.8.46.2 SR3", "§2014:14.9.46.2 SR3", "§2023:14.9.50.3 SR3")})");
+                ctx.Edition.Error(DiagnosticArms.ValidateOperandDescription.ValidateEntryContainsValidateStatusClause, operand.Written,
+                    item.DisplayName, ReferenceEquals(item, o) ? "is identifier-1's" : "is subordinate to identifier-1");
                 return null;
             }
             if (OperandsOf(clauses, container, operand) is not { } operands) return null;   // reported
@@ -1329,10 +1282,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             // one table are disjoint).
             if (StorageExtent.CertainlyOverlap(receiver, operand.Place))
             {
-                ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                    $"VALIDATE '{operand.Written}': the DESTINATION clause of '{name}' names '{written}', which '{operand.Written}' contains "
-                    + "or overlaps; the data item referenced by identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause "
-                    + $"contained in or subordinate to the description of identifier-1 ({Rule("§2002:14.8.46.3 GR9", "§2014:14.9.46.3 GR9", "§2023:14.9.50.4 GR9")})");
+                ctx.Edition.Error(DiagnosticArms.ValidateOperandOverlap.DestinationClauseNamesContainsOverlapsData, operand.Written, name,
+                    written);
                 return false;
             }
         }
@@ -1369,7 +1320,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The receivers of the DESTINATION clause of the entry <paramref name="name"/> names, each identified at its store
-    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>'s rule, §2023:14.9.25.4 GR1) by the steps its resolution staged. What identifies one, a subscript, a
+    /// (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>'s rule, §2023:14.9.25.4 GR1) by the steps its resolution staged. What identifies one, a subscript, a
     /// reference modifier or a function's argument, reads the default of an element of the operand where stage one established one
     /// (§2023:13.18.17.4 GR1); the receiver itself is stored, never read. Null, reported, when such a default cannot be read.</summary>
     private List<Place>? ReceiversOf(string name, ClauseOperands operands, Operand operand)
@@ -1506,10 +1457,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (sender is not BoundFieldOperand { Place: var from } || !StorageExtent.CertainlyOverlap(from, operand.Place)
             || Follows(item, from.Item, operand.Place.Item))
             return true;
-        ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{item.DisplayName}' names '{from.Item.DisplayName}', which "
-            + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
-            + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
+        ctx.Edition.Error(DiagnosticArms.ValidateOperandOverlap.DefaultClauseNamesContainsOverlapsClause, operand.Written,
+            item.DisplayName, from.Item.DisplayName);
         return false;
     }
 
@@ -1735,7 +1684,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             entries.Add((entry.Values, bound));
         }
         return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..],
-            ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, host.StatementLine ?? int.MaxValue));
+            ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, host.Statements.StatementLine ?? int.MaxValue));
     }
 
     /// <summary>How a group's CLASS test applies to <paramref name="place"/>, a subordinate elementary item or a group below it (§2023:13.18.11.4 GR4:
@@ -1969,9 +1918,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     };
 
     private void Unbuilt(string written, string why) =>
-        ctx.Edition.Error(DiagnosticCatalog.ValidateOperandUnbuilt,
-            $"VALIDATE '{written}': {why}; WiseOwl COBOL does not yet validate an operand of this form, and a "
-            + "validation of part of the operand would report as valid a record the standard calls invalid (ISO §2023:14.9.50.4 GR7)");
+        ctx.Edition.Error(DiagnosticArms.ValidateOperandUnbuilt.WiseOwlCobolDoesNotYetValidate, written, why);
 
     /// <summary>One identifier-1 of VALIDATE against §2023:14.9.50.3. The reference-modifier (SR1) is read off the written
     /// reference, before resolution, so a numeric item's reference modification — a shape the resolver defers — is
@@ -1983,8 +1930,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         bool ok = true;
         if (ReferenceResolver.ReadWritten(dref).IsReferenceModified)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,
-                $"VALIDATE '{written}' — identifier-1 shall not be reference-modified ({Rule("§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1", "§2023:14.9.50.3 SR1")})");
+            ctx.Edition.Error(DiagnosticArms.ValidateOperandForm.ValidateIdentifier1NotReferenceModified, written);
             ok = false;
         }
 
@@ -1994,12 +1940,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         // part of an operand this stage cannot validate. A special register is no "data item described in the file, linkage,
         // local-storage, or working-storage section" (SR1), so that deferral is SR1's refusal; a reference-modified operand
         // (SR1's second sentence, reported above) is not reported twice.
-        var answer = host.Expr.ResolveSending(dref);
+        var answer = host.Operand.ResolveSending(dref);
         if (ok && answer.Outcome == RefOutcome.Deferred && answer.Shape == DeferredShape.UnroutedSpecialRegister)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,
-                $"VALIDATE '{written}' — identifier-1 is a special register, and it shall reference a data item described in the "
-                + $"file, linkage, local-storage, or working-storage section ({Rule("§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1", "§2023:14.9.50.3 SR1")})");
+            ctx.Edition.Error(DiagnosticArms.ValidateOperandForm.ValidateIdentifier1SpecialRegisterReference, written);
             return null;
         }
         if ((ok ? answer.PlaceOrReported(ctx.Edition) : answer.Place) is not { } place) return null;
@@ -2008,9 +1952,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         if (item.Section is null)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,
-                $"VALIDATE '{written}' — identifier-1 shall reference a data item described in the file, linkage, "
-                + $"local-storage, or working-storage section ({Rule("§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1", "§2023:14.9.50.3 SR1")})");
+            ctx.Edition.Error(DiagnosticArms.ValidateOperandForm.ValidateIdentifier1ReferenceDataItem, written);
             ok = false;
         }
 
@@ -2018,16 +1960,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         if (item.Level == 66)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidateOperandDescription,
-                $"VALIDATE '{written}' — identifier-1 shall not reference a 66-level entry ({Rule("§2002:14.8.46.2 SR4", "§2014:14.9.46.2 SR4", "§2023:14.9.50.3 SR4")})");
+            ctx.Edition.Error(DiagnosticArms.ValidateOperandDescription.ValidateIdentifier1NotReference66, written);
             ok = false;
         }
 
         if (item.IsAnyLength)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ValidateOperandDescription,
-                $"VALIDATE '{written}' — identifier-1 shall not be described with the ANY LENGTH clause "
-                + $"({Rule("§2002:14.8.46.2 SR5", "§2014:14.9.46.2 SR5", "§2023:14.9.50.3 SR5")})");
+            ctx.Edition.Error(DiagnosticArms.ValidateOperandDescription.ValidateIdentifier1NotDescribedAny, written);
             ok = false;
         }
 

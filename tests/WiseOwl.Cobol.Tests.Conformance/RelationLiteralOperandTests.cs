@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -148,8 +149,8 @@ public sealed class RelationLiteralOperandTests
             2014 => ("COBOL3146", "ISO §2014:8.8.4.1.1"),
             _ => ("COBOL3146", "ISO §2023:8.8.4.2.1"),
         };
-        Assert.Single(warnings, w => w.Contains($"warning {code}", StringComparison.Ordinal)
-            && w.Contains($"{cite} requires", StringComparison.Ordinal));
+        Assert.Single(warnings, w => w.ToString().Contains($"warning {code}", StringComparison.Ordinal)
+            && w.Message.Contains($"{cite} requires", StringComparison.Ordinal));
     }
 
     /// <summary>⛔ AT --std 85 THE RULE IS §1985:VI.6.3.1.1 — "The relation condition must contain at least one reference to
@@ -186,30 +187,30 @@ public sealed class RelationLiteralOperandTests
         string source = $"       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RNOV85.\n{head85}           {statement}.\n           STOP RUN.\n";
         var (ok85, errors85, warnings85) = EditionHarness.CompileFull(source, 85);
         Assert.True(ok85, string.Join(" | ", errors85));
-        Assert.Equal(relation, warnings85.Count(w => w.Contains("warning COBOL7609", StringComparison.Ordinal)));
-        Assert.Equal(sign, warnings85.Count(w => w.Contains("warning COBOL7610", StringComparison.Ordinal)));
+        Assert.Equal(relation, warnings85.Count(w => w.ToString().Contains("warning COBOL7609", StringComparison.Ordinal)));
+        Assert.Equal(sign, warnings85.Count(w => w.ToString().Contains("warning COBOL7610", StringComparison.Ordinal)));
         // From 2002 the 1985 sentences are not the rule: no COBOL7609 or COBOL7610 at a later edition.
         var (ok2002, errors2002, warnings2002) = EditionHarness.CompileFull(source, 2002);
         Assert.True(ok2002, string.Join(" | ", errors2002));
-        Assert.DoesNotContain(warnings2002, w => w.Contains("COBOL7609", StringComparison.Ordinal)
-            || w.Contains("COBOL7610", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings2002, w => w.Code == "COBOL7609"
+            || w.Code == "COBOL7610");
     }
 
-    private static Dictionary<int, int> WarningLines(IEnumerable<string> warnings) =>
-        warnings.Select(w => Regex.Match(w, @"\((\d+),\d+\): warning COBOL3146"))
+    private static Dictionary<int, int> WarningLines(IEnumerable<Diagnostic> warnings) =>
+        warnings.Select(w => Regex.Match(w.ToString(), @"\((\d+),\d+\): warning COBOL3146"))
             .Where(m => m.Success)
             .GroupBy(m => int.Parse(m.Groups[1].Value))
             .ToDictionary(g => g.Key, g => g.Count());
 
     /// <summary>Parse + bind only (no Roslyn emit): the rule is settled where the relation is bound.</summary>
-    private static (IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) CheckOnly(string source)
+    private static (IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) CheckOnly(string source)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Rl_");
         try
         {
             string src = CompiledProgramCache.StageSource(Path.Combine(dir, "prog.cob"), source);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
-            return (r.Success ? [] : [.. r.Errors.DefaultIfEmpty($"status {r.Status}")], r.Warnings);
+            return (r.Success ? [] : [.. r.Diagnostics.Errors().DefaultIfEmpty(Diagnostic.OfTheHost($"status {r.Status}"))], r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

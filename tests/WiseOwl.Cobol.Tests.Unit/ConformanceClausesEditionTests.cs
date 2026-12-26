@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -234,14 +235,14 @@ public sealed class ConformanceClausesEditionTests
         var r = CompilerDriver.Compile(new CompilerDriver.Options(SuiteSource.PathOf(SuiteManifest.Manifest.Refusals["oo-interface-arg-mismatch"]), EditionInfo.Of(2002),
             Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB6717_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true,
             SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        string[] refusals = [.. r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)
-            && e.Contains("BY REFERENCE", StringComparison.Ordinal))];
+        Diagnostic[] refusals = [.. r.Diagnostics.Errors().Where(e => e.Code == "COBOL0828"
+            && e.Message.Contains("BY REFERENCE", StringComparison.Ordinal))];
         Assert.NotEmpty(refusals);
         Assert.All(refusals, e =>
         {
-            Assert.Contains("ISO §2002:14.7.1.2.1", e);
-            Assert.DoesNotContain("§2023:14.8.2", e);
-            Assert.DoesNotContain("DYNAMIC LENGTH", e);
+            Assert.Contains("ISO §2002:14.7.1.2.1", e.Message);
+            Assert.DoesNotContain("§2023:14.8.2", e.Message);
+            Assert.DoesNotContain("DYNAMIC LENGTH", e.Message);
         });
     }
 

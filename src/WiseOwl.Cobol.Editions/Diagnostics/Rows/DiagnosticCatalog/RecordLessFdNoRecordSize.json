@@ -1,0 +1,61 @@
+{
+  "name": "RecordLessFdNoRecordSize",
+  "code": "COBOL1836",
+  "id": "record-less-fd-no-record-size",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.4.5.3 syntax rule 3 a): \"When no record description entries are specified: a RECORD clause ",
+    "shall be specified in the file description entry\" — restated on the clause itself by §2023:13.18.43.3 ",
+    "syntax rule 1, \"If no record description entries are specified in a file description entry for a file ",
+    "that is not a report file, the RECORD clause shall be specified.\" The clause has to establish a ",
+    "MAXIMUM, because §2023:14.9.30.4 GR6 sizes the implied record description by \"the maximum size established ",
+    "by the RECORD clause\": format 1's integer-1 and format 3's integer-5 do, and so does format 2 when ",
+    "integer-3 is written, but a bare RECORD IS VARYING falls to §2023:13.18.43.4 GR10 — \"the greatest number ",
+    "of bytes described for a record in that file\" — and this file describes none. A report file is ",
+    "exempt: §2023:13.4.5.3 SR8 forbids it record description entries and §2023:13.18.43.3 SR1 excludes it by name."
+  ],
+  "no1985Rule": "The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception (§1985:VII.3.2.3 SR3 'One or more record description entries must follow the file description entry', likewise VIII.3.2.3 SR3 and IX.3.2.3 SR3), so at 85 a record-less FD is refused first under COBOL1837 (FileDescriptionRecordRequired) and no RECORD-clause size rule arises.",
+  "doc": [
+    "COBOL1836 — the size half. §2023:14.9.30.4 GR6's implied record description is \"of the maximum size",
+    "established by the RECORD clause\", so a record-description-less FD whose RECORD clause establishes no",
+    "maximum has no record area at all; the connector would register a zero-width record and every READ INTO",
+    "would deliver nothing."
+  ],
+  "comment": [
+    "The record-description-less file description entry: §2023:13.4.5.3 SR3a EXPRESSLY",
+    "contemplates an FD with no record description entries, so the two rules that BOUND that shape are the only",
+    "thing standing between legal source and a file connector with no record area. Two codes, not one, because",
+    "the repairs are opposite — 1836 says \"state the size\", 1837 says \"describe the record\"."
+  ],
+  "arms": [
+    {
+      "name": "SpecifiesNoRecordDescriptionEntriesRecord",
+      "template": [
+        "file description entry '{0}': it specifies no record description entries, so a RECORD clause establishing a maximum ",
+        "record size shall be specified ({rule0} a / {cite1}) — {cite2} sizes this file's implied record description by \"the ",
+        "maximum size established by the RECORD clause\", and {1}. Write RECORD CONTAINS n CHARACTERS, or RECORD IS VARYING IN ",
+        "SIZE TO n CHARACTERS."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.4.5.3 SR3",
+          "later": "§2023:13.4.5.3 SR3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.18.43.3 SR1",
+          "later": "§2023:13.18.43.3 SR1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.30.4 GR6",
+          "later": "§2023:14.9.30.4 GR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

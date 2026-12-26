@@ -1,0 +1,25 @@
+{
+  "name": "ScreenPositionOperand",
+  "code": "COBOL9781",
+  "id": "screen-position-operand",
+  "severity": "error",
+  "title": [
+    "The identifier of the LINE or COLUMN clause of a screen description entry is no elementary unsigned integer data item of the ",
+    "file, working-storage, local-storage or linkage section. ISO §2023:13.18.35.3 SR12 and §2023:13.18.14.3 SR12: \"Identifier-1 ",
+    "shall be described in the file, working-storage, local-storage, or linkage section as an elementary unsigned integer data ",
+    "item.\""
+  ],
+  "citation": "ISO §2023:13.18.35.3 SR12 / §2023:13.18.14.3 SR12",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9781: the identifier of a LINE or COLUMN clause.",
+  "arms": [
+    {
+      "name": "IdentifierClauseDescribedFileWorkingStorage",
+      "template": [
+        "{0}: the identifier '{1}' of the {2} clause shall be described in the file, working-storage, local-storage, or ",
+        "linkage section as {3}{4} ({5})"
+      ],
+      "citations": []
+    }
+  ]
+}

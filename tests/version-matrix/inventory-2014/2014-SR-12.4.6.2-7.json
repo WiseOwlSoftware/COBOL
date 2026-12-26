@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.6.2-7",
  "rule-digest": "22d65f2b2e4a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#SameOccurrenceRule",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/pb1087-same-plain-file-two-file-areas; conformance:cases/12.4.6.4-SAME/pb1087-same-plain-file-two-record-areas",
  "notes": "§2014:12.4.6.2 SR7. Arms: one file-area, one record-area and several sort-merge-area clauses (legal, F1); second file-area (two-file-areas); second record-area (two-record-areas)."
 }

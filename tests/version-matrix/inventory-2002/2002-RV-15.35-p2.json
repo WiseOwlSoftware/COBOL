@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.35-p2",
  "rule-digest": "4f3e1435ac31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_35-p2-2",
  "notes": "§2002:15.35 p2: INTEGER-OF-BOOLEAN returns an integer function. The cited case 2002-RV-15_35-p2 calls INTEGER-OF-DATE and never reaches this function. The case passes FUNCTION INTEGER-OF-BOOLEAN(B\"101\") to FACTORIAL (0120) and to MOD (2), both integer-operand positions that refuse a numeric function (§2002:8.4.2.2.2 SR9). The catalog types it IntrinsicType.Integer."
 }

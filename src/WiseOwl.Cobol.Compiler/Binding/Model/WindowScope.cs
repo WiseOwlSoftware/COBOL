@@ -106,7 +106,7 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
             with { Occurrences = Occurrences };
 
     /// <summary>⛔ THE ONE DISPLACEMENT TERM OF A FIXED OCCURS LEVEL: <c>(index − 1) ×</c> the
-    /// level's per-occurrence STORAGE extent, <see cref="DataItem.ByteWidth"/> — never its character-position count,
+    /// level's per-occurrence STORAGE extent, <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> — never its character-position count,
     /// because the class backing is byte-addressed and a NATIONAL element strides two bytes per position (§2023:13.18.60.4
     /// GR8 / D-N1). A Tier-B view window (<see cref="Cross"/>) and the address of an occurrence
     /// (<c>ReferenceResolver.ResolveForAddressOf</c>) lay a table's occurrences end-to-end in the one cell image and take

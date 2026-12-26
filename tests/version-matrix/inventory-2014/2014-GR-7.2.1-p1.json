@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.2.1-p1",
  "rule-digest": "344846546893",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-7.2.1-p1",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-7.2.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence tells the reader where the elements that clause 7 uses without defining them are defined (§2014:7.2.1 p1); each element's behaviour is required by the clause 8 rule that defines it."
 }

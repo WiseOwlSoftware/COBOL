@@ -1,0 +1,26 @@
+{
+  "name": "ScreenUsage",
+  "code": "COBOL9779",
+  "id": "screen-usage",
+  "severity": "error",
+  "title": [
+    "The USAGE clause of a screen description entry names a usage other than DISPLAY or NATIONAL. ISO §2023:13.18.60.3 SR17: \"In ",
+    "a screen description entry, only DISPLAY or NATIONAL may be specified.\""
+  ],
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9779: a USAGE other than DISPLAY or NATIONAL.",
+  "arms": [
+    {
+      "name": "UsageScreenDescriptionEntryOnlyDisplay",
+      "template": "{0}: USAGE {1}; in a screen description entry only DISPLAY or NATIONAL may be specified ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.58.2 SR16",
+          "later": "§2023:13.18.60.3 SR17",
+          "y2002": "§2002:13.16.58.2 SR16",
+          "y2014": "§2014:13.18.60.2 SR17"
+        }
+      ]
+    }
+  ]
+}

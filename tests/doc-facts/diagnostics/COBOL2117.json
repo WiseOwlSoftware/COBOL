@@ -6,7 +6,7 @@
       "id": "perform-inline-head-multiple-control-phrases",
       "severity": "error",
       "title": "An inline PERFORM statement specifies more than one loop-control phrase. The ISO §2023:14.9.28.2 Format 2 general format is PERFORM [ times-phrase | until-phrase | varying-phrase ] imperative-statement-1 END-PERFORM: one bracket over three stacked alternatives, which admits at most one of them. A varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further condition, nest one inline PERFORM inside another.",
-      "rule": "ISO §2023:4.2.2 / §2023:14.9.28.2 Format 2",
+      "rule": "ISO §2023:14.9.28.2 Format 2 / §2023:4.2.2",
       "rule1985": "§1985:VI.6.21.2"
     }
   ]

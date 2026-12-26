@@ -41,7 +41,7 @@ public sealed class EditionGateArmDriftTests
     private static readonly Dictionary<string, string> BoundArmResolvedFact = new(StringComparer.Ordinal)
     {
         ["SetObjectReference2002"] =
-            "the Format-5 RE-ROUTE: `SET a TO b` reaches OoBinder as an object-reference SET only when both "
+            "the Format-5 RE-ROUTE: `SET a TO b` reaches SetObjectReferenceBinder as an object-reference SET only when both "
             + "operands RESOLVE to PicCategory.ObjectReference — setToStatement is the one shape every SET … TO "
             + "format shares, NULL sender included (kb/Work PB4231), so no parse rule names Format 5 (ISO §2023:14.9.39 Format 5)",
         ["SetFunctionPointer2014"] =
@@ -114,7 +114,7 @@ public sealed class EditionGateArmDriftTests
             + "category key could see it)",
         ["ReportSourceExpression2002"] =
             "the BOUND category of a function-identifier or method invocation written as the whole SOURCE operand "
-            + "(IntrinsicResultType.OperandCategory over FieldReferenceSource.Value, GateReportSourceFunctions; kb/Work "
+            + "(OperandClass.OperandCategory over FieldReferenceSource.Value, GateReportSourceFunctions; kb/Work "
             + "PB5240): such an operand is identifier-1, and it is the 2002 function operand only when its result is "
             + "numeric (§1985:IV.4.3.8.3.3 SR4) — MAX takes its arguments' category and a user function its RETURNING "
             + "item's, which no parse token says",
@@ -158,7 +158,7 @@ public sealed class EditionGateArmDriftTests
         Assert.False(ok, $"[{constructId}] every name it references is undefined and it compiled at COBOL-{edition}");
 
         string code = VersionMatrixCatalogue.ExpectedRejection(c, edition)!;
-        Assert.True(diagnostics.Any(d => d.Contains(code, StringComparison.Ordinal)),
+        Assert.True(diagnostics.Any(d => d.Code == code),
             $"[{constructId}] is a COBOL-{c.IntroducedIn} introduction and its own catalogue program named "
             + $"{code} at COBOL-{edition} — but with its operands broken so the bind bails, the edition went "
             + $"unnamed. That is a per-edition hole, not a diagnostic-quality nicety: the SAME construct is "

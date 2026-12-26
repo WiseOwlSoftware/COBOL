@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -101,8 +101,8 @@ public sealed class PointerRestrictionRelationsTests
         (ActivationDescription Pointer, ActivationDescription Group) Describe(string source)
         {
             var roots = RepositoryCodecTests.Bind(source, 2002).Units.Single(u => u.Name == "H4107X").Data.Forest.WorkingStorageRoots;
-            return (ActivationDescriptions.Of(roots.Single(r => r.CobolName == "PB"), classes: null)!,
-                ActivationDescriptions.Of(roots.Single(r => r.CobolName == "GB"), classes: null)!);
+            return (ItemDescriptions.Of(roots.Single(r => r.CobolName == "PB"))!,
+                ItemDescriptions.Of(roots.Single(r => r.CobolName == "GB"))!);
         }
 
         var resolved = Describe(ResolvingGroup + Holder);

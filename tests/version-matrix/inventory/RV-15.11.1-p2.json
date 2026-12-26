@@ -2,7 +2,7 @@
  "rule-id": "RV-15.11.1-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult",
  "test-ref": "conformance:cases/15.11-ATAN-function/AR-15_11_3-1; conformance:cases/15.11-ATAN-function/rv_atan_is_no_integer_operand",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.11.1 p2: a numeric function; as argument of CHAR, which takes an integer, it is refused COBOL1627 (§2023:8.4.3.2.3 SR11).",

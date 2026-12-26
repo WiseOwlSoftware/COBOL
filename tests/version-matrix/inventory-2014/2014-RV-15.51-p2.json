@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.51-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
  "test-ref": "conformance:cases/15.55-LOG-function/AR-15_55_3-1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_43-p2-2",
  "notes": "§2014:15.51: LOG is numeric. §2014:8.4.2.2.2 SR11 bars a numeric function from an integer operand position. Arms: numeric value, LOG10 IN RANGE (LOG(10) compared between 2 and 3); not integer, 43-p2-2 FACTORIAL(FUNCTION LOG(1)) is refused COBOL1627 at 2014."
 }

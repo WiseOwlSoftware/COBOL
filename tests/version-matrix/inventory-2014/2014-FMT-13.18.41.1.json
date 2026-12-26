@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.41.1",
  "rule-digest": "f86238092201",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
  "test-ref": "conformance:cases/13.18.41@2014-PRESENT-WHEN-clause/2014-FMT-13_18_41_1; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-FMT-13_16_39_1; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-5",
  "notes": "§2014:13.18.41.1. Arms: format 1: 2002-FMT-13_16_39_1; format 2: 2002-GR-13_16_39_3-5; WHEN omitted: this case."
 }

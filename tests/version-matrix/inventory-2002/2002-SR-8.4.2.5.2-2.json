@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-8.4.2.5.2-2",
  "rule-digest": "7c8a46d9d1de",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#nonReceivableIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#callByReference",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#Rules; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#nonReceivableIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#callByReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving",
  "test-ref": "conformance:cases/8.4.3.5-Object-view/pb1425-object-view-receiving; conformance:cases/8.4.3.5-Object-view/pb1551-object-view-initialize; conformance:cases/8.4.3.5-Object-view/pb1551-invoke-by-reference-view; conformance:cases/8.4.2.5@2002-Object-view/2002-SR-8_4_2_5_2-2",
- "notes": "§2002:8.4.2.5.2 SR2: \"An object-view shall not be specified as a receiving operand\". Observed at --std 2002: refused with COBOL2871 as SET receiver and as RETURNING. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.5.3-2).",
+ "notes": "§2002:8.4.2.5.2 SR2: \"An object-view shall not be specified as a receiving operand\". Observed at --std 2002: refused with COBOL2871 as SET receiver and as RETURNING. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.5.3-2). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

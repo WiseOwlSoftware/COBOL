@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -36,7 +36,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     /// numeric target with its retained original sign (GR4d).
     /// <para>An object-property identifier-1 or tally counter needs no placement here: GR6 identifies every
     /// identifier once, as the first operation, and INSPECT has no phrase body, so the statement-level accessors
-    /// (<c>OoBinder.OoWrapPropertyOps</c>: identifier-3 evaluated once, the GET before the statement, the SET after it) are
+    /// (<c>PropertyAccessBinder.OoWrapPropertyOps</c>: identifier-3 evaluated once, the GET before the statement, the SET after it) are
     /// exactly that identification.</para>
     /// </summary>
     public ImmutableArray<EmitStmt> Emit(BoundInspect statement)
@@ -100,7 +100,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // The character CONTEXT a figurative operand is read in: identifier-1's §2023:8.5.2.1 Table 2 CLASS, never its raw
         // PICTURE category (a GROUP-USAGE NATIONAL identifier-1 takes the national collating
         // sequence rather than the alphanumeric one; one projection, so a numeric-edited USAGE NATIONAL one is national too).
-        var cat = IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOf(ins.Target));
+        var cat = ItemClass.CharacterContext(OperandClass.ClassOf(ins.Target));
 
         // ⛔ EVERY FUNCTION-IDENTIFIER OPERAND IS EVALUATED ONCE, AS THE FIRST OPERATION, IN SOURCE ORDER — IN WHICHEVER PHRASE
         // IT STANDS (§2023:14.9.22.4 GR6, §2023:8.4.3.2.4 GR1; §1985:VI.6.18.4 GR5). The TALLYING operands, then

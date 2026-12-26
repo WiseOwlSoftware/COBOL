@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -85,7 +85,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
             BoundFieldOperand field => Fields.Of(field.Place, deSign, sending, deviceComma: null),
             BoundCurrentRecord record => CurrentRecord(record),
             BoundPredefinedNull => throw new InvalidOperationException("the predefined NULL reached a character rendering: only a §2023:8.4.3.10.3 SR1 context "
-                + "binds it (ExpressionBinder.NullAdmittingOperand), and every such context renders it itself (kb/Work PB1427)"),
+                + "binds it (LiteralOperandBinder.NullAdmittingOperand), and every such context renders it itself (kb/Work PB1427)"),
             // An arithmetic expression in a string position no general format admits, an index-name (refused in every character slot by §2023:13.18.38.3 SR7), an
             // address-identifier (class pointer) and a bind error are refused before emit; reaching one is a binder hole.
             _ => throw new InvalidOperationException($"no character image for the operand {op.GetType().Name}: the binder admits none in a character position (§2023:8.5.2.1 Table 2)"),
@@ -117,9 +117,9 @@ internal sealed class OperandCharacters(NumericRenderer num)
         using var own = Own();
         if (!deSign || op is not BoundFieldOperand { Place: var p and not RefModPlace }
             || p.Item.Pic is not { Category: PicCategory.Numeric, IsFloat: false } pic
-            || DataItem.DisplayTextWidthOf(pic) == pic.Digits)
+            || DataItemLayout.DisplayTextWidthOf(pic) == pic.Digits)
             return AsItemCharacters(op, deSign);
-        int size = DataItem.DisplayTextWidthOf(pic);
+        int size = DataItemLayout.DisplayTextWidthOf(pic);
         var text = AsString(op, deSign);
         var b = B;
         // The operand is an integer (a noninteger one is refused, COBOL2532): with a trailing P its image fills the size and is cut, else it is space-filled.
@@ -248,10 +248,8 @@ internal sealed class OperandCharacters(NumericRenderer num)
         // alphanumeric" (§1985:IV.4.3.8.4.4 GR5; §2023:8.4.3.3.4 GR6), so `N3 (1:3) = 5` compares characters, never the
         // inner numeric item's value.
         public bool Visit(BoundFieldOperand n) => n.Place is RefModPlace rm
-            ? IsTextCategory(rm.Category)
-            : n.Place.Item.IsGroup || n.Place.Item.Pic?.Category is { } c && IsTextCategory(c);
-        private static bool IsTextCategory(PicCategory c) =>
-            c is PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean;
+            ? rm.Category.IsComparedAsText()
+            : n.Place.Item.IsGroup || n.Place.Item.Pic?.Category is { } c && c.IsComparedAsText();
         // The current record is an ALPHANUMERIC value — §2023:14.9.30.4 GR4b calls the implied move "an
         // alphanumeric group move" and §2023:13.18.43.4 GR16 counts its size in BYTES.
         public bool Visit(BoundCurrentRecord n) => true;
@@ -259,9 +257,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
         // alphanumeric (IF107A's `IF FUNCTION CURRENT-DATE >= TEMP1` is a STRING comparison); a boolean
         // function's '0'/'1' image compares as text likewise (§2023:8.8.4.3 over the D-B1 substrate);
         // numeric/integer functions stay numeric operands. A computed operand that is NOT an intrinsic is not text.
-        public bool Visit(BoundComputedOperand n) =>
-            n.Expr is BoundIntrinsicCall ic
-                && ic.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean;
+        public bool Visit(BoundComputedOperand n) => n.Expr is BoundIntrinsicCall ic && ic.ResultCategory.IsComparedAsText();
         public bool Visit(BoundFigurative n) => false;
         public bool Visit(BoundPredefinedNull n) => false;   // an identifier of class pointer / object, never a string
         public bool Visit(BoundNumericLiteral n) => false;

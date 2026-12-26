@@ -6,7 +6,7 @@
       "id": "io-statement-operand-rule",
       "severity": "error",
       "title": "A START or WRITE statement writes an operand or a phrase its own syntax rules do not admit — START's access mode, relational operator, WITH LENGTH phrase, the FIRST/LAST requirement §2023:14.9.41.3 syntax rule 2 puts on a sequential-organization file (\"If the organization of the file referenced by file-name-1 is sequential, either the FIRST or the LAST phrase shall be specified.\"), and what data-name-1 may name on each organization; or WRITE's ADVANCING operand and its malformed BEFORE/AFTER pair (§2023:14.9.51.3 / §2023:14.9.51.4). The site names the rule it caught.",
-      "rule": "ISO §2023:14.9.41.3 / §2023:14.9.41.4 GR8 / §2023:14.9.51.3 / §2023:14.9.51.4",
+      "rule": "ISO §2023:14.9.51.3 SR13 / §2023:14.9.41.3 SR2, SR3, SR7, SR8 / §2023:14.9.41.4 GR8 / §2023:14.9.51.4",
       "rule1985": "§1985:IX.4.7.2 / §1985:IX.4.7.3 SR1 / §1985:IX.4.7.3 SR4 / §1985:VII.4.7.3 SR3 / §1985:VIII.4.7.1 / §1985:VIII.4.7.2 / §1985:VIII.4.7.3 SR1 / §1985:VIII.4.7.3 SR4 / §1985:VIII.4.7.4 GR2"
     }
   ]

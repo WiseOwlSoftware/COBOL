@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// programs of one source that page one external file by two different external counters are refused, not compiled clean.</para>
 /// <para>The implementor's consistency rule for VALUE OF (the clause's implementor-names name label fields this implementation never reads, docs/CONFORMANCE.md
 /// §3.7): two entries are consistent when every implementor-name they both write is given the same literal-1 VALUE (its class and value,
-/// never its spelling: FileControlBinder.ValueOfLiteralValue); a data-name-1 holds its value at run time, so it agrees with anything at compile time.</para>
+/// never its spelling: ObsoleteFdClauseBinder.ValueOfLiteralValue); a data-name-1 holds its value at run time, so it agrees with anything at compile time.</para>
 /// </summary>
 internal static class FileDescriptionIdentity
 {
@@ -72,9 +72,9 @@ internal static class FileDescriptionIdentity
     }
 
     /// <summary>The smallest and the largest record of <paramref name="f"/>'s file description entry (item d of the later editions' rule), or null when it has
-    /// none (a report file, whose records the implementor defines) or a record of it has no size to compare (<see cref="DataItem.HasRefusedDescription"/>).</summary>
+    /// none (a report file, whose records the implementor defines) or a record of it has no size to compare (<see cref="RecordTree.HasRefusedDescription"/>).</summary>
     internal static (int Min, int Max)? RecordSizes(FileModel f) =>
-        f.IsReportFile || f.Records.Count == 0 || f.Records.Any(DataItem.HasRefusedDescription) ? null : f.RecordSizeRange;
+        f.IsReportFile || f.Records.Count == 0 || f.Records.Any(RecordTree.HasRefusedDescription) ? null : f.RecordSizeRange;
 
     /// <summary>What <paramref name="f"/>'s entry specifies for <paramref name="rule"/>'s clause, or null when it writes none.</summary>
     internal static FdClauseValue? Of(FileModel f, Rule rule) => rule.Key switch
@@ -150,7 +150,7 @@ internal static class FileDescriptionIdentity
     /// <summary>"The same value for integer-1 and integer-2" (§1985:VII.3.3.3 GR5): the integers alone.</summary>
     private static string BlockIntegers(string block) => block.EndsWith(BlockInRecords, StringComparison.Ordinal) ? block[..^BlockInRecords.Length] : block;
 
-    /// <summary>What a BLOCK CONTAINS value that counts records ends in (FileControlBinder.BindBlock).</summary>
+    /// <summary>What a BLOCK CONTAINS value that counts records ends in (FileSectionBinder.BindBlockContainsClause).</summary>
     internal const string BlockInRecords = " RECORDS";
 
     /// <summary><see cref="OperandsAgree"/> of two LINAGE clauses over the integer operands alone: the data items of the others are the subject of a condition too
@@ -168,7 +168,7 @@ internal static class FileDescriptionIdentity
     }
 
     /// <summary>The VALUE OF entries as <c>NAME=value</c> or <c>NAME=~</c>, joined by <c>|</c> (the implementor-name folded): each value
-    /// is the literal-1's value key, which carries neither separator (FileControlBinder.ValueOfLiteralValue).</summary>
+    /// is the literal-1's value key, which carries neither separator (ObsoleteFdClauseBinder.ValueOfLiteralValue).</summary>
     internal static string ValueOfValue(IEnumerable<(string Name, string? Value)> entries) =>
         string.Join("|", entries.Select(e => $"{WiseOwl.Cobol.Runtime.CobolNames.UpperFold(e.Name)}={e.Value ?? Undecided}"));
 

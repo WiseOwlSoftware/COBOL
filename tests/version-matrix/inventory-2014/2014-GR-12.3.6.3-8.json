@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.3.6.3-8",
  "rule-digest": "51f4dd9f3e04",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/CollatingTable.cs#Extremes",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb1093_alphabet_high_value_tail; conformance:cases/12.3.7-SPECIAL-NAMES/suite14_high_value_of_shared_position",
  "notes": "§2014:12.3.6.3 GR8: HV=65536 and WIDE=LE-HV change if HIGH-VALUE were not the highest position. The tie sentence, where the last-specified character of the position is HIGH-VALUE: suite14_high_value_of_shared_position."
 }

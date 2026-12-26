@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.7-T1.1",
  "rule-digest": "76f1f9f390a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_6-T1_1-2",
  "notes": "2014 table of ABS (§2014:15.7) as in 2002. ABS of an integer item and of -2 is accepted by FACTORIAL (6 and 2); a numeric typing would be refused there (§2014:8.4.2.2.2 SR11)."
 }

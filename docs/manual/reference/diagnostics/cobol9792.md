@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `screen-occurs-position`
-- **Rule:** ISO [§2023:13.18.38.3 SR14](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr14) / [§2023:13.18.38.3 SR15](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr15)
+- **Rule:** ISO [§2023:13.18.38.3 SR14](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr14), SR15
 - **At `--std 85`:** ANSI X3.23-1985 has no Screen Section ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).
 
 A screen description entry with the OCCURS clause writes a LINE or COLUMN clause without PLUS or MINUS, and its other position clause is not relative either. ISO [§2023:13.18.38.3 SR14](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr14): "If a screen description entry that includes the OCCURS clause also contains the COLUMN clause, then the COLUMN clause shall include the PLUS or MINUS phrase, unless the screen description entry also includes a LINE clause with a PLUS or MINUS phrase." SR15 says the same of the LINE clause.

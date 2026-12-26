@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.3.7.2-11",
  "rule-digest": "cf26fa78eb27",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#ContainingDefinitions; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundUnit.cs#SelfAndContainers; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
  "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-11; conformance:cases/12.3.8-REPOSITORY/pb1084_repository_self_function_specifier",
  "notes": "§2014:12.3.7.2 SR11 \"If the specified function-prototype-name-1 is the name of the\". References are to that function definition (pb1084_repository_self_function_specifier); the specifier is ignored: a literal naming no function is accepted (the placed case prints SIX)."
 }

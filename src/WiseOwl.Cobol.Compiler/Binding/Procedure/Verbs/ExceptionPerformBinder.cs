@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Runtime;
 /// (COBOL1597-1617; see <c>docs/rearchitecture/evidence/PHASE-13-c5-perform-format3-DESIGN.md</c>). The version
 /// gate (COBOL0900, below 2023) is the VersionConformancePass's <c>VisitPerformStatement</c> arm — not here.
 /// </summary>
-internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind an inline PERFORM that carries a WHEN / FINALLY phrase or a LOCATION head (§2023:14.9.28 Format 3).
     /// imp-1 binds under the GR14 implicit-TURN overlay (the WHEN-named ECs enabled over its extent); imp-2/3/4
@@ -39,8 +39,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         // PF3-STRUCT-WHEN-REQUIRED (COBOL1597): ≥1 ordinary WHEN — the outer brace is a required group in the
         // §2023:14.9.28.2 Format-3 general format (PDF-resolved). WHEN OTHER / WHEN COMMON / FINALLY alone is not admitted.
         if (whenPhrases.Length == 0)
-            ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformWhenRequired, "an exception-checking (Format-3) PERFORM requires at least one WHEN "
-                + "phrase (ISO §2023:14.9.28.2 Format 3)");
+            ctx.Edition.Error(DiagnosticArms.ExceptionPerformWhenRequired.ExceptionCheckingFormat3PerformRequires);
 
         // Resolve each WHEN's operands (mode / exception-name / file) → the descriptor header, the GR14 overlay
         // enables, and the SR14/SR15 operand census.
@@ -61,13 +60,13 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         // directives at < it) — the GR14 synthetic is placed here so a pre-PERFORM >>TURN OFF loses to it.
         ctx.EcState.Turn = savedTurn.WithImplicitEnable(overlay, modes, withLocation, p.Start.Line);
         ctx.EcState.Group?.Record(p.statementBlock(), ctx.EcState.Turn);
-        var imp1 = host.BindBlocks([p.statementBlock()]);
+        var imp1 = host.Statements.BindBlocks([p.statementBlock()]);
         ctx.EcState.Turn = savedTurn;
 
         CheckCrossStatementBans(p);   // parse-subtree walks — order-independent; run once for both paths below
 
         // An F3 PERFORM inside an OO method binds its handler pc-ranges EXACTLY like a program's (design SSOT §9.10):
-        // AddF3Handler records ctx.CurrentMethodScope so StatementBinder.BindMethodRoster stamps each method's
+        // AddF3Handler records ctx.CurrentMethodScope so ProcedureDivisionBinder.BindMethodRoster stamps each method's
         // contiguous handler sub-range, and OoEmitter emits the method-LOCAL __RunUse/__RunF3 + the two-range
         // __MDispatch + the entry frame FLOOR. (Formerly rejected loud COBOL0899 — the F3StagedInMethodStub gap,
         // lifted here.)
@@ -108,7 +107,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         if (p.performFinally() is { } f)
         {
             using var finallyFrame = ctx.EnterConstruct(EnclosingConstruct.PerformFinally);
-            final = host.BindBlocks([f.statementBlock()]);
+            final = host.Statements.BindBlocks([f.statementBlock()]);
         }
         ctx.EcState.Turn = savedTurn;   // GR14's implicit POP ALL precedes END-PERFORM; GR22 governs from here
 
@@ -122,7 +121,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     private int BindHandler(Core.StatementBlockContext[] body, int performId, int line, List<BoundStatement> handlers)
     {
         using var whenFrame = ctx.EnterConstruct(EnclosingConstruct.PerformWhen);
-        var bound = host.BindBlocks(body);
+        var bound = host.Statements.BindBlocks(body);
         handlers.AddRange(bound);
         return ctx.Table.AddF3Handler(bound, performId, line);
     }
@@ -190,8 +189,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
                 {
                     // PF3-SR16 (COBOL1601): if file-name-2 is specified, exception-name-2 shall begin 'EC-I-O'.
                     using var at = ctx.Edition.At(operand);
-                    ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFilePairingNotIo, $"WHEN exception-name '{info.Name}' is paired with FILE but does "
-                        + "not begin with the COBOL characters 'EC-I-O' (ISO §2023:14.9.28.3 SR16)");
+                    ctx.Edition.Error(DiagnosticArms.ExceptionPerformFilePairingNotIo.WhenExceptionNamePairedFileDoes, info.Name);
                 },
                 resolveFile: ResolveWhenFile,
                 select: (selector, at) =>
@@ -207,7 +205,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     {
         if (ctx.Symbols.IdentifyFile(written, report: true) is { } file) return file;
         string name = WrittenSource.Of(written);
-        ctx.Edition.Error(DiagnosticCatalog.PerformWhenFileUnknown, $"WHEN names unknown file '{name}' (ISO §2023:14.9.28.2 Format 3)");
+        ctx.Edition.Error(DiagnosticArms.PerformWhenFileUnknown.WhenNamesUnknownFile, name);
         return null;
     }
 
@@ -229,8 +227,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
             if (FirstOffender(g, inst => inst.Count <= 1 || inst.All(c => c.Ec is not null)) is { } offender)
             {
                 using var at = ctx.Edition.At(offender.At);
-                ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFileNameRepeated, $"file-name '{CobolNames.UpperFold(g.Key.CobolName)}' is specified in more than one WHEN phrase "
-                    + "without an exception-name pairing (ISO §2023:14.9.28.3 SR14)");
+                ctx.Edition.Error(DiagnosticArms.ExceptionPerformFileNameRepeated.FileNameSpecifiedMoreThanOne,
+                    CobolNames.UpperFold(g.Key.CobolName));
             }
 
         // SR15: an exception-name may repeat ONLY "in conjunction with different file-names". A repeat is illegal
@@ -242,8 +240,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
                     && inst.Select(c => c.File!).Distinct().Count() == inst.Count)) is { } offender)
             {
                 using var at = ctx.Edition.At(offender.NameAt);
-                ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformExceptionNameRepeated, $"exception-name '{g.Key.ToUpperInvariant()}' is specified more than once without a "
-                    + "distinct file-name (ISO §2023:14.9.28.3 SR15)");
+                ctx.Edition.Error(DiagnosticArms.ExceptionPerformExceptionNameRepeated.ExceptionNameSpecifiedMoreThanOnce,
+                    g.Key.ToUpperInvariant());
             }
     }
 
@@ -268,12 +266,12 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     /// column, and two offending statements in one PERFORM would be one de-duplicated report. A new ban is one more call, and positions
     /// itself.</summary>
     private void Ban<TStmt>(IEnumerable<IParseTree> region, Func<TStmt, bool> offends,
-        DiagnosticDescriptor rule, string message) where TStmt : Antlr4.Runtime.ParserRuleContext
+        DiagnosticArm rule) where TStmt : Antlr4.Runtime.ParserRuleContext
     {
         foreach (var stmt in region.SelectMany(r => ParseTreeWalk.Descendants(r).OfType<TStmt>()).Where(offends))
         {
             using var at = ctx.Edition.At(stmt);
-            ctx.Edition.Error(rule, message);
+            ctx.Edition.Error(rule);
         }
     }
 
@@ -300,24 +298,14 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         // construct stack (ctx.Enclosing.InExceptionCheckingPerform). Splitting it would leave sentence 1 with no home
         // at all: an EXIT PERFORM outside every PERFORM would compile clean and emit a bare `break;` that spins the
         // pc dispatcher forever. A rule written down in two places is how one of the two ends up empty.
-        Ban<Core.InitiateStatementContext>(regionB, s => s.reportName().Length > 1,
-            DiagnosticCatalog.ExceptionPerformInitiateMultiReport, "an INITIATE naming more than one report-name shall not "
-            + "appear within an exception-checking PERFORM (ISO §2023:14.9.21.3 SR3)");
-        Ban<Core.TerminateStatementContext>(regionB, s => s.reportName().Length > 1,
-            DiagnosticCatalog.ExceptionPerformTerminateMultiReport, "a TERMINATE naming more than one report-name shall not "
-            + "appear within an exception-checking PERFORM (ISO §2023:14.9.46.3 SR3)");
-        Ban<Core.ValidateFacilityStatementContext>(regionB, s => s.dataReference().Length > 1,
-            DiagnosticCatalog.ExceptionPerformValidateMultiIdentifier, "a VALIDATE naming more than one identifier shall not "
-            + "appear within an exception-checking PERFORM (ISO §2023:14.9.50.3 SR6)");
+        Ban<Core.InitiateStatementContext>(regionB, s => s.reportName().Length > 1, DiagnosticArms.ExceptionPerformInitiateMultiReport.InitiateNamingMoreThanOneReport);
+        Ban<Core.TerminateStatementContext>(regionB, s => s.reportName().Length > 1, DiagnosticArms.ExceptionPerformTerminateMultiReport.TerminateNamingMoreThanOneReport);
+        Ban<Core.ValidateFacilityStatementContext>(regionB, s => s.dataReference().Length > 1, DiagnosticArms.ExceptionPerformValidateMultiIdentifier.ValidateNamingMoreThanOneIdentifier);
 
         // ── Region A (imperative-statement-1 only) ──
         // XS-DELETE-FILE-MULTI (§2023:14.9.10.3 SR4) went LIVE with the Format-2 grammar.
-        Ban<Core.DeleteFileStatementContext>(regionA, s => s.fileName().Length > 1,
-            DiagnosticCatalog.ExceptionPerformDeleteFileMulti, "a DELETE FILE naming more than one file-name shall not "
-            + "appear in imperative-statement-1 of an exception-checking PERFORM (ISO §2023:14.9.10.3 SR4)");
-        Ban<Core.CloseStatementContext>(regionA, s => s.closeFilePhrase().Length > 1,
-            DiagnosticCatalog.ExceptionPerformCloseMultiFile, "a multi-file CLOSE shall not appear in imperative-statement-1 "
-            + "of an exception-checking PERFORM (ISO §2023:14.9.6.3 SR3)");
+        Ban<Core.DeleteFileStatementContext>(regionA, s => s.fileName().Length > 1, DiagnosticArms.ExceptionPerformDeleteFileMulti.DeleteFileNamingMoreThanOne);
+        Ban<Core.CloseStatementContext>(regionA, s => s.closeFilePhrase().Length > 1, DiagnosticArms.ExceptionPerformCloseMultiFile.MultiFileCloseNotAppearImperative);
         // ⛔ §2023:14.9.20.3 SR2 AND §2023:14.9.27.3 SR3 COUNT THE METAVARIABLE'S OCCURRENCES, NOT REPEATED VALUES.
         // "Identifier-1 shall be specified only once" and "An OPEN statement that
         // specifies file-name-1 more than once" speak of the FORMAT TERM, which the general format repeats with
@@ -330,33 +318,21 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         // the operands' parse TEXT for duplicates would let `INITIALIZE N M` and `OPEN OUTPUT F1 F2` compile,
         // and one item spelled two ways (`N OF G` / `N IN G`) would slip past even the duplicate reading. A
         // duplicate is still rejected: it is one case of "more than once".
-        Ban<Core.InitializeStatementContext>(regionA, s => s.initializeOperandList().receivingIdentifier().Length > 1,
-            DiagnosticCatalog.ExceptionPerformInitializeMulti, "an INITIALIZE naming more than one identifier-1 shall not "
-            + "appear in imperative-statement-1 of an exception-checking PERFORM (ISO §2023:14.9.20.3 SR2)");
-        Ban<Core.MergeStatementContext>(regionA, _ => true,
-            DiagnosticCatalog.ExceptionPerformMerge, "MERGE shall not appear in imperative-statement-1 of an "
-            + "exception-checking PERFORM (ISO §2023:14.9.24.3 SR1)");
+        Ban<Core.InitializeStatementContext>(regionA, s => s.initializeOperandList().receivingIdentifier().Length > 1, DiagnosticArms.ExceptionPerformInitializeMulti.InitializeNamingMoreThanOneIdentifier);
+        Ban<Core.MergeStatementContext>(regionA, _ => true, DiagnosticArms.ExceptionPerformMerge.MergeNotAppearImperativeStatement1);
         // Counted over EVERY open-mode group: the outer ellipsis repeats the whole group, so file-name-1 is
         // specified more than once whenever the statement names two file-names in any groups (see above).
-        Ban<Core.OpenStatementContext>(regionA, s => s.openClause().Sum(oc => oc.openFileSpec().Length) > 1,
-            DiagnosticCatalog.ExceptionPerformOpenMulti, "an OPEN naming more than one file-name shall not appear in "
-            + "imperative-statement-1 of an exception-checking PERFORM (ISO §2023:14.9.27.3 SR3)");
+        Ban<Core.OpenStatementContext>(regionA, s => s.openClause().Sum(oc => oc.openFileSpec().Length) > 1, DiagnosticArms.ExceptionPerformOpenMulti.OpenNamingMoreThanOneFile);
         // ⛔ SR3 IS PRINTED UNDER THE `FORMAT 1` HEADING (§2023:14.9.40.3: SR3-SR12 are Format 1, SR13-SR15 Format 2), so the
         // ban is on the FILE-format SORT; a table SORT is legal here and no other rule restricts where it may appear.
         // The parse node is shared by both formats and the split is semantic (SortBinder.IsFileFormat).
-        Ban<Core.SortStatementContext>(regionA, s => SortBinder.IsFileFormat(ctx, s),
-            DiagnosticCatalog.ExceptionPerformFileSort, "SORT shall not appear in imperative-statement-1 of an "
-            + "exception-checking PERFORM (ISO §2023:14.9.40.3 SR3)");
+        Ban<Core.SortStatementContext>(regionA, s => SortBinder.IsFileFormat(ctx, s), DiagnosticArms.ExceptionPerformFileSort.SortNotAppearImperativeStatement1);
 
         // ── Region C (WHEN phrases) ──
-        Ban<Core.GoToStatementContext>(whenBodies, _ => true,
-            DiagnosticCatalog.ExceptionPerformGoToInWhen, "GO TO shall not appear in a WHEN phrase of an exception-checking "
-            + "PERFORM (ISO §2023:14.9.17.3 SR3)");
+        Ban<Core.GoToStatementContext>(whenBodies, _ => true, DiagnosticArms.ExceptionPerformGoToInWhen.GoNotAppearWhenPhraseException);
 
         // ── Region D (imperative-statement 2..5) ──
-        Ban<Core.RaiseStatementContext>(regionD, _ => true,
-            DiagnosticCatalog.ExceptionPerformRaiseOutsideImp1, "RAISE shall appear only in imperative-statement-1 of an "
-            + "exception-checking PERFORM (ISO §2023:14.9.29.3 SR4)");
+        Ban<Core.RaiseStatementContext>(regionD, _ => true, DiagnosticArms.ExceptionPerformRaiseOutsideImp1.RaiseAppearOnlyImperativeStatement1);
 
         // ── Region E (imperative-statement-5, the FINALLY phrase) ──
         // §2023:14.9.28.4 GR16: "There shall be no statements that include a transfer of control out of the PERFORM
@@ -370,9 +346,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         foreach (var transfer in finallyBody.SelectMany(TransfersOut))
         {
             using var at = ctx.Edition.At(transfer);   // the statement, not the PERFORM
-            ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFinallyTransferOut,
-                $"'{WrittenSource.Of(transfer)}' transfers control out of the PERFORM statement, and it is written "
-                + "in the FINALLY phrase (imperative-statement-5) of an exception-checking PERFORM (ISO §2023:14.9.28.4 GR16)");
+            ctx.Edition.Error(DiagnosticArms.ExceptionPerformFinallyTransferOut.TransfersControlOutPerformStatementWritten,
+                WrittenSource.Of(transfer));
         }
 
         CheckDirectiveBans(p);   // region B, by LINE — a directive is not in the parse tree
@@ -414,18 +389,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
             // is one violation and one warning, reported by whichever bind reaches it first.
             if (!ctx.EcState.ReportedDirectiveBans.Add(site.Line)) continue;
             using var _ = ctx.Edition.At(site.Line, 0);   // the directive is what breaks the rule, not the PERFORM
-            ctx.Edition.Warning(DiagnosticCatalog.DirectiveInExceptionCheckingPerform,
-                $"the >>{site.Word} directive on line {site.Line} is written within an exception-checking "
-                + $"(Format-3) PERFORM statement — \"{ban.Text}\" ({EditionInfo.Designated(ban.Clause)} {ban.Rule}). The program "
-                + "still compiles (ISO §2023:4.2.2 requires a compile-time warning mechanism for a violation of the "
-                + "syntax rules, not rejection). The checking state inside this statement is not the state the "
-                + "surrounding text reads as: §2023:14.9.28.4 GR14 assumes \"an implicit PUSH ALL followed by TURN "
-                + "OFF ALL … at the end of imperative-statement-1\" and \"immediately preceding the END PERFORM "
-                + "phrase … an implicit POP ALL\", so a directive written in a WHEN or FINALLY phrase is "
-                + "discarded by that POP ALL instead of enabling checking \"for the procedure division "
-                + "statements … that follow in the compilation group\" (§2023:7.3.25.4 GR6), and one written in "
-                + "imperative-statement-1 competes with the implicit TURN directives GR14 assumes around it. "
-                + "Write it before the PERFORM, or after END-PERFORM.");
+            ctx.Edition.Warning(DiagnosticArms.DirectiveInExceptionCheckingPerform.AssumesImplicitPushAllFollowedTurn, site.Word,
+                site.Line, ban.Text, EditionInfo.Designated(ban.Clause), ban.Rule);
         }
     }
 

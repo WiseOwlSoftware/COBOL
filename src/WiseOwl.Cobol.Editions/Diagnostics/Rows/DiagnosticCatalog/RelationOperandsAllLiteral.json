@@ -1,0 +1,53 @@
+{
+  "name": "RelationOperandsAllLiteral",
+  "code": "COBOL3146",
+  "id": "relation-operands-all-literal",
+  "severity": "warning",
+  "title": [
+    "Both operands of a relation condition are literals. ISO §2023:8.8.4.2.1: \"A relation condition shall contain at ",
+    "least one reference to an operand that is not a literal.\" A figurative constant (§2023:8.3.3.6, including a ",
+    "symbolic-character) and a constant-name (§2023:13.10.4 GR1) are literals, so `IF 1 = 1`, `IF \"A\" = SPACE`, ",
+    "`IF ZERO = ZERO` and `PERFORM UNTIL 1 = 2` each compare two literals. The program compiles and the relation ",
+    "is evaluated as written; the warning is the §2023:4.2.2 indication that the source is outside the standard."
+  ],
+  "citation": "ISO §2023:8.8.4.2.1",
+  "no1985Rule": "The 'operand that is not a literal' wording is COBOL-2002's (§2002:8.8.4.1.1); below 2002 CheckRelationHasNonLiteralOperand asks the 1985 sentence of §1985:VI.6.3.1.1 ('The relation condition must contain at least one reference to a variable') and warns COBOL7609 (RelationNoVariableReference) instead, returning before this descriptor.",
+  "doc": [
+    "COBOL3146 — a relation condition whose subject and object are both literals.",
+    "ISO §2023:8.8.4.2.1 closes its general rules with an unnumbered sentence (cite.py stamps it \"13)\"): \"A relation",
+    "condition shall contain at least one reference to an operand that is not a literal.\" It is neither a general",
+    "format nor a syntax rule, so §2023:4.2.2 asks for its \"warning mechanism\" to indicate it. A WARNING by determination",
+    "(docs/CONFORMANCE.md D-RELLITERAL): the severity is implementor latitude, and the owner's precedence follows",
+    "GnuCOBOL 3.2, which warns (-Wconstant-expression) and compiles the relation."
+  ],
+  "arms": [
+    {
+      "name": "RequiresRelationConditionContainAtLeast",
+      "template": [
+        "both operands of this relation condition are literals (a figurative constant, a symbolic-character and a ",
+        "constant-name are literals: {cite0}, {cite1}, {cite2}), and {0} requires that \"A relation condition shall contain at ",
+        "least one reference to an operand that is not a literal\" — compare a data item; the relation is evaluated as written"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.5",
+          "later": "§2023:8.3.3.6",
+          "y2002": "§2002:8.3.1.2.5",
+          "y2014": "§2014:8.3.1.2.5"
+        },
+        {
+          "y1985": "§2002:8.3.1.1.1.28",
+          "later": "§2023:8.3.2.2.29",
+          "y2002": "§2002:8.3.1.1.1.28",
+          "y2014": "§2014:8.3.1.1.1.28"
+        },
+        {
+          "y1985": "§2002:13.9.3 GR1",
+          "later": "§2023:13.10.4 GR1",
+          "y2002": "§2002:13.9.3 GR1",
+          "y2014": "§2014:13.10.3 GR1"
+        }
+      ]
+    }
+  ]
+}

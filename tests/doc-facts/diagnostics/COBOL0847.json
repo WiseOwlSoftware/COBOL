@@ -6,7 +6,7 @@
       "id": "inspect-operand-rule",
       "severity": "error",
       "title": "An INSPECT operand violates one of the statement's operand syntax rules: a TALLYING counter shall be an elementary numeric data item (§2023:14.9.22.3 SR5), and identifier-3 … identifier-n shall reference an elementary item described implicitly or explicitly as usage display or national (SR2) — which a binary, packed, float, index or pointer item, and a numeric, integer, index or boolean function-identifier (§2023:15.2), are not. Rejected at bind.",
-      "rule": "ISO §2023:14.9.22.3 SR2 / SR5",
+      "rule": "ISO §2023:14.9.22.3 SR5 / §2023:14.9.22.3 SR2 / SR5",
       "rule1985": "§1985:VI.6.18.3 SR6 / §1985:VI.6.18.3 SR2 / §1985:IV.4.3.8.4.4 GR5"
     }
   ]

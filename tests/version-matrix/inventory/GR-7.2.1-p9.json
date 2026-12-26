@@ -2,7 +2,7 @@
  "rule-id": "GR-7.2.1-p9",
  "rule-digest": "6e9ca5a9fe53",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ReplaceSelected; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#ReplaceSelected; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7.2.3-COPY/pb7902_copy_replacing_across_false_path; conformance:cases/7.2.3-COPY/pb7902_copy_replacing_selected_lines; conformance:cases/7.3.11-DEFINE/pb1368_compilation_variable_timeline; conformance:cases/7.2.4-REPLACE/l1c24_replace_source_text_is_cc_group",
  "editions": "2002,2014,2023",
  "notes": "The directives, the constant-entry substitutions and the replacing actions of COPY act in the order in which they are met (pb1368_compilation_variable_timeline); the REPLACING phrase compares the lines conditional compilation selected, across an omitted block and never inside one (the two pb7902 cases; D-FALSE-PATH-NOT-COMPARED), and REPLACE acts on the result (l1c24_replace_source_text_is_cc_group)."

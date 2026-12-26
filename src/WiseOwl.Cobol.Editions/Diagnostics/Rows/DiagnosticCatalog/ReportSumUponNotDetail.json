@@ -1,0 +1,101 @@
+{
+  "name": "ReportSumUponNotDetail",
+  "code": "COBOL2046",
+  "id": "report-sum-upon-not-detail",
+  "severity": "error",
+  "title": [
+    "§2023:13.18.54.3 SR7: \"Data-name-2 shall be the name of a detail. It may be qualified only by a ",
+    "report-name.\" The UPON phrase names the GENERATE events that accumulate the addend (§2023:13.18.54.4 GR7 ",
+    "c) 2)), and only a detail report group is the operand of a GENERATE statement (§2023:14.9.16.3 SR1), so a ",
+    "name that is not a detail names an event that can never occur. The one qualifier the rule allows is ",
+    "the report-name of §2023:8.4.2.2.2 Format 1; a subscript or a reference modifier is not admitted at all, ",
+    "since §2023:8.4.2.3.3 SR2 permits a subscript only for an item with an OCCURS clause and §2023:8.4.3.3.3 SR5's ",
+    "NOTE bars reference modification wherever a general format writes data-name-n."
+  ],
+  "rule1985": "§1985:XIII.3.19.3 SR2",
+  "doc": [
+    "COBOL2046 — an <c>UPON</c> operand that is not the name of a detail, or is qualified by",
+    "something other than a single report-name (§2023:13.18.54.3 SR7)."
+  ],
+  "arms": [
+    {
+      "name": "UponOperandDataName2Name",
+      "template": [
+        "RD '{0}': the UPON operand '{1}' is {2}. Data-name-2 shall be the name of a detail ({rule0}) — a report group is ",
+        "named, never indexed, and where a general format writes data-name-n reference modification is not permitted{cite1}."
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.54.3 SR7",
+          "y2002": "§2002:13.16.52.2 SR6",
+          "y2014": "§2014:13.18.54.2 SR7"
+        },
+        {
+          "y1985": "",
+          "later": " (§2023:8.4.3.3.3 SR5 NOTE)",
+          "y2002": " (§2002:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)",
+          "y2014": " (§2014:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)"
+        }
+      ]
+    },
+    {
+      "name": "UponOperandCarriesQualifiersDataName",
+      "template": "RD '{0}': the UPON operand '{1}' carries {2} qualifiers; {cite0}, which is one qualifier{cite1}.",
+      "citations": [
+        {
+          "y1985": "data-name-1 \"may be qualified by a report-name\" (§1985:XIII.3.19.3 SR2)",
+          "later": "data-name-2 \"may be qualified only by a report-name\" (ISO §2023:13.18.54.3 SR7)",
+          "y2002": "data-name-2 \"may be qualified by a report-name\" (ISO §2002:13.16.52.2 SR6)",
+          "y2014": "data-name-2 \"may be qualified only by a report-name\" (ISO §2014:13.18.54.2 SR7)"
+        },
+        {
+          "y1985": "",
+          "later": " (§2023:8.4.2.2.2 Format 1)",
+          "y2002": " (§2002:8.4.1.1.1 Format 1)",
+          "y2014": " (§2014:8.4.1.1.1 Format 1)"
+        }
+      ]
+    },
+    {
+      "name": "DoesNotNameReportGroupData",
+      "template": "{0} does not name a report group. Data-name-2 shall be the name of a detail ({rule0}).",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.54.3 SR7",
+          "y2002": "§2002:13.16.52.2 SR6",
+          "y2014": "§2014:13.18.54.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "NamesReportGroupTypeDataName",
+      "template": "{0} names a report group of TYPE {1}; data-name-2 shall be the name of a DETAIL ({rule0}",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR2) — only a detail is the operand of a GENERATE statement (§1985:XIII.4.3.3 SR1), which is the event the UPON phrase selects subtotalling on (§1985:XIII.3.19.4 GR8).",
+          "later": "§2023:13.18.54.3 SR7) — only a detail is the operand of a GENERATE statement (§2023:14.9.16.3 SR1), which is the event §2023:13.18.54.4 GR7c.2 accumulates on.",
+          "y2002": "§2002:13.16.52.2 SR6) — only a detail is the operand of a GENERATE statement (§2002:14.8.15.2 SR1), which is the event §2002:13.16.52.3 GR7c.2 accumulates on.",
+          "y2014": "§2014:13.18.54.2 SR7) — only a detail is the operand of a GENERATE statement (§2014:14.9.15.2 SR1), which is the event §2014:13.18.54.3 GR7c.2 accumulates on."
+        }
+      ]
+    },
+    {
+      "name": "DataName1MustNameDetail",
+      "template": [
+        "{0} names a detail report group of report '{1}', another report than the control footing's '{2}': data-name-1 must be ",
+        "the name of a detail report group described in the same report as the control footing report group in which the SUM ",
+        "clause appears ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR2",
+          "later": "§1985:XIII.3.19.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

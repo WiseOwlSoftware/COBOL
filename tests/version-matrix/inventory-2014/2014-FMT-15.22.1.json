@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.22.1",
  "rule-digest": "95b6af8ad96c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/g2-day-to-yyyyddd-default-window; conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-AR-15_20_2-1-2; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.22.1. FUNCTION DAY-TO-YYYYDDD: the printed format, run at 2014: g2-day-to-yyyyddd-default-window, 2002-AR-15_20_2-1-2. The unit test's DAY-TO-YYYYDDD row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
 }

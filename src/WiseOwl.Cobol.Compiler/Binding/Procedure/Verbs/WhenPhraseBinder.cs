@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -17,7 +18,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// classified on Table 15's axes after SR6 and screened by SR10 through <see cref="EvaluateOperandCombinations"/>, then
 /// lowered to a boolean term (§2023:14.9.13.4 GR4); the phrase's match is the terms AND-ed together. A subject is read
 /// only through its <see cref="EvaluateSubjectBinder.SubjectSlot"/>, the one evaluation GR3 assigns it.</summary>
-internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
+internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind one WHEN phrase against the statement's subject slots: the SR2 count screen, one term per pair, the
     /// surplus objects of a count breach bound standalone; the terms AND together.</summary>
@@ -93,17 +94,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             : null;
         if (word is null) return true;
         using var _ = ctx.Edition.At(negation.Symbol);
-        ctx.Edition.Error(DiagnosticCatalog.EvaluateObjectNegationNotPermitted,
-            $"the selection object '{WrittenSource.Of(item)}' writes NOT before the word {word}; "
-            + ctx.Edition.Edition.Cite(
-                "§1985:VI.6.13.2 admits the bracketed NOT only before identifier-3, literal-3 and arithmetic-expression-1, "
-                + $"with the THROUGH phrase that ends their range, never before {word}",
-                "ISO §2023:14.9.13.2 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, "
-                + $"boolean-expression-2 and a range-expression, never before {word}",
-                y2002: "ISO §2002:14.8.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, "
-                + $"boolean-expression-2 and a range-expression, never before {word}",
-                y2014: "ISO §2014:14.9.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, "
-                + $"boolean-expression-2 and a range-expression, never before {word}"));
+        ctx.Edition.Error(DiagnosticArms.EvaluateObjectNegationNotPermitted.SelectionObjectWritesNotBeforeWord, WrittenSource.Of(item),
+            word);
         return false;
     }
 
@@ -260,13 +252,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // expression or TRUE or FALSE subject, and SR6 a that any other object be a valid operand for comparison to its subject.
         string rule85 = o is EvaluateObjectOperand.Condition or EvaluateObjectOperand.TrueOrFalse
             ? "§1985:VI.6.13.3 SR6b" : "§1985:VI.6.13.3 SR6a";
-        ctx.Edition.Error(DiagnosticCatalog.EvaluateOperandCombinationInvalid,
-            $"the selection subject is {EvaluateOperandCombinations.Label(s)} and the selection object "
-            + $"'{WrittenSource.Of(item)}' is {EvaluateOperandCombinations.Label(o)}; "
-            + ctx.Edition.Edition.CiteRule($"{rule85} does not admit that combination.",
-                "§2023:14.9.13.3 SR10 Table 15 marks that combination invalid.",
-                y2002: "§2002:14.8.12.2 SR9 table 16 marks that combination invalid.",
-                y2014: "§2014:14.9.12.2 SR10 table 16 marks that combination invalid."));
+        ctx.Edition.Error(DiagnosticArms.EvaluateOperandCombinationInvalid.SelectionSubjectSelectionObject,
+            EvaluateOperandCombinations.Label(s), WrittenSource.Of(item), EvaluateOperandCombinations.Label(o), rule85);
         return false;
     }
 
@@ -283,12 +270,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     {
         using var atPhrase = ctx.Edition.At(phrase);
         if (objects == subjects) return;
-        ctx.Edition.Error(DiagnosticCatalog.EvaluateSelectionObjectCount,
-            $"the WHEN phrase '{WrittenSource.Of(phrase)}' writes {objects} selection "
-            + (objects == 1 ? "object" : "objects") + $" but the EVALUATE statement has {subjects} selection "
-            + (subjects == 1 ? "subject" : "subjects")
-            + $"; {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR2", y2002: "§2002:14.8.12.2 SR2", y2014: "§2014:14.9.12.2 SR2")} requires the two counts to be equal (write ANY for a position the phrase "
-            + "does not test — " + ctx.Edition.Edition.Cite("§1985:VI.6.13.3 SR6c", "SR7 c", y2002: "SR7 c", y2014: "SR7 c") + ")");
+        ctx.Edition.Error(DiagnosticArms.EvaluateSelectionObjectCount.WhenPhraseWritesSelectionEvaluateStatement, WrittenSource.Of(phrase),
+            objects, objects == 1 ? "object" : "objects", subjects, subjects == 1 ? "subject" : "subjects");
     }
 
     /// <summary>⛔ THE ONE ADMISSIBILITY SCREEN OVER A RANGE-EXPRESSION'S PAIR OF OPERANDS —
@@ -301,8 +284,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="EvaluateObjectOperand.RangeExpression"/> row and never looks inside it, which is correct,
     /// because Table 15 is about the subject↔object PAIRING and not about a range's internals.</para>
     /// <para>CLASS here is §2023:8.5.2.1 Table 2's, read through the ONE Table-2 lattice
-    /// (<see cref="IntrinsicArgumentRules.ClassOf"/>, projected onto the class column by
-    /// <see cref="IntrinsicArgumentRules.TableTwoClass"/>) — never <see cref="CollatingSelection.ForComparison"/>,
+    /// (<see cref="OperandClass.ClassOf"/>, projected onto the class column by
+    /// <see cref="ItemClass.TableTwoClass"/>) — never <see cref="CollatingSelection.ForComparison"/>,
     /// which answers the different question of which §2023:8.8.4.2 comparison rule a RELATION selects and deliberately
     /// collapses alphabetic onto alphanumeric and numeric-against-alphanumeric onto alphanumeric. A null class is
     /// a figurative constant (§2023:8.3.3.6.4 GR1 gives it its context's category, so the lattice answers a SET and
@@ -325,15 +308,12 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         {
             using var atEnd = ctx.Edition.At(range.valueOperand(end));
             if ((end == 0 ? loClass : hiClass) is not { } c) continue;
-            if (c is not (CobolClass.Boolean or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)) continue;
+            if (c is not (Table2Class.Boolean or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer)) continue;
             excluded = true;
             ok = false;
-            ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
-                $"the {(end == 0 ? "first" : "second")} operand of the range-expression "
-                + $"'{WrittenSource.Of(range)}' is of class {IntrinsicArgumentRules.Name(c)}; {ctx.Edition.Edition.CiteRule("§2023:14.9.13.3 SR4", "§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")} "
-                + ctx.Edition.Edition.CiteFrom2002("excludes class boolean, object and pointer from a range-expression",
-                    "excludes class boolean, message-tag, object and pointer from a range-expression",   // class message-tag is COBOL-2023's
-                    y2014: "excludes class boolean, object and pointer from a range-expression"));
+            // class message-tag is COBOL-2023's
+            ctx.Edition.Error(DiagnosticArms.EvaluateRangeOperandInvalid.OperandRangeExpressionClassExcludesClass,
+                end == 0 ? "first" : "second", WrittenSource.Of(range), OperandClass.Name(c));
         }
         // SR4, first half — the same class. Reported only when neither end is already excluded, so one written
         // range cannot draw two diagnostics about the same operand.
@@ -341,60 +321,49 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // alphanumeric for it (§2023:15.3 AR2, a function ARGUMENT), so the pair asks the one same-class identity.
         if (!excluded && loClass is { } lc && hiClass is { } hc)
         {
-            if (!IntrinsicArgumentRules.SameClass(lo, lc, hi, hc, ctx.Edition.Edition))
+            if (!OperandClass.SameClass(lo, lc, hi, hc, ctx.Edition.Edition))
             {
                 ok = false;
-                ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
-                    $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
-                    + $"{IntrinsicArgumentRules.ClassNameOf(lo, lc)} and class {IntrinsicArgumentRules.ClassNameOf(hi, hc)}; "
-                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
-                    + " requires them to be of the same class (" + ctx.Edition.Edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2", y2002: "§2002:8.5.2 Table 3", y2014: "§2014:8.5.2 Table 3") + " — CLASS, not "
-                    + "category, so alphabetic and alphanumeric are two classes)");
+                ctx.Edition.Error(DiagnosticArms.EvaluateRangeOperandInvalid.TwoOperandsRangeExpressionClassClass, WrittenSource.Of(range),
+                    OperandClass.ClassNameOf(lo, lc), OperandClass.ClassNameOf(hi, hc));
             }
         }
         // ⛔ A FIGURATIVE END ABSTAINS FROM TableTwoClassOf BUT IS NOT CLASS-FREE: SPACE, QUOTE,
         // HIGH-VALUE and LOW-VALUE are character values (§2023:8.3.3.6.4 GR1; §1985:IV.4.2.2.2.3 — nonnumeric literals,
         // category alphanumeric by §1985:IV.4.2.2.2.1.3 GR3), so `SPACE THRU 9` and `1 THRU HIGH-VALUE` join two
         // classes exactly as `"A" THRU 9` does. Only ZERO also stands for the numeric value 0 and so pairs with any class (§2023:8.3.3.6.4 GR4: "The zero format represents the numeric value '0'").
-        else if (!excluded && (loClass is null || hiClass is null) && !IntrinsicArgumentRules.CanShareClass(lo, hi))
+        else if (!excluded && (loClass is null || hiClass is null) && !OperandClass.CanShareClass(lo, hi))
         {
             ok = false;
-            ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
-                $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
-                + $"{IntrinsicArgumentRules.DescribeClasses(lo, ctx.Edition.Edition)} and class {IntrinsicArgumentRules.DescribeClasses(hi, ctx.Edition.Edition)}, "
-                + "which share no class; "
-                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
-                + " requires them to be of the same class (a figurative "
-                + "constant other than ZERO represents a character value, " + ctx.Edition.Edition.Cite("§1985:IV.4.2.2.2.3", "§2023:8.3.3.6.4 GR1", y2002: "§2002:8.3.1.2.5.3 GR1", y2014: "§2014:8.3.1.2.5.3 GR1") + ")");
+            ctx.Edition.Error(DiagnosticArms.EvaluateRangeOperandInvalid.TwoOperandsRangeExpressionClassClassShare,
+                WrittenSource.Of(range), OperandClass.DescribeClasses(lo, ctx.Edition.Edition),
+                OperandClass.DescribeClasses(hi, ctx.Edition.Edition));
         }
         // SR9 — a variable-length group is §2023:8.5.1.12.1's: "a group item whose data description has at least one
         // dynamic-length elementary item or dynamic-capacity table as a subordinate item". ⛔ NOT an
         // occurs-depending group, whose size is its maximum — through the ONE definition
-        // (DataItem.HasVariableLengthSubordinate) so this screen cannot drift from the REDEFINES, VALUE
+        // (RecordTree.HasVariableLengthSubordinate) so this screen cannot drift from the REDEFINES, VALUE
         // and report screens that ask the same question.
         for (int end = 0; end < 2; end++)
         {
             using var atEnd = ctx.Edition.At(range.valueOperand(end));
             if ((end == 0 ? lo : hi) is not BoundFieldOperand { Place.Item: { IsGroup: true } item }) continue;
-            if (!DataItem.HasVariableLengthSubordinate(item)) continue;
+            if (!RecordTree.HasVariableLengthSubordinate(item)) continue;
             ok = false;
-            ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
-                $"the {(end == 0 ? "first" : "second")} operand of the range-expression '{WrittenSource.Of(range)}' "
-                + $"references '{item.DisplayName}', a variable-length group ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a "
-                + "dynamic-length elementary item or a dynamic-capacity table is subordinate to it); "
-                + $"{ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.12.2 SR9", "§2023:14.9.13.3 SR9")} forbids either end of a range-expression to reference one");
+            ctx.Edition.Error(DiagnosticArms.EvaluateRangeOperandInvalid.OperandRangeExpressionReferencesVariableLength,
+                end == 0 ? "first" : "second", WrittenSource.Of(range), item.DisplayName);
         }
         return ok;
     }
 
     /// <summary>The operand's ISO §2023:8.5.2.1 Table 2 CLASS COLUMN — the lattice's answer projected through
-    /// <see cref="IntrinsicArgumentRules.TableTwoClass"/>, so category numeric-edited answers with the class
+    /// <see cref="ItemClass.TableTwoClass"/>, so category numeric-edited answers with the class
     /// Table 2 gives it (alphanumeric) rather than with the refined member the lattice keeps for the
     /// category-worded rules. §2023:14.9.13.3 SR4 says CLASS, and §2023:8.5.2.1's closing sentence is why the projection
     /// is not optional: "Use of the name of a data class or data category in the rules of COBOL refers to the
     /// category unless class is specifically indicated."</summary>
-    private static CobolClass? TableTwoClassOf(BoundOperand o) =>
-        IntrinsicArgumentRules.ClassOf(o) is { } c ? IntrinsicArgumentRules.TableTwoClass(c) : null;
+    private static Table2Class? TableTwoClassOf(BoundOperand o) =>
+        OperandClass.ClassOf(o) is { } c ? ItemClass.TableTwoClass(c) : null;
 
     // The object's pair of the two parse spellings of a selection operand (EvaluateSubjectBinder holds the
     // subject's and the comment that explains them).
@@ -415,7 +384,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// <summary>§2023:14.9.13.3 SR5: the object's leftmost portion is a relational operator, a class condition without the identifier, or a sign condition without its
     /// operand. The grammar decides it for the forms <c>partialExpression</c> spells; a bare class-name or alphabet-name, alone or leftmost in a <c>condition</c>, is
     /// decided by its symbol. Pure: a statement's subjects ask it before any object is bound.</summary>
-    internal static bool IsPartialExpression(StatementBinder host, Core.EvaluateWhenItemContext item) =>
+    internal static bool IsPartialExpression(StatementBindContext host, Core.EvaluateWhenItemContext item) =>
         item.partialExpression() is not null
         || (item.condition() is { } c ? host.Cond.LeadingBareClassWord(c) is not null : host.Cond.BareClassWord(BareOperand(item)) is not null);
 
@@ -736,7 +705,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// (§2023:8.4.2.2.1: qualifiers are "superordinate names from the hierarchy to which a user-defined name belongs"),
     /// so a trailing <c>IN word</c> that names a declared alphabet IS the phrase, and the reference is bound without
     /// it. Only the LAST suffix, only the <c>IN</c> spelling (the phrase prints no <c>OF</c>) and only a bare word
-    /// (the phrase takes no subscript) can be it; any other qualifier keeps its qualification reading.</para>
+    /// (the phrase takes no subscript) can be it; any other qualifier keeps its qualification reading. After a subscript or
+    /// a reference modifier no qualifier can follow, so there the word is the phrase by its place
+    /// (<see cref="WrittenReference.TrailingWordFollowsSuffix"/>).</para>
     /// <para>⛔ THE ARGUMENT HOLDS WITHIN ONE SOURCE ELEMENT ONLY. A contained program or a method
     /// also sees the alphabet-names its container declares, and "a source element's reference to such a name, even
     /// when it is a different type of user-defined word, is to the item which that source element describes"
@@ -749,10 +720,10 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         var hiNode = range.valueOperand(1);
         if (range.cobolWord() is { } written) return (EvaluateOperands.BindValueOperand(host, hiNode), written);
         if (hiNode.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref
-            && dref.dataReferenceSuffix() is { Length: > 0 } suffixes
-            && suffixes[^1].qualification() is { } q && q.IN() is not null && q.ChildCount == 2
-            && ctx.Data.SpecialNames.IsAlphabetName(q.cobolWord().GetText()) && !ctx.Refs.DescribesOwnItem(dref))
-            return (host.Expr.FieldOperand(ReferenceResolver.WithoutTrailingSuffix(dref)), q.cobolWord());
+            && ReferenceResolver.ReadWritten(dref) is { TrailingInWord: { } word } reference
+            && (reference.TrailingWordFollowsSuffix
+                || (ctx.Data.SpecialNames.IsAlphabetName(word.GetText()) && !ctx.Refs.DescribesOwnItem(reference))))
+            return (host.Operand.FieldOperand(reference.WithoutTrailingWord()), word);
         return (EvaluateOperands.BindValueOperand(host, hiNode), null);
     }
 

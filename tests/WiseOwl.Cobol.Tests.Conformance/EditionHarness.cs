@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -28,7 +29,7 @@ public static class EditionHarness
     /// is the reference format the text is written in (<see cref="TestSourceFormat"/>: free form unless the test says fixed).
     /// <paramref name="suppress"/> is the command line's <c>--suppress</c> names;
     /// <paramref name="conformanceChecking"/> is its <c>--conformance-checking</c>.</summary>
-    public static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) CompileFull(
+    public static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) CompileFull(
         string source, int edition, bool permissive = false, IReadOnlyDictionary<string, string>? copybooks = null,
         bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
         IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
@@ -63,14 +64,14 @@ public static class EditionHarness
     }
 
     /// <summary>The harness's verdict of one compile: success, the failing errors (a failure that carries no error
-    /// text reports its status), and the non-failing warnings.</summary>
-    private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Outcome(
+    /// reports its status), and the non-failing warnings.</summary>
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Outcome(
         CompilerDriver.Result r) =>
-        (r.Success, r.Success ? [] : [.. r.Errors.DefaultIfEmpty($"status {r.Status}")], r.Warnings);
+        (r.Success, r.Success ? [] : [.. r.Diagnostics.Errors().DefaultIfEmpty(Diagnostic.OfTheHost($"status {r.Status}"))], r.Diagnostics.Warnings());
 
     /// <summary>Compile <paramref name="source"/> targeting <paramref name="edition"/> (strict); returns success
     /// and the diagnostics (empty on success). Delegates to <see cref="CompileFull"/>.</summary>
-    public static (bool Ok, IReadOnlyList<string> Diagnostics) Compile(string source, int edition,
+    public static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) Compile(string source, int edition,
         IReadOnlyDictionary<string, string>? copybooks = null, InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         var (ok, errors, _) = CompileFull(source, edition, copybooks: copybooks, format: format);
@@ -80,7 +81,7 @@ public static class EditionHarness
     /// <summary>Compile a NIST CCVS program (X-card preprocessing applied) targeting <paramref name="edition"/>,
     /// optionally on the permissive axis (the INV-1 continuity legs at ≥2002 run permissive — the §10 #1
     /// migration posture — once removal gating exists).</summary>
-    public static (bool Ok, IReadOnlyList<string> Diagnostics) CompileNist(
+    public static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) CompileNist(
         string testName, int edition, bool permissive = false, bool checkOnly = false) =>
         CompileNistObserved(testName, edition, permissive, checkOnly, static (_, r) =>
         {
@@ -120,7 +121,7 @@ public static class EditionHarness
             src = CompiledProgramCache.StageSource(src, source);
             string dll = Path.Combine(dir, "prog.dll");
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition, permissive), dll, SourceFormat: format));
-            if (!r.Success) return (false, "", $"[compile] {r.Status}: {string.Join("\n", r.Errors)}");
+            if (!r.Success) return (false, "", $"[compile] {r.Status}: {string.Join("\n", r.Diagnostics.Errors())}");
             return CutRunner.Run(dll, dir);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -128,17 +129,17 @@ public static class EditionHarness
 
     /// <summary>The diagnostics of compiling <paramref name="source"/> at <paramref name="edition"/> (empty when it
     /// compiles clean).</summary>
-    public static IReadOnlyList<string> GetDiagnostics(string source, int edition) => Compile(source, edition).Diagnostics;
+    public static IReadOnlyList<Diagnostic> GetDiagnostics(string source, int edition) => Compile(source, edition).Diagnostics;
 
     /// <summary>Assert some diagnostic contains <paramref name="expectedSubstring"/> (case-insensitive). The negative
     /// corpus asserts the QUALITY of a rejection this way — e.g. that a too-new construct's diagnostic names the
     /// required edition — per the matrix's reject cells. (Until the EditionValidator lands, grammar-gate rejections
     /// are generic parse errors; rows assert content only once their diagnostic is implemented.)</summary>
-    public static void AssertHasDiagnostic(IEnumerable<string> diagnostics, string expectedSubstring)
+    public static void AssertHasDiagnostic(IEnumerable<Diagnostic> diagnostics, string expectedSubstring)
     {
         var all = diagnostics.ToList();
-        Assert.True(all.Any(d => d.Contains(expectedSubstring, StringComparison.OrdinalIgnoreCase)),
-            $"expected a diagnostic containing '{expectedSubstring}'; got:\n{string.Join("\n", all.DefaultIfEmpty("(none)"))}");
+        Assert.True(all.Any(d => d.ToString().Contains(expectedSubstring, StringComparison.OrdinalIgnoreCase)),
+            $"expected a diagnostic containing '{expectedSubstring}'; got:\n{string.Join("\n", all.Select(d => d.ToString()).DefaultIfEmpty("(none)"))}");
     }
 
     /// <summary>A diagnostic line whose producer named no construct: it has no <c>file(line,col): </c> prefix, or it is located at the
@@ -154,9 +155,9 @@ public static class EditionHarness
     /// the diagnostic (<c>EditionDiagnostic</c>) cannot hold a location. This is the net that does: asked of every
     /// refusal of <c>conformance-suite/wiseowl/diagnostics.json</c> at every edition it names, so the next producer
     /// that forgets its position fails HERE, at the first program that exercises it.</summary>
-    public static void AssertEveryDiagnosticPositioned(IEnumerable<string> diagnostics, string subject)
+    public static void AssertEveryDiagnosticPositioned(IEnumerable<Diagnostic> diagnostics, string subject)
     {
-        var bare = diagnostics.Where(d => UnpositionedDiagnostic.IsMatch(d)).ToList();
+        var bare = diagnostics.Where(d => UnpositionedDiagnostic.IsMatch(d.ToString())).ToList();
         Assert.True(bare.Count == 0,
             $"{subject}: {bare.Count} diagnostic(s) name no construct's file(line,col) — the producer runs outside every cursor-"
             + "setting walker and shall position the sink itself (edition.At(context)):\n" + string.Join("\n", bare));
@@ -164,9 +165,9 @@ public static class EditionHarness
 
     /// <summary>Assert NO diagnostic contains <paramref name="substring"/> (P2.7 — e.g. a permissive compile of
     /// a construct the edition still HAS must not carry its removal warning).</summary>
-    public static void AssertNoDiagnostic(IEnumerable<string> diagnostics, string substring)
+    public static void AssertNoDiagnostic(IEnumerable<Diagnostic> diagnostics, string substring)
     {
-        var hit = diagnostics.FirstOrDefault(d => d.Contains(substring, StringComparison.OrdinalIgnoreCase));
+        var hit = diagnostics.FirstOrDefault(d => d.ToString().Contains(substring, StringComparison.OrdinalIgnoreCase));
         Assert.True(hit is null, $"expected NO diagnostic containing '{substring}' but found: {hit}");
     }
 }

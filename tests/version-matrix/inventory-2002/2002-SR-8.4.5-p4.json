@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.4.5-p4",
  "rule-digest": "304158247083",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.RejectProcedureName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureReferenceRules.cs#ProcedureReferenceRules.RejectProcedureName",
  "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p4-2",
  "notes": "§2002:8.4.5 p4. The cited case 2002-SR-8_4_5-p4 gives each program its own SHOW-IT, so own-element lookup alone yields its output. The adjudicator also refused a section-name variant (COBOL1639). The refusal cites §2002:8.4.5 and §2002:14.8.27.2 SR11."
 }

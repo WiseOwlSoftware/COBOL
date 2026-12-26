@@ -17,7 +17,7 @@ public static class GlobalClauseOccurrences
     {
         var reached = files.Where(f => f.IsGlobal || f.Records.Any(r => r.IsGlobalName)).ToList();
         return reached.SelectMany(f => f.ClauseOccurrences)
-            .Concat(roots.Where(r => r.IsGlobalName).Concat(reached.SelectMany(f => f.Records)).SelectMany(DataItem.SelfAndDescendantsOf)
+            .Concat(roots.Where(r => r.IsGlobalName).Concat(reached.SelectMany(f => f.Records)).SelectMany(RecordTree.SelfAndDescendantsOf)
                 .Select(d => d.OccursSpec?.DependingOccurrence).OfType<ClauseOccurrence>())
             .Distinct<ClauseOccurrence>(ReferenceEqualityComparer.Instance);
     }

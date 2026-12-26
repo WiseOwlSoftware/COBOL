@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -16,17 +17,17 @@ public sealed partial class SpecialNamesBinder
     /// <summary>The symbolic character a BARE (unqualified, unsubscripted) data reference names, or null — the
     /// twin of <c>ConstantOf</c> (one shape for "a word that stands for a literal"). A resolution: the word is
     /// recorded as used as a symbolic-character (§2023:8.3.2.2).</summary>
-    internal (string Value, bool National)? SymbolicOf(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w ? SymbolicOf(w) : null;
+    internal (string Value, bool National)? SymbolicNamedBy(WrittenReference reference) =>
+        reference is { IsBareWord: true, Head: { } w } ? SymbolicOf(w) : null;
 
     /// <summary>Does a BARE data reference spell a symbolic character visible here? The predicate twin of
-    /// <see cref="SymbolicOf(Core.DataReferenceContext)"/>, recording no use.</summary>
-    internal bool NamesSymbolic(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w && NamesSymbolic(w.GetText());
+    /// <see cref="SymbolicNamedBy"/>, recording no use.</summary>
+    internal bool NamesSymbolic(WrittenReference reference) =>
+        reference is { IsBareWord: true, Head: { } w } && NamesSymbolic(w.GetText());
 
     /// <summary>Does the bare word <paramref name="word"/> name a symbolic character visible here (one
     /// <see cref="HidesSymbolic"/> does not hide)? The predicate twin of
-    /// <see cref="SymbolicOf(Antlr4.Runtime.ParserRuleContext)"/>, recording no use.</summary>
+    /// <see cref="SymbolicOf"/>, recording no use.</summary>
     internal bool NamesSymbolic(string word) =>
         _host.Symbols.DeclaresConfigurationName(NameClasses.SymbolicCharacter, word) && !HidesSymbolic(word);
 
@@ -62,7 +63,7 @@ public sealed partial class SpecialNamesBinder
     private void SwitchBindClass(Core.ClassDefinitionClauseContext cd)
     {
         // CLASS … FOR ALPHANUMERIC/NATIONAL — the FOR phrase edition gate is VersionConformancePass
-        // ParseArm.VisitClassDefinitionClause (14g.4, recognition).
+        // EnvironmentConstructGate.CheckClassDefinitionClause (14g.4, recognition).
         using var _ = Edition.At(cd);
         string name = cd.cobolWord(0).GetText();
         _host.Words.DeclareUserWord(cd.cobolWord(0), UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel
@@ -84,13 +85,11 @@ public sealed partial class SpecialNamesBinder
             // same test in SwitchBindSymbolic.
             if (inSet.National != national)
             {
-                Edition.Error(DiagnosticCatalog.ClassClauseViolation, $"CLASS {name}{(national ? " FOR NATIONAL" : "")} "
-                    + $"IN {inName}: alphabet-name-4 shall reference an alphabet that defines "
-                    + $"{(national ? "a NATIONAL" : "an ALPHANUMERIC")} character set — this alphabet is "
-                    + $"{(inSet.National ? "FOR NATIONAL" : "alphanumeric")} "
-                    + $"({(national
-                        ? Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR17c.1", "§2023:12.3.7.3 SR17c.1", y2014: "§2014:12.3.6.2 SR17c.1")
-                        : Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR17b.1", "§2023:12.3.7.3 SR17b.1", y2014: "§2014:12.3.6.2 SR17b.1"))})");
+                Edition.Error(national
+                    ? DiagnosticArms.ClassClauseViolation.AlphabetName4ReferenceAlphabetDefines
+                    : DiagnosticArms.ClassClauseViolation.AlphabetName4ReferenceAlphabetDefinesCharacter, name,
+                    national ? " FOR NATIONAL" : "", inName, national ? "a NATIONAL" : "an ALPHANUMERIC",
+                    inSet.National ? "FOR NATIONAL" : "alphanumeric");
                 return;
             }
         }
@@ -125,9 +124,8 @@ public sealed partial class SpecialNamesBinder
         {
             int distinct = set.Distinct().Count();
             if (distinct > inSet.OrdinalCount)
-                Edition.Error(DiagnosticCatalog.ClassClauseViolation, $"{rules.What} IN {cd.cobolWord(1).GetText()}: "
-                    + $"{distinct} characters are specified — more than the {inSet.OrdinalCount} characters of the "
-                    + $"character set referenced by alphabet-name-4 ({inSet.Phrase}) ({rules.DesignatedCitation(Edition.Edition, '5')})");
+                Edition.Error(DiagnosticArms.ClassClauseViolation.CharactersSpecifiedMoreThanCharactersCharacter, rules.What,
+                    cd.cobolWord(1).GetText(), distinct, inSet.OrdinalCount, inSet.Phrase, rules.DesignatedCitation(Edition.Edition, '5'));
         }
         _host.Symbols.Configuration.Declare(cd.cobolWord(0).Start, new UserClassDef(set, national));
     }
@@ -162,10 +160,9 @@ public sealed partial class SpecialNamesBinder
             if (inSet is null) return;
             if (inSet.National != national)
             {
-                Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS{(national ? " FOR NATIONAL" : "")} "
-                    + $"IN {inWord.GetText()}: alphabet-name-3 shall reference an alphabet that defines "
-                    + $"{(national ? "a NATIONAL" : "an ALPHANUMERIC")} character set — this alphabet is "
-                    + $"{(inSet.National ? "FOR NATIONAL" : "alphanumeric")} (ISO §2023:12.3.7.3 SR16 {(national ? "f1" : "e1")})");
+                Edition.Error(DiagnosticArms.SymbolicCharactersViolation.AlphabetName3ReferenceAlphabetDefines,
+                    national ? " FOR NATIONAL" : "", inWord.GetText(), national ? "a NATIONAL" : "an ALPHANUMERIC",
+                    inSet.National ? "FOR NATIONAL" : "alphanumeric", national ? "f1" : "e1");
                 return;
             }
         }
@@ -173,19 +170,9 @@ public sealed partial class SpecialNamesBinder
         if (!groupsWellFormed || names.Count != ords.Count)
         {
             if (!groupsWellFormed)
-                Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, "SYMBOLIC CHARACTERS: the clause repeats the "
-                    + "group {symbolic-character-1}... [IS|ARE] {integer-1}..., so each repetition names at least one "
-                    + "symbolic-character-1 and then at least one integer-1: the clause must open with a "
-                    + "symbolic-character-1 and close with an integer-1 ("
-                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR9", "§2023:12.3.7.2 general format",
-                        y2002: "§2002:12.2.6.1 general format",
-                        y2014: "§2014:12.3.6.1 general format") + ")");
+                Edition.Error(DiagnosticArms.SymbolicCharactersViolation.ClauseRepeatsGroupSymbolicCharacter1);
             else
-                Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS: {names.Count} "
-                    + $"symbolic-character name(s) against {ords.Count} integer(s) — there shall be a one-to-one "
-                    + "correspondence between the occurrences of symbolic-character-1 and of integer-1 in the clause, "
-                    + "paired by position ("
-                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR8/SR9", "§2023:12.3.7.3 SR16 b/c", "§2002:12.2.6.2 SR16 b/c", "§2014:12.3.6.2 SR16 b/c") + ")");
+                Edition.Error(DiagnosticArms.SymbolicCharactersViolation.SymbolicCharacterNameAgainstIntegerThere, names.Count, ords.Count);
             // RECOVERY, so the one refusal does not cascade into a false "'SC1' is not defined" at each use: the names
             // the clause wrote are declared with a placeholder value (never observed: the clause failed).
             foreach (var name in names)
@@ -219,11 +206,9 @@ public sealed partial class SpecialNamesBinder
                 // SR16 e1/e2 (alphanumeric) and f1/f2 (national), lettered alike at 2002, 2014 and 2023.
                 string item = $"{(national ? "f" : "e")}{(inSet is not null ? "1" : "2")}";
                 if (ordValue is not null)
-                    Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS {symName} IS "
-                        + $"{ordText}: the ordinal position does not exist in the "
-                        + $"{(inSet is not null ? $"character set referenced by the IN alphabet ({inSet.Phrase}, {inSet.OrdinalCount} characters)" : $"native character set ({CollatingTable.Repertoire} characters)")}"
-                        + " — " + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR10", $"§2023:12.3.7.3 SR16 {item}",
-                            $"§2002:12.2.6.2 SR16 {item}", $"§2014:12.3.6.2 SR16 {item}"));
+                    Edition.Error(DiagnosticArms.SymbolicCharactersViolation.OrdinalPositionDoesNotExist, symName, ordText,
+                        inSet is not null ? $"character set referenced by the IN alphabet ({inSet.Phrase}, {inSet.OrdinalCount} characters)" : $"native character set ({CollatingTable.Repertoire} characters)",
+                        item);
                 // RECOVERY, so one bad ordinal does not cascade: the name is DECLARED (DeclareUserWord above), and a
                 // statement that uses it must find it defined rather than draw a second, false diagnostic ("'BIG' is
                 // not defined") for a name the program did write. The placeholder value is never observed — the
@@ -233,10 +218,7 @@ public sealed partial class SpecialNamesBinder
                 continue;
             }
             if (!_host.Symbols.Configuration.DeclareSymbolicCharacter(names[i].Start, value, national))
-                Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS: '{symName}' is "
-                    + "already defined — a given symbolic-character-1 may be specified only once within the SYMBOLIC "
-                    + "CHARACTER clauses of this SPECIAL-NAMES paragraph ("
-                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR7", "§2023:12.3.7.3 SR16 a", "§2002:12.2.6.2 SR16 a", "§2014:12.3.6.2 SR16 a") + ")");
+                Edition.Error(DiagnosticArms.SymbolicCharactersViolation.AlreadyDefinedGivenSymbolicCharacter1, symName);
         }
     }
 
@@ -297,10 +279,10 @@ public sealed partial class SpecialNamesBinder
                 ordinals.Add(child switch
                 {
                     Core.IntegerLiteralContext il => (il.GetText(),
-                        (int?)WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(il)),
+                        (int?)IntegerOperandRules.HostValue(il)),
                     Core.IntegerOperandContext io => (io.GetText(), _host.IntegerOperands.IntegerOperandValue(io, where)),
                     _ => (word!.GetText(), _host.IntegerOperands.ConstantIntegerText(word, word, where) is { } digits
-                        ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(digits) : null),
+                        ? IntegerOperandRules.HostValue(digits) : null),
                 });
             }
         }

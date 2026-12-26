@@ -1,0 +1,18 @@
+{
+  "name": "NonstandardExtensionUsed",
+  "code": "COBOL2894",
+  "id": "nonstandard-extension-used",
+  "severity": "warning",
+  "title": [
+    "The compilation group uses a nonstandard extension (ISO §2023:4.2.10) — a construct this implementation accepts ",
+    "that ISO/IEC 1989 does not define. Reported only when the user asks (--flag-extensions), once per use, and ",
+    "only for an extension that is syntactically distinguishable. The register of claimed extensions, with the ",
+    "standard construct to write instead, is the conformance statement, section 3.2."
+  ],
+  "citation": "ISO §2023:4.2.10",
+  "rule1985": "§1985:I.1.5.2.5.2",
+  "comment": [
+    "§2023:4.2.10's WARNING MECHANISM: emitted by EditionContext.Extension, and only under",
+    "--flag-extensions, so a compile that did not ask for it is byte-identical to one that never had the option."
+  ]
+}

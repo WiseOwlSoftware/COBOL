@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -198,7 +198,7 @@ internal sealed partial class IntrinsicRenderer
         // result is 2 bytes per position (D-N1), a boolean result (implicit usage bit, §2023:15.2 GR2) packs 8
         // positions per byte and rounds up (§2023:15.14.4 RV4), an alphanumeric one is 1 byte per position.
         return new NumX(Body(
-            IntrinsicResultType.OperandCategory(ic.Args[0]) switch
+            OperandClass.OperandCategory(ic.Args[0]) switch
             {
                 PicCategory.National => IntrinsicBody.ByteLengthNational,
                 PicCategory.Boolean => IntrinsicBody.ByteLengthBoolean,

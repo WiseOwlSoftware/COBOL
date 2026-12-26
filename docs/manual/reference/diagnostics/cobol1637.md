@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `index-name-context`
-- **Rule:** ISO [§2023:13.18.38.3](../../../standard/2023/clause-13-18-38/#13-18-38-3) r7 / [§2023:8.4.3.1.2](../../../standard/2023/clause-8-4/#8-4-3-1-2)
+- **Rule:** ISO [§2023:8.8.4.2.13](../../../standard/2023/clause-8-8/#8-8-4-2-13) / [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1) / [§2023:8.4.3.1.2](../../../standard/2023/clause-8-4/#8-4-3-1-2) / [§2023:13.18.38.3 SR7](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr7) / [§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)
 - **At `--std 85`:** [§1985:VI.5.8.3 SR13](../../../standard/1985/section-vi-5/#vi-5-8-3-sr13)
 
 An index-name is written where the statement needs an identifier. An index-name is not an identifier (ISO [§2023:8.4.3.1.2](../../../standard/2023/clause-8-4/#8-4-3-1-2) defines the identifier formats and an index-name is none of them), and [§2023:13.18.38.3](../../../standard/2023/clause-13-18-38/#13-18-38-3) r7 closes the list of contexts that may reference one: a subscript, the VARYING phrase of PERFORM or SEARCH, the SET statement, and a relation-condition operand. To use the index's occurrence number elsewhere, SET a data item to it first (SET data-item TO index-name, [§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)) and reference the data item.

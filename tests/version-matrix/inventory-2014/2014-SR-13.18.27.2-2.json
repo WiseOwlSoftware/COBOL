@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.27.2-2",
  "rule-digest": "7c5cdc7c8b97",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-fd; conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-record; conformance:cases/13.18.27-GLOBAL/SR-13_18_27_3-2",
  "notes": "§2014:13.18.27.2 SR2. Arm, GLOBAL file description entry: pb1242-same-record-area-global-fd. Arm, GLOBAL record entry: pb1242-same-record-area-global-record. Control, a GLOBAL file outside the clause stays legal: SR-13_18_27_3-2."
 }

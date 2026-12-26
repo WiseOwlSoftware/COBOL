@@ -74,7 +74,7 @@ public sealed class OoMethodBinding
     public List<DataItem> Temporaries { get; } = [];
 
     /// <summary>The method's contiguous pc range in its class's one dispatch space — assigned by
-    /// <c>StatementBinder.BindClassBody</c> (the exit-bounded range IS the fall-through guard: running past
+    /// <c>ProcedureDivisionBinder.BindMethodRoster</c> (the exit-bounded range IS the fall-through guard: running past
     /// the last paragraph returns from the method, never into a sibling's paragraphs — the legacy trap #4).
     /// Entry &gt; End ⇔ an empty method body.</summary>
     public int EntryPc { get; set; } = -1;
@@ -90,7 +90,7 @@ public sealed class OoMethodBinding
     /// <summary>The method's contiguous sub-range of the class's appended Format-3 (exception-checking) PERFORM
     /// handler pc-space (ISO §2023:14.9.28.4 GR17; design SSOT §9.10). The class's handler pcs
     /// <c>[F3HandlerBasePc .. F3HandlerBasePc+H−1]</c> partition into per-method sub-ranges in method order — a
-    /// method's handlers are all appended while that method's paragraphs bind (<c>StatementBinder.BindMethodRoster</c>'s
+    /// method's handlers are all appended while that method's paragraphs bind (<c>ProcedureDivisionBinder.BindMethodRoster</c>'s
     /// pc-order second loop). <see cref="HandlerCount"/> == 0 for a method with no F3 PERFORM (the byte-identical
     /// default); the emitter includes <c>[HandlerStartPc .. HandlerStartPc+HandlerCount−1]</c> as extra cases in this
     /// method's <c>__MDispatch</c> and emits the method-local F3 machinery. Stamped by <c>BindMethodRoster</c>.</summary>

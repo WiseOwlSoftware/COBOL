@@ -46,7 +46,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
     /// index and each clone must bind its OWN key (§2023:13.18.58.4 GR1), exactly as its DEPENDING ON does.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var table in binder.ClauseResolutionForest())
+        foreach (var table in binder.Forests.ClauseResolutionForest())
         {
             if (table.OccursSpec is not { Keys.Count: > 0 } spec) continue;
             using var _ = binder.Edition.At(table, DataClauseKind.Occurs);
@@ -61,41 +61,22 @@ internal sealed class OccursKeyResolvePass : IBindPass
                 // §2023:13.18.38.2, so a diagnostic about the key never opens with an elided OCCURS.
                 string keyPhrase = $"OCCURS {(key.Descending ? "DESCENDING" : "ASCENDING")} KEY IS";
                 var within = binder.Symbols.IdentifyRegionOperand(table, key.Operand);
-                DataItem? item = binder.UniqueOrReportAmbiguous(within, $"{keyPhrase} data-name-2 of '{subject}'", written,
+                DataItem? item = binder.Uniqueness.UniqueOrReportAmbiguous(within, $"{keyPhrase} data-name-2 of '{subject}'", written,
                     out bool ambiguous);
                 // Below 2002 the candidates are the whole scope's, and the one that survives may lie outside the table.
-                if (item is not null && !DataBinder.IsWithinRegion(item, table)) item = null;
+                if (item is not null && !DataForests.IsWithinRegion(item, table)) item = null;
                 if (item is null && !ambiguous)
-                    binder.Edition.Error(DiagnosticCatalog.OccursKeyNotWithinTable,
-                        $"{keyPhrase} '{written}' on '{subject}': no data item so named "
-                        + (key.Operand.Qualifiers.Count > 0 ? "under the written qualifiers " : "")
-                        + $"is '{subject}' itself or subordinate to it — "
-                        + binder.Edition.Edition.Cite(
-                            "\"The first specification of data-name-2 must be the name of either the entry containing the OCCURS clause "
-                            + "or an entry subordinate to the entry containing the OCCURS clause\" (§1985:VI.5.8.3 SR3)",
-                            "\"The first specification of data-name-2 shall be the name of either the entry containing the OCCURS clause "
-                            + "or an entry subordinate to the entry containing the OCCURS clause\" (ISO §2023:13.18.38.3 SR3)",
-                            y2002: "\"The first specification of data-name-2 shall be the name of either the entry containing the OCCURS clause "
-                            + "or an entry subordinate to the entry containing the OCCURS clause\" (ISO §2002:13.16.36.2 SR3)",
-                            y2014: "\"The first specification of data-name-2 shall be the name of either the entry containing the OCCURS clause "
-                            + "or an entry subordinate to the entry containing the OCCURS clause\" (ISO §2014:13.18.38.2 SR3)"));
+                    binder.Edition.Error(DiagnosticArms.OccursKeyNotWithinTable.NoDataItemNamedItselfSubordinate, keyPhrase, written,
+                        subject, key.Operand.Qualifiers.Count > 0 ? "under the written qualifiers " : "");
                 else if (i > 0 && ReferenceEquals(item, table))
                 {
-                    binder.Edition.Error(DiagnosticCatalog.OccursKeyNotWithinTable,
-                        $"{keyPhrase} '{written}' on '{subject}': only the FIRST key data-name may name the "
-                        + "table entry itself — "
-                        + binder.Edition.Edition.Cite(
-                            "\"Subsequent specification of data-name-2 must be subordinate to the entry containing the OCCURS clause\" (§1985:VI.5.8.3 SR3)",
-                            "\"Subsequent specification of data-name-2 shall be subordinate to the entry containing the OCCURS clause\" (ISO §2023:13.18.38.3 SR3)",
-                            y2002: "\"Subsequent specification of data-name-2 shall be subordinate to the entry containing the OCCURS clause\" (ISO §2002:13.16.36.2 SR3)",
-                            y2014: "\"Subsequent specification of data-name-2 shall be subordinate to the entry containing the OCCURS clause\" (ISO §2014:13.18.38.2 SR3)"));
+                    binder.Edition.Error(DiagnosticArms.OccursKeyNotWithinTable.OnlyFirstKeyDataNameMay, keyPhrase, written, subject);
                     item = null;
                 }
                 spec.NamedKeys.Add(item);
                 if (item is not null && OccursKeyItemFault(table, item, binder.Edition.Edition) is { } fault)
                 {
-                    binder.Edition.Error(DiagnosticCatalog.OccursKeyItemNotAdmitted,
-                        $"{keyPhrase} '{written}' on '{subject}': {fault}");
+                    binder.Edition.Error(DiagnosticArms.OccursKeyItemNotAdmitted.Message2, keyPhrase, written, subject, fault);
                     item = null;
                 }
                 spec.ResolvedKeys.Add(item);

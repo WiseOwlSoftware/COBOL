@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.59-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_59-p2-2",
  "notes": "§2002:15.59 p2: ORD-MIN returns an integer function. The case gives FACTORIAL(ORD-MIN(3 9 4) + 2) = 6 (the smallest is argument 1), an integer-operand position (§2002:8.4.2.2.2 SR9). The cited case's positions do not require an integer. Code: the catalog row types ORD-MIN Integer."
 }

@@ -1,0 +1,184 @@
+{
+  "name": "ClauseOperandNotADataName",
+  "code": "COBOL2024",
+  "id": "clause-operand-not-a-data-name",
+  "severity": "error",
+  "title": [
+    "A clause operand (a file description or file control clause, or an OCCURS clause's DEPENDING, KEY or ",
+    "CAPACITY phrase in the data or report section — §2023:13.18.38.3 SR2/SR5/SR31), or a SORT or MERGE KEY ",
+    "phrase operand (§2023:14.9.40.2, §2023:14.9.24.2; §2023:14.9.40.3 SR14b), or a REDEFINES clause's data-name-2 ",
+    "(§2023:13.18.44.3 SR5), or a SEARCH ALL Format 2 WHEN phrase's data-name-1 / data-name-2 (§2023:14.9.37.2; the ",
+    "reference-modified arm only, since §2023:14.9.37.3 SR8 requires that operand to be subscripted), written where the clause's ",
+    "general format prints data-name-n is not a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1): it is a special register ",
+    "(LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER — §2023:8.4.3.1 Format 10 / Format 11 identifiers, confined ",
+    "to the procedure division by §2023:8.4.3.14.3 SR1 and §2023:8.4.3.15.3 SR1), or it carries a subscript ",
+    "(§2023:8.4.2.3 — an identifier form; the message quotes the clause's own subscript rule), or it is ",
+    "reference-modified (§2023:8.4.3.3.3 NOTE). Write a data-name, with IN/OF qualifiers if the clause admits them."
+  ],
+  "citation": "§2023:8.4.2.2.2 / §2023:8.4.2.3",
+  "rule1985": "§1985:III.2 / §1985:IV.4.3.8.4.3 SR3 / §1985:VII.1.3.7 / §1985:XIII.1.2.2 / §1985:XIII.3.5.6 SR2",
+  "doc": [
+    "COBOL2024 — a file's clause operand is written in a shape a <i>data-name-n</i> position does",
+    "not admit. Where a general format prints data-name-n the reference is a",
+    "QUALIFIED-DATA-NAME — ISO §2023:8.4.2.2.2 Format 1, <c>data-name-1 [ data-qualifier ] … [",
+    "file-report-qualifier ]</c> — and the grammar's shared <c>dataReference</c> nonterminal also admits three",
+    "shapes that are not one: a SPECIAL REGISTER (LINAGE-COUNTER / LINE-COUNTER / PAGE-COUNTER are §2023:8.4.3.1",
+    "Format 10 / Format 11 identifiers, and §2023:8.4.3.14.3 SR1 / §2023:8.4.3.15.3 SR1 confine them to the procedure",
+    "division — and, for the report counters, a report-section SOURCE clause), a SUBSCRIPT (§2023:8.4.2.3's",
+    "qualified-data-name-WITH-subscripts is an identifier form, and each of these clauses independently forbids",
+    "an operand subject to an OCCURS clause), and a REFERENCE-MODIFIER (§2023:8.4.3.3.3's NOTE: \"where data-name-n",
+    "is used in a general format or syntax rule, then reference-modification is not permitted\").",
+    "<para>ONE code for the three because it is one obligation — the operand is not a qualified-data-name —",
+    "and the message names which shape was written. Keeping only the",
+    "FIRST word of the reference and discarding the rest is wrong: <c>LINAGE IS LINAGE-COUNTER OF LPF LINES</c> would record",
+    "the FILE NAME as the clause's data-name and would die at OPEN naming a word the programmer never wrote as a",
+    "data item, and a subscripted or reference-modified key would be accepted with the modifier",
+    "silently dropped.</para>"
+  ],
+  "arms": [
+    {
+      "name": "OccursDynamicCapacityQualifiedDataName",
+      "template": [
+        "{0}: OCCURS DYNAMIC CAPACITY IN '{1}' is qualified; data-name-3 is DEFINED by the phrase ({rule0}), and a defining ",
+        "occurrence is a bare data-name whose qualification SR30 itself supplies"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR30",
+          "later": "§2023:13.18.38.3 SR30",
+          "y2002": "§2014:13.18.38.2 SR30",
+          "y2014": "§2014:13.18.38.2 SR30"
+        }
+      ]
+    },
+    {
+      "name": "ClauseGeneralFormatPrintsUserDefined",
+      "template": "{0} '{1}': the clause's general format prints {2}{cite0}; {3} is a special register{cite1} — and {cite2}",
+      "citations": [
+        {
+          "y1985": "",
+          "later": ", which is a user-defined word (ISO §2023:5.2.4)",
+          "y2002": "",
+          "y2014": ", which is a user-defined word (ISO §2014:5.2.3)"
+        },
+        {
+          "y1985": "",
+          "later": " — an identifier of §2023:8.4.3.1 Format {4}",
+          "y2002": "",
+          "y2014": " — an identifier of §2014:8.4.2.1 Format {5}"
+        },
+        {
+          "y1985": "\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)",
+          "later": "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)",
+          "y2002": "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2002:8.4.2.13.2 SR1)",
+          "y2014": "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2014:8.4.2.14.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "ClauseGeneralFormatPrintsUserDefinedWord",
+      "template": "{0} '{1}': the clause's general format prints {2}{cite0}; {3} is a special register{cite1} — and {cite2}",
+      "citations": [
+        {
+          "y1985": "",
+          "later": ", which is a user-defined word (ISO §2023:5.2.4)",
+          "y2002": "",
+          "y2014": ", which is a user-defined word (ISO §2014:5.2.3)"
+        },
+        {
+          "y1985": "",
+          "later": " — an identifier of §2023:8.4.3.1 Format {4}",
+          "y2002": "",
+          "y2014": " — an identifier of §2014:8.4.2.1 Format {5}"
+        },
+        {
+          "y1985": "\"PAGE-COUNTER may be referenced only in the SOURCE clause of the Report Section and in Procedure Division statements\" (§1985:XIII.1.2.2)",
+          "later": "may be referenced only in a report-section SOURCE clause or in the procedure division (ISO §2023:8.4.3.15.3 SR1)",
+          "y2002": "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2002:8.4.2.14.2 SR1)",
+          "y2014": "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2014:8.4.2.15.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "ClauseGeneralFormatPrintsUserDefinedWordSpecial",
+      "template": "{0} '{1}': the clause's general format prints {2}{cite0}; {3} is a special register{cite1} — and {cite2}",
+      "citations": [
+        {
+          "y1985": "",
+          "later": ", which is a user-defined word (ISO §2023:5.2.4)",
+          "y2002": "",
+          "y2014": ", which is a user-defined word (ISO §2014:5.2.3)"
+        },
+        {
+          "y1985": "",
+          "later": " — an identifier of §2023:8.4.3.1 Format {4}",
+          "y2002": "",
+          "y2014": " — an identifier of §2014:8.4.2.1 Format {5}"
+        },
+        {
+          "y1985": "\"In the Report Section a reference to LINE-COUNTER can only appear in a SOURCE clause\" (§1985:XIII.3.5.6 SR2)",
+          "later": "may be referenced only in a report-section SOURCE clause or in the procedure division (ISO §2023:8.4.3.15.3 SR1)",
+          "y2002": "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2002:8.4.2.14.2 SR1)",
+          "y2014": "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2014:8.4.2.15.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "ClauseGeneralFormatPrintsUserDefinedWordQualifiers",
+      "template": [
+        "{0} '{1}': the clause's general format prints {2}, a user-defined word with its qualifiers ({rule0}), and an object ",
+        "property is an identifier ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:III.2 p69",
+          "later": "§2023:5.2.4",
+          "y2002": "§2002:5.1.3",
+          "y2014": "§2014:5.2.3"
+        },
+        {
+          "y1985": "§2002:8.4.2.1.1",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        }
+      ]
+    },
+    {
+      "name": "WrittenSubscriptClauseGeneralFormatPrints",
+      "template": "{0} '{1}' is written with a subscript; the clause's general format prints data-name-n{cite0}{2}",
+      "citations": [
+        {
+          "y1985": "; a data-name in a general format \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\" (§1985:III.2 p69)",
+          "later": ", a user-defined word \"including qualification and subscripting if needed\" (ISO §2023:5.2.4) whose subscripting the clause's own rule restricts",
+          "y2002": ", a user-defined word \"including qualification and subscription if needed\" (ISO §2002:5.1.3) whose subscription the clause's own rule restricts",
+          "y2014": ", a user-defined word \"including qualification and subscription if needed\" (ISO §2014:5.2.3) whose subscription the clause's own rule restricts"
+        }
+      ]
+    },
+    {
+      "name": "ReferenceModifiedWhereDataNameN",
+      "template": "{0} '{1}' is reference-modified; {cite0}",
+      "citations": [
+        {
+          "y1985": "the general format prints {2}, and \"reference modification is allowed anywhere an identifier referencing a data item of the class alphanumeric is permitted\" (§1985:IV.4.3.8.4.3 SR3)",
+          "later": "\"where data-name-n is used in a general format or syntax rule, then reference-modification is not permitted\" (ISO §2023:8.4.3.3.3 NOTE)",
+          "y2002": "{3}(ISO §2002:8.4.2.3.2 SR5)",
+          "y2014": "{3}(ISO §2014:8.4.2.3.2 SR5)"
+        }
+      ]
+    },
+    {
+      "name": "ReferenceModified",
+      "template": "{0} '{1}' is reference-modified; {cite0}",
+      "citations": [
+        {
+          "y1985": "the general format prints {2}, and \"reference modification is allowed anywhere an identifier referencing a data item of the class alphanumeric is permitted\" (§1985:IV.4.3.8.4.3 SR3)",
+          "later": "{3}(ISO §2023:8.4.3.3.3 SR5)",
+          "y2002": "{3}(ISO §2002:8.4.2.3.2 SR5)",
+          "y2014": "{3}(ISO §2014:8.4.2.3.2 SR5)"
+        }
+      ]
+    }
+  ]
+}

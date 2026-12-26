@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -39,9 +40,9 @@ public sealed class InspectFunctionOnceDriftTests
                 """);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
-            Assert.NotNull(r.GeneratedCsPath);
-            return File.ReadAllText(r.GeneratedCsPath!);
+            Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Diagnostics.Errors()));
+            Assert.NotNull(r.GeneratedSourcePath);
+            return File.ReadAllText(r.GeneratedSourcePath!);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

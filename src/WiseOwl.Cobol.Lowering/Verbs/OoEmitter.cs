@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -15,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The OO EMIT half (the BIND half is <c>OoDriver</c>'s, run from
-/// <c>BinderDriver.Bind</c>): class/factory/interface unit
+/// <c>CompilationGroupBinder.Bind</c>): class/factory/interface unit
 /// emission, INVOKE (typed · instance · D10 universal), SET object-ref, and the per-method LOCAL dispatcher.
 /// RUN-UNIT scope — reads the per-unit collaborators through the LIVE <see cref="ProgramEmitter.Current"/>
 /// root: class-unit emission RE-CREATES the whole per-unit set mid-run (<see cref="ProgramEmitter.BeginUnit"/>),
@@ -348,15 +347,16 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var self = CarrierTypes.OfModuleClass(csName);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
-        foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))
-            members.Add(b.Stamp(new FieldDecl(f.InstanceKeyField!, Str, Nullability.Oblivious, false, true, Visibility.Private, [],
-                b.Call(RuntimeRefs.CobolFile.MintInstanceKey, null, b.Constant(Str, f.CobolName)))));
+        foreach (var f in hostFiles)
+            if (NamingConvention.InstanceFileKeyName(f) is { } field)
+                members.Add(b.Stamp(new FieldDecl(field, Str, Nullability.Oblivious, false, true, Visibility.Private, [],
+                    b.Call(RuntimeRefs.CobolFile.MintInstanceKey, null, b.Constant(Str, f.ConnectorKey.Text)))));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         body.AddRange(U.SeqIo.Registration.FileRegistration(U.KeyedIo));   // each file registers under its key: a literal, or this.__fkey_X
         body.AddRange(U.ReportSection.EmitReportConstruction());   // a REPORT SECTION's engines, after their FDs register
         members.AddRange(U.ReportSection.TakeHeldControlFields(b));   // the held CONTROL subscripts the construction named
         body.AddRange(U.ScreenSection.EmitScreenConstruction());   // a SCREEN SECTION's engines: a new object is in the initial state (§2023:14.6.2.3.2)
-        foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))   // closed and dropped when the object is deleted (§2023:9.1.4)
+        foreach (var f in hostFiles.Where(f => f.ConnectorKey.IsPerObject))   // closed and dropped when the object is deleted (§2023:9.1.4)
             body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));
         members.Add(b.Stamp(new ConstructorDecl([], Visibility.Public, b.Block(body.ToImmutable())) { Base = b.BaseConstructor(new CtorRef(baseType, [])) }));   // the base class's parameterless constructor runs first
         return members.ToImmutable();

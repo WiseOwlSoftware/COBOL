@@ -6,7 +6,7 @@
       "id": "usage-clause-compatibility",
       "severity": "error",
       "title": "A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO §2023:13.18.60.3 / §2023:13.18.60.4) — a PICTURE (§2023:13.18.40.3) or VALUE (§2023:13.18.63) clause on a usage that admits neither, a restricted `USAGE POINTER TO type-name` whose subject carries no TYPEDEF clause (SR18), and the neighbouring clause exclusions. The site names the rule it caught.",
-      "rule": "ISO §2023:13.16.3 SR8 / §2023:13.18.60.3 / §2023:13.18.60.4 / §2023:13.18.40.3 / §2023:13.18.63",
+      "rule": "ISO §2023:13.16.3 SR3, SR8 / §2023:13.18.60.3 SR3, SR5, SR12, SR18, SR19, SR20 / §2023:13.18.60.4 GR1, GR9, GR10 / §2023:13.18.40.3 SR30 / §2023:13.18.63",
       "rule1985": "§1985:VI.5.14.3 SR3 / §1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1 / §1985:VI.5.3.3 SR3"
     }
   ]

@@ -5,10 +5,9 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The CALL / CANCEL / EXIT PROGRAM / GOBACK bound nodes (P7 Step 10j: the binder half moved to
-// Binding/Procedure/Verbs/CallBinder.cs; these types STAY here — Udf cross-constructs
-// BoundCallProgram, the VersionConformancePass gates read UsedOverflowSpelling/ReturningSource, and
-// the source-generated visitor keys on this namespace).
+// The CALL / CANCEL / EXIT PROGRAM / GOBACK bound nodes (CallBinder, CancelBinder and GobackBinder make
+// them, and UdfBinder makes BoundCallProgram; the VersionConformancePass gates read
+// UsedOverflowSpelling/ReturningSource, and the source-generated visitor keys on this namespace).
 
 // ── Bound nodes — CALL / CANCEL / EXIT PROGRAM / GOBACK (ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.9.14 / §2023:14.9.18;
 //    INTERPROGRAM_DESIGN D1–D4) ────────────────────────────────────────────────────────────────────────

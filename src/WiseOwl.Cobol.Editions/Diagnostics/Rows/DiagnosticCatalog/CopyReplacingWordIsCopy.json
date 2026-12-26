@@ -1,0 +1,23 @@
+{
+  "name": "CopyReplacingWordIsCopy",
+  "code": "COBOL7006",
+  "id": "copy-replacing-word-is-copy",
+  "severity": "error",
+  "title": [
+    "A word that the edition bars is written as word-1 or word-2 of a COPY statement's REPLACING phrase. §1985:XII.2.3 ",
+    "SR6: \"Word-1 or word-2 may be any single COBOL word except 'COPY'.\" §2002:7.1.2.2 SR10: \"Word-1 or word-2 may ",
+    "be any single COBOL word except 'COPY', the compiler directive indicator, the floating debug indicator, or the ",
+    "comment indicator.\" §2014:7.2.2.2 SR10: \"Word-1 or word-2 may be any single COBOL word except 'COPY', the ",
+    "compiler directive indicator, or the comment indicator.\""
+  ],
+  "citation": "§1985:XII.2.3 SR6; §2002:7.1.2.2 SR10; §2014:7.2.2.2 SR10",
+  "doc": [
+    "COBOL7006 — a word barred from word-1 or word-2 of a COPY statement's REPLACING phrase at an edition that",
+    "still admits the word operand forms: COPY (§1985:XII.2.3 SR6, §2002:7.1.2.2 SR10, §2014:7.2.2.2",
+    "SR10), plus the compiler directive indicator and the comment indicator (2002, 2014) and the floating debug indicator",
+    "(2002 only; §2014:7.2.2.2 SR10 does not list it). The comment indicator never reaches the check: the scanner reads it as",
+    "a comment, not a word (ReplacingOperandReader.CopyWord). At 2023 the word",
+    "forms are removed altogether (COBOL0902), so the rule has no clause of its own there. The ==pseudo-text== spelling",
+    "of the same text is COBOL2451's."
+  ]
+}

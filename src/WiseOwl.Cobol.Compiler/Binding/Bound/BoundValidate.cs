@@ -81,9 +81,6 @@ public closed record ValidateStep
     /// <summary>The elements of this step, a loop's body included, in definition order.</summary>
     public abstract IEnumerable<ValidateElement> Elements();
 
-    /// <summary>The present subjects of this step (<see cref="ValidatePresent"/>), itself and those below it, in definition order.</summary>
-    public abstract IEnumerable<ValidatePresent> PresentSubjects();
-
     /// <summary>The table loops of this step (<see cref="ValidateLoop"/>), itself and those below it, in definition order.</summary>
     public abstract IEnumerable<ValidateLoop> Loops();
 
@@ -124,9 +121,6 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
     public override IEnumerable<ValidateElement> Elements() => [this];
 
     /// <inheritdoc/>
-    public override IEnumerable<ValidatePresent> PresentSubjects() => [];
-
-    /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => [];
 
     /// <inheritdoc/>
@@ -156,9 +150,6 @@ public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
 
     /// <inheritdoc/>
-    public override IEnumerable<ValidatePresent> PresentSubjects() => Body.SelectMany(s => s.PresentSubjects());
-
-    /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => [this, .. Body.SelectMany(s => s.Loops())];
 
     /// <inheritdoc/>
@@ -180,9 +171,6 @@ public sealed record ValidatePinned(MethodLocal Var, Position Occurrence, IReadO
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
 
     /// <inheritdoc/>
-    public override IEnumerable<ValidatePresent> PresentSubjects() => Body.SelectMany(s => s.PresentSubjects());
-
-    /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
 
     /// <inheritdoc/>
@@ -198,9 +186,6 @@ public sealed record ValidateGroup(ValidateElement Group, IReadOnlyList<Validate
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => [Group, .. Members.SelectMany(s => s.Elements())];
-
-    /// <inheritdoc/>
-    public override IEnumerable<ValidatePresent> PresentSubjects() => Members.SelectMany(s => s.PresentSubjects());
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Members.SelectMany(s => s.Loops());
@@ -222,9 +207,6 @@ public sealed record ValidatePresent(BoundCondition Present, IReadOnlyList<Valid
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
 
     /// <inheritdoc/>
-    public override IEnumerable<ValidatePresent> PresentSubjects() => [this, .. Body.SelectMany(s => s.PresentSubjects())];
-
-    /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
 
     /// <inheritdoc/>
@@ -239,9 +221,6 @@ public sealed record ValidateEstablish(ValidateDefault Default) : ValidateStep
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => [];
-
-    /// <inheritdoc/>
-    public override IEnumerable<ValidatePresent> PresentSubjects() => [];
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => [];
@@ -262,9 +241,6 @@ public sealed record ValidateStatusMark(ValidateStatusTarget Target, IReadOnlyLi
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
-
-    /// <inheritdoc/>
-    public override IEnumerable<ValidatePresent> PresentSubjects() => Body.SelectMany(s => s.PresentSubjects());
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());

@@ -1,0 +1,395 @@
+{
+  "name": "StringUnstringOperandRule",
+  "code": "COBOL1651",
+  "id": "string-unstring-operand-rule",
+  "severity": "error",
+  "title": [
+    "A STRING or UNSTRING operand violates one of the statement's syntax rules: STRING's INTO receiver shall not ",
+    "be reference-modified (§2023:14.9.43.3 SR4), edited or JUSTIFIED (SR5), a strongly-typed group (SR6) or a ",
+    "variable-length group (SR11), and its POINTER shall be an elementary integer without P (SR7); UNSTRING's ",
+    "sender shall be category alphanumeric or national (§2023:14.9.48.3 SR2), DELIMITER IN / COUNT IN need a ",
+    "DELIMITED BY phrase (SR7), COUNT IN / TALLYING IN / POINTER items are integers without P (SR5/SR6), and no ",
+    "operand may be a variable-length group (SR10). Rejected at bind — the statement is not run."
+  ],
+  "rule1985": "§1985:VI.6.25.3 SR1 / §1985:VI.6.25.3 SR2 / §1985:VI.6.25.3 SR3 / §1985:VI.6.25.3 SR4 / §1985:VI.6.25.3 SR5 / §1985:VI.6.25.3 SR6 / §1985:IV.4.2.2.2.1 / §1985:VI.6.27.3 SR1 / §1985:VI.6.27.3 SR2 / §1985:VI.6.27.3 SR4 / §1985:VI.6.27.3 SR5 / §1985:VI.6.27.3 SR6 / §1985:III.2",
+  "comment": [
+    "§2023:14.9.43.3 / §2023:14.9.48.3 — the STRING and UNSTRING operand rules that are not about USAGE (those are",
+    "COBOL1626): a reference-modified, edited, JUSTIFIED or strongly-typed STRING receiver (SR4/SR5/SR6), a",
+    "POINTER / COUNT IN / TALLYING item that is not an integer without P (STRING SR7, UNSTRING SR5/SR6), an",
+    "UNSTRING sender that is not category alphanumeric or national (SR2), DELIMITER IN / COUNT IN without",
+    "DELIMITED BY (UNSTRING SR7), a variable-length group operand (STRING SR11 / UNSTRING SR10).",
+    "Each is refused here instead of being a `BoundUnsupported`: the program would compile clean and die at the statement."
+  ],
+  "arms": [
+    {
+      "name": "StringSendingOperand",
+      "template": "STRING sending operand '{0}' {1}",
+      "citations": []
+    },
+    {
+      "name": "Identifier1NotSpecifyVariableLength",
+      "template": "STRING sending operand '{0}': identifier-1 shall not specify a variable-length group ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.39.2 SR11",
+          "later": "§2023:14.9.43.3 SR11",
+          "y2002": "§2014:14.9.39.2 SR11",
+          "y2014": "§2014:14.9.39.2 SR11"
+        },
+        {
+          "y1985": "; §2014:8.5.1.9",
+          "later": "; §2023:8.5.1.12",
+          "y2002": "; §2014:8.5.1.9",
+          "y2014": "; §2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "Literal2ZeroLengthLiteral",
+      "template": "STRING DELIMITED BY {0}: literal-2 is a zero-length literal ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.25.3 SR2; §1985:IV.4.2.2.2.1",
+          "later": "§2023:14.9.43.3 SR3",
+          "y2002": "§2002:8.3.1.2.1.2 SR1",
+          "y2014": "§2014:14.9.39.2 SR3"
+        },
+        {
+          "y1985": "",
+          "later": "; §2023:8.3.3.1",
+          "y2002": "",
+          "y2014": "; §2014:8.3.1.2"
+        }
+      ]
+    },
+    {
+      "name": "StringDelimited",
+      "template": "STRING DELIMITED BY '{0}' {1}",
+      "citations": []
+    },
+    {
+      "name": "Identifier2NotSpecifyVariableLength",
+      "template": "STRING DELIMITED BY '{0}': identifier-2 shall not specify a variable-length group ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.39.2 SR11",
+          "later": "§2023:14.9.43.3 SR11",
+          "y2002": "§2014:14.9.39.2 SR11",
+          "y2014": "§2014:14.9.39.2 SR11"
+        },
+        {
+          "y1985": "; §2014:8.5.1.9",
+          "later": "; §2023:8.5.1.12",
+          "y2002": "; §2014:8.5.1.9",
+          "y2014": "; §2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "Identifier3NotReferenceModified",
+      "template": "STRING INTO '{0}': identifier-3 shall not be reference-modified ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR4",
+          "y2002": "§2002:14.8.39.2 SR3",
+          "y2014": "§2014:14.9.39.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "Identifier3NotReferenceEditedData",
+      "template": "STRING INTO '{0}': identifier-3 shall not reference an edited data item ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR5",
+          "y2002": "§2002:14.8.39.2 SR4",
+          "y2014": "§2014:14.9.39.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "Identifier3NotDescribedJustifiedClause",
+      "template": "STRING INTO '{0}': identifier-3 shall not be described with the JUSTIFIED clause ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR5",
+          "y2002": "§2002:14.8.39.2 SR4",
+          "y2014": "§2014:14.9.39.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "Identifier3NotReferenceStronglyTyped",
+      "template": "STRING INTO '{0}': identifier-3 shall not reference a strongly-typed group item ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR6",
+          "y2002": "§2002:14.8.39.2 SR5",
+          "y2014": "§2014:14.9.39.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "Identifier3NotSpecifyVariableLength",
+      "template": "STRING INTO '{0}': identifier-3 shall not specify a variable-length group ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.39.2 SR11",
+          "later": "§2023:14.9.43.3 SR11",
+          "y2002": "§2014:14.9.39.2 SR11",
+          "y2014": "§2014:14.9.39.2 SR11"
+        },
+        {
+          "y1985": "; §2014:8.5.1.9",
+          "later": "; §2023:8.5.1.12",
+          "y2002": "; §2014:8.5.1.9",
+          "y2014": "; §2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "Identifier4TooSmallContain1",
+      "template": "STRING WITH POINTER '{0}': identifier-4 is too small to contain 1 plus the size of identifier-3 '{1}' ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR7",
+          "y2002": "§2002:14.8.39.2 SR6",
+          "y2014": "§2014:14.9.39.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "UnstringSenderConstantNameStandsOnly",
+      "template": [
+        "UNSTRING sender '{0}' is a constant-name, which stands only where a format specifies a literal; identifier-1 is a ",
+        "data item ({rule0}{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.27.3 SR2",
+          "later": "§2023:14.9.48.3 SR8",
+          "y2002": "§2002:14.8.44.2 SR8",
+          "y2014": "§2014:14.9.44.2 SR8"
+        },
+        {
+          "y1985": "",
+          "later": "; §2023:13.10.3 SR2",
+          "y2002": "; §2002:13.9.2 SR2",
+          "y2014": "; §2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "UnstringSenderSymbolicCharacterFigurativeConstant",
+      "template": "UNSTRING sender '{0}' is a symbolic-character, a figurative constant ({rule0}); identifier-1 is a data item ({rule1})",
+      "citations": [
+        {
+          "y1985": "§1985:III.2",
+          "later": "§2023:12.3.7.4 GR11a",
+          "y2002": "§2002:12.2.6.3 GR11a",
+          "y2014": "§2014:12.3.6.3 GR11a"
+        },
+        {
+          "y1985": "§1985:VI.6.27.3 SR2",
+          "later": "§2023:14.9.48.3 SR8",
+          "y2002": "§2002:14.8.44.2 SR8",
+          "y2014": "§2014:14.9.44.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "UnstringSenderCategoryIdentifier1Reference",
+      "template": "UNSTRING sender '{0}' is category {1} (identifier-1 shall reference a data item of category {2}, {rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR2",
+          "y2002": "§2002:14.8.44.2 SR2",
+          "y2014": "§2014:14.9.44.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "UnstringSenderNotReferenceVariableLength",
+      "template": "UNSTRING sender '{0}' shall not reference a variable-length group ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.44.2 SR10",
+          "later": "§2023:14.9.48.3 SR10",
+          "y2002": "§2014:14.9.44.2 SR10",
+          "y2014": "§2014:14.9.44.2 SR10"
+        },
+        {
+          "y1985": "; §2014:8.5.1.9",
+          "later": "; §2023:8.5.1.12",
+          "y2002": "; §2014:8.5.1.9",
+          "y2014": "; §2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "DelimiterFigurativeConstantBeginsWordAll",
+      "template": [
+        "UNSTRING DELIMITED BY ALL: the delimiter '{0}' is a figurative constant that begins with the word ALL, which ",
+        "literal-1 and literal-2 shall not be ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR1",
+          "y2002": "§2002:14.8.44.2 SR1",
+          "y2014": "§2014:14.9.44.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "DelimiterZeroLengthLiteralLiteral1",
+      "template": [
+        "UNSTRING DELIMITED BY {0}{1}: the delimiter is a zero-length literal, which literal-1 and literal-2 shall not be ",
+        "({rule0}{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR1",
+          "y2002": "§2002:8.3.1.2.1.2 SR1",
+          "y2014": "§2014:14.9.44.2 SR1"
+        },
+        {
+          "y1985": "",
+          "later": "; §2023:8.3.3.1",
+          "y2002": "",
+          "y2014": "; §2014:8.3.1.2"
+        }
+      ]
+    },
+    {
+      "name": "UnstringDelimiterCategoryIdentifier2Identifier",
+      "template": [
+        "UNSTRING delimiter '{0}' is category {1} (identifier-2 and identifier-3 shall reference data items of category {2}, ",
+        "{rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR2",
+          "y2002": "§2002:14.8.44.2 SR2",
+          "y2014": "§2014:14.9.44.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "UnstringDelimiterLiteralLiteral1Literal",
+      "template": "UNSTRING delimiter '{0}' is a {1} literal (literal-1 and literal-2 shall be {cite0}, {rule1})",
+      "citations": [
+        {
+          "y1985": "nonnumeric literals",
+          "later": "literals of the category alphanumeric or national",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR1",
+          "y2002": "§2002:14.8.44.2 SR1",
+          "y2014": "§2014:14.9.44.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "UnstringDelimiterNotReferenceVariableLength",
+      "template": "UNSTRING delimiter '{0}' shall not reference a variable-length group ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.44.2 SR10",
+          "later": "§2023:14.9.48.3 SR10",
+          "y2002": "§2014:14.9.44.2 SR10",
+          "y2014": "§2014:14.9.44.2 SR10"
+        },
+        {
+          "y1985": "; §2014:8.5.1.9",
+          "later": "; §2023:8.5.1.12",
+          "y2002": "; §2014:8.5.1.9",
+          "y2014": "; §2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "DelimitedPhraseSpecifiedWhenEitherWritten",
+      "template": "UNSTRING DELIMITER IN / COUNT IN: the DELIMITED BY phrase shall be specified when either is written ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR7",
+          "y2002": "§2002:14.8.44.2 SR7",
+          "y2014": "§2014:14.9.44.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "UnstringIntoNotReferenceVariableLength",
+      "template": "UNSTRING INTO '{0}' shall not reference a variable-length group ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.44.2 SR10",
+          "later": "§2023:14.9.48.3 SR10",
+          "y2002": "§2014:14.9.44.2 SR10",
+          "y2014": "§2014:14.9.44.2 SR10"
+        },
+        {
+          "y1985": "; §2014:8.5.1.9",
+          "later": "; §2023:8.5.1.12",
+          "y2002": "; §2014:8.5.1.9",
+          "y2014": "; §2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "UnstringDelimiterCategoryIdentifier5Reference",
+      "template": "UNSTRING DELIMITER IN '{0}' is category {1} (identifier-5 shall reference a data item of category {2}, {rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR2",
+          "y2002": "§2002:14.8.44.2 SR2",
+          "y2014": "§2014:14.9.44.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "UnstringDelimiterNotReferenceVariableLengthGroup",
+      "template": "UNSTRING DELIMITER IN '{0}' shall not reference a variable-length group ({rule0}{cite1})",
+      "citations": [
+        {
+          "y1985": "§2014:14.9.44.2 SR10",
+          "later": "§2023:14.9.48.3 SR10",
+          "y2002": "§2014:14.9.44.2 SR10",
+          "y2014": "§2014:14.9.44.2 SR10"
+        },
+        {
+          "y1985": "; §2014:8.5.1.9",
+          "later": "; §2023:8.5.1.12",
+          "y2002": "; §2014:8.5.1.9",
+          "y2014": "; §2014:8.5.1.9"
+        }
+      ]
+    },
+    {
+      "name": "Identifier7TooSmallContain1",
+      "template": "UNSTRING WITH POINTER '{0}': identifier-7 is too small to contain 1 plus the size of identifier-1 '{1}' ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.48.3 SR6",
+          "y2002": "§2002:14.8.44.2 SR6",
+          "y2014": "§2014:14.9.44.2 SR6"
+        }
+      ]
+    }
+  ]
+}

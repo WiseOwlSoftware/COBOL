@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>Edition axis.</b> ALIGNED is reserved from COBOL-2002 (§2023:8.9; <c>ReservedWords.Table.cs</c>), so at
 /// <c>--std 85</c> the word is a user-defined word and never reaches this pass as a clause — the reservation
 /// gate on <c>cobolWord</c>/<c>reservedGatedWord</c> routes it to the §2023:8.9 funnel instead. The 2002 introduction
-/// gate for the CLAUSE is <c>VersionConformancePass ParseArm.VisitAlignedClause</c>; this pass is a plain syntax
+/// gate for the CLAUSE is <c>DataConstructGate.CheckAlignedClause</c>; this pass is a plain syntax
 /// rule and is edition-agnostic, per the design's binder-is-edition-agnostic invariant.</para>
 /// </para>
 /// </remarks>
@@ -65,24 +65,22 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// <summary>§2023:13.18.1.3 SR1 — one verdict per offending WRITTEN entry. A violation CLEARS
     /// <see cref="DataItem.IsAligned"/> so the item lays out by the default §2023:8.5.1.6.3 rules under an
     /// already-failed compile (the <c>IsBased</c> discipline: never a half-shaped item).
-    /// <para>⛔ Runs over <see cref="DataBinder.ConformanceForest"/>, not <see cref="DataBinder.CompositionForest"/> — this is a
+    /// <para>⛔ Runs over <see cref="DataForests.ConformanceForest"/>, not <see cref="DataForests.CompositionForest"/> — this is a
     /// property of the entry the programmer WROTE, so a TYPEDEF template is judged once at the template rather
     /// than once per <c>TYPE</c> reference site, which is the entry the programmer would have to change. A SAME AS
     /// copy is silent where the item it copies breaks the rule itself (<see cref="DataItem.FaultIsOfCopySource"/>), so every verdict is
     /// reached before any clause is cleared.</para></summary>
     public void Run(DataBinder binder)
     {
-        var offenders = binder.ConformanceForest().Where(Offends).ToList();
+        var offenders = binder.Forests.ConformanceForest().Where(Offends).ToList();
         // Below COBOL-2002 the clause is its gate's alone (kb/Work PB7430): SR1 is not asked, and the entry binds unaligned.
         foreach (var item in binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.AlignedClause2002) ? [] : offenders)
         {
             if (item.FaultIsOfCopySource(Offends)) continue;
 
             using var _ = binder.Edition.At(item);
-            binder.Edition.Error(DiagnosticCatalog.AlignedClauseSubject,
-                $"data item '{item.DisplayName}': the ALIGNED clause may be specified only for a bit "
-                + $"group item or an elementary bit data item ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.1.2 SR1", "§2023:13.18.1.3 SR1", y2014: "§2014:13.18.1.2 SR1")}) — this entry is "
-                + $"{DescribeAlignedSubject(item, binder.Edition.Edition)}");
+            binder.Edition.Error(DiagnosticArms.AlignedClauseSubject.AlignedClauseMaySpecifiedOnlyBit, item.DisplayName,
+                DescribeAlignedSubject(item, binder.Edition.Edition));
         }
         foreach (var item in offenders) item.IsAligned = false;
 

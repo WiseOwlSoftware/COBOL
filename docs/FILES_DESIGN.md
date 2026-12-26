@@ -84,7 +84,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
 
 **The decision — one predicate, two halves of one area.**
 - `RecordLayout.IsOutOfLineRecord` is THE predicate (a dynamic-length elementary record, a variable-length group, a
-  pointer-class elementary record). `FileControlBinder.LinkImplicitRecordArea` — the ONE linker for the FD and SD arms —
+  pointer-class elementary record). `FileSectionBinder.LinkImplicitRecordArea` — the ONE linker for the FD and SD arms —
   and the SAME RECORD AREA arm link only character-window records, anchored on `FileModel.CharacterAnchor`; each
   file of a record-area SAME clause learns its `SameRecordAreaPeers`. The predicate is asked of the COMPOSED record, so
   every implicit record area (FD, SD, SAME RECORD AREA, and the CD's of §2002:A.1.2.2 SR9) is linked in ONE pass,
@@ -92,7 +92,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   SAME AS clause (`01 RP TYPE PTR-T.`) has its category, its dynamic-length and its variable-length members only once
   the composition has run (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1). Linked while the FD bound, such a pointer
   record joined the character class and was staged COBOL0899.
-- **The SAME clause is ONE membership model, and its syntax rules are one screen** (`FileControlBinder.IoControl.cs`).
+- **The SAME clause is ONE membership model, and its syntax rules are one screen** (`IoControlBinder.cs`).
   `FileModel.SameClauses` records every clause as a `SameClause` — a `SameClauseKind` of
   `Area` / `RecordArea` / `SortMergeArea` (SORT and SORT-MERGE are ONE format, §2023:12.4.6.4.3 SR1; `Written` keeps the
   spelling for messages), its resolved members and its words. `ScreenSameOperands` asks a clause its own questions
@@ -310,7 +310,7 @@ two roundings.
 **No compile-time screen exists, and none may be added.** §2023:14.7.9 has only 14.7.9.1/.2/.3 — General, General
 format, General rules — and **no Syntax rules clause at all**. A non-integer or out-of-range arithmetic-expression
 is LEGAL SOURCE that GR1/GR2/GR4a define at run time; rejecting it would be a `rejects_legal_source` regression.
-`StatementBinder.BindRetry` binds the three forms with no screen and must stay that way.
+`FileLockBinder.BindRetry` binds the three forms with no screen and must stay that way.
 
 **Where it lives.** `FileRegistry.RetryLoop` gates on `IsConflict` (§2023:9.1.13.1's own first-digit classification) and
 routes every landing through the private `ExhaustionStatus` — the ONE place the rule is written. Its call
@@ -333,7 +333,7 @@ changes no answer; `CobolFileLockTests` covers the '53'/'54' rows of the class t
 
 **No site upstream of `RetryLoop` may restate its outcome.** Splitting the SECONDS arm off the FOREVER arm was a
 one-line change to the code and a change to NOTHING ELSE, and five descriptions of the old arm survived it — in
-`StatementBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `BoundTree.RetryKind`, `BoundKeyedIo.Retry` and
+`FileLockBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `RetryKind` (`Binding/Bound/BoundFileIo.cs`), `BoundKeyedIo.Retry` and
 `GovernedStatement.ConflictOnLockedRecord` — plus `constructs/`'s `retry-phrase-2002` row, which is the SOURCE of
 a generated registry. Each of those now POINTS here instead of naming a status, so the next change to the retry
 rules cannot leave a description behind it.
@@ -380,7 +380,7 @@ repo's most reproducible defect shape. The mechanical sweep that finds it is *fo
 sub-rules does each binder arm consume?*, and it is now run whenever a phrase gains an organization-conditioned
 arm.
 
-**Where it lives.** `StatementValidation.ScreenForbiddenPhrase` is the one screen; the severity decision routes
+**Where it lives.** `StatementPhraseRules.ScreenForbiddenPhrase` is the one screen; the severity decision routes
 through **`EditionContext.Removed`**, THE policy seam — which already carries documented-dialect-leniency gating
 as well as removed-construct gating — so it is an ERROR under strict and a WARNING with an **unchanged bind**
 under `--permissive`. Never a local `Permissive` test, never a parallel `Lenient()` method. ⛔ The legacy
@@ -405,7 +405,7 @@ ORGANIZATION with a read DIRECTION, and `SequentialIoBinder.BindRead` calls `rea
 SR7 would have **no attachment point anywhere in the compiler**, and a line-sequential `READ … PREVIOUS` would be accepted and
 read FORWARD. §2023:14.9.30.3 SR10 (the KEY phrase, a hard `COBOL0864`) and the Format-1 membership rule are the
 same omission on the same arm. All three read their phrase; §2023:14.9.30.3 SR6 and SR10 live in
-`StatementValidation` as ONE check each, called by BOTH READ binder arms, because a per-arm copy is precisely how
+`ReadRules` as ONE check each, called by BOTH READ binder arms, because a per-arm copy is precisely how
 they came to be enforced on one organization only. ⚠ READ's NOT INVALID KEY is the ONE phrase on this seam that is
 **not** dead under `--permissive`: §2023:14.9.30.4 GR13c transfers control to it on a successful read, so
 `BoundRead.InvalidKey` carries it and `SequentialIoEmitter` renders the NOT arm (never the INVALID arm — a
@@ -602,7 +602,7 @@ BINARY-SEQUENTIAL on a written LINE SEQUENTIAL organization, and every word not 
 name is reserved: the binder matches the operand's text, so either spelling stays a legal user-defined word.
 STANDARD-1 is declined accept-inert (COBOL1778, A.3 item 26: no reel device) and leaves the length prefix in force.
 The clause "may be specified only for variable-length records" (§2023:12.4.5.11.3 SR1, §1985:VII.2.8.3 SR1): the
-binder asks `FileModel.HasVariableLengthRecords` post-build (`FileControlBinder.ScreenRecordDelimiter`, COBOL7599) on
+binder asks `FileModel.HasVariableLengthRecords` post-build (`FileResolver.ScreenRecordDelimiter`, COBOL7599) on
 both arms — the RECORD clause's variable formats and the implied format 2 (A.1 items 147, 148), or a line sequential
 file whose entry writes no format 1 RECORD clause — the same predicate the FORMAT clause's rule asks. The external file
 connector's entries compare the clause's WRITTEN arm (§1985:VII.2.8.4 GR6, "the same specifications"; A.1 item 149):
@@ -837,11 +837,11 @@ exactly ONE general rule — *"The SHARING clause specifies the sharing mode to 
 overridden by the SHARING phrase of the OPEN statement"* — and **no syntax rules**, so §2023:14.9.27.3 SR8 is the
 standard's only source of a LOCK MODE requirement anywhere.
 
-**The design.** `StatementValidation.CheckOpenSharingAllOther(file, sharing ?? file.Sharing)`, called from
+**The design.** `OpenRules.CheckOpenSharingAllOther(file, sharing ?? file.Sharing)`, called from
 `BindOpen` once per file-name, is SR8's only site. Its two disjuncts collapse onto the EFFECTIVE sharing mode —
 the group's phrase when one is written, the file control entry's clause when none is (§2023:14.9.27.4 GR23) — which
 is exactly *[ALL on the OPEN]* OR *[phrase omitted AND the SELECT says ALL]*; the leading conjunct reads
-`FileModel.SubjectToApplyCommit`, set by `FileControlBinder.BindIoControl` from the I-O-CONTROL APPLY COMMIT clause
+`FileModel.SubjectToApplyCommit`, set by `IoControlBinder.BindIoControl` from the I-O-CONTROL APPLY COMMIT clause
 (§2023:12.4.6.3). The exemption is load-bearing rather than decorative: §2023:12.4.5.9.3 SR1 forbids writing a LOCK MODE
 clause *"for a file that is the subject of an APPLY COMMIT clause"*, so without it SR8 would demand the one
 clause another rule forbids and such a program could not be written at all. It is reachable in both lanes: the
@@ -869,7 +869,7 @@ SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 
 "witnessed by the refusal of the antecedent", but that refusal (COBOL1709, which does not exist; the clause is
 accepted for every organization) was accepted inert under `--permissive`, so there every forbidden
 shape compiled clean. They now report through ONE helper,
-`FileControlBinder.ScreenApplyCommitSubject` (COBOL2974), each caller quoting its own rule: the LOCK MODE arm as the
+`ApplyCommitBinder.ScreenApplyCommitSubject` (COBOL2974), each caller quoting its own rule: the LOCK MODE arm as the
 APPLY COMMIT clause records the fact (the file control entries are bound first), SR11 after the whole I-O-CONTROL
 paragraph (an APPLY COMMIT clause may follow the SAME clause), SR7 in `BindOpen` beside SR8, the lock phrases in
 `FileLockBinder.ScreenLockPhraseAgainstAutomatic` (the one screen every lock phrase passes) and UNLOCK in
@@ -1057,7 +1057,7 @@ is not present, the execution of the DELETE FILE statement is successful and the
 '05'"* — rather than re-resolving data-name-1, which would be an implementor extension to GR3's closed list of
 associating statements on the one verb where guessing wrong destroys data.
 
-**§2023:12.4.5.2 SR7 is enforced at bind time**, once the data forest is indexed (`FileControlBinder.ResolveAssignUsing`):
+**§2023:12.4.5.2 SR7 is enforced at bind time**, once the data forest is indexed (`FileResolver.ResolveAssignUsing`):
 data-name-1 shall reference an alphanumeric data item (`COBOL1810`) and shall not be subordinate to the file
 description entry for file-name-1 (`COBOL1811`). The second half is the dangerous one — an operand inside the
 file's own record area is overwritten by every READ of that file.
@@ -1108,7 +1108,7 @@ incorrect location in the syntax diagram for the sequential format of the WRITE 
 `writeStatement` therefore parses `retryLockPhrases` in either place — `retryLockPhrases conditionalPhrases |
 conditionalPhrases retryLockPhrases?` — so a WRITE still writes the pair once and in one place, and splitting it
 around the phrases is a syntax error at every edition. Which place was written is asked once, from the written
-order, by `VersionConformancePass.ParseArm.GateRetryLockPlace`: after an END-OF-PAGE phrase is
+order, by `IoConstructGate.CheckRetryLockPlace`: after an END-OF-PAGE phrase is
 `write-lock-phrases-after-end-of-page-2002` (COBOL0902 from 2014), before one is
 `write-lock-phrases-before-end-of-page-2014` (COBOL0900 at 2002), and after INVALID KEY phrases is no edition's
 format (COBOL2987, §2023:5.2.1). The binders read the pair through `retryLockPhrases()` and never ask its place.
@@ -1246,11 +1246,11 @@ legal on both the sequential and the relative organizations. §2023:14.9.30.4 GR
 record area IS: a READ INTO *"proceeds as though there were one record description entry describing an
 alphanumeric group item of the maximum size established by the RECORD clause"*.
 
-**The decision:** `FileControlBinder.MaterializeImpliedRecord` builds that entry — an unnamed level-01 GROUP over one
+**The decision:** `FileSectionBinder.MaterializeImpliedRecord` builds that entry — an unnamed level-01 GROUP over one
 FILLER `PIC X(n)` — as the last act of binding each FD, and everything downstream sees an ordinary record.
 `FileModel.AreaRecord` is consequently non-null for every FD that can be opened with data, and is null only for a
 REPORT file (§2023:13.4.5.3 SR8 forbids it record descriptions). A SELECT with no FD or SD at all never reaches code
-generation: §2023:12.4.5.2 SR3 rejects it (COBOL2635, `FileControlBinder.ScreenSelectsHaveDescriptions`), and an FD or SD
+generation: §2023:12.4.5.2 SR3 rejects it (COBOL2635, `FileSectionBinder.ScreenSelectsHaveDescriptions`), and an FD or SD
 that no SELECT names is rejected by §2023:13.4.5.3 SR1 / §2023:13.4.6.3 SR1 (COBOL2636).
 
 - **A GROUP, not an elementary `PIC X(n)`,** because the distinction is observable: §2023:14.9.25.4 makes a MOVE whose
@@ -1259,7 +1259,7 @@ that no SELECT names is rejected by §2023:13.4.5.3 SR1 / §2023:13.4.6.3 SR1 (C
 - **Unnamed and off `ByName`,** because the entry is implied: the program cannot reference it, which is precisely
   why SR3 b) and c) require the `FILE … FROM` and `INTO` phrases on the verbs.
 - **SR3 c) is a STATEMENT screen, asked above the organization split: COBOL3983**.
-  `StatementValidation.CheckReadIntoOnRecordLessFile` refuses a READ without INTO on such a file; its antecedent is
+  `ReadRules.CheckReadIntoOnRecordLessFile` refuses a READ without INTO on such a file; its antecedent is
   `FileModel.HasNoRecordDescriptionEntries` (an FD — not a report file, not an SD — with no WRITTEN record
   description entry, so it holds even where the implied record could not be built), and
   `SequentialIoBinder.BindRead` asks it BEFORE rerouting a relative file to `KeyedIoBinder.BindRead`, so both arms
@@ -1289,7 +1289,7 @@ guarded on the same null. Five null arms for one absent fact is four too many (`
 *Synthesize at emit time instead* — the record has to exist for the binder's own record-area resolution
 (`PlaceBuilder.ResolveItem`), not just for the registration call.
 
-### D19. A syntax rule of a FILE CONTROL ENTRY clause is enforced ON THE ENTRY — in `FileControlBinder.BindFileControl` when the clauses alone decide it, in `FileControlBinder.ResolveFiles` when it needs a resolved data item or the file's description entry — never on a verb. It is the converse of D13, and the two together decide where every I-O syntax rule goes.
+### D19. A syntax rule of a FILE CONTROL ENTRY clause is enforced ON THE ENTRY — in `FileControlBinder.BindFileControl` when the clauses alone decide it, in `FileResolver.ResolveFiles` when it needs a resolved data item or the file's description entry — never on a verb. It is the converse of D13, and the two together decide where every I-O syntax rule goes.
 
 **The rule.** §2023:12.4.5.5.2 SR2: *"The DYNAMIC and RANDOM phrases shall not be specified for a sequential file."*
 The general format says the same thing structurally — Format 3, the sequential file control entry, admits only
@@ -1297,7 +1297,7 @@ The general format says the same thing structurally — Format 3, the sequential
 ORGANIZATION IS SEQUENTIAL ACCESS MODE IS RANDOM.` compiled and ran clean.
 
 **Where it lives.** `FileControlKeyScreen.Screen` (`ScreenAccessMode`), the one screen of an entry, run from
-`FileControlBinder.ResolveFiles`: `file.IsSequential && file.AccessMode is Random or Dynamic` — the predicate NAMES the
+`FileResolver.ResolveFiles`: `file.IsSequential && file.AccessMode is Random or Dynamic` — the predicate NAMES the
 two phrases SR2 names rather than negating SEQUENTIAL → **COBOL1858**,
 positioned at the ACCESS MODE clause itself. The entry's clauses alone do not decide it: a file described by a
 sort-merge file description entry is no sequential file, its entry has no ACCESS MODE clause at all
@@ -1348,7 +1348,7 @@ what the rule needs rather than by taste:
 - **Decidable from the CLAUSES ALONE** → `FileControlBinder.BindFileControl`, inline after the clause loop, reporting at
   once. The §2023:12.4.5.9.3 SR2 and §2023:12.4.5.2 SR12 screens are of this kind: a clause against another clause.
 - **Needs a RESOLVED DATA ITEM, or the KIND OF FILE the file description entry decides** (§2023:12.4.5.5.2 SR2 above) →
-  `FileControlBinder.ResolveFiles`, the post-build pass, through the one table below.
+  `FileResolver.ResolveFiles`, the post-build pass, through the one table below.
   A key clause names a data-name whose OCCURS ancestry, PICTURE and owning record description are not known until
   the data forest is indexed, so a screen in `BindFileControl` could only guess at them.
 
@@ -1387,7 +1387,7 @@ predicates (precondition · violation · message), an optional diagnostic code a
 `FileKinds`, `FileKeyOperand`, `FileFormats`, `EntryClause`, `RequiredClause`), and `FileKeyOperands` materializes the operands a role
 contributes. Two jobs sit beside the table in files of their own: `FileEntryFormats` answers which
 §2023:12.4.5.1 format an entry specifies (`EntryClauses`, the `…Marker` readers, `RequiredClauses`), and `FileControlKeyScreen` is the
-driver. `FileControlBinder.ResolveFiles` calls `FileControlKeyScreen.Screen(file, Edition)` once per declared
+driver. `FileResolver.ResolveFiles` calls `FileControlKeyScreen.Screen(file, Edition)` once per declared
 file, after the keys resolve. The rows in force at an edition are ONE filter, `RulesFor`: the rows whose window holds the edition, less the 2023
 rows a held row restates; no arm names an edition year. A rule COBOL-85 states differently is a row of the companion `Rules1985` group, windowed
 below COBOL-2002 (§1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3, a key naming a group that holds an OCCURS DEPENDING ON table); A 1985 row that is the SAME obligation as a 2023 row under the 1985 numbering and wording (the SR2 category and location rows of both key clauses, §1985:IX.2.7.3 SR2 and §1985:IX.2.5.3 SR2) names it in `Supersedes`, and `RulesFor` drops the superseded 2023 row where the 1985 row is in force (`FileControlKeyRule.Replaces`), so a refusal at `--std 85` cites the rule its edition prints. The 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2): that rule is the 1985 row `1985-SR-XI.2.3.3-2` over each clause written past ASSIGN (`FileKeyRole.ClauseBeyondAssign`, screened first), and the 2023 rows of the sort-merge sentences are windowed from 2002. COBOL-2002's wider "variable-length data item" (§2002:13.16.36.3 GR8) is the `Rules2002` catalog, screened at 2002 alone. The `Rules2014` catalog restates the three OCCURS bans at COBOL-2014, whose key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1 and its siblings), so a key naming a table element is §2014:8.4.1.2.2 SR5's unsubscripted table element reference. A restating row (`Of1985`, the 2014 rows) takes its file kinds, role, precondition and violated predicate from the 2023 row it `Supersedes` (`FileControlKeyRules.Restating`), and carries only its own id, citation, quoted rule and message. One-report-per-file is then a consequence of *where* the screen runs, not a set it
@@ -1476,7 +1476,7 @@ whether a variable-length member precedes it) with the prime key's and with ever
 operand carries its clause ordinal (`FileKeyOperand.Ordinal`), so two clauses naming one item each violate it. Its
 SOURCE-phrase exemption — *"This restriction does not apply in the case where either key is specified using the
 SOURCE phrase"* — is `CoincidingKey`'s first test, and a SOURCE-form key is no other key to coincide with. §2023:12.4.5.2 SR8's third operand, the file-level COLLATING SEQUENCE clause, is refused where it
-is RESOLVED (`FileControlBinder.ResolveFileCollating`, COBOL1582), because the same test is also the guard that stops
+is RESOLVED (`FileCollatingResolver.ResolveFileCollating`, COBOL1582), because the same test is also the guard that stops
 the rest of that method and splitting a guard from its report would leave the resolution running on an entry it
 has already refused; its citation was §2023:12.4.5.7.1, the clause's descriptive General paragraph, and is now SR8.
 The traceability row `SR-12.4.5.2-8` names both sites.
@@ -1524,7 +1524,7 @@ the same list.
   `KeyNameReading` set — the record-key-names of every visible file (the clause: of its own entry) and EVERY
   data-name reading (each same-spelled data item `SymbolTable.IdentifyDataName` reaches; the clause narrows them to
   its entry's key items, as its key clauses' SR2 selection does) — judged by the one §2023:8.4.2.2.3 SR1 verdict
-  (`DataBinder.UniqueOrReportAmbiguous`, COBOL1639): a name two clauses of one entry declare (no Format 6 qualifier
+  (`ReferenceUniqueness.UniqueOrReportAmbiguous`, COBOL1639): a name two clauses of one entry declare (no Format 6 qualifier
   can separate them), two files declare unqualified, or one or more data items also bear is refused, never resolved
   to "the record-key-name first" The data-name readings are counted, never probed: a
   probe answers only a unique item, so a second same-spelled data item would drop both out of the count and the
@@ -1892,7 +1892,7 @@ the programmer actually wrote (`the implicit MOVE of RELEASE … FROM to SRT-REC
   `FromPhraseRules.WriteFile` and `FromPhraseRules.RewriteFile`, asked by `MoveBinder.BindFilePhraseRecord`. Diagnostics: COBOL1914, COBOL1915.
 - **The phrase is ONE grammar rule, and its edition edge is ONE gate**. §2023:14.9.51.2, §2023:14.9.35.2
   and §2023:14.9.32.2 print the same `FROM { identifier-1 | literal-1 }`, so the three statements share
-  `recordFromPhrase : FROM sendingOperand`, and `VersionConformancePass.ParseArm.VisitRecordFromPhrase` refuses
+  `recordFromPhrase : FROM sendingOperand`, and `IoConstructGate.CheckRecordFromPhrase` refuses
   literal-1 (a figurative constant included) below COBOL-2002 (construct `from-literal-2002`, COBOL0871;
   VERSION_CHANGE_REFERENCE row 7.34 quotes the 1985 and 2002 texts for the edge). The gate is one rule, not three copies with the gate
   on RELEASE's alone, where WRITE and REWRITE would take a literal at `--std 85`. The per-verb rules above stay rows of
@@ -1966,7 +1966,7 @@ must inspect it: an FD with `01 REC-A / 05 A-1 PIC X(4)` and `01 REC-B / 05 B-1 
 group and an elementary `PIC 9(6)` would run clean. The one descriptor that would say so — `CBL1704` — is
 declared in `WiseOwl.Cobol.Frontend` and reported only from the FROZEN legacy engine's `BoundTreeValidator`.
 
-**The decision:** `StatementValidation.CheckIntoReceiver(file, receiver, rules)` is the one screen, and it is
+**The decision:** `IntoReceiverRules.CheckIntoReceiver(file, receiver, rules)` is the one screen, and it is
 called from **`MoveBinder.BindIntoPhrase`** — the single place D23 already routes all three INTO arms through —
 rather than from the three binders. That is the whole architectural point: a verb added tomorrow with an INTO
 phrase gets the rule by calling the phrase binder, which it must do anyway to get its implicit move. `IntoPhraseRules`
@@ -2018,7 +2018,7 @@ not two. Diagnostics: COBOL1994 (admissibility), COBOL1995 (the strong-receiver 
   group — for which the standard states no usage at all — answers `null` rather than being given an invented one.
   Every site that instead asked `DataItem.OperandPic` alone read its null for an alphanumeric group as *"no usage"*
   and rejected legal source: measured at the status operand of both STOP RUN and GOBACK, and as a wrong usage on
-  a reference-modified national group's GR6 intermediate. ⚠ `IntrinsicArgumentRules.StaticUsageOf` deliberately
+  a reference-modified national group's GR6 intermediate. ⚠ `OperandUsage.StaticUsageOf` deliberately
   answers differently and says so in its own comment: it asks whether an argument has a statically fixed
   REPRESENTATION for the §2023:15.19.3 keyword screens, which a group's leaves-only storage does not.
 - **No edition gate, and the question was asked rather than skipped.** The admissibility rule is an all-editions
@@ -2038,7 +2038,7 @@ already made obsolete: three copies, and the fourth INTO verb inherits none of t
 `CheckStrongMove`* — that screen is about a MOVE's sender/receiver pair and knows nothing of a file's record
 list; giving it a `FileModel` would make the MOVE rule depend on the I-O model to serve one caller. *Re-derive
 "alphanumeric group item" at the INTO screen* — a third copy of §2023:13.18.29.4 GR3, when two had already drifted.
-### D25. The FILE DESCRIPTION entry's own syntax rules are enforced ON THE ENTRY too, and the RECORD clause's are a SECOND TABLE beside the file-control one — `RecordClauseRules`, run from the same `FileControlBinder.ResolveFiles` pass. D19's criterion generalizes; the FD is simply the other entry.
+### D25. The FILE DESCRIPTION entry's own syntax rules are enforced ON THE ENTRY too, and the RECORD clause's are a SECOND TABLE beside the file-control one — `RecordClauseRules`, run from the same `FileResolver.ResolveFiles` pass. D19's criterion generalizes; the FD is simply the other entry.
 
 **The rules.** ISO §2023:13.18.43.3 states nine syntax rules for the RECORD clause, cut on the three general formats of
 §2023:13.18.43.2. Four of them bound the clause's integers against each other or against the file's record description
@@ -2048,14 +2048,14 @@ lesser number of bytes than that specified by integer-2 nor records that contain
 that specified by integer-3"*; **SR5** (Format 2) *"Integer-3 shall be greater than integer-2"*; **SR9**
 (Format 3) *"Integer-5 shall be greater than integer-4"*.
 
-**What was wrong.** `FileControlBinder.BindRecordClause` parsed the integers and stored them, and nothing checked any of
+**What was wrong.** `FileSectionBinder.BindRecordClause` parsed the integers and stored them, and nothing checked any of
 it. `FD F RECORD IS VARYING IN SIZE FROM 20 TO 5 DEPENDING ON L.` — an SR5 violation written in two adjacent
 literals — compiled clean at 85, 2002, 2014 and 2023, and the program learned about it only as an I-O status
 `'44'` on the first WRITE, which is §2023:13.18.43.4 GR14a's runtime CONSEQUENCE and not the clause's diagnosis. An
 inverted range makes EVERY write unsuccessful, so the runtime report is also unusably late.
 
 **Where it lives, and why not at the clause.** `src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs`, called from
-`FileControlBinder.ResolveFiles` immediately after `FileControlKeyScreen.Screen`. D19's two-site criterion decides it:
+`FileResolver.ResolveFiles` immediately after `FileControlKeyScreen.Screen`. D19's two-site criterion decides it:
 SR3 and SR4 need a RESOLVED quantity — §2023:13.18.43.4 GR8's byte count of a record description, whose summation
 reads occurrence counts, redefinition targets, group usage and the §2023:8.5.1.6.3 bit layout — and none of that is
 settled while the file description entry is being read. SR5 and SR9 are decidable from the clause alone, but they
@@ -2172,13 +2172,13 @@ token is exactly how that right gets lost silently. Three programs say which is 
 `conformance:cases/13.18.43-RECORD/pb721_zero_length_record_2002` (the CHARACTERS spelling, accepted from 2002) and
 `conformance:cases/_unassigned/pb721_bytes_user_word_85` (the word as a data-name, a table and a paragraph-name at 85).
 
-**SR1 stays where it is** (`FileControlBinder.MaterializeImpliedRecord`, COBOL1836): it is about the clause's
+**SR1 stays where it is** (`FileSectionBinder.MaterializeImpliedRecord`, COBOL1836): it is about the clause's
 PRESENCE, decidable while the entry is read — D19's first list, not its second.
 
 **SR6 is the one rule of this subclause still without a site, and that is a decision.** *"Data-name-1 shall
 describe an elementary unsigned integer in the working-storage, local-storage, or linkage section"* states THREE
 obligations, and the third needs a fact the data model does not carry: which SECTION an item was described in.
-`EntrySection` is passed to `DataBinder.BindEntries` and discarded; `DataItem` has no section member. Screening
+`EntrySection` is passed to `DataEntryBinder.BindEntries` and discarded; `DataItem` has no section member. Screening
 two arms of three is exactly the defect SR4's split exists to prevent, so SR6 waits for that fact and then
 becomes three rows of this table.
 
@@ -2215,14 +2215,14 @@ qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 S
 `SubscriptedClauseOperand` (one cell per edition, each citing its rule; kb/Work PB6984): these clauses admit it at 2002 alone, and
 ASSIGN … USING (§2023:12.4.5.2 SR7) and RECORD … DEPENDING ON (§2023:13.18.43.3 SR6) at 2002, 2014 and 2023, no rule of theirs refusing it
 (`FileModel.AssignUsingOccurrence`, `FileModel.VaryingDependingOccurrence`). Where the row admits it the
-capture is `DataBinder.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals a key clause needs (a key's location is
-fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataBinder.ScreenOperandOccurrence` judges them
+capture is `DataNameOperands.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals a key clause needs (a key's location is
+fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataNameOccurrences.ScreenOperandOccurrence` judges them
 against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON
 and PADDING CHARACTER take any subscript form, because the statement that uses the item identifies it when it executes: an input-output
 statement stores the status or reads and sets the key (§2002:12.3.4.7.3 GR1, §2002:12.3.4.13.3 GR2; kb/Work PB7510), an OPEN, SORT or MERGE
 associates the file with the USING item's content (§2002:12.3.4.3 GR3b), a WRITE, REWRITE or RELEASE reads and a READ or RETURN sets the
 record length (§2002:13.16.41.3 GR13a, GR15), and the OPEN that creates the file reads the padding character (§2002:12.3.4.10.3 GR3; kb/Work
-PB7522). `DataBinder.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
+PB7522). `DataNameOccurrences.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
 `ClauseOccurrence` (`FileModel.FileStatusOccurrence`, `RelativeKeyOccurrence`, `AssignUsingOccurrence`, `VaryingDependingOccurrence`,
 `PaddingCharacterSpec.Occurrence`), and the place built from them reads the subscript, and range-tests it (EC-BOUND-SUBSCRIPT), where the
 statement renders it. A LINAGE operand's run-time subscript is not yet built (COBOL7354): the OPEN and WRITE entries pass the four LINAGE
@@ -2306,7 +2306,7 @@ CONTROL (§2023:13.18.16) operands capture with the unscreened `KeyReference` an
 source those clauses allow. The KEY clauses keep their own SELECTION among the candidates (§2023:12.4.5.12.3 SR2 puts
 the key inside a record description of the file), but take the candidates from the one matcher.
 
-**The LINAGE clause's own syntax rules** live in `FileControlBinder.ResolveLinage`, the FD-clause twin of
+**The LINAGE clause's own syntax rules** live in `FileResolver.ResolveLinage`, the FD-clause twin of
 `ResolveFileCollating` and D19's `ResolveFiles` arm: §2023:13.18.34.3 **SR1** (*"Data-name-1, data-name-2,
 data-name-3, and data-name-4 shall not be subject to any OCCURS clauses"*) → **COBOL2025**. It had no site at
 all — a LINAGE operand naming a table element compiled clean and killed the process at OPEN OUTPUT. **SR2**
@@ -2318,7 +2318,7 @@ the two LITERALS only, because with a data-name on either side the relation is a
 governs it. Before, the emitter ASSUMED SR2 and its "defensive rescale" laundered an illegal operand: an
 alphanumeric "007" became page size 7 and a PIC 9V9 5.5 was truncated to 5. A zero integer-1 / integer-2 is §2023:5.5
 1)'s, refused by `IntegerOperandPass` (SR4's permission covers only integer-3 / integer-4). §2023:8.4.3.14.3 **SR2**, *"The LINAGE-COUNTER identifier shall not be referenced as a
-receiving operand"*, is the third arm of `ExpressionBinder.ResolveReceiving`'s register dispatch →
+receiving operand"*, is the third arm of `ReceivingOperandBinder.ResolveReceiving`'s register dispatch →
 **COBOL2026**; LINE-COUNTER and PAGE-COUNTER had arms and LINAGE-COUNTER did not, so permanently illegal
 source was refused as a not-yet-implemented receiver shape.
 
@@ -2549,7 +2549,7 @@ need a phrase is the rule's scope: where the phrase can be written — `IoPhrase
 WHEN a procedure is "applicable" is the USE statement's scope (§1985:VII.4.6.4 GR5): a declarative that names the file, or whose
 open mode (INPUT, OUTPUT, I-O, EXTEND), in this program or, written with the GLOBAL phrase, in a containing one (§1985:X.5.5.4 GR1 b and c:
 outside its own program a statement selects only "The declarative in which the GLOBAL phrase is specified"; the run time's outward
-walk selects the same set). `BinderDriver` hands each contained unit a lazy `ContainerUses` over its containers' bound GLOBAL declaratives. **"Applicable" is implementor latitude, and the compiler takes reading A (kb/Work PB5591):** the 1985 text defines neither "applicable" nor the REWRITE rules' "appropriate", and the clauses admit two readings (reading A, below; reading B, a mode procedure counts only where the statement's at end or invalid key condition can arise, on §1985:VII.4.4.4 GR10c and §1985:IX.1.3.5 GR3). Under reading A an INPUT, OUTPUT or I-O declarative covers every statement, because the file may be in any mode it can be opened in when a statement runs, one the statement does not suit included (a DELETE, REWRITE or START of a file open in the mode raises its exception to that procedure). Reading A is chosen on three grounds: reading B would refuse CCVS-85 SQ148A; GnuCOBOL 3.2 (`cobc -std=cobol85`) enforces none of the mandatory-phrase rules, accepting even a program with no declarative, so it does not decide; and reading A, if wrong, leaves the condition to the no-phrase path at run time where reading B, if wrong, rejects legal source. An EXTEND declarative covers only a file that can be opened EXTEND (`FileModel.CanOpenExtend`: sequential access mode, §1985:VIII.4.4.3 SR1, no LINAGE, §1985:VII.4.3.3 SR3, no multiple file reel, §1985:VII.4.3.3 SR2), because the procedure runs "for any file open in the extend mode" (§1985:VIII.4.8.4 GR5) and a random- or dynamic-access file never is (the first reading, "any mode", excused a keyed file's invalid key by a procedure that could never run). For the other three modes: a READ of a file open OUTPUT raises status 47, which a USE ON OUTPUT procedure takes
+walk selects the same set). `CompilationGroupBinder` hands each contained unit a lazy `ContainerUses` over its containers' bound GLOBAL declaratives. **"Applicable" is implementor latitude, and the compiler takes reading A (kb/Work PB5591):** the 1985 text defines neither "applicable" nor the REWRITE rules' "appropriate", and the clauses admit two readings (reading A, below; reading B, a mode procedure counts only where the statement's at end or invalid key condition can arise, on §1985:VII.4.4.4 GR10c and §1985:IX.1.3.5 GR3). Under reading A an INPUT, OUTPUT or I-O declarative covers every statement, because the file may be in any mode it can be opened in when a statement runs, one the statement does not suit included (a DELETE, REWRITE or START of a file open in the mode raises its exception to that procedure). Reading A is chosen on three grounds: reading B would refuse CCVS-85 SQ148A; GnuCOBOL 3.2 (`cobc -std=cobol85`) enforces none of the mandatory-phrase rules, accepting even a program with no declarative, so it does not decide; and reading A, if wrong, leaves the condition to the no-phrase path at run time where reading B, if wrong, rejects legal source. An EXTEND declarative covers only a file that can be opened EXTEND (`FileModel.CanOpenExtend`: sequential access mode, §1985:VIII.4.4.3 SR1, no LINAGE, §1985:VII.4.3.3 SR3, no multiple file reel, §1985:VII.4.3.3 SR2), because the procedure runs "for any file open in the extend mode" (§1985:VIII.4.8.4 GR5) and a random- or dynamic-access file never is (the first reading, "any mode", excused a keyed file's invalid key by a procedure that could never run). For the other three modes: a READ of a file open OUTPUT raises status 47, which a USE ON OUTPUT procedure takes
 (§1985:VII.4.6.4 GR5c, and CCVS-85's SQ148A is written on it. **Rejected readings:** a mode declarative applies only to the verbs the
 mode suits (the first implementation, and reading B above; the latitude choice of kb/Work PB5591 rejects it); reading the requirement at the parse tree in `FlagConformancePass` (a flag pass runs only with a FLAG directive and resolves names a
 second time); a Removed-seam warning under --permissive (the omission is no tolerated dialect: COBOL1850's reasoning for the
@@ -2567,7 +2567,7 @@ affecting existing programs (§2014:E.3 items 21, 24, 25, 26 and 38: "Identifier
 record-name-1"), and its READ INTO general rule refers an overlap to the overlapping-operand rules, the model COBOL-2023 keeps
 (§2023:14.6.10, §2023:14.9.30.4 NOTE 1), under which the program is legal and the result undefined. The rule therefore ends at 2014
 (an earlier DETERMINATION, made while the 2014 text was not in the repository, had kept it there). **The decision:** the five phrases already
-funnel through `MoveBinder` (D23), so the screen is asked there, once: `StatementValidation.CheckPhraseOperandIsNotRecordArea`, from
+funnel through `MoveBinder` (D23), so the screen is asked there, once: `IntoReceiverRules.CheckPhraseOperandIsNotRecordArea`, from
 `BindFromPhrase` (the sender; the file is now a parameter) and from `CheckIntoReceiver` (the receiver). Its question is
 `StorageSharing.IsRecordAreaOf`, which is EXACT where `MayShare` is conservative, because it refuses the statement. The rule forbids a
 STORAGE, whatever reference names it, so the question is the storage the operand denotes against the records of the
@@ -2601,7 +2601,7 @@ says for both, and the group is refused unless `ExternalActivationChecks` finds 
 and a clause an edition does not have leaves its segment empty in every entry, so no row carries an edition window. The externality
 conjunct reads `DataItem.ExternalItemIdentity` (a model member, so the emitter does not call the binder driver): RELATIVE KEY at
 every edition, PADDING CHARACTER's data-name-1 where the clause exists, FILE STATUS and LINAGE at 2023. The identity is the item's STORAGE as well as its name: the external record (its externalized name, `DataItem.ExternalizedRecordName`, §2023:13.18.22.4 GR5) and no name below it, neither the groups between nor the item's own (each program describes the subordinate entries its own way, §1985:X.4.5.4 GR2, and §1985:II.6.2.2.2 holds that "References to an external object from different programs using separate descriptions of the object are always to the same object"), its character offset in the external record (`RecordLayout.OffsetOf`, the offset the RECORD KEY segment carries) and its width, because the items "shall refer to the same corresponding storage" (`§2023:14.8.4.2`; `§1985:VIII.2.4.4 GR8`'s "that same external data item"); a same-named item at other character positions is another item and a differently named one at the same positions is the same item, refused at compile time and mismatched at run time alike. The PADDING CHARACTER clause
-is captured (`FileModel.Padding`, `FileControlBinder.CapturePadding`) for its syntax rules and its segment; it changes no I-O. **The file DESCRIPTION
+is captured (`FileModel.Padding`, `PaddingClauseBinder.CapturePadding`) for its syntax rules and its segment; it changes no I-O. **The file DESCRIPTION
 entries**: `FileDescriptionIdentity.Rules` is the same table for the FD, one row per 1985 clause that states its own
 agreement (LABEL RECORDS §1985:VII.3.6.3 GR4, BLOCK CONTAINS §1985:VII.3.3.3 GR5, CODE-SET §1985:VII.3.4.4 GR3, LINAGE §1985:VII.3.7.4 GR11, RECORD §1985:VII.3.8.4 GR2, VALUE OF
 §1985:VII.3.9.4 GR2): the binder captures what each entry writes (`FileModel.FdClauses`, LINAGE read from `FileModel.Linage` and RECORD from `FileModel.RecordClause`), and
@@ -2708,7 +2708,7 @@ Port the proven per-connector last-read-unsuccessful, past-end, prev-op-was-succ
 otherwise, the read is a random read and the rules for format 2 apply" — makes the direction phrase and the
 FORMAT one fact, so ONE enum carries it: `ReadKind { Next, Previous, Random }`, on `BoundRead` and
 `BoundKeyedRead` alike; each emitter reads its own node's member, and every READ phrase is a member its emitter reads. The 2002 edition gate fires on the printed phrase, ONE parse arm
-(`VersionConformancePass.VisitReadDirection`), so no bound-node interface carries the direction
+(`IoConstructGate.CheckReadDirection`), so no bound-node interface carries the direction
 (a bound-node interface for it would have no consumer).
 
 `SequentialConnector.Read(previous, out image)` implements GR21's "When the file is a sequential file" block
@@ -2962,7 +2962,7 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
   not-yet-introduced diagnostic under `--std` 85/2002/2014; its statuses 05/37/39/41/62 from DELETE FILE exist only
   at 2023. (Format-1 record DELETE is 85.)
 - **READ PREVIOUS is not COBOL-85** (a 2002 introduction — §2002:F.2 item 109): rejected at 85 on
-  EVERY organization (the gate is one parse arm, `VisitReadDirection`, in the VersionConformancePass).
+  EVERY organization (the gate is one parse arm, `IoConstructGate.CheckReadDirection`, in the VersionConformancePass).
   FLAG-14 flags every READ PREVIOUS (row 108).
   ⚠ **After an OPEN, READ PREVIOUS changes at 2023 on INDEXED (VCR row 29: at end) and, the other way, on RELATIVE (row 7.123: a record where 2002 and 2014 can be at end); SEQUENTIAL is unchanged.** Annex E.2 item 22
   ("READ PREVIOUS statement following an OPEN statement. Ensure that an at end condition occurs.") is INFORMATIVE; the
@@ -3038,7 +3038,7 @@ on that one emitter, so a fourth selector cannot acquire a per-edition guard by 
 `__RunGlobalUse` is the same at 85, 2002, 2014 and 2023.
 - **ORGANIZATION LINE SEQUENTIAL is a COBOL-2023 INTRODUCTION** (§2023:12.4.5.10.3 GR2), so it is rejected at 85,
   2002 AND 2014 — `constructs/` row `file-organization-line-sequential-2023`, gated on the clause's
-  RECOGNITION by `VersionConformancePass.ParseArm.VisitOrganizationClause` (COBOL0900). **The edition IS
+  RECOGNITION by `IoConstructGate.CheckOrganizationClause` (COBOL0900). **The edition IS
   derivable from the 2023 spec after all** ("not derivable — derive it from
   the 2002 standard" reading): the **Foreword's** list of the main changes this third edition makes over
   ISO/IEC 1989:2014 names “Line Sequential file organization” outright. Annex E happens to carry no item for
@@ -3147,7 +3147,7 @@ of the file's records, so `FileModel.TransfersPastRecord` is false and the image
 `SequentialConnector.NotSizeOfReplaced` test both (kb/Work PB8135). An operand that IS one of the file's
 records (§2023:14.9.51.4 GR7) takes the record's own path, the area image past a shorter record (D-WRT1), exactly as `WRITE record-name-1`.
 
-**One binder site, both formats and both verbs.** `SequentialIoBinder.BindFileFormat` (file-name-1 through `StatementValidation.ResolveFile`,
+**One binder site, both formats and both verbs.** `SequentialIoBinder.BindFileFormat` (file-name-1 through `FileOperandResolution.ResolveFile`,
 which asks the report-file rule; the sort-merge file is refused by `UnsupportedOrg`) is called from `ResolveWriteRecord` and
 `ResolveRewriteRecord` BEFORE the sequential/keyed reroute, so the sequential, relative and indexed arms inherit it. The FROM phrase's
 implicit MOVE of the record-name arm is a deferred bind (`bindFrom`) handed to `KeyedIoBinder.BindWrite` / `BindRewrite`; the FILE arm
@@ -3181,7 +3181,7 @@ Three statements print `record-name-1` in their general format, and all three sa
 - RELEASE §2023:14.9.32.3 SR1 — *"Record-name-1 shall be the name of a logical record in a sort-merge file
   description entry and it may be qualified."*
 
-**The rule has ONE home: `StatementValidation.ResolveRecordName`**, which returns the owning `FileModel` or
+**The rule has ONE home: `FileOperandResolution.ResolveRecordName`**, which returns the owning `FileModel` or
 false having reported (COBOL1757), in `ResolveFile`'s shape. It enforces two things:
 
 1. **Identity, not containment.** The reference shall BE one of the file's `Records`. Its predecessor,
@@ -3231,7 +3231,7 @@ three verbs and that a SORT returns exactly the records RELEASE named.
 
 ## The `file-name` operand — ONE resolution that takes the PARSE NODE, and ONE shape rule
 
-Every procedure-division statement that names a file resolves it through `StatementValidation.ResolveFile`
+Every procedure-division statement that names a file resolves it through `FileOperandResolution.ResolveFile`
 (§2023:8.4.2.1, COBOL1639 for a word that names no file; the §2023:13.4.5.3 SR9 report-file screen beside it). It
 takes the operand's PARSE NODE, never a string, in two overloads for the two productions that reach it:
 
@@ -3240,7 +3240,7 @@ takes the operand's PARSE NODE, never a string, in two overloads for the two pro
 - `dataReference` — OPEN (`openFileSpec`), the SORT and MERGE subjects, and the SORT/MERGE USING and GIVING
   lists. These positions share the production with a data-name (the SORT subject is a table in Format 2) or keep
   a trailing phrase apart with it, so the parse is a superset and the overload asks
-  `StatementValidation.ScreenFileNameOperand` FIRST. FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N ask the same screen
+  `FileOperandResolution.ScreenFileNameOperand` FIRST. FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N ask the same screen
   of a sole-reference argument.
 
 **The shape rule (COBOL2972).** A file-name is a user-defined word naming a file connector and is written alone:
@@ -3279,9 +3279,9 @@ outcome; the 1985 rules that name the term are §1985:XI.3.2.3 SR3 (the SD file,
 statement that can name a file) and §1985:VI.5.14.4 GR8 (no conversion of an index data item in a group, which the
 alphanumeric group move gives every statement).
 
-- SR3, and the WRITE / REWRITE record-name slot (where the record names its file): `StatementValidation.ScreenSortMergeFile`
+- SR3, and the WRITE / REWRITE record-name slot (where the record names its file): `SortMergeRules.ScreenSortMergeFile`
   (COBOL1692), asked by each verb binder of the file it resolved.
-- SR4 everywhere else: `StatementValidation.ScreenSortMergeRecordReferences` (COBOL2973), asked ONCE per
+- SR4 everywhere else: `SortMergeRules.ScreenSortMergeRecordReferences` (COBOL2973), asked ONCE per
   statement by `StatementBinder.BindStatement`, the funnel every statement passes through, and it asks
   `InputOutputStatementForms.Of` whether the statement is an input-output statement of the edition. It walks the
   statement's parse subtree, subscripts included, skipping the FROM / INTO phrases, the nested imperative statements
@@ -3302,7 +3302,7 @@ requirement to the repetition: **one clause may list the same key twice, and one
 one*.** §2023:12.4.5.7.4 GR6 is indifferent to the repeat — *"Alphabet-name-3 applies to record keys identified by
 data-name-1 or record-key-name-1"* names the clause's own alphabet either way.
 
-`FileControlBinder.ResolveFileCollating` therefore screens SR8 with the shared `ConstructOperandRegister<string>`
+`FileCollatingResolver.ResolveFileCollating` therefore screens SR8 with the shared `ConstructOperandRegister<string>`
 (`Binding/ConstructOperandRegister.cs`), whose construct here is the Format-2 CLAUSE, per file control entry —
 never a `HashSet` hoisted out of the loop over `FileModel.KeyLevelCollating`, which is what the register exists to
 make impossible: that shape screened per NAME across every clause at once and rejected
@@ -3323,7 +3323,7 @@ GR6 still gives each key its own clause's alphabet) and the negative
 
 **The sequence follows the KEY'S CLASS, and the alphabet operands are screened as written**.
 §2023:12.4.5.7.4 GR2/GR3 give alphabet-name-1 to the keys of class alphanumeric and alphabet-name-2 to the keys of class
-national; GR4/GR5 give each class its own native sequence otherwise. `FileControlBinder.ResolveKeyCollating` therefore
+national; GR4/GR5 give each class its own native sequence otherwise. `FileCollatingResolver.ResolveKeyCollating` therefore
 takes the resolved key ITEM and resolves `key-level ?? (national ? alphabet-name-2 : alphabet-name-1)`; it was
 key-class-blind (`key-level ?? alphabet-name-1` for every key), so an alphanumeric alphabet re-ordered and
 re-judged the uniqueness of a national key, and alphabet-name-2 was stored and never read. SR1, SR2 and SR7 are
@@ -3346,10 +3346,10 @@ because one LOCALE sequence orders the two classes' key images differently. Witn
 ## The SUPPRESS WHEN literal-1 — a literal POSITION, sized to the key at bind time
 
 `SUPPRESS WHEN literal-1` (§2023:12.4.5.6.2) is read like every other literal position — the VALUE clause's literal-n
-and the PICTURE EDITING literals — through `DataBinder.RawValueOperandText`: the grammar takes `valueClauseOperand`,
+and the PICTURE EDITING literals — through `ValueOperandReader.RawValueOperandText`: the grammar takes `valueClauseOperand`,
 so a constant-name (§2023:13.10.3 SR2) and a symbolic-character (§2023:8.3.3.6.2 Format 7) are accepted and a concatenation
-expression folds. `FileControlBinder.ReadSuppressWhen` records the operand's SHAPE (`SuppressWhenOperand`),
-which §2023:12.4.5.6.3 SR7's three `FileControlKeyRules` rows screen; `FileControlBinder.KeySuppressionOf` builds the §2023:12.4.5.6.4
+expression folds. `FileResolver.ReadSuppressWhen` records the operand's SHAPE (`SuppressWhenOperand`),
+which §2023:12.4.5.6.3 SR7's three `FileControlKeyRules` rows screen; `FileResolver.KeySuppressionOf` builds the §2023:12.4.5.6.4
 GR6 value in the KEY'S OWN POSITIONS — a figurative in the key's category repeated to its size (§2023:8.3.3.6.4 GR2), ALL
 literal-1 repeated, a short literal space-extended and a long one cut back only over spaces (§2023:8.8.4.2.7 GR2) — and
 the emitter encodes a national value through the one national serializer. The connector then compares two key
@@ -3399,7 +3399,7 @@ same physical file with neither LINAGE nor ADVANCING reads its bytes as a plain 
 Annex A.4.8 is CLAIMED. ISO/IEC 1989:2002 requires both clauses (§2002:3.1 makes only the communication facility optional), and 2014 and 2023 carry the same rules.
 
 **Binding.** `FileModel.Format` (`RecordFormatKinds`: BIT, CHARACTER, NUMERIC, any combination, each once — `ChoiceIndicators`) is the FD clause; `DataItem.SelectWhen` (`SelectWhenSpec`) is the
-01-level clause, SR1 screened where the entry binds (`DataBinder.BindSelectWhen`). `ResolveRecordFormatPass` (after `ResolveFilesPass`) resolves each condition-name to its
+01-level clause, SR1 screened where the entry binds (`DataEntryBinder.BindSelectWhen`). `ResolveRecordFormatPass` (after `ResolveFilesPass`) resolves each condition-name to its
 `Condition88` and screens FORMAT SR1 - SR3 and the RECORD clause rule (`COBOL7342`), SELECT WHEN SR2 - SR6 (`COBOL7343`), and the layouts it cannot plan (`COBOL7344`:
 a dynamic-length item or a dynamic table in a translated record, an OCCURS DEPENDING ON table `RecordPlans.UnplannableReason` names no plan for). A FORMAT file with no record
 description entry formats the entry of each statement's operand (GR2 c, below). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;

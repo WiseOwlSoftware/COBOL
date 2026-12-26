@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -42,8 +43,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // This arm keeps the COBOL1533 strong-typing family's own code; SR1's other two arms are COBOL2200.
         if (op is BoundFieldOperand fg && StrongTypeModel.IsStrongGroup(fg.Place.Item))
         {
-            ctx.Edition.Error(DiagnosticCatalog.StrongClassCondition, "a strongly-typed group item may not appear in a class condition — "
-                + $"it has its own unique class and category ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.5.2", "§2023:8.8.4.4.3 SR1", y2014: "§2014:8.5.2")})");
+            ctx.Edition.Error(DiagnosticArms.StrongClassCondition.StronglyTypedGroupItemMayNot);
             return;
         }
         // §2023:8.8.4.4.2 prints identifier-1: an operand written as an arithmetic expression — an operator, a sign or
@@ -63,11 +63,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         }
         if (ClassConditionModel.Sr1Refusal(op, ctx.Edition.Edition) is { } why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ClassConditionOperandClass,
-                "a class condition's identifier-1 " + ctx.Edition.Edition.Cite(
-                    $"must reference a data item whose usage is explicitly or implicitly DISPLAY, and shall not reference {why} (§1985:VI.6.3.1.2)",
-                    $"shall not reference {why} (ISO §2023:8.8.4.4.3 SR1)",
-                y2002: $"shall not reference {why} (ISO §2002:8.8.4.1.3.2 SR1)", y2014: $"shall not reference {why} (ISO §2014:8.8.4.1.3.2 SR1)"));
+            ctx.Edition.Error(DiagnosticArms.ClassConditionOperandClass.ClassConditionIdentifier1NotReference, why);
             return;
         }
         if (ClassConditionModel.For(kind) is not { } alt) return;
@@ -84,7 +80,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // fail open over them, and `IF FUNCTION UPPER-CASE(A) IS NEAREST-TO-ZERO` would reach a renderer that has no
         // numeric description to test. The one reader already answers them (numeric for a register, the §2023:15.2
         // type for a function), and the renderer asks the same reader, so the two halves cannot disagree.
-        PicCategory? category = IntrinsicResultType.OperandCategory(op);
+        PicCategory? category = OperandClass.OperandCategory(op);
         Usage? usage = op switch
         {
             BoundFieldOperand { Place: RefModPlace rm } => rm.Inner.Item.OperandPic?.Usage,
@@ -100,7 +96,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // the operand as written, and a folded one is BoundNumericLiteral { FunctionValue: true }, a
         // numeric function by its type (§2023:15.2), so §1985:VI.6.3.1.2 GR5 refuses it as it refuses FUNCTION NUMVAL ("1").
         // The third lowering, FUNCTION LENGTH of a variable-length group, is BoundComputedOperand { FunctionValue: true, Expr: BoundBinary }
-        // (IntrinsicBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
+        // (LengthBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
         bool function = op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true };
         // The edition's rule set: §1985:VI.6.3.1.2 at COBOL-85, §2023:8.8.4.4.3 (worded so from the 2002 text) after.
         var rules = alt.RulesAt(ctx.Edition.Edition);
@@ -119,16 +115,15 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // The group is walked only when the rule is asked.
         var described = MoveTable16.OperandItem(op);
         // A refused description has no usage, category or sign to judge: its entry's report is the one diagnostic (kb/Work PB8596).
-        if (described is not null && DataItem.HasRefusedDescription(described)) return;
+        if (described is not null && RecordTree.HasRefusedDescription(described)) return;
         bool signedGroup = described is not null && ItemCategory.IsGroupItem(described)
             && Array.IndexOf(rules, ClassOperandRule.NumericNotAlphabeticOrSignedGroup1985) >= 0
-            && DataItem.SubordinatesOf(described).Any(i => i.Pic is { Signed: true });
+            && RecordTree.SubordinatesOf(described).Any(i => i.Pic is { Signed: true });
         var facts = new ClassOperandFacts(category, usage, function, MoveTable16.SenderPosition(op).IsAlphabetic, signedGroup);
         foreach (var rule in rules)
             if (ClassConditionModel.Violates(rule, facts))
             {
-                var (code, clause, text) = ClassConditionModel.Wording(rule, ctx.Edition.Edition);
-                ctx.Edition.Error(code, $"the {alt.Spelling} class condition over '{OperandName(op)}': {text} ({clause})");
+                ctx.Edition.Error(ClassConditionModel.Wording(rule, $"the {alt.Spelling} class condition over '{OperandName(op)}'", ctx.Edition.Edition));
                 return;
             }
     }
@@ -153,12 +148,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
     /// into the same statement.</para></summary>
     /// <summary>COBOL3318, the ONE wording: a class condition's subject is not identifier-1 (§2023:8.8.4.4.2).</summary>
     private void ReportSubjectNotIdentifier() =>
-        ctx.Edition.Error(DiagnosticCatalog.ClassConditionSubjectNotIdentifier,
-            "a class condition's subject " + ctx.Edition.Edition.Cite(
-                "must be identifier-1, not an expression or a literal (§1985:VI.6.3.1.2)",
-                "shall be identifier-1, not an expression or a literal (ISO §2023:8.8.4.4.2)",
-            y2002: "shall be identifier-1, not an expression or a literal (ISO §2002:8.8.4.1.3.1)",
-            y2014: "shall be identifier-1, not an expression or a literal (ISO §2014:8.8.4.1.3.1)"));
+        ctx.Edition.Error(DiagnosticArms.ClassConditionSubjectNotIdentifier.ClassConditionSubjectIdentifier1Not);
 
     /// <summary>The written subject of a class condition when it is an arithmetic expression that is not a sole
     /// unparenthesized primary — an operator, a sign (no <see cref="SoleOperand.Primary"/>) or enclosing parentheses (a
@@ -244,9 +234,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // — SpecialNamesBinder.IsLocaleAlphabet is the one predicate, over BOTH classes of alphabet).
         if (ctx.Data.SpecialNames.IsLocaleAlphabet(word))
         {
-            ctx.Edition.Error(DiagnosticCatalog.LocaleAlphabetNotACharacterSet, $"class condition '{wordWritten}': "
-                + "alphabet-name-1 shall not reference an alphabet associated with a locale (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.3.2 SR6", "§2023:8.8.4.4.3 SR2", y2014: "§2014:8.8.4.1.3.2 SR2") + ") — "
-                + "an ALPHABET … IS LOCALE defines a collating sequence, not a coded character set (" + ctx.Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR7", "§2023:12.3.7.4 GR7", y2014: "§2014:12.3.6.3 GR7") + " Table 6)");
+            ctx.Edition.Error(DiagnosticArms.LocaleAlphabetNotACharacterSet.AlphabetName1NotReferenceAlphabet, wordWritten);
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
         }
         // A SPECIAL-NAMES user-defined class (§2023:12.3.7): membership over the expanded character set.
@@ -296,9 +284,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // `IF X IS NOSUCHCLASS` would compile with zero diagnostics and abort with
         // NotImplementedCobolFeatureException "class condition 'NOSUCHCLASS'", at 2023 and (for the COBOL-85 spelling of
         // BOOLEAN, which is an ordinary user word below 2002) at 85.
-        ctx.Edition.Error(DiagnosticCatalog.UndefinedReference, $"class condition '{wordWritten}': the word names "
-            + "neither an alphabet-name nor a class-name declared in the SPECIAL-NAMES paragraph — the class "
-            + $"condition's only user-defined-word alternatives ({ctx.Edition.Edition.CiteRule("§1985:VI.6.3.1.2", "§2023:8.8.4.4.2", y2002: "§2002:8.8.4.1.3.1", y2014: "§2014:8.8.4.1.3.1")}; {ctx.Edition.Edition.QuotedDash()})");
+        ctx.Edition.Error(DiagnosticArms.UndefinedReference.WordNamesNeitherAlphabetNameNor, wordWritten, ctx.Edition.Edition.QuotedDash());
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
     }
 }

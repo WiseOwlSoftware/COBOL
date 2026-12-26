@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `prototype-pointer-restriction`
-- **Rule:** ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) / [§2023:8.4.6.6](../../../standard/2023/clause-8-4/#8-4-6-6) / [§2023:8.4.6.8](../../../standard/2023/clause-8-4/#8-4-6-8)
+- **Rule:** ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) / [§2023:13.18.60.4 GR26](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr26) / [§2023:8.4.6.6](../../../standard/2023/clause-8-4/#8-4-6-6) / [§2023:8.4.6.8](../../../standard/2023/clause-8-4/#8-4-6-8)
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
 The TO phrase of a USAGE FUNCTION-POINTER / PROGRAM-POINTER clause shall name a function-prototype or program-prototype in the source element's scope, and FUNCTION-POINTER's phrase is not optional.

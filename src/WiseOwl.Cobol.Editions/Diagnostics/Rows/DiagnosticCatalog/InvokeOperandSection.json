@@ -1,0 +1,48 @@
+{
+  "name": "InvokeOperandSection",
+  "code": "COBOL2452",
+  "id": "invoke-operand-section",
+  "severity": "error",
+  "title": [
+    "An INVOKE argument passed BY REFERENCE shall be an address-identifier or reference a data item defined in ",
+    "the file, working-storage, local-storage, or linkage section (ISO §2023:14.9.23.3 syntax rule 9), and the ",
+    "RETURNING item shall reference such a data item (rule 11). A special register (PAGE-COUNTER, ",
+    "EXCEPTION-OBJECT) is not one; an object property is admitted by §2023:8.4.3.9.3 SR5/SR6. A keyword-less ",
+    "argument that is not such an item is passed BY CONTENT instead (§2023:14.9.23.4 GR6a.2) — except through a ",
+    "universal object reference, where BY REFERENCE is the only mode (SR6)."
+  ],
+  "citation": "ISO §2023:14.9.23.3 SR9/SR11",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2452 — an INVOKE BY REFERENCE argument (identifier-3) or RETURNING item (identifier-4)",
+    "that is not a data item of the four storage sections."
+  ],
+  "comment": [
+    "The INVOKE twins of the CALL operand screens: the rules are written in the same",
+    "words for both activation statements and are checked by ONE screen (ActivationOperandScreen); each statement",
+    "keeps its own code because each has its own clause, exactly as COBOL2237 twins COBOL1685."
+  ],
+  "arms": [
+    {
+      "name": "Identifier3AddressIdentifierReferencePredefined",
+      "template": [
+        "INVOKE USING BY REFERENCE NULL: {0} — identifier-3 \"shall be an address-identifier or shall reference {1}\", and the ",
+        "predefined NULL ({cite0} / {cite1}) is neither; pass it BY CONTENT or BY VALUE"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.7",
+          "later": "§2023:8.4.3.7",
+          "y2002": "§2002:8.4.2.7",
+          "y2014": "§2014:8.4.2.7"
+        },
+        {
+          "y1985": "§2002:8.4.2.10",
+          "later": "§2023:8.4.3.10",
+          "y2002": "§2002:8.4.2.10",
+          "y2014": "§2014:8.4.2.10"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Runtime;
@@ -54,7 +55,7 @@ public sealed class SymbolTable
         Procedures = new ProcedureNames(Entries);
         Prototypes = new PrototypeNames(Entries);
         Files = new FileNames(Entries, data.State.Files, data.State.Inherited);
-        Reports = new ReportNames(Entries, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
+        Reports = new ReportNames(Entries, data.ClauseSyntax, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
         Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
             d => data.Constants.BindDeclaredConstant(d, demanded: true));
         Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameOfAnotherClassHides);
@@ -239,8 +240,8 @@ public sealed class SymbolTable
     {
         var names = new List<string>();
         foreach (var entry in model.NamedEntries)
-            if (!DataNames.DeclaresOwnDataName(entry.Name) && !names.Contains(entry.Name, CobolNames.Comparer))
-                names.Add(entry.Name);
+            if (entry.Name is { } name && !DataNames.DeclaresOwnDataName(name) && !names.Contains(name, CobolNames.Comparer))
+                names.Add(name);
         return names;
     }
 
@@ -416,6 +417,19 @@ public sealed class SymbolTable
     internal ReportModel? IdentifyReport(ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
         => Identify(written, NameClasses.Report, report, reach)?.Symbol;
 
+    /// <summary>Every REPORT SECTION sum counter the written reference may reach within the report it is written in
+    /// (<paramref name="within"/>, null outside a report section clause), or null when the name is no counter's
+    /// (<see cref="ReportNames.SumCountersReached"/>): the typed sum-counter question, asked of the reference as decomposed, whose
+    /// qualifiers are its report group entries and its report-name. Its occurrence is recorded when <paramref name="report"/> is
+    /// true and one counter answers.</summary>
+    internal IdentifiedName<ReportCandidates<(ReportModel Report, ReportSumFamily Family)>>? IdentifySumCounter(WrittenReference written,
+        bool report, ReportModel? within)
+    {
+        if (Reports.SumCountersReached(written, within) is not { } counters) return null;
+        Entries.Record(ElementEntries.OneEntry(counters, default), written, report);
+        return new(NameClass.SumCounter, counters, default);
+    }
+
     // <summary>
     // THE §2023:8.4.2.2 CANDIDATE SETS OF A WRITTEN DATA-NAME, private to the table (docs/rearchitecture/DESIGN-listing.md section 6.7.1,
     // "Step 6b, remainder slice 3"; kb/Work PB5932). The qualification walk (§2023:8.4.2.2.3 SR4), the one candidate set of a spelling in a
@@ -505,7 +519,7 @@ public sealed class SymbolTable
     /// §2023:13.18.38.3 SR3; RENAMES' data-name-2 and data-name-3 to the record, §2023:13.18.45.3 SR4), with the same edition step as
     /// <see cref="IdentifyEntryClauseOperand"/>. From 2002 the region's own subtree is the set, the superordinate
     /// groups acting as implicit qualifiers; below 2002 nothing narrows, the whole scope's candidates are counted, and the caller asks
-    /// <see cref="DataBinder.IsWithinRegion"/> of the one that survives. One name declared in the region and in another record is then
+    /// <see cref="DataForests.IsWithinRegion"/> of the one that survives. One name declared in the region and in another record is then
     /// §2023:8.4.2.2.3 SR1's ambiguity (COBOL1639), as in the procedure division.</summary>
     internal NameCandidates<DataItem> IdentifyRegionOperand(DataItem region, WrittenDataName operand) =>
         Recorded(ClauseOperandsTakeImplicitQualifiers
@@ -521,7 +535,7 @@ public sealed class SymbolTable
     {
         if (region.Renames66.Any(r => CobolNames.Same(r.CobolName, operand.Name) && QualifierChains.QualifierChainMatches(r, operand.Qualifiers)))
             return 66;
-        return DataItem.DescendantsOf(region).Prepend(region).SelectMany(static d => d.Own88s)
+        return RecordTree.DescendantsOf(region).Prepend(region).SelectMany(static d => d.Own88s)
             .Any(c => CobolNames.Same(c.Name, operand.Name) && QualifierChains.ConditionQualifierChainMatches(c, operand.Qualifiers)) ? 88 : null;
     }
 
@@ -628,7 +642,7 @@ public sealed class SymbolTable
         // qualifiers also reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its
         // members are referenced "only as subordinate items of groups defined using the type-name" (GR1), so `X OF T` naming the
         // type itself, or an X that this element's type declares and only a container's group stores, is an invalid reference.
-        if (tier.Count != 0 && tier.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
+        if (tier.Count != 0 && tier.TrueForAll(DataForests.InTypeDeclaration)) return new([]);
         // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME: its
         // data-name is a user-defined name, so "uniqueness must then be established through qualification for each user-defined name
         // explicitly referenced" (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1) counts it, and `MOVE "Z" TO DA` over a Working-Storage
@@ -689,7 +703,7 @@ public sealed class SymbolTable
     /// ⭐ THE LOOKUP OF A WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
     /// remainder slice 1"): its §2023:8.4.2.2 candidate set in the active scope, whose count is the caller's uniqueness verdict
     /// (<c>NameResolution.DataItemNamed</c>, the procedure division's; the data division's clause operands meet
-    /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>). Every written qualifier is applied over the whole visible set, then the
+    /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>). Every written qualifier is applied over the whole visible set, then the
     /// nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3), counted with the REPORT SECTION entries of that
     /// element; an unqualified name is the same walk with no qualifier to apply (<see cref="DataNameCandidates"/>,
     /// one rule for both arms since remainder slice 3). A qualifiable name's identification IS its candidate set, typed and unboxed
@@ -713,10 +727,10 @@ public sealed class SymbolTable
     /// data-name-n as the model keeps it (<see cref="WrittenDataName"/>), in <paramref name="scope"/>. Every written qualifier is
     /// applied over the whole visible set, then the nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3),
     /// counted with the REPORT SECTION entries of that element, so the count is the caller's uniqueness verdict
-    /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, <c>DataBinder.ResolveClauseOperand</c>). A clause operand is resolved
+    /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>, <c>DataNameOperands.ResolveClauseOperand</c>). A clause operand is resolved
     /// after the data division is declared, from the model, which holds no parse tree: the written words are the operand's.
     /// A CAPACITY register is a data-name too (<see cref="CapacityRegisterOperand"/>): a clause that only reads its operand takes it, and
-    /// one that stores into it refuses it (<c>DataBinder.ResolveClauseOperand</c>). Pure: it reports nothing.
+    /// one that stores into it refuses it (<c>DataNameOperands.ResolveClauseOperand</c>). Pure: it reports nothing.
     /// </summary>
     internal NameCandidates<DataItem> IdentifyDataName(WrittenDataName operand, Scope scope) =>
         Recorded(CapacityRegisterOperand(operand, scope) is { Count: > 0 } registers ? registers
@@ -810,7 +824,7 @@ public sealed class SymbolTable
     private List<Condition88> ConditionNameCandidates(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         var matches = NearestDeclaringConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(name), qualifiers, scope), name, qualifiers);
-        return matches.TrueForAll(DataBinder.IsTypeDeclarationCondition) ? [] : matches;
+        return matches.TrueForAll(DataForests.IsTypeDeclarationCondition) ? [] : matches;
     }
 
     /// <summary>Whether a level-88 condition-name of <paramref name="written"/>'s spelling is visible in the active scope at all,
@@ -849,7 +863,7 @@ public sealed class SymbolTable
     // different types of user-defined word that one source element shall not share (§2023:8.3.2.2, COBOL2692), so no pair of one tier
     // exists to count and these questions answer nothing.
     // <para>The data-name lookup counts the condition-names (<see cref="ConditionNamesRivalingData"/>, in <see cref="DataNameCandidates"/>)
-    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>; <see cref="DataItemsRivalingSwitch"/>, asked by <c>SetAlterBinder.SwitchCondOf</c> and <c>FileControlBinder.ResolveRerunConditions</c>, for a switch's),
+    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>; <see cref="DataItemsRivalingSwitch"/>, asked by <c>SetAlterBinder.SwitchCondOf</c> and <c>IoControlBinder.ResolveRerunConditions</c>, for a switch's),
     // each in the tier its own survivors stand in: across tiers the nearer declaration is the referenced one (§1985:X.1.3.8.2 GR3a), which
     // <see cref="NearestDeclaringData"/> and <see cref="NearestDeclaringConditions"/> already decide.</para>
     // </summary>
@@ -866,7 +880,7 @@ public sealed class SymbolTable
         if (!ConditionNamesShareTheDataNameSet) return 0;
         int rivals = 0;
         foreach (var c in ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(name), quals, scope))
-            if (!DataBinder.IsTypeDeclarationCondition(c) && _data.State.Forest.DeclaringDepth(c.Parent) == depth) rivals++;
+            if (!DataForests.IsTypeDeclarationCondition(c) && _data.State.Forest.DeclaringDepth(c.Parent) == depth) rivals++;
         if (quals.Count == 0 && Configuration.SwitchConditionDepth(name) == depth) rivals++;
         return rivals;
     }
@@ -881,7 +895,7 @@ public sealed class SymbolTable
         int depth = _data.State.Forest.DeclaringDepth(matches[0].Parent);
         int rivals = 0;
         foreach (var item in items)
-            if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth
+            if (!DataForests.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth
                 && QualifierChains.QualifierChainMatches(item, written.QualifierWords))
                 rivals++;
         return rivals;
@@ -899,7 +913,7 @@ public sealed class SymbolTable
             || !DataNames.TryResolve(NameKeys.Key(name), _data.ActiveScope, out var items)) return 0;
         int rivals = 0;
         foreach (var item in items)
-            if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth) rivals++;
+            if (!DataForests.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth) rivals++;
         return rivals;
     }
 

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -79,7 +80,7 @@ public sealed class ResultLengthAcrossCompilationsTests
     {
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"), SourceFormat: InitialReferenceFormat.Free));
-        Assert.True(r.Success, name + ": " + string.Join("\n", r.Errors));
+        Assert.True(r.Success, name + ": " + string.Join("\n", r.Diagnostics.Errors()));
     }
 
     private static void Runs(string dir, string program, IEnumerable<string> expected)

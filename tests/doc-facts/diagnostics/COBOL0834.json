@@ -6,7 +6,7 @@
       "id": "initialize-category-repeated",
       "severity": "error",
       "title": "An INITIALIZE statement's REPLACING phrase repeats a category. §2023:14.9.20.3 SR6: \"The same category shall not be repeated in a REPLACING phrase.\"",
-      "rule": "ISO §2023:14.9.20.3 SR6",
+      "rule": "ISO §2023:14.9.20.3 SR6 / §2023:5.2.6.4",
       "rule1985": "§1985:VI.6.17.3 SR3"
     }
   ]

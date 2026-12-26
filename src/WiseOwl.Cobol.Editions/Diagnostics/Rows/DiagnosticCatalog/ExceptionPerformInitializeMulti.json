@@ -1,0 +1,33 @@
+{
+  "name": "ExceptionPerformInitializeMulti",
+  "code": "COBOL1614",
+  "id": "exception-perform-initialize-multi",
+  "severity": "error",
+  "title": [
+    "An INITIALIZE statement that names more than one identifier-1 is specified in imperative-statement-1 of an ",
+    "exception-checking PERFORM. §2023:14.9.20.3 SR2: \"Identifier-1 shall be specified only once if the INITIALIZE ",
+    "statement is specified in imperative-statement-1 of an exception-checking PERFORM statement.\""
+  ],
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1614 — §2023:14.9.20.3 SR2: an INITIALIZE naming more than one identifier-1 in",
+    "imperative-statement-1 of an exception-checking PERFORM."
+  ],
+  "arms": [
+    {
+      "name": "InitializeNamingMoreThanOneIdentifier",
+      "template": [
+        "an INITIALIZE naming more than one identifier-1 shall not appear in imperative-statement-1 of an exception-checking ",
+        "PERFORM ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.20.3 SR2",
+          "later": "§2023:14.9.20.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

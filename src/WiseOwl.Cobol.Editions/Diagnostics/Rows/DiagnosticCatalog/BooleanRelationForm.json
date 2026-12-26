@@ -1,0 +1,49 @@
+{
+  "name": "BooleanRelationForm",
+  "code": "COBOL5995",
+  "id": "boolean-relation-form",
+  "severity": "error",
+  "title": [
+    "A relation condition over boolean operands is not one the general format defines: a boolean operand compares ",
+    "only with another boolean operand or the figurative constant ZERO, and only for equality. §2023:8.8.4.2.3 SR2: \"All ",
+    "identifiers shall be of class alphabetic, alphanumeric, index, national, or numeric or shall be strongly-typed ",
+    "group items.\""
+  ],
+  "no1985Reason": "No1985Boolean",
+  "doc": "COBOL5995 — boolean relation form.",
+  "arms": [
+    {
+      "name": "BooleanOperandMayComparedOnlyAnother",
+      "template": [
+        "a boolean operand may be compared only with another boolean operand or the figurative constant ZERO ({rule0}; {cite1} ",
+        "exclude class boolean from the general relation)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.1.1",
+          "later": "§2023:8.8.4.2.2",
+          "y2002": "§2002:8.8.4.1.1.1",
+          "y2014": "§2014:8.8.4.1.1.1"
+        },
+        {
+          "y1985": "§2002:8.8.4.1.1.2 SR2/SR3",
+          "later": "§2023:8.8.4.2.3 SR2/SR3",
+          "y2002": "§2002:8.8.4.1.1.2 SR2/SR3",
+          "y2014": "§2014:8.8.4.1.1.2 SR2/SR3"
+        }
+      ]
+    },
+    {
+      "name": "BooleanOperandsCompareEqualityOnlyOrdering",
+      "template": "boolean operands compare for equality only — an ordering relation is not defined for class boolean ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.1.1 Format 2",
+          "later": "§2023:8.8.4.2.2 Format 2",
+          "y2002": "§2002:8.8.4.1.1.1 Format 2",
+          "y2014": "§2014:8.8.4.1.1.1 Format 2"
+        }
+      ]
+    }
+  ]
+}

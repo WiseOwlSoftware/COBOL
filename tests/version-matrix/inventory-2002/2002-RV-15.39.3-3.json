@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.39.3-3",
  "rule-digest": "d7db5e4003c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
  "test-ref": "conformance:cases/15.50.4-Returned-value-rules/v59_length_agrees; conformance:cases/15.50.4-Returned-value-rules/pb8360_length_of_a_float_function_in_an_expression; conformance:wiseowl/cases/15.50.4-Returned-value-rules/pb8360_length_times_31_digit_factors",
  "notes": "§2002:15.39.3 RV3: \"If argument-1 is other than category boolean or usage national, the returned value is an integer equal to the length of argument-1 in alphanumeric character positions\". Observed at --std 2002: national, group, occurs-depending and synchronized operands give the derived lengths (no implicit FILLER is generated, as DOC-A.1-195 documents). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.50.4-3).",
  "next": {

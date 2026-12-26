@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `file-description-clause-operand`
-- **Rule:** [§1985:VII.3.5.3 SR1](../../../standard/1985/section-vii/#vii-3-5-3-sr1); [§1985:VII.3.9.3 SR1](../../../standard/1985/section-vii/#vii-3-9-3-sr1), SR2
+- **Rule:** [§1985:VII.3.5.3 SR1](../../../standard/1985/section-vii/#vii-3-5-3-sr1) / [§1985:VII.3.9.3 SR1](../../../standard/1985/section-vii/#vii-3-9-3-sr1), SR2
 
 An operand of the DATA RECORDS or VALUE OF clause breaks the clause's syntax rules. [§1985:VII.3.5.3 SR1](../../../standard/1985/section-vii/#vii-3-5-3-sr1): "Data-name-1 is the name of a data record and must have an 01 level-number record description, with the same name, associated with it." [§1985:VII.3.9.3 SR1](../../../standard/1985/section-vii/#vii-3-9-3-sr1): "Data-name-1 should be qualified when necessary, but cannot be subscripted, nor can data-name-1 be an item described with the USAGE IS INDEX clause." SR2: "Data-name-1 must be in the Working-Storage Section."
 <!-- /generated:summary -->

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -43,9 +44,9 @@ public sealed class AreaPlacementPassTests
     {
         var at85 = Check(85, source, library);
         Assert.False(at85.Success);
-        Assert.Contains(at85.Errors, e => e.Contains(expected, StringComparison.OrdinalIgnoreCase));   // a library file is named as the resolver spelled it
+        Assert.Contains(at85.Diagnostics.Errors(), e => e.ToString().Contains(expected, StringComparison.OrdinalIgnoreCase));   // a library file is named as the resolver spelled it
         var at2002 = Check(2002, source, library);
-        Assert.True(at2002.Success, string.Join("\n", at2002.Errors));
+        Assert.True(at2002.Success, string.Join("\n", at2002.Diagnostics.Errors()));
     }
 
     [Fact] // the note's repro: a paragraph header written in column 12
@@ -95,7 +96,7 @@ public sealed class AreaPlacementPassTests
             L("MAIN-PARA."),
             L("    STOP RUN."));
         AssertRejectedAt85Only(source, "(9,8): error COBOL3735");
-        Assert.Single(Check(85, source).Errors, e => e.Contains("COBOL373", StringComparison.Ordinal));
+        Assert.Single(Check(85, source).Diagnostics.Errors(), e => e.Code.StartsWith("COBOL373", StringComparison.Ordinal));
     }
 
     [Fact] // DOC-A.1-157: a tab advances to the next tab stop, so a tab-indented header stands at position 9 (area A)
@@ -108,7 +109,7 @@ public sealed class AreaPlacementPassTests
             "\tMAIN-PARA.",
             "\t\tDISPLAY \"A\".",
             "\t\tSTOP RUN."));
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
     }
 
     [Fact] // a header in library text is placed, and reported, where the library text writes it
@@ -151,7 +152,7 @@ public sealed class AreaPlacementPassTests
             L(" P0."),
             L("    STOP RUN."),
             L("END PROGRAM ARALL.")));
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
     }
 
     // ── X3.23-1985 "Area A of a continuation line must be blank" ─────────────────────────────
@@ -185,7 +186,7 @@ public sealed class AreaPlacementPassTests
     public void ContinuedLiteralTextInAreaB_IsAccepted()
     {
         var r = Check(85, ContinuedLiteral(C("    \"JK\".")));
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
     }
 
     /// <summary>A non-literal continuation line is a continuation line too, and its period is ONE diagnostic, not two:
@@ -205,7 +206,7 @@ public sealed class AreaPlacementPassTests
         AssertRejectedAt85Only(source, "(6,10): error COBOL3735");
         var r = Check(85, source);
         Assert.Equal(CompilerDriver.Outcome.FrontendError, r.Status);
-        Assert.Single(r.Errors, e => e.Contains("COBOL373", StringComparison.Ordinal));
+        Assert.Single(r.Diagnostics.Errors(), e => e.Code.StartsWith("COBOL373", StringComparison.Ordinal));
     }
 
     [Fact] // a blank continuation line has no text to place; a library text's continuation line is reported where it is written
@@ -246,8 +247,8 @@ public sealed class AreaPlacementPassTests
             L("    STOP RUN."));
         var at85 = Check(85, source);
         Assert.False(at85.Success);
-        string only = Assert.Single(at85.Errors);
-        Assert.Contains($"(6,8): error COBOL0307: missing token before '{next[..2]}'. A period may be missing", only);
+        var only = Assert.Single(at85.Diagnostics.Errors());
+        Assert.Contains($"(6,8): error COBOL0307: missing token before '{next[..2]}'. A period may be missing", only.ToString());
         Assert.False(Check(2002, source).Success);
     }
 
@@ -274,9 +275,9 @@ public sealed class AreaPlacementPassTests
             L("    STOP RUN."));
         var result = Check(edition, source);
         Assert.False(result.Success);
-        Assert.Collection(result.Errors,
-            e => Assert.Contains($"(6,21): error COBOL1941: unexpected 'BAR'. 'BAR' is not a clause of the data description entry for 'W-X' — the {format} Format 1", e),
-            e => Assert.Contains("(7,8): error COBOL0307: missing token before '01'. A period may be missing", e));
+        Assert.Collection(result.Diagnostics.Errors(),
+            e => Assert.Contains($"(6,21): error COBOL1941: unexpected 'BAR'. 'BAR' is not a clause of the data description entry for 'W-X' — the {format} Format 1", e.ToString()),
+            e => Assert.Contains("(7,8): error COBOL0307: missing token before '01'. A period may be missing", e.ToString()));
     }
 
     /// <summary>⛔ THE PROCEDURE DIVISION'S TWIN. "The paragraph header or paragraph-name starts in area A"
@@ -315,11 +316,11 @@ public sealed class AreaPlacementPassTests
             L("    STOP RUN."));
         var at85 = Check(85, source);
         Assert.False(at85.Success);
-        string only = Assert.Single(at85.Errors);
-        Assert.Contains($"(9,8): error COBOL0307: ", only);
-        Assert.Contains($"'{header.Split(' ', '.')[0]}'. A period may be missing", only);
+        var only = Assert.Single(at85.Diagnostics.Errors());
+        Assert.Contains($"(9,8): error COBOL0307: ", only.ToString());
+        Assert.Contains($"'{header.Split(' ', '.')[0]}'. A period may be missing", only.Message);
         if (refusedAt2002) Assert.False(Check(2002, source).Success);
-        else Assert.True(Check(2002, source).Success, string.Join("\n", Check(2002, source).Errors));
+        else Assert.True(Check(2002, source).Success, string.Join("\n", Check(2002, source).Diagnostics.Errors()));
     }
 
     /// <summary>The other side of the procedure-division rule: an operand continued on the next line in AREA
@@ -344,7 +345,7 @@ public sealed class AreaPlacementPassTests
             L("S1 SECTION."),
             L("100."),
             L("    STOP RUN.")));
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
     }
 
     /// <summary>The other side of the same rule: a literal list continued on a later line in AREA B is one entry
@@ -364,6 +365,6 @@ public sealed class AreaPlacementPassTests
             L("PROCEDURE DIVISION."),
             L("MAIN-PARA."),
             L("    STOP RUN.")));
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
     }
 }

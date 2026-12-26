@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `enter-statement-not-provided`
-- **Rule:** X3.23-1985 ENTER statement ([§1985:I.1.5.2.5.5](../../../standard/1985/section-i/#i-1-5-2-5-5); [§1985:VI.6.12.3 SR1](../../../standard/1985/section-vi-6/#vi-6-12-3-sr1))
+- **Rule:** [§1985:I.1.5.2.5.5](../../../standard/1985/section-i/#i-1-5-2-5-5) / [§1985:VI.6.12.3 SR1](../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)
 
 This implementation does not provide the ENTER statement. [§1985:I.1.5.2.5.5](../../../standard/1985/section-i/#i-1-5-2-5-5): "An implementation of Standard COBOL may include the ENTER statement or not, at the option of the implementor." [§1985:VI.6.12.3 SR1](../../../standard/1985/section-vi-6/#vi-6-12-3-sr1) makes "Language-name-1" a language "specified by the implementor", and this implementation specifies none, so no other-language routine is ever entered and no other-language text is compiled in-line. Call the routine with the CALL statement.
 <!-- /generated:summary -->

@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -17,11 +19,9 @@ using Core = CobolParserCore;
 /// comparison any binder builds passes through, with the strong-group screen and the written-operand map its diagnostics
 /// read. One of the four parts <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder host, ConditionBinder cond)
+internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindContext host, ConditionBinder cond)
 {
-    /// <summary>What a sign condition's operand shall be (§2014:8.8.4.1.6.2 SR1, §2023:8.8.4.7.3 SR1; the 2002 clause prints the format alone).</summary>
-    private const string SignOperandWords = "a sign condition's operand shall be \"any single numeric data item described with a usage "
-        + "other than a standard floating-point usage, or any form of arithmetic expression\"";
+    private readonly RelationConditionRules _rules = new(ctx.Edition);
 
     /// <summary>The data reference <paramref name="operand"/> consists of, or null.</summary>
     private static Core.DataReferenceContext? SoleDataReference(Antlr4.Runtime.ParserRuleContext operand)
@@ -55,9 +55,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             OmittedProbe? formal = operands.Length >= 1 ? ctx.Symbols.FormalSpelled(operands[0], ctx.CurrentMethodScope?.Formals, out named) : null;
             if (formal is null)
             {
-                ctx.Edition.Error(DiagnosticCatalog.OmittedConditionOperand,
-                    $"omitted-argument condition '{fname} IS OMITTED': data-name-1 shall be a formal parameter "
-                    + "defined in the source element in which this condition is specified (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.7.2 SR1", "§2023:8.8.4.8.3 SR1", y2014: "§2014:8.8.4.1.7.2 SR1") + ")");
+                ctx.Edition.Error(DiagnosticArms.OmittedConditionOperand.DataName1FormalParameterDefined, fname);
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"omitted-argument condition '{fname}'");
             }
             // The condition names the formal without reading it, so no identification records the reference.
@@ -72,19 +70,13 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             if (operands[0].addressIdentifier() is { } signAddr)
             {
                 carry.Reset();
-                ctx.Edition.Error(DiagnosticCatalog.OperandIsNotACondition,
-                    $"'{WrittenSource.Of(signAddr)}' is an address-identifier — a data item of class pointer "
-                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR1 / §2002:8.4.2.12.3 GR1",
-                        "§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1", y2014: "§2014:8.4.2.11.3 GR1 / §2014:8.4.2.13.3 GR1")}) — and "
-                    + ctx.Edition.Edition.CiteFrom2002(
-                        "a sign condition is written on an arithmetic expression (ISO §2002:8.8.4.1.6.1)",
-                        SignOperandWords + " (ISO §2023:8.8.4.7.3 SR1)", y2014: SignOperandWords + " (ISO §2014:8.8.4.1.6.2 SR1)"));
+                ctx.Edition.Error(DiagnosticArms.OperandIsNotACondition.AddressIdentifierDataItemClassPointer, WrittenSource.Of(signAddr));
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"sign condition over '{WrittenSource.Of(signAddr)}'");
             }
             var written = cond.BindSignConditionOn(cmp.POSITIVE() is not null ? 'P' : cmp.NEGATIVE() is not null ? 'N' : 'Z',
                 not, operands[0].valueOperand(), carry);
             // §1985:VI.6.3.1.5 — asked of the sign condition as WRITTEN (an EVALUATE subject spliced into one is the EVALUATE's).
-            if (written is BoundSignCondition sign) ctx.Validation.CheckSignConditionHasVariable(sign.Expr);
+            if (written is BoundSignCondition sign) _rules.CheckSignConditionHasVariable(sign.Expr);
             return written;
         }
 
@@ -105,7 +97,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             carry.BooleanRelation = BooleanExpressionBinder.IsBooleanClassOperand(subject) || BooleanExpressionBinder.IsBooleanClassOperand(right);
             // ⛔ THE OBJECT-REFERENCE (§2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5) AND DATA-POINTER (§2023:8.8.4.2.16) BANDS ARE NOT
             // WRITTEN HERE, in the relation arm, above the checkpoint. They are in
-            // StatementValidation.CheckRelationalOperands, beside the class-boolean and strongly-typed-group
+            // RelationConditionRules.CheckRelationalOperands, beside the class-boolean and strongly-typed-group
             // rules of the same §2023:8.8.4.2 band, because a rule about what may be COMPARED belongs to the ONE
             // BoundRelational construction site and not to one of its callers: §2023:14.9.13.3 SR7a makes an EVALUATE
             // pair's objects "valid operands for comparison … in accordance with 8.8.4.2", and
@@ -143,12 +135,12 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// <summary>A relation CONDITION as the program wrote it — IF, PERFORM UNTIL, SEARCH WHEN, a boolean relation, an
     /// abbreviated relation's inserted subject, an EVALUATE partial-expression's spliced subject (§2023:14.9.13.3 SR8). Asks
     /// the one rule that is about a written condition and not about a compared pair — ISO §2023:8.8.4.2.1's "at least one
-    /// reference to an operand that is not a literal" (<see cref="StatementValidation.CheckRelationHasNonLiteralOperand"/>), of the operands as WRITTEN (an EVALUATE subject's intermediate reads through to the operand it
+    /// reference to an operand that is not a literal" (<see cref="RelationConditionRules.CheckRelationHasNonLiteralOperand"/>), of the operands as WRITTEN (an EVALUATE subject's intermediate reads through to the operand it
     /// holds) — then builds the node through <see cref="CheckedRelational"/>. EVALUATE's subject/object pairs and
     /// ranges reach <see cref="CheckedRelational"/> directly: §2023:14.9.13.3 SR10's Table 15 governs them.</summary>
     internal BoundCondition WrittenRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
-        ctx.Validation.CheckRelationHasNonLiteralOperand(Written(left), Written(right));
+        _rules.CheckRelationHasNonLiteralOperand(Written(left), Written(right));
         return CheckedRelational(left, op, right);
     }
 
@@ -163,9 +155,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     {
         (left, right) = (BesideBoolean(left, right), BesideBoolean(right, left));
         // The edition-invariant §2023:8.8.4.2.2 / §2023:8.8.4.2.3 SR band (class-boolean comparability + the
-        // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
-        // pure-lift discharged); the node is always built (a PURE emission check, no verdict).
-        ctx.Validation.CheckRelationalOperands(Written(left), op, Written(right));
+        // strongly-typed-group rules) is RelationConditionRules'; the node is always built (a PURE emission check, no verdict).
+        _rules.CheckRelationalOperands(Written(left), op, Written(right));
         // ⛔ WHICH COMPARISON THE PAIR IS, asked of the ONE classifier the screens above also ask:
         // two same-type strongly-typed groups compare ELEMENT BY ELEMENT (ISO §2023:8.8.4.2.12), which is lowered here
         // to the relations between their elementary items — never the whole-group image a Flat pair compares.
@@ -176,10 +167,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             // A member the walk does not reach is one the data division's rules already refused (a REDEFINES in a strong type, §2023:13.18.44.3 SR14):
             // that is the program's one mistake, and the relation adds none.
             if (!ctx.Edition.HasErrors)
-                ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
-                    + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
-                    + "implementation cannot yet compare element by element "
-                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.9", "§2023:8.8.4.2.12", y2014: "§2014:8.8.4.1.1.9")})");
+                ctx.Edition.Error(DiagnosticArms.StrongGroupComparisonMember.ComparisonStronglyTypedGroupsReachesImplementation,
+                    lp.Item.DisplayName, rp.Item.DisplayName, unbuilt);
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);
@@ -190,7 +179,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// operand it is the second, the boolean zeros of §2023:8.3.3.6.4 GR4, exactly as a bare ZERO is.</summary>
     private BoundOperand BesideBoolean(BoundOperand operand, BoundOperand other) =>
         Written(operand) is BoundComputedOperand { ExpressionAsWritten: true, Expr: BoundNumLiteral { FigurativeZero: true } }
-            && IntrinsicResultType.OperandCategory(Written(other)) is PicCategory.Boolean
+            && OperandClass.OperandCategory(Written(other)) is PicCategory.Boolean
             ? new BoundFigurative('Z') { ExpressionAsWritten = true } : operand;
 
     /// <summary>The first operand of a relation whose operands <paramref name="order"/> took, held where the second one's activation would
@@ -213,8 +202,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
         RangeCollationId? collation, IReadOnlyList<BoundStatement>? highSteps = null)
     {
-        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
-        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
+        _rules.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
+        _rules.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
         return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation, HighSteps: highSteps);
     }
 
@@ -240,7 +229,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// identifier-3 / identifier-4, §2023:8.4.3.1.2 identifier FORMAT 9 is an identifier, and §2023:8.4.3.11.4 GR1 /
     /// §2023:8.4.3.13.4 GR1 make it "a unique data item of class pointer" — so it binds through the ONE
     /// address-identifier binder into a <see cref="BoundAddressOperand"/>, and the §2023:8.8.4.2.3 SR5 band
-    /// (<c>StatementValidation.CheckRelationalOperands</c>) screens its class and category like any pointer
+    /// (<c>RelationConditionRules.CheckRelationalOperands</c>) screens its class and category like any pointer
     /// operand. A refused operand has been reported by that binder.</para>
     internal BoundOperand ComparisonOperand(Core.ComparisonOperandContext operand) =>
         operand.addressIdentifier() is { } ai
@@ -275,10 +264,12 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         // "comparison operand" at run time, while the SAME literal works in a MOVE (DA3).
         // §2023:8.4.3.10.3 SR1: a relation condition is a context NULL may occupy — the checkpoint's §2023:8.8.4.2.3 SR5
         // band then decides it against the other operand (pointer / object / message-tag only, COBOL0869).
-        if (host.Expr.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
+        if (host.Literal.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
         if (cond.Boolean.EnclosedBooleanOperand(vo) is { } enclosedBoolean) return enclosedBoolean;
         if (vo?.arithmeticExpression() is { } expr)
-            return SoleOperand.DataRef(expr) is { } dref ? host.Expr.FieldOperand(dref)
+            return SoleOperand.FormOf(expr) switch
+            {
+                SoleOperandForm.DataReference d => host.Operand.FieldOperand(d.Reference),
                 // ⛔ THE SOLE-FUNCTION SHORT-CIRCUIT, the fourth member of the family above and
                 // the one whose absence made the §2023:8.8.1.1 intrinsic screen unwidenable. §2023:15.2 gives a function
                 // "the class and category" of its result and says it "may be used anywhere a sending data item
@@ -288,8 +279,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // A PARENTHESIZED form is deliberately NOT
                 // short-circuited: `(FUNCTION LOWER-CASE(X))` is "an arithmetic expression enclosed in
                 // parentheses" (§2023:8.8.1.1) and the single-child descent gives that for free.
-                : SoleOperand.FunctionCall(expr) is { } sfc
-                    ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(sfc), functionValue: true)
+                SoleOperandForm.Function f => IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(f.Call), functionValue: true),
                 // Its §2023:8.4.3.1.2 Format-4 twin: a SOLE inline method invocation "references a
                 // temporary data item with the same class, category, and content as the temp-identifier" (ISO
                 // §2023:8.4.3.4.4 GR1), so an alphanumeric-returning one is a legal relation operand exactly as a sole
@@ -297,12 +287,14 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // too, so the sole form must be short-circuited here for the same reason as the function.
                 // An object-view and SELF ride the same reduction: §2023:8.8.4.2.15, "An operand of class
                 // object may be compared with another operand of class object" — `IF O = SELF`, `IF U AS C = D`.
-                : SoleOperand.OoIdentifier(expr) is { } soi ? host.Oo.OoIdentifierOperand(soi)
+                SoleOperandForm.OoIdentifier o => host.OoIdentifier.OoIdentifierOperand(o.Identifier),
+                SoleOperandForm.PredefinedObject p => host.OoIdentifier.OoIdentifierOperand(p.Identifier),
                 // A sole numeric LITERAL stays a literal operand — against an alphanumeric/group operand it
                 // participates as its WRITTEN character form, leading zeros intact (ISO §2023:8.8.4.2.1), which a
                 // computed wrapper would lose.
-                : SoleOperand.NumericLiteralOrZero(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
-                : CompoundOperand(expr);
+                SoleOperandForm.NumericLiteral n => host.Literal.NumericLiteralOperand(n.Text),
+                SoleOperandForm.Compound => CompoundOperand(expr),
+            };
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
     }
 

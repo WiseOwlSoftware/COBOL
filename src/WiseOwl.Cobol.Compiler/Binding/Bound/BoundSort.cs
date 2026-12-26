@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// the key (docs/CONFORMANCE.md §3 D-KWV): <paramref name="Offset"/> is then the key's offset in
 /// that record's FIXED run, and the runtime locates it in each record through the record type's layout. Null for
 /// every key whose window is the same in every record.</para>
-/// <para><paramref name="Unit"/> is the bytes one character position of the key's usage occupies (<see cref="DataItem.ImageUnit"/>),
+/// <para><paramref name="Unit"/> is the bytes one character position of the key's usage occupies (<see cref="DataItemLayout.extension(DataItem).ImageUnit"/>),
 /// whatever the key's class: a numeric key may be of usage national (§2023:13.18.60.4 GR8).</para></summary>
 public sealed record BoundSortMergeKey(
     bool Descending, int Offset, int Length, int Unit, CollatingClass Class, DataItem? Item, Place? LayoutRecord = null, Place? Written = null)
@@ -170,3 +170,11 @@ public sealed record BoundReturn(
         }
     }
 }
+
+/// <summary>⛔ WHAT A REFUSED SORT OR MERGE KEEPS OF ITS PROCEDURE PHRASES: the sort-merge <paramref name="File"/>,
+/// and for each of its INPUT and OUTPUT PROCEDURE phrases the pc range its names resolve to when they resolve
+/// (<paramref name="Input"/>, <paramref name="Output"/>), else that the phrase was written and could not be resolved
+/// (<paramref name="InputUnresolved"/>, <paramref name="OutputUnresolved"/>). A RELEASE or RETURN in a resolved range is judged as the
+/// statement's own procedure would be (§1985:XI.4.2.3 SR2, §1985:XI.4.3.3 SR3); only a phrase that names no procedure leaves the
+/// file's uses of that direction unjudgeable, since the range they would stand in is unknown.</summary>
+public sealed record RefusedSortMerge(FileModel File, PcRange? Input, PcRange? Output, bool InputUnresolved, bool OutputUnresolved);

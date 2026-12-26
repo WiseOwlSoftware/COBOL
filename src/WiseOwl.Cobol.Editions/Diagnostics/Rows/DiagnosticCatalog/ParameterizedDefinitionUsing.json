@@ -1,0 +1,70 @@
+{
+  "name": "ParameterizedDefinitionUsing",
+  "code": "COBOL2239",
+  "id": "parameterized-definition-using",
+  "severity": "error",
+  "title": [
+    "A parameterized class or interface definition's USING clause names a parameter that its own REPOSITORY ",
+    "paragraph does not declare with a class-specifier or interface-specifier, names a parameter twice, or ",
+    "the definition's REPOSITORY paragraph specifies an EXPANDS phrase."
+  ],
+  "citation": "ISO §2023:11.3.3 SR8/SR9 / §2023:11.3.4 GR6 / §2023:11.6.3 SR4/SR7 / §2023:11.6.4 GR4 / §2023:12.3.8.3 SR3",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "A PARAMETERIZED class or interface definition breaks one of the rules on its own USING clause:",
+    "a parameter-name that no class-specifier or interface-specifier of the definition's own",
+    "REPOSITORY paragraph declares (ISO §2023:11.3.3 SR8 / §2023:11.6.3 SR4), a parameter-name written twice (§2023:11.3.3",
+    "SR9 / §2023:11.6.3 SR7), or an EXPANDS phrase in that REPOSITORY paragraph (§2023:12.3.8.3 SR3). The definition is",
+    "a skeleton (§2023:9.3.12 / §2023:9.3.13) — every expansion inherits these defects — so they are diagnosed once, on",
+    "the definition itself, whether or not anything expands it."
+  ],
+  "arms": [
+    {
+      "name": "ParameterNameWrittenMoreThanOnce",
+      "template": [
+        "{0} '{1}' USING: the parameter-name '{2}' is written more than once — a given parameter-name shall not appear more ",
+        "than once in a USING clause ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ParameterNameNotDeclaredClassSpecifier",
+      "template": [
+        "{0} '{1}' USING: the parameter-name '{2}' is not declared by a class-specifier or interface-specifier in the ",
+        "REPOSITORY paragraph of this {3} definition ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ParameterNameWrittenTimesUsingClause",
+      "template": [
+        "{0} '{1}': the parameter-name '{2}' is written {3} times in the USING clause, so it names {3} formal parameters and ",
+        "this reference identifies none of them uniquely — \"{4}\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        }
+      ]
+    },
+    {
+      "name": "ParameterNameWrittenParameterNameMay",
+      "template": [
+        "{0} '{1}': the parameter-name '{2}' is written as a {3} — a parameter-name may be specified within the definition ",
+        "only where {4} or an interface-name is permitted ({5})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ParameterizedUsingClauseRepositoryParagraphNot",
+      "template": [
+        "{0} '{1}' is parameterized (it has a USING clause), so its REPOSITORY paragraph shall not specify the EXPANDS phrase ",
+        "of '{2}' ({3})"
+      ],
+      "citations": []
+    }
+  ]
+}

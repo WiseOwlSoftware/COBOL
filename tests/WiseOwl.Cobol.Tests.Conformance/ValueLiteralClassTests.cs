@@ -36,7 +36,7 @@ public sealed class ValueLiteralClassTests
         Assert.True(pok, detail);
         Assert.Equal(expected, stdout.Trim());
         var (_, _, warnings) = EditionHarness.CompileFull(Program(decl), 2023, permissive: true);
-        Assert.Contains(warnings, w => w.Contains("COBOL1657"));
+        Assert.Contains(warnings, w => w.Code == "COBOL1657");
     }
 
     [Theory]
@@ -89,18 +89,18 @@ public sealed class ValueLiteralClassTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Range(decl), edition);
         Assert.False(ok);
-        var hits = errors.Where(e => e.Contains(code)).ToList();
+        var hits = errors.Where(e => e.Code == code).ToList();
         Assert.True(hits.Count == 1, string.Join("\n", errors));
-        Assert.Contains(named, hits[0]);
+        Assert.Contains(named, hits[0].ToString());
     }
 
     [Fact]
     public void ThroughRange_UnderPermissive_IsOneWarningNamingBoth()
     {
         var (_, _, warnings) = EditionHarness.CompileFull(Range("01 X PIC X(3).\n   88 XR VALUE 1 THRU 9."), 2023, permissive: true);
-        var hits = warnings.Where(w => w.Contains("COBOL1657")).ToList();
+        var hits = warnings.Where(w => w.Code == "COBOL1657").ToList();
         Assert.True(hits.Count == 1, string.Join("\n", warnings));
-        Assert.Contains("literal-2 1 and literal-3 9", hits[0]);
+        Assert.Contains("literal-2 1 and literal-3 9", hits[0].Message);
     }
 
     [Theory]
@@ -110,9 +110,9 @@ public sealed class ValueLiteralClassTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Range("01 X PIC X(3).\n   88 XR VALUE 1 THRU \"9\"."), edition);
         Assert.False(ok);
-        var hits = errors.Where(e => e.Contains("COBOL1657")).ToList();
+        var hits = errors.Where(e => e.Code == "COBOL1657").ToList();
         Assert.True(hits.Count == 1, string.Join("\n", errors));
-        Assert.Contains("the VALUE literal 1 is numeric", hits[0]);
-        Assert.DoesNotContain("Both endpoints", hits[0]);
+        Assert.Contains("the VALUE literal 1 is numeric", hits[0].Message);
+        Assert.DoesNotContain("Both endpoints", hits[0].Message);
     }
 }

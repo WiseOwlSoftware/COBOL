@@ -1,0 +1,24 @@
+{
+  "name": "DirectiveStructureViolation",
+  "code": "COBOL2649",
+  "id": "directive-structure-violation",
+  "severity": "error",
+  "title": [
+    "A conditional-compilation directive breaks the structure of its general format. ISO §2023:7.3.16.2: ",
+    ">> IF, an optional >> ELSE, then >> END-IF; §2023:7.3.13.2: >> EVALUATE, one or more >> WHEN, an optional final ",
+    ">> WHEN OTHER, then >> END-EVALUATE. The phrases of one IF directive (§2023:7.3.16.3 SR7) and of one EVALUATE ",
+    "directive (§2023:7.3.13.3 SR9) are all in the same library text or all in source text. The message names the ",
+    "violated phrase."
+  ],
+  "citation": "ISO §2023:7.3.16.2 / §2023:7.3.16.3 SR7 / §2023:7.3.13.2 / §2023:7.3.13.3 SR9",
+  "no1985Reason": "No1985Directive",
+  "doc": [
+    "COBOL2649 — a conditional-compilation directive breaks the STRUCTURE its general format writes:",
+    "an <c>&gt;&gt;ELSE</c> / <c>&gt;&gt;END-IF</c> / <c>&gt;&gt;WHEN</c> / <c>&gt;&gt;END-EVALUATE</c>",
+    "with no open directive of its kind, a second <c>&gt;&gt;ELSE</c> or <c>&gt;&gt;WHEN OTHER</c>, a",
+    "<c>&gt;&gt;WHEN</c> after <c>&gt;&gt;WHEN OTHER</c>, an <c>&gt;&gt;EVALUATE</c> with no <c>&gt;&gt;WHEN</c>,",
+    "text between <c>&gt;&gt;EVALUATE</c> and its first <c>&gt;&gt;WHEN</c>, a directive left open at the end of its",
+    "library text or source text, or phrases of one directive written in different library texts.",
+    "<c>LineSelection</c>'s frame stack is its only reporter."
+  ]
+}

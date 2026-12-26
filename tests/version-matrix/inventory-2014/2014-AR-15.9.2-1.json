@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.9.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.9-ANNUITY-function/AR-15_9_3-1; conformance:cases/15.8@2002-ANNUITY-FUNCTION/g2-annuity-arg1-alphanumeric-refused",
  "notes": "Arms: numeric accepted; alphanumeric refused (refused at 2014 citing §2014:15.9.2; refuse-at needs 2014)."
 }

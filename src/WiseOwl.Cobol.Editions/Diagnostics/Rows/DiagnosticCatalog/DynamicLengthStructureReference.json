@@ -1,0 +1,54 @@
+{
+  "name": "DynamicLengthStructureReference",
+  "code": "COBOL2258",
+  "id": "dynamic-length-structure-reference",
+  "severity": "error",
+  "title": [
+    "A DYNAMIC LENGTH clause's dynamic-length-structure-name-1 violates a syntax rule of ISO §2023:13.18.19.3. SR2: ",
+    "\"If dynamic-length-structure-name-1 is specified, it shall correspond to a dynamic-length-structure-name ",
+    "specified in the DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph\" (this source element's ",
+    "or a containing one's). SR4: \"If the LIMIT phrase and dynamic-structure-name-1 are both specified, ",
+    "integer-1 shall not be greater than the maximum length associated with dynamic-length-structure-name-1\" ",
+    "— the capacity of the structure's PREFIXED length field (ISO §2023:12.3.7.4 GR18: 65535 for SHORT PREFIXED, ",
+    "32767 for SIGNED SHORT PREFIXED), bounded by the implementor maximum."
+  ],
+  "no1985Reason": "No1985Dynamic",
+  "doc": [
+    "COBOL2258 — a DYNAMIC LENGTH clause's dynamic-length-structure-name-1 that corresponds to no",
+    "DYNAMIC LENGTH STRUCTURE declaration (ISO §2023:13.18.19.3 SR2), or a LIMIT phrase larger than the maximum length",
+    "that structure is associated with (SR4). COBOL1562 is the retired refusal of the reference as \"not yet",
+    "supported\" and is never to be reallocated."
+  ],
+  "arms": [
+    {
+      "name": "DynamicLengthClauseNamesNotDynamic",
+      "template": [
+        "{0}: the DYNAMIC LENGTH clause names '{1}', which is not a dynamic-length-structure-name declared by a DYNAMIC LENGTH ",
+        "STRUCTURE clause in the SPECIAL-NAMES paragraph ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.19.2 SR2",
+          "later": "§2023:13.18.19.3 SR2",
+          "y2002": "§2014:13.18.19.2 SR2",
+          "y2014": "§2014:13.18.19.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DynamicLengthClauseLimitPhraseSpecifies",
+      "template": [
+        "{0}: the DYNAMIC LENGTH clause's LIMIT phrase specifies {1} characters, more than the {2} associated with ",
+        "dynamic-length-structure-name '{3}' ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.19.2 SR4",
+          "later": "§2023:13.18.19.3 SR4",
+          "y2002": "§2014:13.18.19.2 SR4",
+          "y2014": "§2014:13.18.19.2 SR4"
+        }
+      ]
+    }
+  ]
+}

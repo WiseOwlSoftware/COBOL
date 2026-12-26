@@ -1,0 +1,27 @@
+{
+  "name": "ScreenFullJustified",
+  "code": "COBOL9776",
+  "id": "screen-full-justified",
+  "severity": "error",
+  "title": [
+    "A screen description entry writes the FULL clause and the JUSTIFIED clause. ISO §2023:13.17.3 SR8: \"If the FULL clause is ",
+    "specified, the JUSTIFIED clause shall not be specified.\""
+  ],
+  "citation": "ISO §2023:13.17.3 SR8",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9776: FULL with JUSTIFIED.",
+  "arms": [
+    {
+      "name": "FullClauseJustifiedClauseBothWritten",
+      "template": "{0}: the FULL clause and the JUSTIFIED clause are both written ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.15.2 SR{1}",
+          "later": "§2023:13.17.3 SR{2}",
+          "y2002": "§2002:13.15.2 SR{3}",
+          "y2014": "§2014:13.17.2 SR{4}"
+        }
+      ]
+    }
+  ]
+}

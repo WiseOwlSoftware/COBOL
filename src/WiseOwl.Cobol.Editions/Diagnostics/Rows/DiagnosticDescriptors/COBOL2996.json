@@ -1,0 +1,6 @@
+{
+  "name": "COBOL2996",
+  "twinOf": "DiagnosticCatalog.RequiredScopeTerminatorMissing",
+  "template": "{0}",
+  "comment": "COBOL2996: a statement whose format requires its explicit scope terminator, ended without it. A twin as 2072/2073 are."
+}

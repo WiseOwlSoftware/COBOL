@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `override-without-inherited-method`
-- **Rule:** ISO [§2023:11.7.3 SR3](../../../standard/2023/clause-11/#11-7-3-sr3)
+- **Rule:** ISO [§2023:11.7.3 SR3](../../../standard/2023/clause-11/#11-7-3-sr3) / [§2023:9.3.5.3](../../../standard/2023/clause-9/#9-3-5-3)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 A METHOD-ID specifies OVERRIDE, but no superclass defines a method with the same method resolution signature: if the OVERRIDE phrase is specified, there shall be such a method defined in a superclass.

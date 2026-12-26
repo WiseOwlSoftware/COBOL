@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -197,7 +198,7 @@ public sealed class RecordClauseRuleDriftTests
     [Fact]
     public void EveryRow_ShipsAMessageThatNamesItsOwnCitation()
     {
-        var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+        var file = new FileModel { CobolName = "F", AssignTarget = "F" };
         var record = new DataItem { Level = 1, CobolName = "F-REC", ClrName = "FRec" };
         var depending = new DataItem { Level = 1, CobolName = "F-LEN", ClrName = "FLen", RootSection = EntrySection.File };
         foreach (var rule in RecordClauseRules.Catalog)
@@ -206,9 +207,9 @@ public sealed class RecordClauseRuleDriftTests
             // ⛔ THE SUBJECT CARRIES A REAL RECORD AND A REAL DEPENDING ITEM, so a message that renders their names,
             // size and section is exercised down the branch a program actually reads rather than down a fallback.
             var subject = new RecordClauseSubject(record, 3, 7, depending);
-            Assert.Contains(rule.Citation, rule.Render(file, clause, subject, new EditionContext(2023)));
+            Assert.Contains(rule.Citation, rule.Render(file, clause, subject, new EditionContext(2023)).In(EditionInfo.Of(2023)));
             // ...and at COBOL-85 it names the 1985 rule where the row has one, never the 2023 clause.
-            string at85 = rule.Render(file, clause, subject, new EditionContext(85));
+            string at85 = rule.Render(file, clause, subject, new EditionContext(85)).In(EditionInfo.Of(85));
             if (rule.Of1985 is { } r85)
             {
                 Assert.Contains(r85.Citation, at85);
@@ -305,20 +306,20 @@ public sealed class RecordClauseRuleDriftTests
     [Fact]
     public void TheClauseProjection_MapsEachBoundShapeToItsOwnFormatAndNoClauseToNone()
     {
-        var none = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+        var none = new FileModel { CobolName = "F", AssignTarget = "F" };
         Assert.Null(none.RecordClause);
 
-        var fixedLen = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F", RecordContains = 80 };
+        var fixedLen = new FileModel { CobolName = "F", AssignTarget = "F", RecordContains = 80 };
         Assert.Equal(RecordClauseFormat.Fixed, fixedLen.RecordClause!.Value.Format);
         Assert.Equal(80, fixedLen.RecordClause!.Value.Upper);
         Assert.Null(fixedLen.RecordClause!.Value.Lower);
 
-        var varying = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F",
+        var varying = new FileModel { CobolName = "F", AssignTarget = "F",
             Varying = new VaryingRecordInfo(0, 20, new WrittenDataName("L"), VaryingClause: true) };
         Assert.Equal(RecordClauseFormat.Varying, varying.RecordClause!.Value.Format);
         Assert.Equal((0, 20), (varying.RecordClause!.Value.Lower, varying.RecordClause!.Value.Upper));
 
-        var fov = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F",
+        var fov = new FileModel { CobolName = "F", AssignTarget = "F",
             Varying = new VaryingRecordInfo(4, 12, null, VaryingClause: false) };
         Assert.Equal(RecordClauseFormat.FixedOrVariable, fov.RecordClause!.Value.Format);
     }

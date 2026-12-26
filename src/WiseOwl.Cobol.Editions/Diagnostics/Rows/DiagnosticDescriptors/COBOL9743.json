@@ -1,0 +1,6 @@
+{
+  "name": "COBOL9743",
+  "code": "COBOL9743",
+  "template": "A limit of this compiler is passed: {0}.",
+  "comment": "COBOL9743: a text past a limit of the compiler (Parsing/SourceLimits.cs composes the message)."
+}

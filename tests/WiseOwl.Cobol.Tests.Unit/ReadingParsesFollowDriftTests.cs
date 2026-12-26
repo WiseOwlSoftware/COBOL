@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE DRIFT GUARD FOR THE PARSER'S SPECULATIVE READINGS.
 ///
-/// <para><c>CobolParserCoreBase.ReadingParses</c> calls a reading COMPLETE when it parses and stops at the period or at
+/// <para><c>SpeculativeReadings.ReadingParses</c> calls a reading COMPLETE when it parses and stops at the period or at
 /// a token in the rule's context-free FOLLOW set, read off the generated ATN. Two facts of the grammar carry its two
 /// callers, and both are pinned here so a grammar change that breaks one fails by name rather than as a cascade
 /// diagnostic. The entry-name predicate (<c>entryNameHere</c>) asks for the no-entry-name reading of a WHOLE data

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.50",
  "rule-digest": "accf63fe31f9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10OnePlus; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10OnePlus; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.56-LOG10/l1_log10_format; conformance:cases/15.56.3-Argument-rules/l1-log10-class-numeric; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_44-p2-2",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Arms: base-10 logarithm - LIT=+003; argument class - l1-log10-class-numeric ; type numeric - probe only."

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.70",
  "rule-digest": "70945241c939",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.76-RANGE-function/AR-15_76_3-1; conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4568_wide_argument_beside_sdidi",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Integer and numeric lists, maximum minus minimum."

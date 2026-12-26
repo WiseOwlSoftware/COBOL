@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -323,7 +322,7 @@ internal sealed partial class EcEmitter
             EmitStmt? statement = file.Store is { } store
                 ? b.If(ended, b.Block(b.Try(b.Block(store()), [b.Catch(RuntimeRefs.Types.CobolFatalException, null, null, b.Block())])))
                 : operation ? b.Do(ended) : null;
-            if (statement is not null) pending.Add(Note(statement, $"the I-O status of '{file.File.CobolName}' before the exception processing (§2023:9.1.13.1)"));
+            if (statement is not null) pending.Add(Note(statement, $"the I-O status of '{file.File.DisplayName}' before the exception processing (§2023:9.1.13.1)"));
         }
         return pending.ToImmutable();
     }
@@ -416,7 +415,7 @@ internal sealed partial class EcEmitter
         var enclosing = ecState.StatusStores;
         var stores = ecState.StatusStores = new StatusStores();
         var b = B;
-        if (StatementRaiseDeclarations.IoOperation(statement) is var (io, file))
+        if (IoStatements.IoOperation(statement) is var (io, file))
             stores.SetOperation(stores.Add(file, () => SequentialIoEmitter.StatusBefore(ctx, b), () => RecordAreaStore.FileStatusFactory(ctx.RequiredTree("an input-output statement"), places, file)),
                 positions: io is BoundRead or BoundKeyedRead or BoundKeyedStart);
         var lowered = body();

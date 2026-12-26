@@ -2,9 +2,9 @@
  "rule-id": "1985-SR-VI.6.26.3-2",
  "rule-digest": "5bf79201b988",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NumLiteral",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticExpressionBinder.cs#NumLiteral",
  "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal1-nonnumeric; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal2-nonnumeric",
- "notes": "§1985:VI.6.26.3 SR2: Nonnumeric literals rejected.",
+ "notes": "§1985:VI.6.26.3 SR2: Nonnumeric literals rejected. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NumLiteral (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -12,13 +13,13 @@ using Core = CobolParserCore;
 /// <summary>The termination status of STOP RUN and GOBACK: the WITH ... STATUS phrase's operand and its screens
 /// (§2023:14.9.42.3 for STOP, §2023:14.9.18.3 for GOBACK) and the GOBACK RETURNING extension's implicit status. Its askers are
 /// the STOP statement and the GOBACK statement; the members read only <c>ctx</c>, <c>host</c> and each other.</summary>
-internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder host)
+internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Decode a shared <c>statusPhrase</c> (<c>WITH? (ERROR|NORMAL) STATUS? sendingOperand?</c>,
     /// ISO §2023:14.9.42.2 / §2023:14.9.18.2) into a <see cref="TerminationStatus"/>, or null when the phrase is absent. The
     /// ERROR/NORMAL keyword is mandatory when the phrase is present; the STATUS value operand is optional.
     /// Shared by STOP RUN and GOBACK — ONE method, so the two verbs cannot acquire different rules (verified, not
-    /// assumed: CallBinder's GOBACK arm is this method's only other caller).
+    /// assumed: GobackBinder is this method's only other caller).
     ///
     /// <para>⛔ THE POSITION IS NOT AN ARITHMETIC EXPRESSION, and binding it as one rejected legal COBOL.
     /// The general format §2023:14.9.42.2 writes the operand <c>{identifier-1 | literal-1}</c>, not
@@ -106,7 +107,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         var op = host.SendingId.Bind(written, "the STOP RUN / GOBACK status operand");
         // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
         // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition).
-        if (host.Expr.ScreenIndexNameOperand(op, text, "the STOP RUN / GOBACK status operand"))
+        if (host.Operand.ScreenIndexNameOperand(op, text, "the STOP RUN / GOBACK status operand"))
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{text}' in a termination-status phrase");
         return ScreenStatusOperand(op, text);
     }
@@ -143,8 +144,8 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
             // identifier-1: the item it references is an integer one (an integer function, §2023:15.2 GR5) or of usage display or
             // national (an alphanumeric or a national function, GR1 and GR3). A numeric function that is no integer
             // function, an index function and a boolean one meet neither alternative.
-            case var _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(op, out var category):
-                if (category is PicCategory.Numeric && IntrinsicResultType.IsIntegerOperand(op)) break;
+            case var _ when OperandUsage.FunctionIsNotDisplayOrNational(op, out var category):
+                if (category is PicCategory.Numeric && OperandClass.IsIntegerOperand(op)) break;
                 StatusError($"the status operand '{text}' is a function-identifier of category {ItemCategory.CategoryName(category)}"
                     + (category is PicCategory.Numeric ? " whose function is not an integer function" : "")
                     + "; it shall reference an integer data item or a data item with usage display or usage national", "SR2", "SR6");
@@ -202,7 +203,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         // meets neither alternative; it is NOT the same answer as "has no PICTURE".
         if (ItemCategory.UsageOf(p.Item) is not { } usage) return false;
         if (usage is Usage.Index) return false;   // §2023:8.5.2.1 Table 2 — class index, not a display/national item
-        if (IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Pointer or CobolClass.Object) return false;
+        if (OperandClass.ClassOfPlace(p) is Table2Class.Pointer or Table2Class.Object) return false;
         // §2023:8.4.3.3.4 GR6 — a slice keeps identifier-1's USAGE and loses category numeric (GR6 c), so only SR2's
         // usage alternative can admit it.
         if (p is RefModPlace) return usage is Usage.Display or Usage.National;
@@ -219,7 +220,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
 
     /// <summary>A numeric literal is an INTEGER when it carries no decimal separator and no exponent
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by
-    /// <c>ExpressionBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
+    /// <c>LiteralOperandBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
     private static bool IsIntegerLiteralText(string text) =>
         !text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)
         && !text.Contains('e', StringComparison.Ordinal);
@@ -229,8 +230,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     private void StatusError(string what, string stopRule, string gobackRule, string? stopRule2002 = null)
     {
         string stop = $"§2023:14.9.42.3 {stopRule}";
-        ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand, what + " (" + ctx.Edition.Edition.CiteRule(
-            stop, $"{stop} for STOP RUN; §2023:14.9.18.3 {gobackRule} for GOBACK",
-            y2002: stopRule2002 ?? $"§2002:14.8.38.2 {stopRule}", y2014: $"§2014:14.9.38.2 {stopRule}") + ")");
+        ctx.Edition.Error(DiagnosticArms.TerminationStatusOperand.StopRunGoback, what, stop, gobackRule,
+            stopRule2002 ?? $"§2002:14.8.38.2 {stopRule}", stopRule);
     }
 }

@@ -1,0 +1,44 @@
+{
+  "name": "AbbreviatedRelationAfterBooleanRelation",
+  "code": "COBOL2723",
+  "id": "abbreviated-relation-after-boolean-relation",
+  "severity": "error",
+  "title": [
+    "A relation condition is abbreviated after a boolean relation condition. ISO §2023:8.8.4.12.3 SR1: ",
+    "\"Relation-condition-1 shall not be a boolean relation condition.\" ",
+    "§2023:8.8.4.2.1: \"A relation condition involving operands of class boolean is a boolean relation condition\" ",
+    "— so a sequence whose first relation compares boolean ",
+    "items, boolean literals or boolean expressions (B1 = B2, B1 B-AND B2 = B\"0\") has no abbreviation: a ",
+    "succeeding relation that omits its subject, or its subject and relational operator, has nothing it may ",
+    "inherit. Write the subject and the operator in full."
+  ],
+  "no1985Reason": "No1985Boolean",
+  "comment": [
+    "The first syntax rule of §2023:8.8.4.12.3, decided on the relation's CATEGORY where the abbreviation",
+    "carry is seeded (it holds wherever the relation is bound, not only where the boolean-operator parse path happens to bind it)."
+  ],
+  "arms": [
+    {
+      "name": "AbbreviatesRelationAfterBooleanRelationCondition",
+      "template": [
+        "'{0}' abbreviates a relation after a boolean relation condition, and the first relation condition of an abbreviated ",
+        "combined relation condition shall not be a boolean relation condition ({rule0}; a relation involving operands of ",
+        "class boolean is a boolean relation, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.4.12.3 SR1",
+          "later": "§2023:8.8.4.12.3 SR1",
+          "y2002": "§2002:8.8.4.2.4.2 SR1",
+          "y2014": "§2014:8.8.4.2.4.2 SR1"
+        },
+        {
+          "y1985": "§2002:8.8.4.1.1",
+          "later": "§2023:8.8.4.2.1",
+          "y2002": "§2002:8.8.4.1.1",
+          "y2014": "§2014:8.8.4.1.1"
+        }
+      ]
+    }
+  ]
+}

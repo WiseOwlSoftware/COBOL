@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.93.2-2",
  "rule-digest": "6d84c284566d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NonIntegralItemReason",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NonIntegralItemReason",
  "test-ref": "conformance:cases/15.100-YEAR-TO-YYYY-function/AR-15_100_3-2; conformance:cases/15.100.3-Arguments-rule/pb58-yeartoyyyy-frac; conformance:cases/15.100.3-Arguments-rule/l1_year_to_yyyy_defaults_and_sum_window",
  "notes": "Accept: literal, item, negative (NOTE1 OK). Refuse: argument-2 with decimal places (pb58-yeartoyyyy-frac)."
 }

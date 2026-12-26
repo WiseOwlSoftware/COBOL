@@ -29,9 +29,10 @@ public sealed class ReceivingOperandFormDriftTests
             Assert.True(ReceivingOperandForms.Rules.TryGetValue(form, out var rule),
                 $"NonReceivableForm.{form} has no row in ReceivingOperandForms.Rules — decide the rule that forbids it as a "
                 + "receiving operand before adding the form");
-            string message = rule.Message("X", EditionInfo.Latest);
+            var bar = rule("X");
+            string message = bar.In(EditionInfo.Latest);
             Assert.Matches(@"ISO §2023:8\.4\.3\.\d+\.3 SR\d", message);
-            Assert.StartsWith("ISO §2023:8.4.3.", rule.Descriptor.IsoSection, StringComparison.Ordinal);
+            Assert.StartsWith("ISO §2023:8.4.3.", bar.Descriptor.IsoSection, StringComparison.Ordinal);
         }
     }
 
@@ -47,7 +48,7 @@ public sealed class ReceivingOperandFormDriftTests
     {
         foreach (var (form, rule) in ReceivingOperandForms.Rules)
         {
-            string message = rule.Message("X", EditionInfo.Of(edition));
+            string message = rule("X").In(EditionInfo.Of(edition));
             int depth = 0;
             foreach (char c in message)
             {

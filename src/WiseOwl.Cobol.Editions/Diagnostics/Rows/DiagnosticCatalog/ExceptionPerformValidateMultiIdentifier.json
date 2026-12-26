@@ -1,0 +1,30 @@
+{
+  "name": "ExceptionPerformValidateMultiIdentifier",
+  "code": "COBOL1607",
+  "id": "exception-perform-validate-multi-identifier",
+  "severity": "error",
+  "title": [
+    "A VALIDATE statement that names more than one identifier is specified within an exception-checking ",
+    "PERFORM. §2023:14.9.50.3 SR6: \"A VALIDATE statement that specifies more than one identifier shall not be ",
+    "specified in an exception-checking PERFORM statement.\""
+  ],
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1607 — §2023:14.9.50.3 SR6: a VALIDATE naming more than one identifier within an",
+    "exception-checking PERFORM."
+  ],
+  "arms": [
+    {
+      "name": "ValidateNamingMoreThanOneIdentifier",
+      "template": "a VALIDATE naming more than one identifier shall not appear within an exception-checking PERFORM ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.50.3 SR6",
+          "later": "§2023:14.9.50.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `unavailable-implementor-name`
-- **Rule:** ISO [§2023:12.3.7.3 SR8](../../../standard/2023/clause-12/#12-3-7-3-sr8)
+- **Rule:** ISO [§2023:12.3.7.3 SR8](../../../standard/2023/clause-12/#12-3-7-3-sr8) / [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) / [§2023:8.3.2.3.1](../../../standard/2023/clause-8-3/#8-3-2-3-1)
 - **At `--std 85`:** [§1985:p.XVII-87](../../../standard/1985/appendix-c/#p-xvii-87) / [§1985:VI.4.5.3 SR2](../../../standard/1985/section-vi-4/#vi-4-5-3-sr2)
 
 A SPECIAL-NAMES entry of the switch-name / feature-name / device-name form names a system-name this implementation does not make available. ISO [§2023:12.3.7.3 SR8](../../../standard/2023/clause-12/#12-3-7-3-sr8): "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1." WiseOwl COBOL's names are the device-names CONSOLE, SYSIN, SYSOUT and SYSERR, the feature-names C01 and CSP, and the switch-names SWITCH-0 through SWITCH-36 and UPSI-0 through UPSI-7 (Annex A.1 items 189, 190, 191). A system-name belongs to exactly one of the three types ([§2023:8.3.2.3.1](../../../standard/2023/clause-8-3/#8-3-2-3-1)), so ON STATUS / OFF STATUS — printed only in the switch-name-1 arm of [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) — may follow a switch-name only.

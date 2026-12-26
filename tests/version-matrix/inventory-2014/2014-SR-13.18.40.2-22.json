@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.2-22",
  "rule-digest": "b3db48e681b4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ValidateEditing",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/EditingPhraseAnalyzer.cs#ValidateEditing",
  "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-22-minus-inside; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-22-control; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-21; conformance:cases/13.18.40-PICTURE/pb528_picture_composition_legal_85",
  "notes": "§2014:13.18.40.2 SR22. A fixed '+' or '-' is leftmost or rightmost: '-' in the middle is refused (placed case; the string breaks Table 11 too, so symbol and position are pinned), '+' in the middle refused (2002-SR-13_16_38_2-21), leftmost and rightmost accepted (pb528_picture_composition_legal_85)."
 }

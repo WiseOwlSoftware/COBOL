@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -13,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The P2.1 edition channels and severity seam (VERSION_TEST_MATRIX_DESIGN "Phase-2 implementation plan"):
 /// <see cref="EditionContext.Diagnostics"/> is errors-only and fails the compile; <see cref="EditionContext.Warnings"/>
 /// never fails; <see cref="EditionContext.Removed"/> is THE strict/permissive policy — error when strict,
-/// warning (same code) when permissive; and the driver carries <c>Result.Warnings</c> on every outcome.
+/// warning (same code) when permissive; and the driver carries the warnings on every outcome (<c>Result.Diagnostics</c>).
 /// </summary>
 public sealed class EditionContextTests
 {
@@ -95,8 +96,7 @@ public sealed class EditionContextTests
     [Fact]
     public void Driver_CarriesWarnings_OnSuccess()
     {
-        // A clean program compiles warning-free on both axes, and Result.Warnings is present (not null) on
-        // success — the CLI prints it unconditionally (P2.1 carriers).
+        // A clean program compiles warning-free on both axes.
         string dir = ScratchDirectory.Create("WiseOwlCobol_EdCtx_");
         try
         {
@@ -107,9 +107,8 @@ public sealed class EditionContextTests
             {
                 var r = CompilerDriver.Compile(new CompilerDriver.Options(
                     src, EditionInfo.Latest with { Permissive = permissive }, Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-                Assert.True(r.Success, string.Join("\n", r.Errors));
-                Assert.NotNull(r.Warnings);
-                Assert.Empty(r.Warnings);
+                Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+                Assert.Empty(r.Diagnostics);
             }
         }
         finally { ScratchDirectory.Remove(dir); }

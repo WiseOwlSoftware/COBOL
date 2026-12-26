@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -47,9 +47,6 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
     /// </list></summary>
     internal void BindNextGroupClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
-        string NextGroupRule(string rule2023, string rule1985) =>
-            Edition.Edition.Cite(rule1985, $"§2023:13.18.37.3 {rule2023}",
-                y2002: $"§2002:13.16.35.2 {rule2023}", y2014: $"§2014:13.18.37.2 {rule2023}");
         foreach (var ge in entries)
         {
             int level = ge.levelNumber().Value() ?? 0;
@@ -58,14 +55,13 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
                 if (c.reportNextGroupClause() is { } misplaced)
                 {
                     using var _ = Edition.At(misplaced);
-                    Edition.Error(DiagnosticCatalog.ReportNextGroupClauseRule, $"RD '{model.DisplayName}' entry "
-                        + $"'{ge.dataName().NameOrNull() ?? "FILLER"}' is a level {level} entry; the NEXT GROUP "
-                        + $"clause may be specified only in a level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2, whose format 1 alone prints it", "§2023:13.15.3 SR6", y2002: "§2002:13.13.2 SR6", y2014: "§2014:13.15.2 SR6")})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.RdEntryLevelEntryNextGroup, model.DisplayName,
+                        ge.dataName().NameOrNull() ?? "FILLER", level);
                 }
         }
         foreach (var g in model.Groups)
         {
-            if (g.NextGroupClause is not { } ngc) continue;
+            if (!_d.ClauseSyntax.NextGroupClauses.TryGetValue(g, out var ngc)) continue;
             using var _ = Edition.At(ngc);
             var ng = ngc.PAGE() is not null
                 ? new ReportNextGroup(ReportNextGroupKind.NextPage, 0, ngc.RESET() is not null)
@@ -74,29 +70,22 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
                     _d.IntegerOperands.IntegerOperandValue(ngc.integerOperand(), $"RD '{model.DisplayName}' group '{g.Name ?? "FILLER"}'") ?? IntegerOperandConstants.RecoveredIntegerOperand);
             g.NextGroup = ng;
             string where = $"RD '{model.DisplayName}' group '{g.Name ?? "FILLER"}' ({ReportGroupTypeWords(g.Kind)})";
-            void Violation(string rule) =>
-                Edition.Error(DiagnosticCatalog.ReportNextGroupClauseRule, $"{where}: {rule}");
-
             // §1985:XIII.3.16.3 SR1 — "A report group entry must not contain a NEXT GROUP clause unless the description of that
             // report group contains at least one LINE NUMBER clause." COBOL-2002 and later keep no such rule.
             if (!DialectBehaviors.IsActive(DialectBehavior.NextGroupNeedsLineNumber, Edition.DialectLevel) && g.Lines.Count == 0)
-                Violation("the description of the report group contains no LINE NUMBER clause; a report group entry must not "
-                    + "contain a NEXT GROUP clause unless the description of that report group contains at least one LINE "
-                    + "NUMBER clause (§1985:XIII.3.16.3 SR1)");
+                Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.DescriptionReportGroupContainsNoLine, where);
 
             if (g.Kind is ReportGroupKindModel.PageHeading or ReportGroupKindModel.ReportFooting)
             {
-                Violation("the NEXT GROUP clause shall not be specified in a page heading or report footing ("
-                    + $"{EditionInfo.Designated(NextGroupRule("SR4", "§1985:XIII.3.16.3 SR5"))})");
+                Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.NextGroupClauseNotSpecifiedPage, where);
                 continue;
             }
             if (ng.Kind == ReportNextGroupKind.NextPage)
             {
                 if (g.Kind == ReportGroupKindModel.PageFooting)
-                    Violation($"the NEXT PAGE phrase shall not be specified in a page footing ({EditionInfo.Designated(NextGroupRule("SR5", "§1985:XIII.3.16.3 SR4"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.NextPagePhraseNotSpecifiedPage, where);
                 if (!model.Paged)
-                    Violation("the report is not divided into pages, so only the relative form of the NEXT GROUP "
-                        + $"clause may be specified ({EditionInfo.Designated(NextGroupRule("SR3", "§1985:XIII.3.16.3 SR3"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.ReportNotDividedIntoPagesOnly, where);
                 continue;
             }
             bool absolute = ng.Kind == ReportNextGroupKind.Absolute;
@@ -108,18 +97,15 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
             // (GR4b of each), and for a body group by nothing: its final LINE-COUNTER setting stops at the FOOTING integer
             // (§1985:XIII.3.10.8 GR6b), and a report with no PAGE clause has no vertical subdivisions (§1985:XIII.3.10.2).
             if (DialectBehaviors.IsActive(DialectBehavior.ReportVerticalIntegerLimit, Edition.DialectLevel) && ng.Value > model.VerticalLimit)
-                Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(ngc.integerOperand())} exceeds {model.VerticalLimitWords}"
-                    + "; integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is not "
-                    + $"divided into pages ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.35.2 SR1", "§2023:13.18.37.3 SR1", y2014: "§2014:13.18.37.2 SR1")})");
+                Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.ExceedsInteger1Integer2Not, where,
+                    absolute ? "integer-1" : "integer-2", WrittenSource.Of(ngc.integerOperand()), model.VerticalLimitWords);
             else if (ExceedsThreeSignificantDigits85(ng.Value))
-                Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(ngc.integerOperand())} has more than three "
-                    + "significant digits; integer-1 and integer-2 must not exceed three significant digits in length "
-                    + "(§1985:XIII.3.16.3 SR2)");
+                Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.MoreThanThreeSignificantDigitsInteger, where,
+                    absolute ? "integer-1" : "integer-2", WrittenSource.Of(ngc.integerOperand()));
             if (!model.Paged)
             {
                 if (absolute)
-                    Violation("the report is not divided into pages, so only the relative form of the NEXT GROUP "
-                        + $"clause may be specified ({EditionInfo.Designated(NextGroupRule("SR3", "§1985:XIII.3.16.3 SR3"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.ReportNotDividedIntoPagesOnly, where);
                 continue;   // SR6/SR7 are stated against the page regions, which an unpaged report has none of
             }
             if (model.PageRefused) continue;   // nor are those of a refused PAGE clause known
@@ -129,32 +115,29 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
             {
                 case (ReportGroupKindModel.ReportHeading, true)
                     when ng.Value >= model.FirstDetail || (minLast is { } m && ng.Value <= m):
-                    Violation($"integer-1 {ng.Value} shall be greater than the minimum last line number of the report "
-                        + $"heading ({minLast?.ToString() ?? "none"}) and less than the FIRST DETAIL integer "
-                        + $"{model.FirstDetail} ({EditionInfo.Designated(NextGroupRule("SR6a", "§1985:XIII.3.10.6 GR4a"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.Integer1GreaterThanMinimumLast, where, ng.Value,
+                        minLast?.ToString() ?? "none", model.FirstDetail);
                     break;
                 case (ReportGroupKindModel.ControlHeading or ReportGroupKindModel.Detail
                       or ReportGroupKindModel.ControlFooting, true)
                     when ng.Value < model.FirstDetail || ng.Value > model.Footing:
-                    Violation($"integer-1 {ng.Value} shall lie between the FIRST DETAIL integer {model.FirstDetail} and "
-                        + $"the FOOTING integer {model.Footing}, inclusive ({EditionInfo.Designated(NextGroupRule("SR6b", "§1985:XIII.3.10.8 GR5"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.Integer1LieBetweenFirstDetail, where, ng.Value,
+                        model.FirstDetail, model.Footing);
                     break;
                 case (ReportGroupKindModel.PageFooting, true) when !DialectBehaviors.IsActive(DialectBehavior.ReportVerticalIntegerLimit, Edition.DialectLevel) && ng.Value > model.PageLimit:
                     // §1985:XIII.3.10.9 GR4a's second half, which SR1 states for every group type from 2002.
-                    Violation($"integer-1 {ng.Value} is greater than the page limit {model.PageLimit}; the NEXT GROUP integer must "
-                        + "not be greater than the line number specified by integer-1 of the PAGE clause (§1985:XIII.3.10.9 GR4a)");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.Integer1GreaterThanPageLimit, where, ng.Value, model.PageLimit);
                     break;
                 case (ReportGroupKindModel.PageFooting, true) when minLast is { } m && ng.Value <= m:
-                    Violation($"integer-1 {ng.Value} shall be greater than the minimum last line number of the page "
-                        + $"footing ({m}) ({EditionInfo.Designated(NextGroupRule("SR6c", "§1985:XIII.3.10.9 GR4a"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.Integer1GreaterThanMinimumLastLine, where, ng.Value, m);
                     break;
                 case (ReportGroupKindModel.ReportHeading, false) when minLast is { } m && m + ng.Value >= model.FirstDetail:
-                    Violation($"the minimum last line number of the report heading ({m}) plus integer-2 {ng.Value} shall "
-                        + $"be less than the FIRST DETAIL integer {model.FirstDetail} ({EditionInfo.Designated(NextGroupRule("SR7a", "§1985:XIII.3.10.6 GR4b"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.MinimumLastLineNumberReportHeading, where, m, ng.Value,
+                        model.FirstDetail);
                     break;
                 case (ReportGroupKindModel.PageFooting, false) when minLast is { } m && m + ng.Value > model.PageLimit:
-                    Violation($"the minimum last line number of the page footing ({m}) plus integer-2 {ng.Value} shall "
-                        + $"not exceed the page limit {model.PageLimit} ({EditionInfo.Designated(NextGroupRule("SR7b", "§1985:XIII.3.10.9 GR4b"))})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.MinimumLastLineNumberPageFooting, where, m, ng.Value,
+                        model.PageLimit);
                     break;
             }
         }

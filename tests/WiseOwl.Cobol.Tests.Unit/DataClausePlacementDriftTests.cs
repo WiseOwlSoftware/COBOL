@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DATA-DESCRIPTION CLAUSE-PLACEMENT TABLE IS TOTAL, AND EACH ROW BITES (<c>DataBinder.ClausePlacement.cs</c>).
+/// ⛔ THE DATA-DESCRIPTION CLAUSE-PLACEMENT TABLE IS TOTAL, AND EACH ROW BITES (<c>EntryClausePlacement</c>).
 ///
 /// <para>The defects this table prevents are all one shape: a sentence of §2023:13.16.3 that names SEVERAL clauses,
 /// enforced for one of them. SR11 names PICTURE, JUSTIFIED and BLANK WHEN ZERO and only PICTURE had a screen; SR5
@@ -175,7 +175,7 @@ public sealed class DataClausePlacementDriftTests
         Assert.Contains(diags, d => d.Contains("COBOL2404", StringComparison.Ordinal)
                                     && d.Contains("§2023:13.16.3 SR16", StringComparison.Ordinal)
                                     && d.Contains(why, StringComparison.Ordinal));
-        Assert.DoesNotContain(binder.ConformanceForest(), i => i.IsBased);
+        Assert.DoesNotContain(binder.Forests.ConformanceForest(), i => i.IsBased);
     }
 
     [Theory]
@@ -186,7 +186,7 @@ public sealed class DataClausePlacementDriftTests
     {
         var binder = Bind("BASEDIN" + section, section, entries, out var diags);
         Assert.DoesNotContain(diags, d => d.Contains("COBOL2404", StringComparison.Ordinal));
-        Assert.Equal(2, binder.ConformanceForest().Count(i => i.IsBased));
+        Assert.Equal(2, binder.Forests.ConformanceForest().Count(i => i.IsBased));
     }
 
     [Fact]

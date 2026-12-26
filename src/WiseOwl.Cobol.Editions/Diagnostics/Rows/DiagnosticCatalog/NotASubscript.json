@@ -1,0 +1,72 @@
+{
+  "name": "NotASubscript",
+  "code": "COBOL2363",
+  "id": "not-a-subscript",
+  "severity": "error",
+  "title": [
+    "Something that is not a subscript is written in a subscript or reference-modifier position. ISO §2023:8.4.2.3.2: ",
+    "a subscript is ALL, arithmetic-expression-1, or index-name-1 optionally followed by + or - and integer-1; ",
+    "§2023:8.4.2.3.3 SR6: \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic ",
+    "function argument, or as the rightmost or only subscript of a table in a SORT statement's table format; ",
+    "§2023:8.4.3.3.3 SR4: \"Leftmost-position and length shall be arithmetic expressions.\""
+  ],
+  "rule1985": "§1985:IV.4.3.8.4.3 SR2 / §1985:IV.4.3.8.2.3 SR7 / §1985:IV.4.3.8.2.2",
+  "comment": [
+    "The reference resolver's segment materializer is the adjudicator of what may stand in a",
+    "subscript or reference-modifier position; a segment that is not an arithmetic expression must not come back",
+    "null UNREPORTED, or `DISPLAY E(\"A\")` would compile with a \"not implemented\" warning and abort at run time."
+  ],
+  "arms": [
+    {
+      "name": "SubscriptAllWrittenConditionNameWrite",
+      "template": "'{0}': the subscript ALL is written for the condition-name {1}: {rule0}. Write the occurrence you mean.",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.2.3 SR7 — the subscript ALL \"may not be used when condition-name-1 is specified\"",
+          "later": "§2023:8.4.2.3.3 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
+          "y2002": "§2002:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
+          "y2014": "§2014:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\""
+        }
+      ]
+    },
+    {
+      "name": "WrittenReferenceModificationBoundLeftmostPosition",
+      "template": [
+        "'{0}' is written as a reference-modification bound, but a leftmost-position and a length shall be arithmetic ",
+        "expressions ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.3.3.3 SR4",
+          "y2002": "§2002:8.4.2.3.2 SR4",
+          "y2014": "§2014:8.4.2.3.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "SubscriptAllWrittenWhereNotPermitted",
+      "template": "the subscript ALL is written where it is not permitted: {rule0}",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.2.3 SR7 — \"The subscript ALL may be used only\" when the subscripted identifier is used as a function argument. Write the occurrence you mean.",
+          "later": "§2023:8.4.2.3.3 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic function argument, or as the rightmost or only subscript of a table in the table format of a SORT statement. Write the occurrence you mean.",
+          "y2002": "§2002:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic function argument, or to identify the table in the table format of the SORT statement. Write the occurrence you mean.",
+          "y2014": "§2014:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic function argument, or as the rightmost or only subscript of a table in the table format of a SORT statement. Write the occurrence you mean."
+        }
+      ]
+    },
+    {
+      "name": "WrittenSubscriptSubscriptAllArithmeticExpression",
+      "template": "'{0}' is written as a subscript, but a subscript is {cite0}",
+      "citations": [
+        {
+          "y1985": "ALL, an integer, a data-name or an index-name, the last two optionally followed by + or - and an integer (§1985:IV.4.3.8.2.2).",
+          "later": "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2023:8.4.2.3.2).",
+          "y2002": "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2002:8.4.1.2.1).",
+          "y2014": "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2014:8.4.1.2.1)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "OccursKeyNotWithinTable",
+  "code": "COBOL2353",
+  "id": "occurs-key-not-within-table",
+  "severity": "error",
+  "title": [
+    "A data-name of an OCCURS clause's ASCENDING / DESCENDING KEY phrase does not identify the entry containing ",
+    "the OCCURS clause or an entry subordinate to it. ISO §2023:13.18.38.3 SR3: \"The first specification of ",
+    "data-name-2 shall be the name of either the entry containing the OCCURS clause or an entry subordinate to ",
+    "the entry containing the OCCURS clause. Subsequent specification of data-name-2 shall be subordinate to ",
+    "the entry containing the OCCURS clause.\" Name a data item of the table, qualified (K OF B) where the table ",
+    "holds more than one item of that name."
+  ],
+  "rule1985": "§1985:VI.5.8.3 SR3",
+  "doc": [
+    "An OCCURS KEY data-name-2 names no data item that is the table entry or subordinate to it.",
+    "Without this check it would compile clean — nothing else checks the phrase until a SEARCH ALL or a table SORT",
+    "read it."
+  ],
+  "arms": [
+    {
+      "name": "NoDataItemNamedItselfSubordinate",
+      "template": "{0} '{1}' on '{2}': no data item so named {3}is '{2}' itself or subordinate to it — {cite0}",
+      "citations": [
+        {
+          "y1985": "\"The first specification of data-name-2 must be the name of either the entry containing the OCCURS clause or an entry subordinate to the entry containing the OCCURS clause\" (§1985:VI.5.8.3 SR3)",
+          "later": "\"The first specification of data-name-2 shall be the name of either the entry containing the OCCURS clause or an entry subordinate to the entry containing the OCCURS clause\" (ISO §2023:13.18.38.3 SR3)",
+          "y2002": "\"The first specification of data-name-2 shall be the name of either the entry containing the OCCURS clause or an entry subordinate to the entry containing the OCCURS clause\" (ISO §2002:13.16.36.2 SR3)",
+          "y2014": "\"The first specification of data-name-2 shall be the name of either the entry containing the OCCURS clause or an entry subordinate to the entry containing the OCCURS clause\" (ISO §2014:13.18.38.2 SR3)"
+        }
+      ]
+    },
+    {
+      "name": "OnlyFirstKeyDataNameMay",
+      "template": "{0} '{1}' on '{2}': only the FIRST key data-name may name the table entry itself — {cite0}",
+      "citations": [
+        {
+          "y1985": "\"Subsequent specification of data-name-2 must be subordinate to the entry containing the OCCURS clause\" (§1985:VI.5.8.3 SR3)",
+          "later": "\"Subsequent specification of data-name-2 shall be subordinate to the entry containing the OCCURS clause\" (ISO §2023:13.18.38.3 SR3)",
+          "y2002": "\"Subsequent specification of data-name-2 shall be subordinate to the entry containing the OCCURS clause\" (ISO §2002:13.16.36.2 SR3)",
+          "y2014": "\"Subsequent specification of data-name-2 shall be subordinate to the entry containing the OCCURS clause\" (ISO §2014:13.18.38.2 SR3)"
+        }
+      ]
+    }
+  ]
+}

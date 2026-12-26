@@ -1,0 +1,29 @@
+{
+  "name": "RepositoryWordNamesSeveralUnits",
+  "code": "COBOL1508",
+  "id": "repository-word-names-several-units",
+  "severity": "error",
+  "title": [
+    "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two or more ",
+    "units of the compilation group or of the external repository declare its word with different externalized names, and none is ",
+    "externalized as the word itself. ISO §2023:12.3.8.3 SR14, SR10, SR6 and SR9 let the word name a program, a function, a class or an ",
+    "interface; no rule says which of several is meant, and §2023:8.4.2.1 asks for a reference that uniquely identifies the resource. A prototype and the ",
+    "definition of one externalized name are one unit. The specifier's AS phrase says which: PROGRAM P AS \"A\"."
+  ],
+  "citation": "ISO §2023:12.3.8.3 SR6/SR9/SR10/SR14 / §2023:8.4.2.1",
+  "no1985Reason": "No1985Repository",
+  "doc": [
+    "COBOL1508 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without a literal whose word several units of",
+    "different externalized names declare, none externalized as the word (determination D-R3, <c>RepositoryNameRule</c>)."
+  ],
+  "arms": [
+    {
+      "name": "NameNoExternalizedWrite",
+      "template": [
+        "REPOSITORY {0} {1} does not say which {2} is meant: {3} have the name {1}, and no {2} is externalized \"{1}\" ({4}; ",
+        "{5}); write {6}{7}"
+      ],
+      "citations": []
+    }
+  ]
+}

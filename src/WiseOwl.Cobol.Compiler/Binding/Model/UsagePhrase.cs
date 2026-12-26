@@ -50,10 +50,10 @@ public sealed record UsagePhraseRule(
 /// its three siblings, <c>PACKED-DECIMAL [ WITH NO SIGN ]</c>, <c>FLOAT-BINARY-32/-64/-128 [ endianness-phrase
 /// ]</c> and <c>FLOAT-DECIMAL-16/-34</c> followed by a bracketed choice-indicator group over { encoding-phrase,
 /// endianness-phrase }. Every other line prints none of the four.
-/// <para>The rule is written once, not once per phrase in <c>DataBinder.BindEntry</c>: an arm per phrase could leave the
+/// <para>The rule is written once, not once per phrase in <c>DataEntryBinder.BindEntry</c>: an arm per phrase could leave the
 /// SIGNED / UNSIGNED arm unwritten, and <c>PIC 9(2) USAGE COMP UNSIGNED</c>, <c>USAGE DISPLAY
 /// SIGNED</c> and <c>PIC S9(3) PACKED-DECIMAL UNSIGNED</c> would compile clean with the word ignored.
-/// <c>DataBinder.ScreenUsagePhrases</c> asks this table for every phrase the clause carries, and
+/// <c>UsageClauseRules.ScreenUsagePhrases</c> asks this table for every phrase the clause carries, and
 /// <c>UsageClausePhraseDriftTests</c> holds the table total over <see cref="UsagePhrase"/>, holds the grammar's
 /// phrase rules to its rows, checks every grammar usage word against the printed figure, and pins this file as
 /// the only reader of the four refusal descriptors.</para></summary>

@@ -78,43 +78,38 @@ internal static class SourceUnitShape
 
         // The 1985 rule a program-definition arm rests on is the end program header's (§1985:X.2.5.4): GR2 says what the header
         // ends, GR1 where it is required.
-        void Refuse(ParserRuleContext at, string requirement, string rule1985 = "§1985:X.2.5.4 GR2")
+        void Refuse(ParserRuleContext at, DiagnosticMessage message)
         {
             using var _ = edition.At(at);
-            edition.Error(DiagnosticCatalog.SourceUnitFormat,
-                $"{what}: {requirement} ({edition.Edition.CiteRule(rule1985, "§2023:10.6.1", y2002: "§2002:10.5.1", y2014: "§2014:10.6.1")})");
+            edition.Error(message);
         }
 
         // Positioned on the identification division: a CONTAINED unit's context is the synthetic programUnit
-        // BinderDriver.Reparent builds, whose own Start token is null.
+        // SourceUnitForest.Reparent builds, whose own Start token is null.
         ParserRuleContext at = (ParserRuleContext?)unit.identificationDivision() ?? unit;
 
         // The unit as a CONTAINEE: only a program-definition fits the contained slot of a program definition.
         if (container is not null && !format.MayBeContained)
-            Refuse(at, $"a {format.Noun} is a source unit of the compilation group itself; a program definition "
-                + "may contain only program definitions");
+            Refuse(at, DiagnosticArms.SourceUnitFormat.SourceUnitCompilationGroupItselfProgram.With(what, format.Noun));
 
         // The unit as a CONTAINER: only a program-definition prints the slot, and the slot is inside the
         // procedure-division bracket — `[ procedure-division [ program-definition ] … ]` — from 2002 on.
         var nested = unit.nestedProgram();
         foreach (var contained in nested)
             if (!format.MayContain)
-                Refuse(contained, $"a {format.Noun} contains no other source unit — its format has no contained "
-                    + "program-definition");
+                Refuse(contained, DiagnosticArms.SourceUnitFormat.ContainsNoOtherSourceUnitFormat.With(what, format.Noun));
         if (format.MayContain && ContainedFollowProcedureDivision(edition) && nested.Length > 0 && unit.procedureDivision() is null)
-            Refuse(nested[0],"a program definition's contained programs follow its procedure division in the format "
-                + "(`[ procedure-division [ program-definition ] … ]`), so a program that contains programs shall "
-                + "have a procedure division");
+            Refuse(nested[0], DiagnosticArms.SourceUnitFormat.ProgramDefinitionContainedProgramsFollowProcedure.With(what));
 
         // The end marker: required where the format prints it unbracketed, and the keyword is the format's own.
         if (unit.endProgramHeader() is not { } end)
         {
             if (format.EndMarkerRequired)
-                Refuse(at, $"the end marker is required — the {format.Noun} format prints "
-                    + $"END {(format.EndsWithProgram ? "PROGRAM" : "FUNCTION")} unbracketed", "§1985:X.2.5.4 GR1");
+                Refuse(at, DiagnosticArms.SourceUnitFormat.EndMarkerRequiredFormatPrintsEnd.With(what, format.Noun,
+                    format.EndsWithProgram ? "PROGRAM" : "FUNCTION"));
         }
         else if ((end.PROGRAM() is not null) != format.EndsWithProgram)
-            Refuse(end, $"END {(format.EndsWithProgram ? "FUNCTION" : "PROGRAM")} cannot close a {format.Noun} — its "
-                + $"format ends with END {(format.EndsWithProgram ? "PROGRAM" : "FUNCTION")}");
+            Refuse(end, DiagnosticArms.SourceUnitFormat.EndCannotCloseFormatEndsEnd.With(what,
+                format.EndsWithProgram ? "FUNCTION" : "PROGRAM", format.Noun, format.EndsWithProgram ? "PROGRAM" : "FUNCTION"));
     }
 }

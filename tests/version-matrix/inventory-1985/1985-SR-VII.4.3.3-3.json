@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VII.4.3.3-3",
  "rule-digest": "def1ed4311e4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb318-open-extend-access-linage",
  "notes": "§1985:VII.4.3.3 SR3: \"The EXTEND phrase must only be used for files for which the LINAGE clause ...\" Observed at --std 85: OPEN EXTEND is refused for a LINAGE file and accepted without LINAGE. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.27.3-2).",
  "next": {

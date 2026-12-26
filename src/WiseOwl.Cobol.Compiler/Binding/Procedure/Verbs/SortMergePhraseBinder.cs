@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -21,7 +23,7 @@ internal readonly record struct NamedFile(FileModel File, Core.DataReferenceCont
 /// screens over the files a statement names (same SAME clause, record sizes, an indexed GIVING file's key, a MERGE's
 /// reels). <see cref="SortBinder"/> binds the statements and asks these; a rule both verbs print is written here once,
 /// each message citing the verb being bound.</summary>
-internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ THE DECLARATIVE LEG OF THE SORT/MERGE PLACEMENT RULES: at COBOL-85 a SORT "may appear
     /// anywhere in the Procedure Division except in the declarative portion" (§1985:XI.4.4.3 SR1), a MERGE "may appear anywhere in the
@@ -36,20 +38,9 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     internal void ScreenDeclarativePlacement(bool merge)
     {
         if (!ctx.Enclosing.InDeclarative) return;
-        ctx.Edition.Error(DiagnosticCatalog.SortMergePlacement, merge
-            ? "a MERGE statement shall not appear in a declarative procedure (" + ctx.Edition.Edition.CiteRule(
-                "§1985:XI.4.1.3 SR1: \"A MERGE statement may appear anywhere in the Procedure Division except in the declaratives portion\")",
-                "§2023:14.9.24.3 SR1: \"A MERGE statement may appear anywhere in the procedure division except … in a declarative procedure\")",
-                y2002: "§2002:14.8.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")",
-                y2014: "§2014:14.9.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")")
-            : "a SORT statement shall not appear in a declarative procedure (" + ctx.Edition.Edition.CiteRule(
-                "§1985:XI.4.4.3 SR1: \"A SORT statement may appear anywhere in the Procedure Division except in the declarative portion\")",
-                "§2023:14.9.40.3 SR3: \"A SORT statement shall not appear in imperative-statement-1 of an exception-checking PERFORM "
-                + "statement, in an input or output procedure, or in a declarative procedure\")",
-                y2002: "§2002:14.8.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT "
-                + "statement shall not appear in the declarative portion\")",
-                y2014: "§2014:14.9.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT "
-                + "statement shall not appear in the declarative portion\")"));
+        ctx.Edition.Error(merge
+            ? DiagnosticArms.SortMergePlacement.MergeStatementNotAppearDeclarativeProcedure
+            : DiagnosticArms.SortMergePlacement.SortStatementNotAppearDeclarativeProcedure);
     }
 
     /// <summary>⛔ A REFUSED SORT/MERGE TAKES ITS PROCEDURE RANGES WITH IT, SO THE STATEMENT IS TOLD APART FROM ITS CASCADE:
@@ -78,7 +69,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
 
     /// <summary>⛔ An SD with NO record description entry is ILLEGAL SOURCE, not a compiler gap.
     /// §2023:13.4.6.3 SR2 — "One or more record description entries shall be associated with the sort-merge file
-    /// description entry." — and <c>FileControlBinder.BindFileSection</c> has already rejected it, COBOL1837. Were the three sort-family verbs to fall into their
+    /// description entry." — and <c>FileSectionBinder.BindFileSection</c> has already rejected it, COBOL1837. Were the three sort-family verbs to fall into their
     /// <c>BoundUnsupported</c> arms instead, the ONLY
     /// diagnostic a record-less SD ever drew would be <c>SORT 'S1' without an SD record — not implemented</c>
     /// (COBOL1756, a WARNING): the compiler apologising for the source's error and then aborting the run unit
@@ -91,7 +82,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// zoned, radix-2, BCD and the IEEE forms per the leaves' pinned byte representations,
     /// DESIGN §14.4/§8.2; only a variable-length or pointer/object-leafed record keeps the record out
     /// of the image store — every NUMERIC leaf kind is in the image — deferred, loud).
-    /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="DataItem.CurrentExtentImageCapable"/>)
+    /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>)
     /// is admitted: the store carries its CONTIGUOUS image (ISO §2023:8.5.1.11.2 — RELEASE sends
     /// <c>CurrentImage()</c>) and RETURN decomposes it back (determination D-FRA, docs/CONFORMANCE.md §3).</para></summary>
     internal static DataItem? SortRecordOf(FileModel file) =>
@@ -102,7 +93,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// <summary>⛔ AN SD RECORD THAT HOLDS MANAGED SLOTS: the one record description of a sort-merge file,
     /// a fixed-size strongly-typed group (§2023:13.18.60.3 SR14 confines a message tag, object reference or pointer to one) with a
     /// message-tag, object-reference or pointer leaf. Such a group has no character image that reads back
-    /// (<see cref="DataItem.IsImageCapable"/>), so the store carries the record as its ONE-WAY transfer image — the
+    /// (<see cref="ImageCapability.extension(DataItem).IsImageCapable"/>), so the store carries the record as its ONE-WAY transfer image — the
     /// positions the keys are windows over — beside its LEAF VECTOR (<see cref="ActivationCrossing.LeafCarried"/>), the
     /// carrier the managed slots of D-SLOT (DOC-A.1-210) ride in everywhere else. Two record descriptions would share one area by the
     /// synthesized REDEFINES a strong group may not take part in (§2023:13.18.44.3 SR14), a SAME RECORD AREA peer would need the
@@ -123,9 +114,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     {
         var drefs = list?.dataReference() ?? [];
         if (drefs.Length == 0)
-            return Reject("SORT/MERGE key phrase without data-name-1 — the file formats require key data-names ("
-                + ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2 / §1985:XI.4.1.2", "§2023:14.9.40.2 Format 1 / §2023:14.9.24.2",
-                    y2002: "§2002:14.8.36.1 Format 1 / §2002:14.8.23.1", y2014: "§2014:14.9.36.1 Format 1 / §2014:14.9.23.1") + ")");
+            return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyPhraseWithoutData.With());
         foreach (var dref in drefs)
         {
             // §2023:14.9.40.2 Format 1 / §2023:14.9.24.2 print `KEY { data-name-1 } …` — a qualified-data-name, never an
@@ -133,14 +122,14 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // data-name-n screen refuses both BEFORE the resolver, which would otherwise hand back the base item
             // with the modifier dropped and key the file on the whole field.
             using var atKey = ctx.Edition.At(dref);
-            if (!ctx.Data.ScreenDataNameShape(dref, "SORT/MERGE key", rules == SortKeyRules.Merge
-                    ? DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
+            if (!ctx.Data.DataNameOperands.ScreenDataNameShape(dref, "SORT/MERGE key", rules == SortKeyRules.Merge
+                    ? DataNameOperands.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry that either contains an "
                             + "OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (§1985:XI.4.1.3 SR4e)",
                         "none of the data items identified by key data-names \"may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (ISO §2002:14.8.23.2 SR4f)",
                         "\"Key data-names shall not be subscripted\" (ISO §2014:14.9.23.2 SR4b)",
                         "\"Key data names shall not be subject to any OCCURS clauses\" (ISO §2023:14.9.24.3 SR4b)")
-                    : DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
+                    : DataNameOperands.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry which either contains an "
                             + "OCCURS clause or is subordinate to an entry which contains an OCCURS clause\" (§1985:XI.4.4.3 SR4e)",
                         "none of the data items identified by key data-names \"may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (ISO §2002:14.8.36.2 SR6f)",
@@ -155,15 +144,15 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 return Reject(violation);
             // Qualification supported (e.g. ST139A's `KEY-1 OF DATA-NAME-1`) via the one reference resolver.
             // A key that did not resolve carries the resolver's diagnostic, never a second "unresolvable" one.
-            if (host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition) is not { } kp) return false;
+            if (host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition) is not { } kp) return false;
             DataItem item = kp.Item;
             DataItem root = item.Root;
             if (!file.HoldsRecord(root))
-                return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' is not described in a record of '{file.DisplayName}' "
-                    + $"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} a))");
+                return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyNotDescribedRecord.With(WrittenSource.Of(dref),
+                    file.DisplayName, SortKeyAdmission.Clause(rules, ctx.Edition.Edition)));
             if (Model.RecordLayout.OffsetInRecord(root, item) is null)
-                return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' — key data-names shall not be subject to any OCCURS "
-                    + $"clause ({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.Occurs(ctx.Edition.Edition)})");
+                return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyKeyDataNames.With(WrittenSource.Of(dref),
+                    SortKeyAdmission.Clause(rules, ctx.Edition.Edition)));
             // ⛔ THE CLASS IS THE OPERAND'S, AND IT IS ASKED ONCE. §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5
             // select the collating sequence by the KEY's class, so the key descriptor carries the class rather
             // than a single "numeric?" bit — and it reads OperandPic, the ONE operand-category reader (D20), so a
@@ -177,7 +166,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // with ImageWidth the three keys N"A"/N"B"/N"C" all collapsed onto the shared high byte U+0000 and
             // compared EQUAL, which is a stable sort returning the release order.
             int len = item.IsGroup ? Model.RecordLayout.AreaWidth(item) : item.ByteWidth;
-            if (len <= 0) return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' has no character image");
+            if (len <= 0) return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyNoCharacterImage.With(WrittenSource.Of(dref)));
             // ⛔ THE KEY'S WINDOW IN ITS RECORD, AND HOW FAR IT CAN REACH: FileKeyMatching.KeyWindowOf
             // is the ONE answer the indexed key rules read too. A key a dynamic-length item or a dynamic-capacity
             // table precedes has no fixed position in the contiguous image the store holds (§2023:8.5.1.11.2), so it
@@ -185,8 +174,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // name here, which would reject legal source whenever trailing fixed material keeps it
             // within the minimum record size.
             if (Model.FileKeyMatching.KeyWindowOf(root, item, len, []) is not { } win)
-                return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' — key data-names shall not be subject to any OCCURS "
-                    + $"clause ({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.Occurs(ctx.Edition.Edition)})");
+                return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyKeyDataNames.With(WrittenSource.Of(dref),
+                    SortKeyAdmission.Clause(rules, ctx.Edition.Edition)));
             // §2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g: with variable-length records every key lies within the first
             // n bytes, n the minimum record size — for ANY record, so a key that follows a variable-length member is
             // measured at its furthest reach (every preceding member at its maximum). ⛔ The minimum is the file's
@@ -194,13 +183,11 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // every file whose records vary, including the implied Format 2 of a variable-length record (D-FRA);
             // it fires whether or not a RECORD clause writes integer-2.
             if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
-                ctx.Edition.Error(DiagnosticCatalog.SortKeyBeyondMinimumRecord, $"SORT/MERGE key '{WrittenSource.Of(dref)}' "
-                    + (win.FollowsVariable
+                ctx.Edition.Error(DiagnosticArms.SortKeyBeyondMinimumRecord.SortMergeKeyRecordDescribesVariable, WrittenSource.Of(dref),
+                    win.FollowsVariable
                         ? $"follows a variable-length member of record '{root.DisplayName}' and can reach byte {win.MaxEnd}"
-                        : $"occupies character positions {win.Offset + 1}..{win.MaxEnd}")
-                    + $" of the record, but '{file.DisplayName}' describes variable-length records with minimum size "
-                    + $"{min} — all key data items shall be contained within the first {min} bytes "
-                    + ctx.Edition.Edition.Cite($"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.MinimumSize(ctx.Edition.Edition)})",
+                        : $"occupies character positions {win.Offset + 1}..{win.MaxEnd}", file.DisplayName, min,
+                    ctx.Edition.Edition.Cite($"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.MinimumSize(ctx.Edition.Edition)})",
                         "(ISO §2023:14.9.40.3 SR6 g); §2023:14.9.24.3 SR4 g) for MERGE)",
                         y2002: "(ISO §2002:14.8.36.2 SR6g; §2002:14.8.23.2 SR4g for MERGE)",
                         y2014: "(ISO §2014:14.9.36.2 SR6g; §2014:14.9.23.2 SR4g for MERGE)"));
@@ -217,7 +204,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         }
         return true;
 
-        bool Reject(string err) { ctx.Validation.RejectStatementOperand(err); return false; }   
+        bool Reject(DiagnosticMessage err) { ctx.Phrases.RejectStatementOperand(err); return false; }   
     }
 
     /// <summary>Resolve the COLLATING SEQUENCE phrase into the GR5 sequence PAIR. ISO §2023:14.9.40.4 GR5 /
@@ -263,7 +250,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             using var atNational = ctx.Edition.At(natWord);
             var natAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(natWord);
             if (SpecialNamesBinder.CollatingAlphabetFault(ctx.Edition.Edition, natAlphabet, national: true) is { } natFault)
-                ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
+                ctx.Edition.Error(SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     natAlphabet.Name, national: true, natFault, clauses.National));
             else if (natAlphabet.National is { } def)
                 nat = def.NonIdentity;   // GR5a — an identity national alphabet (NATIVE/UCS-4) ⇒ native
@@ -277,7 +264,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         if (alnumAlphabet.Alphanumeric is not { } alnumDef)
         {
             if (SpecialNamesBinder.CollatingAlphabetFault(ctx.Edition.Edition, alnumAlphabet, national: false) is { } fault)
-                ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
+                ctx.Edition.Error(SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     alnumAlphabet.Name, national: false, fault, clauses.Alphanumeric));
             // A FOR NATIONAL alphabet in the slot leaves the statement bindable (the alphanumeric keys fall to the
             // native order); any other word is no alphabet at all and the statement is rejected. A name whose ALPHABET clause was refused
@@ -336,29 +323,28 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var dref in list?.dataReference() ?? [])
         {
             using var atFile = ctx.Edition.At(dref);
-            if (!ctx.Validation.ResolveFile(dref, verb, out var f, statementRule: reportRule))
+            if (!ctx.FileOperands.ResolveFile(dref, verb, out var f, statementRule: reportRule))
                 return false;
             if (f.IsSortMerge)
-                return ctx.Validation.RejectStatementOperand(
-                    $"{verb} file '{f.DisplayName}' shall not be a sort-merge file "
-                    + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR5", "ISO §2023:14.9.24.3 SR9", y2002: "ISO §2002:14.8.23.2 SR9", y2014: "ISO §2014:14.9.23.2 SR9") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR6", "ISO §2023:14.9.40.3 SR8", y2002: "ISO §2002:14.8.36.2 SR8", y2014: "ISO §2014:14.9.36.2 SR8"))})");
+                return ctx.Phrases.RejectStatementOperand((merge
+                    ? DiagnosticArms.StatementOperandRule.FileNotSortMergeFile
+                    : DiagnosticArms.StatementOperandRule.FileNotSortMergeFile2).With(verb,
+                    f.DisplayName));
             // ⛔ THE ACCESS-MODE RULE, BY NAME. §2023:12.4.5.5.2 SR1 — "The RANDOM clause shall not be
             // specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement" — holds for
             // both phrases; §2023:14.9.40.3 SR12 / §2023:14.9.24.3 SR13 restate it for USING ("If file-name-2 references a
             // relative or an indexed file, its access mode shall be sequential or dynamic"). The refusal does not say
             // the keyed organizations are "the G5 slice" — a statement about the compiler — for every such file.
             if (f.AccessMode == FileAccessMode.Random)
-                return ctx.Validation.RejectStatementOperand(
-                    $"{verb} file '{f.DisplayName}' is described with ACCESS MODE IS RANDOM: \""
-                    // COBOL-85 words it of the ACCESS MODE clause in the relative and indexed modules (§1985:VIII.2.4.3 SR4, IX.2.4.3 SR1).
-                    + ctx.Edition.Edition.Cite("The ACCESS MODE IS RANDOM clause must not", "The RANDOM clause shall not",
-                        y2002: "The RANDOM clause shall not", y2014: "The RANDOM clause shall not")
-                    + " be specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement\" ("
-                    + (ctx.Edition.Edition.CiteRule(
-                        f.Organization is FileOrganization.Indexed ? "§1985:IX.2.4.3 SR1)" : "§1985:VIII.2.4.3 SR4)",
-                        "§2023:12.4.5.5.2 SR1" + (giving ? ")" : merge ? "; §2023:14.9.24.3 SR13)" : "; §2023:14.9.40.3 SR12)"),
-                        y2002: "§2002:12.3.4.4.2 SR1" + (giving ? ")" : merge ? "; §2002:14.8.23.2 SR13)" : "; §2002:14.8.36.2 SR12)"),
-                        y2014: "§2014:12.4.4.4.2 SR1" + (giving ? ")" : merge ? "; §2014:14.9.23.2 SR13)" : "; §2014:14.9.36.2 SR12)"))));
+            {
+                string statementRule = giving ? ""
+                    : merge ? ctx.Edition.Edition.Cite("", "; §2023:14.9.24.3 SR13", y2002: "; §2002:14.8.23.2 SR13", y2014: "; §2014:14.9.23.2 SR13")
+                    : ctx.Edition.Edition.Cite("", "; §2023:14.9.40.3 SR12", y2002: "; §2002:14.8.36.2 SR12", y2014: "; §2014:14.9.36.2 SR12");
+                string moduleRule = f.Organization is FileOrganization.Indexed ? "IX.2.4.3 SR1" : "VIII.2.4.3 SR4";
+                // COBOL-85 words it of the ACCESS MODE clause in the relative and indexed modules (§1985:VIII.2.4.3 SR4, IX.2.4.3 SR1).
+                return ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.RandomClauseNotSpecifiedFileNames.With(verb,
+                    f.DisplayName, moduleRule, statementRule));
+            }
             files.Add(new(f, dref));
         }
         return true;
@@ -401,9 +387,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 default:
                     continue;   // an ASCENDING first key on exactly the prime key's bytes: the conforming case
             }
-            return ctx.Validation.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.DisplayName}' is an indexed file, "
-                + $"so the first key shall be ASCENDING and lie at the prime record key's byte location and size: {why} "
-                + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR10", "ISO §2023:14.9.24.3 SR10", y2002: "ISO §2002:14.8.23.2 SR10", y2014: "ISO §2014:14.9.23.2 SR10") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR8", "ISO §2023:14.9.40.3 SR9", y2002: "ISO §2002:14.8.36.2 SR9", y2014: "ISO §2014:14.9.36.2 SR9"))})");
+            return ctx.Phrases.RejectStatementOperand((merge
+                ? DiagnosticArms.StatementOperandRule.GivingFileIndexedFileFirstKey
+                : DiagnosticArms.StatementOperandRule.GivingFileIndexedFileFirstKeyAscending).With(merge ? "MERGE" : "SORT",
+                g.DisplayName, why));
         }
         return true;
 
@@ -449,10 +436,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // so GR2c selects no entry and the standard defines no items to format: the statement is refused by name, never given an entry the standard does not name.
             if (other.FormatsByStatementOperand)
             {
-                ctx.Edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                    $"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}' has a FORMAT clause and no record description entry, so the items to format are those of "
-                    + $"a READ INTO or WRITE FROM operand ({RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c")}), which this transfer has none of, its implicit READ and WRITE naming neither phrase "
-                    + $"({(merge ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.24.4 GR7b, GR12b", y2002: "ISO §2002:14.8.23.3 GR7b, GR12b", y2014: "ISO §2014:14.9.23.3 GR7b, GR12b") : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.40.4 GR12b, GR15b", y2002: "ISO §2002:14.8.36.3 GR11b, GR14b", y2014: "ISO §2014:14.9.36.3 GR12b, GR15b"))}): describe the records of the file");
+                ctx.Edition.Error(merge
+                    ? DiagnosticArms.RecordFormatLayoutUnsupported.DescribeRecordsFile
+                    : DiagnosticArms.RecordFormatLayoutUnsupported.DescribeRecordsFile2, verb, giving ? "GIVING" : "USING",
+                    other.DisplayName, RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c"));
                 return false;
             }
             if (sd.Records.Count == 0 || other.Records.Count == 0 || sd.RecordClauseRefused || other.RecordClauseRefused) continue;
@@ -476,12 +463,11 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             string Describe(FileModel f) =>
                 f.RecordSizeVaries ? $"variable-length records of {f.RecordSizeRange.Min} to {f.RecordSizeRange.Max} bytes"
                 : $"fixed-length records of {f.RecordSizeRange.Max} bytes";
-            ctx.Validation.RejectStatementOperand($"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}': "
-                + $"'{bound.DisplayName}' describes {Describe(bound)} but '{measured.DisplayName}' describes {Describe(measured)} — "
-                + $"the file description entry for '{measured.DisplayName}' shall "
-                + (bound.RecordSizeVaries ? "describe neither records smaller than the smallest record nor larger than the largest record"
-                    : "not describe a record that is larger than the record")
-                + $" described for '{bound.DisplayName}' ({rule})");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.DescribesDescribesFileDescriptionEntryDescribed.With(verb,
+                giving ? "GIVING" : "USING", other.DisplayName, bound.DisplayName, Describe(bound), measured.DisplayName,
+                Describe(measured),
+                bound.RecordSizeVaries ? "describe neither records smaller than the smallest record nor larger than the largest record"
+                    : "not describe a record that is larger than the record", rule));
             return false;
         }
         return true;
@@ -536,8 +522,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // the one arm whose rule is the 1985 text's alone: the 2023 sentence does not bar a record area
             string cited = clause.Kind == SameClauseKind.RecordArea && !merge ? "§1985:XI.4.4.3 SR9" : rule;
             using var atSecond = ctx.Edition.At(WrittenOf(named[1], usingFiles, givingFiles));
-            ctx.Validation.RejectStatementOperand($"{verb} files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} "
-                + $"are named in one SAME clause: {why} ({cited})");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.FilesNamedOneSameClause.With(verb,
+                string.Join(", ", named.Select(f => $"'{f.DisplayName}'")), why, cited));
             return false;
         }
         return true;
@@ -555,10 +541,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             var named = statement.Where(reel.Members.Contains).ToList();
             if (named.Count < 2) continue;
             using var atSecond = ctx.Edition.At(WrittenOf(named[1], usingFiles, givingFiles));
-            ctx.Edition.Error(DiagnosticCatalog.MergeFilesOnOneReel,
-                $"MERGE files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} are named in one MULTIPLE FILE TAPE "
-                + "clause and so reside on the same multiple file reel: \"No two files specified in any one MERGE statement "
-                + "may reside on the same multiple file reel\" (§1985:XI.4.1.3 SR6)");
+            ctx.Edition.Error(DiagnosticArms.MergeFilesOnOneReel.NoTwoFilesSpecifiedAnyOne,
+                string.Join(", ", named.Select(f => $"'{f.DisplayName}'")));
             return false;
         }
         return true;
@@ -580,8 +564,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     {
         if (names.Length == 0)
         {
-            ctx.Validation.RejectStatementOperand(
-                $"{phrase} — the general format prints procedure-name-1 ({EditionInfo.Designated(formatClause)})");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.GeneralFormatPrintsProcedureName1.With(phrase,
+                EditionInfo.Designated(formatClause)));
             return null;
         }
         // ⛔ EACH NAME REPORTS ITSELF. SORT's own private "unknown procedure" message folded

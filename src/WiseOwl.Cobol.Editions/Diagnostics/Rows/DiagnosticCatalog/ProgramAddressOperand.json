@@ -1,0 +1,64 @@
+{
+  "name": "ProgramAddressOperand",
+  "code": "COBOL2157",
+  "id": "program-address-operand",
+  "severity": "error",
+  "title": "The operand of ADDRESS OF PROGRAM is not an admissible program-address-identifier operand.",
+  "citation": "ISO §2023:8.4.3.13.3 SR1/SR2/SR3 / §2023:8.4.3.13.4 GR2",
+  "no1985Reason": "No1985Function",
+  "doc": [
+    "A §2023:8.4.3.13 program-address-identifier — `ADDRESS OF PROGRAM { identifier-1 | literal-1 |",
+    "program-prototype-name-1 }` — has an operand its own syntax rules exclude: SR1 (\"Identifier-1 shall be",
+    "of category alphanumeric or national\"), SR2 (\"Literal-1 shall be an alphanumeric or national literal",
+    "whose length is not zero\") or SR3 (\"Program-prototype-name-1 shall be a program prototype specified in",
+    "the REPOSITORY paragraph\") — or names a containing program that is contained itself, which has no address",
+    "(§2023:8.4.3.13.4 GR2). The receiving operand's own category is §2023:14.9.39.3 SR21's and reports",
+    "through <see cref=\"PointerOperandShape\"/>, as the vendor ENTRY spelling's does."
+  ],
+  "arms": [
+    {
+      "name": "HereProgramContainedContainedProgramNo",
+      "template": [
+        "{0} ADDRESS OF PROGRAM {1}: '{1}' is here the program contained in {2} ({cite0}), and a contained program has no ",
+        "address: \"the address is that of the outermost program identified by the externalized program-name\" ({3}). To take ",
+        "the address of an outermost program of that name, write the name as a literal"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.5.7",
+          "later": "§2023:8.4.6.8",
+          "y2002": "§2002:8.4.5.7",
+          "y2014": "§2014:8.4.5.7"
+        }
+      ]
+    },
+    {
+      "name": "NoProgramPrototypeNameHereNo",
+      "template": "{0} ADDRESS OF PROGRAM {1}: '{1}' is no program-prototype-name here — {2} ({3}) — and no resolvable identifier (SR1)",
+      "citations": []
+    },
+    {
+      "name": "NeitherProgramPrototypeNameDeclaredRepository",
+      "template": [
+        "{0} ADDRESS OF PROGRAM {1}: '{1}' is neither a program-prototype-name declared in the REPOSITORY paragraph ({2}) nor ",
+        "a resolvable identifier (SR1)"
+      ],
+      "citations": []
+    },
+    {
+      "name": "Literal1AlphanumericNationalLiteralWhose",
+      "template": "{0} ADDRESS OF PROGRAM {1}: literal-1 shall be an alphanumeric or national literal whose length is not zero ({2})",
+      "citations": []
+    },
+    {
+      "name": "Identifier1CategoryAlphanumericNational",
+      "template": "{0}: identifier-1 shall be of category alphanumeric or national ({1}) — '{2}' is {3}",
+      "citations": []
+    },
+    {
+      "name": "Identifier1CategoryAlphanumericNationalCategory",
+      "template": "{0}: identifier-1 shall be of category alphanumeric or national ({1}) — '{2}' is of category {3}",
+      "citations": []
+    }
+  ]
+}

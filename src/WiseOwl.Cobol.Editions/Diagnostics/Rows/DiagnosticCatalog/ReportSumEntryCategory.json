@@ -1,0 +1,38 @@
+{
+  "name": "ReportSumEntryCategory",
+  "code": "COBOL2750",
+  "id": "report-sum-entry-category",
+  "severity": "error",
+  "title": [
+    "A report group entry with a SUM clause has a PICTURE of a category that cannot receive a numeric sender. ISO ",
+    "§2023:13.18.54.3 SR2: \"The category of the subject of the entry shall be valid as the category of a receiving ",
+    "operand in a MOVE statement for a sending operand of the category numeric.\" Table 16 (§2023:14.9.25.3 SR10) ",
+    "makes a numeric to alphabetic move and a numeric to boolean move invalid. Describe the entry as numeric, ",
+    "numeric-edited, alphanumeric or national."
+  ],
+  "rule1985": "§1985:XIII.3.19.3 SR1",
+  "doc": [
+    "COBOL2750 — a report group entry that contains a SUM clause whose PICTURE category cannot receive a",
+    "numeric sender. ISO §2023:13.18.54.3 SR2: \"The category of the subject of the entry shall be valid as the category",
+    "of a receiving operand in a MOVE statement for a sending operand of the category numeric.\" The question is",
+    "§2023:14.9.25.3 SR10, Table 16: a numeric operand does not move to an alphabetic or a boolean item."
+  ],
+  "arms": [
+    {
+      "name": "PictureCategoryCannotReceiveNumericSum",
+      "template": [
+        "{0}: its PICTURE {1} is of a category that cannot receive a numeric sum, and the entry contains a SUM clause: {2}. ",
+        "The category of the subject of the entry shall be valid as the category of a receiving operand in a MOVE statement ",
+        "for a sending operand of the category numeric ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.54.3 SR2",
+          "y2002": "§2002:13.16.52.2 SR2",
+          "y2014": "§2014:13.18.54.2 SR2"
+        }
+      ]
+    }
+  ]
+}

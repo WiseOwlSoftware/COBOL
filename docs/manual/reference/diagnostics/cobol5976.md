@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `repository-assembly-namespace-collision`
-- **Rule:** ISO [§2023:12.3.8.4 GR6](../../../standard/2023/clause-12/#12-3-8-4-gr6)
+- **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) / [§2023:12.3.8.4 GR6](../../../standard/2023/clause-12/#12-3-8-4-gr6)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A class of the external repository is published in an assembly whose module namespace is another needed assembly's, or this compilation's own. Every type a WiseOwl COBOL assembly emits lives in the namespace Cobol.&lt;assembly simple name&gt;, and one assembly simple name names one assembly per load context, so two assemblies of one simple name are one namespace and the compiled code could reach either (a source namespace or type meeting an imported one of the same name compiles to whichever the C# compiler picks). ISO [§2023:12.3.8.4 GR6](../../../standard/2023/clause-12/#12-3-8-4-gr6): "The compiler shall use the information specified for object-class-name-1 together with the external repository to determine the details of the class that is to be used"; "It is implementor-defined how the information in the class specifier and the external repository are used to determine which class is used"; this implementation uses it by identity, from one assembly per namespace. Rename one assembly (the --output file name) and recompile its callers.

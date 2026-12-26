@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.84",
  "rule-digest": "0d826d49242c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/RV-15_90_4-1; conformance:cases/15.90.3-Argument-rule/pb58-testdate-frac; conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/integer_functions_in_integer_positions",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value: lines A 1 through H 0 (0 valid, else the sub-field). Fractional argument refused. Probe only, conforms: Int type in an integer position (drafts/same-21/RV-15.6-T21.84.cob). The type Int: integer_functions_in_integer_positions puts the function where an integer operand is required (§2023:8.4.3.2.3 SR11)."

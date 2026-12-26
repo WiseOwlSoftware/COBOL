@@ -1,31 +1,40 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Compiler.Binding.Validation;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// The binder collaborators' shared spine (P7 Step 10c — the phase doc's §Step 10 AS-BUILT PLAN; the
-/// <c>EmitContext</c> precedent: core refs + derived accessors, ONE instance per bound unit / class roster,
-/// constructed and held by <c>StatementBinder</c> — the transitional host until the 10t final wiring). The
-/// as-built shape supersedes the design sketch's names: <see cref="Edition"/> (the ONE diagnostic sink AND
-/// edition surface — there is no separate <c>IDiagnosticSink</c>/<c>EditionInfo</c> split), <see cref="Symbols"/>
-/// (the ONE per-binder scope-aware <c>SymbolTable</c> from Exec Step B — the sketch's <c>SymbolTableBuilder</c>
-/// was superseded), and <see cref="ActiveScope"/> (recomputed per READ — callers must never capture it at
-/// construction; the scoped <c>EnterMethodScope</c> model lands with the OO conversion, batch 10s).
-/// Collaborator handles register here as their batches land — exactly ONE instance each, because per-verb
-/// counters/memos are per-unit lifetime.
+/// What a unit's binders share: the data model, the resolver, the diagnostic sink and edition surface (<see cref="Edition"/>), the
+/// validation rules, and the position binding stands at. ONE instance per bound unit or class roster, built by
+/// <see cref="StatementBindContext"/>, which holds the binders themselves. <see cref="ActiveScope"/> and <see cref="Enclosing"/> are
+/// recomputed at each read, because the method overlay and the bind position change as the unit binds: never capture either.
 /// </summary>
 internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : IOperandFacts
 {
     /// <summary>The unit's bound data model (files/reports/alphabets/options/collected facts).</summary>
     public DataBinder Data => data;
 
-    /// <summary>The unit's reference resolver (dataReference → <see cref="Place"/>).</summary>
-    public ReferenceResolver Refs => refs;
+    /// <summary>The reference resolver in force (dataReference → <see cref="Place"/>): the unit's, or the one constructed for the clause or
+    /// phrase now binding (<see cref="Resolving"/>). Read it at each use; a copy kept across a scope is the wrong one.</summary>
+    public ReferenceResolver Refs => _resolving.Over(refs);
+
+    private readonly Scoped<ReferenceResolver> _resolving = new();
+
+    /// <summary>Puts <paramref name="resolver"/> in force until the returned scope is disposed: the references of one clause or phrase
+    /// are resolved by a resolver constructed for where they are written (<see cref="ReferenceResolver.At"/>,
+    /// <see cref="ReferenceResolver.Naming"/>).</summary>
+    public Scoped<ReferenceResolver>.RestoreScope Resolving(ReferenceResolver resolver) => _resolving.Push(resolver);
+
+    /// <summary>Binds with exactly <paramref name="counters"/> nameable as VARYING counters (§2023:13.18.64.3 SR2), in the report section
+    /// clause now binding if there is one; null when the clause is of no entry that has a counter in scope.</summary>
+    public Scoped<ReferenceResolver>.RestoreScope InVaryingScope(IReadOnlyList<VaryingCounterModel>? counters) =>
+        Resolving(Refs.At(Refs.ReportSite with { Varyings = counters }));
 
     /// <summary>The ONE diagnostic sink AND edition surface (Error/Removed/Warning · DialectLevel ·
     /// CheckDigitCapacity) — every verbatim-moved gate, lifted check, and diagnostic flows through this
@@ -75,11 +84,11 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The data item a written operand denotes, asked silently: the resolver's probe for a data reference or an object property, the
     /// statement site's for the temporary a function or a method returns.</summary>
     DataItem? IOperandFacts.OperandItemOf(Antlr4.Runtime.ParserRuleContext operand) =>
-        (operand is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext reference ? refs.Probe(reference)?.Item : null)
-        ?? refs.Site?.ProbeActivationResult(operand);
+        (operand is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext reference ? Refs.Probe(reference)?.Item : null)
+        ?? Refs.Site?.ProbeActivationResult(operand);
 
     /// <summary>The intrinsic function a written reference names, asked silently of the statement site.</summary>
-    IntrinsicSig? IOperandFacts.IntrinsicOf(Antlr4.Runtime.ParserRuleContext reference) => refs.Site?.ProbeIntrinsic(reference);
+    IntrinsicSig? IOperandFacts.IntrinsicOf(Antlr4.Runtime.ParserRuleContext reference) => Refs.Site?.ProbeIntrinsic(reference);
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE: §2002:8.8.1.3 names "the SUM clause" among the operations
     /// that use native arithmetic when an operand has a usage of binary-char … float-extended, and §2023:13.18.54.4 GR9 sums the clause's
@@ -104,10 +113,27 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The post-lex token decisions every fragment re-parse applies.</summary>
     public WiseOwl.Cobol.Frontend.Parsing.TokenRetypes Retypes => data.Retypes;
 
-    /// <summary>The edition-invariant SR check catalog (P7 Step 10 — pure checks only: each reports to
-    /// <see cref="Edition"/> and returns the verdict; the verb binder owns all error+placeholder control
-    /// flow).</summary>
-    public StatementValidation Validation { get; } = new(data);
+    // ── The statement rules more than one verb binder asks (Binding.StatementRules; a rules type one binder asks is that
+    //    binder's own). Pure checks: each reports to Edition and returns the verdict; the verb binder owns the control flow.
+    //    An edition edge inside a rule is DialectBehaviors' or the construct registry's, never a comparison of years. ──
+
+    /// <summary>The one resolution of a statement's file-name and record-name operands.</summary>
+    public FileOperandResolution FileOperands { get; } = new(data);
+
+    /// <summary>The rules of a reference to a procedure.</summary>
+    public ProcedureReferenceRules ProcedureReferences { get; } = new(data);
+
+    /// <summary>The rules about a sort-merge file.</summary>
+    public SortMergeRules SortMerge { get; } = new(data.Edition, data.Symbols);
+
+    /// <summary>The composite-of-operands rule of the arithmetic statements.</summary>
+    public ArithmeticCompositeRule Composite { get; } = new(data);
+
+    /// <summary>The operand and phrase rules every verb binder states about its own statement.</summary>
+    public StatementPhraseRules Phrases { get; } = new(data.Edition);
+
+    /// <summary>The rules of the READ statement, which both access families bind.</summary>
+    public ReadRules Read => field ??= new(Edition, Phrases);
 
     /// <summary>The per-unit SPECIAL-NAMES mnemonic registry (10h — ACCEPT-FROM and the WRITE SR13 /
     /// ADVANCING zero-advance legs share the ONE lazily built map).</summary>
@@ -163,14 +189,14 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The GLOBAL USE declaratives of the containing programs (§1985:X.5.5.4 GR1b), nearest container first — read lazily by
     /// <see cref="ExceptionPhraseRequirement"/> because a container is bound before the programs it contains, and the answer
     /// is wanted only when a statement omits its phrase. Null for a program no other program contains (and in unit-test direct
-    /// construction). Set once by <c>BinderDriver.BindUnitProcedure</c>.</summary>
+    /// construction). Set once by <c>ProcedureBindPass.BindUnitProcedure</c>.</summary>
     public Func<IEnumerable<BoundDeclarative>>? ContainerUses { get; set; }
 
     // ── The placement-rule context: ONE "where am I bound?" probe, read by every syntax rule
     //    that says a statement "may be specified only in …". See EnclosingContext for the rule inventory. ──
 
     /// <summary>The kind of source element whose procedure division this binder binds (ISO §2023:14.2.2 SR10) — set
-    /// once per unit by <c>BinderDriver.BindUnitProcedure</c> from the unit's own facts. A METHOD body overrides it through
+    /// once per unit by <c>ProcedureBindPass.BindUnitProcedure</c> from the unit's own facts. A METHOD body overrides it through
     /// <see cref="CurrentMethodScope"/> (see <see cref="SourceElement"/>), because a method's statements bind on
     /// a CLASS unit's binder.</summary>
     public SourceElementKind UnitKind { get; set; } = SourceElementKind.Program;

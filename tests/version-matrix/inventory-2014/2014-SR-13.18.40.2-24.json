@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.2-24",
  "rule-digest": "1993239dc450",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ValidateEditing",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/EditingPhraseAnalyzer.cs#ValidateEditing",
  "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-24; conformance:cases/13.18.40-PICTURE/pb5175-trailing-currency; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002u-pic-cd-sign-currency-forms-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-23; conformance:cases/13.18.40-PICTURE/pb528_picture_composition_legal_85; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-24-2; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-24-3",
  "notes": "§2014:13.18.40.2 SR24. A fixed currency symbol is leftmost (after a sign) or rightmost (before a sign or CR/DB): the accepted placements are in pb528, pb5175, g2002u-pic-cd-sign-currency-forms-ws and the placed case, which adds those after '-' and before '+', '-' and DB; an interior symbol (2002-SR-13_16_38_2-23) and B before a leading or after a trailing one (placed cases, COBOL1935) are refused."
 }

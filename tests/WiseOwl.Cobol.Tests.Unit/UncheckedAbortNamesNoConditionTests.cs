@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -89,24 +90,10 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false); }
     }
 
-    /// <summary>Every runtime site that constructs a <see cref="CobolFatalException"/> directly, by file, with the number of sites and
-    /// why each is not an unchecked abort. A new site makes this test red: it goes through <c>ExceptionEngine.FatalIfEnabled</c> (a
-    /// checking-gated condition whose unchecked arm is the shared abort path, <c>UncheckedAbort</c>), or it is listed here with the
-    /// rule that makes the condition exist without a checking gate. A site that raises a condition when its checking is off is
-    /// a defect, wherever it is.</summary>
-    private static readonly Dictionary<string, (int Count, string Why)> AllowedRaiseSites = new()
-    {
-        ["Exceptions/ExceptionState.cs"] = (1, "ExceptionEngine.FatalIfEnabled: the one raise, taken only when the checking flag is on"),
-        ["Control/CobolObject.cs"] = (3, "EC-OO-UNIVERSAL x3, each behind CheckedCondition.OoUniversal / the both-elements gate (§2023:14.9.23.4 GR7c)"),
-        ["Control/ProgramRegistry.cs"] = (1, "EC-PROGRAM-NOT-FOUND of a program-address operand, behind the carrying statement's checkNotFound"),
-        ["Control/ExternalStore.cs"] = (1, "re-throws a CobolCallException's own condition name at a method activation"),
-        ["IO/CobolFile.cs"] = (1, "the I-O condition of a fatal file status nothing covers (§2023:9.1.13.1), Dispatched = true"),
-    };
-
     /// <summary>A named raise in the EMITTED C#: the text form only (the printer spells every node construction that way).</summary>
     private static readonly Regex EmittedConstruction = new(@"\bnew\s+(global::)?([\w.]+\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
 
-    /// <summary>The census counts the I-O bridge's site; this checks its GATE on the program the generator emits (kb/Work PB6908). The one named raise of
+    /// <summary>The I-O bridge's named raise is checked for its GATE on the program the generator emits (kb/Work PB6908). The one named raise of
     /// <c>__IoCheckEc</c> is the <c>Dispatched</c> throw, after the selection (the USE tiers' <c>__EcDispatch</c>), behind <c>__en</c>, the statement's checking of the
     /// condition: a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), and a fatal one no procedure resumed terminates the run unit
     /// (§2023:14.6.13.1.3 GR5/GR7).</summary>
@@ -146,8 +133,8 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         File.WriteAllText(srcPath, src);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2002), Path.Combine(TempDir, "io.dll"), SourceFormat: TestSourceFormat.Inline),
             new RoslynBackend());
-        Assert.True(r.Success, string.Join("\n", r.Errors));
-        string cs = File.ReadAllText(r.GeneratedCsPath!).Replace("\r\n", "\n");
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+        string cs = File.ReadAllText(r.GeneratedSourcePath!).Replace("\r\n", "\n");
         int head = cs.IndexOf(" int __IoCheckEc(", StringComparison.Ordinal);
         Assert.True(head >= 0, "the program has an EC-I-O name enabled and a file, so the generator emits the I-O bridge __IoCheckEc");
         int next = cs.IndexOf("\n    }\n", head, StringComparison.Ordinal);

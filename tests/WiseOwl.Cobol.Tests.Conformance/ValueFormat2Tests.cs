@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -196,7 +197,7 @@ public sealed class ValueFormat2Tests
         var (ok, diag) = EditionHarness.Compile(Prog("01 X PIC X(2) VALUE \"AB\" FROM (1).", "    DISPLAY \"X\"."), edition);
         Assert.False(ok, "a Format 2 VALUE on an entry with no OCCURS above it violates §2023:13.18.63.3 SR18");
         EditionHarness.AssertHasDiagnostic(diag, edition == 85 ? "COBOL0900" : "COBOL1944");
-        Assert.Single(diag, d => d.Contains("error COBOL", StringComparison.Ordinal));
+        Assert.Single(diag, d => d.ToString().Contains("error COBOL", StringComparison.Ordinal));
     }
 
     /// <summary>SR20 sentence 1 / SR21 sentence 1 — one subscript per OCCURS clause for the subject or
@@ -313,7 +314,7 @@ public sealed class ValueFormat2Tests
     // ── Edition gating ──
 
     /// <summary>The COBOL-2002 introduction gate (§2023:13.18.63.2 Format 2): a table VALUE is rejected below 2002 with
-    /// COBOL0900 (VersionConformancePass ParseArm.VisitValueClause).</summary>
+    /// COBOL0900 (DataConstructGate.CheckValueClause).</summary>
     [Fact]
     public void BelowIntroduction_Rejected0900()
     {
@@ -330,8 +331,8 @@ public sealed class ValueFormat2Tests
     private static string Format2(string pic, string literal) =>
         Prog($"01 T-GRP.\n   03 W {pic} OCCURS 2 VALUE {literal} FROM (1) TO (2).", "    DISPLAY \"X\".");
 
-    private static IReadOnlyList<string> Codes(IEnumerable<string> diagnostics) =>
-        [.. diagnostics.SelectMany(d => Regex.Matches(d, @"COBOL\d{4}").Select(m => m.Value)).Distinct().Order()];
+    private static IReadOnlyList<string> Codes(IEnumerable<Diagnostic> diagnostics) =>
+        [.. diagnostics.SelectMany(d => Regex.Matches(d.ToString(), @"COBOL\d{4}").Select(m => m.Value)).Distinct().Order()];
 
     /// <summary>⛔ THE DRIFT TEST FOR "ONE SCREEN, EVERY FORMAT". §2023:13.18.63.3 SR2 is an ALL FORMATS
     /// rule — "If the category of the subject of the entry is numeric, all literals in the VALUE clause shall be

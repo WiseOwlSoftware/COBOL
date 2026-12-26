@@ -1,0 +1,103 @@
+{
+  "name": "ConvertFunctionRule",
+  "code": "COBOL1514",
+  "id": "convert-function-rule",
+  "severity": "error",
+  "title": [
+    "FUNCTION CONVERT breaks one of its argument rules. §2023:15.19.3 rule 3: \"The source-format shall be different from ",
+    "the destination-format.\"; rule 8: \"When the source-format is ANY, the destination-format shall be ANUM HEX or ",
+    "NAT HEX.\"; rule 9: \"When the destination-format is BYTE, the source-format shall be HEX.\"; rules 1, 4, 5, 6 and ",
+    "7 constrain argument-1."
+  ],
+  "citation": "ISO §2023:15.19.2; §2023:15.19.3 rules 1, 3-9",
+  "no1985Reason": "No1985LaterIntrinsic",
+  "doc": "COBOL1514 — convert function rule.",
+  "arms": [
+    {
+      "name": "Argument1NamesTypeDeclarationTable",
+      "template": [
+        "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no ",
+        "semantics for one (recorded as a standard-text inconsistency, CONFORMANCE.md); write a data item described with the ",
+        "type instead"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ArgumentsAfterArgument1SourceFormat",
+      "template": [
+        "FUNCTION CONVERT: the arguments after argument-1 shall be the source-format and destination-format keywords, in that ",
+        "order ({0})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NotValidSourceFormatDestinationFormat",
+      "template": [
+        "FUNCTION CONVERT: '{0}' is not a valid source-format destination-format pair ({1} — ANY|ANUM|HEX|NAT then ANUM|NAT ",
+        "[HEX] | BYTE)"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SourceFormatDestinationFormatSame",
+      "template": "FUNCTION CONVERT: the source-format and destination-format are the same ({0})",
+      "citations": []
+    },
+    {
+      "name": "SourceFormatAnyRequiresDestinationAnum",
+      "template": "FUNCTION CONVERT: a source-format of ANY requires a destination of ANUM HEX or NAT HEX ({0})",
+      "citations": []
+    },
+    {
+      "name": "DestinationFormatByteRequiresSourceFormat",
+      "template": "FUNCTION CONVERT: a destination-format of BYTE requires a source-format of HEX ({0})",
+      "citations": []
+    },
+    {
+      "name": "Argument1ZeroLength",
+      "template": "FUNCTION CONVERT: argument-1 is of zero length ({0})",
+      "citations": []
+    },
+    {
+      "name": "AnumSourceFormatReadsArgument1",
+      "template": [
+        "FUNCTION CONVERT: an ANUM source-format reads argument-1 as a string of characters from the alphanumeric coded ",
+        "character set, which usage {0} does not hold ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NatSourceFormatReadsArgument1",
+      "template": [
+        "FUNCTION CONVERT: a NAT source-format reads argument-1 as a string of national characters, which usage {0} does not ",
+        "hold ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "HexSourceFormatTakesArgument1",
+      "template": "FUNCTION CONVERT: a HEX source-format takes argument-1 of display or national usage, not {0} ({1})",
+      "citations": []
+    },
+    {
+      "name": "AnySourceFormatArgument1Not",
+      "template": [
+        "FUNCTION CONVERT: an ANY source-format argument-1 shall not be of usage index, message-tag, object reference, ",
+        "pointer, function-pointer or program-pointer ({0})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "HexSourceLiteralViolationFlaggedAt",
+      "template": "FUNCTION CONVERT: the HEX source {0} ({1}; {cite0} — a literal violation is flagged at compile time)",
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

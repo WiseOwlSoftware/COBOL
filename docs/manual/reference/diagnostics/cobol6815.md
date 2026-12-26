@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `merge-files-on-one-reel`
-- **Rule:** X3.23-1985 MERGE syntax rule 6 ([§1985:XI.4.1.3 SR6](../../../standard/1985/section-xi/#xi-4-1-3-sr6))
+- **Rule:** [§1985:XI.4.1.3 SR6](../../../standard/1985/section-xi/#xi-4-1-3-sr6)
 
 A MERGE statement names two files that one MULTIPLE FILE TAPE clause places on the same multiple file reel. X3.23-1985 MERGE syntax rule 6: "No two files specified in any one MERGE statement may reside on the same multiple file reel." The SORT statement has the opposite rule (the files referenced by file-name-2 and file-name-3 may reside on the same multiple file reel), so only MERGE refuses the pair.
 <!-- /generated:summary -->

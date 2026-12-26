@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.2.7.2-2",
  "rule-digest": "3877b4e65cff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#BindSpecifierExternalizedName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/RepositorySpecifierBinder.cs#BindSpecifierExternalizedName",
  "test-ref": "conformance:cases/12.3.8-REPOSITORY/pb974-repository-class-as-zero-length; conformance:cases/12.3.8-REPOSITORY/pb237-repository-program-literal-class; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-2; conformance:cases/12.3.8-REPOSITORY/pb7834-program-literal-figurative; conformance-test:ExternalRepositoryResolutionTests.ASpecifierWhoseLiteralIsRefused_DrawsNoRepo1ForTheWordTheSourceNeverGave",
  "notes": "Own verdict from the read lineage-reads-2002/u-10.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-12.3.8.3-2, witnessed at 2002 by the cases test-ref names. The read: 2023 adds 'nor zero-length literals'. A 2002 alphanumeric literal has length greater than zero (§2002:8.3.1.2.1.2 SR1), so the 2002 rule is the 2023 rule without a case 2002 cannot write. 2002 scope: AS literal shall be alphanumeric or national, not figurative. Cited: §2002:12.2.7.2 SR2; §2002:8.3.1.2.1.2 SR1. retired-witness: conformance:cases/12.2.7@2002-REPOSITORY-paragraph/2002-SR-12_2_7_2-2 (the suite's case folder is spelled 12.2.7@2002-REPOSITORY-PARAGRAPH; the reference re-spelled to it (kb/Work PB7511))"
 }

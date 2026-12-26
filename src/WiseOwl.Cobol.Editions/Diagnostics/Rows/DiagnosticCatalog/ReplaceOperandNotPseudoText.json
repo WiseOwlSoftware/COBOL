@@ -1,0 +1,15 @@
+{
+  "name": "ReplaceOperandNotPseudoText",
+  "code": "COBOL1641",
+  "id": "replace-operand-not-pseudo-text",
+  "severity": "error",
+  "title": [
+    "A REPLACE statement operand is not pseudo-text. REPLACE's general format (§2023:7.2.4.2) admits ",
+    "==pseudo-text== (and ==partial-word== under LEADING/TRAILING) operands only — a bare literal, ",
+    "identifier or word is not a REPLACE operand in any ISO edition, and §2023:7.2.4.3 SR7 explicitly bars ",
+    "alphanumeric, boolean and national literals as partial-words. Write ==operand== (empty ",
+    "==== deletes under LEADING/TRAILING)."
+  ],
+  "citation": "ISO §2023:7.2.4.2 / §2023:7.2.4.3 SR7",
+  "rule1985": "§1985:XII.3.2"
+}

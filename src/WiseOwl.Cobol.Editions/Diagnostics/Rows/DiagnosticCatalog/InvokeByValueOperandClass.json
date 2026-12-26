@@ -1,0 +1,37 @@
+{
+  "name": "InvokeByValueOperandClass",
+  "code": "COBOL2741",
+  "id": "invoke-by-value-operand-class",
+  "severity": "error",
+  "title": [
+    "An INVOKE … USING BY VALUE operand is not of a class the standard permits to be passed by value. ISO ",
+    "§2023:14.9.23.3 SR15: \"If identifier-5 or its corresponding formal parameter is specified with the BY VALUE ",
+    "phrase, identifier-5 shall be of class message-tag, numeric, object or pointer.\" An alphanumeric, national ",
+    "or boolean operand is therefore rejected. CLASS, not category (§2023:8.5.2.1 Table 2): a numeric-edited item is ",
+    "class ALPHANUMERIC when its usage is display, so it is excluded however numeric it looks."
+  ],
+  "citation": "§2023:8.5.2.1 Table 2",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2741 — an INVOKE … USING BY VALUE identifier-5 (or a bare identifier whose corresponding formal is",
+    "BY VALUE) is not of a class the standard permits to be passed by value. ISO §2023:14.9.23.3 SR15: \"If",
+    "identifier-5 or its corresponding formal parameter is specified with the BY VALUE phrase, identifier-5 shall be of",
+    "class message-tag, numeric, object or pointer.\" The INVOKE twin of <see cref=\"CallByValueOperandClass\"/>",
+    "(§2023:14.9.4.3 SR22); there is no vendor extension to accept here (GnuCOBOL has no object facility), so --permissive",
+    "does not relax it. CLASS, not category (§2023:8.5.2.1 Table 2): a numeric-edited DISPLAY item is class alphanumeric."
+  ],
+  "arms": [
+    {
+      "name": "ValueOperandClass",
+      "template": "{0}: BY VALUE operand '{1}' is of class {2}; {cite0}",
+      "citations": [
+        {
+          "y1985": "ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value",
+          "later": "ISO §2023:14.9.23.3 SR15 admits only class message-tag, numeric, object or pointer by value",
+          "y2002": "ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value",
+          "y2014": "ISO §2014:14.9.22.2 SR15 admits only class numeric, object or pointer by value"
+        }
+      ]
+    }
+  ]
+}

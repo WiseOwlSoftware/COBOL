@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.4.1.1-p5",
  "rule-digest": "5f3c5fee9654",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationHasNonLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#WrittenRelational",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationHasNonLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#WrittenRelational",
  "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/suite02-relation-of-two-literals-control; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/suite02-relation-of-two-literals-flagged",
  "notes": "§2002:8.8.4.1.1 p5: \"A relation condition shall contain at least one reference to an operand that is not a literal.\" The control (IF WS-ONE = 2) compiles clean and displays MAIN (MATCH at --std 2002); the flagged case (IF 1 = 2) draws COBOL3146 at its marked line 25, citing §2002:8.8.4.1.1, at --std 2002, the flag its header (flag: syntax, at [2002]) asks for. The severity (warning, evaluated as written) is the recorded decision D-RELLITERAL in docs/conformance. WrittenRelational asks CheckRelationHasNonLiteralOperand of the operands as written."
 }

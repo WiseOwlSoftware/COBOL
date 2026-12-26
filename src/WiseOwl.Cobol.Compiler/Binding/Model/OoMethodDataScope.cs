@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// structural): the identity the symbol table keys the method's own name tables by (<c>MethodTier</c>, its
 /// data-names, condition-names, type-names, CAPACITY registers and index-names), which a lookup consults FIRST while binding
 /// this method's statements. It holds the method's type declarations in source order, and no name table. Built by <see cref="OoDataBinder.BindMethodData"/>, activated
-/// per-pc by <c>StatementBinder.BindClassBody</c> through <see cref="ProcedureBindState.ActiveMethodScope"/>.</summary>
+/// per-pc by <c>ProcedureDivisionBinder.BindMethodRoster</c> through <see cref="ProcedureBindState.ActiveMethodScope"/>.</summary>
 public sealed class OoMethodDataScope
 {
     /// <summary>The method's own TYPE DECLARATIONS, in source order. A type-name declared in a method definition

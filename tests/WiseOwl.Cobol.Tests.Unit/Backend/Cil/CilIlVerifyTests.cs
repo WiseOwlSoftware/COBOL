@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 using Xunit;
@@ -435,7 +436,7 @@ public sealed class CilIlVerifyTests
             File.WriteAllText(cob, LoweredSource);
             CompilerDriver.Result result = CompilerDriver.Compile(
                 new CompilerDriver.Options(cob, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline), backend);
-            Assert.True(result.Success, $"{result.Status}: {string.Join(" | ", result.Errors)}");
+            Assert.True(result.Success, $"{result.Status}: {string.Join(" | ", result.Diagnostics.Errors())}");
             return File.ReadAllBytes(dll);
         }
         finally { ScratchDirectory.Remove(dir); }

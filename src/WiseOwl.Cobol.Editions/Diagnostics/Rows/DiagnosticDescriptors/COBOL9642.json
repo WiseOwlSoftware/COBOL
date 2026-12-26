@@ -1,0 +1,5 @@
+{
+  "name": "COBOL9642",
+  "twinOf": "DiagnosticCatalog.PhraseAfterTheSentence",
+  "template": "{0}"
+}

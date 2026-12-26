@@ -1,0 +1,864 @@
+{
+  "name": "StatementOperandRule",
+  "code": "COBOL1757",
+  "id": "statement-operand-rule",
+  "severity": "error",
+  "title": [
+    "A statement operand is one the statement's own syntax rules or general format do not admit, so the ",
+    "statement has no meaning: a CORRESPONDING operand that is not a group item or is a level-66 RENAMES ",
+    "entry (ISO §2023:14.9.25.3 SR12 / §2023:14.9.2.3 SR6 / §2023:14.9.44.3 SR6), a WRITE, REWRITE or RELEASE ",
+    "record-name-1 that is not a logical record of a file description entry — a subordinate item of one, ",
+    "or a reference-modified record, is not a record-name (§2023:14.9.51.3 SR5 / §2023:14.9.35.3 SR1 / §2023:14.9.32.3 ",
+    "SR1, with §2023:5.2.4 and §2023:8.4.3.3.3 SR5) — a RELEASE record-name whose file is described by an FD rather ",
+    "than an SD (§2023:14.9.32.3 SR1), a RETURN file-name not described by an SD (§2023:14.9.34.3 SR1), or a ",
+    "SORT/MERGE operand list the general format does not print (§2023:14.9.24.2 / §2023:14.9.40.3), a ",
+    "CORRESPONDING operand that is REFERENCE-MODIFIED (§2023:14.9.25.3 SR12's second half, with ",
+    "§2023:8.4.3.3.4 GR6 — the result is an elementary data item, so it is not a group item), or a SET ",
+    "operand the statement's own format does not admit: a switch-status condition-name in Format 4 ",
+    "(§2023:14.9.39.3 SR6 — condition-name-1 shall be associated with a conditional variable) or a ",
+    "Format-3 name that is no external-switch mnemonic (SR5), an INITIATE or TERMINATE report-name that ",
+    "no report description entry defines (§2023:14.9.21.3 SR1 / §2023:14.9.46.3 SR1), a GENERATE operand that ",
+    "names neither a detail report group nor a report (§2023:14.9.16.3 SR1 / SR2), or a table-SORT key ",
+    "described with, or subordinate to, an OCCURS inside data-name-2 (§2023:14.9.40.3 SR14e). Rejected at ",
+    "bind — the statement is not run."
+  ],
+  "citation": "ISO §2023:14.9 (the general format and the syntax rules of each statement) / §2023:13.18.60.3",
+  "rule1985": "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.26.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VI.6.7.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1",
+  "doc": [
+    "COBOL1757 — an operand a statement's own syntax rules or general format do not admit,",
+    "refused at BIND time. The rules that reach it today (each named in full by the site's message): the",
+    "CORRESPONDING group-operand rule in its three spellings — MOVE §2023:14.9.25.3 SR12 (\"Identifier-3 and",
+    "identifier-4 shall specify group data items and shall not be reference-modified\"), ADD §2023:14.9.2.3 SR6 and",
+    "SUBTRACT §2023:14.9.44.3 SR6 (\"Identifier-4 and identifier-5 shall be alphanumeric group items, national group",
+    "items, variable-length groups, or strongly-typed group items and shall not be described with",
+    "level-number 66\") — the record-name-1 operand rule in its three spellings, RELEASE §2023:14.9.32.3 SR1",
+    "(\"Record-name-1 shall be the name of a logical record in a sort-merge file description entry\"), WRITE",
+    "§2023:14.9.51.3 SR5 and REWRITE §2023:14.9.35.3 SR1 (\"Record-name-1 is the name of a logical record in the file",
+    "section of the data division\"), together with its corollary that a record-name is a user-defined word",
+    "(§2023:8.3.2.2.25) whose §2023:5.2.4 operand type admits qualification and subscripting but never reference",
+    "modification (§2023:8.4.3.3.3 SR5) — RETURN §2023:14.9.34.3 SR1 (\"File-name-1 shall be described by a",
+    "sort-merge file description entry in the data division\"), and MERGE's §2023:14.9.24.2 general format",
+    "(at least two USING file-names; one of OUTPUT PROCEDURE or GIVING) with SORT's table-key rules",
+    "(§2023:14.9.40.3). The multi-rule shape follows COBOL1651's precedent: the CODE is the identity of the",
+    "MECHANISM (a bind-time operand refusal), the MESSAGE carries the rule — which is why",
+    "WRITE's and REWRITE's record-name-1 come here rather than claiming a code of its own."
+  ],
+  "comment": [
+    "THE THREE JOBS OF THE OLD `BoundUnsupported` CARRIER",
+    "One bound node, the old carrier, answered three different questions — \"WiseOwl COBOL has not built this\" (a DEFERRAL),",
+    "\"your OPERAND is ill-formed\" and \"this statement is ILLEGAL HERE\" — and StatementEmitter rendered all",
+    "three as the same run-time `NotImplemented.Run(...)`. The two user-error jobs therefore reached the",
+    "programmer as a claim that THE COMPILER is incomplete when in fact THE SOURCE is wrong, at run time,",
+    "and on an unexecuted path not at all: `RELEASE <non-SD record>` behind a GO TO compiled clean AND ran",
+    "to normal completion with no message at any time. ISO §2023:4.2.2 ¶2: \"An implementation shall provide a",
+    "warning mechanism that optionally may be invoked by the user at compile time to indicate violations of",
+    "the general formats and the explicit syntax rules of standard COBOL.\" These two descriptors are the",
+    "separation: 1757 is where a violated syntax rule / general format now lands, and 1756 is the DEFERRAL",
+    "announcing ITSELF at compile time so the carrier's one remaining job can never again be silent."
+  ],
+  "arms": [
+    {
+      "name": "CorrespondingOperandReferenceModifiedOperandsCorresponding",
+      "template": [
+        "{0} CORRESPONDING operand '{1}' is reference-modified — the operands of a CORRESPONDING statement are group items, ",
+        "and reference modification yields an elementary data item ({cite0}), so it is not one ({2}). Name the group itself, ",
+        "or MOVE the modified reference to a matching item."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.4 GR2: the item \"is operated upon for purposes of reference modification as if it were redefined as an alphanumeric data item\"",
+          "later": "ISO §2023:8.4.3.3.4 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
+          "y2002": "ISO §2002:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
+          "y2014": "ISO §2014:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\""
+        }
+      ]
+    },
+    {
+      "name": "CorrespondingOperandDescriptionD1D2Must",
+      "template": [
+        "{0} CORRESPONDING operand '{1}' {2} — \"The description of D1 and D2 must not contain level-number 66, 77, or 88 or ",
+        "the USAGE IS INDEX clause\" ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.4.3 GR3",
+          "later": "§1985:VI.6.4.3 GR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CorrespondingOperandDescribedLevelNumber66",
+      "template": [
+        "{0} CORRESPONDING operand '{1}' is described with level-number 66 — the operands \"shall not be described with ",
+        "level-number 66\" ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "CorrespondingOperandOperands",
+      "template": "{0} CORRESPONDING operand '{1}' is {2} — the operands shall be {3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "CorrespondingOperandElementaryItemBothOperands",
+      "template": "{0} CORRESPONDING operand '{1}' is an elementary item — both operands shall be group items ({2})",
+      "citations": []
+    },
+    {
+      "name": "WriteRecordNameAloneSendPart",
+      "template": [
+        "{0} '{1}' — record-name-1 is a record-name, not an identifier, so it shall not be reference-modified: {cite0}. {2}. ",
+        "Write the record-name alone; to send part of a record, use the FROM phrase or a MOVE."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.2 prints the reference modifier after a data-name or a function-identifier, and a record-name \"may be qualified\" and no more",
+          "later": "ISO §2023:5.2.4 gives a \"User-defined word, including qualification and subscripting if needed\" those two decorations and no other, and §2023:8.4.3.3.3 SR5 permits reference modification only \"anywhere an identifier referencing a data item of class alphanumeric, boolean, or national is permitted\"",
+          "y2002": "ISO §2002:5.1.3 gives a \"User-defined word, including qualification and subscription if needed\" those two decorations and no other, and §2002:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier referencing a data item of class alphanumeric, boolean, or national is permitted\"",
+          "y2014": "ISO §2014:5.2.3 gives a \"User-defined word, including qualification and subscription if needed\" those two decorations and no other, and §2014:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier referencing a data item of class alphanumeric, boolean, or national is permitted\""
+        }
+      ]
+    },
+    {
+      "name": "LogicalRecordContainingProgramDescribesWithout",
+      "template": [
+        "{0} '{1}' — '{1}' is a logical record of '{2}', which a containing program describes without the GLOBAL clause; the ",
+        "record's own GLOBAL clause ({rule0}) makes the record-name visible here, not the file. {3}. Specify GLOBAL in the ",
+        "file description entry of '{2}', or write the {0} in the program that describes it."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.27.3 SR1b",
+          "later": "§2023:13.18.27.3 SR1b",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NotLogicalRecordFileDescriptionEntry",
+      "template": [
+        "{0} '{1}' — {2}; {3}, so '{1}' is not a logical record of a file description entry visible here. Rename one of the ",
+        "two declarations."
+      ],
+      "citations": []
+    },
+    {
+      "name": "CounterIntegerDataItemNotLogical",
+      "template": "{0} '{1}' — {2}; '{1}' is a counter, an integer data item, not a logical record of any file description entry",
+      "citations": []
+    },
+    {
+      "name": "NamesStatusExternalSwitchConditionName",
+      "template": [
+        "{0} — '{1}' IS a condition-name, but the SPECIAL-NAMES kind: it names the status of external switch {2} ",
+        "({cite0}\"{cite1}\" ({rule2}), so this operand is not admitted in Format 4. Set the switch through Format 3 — SET ",
+        "<mnemonic-name> TO ON or OFF (SR5)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.4 GR2). ",
+          "later": "ISO §2023:12.3.7), and §2023:8.4.4.1 distinguishes that kind from the level-88 kind, which is the one associated with a conditional variable. ",
+          "y2002": "ISO §2002:12.2.6), and §2002:8.4.3 distinguishes that kind from the level-88 kind, which is the one associated with a conditional variable. ",
+          "y2014": "ISO §2014:12.3.6), and §2014:8.4.3 distinguishes that kind from the level-88 kind, which is the one associated with a conditional variable. "
+        },
+        {
+          "y1985": "Condition-name-1 must be associated with a conditional variable",
+          "later": "Condition-name-1 shall be associated with a conditional variable",
+          "y2002": "Condition-name-1 shall be associated with a conditional variable",
+          "y2014": "Condition-name-1 shall be associated with a conditional variable"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.39.3 SR6",
+          "y2002": "§2002:14.8.35.2 SR6",
+          "y2014": "§2014:14.9.35.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "NotConditionNameAssociatedConditionalVariable",
+      "template": [
+        "{0} — '{1}' is {2}, not a condition-name associated with a conditional variable, which {rule0} requires of the ",
+        "operand of Format 4; the name identifies a resource, but one of the wrong category.{3}"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.39.3 SR6",
+          "y2002": "§2002:14.8.35.2 SR6",
+          "y2014": "§2014:14.9.35.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "ReleaseRecordName1NameLogical",
+      "template": [
+        "RELEASE '{0}' — record-name-1 shall be the name of a logical record in a sort-merge (SD) file description entry ",
+        "({rule0}); '{0}' is a record of '{1}', which is described by an FD"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.32.3 SR1",
+          "y2002": "§2002:14.8.30.2 SR1",
+          "y2014": "§2014:14.9.30.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ReturnFileName1DescribedSort",
+      "template": [
+        "RETURN '{0}' — file-name-1 shall be described by a sort-merge (SD) file description entry in the data division ",
+        "({rule0}); this file is described by an FD"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.34.3 SR1",
+          "y2002": "§2002:14.8.32.2 SR2",
+          "y2014": "§2014:14.9.32.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandFigurativeConstantOtherThan",
+      "template": [
+        "INSPECT operand '{0}' is a figurative constant other than ZERO, but identifier-1 is of class boolean, and only the ",
+        "figurative constant ZERO may be specified there (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.21.2 SR3",
+          "later": "§2023:14.9.22.3 SR3",
+          "y2002": "§2002:14.8.21.2 SR3",
+          "y2014": "§2014:14.9.21.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandZeroLengthLiteralLiteral",
+      "template": "INSPECT operand '{0}' is a zero-length literal, which {cite0}",
+      "citations": [
+        {
+          "y1985": "a nonnumeric literal is not: it is 1 through 160 characters in length (§1985:IV.4.2.2.2.1)",
+          "later": "literal-1 through literal-5 shall not be (ISO §2023:14.9.22.3 SR3)",
+          "y2002": "an alphanumeric literal is not: its length \"shall be greater than zero\" (ISO §2002:8.3.1.2.1.2 SR1)",
+          "y2014": "literal-1 through literal-5 shall not be (ISO §2014:14.9.21.2 SR3)"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandFigurativeConstantBeginsWord",
+      "template": "INSPECT operand '{0}' is a figurative constant that begins with the {cite0} ({1})",
+      "citations": [
+        {
+          "y1985": "word ALL, which each literal must not be",
+          "later": "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be",
+          "y2002": "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be",
+          "y2014": "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandNumericConstantNameEach",
+      "template": [
+        "INSPECT operand '{0}' is a numeric constant-name; each INSPECT literal shall be an alphanumeric, boolean, or national ",
+        "literal (ISO {cite0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.21.2 SR3",
+          "later": "§2023:14.9.22.3 SR3",
+          "y2002": "§2002:14.8.21.2 SR3",
+          "y2014": "§2014:14.9.21.2 SR3"
+        },
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandNumericLiteralEachInspect",
+      "template": "INSPECT operand '{0}' is a numeric literal; each INSPECT literal {cite0} ({1})",
+      "citations": [
+        {
+          "y1985": "must be a nonnumeric literal",
+          "later": "shall be an alphanumeric, boolean, or national literal",
+          "y2002": "shall be an alphanumeric, boolean, or national literal",
+          "y2014": "shall be an alphanumeric, boolean, or national literal"
+        }
+      ]
+    },
+    {
+      "name": "ReportName1DefinedReportDescription",
+      "template": "{0} '{1}': report-name-1 shall be defined by a report description entry in the report section ({2}){3}",
+      "citations": []
+    },
+    {
+      "name": "NamesNeitherDetailReportGroupNor",
+      "template": "{0}: '{1}' names neither a detail report group ({rule0}) nor a report description entry (SR2){2}",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.16.3 SR1",
+          "y2002": "§2002:14.8.15.2 SR1",
+          "y2014": "§2014:14.9.15.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "Identifier14DescribesUnsignedNumericItem",
+      "template": [
+        "SET CONTENT OF '{0}' TO {1} SIGN {2}: identifier-14 describes an unsigned numeric item, for which the SIGN phrase ",
+        "shall not be specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:14.9.35.2 SR31a",
+          "later": "§2014:14.9.35.2 SR31a",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CurrentNumberOccurrencesCannotAddressed",
+      "template": "SORT of table '{0}': its current number of occurrences cannot be addressed ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.40.4 GR20",
+          "later": "§2023:14.9.40.4 GR20",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "IfDataItemIdentifiedKeyData",
+      "template": [
+        "SORT table key '{0}': \"If the data item identified by a key data-name is subordinate to data-name-2, it shall not be ",
+        "described with an OCCURS clause, and it shall not be subordinate to an entry that is also subordinate to data-name-2 ",
+        "and contains an OCCURS clause\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.36.2 SR14e",
+          "later": "§2023:14.9.40.3 SR14e",
+          "y2002": "§2002:14.8.36.2 SR14e",
+          "y2014": "§2014:14.9.36.2 SR14e"
+        }
+      ]
+    },
+    {
+      "name": "StringSendingOperandFigurativeConstantBegins",
+      "template": "STRING sending operand '{0}' is a figurative constant that begins with the word ALL, which literal-1 {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "must not be",
+          "later": "shall not be",
+          "y2002": "shall not be",
+          "y2014": "shall not be"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR2",
+          "y2002": "§2002:14.8.39.2 SR2",
+          "y2014": "§2014:14.9.39.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DelimiterFigurativeConstantBeginsWordAll",
+      "template": [
+        "STRING DELIMITED BY '{0}{1}': the delimiter is a figurative constant that begins with the word ALL, which literal-2 ",
+        "{cite0} ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "must not be",
+          "later": "shall not be",
+          "y2002": "shall not be",
+          "y2014": "shall not be"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR2",
+          "y2002": "§2002:14.8.39.2 SR2",
+          "y2014": "§2014:14.9.39.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "Reference",
+      "template": "{0} {1} '{2}' shall reference {3} ({4}); '{2}' is {5}",
+      "citations": []
+    },
+    {
+      "name": "MergeFileNotDescribedSortMerge",
+      "template": [
+        "MERGE file '{0}' is not described in a sort-merge description entry ({rule0} — file-name-1 shall be described in an ",
+        "SD)"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.24.3 SR2",
+          "y2002": "§2002:14.8.23.2 SR2",
+          "y2014": "§2014:14.9.23.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "MergeRequiresAtLeastTwoUsing",
+      "template": "MERGE requires at least two USING files ({rule0} general format — USING file-name-2 {{file-name-3}}…)",
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.1.2",
+          "later": "§2023:14.9.24.2",
+          "y2002": "§2002:14.8.23.1",
+          "y2014": "§2014:14.9.23.1"
+        }
+      ]
+    },
+    {
+      "name": "MergeRequiresOutputProcedureGivingGeneral",
+      "template": "MERGE requires {{OUTPUT PROCEDURE | GIVING}} ({rule0} general format)",
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.1.2",
+          "later": "§2023:14.9.24.2",
+          "y2002": "§2002:14.8.23.1",
+          "y2014": "§2014:14.9.23.1"
+        }
+      ]
+    },
+    {
+      "name": "FileNamesNotRepeatedWithinMerge",
+      "template": "MERGE file '{0}' is repeated: {cite0}",
+      "citations": [
+        {
+          "y1985": "\"File-names must not be repeated within the MERGE statement\" (§1985:XI.4.1.3 SR7)",
+          "later": "\"File-names shall not be repeated within the MERGE statement\" (ISO §2023:14.9.24.3 SR7)",
+          "y2002": "\"File-names shall not be repeated within the MERGE statement\" (ISO §2002:14.8.23.2 SR7)",
+          "y2014": "\"File-names shall not be repeated within the MERGE statement\" (ISO §2014:14.9.23.2 SR7)"
+        }
+      ]
+    },
+    {
+      "name": "AlterProcedureAlteredParagraphConsistingSingle",
+      "template": [
+        "ALTER '{0}' — the procedure to be altered shall be a paragraph consisting of a single sentence that is one GO TO ",
+        "statement without the DEPENDING phrase ({cite0}){1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.7.3 SR1",
+          "later": "§1985:VI.6.7.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SetMnemonicName1AssociatedExternal",
+      "template": "SET '{0}' TO {1} — {cite0}'{0}' is the mnemonic-name of the {2} '{3}'",
+      "citations": [
+        {
+          "y1985": "\"Mnemonic-name-1 must be associated with an external switch, the status of which can be altered\" (§1985:VI.6.23.3 SR5), and ",
+          "later": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2023:14.9.39.3 SR5), and ",
+          "y2002": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2002:14.8.35.2 SR5), and ",
+          "y2014": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2014:14.9.35.2 SR5), and "
+        }
+      ]
+    },
+    {
+      "name": "SetMnemonicName1AssociatedExternalSwitch",
+      "template": [
+        "SET '{0}' TO {1} — {cite0}'{0}' is itself a {2}, an implementor-name ({rule1}), not a mnemonic-name — the ",
+        "SPECIAL-NAMES entry '{3} IS mnemonic-name' declares the name SET takes"
+      ],
+      "citations": [
+        {
+          "y1985": "\"Mnemonic-name-1 must be associated with an external switch, the status of which can be altered\" (§1985:VI.6.23.3 SR5), and ",
+          "later": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2023:14.9.39.3 SR5), and ",
+          "y2002": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2002:14.8.35.2 SR5), and ",
+          "y2014": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2014:14.9.35.2 SR5), and "
+        },
+        {
+          "y1985": "§1985:IV.4.2.2.1.2",
+          "later": "§2023:8.3.2.3.11",
+          "y2002": "§2002:8.3.1.1.2.9",
+          "y2014": "§2014:8.3.1.1.2.10"
+        }
+      ]
+    },
+    {
+      "name": "SetMnemonicName1AssociatedExternalSwitchStatus",
+      "template": "SET '{0}' TO {1} — {cite0}no SPECIAL-NAMES paragraph in this source element associates '{0}' with a switch-name",
+      "citations": [
+        {
+          "y1985": "\"Mnemonic-name-1 must be associated with an external switch, the status of which can be altered\" (§1985:VI.6.23.3 SR5), and ",
+          "later": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2023:14.9.39.3 SR5), and ",
+          "y2002": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2002:14.8.35.2 SR5), and ",
+          "y2014": "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2014:14.9.35.2 SR5), and "
+        }
+      ]
+    },
+    {
+      "name": "SortFileNotDescribedSortMerge",
+      "template": "SORT file '{0}' is not described in a sort-merge description entry ({rule0} — file-name-1 shall be described in an SD)",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.40.3 SR4",
+          "y2002": "§2002:14.8.36.2 SR4",
+          "y2014": "§2014:14.9.36.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "SortFileRequiresAtLeastOne",
+      "template": "SORT of file '{0}' requires at least one ASCENDING/DESCENDING KEY phrase ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.4.2 general format — the KEY phrase is braced with an ellipsis",
+          "later": "§2023:14.9.40.2 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table sort may omit it, §2023:14.9.40.3 SR15",
+          "y2002": "§2002:14.8.36.1 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table sort may omit it, §2002:14.8.36.2 SR15",
+          "y2014": "§2014:14.9.36.1 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table sort may omit it, §2014:14.9.36.2 SR15"
+        }
+      ]
+    },
+    {
+      "name": "SortFormat1RequiresInputProcedure",
+      "template": "SORT Format 1 requires {{INPUT PROCEDURE | USING}} and {{OUTPUT PROCEDURE | GIVING}} ({rule0} general format)",
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.4.2",
+          "later": "§2023:14.9.40.2",
+          "y2002": "§2002:14.8.36.1",
+          "y2014": "§2014:14.9.36.1"
+        }
+      ]
+    },
+    {
+      "name": "UsingGivingInputOutputProcedureApply",
+      "template": [
+        "SORT of '{0}': USING/GIVING/INPUT/OUTPUT PROCEDURE apply only to a sort-merge FILE operand ({rule0} — Format 2 sorts ",
+        "the table in place)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.36.1",
+          "later": "§2023:14.9.40.2",
+          "y2002": "§2002:14.8.36.1",
+          "y2014": "§2014:14.9.36.1"
+        }
+      ]
+    },
+    {
+      "name": "FileName1DescribedSdData",
+      "template": [
+        "SORT of '{0}' — neither a SELECTed/SD file nor an OCCURS table: file-name-1 shall be described in an SD ({rule0}) and ",
+        "data-name-2 shall be described with an OCCURS clause (SR13)"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.40.3 SR4",
+          "y2002": "§2002:14.8.36.2 SR4",
+          "y2014": "§2014:14.9.36.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "SortTableOmitsKeyPhraseOccurs",
+      "template": [
+        "SORT of table '{0}' omits the KEY phrase, but the OCCURS clause of the table has no KEY phrase either ({rule0} — the ",
+        "KEY phrase may be omitted only if the description of the table referenced by data-name-2 contains a KEY phrase)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.36.2 SR15",
+          "later": "§2023:14.9.40.3 SR15",
+          "y2002": "§2002:14.8.36.2 SR15",
+          "y2014": "§2014:14.9.36.2 SR15"
+        }
+      ]
+    },
+    {
+      "name": "SortTableKeyNotDataName",
+      "template": "SORT table key '{0}' is not data-name-2 nor subordinate to it ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.36.2 SR14a",
+          "later": "§2023:14.9.40.3 SR14a",
+          "y2002": "§2002:14.8.36.2 SR14a",
+          "y2014": "§2014:14.9.36.2 SR14a"
+        }
+      ]
+    },
+    {
+      "name": "KeyDataNamesNotSubjectAny",
+      "template": "{0} key '{1}' is {2}{cite0} ({5} {cite1})",
+      "citations": [
+        {
+          "y1985": ": \"None of the data items identified by key data-names can be described by an entry {3} either contains an OCCURS clause or is subordinate to an entry {4} contains an OCCURS clause\"",
+          "later": ": \"Key data names shall not be subject to any OCCURS clauses\" and \"None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\"",
+          "y2002": ": \"None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\"",
+          "y2014": ": \"None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\""
+        },
+        {
+          "y1985": "e)",
+          "later": "b) and f)",
+          "y2002": "f)",
+          "y2014": "f)"
+        }
+      ]
+    },
+    {
+      "name": "MessageTagOperandMayComparedAnother",
+      "template": [
+        "{0} key '{1}' is of class message-tag, which has no ordering: a message-tag operand \"may be compared with another ",
+        "operand of class message-tag\" for equality only, and a sort key is ordered ({rule0}; {2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.4.2.14",
+          "later": "§2023:8.8.4.2.14",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "KeyClassClassesCobol85Data",
+      "template": "{0} key '{1}' is of class {2}, and the classes of COBOL-85 data are alphabetic, numeric and alphanumeric ({cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.3",
+          "later": "§1985:IV.4.3.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "KeyDataItemsNotClassBoolean",
+      "template": "{0} key '{1}' is of class {2}: \"Key data items shall not be of class boolean, object, or pointer\" ({3} c))",
+      "citations": []
+    },
+    {
+      "name": "KeyDataItemsNotClassBooleanMessage",
+      "template": "{0} key '{1}' is of class {2}: \"Key data items shall not be of {cite0}\" ({3} c))",
+      "citations": [
+        {
+          "y1985": "class boolean, object, or pointer",
+          "later": "the class boolean, message-tag, object, or pointer",
+          "y2002": "class boolean, object, or pointer",
+          "y2014": "class boolean, object, or pointer"
+        }
+      ]
+    },
+    {
+      "name": "Key",
+      "template": "{0} key '{1}' is {2}: {cite0}",
+      "citations": [
+        {
+          "y1985": "\"The data items identified by key data-names must not be group items that contain variable occurrence data items\" ({3} c))",
+          "later": "{4}",
+          "y2002": "\"The data items identified by key data-names shall not be variable-length data items\" ({3} d))",
+          "y2014": "{4}"
+        }
+      ]
+    },
+    {
+      "name": "SortMergeKeyPhraseWithoutData",
+      "template": "SORT/MERGE key phrase without data-name-1 — the file formats require key data-names ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.4.2 / §1985:XI.4.1.2",
+          "later": "§2023:14.9.40.2 Format 1 / §2023:14.9.24.2",
+          "y2002": "§2002:14.8.36.1 Format 1 / §2002:14.8.23.1",
+          "y2014": "§2014:14.9.36.1 Format 1 / §2014:14.9.23.1"
+        }
+      ]
+    },
+    {
+      "name": "SortMergeKeyNotDescribedRecord",
+      "template": "SORT/MERGE key '{0}' is not described in a record of '{1}' ({2} a))",
+      "citations": []
+    },
+    {
+      "name": "SortMergeKeyKeyDataNames",
+      "template": "SORT/MERGE key '{0}' — key data-names shall not be subject to any OCCURS clause ({1} {cite0})",
+      "citations": [
+        {
+          "y1985": "e)",
+          "later": "b) and f)",
+          "y2002": "f)",
+          "y2014": "f)"
+        }
+      ]
+    },
+    {
+      "name": "SortMergeKeyNoCharacterImage",
+      "template": "SORT/MERGE key '{0}' has no character image",
+      "citations": []
+    },
+    {
+      "name": "FileNotSortMergeFile",
+      "template": "{0} file '{1}' shall not be a sort-merge file ({cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.1.3 SR5",
+          "later": "ISO §2023:14.9.24.3 SR9",
+          "y2002": "ISO §2002:14.8.23.2 SR9",
+          "y2014": "ISO §2014:14.9.23.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "FileNotSortMergeFile2",
+      "template": "{0} file '{1}' shall not be a sort-merge file ({cite0})",
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.4.3 SR6",
+          "later": "ISO §2023:14.9.40.3 SR8",
+          "y2002": "ISO §2002:14.8.36.2 SR8",
+          "y2014": "ISO §2014:14.9.36.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "GivingFileIndexedFileFirstKey",
+      "template": [
+        "{0} GIVING file '{1}' is an indexed file, so the first key shall be ASCENDING and lie at the prime record key's byte ",
+        "location and size: {2} ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.1.3 SR10",
+          "later": "ISO §2023:14.9.24.3 SR10",
+          "y2002": "ISO §2002:14.8.23.2 SR10",
+          "y2014": "ISO §2014:14.9.23.2 SR10"
+        }
+      ]
+    },
+    {
+      "name": "GivingFileIndexedFileFirstKeyAscending",
+      "template": [
+        "{0} GIVING file '{1}' is an indexed file, so the first key shall be ASCENDING and lie at the prime record key's byte ",
+        "location and size: {2} ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XI.4.4.3 SR8",
+          "later": "ISO §2023:14.9.40.3 SR9",
+          "y2002": "ISO §2002:14.8.36.2 SR9",
+          "y2014": "ISO §2014:14.9.36.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "DescribesDescribesFileDescriptionEntryDescribed",
+      "template": [
+        "{0} {1} file '{2}': '{3}' describes {4} but '{5}' describes {6} — the file description entry for '{5}' shall {7} ",
+        "described for '{3}' ({8})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FilesNamedOneSameClause",
+      "template": "{0} files {1} are named in one SAME clause: {2} ({3})",
+      "citations": []
+    },
+    {
+      "name": "GeneralFormatPrintsProcedureName1",
+      "template": "{0} — the general format prints procedure-name-1 ({1})",
+      "citations": []
+    },
+    {
+      "name": "SubordinateLogicalRecordNameRecordNot",
+      "template": [
+        "{0} '{1}' — {2}; '{1}' is subordinate to '{3}', which is the logical record of '{4}' — name that record, not one of ",
+        "its items"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NotLogicalRecordAnyFileDescription",
+      "template": "{0} '{1}' — {2}; '{1}' is not a logical record of any file description entry",
+      "citations": []
+    },
+    {
+      "name": "SearchAllWhenFormat2When",
+      "template": [
+        "SEARCH ALL '{0}' WHEN {1} — the Format-2 WHEN phrase is `data-name-1 IS EQUAL TO {{identifier-3 | literal-1 | ",
+        "arithmetic-expression-1}}` or a bare condition-name, repeated with AND ({2}); this WHEN specifies {3}. The serial ",
+        "SEARCH (Format 1) is the form whose WHEN takes any conditional expression ({4})."
+      ],
+      "citations": []
+    },
+    {
+      "name": "SearchAllWhenFormat2WhenPhrase",
+      "template": [
+        "SEARCH ALL '{0}' WHEN {1} — the Format-2 WHEN phrase is `data-name-1 IS EQUAL TO {{identifier-3 | literal-1 | ",
+        "arithmetic-expression-1}}` or a bare condition-name ({2}); this operand specifies {3}. The serial SEARCH (Format 1) ",
+        "is the form whose WHEN takes any conditional expression ({4})."
+      ],
+      "citations": []
+    },
+    {
+      "name": "SearchAllWhenConditionNameFormat",
+      "template": [
+        "SEARCH ALL '{0}' WHEN {1} … — '{2}' is a condition-name, and Format 2 prints condition-name-1 as an ALTERNATIVE to ",
+        "the whole `data-name-1 IS EQUAL TO …` comparison, never as its receiving operand ({3}). Write `WHEN {4}` alone, or ",
+        "compare the key data-name itself."
+      ],
+      "citations": []
+    },
+    {
+      "name": "SearchAllWhenWhenPhraseWritten",
+      "template": [
+        "SEARCH ALL '{0}' WHEN {1} — a WHEN phrase written without a relational operator is Format 2's condition-name-1 ",
+        "alternative, and this operand is {2} ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SearchAllWhenNotConditionName",
+      "template": [
+        "SEARCH ALL '{0}' WHEN {1} — '{2}' is not a condition-name, and a WHEN phrase written without a relational operator is ",
+        "Format 2's condition-name-1 alternative ({3}). Write `data-name-1 IS EQUAL TO …` to compare a key."
+      ],
+      "citations": []
+    },
+    {
+      "name": "RandomClauseNotSpecifiedFileNames",
+      "template": [
+        "{0} file '{1}' is described with ACCESS MODE IS RANDOM: \"{cite0} be specified for file-names specified in the USING ",
+        "or GIVING phrase of a SORT or MERGE statement\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "The ACCESS MODE IS RANDOM clause must not",
+          "later": "The RANDOM clause shall not",
+          "y2002": "The RANDOM clause shall not",
+          "y2014": "The RANDOM clause shall not"
+        },
+        {
+          "y1985": "§1985:{2}",
+          "later": "§2023:12.4.5.5.2 SR1{3}",
+          "y2002": "§2002:12.3.4.4.2 SR1{3}",
+          "y2014": "§2014:12.4.4.4.2 SR1{3}"
+        }
+      ]
+    }
+  ]
+}

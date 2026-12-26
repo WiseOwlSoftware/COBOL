@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -107,9 +108,9 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """), 2023);
         Assert.True(ok, string.Join("\n", errors));
-        var advised = warnings.Where(w => w.Contains(RaiseAdvisory)).ToList();
+        var advised = warnings.Where(w => w.ToString().Contains(RaiseAdvisory)).ToList();
         Assert.Equal(2, advised.Count);
-        Assert.All(advised, w => Assert.Contains("RAISE EXCEPTION EC-USER-FATAL-ERROR", w));
+        Assert.All(advised, w => Assert.Contains("RAISE EXCEPTION EC-USER-FATAL-ERROR", w.Message));
     }
 
     [Fact]   // Only the RAISE whose checking is off is advised: a level-2 TURN (§2023:7.3.25.4 GR3) and an exception-checking
@@ -134,8 +135,8 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, 2023);
         Assert.True(ok, string.Join("\n", errors));
-        var advised = Assert.Single(warnings, w => w.Contains(RaiseAdvisory));
-        Assert.Contains("RAISE EXCEPTION EC-USER-A", advised);
+        var advised = Assert.Single(warnings, w => w.ToString().Contains(RaiseAdvisory));
+        Assert.Contains("RAISE EXCEPTION EC-USER-A", advised.Message);
     }
 
     [Fact]   // Checking is LEXICAL (§2023:7.3.25.4 GR6: "the procedure division statements … that follow in the compilation
@@ -161,8 +162,8 @@ public sealed class ExceptionConditionConformanceTests
                     RAISE EXCEPTION EC-USER-LATE.
                 """, edition);
             Assert.True(ok, $"{edition}: " + string.Join("\n", errors));
-            var advised = Assert.Single(warnings, w => w.Contains(RaiseAdvisory));
-            Assert.Contains("EC-USER-EARLY", advised);
+            var advised = Assert.Single(warnings, w => w.ToString().Contains(RaiseAdvisory));
+            Assert.Contains("EC-USER-EARLY", advised.Message);
         }
     }
 
@@ -179,7 +180,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, 2023);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(warnings, w => w.Contains(RaiseAdvisory));
+        Assert.DoesNotContain(warnings, w => w.ToString().Contains(RaiseAdvisory));
     }
 
     [Fact]   // §2023:7.3.25.4 GR5/GR6: a TURN applies to SUCCEEDING statements until the next toggle — ON…OFF scopes
@@ -1572,8 +1573,8 @@ public sealed class ExceptionConditionConformanceTests
                 {statement}
                 STOP RUN.
             """, 2023);
-        var line = Assert.Single(diagnostics, d => d.Contains(code, StringComparison.Ordinal));
-        Assert.Contains(citation, line, StringComparison.Ordinal);
+        var line = Assert.Single(diagnostics, d => d.Code == code);
+        Assert.Contains(citation, line.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]   // §2023:14.6.13.1 / §2023:7.3.25.3 SR2: an unknown exception-name is rejected.
@@ -1805,7 +1806,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, edition);
         Assert.False(ok, $"[--std {edition}] the second USE statement repeats TF across statements");
-        Assert.Equal(1, diagnostics.Count(d => d.Contains("COBOL0897", StringComparison.Ordinal)));
+        Assert.Equal(1, diagnostics.Count(d => d.Code == "COBOL0897"));
     }
 
     [Fact]   // §2023:14.9.18.3 SR2 (¶27403): an EC-USER exception-name in GOBACK/EXIT RAISING shall be specified in
@@ -1971,7 +1972,7 @@ public sealed class ExceptionConditionConformanceTests
                 """);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             using var pe = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(Path.Combine(dir, "prog.dll")));
             var md = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
             string[] referenced = [.. md.TypeReferences.Select(h => md.GetTypeReference(h)).Select(t => md.GetString(t.Namespace) + "." + md.GetString(t.Name))];
@@ -2021,7 +2022,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """), 2023);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.Equal(1, warnings.Count(w => w.Contains("COBOL1636")));
+        Assert.Equal(1, warnings.Count(w => w.Code == "COBOL1636"));
     }
 
     [Fact]   // The advisory rides the FUNNEL, not one verb: a name spelled ONLY in >>TURN — never RAISEd —
@@ -2037,7 +2038,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, 2023);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.Contains(warnings, w => w.Contains("COBOL1636"));
+        Assert.Contains(warnings, w => w.Code == "COBOL1636");
     }
 
     [Fact]   // Below 2023 the collision cannot arise: the 44-character word itself exceeds the COBOL-2002
@@ -2057,8 +2058,8 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, 2002);
         Assert.False(ok, "a 44-character word must not compile at --std 2002");
-        Assert.Contains(errors, e => e.Contains("COBOL1567"));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1636"));
+        Assert.Contains(errors, e => e.Code == "COBOL1567");
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1636");
     }
 
     [Fact]   // §2023:15.32.3 RV1 / §2023:15.30.3 RV1 are PER-CONDITION (kb/Work R06): one statement checked for EC-SIZE

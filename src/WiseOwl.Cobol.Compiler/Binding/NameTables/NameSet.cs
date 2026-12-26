@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -152,7 +153,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
             }
             else if (s.Table.ConditionNames.ElementConditions(key) is { } conditions)
                 foreach (var c in conditions)
-                    if (!DataBinder.IsTypeDeclarationCondition(c) && s.Table.QualifierChains.ConditionQualifierChainMatches(c, qualifiers))
+                    if (!DataForests.IsTypeDeclarationCondition(c) && s.Table.QualifierChains.ConditionQualifierChainMatches(c, qualifiers))
                         Offer(ref nearest, new(DeclarationKind.ConditionName, Depth: s.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
         }),
         new(NameSetClass.CapacityRegister, static (s, name, key, qualifiers, referencedIn, ref nearest) =>

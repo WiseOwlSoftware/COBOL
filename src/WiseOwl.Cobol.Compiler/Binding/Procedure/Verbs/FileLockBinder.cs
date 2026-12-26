@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 /// route through the runtime's governed entries (ReadShared/ReadKeyedShared/WriteShared/RewriteShared/
 /// DeleteShared). <c>BindRetry</c> stays a shared spine member on the host (OPEN consumes it directly).
 /// </summary>
-internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
+internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind <c>UNLOCK file [RECORD[S]]</c> (ISO §2023:14.9.47): release this connector's record locks on the
     /// file. SR1 — not a sort/merge file.</summary>
@@ -32,11 +32,11 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
         // self-identifying BoundUnlock node this method produces, so the binder is edition-agnostic here.
         // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639); a BoundUnsupported would
         // stage an UNDECLARED file-name to a run-time loud with no compile-time word.
-        if (!ctx.Validation.ResolveFile(ul.fileName(), "UNLOCK", out var file)) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.FileOperands.ResolveFile(ul.fileName(), "UNLOCK", out var file)) return BoundRejected.Reported(ctx.Edition);
         // SR1 is the ONE sort-merge screen's: §2023:14.9.47.3 SR1 restates §2023:13.4.6.3 SR3 in UNLOCK's own
         // words, so the shared screen reports it (COBOL1692) and names the verb's own clause too.
-        ctx.Validation.ScreenSortMergeFile(file, "UNLOCK", "§2023:14.9.47.3 SR1");
-        ctx.Data.FileControl.ScreenApplyCommitSubject(file, true, "UNLOCK", "ISO §2023:14.9.47.3 SR2: \"File-name-1 shall not be a "
+        ctx.SortMerge.ScreenSortMergeFile(file, "UNLOCK", "§2023:14.9.47.3 SR1");
+        ctx.Data.ApplyCommit.ScreenApplyCommitSubject(file, true, "UNLOCK", "ISO §2023:14.9.47.3 SR2: \"File-name-1 shall not be a "
             + "file specified in an APPLY COMMIT clause\"");
         return new BoundUnlock(file, ul.RECORDS() is not null || ul.RECORD() is not null);
     }
@@ -78,10 +78,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
         if (contention?.readIgnoringLock() is null) return false;
         ScreenLockPhraseAgainstAutomatic(file, "READ", "IGNORING LOCK");
         if (retention == BoundRecordLock.WithLock)
-            ctx.Edition.Error(DiagnosticCatalog.ReadIgnoringWithLock,
-                $"READ on file '{file.DisplayName}': the LOCK phrase shall not be specified in the same READ "
-                + "statement as the IGNORING LOCK phrase (ISO §2023:14.9.30.3 SR3). WITH NO LOCK is a DIFFERENT "
-                + "phrase (§2023:14.9.30.4 GR11 b)/d)) and may be combined with IGNORING LOCK.");
+            ctx.Edition.Error(DiagnosticArms.ReadIgnoringWithLock.LockPhraseNotSpecifiedSameRead, file.DisplayName);
         return true;
     }
 
@@ -95,9 +92,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
     private void ScreenLockPhraseAgainstAutomatic(FileModel file, string verb, string phrase)
     {
         if (file.LockMode is { Kind: LockKind.Automatic })
-            ctx.Edition.Error(DiagnosticCatalog.LockPhraseUnderAutomaticLocking, $"{verb} on file '{file.DisplayName}': the {phrase} phrase may not "
-                + "be specified when the file's LOCK MODE is AUTOMATIC — the lock is implicit "
-                + "(ISO §2023:14.9.30.3 SR4 / §2023:14.9.51.3 SR22 / §2023:14.9.35.3 SR4)");
+            ctx.Edition.Error(DiagnosticArms.LockPhraseUnderAutomaticLocking.PhraseMayNotSpecifiedWhenFile, verb, file.DisplayName, phrase);
         string? applyCommitRule = verb switch
         {
             "READ" => "ISO §2023:14.9.30.3 SR5: \"If file-name-1 is subject to an APPLY COMMIT clause, none of the phrases "
@@ -107,11 +102,21 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
             _ => null,
         };
         if (applyCommitRule is not null)
-            ctx.Data.FileControl.ScreenApplyCommitSubject(file, true, $"{verb} with the {phrase} phrase", applyCommitRule);
+            ctx.Data.ApplyCommit.ScreenApplyCommitSubject(file, true, $"{verb} with the {phrase} phrase", applyCommitRule);
     }
 
-    /// <summary>Bind a RETRY phrase on a verb (READ/WRITE/REWRITE/DELETE) — the same shape as OPEN's, and the
-    /// same division of labour: the binder carries the form and its arithmetic expression, and every §2023:14.7.9.3
-    /// general rule is executed once at <c>FileRegistry.RetryLoop</c>. Returns null when absent.</summary>
-    public RetrySpec? BindVerbRetry(Core.RetryPhraseContext? rp) => rp is null ? null : host.BindRetry(rp);
+    /// <summary>The RETRY phrase of a statement (OPEN, READ, WRITE, REWRITE, DELETE), or null when it is not written.</summary>
+    public RetrySpec? BindVerbRetry(Core.RetryPhraseContext? rp) => rp is null ? null : BindRetry(rp);
+
+    /// <summary>Bind a RETRY phrase (ISO §2023:14.7.9) — the FORM and, for the two that carry one, its arithmetic
+    /// expression. NOTHING about the outcome is decided here: §2023:14.7.9 has no Syntax rules clause at all, so a
+    /// non-integer or out-of-range amount is legal source that §2023:14.7.9.3 GR1/GR2/GR4 a) define at RUN time, and
+    /// the one place that executes them is <c>FileRegistry.RetryLoop</c> (docs/FILES_DESIGN.md "D8").
+    /// The three forms stay three: GR1's count is a bounded loop, GR2's timeout period is clamped to this
+    /// implementation's maximum meaningful value of zero, and GR3's unbounded wait is the only one whose
+    /// failure is reported as the §2023:9.1.13.8 GR2 deadlock — collapsing any two of them upstream is the defect.</summary>
+    private RetrySpec BindRetry(Core.RetryPhraseContext rp) =>
+        rp.FOREVER() is not null ? new RetrySpec(RetryKind.Forever, null)
+        : rp.SECONDS() is not null ? new RetrySpec(RetryKind.Seconds, host.Expr.BindExpr(rp.arithmeticExpression()))
+        : new RetrySpec(RetryKind.Times, host.Expr.BindExpr(rp.arithmeticExpression()));
 }

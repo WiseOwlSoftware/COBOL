@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `external-type-rule`
-- **Rule:** ISO [§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5) / [§2023:13.18.22.4 GR2](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr2)/GR3
+- **Rule:** ISO [§2023:13.18.22.4 GR2](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr2), GR4b / [§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5) / [§2023:13.18.22.4 GR3](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr3)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 The EXTERNAL attribute meets a type declaration it may not. From COBOL-2023 a type declaration may be external: a data description containing an EXTERNAL type shall be at level-number 1 ([§2023:13.18.22.4 GR2](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr2)), and an external record whose type declaration is strongly typed requires that type declaration to be external too ([§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5)). In COBOL-2002 and COBOL-2014 the EXTERNAL clause shall not be specified for a strongly-typed group item at all ([§2002:13.16.20.2 SR4](../../../standard/2002/clause-13-16-20/#13-16-20-2-sr4), [§2014:13.18.22.2 SR4](../../../standard/2014/clause-13-18-22/#13-18-22-2-sr4)).

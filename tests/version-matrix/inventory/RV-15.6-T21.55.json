@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.55",
  "rule-digest": "de6f0210f0ed",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.61-MEDIAN-function/AR-15_61_3-1; conformance:cases/15.61.3-Argument-rule/stat-median-arg-class-numeric; conformance:cases/15.61-MEDIAN-function/rv_median_is_no_integer_operand",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value: lines 3.0, 2.5 (even count), 4.0. Alphanumeric argument-2 refused."

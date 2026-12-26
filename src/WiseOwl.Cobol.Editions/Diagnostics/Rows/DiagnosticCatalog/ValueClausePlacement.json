@@ -1,0 +1,56 @@
+{
+  "name": "ValueClausePlacement",
+  "code": "COBOL2406",
+  "id": "value-clause-placement",
+  "severity": "error",
+  "title": [
+    "A VALUE clause is written in an entry where the standard forbids it. ISO §2023:13.18.63.3 SR12: \"The VALUE ",
+    "clause shall not be specified in a data description entry that contains a REDEFINES clause or in an ",
+    "entry that is subordinate to an entry containing a REDEFINES clause\" (SR16 applies it to format 2). ",
+    "SR25: \"A format 3, 4, or 5 VALUE clause shall not be specified in any data description entry that ",
+    "contains the CONSTANT RECORD clause, or in any data description entry subordinate to a data description ",
+    "entry that contains the CONSTANT RECORD clause.\" Initialize the redefined entry instead; a level-88 ",
+    "entry under a REDEFINES entry and the format 1 VALUEs that give a CONSTANT RECORD its content remain legal."
+  ],
+  "citation": "§2023:13.18.63.3 SR16 / SR25",
+  "rule1985": "§1985:VI.5.10.3 SR9",
+  "doc": [
+    "COBOL2406 — a VALUE clause written where §2023:13.18.63.3 forbids its PLACEMENT:",
+    "a format 1 or format 2 VALUE clause in an entry that contains a REDEFINES clause or is subordinate",
+    "to one (SR12, carried into format 2 by SR16), or a format 3 (condition-name) VALUE clause in an entry",
+    "subordinate to a CONSTANT RECORD entry (SR25). Both compiled clean: the redefining entry's VALUE was",
+    "silently discarded, and the condition-name under a CONSTANT RECORD was accepted and live."
+  ],
+  "arms": [
+    {
+      "name": "ValueClauseNotSpecifiedRedefinedEntry",
+      "template": [
+        "data item '{0}': the VALUE clause shall not be specified {1} ({rule0}) — the redefined entry '{3}' is the one that ",
+        "may carry an initial value{4}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.10.3 SR9",
+          "later": "§2023:13.18.63.3 SR12{2}",
+          "y2002": "§2002:13.16.61.2 SR10",
+          "y2014": "§2014:13.18.63.2 SR11"
+        }
+      ]
+    },
+    {
+      "name": "FormatValueClauseNotSpecifiedAny",
+      "template": [
+        "{0}: a format {1} VALUE clause shall not be specified in any data description entry subordinate to '{2}', which ",
+        "contains the CONSTANT RECORD clause ({rule0}){3}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.63.2 SR9",
+          "later": "§2023:13.18.63.3 SR25",
+          "y2002": "§2014:13.18.63.2 SR9",
+          "y2014": "§2014:13.18.63.2 SR9"
+        }
+      ]
+    }
+  ]
+}

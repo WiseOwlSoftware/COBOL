@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.1-7",
  "rule-digest": "11b8e5be1681",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ForComparison",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-7; conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_alphabetic_alphanumeric",
  "notes": "§2014:8.8.4.1.1 SR7. Pairs alphanumeric/national (EQ1), alphabetic/national (EQ2), alphabetic/alphanumeric (EQ3; l1c32 R7 lines with a false result). A refused pair fails the compile. MATCH at 2014."
 }

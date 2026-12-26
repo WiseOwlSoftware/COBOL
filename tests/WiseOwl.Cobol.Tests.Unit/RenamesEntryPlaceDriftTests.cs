@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
 
@@ -9,11 +10,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A LEVEL-66 ENTRY HAS A PLACE IN THE PLACE TABLE, SO EVERY CLAUSE THAT NAMES ONE BY ITEM FINDS ITS STORAGE . A level-66 entry is a data item with the attributes of what it renames — "all of the data attributes of
 /// data-name-2 become the data attributes for data-name-1" (§1985:VI.5.11.4 GR2; §2023:13.18.45.4 GR1) — so FILE STATUS,
 /// RELATIVE KEY, LINAGE and its FOOTING/TOP/BOTTOM, RECORD VARYING DEPENDING ON, ASSIGN USING and a report's CONTROL may
-/// name one. Those clauses ask <c>PlaceTable</c> by item, and the table's item set (<c>DataBinder.PlaceableItems</c>)
+/// name one. Those clauses ask <c>PlaceTable</c> by item, and the table's item set (<c>DataForests.PlaceableItems</c>)
 /// walked the storage tree, where a level-66 entry is not (it rides <see cref="DataItem.Renames66"/>): each such program
 /// ended the compiler with an unhandled <see cref="InvalidOperationException"/> during C# emission.
 /// <para>The first fact is the general one, so a clause operand kind added later is covered without a new line here:
-/// every item a data-name can reference (<see cref="DataItem.SelfDescendantsAndAliasesOf"/>) has a table entry. The
+/// every item a data-name can reference (<see cref="RecordTree.SelfDescendantsAndAliasesOf"/>) has a table entry. The
 /// second pins the by-item clause operands of today, THROUGH form included: each has a place, and a no-THROUGH alias's
 /// place denotes the alias itself.</para>
 /// </summary>
@@ -83,7 +84,7 @@ public sealed class RenamesEntryPlaceDriftTests
     public void EveryReferenceableItem_HasAPlaceTableEntry_Level66Included()
     {
         var unit = Unit();
-        var items = unit.Data.Forest.Roots.SelectMany(DataItem.SelfDescendantsAndAliasesOf).ToList();
+        var items = unit.Data.Forest.Roots.SelectMany(RecordTree.SelfDescendantsAndAliasesOf).ToList();
         Assert.Equal(10, items.Count(i => i.Level == 66));
         var missing = new List<string>();
         foreach (var item in items)
@@ -100,8 +101,8 @@ public sealed class RenamesEntryPlaceDriftTests
     {
         var unit = Unit();
         var files = unit.Data.Files.Declared;
-        var f1 = files.Single(f => f.SelectName == "F1");
-        var f2 = files.Single(f => f.SelectName == "F2");
+        var f1 = files.Single(f => f.CobolName == "F1");
+        var f2 = files.Single(f => f.CobolName == "F2");
 
         var operands = f1.ClauseOperandItems.Concat(f2.ClauseOperandItems).ToList();
         Assert.Equal(["NM66", "FS66", "LN66", "LG66", "FT-66", "TP66", "BT66", "FT66", "RK66"],

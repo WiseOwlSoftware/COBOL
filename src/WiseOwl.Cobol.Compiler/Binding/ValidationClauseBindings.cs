@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -48,7 +49,7 @@ internal sealed record ValidateStatusFor(DataItem Item, IReadOnlyList<long>? Lit
 /// the operand of a VALIDATE statement, or shall be subordinate to such an item", reported into <paramref name="Edition"/>, the sink of the element
 /// whose entry writes the clause, at <paramref name="At"/> with <paramref name="Message"/> when no VALIDATE statement of the group names it or an item
 /// above it.</summary>
-internal readonly record struct ValidateStatusOperandRule(DataItem Target, EditionContext Edition, DiagnosticCursor At, string Message);
+internal readonly record struct ValidateStatusOperandRule(DataItem Target, EditionContext Edition, DiagnosticCursor At, DiagnosticMessage Message);
 
 /// <summary>
 /// ⛔ A GLOBAL RECORD'S VALIDATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN. A data description
@@ -61,7 +62,7 @@ internal readonly record struct ValidateStatusOperandRule(DataItem Target, Editi
 /// declaring element binds each GLOBAL entry's operands and conditions in its own scope, once (<c>ValidateBinder.ScreenClauses</c>), and every
 /// contained program's VALIDATE moves through those bound operands and evaluates those bound conditions; it never resolves the clause's words
 /// again in its own scope. The roots those operands and conditions reach are bridged and placed in every contained program
-/// (<see cref="DataBinder.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are, and so are the temporaries the screen made for the
+/// (<see cref="DataForests.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are, and so are the temporaries the screen made for the
 /// functions they activate and the identifications they evaluate (<see cref="ScreenTemps"/>): a function is activated at each evaluation
 /// (§2023:8.4.3.2.4 GR1), in whichever program's statement evaluates it, through the activation the screen bound.
 /// <para>One per source element (<see cref="DataBindState.ValidationBindings"/>); a contained program reads its containers', nearest first

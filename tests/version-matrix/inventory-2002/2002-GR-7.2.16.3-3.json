@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.2.16.3-3",
  "rule-digest": "f0c3ec92a6c4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#page-directive-2002",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#page-directive-2002",
  "test-ref": "conformance:cases/7.3.18-LISTING/pb725_directive_facility",
  "notes": "§2002:7.2.16.3 GR3: \"If a source listing is not being produced, a PAGE directive shall have no effect\". Observed at --std 2002: PAGE with comment text, no listing produced, has no effect on the program. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-7.3.19.4-3).",
  "next": {

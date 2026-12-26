@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.4.6.4-13",
  "rule-digest": "e055b6358133",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#OrderOf; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#KeySuppressionOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#SequenceError",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#OrderOf; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#KeySuppressionOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#SequenceError",
  "test-ref": "conformance:cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f16_07",
  "notes": "§1985:IX.4.6.4 GR13: sequential access: REWRITE replaces the record last read; a changed prime key 21. The code location is that of the linked rule (GR-14.9.35.4-22, GR-14.9.35.4-25, GR-9.1.13.5-1).",
  "next": {

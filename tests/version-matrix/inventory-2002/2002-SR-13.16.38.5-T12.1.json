@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.38.5-T12.1",
  "rule-digest": "807e1d6a90bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_1-2",
- "notes": "§2002:13.16.38.5 p9 (Table 12). Row 9 has no blank cell; PictureAnalyzer.AnalyzeLocaleEdited admits '9' after any format-2 symbol. Shares its program with T12.3. Locale is the named en-US, not the user's environment."
+ "notes": "§2002:13.16.38.5 p9 (Table 12). Row 9 has no blank cell; LocaleEditedPicture.AnalyzeLocaleEdited admits '9' after any format-2 symbol. Shares its program with T12.3. Locale is the named en-US, not the user's environment."
 }

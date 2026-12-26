@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (Annex E.2 item 4) — the removed construct <see cref="Constructs.UserWordCharacterRemoved2023"/> (COBOL0902; a
 /// warning under <c>--permissive</c>).</item>
 /// </list>
-/// <para>⛔ WHY A TOKEN WALK AND NOT THE TREE FUNNEL. The test does not live in <c>VersionConformancePass.VisitCobolWord</c>,
+/// <para>⛔ WHY A TOKEN WALK AND NOT THE TREE FUNNEL. The test does not live in <c>CobolWordGate.CheckCobolWord</c>,
 /// which walks the parse TREE and so never runs on a source that does not parse. The U+00A0-only line of golden
 /// <c>pb1660-nbsp-only-line-is-not-blank</c> is a word the lexer reads (<c>NAME_BODY</c> admits every non-basic
 /// character, so the diagnostic can NAME the character instead of ending the word with "unexpected"): the word is

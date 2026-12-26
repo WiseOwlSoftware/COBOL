@@ -1,0 +1,95 @@
+{
+  "name": "AssignLiteralShape",
+  "code": "COBOL2645",
+  "id": "assign-literal-shape",
+  "severity": "error",
+  "title": [
+    "The literal-1 of an ASSIGN clause is not admissible. ISO §2023:12.4.5.2 SR4: \"Literal-1 shall be an alphanumeric ",
+    "literal and shall be neither a figurative constant nor a zero-length literal.\" The hexadecimal-",
+    "alphanumeric literal and a concatenation expression of alphanumeric operands are alphanumeric literals ",
+    "(§2023:8.3.3.2.2; §2023:8.8.3.3 GR3), so they are admitted; a national or boolean literal, a figurative constant and ",
+    "the zero-length literal are not."
+  ],
+  "rule1985": "§1985:IV.4.2.2.2.1 / §1985:VII.2.3.3 SR3 / §1985:VIII.2.3.3 SR3 / §1985:IX.2.3.3 SR3 / §1985:XIII.2.3.3 SR3 / §1985:XI.2.3.3",
+  "doc": [
+    "COBOL2645 — the ASSIGN clause's literal-1 is not an alphanumeric literal, or is a figurative constant",
+    "or a zero-length literal. <c>AssignTargetRule.Text</c> is its only reporter."
+  ],
+  "arms": [
+    {
+      "name": "Literal1AlphanumericLiteral",
+      "template": "ASSIGN TO {0}: literal-1 shall be an alphanumeric literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "{1}",
+          "later": "§2023:12.4.5.2 SR4",
+          "y2002": "§2002:12.3.4.2 SR4",
+          "y2014": "§2014:12.4.4.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "Literal1AlphanumericLiteralConcatenationExpression",
+      "template": "ASSIGN TO {0}: literal-1 shall be an alphanumeric literal, and this concatenation expression is not one ({rule0})",
+      "citations": [
+        {
+          "y1985": "{1}",
+          "later": "§2023:12.4.5.2 SR4",
+          "y2002": "§2002:12.3.4.2 SR4",
+          "y2014": "§2014:12.4.4.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "Literal1NotFigurativeConstant",
+      "template": "ASSIGN TO {0}: literal-1 shall not be a figurative constant ({rule0})",
+      "citations": [
+        {
+          "y1985": "{1}",
+          "later": "§2023:12.4.5.2 SR4",
+          "y2002": "§2002:12.3.4.2 SR4",
+          "y2014": "§2014:12.4.4.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "Literal1NotZeroLengthLiteral",
+      "template": "ASSIGN TO {0}: literal-1 shall not be a zero-length literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.2.1",
+          "later": "§2023:12.4.5.2 SR4",
+          "y2002": "§2002:12.3.4.2 SR4",
+          "y2014": "§2014:12.4.4.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "Literal1AdmitsConstantNameOnly",
+      "template": [
+        "ASSIGN TO {0}: literal-1 {1} ({rule0}; {cite1} admits a constant-name only where a literal of its class and category ",
+        "is specified, and {cite2} makes it \"as if literal-1 … were written\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.2 SR4",
+          "later": "§2023:12.4.5.2 SR4",
+          "y2002": "§2002:12.3.4.2 SR4",
+          "y2014": "§2014:12.4.4.2 SR4"
+        },
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        },
+        {
+          "y1985": "§2002:13.9.3 GR1",
+          "later": "§2023:13.10.4 GR1",
+          "y2002": "§2002:13.9.3 GR1",
+          "y2014": "§2014:13.10.3 GR1"
+        }
+      ]
+    }
+  ]
+}

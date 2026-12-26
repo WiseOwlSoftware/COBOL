@@ -1,0 +1,35 @@
+{
+  "name": "ChoiceAlternativeRepeated",
+  "code": "COBOL2104",
+  "id": "choice-alternative-repeated",
+  "severity": "error",
+  "title": [
+    "An alternative of a general format's choice-indicator group is specified more than once. ISO §2023:5.2.6.4: ",
+    "\"Choice indicators are a pair of bars, |, that enclose a portion of a general format. When enclosed ",
+    "by braces, one or more of the alternatives contained within the choice indicators shall be specified, ",
+    "but any single alternative may be specified only once\" — and the bracketed form admits ZERO or more ",
+    "on the same terms. The alternatives may be written in any order; each may be written once. Delete the ",
+    "repeated phrase."
+  ],
+  "citation": "ISO §2023:5.2.6.4",
+  "rule1985": "§1985:IV.2.1.4",
+  "doc": [
+    "COBOL2104 — ISO §2023:5.2.6.4's \"only once\" half, for a general format whose brace or bracket",
+    "carries CHOICE INDICATORS. The grammar expresses the zero-or-more and any-order halves with a repetition;",
+    "this is the half a parser rule cannot state without enumerating every ordering."
+  ],
+  "arms": [
+    {
+      "name": "SpecifiedTimesGeneral",
+      "template": "{0}: {1} is specified {2} times; {3}'s general {cite0}",
+      "citations": [
+        {
+          "y1985": "format admits one option of its braces, and §1985:IV.2.1.4 admits a single option only once",
+          "later": "{4}",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

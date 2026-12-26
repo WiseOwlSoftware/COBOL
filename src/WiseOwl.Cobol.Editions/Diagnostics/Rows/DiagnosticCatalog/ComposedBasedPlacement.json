@@ -1,0 +1,47 @@
+{
+  "name": "ComposedBasedPlacement",
+  "code": "COBOL2510",
+  "id": "composed-based-placement",
+  "severity": "error",
+  "title": [
+    "A TYPE or SAME AS clause brings a BASED clause (from the description of type-name-1 or data-name-1) into ",
+    "a data description entry where the BASED clause may not be specified: ISO §2023:13.16.3 SR16 — only in the ",
+    "linkage, working-storage and local-storage sections, at level-number 1 or 77; SR5 — not in the same entry ",
+    "as the EXTERNAL clause; SR13 — not in the same entry as the CONSTANT RECORD clause. The site names the ",
+    "rule it caught."
+  ],
+  "citation": "§2023:13.16.3 SR5/SR13/SR16",
+  "no1985Reason": "No1985Pointer",
+  "doc": [
+    "COBOL2510 — a TYPE or SAME AS clause COMPOSES a BASED clause into an entry that may not carry one.",
+    "§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1 make the clause's effect \"as though the data description",
+    "identified by type-name-1 [data-name-1] had been coded in place\", and neither GR-1 excludes BASED (§2023:13.18.58.4",
+    "GR3: \"All other data description clauses … are assumed by data defined using the type-name\"), so the",
+    "composed entry answers to the BASED placement rules exactly as a written one does. The written arms keep",
+    "their own codes; this one names the composition so the user sees WHERE the BASED clause came from.",
+    "<c>TypeExpansion.ScreenComposedBased</c> is the one site."
+  ],
+  "arms": [
+    {
+      "name": "BringsBasedClauseIntoEntryEffect",
+      "template": [
+        "'{0}': {1} brings a BASED clause into this entry — the effect is as though the referenced description had been coded ",
+        "in place ({rule0} / {cite1}) — but {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.55.3 GR1",
+          "later": "§2023:13.18.57.4 GR1",
+          "y2002": "§2002:13.16.55.3 GR1",
+          "y2014": "§2014:13.18.57.3 GR1"
+        },
+        {
+          "y1985": "§2002:13.16.47.3 GR1",
+          "later": "§2023:13.18.49.4 GR1",
+          "y2002": "§2002:13.16.47.3 GR1",
+          "y2014": "§2014:13.18.49.3 GR1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ObjectViewInterfacePhrase",
+  "code": "COBOL2872",
+  "id": "object-view-interface-phrase",
+  "severity": "error",
+  "title": [
+    "The object-view general format gives interface-name-1 its own alternative, written bare: FACTORY OF and ONLY ",
+    "belong to the object-class-name-1 alternative alone, and the interface reading (general rule 6) has no ",
+    "factory or exact-class variant."
+  ],
+  "citation": "ISO §2023:8.4.3.5.2; §2023:8.4.3.5.4 GR6",
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL2872 — an object-view's AS phrase names an interface with FACTORY OF or ONLY."
+}

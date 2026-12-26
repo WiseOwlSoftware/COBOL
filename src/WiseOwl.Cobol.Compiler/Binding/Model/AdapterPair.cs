@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One interface member that C# does not take the implementing method for by itself: a covariant return

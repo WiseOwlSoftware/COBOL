@@ -144,8 +144,12 @@ CLOSE A CLOSED FILE: 42
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1547](../../../../reference/diagnostics/cobol1547/) (error): A constant entry violates a §2023:13.10.3 syntax rule (figurative operand SR6; duplicate constant-name SR9; ANY-LENGTH…
+- [COBOL1639](../../../../reference/diagnostics/cobol1639/) (error): A statement or clause references a name that no declaration in the source element defines, or that the written…
 - [COBOL1920](../../../../reference/diagnostics/cobol1920/) (error): A report-group reference names a group described in more than one report and is not qualified by a report-name.
+- [COBOL2046](../../../../reference/diagnostics/cobol2046/) (error): §2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail.
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
+- [COBOL2145](../../../../reference/diagnostics/cobol2145/) (error): A reference to a sum counter does not identify exactly one counter.
 - [COBOL2455](../../../../reference/diagnostics/cobol2455/) (error): The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it shall not…
 <!-- /generated:diagnostics -->
 

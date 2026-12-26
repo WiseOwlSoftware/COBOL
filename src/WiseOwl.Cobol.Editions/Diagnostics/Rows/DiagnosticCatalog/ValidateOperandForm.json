@@ -1,0 +1,100 @@
+{
+  "name": "ValidateOperandForm",
+  "code": "COBOL4777",
+  "id": "validate-operand-form",
+  "severity": "error",
+  "title": [
+    "A VALIDATE operand is reference-modified, or is not a data item described in the file, linkage, ",
+    "local-storage or working-storage section. §2023:14.9.50.3 SR1: \"Identifier-1 shall reference a data item ",
+    "described in the file, linkage, local-storage, or working-storage section. Identifier-1 shall not be ",
+    "reference-modified.\""
+  ],
+  "no1985Reason": "No1985Validate",
+  "doc": [
+    "COBOL4777 — §2023:14.9.50.3 SR1: a VALIDATE operand that is reference-modified or is not a data item",
+    "described in the file, linkage, local-storage or working-storage section."
+  ],
+  "comment": [
+    "THE DECLINED-OPTIONAL-ELEMENT BAND (§2023:4.2.6 ¶3 / §2023:4.2.7 / §2023:4.2.13 / Annex A.3–A.4)",
+    "ONE mechanism, TWO dispositions, and the descriptor's own Severity is what chooses between them —",
+    "every site routes through `EditionContext.Declined(descriptor, seen)`, never a local strictness test",
+    "and never a second helper (feedback_one_mechanism_per_job).",
+    "• ACCEPT-INERT (Warning) — COBOL1778, COBOL2424, COBOL9540. The element is ADDITIVE: the program still means what it",
+    "says with it absent (a RECORD DELIMITER selects a framing §2023:12.4.5.11.4 GR1 forbids the program from seeing;",
+    "FLOAT-DECIMAL applies to items that cannot be declared; a CONTINUE AFTER literal finer than a millisecond is",
+    "truncated by §2023:14.9.9.4 GR1 itself), so the program COMPILES, RUNS, and the element is inert. The three are",
+    "PROCESSOR-DEPENDENT (A.3 items 26, 13 and 8), and §2023:4.2.6 ¶3 makes the warning MANDATORY: \"shall provide a warning mechanism at compile time to indicate",
+    "use of syntactically-detectable processor-dependent language elements not supported\". There the warning IS",
+    "the obligation; the descriptor's `Annex` datum names the licence, and `PostureClause` derives the § from it so",
+    "that no site writes the clause by hand.",
+    "• REFUSE (Error) — COBOL1705 / 1706. These facilities are NOT additive:",
+    "compiled inert they change the ANSWER (which bytes reach the medium; which record description entry",
+    "is selected; a whole-record-area write standing in for a §2023:14.9.51.4 GR8 implicit record). A.4.1's first sentence is the licence to refuse an OPTIONAL element: \"An",
+    "implementation shall accept the syntax and provide the functionality for an optional element only",
+    "when support for that language element is claimed by the implementor.\"",
+    "Unclaimed ⇒ the syntax is not accepted. The strictness axis does NOT move these: --permissive is",
+    "the REMOVED-construct / documented-leniency migration seam (EditionContext.Removed) and there is no",
+    "\"pre-removal semantics\" to preserve here — matching the accept-inert rows above, which --permissive",
+    "likewise does not move.",
+    "⛔ THE DISPOSITION SPLITS ON WHETHER AN INERT READING EXISTS, **NOT** ON WHICH ANNEX LISTS THE",
+    "ELEMENT. Not every REFUSE row is Annex A.4 and not every",
+    "ACCEPT-INERT row is Annex A.3, so neither this header nor EditionContext.Declined may write that coincidence",
+    "down as if it were the rule (\"an Annex A.3 processor-dependent facility is accepted-and-warned while",
+    "an Annex A.4 optional module is refused\"). ARITHMETIC IS STANDARD-BINARY",
+    "(COBOL0806) is an **A.3** element (item 2) that must be REFUSED, because accepted inert it computes by",
+    "another arithmetic than the one written, which is a wrong answer and not an absent facility. §2023:4.2.6 ¶3 licenses exactly that in its own closing sentence: \"The implementor is",
+    "not required to produce executable code when unsupported processor-dependent language elements are",
+    "used.\" The annex still decides the POSTURE CLAUSE the message cites (DiagnosticDescriptor.Annex →",
+    "PostureClause: §2023:4.2.6 for A.3, §2023:4.2.7 for A.4); it does not decide the severity.",
+    "",
+    "The VALIDATE statement's OPERAND rules. The §2023:14.9.50.3 syntax rules are about the identifier, so each",
+    "is a plain Error. Three codes, one per FAMILY of the rule's wording:",
+    "where the operand may sit (SR1), what class it may be (SR2), and what its description entry may be (SR4,",
+    "SR5). SR3 (a VALIDATE-STATUS clause referencing the operand) is a description-entry rule (COBOL4779), and SR6 is",
+    "COBOL1607's."
+  ],
+  "arms": [
+    {
+      "name": "ValidateIdentifier1NotReferenceModified",
+      "template": "VALIDATE '{0}' — identifier-1 shall not be reference-modified ({rule0})",
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR1",
+          "y2002": "§2002:14.8.46.2 SR1",
+          "y2014": "§2014:14.9.46.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ValidateIdentifier1SpecialRegisterReference",
+      "template": [
+        "VALIDATE '{0}' — identifier-1 is a special register, and it shall reference a data item described in the file, ",
+        "linkage, local-storage, or working-storage section ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR1",
+          "y2002": "§2002:14.8.46.2 SR1",
+          "y2014": "§2014:14.9.46.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ValidateIdentifier1ReferenceDataItem",
+      "template": [
+        "VALIDATE '{0}' — identifier-1 shall reference a data item described in the file, linkage, local-storage, or ",
+        "working-storage section ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR1",
+          "y2002": "§2002:14.8.46.2 SR1",
+          "y2014": "§2014:14.9.46.2 SR1"
+        }
+      ]
+    }
+  ]
+}

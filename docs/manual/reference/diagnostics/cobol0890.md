@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `currency-sign-literal-rule`
-- **Rule:** ISO [§2023:12.3.7.3 SR19](../../../standard/2023/clause-12/#12-3-7-3-sr19), SR22, SR23
+- **Rule:** ISO [§2023:12.3.7.3 SR22](../../../standard/2023/clause-12/#12-3-7-3-sr22), SR23a / [§2023:12.3.7.3 SR19](../../../standard/2023/clause-12/#12-3-7-3-sr19), SR23
 - **At `--std 85`:** [§1985:VI.4.5.4 GR11](../../../standard/1985/section-vi-4/#vi-4-5-4-gr11)
 
 The literal-7 of a CURRENCY SIGN clause breaks a rule of [§2023:12.3.7.3](../../../standard/2023/clause-12/#12-3-7-3) about its form: a hexadecimal literal-7 requires the PICTURE SYMBOL phrase (SR19); without that phrase literal-7 shall consist of a single character (SR22); with it, literal-7 "may have any length" but shall contain at least one non-space character and none of the digits 0 through 9 or the characters + - , . * (SR23). A single character that is excluded as a currency symbol is COBOL0891.

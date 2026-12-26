@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.6.2-1",
  "rule-digest": "f8b860fb7ff2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauseKind; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauseKind; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:wiseowl/cases/12.4.6@2014-SAME-clause/2014-SR-12_4_6_2-1-twice; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal",
  "notes": "§2014:12.4.6.2 SR1 \"SORT and SORT-MERGE are equivalent\". Both spellings accepted (pb1087_same_clauses_legal); a SORT clause and a SORT-MERGE clause are clauses of one format (the case: COBOL2738)."
 }

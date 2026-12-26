@@ -567,17 +567,17 @@ def case_14_whether_a_note_waits_is_derived_from_its_blockers(expect):
     expect.equal("a cycle never reads as ready", [(r["id"], r["depth"], r["ready"]) for r in W.cluster_order(topo, "C")["notes"]],
                  [("T6", None, False), ("T7", None, False)])
     expect.equal("a scalar cluster is no member (no substring match)", [r["id"] for r in W.cluster_order(topo, "T3")["notes"]], ["T3"])
-    # A campaign's lead note is its umbrella and waits on the campaign's open members, never on a landed
-    # one, on itself or on a member that waits on it
-    camp = [{"_file": "U1.md", "id": "U1", "status": "open", "blocked_by": [], "cluster": ["U0"]},
-            {"_file": "U2.md", "id": "U2", "status": "open", "blocked_by": [], "cluster": ["U1"]},
+    # A campaign's lead note marked `umbrella: true` waits on the campaign's open members, never on a landed
+    # one, on itself or on a member that waits on it; a lead without the mark waits on no member
+    camp = [{"_file": "U1.md", "id": "U1", "status": "open", "blocked_by": [], "cluster": ["U0"], "umbrella": True},
+            {"_file": "U2.md", "id": "U2", "status": "open", "blocked_by": [], "cluster": ["U1"], "umbrella": True},
             {"_file": "U3.md", "id": "U3", "status": "landed", "blocked_by": [], "cluster": ["U1"]},
             {"_file": "U4.md", "id": "U4", "status": "open", "blocked_by": [], "cluster": ["U4"]},
-            {"_file": "U5.md", "id": "U5", "status": "open", "blocked_by": [], "cluster": []},
+            {"_file": "U5.md", "id": "U5", "status": "open", "blocked_by": [], "cluster": [], "umbrella": True},
             {"_file": "U6.md", "id": "U6", "status": "open", "blocked_by": ["U5"], "cluster": ["U5"]},
-            {"_file": "U7.md", "id": "U7", "status": "open", "blocked_by": [], "cluster": ["U8"]},
-            {"_file": "U8.md", "id": "U8", "status": "open", "blocked_by": [], "cluster": ["U7"]},
-            {"_file": "U9.md", "id": "U9", "status": "open", "blocked_by": [], "cluster": ["U2"]},
+            {"_file": "U7.md", "id": "U7", "status": "open", "blocked_by": [], "cluster": ["U8"], "umbrella": True},
+            {"_file": "U8.md", "id": "U8", "status": "open", "blocked_by": [], "cluster": ["U7"], "umbrella": True},
+            {"_file": "U9.md", "id": "U9", "status": "open", "blocked_by": [], "cluster": ["U2"], "umbrella": True},
             {"_file": "UA.md", "id": "UA", "status": "open", "blocked_by": [], "cluster": ["U2", "U9"]}]
     cby = {i["id"]: i for i in camp}
     expect.equal("an umbrella waits on its open members; a self-member lead, a member it blocks and a sibling never hold it",
@@ -589,6 +589,19 @@ def case_14_whether_a_note_waits_is_derived_from_its_blockers(expect):
                  [(r["id"], r["ready"]) for r in W.cluster_order(camp, "U0")["notes"]], [("U1", False)])
     expect.equal("the umbrella is ready once its last member lands",
                  W.waiting_on(cby["U1"], {**cby, "U2": dict(cby["U2"], status="landed")}), [])
+    # A defect with sites of its own that a follow-up names in `cluster` is no umbrella, and the mark on one is refused
+    defect = {"_file": "D1.md", "id": "D1", "status": "open", "blocked_by": [], "cluster": [],
+              "_body": "**Sites:** `src/WiseOwl.Cobol.Compiler/CompilerDriver.cs`"}
+    follow = {"_file": "D2.md", "id": "D2", "status": "open", "blocked_by": [], "cluster": ["D1"], "_body": ""}
+    expect.equal("a defect with sites of its own is not held by the follow-up that names it",
+                 W.waiting_on(defect, {"D1": defect, "D2": follow}), [])
+    expect.equal("an umbrella of the register declares no site of its own", W.umbrella_problems(W.load()), [])
+    marks = (("a mark that is not true", dict(follow, umbrella="yes"), "write `umbrella: true`"),
+             ("a mark on a note with sites", dict(defect, umbrella=True), "declares its own code sites"),
+             ("a mark on a member of its own campaign", dict(follow, umbrella=True, cluster=["D2"]), "its own `cluster` names"))
+    for name, note, says in marks:
+        found = W.umbrella_problems([note])
+        expect.equal(f"{name} is refused", [len(found), says in "".join(found)], [1, True])
 
 
 def case_15_topology_problems_names_each_shape_once(expect):

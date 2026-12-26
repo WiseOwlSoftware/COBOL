@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.12.3-2",
  "rule-digest": "92555499b57d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily",
  "test-ref": "conformance:cases/15.12@2002-BYTE-LENGTH-FUNCTION/2002-RV-15_12_3-2-2",
  "notes": "§2002:15.12.3 RV2 (BYTE-LENGTH): a working-storage group with ODO takes its current length (14 with the counter at 3), a type declaration and an unassociated BASED entry take the receiving (maximum) length (42), a BASED entry after SET ADDRESS OF to the group takes the current length (14). The existing case covers only the working-storage arm."
 }

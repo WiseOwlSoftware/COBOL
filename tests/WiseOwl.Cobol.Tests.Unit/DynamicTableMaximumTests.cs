@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -16,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>OccursSpec.Max</c> is zero for such a table (it has no allocated maximum), and the two layouts that size a
 /// component by its maximum — the cell group window (<see cref="VarGroupWindow"/>, with its element shapes) and a
 /// declared group's contiguous layout — each read it, so a contiguous image stored into a group holding one dropped
-/// the table's occurrences. <see cref="DataItem.VariableComponentMax"/> is now the one reader; this pins its answer for
+/// the table's occurrences. <see cref="DataItemLayout.extension(DataItem).VariableComponentMax"/> is now the one reader; this pins its answer for
 /// every component kind and that the cell window carries it, so the table arm cannot go back to reading
 /// <see cref="OccursSpec.Max"/>.
 /// </summary>
@@ -44,7 +46,7 @@ public sealed class DynamicTableMaximumTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
-            var bound = new BinderDriver().Bind(tree!, new EditionContext(2023));
+            var bound = new CompilationGroupBinder().Bind(tree!, new EditionContext(2023));
             return bound.Units[0].Data;
         }
         finally { FileHarness.TryDelete(path); }

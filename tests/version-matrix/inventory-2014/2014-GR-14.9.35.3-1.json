@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.35.3-1",
  "rule-digest": "bb7b0f65fc2d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterIndexes; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenIndexNameAssociation; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#DeclaredInHierarchy",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterIndexes; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenIndexNameAssociation; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#DeclaredInHierarchy",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb459-index-name-not-in-table; conformance:cases/14.9.39-SET/pb459_set_index_amount_guards",
  "notes": "§2014:14.9.35.3 GR1. Breaking the association would accept an index-name of another table as subscript (pb459-index-name-not-in-table, COBOL1961) or move the range check of SET to another table (pb459_set_index_amount_guards)."
 }

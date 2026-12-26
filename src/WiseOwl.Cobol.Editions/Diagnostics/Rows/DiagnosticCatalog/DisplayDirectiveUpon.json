@@ -1,0 +1,20 @@
+{
+  "name": "DisplayDirectiveUpon",
+  "code": "COBOL2698",
+  "id": "display-directive-upon",
+  "severity": "error",
+  "title": [
+    "The UPON phrase of a DISPLAY directive names a device this implementation does not make available as ",
+    "compile-time-device-1, or repeats an alternative. ISO §2023:7.3.12.4 GR5: data is transferred to the same device as ",
+    "source listings (LISTING) or to the device the implementor defines for compile-time-device-1 (an output ",
+    "device-name: CONSOLE, SYSOUT or SYSERR); §2023:5.2.6.4 admits each choice-indicator alternative at most once."
+  ],
+  "citation": "ISO §2023:7.3.12.2 / §2023:7.3.12.4 GR5",
+  "no1985Reason": "No1985Directive",
+  "doc": [
+    "COBOL2698 — a DISPLAY directive's UPON phrase: a word that is no OUTPUT-capable",
+    "device-name of the implementor-name table and is not LISTING (§2023:7.3.12.4 GR5b, DOC-A.1-54), or an UPON phrase",
+    "that writes LISTING twice or two separate runs of devices (§2023:7.3.12.2's braces carry §2023:5.2.6.4 choice indicators:",
+    "each alternative at most once)."
+  ]
+}

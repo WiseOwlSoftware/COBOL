@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
@@ -330,11 +329,11 @@ public sealed class CobolLocaleTests
     public void AvailableLocaleWithoutCultureData_IsInvalid_ForTheTimeFunctions()
     {
         string dir = ScratchDirectory.Create("wiseowl-cobol-locales-");
-        string saved = Environment.GetEnvironmentVariable(TailoringRules.EnvDirectory) ?? "";
+        string saved = Environment.GetEnvironmentVariable(TailoringSearch.EnvDirectory) ?? "";
         try
         {
             File.WriteAllText(Path.Combine(dir, "zz-QQ.tailor"), "@locale zz-QQ\n");
-            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, dir);
+            Environment.SetEnvironmentVariable(TailoringSearch.EnvDirectory, dir);
             LocaleCollationResolver.ClearLocaleCache();
             LocaleFacts.ClearCache();
             Assert.True(LocaleIdentification.IsAvailable("zz-QQ"));
@@ -374,7 +373,7 @@ public sealed class CobolLocaleTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, saved.Length == 0 ? null : saved);
+            Environment.SetEnvironmentVariable(TailoringSearch.EnvDirectory, saved.Length == 0 ? null : saved);
             LocaleCollationResolver.ClearLocaleCache();
             LocaleFacts.ClearCache();
             ScratchDirectory.Remove(dir);

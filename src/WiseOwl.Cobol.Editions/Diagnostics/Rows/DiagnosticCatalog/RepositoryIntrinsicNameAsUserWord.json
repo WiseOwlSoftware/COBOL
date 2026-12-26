@@ -1,0 +1,46 @@
+{
+  "name": "RepositoryIntrinsicNameAsUserWord",
+  "code": "COBOL1649",
+  "id": "repository-intrinsic-name-as-user-word",
+  "severity": "error",
+  "title": [
+    "A user-defined word (a data-name, condition-name, index-name, file-name, paragraph or section name) spells ",
+    "an intrinsic-function-name that the REPOSITORY paragraph identifies in a function-specifier — FUNCTION ",
+    "name INTRINSIC, or FUNCTION ALL INTRINSIC. ISO §2023:8.3.2.1 SR5: intrinsic-function-names may be used as ",
+    "user-defined words except for LENGTH, RANDOM, SIGN, SUM and \"intrinsic function names identified in a ",
+    "function-specifier in the REPOSITORY paragraph\" — that identification is what lets a reference omit the ",
+    "word FUNCTION (§2023:8.4.3.2.3 SR2), so the same word cannot also name a data item. Rename the item, or take ",
+    "the function out of the REPOSITORY and write FUNCTION name(…) at each reference."
+  ],
+  "no1985Reason": "No1985Repository",
+  "comment": [
+    "§2023:8.3.2.1 SR5 — an intrinsic-function-name \"identified in a function-specifier in the REPOSITORY paragraph\"",
+    "shall not be used as a user-defined word (FMT-15.43.2 / FMT-15.58.2): under `REPOSITORY. FUNCTION",
+    "HIGHEST-ALGEBRAIC INTRINSIC.` a table named HIGHEST-ALGEBRAIC compiled clean and `HIGHEST-ALGEBRAIC(A1)`",
+    "silently read the table element where §2023:15.43.4 requires +999."
+  ],
+  "arms": [
+    {
+      "name": "IntrinsicFunctionNameIdentifiedFunctionSpecifier",
+      "template": [
+        "{0} '{1}': the intrinsic-function-name is identified in a function-specifier of the REPOSITORY paragraph (FUNCTION ",
+        "{2} INTRINSIC), so it shall not be used as a user-defined word within the scope of that paragraph ({rule0}; {cite1} ",
+        "SR{3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1 SR5",
+          "later": "§2023:8.3.2.1 SR5",
+          "y2002": "§2002:8.3.1.1 SR5",
+          "y2014": "§2014:8.3.1.1 SR5"
+        },
+        {
+          "y1985": "§2023:12.3.8.3",
+          "later": "§2023:12.3.8.3",
+          "y2002": "§2002:12.2.7.2",
+          "y2014": "§2014:12.3.7.2"
+        }
+      ]
+    }
+  ]
+}

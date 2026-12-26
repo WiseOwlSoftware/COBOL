@@ -11,6 +11,6 @@
   invocation, SELF, EXCEPTION-OBJECT and a report or LINAGE counter break the same rule. **Porting.** GnuCOBOL accepts these spellings
   but an OMITTED that a BY CONTENT phrase carries over, and IBM Enterprise COBOL and Micro Focus accept BY VALUE, a BY CONTENT literal and OMITTED. From
   2002 on, the standard form names the prototype: `CALL "S" AS NESTED USING …` for a contained program, or `PROGRAM S` in the REPOSITORY paragraph and
-  `CALL S USING …`. At 85, move the value to a data item and pass that. Implemented once, in `CallBinder.Format2OnlySpellingOf` (which spellings),
-  `CallBinder.Format1Narrowing` (the report) and `CallBinder.ScreenNoSection` (SR3); pinned by `conformance-test:FormatOneVendorCallPermissiveTests`,
+  `CALL S USING …`. At 85, move the value to a data item and pass that. Implemented once, in `CallArgumentSpellings.Format2OnlySpellingOf` (which spellings),
+  `CallArgumentSpellings.Format1Narrowing` (the report) and `CallOperandScreens.ScreenNoSection` (SR3); pinned by `conformance-test:FormatOneVendorCallPermissiveTests`,
   `conformance:cases/14.9.4-CALL/pb3996-call-format1-omitted-*` and `conformance:cases/14.9.4-CALL/pb8227-*`.

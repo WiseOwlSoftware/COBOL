@@ -35,7 +35,7 @@ fileControlParagraph
 // — OPEN/CLOSE take file-name LISTS, and re-admitting the word there would let a list absorb the next
 // statement's leading keyword again (the PB693 defect). DataBinder reads `grp.fileName()` null-safely.
 fileControlClauseGroup
-    : SELECT OPTIONAL? (defFileName1=fileName | defReservedGatedWord1=reservedGatedWord) { declareName(TokenStream.LT(-1)); }   // keywordContinuesHere (kb/Work PB805)
+    : SELECT OPTIONAL? (defFileName1=fileName | defReservedGatedWord1=reservedGatedWord) { Declared.declareName(TokenStream.LT(-1)); }   // keywordContinuesHere (kb/Work PB805)
       fileControlClauses*
       DOT
     ;
@@ -84,8 +84,8 @@ fileControlClauses
     | paddingCharacterClause
     // COBOL-2002 file sharing / record locking (ISO §2023:12.4.5.15 / §2023:12.4.5.9) — unique leading tokens
     // (SHARING / LOCK), ADDITIVE (the DEVLOG 621/622 lesson).
-    | sharingClause   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind by VersionConformancePass ParseArm.VisitSharingClause (rearch 14g.4)
-    | lockModeClause   // LOCK MODE (LOCK/MODE hard-reserved) introduction-gated post-bind by VersionConformancePass ParseArm.VisitLockModeClause (rearch 14g.4)
+    | sharingClause   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind by IoConstructGate.CheckSharingClause
+    | lockModeClause   // LOCK MODE (LOCK/MODE hard-reserved) introduction-gated post-bind by IoConstructGate.CheckLockModeClause
     | fileCollatingSequenceClause   // §2023:12.4.5.7 INDEXED per-key collating; parses at all editions (superset), introduction-gated post-bind by VersionConformancePass
     // ⛔ THE §2023:12.4.5.1 GENERAL FORMATS ARE CLOSED (kb/Work PB829; RENDERED from the printed pages — PDF p342-344 /
     // folios 312-314). The union of Format 1 (indexed), 2 (relative), 3 (sequential) and 4 (sort-merge) is SELECT
@@ -109,13 +109,13 @@ fileControlClauses
 // that takes qualification wherever a name is not unique (§2023:8.4.2.2.1: "uniqueness shall be established through
 // qualification for each user-defined name explicitly referenced"), so `OF IX-KEY IN IX-REC IS REV` is legal
 // source — the bare-word shape was a parse error on it. The binder captures each operand through the ONE
-// data-name-n capture (DataBinder.ClauseDataName), which refuses SR6's subscript by name, and resolves it to the
+// data-name-n capture (DataNameOperands.ClauseDataName), which refuses SR6's subscript by name, and resolves it to the
 // key ITEM, so two files' same-named keys cannot be confused. The Format 1 FOR phrases stay a `+` superset; their
 // "each alternative at most once" half (§2023:5.2.6.4) is ChoiceIndicators.ForPhrasePair's, shared with the other four
 // clauses that print the same pair (ForPhrasePairDriftTests).
 fileCollatingSequenceClause
     : COLLATING? SEQUENCE
-      ( OF ({!keywordContinuesHere()}? refDataReference1=dataReference)+ IS? refCobolWord1=cobolWord             // Format 2: OF {data-name-1 | record-key-name-1}… IS alphabet-name-3
+      ( OF ({!EditionWords.keywordContinuesHere()}? refDataReference1=dataReference)+ IS? refCobolWord1=cobolWord             // Format 2: OF {data-name-1 | record-key-name-1}… IS alphabet-name-3
       | collatingForPhrase+                         // Format 1: {FOR ALPHANUMERIC | FOR NATIONAL} IS alphabet-name …
       | IS? refCobolWord2=cobolWord refCobolWord3=cobolWord?                    // Format 1: IS alphabet-name-1 [alphabet-name-2]
       )
@@ -138,7 +138,7 @@ sharingMode
 // folio 325: LOCK's box 86.56–112.03 carries a rule at 87.96–111.07 (90.8% cover) while MODE's box
 // 115.12–144.04 has NO rule under it at all, and neither does IS. LOCK heads no other file-control clause, so
 // dropping MODE introduces no new prediction ambiguity. The COBOL-2002 introduction gate keys on the CLAUSE
-// (VersionConformancePass ParseArm.VisitLockModeClause), never on `ctx.MODE()`, so it survives the omission —
+// (IoConstructGate.CheckLockModeClause), never on `ctx.MODE()`, so it survives the omission —
 // probed, `lock85-bare-gated` → COBOL0900.
 lockModeClause
     : LOCK MODE? IS? (MANUAL | AUTOMATIC) lockOnPhrase?
@@ -165,13 +165,13 @@ fileReserveClause
 // §2023:12.4.5.4 (the ACCESS MODE clause) through §2023:12.4.5.15 (the SHARING clause) and none of them is PADDING
 // (§2023:12.4.5.9, which this comment once cited, is the LOCK MODE
 // clause; kb/Work PB159), and the word occurs NOWHERE in the 2023 text — §2023:8.9's list runs PACKED-DECIMAL → PAGE.
-// SUPERSET PARSE at every edition, gated post-bind from 2014 by VersionConformancePass ParseArm
+// SUPERSET PARSE at every edition, gated post-bind from 2014 by ConformanceWalk
 // .VisitPaddingCharacterClause (registry row `padding-character-removed-2014`, COBOL0902 — an error under
 // strict, a warning with the pre-removal no-op reading under --permissive). Deleting the rule was MEASURED and
 // rejected: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`
 // (both compiled at --std 85), so the 85/2002 reading has to stay. WiseOwl COBOL has no blocking model, so the
 // padding character changes no I-O, but the clause IS captured (FileModel.Padding, kb/Work PB5069, PB5070) for its two
-// readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; FileControlBinder.CapturePadding, COBOL6848) and the external file
+// readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; PaddingClauseBinder.CapturePadding, COBOL6848) and the external file
 // connector's entry identity (§1985:VII.2.7.4 GR6; FileEntryIdentity.Segments, ExternalFileConnectorRules).
 // ⛔ TWO ARMS, ONE TOKEN (kb/Work PB300 — the second arm is why a decline may not cost the user the WORD):
 // PADDING is also a `reservationGated` row in tests/version-matrix/cobol-words.json, so `01 PADDING PIC X.` is a
@@ -204,7 +204,7 @@ organizationClause
 // ISO §2023:12.4.5.10.2 prints `{ {LINE|RECORD} SEQUENTIAL | RELATIVE | INDEXED }`; RENDERED (PDF p.357 / folio 327):
 // LINE is underlined, RECORD is NOT — an optional word (§2023:5.2.3), so the RECORD arm is written `RECORD? SEQUENTIAL`
 // and bare SEQUENTIAL is the same alternative (§2023:12.4.5.10.3 GR6). The written-out RECORD word is the 2023 inner
-// choice and is edition-gated by VersionConformancePass.ParseArm.VisitOrganizationClause (kb/Work PB706).
+// choice and is edition-gated by IoConstructGate.CheckOrganizationClause (kb/Work PB706).
 organizationType
     : LINE SEQUENTIAL
     | RECORD? SEQUENTIAL
@@ -247,7 +247,7 @@ accessMode
 // capability processor-dependent and this implementation provides it (docs/CONFORMANCE.md DOC-A.3-40): the
 // binder's FileControlBinder.CaptureRecordKeySource reads the phrase and the key is a list of byte windows end to end
 // (docs/FILES_DESIGN.md, "THE SECOND KEY FORM"). It is a post-1985 form, gated once on this shared
-// rule (VersionConformancePass.VisitRecordKeySourcePhrase, record-key-source-2002).
+// rule (IoConstructGate.CheckRecordKeySourcePhrase, record-key-source-2002).
 // ⛔ ONE RULE, USED BY BOTH CLAUSES. A.3 item 40 names RECORD KEY and ALTERNATE RECORD KEY in ONE sentence and
 // the two general formats print the same brace group, so they get ONE shared sub-rule, ONE capture and ONE gate;
 // a change touching only `recordKeyClause` would be this repo's most reproducible defect shape
@@ -282,7 +282,7 @@ recordKeyName
 // ISO §2023:12.4.5.6.2 — SUPPRESS [WHEN] literal-1: alternate-key suppression (a COBOL-2023 addition). literal-1 is the
 // key suppression value: a record's alternate access path is withheld when the key equals literal-1 (§2023:12.4.5.6.4
 // GR6). Fixed order — DUPLICATES precedes SUPPRESS. Parses at all editions (superset); introduction-gated at 2023
-// by VersionConformancePass ParseArm.VisitAlternateKeySuppressWhen (recognition-fire on this dedicated rule, NOT
+// by IoConstructGate.CheckAlternateKeySuppressWhen (recognition-fire on this dedicated rule, NOT
 // on the WHEN token — so the gate survives the omission; probed, `alt85-suppress-bare-gated` → COBOL0900).
 // ⛔ WHEN IS AN OPTIONAL WORD (§2023:8.3.2.4.3: an un-underlined uppercase word "may be specified at the user's option
 // with no effect on the semantics of the format"; kb/Work PB695 family 3). MEASURED on printed page 350 / folio
@@ -294,7 +294,7 @@ recordKeyName
 // §2023:13.10.3 SR2 lets a constant-name stand "anywhere that a format specifies a literal", and §2023:12.4.5.6.3 SR7 admits
 // every figurative constant, the Format-7 symbolic-character among them — both are spelled as ordinary WORDS, which
 // `literal` refused at parse time (COBOL0309). `valueClauseOperand` is the deliberate superset the data division's
-// ONE literal-position chokepoint (DataBinder.RawValueOperandText) screens by the symbol tables, exactly as it does
+// ONE literal-position chokepoint (ValueOperandReader.RawValueOperandText) screens by the symbol tables, exactly as it does
 // for the VALUE clause and the PICTURE EDITING phrase (kb/Work PB778).
 alternateKeySuppressWhen
     : SUPPRESS WHEN? valueClauseOperand
@@ -337,12 +337,12 @@ ioControlParagraph
 // (96.8%), while ON's box 228.49–243.51 has NO horizontal rule in its band at all.
 // ⛔ THE OPERAND LIST MAY BE EMPTY IN THE GRAMMAR (kb/Work PB1096). The format repeats an ALL-OPTIONAL pair, so
 // `APPLY COMMIT.` is a spelling of the format; §2023:12.4.6.3.3 SR4 ("At least one file or data-item shall be
-// specified") is a SYNTAX RULE, checked at bind (FileControlBinder.BindIoControl), so the empty clause is refused by name
+// specified") is a SYNTAX RULE, checked at bind (IoControlBinder.BindIoControl), so the empty clause is refused by name
 // rather than by a parse error. file-name-1 and identifier-1 both arrive as dataReference: only the symbol table
 // tells them apart (SR1 vs SR3), so the binder classifies each operand. COMMIT stays the required anchor, so the
 // clause can never match on APPLY alone: its predicate leaves an APPLY without COMMIT to the name slots of the lists.
 applyCommitClause
-    : {applyCommitAhead()}? APPLY COMMIT ON? ({!keywordContinuesHere()}? refDataReference1=dataReference)*
+    : {Lookahead.applyCommitAhead()}? APPLY COMMIT ON? ({!EditionWords.keywordContinuesHere()}? refDataReference1=dataReference)*
     ;
 
 ioControlClause
@@ -350,7 +350,7 @@ ioControlClause
     // The APPLY COMMIT clause (ISO §2023:12.4.6.3; kb/Work PB3338). It must precede unrecognizedClause, which would
     // otherwise match the bare word APPLY and then die on COMMIT with an unnamed error. UNGATED, the union grammar
     // (kb/Work PB5025, replacing the {is2023()}? construct gate PB2291 recorded): the commit-and-rollback facility is a
-    // COBOL-2023 addition (§2023:E.3.2 item 2), and below 2023 VersionConformancePass ParseArm.VisitApplyCommitClause names
+    // COBOL-2023 addition (§2023:E.3.2 item 2), and below 2023 IoConstructGate.CheckApplyCommitClause names
     // the edition (COBOL0900) where the gate made it the closed-format refusal (COBOL1970). No earlier edition has an
     // APPLY clause, and no other I-O-CONTROL clause begins with a user-defined word, so `APPLY COMMIT` has no other
     // reading here; APPLY (a §2023:8.10 context-sensitive word) and COMMIT (reserved from 2023) as user-defined words of
@@ -371,19 +371,19 @@ ioControlClause
 // AREA and FOR are optional words (Format 1 `SAME AREA FOR file-1 …` underlines only SAME), so the
 // "SAME AREA" clause may be written `SAME file-1 file-2` (as SQ206A does). Files may be comma-separated.
 sameClause
-    : SAME (RECORD | SORT | SORT_MERGE)? AREA? FOR? refFileName1=fileName ({!keywordContinuesHere()}? COMMA? refFileName2=fileName)*
+    : SAME (RECORD | SORT | SORT_MERGE)? AREA? FOR? refFileName1=fileName ({!EditionWords.keywordContinuesHere()}? COMMA? refFileName2=fileName)*
     ;
 
 // MULTIPLE FILE TAPE clause (obsolete; removed from later standards). Describes several files sharing
 // one physical reel — irrelevant to disk storage, so parsed and ignored.
 // The file list is optional HERE ON PURPOSE (kb/Work PB4307): a required list would send `MULTIPLE FILE TAPE.` to
 // the I-O-CONTROL error production (COBOL1970 "not a clause", false) and lose the clause's COBOL0902 from 2002 on;
-// FileControlBinder.ScreenMultipleFileClause refuses the empty list by name (COBOL5944).
+// IoControlBinder.ScreenMultipleFileClause refuses the empty list by name (COBOL5944).
 // §1985:VII.2.11.2 `MULTIPLE FILE TAPE CONTAINS {file-name-1 [POSITION integer-1]} ...`: the file list is required, but
 // it is optional HERE, and CONTAINS optional on its own, so `MULTIPLE FILE [TAPE] [CONTAINS].` with no file parses and
-// reaches FileControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944 (kb/Work PB7394).
+// reaches IoControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944 (kb/Work PB7394).
 multipleFileClause
-    : multipleKeyword FILE TAPE? CONTAINS? (refMultipleFileTapeEntry1=multipleFileTapeEntry ({!keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
+    : multipleKeyword FILE TAPE? CONTAINS? (refMultipleFileTapeEntry1=multipleFileTapeEntry ({!EditionWords.keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
     ;
 
 multipleFileTapeEntry
@@ -405,7 +405,7 @@ multipleFileTapeEntry
 // and file-name-2 is REQUIRED after integer-1 RECORDS as after REEL/UNIT, because one brace pair shares the trailing
 // `OF file-name-2` (kb/Work PB4919). The RECORDS arm keeps file-name-2 optional HERE ON PURPOSE, the MULTIPLE FILE
 // posture above: a required file-name sends `RERUN ON X EVERY 100 RECORDS.` to a bare "unexpected '.'", so
-// FileControlBinder.ScreenRerunClauses refuses the missing file by name (COBOL6496).
+// IoControlBinder.ScreenRerunClauses refuses the missing file by name (COBOL6496).
 // The ON operand and condition-name-1 (a switch-status condition) are both plain words → cobolWord.
 rerunClause
     : RERUN (ON refCobolWord1=cobolWord)? EVERY? refRerunEvery1=rerunEvery
@@ -427,7 +427,7 @@ openStatement
     ;
 
 openClause
-    : openMode (sharingPhrase)? ({editionHasRetryPhrase() || retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated in the VersionConformancePass parse arm (Check(FileSharingClause2002) / VisitRetryPhrase → Check(RetryPhrase2002)). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an UNAMBIGUOUS numeric tail (n TIMES | FOR? n SECONDS — an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
+    : openMode (sharingPhrase)? ({EditionWords.editionHasRetryPhrase() || Lookahead.retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated in the VersionConformancePass parse arm (Check(FileSharingClause2002) / VisitRetryPhrase → Check(RetryPhrase2002)). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an UNAMBIGUOUS numeric tail (n TIMES | FOR? n SECONDS — an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
     ;
 
 // COBOL-2002 OPEN SHARING phrase (ISO §2023:14.9.27) — overrides the file-control SHARING clause for this OPEN.
@@ -603,7 +603,7 @@ readKey
 //
 // `FILE fileName` is Annex A.4.13's element (item 2), claimed from COBOL-2002 (kb/Work PB5579): the binder
 // (SequentialIoBinder.BindFileFormat) takes the FROM operand as the implicit record, and the 1985 edition's refusal is the
-// parse-arm gate VersionConformancePass.VisitWriteStatement (COBOL0900). Both printed formats — Format 1 (sequential) and
+// parse-arm gate IoConstructGate.CheckWriteStatement (COBOL0900). Both printed formats — Format 1 (sequential) and
 // Format 2 (random) — carry the same `{ record-name-1 | FILE file-name-1 }` choice, so ONE alternative
 // serves both and the sequential/keyed reroute below inherits the one binding.
 //
@@ -616,7 +616,7 @@ readKey
 // ONE `retryLockPhrases`, so a WRITE writes the pair once, in one place, and splitting it around the phrases (RETRY
 // before END-OF-PAGE, WITH LOCK after) is printed by no edition and stays a syntax error. A WRITE with no conditional
 // phrase takes the first alternative (the two places are then adjacent). Which place the edition prints is asked in ONE
-// place, VersionConformancePass.ParseArm.GateRetryLockPlace, from the written order alone.
+// place, IoConstructGate.CheckRetryLockPlace, from the written order alone.
 writeStatement
     : WRITE (recordName | FILE refFileName1=fileName)
       recordFromPhrase?
@@ -645,7 +645,7 @@ retryLockPhrases
 // §2023:14.9.51.2, §2023:14.9.35.2 and §2023:14.9.32.2 print the same phrase, and each statement's general rules make it the same
 // implicit MOVE to record-name-1 (§2023:14.9.51.4 GR5a, §2023:14.9.35.4 GR7a, §2023:14.9.32.4 GR4a), so its operand is MOVE's
 // sending operand, function-identifier included (fix-queue PB10; kb/Work PB2114). One rule is what lets the phrase's
-// edition edge (literal-1 is post-1985: VersionConformancePass.ParseArm.VisitRecordFromPhrase) be asked once: it was
+// edition edge (literal-1 is post-1985: IoConstructGate.CheckRecordFromPhrase) be asked once: it was
 // three copies, and the gate sat on RELEASE's alone while WRITE and REWRITE took a literal at --std 85.
 // Each verb's OWN syntax rules for the phrase are its row in FromPhraseRules (MoveBinder.BindFromPhrase).
 recordFromPhrase
@@ -676,8 +676,8 @@ recordFromPhrase
 //
 // The combined form is a COBOL-2023 addition (Annex §2023:E.3.3 item 2, "Both BEFORE and AFTER are allowed together
 // in WRITE ADVANCING") and is introduction-gated on the CO-OCCURRENCE OF THE TWO WORDS in
-// VersionConformancePass.VisitWriteBeforeAfter — never on a second phrase, which no longer exists. §2023:14.9.51.3
-// SR17 then forbids PAGE with the pair (StatementValidation.CheckWriteBeforeAfterPage). A single BEFORE or a
+// IoConstructGate.CheckWriteBeforeAfter — never on a second phrase, which no longer exists. §2023:14.9.51.3
+// SR17 then forbids PAGE with the pair (WriteRules.CheckWriteBeforeAfterPage). A single BEFORE or a
 // single AFTER is edition-invariant (85+).
 // identifier-2 is an IDENTIFIER, so it is the one sendingIdentifier. §2023:14.9.51.3 SR14's "an integer data
 // item" is then asked of the function's temporary item (§2023:8.4.3.2.4 GR1) by the ONE operand-class screen.
@@ -915,7 +915,7 @@ mergeOutputProcedurePhrase
 
 // ⛔ §2023:14.9.34.2 prints `AT END imperative-statement-1` WITHOUT brackets (rendered, PDF p738), so RETURN's AT END is
 // REQUIRED — but the phrase stays inside the optional `conditionalPhrases` on purpose: the binder names the omission
-// (StatementValidation.ScreenOmittedRequiredPhrase from SortBinder.BindReturn, COBOL1850; kb/Work PB350), which
+// (StatementPhraseRules.ScreenOmittedRequiredPhrase from SortBinder.BindReturn, COBOL1850; kb/Work PB350), which
 // a parse error could not. SR4 lets AT END and NOT AT END be written in reversed order. READ is NOT the same case:
 // §2023:14.9.30.2 brackets its pair with choice indicators, so there both phrases really are optional.
 returnStatement
@@ -1055,7 +1055,7 @@ inspectTallyingItem
 // operand declines both and the operand loop ends.
 inspectCountPhrase
     : CHARACTERS inspectDelimiters?
-    | (ALL | LEADING | FIRST | TRAILING) inspectCountOperand ({IsBareInspectOperand() && !keywordContinuesHere()}? inspectCountOperand)*
+    | (ALL | LEADING | FIRST | TRAILING) inspectCountOperand ({Lookahead.IsBareInspectOperand() && !EditionWords.keywordContinuesHere()}? inspectCountOperand)*
     ;
 
 // ⛔ EVERY INSPECT OPERAND AFTER identifier-1 IS A SENDING OPERAND. §2023:14.9.22.2 writes each as `identifier-n |
@@ -1080,7 +1080,7 @@ inspectReplacingPhrase
 // to make the adjective optional at every pair, so `REPLACING "A" BY "Z"` and a bare pair after CHARACTERS parsed.
 inspectReplacingItem
     : CHARACTERS BY sendingOperand inspectDelimiters?
-    | (ALL | LEADING | FIRST | TRAILING) inspectReplacingPair ({IsBareInspectReplacingPair()}? inspectReplacingPair)*
+    | (ALL | LEADING | FIRST | TRAILING) inspectReplacingPair ({Lookahead.IsBareInspectReplacingPair()}? inspectReplacingPair)*
     ;
 
 inspectReplacingPair

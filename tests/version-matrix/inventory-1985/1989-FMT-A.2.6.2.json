@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.6.2",
  "rule-digest": "caa086054721",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#RepeatsAnArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#RepeatsAnArgument",
  "test-ref": "conformance:cases/A.2.6@1985-ANNUITY-FUNCTION/g85_f34_05",
  "notes": "§1989:A.2.6.2 \"FUNCTION ANNUITY ( argument-1 argument-2 )\" Written as printed it compiles and runs; 27 further illegal forms with ANNUITY (no list, \"()\", too many or too few arguments, wrong operands) are refused and 7 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

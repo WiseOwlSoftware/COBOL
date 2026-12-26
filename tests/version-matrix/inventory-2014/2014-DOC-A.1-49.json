@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-49",
  "rule-digest": "35e3c99a8629",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-49; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#VariableLengthGroupSum",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-49; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#VariableLengthGroupSum",
  "test-ref": "conformance:cases/14.9.11-DISPLAY/pb164_vlg_display; conformance:cases/14.9.11-DISPLAY/pb244_vlg_display_element_tables; conformance:cases/14.9.11-DISPLAY/pb3441_vlg_display_national_members",
  "notes": "§2014:A.1 item 49. Current-extent images at 2014: the DISPLAY lines of pb164, pb244 and pb3441 change under another format."
 }

@@ -1,0 +1,29 @@
+{
+  "name": "FunctionOmittedNeedsOptional",
+  "code": "COBOL2238",
+  "id": "function-omitted-needs-optional",
+  "severity": "error",
+  "title": [
+    "ISO §2023:8.4.3.2.3 syntax rule 9: \"If the word OMITTED is specified, the OPTIONAL phrase shall be specified ",
+    "for the corresponding formal parameter.\" The user-defined-function twin of COBOL1685 (CALL) and ",
+    "COBOL2237 (INVOKE)."
+  ],
+  "no1985Reason": "No1985Function",
+  "arms": [
+    {
+      "name": "OmittedCorrespondsFormalParameterFunctionProcedure",
+      "template": [
+        "FUNCTION {0} argument {1}: OMITTED corresponds to formal parameter '{2}', which the function's procedure division ",
+        "header does not describe with the OPTIONAL phrase ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.2.3 SR9",
+          "later": "§2023:8.4.3.2.3 SR9",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

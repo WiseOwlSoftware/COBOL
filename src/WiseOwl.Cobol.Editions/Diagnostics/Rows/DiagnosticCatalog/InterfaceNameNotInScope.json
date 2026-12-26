@@ -1,0 +1,20 @@
+{
+  "name": "InterfaceNameNotInScope",
+  "code": "COBOL0840",
+  "id": "interface-name-not-in-scope",
+  "severity": "error",
+  "title": [
+    "An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FACTORY or OBJECT paragraph, ",
+    "names no interface this definition may reference: the interface-name shall be the name of an interface ",
+    "specified in the REPOSITORY paragraph of this source element (of the containing class definition, for ",
+    "IMPLEMENTS)."
+  ],
+  "citation": "ISO §2023:11.6.3 SR2 / §2023:11.4.3 SR1 / §2023:11.8.3 SR1 / §2023:8.4.6.4",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL0840 — an INTERFACE-ID's INHERITS, or a FACTORY or OBJECT paragraph's IMPLEMENTS, names no",
+    "interface the definition may reference (§2023:11.6.3 SR2, §2023:11.4.3 SR1, §2023:11.8.3 SR1 — instances of §2023:8.4.6.4's scope",
+    "rule): reported by the <c>OoNameResolution.Resolve</c> funnel. Seven unrelated rules are not reported under this code;",
+    "each has a descriptor of its own."
+  ]
+}

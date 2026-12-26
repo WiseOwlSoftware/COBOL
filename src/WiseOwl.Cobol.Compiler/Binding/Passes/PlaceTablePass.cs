@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -23,7 +25,7 @@ internal static class PlaceTablePass
         foreach (var unit in ctx.Units)
         {
             var (data, refs) = binders.Of(unit);
-            unit.Places = TableOf(data, refs, ContainersOf(unit).SelectMany(c => binders.Of(c).Data.GlobalPlaceableItems()));
+            unit.Places = TableOf(data, refs, ContainersOf(unit).SelectMany(c => binders.Of(c).Data.Forests.GlobalPlaceableItems()));
         }
         foreach (var cls in ctx.Classes)
         {
@@ -38,7 +40,7 @@ internal static class PlaceTablePass
     /// GLOBAL data (ISO §2023:13.18.27.4 GR1) - a file's record area - and its I-O statements on a GLOBAL file read the file's own
     /// clause operands - the FILE STATUS, RELATIVE KEY, ASSIGN USING, DEPENDING ON and LINAGE items (§2023:8.4.5).
     /// The place of such an item is built over THIS program's facts, so the containers' GLOBAL items (§2023:8.4.6.2.2) and those
-    /// operands (<see cref="DataBinder.GlobalPlaceableItems"/>), and only those, join its table.</summary>
+    /// operands (<see cref="DataForests.GlobalPlaceableItems"/>), and only those, join its table.</summary>
     private static IEnumerable<BoundUnit> ContainersOf(BoundUnit unit)
     {
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent) yield return anc;
@@ -47,7 +49,7 @@ internal static class PlaceTablePass
     private static PlaceTable TableOf(DataBinder data, ReferenceResolver refs, IEnumerable<DataItem> inherited)
     {
         var builder = new PlaceBuilder(data);
-        var table = PlaceTable.Build(builder, data.PlaceableItems().Concat(inherited).Concat(data.SumCounterRegisters())
+        var table = PlaceTable.Build(builder, data.Forests.PlaceableItems().Concat(inherited).Concat(data.Forests.SumCounterRegisters())
             .Concat(data.Symbols.CapacityRegisters.ReferenceableRegisters));
         // A report's CONTROL operand is saved and compared as it is written (§2023:13.18.16.4 GR3): a reference-modified
         // operand as its slice (§2023:8.4.3.3.4 GR5), the others as the item. The positions are integer literals (SR4), so the

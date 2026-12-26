@@ -1,0 +1,51 @@
+{
+  "name": "LinageClauseOperandRule",
+  "code": "COBOL2025",
+  "id": "linage-clause-operand-rule",
+  "severity": "error",
+  "title": [
+    "A LINAGE clause operand breaks one of the clause's syntax rules (ISO §2023:13.18.34.3): SR1 — \"Data-name-1, ",
+    "data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\"; SR2 — they ",
+    "\"shall reference elementary unsigned numeric integer data items\"; SR3 — \"Integer-2 shall not be ",
+    "greater than integer-1\". The site names the rule it caught."
+  ],
+  "rule1985": "§1985:IV.4.3.8.2.3 SR4 / §1985:VII.3.7.3 SR1 / §1985:VII.3.7.3 SR3",
+  "doc": [
+    "COBOL2025 — the LINAGE clause's own operand syntax rules (ISO §2023:13.18.34.3), screened at the",
+    "file description entry once the data forest is indexed. SR1 — \"Data-name-1, data-name-2,",
+    "data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" — had no site at all: a LINAGE",
+    "operand naming a table element compiled clean and killed the process at OPEN OUTPUT with a runtime",
+    "\"not resolvable to storage\" throw, where §2023:4.2.2 requires a compile-time indication.",
+    "<para>SR2 (elementary unsigned numeric integer) and SR3 (integer-2 not greater than integer-1) are the",
+    "other two tests of the same screen and report under this code, because the subject is the",
+    "same — this clause's operand breaking one of its own syntax rules — and the message names the rule it",
+    "caught.</para>"
+  ],
+  "arms": [
+    {
+      "name": "LinageClauseOperandSubjectOccursClause",
+      "template": "{cite0}",
+      "citations": [
+        {
+          "y1985": "LINAGE clause operand '{0}' is subject to an OCCURS clause, so naming it is a table element reference, which must be subscripted, and the clause's data-names are written without a subscript ({1})",
+          "later": "LINAGE clause operand '{0}' is subject to an OCCURS clause; data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses (ISO §2023:13.18.34.3 SR1)",
+          "y2002": "LINAGE clause operand '{0}' is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and \"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)",
+          "y2014": "LINAGE clause operand '{0}' is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and \"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "LinageClauseOperandDataName1",
+      "template": [
+        "LINAGE clause operand '{0}' is {1}; data-name-1, data-name-2, data-name-3, and data-name-4 shall reference elementary ",
+        "unsigned numeric integer data items ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FootingAtGreaterThanPageSize",
+      "template": "LINAGE clause: FOOTING AT {0} is greater than the page size {1}; integer-2 shall not be greater than integer-1 ({2})",
+      "citations": []
+    }
+  ]
+}

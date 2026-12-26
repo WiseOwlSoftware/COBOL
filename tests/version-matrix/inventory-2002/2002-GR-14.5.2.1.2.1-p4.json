@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.2.1.2.1-p4",
  "rule-digest": "ab8024f7edc8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FigurativeConstants.FillChar",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FigurativeConstants.FillChar",
  "test-ref": "conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-p4-2",
  "notes": "The earlier no-obligation record is wrong: the order is observable through VALUE LOW-VALUE, which takes the program collating sequence's lowest character (§2002:12.2.6.3 GR9), so data initialized before the sequence were determined would hold x'00'. The pinned build conforms (MAIN[Z], SUB[Q], EXPECT MATCH). The existing case 2002-GR-14_5_2_1_2_1-p4 compares after initialization and does not show the order. Add the draft and its .out."
 }

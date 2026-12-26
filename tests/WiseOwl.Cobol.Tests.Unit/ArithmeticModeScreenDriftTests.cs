@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -136,10 +137,10 @@ public sealed class ArithmeticModeScreenDriftTests : WiseOwlCobolTestBase
         // syntactically-detectable processor-dependent language elements not supported by that implementation."
         // WiseOwl COBOL's is the hard COBOL0806 (see docs/CONFORMANCE.md §1 on why an error, not a warning).
         var errors = CompileAt2014(production, Fixtures[production]);
-        int count = errors.Count(e => e.Contains("COBOL0806", StringComparison.Ordinal));
+        int count = errors.Count(e => e.Code == "COBOL0806");
         Assert.True(count >= 1,
             $"[{production}] ARITHMETIC IS STANDARD-BINARY drew no COBOL0806. Diagnostics:\n"
-            + string.Join("\n", errors.DefaultIfEmpty("(none)")));
+            + string.Join("\n", errors.Select(d => d.ToString()).DefaultIfEmpty("(none)")));
         // Exactly once, not once per binder that happens to look: the screen sits at the single point the
         // clause is READ, so §2023:11.9.4 GR1 inheritance never re-reports a clause the unit did not write.
         Assert.Equal(1, count);
@@ -162,18 +163,18 @@ public sealed class ArithmeticModeScreenDriftTests : WiseOwlCobolTestBase
         string source = Fixtures["identificationParagraph"];
 
         var at2002 = CompileAt("e2002", source, 2002);
-        Assert.Contains(at2002, d => d.Contains("COBOL0900", StringComparison.Ordinal));
-        Assert.Contains(at2002, d => d.Contains("COBOL0806", StringComparison.Ordinal));
+        Assert.Contains(at2002, d => d.Code == "COBOL0900");
+        Assert.Contains(at2002, d => d.Code == "COBOL0806");
 
         var at2014 = CompileAt("e2014", source, 2014);
-        Assert.Contains(at2014, d => d.Contains("COBOL0806", StringComparison.Ordinal));
-        Assert.DoesNotContain(at2014, d => d.Contains("COBOL0900", StringComparison.Ordinal));
-        Assert.DoesNotContain(at2014, d => d.Contains("COBOL0903", StringComparison.Ordinal));
+        Assert.Contains(at2014, d => d.Code == "COBOL0806");
+        Assert.DoesNotContain(at2014, d => d.Code == "COBOL0900");
+        Assert.DoesNotContain(at2014, d => d.Code == "COBOL0903");
 
         var at2023 = CompileAt("e2023", source, 2023);
-        Assert.Contains(at2023, d => d.Contains("COBOL0806", StringComparison.Ordinal));
-        Assert.Contains(at2023, d => d.Contains("COBOL0903", StringComparison.Ordinal));
-        Assert.DoesNotContain(at2023, d => d.Contains("COBOL0900", StringComparison.Ordinal));
+        Assert.Contains(at2023, d => d.Code == "COBOL0806");
+        Assert.Contains(at2023, d => d.Code == "COBOL0903");
+        Assert.DoesNotContain(at2023, d => d.Code == "COBOL0900");
     }
 
     public static TheoryData<string> FixtureNames()
@@ -183,15 +184,15 @@ public sealed class ArithmeticModeScreenDriftTests : WiseOwlCobolTestBase
         return data;
     }
 
-    private List<string> CompileAt2014(string tag, string source) => CompileAt(tag, source, 2014);
+    private List<Diagnostic> CompileAt2014(string tag, string source) => CompileAt(tag, source, 2014);
 
-    private List<string> CompileAt(string tag, string source, int dialect)
+    private List<Diagnostic> CompileAt(string tag, string source, int dialect)
     {
         string src = Path.Combine(TempDir, $"{tag}_{dialect}.cob");
         File.WriteAllText(src, source);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         // BOTH channels: 0806/0900 are errors, 0903 is a WARNING, and a test that read only Errors would report
         // "the obsolescence flag is missing" for a compiler that emits it perfectly.
-        return [.. r.Errors, .. r.Warnings];
+        return [.. r.Diagnostics];
     }
 }

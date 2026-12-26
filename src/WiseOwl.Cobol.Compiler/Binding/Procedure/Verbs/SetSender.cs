@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -21,9 +22,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// ("a function-identifier references the unique data item that results from the evaluation of a function") and
 /// §2023:8.4.3.4.4 GR1 ("an inline method invocation references a temporary data item with the same class, category, and
 /// content as the temp-identifier") make each of them a reference to a DATA ITEM, so the sender's class and category
-/// are properties of that item and every format's sending rule asks them of it. The former classifier —
-/// <c>OoBinder.OoExtractBareReference</c> — answered null for all three, so every format saw "no identifier" and
-/// refused the sender as a literal or an arithmetic expression.</para>
+/// are properties of that item and every format's sending rule asks them of it.</para>
 /// <para>ONE KIND OF SENDER ARRIVES, three shapes: <see cref="Ref"/> (a data reference, still to be resolved by the
 /// format that takes it), <see cref="Identifier"/> (a function-identifier or inline invocation, BOUND ONCE here — its
 /// activation registers a statement pre-op, so binding it a second time would run a user function twice), or neither
@@ -58,8 +57,8 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
     /// <summary>The §2023:8.5.2.1 CLASS of a function-identifier / invocation sender (null when not statically decidable,
     /// and for a <see cref="Ref"/>, whose class the resolved item answers). An INDEX function (§2023:15.2 GR6) is class
     /// index here — the storage model folds it into category numeric, which is why the class, never the category,
-    /// answers (<see cref="IntrinsicArgumentRules.ClassOf"/>).</summary>
-    public CobolClass? IdentifierClass => Operand is { } o ? IntrinsicArgumentRules.ClassOf(o) : null;
+    /// answers (<see cref="OperandClass.ClassOf"/>).</summary>
+    public Table2Class? IdentifierClass => Operand is { } o ? OperandClass.ClassOf(o) : null;
 
     /// <summary>A sender that is not an identifier at all: a literal or an arithmetic expression.</summary>
     public static SetSender OfExpression(Core.ArithmeticExpressionContext expression) =>
@@ -78,7 +77,7 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
 /// refuse every non-numeric identifier at a position that is not arithmetic at all. A PARENTHESIZED function is
 /// deliberately not a sole identifier — "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1) — and keeps
 /// the arithmetic screen.</para></summary>
-internal sealed class SetSenders(BinderContext ctx, StatementBinder host)
+internal sealed class SetSenders(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Classify the sending operand of <c>SET … TO <paramref name="amount"/></c>. A refused identifier (one
     /// whose own binder reported) comes back with <see cref="SetSender.Bound"/> an error expression, which the caller
@@ -87,36 +86,44 @@ internal sealed class SetSenders(BinderContext ctx, StatementBinder host)
     {
         // As written: GetText() prints a bare ZERO as its rewritten ZERO_ARITH token "0".
         string text = WrittenSource.Of(amount);
-        if (SoleOperand.FunctionCall(amount) is { } fc)
-            return Identified(fc, host.Intrinsic.BindIntrinsic(fc));
+        return SoleOperand.FormOf(amount) switch
+        {
+            SoleOperandForm.Function f => Identified(f.Call, host.Intrinsic.BindIntrinsic(f.Call)),
+            SoleOperandForm.PredefinedObject p => OfPredefinedObject(p.Identifier),
+            // An inline invocation or an object-view (Formats 4 and 5) references a temporary item, bound once here.
+            SoleOperandForm.OoIdentifier o => Identified(o.Identifier, host.OoIdentifier.OoBindOoIdentifier(o.Identifier)),
+            SoleOperandForm.DataReference d => OfDataReference(d.Reference),
+            SoleOperandForm.NumericLiteral or SoleOperandForm.Compound => SetSender.OfExpression(amount),
+        };
+
         // SELF / SUPER (Format 6) are carried by NAME: the SET rules speak of them as such. They parse
         // here, through setToSender's arithmeticExpression arm, since the expression tier carries them.
-        if (SoleOperand.PredefinedObject(amount) is { } predefined)
+        SetSender OfPredefinedObject(Core.SelfAndSuperContext predefined)
         {
             // Where §2023:8.9 leaves the word free it is an undeclared name, not the predefined object reference;
             // it is reported once here, so no SET format meets a sender of a facility the edition does not have.
-            if (host.Oo.UnreservedPredefinedObjectRefusal(predefined) is { } refused)
+            if (host.PredefinedObject.UnreservedPredefinedObjectRefusal(predefined) is { } refused)
                 return Identified(predefined, refused);
-            return new SetSender(WrittenSource.Of(amount), null, null, predefined, predefined);
+            return new SetSender(text, null, null, predefined, predefined);
         }
-        // An inline invocation or an object-view (Formats 4 and 5) references a temporary item, bound once here.
-        if (SoleOperand.OoIdentifier(amount) is { } ooId)
-            return Identified(ooId, host.Oo.OoBindOoIdentifier(ooId));
-        if (OoBinder.OoExtractBareReference(amount) is not { } dref) return SetSender.OfExpression(amount);
-        // A counter register references a temporary integer item (§2023:8.4.3.14.4 GR1): a number no data reference resolves.
-        if (dref.Register() != SpecialRegister.None) return SetSender.OfExpression(amount);
-        // `object-class-name-1 OF SUPER` parses as a data reference and is the predefined object reference (§2023:8.4.3.8.2).
-        if (ctx.Refs.ObjectProperties.QualifiedSuperClass(dref) is not null)
-            return new SetSender(text, null, null, dref, dref);
-        // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted
-        // data reference; the binder's ONE detector tells the two apart (a declared data item wins).
-        return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof
-            ? Identified(dref, kof)
-            : SetSender.OfReference(dref);
+
+        SetSender OfDataReference(Core.DataReferenceContext dref)
+        {
+            // A counter register references a temporary integer item (§2023:8.4.3.14.4 GR1): a number no data reference resolves.
+            if (dref.Register() != SpecialRegister.None) return SetSender.OfExpression(amount);
+            // `object-class-name-1 OF SUPER` parses as a data reference and is the predefined object reference (§2023:8.4.3.8.2).
+            if (ctx.Refs.ObjectProperties.QualifiedSuperClass(dref) is not null)
+                return new SetSender(text, null, null, dref, dref);
+            // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted
+            // data reference; the binder's ONE detector tells the two apart (a declared data item wins).
+            return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof
+                ? Identified(dref, kof)
+                : SetSender.OfReference(dref);
+        }
 
         // The identifier's own text is spelled as written ("FUNCTION MAX (IA IB)"), never run together.
         SetSender Identified(ParserRuleContext syntax, BoundExpr bound) =>
-            new(WrittenSource.Of(amount), null, bound, syntax);
+            new(text, null, bound, syntax);
     }
 
     /// <summary>True when the identifier's own binder already reported — the statement stops there, with no second

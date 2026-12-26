@@ -2,7 +2,7 @@
  "rule-id": "GR-7.1-T2.17",
  "rule-digest": "73dc468c7b86",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path",
  "editions": "2002,2014,2023",
  "notes": "§2023:7.1 table. SOURCE FORMAT acts in text manipulation: one in a false path (line L3 FREE) has its stated effect in pb1006."

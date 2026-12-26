@@ -1,0 +1,48 @@
+{
+  "name": "CurrencySymbolRule",
+  "code": "COBOL0891",
+  "id": "currency-symbol-rule",
+  "severity": "error",
+  "title": [
+    "A currency symbol is a character that is excluded as a currency symbol, or is bound twice. The currency symbol, ",
+    "literal-7 without the PICTURE SYMBOL phrase (§2023:12.3.7.3 SR22) or literal-8 with it (SR27), shall not be a ",
+    "digit, one of the letters A, B, C, D, E, N, P, R, S, V, X, Z (or its lowercase form), the space, or one of the ",
+    "characters + - , . * / ; ( ) \" =. SR21: \"No two CURRENCY SIGN clauses within a single source unit shall specify ",
+    "equivalent currency symbols unless they specify identical currency strings.\" At COBOL-2002 no two clauses ",
+    "may give the same literal-8 (§2002:12.2.6.2 SR22)."
+  ],
+  "citation": "§2023:12.3.7.3 SR22, SR27",
+  "rule1985": "§1985:VI.4.5.4 GR11",
+  "doc": "COBOL0891 — currency symbol rule.",
+  "arms": [
+    {
+      "name": "PictureSymbolLiteralAlreadyLiteral8",
+      "template": "CURRENCY SIGN: the PICTURE SYMBOL literal '{0}' is already the literal-8 of an earlier clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR22",
+          "later": "§2002:12.2.6.2 SR22",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SymbolAlreadyBound",
+      "template": "CURRENCY SIGN: the symbol '{0}' is already bound to {1}\"{2}\" ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR22; SR24",
+          "later": "§2023:12.3.7.3 SR21; SR28",
+          "y2002": "§2002:12.2.6.2 SR22; SR24",
+          "y2014": "§2014:12.3.6.2 SR21; SR28"
+        }
+      ]
+    },
+    {
+      "name": "NotValidCurrencySymbolDigitsSpace",
+      "template": "{0} '{1}': not a valid currency symbol — digits, {2}, space, and + - , . * / ; ( ) \" = are excluded ({3})",
+      "citations": []
+    }
+  ]
+}

@@ -57,7 +57,7 @@ internal sealed class SortKeyCheck
     public void RaiseIfReferenced(string name)
     {
         if (_referenced is not { } key) return;
-        string where = $"SORT/MERGE on {name}: the key at byte position {key.Offset + 1} of a record it compared ";
+        string where = $"SORT/MERGE on {CobolFile.SelectNameOf(name)}: the key at byte position {key.Offset + 1} of a record it compared ";
         if (key.IsFloat)
             ExceptionState.RaiseIfEnabled(CheckedCondition.DataNotFinite, where
                 + "is a NaN or infinite standard-float item (ISO §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3; §2023:14.6.13.2 GR3)");

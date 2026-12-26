@@ -1,0 +1,24 @@
+{
+  "name": "SetScreenAttributeRepeated",
+  "code": "COBOL9814",
+  "id": "set-screen-attribute-repeated",
+  "severity": "error",
+  "title": [
+    "A SET statement of the attribute format writes one attribute more than once. ISO §2023:14.9.39.3 SR15: \"Any particular ",
+    "screen-attribute shall not be specified more than once in a SET statement.\" Write each of BELL, BLINK, HIGHLIGHT, LOWLIGHT, ",
+    "REVERSE-VIDEO and UNDERLINE at most once."
+  ],
+  "citation": "ISO §2023:14.9.39.3 SR15",
+  "no1985Reason": "No1985Screen",
+  "doc": "COBOL9814: an attribute written twice in one SET ATTRIBUTE statement (§2023:14.9.39.3 SR15).",
+  "arms": [
+    {
+      "name": "WrittenMoreThanOnceSetAttribute",
+      "template": [
+        "'{0}' is written more than once in SET '{1}' ATTRIBUTE. Any particular screen-attribute shall not be specified more ",
+        "than once in a SET statement ({2})"
+      ],
+      "citations": []
+    }
+  ]
+}

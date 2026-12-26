@@ -51,13 +51,13 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.ChangeExtension(src, ".dll"), SourceFormat: InitialReferenceFormat.Free), codegen);
-            Assert.True(result.Success, string.Join("; ", result.Errors));
+            Assert.True(result.Success, string.Join("; ", result.Diagnostics.Errors()));
         }
         finally { timings.Stop(); }
 
         Assert.Equal(Enum.GetValues<CompilePhase>().Except(notRun), timings.RecordedPhases);
         // Every pass of both manifests was spanned: a new pass is covered by the runner's span with no edit here.
-        string[] declared = [.. BindPipeline.Build(program: null!).Select(p => p.Name), .. BindPipeline.GroupTail().Select(p => p.Name)];
+        string[] declared = [.. BindPipeline.Build(program: null!).Select(p => p.Name), .. CompilationGroupBinder.GroupTail.Select(p => p.Name)];
         Assert.Subset(timings.PassNames.ToHashSet(), declared.ToHashSet());
         Assert.Contains("Preprocess", timings.Render());
     }

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
@@ -11,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// GLOBAL clause is a global name") and GR2 (a program contained directly or indirectly within the program that describes
 /// a global name "may reference that name without describing it again"), with §2023:8.4.6.2.1 GR3's nearest-declaration rule.
 /// The containers are read nearest first, and a parent binds before its children, so each container is complete when its
-/// child reads it. Run by <c>BinderDriver.BindUnitData</c> for every program unit, in two halves:
+/// child reads it. Run by <c>UnitDataBinder.Bind</c> for every program unit, in two halves:
 /// <list type="bullet">
 /// <item><see cref="Seed"/>, BEFORE the unit's first data phase, because the unit's own data division reads it: the
 /// containers' GLOBAL constant-names (compile-time substitutions), type declarations (<c>ExpandTypes</c>), file-names,
@@ -171,7 +173,7 @@ internal static class InheritStep
     /// <summary>⛔ THE ONE LIST OF THE CONTAINER ROOTS A UNIT'S CLASS BRIDGES (the C# half, <see cref="Merge"/>) AND WHOSE
     /// MEMBER NAMES IT RESERVES (<see cref="Seed"/>): the inherited GLOBAL roots (<see cref="ContainerGlobalRootsOf"/>) and,
     /// after them, the roots a container's GLOBAL files' own clauses and its GLOBAL entries' DEFAULT and DESTINATION clauses name
-    /// (<see cref="DataBinder.GlobalOperandRoots"/>). The second kind is reached by the unit's I-O
+    /// (<see cref="DataForests.GlobalOperandRoots"/>). The second kind is reached by the unit's I-O
     /// statements on the file and by the stage two of its VALIDATE statements on a GLOBAL record, never by a name it writes (ISO
     /// §2023:13.18.27.4 GR2), so it is bridged and placed and is not offered as a name.</summary>
     private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerBridgedRootsOf(BoundUnit unit, ElementBinders binders)
@@ -182,7 +184,7 @@ internal static class InheritStep
         {
             depth++;
             // GlobalOperandRoots excludes every global record, so no root is listed twice.
-            roots.AddRange(binders.Of(anc).Data.GlobalOperandRoots().Select(root => (anc, root, depth)));
+            roots.AddRange(binders.Of(anc).Data.Forests.GlobalOperandRoots().Select(root => (anc, root, depth)));
         }
         return roots;
     }

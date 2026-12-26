@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-14.1.2-4",
  "rule-digest": "2689f480bf0a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReturningClause; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ProcedureConstructGate.cs#CheckReturningClause",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22_returning_three_arms",
- "notes": "§2002:14.1.2 SR4 \"The RETURNING phrase may be specified in a method definition, a program definition, or a program ...\" Observed at 2002: RETURNING compiles in a program, prototype and method, and is refused on the object's own header. Link right: SR-14.2.2-4 has the same words and effect.",
+ "notes": "§2002:14.1.2 SR4 \"The RETURNING phrase may be specified in a method definition, a program definition, or a program ...\" Observed at 2002: RETURNING compiles in a program, prototype and method, and is refused on the object's own header. Link right: SR-14.2.2-4 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReturningClause (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

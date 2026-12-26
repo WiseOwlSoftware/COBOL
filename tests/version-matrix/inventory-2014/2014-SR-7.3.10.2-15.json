@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.10.2-15",
  "rule-digest": "20bdcc835f18",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#EvaluateOperandText; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#CheckOperandSyntax",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveEvaluator.cs#EvaluateOperandText; src/WiseOwl.Cobol.Frontend/Preprocessor/LineSelection.cs#MatchWhen",
  "test-ref": "conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-15; conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-boolean-formation; conformance:cases/7.3.13-EVALUATE/SR-7_3_13_3-15; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-15; conformance:cases/7.3.13-EVALUATE/pb8018_boolean_variable_in_parentheses; conformance:cases/7.3.13-EVALUATE/boolean_literal_in_parentheses",
  "notes": "§2014:7.3.10.2 SR15 \"Boolean-expression-1 and boolean-expression-2 shall be formed in accordance with\". A boolean-expression-1 that is not all boolean literals is refused (the placed case, COBOL1619); a non-boolean-literal WHEN object is refused (pb1364-when-after-match-boolean-formation); boolean subject and objects formed and evaluated (SR-7_3_13_3-15, 2002-SR-7_2_10_2-15)."
 }

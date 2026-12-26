@@ -175,7 +175,7 @@ public enum DialectBehavior
     /// §1989:A.2.30.3 AR4 "Argument-2, if specified, must be a nonnumeric literal or alphanumeric data item", and AR1 makes cs
     /// "the string of one or more characters specified by argument-2", so at <c>--std 85</c> a currency string such as "Fr."
     /// or "CRC" is admitted and scanned as written (VCR row 7.62). Both editions are QUOTED. The consumers
-    /// are <c>IntrinsicBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
+    /// are <c>NumvalCBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
     /// for a data item) and <c>CobolIntrinsics.NumvalCDec</c>.</summary>
     NumvalCCurrencyContentRules = 12,
 
@@ -186,7 +186,7 @@ public enum DialectBehavior
     /// unsuccessful"; its I-O status 44 item c names the fixed-or-variable-length format of the RECORD clause), whereas
     /// §1985:VII.1.3.5 names only "the RECORD IS VARYING clause", with Format 3's size "completely defined in the
     /// record description entry" (§1985:VII.3.8.4 GR14). So at <c>--std 85</c> a Format 3 range only documents the record
-    /// sizes and no WRITE is refused for it. The consumer is <c>FileControlBinder.BindRecordClause</c>.</summary>
+    /// sizes and no WRITE is refused for it. The consumer is <c>FileSectionBinder.BindRecordClause</c>.</summary>
     RecordContainsRangeBindsRecordSize = 13,
 
     /// <summary>ISO/IEC 1989:2023 §2023:14.9.51.4 GR29b — a random or dynamic WRITE of a relative file whose key item holds
@@ -218,7 +218,7 @@ public enum DialectBehavior
     /// executed an EXIT PROGRAM statement", and the run unit's main program is active without having been called, so at
     /// <c>--std 85</c> a CANCEL naming it is §1985:X.5.3.4 GR8's "No action is taken when an explicit or implicit CANCEL
     /// statement is executed naming a program that has not been called in this run unit" (VCR row 7.66).
-    /// Both editions are QUOTED. The consumer is <c>CallBinder</c>'s CANCEL arm, which sets
+    /// Both editions are QUOTED. The consumer is <c>CancelBinder</c>, which sets
     /// <c>BoundCancel.RefusesEveryActiveProgram</c> for <c>CallEmitter.EmitCancel</c> and so for
     /// <c>ProgramTable.Cancel</c>.</summary>
     CancelRefusesEveryActiveProgram = 16,
@@ -228,7 +228,7 @@ public enum DialectBehavior
     /// and the size error condition is raised"; the 2002 text (§2002:8.8.1.1) words it the same, and §2002:F.1 item 14 records it as a
     /// substantive change. §1985:VI.6.2.3 GR5c raises the size error condition only "If no real number exists as the result of the
     /// evaluation", so at <c>--std 85</c> <c>(-32) ** 0.2</c> is −2, the real fifth root of −32, and <c>(-4) ** 0.5</c> is still a size
-    /// error (VCR row 7.67). Both editions are QUOTED. The consumer is <c>ExpressionBinder.BindPower</c>, which sets
+    /// error (VCR row 7.67). Both editions are QUOTED. The consumer is <c>ArithmeticExpressionBinder.BindPower</c>, which sets
     /// <c>BoundPower.NegativeBaseRealRoots</c> for <c>NumericRenderer.Power</c> and so for
     /// <c>CobolPower.Binary64(double, CobolExact)</c> and <c>CobolExact.PowReal</c>.</summary>
     NegativeBaseRequiresIntegerExponent = 17,
@@ -518,7 +518,7 @@ public enum DialectBehavior
     /// <summary>§2002:13.16.10.2 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1"
     /// (§2023:13.18.10.3 SR1 the same). The 1985 BLOCK CONTAINS clause has no syntax rules (§1985:VII.3.3) and says only
     /// that the two integers "refer to the minimum and maximum size of the physical record, respectively" (§1985:VII.3.3.3
-    /// GR4), so at <c>--std 85</c> equal bounds translate. The consumer is <c>FileControlBinder</c>'s
+    /// GR4), so at <c>--std 85</c> equal bounds translate. The consumer is <c>FileSectionBinder</c>'s
     /// BLOCK CONTAINS binding.</summary>
     BlockContainsRangeOrdered = 52,
     /// <summary>§2002:8.8.4.1.1 — "A relation condition shall contain at least one reference to an operand that is not a
@@ -526,8 +526,8 @@ public enum DialectBehavior
     /// "The relation condition must contain at least one reference to a variable" (§1985:VI.6.3.1.1) and
     /// "Arithmetic-expression-1 must contain at least one reference to a variable" (§1985:VI.6.3.1.5), so <c>IF 2 * 2 =
     /// 4</c> and <c>IF 1 + 1 IS POSITIVE</c> are outside the 1985 text (the warning severity is
-    /// D-RELLITERAL's). The consumers are <c>StatementValidation.CheckRelationHasNonLiteralOperand</c> and
-    /// <c>StatementValidation.CheckSignConditionHasVariable</c>.</summary>
+    /// D-RELLITERAL's). The consumers are <c>RelationConditionRules.CheckRelationHasNonLiteralOperand</c> and
+    /// <c>RelationConditionRules.CheckSignConditionHasVariable</c>.</summary>
     RelationOperandNotALiteral = 53,
     /// <summary>§2002:F.1 item 17 records the change: "In the previous COBOL standard, the value obtained for the remainder
     /// when the dividend and divisor have different signs differs depending on whether the receiving operand for the
@@ -555,7 +555,7 @@ public enum DialectBehavior
     /// only literals are asked at compile time. §1985:VI.6.18.3 SR7, SR8 and SR9 state them as syntax rules: the size of
     /// the replacing operand "must be equal to the size of literal-1 or the data item referenced by identifier-3", so at
     /// <c>--std 85</c> a mis-sized identifier is refused. The consumer is
-    /// <c>StatementValidation.InspectSizeRulesCoverDataItems</c>.</summary>
+    /// <c>InspectRules.InspectSizeRulesCoverDataItems</c>.</summary>
     InspectSizeRulesAreGeneralRules = 57,
     /// <summary>§2002:8.8.4.1.1 — a group in a relation "shall be treated as an elementary alphanumeric data item", so the
     /// elementary rule applies and a signed numeric operand is compared without its operational sign (§2023:8.8.4.2.5).
@@ -601,7 +601,7 @@ public enum DialectBehavior
     /// (§2002:13.16.38.3 GR12) and 1 through 31 digit positions for any numeric-edited item, counted over the significand and the
     /// exponent together (§2002:13.16.38.2 SR6; character-string-1 is both, §2002:13.16.38.3 GR12b), so at
     /// <c>--std 2002</c> <c>PIC +9.9E+9999</c> and <c>PIC +9(32)E+99</c> are refused (VCR row 7.119). Both editions
-    /// are QUOTED. The consumer is <c>PictureAnalyzer.AnalyzeFloatEdited</c>.</summary>
+    /// are QUOTED. The consumer is <c>FloatEditedPicture.AnalyzeFloatEdited</c>.</summary>
     FloatEditedPictureWideBounds = 63,
     /// <summary>§2014:12.3.6.2 SR25 — "If a source unit does not contain a CURRENCY SIGN clause that specifies '$' as the currency
     /// symbol (either as literal-7 or literal-8), the clause CURRENCY SIGN '$' PICTURE SYMBOL '$' is implied for that source
@@ -618,7 +618,7 @@ public enum DialectBehavior
     /// in the definition of identifier-1 if it is defined as a restricted program-pointer, is used to determine the
     /// characteristics of the called program" (§2002:14.8.4.3 GR7), so at <c>--std 2002</c> <c>CALL PA AS PRB</c> compiles
     /// whatever the two signatures are (VCR row 7.121). Both editions are QUOTED. The consumer is
-    /// <c>CallBinder.Identifier1Screen</c>.</summary>
+    /// <c>CallTargetResolver.Identifier1Screen</c>.</summary>
     CallRestrictedPointerSignatureSame = 65,
     /// <summary>§2014:14.9.4.2 SR11 (FORMATS 1 AND 2) — "Identifier-2 and identifier-3 shall not be described with the ANY
     /// LENGTH clause" — and SR18 (FORMAT 3) — "Identifier-4 shall not be described with the ANY LENGTH clause"
@@ -626,7 +626,7 @@ public enum DialectBehavior
     /// RETURNING item may be ANY LENGTH. COBOL-2002 states the rule once, under ALL FORMATS: "Identifier-2, identifier-3, and
     /// identifier-4 shall not be described with the ANY LENGTH clause" (§2002:14.8.4.2 SR10), so at <c>--std 2002</c> every
     /// USING operand and the RETURNING item of every format is refused (VCR row 7.122). Both editions are
-    /// QUOTED. The consumer is <c>CallBinder.ScreenCallOperand</c>.</summary>
+    /// QUOTED. The consumer is <c>CallOperandScreens.ScreenCallOperand</c>.</summary>
     CallAnyLengthOperandRuleByFormat = 66,
     /// <summary>§2002:14.8.29.3 GR18c.2 (and §2014:14.9.29.3 GR19c.2) — for a file position indicator "established by a prior OPEN or
     /// START statement", PREVIOUS selects "the first existing record in the physical file whose record number or key value is less
@@ -683,7 +683,7 @@ public enum DialectBehavior
     /// <summary>§2014:13.16.2 SR17 — "If the ANY LENGTH clause is specified, the only other clauses permitted are level-number,
     /// entry-name, PICTURE, USAGE, and VALUE" (§2023:13.16.3 SR17 the same). COBOL-2002 permits no VALUE: "the only other clauses
     /// permitted are level-number, entry-name, PICTURE, and USAGE" (§2002:13.14.2 SR16), so at <c>--std 2002</c> an ANY LENGTH
-    /// entry with a VALUE clause is refused. The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
+    /// entry with a VALUE clause is refused. The consumer is <c>DataEntryBinder.BindEntry</c>'s ANY LENGTH screen
     /// (<c>DataClauseKinds.AnyLengthCoPermitted</c>).</summary>
     AnyLengthAdmitsValue = 74,
     /// <summary>§2014:15.87.2 AR1 — "The argument rules for the TEST-NUMVAL-C function are the same as those specified in 15.63,
@@ -692,7 +692,7 @@ public enum DialectBehavior
     /// own rules and they are narrower: "Argument-1 shall be of class alphanumeric or national" and "Argument-2, if specified,
     /// shall be of the same class as argument-1" (§2002:15.76.2 AR1, AR2), with no rule on argument-2's characters, so at
     /// <c>--std 2002</c> an edited argument-1 (a class alphanumeric item) is legal and a currency string such as "U1" is
-    /// scanned as written. The consumers are <c>IntrinsicBinder.BindNumvalCFamily</c> (the content screen and
+    /// scanned as written. The consumers are <c>NumvalCBinder.BindNumvalCFamily</c> (the content screen and
     /// <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>) and the TEST-NUMVAL-C row of <c>IntrinsicArgumentRules</c>.</summary>
     TestNumvalCImportsNumvalCArgumentRules = 75,
     /// <summary>§2014:8.3.1.2.2.2, items 2 and 3 — a floating-point numeric literal's significand "shall be from 1 to 36 digits in
@@ -722,7 +722,7 @@ public enum DialectBehavior
     /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
     /// typed receiver). An OVERRIDE is related to its
     /// method the same way: by its method resolution signature (§2014:11.7.2 SR3, §2023:11.7.3 SR3) or by name (§2002:11.6.2 SR3). The consumers
-    /// are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch), <c>OoBinder.ByReferenceArgumentVerdict</c> (the typed lane) and
+    /// are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch), <c>InvocationArgumentVerdicts.ByReferenceArgumentVerdict</c> (the typed lane) and
     /// <c>OverrideResolver.DescribeSignatures</c> / <c>CheckSignatures</c>.</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING

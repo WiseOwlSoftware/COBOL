@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.26-p2",
  "rule-digest": "8addd57813fd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_24-p2-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_24-p2",
  "notes": "National: DISPLAY-OF(FUNCTION EXCEPTION-FILE-N) accepted (DISPLAY-OF needs class national, §2014:15.23.2 AR1) and NATIONAL-OF of it refused COBOL1546. MATCH and same refusal at 2014."
 }

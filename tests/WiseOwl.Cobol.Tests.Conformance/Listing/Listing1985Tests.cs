@@ -3,6 +3,7 @@
 using System.Globalization;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Text;
 using WiseOwl.Cobol.Tests.Shared;
@@ -96,7 +97,7 @@ public sealed class Listing1985Tests : IDisposable
     public void EveryPhysicalLine_OfTheSourceAndOfEachInclusion_IsListedAsTheFileHoldsIt()
     {
         var (result, source, copybook) = Compile(new ListingRequest());
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         string[] main = LinesOf(source), rec = LinesOf(copybook);
 
@@ -138,7 +139,7 @@ public sealed class Listing1985Tests : IDisposable
     public void ASlantLine_IsTheFirstRowOfANewPage_AndAnAsteriskLineFollowsItsPredecessor()
     {
         var (result, source, _) = Compile(new ListingRequest(PageLength: 0));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         string[] main = LinesOf(source);
         string slant = main.Single(l => l.Length > 6 && l[6] == '/');
         string asterisk = main.Single(l => l.Length > 6 && l[6] == '*');
@@ -166,7 +167,7 @@ public sealed class Listing1985Tests : IDisposable
         var before = DateTimeOffset.Now;
         var (result, source, _) = Compile(new ListingRequest());
         var after = DateTimeOffset.Now;
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = result.Listing!;
         var instant = listing.Header.CompiledAt;
         Assert.InRange(instant, before, after);
@@ -201,7 +202,7 @@ public sealed class Listing1985Tests : IDisposable
     {
         // A page of the heading and three rows, so pages start inside each program.
         var (result, source, _) = Compile(new ListingRequest(PageLength: ListingRequest.TextHeadingLines + 3));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         string[] main = LinesOf(source);
         // From the source text: INNER85 is the lines from its IDENTIFICATION DIVISION header (21) to its END PROGRAM (26).
         int innerFirst = Array.FindIndex(main, l => l.Contains("PROGRAM-ID. INNER85", StringComparison.Ordinal));   // 0-based: line 21

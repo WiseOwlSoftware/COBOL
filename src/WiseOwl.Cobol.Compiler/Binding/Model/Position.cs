@@ -188,7 +188,16 @@ public enum PositionReadForm
 
 /// <summary>A data item read as an ordinal position (the item's VALUE, never its unscaled storage).
 /// <paramref name="Path"/> is the item's structural access path; the profile is <paramref name="Item"/>'s.</summary>
-public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position;
+public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position
+{
+    /// <summary>THE ONE choice of how <paramref name="item"/> is read as an integer position: a numeric item in the form its use has
+    /// (<paramref name="numericForm"/>: a subscript or a reference modifier), any other item, which only <c>--permissive</c> admits
+    /// (COBOL0844), by its digits. The binder asks it for a written position. The count an OCCURS or RECORD clause's DEPENDING
+    /// phrase names is a <see cref="Place"/> (data-name-1 may be a view of an external, based or redefined area, which has no
+    /// access path of its own), so its reader, <c>PlaceTree.CountRead</c>, asks it of the place's item.</summary>
+    public static PositionReadForm FormOf(DataItem item, PositionReadForm numericForm) =>
+        item.Pic is { Category: PicCategory.Numeric } ? numericForm : PositionReadForm.Digits;
+}
 
 /// <summary>A statement-local integer <paramref name="Local"/> — a report VARYING counter (rendered as a <c>long</c> when
 /// <paramref name="AsLong"/>), a hoisted item identification (ISO §2023:14.6.4), a loop variable — by its identity, never
@@ -215,12 +224,12 @@ public sealed record PositionBinary(Position Left, PositionOperator Op, Position
 public sealed record PositionNegate(Position Operand) : Position;
 
 /// <summary>⛔ A POSITION THAT RUNS STEPS EACH TIME IT IS READ — the position twin of
-/// <see cref="Bound.BoundUdfEvaluatedExpr"/>. A clause operand's subscript is evaluated where its clause identifies the operand
+/// <c>BoundUdfEvaluatedExpr</c>. A clause operand's subscript is evaluated where its clause identifies the operand
 /// (§2002:14.5.4 for FILE STATUS and RELATIVE KEY, a LINAGE operand at each page, a CONTROL at each control break, an
 /// OCCURS DEPENDING ON object at each reference to its table), and that is no statement the subscript was written in. A
 /// subscript the direct walk cannot read (a function, a division, a power: the §2023:15.4 temporary) therefore carries the
 /// steps that compute it — the temporary's store and any activation it needs — beside <paramref name="Value"/>, the read of
-/// the temporary. Built by the procedure phase of the clause operands (<c>StatementBinder.BindClauseOccurrences</c>); every
+/// the temporary. Built by the procedure phase of the clause operands (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>); every
 /// step is an operand evaluation of the statement that reads the position, which carries a <c>BoundActivationSite</c>.
 /// Rendered as a call of a generated member whose body runs the steps and returns the value
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>).</summary>
@@ -228,7 +237,7 @@ public sealed record PositionNegate(Position Operand) : Position;
 /// <param name="Value">The read of the temporary they store.</param>
 /// <param name="Temporaries">The temporaries of the clause operand's steps, each a local of the member that runs them: an activation in a step may
 /// lead to another evaluation of the same position (a method that references the same table), which holds its own values.</param>
-public sealed record PositionEvaluated(IReadOnlyList<Bound.BoundStatement> Steps, Position Value, IReadOnlyList<DataItem> Temporaries) : Position;
+public sealed record PositionEvaluated(IReadOnlyList<PositionStep> Steps, Position Value, IReadOnlyList<DataItem> Temporaries) : Position;
 
 /// <summary>The operands of an expression written with numeric literals alone.</summary>
 public enum LiteralOperands

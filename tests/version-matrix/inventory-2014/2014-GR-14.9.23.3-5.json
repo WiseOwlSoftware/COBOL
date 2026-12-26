@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.23.3-5",
  "rule-digest": "7f4db54205c6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CollatingSelection; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#CollatingSelection; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
  "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-5; conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg03-merge-collating-precedence; conformance:cases/14.9.40-SORT/pb4542_file_sort_after_collating_phrase",
  "notes": "§2014:14.9.23.3 GR5. A class alphabetic key is ordered by the alphanumeric collating sequence of the statement (alphabetic-key draft). Suite arm: phrase before program sequence, alphabet-name-1 for alphanumeric and alphabet-name-2 for national keys (g2mrg03-merge-collating-precedence). Draft: refute/same-055-drafts/2014-GR-14.9.23.3-5/alphabetic-key.cob."
 }

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// predefined EXCEPTION-OBJECT) or a temporary the compiler synthesizes for an object property, an inline method
 /// invocation or a function's returned value (<see cref="DataItem.IsCompilerTemp"/> on the record root — the ONE
 /// temp constructor sets it). Everything else a resolved reference can reach was written in one of the four
-/// sections: a SCREEN SECTION name never resolves to a place (CallBinder.OperandUnresolved answers it), a
+/// sections: a SCREEN SECTION name never resolves to a place (CallOperandScreens.OperandUnresolved answers it), a
 /// constant-name is a literal (§2023:13.10.4 GR1), and a CAPACITY register is "treated as though implicitly defined at
 /// the same level as the entry containing the OCCURS clause" (§2023:13.18.38.3 SR30), i.e. in that entry's section.</para>
 /// <para>⚠ An OBJECT PROPERTY answers NO here and is nonetheless a legal BY REFERENCE / RETURNING operand:

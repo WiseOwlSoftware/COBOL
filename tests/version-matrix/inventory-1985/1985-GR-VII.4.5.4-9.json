@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-VII.4.5.4-9",
  "rule-digest": "4508bf0dd429",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#rewriteStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordFromPhrase; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#rewriteStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordFromPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckRecordFromPhrase; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckRewriteStatement",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1m8_rewrite_format_85",
- "notes": "§1985:VII.4.5.4 GR9: END-REWRITE accepted as the end of the statement (suite run l1m8_rewrite_format_85). The code location is that of the linked rule (FMT-14.9.35.2).",
+ "notes": "§1985:VII.4.5.4 GR9: END-REWRITE accepted as the end of the statement (suite run l1m8_rewrite_format_85). The code location is that of the linked rule (FMT-14.9.35.2). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase (the member moved, DESIGN-architecture-review section 8.3) retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

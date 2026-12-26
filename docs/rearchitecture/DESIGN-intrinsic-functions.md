@@ -60,7 +60,7 @@ branched on a function's name or keyed a table by it:
 By file: `IntrinsicRenderer` 119 sites (31 labels, 35 arms, 19 predicates, the 34 keys of `Binary64Bodies`);
 `IntrinsicCarrierRules` 127 (10 sets, the 16 keys of `WideWorkRules`, 10 arms and predicates); `IntrinsicArgumentRules`
 94 keys; `IntrinsicBinder` 59 (25 arms, 32 predicates, 2 labels) in 18 members; `IntrinsicCarrierBodies` 27 keys; and
-one to three each in `BoundTree` (`CurrentLocaleCategory`), `FlagConformancePass.Flag85`, `BooleanExpressionBinder`,
+one to three each in `BoundExpr.cs` (`CurrentLocaleCategory`), `Flag85Rules`, `BooleanExpressionBinder`,
 `OperandOrder`, `NumericRenderer` and `FunctionDeviceText`. Besides these, `IntrinsicCatalog` has 94 rows,
 `IntrinsicFunctionNames` 94 names, `IntrinsicCitationConcordance` 113 rows that name a function, and
 `IntrinsicCitations` two tables of rule renumberings covering 14 and 6 functions.
@@ -73,7 +73,7 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 |---|---|---|
 | The name is a function of an edition | `IntrinsicFunctionNames` (four lists) | data |
 | Type, arity, fold or runtime, domain, device form, length, value source | `IntrinsicCatalog` (`IntrinsicSig`) | data |
-| Argument classes, predicates, cross rule | `IntrinsicArgumentRules.Verified` (86) and `DeliberatelyUnscreened` (8) | data |
+| Argument classes, predicates, cross rule | `IntrinsicCatalog` (`IntrinsicSig.Arguments`: an `ArgSchema`, or `Unscreened` with its reason) | data |
 | Type rule of an argument-dependent function | `IntrinsicSig.Result`, `IntrinsicResultType.Resolve`, and `BindConvert` for CONVERT | data and code |
 | Keyword phrases, name arguments, folds | 12 bespoke binders in `IntrinsicBinder`, entered by name tests in `BindFunctionResult` | code |
 | What a phrase or a rule left on the call | 24 init-only properties of `BoundIntrinsicCall` (`TrimMode`, `FindLast`, `SubstituteModes`, `LengthInBytes`, …) | fields any call can carry |
@@ -89,7 +89,7 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 
 | Fact | Places | What forces agreement |
 |---|---|---|
-| The set of functions | `IntrinsicFunctionNames`, `IntrinsicCatalog`, `IntrinsicArgumentRules`, each a total row function over `IntrinsicFunction`; the concordance | the build (CS8509) |
+| The set of functions | `IntrinsicFunctionNames`, `IntrinsicCatalog`, each a total row function over `IntrinsicFunction`; the concordance | the build (CS8509) |
 | A function used as a key | every table, label and predicate over `IntrinsicFunction` | the build: a misspelt member does not compile |
 | The carrier of a call | `FunctionCarrierLaw`, asked with what the binder knows of the arguments and with what the renderer knows | `FunctionCarrierLawTests` (the rendered carrier lies in the predicted ones); `NumericRenderer.AssertLane`, an internal error at compile time when it does not |
 | The carriers a function has a body on | `NumericProfile.Columns`; the bodies of its `NumericRecipe` | `FunctionRecipe.Checked`, when the recipe table is built |
@@ -196,8 +196,8 @@ A written word becomes a function in one place, `IntrinsicFunctionNames.Named(wo
 The per-function code takes one of three forms:
 
 - **A fact every function has or lacks is a total row function.** `IntrinsicFunctionNames.Row`, `IntrinsicCatalog.Build`,
-  `IntrinsicArgumentRules.RuleOf` (a schema, or the reason there is none, as the closed `ArgumentRule`),
-  `DateTimeFormatArgument.RowOf`, `IntrinsicBinder.BindByItsOwnFormat` and `BoundIntrinsicCall.CurrentLocaleCategory`.
+  whose rows carry the argument rule (a schema, or the reason there is none, as the closed `ArgumentRule`),
+  `DateTimeFormatArgument.RowOf`, `IntrinsicCallBinder.BindByItsOwnFormat` and `BoundIntrinsicCall.CurrentLocaleCategory`.
   A fact few functions have ends in one arm that names all the others and answers null, so a new function has to be put
   in one arm or the other.
 - **A switch over functions another row already selected** (the message clause of the ALGEBRAIC and LOCALE functions, the
@@ -261,8 +261,8 @@ no binding knowledge and names no type of the compiler, which is why it can stan
 
 `ArgClass`, `ArgPredicate`, `CrossArgRule`, `IntrinsicType`, `IntrinsicResultLength`, `IntrinsicValueSource` and
 `IntrinsicDomain` move with it unchanged. The operand-class law (`ClassOf`, `CandidateClasses`, `SameClass`, the
-type 6 classifier), which is half of `IntrinsicArgumentRules` and serves every statement binder, is not part of this
-design and stays in binding.
+type 6 classifier) serves every statement binder; it is `OperandClass`, `OperandUsage` and `TypeSixClassifier`, not part of
+this design, and stays in binding.
 
 ### 5.3 Edition differences and citations
 
@@ -404,17 +404,17 @@ public sealed record BoundIntrinsicCall(
 The 24 optional properties of today's node become leaves of `FormatBinding`, so a TRIM mode cannot be set on a call
 of SUM and the TRIM recipe receives a `TrimBinding`.
 
-The binder is four types in place of one:
+The binder is one type per question (built; `DESIGN-architecture-review.md` §8.3 (5) lists them):
 
-- `FunctionReferenceBinder`: what a function-identifier is (the keyword-omitted routing, the argument list of
+- `IntrinsicBinder`: what a function-identifier is (the keyword-omitted routing, the argument list of
   §2023:8.4.3.2.3, reference modification of the value, the window refusal, user functions and function pointers);
-- `PositionalFunctionBinder`: binds any `Positional` format from its row: arity, each position by its `Evaluation`
-  (a value, a description, or a name of the stated name class), the class screen, the predicates, the cross rule,
-  the type, the node;
+- `IntrinsicArgumentBinder` and `IntrinsicCallTail`: how one written argument becomes an operand, and what every call ends in
+  (arity, class screen, predicates, cross rule, type, node);
+- `IntrinsicCallBinder`: binds any function whose format is a list of operands from its row, and gives any other to its format
+  binder. The target is that it reads each position's `Evaluation` (a value, a description, or a name of the stated name class);
 - one format binder for each function whose format is `Phrased` or whose value is folded (§6.10), which reads the
-  words and hands its operands to the same tail;
-- `LengthOfDescription`: the 540 lines that compute the length of a description, which LENGTH and BYTE-LENGTH share
-  with the listing and with reference modification.
+  words and hands its operands to the same tail; `LengthBinder` holds the length of a description, which LENGTH and
+  BYTE-LENGTH share with the width of an operand (`OperandWidth`).
 
 ### 5.6 Lowering
 
@@ -466,8 +466,7 @@ rows with weaker checks, and there is no reader of it outside C#.
 
 ### 5.9 What is deleted
 
-`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicArgumentRules.Verified` and
-`DeliberatelyUnscreened`, `IntrinsicCarrierFacts`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
+`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicCarrierFacts`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
 expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Each goes in the step that
 removes the second home of the fact it guards. Three that carry "drift" in their name are tests of behavior and stay:
 `IntrinsicCarrierAgreementDriftTests` runs the runtime bodies of one function on several carriers and compares their values,
@@ -478,8 +477,8 @@ removes the second home of the fact it guards. Three that carry "drift" in their
 
 | Decision | In | This design |
 |---|---|---|
-| The catalog becomes `intrinsics.json` generating `IntrinsicCatalog.g.cs`; the argument schema joins the JSON row | `DESIGN-architecture-review.md` §8.3 (5) and the `IntrinsicArgumentRules` row of its table | Replaced: one hand-written C# row in `Editions` (§5.8). The content of the row is as decided there: arity, domain, windows, argument schema |
-| One binder per family (`DateTimeIntrinsicBinder`, …) behind `IIntrinsicFamilyBinder` | the same, (5) | Replaced: one positional binder and one binder per irregular format (§5.5). A family is not what decides how a function binds; its format is |
+| The catalog becomes `intrinsics.json` generating `IntrinsicCatalog.g.cs`; the argument schema joins the JSON row | `DESIGN-architecture-review.md` §8.3 (5) and the `IntrinsicArgumentRules` row of its table | Replaced: one hand-written C# row (§5.8), which carries the argument schema already; it moves to `Editions`. The content of the row is as decided there: arity, domain, windows, argument schema |
+| One binder per family (`DateTimeIntrinsicBinder`, …) behind `IIntrinsicFamilyBinder` | the same, (5) | Replaced: one positional binder and one binder per irregular format (§5.5, built). A family is not what decides how a function binds; its format is |
 | One renderer per family behind `IIntrinsicFamilyRenderer` | the same, the `IntrinsicRenderer` row | Replaced: one renderer per kind of recipe (§5.6) |
 | The row names no runtime member; lowering names bodies through `nameof` constants | the same, (5) | Kept |
 | Runtime types per family, both arms of a function adjacent | the same, (3); `DESIGN-runtime-library.md` §2.7 | Kept, not designed further here |

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -57,9 +58,9 @@ public sealed class ReferenceOperandArithmeticTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2002, permissive), Path.Combine(dir, "pb1425r.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
             // Both operands are refused by §2023:8.8.1.1 itself, as errors — never handed to the back end.
-            Assert.Equal(2, r.Errors.Count(e => e.Contains("error COBOL0844:", StringComparison.Ordinal)));
-            Assert.DoesNotContain(r.Errors, e => e.Contains("backend compilation failed", StringComparison.Ordinal));
-            Assert.DoesNotContain(r.Errors, e => e.Contains("digit-decoding", StringComparison.Ordinal));
+            Assert.Equal(2, r.Diagnostics.Errors().Count(e => e.ToString().Contains("error COBOL0844:", StringComparison.Ordinal)));
+            Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("backend compilation failed", StringComparison.Ordinal));
+            Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("digit-decoding", StringComparison.Ordinal));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

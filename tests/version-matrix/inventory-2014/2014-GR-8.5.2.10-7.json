@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2.10-7",
  "rule-digest": "3412f332469a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-7",
  "notes": "§2014:8.5.2.10 item 7 'An integer function.' One arm: LENGTH + INTEGER(3.7) gives 8, MOD gives 2, INTEGER-PART gives 42; a non-numeric result would be refused in COMPUTE."
 }

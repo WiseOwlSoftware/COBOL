@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.1-4",
  "rule-digest": "eb514dc25212",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-4",
  "notes": "§2014:8.8.4.1.1 SR4. Boolean with boolean: EQUAL then NOT EQUAL. MATCH at 2014."
 }

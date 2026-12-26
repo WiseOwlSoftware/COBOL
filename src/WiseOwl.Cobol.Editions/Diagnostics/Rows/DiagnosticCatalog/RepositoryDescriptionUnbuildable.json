@@ -1,0 +1,32 @@
+{
+  "name": "RepositoryDescriptionUnbuildable",
+  "code": "COBOL5966",
+  "id": "repository-description-unbuildable",
+  "severity": "error",
+  "title": [
+    "A repository entry describes a formal parameter, returning item, type declaration or referenced prototype that cannot ",
+    "be rebuilt into a data description: an index names no row of its table, a REDEFINES or OCCURS DEPENDING ON names no ",
+    "entry of the record, or the link is one the description rules forbid. ISO §2023:8.13 makes \"the description of the ",
+    "parameters\" and of \"the returning item\" the information a separately compiled unit is checked against, so a ",
+    "description that cannot be rebuilt is no information."
+  ],
+  "no1985Reason": "No1985Repository",
+  "doc": [
+    "COBOL5966 — REPO-5: a repository entry's description cannot be rebuilt into a data description",
+    "(DESIGN-external-repository §6.3, §14)."
+  ],
+  "arms": [
+    {
+      "name": "RepositoryEntry",
+      "template": "the repository entry '{0}': {1} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

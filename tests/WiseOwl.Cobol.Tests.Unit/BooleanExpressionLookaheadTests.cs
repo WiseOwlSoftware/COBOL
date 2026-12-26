@@ -103,24 +103,16 @@ public sealed class BooleanExpressionLookaheadTests
     public void ARelation_IsReadToTheEndOfItsSecondOperand(string between, int[] types, bool boolean) =>
         Assert.True(boolean == BoolRelationAhead([IDENTIFIER, .. types, IDENTIFIER, .. s_booleanTail]), $"A {between} B B-AND C: expected {boolean}");
 
-    private static bool BoolExprAhead(int[] types) => ParserAt(types).Expression();
+    private static bool BoolExprAhead(int[] types) => ParserAt(types).Lookahead.boolExprAhead();
 
-    private static bool BoolRelationAhead(int[] types) => ParserAt(types).Relation();
+    private static bool BoolRelationAhead(int[] types) => ParserAt(types).Lookahead.boolRelationAhead();
 
     /// <summary>A parser standing at the first of <paramref name="types"/>, over a filled stream as the front end parses. The
     /// tokens are contiguous, one character position each: a comma decimal is one character-string.</summary>
-    private static Probe ParserAt(int[] types)
+    private static CobolParserCore ParserAt(int[] types)
     {
         var tokens = new CommonTokenStream(new ListTokenSource(types.Select((t, i) => (IToken)new CommonToken(t, Name(t)) { StartIndex = i, StopIndex = i }).ToList()));
         tokens.Fill();
-        return new Probe(tokens);
-    }
-
-    /// <summary>The generated parser, asked its protected predicates directly.</summary>
-    private sealed class Probe(ITokenStream input) : CobolParserCore(input, TextWriter.Null, TextWriter.Null)
-    {
-        public bool Expression() => boolExprAhead();
-
-        public bool Relation() => boolRelationAhead();
+        return new CobolParserCore(tokens);
     }
 }

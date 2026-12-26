@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 ///
 /// <para><b>What is NOT fused, and why</b> (docs/DESIGN.md §0.5, the binder deep-dive): a walk that needs an earlier walk's
 /// COMPLETE result, or that is not a rule walk. <c>EndMarkerPass</c> and <c>DirectivePlacementPass</c> look only at unit headers
-/// or directive sites (no whole-tree walk). The edition pass's parse arm (<c>VersionConformancePass.ParseArm</c>) is the group
+/// or directive sites (no whole-tree walk). The edition pass's parse arm (<c>ConformanceWalk</c>) is the group
 /// tail's and reads the bound model, <c>FlagConformancePass</c> follows it, and the two token screens (<c>LiteralScreen</c>,
 /// <c>WordCharacterScreen</c>) scan tokens, not rules. <c>BinderTreeWalkCountDriftTests</c> pins the walks that remain.</para>
 /// </summary>

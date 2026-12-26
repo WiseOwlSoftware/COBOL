@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.6.2-8",
  "rule-digest": "c1c0ae43e276",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-sort-area-without-sort-file; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal",
  "notes": "§2014:12.4.6.2 SR8. Arms: no sort file named (without-sort-file: diagnostic would vanish); with one (legal)."
 }

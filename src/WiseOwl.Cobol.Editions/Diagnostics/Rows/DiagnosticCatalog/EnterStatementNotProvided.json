@@ -1,0 +1,43 @@
+{
+  "name": "EnterStatementNotProvided",
+  "code": "COBOL7240",
+  "id": "enter-statement-not-provided",
+  "severity": "error",
+  "title": [
+    "This implementation does not provide the ENTER statement. §1985:I.1.5.2.5.5: \"An implementation of Standard COBOL ",
+    "may include the ENTER statement or not, at the option of the implementor.\" §1985:VI.6.12.3 SR1 makes ",
+    "\"Language-name-1\" a language \"specified by the implementor\", and this implementation specifies none, so no ",
+    "other-language routine is ever entered and no other-language text is compiled in-line. Call the routine with the ",
+    "CALL statement."
+  ],
+  "doc": [
+    "COBOL7240 - the X3.23-1985 ENTER statement, which this implementation does not provide.",
+    "§1985:I.1.5.2.5.5 leaves it to the implementor; ISO 2023 has no ENTER, so GnuCOBOL decides and it refuses the statement",
+    "(CLAUDE.md rule 1; docs/conformance/3.7.1). Emitted by <c>StatementBinder.BindEnter</c> at COBOL-85, where the statement",
+    "parses; from 2002 the edition gate refuses it as removed (COBOL0902) and the binder adds nothing, except under",
+    "<c>--permissive</c>, where that refusal is a warning."
+  ],
+  "arms": [
+    {
+      "name": "ImplementationDoesNotProvideEnterStatement",
+      "template": [
+        "ENTER {0}: this implementation does not provide the ENTER statement ({cite0} leaves it to the implementor; no ",
+        "language-name is specified, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.5",
+          "later": "§1985:I.1.5.2.5.5",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:VI.6.12.3 SR1",
+          "later": "§1985:VI.6.12.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

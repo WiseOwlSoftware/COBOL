@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.10.2-1",
  "rule-digest": "fcfef0a2e846",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindBlockContainsClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindBlockContainsClause",
  "test-ref": "conformance:cases/13.18.10-BLOCK-CONTAINS/pb1217-block-contains-inverted-range; conformance:cases/13.18.10-BLOCK-CONTAINS/pb1217-block-contains-equal-bounds; conformance:cases/_unassigned/pb1217_block_contains_ordered_range; conformance:cases/13.16.10@2002-BLOCK-CONTAINS-clause/2002-SR-13_16_10_2-1",
  "notes": "§2014:13.18.10.2 SR1. Arms: integer-2 below integer-1 refused (inverted-range), equal refused (equal-bounds), greater accepted and integer-1 omitted accepted (pb1217_block_contains_ordered_range)."
 }

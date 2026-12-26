@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.34.2-3",
  "rule-digest": "31edcc600bdb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveLinage",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page; conformance:cases/13.18.34-LINAGE/pb524_linage_operand_shapes",
  "notes": "FOOTING 7 on a page of 5 is refused (pb524 would compile); FOOTING 4 on a page of 4 is accepted (operand_shapes would not) (§2014:13.18.34.2 SR3)."
 }

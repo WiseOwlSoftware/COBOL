@@ -34,8 +34,8 @@ internal sealed class CheckAnyLengthPlacementPass : IBindPass
     public void Run(DataBinder binder)
     {
         var methodRoots = binder.Oo.MethodScopedRoots;
-        binder.Linkage.SweepAnyLength(binder.State.Forest.Roots.Where(r => !methodRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf));
+        binder.Linkage.SweepAnyLength(binder.State.Forest.Roots.Where(r => !methodRoots.Contains(r)).SelectMany(RecordTree.SelfAndDescendantsOf));
         foreach (var method in binder.Oo.BoundMethods)
-            binder.Oo.SweepAnyLength(method, method.Binding!.LocalRoots.Concat(method.Binding.LinkageRoots).SelectMany(DataItem.SelfAndDescendantsOf));
+            binder.Oo.SweepAnyLength(method, method.Binding!.LocalRoots.Concat(method.Binding.LinkageRoots).SelectMany(RecordTree.SelfAndDescendantsOf));
     }
 }

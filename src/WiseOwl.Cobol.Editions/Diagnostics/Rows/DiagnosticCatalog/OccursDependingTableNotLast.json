@@ -1,0 +1,30 @@
+{
+  "name": "OccursDependingTableNotLast",
+  "code": "COBOL0856",
+  "id": "occurs-depending-table-not-last",
+  "severity": "error",
+  "title": [
+    "The subject of an OCCURS DEPENDING ON entry is followed, within its record, by an entry that is not subordinate ",
+    "to it. §2023:13.18.38.3 SR22: \"The subject of the entry may be followed within that record description only by data ",
+    "description entries that are subordinate to it.\""
+  ],
+  "rule1985": "§1985:VI.5.8.3 SR10",
+  "doc": "COBOL0856 — occurs depending table not last.",
+  "arms": [
+    {
+      "name": "SubjectOccursDependingEntryMayFollowed",
+      "template": [
+        "occurs-depending table '{0}' is followed by a non-subordinate entry in its record: the subject of an OCCURS DEPENDING ",
+        "ON entry may be followed, within that record, only by data items subordinate to it ({rule0}){1}"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.38.3 SR22",
+          "y2002": "§2002:13.16.36.2 SR20",
+          "y2014": "§2014:13.18.38.2 SR22"
+        }
+      ]
+    }
+  ]
+}

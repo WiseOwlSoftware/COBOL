@@ -1,0 +1,70 @@
+{
+  "name": "DuplicateExternalizedDefinition",
+  "code": "COBOL2213",
+  "id": "duplicate-externalized-definition",
+  "severity": "error",
+  "title": [
+    "One name is externalized to the operating environment for two kinds of entity or item (a program, a function, a class, an ",
+    "interface, a method, a property, an EXTERNAL data item or an EXTERNAL file), or by two definitions of one compilation group. ",
+    "ISO §2023:8.3.2.2: \"Within a run unit, all instances of a given name that is externalized to the operating ",
+    "environment shall identify the same kind of entity or item. Except for method-names and ",
+    "property-names, when two or more source elements identify something with the same externalized name, ",
+    "they refer to the same instance.\""
+  ],
+  "rule1985": "§1985:X.1.3.8.1 / §1985:IV.4.2.2.1.1",
+  "doc": [
+    "One name of a compilation group is externalized to the operating environment for two kinds of entity or",
+    "item, or by two definitions. ISO §2023:8.3.2.2 states the rule as two sentences over one list, so this is one",
+    "diagnostic and not two: <i>\"Within a run unit, all instances of a given name that is externalized to the",
+    "operating environment shall identify the same kind of entity or item\"</i> refuses the CROSS-KIND pair (an",
+    "outermost program and a function under one name, a method and the class that defines it), and <i>\"Except for method-names and property-names,",
+    "when two or more source elements identify something with the same externalized name, they refer to the",
+    "same instance\"</i> refuses the SAME-KIND pair — two distinct definitions cannot be one instance.",
+    "The population and the two sentences are <c>ExternalizedNamespace</c>'s.",
+    "<para>A pair in which a method-name or property-name takes part is an error strict and a warning under",
+    "<c>--permissive</c>: nothing finds a method or a property by a name alone, so the program has one meaning. Every other",
+    "pair is an error under either.</para>",
+    "<para>⛔ THE CONTAINED HALF IS A DIFFERENT CLAUSE AND A DIFFERENT CODE (COBOL2214, §2023:8.4.6.3): a",
+    "contained program's name is not externalized at all (§2023:8.3.2.2's list item 1 says \"program-names of",
+    "OUTERMOST programs\"), so its uniqueness is scoped to its outermost program, not to the group.</para>",
+    "<para>The comparison is CASE-INSENSITIVE, matching <c>ProgramTable.NameEquals</c> — the resolver this",
+    "check exists to keep honest. §2023:8.3.2.2 leaves that to the implementor (\"The implementor defines the",
+    "formation and mapping rules of these names\"), and a check that compared more strictly than the resolver",
+    "would pass source the run unit then resolves to the wrong definition.</para>",
+    "<para>A prototype beside the definition it names is one instance: §2023:10.6.2 SR2 and SR3 each describe",
+    "a compilation group containing \"both a {program|function} definition and a {program|function} prototype",
+    "definition with the same externalized name\", so that pair is the INTENDED shape.</para>"
+  ],
+  "arms": [
+    {
+      "name": "BothExternalizeNameCompilationGroupTwo",
+      "template": [
+        "{0} and {1} both externalize the name '{2}' in this compilation group — two {3} definitions cannot be one instance ",
+        "({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.1.3.8.1: \"when two programs in a run unit are identically named, at least one of those two programs must be directly or indirectly contained within another separately compiled program which does not contain the other\"",
+          "later": "§2023:8.3.2.2: \"when two or more source elements identify something with the same externalized name, they refer to the same instance\"",
+          "y2002": "§2002:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, they refer to the same instance\"",
+          "y2014": "§2014:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, they refer to the same instance\""
+        }
+      ]
+    },
+    {
+      "name": "BothExternalizeNameCompilationGroupNot",
+      "template": [
+        "{0} and {1} both externalize the name '{2}' in this compilation group — {3} and {4} are not the same kind of entity ",
+        "or item ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these disjoint sets\"",
+          "later": "§2023:8.3.2.2: \"all instances of a given name that is externalized to the operating environment shall identify the same kind of entity or item\"",
+          "y2002": "§2002:8.3.1.1.1: \"all instances of a given name that is externalized to the operating environment shall identify the same kind of entity or item\"",
+          "y2014": "§2014:8.3.1.1.1: \"all instances of a given name that is externalized to the operating environment shall identify the same kind of entity or item\""
+        }
+      ]
+    }
+  ]
+}

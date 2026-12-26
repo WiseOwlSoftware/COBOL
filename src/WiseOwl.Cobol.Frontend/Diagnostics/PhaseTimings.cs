@@ -87,11 +87,11 @@ public sealed class PhaseTimings
     {
         if (_current is not { } t) return default;
         t.Open(phase);
-        return new Span(t, phase, null);
+        return new Span(t, null);
     }
 
     /// <summary>Span the bind pass <paramref name="name"/> (inclusive; inside a phase span) until the result is disposed.</summary>
-    public static Span BeginPass(string name) => _current is { } t ? new Span(t, default, name, Stopwatch.GetTimestamp()) : default;
+    public static Span BeginPass(string name) => _current is { } t ? new Span(t, name, Stopwatch.GetTimestamp()) : default;
 
     private void Open(CompilePhase phase)
     {
@@ -136,8 +136,8 @@ public sealed class PhaseTimings
     /// <summary>One open span; disposing it closes the span.</summary>
     public readonly struct Span : IDisposable
     {
-        private readonly PhaseTimings? _t; private readonly CompilePhase _phase; private readonly string? _pass; private readonly long _since;
-        internal Span(PhaseTimings t, CompilePhase phase, string? pass, long since = 0) { _t = t; _phase = phase; _pass = pass; _since = since; }
+        private readonly PhaseTimings? _t; private readonly string? _pass; private readonly long _since;
+        internal Span(PhaseTimings t, string? pass, long since = 0) { _t = t; _pass = pass; _since = since; }
         /// <summary>Close the span.</summary>
         public void Dispose()
         {

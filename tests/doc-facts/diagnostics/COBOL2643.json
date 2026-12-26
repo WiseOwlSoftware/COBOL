@@ -6,7 +6,7 @@
       "id": "externalized-name-all-spaces",
       "severity": "error",
       "title": "An AS phrase's literal consists of spaces only. Externalized names are formed without leading and trailing spaces (ISO §2023:8.3.2.2 rule 2 leaves formation to the implementor; the conformance statement, DOC-A.1-68), so the literal forms the zero-length name, which no CALL, CANCEL, program-address or INVOKE target can name. The clauses that refuse a zero-length literal (§2023:11.10.3 SR1, §2023:11.5.3 SR1, §2023:11.6.3 SR1, §2023:11.7.3 SR1, §2023:12.3.8.3 SR2, §2023:13.18.22.3 SR3) therefore refuse this literal too; CLASS-ID, whose §2023:11.3.3 SR1 admits a zero-length literal, forms the zero-length name without a diagnostic.",
-      "rule": "ISO §2023:8.3.2.2 rule 2 / DOC-A.1-68",
+      "rule": "ISO §2023:8.3.2.2 / DOC-A.1-68",
       "no1985Rule": "Externalized names (the AS phrase, EXTERNAL AS literal and ENTRY-CONVENTION) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

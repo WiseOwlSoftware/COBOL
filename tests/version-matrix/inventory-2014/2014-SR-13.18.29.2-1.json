@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.29.2-1",
  "rule-digest": "49f1aee6188c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceGroup",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceGroup",
  "test-ref": "conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-1; conformance:cases/13.18.29-GROUP-USAGE/pb79-group-usage-not-a-group; conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-1-2; conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-1-3",
  "notes": "§2014:13.18.29.2 SR1. Refused for an elementary item (pb79-group-usage-not-a-group), a strongly typed group, and a variable-length group by a dynamic-length item or a dynamic-capacity table (the placed programs, COBOL1653)."
 }

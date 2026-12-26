@@ -125,13 +125,21 @@ internal static class UsageCollectionPass
             foreach (var item in record.Items)
                 foreach (var step in (item.Load?.Steps ?? []).Concat(item.Store?.Steps ?? []).Concat(item.Store?.Checked?.Steps ?? [])) v.Walk(step);
         }
+
+        // A report description holds its conditions, its operands and their evaluation steps once, for every GENERATE and TERMINATE that presents the report.
+        foreach (var report in data.State.Reports.Declared)
+            foreach (var part in ReportValueWalk.Parts(report))
+            {
+                if (part is BoundStatement step) v.Walk(step);
+                else v.Value(part);
+            }
     }
 
     /// <summary>The bound-tree walk. <see cref="Walk"/> collects a statement's OWN whole-group operand positions
     /// through the exhaustive statement visitor, then recurses every nested statement via
-    /// <see cref="BoundStatementTree.StatementChildren"/>. The per-leaf <c>Visit</c> collects ONLY the node's direct
-    /// operands/conditions/init-actions — nested statements are the recursion's job, so containers whose only
-    /// group-bearing content is nested statements have an empty <c>Visit</c>.</summary>
+    /// <see cref="BoundStatementTree.StatementChildren"/> and every condition and evaluation step its values hold via <see cref="Value"/>. The per-leaf
+    /// <c>Visit</c> collects ONLY the node's direct operands/init-actions — conditions and nested statements are the recursion's job, so containers whose
+    /// only group-bearing content is those have an empty <c>Visit</c>.</summary>
     private sealed class Visitor(IAppends<DataItem> set, IAppends<DataItem> channels, IAppends<NumericStore> numericStores)
         : IBoundStatementVisitor<bool>, IInitializeActionVisitor<bool>
     {
@@ -140,6 +148,24 @@ internal static class UsageCollectionPass
             s.Accept(this);
             foreach (var child in s.StatementChildren())
                 Walk(child);
+            foreach (var part in s.OwnValueParts())
+                Value(part);
+        }
+
+        /// <summary>The operands each condition in the value tree <paramref name="part"/> tests, wherever the condition stands, and the steps a node of the tree runs when it is
+        /// evaluated (<see cref="BoundStatementTree.EvaluationSteps"/>). The steps are statements: §2023:8.8.4.13 GR2 has a function of a later operand activated "if and
+        /// when the conditions containing them are evaluated", and the operand before it is then held by a MOVE among them.</summary>
+        public void Value(object part)
+        {
+            foreach (object node in BoundValueWalk.SelfAndDescendants(part))
+            {
+                if (node is BoundCondition)
+                {
+                    if (node is BoundCondition88 named) P(named.Parent);
+                    foreach (var operand in BoundStatementTree.ValueChildren(node).OfType<BoundOperand>()) Op(operand);
+                }
+                foreach (var step in BoundStatementTree.EvaluationSteps(node)) Walk(step);
+            }
         }
 
         // ── whole-group operand positions ──
@@ -233,20 +259,15 @@ internal static class UsageCollectionPass
         {
             foreach (var e in n.Elements())
             {
-                if (e.FormatValid is { } format) Cond(format);
-                if (e.DefaultApplies is { } applies) Cond(applies);
-                if (e.ContentValid is { } content) Cond(content);   // stage three's CLASS tests, value sets and WHEN conditions
-                if (e.RelationInvalid is { } relation) Cond(relation);   // stage four's INVALID clause conditions
                 foreach (var m in e.FromActual ?? []) Visit(m);
                 foreach (var m in e.FromDefault ?? []) Visit(m);
             }
-            foreach (var p in n.Steps.SelectMany(s => s.PresentSubjects())) Cond(p.Present);   // each PRESENT WHEN clause's condition-2
             // The default values into their temporaries: ahead of stage one, or by stage one as it walks, for one that depends on the occurrence
             // or reads one that does (a counter's FROM and BY are numeric BoundExprs, which carry no group); each after the steps that identify its identifier
             // or select an earlier element's value.
             foreach (var d in n.Steps.SelectMany(s => s.OccurrenceDefaults()).Concat(n.Defaults))
             {
-                foreach (var s in d.Reads) s.Accept(this);
+                foreach (var s in d.Reads) Walk(s);
                 if (d.FromClause is { } fromClause) Visit(fromClause);
                 if (d.Initialize is { } init) Visit(init);
             }
@@ -255,7 +276,7 @@ internal static class UsageCollectionPass
             {
                 foreach (var clause in entry.Clauses)
                 {
-                    foreach (var s in clause.Reads) s.Accept(this);
+                    foreach (var s in clause.Reads) Walk(s);
                     Visit(clause.Move);
                 }
                 Visit(entry.Initialize);
@@ -328,16 +349,15 @@ internal static class UsageCollectionPass
         public bool Visit(BoundSetTo n) { foreach (var t in n.Targets) SetT(t); return false; }
         public bool Visit(BoundSetUpDown n) { foreach (var t in n.Targets) SetT(t); return false; }
 
-        // ── conditions + loop control (the nested STATEMENTS are recursed by StatementChildren) ──
-        public bool Visit(BoundIf n) { Cond(n.Condition); return false; }
-        public bool Visit(BoundEvaluate n) { foreach (var w in n.Whens) foreach (var m in w.Matches) Cond(m); return false; }
+        // ── loop control (conditions are read by Value, nested statements by StatementChildren) ──
+        public bool Visit(BoundIf n) => false;
+        public bool Visit(BoundEvaluate n) => false;
         public bool Visit(BoundInlinePerform n) { Perf(n.Control); return false; }
         public bool Visit(BoundOutOfLinePerform n) { Perf(n.Control); return false; }
         public bool Visit(BoundSearch n)
         {
             // The searched table is scanned by INDEX (element access), never a whole image — correctly NOT collected.
             if (n.AlsoVaried is { } av) SetT(av);
-            foreach (var w in n.Whens) Cond(w.Condition);
             return false;
         }
 
@@ -462,30 +482,12 @@ internal static class UsageCollectionPass
                     numericStores.Add(new NumericStore(sender, move.Targets[i].Item));
         }
 
-        private void Cond(BoundCondition? c)
-        {
-            switch (c)
-            {
-                case BoundRelational x: Op(x.Left); Op(x.Right); break;
-                case BoundLogical x: foreach (var o in x.Operands) Cond(o); break;
-                case BoundNot x: Cond(x.Operand); break;
-                case BoundTableComparison x: foreach (var o in x.Conditions()) Cond(o); break;
-                case BoundCondition88 x: P(x.Parent); break;
-                case BoundClassCondition x: Op(x.Operand); break;
-                case BoundUserClassCondition x: Op(x.Operand); break;
-                case BoundCodedSetClassCondition x: Op(x.Operand); break;   // §2023:8.8.4.4.4 GR3 a
-                case BoundPictureConformance x: Op(x.Operand); break;   // VALIDATE's format check of an edited item
-                default: break;   // sign/boolean/switch condition — numeric/boolean operand, no group
-            }
-        }
-
         private void Perf(BoundPerformControl ctl)
         {
             switch (ctl)
             {
                 case PerformTimes x: Op(x.Count); break;
-                case PerformUntil x: Cond(x.Until); break;
-                case PerformVarying x: foreach (var lvl in x.Levels) { SetT(lvl.Var); Cond(lvl.Until); } break;
+                case PerformVarying x: foreach (var lvl in x.Levels) SetT(lvl.Var); break;
                 default: break;
             }
         }

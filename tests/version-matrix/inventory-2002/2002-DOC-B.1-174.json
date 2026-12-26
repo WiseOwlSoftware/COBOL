@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-174",
  "rule-digest": "b7989207be98",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-174; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-174; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-174",
  "notes": "Sizes 4/8/8 are shown at 2002 by g2002_cd_record_fixed_width_usages (passes), but no case shows the documented permitted range. Draft passes on pin6: 3.4E+38 and 1.7E+308 are stored, 3.5E+38 and 1.7E+309 raise the size error."
 }

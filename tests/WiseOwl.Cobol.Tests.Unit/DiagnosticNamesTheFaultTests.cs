@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
@@ -279,7 +280,7 @@ public sealed class DiagnosticNamesTheFaultTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = year }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, $"at {year}: {string.Join("\n", diags.Diagnostics)}");
             var edition = new EditionContext(year);
-            new BinderDriver().Bind(tree!, edition);
+            new CompilationGroupBinder().Bind(tree!, edition);
             string message = Assert.Single(edition.Diagnostics.Concat(edition.Warnings));
             var at = Regex.Match(message, @"\((\d+),\d+\).*?(COBOL\d{4})", RegexOptions.Singleline);
             Assert.True($"{at.Groups[2].Value}@{at.Groups[1].Value}" == $"{code}@{line}", $"at {year}, expected {code}@{line}: {message}");

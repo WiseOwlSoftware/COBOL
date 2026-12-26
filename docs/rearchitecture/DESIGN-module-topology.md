@@ -139,7 +139,7 @@ WiseOwl.Cobol.Compiler/
 │    ├─ DataDivision/
 │    │    ├─ DataBinder.cs                       (THIN orchestrator over the feature binders below)
 │    │    ├─ EntryTreeBuilder.cs                 (BindEntries/BindEntry level-stack builder + clause decode)
-│    │    ├─ FileControlBinder.cs                (FILE-CONTROL/SELECT + FD/SD + I-O-CONTROL + ResolveFiles)
+│    │    ├─ FileControlBinder.cs                (FILE-CONTROL/SELECT; FileSectionBinder: FD/SD; IoControlBinder, ApplyCommitBinder: I-O-CONTROL; FileResolver: ResolveFiles)
 │    │    ├─ SpecialNamesBinder.cs               (switches/alphabets/classes/currency/decimal-point — ENV concern)
 │    │    ├─ ReportSectionBinder.cs              (RD/report groups)
 │    │    ├─ LinkageBinder.cs / PointerBinder.cs
@@ -149,16 +149,16 @@ WiseOwl.Cobol.Compiler/
 │    │    ├─ StatementBinder.cs                  (THIN dispatch table + shared BinderContext; §2.4)
 │    │    ├─ BinderContext.cs                    (NEW — the injected shared context, replaces shared partial state)
 │    │    ├─ ProcedureTableBuilder.cs            (paragraphs/sections/declaratives/pc + ResolveProcedure)
-│    │    ├─ ExpressionBinder.cs                 (BindExpr chain)
+│    │    ├─ ArithmeticExpressionBinder.cs       (BindExpr chain; the operand binders beside it)
 │    │    ├─ ConditionBinder.cs                  (BindCondition + AbbrevCarry + CheckedRelational)
 │    │    └─ Verbs/                              (one real class per verb-family; §2.4)
 │    │         ├─ MoveBinder.cs   ArithmeticBinder.cs  IfEvaluateBinder.cs
 │    │         ├─ SequentialIoBinder.cs  KeyedIoBinder.cs  FileLockBinder.cs  SortBinder.cs
 │    │         ├─ StringBinder.cs  InspectBinder.cs  InitializeBinder.cs
-│    │         ├─ CallBinder.cs  IntrinsicBinder.cs  UdfBinder.cs  ReportWriterBinder.cs
+│    │         ├─ CallBinder.cs  CallTargetResolver.cs  CallArgumentBinder.cs  CancelBinder.cs  GobackBinder.cs  IntrinsicBinder.cs  UdfBinder.cs  ReportWriterBinder.cs
 │    │         └─ AcceptDisplayBinder.cs  SetAlterBinder.cs  ExceptionBinder.cs
 │    ├─ Bound/                                WiseOwl.Cobol.Compiler.Binding.Bound
-│    │    ├─ BoundTree.cs                        (the record hierarchy — SSOT)
+│    │    ├─ Bound*.cs                           (the record hierarchy — SSOT: one file per root and per verb family)
 │    │    ├─ BoundNode.Visitor.cs                (NEW — IBoundVisitor<T> + source-gen'd exhaustive Accept; §2.8)
 │    │    ├─ IBoundError.cs                      (NEW — marker over the 5 error-node families)
 │    │    └─ BoundStoreAnalysis.cs               (renamed from BoundStores)
@@ -174,14 +174,14 @@ WiseOwl.Cobol.Compiler/
 │    ├─ OoMethodBinding.cs                       (NEW — bound signature, attached after data-bind; §2.10)
 │    ├─ OoMethodDataBinder.cs                    (was DataBinder.Oo — method-scope data binding)
 │    ├─ OoStatementBinder.cs                     (was StatementBinder.Oo — INVOKE/SET-objref/method-scope)
-│    ├─ OoDriver.cs                              (the OO bind orchestration, sequenced by BinderDriver.Bind)
+│    ├─ OoDriver.cs                              (the OO bind orchestration, sequenced by CompilationGroupBinder.Bind)
 │    ├─ OoClassLayout.cs                         (NEW — emit-side facts, moved OUT of DataBinder)
 │    └─ NamingConvention.cs                      (NEW — the ONE place for __GET_/__FACTORY/::INST:: names)
 │
 ├─ Editions/  →  MOVED OUT to the WiseOwl.Cobol.Editions assembly (see §2.11)
 │
-├─ Validation/                               WiseOwl.Cobol.Compiler.Validation
-│    └─ StatementValidation.cs                   (NEW — the inline SR checks lifted out of the binder; §2.4.
+├─ Binding/StatementRules/                   WiseOwl.Cobol.Compiler.Binding.StatementRules
+│    └─ *Rules.cs                                (the SR checks a verb binder applies, one type per verb or rule family; §2.4.
 │                                                 Edition legality is NOT here — Pipeline/VersionConformancePass is the sole gate)
 │
 ├─ Backend.CSharp/        →  its OWN assembly, src/WiseOwl.Cobol.Backend.CSharp/, namespace WiseOwl.Cobol.Backend.CSharp
@@ -217,7 +217,7 @@ WiseOwl.Cobol.Compiler/
 | `StatementBinder` (core) | `StatementBinder.cs` dispatch only | `BoundStatement BindStatement(StatementContext)` |
 | `BinderContext` | the shared fields (`data`, `refs`, `Edition`, per-unit caches) | injected; read-only where possible |
 | `ProcedureTableBuilder` | `.cs` collect + `.Declaratives` | `ProcedureTable Build(...)`, `int ResolveProcedure(name)` |
-| `ExpressionBinder` | BindExpr chain in `.cs` | `BoundExpr Bind(ArithmeticExpressionContext)` |
+| `ArithmeticExpressionBinder`, `ArithmeticOperandScreen`, `LiteralOperandBinder`, `OperandBinder`, `ReceivingOperandBinder`, `ArithmeticReceiverBinder` | BindExpr chain and operands in `.cs` | `BoundExpr BindExpr(tree)`, `BoundOperand FieldOperand(DataReferenceContext)`, `Place? ResolveReceiving(DataReferenceContext)` |
 | `ConditionBinder` | BindCondition/AbbrevCarry/CheckedRelational | `BoundCondition Bind(ConditionContext)` |
 | `MoveBinder` | `.MoveFigurative` + BindMove | `BoundStatement Bind(MoveContext)` — resolves `MoveKind` |
 | `ArithmeticBinder` | ADD/SUBTRACT/MULTIPLY/DIVIDE/COMPUTE in `.cs` | |
@@ -229,14 +229,14 @@ WiseOwl.Cobol.Compiler/
 | `StringBinder` | `.StringUnstring` | |
 | `InspectBinder` | `.Inspect` | |
 | `InitializeBinder` | `.Initialize` | cursors yield structured `Place`, not C# strings |
-| `CallBinder` | `.Call` | |
+| `CallBinder`, `CallTargetResolver`, `CallArgumentBinder`, `CallArgumentSpellings`, `CallOperandScreens`, `CallConformanceScreen`; `CancelBinder`; `GobackBinder` | `.Call` | |
 | `IntrinsicBinder` | `.Intrinsics` | hand-rolled arg parser deleted (§2.9) |
 | `UdfBinder` | `.Udf` | |
 | `ReportWriterBinder` | `.ReportWriter` | |
 | `AcceptDisplayBinder` | `.Accept` (RENAME — this is the ACCEPT verb) | |
 | `SetAlterBinder` | `.AlterSwitches` | |
 | `ExceptionBinder` | `.Exceptions` + `.Boolean` | |
-| `StatementValidation` | the inline `data.Edition.Error(...)` SR checks | non-edition statement legality only — "what is legal at which edition" is the `Pipeline/VersionConformancePass`; the binder is edition-agnostic (zero `ConstructRegistry.Check` calls) |
+| `Binding/StatementRules/*Rules` | the inline `data.Edition.Error(...)` SR checks | non-edition statement legality only — "what is legal at which edition" is the `Pipeline/VersionConformancePass`; the binder is edition-agnostic (zero `ConstructRegistry.Check` calls) |
 
 A shared `PhraseBlocks.BuildPair(StatementBlockContext[], bool notFirst)` helper (in `Binding/Procedure/`) replaces the
 ~8 duplicated ON/NOT-ON extractors.
@@ -299,12 +299,12 @@ file-qualifier), and `ScopeResolver` (the ONE scoped lookup that understands OO 
 `LookupData`/`LookupDataInScopeOf`/`TryGetVisibleIndexField`/`IndexFieldFor` quadruple). OO property binding
 (`ObjectPropertyResolver.ResolveObjectProperty`) moves to `Oo/OoStatementBinder.cs`. The hand-rolled intrinsic-arg expression parser is
 deleted — FUNCTION args parse as real grammar `arithmeticExpression` (edition-gated) and bind through
-`ExpressionBinder` (removes the 3rd parallel numeric evaluator).
+`ArithmeticExpressionBinder` (removes the 3rd parallel numeric evaluator).
 
 ### 2.10 OO — from cross-layer sprawl to one `Oo/` folder + `WiseOwl.Cobol.Compiler.Oo`
 
 All four OO slices move under `Oo/`. `OoClassTable` splits into a pure symbol table + `OoConformance` (validation).
-`OoDriver` owns the OO bind orchestration, sequenced by `BinderDriver.Bind`, so no OO pass ordering lives in code
+`OoDriver` owns the OO bind orchestration, sequenced by `CompilationGroupBinder.Bind`, so no OO pass ordering lives in code
 generation. Emit-form facts leave `DataBinder.Oo` for `OoClassLayout` (emit-side). The ambient mutable binder flags
 (`ActiveMethodScope`/`OoInFactory`/`OoCurrentClass`/`OoIsClassUnit`) become a scoped push/pop on `BinderContext`
 (using-disposable that guarantees reset). All OO C# name conventions centralize in `NamingConvention`.
@@ -387,11 +387,11 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 |---|---|---|---|---|
 | 9 | S | `Binding/DataBinder.cs` (1723) | `Binding/DataDivision/DataBinder.cs` (thin) + `EntryTreeBuilder.cs` + `Passes/*Pass.cs` | Orchestrator vs builder vs passes |
 | 10 | S/M | `Binding/DataBinder.Switches.cs` | `Binding/SpecialNamesBinder*.cs` (landed; flat in `Binding/`, one partial per clause family) | ENV-division concern, not DATA |
-| 11 | S/M | `DataBinder.Reports.cs` | `Binding/ReportSectionBinder.cs` + `Binding/ReportScope.cs` + `Binding/ReportModel.cs` (the binders sit flat in `Binding/`, as `InheritStep.cs` and `DataBindState.cs` do) | Self-contained |
+| 11 | S/M | `DataBinder.Reports.cs` | `Binding/ReportSectionBinder.cs` + `Binding/Bound/Reports/ReportScope.cs` + `Binding/Bound/Reports/ReportModel.cs` (the binders sit flat in `Binding/`, as `InheritStep.cs` and `DataBindState.cs` do) | Self-contained |
 | 12 | S/M | (`DataBinder.Linkage.cs`, done) | `Binding/LinkageBinder.cs` (the folder move waits for the namespace-layout wave) | |
 | 13 | S/M | `DataBinder.Ptr.cs` | `Binding/DataDivision/PointerBinder.cs` | |
 | 14 | S/M | `DataBinder.Oo.cs` | `Oo/OoMethodDataBinder.cs` | One OO home |
-| 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder*.cs` (FILE-CONTROL and I-O-CONTROL landed; flat in `Binding/`; `ResolveFiles` and the FD/SD binding still in DataBinder) | Extract file concern |
+| 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder.cs`, `FileSectionBinder.cs`, `ObsoleteFdClauseBinder.cs`, `PaddingClauseBinder.cs`, `FileCollatingResolver.cs`, `FileResolver.cs`, `IoControlBinder.cs`, `ApplyCommitBinder.cs` (landed; flat in `Binding/`) | Extract file concern |
 | 16 | C | (ResolveRedefines/Classify/Tier logic) | `Binding/DataDivision/Passes/ResolveRedefinesPass.cs` + `ClassifyRedefinesPass.cs` | Named passes |
 | 17 | C | (ExpandTypes/CloneItem) | `Binding/DataDivision/TypedefExpander.cs` | |
 | 18 | C | (implicit BindResolve order) | `Pipeline/PassManifest.cs` + `IPass.cs` | Explicit DAG-asserted ordering |
@@ -409,11 +409,11 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 ### StatementBinder god-class → dispatch + verb classes
 | # | Action | From | To | Why |
 |---|---|---|---|---|
-| 25 | S | `Binding/Bound/StatementBinder.cs` (1833) | `Binding/Procedure/StatementBinder.cs` (thin) + `BinderContext.cs` + `ProcedureTableBuilder.cs` + `ExpressionBinder.cs` + `ConditionBinder.cs` + `Verbs/{Move,Arithmetic,IfEvaluate,SequentialIo,SetAlter}Binder.cs` | Real classes over injected context |
+| 25 | S | `Binding/Bound/StatementBinder.cs` (1833) | `Binding/Procedure/StatementBinder.cs` (thin) + `BinderContext.cs` + `ProcedureTableBuilder.cs` + `ArithmeticExpressionBinder.cs` + `ConditionBinder.cs` + `Verbs/{Move,Arithmetic,IfEvaluate,SequentialIo,SetAlter}Binder.cs` | Real classes over injected context |
 | 26 | M/R | `StatementBinder.{KeyedIo,FileLock,Sort,StringUnstring,Inspect,Initialize,Call,Intrinsics,Udf,ReportWriter}.cs` | `Binding/Procedure/Verbs/{KeyedIo,FileLock,Sort,String,Inspect,Initialize,Call,Intrinsic,Udf,ReportWriter}Binder.cs` | One class per verb family |
 | 27 | R | `StatementBinder.Accept.cs` | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` | Kill misleading "Accept" name |
 | 28 | M | `StatementBinder.{Oo,MoveFigurative→Move,Evaluate→IfEvaluate,Corresponding,Boolean+Exceptions→Exception,AlterSwitches→SetAlter}.cs` | per §2.4 rows | Cohesion |
-| 29 | C | (inline `data.Edition.Error` SR checks) | `Validation/StatementValidation.cs` (edition legality → `Pipeline/VersionConformancePass.cs`) | Validation layer, binder stays "no-IR" and edition-agnostic |
+| 29 | C | (inline `data.Edition.Error` SR checks) | `Binding/StatementRules/*Rules.cs` (edition legality → `Pipeline/VersionConformancePass.cs`) | Validation layer, binder stays "no-IR" and edition-agnostic |
 | 30 | C | (8 ON/NOT-ON extractors) | `Binding/Procedure/PhraseBlocks.cs` | ONE phrase-pair helper |
 | 31 | R | `Binding/Bound/BoundStores.cs` | `Binding/Bound/BoundStoreAnalysis.cs` | It is an analysis, not storage |
 | 32 | C | (BoundTree dispatch) | `Binding/Bound/BoundNode.Visitor.cs` + `IBoundError.cs` | Exhaustive compile-checked dispatch |
@@ -429,13 +429,13 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 34 | S/M | `Binding/OoClassTable.cs` | `Oo/OoClassTable.cs` (pure) + `Oo/OoConformance.cs` | Symbol table vs validator |
 | 35 | M | Oo{Method,Class,Interface}Symbol (in OoClassTable) | `Oo/OoMethodSymbol.cs` etc. + `Oo/OoMethodBinding.cs` (NEW) | Phase-explicit; too-early read = type error |
 | 36 | M | `Binding/Bound/StatementBinder.Oo.cs` | `Oo/OoStatementBinder.cs` | One home |
-| 37 | C/M | the OO bind steps | `Oo/OoDriver.cs`, sequenced by `BinderDriver.Bind` | OO orchestration out of code generation |
+| 37 | C/M | the OO bind steps | `Oo/OoDriver.cs`, sequenced by `CompilationGroupBinder.Bind` | OO orchestration out of code generation |
 | 38 | C | emit-form facts in `DataBinder.Oo` | `Oo/OoClassLayout.cs` + `Oo/NamingConvention.cs` | Emit facts leave Binding |
 
 ### Code generation → the lowering and the C# printer
 | # | Action | From | To | Why |
 |---|---|---|---|---|
-| 39 | S | the binder passes | `BinderDriver.Bind`, which returns the `BoundCompilation` every back end consumes | Real Bind phase; the lowering renders only |
+| 39 | S | the binder passes | `CompilationGroupBinder.Bind`, which returns the `BoundCompilation` every back end consumes | Real Bind phase; the lowering renders only |
 | 40 | R/M | the statement lowering | `Lowering/Verbs/` (`EvaluateEmitter`, `AcceptDisplayEmitter`, `CorrespondingEmitter`, `InspectEmitter`, `AlterSwitchEmitter`, `SortEmitter`, `ReportWriterEmitter`, `KeyedIoEmitter`, `PtrEmitter`, `OoStatements`, `InitializeEmitter`, …) | Match binder decomposition |
 | 41 | M/S | `Lowering/Emit/FieldEmitter.cs` | `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
 | 42 | F | `Lowering/Emit/OperandText.cs` | merged into `Lowering/Emit/OperandRenderer.cs` | ONE operand channel |
@@ -484,7 +484,7 @@ Sequence the topology work as **behavior-preserving mechanical steps**:
    delete the mutable flag last). This is the riskiest correctness step.
 5. **Wave 4 — pass manifest** (changes 9, 16–18). Wrap the existing 15 `BindResolve` calls in named `IPass` objects with
    the *current* order; assert the DAG matches; only then reorder/insert `UsageCollectionPass`/`StorageFormPass`.
-6. **Wave 5 — the Bind phase** (change 39). `BinderDriver.Bind` returns the `BoundCompilation`; the lowering consumes it.
+6. **Wave 5 — the Bind phase** (change 39). `CompilationGroupBinder.Bind` returns the `BoundCompilation`; the lowering consumes it.
 7. **Wave 6 — StatementBinder class breakups and the lowering's verb emitters** (changes 25–32, 40–43). Per verb family, in ~20 small
    commits: extract the binder class + its renderer class + wire through `BinderContext`/`EmitContext`.
    The `BoundNode.Visitor` (change 32) lands early in this wave so each extracted renderer registers a compile-checked

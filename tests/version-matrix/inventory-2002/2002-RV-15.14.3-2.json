@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.14.3-2",
  "rule-digest": "97ca3b779217",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CollatingTable; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/Model/CollatingTable.cs#CollatingTable; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1_char_national_also_positions; conformance:cases/15.16-CHAR-NATIONAL-function/char_national_first_of_also_characters",
  "notes": "§2002:15.14.3 RV2: \"If more than one character has the same position in the national program collating sequence, the character returned is the first character defined for that character position\". Observed at --std 2002: under an alphabet with ALSO, the first character defined is returned, and ORD gives the shared position. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.16.4-2).",
  "next": {

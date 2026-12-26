@@ -31,7 +31,7 @@ using Core = CobolParserCore;
 /// The 1511/relational SR bodies live inside this binder. The boolean-operator token set is
 /// <see cref="BooleanOperatorTokens"/>, read by this binder's <c>HasBoolOp</c>, the parser's look-ahead
 /// and the introduction gate alike.</summary>
-internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext host)
 {
     private BooleanExpressionBinder? _boolean;
     /// <summary>The boolean expression, the boolean relation and the simple boolean condition (ISO §2023:8.8.2, §2023:8.8.4.2.2, §2023:8.8.4.3).</summary>
@@ -231,7 +231,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // aborting the run unit, where the numeric data item `IF W` is refused.
         if (dref is { } reg && reg.Register() != SpecialRegister.None)
             what = $"the special register {WrittenSource.Of(reg)}, an unsigned integer data item of class and category numeric";
-        else if (dref is { } ad && ad.dataReferenceSuffix().Length == 0 && host.Expr.LiteralAliasOf(ad) is { } alias)
+        else if (dref is { } ad && ad.dataReferenceSuffix().Length == 0 && host.Literal.LiteralAliasOf(ad) is { } alias)
             what = $"{alias.Described}, which is none of the conditions";
         else if (BareClassWord(vo)?.GetText() is { } classWord)
             what = ctx.Data.SpecialNames.IsAlphabetName(classWord)
@@ -269,7 +269,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             // A word that names nothing is the resolver's own diagnostic (COBOL1639), not a second one here —
             // and a shape it DEFERS is announced, not refused.
-            return Unresolved(host.Expr.ResolveSending(undefined), $"condition '{text}'");
+            return Unresolved(host.Operand.ResolveSending(undefined), $"condition '{text}'");
         }
         ReportNotACondition(text, what ?? "a literal, a figurative constant, a function reference or an arithmetic expression");
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
@@ -279,14 +279,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// arm that finds a bare operand, an address-identifier or a truth word in a condition position names what it
     /// IS and the rule it breaks through here, so the §2023:8.8.4.2.1 list of the simple conditions is written once.</summary>
     private void ReportNotACondition(string text, string what) =>
-        ctx.Edition.Error(DiagnosticCatalog.OperandIsNotACondition,
-            $"'{text}' is used as a condition, but it is {what}: a conditional expression is "
-            + ctx.Edition.Edition.Cite(
-                "a relation, class, condition-name, switch-status or sign condition, or a combination of them (§1985:VI.6.3.1)",
-                "a relation, boolean, class, condition-name, switch-status, sign or omitted-argument condition, or a combination of them "
-                + "(ISO §2023:8.8.4.2.1; §2023:8.8.4.1)",
-                        y2002: "(ISO §2002:8.8.4.1; §2002:8.8.4)",
-                        y2014: "(ISO §2014:8.8.4.1; §2014:8.8.4)"));
+        ctx.Edition.Error(DiagnosticArms.OperandIsNotACondition.ConditionalExpressionRelationBooleanClassCondition, text, what);
 
     /// <summary>The condition node for a reference the resolver built no place for, chosen FROM its closed answer:
     /// a DEFERRED shape is already on the unbuilt ledger and is announced by the statement funnel
@@ -359,7 +352,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="AnalyzeBooleanExpression"/>), so §2023:14.9.13.3 SR6's "results in one boolean character" is asked of
     /// both through the same number.</summary>
     private static BareOperandAnalysis BooleanAnalysis(BoundBoolExpr b) =>
-        new(BareOperandForm.Boolean, null, b, BooleanExpressionBinder.BoolResultLength(b));
+        new(BareOperandForm.Boolean, null, b, BooleanLengths.BoolResultLength(b));
 
     /// <summary>⛔ THE ONE ANALYSIS OF A <c>booleanExpression</c> WRITTEN AS A SELECTION OPERAND —
     /// the EVALUATE subject <c>boolean-expression-1</c> and object <c>boolean-expression-2</c> of ISO §2023:14.9.13.2.
@@ -453,7 +446,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The numeric expression an already-bound selection-subject VALUE supplies as a sign-condition
     /// operand (§2023:8.8.4.7.3 SR1 — "any single numeric data item … or any form of arithmetic expression"), or null
     /// when the value has no such operand (the caller then takes the SR1 diagnostic path). ⛔ A DATA ITEM IS JUDGED BY
-    /// THE ONE OPERAND SCREEN the written <c>IF X IS POSITIVE</c> asks (<see cref="ExpressionBinder.ScreenPlaceOperand"/>),
+    /// THE ONE OPERAND SCREEN the written <c>IF X IS POSITIVE</c> asks (<see cref="ArithmeticOperandScreen.ScreenPlaceOperand"/>),
     /// over the operand AS WRITTEN (<see cref="Written"/> — an intermediate result item is the implementor's device),
     /// never by the item's declared category alone: a reference-modified numeric subject is class
     /// alphanumeric (§2023:8.4.3.3.4 GR6) and an index data item is no arithmetic operand (§2023:13.18.60.3 SR10), and
@@ -468,7 +461,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleOperand.DataRef(node?.arithmeticExpression()) is { } ixRef)
         {
             using var __ = ctx.Edition.At(node);
-            var screenedIx = host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
+            var screenedIx = host.ArithmeticOperand.ScreenIndexNameSignOperand(ix, ixRef);
             return value is BoundFieldOperand ixField ? new BoundNumRef(ixField.Place) : ReferenceEquals(value, writtenValue) ? screenedIx : SignOperandOfComputed(value);
         }
         if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
@@ -477,7 +470,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // when it was bound, and only a numeric intermediate is a sign operand (a boolean one has none).
             return field.Place.Item.OperandPic?.Category is PicCategory.Numeric ? new BoundNumRef(field.Place) : null;
         using var _ = ctx.Edition.At(node);
-        var screened = host.Expr.ScreenPlaceOperand(written.Place);
+        var screened = host.ArithmeticOperand.ScreenPlaceOperand(written.Place);
         return screened is BoundNumRef ? new BoundNumRef(field.Place) : screened;
     }
 
@@ -545,14 +538,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (RefModBinder.SuffixParts(dref).RefMods.Count > 0 && ctx.Refs.ReportOnce(dref, ReferenceReportRule.ConditionNameRefMod))
         {
             using var _ = ctx.Edition.At(dref);
-            ctx.Edition.Error(DiagnosticCatalog.ConditionNameReferenceModified,
-                $"the condition-name '{WrittenSource.Of(dref)}' is written with a reference modifier; a "
-                + "condition-name reference is condition-name-1, qualified and subscripted, with no reference "
-                + "modifier ("
-                + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.6", "§2023:8.4.4.2; §2023:8.8.4.5.2", y2002: "§2002:8.4.3.1; §2002:8.8.4.1.4.1", y2014: "§2014:8.4.3.1; §2014:8.8.4.1.4.1")
-                + "), and "
-                + ctx.Edition.Edition.CiteByChain("§2023:8.4.3.3.3 SR5", y2002: "§2002:8.4.2.3.2 SR5", y2014: "§2014:8.4.2.3.2 SR5")
-                + " allows reference modification only on an identifier referencing a data item");
+            ctx.Edition.Error(DiagnosticArms.ConditionNameReferenceModified.ConditionNameWrittenReferenceModifierCondition,
+                WrittenSource.Of(dref));
         }
         // ONE report per SOURCE reference (the ReferenceReports ledger): a
         // reference is resolved here more than once — the SEARCH ALL Format-2 screen asks which level-88 a
@@ -565,7 +552,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // 88 alone (SR5). "The same element" is a TIER (a container's switch beside a container's GLOBAL 88 is the same
         // pair), and an 88 of a NEARER element is the item the reference names (§2023:8.4.6.2.1 3 a,
         // §2023:8.4.6.1): both in the one predicate.
-        bool switchCompetes = ctx.Data.SwitchConditionCompetes(dref, matches);
+        bool switchCompetes = ctx.Data.Uniqueness.SwitchConditionCompetes(dref, matches);
         // ⛔ AT COBOL-85 A DATA ITEM OF THE TIER IS ONE MORE CANDIDATE: condition-names, data-names and record-names
         // are one disjoint set (§1985:IV.4.2.2.1.1), so `IF X` over a level-88 X and a data item X is nonunique (SRL2.1); `X OF F`
         // that reaches the level-88 alone is not. Zero at every later edition, where the pair is refused at declaration (COBOL2692).
@@ -576,17 +563,27 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             string others = (switchCompetes ? " and a SPECIAL-NAMES switch condition-name" : "")
                 + (dataRivals == 0 ? "" : $" and {dataRivals} data item{(dataRivals == 1 ? "" : "s")} (§1985:IV.4.2.2.1.1: one disjoint set)");
             if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticCatalog.UndefinedReference,
-                    $"the condition-name '{WrittenSource.Of(dref)}' matches {matches.Count} level-88 declarations{others} "
-                    + $"({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")} — qualification shall establish uniqueness); --permissive resolves to "
-                    + "the first declaration");
+                ctx.Edition.Warning(DiagnosticArms.UndefinedReference.ConditionNameMatchesLevel88Declarations, WrittenSource.Of(dref),
+                    matches.Count, others);
             else
-                ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                    $"the condition-name '{WrittenSource.Of(dref)}' does not uniquely identify a level-88 — "
-                    + $"{candidates} declarations match{(switchCompetes ? $" (the level-88 and a SPECIAL-NAMES switch condition-name, which takes no qualifier, {ctx.Edition.Edition.CiteRule("§1985:VI.6.3.1.4", "§2023:8.8.4.6.2", y2002: "§2002:8.8.4.1.5.1", y2014: "§2014:8.8.4.1.5.1")})" : "")}"
-                    + (dataRivals == 0 ? "" : $" ({matches.Count} level-88 and {dataRivals} data item{(dataRivals == 1 ? "" : "s")}: condition-names, data-names and record-names are one disjoint set, §1985:IV.4.2.2.1.1)")
-                    + $" ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2 Format 2", y2002: "§2002:8.4.1.1 Format 2", y2014: "§2014:8.4.1.1 Format 2")} — qualification shall establish uniqueness). Qualify by the conditional "
-                    + "variable or its containing groups");
+            {
+                if (switchCompetes)
+                {
+                    if (dataRivals == 0)
+                        ctx.Edition.Error(DiagnosticArms.UndefinedReference.ConditionNameDoesNotUniquelyIdentifyLevel, WrittenSource.Of(dref),
+                            candidates);
+                    else
+                        ctx.Edition.Error(DiagnosticArms.UndefinedReference.ConditionNamesDataNamesRecordNames, WrittenSource.Of(dref), candidates,
+                            matches.Count, dataRivals, dataRivals == 1 ? "" : "s");
+                }
+                else
+                    if (dataRivals == 0)
+                        ctx.Edition.Error(DiagnosticArms.UndefinedReference.ConditionNameDoesNotUniquelyIdentifyLevel88, WrittenSource.Of(dref),
+                            candidates);
+                    else
+                        ctx.Edition.Error(DiagnosticArms.UndefinedReference.ConditionNamesDataNamesRecordNamesOne, WrittenSource.Of(dref),
+                            candidates, matches.Count, dataRivals, dataRivals == 1 ? "" : "s");
+            }
         }
         // §2023:13.7.3 SR4e: a condition-name of a linkage item is referenceable exactly when its conditional variable
         // is — the same decision the data-name arm asks (NameResolution.ScreenLinkageReference), once per reference.
@@ -601,7 +598,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>For a position that admits ONLY a condition-name (SET Format 4's condition-name-1): when
     /// <paramref name="dref"/>'s word IS a declared level-88 condition-name but <see cref="ConditionOf"/> found
     /// none under the written qualifiers, report that through the ONE wording
-    /// (<see cref="NameResolution.MisqualifiedConditionText"/>) and answer true; otherwise report nothing and
+    /// (<see cref="NameResolution.MisqualifiedCondition"/>) and answer true; otherwise report nothing and
     /// answer false, leaving the caller's own not-a-condition-name verdict. The word's level-88s
     /// may also be HIDDEN rather than misqualified (ISO §2023:8.4.6.2.1 GR3a): by a nearer data item or a nearer report
     /// entry, and the report then names THAT item.</summary>
@@ -616,16 +613,16 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // the condition lookup leaves the container's GLOBAL condition-name no survivor), so
         // the reference names that data item where this position admits only a condition-name.
         if (NamesHidingDataItem(dref))
-            ctx.Edition.Error(DiagnosticCatalog.UndefinedReference, NameResolution.HiddenConditionText(text, name, new DeclarationFact(DeclarationKind.DataItem).ClassPhrase(ctx.Edition.Edition), ctx.Edition.Edition));
+            ctx.Edition.Error(DiagnosticArms.UndefinedReference.DeclaredSourceElementNearerThanContaining, text,
+                new DeclarationFact(DeclarationKind.DataItem).ClassPhrase(ctx.Edition.Edition), name);
         // ... and so is a constant-name, index-name, CAPACITY register or file-name of a nearer one:
         // this position names THAT, not the container's level-88.
         else if (HidingClassPhrase(dref) is { } hider)
-            ctx.Edition.Error(DiagnosticCatalog.UndefinedReference, NameResolution.HiddenConditionText(text, name, hider, ctx.Edition.Edition));
+            ctx.Edition.Error(DiagnosticArms.UndefinedReference.DeclaredSourceElementNearerThanContaining, text, hider, name);
         // A report entry of a NEARER source element is the referenced item the same way, and the
         // report-item refusal names it.
         else if (!ctx.Data.ReportReferences.ReportEntryReferenceRefused(default, $"'{text}'", name, qualifiers))
-            ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                NameResolution.MisqualifiedConditionText(text, name, qualifiers, ctx.Edition.Edition));
+            ctx.Edition.Error(NameResolution.MisqualifiedCondition(text, name, qualifiers, ctx.Edition.Edition));
         return true;
     }
 

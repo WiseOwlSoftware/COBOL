@@ -1,0 +1,41 @@
+{
+  "name": "MethodPrototypeOverrideOrFinal",
+  "code": "COBOL4212",
+  "id": "method-prototype-override-or-final",
+  "severity": "error",
+  "title": [
+    "A method prototype breaks a syntax rule of the METHOD-ID paragraph: SR2 — the OVERRIDE phrase shall not be ",
+    "specified in a method prototype; SR8 — the FINAL clause shall not be specified in a method prototype."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL4212 — a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)",
+    "or the FINAL clause (§2023:11.7.3 SR8). Split off COBOL0840."
+  ],
+  "arms": [
+    {
+      "name": "OverridePhraseNotSpecifiedMethodPrototype",
+      "template": "interface '{0}', method '{1}': the OVERRIDE phrase shall not be specified in a method prototype ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:11.6.2 SR2",
+          "later": "§2023:11.7.3 SR2",
+          "y2002": "§2002:11.6.2 SR2",
+          "y2014": "§2014:11.7.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "FinalClauseNotSpecifiedMethodPrototype",
+      "template": "interface '{0}', method '{1}': the FINAL clause shall not be specified in a method prototype ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:11.6.2 SR8",
+          "later": "§2023:11.7.3 SR8",
+          "y2002": "§2002:11.6.2 SR8",
+          "y2014": "§2014:11.7.2 SR8"
+        }
+      ]
+    }
+  ]
+}

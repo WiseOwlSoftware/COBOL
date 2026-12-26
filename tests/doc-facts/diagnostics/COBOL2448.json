@@ -6,7 +6,7 @@
       "id": "new-without-base",
       "severity": "error",
       "title": "INVOKE of the method New on a class that does not inherit from the standard class BASE.",
-      "rule": "ISO §2023:14.9.23.3 SR3/SR4 · §2023:16.2 · §2023:9.3.14.3",
+      "rule": "ISO §2023:9.3.9 / §2023:14.9.23.3 SR3/SR4 · §2023:16.2 · §2023:9.3.14.3",
       "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
     }
   ]

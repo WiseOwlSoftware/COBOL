@@ -1,0 +1,67 @@
+{
+  "name": "LinkageItemNotReferenceable",
+  "code": "COBOL2746",
+  "id": "linkage-item-not-referenceable",
+  "severity": "error",
+  "title": [
+    "The procedure division references a LINKAGE SECTION item that is not referenceable. ISO §2023:13.7.3 SR4: a ",
+    "linkage item may be referenced in the procedure division \"if, and only if\" it is an operand of the USING ",
+    "or RETURNING phrase of the procedure division header, subordinate to such an operand, defined with a ",
+    "REDEFINES or RENAMES clause whose object satisfies one of those conditions, subordinate to such a ",
+    "redefinition, or a condition-name or index-name associated with such an item — or it is a BASED item ",
+    "(§2023:13.18.5). Name the item in USING (or RETURNING), or describe it BASED."
+  ],
+  "rule1985": "§1985:X.5.1 GR4",
+  "doc": [
+    "COBOL2746 — the procedure division references a LINKAGE SECTION data item that §2023:13.7.3 SR4 does not",
+    "make referenceable. ISO §2023:13.7.3 SR4: \"a data item defined in the linkage section of a source",
+    "element may be referenced within the procedure division of that source element if, and only if, it satisfies one",
+    "of the following conditions: a) It is an operand of the USING phrase or the RETURNING phrase of the procedure",
+    "division header. b) It is subordinate to an operand of the USING phrase or the RETURNING phrase of the procedure",
+    "division header. c) It is defined with a REDEFINES or RENAMES clause, the object of which satisfies one of the",
+    "above conditions. d) It is subordinate to any item that satisfies the condition in subrule c. e) It is a",
+    "condition-name or index-name associated with a data item that satisfies one of the above conditions\", and \"a",
+    "based data item may be referenced as described in 13.18.5\". An unreferenceable item has no storage association",
+    "at all (§2023:14.2.3 GR8 gives a formal the caller's storage), so giving it callee-local storage would",
+    "let the program read zeros."
+  ],
+  "arms": [
+    {
+      "name": "ProcedureDivisionMayNotReference",
+      "template": [
+        "{0} '{1}' implicitly references '{2}', a data item named by a clause of the file's entry (its status, key, length or ",
+        "assigned name is read or updated by the statement), and '{2}' belongs to LINKAGE SECTION record '{3}': the procedure ",
+        "division may not reference it ({cite0}). {4}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.5.1 GR4; §1985:IV.4.4.1: an implicit reference \"occurs if and only if the data item contributes to the execution of the statement\"",
+          "later": "ISO §2023:13.7.3 SR4; §2023:8.4.5: an implicit reference occurs when \"it contributes to, or is affected by, the execution of the statement\"",
+          "y2002": "ISO §2002:13.6.2 SR4; §2002:8.4.4: an implicit reference \"occurs if and only if the data item contributes to the execution of the statement\"",
+          "y2014": "ISO §2014:13.7.2 SR4; §2014:8.4.4: an implicit reference occurs when \"it contributes to, or is affected by, the execution of the statement\""
+        }
+      ]
+    },
+    {
+      "name": "ProcedureDivisionMayNotReference2",
+      "template": [
+        "'{0}' implicitly references '{1}', its OCCURS DEPENDING ON object (which fixes its length or its number of ",
+        "occurrences), and '{1}' belongs to LINKAGE SECTION record '{2}': the procedure division may not reference it ",
+        "({cite0}). {3}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.5.1 GR4; §1985:IV.4.4.1: an implicit reference \"occurs if and only if the data item contributes to the execution of the statement\"",
+          "later": "ISO §2023:13.7.3 SR4; §2023:8.4.5: an implicit reference occurs when \"it contributes to, or is affected by, the execution of the statement\"",
+          "y2002": "ISO §2002:13.6.2 SR4; §2002:8.4.4: an implicit reference \"occurs if and only if the data item contributes to the execution of the statement\"",
+          "y2014": "ISO §2014:13.7.2 SR4; §2014:8.4.4: an implicit reference occurs when \"it contributes to, or is affected by, the execution of the statement\""
+        }
+      ]
+    },
+    {
+      "name": "BelongsLinkageSectionRecordProcedureDivision",
+      "template": "'{0}' belongs to LINKAGE SECTION record '{1}', which the procedure division may not {2}",
+      "citations": []
+    }
+  ]
+}

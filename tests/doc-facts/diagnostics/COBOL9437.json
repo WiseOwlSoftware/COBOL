@@ -6,7 +6,7 @@
       "id": "repository-definition-withheld",
       "severity": "warning",
       "title": "The compilation was asked to publish the definition of each class that is not FINAL (--repository-definitions on), so that a later compilation can copy the class into a subclass of several superclasses (§2002:9.3.9: \"Each instance object has its own copy of inherited data\"). A carried definition states one compile state for the whole definition, taken at its first line, and a compiler directive written inside this definition (>>TURN, >>PROPAGATE, >>REF-MOD-ZERO-LENGTH, >>DEFINE, or a >>POP of one) changes that state for the part after it, so the definition is not published. The class is published with its signatures only, as without the option; a later compilation that needs a copy of it is refused. Move the directive before the class definition to publish it.",
-      "rule": "§2002:9.3.9 / §2023:8.13",
+      "rule": "ISO §2023:9.3.9 / §2002:9.3.9 / §2023:8.13",
       "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
     }
   ]

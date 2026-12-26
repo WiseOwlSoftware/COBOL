@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.34.2-1",
  "rule-digest": "e224f3976acd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted_refused; conformance:cases/13.18.34-LINAGE/suite14_linage_four_data_names; conformance:cases/13.18.34-LINAGE/suite14-linage-footing-subscripted; conformance:cases/13.18.34-LINAGE/suite14-linage-top-subscripted; conformance:cases/13.18.34-LINAGE/suite14-linage-bottom-subscripted",
  "notes": "If the check broke, a subscripted LINAGE data-name-1 would be accepted. Arms: data-name-1, that case; data-name-2, -3 and -4, suite14_linage_four_data_names, suite14-linage-footing-subscripted, suite14-linage-top-subscripted, suite14-linage-bottom-subscripted."
 }

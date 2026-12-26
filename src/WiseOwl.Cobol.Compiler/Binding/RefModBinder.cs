@@ -35,9 +35,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         if (count <= 1) return true;
         if (refs.ReportOnce(writtenAt))   // R30 purity: a probe never diagnoses
-            data.Edition.Error(DiagnosticCatalog.RefModOfRefMod,
-                $"'{name}' carries {count} reference modifications; a reference-modified item cannot itself "
-                + $"be reference-modified ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.3 SR3", "§2002:8.4.2.3.2 SR3", "§2014:8.4.2.3.2 SR3")}). Compose the positions into one modifier instead.");
+            data.Edition.Error(DiagnosticArms.RefModOfRefMod.CarriesReferenceModificationsReferenceModifiedItem, name, count);
         return false;
     }
 
@@ -50,30 +48,29 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// place stands for, not the name as written — for a no-THROUGH RENAMES alias that is data-name-2, whose
     /// attributes §2023:13.18.45.4 GR1 makes data-name-1's own. Null having reported, with the answer in
     /// <paramref name="refusal"/>.</summary>
-    internal RefModSpec? ReadScreenedRefMod(Core.DataReferenceContext dref, WrittenReference written, DataItem described,
+    internal RefModSpec? ReadScreenedRefMod(WrittenReference reference, DataItem described,
         out RefResolution? refusal)
     {
         refusal = null;
         if (RefModExclusion(described, data.Edition.Edition) is { } why)
         {
-            if (refs.ReportOnce(dref))   // R30 purity: a probe never diagnoses
-                data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                    $"'{WrittenSource.Of(dref)}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
-            refusal = RefResolution.Refused(WrittenSource.Of(dref));
+            if (refs.ReportOnce(reference))   // R30 purity: a probe never diagnoses
+                data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, reference.Text, why);
+            refusal = RefResolution.Refused(reference.Text);
             return null;
         }
-        if (ReadRefMod(written.RefModPart!) is not { } spec)   // RefModCount > 0 ⇒ the first modifier is in hand
+        if (ReadRefMod(reference.RefModPart!, out bool deferred) is not { } spec)   // RefModCount > 0 ⇒ the first modifier is in hand
         {
-            refusal = refs.SegmentFailure(WrittenSource.Of(dref));   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
+            refusal = refs.SegmentFailure(reference.Text, deferred);   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
             // A REFUSED segment was reported by whoever refused it (the materializer, or ReadRefMod's omitted
             // leftmost-position), so the reference counts as diagnosed: a caller that asks (ADDRESS OF's binder) then
             // adds no second, misleading "mis-subscripted" error of its own.
-            if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(dref);   // the report was made; only the ledger entry is taken
+            if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(reference);   // the report was made; only the ledger entry is taken
             return null;
         }
-        if (!ScreenRefModLiterals(dref, FixedPositionCount(described), spec, dref.Start.Line))
+        if (!ScreenRefModLiterals(reference.Node, FixedPositionCount(described), spec, reference.Node.Start.Line, reference.Text))
         {
-            refusal = RefResolution.Refused(WrittenSource.Of(dref));
+            refusal = RefResolution.Refused(reference.Text);
             return null;
         }
         return spec;
@@ -93,11 +90,10 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (!ScreenRefModCount(written.Count, writtenAt, what)) return null;
         if (RefModExclusion(inner.Item, data.Edition.Edition) is { } why)
         {
-            data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                $"'{what}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
+            data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, what, why);
             return null;
         }
-        return ReadRefMod(written[0]) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
+        return ReadRefMod(written[0], out _) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
             ? RefModView(inner.Item, inner, spec) : null;
     }
 
@@ -217,7 +213,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         if (item.IsGroup)
             return StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"
-                : DataItem.HasVariableLengthSubordinate(item)
+                : RecordTree.HasVariableLengthSubordinate(item)
                     ? $"a variable-length group item ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12")} — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
                 : null;
         // A leaf subordinate to a strongly-typed group (its own class/category still decides bullets 1–4).
@@ -261,37 +257,31 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// it is known, so <c>X(1:N)</c> is never screened and <c>X(7:N)</c> is refused on its start alone. A length
     /// literal that exceeds the whole item is refused whatever the start, because no start in 1..size can make it fit.
     /// Returns the violated clause's words, or null.</para></summary>
-    internal static string? LiteralRefModRangeViolation(int size, Int128? start,
+    internal static DiagnosticMessage? LiteralRefModRangeViolation(string what, int size, Int128? start,
         Int128? length, bool omittedLength, bool allowZeroLength, EditionInfo edition)
     {
         if (start is { } s && (s < 1 || s > size))
-            return $"leftmost-position {s} is not a position of the {size}-position item ("
-                + edition.CiteRule("§1985:IV.4.3.8.4.4 GR4a", "§2023:8.4.3.3.4 GR5b", "§2002:8.4.2.3.3 GR5b", "§2014:8.4.2.3.3 GR5b") + ")";
+            return DiagnosticArms.RefModLiteralOutOfRange.LeftmostPositionNotPositionPositionItem.With(what, s, size);
         if (omittedLength || length is not { } len) return null;
         if (len == 0 && !allowZeroLength)
-            return "a zero length is not a positive nonzero integer ("
-                + LengthRule(edition) + (ConstructRegistry.IsAvailable(edition, Constructs.RefModZeroLength2023)
+            return DiagnosticArms.RefModLiteralOutOfRange.ZeroLengthNotPositiveNonzeroInteger.With(what,
+                ConstructRegistry.IsAvailable(edition, Constructs.RefModZeroLength2023)
                     ? "; REF-MOD-ZERO-LENGTH is not on)" : ")");   // the directive that permits it begins in COBOL-2023 (kb/Work PB7772)
         // (written `len > size - s2 + 1`, never `s2 + len - 1 > size`: a literal near Int128's top would wrap the sum;
         // s2 is within 1..size here, so the rewritten form cannot overflow)
         if (len > 0 && (start is { } s2 ? len > size - s2 + 1 : len > size))
-            return $"the reference modification ({(start is { } s3 ? s3.ToString() : "…")}:{len}) extends past the "
-                + $"{size}-position item (" + LengthRule(edition) + ")";
+            return DiagnosticArms.RefModLiteralOutOfRange.ReferenceModificationExtendsPastPositionItem.With(what,
+                start is { } s3 ? s3.ToString() : "…", len, size);
         return null;
     }
-
-    /// <summary>The length rule of the edition in force: §1985:IV.4.3.8.4.4 GR4b, §2002:8.4.2.3.3 GR5c, §2014:8.4.2.3.3 GR5c,
-    /// §2023:8.4.3.3.4 GR5c.</summary>
-    private static string LengthRule(EditionInfo edition) =>
-        edition.CiteRule("§1985:IV.4.3.8.4.4 GR4b", "§2023:8.4.3.3.4 GR5c", "§2002:8.4.2.3.3 GR5c", "§2014:8.4.2.3.3 GR5c");
 
     /// <summary>The positions of <paramref name="item"/> when its size is a compile-time fact, else null: a DYNAMIC LENGTH item
     /// (§2023:8.5.1.10), an ANY LENGTH item (§2023:13.18.2) and an item with an OCCURS DEPENDING beneath it (or a dynamic table)
     /// have a run-time size, which is the run-time range test's. An item whose description (or a subordinate's) was refused
-    /// has no size the program declared (<see cref="DataItem.HasRefusedDescription"/>), so its reference is not screened.</summary>
+    /// has no size the program declared (<see cref="RecordTree.HasRefusedDescription"/>), so its reference is not screened.</summary>
     internal static int? FixedPositionCount(DataItem item) =>
-        item.IsDynamicLength || item.IsAnyLength || DataItem.HasOdoOnOrBeneath(item) || item.IsDynamicTable
-        || DataItem.HasVariableLengthSubordinate(item) || DataItem.HasRefusedDescription(item)
+        item.IsDynamicLength || item.IsAnyLength || RecordTree.HasOdoOnOrBeneath(item) || item.IsDynamicTable
+        || RecordTree.HasVariableLengthSubordinate(item) || RecordTree.HasRefusedDescription(item)
             ? null
             : RefModPlace.PositionCount(item);
 
@@ -321,14 +311,13 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         string? written = null)
     {
         if (refs.Probing || size is not { } positions) return true;   // R30 purity: a probe never diagnoses
-        if (LiteralRefModRangeViolation(positions, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
+        if (LiteralRefModRangeViolation($"'{written ?? WrittenSource.Of(writtenAt)}'", positions, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
                 spec.Length is null, spec.AllowZeroLength, data.Edition.Edition) is not { } why) return true;
         bool checking = refs.Site?.RefModCheckingAt(line) ?? false;
         if (refs.ReportOnce(writtenAt))
         {
-            string at = $"'{written ?? WrittenSource.Of(writtenAt)}': {why}";
-            if (checking) data.Edition.Warning(DiagnosticCatalog.RefModLiteralOutOfRangeChecked, at);
-            else data.Edition.Error(DiagnosticCatalog.RefModLiteralOutOfRange, at);
+            if (checking) data.Edition.Warning(why.For(DiagnosticCatalog.RefModLiteralOutOfRangeChecked));
+            else data.Edition.Error(why);
         }
         return checking;
     }
@@ -347,30 +336,30 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// function result all name §2023:8.4.3.3.2. The grammar admits the omission
     /// (<c>refModSpec : leftmost=functionArgument? COLON …</c>) precisely so that it reaches this report rather than
     /// a raw parse error.</summary>
-    internal RefModSpec? ReadRefMod(Core.RefModPartContext rmp)
+    /// <param name="rmp">The modifier as written.</param>
+    /// <param name="deferred">Whether a null answer is a deferral: a bound's own operand is a deferred shape
+    /// (<see cref="PositionBinder.BindPosition"/>).</param>
+    internal RefModSpec? ReadRefMod(Core.RefModPartContext rmp, out bool deferred)
     {
+        deferred = false;
         var spec = rmp.refModSpec();
         if (spec.leftmost is null)
         {
             // R30 purity: a probe never diagnoses; one report per written modifier (ReportOnce).
             if (refs.ReportOnce(rmp))
-                data.Edition.Error(DiagnosticCatalog.RefModLeftmostPositionOmitted,
-                    $"'{WrittenSource.Of(rmp).Trim()}': a reference modifier is written ( leftmost-position : "
-                    + "[ length ] ) and only the length may be omitted, so the colon cannot lead ("
-                    + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.2",
-                        y2002: "§2002:8.4.2.3.1",
-                        y2014: "§2014:8.4.2.3.1") + "). Write "
-                    + "the leftmost position explicitly, for example (1:2).");
+                data.Edition.Error(DiagnosticArms.RefModLeftmostPositionOmitted.ReferenceModifierWrittenLeftmostPositionLength,
+                    WrittenSource.Of(rmp).Trim());
             return null;
         }
         // The length is bound whatever became of the leftmost position: each reports its own fault.
-        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod);
+        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod, out deferred);
         Position? rmLen = null;
         if (spec.length is { } lengthExpr)
         {
-            if (refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(lengthExpr), lengthExpr), SegmentPosition.RefMod)
-                is not { } l) return null;
-            rmLen = l;
+            rmLen = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(lengthExpr), lengthExpr), SegmentPosition.RefMod,
+                out bool lengthDeferred);
+            deferred |= lengthDeferred;
+            if (rmLen is null) return null;
         }
         if (start is not { } rmStart) return null;
         // §2023:7.3.23 / §2023:8.4.3.3.4 GR5c: the ref-mod allows a zero-length result iff REF-MOD-ZERO-LENGTH is ON at
@@ -383,19 +372,15 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// qualification. The one walk of the suffixes: a caller that asks only whether one is written counts these, and
     /// <see cref="ReadOperandSuffixes"/> reads their values.</summary>
     internal static (IReadOnlyList<Core.SubscriptPartContext> Subscripts, IReadOnlyList<Core.RefModPartContext> RefMods) SuffixParts(
-        Core.DataReferenceContext dref)
+        WrittenReference reference)
     {
         List<Core.SubscriptPartContext> subscripts = [];
         List<Core.RefModPartContext> refMods = [];
-        foreach (var suffix in dref.dataReferenceSuffix())
+        foreach (var part in reference.Parts)
         {
-            if (suffix.qualification() is { } q)
-            {
-                subscripts.AddRange(q.subscriptPart());
-                refMods.AddRange(q.refModPart());
-            }
-            else if (suffix.refModPart() is { } rmp) refMods.Add(rmp);
-            else if (suffix.subscriptPart() is { } sp) subscripts.Add(sp);
+            if (part.Node is Core.SubscriptPartContext list) subscripts.Add(list);
+            // A function object's result modifiers are the property value's (§2023:8.4.3.1.4 GR1g), none of this reference's own suffixes.
+            else if (part.Node is Core.RefModPartContext { Parent: not Core.FunctionCallContext } modifier) refMods.Add(modifier);
         }
         return (subscripts, refMods);
     }
@@ -409,11 +394,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// no procedure-phase state are involved. A position that is anything else — a data-name, an arithmetic
     /// expression, a figurative constant — comes back <see cref="RefModSuffixes.NonLiteral"/>, for the CLAUSE's own
     /// syntax rule to reject with its own diagnostic.</para></summary>
-    /// <param name="dref">The operand as written.</param>
+    /// <param name="reference">The operand as written.</param>
     /// <param name="constantOf">The constant a bare reference names (<see cref="ConstantEntryBinder.ConstantOf"/>), or null.</param>
-    internal static RefModSuffixes ReadOperandSuffixes(Core.DataReferenceContext dref, Func<Core.DataReferenceContext, ConstantDef?> constantOf)
+    internal static RefModSuffixes ReadOperandSuffixes(WrittenReference reference, Func<WrittenReference, ConstantDef?> constantOf)
     {
-        var (subscriptParts, refModParts) = SuffixParts(dref);
+        var (subscriptParts, refModParts) = SuffixParts(reference);
         // ⛔ THE SUBSCRIPTS' VALUES ARE READ HERE TOO, in written order: a clause that admits a
         // subscripted data-name-n (COBOL-2002, §2002:5.1.3 "including qualification and subscription if needed") fixes the
         // item at compile time, so it reads each subscript as the INTEGER LITERAL it must be — the same lexical reading
@@ -428,7 +413,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             foreach (var item in list.subscriptItem())
             {
                 if (item.functionArgument() is { } arg && IntegerLiteralText(arg, constantOf) is { } text
-                    && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(text, out int v, out _))
+                    && HostIntegers.TryHostValue(text, out int v, out _))
                     values.Add(v);   // a literal beyond the host range saturates, and no OCCURS count reaches it: the range screen refuses it
                 else subscriptNonLiteral = true;
             }
@@ -447,26 +432,26 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>A <c>refModPart</c> as integer literals: each position shall be ONE integer literal (§2023:13.18.16.3 SR4
     /// and its twins), so its whole text is the value or the read fails; an omitted length — §2023:8.4.3.3.2's bracketed
     /// form — is the only omission permitted.
-    /// ⛔ Read through THE ONE integer-literal reader, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(string, out int, out bool)"/>:
+    /// ⛔ Read through THE ONE integer-literal reader, <see cref="HostIntegers.TryHostValue(string, out int, out bool)"/>:
     /// an int.TryParse would send an 11-digit literal to the "not an integer literal" branch, a false
     /// sentence; the reader answers "integer literal, beyond the host range" (<c>Beyond</c>) instead.</summary>
     private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(
-        Core.RefModPartContext rmp, Func<Core.DataReferenceContext, ConstantDef?> constantOf)
+        Core.RefModPartContext rmp, Func<WrittenReference, ConstantDef?> constantOf)
     {
         var spec = rmp.refModSpec();
         if (spec.leftmost is null || IntegerLiteralText(spec.leftmost, constantOf) is not { } leftmost
-            || !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(leftmost, out int start, out bool b0))
+            || !HostIntegers.TryHostValue(leftmost, out int start, out bool b0))
             return (0, null, false, false);
         if (spec.length is null) return (start, null, true, b0);
         return IntegerLiteralText(spec.length, constantOf) is { } length
-            && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(length, out int len, out bool b1)
+            && HostIntegers.TryHostValue(length, out int len, out bool b1)
             ? (start, len, true, b0 || b1) : (0, null, false, false);
     }
 
     /// <summary>The text a subscript or a reference-modifier position is read as an integer literal from: the integer of the
     /// constant-name it is (null for a constant that is not an integer), else its own source text, which the integer-literal
     /// reader then accepts or refuses. Null for the figurative ZERO.</summary>
-    private static string? IntegerLiteralText(Core.FunctionArgumentContext position, Func<Core.DataReferenceContext, ConstantDef?> constantOf) =>
+    private static string? IntegerLiteralText(Core.FunctionArgumentContext position, Func<WrittenReference, ConstantDef?> constantOf) =>
         WritesFigurativeZero(position) ? null
         : SoleOperand.DataRef(position.arithmeticExpression()) is { } word && constantOf(word) is { } constant ? constant.IntegerText
         : position.GetText();
@@ -492,7 +477,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 /// <param name="BeyondHostLimit">Exactly one ref-mod is written, both segments ARE integer literals, and one of them
 /// lies beyond the host range. <see cref="Start"/> and <see cref="Length"/> are then null: a
 /// clause that lays the slice out (the CONTROL prior-value copy, §2023:13.18.16.4 GR3) reports COBOL2427 through
-/// <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage"/> rather than allocate a saturated
+/// <see cref="IntegerOperandRules.BeyondLimit"/> rather than allocate a saturated
 /// bound.</param>
 /// <param name="Subscript">The written subscripts' values, read lexically.</param>
 internal readonly record struct RefModSuffixes(

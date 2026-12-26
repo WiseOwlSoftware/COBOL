@@ -1,0 +1,75 @@
+{
+  "name": "RedefinesPointerObject",
+  "code": "COBOL1697",
+  "id": "redefines-pointer-object",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.44.3 syntax rule 12: \"The REDEFINES clause shall not be specified for a data item of ",
+    "class object, message-tag, or pointer or a strongly-typed group item\"; syntax rule 14: ",
+    "\"Data-name-2 shall not be of class object, message-tag, or pointer, a strongly-typed group ",
+    "item, or an item subordinate to a strongly-typed group item.\""
+  ],
+  "no1985Reason": "No1985Pointer",
+  "arms": [
+    {
+      "name": "SubjectRedefinesEntryClass",
+      "template": "'{0}' is the subject of a REDEFINES entry but is of class {1} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.44.3 SR12",
+          "later": "§2023:13.18.44.3 SR12",
+          "y2002": "§2002:13.16.42.2 SR13",
+          "y2014": "§2014:13.18.44.2 SR12"
+        }
+      ]
+    },
+    {
+      "name": "SubjectRedefinesEntryStronglyTypedGroup",
+      "template": "'{0}' is the subject of a REDEFINES entry but is a strongly-typed group item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.44.3 SR12",
+          "later": "§2023:13.18.44.3 SR12",
+          "y2002": "§2002:13.16.42.2 SR13",
+          "y2014": "§2014:13.18.44.2 SR12"
+        }
+      ]
+    },
+    {
+      "name": "RedefinedDataName2Class",
+      "template": "'{0}' is redefined (data-name-2) but is of class {1} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.44.3 SR14",
+          "later": "§2023:13.18.44.3 SR14",
+          "y2002": "§2002:13.16.42.2 SR14",
+          "y2014": "§2014:13.18.44.2 SR14"
+        }
+      ]
+    },
+    {
+      "name": "RedefinedDataName2StronglyTyped",
+      "template": "'{0}' is redefined (data-name-2) but is a strongly-typed group item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.44.3 SR14",
+          "later": "§2023:13.18.44.3 SR14",
+          "y2002": "§2002:13.16.42.2 SR14",
+          "y2014": "§2014:13.18.44.2 SR14"
+        }
+      ]
+    },
+    {
+      "name": "RedefinedDataName2SubordinateStrongly",
+      "template": "'{0}' is redefined (data-name-2) but is subordinate to the strongly-typed group item '{1}' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.44.3 SR14",
+          "later": "§2023:13.18.44.3 SR14",
+          "y2002": "§2002:13.16.42.2 SR14",
+          "y2014": "§2014:13.18.44.2 SR14"
+        }
+      ]
+    }
+  ]
+}

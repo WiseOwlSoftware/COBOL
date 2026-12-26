@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.35.1",
  "rule-digest": "9ed34c99418a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
  "test-ref": "conformance:cases/15.35@2014-FORMATTED-DATE-function/2014-FMT-15_35_1; conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.39.3-Argument-rules/l1_formatted_date_integer_date_form; conformance:cases/15.39-FORMATTED-DATE/l1-formatted-date-one-argument; conformance:cases/15.39-FORMATTED-DATE/l1-formatted-date-no-function-word",
  "notes": "§2014:15.35.1 general format. Arms by suite case: l1_datetime_general_formats [any]. Refusal cases: l1-formatted-date-one-argument (COBOL1504); l1-formatted-date-no-function-word (COBOL1543). Further cases kept: l1_formatted_date_integer_date_form. Arms by placed program: 15.35.1-three-arguments-refused (refused, COBOL1504) [a third argument]."
 }

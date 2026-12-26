@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Exceptions;
@@ -23,7 +26,7 @@ using Core = CobolParserCore;
 /// their tail, and the grammar keeps one rule for both because which one a <c>SEND TO name FROM x</c> is depends on the declaration of <c>name</c>, which
 /// no parse alternative reads.</para>
 /// </summary>
-internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
+internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The citation of SEND's general formats, the clause that prints the TO and RETURNING operands.</summary>
     private const string SendClause = "ISO §2023:14.9.38.2";
@@ -42,7 +45,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         Place? from = null, into = null, length = null;
         var order = host.OperandOrder.Operands(identificationStep: true);   // the operands as written (§2023:14.6.4 GR7)
         // "GIVING" is an underlined word outside every bracket of the format, so it is required (§2023:5.2.2).
-        if (ctx.Validation.ScreenOmittedRequiredPhrase(r.GIVING() is null, "GIVING", "RECEIVE", "its general format prints GIVING without brackets", ReceiveClause))
+        if (ctx.Phrases.ScreenOmittedRequiredPhrase(r.GIVING() is null, "GIVING", "RECEIVE", "its general format prints GIVING without brackets", ReceiveClause))
             refusal = BoundRejected.Reported(ctx.Edition);
         if (ScreenName(references[0], "RECEIVE data-name-1", ReceiveClause)) from = order.Receiving(() => Receiving(references[0], ref refusal));
         else refusal ??= BoundRejected.Reported(ctx.Edition);
@@ -88,7 +91,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         bool toIsName = to is null || ScreenName(to, "SEND TO operand", SendClause);
         // ⛔ A CONSTANT-NAME AFTER TO IS literal-1: "the effect of specifying constant-name-1 ... is as if literal-1 ... were written" (ISO §2023:13.10.4 GR1; §2023:13.10.3 SR2 admits
         // the name "anywhere that a format specifies a literal of the class and category of constant-name-1"), so the one alias resolution is asked before the word is taken for a message-server-name-1.
-        var toAlias = to is not null && toIsName ? host.Expr.LiteralAliasOf(to) : null;
+        var toAlias = to is not null && toIsName ? host.Literal.LiteralAliasOf(to) : null;
         var format = ClassifySend(s, to, toIsName, toAlias, out _);
         BoundStatement? refusal = toIsName ? null : BoundRejected.Reported(ctx.Edition);
         if (format is SendFormat.Unclassified) refusal ??= BoundRejected.Reported(ctx.Edition);
@@ -130,8 +133,8 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
             }
             BoundOperand? serverLiteral = null;
             bool literalWritten = s.literal() is not null || toAlias is not null;
-            if (s.literal() is { } literal) serverLiteral = ScreenServerLiteral(host.Expr.LiteralOperand(literal), literal, literal.GetText(), ref refusal);
-            else if (toAlias is not null) serverLiteral = ScreenServerLiteral(host.Expr.AliasOperand(toAlias), to!, toAlias.Word, ref refusal);
+            if (s.literal() is { } literal) serverLiteral = ScreenServerLiteral(host.Literal.LiteralOperand(literal), literal, literal.GetText(), ref refusal);
+            else if (toAlias is not null) serverLiteral = ScreenServerLiteral(host.Literal.AliasOperand(toAlias), to!, toAlias.Word, ref refusal);
             var (onException, notOnException) = BindExceptionPhrases(s.conditionalPhrases());
             if (ScreenSendRequiredPhrases(s, format, literalWritten)) refusal ??= BoundRejected.Reported(ctx.Edition);
             string? serverName = !literalWritten && to is not null && toIsName ?WrittenSource.Of(to) : null;
@@ -161,9 +164,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
                 return null;
         }
         using var scope = ctx.Edition.At(at);
-        ctx.Edition.Error(DiagnosticCatalog.MessagingOperandClass,
-            $"SEND TO {written}: literal-1 is not an alphanumeric or national literal; ISO §2023:14.9.38.3 SR1: "
-            + "\"Literal-1 shall be an alphanumeric or national literal.\"");
+        ctx.Edition.Error(DiagnosticArms.MessagingOperandClass.Literal1NotAlphanumericNationalLiteral, written);
         refusal ??= BoundRejected.Reported(ctx.Edition);
         return null;
     }
@@ -189,7 +190,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     private Place? Sending(Core.DataReferenceContext dref, ref BoundStatement? refusal)
     {
-        var answer = host.Expr.ResolveSending(dref);
+        var answer = host.Operand.ResolveSending(dref);
         if (answer.Place is { } place) return place;
         refusal ??= answer.Refusal(ctx.Edition);
         return null;
@@ -197,7 +198,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     private Place? Receiving(Core.DataReferenceContext dref, ref BoundStatement? refusal)
     {
-        if (host.Expr.ResolveReceiving(dref) is { } place) return place;
+        if (host.Receiving.ResolveReceiving(dref) is { } place) return place;
         refusal ??= BoundRejected.Reported(ctx.Edition);
         return null;
     }
@@ -207,21 +208,21 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     private static bool IsMessageTag(Place place) => place.DenotedItem is not null && ItemCategory.IsMessageTag(place.Item);
 
     /// <summary>RECEIVE SR3's test, "an integer data item of the class numeric", through the ONE integer classifier.</summary>
-    private static bool IsIntegerNumeric(Place place) => IntrinsicResultType.IsIntegerOperand(new BoundFieldOperand(place));
+    private static bool IsIntegerNumeric(Place place) => OperandClass.IsIntegerOperand(new BoundFieldOperand(place));
 
     /// <summary>Report an operand that is not of the class its syntax rule requires (COBOL6265), quoting the rule's text.</summary>
     private BoundStatement RefuseOperandClass(Core.DataReferenceContext operand, string face, string required, Place actual, string rule, string sentence)
     {
         using var at = ctx.Edition.At(operand);
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.MessagingOperandClass,
-            $"{face} '{WrittenSource.Of(operand)}' (class {IntrinsicArgumentRules.ClassNameOf(actual)}) is not {required}; {rule}: \"{sentence}\"");
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.MessagingOperandClass.ClassNot, face, WrittenSource.Of(operand),
+            OperandClass.ClassNameOf(actual), required, rule, sentence);
     }
 
     /// <summary>⛔ SEND SR3 AND RECEIVE SR2, ONE WALK OVER identifier-1 AND ITS SUBORDINATES. "The data description entries of identifier-1 or any data items
     /// subordinate to it shall not contain the ANY LENGTH clause, the BASED clause, the DYNAMIC-LENGTH clause, the OBJECT-REFERENCE clause, the OCCURS clause
     /// with the DEPENDING ON phrase where the depending on data item is not within identifier-1, the POINTER clause, the FUNCTION-POINTER clause or the
     /// PROGRAM-POINTER clause" — and RECEIVE's list adds the CONSTANT RECORD clause. That one is never reached here: a RECEIVE writes identifier-1, so the
-    /// receiving funnel (<see cref="ExpressionBinder.ResolveReceiving(Core.DataReferenceContext)"/>) has already refused every item of a CONSTANT RECORD
+    /// receiving funnel (<see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/>) has already refused every item of a CONSTANT RECORD
     /// (COBOL1548, §2023:13.18.15.3 SR2), before this screen sees a place. The message is the item's image, so each forbidden clause is one whose storage is no part
     /// of an image (a pointer, an object reference), has no fixed extent (ANY LENGTH, DYNAMIC-LENGTH, an ODO whose count the receiving run unit does not
     /// hold) or is not the message area's own (BASED).</summary>
@@ -236,7 +237,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         // and subordinates (§2023:13.18.45.4 GR1), and its own entry, which has no Children, is not all that is walked.
         var described = place.DescribedItem;
         var root = described ?? place.Item;
-        IEnumerable<DataItem> items = described is null ? [root] : [root, .. DataItem.SubordinatesOf(root)];
+        IEnumerable<DataItem> items = described is null ? [root] : [root, .. RecordTree.SubordinatesOf(root)];
         foreach (var item in items)
         {
             string? clause = ForbiddenClause(item, root);
@@ -244,16 +245,15 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
             string statement = receiving ? "RECEIVE" : "SEND";
             string rule = receiving ? "ISO §2023:14.9.31.3 SR2" : "ISO §2023:14.9.38.3 SR3";
             using var at = ctx.Edition.At(operand);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.MessagingMessageArea,
-                $"{statement} {(receiving ? "GIVING" : "FROM")} '{WrittenSource.Of(operand)}': "
-                + (ReferenceEquals(item, root) ? "the item" : $"its subordinate '{item.DisplayName}'") + $" has {clause}; {rule}: \"The data description entries of "
-                + "identifier-1 or any data items subordinate to it shall not contain " + (receiving
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.MessagingMessageArea.DataDescriptionEntriesIdentifier1Any, statement,
+                receiving ? "GIVING" : "FROM", WrittenSource.Of(operand),
+                ReferenceEquals(item, root) ? "the item" : $"its subordinate '{item.DisplayName}'", clause, rule, receiving
                     ? "the ANY LENGTH clause, the BASED clause, the CONSTANT RECORD clause, the DYNAMIC-LENGTH clause, the FUNCTION-POINTER clause, the "
                       + "OBJECT-REFERENCE clause, the OCCURS clause with the DEPENDING ON phrase where the depending on data item is not within identifier-1, "
                       + "the POINTER clause, or the PROGRAM-POINTER clause"
                     : "the ANY LENGTH clause, the BASED clause, the DYNAMIC-LENGTH clause, the OBJECT-REFERENCE clause, the OCCURS clause with the DEPENDING ON "
                       + "phrase where the depending on data item is not within identifier-1, the POINTER clause, the FUNCTION-POINTER clause or the "
-                      + "PROGRAM-POINTER clause") + ".\"");
+                      + "PROGRAM-POINTER clause");
         }
         return null;
     }
@@ -292,7 +292,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// neither format prints one) says nothing about the format; if nothing else does, the statement is <see cref="SendFormat.Unclassified"/> and is not also
     /// asked for the RETURNING phrase it may not need.</para></summary>
     private SendFormat ClassifySend(Core.MessagingSendStatementContext s, Core.DataReferenceContext? to, bool toIsName,
-        ExpressionBinder.LiteralAlias? toAlias, out bool toIsMessageTag)
+        LiteralOperandBinder.LiteralAlias? toAlias, out bool toIsMessageTag)
     {
         toIsMessageTag = to is not null && toIsName && toAlias is null && ctx.Refs.ProbeDeclaration(to) is { } declaration
             && ItemCategory.IsMessageTag(declaration);
@@ -308,10 +308,8 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
         if (format1.Count > 0 && format2.Count > 0)
         {
-            ctx.Edition.Error(DiagnosticCatalog.SendPhrasesOfTwoFormats,
-                $"SEND is written with {string.Join(" and ", format1)}, which only Format 1 (to-message-server) prints, "
-                + $"and with {string.Join(" and ", format2)}, which only Format 2 (message-server-response) prints "
-                + "(ISO §2023:14.9.38.2; §2023:14.9.38.3 SR2, SR4)");
+            ctx.Edition.Error(DiagnosticArms.SendPhrasesOfTwoFormats.SendWrittenOnlyFormat1Message, string.Join(" and ", format1),
+                string.Join(" and ", format2));
             return SendFormat.Unclassified;
         }
         if (format1.Count == 0 && format2.Count == 0 && !toIsName) return SendFormat.Unclassified;
@@ -321,30 +319,30 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ A NAME OPERAND OF SEND OR RECEIVE IS ASKED ITS WRITTEN SHAPE BEFORE IT IS READ. SEND's TO operand (message-server-name-1 or
     /// data-name-2, §2023:14.9.38.2), its RETURNING data-name-1 and RECEIVE's data-name-1 and data-name-2 (§2023:14.9.31.2) are all printed as NAMES: no subscript
     /// (§2023:8.4.2.3.1), no reference modification (§2023:8.4.3.3.3 NOTE) and no special register (§2023:8.4.3.1.2 Format 10 / 11 are identifiers). The grammar's one
-    /// <c>dataReference</c> alternative parses every such shape. The question is the ONE data-name-n shape screen, <see cref="DataBinder.ScreenDataNameShape"/>
+    /// <c>dataReference</c> alternative parses every such shape. The question is the ONE data-name-n shape screen, <see cref="DataNameOperands.ScreenDataNameShape"/>
     /// (COBOL2024), the same one the SORT and MERGE keys and the file clauses ask; a qualifier is a name's own form (§2023:8.4.2.2.2 Format 1) and passes.</summary>
     /// <returns>true when the operand is written as a name; false after reporting it.</returns>
     /// <param name="clause">the ONE clause whose general format prints this operand — <see cref="SendClause"/> or <see cref="ReceiveClause"/> — quoted in the
     /// refusal, so a RECEIVE operand is never told SEND's format and a SEND operand never RECEIVE's.</param>
     private bool ScreenName(Core.DataReferenceContext dref, string face, string clause) =>
-        ctx.Data.ScreenDataNameShape(dref, face,
+        ctx.Data.DataNameOperands.ScreenDataNameShape(dref, face,
             $"a name is what the statement's general format prints here ({clause})");
 
     /// <summary>⛔ §2023:14.9.38.2 prints `END-SEND` on its own line with NO brackets in BOTH formats, and Format 1's `RETURNING data-name-1` line with none either,
     /// while it brackets the exception phrases around them (PDF page 756, printed folio 726). Brackets are the only convention that makes a portion omissible
     /// (§2023:5.2.6.2), so both are required wherever their format is written. The grammar keeps them optional so the omission is NAMED here (COBOL1850, the one
-    /// screen of an unbracketed phrase, <see cref="StatementValidation.ScreenOmittedRequiredPhrase"/>); its rule's <c>audit:required-word</c> line names this
+    /// screen of an unbracketed phrase, <see cref="StatementPhraseRules.ScreenOmittedRequiredPhrase"/>); its rule's <c>audit:required-word</c> line names this
     /// member. RETURNING is required wherever the statement IS Format 1 (<see cref="ClassifySend"/>): a literal-1 operand, and a name after TO
     /// that is no message-tag data item — message-server-name-1 (§2023:14.9.38.3 SR2) — neither of which Format 2 prints. An
     /// <see cref="SendFormat.Unclassified"/> statement has drawn its refusal and is asked no more.</summary>
     /// <returns>true when a required phrase is omitted, after reporting it.</returns>
     private bool ScreenSendRequiredPhrases(Core.MessagingSendStatementContext s, SendFormat format, bool literalWritten)
     {
-        bool omitted = ctx.Validation.ScreenOmittedRequiredPhrase(s.END_SEND() is null, "END-SEND", "SEND",
+        bool omitted = ctx.Phrases.ScreenOmittedRequiredPhrase(s.END_SEND() is null, "END-SEND", "SEND",
             "both of its general formats print END-SEND on a line of its own without brackets", SendClause);
         if (format is not SendFormat.ToMessageServer) return omitted;
         bool literal = literalWritten;
-        omitted |= ctx.Validation.ScreenOmittedRequiredPhrase(s.RETURNING() is null, "RETURNING",
+        omitted |= ctx.Phrases.ScreenOmittedRequiredPhrase(s.RETURNING() is null, "RETURNING",
             literal ? "SEND TO literal-1" : "SEND TO message-server-name-1",
             (literal ? "a literal-1 operand" : "a TO name that is no message-tag data item, which is message-server-name-1")
             + " is Format 1's (to-message-server), whose general format prints the RETURNING data-name-1 line "
@@ -354,7 +352,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     private (IReadOnlyList<BoundStatement>? OnException, IReadOnlyList<BoundStatement>? NotOnException) BindExceptionPhrases(Core.ConditionalPhrasesContext phrases)
     {
-        var (on, notOn) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+        var (on, notOn) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
         return (on, notOn);
     }
 

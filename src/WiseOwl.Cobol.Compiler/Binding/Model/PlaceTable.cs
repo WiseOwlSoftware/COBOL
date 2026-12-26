@@ -37,7 +37,7 @@ internal sealed class PlaceTable
     }
 
     /// <summary>Whether the table holds <paramref name="item"/>: an item of the unit's own data, or one of a containing program's that the unit's statements can reach
-    /// (<c>DataBinder.GlobalPlaceableItems</c>: a global name's, or a root a GLOBAL file's or entry's own clauses name).</summary>
+    /// (<c>DataForests.GlobalPlaceableItems</c>: a global name's, or a root a GLOBAL file's or entry's own clauses name).</summary>
     public bool Holds(DataItem item) => _places.ContainsKey(item);
 
     /// <summary>The <see cref="Place"/> of <paramref name="item"/> with no subscripts — view-aware, so a REDEFINES view
@@ -54,7 +54,7 @@ internal sealed class PlaceTable
     /// integer-literal <paramref name="subscripts"/> the clause wrote on it, outermost first — a COBOL-2002 clause operand
     /// <c>K(2)</c> is ONE occurrence, fixed when the program is compiled. No subscript is the item's own place
     /// (<see cref="Of"/>). Null when the item has none (a table element, a view the builder does not place), or the count is
-    /// not the item's arity: the caller has screened that (<c>DataBinder.ScreenOperandOccurrence</c>).</summary>
+    /// not the item's arity: the caller has screened that (<c>DataNameOccurrences.ScreenOperandOccurrence</c>).</summary>
     public Place? OccurrenceOf(DataItem item, IReadOnlyList<int> subscripts) =>
         subscripts.Count == 0 ? Of(item) : _builder.ResolveOccurrence(item, subscripts);
 

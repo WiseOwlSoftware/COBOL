@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -54,7 +54,7 @@ public sealed class FunctionRefModSr6SweepTests
             Program("SR6K", "    FUNCTION ALL INTRINSIC.", $"MOVE FUNCTION {name} (1:4) TO T4"), 2023);
         Assert.False(ok, $"FUNCTION {name} (1:4) must be rejected (ISO §2023:8.4.3.2.3 SR6/SR8)");
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1543");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1504"));   // the arity error about an unwritten list
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1504");   // the arity error about an unwritten list
     }
 
     /// <summary>The keyword-OMITTED form under FUNCTION ALL INTRINSIC: <c>MOVE name (1:4) TO T4</c> — the same
@@ -67,8 +67,8 @@ public sealed class FunctionRefModSr6SweepTests
             Program("SR6O", "    FUNCTION ALL INTRINSIC.", $"MOVE {name} (1:4) TO T4"), 2023);
         Assert.False(ok, $"{name} (1:4) under FUNCTION ALL INTRINSIC must be rejected (ISO §2023:8.4.3.2.3 SR6/SR8)");
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1543");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1639"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1504"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1639");
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1504");
     }
 
     /// <summary>A zero-argument function is OUTSIDE SR6: <c>FUNCTION name (1:4)</c> is a reference modification of
@@ -81,7 +81,7 @@ public sealed class FunctionRefModSr6SweepTests
     {
         var (_, errors, _) = EditionHarness.CompileFull(
             Program("SR6Z", "    FUNCTION ALL INTRINSIC.", $"MOVE FUNCTION {name} (1:4) TO T4"), 2023);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1543"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1504"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1543");
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1504");
     }
 }

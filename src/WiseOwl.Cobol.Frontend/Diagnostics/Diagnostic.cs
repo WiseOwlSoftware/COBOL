@@ -11,7 +11,8 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// reports one — the front end's (<see cref="DiagnosticBag"/>), the binder's (<c>EditionContext</c>, DESIGN-listing.md section
 /// 6.3) and a code-generation backend's (the seam's <c>BackendArtifact.Diagnostics</c>).
 /// </summary>
-/// <param name="Code">The diagnostic's code (<c>COBOL0001</c>; a backend's own identifier, such as Roslyn's <c>CS0103</c>).</param>
+/// <param name="Code">The diagnostic's code (<c>COBOL0001</c>; a backend's own identifier, such as Roslyn's <c>CS0103</c>), or empty for a
+/// fault of the command line or of the host (<see cref="OfTheHost"/>).</param>
 /// <param name="Severity">Error, warning or information.</param>
 /// <param name="Message">The diagnostic's text.</param>
 /// <param name="Location">Where it lies: the file, physical line and column the user edits, or <see langword="null"/> for a
@@ -45,12 +46,20 @@ public sealed record Diagnostic(
 
     public bool IsError => Severity == DiagnosticSeverity.Error;
 
+    /// <summary>An error of the compilation's command line or host and not of its source (a source file that is not there, an output
+    /// the host refused to write): it has no code and names no source, and its line is <paramref name="message"/> alone.</summary>
+    public static Diagnostic OfTheHost(string message) => new("", DiagnosticSeverity.Error, message, null, default);
+
+    /// <summary>Is this a fault of the command line or of the host (<see cref="OfTheHost"/>), and so nothing a source listing reports?</summary>
+    public bool IsOfTheHost => Code.Length == 0;
+
     public override string ToString() => Render(Location, Severity, Code, Message);
 
     /// <summary>The ONE text of a diagnostic line: <c>file(line,col): error CODE: message</c>, or <c>error CODE: message</c>
-    /// for a diagnostic that names no source position.</summary>
+    /// for a diagnostic that names no source position, or the message alone for one with no code (<see cref="OfTheHost"/>).</summary>
     public static string Render(SourceLocation? location, DiagnosticSeverity severity, string code, string message)
     {
+        if (code.Length == 0) return message;
         string sev = SeverityWord(severity);
         return location is { } at ? $"{at}: {sev} {code}: {message}" : $"{sev} {code}: {message}";
     }

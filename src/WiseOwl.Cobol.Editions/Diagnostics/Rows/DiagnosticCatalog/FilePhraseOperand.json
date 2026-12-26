@@ -1,0 +1,39 @@
+{
+  "name": "FilePhraseOperand",
+  "code": "COBOL7352",
+  "id": "write-rewrite-file-operand",
+  "severity": "error",
+  "title": [
+    "With the FILE phrase the FROM operand becomes the record, so it is restricted: literal-1 \"shall be an ",
+    "alphanumeric, boolean, or national literal and shall not be a figurative constant\" (§2023:14.9.51.3 SR7 b), ",
+    "§2023:14.9.35.3 SR10 b); §2002:14.8.47.2 SR7 b), §2002:14.8.33.2 SR10 b)), and \"the description of ",
+    "identifier-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT ",
+    "REFERENCE clause\" (§2023:14.9.51.3 SR8, §2023:14.9.35.3 SR12; §2002:14.8.47.2 SR8, §2002:14.8.33.2 SR12)."
+  ],
+  "citation": "ISO §2023:14.9.51.3 SR7 b) / SR8 and §2023:14.9.35.3 SR10 b) / SR12",
+  "no1985Reason": "No1985WriteFile",
+  "doc": [
+    "COBOL7352 — the operand of a WRITE or REWRITE FROM phrase that the FILE phrase does not admit: a numeric",
+    "or figurative-constant literal-1, or an identifier-1 whose description holds a USAGE OBJECT REFERENCE item."
+  ],
+  "arms": [
+    {
+      "name": "Literal1AlphanumericBooleanNationalLiteral",
+      "template": "{0} {1}: literal-1 shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant ({2})",
+      "citations": []
+    },
+    {
+      "name": "DescriptionIdentifier1IncludingSubordinateData",
+      "template": [
+        "{0} {1}: the description of identifier-1, including its subordinate data items, shall not contain a data item ",
+        "described with a USAGE OBJECT REFERENCE clause ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OperandNoDescriptionImplicitRecordCan",
+      "template": "{0} {1}: this operand has no description the implicit record can take ({2})",
+      "citations": []
+    }
+  ]
+}

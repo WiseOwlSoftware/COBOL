@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.6",
  "rule-digest": "8cac6df53f19",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.12-BASECONVERT/intrinsics_string_2023; conformance:cases/15.12.3-Argument-rules/pb306_concat_usage_national; conformance:cases/15-Intrinsic-functions/RV-15_6-T21_6",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Anum1 (DEC, HEX, BIN lines) and Nat1 (BASECONVERT-USAGE-NATIONAL) with two integers; probe: a national argument gives a national result."

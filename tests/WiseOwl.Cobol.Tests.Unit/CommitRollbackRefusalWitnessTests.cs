@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
@@ -288,12 +289,6 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
         ContainerGlobalUseNoStatusItem, ContainerGlobalUseWithStatusItem,
     }
 
-    /// <summary>Checking for the EC-I-O condition is enabled at the statement for the refused file, by a directive naming
-    /// no file or naming the file (§2023:7.3.25.4 GR6).</summary>
-    private static bool ForeignChecking(ForeignCover c) =>
-        c is ForeignCover.CheckingWithStatusItem or ForeignCover.CheckingWithExceptionUse or ForeignCover.CheckingWithOpenModeUse
-            or ForeignCover.NamedFileCheckingWithStatusItem or ForeignCover.NamedFileCheckingNoStatusItem;
-
     /// <summary>The directives that precede the contained program: they govern only its statements (§2023:7.3.25.4 GR5/GR6).</summary>
     private static string ForeignDirectives(ForeignCover c) => c switch
     {
@@ -542,7 +537,7 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
         File.WriteAllText(src, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), dll,
             SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
+        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         var call = ScratchDirectory.LoadAssembly(dll).GetTypes()
             .Single(t => t.Name == id && t.GetMethod("Call") is not null).GetMethod("Call")!;
         var entry = call.CreateDelegate<Entry>();

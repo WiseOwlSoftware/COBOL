@@ -62,6 +62,13 @@ public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrName
 /// <c>PicInfo.Carrier</c> applies to a typed object reference's declared class (Sanitize + uppercase).</summary>
 public sealed class OoClassSymbol
 {
+    /// <summary>The key an imported class has in the class table and in every object-reference description naming it
+    /// (<see cref="Name"/>): <c>class "&lt;identity&gt;"</c>, the spelling DESIGN-external-repository §8.7 gives an
+    /// identity no source element has a word for. A word is per source element (§2023:8.4.6.4), so two elements may give one
+    /// identity two words or two identities one word; the key is group-wide and — a quote and a space are in no COBOL word —
+    /// can be neither a group class's word nor another identity's.</summary>
+    public static string ImportedKey(string identity) => $"class \"{identity}\"";
+
     /// <summary>A class of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (a CLASS-ID of this group, whose definition
     /// the bind session's source map holds), <see cref="OoSymbolOrigin.Standard"/> (BASE) or
     /// <see cref="OoSymbolOrigin.Imported"/>.</summary>
@@ -99,7 +106,7 @@ public sealed class OoClassSymbol
     /// what an expansion that names the class is keyed on (<c>ExpansionKey</c>, DESIGN-external-repository §10.5).</summary>
     internal Binding.Model.RepositoryRecord? Record { get; init; }
     /// <summary>The CLR type name of the class's OBJECT half — the module's ABI, the same for every backend:
-    /// <see cref="DataItem.WordIdentifier"/> of the class-name, an upper-case fold, so never a C#
+    /// <see cref="CsNames.WordIdentifier"/> of the class-name, an upper-case fold, so never a C#
     /// keyword.</summary>
     public ClrTypeName ClrName { get; }
 
@@ -374,7 +381,7 @@ public sealed class OoClassSymbol
     public ClrTypeName FactoryClrName => NamingConvention.FactoryClassName(ClrName);
 
     /// <summary>⛔ THE root of every RUN-UNIT key this class owns — its factory and object file connectors and its
-    /// SORT stores (<c>BinderDriver.QualifyClassFiles</c>) — formed by the run-time table's own former
+    /// SORT stores (<c>FileConnectorKeys.QualifyClass</c>) — formed by the run-time table's own former
     /// (<see cref="ProgramTable.ClassPath"/>) from the EXTERNALIZED name, never from <see cref="ClrName"/>: the C# name
     /// is a wire contract with <c>PicInfo.Carrier</c> and is the DECLARED name, which two separately compiled modules
     /// may both use for different classes (ISO §2023:8.3.2.2 2)).</summary>
@@ -401,7 +408,7 @@ public sealed class OoClassSymbol
     /// <summary>The CLR type name an object-reference description of this class carries (<see cref="ObjectRefDescriptor.ClrName"/>): null
     /// for a class of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
     internal ClrTypeName? DescribedClrName => Origin is OoSymbolOrigin.Imported or OoSymbolOrigin.Standard
-        || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != new ClrTypeName(DataItem.WordIdentifier(Name)) ? ClrName : null;
+        || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != new ClrTypeName(CsNames.WordIdentifier(Name)) ? ClrName : null;
 
     /// <summary>⛔ THE description of a reference to this class — <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
     /// (§2023:13.18.60.4 GR22 d)) — with the class's identity, its CLR name when it is imported or the runtime's (the

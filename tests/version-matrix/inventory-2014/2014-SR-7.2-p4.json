@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.2-p4",
  "rule-digest": "0dd9cf18f52a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-SR-7_1-p4; conformance:cases/7@2002-Compiler-directing-facility/2002-SR-7_1-p3-2; conformance:cases/7.1@2002-Text-manipulation/2002-SR-7_1-p2-falsepath-control",
  "notes": "§2014:7.2 p4. Arms: element made correct by REPLACE (SHOW-IT, output OK); by COPY REPLACING (RPL, R-OK); false-path text need not be correct (the control prints CLOSED)."
 }

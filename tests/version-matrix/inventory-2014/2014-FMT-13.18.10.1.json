@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.10.1",
  "rule-digest": "b1dd290375e1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#Slots",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#Slots",
  "test-ref": "conformance:cases/13.18.10@2014-BLOCK-CONTAINS-clause/2014-FMT-13_18_10_1; conformance:cases/13.18.10-BLOCK-CONTAINS/l1c02_block_contains_forms",
  "notes": "§2014:13.18.10.1. integer-2 alone, integer-1 TO integer-2, CHARACTERS, RECORDS, both omitted, CONTAINS omitted: l1c02_block_contains_forms; integer-2 missing refused: the draft."
 }

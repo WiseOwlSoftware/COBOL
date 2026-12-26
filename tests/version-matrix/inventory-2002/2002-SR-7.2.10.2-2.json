@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-7.2.10.2-2",
  "rule-digest": "8dd21c3e4732",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#DropDirectiveContinuation",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#DropDirectiveContinuation",
  "test-ref": "conformance:cases/7.3-Compiler-directives/pb1360-evaluate-operand-continued; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-2",
  "notes": "§2002:7.2.10.2 SR2: \"EVALUATE operand-1 shall begin on a new line and shall be specified entirely on that line\". Observed at --std 2002: the illegal forms are refused with COBOL1619. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-2).",
  "next": {

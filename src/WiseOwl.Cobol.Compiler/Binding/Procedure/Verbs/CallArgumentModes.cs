@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -40,7 +41,7 @@ internal static class CallArgumentModes
     /// <summary>The mode of a keyword-less IDENTIFIER argument, before GR9 a)'s Syntax-rule-3 test. Format 1
     /// (<paramref name="formatTwo"/> false): GR5's carried mode. Format 2: GR9 b) BY VALUE when the corresponding formal is BY VALUE,
     /// a) 1. BY REFERENCE otherwise; a) 2.'s BY CONTENT for an argument that does not meet Syntax rule 3 is asked of the resolved
-    /// item by <see cref="CallBinder"/>, the one element that resolves it. <paramref name="formalByValue"/> null: no formal is known
+    /// item by <see cref="CallArgumentBinder"/>, the one element that resolves it. <paramref name="formalByValue"/> null: no formal is known
     /// (a prototype compiled elsewhere), and the carried mode stands.</summary>
     public static CobolPassMode KeywordLessIdentifier(bool formatTwo, CobolPassMode carried, bool? formalByValue) =>
         !formatTwo || formalByValue is not { } byValue ? carried

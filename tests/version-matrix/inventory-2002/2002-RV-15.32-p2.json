@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.32-p2",
  "rule-digest": "abd06ed5822c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
  "test-ref": "conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/2002-RV-15_32_3-1",
  "notes": "§2002:15.32 p2 and §2002:15.1 item 4 (numeric function). The cited case 2002-RV-15_32-p2 uses INTEGER-PART, not FRACTION-PART, so it does not witness this rule. 2002-RV-15_32_3-1 (accept 2002, passes MATCH) uses FRACTION-PART as a COMPUTE source and gets +0.5 and -0.5; an integer typing would give 0, an alphanumeric typing would be refused. My draft drafts/w3s10/2002-RV-15.32-p2.cob/.out (FRACTION-PART (3.25) + 0.5 gives +0.75) also passes, and FACTORIAL (FUNCTION FRACTION-PART (3.25)) is refused COBOL1627 (SR9)."
 }

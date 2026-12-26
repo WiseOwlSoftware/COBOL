@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-7.3.17.1",
  "rule-digest": "61d700a96c64",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/TextStageTrace.cs#PageDirective",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/TextStageTrace.cs#PageDirective",
  "test-ref": "conformance:cases/7.3.19-PAGE/l1c21_page_directive_comment_text; conformance:cases/7.2.16@2002-PAGE-DIRECTIVE/g2pg01_comment_text_unchecked; conformance:cases/7.2.16@2002-PAGE-DIRECTIVE/2002-GR-7_2_16_3-2",
  "notes": "§2014:7.3.17.1 >>PAGE [comment-text-1]. Arms: with comment-text (l1c21_page_directive_comment_text) and without (g2pg01_comment_text_unchecked); comment-text is unchecked, so the format implies no refusal."
 }

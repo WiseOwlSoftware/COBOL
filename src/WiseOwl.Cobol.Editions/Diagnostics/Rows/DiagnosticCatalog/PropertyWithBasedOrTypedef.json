@@ -1,0 +1,20 @@
+{
+  "name": "PropertyWithBasedOrTypedef",
+  "code": "COBOL2333",
+  "id": "property-with-based-or-typedef",
+  "severity": "error",
+  "title": [
+    "A data description entry specifies the PROPERTY clause together with a BASED clause or a TYPEDEF clause. ",
+    "ISO §2023:13.16.3 SR21: \"The PROPERTY clause shall not be specified in the same data description entry as: ",
+    "a) a BASED clause, b) a TYPEDEF clause.\" A property's GET and SET methods act on the object's own ",
+    "storage for the item, which a based entry (a template with no storage until an address is set) and a ",
+    "type declaration (a template that describes no data item) do not have."
+  ],
+  "citation": "ISO §2023:13.16.3 SR21",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "§2023:13.16.3 SR21 — a PROPERTY clause in the same data description entry as a BASED or a TYPEDEF clause",
+    "(the a) leg is enforced here, not only by the whole-unit refusal of",
+    "BASED data in a class, and the b) leg is enforced only here — a TYPEDEF entry never reaches the property roster)."
+  ]
+}

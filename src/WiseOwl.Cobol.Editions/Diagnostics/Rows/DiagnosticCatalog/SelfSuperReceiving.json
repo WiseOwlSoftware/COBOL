@@ -1,0 +1,48 @@
+{
+  "name": "SelfSuperReceiving",
+  "code": "COBOL3978",
+  "id": "self-super-receiving",
+  "severity": "error",
+  "title": [
+    "SELF or SUPER is specified as a receiving operand. ISO §2023:8.4.3.8.3 SR2: \"This identifier format shall not be ",
+    "specified as a receiving operand.\" SELF and SUPER \"both reference the object that was used to invoke the ",
+    "method\" (§2023:8.4.3.8.4 GR1); they are not data items a statement can store into."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL3978 — SELF or SUPER (or <c>object-class-name-1 OF SUPER</c>'s bare form) written as a receiving",
+    "operand (ISO §2023:8.4.3.8.3 SR2). The same parse-error-as-§2023:8.9 history as <see cref=\"NullReceiving\"/>."
+  ],
+  "arms": [
+    {
+      "name": "SelfIdentifierFormatNotSpecifiedReceiving",
+      "template": [
+        "'{0}' is written as a receiving operand: SELF is an identifier format that shall not be specified as a receiving ",
+        "operand ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.8.3 SR2",
+          "later": "§2023:8.4.3.8.3 SR2",
+          "y2002": "§2002:8.4.2.8.2 SR2",
+          "y2014": "§2014:8.4.2.8.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "SuperIdentifierFormatNotSpecifiedReceiving",
+      "template": [
+        "'{0}' is written as a receiving operand: SUPER is an identifier format that shall not be specified as a receiving ",
+        "operand ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.8.3 SR2",
+          "later": "§2023:8.4.3.8.3 SR2",
+          "y2002": "§2002:8.4.2.8.2 SR2",
+          "y2014": "§2014:8.4.2.8.2 SR2"
+        }
+      ]
+    }
+  ]
+}

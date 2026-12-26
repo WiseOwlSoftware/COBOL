@@ -197,7 +197,7 @@ public readonly struct CobolExact
 
     private static CobolExact NonFinite(double value) => new(new CobolExact(CobolDec.NaN, 0), value);
 
-    /// <summary>Has this value no exact form: the <see cref="NaN"/> or the infinity (<see cref="IsNonFinite"/>) of a float item, or the
+    /// <summary>Has this value no exact form: the NaN or the infinity (<see cref="IsNonFinite"/>) of a float item, or the
     /// approximation a function's NaN is?</summary>
     internal bool IsNaN => _sdidi && _dec.IsNaN;
 

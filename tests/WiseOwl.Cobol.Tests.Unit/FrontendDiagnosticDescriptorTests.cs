@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
@@ -14,11 +13,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed partial class FrontendDiagnosticDescriptorTests
 {
-    private static IEnumerable<DiagnosticDescriptor> All()
-        => typeof(DiagnosticDescriptors).GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(f => f.FieldType == typeof(DiagnosticDescriptor))
-            .Select(f => (DiagnosticDescriptor)f.GetValue(null)!);
-
     [GeneratedRegex(@"\{(\d+)\}")]
     private static partial Regex Placeholder();
 
@@ -27,8 +21,8 @@ public sealed partial class FrontendDiagnosticDescriptorTests
     [Fact]
     public void EveryTemplate_ComposesWithItsOwnPlaceholderCount()
     {
-        var descriptors = All().ToArray();
-        Assert.True(descriptors.Length >= 15, $"DiagnosticDescriptors enumerated to {descriptors.Length}; the reflection is broken");
+        var descriptors = DiagnosticDescriptors.All;
+        Assert.True(descriptors.Count >= 15, $"DiagnosticDescriptors enumerated to {descriptors.Count}; the reflection is broken");
         foreach (var d in descriptors)
         {
             var numbers = Placeholder().Matches(d.MessageTemplate).Select(m => int.Parse(m.Groups[1].Value)).Distinct().Order().ToArray();

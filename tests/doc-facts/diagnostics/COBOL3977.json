@@ -6,7 +6,7 @@
       "id": "null-receiving",
       "severity": "error",
       "title": "NULL is specified as a receiving operand. ISO §2023:8.4.3.7.3 SR1: \"NULL shall not be specified as a receiving operand.\" The predefined object reference NULL references no object, and the predefined address NULL is only ever a sending operand (§2023:8.4.3.10.3 SR1). Write the item that is to receive NULL as the receiver: SET item TO NULL.",
-      "rule": "ISO §2023:8.4.3.7.3 SR1; §2023:8.4.3.10.3 SR1",
+      "rule": "ISO §2023:8.4.3.7.3 SR1 / §2023:8.4.3.10.3 SR1",
       "no1985Rule": "Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

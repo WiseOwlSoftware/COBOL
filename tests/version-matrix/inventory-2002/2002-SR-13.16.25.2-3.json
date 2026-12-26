@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.25.2-3",
  "rule-digest": "6ba5d327bc54",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.ResolveRecordName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#FileOperandResolution.ResolveRecordName",
  "test-ref": "conformance:cases/13.16.25@2002-GLOBAL-CLAUSE/2002-SR-13_16_25_2-3-2",
  "notes": "§2002:13.16.25.2 SR3, §2002:9.1.5: a contained program describes the external file in its own file description entry and does input-output on it: the file connector is the one the containing program opened."
 }

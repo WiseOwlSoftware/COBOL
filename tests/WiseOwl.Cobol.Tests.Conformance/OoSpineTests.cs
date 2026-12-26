@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -61,7 +62,7 @@ public sealed class OoSpineTests
             string dll = Path.Combine(dir, "prog.dll");
             var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(
                 src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline));
-            Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Diagnostics.Errors()));
             return CutRunner.Run(dll, dir);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -121,10 +122,10 @@ public sealed class OoSpineTests
                 DISPLAY "M2-PARA".
             END METHOD M2.
             """));
-        string e = Assert.Single(errors, x => x.Contains("COBOL1639", StringComparison.Ordinal));
-        Assert.Contains("PERFORM 'PARA-C' names no procedure", e, StringComparison.Ordinal);
-        Assert.Contains("METHOD-LOCAL", e, StringComparison.Ordinal);
-        Assert.Contains("§2002:10.4", e, StringComparison.Ordinal);   // the source element, by the rule of the edition compiled at (2002)
+        var e = Assert.Single(errors, x => x.Code == "COBOL1639");
+        Assert.Contains("PERFORM 'PARA-C' names no procedure", e.Message, StringComparison.Ordinal);
+        Assert.Contains("METHOD-LOCAL", e.Message, StringComparison.Ordinal);
+        Assert.Contains("§2002:10.4", e.Message, StringComparison.Ordinal);   // the source element, by the rule of the edition compiled at (2002)
     }
 
     // ── D8: the method-return / run-unit-stop / program-return split (§2023:14.9.18.4 GR4 / §2023:14.9.42.4 GR1) ───────────
@@ -206,7 +207,7 @@ public sealed class OoSpineTests
 
     // ── The OO diagnostic band (bind-time; the four-compilers rule's complete-behavior half) ────────────────
 
-    private static IReadOnlyList<string> ErrorsOf(string source, int edition = 2002)
+    private static IReadOnlyList<Diagnostic> ErrorsOf(string source, int edition = 2002)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, "must be rejected");
@@ -594,9 +595,9 @@ public sealed class OoSpineTests
             END CLASS GKCLS.
             """));
         foreach (var (name, line) in new[] { ("KP", 7), ("KF", 19), ("KO", 26), ("KM", 31) })
-            Assert.Contains(errors, e => e.Contains("COBOL1520") && e.Contains($"constant entry '{name}'")
-                                         && e.Contains($"({line},"));
-        Assert.Equal(4, errors.Count(e => e.Contains("COBOL1520")));
+            Assert.Contains(errors, e => e.Code == "COBOL1520" && e.Message.Contains($"constant entry '{name}'")
+                                         && e.ToString().Contains($"({line},"));
+        Assert.Equal(4, errors.Count(e => e.Code == "COBOL1520"));
     }
 
     /// <summary>SR4 is asked of the clause as WRITTEN, once per clause: a GLOBAL FD and a GLOBAL
@@ -621,8 +622,8 @@ public sealed class OoSpineTests
             END OBJECT.
             END CLASS GFRCLS.
             """));
-        Assert.Contains(errors, e => e.Contains("COBOL1520") && e.Contains("file description entry 'GFR'"));
-        Assert.Contains(errors, e => e.Contains("COBOL1520") && e.Contains("data description entry 'GFR-REC'"));
+        Assert.Contains(errors, e => e.Code == "COBOL1520" && e.Message.Contains("file description entry 'GFR'"));
+        Assert.Contains(errors, e => e.Code == "COBOL1520" && e.Message.Contains("data description entry 'GFR-REC'"));
     }
 
     /// <summary>The staged boundaries stay LOUD (never a silent drop): INVOKE SELF (slice 3b) reaches the
@@ -1338,11 +1339,11 @@ public sealed class OoSpineTests
             CLASS-ID. D30.
             END CLASS D30.
             """);
-        Assert.Single(errors, e => e.Contains("COBOL2791: class 'B30'", StringComparison.Ordinal));
-        Assert.Single(errors, e => e.Contains("COBOL2791: class 'C30'", StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains("class 'A30'", StringComparison.Ordinal));
-        Assert.Single(errors, e => e.Contains("'D30'", StringComparison.Ordinal));
-        Assert.Contains(errors, e => e.Contains("COBOL0820: 'D30' is defined as both a class and an interface",
+        Assert.Single(errors, e => e.ToString().Contains("COBOL2791: class 'B30'", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.ToString().Contains("COBOL2791: class 'C30'", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("class 'A30'", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Message.Contains("'D30'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.ToString().Contains("COBOL0820: 'D30' is defined as both a class and an interface",
             StringComparison.Ordinal));
     }
 
@@ -1622,9 +1623,9 @@ public sealed class OoSpineTests
             PROCEDURE DIVISION.
             METHOD-ID. M.
             """));
-        string shadow = Assert.Single(shadowErrors, x => x.Contains("COBOL2075", StringComparison.Ordinal));
-        Assert.Contains("'TAB2' is not a table", shadow, StringComparison.Ordinal);
-        Assert.Contains("§2002:14.8.34.2 SR1", shadow, StringComparison.Ordinal);   // compiled at --std 2002: that edition's own rule
+        var shadow = Assert.Single(shadowErrors, x => x.Code == "COBOL2075");
+        Assert.Contains("'TAB2' is not a table", shadow.Message, StringComparison.Ordinal);
+        Assert.Contains("§2002:14.8.34.2 SR1", shadow.Message, StringComparison.Ordinal);   // compiled at --std 2002: that edition's own rule
         // level-66 RENAMES in method LOCAL-STORAGE now compiles and runs — the alias reads the record span
         // (§2023:13.18.45.4 GR2), resolved structurally over the method's own record (M2-OO-1h step 1).
         var (ok66, out66, detail66) = CompileAndRun(DriverAndClass("OOSP35", "OSPC35", """

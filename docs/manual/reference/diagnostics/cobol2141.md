@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-source-expression-not-numeric`
-- **Rule:** ISO [§2023:13.18.53.3](../../../standard/2023/clause-13-18-53/#13-18-53-3) / [§2023:13.18.53.4](../../../standard/2023/clause-13-18-53/#13-18-53-4)
+- **Rule:** ISO [§2023:13.18.53.3 SR3](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr3) / [§2023:13.18.53.4](../../../standard/2023/clause-13-18-53/#13-18-53-4)
 - **At `--std 85`:** The SOURCE clause of ANSI X3.23-1985 names an identifier ([§1985:XIII.3.18.2](../../../standard/1985/section-xiii/#xiii-3-18-2): SOURCE IS identifier-1): an arithmetic-expression and the ROUNDED phrase of the SOURCE clause, and so the rule that the entry then define a numeric item, begin in COBOL-2002, so there is no 1985 rule to cite.
 
 [§2023:13.18.53.3 SR3](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr3): "If arithmetic-expression-1 or the ROUNDED phrase is specified, the entry shall define either a numeric data item or a numeric-edited data item." The operand is the subject of the implicit COMPUTE statement of [§2023:13.18.53.4 GR2](../../../standard/2023/clause-13-18-53/#13-18-53-4-gr2), whose receiving operand is the printable item, and a COMPUTE has no receiving category outside numeric and numeric-edited. SR5 brings a ROUNDED identifier under the same rule: "If identifier-1 is specified with the ROUNDED phrase, it is considered to be an arithmetic-expression."

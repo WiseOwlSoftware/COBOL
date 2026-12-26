@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `message-tag-usage-exclusive`
-- **Rule:** ISO [§2023:13.18.60.3 SR21](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr21)
+- **Rule:** ISO [§2023:13.18.60.3 SR21](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr21) / [§2023:13.18.60.4 GR9](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr9)
 - **At `--std 85`:** USAGE MESSAGE-TAG, the message-tag class and the message control facility are not in ANSI X3.23-1985, whose USAGE clause ([§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)) names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only, so there is no 1985 rule to cite; USAGE MESSAGE-TAG begins in COBOL-2023 ([§2023:13.18.60.3 SR21](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr21)).
 
 USAGE MESSAGE-TAG is specified with another USAGE clause in the same data description entry.

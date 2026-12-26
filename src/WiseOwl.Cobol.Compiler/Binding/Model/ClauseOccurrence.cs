@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// lets the clause's own rules ask its arity; but a position reads its data item through the item's access path, and a later data-phase
 /// pass may still move the item's record into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record:
 /// <c>PtrBindBasedAndAddressablesPass</c>), so the procedure phase reads the subscripts again over the settled storage
-/// (<see cref="Rebind"/>, <c>StatementBinder.BindClauseOccurrences</c>) before any place is built from them; a form the data phase cannot read at all
+/// (<see cref="Rebind"/>, <c>ClauseOccurrenceBinder.BindClauseOccurrences</c>) before any place is built from them; a form the data phase cannot read at all
 /// waits for that read (<see cref="Pending"/>).</para>
 /// </summary>
 public sealed class ClauseOccurrence

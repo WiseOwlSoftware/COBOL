@@ -1,0 +1,27 @@
+{
+  "name": "ReceivingReferenceNotImplemented",
+  "family": "NotImplemented",
+  "id": "receiving-reference-shape-not-implemented",
+  "severity": "error",
+  "title": [
+    "A receiving operand names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver. ",
+    "The statement is rejected rather than run with the receiver dropped."
+  ],
+  "citation": "WiseOwl COBOL implementation limit (no ISO rule)",
+  "suppressKey": "RecognizedNotImplemented",
+  "comment": [
+    "The receiving-side residue: a data reference that RESOLVED to a declared item but whose shape",
+    "this compiler does not implement as a receiving operand. Dropping it from the receiver list (as",
+    ".OfType<Place>() would) is wrong: `MOVE \"Z\" TO OK1 TB(2:1) OK2` would move into OK1 and OK2 and silently skip TB."
+  ],
+  "arms": [
+    {
+      "name": "ReceivingOperandNamesDeclaredItemReference",
+      "template": [
+        "receiving operand '{0}' names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver ",
+        "(DESIGN §1.4 — rejected rather than dropped)"
+      ],
+      "citations": []
+    }
+  ]
+}

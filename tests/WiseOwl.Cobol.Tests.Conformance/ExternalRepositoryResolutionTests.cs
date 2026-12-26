@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -80,7 +81,7 @@ public sealed class ExternalRepositoryResolutionTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Errors.Concat(r.Warnings));
+    private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Diagnostics);
 
     [Theory]   // GR10 c): the details are the entry's, so the CALL is checked at compile time against the definition built apart (§2002:8.13 stores "all information required for activating programs, functions, or methods and for checking conformance").
     [InlineData(2002)]
@@ -109,7 +110,7 @@ public sealed class ExternalRepositoryResolutionTests
         {
             var r = Compile(dir, "R2103C", Caller("A"));
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5962", StringComparison.Ordinal) && e.Contains("searched: the directory", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5962" && e.Message.Contains("searched: the directory", StringComparison.Ordinal));
             Assert.Contains("COBOL1760", Codes(r), StringComparison.Ordinal);
         });
     }
@@ -117,9 +118,9 @@ public sealed class ExternalRepositoryResolutionTests
     /// <summary>A verb's COBOL1760 sentence says WHY the word is no program prototype. A word a PROGRAM
     /// specifier DECLARES whose specifier no provider answered (REPO-1, §2023:12.3.8.3 SR14) is declared, so the sentence
     /// must not say it is "neither declared"; a word no specifier declares keeps that sentence.</summary>
-    private static string Refusal1760(CompilerDriver.Result r, string verbAndWord) =>
-        Assert.Single(r.Errors, e => e.Contains("COBOL1760", StringComparison.Ordinal)
-                                     && e.Contains(verbAndWord + ":", StringComparison.Ordinal));
+    private static Diagnostic Refusal1760(CompilerDriver.Result r, string verbAndWord) =>
+        Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL1760"
+                                     && e.ToString().Contains(verbAndWord + ":", StringComparison.Ordinal));
 
     [Fact]
     public void ADeclaredSpecifierNoProviderAnswered_IsNotCalledUndeclaredByCallCancelOrCallAs()
@@ -146,17 +147,17 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R2103C", source);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5962", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5962");
             foreach (string declared in new[] { "CALL R2103P", "CANCEL R2103P", "CALL AS R2103P" })
             {
-                string text = Refusal1760(r, declared);
-                Assert.Contains("declared by a PROGRAM specifier in the REPOSITORY paragraph", text, StringComparison.Ordinal);
-                Assert.Contains("§2014:12.3.7.2 SR14", text, StringComparison.Ordinal);
-                Assert.DoesNotContain("neither declared", text, StringComparison.Ordinal);
+                var text = Refusal1760(r, declared);
+                Assert.Contains("declared by a PROGRAM specifier in the REPOSITORY paragraph", text.Message, StringComparison.Ordinal);
+                Assert.Contains("§2014:12.3.7.2 SR14", text.Message, StringComparison.Ordinal);
+                Assert.DoesNotContain("neither declared", text.Message, StringComparison.Ordinal);
             }
-            string undeclared = Refusal1760(r, "CANCEL NOSUCH");
-            Assert.Contains("neither declared by a PROGRAM specifier", undeclared, StringComparison.Ordinal);
-            Assert.DoesNotContain("§2023:12.3.8.3 SR14", undeclared, StringComparison.Ordinal);
+            var undeclared = Refusal1760(r, "CANCEL NOSUCH");
+            Assert.Contains("neither declared by a PROGRAM specifier", undeclared.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("§2023:12.3.8.3 SR14", undeclared.Message, StringComparison.Ordinal);
         });
     }
 
@@ -190,8 +191,8 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R4708C", source);
             Assert.False(r.Success);
-            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-4", StringComparison.Ordinal));
-            Assert.Single(r.Errors);   // nothing else: no COBOL1760 for the three references, no pointer-screen refusal, no COBOL2362
+            Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL1761" && e.Message.Contains("literal-4", StringComparison.Ordinal));
+            Assert.Single(r.Diagnostics.Errors());   // nothing else: no COBOL1760 for the three references, no pointer-screen refusal, no COBOL2362
         });
     }
 
@@ -226,8 +227,8 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R4708S", source);
             Assert.False(r.Success);
-            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-4", StringComparison.Ordinal));
-            Assert.Single(r.Errors);   // no COBOL2157 / COBOL1760 / COBOL1639 / COBOL2362 for the SET, the outer CALL and the contained CALL
+            Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL1761" && e.Message.Contains("literal-4", StringComparison.Ordinal));
+            Assert.Single(r.Diagnostics.Errors());   // no COBOL2157 / COBOL1760 / COBOL1639 / COBOL2362 for the SET, the outer CALL and the contained CALL
         });
     }
 
@@ -265,8 +266,8 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.False(r.Success);
             foreach (var (specifier, literal) in new[] { ("CLASS 'R4773K'", "literal-1"), ("INTERFACE 'R4773I'", "literal-2"),
                          ("FUNCTION 'R4773F'", function), ("PROGRAM 'R4773P'", program), ("PROPERTY 'R4773A'", property) })
-                Assert.Single(r.Errors, e => e.Contains($"REPOSITORY {specifier} AS \"\": {literal} shall not be", StringComparison.Ordinal)
-                    && e.Contains(rule, StringComparison.Ordinal));
+                Assert.Single(r.Diagnostics.Errors(), e => e.Message.Contains($"REPOSITORY {specifier} AS \"\": {literal} shall not be", StringComparison.Ordinal)
+                    && e.ToString().Contains(rule, StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
         });
     }
@@ -308,7 +309,7 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R4822C", source);
             Assert.False(r.Success);
-            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-3", StringComparison.Ordinal));
+            Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL1761" && e.Message.Contains("literal-3", StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL1505", Codes(r), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL2362", Codes(r), StringComparison.Ordinal);
         });
@@ -342,8 +343,8 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R4936C", source);
             Assert.False(r.Success);
-            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains(literal, StringComparison.Ordinal));
-            Assert.Single(r.Errors);
+            Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL1761" && e.ToString().Contains(literal, StringComparison.Ordinal));
+            Assert.Single(r.Diagnostics.Errors());
         });
     }
 
@@ -368,7 +369,7 @@ public sealed class ExternalRepositoryResolutionTests
             var r = Compile(dir, "R2103C", Caller("A"), repositories: [Path.Combine(dir, "missing")],
                 references: [Path.Combine(dir, "missing.dll")]);
             Assert.False(r.Success);
-            Assert.Equal(2, r.Errors.Count(e => e.Contains("COBOL5970", StringComparison.Ordinal)));
+            Assert.Equal(2, r.Diagnostics.Errors().Count(e => e.Code == "COBOL5970"));
         });
     }
 
@@ -402,10 +403,10 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.Contains("COBOL5964", Codes(r), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
             // No REPO-1 exists on this route, so the CALL's sentence cites no SR14 refusal either.
-            string call = Refusal1760(r, "CALL R2103P");
-            Assert.Contains("refused by that repository's own finding", call, StringComparison.Ordinal);
-            Assert.DoesNotContain("SR14", call, StringComparison.Ordinal);
-            Assert.DoesNotContain("neither declared", call, StringComparison.Ordinal);
+            var call = Refusal1760(r, "CALL R2103P");
+            Assert.Contains("refused by that repository's own finding", call.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("SR14", call.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("neither declared", call.Message, StringComparison.Ordinal);
         });
     }
 
@@ -419,7 +420,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(second, "R2103P", CalleeChanged).Success);
             var r = Compile(app, "R2103C", Caller("A"), repositories: [first, second]);
             Assert.True(r.Success, Codes(r));
-            Assert.Contains(r.Warnings, w => w.Contains("COBOL5963", StringComparison.Ordinal) && w.Contains(second, StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Warnings(), w => w.Code == "COBOL5963" && w.ToString().Contains(second, StringComparison.Ordinal));
         });
     }
 
@@ -434,13 +435,13 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R2103P", Callee, edition: edition).Success);
             var changed = Compile(dir, "R2103P", CalleeChanged, edition: edition);
             Assert.True(changed.Success, Codes(changed));
-            Assert.Contains(changed.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal) && w.Contains("USING formal 1", StringComparison.Ordinal)
-                && w.Contains(callRule, StringComparison.Ordinal) && w.Contains(repositoryRule, StringComparison.Ordinal));
+            Assert.Contains(changed.Diagnostics.Warnings(), w => w.Code == "COBOL5969" && w.Message.Contains("USING formal 1", StringComparison.Ordinal)
+                && w.ToString().Contains(callRule, StringComparison.Ordinal) && w.ToString().Contains(repositoryRule, StringComparison.Ordinal));
             var unchecked_ = Compile(dir, "R2103P", Callee, check: false, edition: edition);
             Assert.True(unchecked_.Success);
-            Assert.DoesNotContain(unchecked_.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
+            Assert.DoesNotContain(unchecked_.Diagnostics.Warnings(), w => w.Code == "COBOL5969");
             var same = Compile(dir, "R2103P", Callee, edition: edition);
-            Assert.DoesNotContain(same.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
+            Assert.DoesNotContain(same.Diagnostics.Warnings(), w => w.Code == "COBOL5969");
         });
     }
 
@@ -455,7 +456,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R2103F", FunctionLibrary(""), edition: edition).Success);
             MakeStale(Path.Combine(dir, "R2103F.dll"));
             var stale = Compile(dir, "R2103FM", FunctionSpecifierCaller, edition: edition);
-            Assert.Contains(stale.Errors, e => e.Contains("COBOL5967", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal));
+            Assert.Contains(stale.Diagnostics.Errors(), e => e.Code == "COBOL5967" && e.ToString().Contains(rule, StringComparison.Ordinal));
         });
     }
 
@@ -468,8 +469,8 @@ public sealed class ExternalRepositoryResolutionTests
             MakeStale(Path.Combine(dir, "R2103P.dll"));
             var rebuilt = Compile(dir, "R2103P", CalleeChanged);
             Assert.True(rebuilt.Success, Codes(rebuilt));
-            Assert.Contains(rebuilt.Warnings, w => w.Contains("COBOL5972", StringComparison.Ordinal));
-            Assert.DoesNotContain(rebuilt.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));   // not compared: no REPO-9
+            Assert.Contains(rebuilt.Diagnostics.Warnings(), w => w.Code == "COBOL5972");
+            Assert.DoesNotContain(rebuilt.Diagnostics.Warnings(), w => w.Code == "COBOL5969");   // not compared: no REPO-9
         });
     }
 
@@ -546,8 +547,8 @@ public sealed class ExternalRepositoryResolutionTests
                 END PROGRAM R2103U.
                 """, repositories: [programs], edition: edition);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal) && e.Contains("R2103K", StringComparison.Ordinal)
-                && e.Contains(cite, StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5971" && e.Message.Contains("R2103K", StringComparison.Ordinal)
+                && e.ToString().Contains(cite, StringComparison.Ordinal));
         });
     }
 
@@ -659,7 +660,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R2103F", FunctionLibrary(""), update: false).Success);
             var r = Compile(dir, "R2103FM", FunctionPrototypeCaller);
             Assert.True(r.Success, Codes(r));
-            Assert.Empty(r.Warnings);
+            Assert.Empty(r.Diagnostics.Warnings());
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R2103FM.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal("0042", stdout);   // the function activated is the one externalized R2103F: 21 * 2
@@ -675,7 +676,7 @@ public sealed class ExternalRepositoryResolutionTests
             MakeStale(Path.Combine(dir, "R2103F.dll"));
             var r = Compile(dir, "R2103FM", FunctionPrototypeCaller);
             Assert.True(r.Success, Codes(r));
-            Assert.Empty(r.Warnings);
+            Assert.Empty(r.Diagnostics.Warnings());
         });
     }
 
@@ -709,9 +710,9 @@ public sealed class ExternalRepositoryResolutionTests
             MakeStale(Path.Combine(second, "R2103H.dll"));
             var several = Compile(app, "R2103FM", FunctionSpecifierCaller, repositories: [first, second]);
             Assert.False(several.Success);
-            string refusal = Assert.Single(several.Errors);   // both have the word R2103F, and no rule says which is meant
-            Assert.Contains("COBOL1508", refusal, StringComparison.Ordinal);
-            Assert.Contains("FUNCTION R2103F AS \"R2103G\" or FUNCTION R2103F AS \"R2103H\"", refusal, StringComparison.Ordinal);
+            var refusal = Assert.Single(several.Diagnostics.Errors());   // both have the word R2103F, and no rule says which is meant
+            Assert.Equal("COBOL1508", refusal.Code);
+            Assert.Contains("FUNCTION R2103F AS \"R2103G\" or FUNCTION R2103F AS \"R2103H\"", refusal.Message, StringComparison.Ordinal);
             var answered = Compile(app, "R2103FM", FunctionSpecifierCaller, repositories: [first]);
             Assert.True(answered.Success, Codes(answered));
             MakeStale(Path.Combine(first, "R2103G.dll"));
@@ -732,16 +733,16 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R2103G", FunctionLibrary(ShadowingClause)).Success);
             var warned = Compile(dir, "R2103FM", FunctionPrototypeCaller);
             Assert.True(warned.Success, Codes(warned));
-            Assert.Contains(warned.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal) && w.Contains("R2103G", StringComparison.Ordinal));
+            Assert.Contains(warned.Diagnostics.Warnings(), w => w.Code == "COBOL2969" && w.Message.Contains("R2103G", StringComparison.Ordinal));
             Assert.True(Compile(dir, "R2103G", FunctionLibrary(ShadowingClause), update: false).Success);
             var unsigned = Compile(dir, "R2103FM", FunctionPrototypeCaller);
             Assert.True(unsigned.Success, Codes(unsigned));
-            Assert.Contains("COBOL2969", Assert.Single(unsigned.Warnings), StringComparison.Ordinal);
+            Assert.Equal("COBOL2969", Assert.Single(unsigned.Diagnostics.Warnings()).Code);
             Assert.True(Compile(dir, "R2103G", FunctionLibrary(ShadowingClause)).Success);
             MakeStale(Path.Combine(dir, "R2103G.dll"));
             var stale = Compile(dir, "R2103FM", FunctionPrototypeCaller);
             Assert.True(stale.Success, Codes(stale));
-            Assert.Contains("COBOL2969", Assert.Single(stale.Warnings), StringComparison.Ordinal);
+            Assert.Equal("COBOL2969", Assert.Single(stale.Diagnostics.Warnings()).Code);
         });
     }
 
@@ -754,7 +755,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R2103F", FunctionLibrary(" AS \"R2103F\"", "R2103X")).Success);   // X AS "R2103F": externalized R2103F
             var r = Compile(dir, "R2103FM", FunctionSpecifierCaller);
             Assert.True(r.Success, Codes(r));
-            Assert.Contains(r.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal) && w.Contains("R2103G", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Warnings(), w => w.Code == "COBOL2969" && w.Message.Contains("R2103G", StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R2103FM.dll"), dir);
             Assert.True(exit == 0, stderr);
@@ -792,7 +793,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R8551Q", ProgramLibrary("R8551P", "R8551Q")).Success);
             var r = Compile(dir, "R8551M", ProgramSpecifierCaller);
             Assert.True(r.Success, Codes(r));
-            Assert.Empty(r.Warnings);
+            Assert.Empty(r.Diagnostics.Warnings());
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R8551M.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal("RAN R8551Q", stdout);
@@ -807,7 +808,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R8551P", ProgramLibrary("R8551X", "R8551P")).Success);
             var warned = Compile(dir, "R8551M", ProgramSpecifierCaller);
             Assert.True(warned.Success, Codes(warned));
-            Assert.Contains("R8551Q", Assert.Single(warned.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
+            Assert.Contains("R8551Q", Assert.Single(warned.Diagnostics.Warnings(), w => w.Code == "COBOL2969").Message, StringComparison.Ordinal);
             (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R8551M.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal("RAN R8551P", stdout);
@@ -865,7 +866,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(same.Success, Codes(same));
             Assert.DoesNotContain("COBOL5969", Codes(same), StringComparison.Ordinal);
             var other = Compile(dir, "R2103SM", SplitPrototypeCaller("PIC X(3)"));
-            Assert.Contains(other.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));   // the control: a layout that differs is reported
+            Assert.Contains(other.Diagnostics.Warnings(), w => w.Code == "COBOL5969");   // the control: a layout that differs is reported
         });
     }
 
@@ -1007,8 +1008,8 @@ public sealed class ExternalRepositoryResolutionTests
             RenameNamedArgument(Path.Combine(dir, "R2103P.dll"), "SignKind");
             var r = Compile(dir, "R2103C", Caller("A"));
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5965", StringComparison.Ordinal) && e.Contains("R2103P.dll", StringComparison.Ordinal)
-                && e.Contains("SignKind", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5965" && e.Message.Contains("R2103P.dll", StringComparison.Ordinal)
+                && e.Message.Contains("SignKind", StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
         });
     }
@@ -1022,7 +1023,7 @@ public sealed class ExternalRepositoryResolutionTests
             BreakIndexRow(Path.Combine(dir, "R2103P.dll"), "R2103P");
             var r = Compile(dir, "R2103C", Caller("A"));
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5965", StringComparison.Ordinal) && e.Contains("R2103P.dll", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5965" && e.Message.Contains("R2103P.dll", StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
         });
     }
@@ -1038,7 +1039,7 @@ public sealed class ExternalRepositoryResolutionTests
             RedirectRedefinition(Path.Combine(dir, "R2103R.dll"), "RDFBASEA", "RDFBASEB");
             var r = Compile(dir, "R2103RC", RedefiningCaller);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5966", StringComparison.Ordinal) && e.Contains("RDFBASEB", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL5966" && e.Message.Contains("RDFBASEB", StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL5965", Codes(r), StringComparison.Ordinal);   // not the reader's finding
         });

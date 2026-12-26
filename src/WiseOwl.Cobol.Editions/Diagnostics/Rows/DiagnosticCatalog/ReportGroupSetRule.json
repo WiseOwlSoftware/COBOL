@@ -1,0 +1,68 @@
+{
+  "name": "ReportGroupSetRule",
+  "code": "COBOL2749",
+  "id": "report-group-set-rule",
+  "severity": "error",
+  "title": [
+    "The report groups of a report description break a rule on the set of groups. ISO §2023:13.18.57.3 SR13: ",
+    "\"REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once in any ",
+    "given report description.\" SR14: \"At most one CONTROL HEADING and at most one CONTROL FOOTING may be ",
+    "defined for each control data item or FINAL of the CONTROL clause for any given report.\" SR15: \"Each ",
+    "report description shall include at least one body group\", a DETAIL, CONTROL HEADING or CONTROL FOOTING ",
+    "group."
+  ],
+  "rule1985": "§1985:XIII.3.20.3 SR2 / §1985:XIII.3.20.3 SR4 / §1985:XIII.3.20.3 SR7",
+  "doc": [
+    "COBOL2749 — the report groups of one report description break a census rule of ISO §2023:13.18.57.3: SR13",
+    "(a REPORT HEADING, PAGE HEADING, REPORT FOOTING or PAGE FOOTING written more than once), SR14 (more than one",
+    "CONTROL HEADING or CONTROL FOOTING for one control data item or FINAL) or SR15 (no body group). Each rule is",
+    "about the SET of groups, not any one group's clauses."
+  ],
+  "arms": [
+    {
+      "name": "ReportGroupSecondControlFirstAt",
+      "template": [
+        "RD '{0}': report group '{1}' is a second {2} for control '{3}' ('{4}' is the first); at most one CONTROL HEADING and ",
+        "at most one CONTROL FOOTING may be defined for each control data item or FINAL of the CONTROL clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.20.3 SR4",
+          "later": "§2023:13.18.57.3 SR14",
+          "y2002": "§2002:13.16.55.2 SR14",
+          "y2014": "§2014:13.18.57.2 SR14"
+        }
+      ]
+    },
+    {
+      "name": "ReportGroupSecondFirstReportHeading",
+      "template": [
+        "RD '{0}': report group '{1}' is a second {2} ('{3}' is the first); REPORT HEADING, PAGE HEADING, REPORT FOOTING, and ",
+        "PAGE FOOTING may each appear no more than once in any given report description ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.57.3 SR13",
+          "y2002": "§2002:13.16.55.2 SR13",
+          "y2014": "§2014:13.18.57.2 SR13"
+        }
+      ]
+    },
+    {
+      "name": "EachReportDescriptionIncludeAtLeast",
+      "template": [
+        "RD '{0}' describes no body group: each report description shall include at least one body group, a DETAIL, CONTROL ",
+        "HEADING or CONTROL FOOTING group ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.20.3 SR7",
+          "later": "§2023:13.18.57.3 SR15",
+          "y2002": "§2002:13.16.55.2 SR15",
+          "y2014": "§2014:13.18.57.2 SR15"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "ScreenClauseOnGroup",
+  "code": "COBOL9773",
+  "id": "screen-clause-on-group",
+  "severity": "error",
+  "title": [
+    "A group screen description entry writes a clause that only an elementary entry has. Format 1 of the screen description entry ",
+    "(ISO §2023:13.17.2) has the GLOBAL, LINE, COLUMN, BLANK SCREEN, BELL, BLINK, HIGHLIGHT, LOWLIGHT, FOREGROUND-COLOR, ",
+    "BACKGROUND-COLOR, REVERSE-VIDEO, UNDERLINE, SIGN, FULL, AUTO, SECURE, REQUIRED, OCCURS and USAGE clauses; BLANK LINE, ",
+    "ERASE, PICTURE, FROM, TO, USING, VALUE, BLANK WHEN ZERO and JUSTIFIED belong to format 2."
+  ],
+  "citation": "ISO §2023:13.17.2",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9773: a clause that the format of a group screen item does not have.",
+  "arms": [
+    {
+      "name": "ScreenDescriptionEntryGroupScreenItem",
+      "template": [
+        "screen description entry '{0}' is a group screen item and writes the {1} clause, which only an elementary screen item ",
+        "has ({2}, format 1)"
+      ],
+      "citations": []
+    }
+  ]
+}

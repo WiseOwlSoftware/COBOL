@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -97,7 +98,7 @@ public sealed class RepositoryWordOfSeveralUnitsTests
             {
                 repositories.Add(Path.Combine(dir, $"rep{i}"));
                 var library = CompileOne(repositories[i], $"WSUL{i}", libraries[i], null);
-                Assert.True(library.Success, string.Join("\n", library.Errors));
+                Assert.True(library.Success, string.Join("\n", library.Diagnostics.Errors()));
             }
             return CompileOne(Path.Combine(dir, "client"), "WSUM", group, repositories);
         }
@@ -121,12 +122,12 @@ public sealed class RepositoryWordOfSeveralUnitsTests
     private static void AssertSeveral(CompilerDriver.Result result, string kind, int edition)
     {
         Assert.False(result.Success);
-        string refusal = Assert.Single(result.Errors);
-        Assert.Contains("COBOL1508", refusal, StringComparison.Ordinal);
-        Assert.Contains($"REPOSITORY {kind} WSUP does not say which", refusal, StringComparison.Ordinal);
-        Assert.Contains($"{kind} WSUP AS \"WSUA\"", refusal, StringComparison.Ordinal);
-        Assert.Contains($"{kind} WSUP AS \"WSUB\"", refusal, StringComparison.Ordinal);
-        Assert.Contains(Rule(kind, edition), refusal, StringComparison.Ordinal);
+        var refusal = Assert.Single(result.Diagnostics.Errors());
+        Assert.Equal("COBOL1508", refusal.Code);
+        Assert.Contains($"REPOSITORY {kind} WSUP does not say which", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains($"{kind} WSUP AS \"WSUA\"", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains($"{kind} WSUP AS \"WSUB\"", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains(Rule(kind, edition), refusal.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>Each row's arguments at every edition that has the REPOSITORY paragraph.</summary>
@@ -150,10 +151,10 @@ public sealed class RepositoryWordOfSeveralUnitsTests
     public void OneExternalizedName_IsOneUnit_AndALiteralPicksOneOfSeveral(string kind, int edition)
     {
         var pair = Compile(edition, Unit(kind, "WSUA", prototype: true) + Unit(kind, "WSUA") + Client($"{kind} WSUP", Use(kind)));
-        Assert.True(pair.Success, string.Join("\n", pair.Errors));
+        Assert.True(pair.Success, string.Join("\n", pair.Diagnostics.Errors()));
         var picked = Compile(edition, Unit(kind, "WSUA") + Unit(kind, "WSUB") + Client($"{kind} WSUP AS \"WSUB\"", Use(kind)));
-        Assert.True(picked.Success, string.Join("\n", picked.Errors));
-        Assert.DoesNotContain(picked.Warnings.Concat(pair.Warnings), w => w.Contains("COBOL2969", StringComparison.Ordinal));
+        Assert.True(picked.Success, string.Join("\n", picked.Diagnostics.Errors()));
+        Assert.DoesNotContain(picked.Diagnostics.Warnings().Concat(pair.Diagnostics.Warnings()), w => w.Code == "COBOL2969");
     }
 
     [Theory]   // two prototypes of one externalized name are one program's or function's (§2023:8.3.2.2), which has one signature
@@ -163,8 +164,8 @@ public sealed class RepositoryWordOfSeveralUnitsTests
         string first = Unit(kind, "WSUA", prototype: true), second = first.Replace("X(3)", "X(5)", StringComparison.Ordinal);
         string client = Client($"{kind} WSUP", Use(kind));
         var same = Compile(edition, first + first + client);
-        Assert.True(same.Success, string.Join("\n", same.Errors));
-        Assert.Contains("COBOL1513", Assert.Single(Compile(edition, first + second + client).Errors), StringComparison.Ordinal);
+        Assert.True(same.Success, string.Join("\n", same.Diagnostics.Errors()));
+        Assert.Equal("COBOL1513", Assert.Single(Compile(edition, first + second + client).Diagnostics.Errors()).Code);
     }
 
     public static IEnumerable<object[]> ActivatedKindsAcross() => AtEachEdition(["PROGRAM", false], ["PROGRAM", true], ["FUNCTION", false], ["FUNCTION", true]);
@@ -211,10 +212,10 @@ public sealed class RepositoryWordOfSeveralUnitsTests
         if (plainInRepository) libraries.Add(plain);
         if (parameterizedInRepository) libraries.Add(parameterized);
         var result = Compile(edition, (plainInRepository ? "" : plain) + (parameterizedInRepository ? "" : parameterized) + client, [.. libraries]);
-        string refusal = Assert.Single(result.Errors);
-        Assert.Contains(isClass ? "COBOL0823" : "COBOL0813", refusal, StringComparison.Ordinal);
-        Assert.Contains("'WSUP' is a parameterized class or interface", refusal, StringComparison.Ordinal);
-        Assert.Contains("WSUX", Assert.Single(result.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
+        var refusal = Assert.Single(result.Diagnostics.Errors());
+        Assert.Contains(isClass ? "COBOL0823" : "COBOL0813", refusal.ToString(), StringComparison.Ordinal);
+        Assert.Contains("'WSUP' is a parameterized class or interface", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains("WSUX", Assert.Single(result.Diagnostics.Warnings(), w => w.Code == "COBOL2969").Message, StringComparison.Ordinal);
     }
 
     public static IEnumerable<object[]> TypeKindsAndPlace() => AtEachEdition(["CLASS", false], ["CLASS", true], ["INTERFACE", false], ["INTERFACE", true]);
@@ -226,10 +227,10 @@ public sealed class RepositoryWordOfSeveralUnitsTests
         string plain = Definition(kind, "WSUE", "WSUP", parameterized: false), parameterized = Definition(kind, "WSUP", "WSUX", parameterized: true);
         string client = Class("WSUC", null) + Client($"CLASS WSUC {kind} WSUP {kind} WSUU EXPANDS WSUP USING WSUC", "CONTINUE");
         var result = plainInRepository ? Compile(edition, parameterized + client, plain) : Compile(edition, plain + parameterized + client);
-        string refusal = Assert.Single(result.Errors);
-        Assert.Contains("COBOL2240", refusal, StringComparison.Ordinal);
-        Assert.Contains("it has no USING clause", refusal, StringComparison.Ordinal);
-        Assert.Contains("WSUX", Assert.Single(result.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
+        var refusal = Assert.Single(result.Diagnostics.Errors());
+        Assert.Equal("COBOL2240", refusal.Code);
+        Assert.Contains("it has no USING clause", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains("WSUX", Assert.Single(result.Diagnostics.Warnings(), w => w.Code == "COBOL2969").Message, StringComparison.Ordinal);
     }
 
     /// <summary>A class externalized as the zero-length name: §2023:11.3.3 SR1 (§2014:11.3.2 SR1) does not refuse a zero-length literal, as the
@@ -251,8 +252,8 @@ public sealed class RepositoryWordOfSeveralUnitsTests
                 ? Class("WSUC", null) + Client("CLASS WSUC CLASS WSUP CLASS WSUU EXPANDS WSUP USING WSUC", "INVOKE WSUU \"SAY\"")
                 : Client("CLASS WSUP", "INVOKE WSUP \"SAY\"", "WSUP");
             var result = inRepository ? Compile(edition, client, definition) : Compile(edition, definition + client);
-            Assert.True(result.Success, string.Join("\n", result.Errors));
-            Assert.DoesNotContain(result.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal));
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+            Assert.DoesNotContain(result.Diagnostics.Warnings(), w => w.Code == "COBOL2969");
         }
     }
 
@@ -262,16 +263,16 @@ public sealed class RepositoryWordOfSeveralUnitsTests
     public void AReport_ProposesNoSpecifierForTheClassOfTheZeroLengthName(int edition, string rule)
     {
         string zero = Class("WSUP", ""), client = Client("CLASS WSUP", "CONTINUE");
-        string several = Assert.Single(Compile(edition, zero + client, Class("WSUP", "WSUB")).Errors);
-        Assert.Contains("COBOL1508", several, StringComparison.Ordinal);
-        Assert.Contains("CLASS WSUP AS \"WSUB\"", several, StringComparison.Ordinal);
+        var several = Assert.Single(Compile(edition, zero + client, Class("WSUP", "WSUB")).Diagnostics.Errors());
+        Assert.Equal("COBOL1508", several.Code);
+        Assert.Contains("CLASS WSUP AS \"WSUB\"", several.Message, StringComparison.Ordinal);
         var shadowed = Compile(edition, zero + Class("WSUE", "WSUP") + client);
-        Assert.True(shadowed.Success, string.Join("\n", shadowed.Errors));
-        string warning = Assert.Single(shadowed.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal));
+        Assert.True(shadowed.Success, string.Join("\n", shadowed.Diagnostics.Errors()));
+        var warning = Assert.Single(shadowed.Diagnostics.Warnings(), w => w.Code == "COBOL2969");
         Assert.All([several, warning], report =>
         {
-            Assert.DoesNotContain("CLASS WSUP AS \"\"", report, StringComparison.Ordinal);
-            Assert.Contains(rule, report, StringComparison.Ordinal);
+            Assert.DoesNotContain("CLASS WSUP AS \"\"", report.Message, StringComparison.Ordinal);
+            Assert.Contains(rule, report.ToString(), StringComparison.Ordinal);
         });
     }
 
@@ -284,7 +285,7 @@ public sealed class RepositoryWordOfSeveralUnitsTests
     {
         string definition = kind == "INTERFACE" ? Interface("WSUP", "") : Unit(kind, "");
         string client = Client($"{kind} WSUP", kind == "INTERFACE" ? "CONTINUE" : Use(kind), kind == "INTERFACE" ? "WSUP" : null);
-        Assert.Contains("COBOL1794", Assert.Single(Compile(edition, definition + client).Errors), StringComparison.Ordinal);
+        Assert.Equal("COBOL1794", Assert.Single(Compile(edition, definition + client).Diagnostics.Errors()).Code);
     }
 
     public static IEnumerable<object[]> ProgramsOwnBase() => AtEachEdition(
@@ -303,8 +304,8 @@ public sealed class RepositoryWordOfSeveralUnitsTests
         Assert.DoesNotContain("REPOSITORY", definition, StringComparison.Ordinal);
         string client = Client("CLASS BASE", "INVOKE BASE \"SAY\"");
         var result = inRepository ? Compile(edition, client, definition) : Compile(edition, definition + client);
-        Assert.True(result.Success, string.Join("\n", result.Errors));
-        Assert.Contains(Compile(edition, client).Errors, e => e.Contains("BASE", StringComparison.Ordinal));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+        Assert.Contains(Compile(edition, client).Diagnostics.Errors(), e => e.Message.Contains("BASE", StringComparison.Ordinal));
     }
 
     public static IEnumerable<object[]> ProgramsOwnBaseInterface() => AtEachEdition([false], [true]);
@@ -316,7 +317,7 @@ public sealed class RepositoryWordOfSeveralUnitsTests
         string definition = Interface("BaseInterface", "WSUA");
         string client = Client("INTERFACE BaseInterface", "INVOKE O \"SAY\"", "BaseInterface");
         var result = inRepository ? Compile(edition, client, definition) : Compile(edition, definition + client);
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         Assert.False(Compile(edition, client).Success);
     }
 }

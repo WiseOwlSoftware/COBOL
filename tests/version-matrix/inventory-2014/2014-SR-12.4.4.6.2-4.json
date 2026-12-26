@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.6.2-4",
  "rule-digest": "d7b4338635bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#CollatingKeyNamed",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#CollatingKeyNamed",
  "test-ref": "conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-4; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/2002-SR-12_3_4_6_2-4; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause",
- "notes": "§2014:12.4.4.6.2 SR4 \"Data-name-1 shall be a name specified as the data-name\". data-name-1 specified in the file control entry: one that is a key of no clause refused (2002-SR-12_3_4_6_2-4) and a key of another entry refused (placed, COBOL1582)."
+ "notes": "§2014:12.4.4.6.2 SR4 \"Data-name-1 shall be a name specified as the data-name\". data-name-1 specified in the file control entry: one that is a key of no clause refused (2002-SR-12_3_4_6_2-4) and a key of another entry refused (placed, COBOL1582). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#CollatingKeyNamed (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

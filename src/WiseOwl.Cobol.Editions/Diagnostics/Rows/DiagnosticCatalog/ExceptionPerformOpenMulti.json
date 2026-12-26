@@ -1,0 +1,33 @@
+{
+  "name": "ExceptionPerformOpenMulti",
+  "code": "COBOL1616",
+  "id": "exception-perform-open-multi",
+  "severity": "error",
+  "title": [
+    "An OPEN statement that names more than one file-name is specified in imperative-statement-1 of an ",
+    "exception-checking PERFORM. §2023:14.9.27.3 SR3: \"An OPEN statement that specifies file-name-1 more than once ",
+    "shall not be specified in imperative-statement-1 of an exception-checking PERFORM statement.\""
+  ],
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1616 — §2023:14.9.27.3 SR3: an OPEN naming more than one file-name in imperative-statement-1 of an",
+    "exception-checking PERFORM."
+  ],
+  "arms": [
+    {
+      "name": "OpenNamingMoreThanOneFile",
+      "template": [
+        "an OPEN naming more than one file-name shall not appear in imperative-statement-1 of an exception-checking PERFORM ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.27.3 SR3",
+          "later": "§2023:14.9.27.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

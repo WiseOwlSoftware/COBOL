@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -31,7 +32,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// <summary>The two length phrases of the constant entry, ONE binder: <b>AS LENGTH OF
     /// data-name-2</b> (§2023:13.10.4 GR6 — the value of the §2023:15.50 LENGTH function: <see cref="ItemLength.Positions"/>, THE
     /// §2023:15.50.4 RV1/r2/r3 fold the FUNCTION LENGTH binder reads) and <b>AS BYTE-LENGTH OF data-name-1</b> (GR5 — the value
-    /// of the §2023:15.14 BYTE-LENGTH function: <see cref="DataItem.ByteWidth"/>, the fold FUNCTION BYTE-LENGTH reads for a
+    /// of the §2023:15.14 BYTE-LENGTH function: <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, the fold FUNCTION BYTE-LENGTH reads for a
     /// fixed item). Both are maximum-allocation based, so each rule's occurs-depending-group exception — "the maximum
     /// size of the data item is used" — holds by construction. Every syntax rule of §2023:13.10.3 names data-name-1 and
     /// data-name-2 TOGETHER, so the two operands take the same screens: SR3 all subscripts shall be literals; §2023:8.4.2.3.3
@@ -62,8 +63,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         var w = ReferenceResolver.ReadWritten(dref);
         if (w.IsReferenceModified)
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the operand is "
-                + $"{operand} ({owner.Edition.Edition.CiteRule("§2023:13.10.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1")}), a data-name, and a data-name is not reference-modified");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.OperandDataNameDataNameNot, where, phrase, written, operand);
             return null;
         }
         var resolver = new ReferenceResolver(owner, site: null);
@@ -72,8 +72,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         {
             if (SubscriptBinder.IsEmptyGroup(sub))
             {
-                owner.Edition.Error(DiagnosticCatalog.EmptyParenthesesOnDataReference,
-                    $"{where}: {phrase} '{written}': " + SubscriptBinder.EmptyParenthesesMessage(owner.Edition.Edition));
+                owner.Edition.Error(DiagnosticArms.EmptyParenthesesOnDataReference.ParenthesesNothingInsideThemFollowData, where, phrase,
+                    written);
                 return null;
             }
             // §2023:13.10.3 SR3: all subscripts of data-name-1 and data-name-2 shall be literals. (A subscript never
@@ -94,8 +94,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                     or Core.LPAREN or Core.RPAREN or Core.FNARG_SEPARATOR or Core.COMMA)
                 && !(WrittenListReader.IsNameToken(t) && IsIntegerConstant(t))))
             {
-                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: all subscripts of the {phrase} "
-                    + "operand shall be literals (ISO §2023:13.10.3 SR3)");
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.AllSubscriptsOperandLiterals, where, phrase);
                 return null;
             }
             subscripts = resolver.Subscripts.SubscriptSegments(dref)?.Count ?? 0;
@@ -117,7 +116,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         {
             if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
         }
-        else if (resolver.Subscripts.ReadSubscripts(dref, item, w.SubscriptGroup, out _) is { } unread)
+        else if (resolver.Subscripts.ReadSubscripts(w, item, out _) is { } unread)
         {
             // A Reported answer has its diagnostic. A Deferred one is a position this data-division resolver has no statement to
             // evaluate (a function-identifier, a decimal literal, a non-integer constant-name): §2002:8.4.1.2.2 writes the
@@ -147,9 +146,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                         frames.Push(new SubscriptFrame(called, Own: true, TopLevel: enclosing is null));
                         if (called is not null && enclosing is null && FunctionResultIsNotNumeric(called))
                         {
-                            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': FUNCTION "
-                                + $"{called} returns a non-numeric value, and a subscript is an arithmetic expression whose operands "
-                                + "are numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.FunctionReturnsNonNumericValueSubscript, where, phrase,
+                                written, called);
                             return null;
                         }
                         continue;
@@ -175,25 +173,22 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                     continue;
                 var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClasses.Constant, report: false)?.Symbol;
                 if (constant is null)
-                    owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
-                        + $"'{t.Text}' names no data item, index-name or constant-name (subscripting, ISO §2002:8.4.1.2.2)");
+                    owner.Edition.Error(DiagnosticArms.ConstantEntryRule.SubscriptNamesNoDataItemIndex, where, phrase, written, t.Text);
                 else if (function is not null)
                 {
                     if (IntrinsicFunctionNames.Named(function) is { } intrinsic
                         && IntrinsicArgumentRules.ConstantArgumentClause(intrinsic, argument, constant.Category, owner.Edition.Edition) is { } clause)
-                        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the argument "
-                            + $"constant-name '{t.Text}' is not of a class FUNCTION {function} admits ({clause})");
+                        owner.Edition.Error(DiagnosticArms.ConstantEntryRule.ArgumentConstantNameNotClassFunction, where, phrase, written,
+                            t.Text, function, clause);
                     else if (topLevel && constant.Category != PicCategory.Numeric && IntrinsicCatalog.TryGet(function, out var decided)
                         && decided.Result is IntrinsicResultRule.FollowsUniformArguments)
-                        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': FUNCTION "
-                            + $"{function} of the non-numeric constant-name '{t.Text}' returns a non-numeric value, and a subscript is "
-                            + "an arithmetic expression whose operands are numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                        owner.Edition.Error(DiagnosticArms.ConstantEntryRule.FunctionNonNumericConstantNameReturns, where, phrase, written,
+                            function, t.Text);
                     else continue;
                 }
                 else if (constant.Category != PicCategory.Numeric)
-                    owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
-                        + $"constant-name '{t.Text}' is not numeric, and a subscript is an arithmetic expression whose operands are "
-                        + "numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                    owner.Edition.Error(DiagnosticArms.ConstantEntryRule.SubscriptConstantNameNotNumericSubscript, where, phrase, written,
+                        t.Text);
                 else continue;
                 return null;
             }
@@ -205,8 +200,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (!isRegister) owner.Demand.CompleteDescriptionAhead(item);
         if (item.IsAnyLength)
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the {phrase} operand shall not be "
-                + $"described with the ANY LENGTH clause ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR10", "§2023:13.10.3 SR10", y2002: "§2002:13.9.2 SR10", y2014: "§2014:13.10.2 SR10")})");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.OperandNotDescribedAnyLengthClause, where, phrase);
             return null;
         }
         // §2023:13.10.3 SR12 — "Data-name-1 and data-name-2 shall not be dynamic-length elementary items or
@@ -214,15 +208,14 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // refused here, never measured as a fixed part or left to the GR6 "not computable" arm.
         if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, owner.Edition.Edition) is { } variableShape)
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' "
-                + $"— the operand is {variableShape}; {operand} shall not be a dynamic-length elementary item or "
-                + "a variable-length group (ISO " + owner.Edition.Edition.CiteFrom2014("§2014:13.10.2 SR12", "§2023:13.10.3 SR12") + ")");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.OperandNotDynamicLengthElementaryItem, where, phrase, written,
+                variableShape, operand);
             return null;
         }
         // §2023:13.10.4 GR6 — "determined as specified in the LENGTH intrinsic function": THE §2023:15.50.4 RV1/r2/r3 fold, the
         // one FUNCTION LENGTH takes (not DataItem.ImageWidth, a drifted second copy).
         // §2023:13.10.4 GR5 — "determined as specified in the BYTE-LENGTH intrinsic function": DataItem.ByteWidth, the one
-        // FUNCTION BYTE-LENGTH folds a fixed item to (IntrinsicBinder.BindLengthFold in bytes).
+        // FUNCTION BYTE-LENGTH folds a fixed item to (LengthBinder.BindLengthFold in bytes).
         // In 64 bits: a constant entry binds while the data division does, before the size limit screens the item it measures, so
         // an item past the limit has its true length here and is refused by CheckStorageLimitsPass.
         long width = bytes ? RecordLayout.ExactByteWidth(item) : ItemLength.ExactPositions(item);
@@ -230,9 +223,9 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         {
             // The description is complete (CompleteDescriptionAhead), so a zero width is an operand whose own
             // composition failed and was reported (an unresolved TYPE, a refused PICTURE) — loud, never a wrong 0.
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the length of '{written}' is "
-                + $"not computable — its description describes no data ({owner.Edition.Edition.CiteRule("§2023:13.10.4", "§2023:13.10.4", y2002: "§2002:13.9.3", y2014: "§2014:13.10.3")} "
-                + (bytes ? $"GR5 — the {owner.Edition.Edition.Cite("§2023:15.14", "§2023:15.14", y2002: "§2002:15.12", y2014: "§2014:15.13")} BYTE-LENGTH value" : $"GR6 — the {owner.Edition.Edition.Cite("§2023:15.50", "§2023:15.50", y2002: "§2002:15.39", y2014: "§2014:15.46")} LENGTH value") + ")");
+            owner.Edition.Error(bytes
+                ? DiagnosticArms.ConstantEntryRule.LengthNotComputableDescriptionDescribesNo
+                : DiagnosticArms.ConstantEntryRule.LengthNotComputableDescriptionDescribesNoData, where, written);
             return null;
         }
         string text = width.ToString(CultureInfo.InvariantCulture);
@@ -311,19 +304,15 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         }
         if (item is not null && ambiguousRegister)
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{baseName}' names the CAPACITY "
-                + "registers of more than one copy of its table; a data-name shall be qualified until it is unique ("
-                + owner.Edition.Edition.CiteRule("§2023:8.4.2.2.3 SR1", "§2023:8.4.2.2.3 SR1", y2002: "§2002:8.4.1.1.2 SR1", y2014: "§2014:8.4.1.1.2 SR1") + ")");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.NamesCapacityRegistersMoreThanOne, where, phrase, written, baseName);
             return null;
         }
         // A group an earlier constant bound ahead ALONE is completed before it is measured.
         if (item is not null) owner.Demand.CompletePreboundGroup(item);
         if ((item is not null && owner.Demand.IsDescriptionOpen(item)) || (item is null && owner.Demand.IsBeingDescribed(baseName)))
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the description of "
-                + $"'{baseName}' is not complete where it references '{constantName}', so the length of the operand "
-                + $"depends on the value of '{constantName}' ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR4", "§2023:13.10.3 SR4", y2002: "§2002:13.9.2 SR4", y2014: "§2014:13.10.2 SR4")}: the length of data-name-1 or data-name-2 "
-                + "shall not be dependent, directly or indirectly, upon the value of constant-name-1)");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DescriptionNotCompleteWhereReferencesLength, where, phrase, written,
+                baseName, constantName);
             return null;
         }
         // Still described later: its entry is subordinate to an entry that has no item to measure it under.
@@ -333,11 +322,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // names the rule; this one says why the constant has no value.
         if (laterWord is not null)
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{laterWord}' is "
-                + $"subordinate to an entry that describes no item to measure it under: the entry whose PICTURE, VALUE or "
-                + $"DYNAMIC LENGTH clause references '{constantName}' describes an elementary item ({owner.Edition.Edition.CiteRule("§2023:13.18.40.3 SR1", "§2023:13.18.40.3 SR1", y2002: "§2002:13.16.38.2 SR1", y2014: "§2014:13.18.40.2 SR1")}: "
-                + $"the PICTURE clause may be specified only at the elementary level; {owner.Edition.Edition.Cite("§2023:13.18.63.3 SR13", "§2023:13.18.63.3 SR13", y2002: "§2002:13.16.61.2 SR11", y2014: "§2014:13.18.63.2 SR12")}), or the entry was "
-                + $"refused, so the length of the operand is not computable ({owner.Edition.Edition.CiteRule("§2023:13.10.4 GR5", "§2023:13.10.4 GR5", y2002: "§2002:13.9.3 GR5", y2014: "§2014:13.10.3 GR5")}/GR6)");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.SubordinateEntryDescribesNoItemMeasure, where, phrase, written, laterWord,
+                constantName);
             return null;
         }
         // Named by no entry of this element, written or still to come: a container's GLOBAL item it may reference
@@ -345,8 +331,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (item is null && owner.InheritContainerGlobalDataAhead()) item = FindComposed();
         if (item is null)
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the data-name is not "
-                + $"defined ({owner.Edition.Edition.CiteRule("§2023:13.10.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1")}: data-name-1 and data-name-2 name data items)");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DataNameNotDefinedDataName, where, phrase, written);
             return null;
         }
         return item;
@@ -366,17 +351,14 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     {
         if (candidates is not [var entry])
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{baseName}' names "
-                + $"{candidates.Count} report group description entries; a data-name shall be qualified until it is "
-                + $"unique ({owner.Edition.Edition.CiteRule("§2023:8.4.2.2.3 SR1", "§2023:8.4.2.2.3 SR1", y2002: "§2002:8.4.1.1.2 SR1", y2014: "§2014:8.4.1.1.2 SR1")})");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.NamesReportGroupDescriptionEntriesData, where, phrase, written, baseName,
+                candidates.Count);
             return null;
         }
         if (!entry.IsElementary)
         {
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{baseName}' is a "
-                + $"report group description entry of report '{entry.ReportWritten}' with subordinate entries; data-name-1 "
-                + "and data-name-2, if defined in the report section, shall reference elementary report items (ISO "
-                + $"{owner.Edition.Edition.Cite("§2023:13.10.3 SR11", "§2023:13.10.3 SR11", y2002: "§2002:13.9.2 SR11", y2014: "§2014:13.10.2 SR11")})");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.ReportGroupDescriptionEntryReportSubordinate, where, phrase, written,
+                baseName, entry.ReportWritten);
             return null;
         }
         var described = owner.DescribeReportItem(entry);
@@ -385,9 +367,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (pic is null)
         {
             // No PICTURE written and none implied (§2023:13.15.3 SR12/SR14 — reported at the entry by the report walk).
-            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the length of '{written}' is not computable — "
-                + "the elementary report item has no PICTURE clause and none is implied, so it describes no data (ISO "
-                + $"{owner.Edition.Edition.Cite("§2023:13.10.4 GR5", "§2023:13.10.4 GR5", y2002: "§2002:13.9.3 GR5", y2014: "§2014:13.10.3 GR5")}/GR6)");
+            owner.Edition.Error(DiagnosticArms.ConstantEntryRule.LengthNotComputableElementaryReportItem, where, written);
             return null;
         }
         // The item as the printable item is SIZED (§2023:13.18.14) — what §2023:15.50 LENGTH and §2023:15.14 BYTE-LENGTH measure: its
@@ -398,7 +378,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         {
             Level = DataBinder.ReportEntryLevel(entry.Entry),
             CobolName = baseName,
-            ClrName = DataItem.WordIdentifier(baseName),
+            ClrName = CsNames.WordIdentifier(baseName),
             DeclaredAt = owner.Edition.Cursor,
             Pic = pic,
             OwnSign = described.OwnSign,

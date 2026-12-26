@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `record-less-fd-read-without-into`
-- **Rule:** ISO [§2023:13.4.5.3 SR3c](../../../standard/2023/clause-13-4/#13-4-5-3-sr3)
+- **Rule:** ISO [§2023:13.4.5.3 SR3c](../../../standard/2023/clause-13-4/#13-4-5-3-sr3) / [§2023:14.9.30.4 GR6](../../../standard/2023/clause-14-9-30/#14-9-30-4-gr6)
 - **At `--std 85`:** The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception ([§1985:VII.3.2.3 SR3](../../../standard/1985/section-vii/#vii-3-2-3-sr3), VIII.3.2.3 SR3, IX.3.2.3 SR3), so at 85 a record-less FD is refused under COBOL1837 and no READ rule of it arises.
 
 ISO [§2023:13.4.5.3](../../../standard/2023/clause-13-4/#13-4-5-3) syntax rule 3 c): "When no record description entries are specified: … c) an INTO phrase shall be specified on all READ statements associated with the file." Such a file's record area is the implied entry of [§2023:14.9.30.4 GR6](../../../standard/2023/clause-14-9-30/#14-9-30-4-gr6) — "The execution of a READ statement with the INTO phrase when there are no record description entries subordinate to the file description entry proceeds as though there were one record description entry describing an alphanumeric group item of the maximum size established by the RECORD clause" — which has no record-name, so the INTO phrase is the only way the program can receive the record. Applies to the sequential, relative and indexed formats (Formats 1 and 2); a report file (Format 3) is not read at all ([§2023:13.4.5.3 SR9](../../../standard/2023/clause-13-4/#13-4-5-3-sr9)).

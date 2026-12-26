@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.23.2-9",
  "rule-digest": "1a8a5fcba024",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
  "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9; conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-8-6; conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-8-9; conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-2; conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-3; conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-4",
  "notes": "§2014:14.9.23.2 SR9. A sort-merge file as file-name-2/3 or file-name-4 refused COBOL1757 and a report file in USING or GIVING refused COBOL2577 (four drafts, control compiles). Suite report arms: 2014-SR-13_4_4_2-8-6 and -8-9. Draft: drafts/same-055/2014-SR-14.9.23.2-9/sd-using.cob."
 }

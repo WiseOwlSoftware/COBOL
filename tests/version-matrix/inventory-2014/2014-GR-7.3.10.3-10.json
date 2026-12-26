@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.10.3-10",
  "rule-digest": "713200be448b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_fmt2_truth; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-10",
  "notes": "§2014:7.3.10.3 GR10 (format 2). Run at --std 2014, both match. A break would print C-WRONG-1-2 or C-WRONG-NOT-3 before C-AFTER-NO-OTHER. Arms: no TRUE WHEN and no WHEN OTHER: C leg and GR-..-10; no TRUE WHEN with WHEN OTHER: B leg (B-WRONG lines absent)."
 }

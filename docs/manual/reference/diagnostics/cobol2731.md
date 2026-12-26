@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-sum-data-name-groups`
-- **Rule:** ISO [§2023:13.18.54.3 SR4](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr4) f)
+- **Rule:** [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1) / [§2023:13.18.54.3 SR4f](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr4) / [§2023:13.18.54.3 SR4](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr4) f)
 - **At `--std 85`:** [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1)
 
 [§2023:13.18.54.3 SR4](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr4) f): "If data-name-1 specifies an entry in a report group description other than the current report group description, only the following combinations of report types of each report group are permitted: The current report group may be a control footing and data-name-1 may be defined in a detail or in a control footing associated with a lower level of control. The current report group may be a detail and data-name-1 may be defined in a different detail. The current report group may be a report footing and data-name-1 may be defined in any other report group other than a report heading. The current report group may be a page footing and data-name-1 may be defined in any body group." SR4 g) — "If data-name-1 specifies an entry in a different report description, there are no restrictions" — is the exception.

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-control-final-placement`
-- **Rule:** ISO [§2023:13.18.16.2](../../../standard/2023/clause-13-18-16/#13-18-16-2) · [§2023:5.2.7](../../../standard/2023/clause-5/#5-2-7) · [§2023:13.18.16.4 GR2](../../../standard/2023/clause-13-18-16/#13-18-16-4-gr2)
+- **Rule:** ISO [§2023:13.18.16.2](../../../standard/2023/clause-13-18-16/#13-18-16-2) / [§2023:5.2.7](../../../standard/2023/clause-5/#5-2-7) / [§2023:13.18.16.4 GR2](../../../standard/2023/clause-13-18-16/#13-18-16-4-gr2)
 - **At `--std 85`:** [§1985:XIII.3.7.2](../../../standard/1985/section-xiii/#xiii-3-7-2) / [§1985:XIII.3.7.4 GR1](../../../standard/1985/section-xiii/#xiii-3-7-4-gr1)
 
 FINAL is written more than once in a CONTROL clause, or after a data-name-1. ISO [§2023:13.18.16.2](../../../standard/2023/clause-13-18-16/#13-18-16-2) prints the second operand form as `FINAL [ data-name-1 ] …`: FINAL once, first, and the ellipsis applies only to the bracket enclosing data-name-1 ([§2023:5.2.7](../../../standard/2023/clause-5/#5-2-7): "the ellipsis applies to the portion of the format between the determined pair of delimiters"). [§2023:13.18.16.4 GR2](../../../standard/2023/clause-13-18-16/#13-18-16-4-gr2): "FINAL, if specified, is associated with the highest level in the hierarchy" — a FINAL written anywhere else would be a level that is not the highest, and a second FINAL a level that can never break. Write FINAL once, as the first operand.

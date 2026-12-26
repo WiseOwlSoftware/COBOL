@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.69",
  "rule-digest": "aab7c84ee1d5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference; conformance:cases/15.75-RANDOM-function/RV-15_75_4-3; conformance:cases/8.4.3.2-Function-identifier/pb1420-random-numeric-function-seed; conformance:cases/15.3-Arguments/pb1-numeric-arg-family",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Line R4-SEQ=ADVANCES needs distinct fractional values (Num type), without argument-1; SEEDS 0 AND 32767 DISTINCT shows the seed. A numeric-function seed is refused (Int1)."

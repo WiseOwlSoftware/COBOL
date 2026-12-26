@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.4.10.3-4",
  "rule-digest": "4d4dfa59e603",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PaddingClauseBinder.cs#PaddingClauseBinder",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-12.3.4.10.3-4",
- "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.10.3-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:12.3.4.10.3 GR4 converts the padding character when a CODE-SET clause is present. A program can write both clauses; the applicability of the PADDING CHARACTER clause to the device is the antecedent that is false on every file (GR2). The converted character is never written or compared, so its conversion cannot be observed."
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.10.3-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:12.3.4.10.3 GR4 converts the padding character when a CODE-SET clause is present. A program can write both clauses; the applicability of the PADDING CHARACTER clause to the device is the antecedent that is false on every file (GR2). The converted character is never written or compared, so its conversion cannot be observed. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

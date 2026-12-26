@@ -1,0 +1,57 @@
+{
+  "name": "ClassClauseViolation",
+  "code": "COBOL1671",
+  "id": "class-clause",
+  "severity": "error",
+  "title": [
+    "A SPECIAL-NAMES CLASS clause violates one of ISO §2023:12.3.7.3 SR17's class-dependent sub-rules (the message names ",
+    "which; b applies when the ALPHANUMERIC phrase is specified or implied, c under NATIONAL): 1) the IN phrase's ",
+    "alphabet-name-4 shall define a character set of the clause's class; 2) a numeric literal shall be an unsigned ",
+    "integer from one through the number of characters in the native set or, under IN, in the set referenced by ",
+    "alphabet-name-4 (the ordinal resolves in THAT set — §2023:12.3.7.4 GR12 a); 3) each noninteger literal shall be ",
+    "of the clause's class; 4) each literal of a THROUGH phrase shall be one character; 5) the characters ",
+    "specified shall not outnumber that set. (A LOCALE alphabet under IN is COBOL1669 — SR17 d.)"
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR17",
+  "rule1985": "§1985:VI.4.5.3 SR11a / §1985:VI.4.5.3 SR11b / §1985:VI.4.5.3 SR5 / §1985:VI.4.5.4 GR10",
+  "arms": [
+    {
+      "name": "AlphabetName4ReferenceAlphabetDefines",
+      "template": [
+        "CLASS {0}{1} IN {2}: alphabet-name-4 shall reference an alphabet that defines {3} character set — this alphabet is ",
+        "{4} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR17c.1",
+          "later": "§2023:12.3.7.3 SR17c.1",
+          "y2002": "§2002:12.2.6.2 SR17c.1",
+          "y2014": "§2014:12.3.6.2 SR17c.1"
+        }
+      ]
+    },
+    {
+      "name": "AlphabetName4ReferenceAlphabetDefinesCharacter",
+      "template": [
+        "CLASS {0}{1} IN {2}: alphabet-name-4 shall reference an alphabet that defines {3} character set — this alphabet is ",
+        "{4} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR17b.1",
+          "later": "§2023:12.3.7.3 SR17b.1",
+          "y2002": "§2002:12.2.6.2 SR17b.1",
+          "y2014": "§2014:12.3.6.2 SR17b.1"
+        }
+      ]
+    },
+    {
+      "name": "CharactersSpecifiedMoreThanCharactersCharacter",
+      "template": [
+        "{0} IN {1}: {2} characters are specified — more than the {3} characters of the character set referenced by ",
+        "alphabet-name-4 ({4}) ({5})"
+      ],
+      "citations": []
+    }
+  ]
+}

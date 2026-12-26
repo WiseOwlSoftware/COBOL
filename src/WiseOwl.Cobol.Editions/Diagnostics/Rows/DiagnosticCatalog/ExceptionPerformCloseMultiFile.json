@@ -1,0 +1,30 @@
+{
+  "name": "ExceptionPerformCloseMultiFile",
+  "code": "COBOL1612",
+  "id": "exception-perform-close-multi-file",
+  "severity": "error",
+  "title": [
+    "A CLOSE statement that names more than one file-name is specified in imperative-statement-1 of an ",
+    "exception-checking PERFORM. §2023:14.9.6.3 SR3: \"A CLOSE statement that specifies more than one file-name ",
+    "shall not be specified in imperative-statement-1 in an exception-checking PERFORM statement.\""
+  ],
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1612 — §2023:14.9.6.3 SR3: a CLOSE naming more than one file-name in imperative-statement-1 of an",
+    "exception-checking PERFORM."
+  ],
+  "arms": [
+    {
+      "name": "MultiFileCloseNotAppearImperative",
+      "template": "a multi-file CLOSE shall not appear in imperative-statement-1 of an exception-checking PERFORM ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.6.3 SR3",
+          "later": "§2023:14.9.6.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

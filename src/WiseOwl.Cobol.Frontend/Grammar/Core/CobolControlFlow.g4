@@ -66,7 +66,7 @@ performInlineHead
 // LOCATION (the continuity invariant — LOCATION remains a cobolWord at every edition).
 performLocationPhrase
     : WITH LOCATION
-    | {editionHasExceptionCheckingPerform()}? LOCATION
+    | {EditionWords.editionHasExceptionCheckingPerform()}? LOCATION
     ;
 
 // A Format-3 WHEN phrase (§2023:14.9.28.2). Two DISJOINT operand forms; each operand list's CONTINUATION is bounded
@@ -86,12 +86,12 @@ performWhenPhrase
 // statement, not a period, follows it), where USE Format 1's `useOnTarget` list is not.
 performWhenModeList
     : openMode
-    | refFileName1=fileName ({whenOperandAhead()}? refFileName2=fileName)*             // gated CONTINUATION only (first operand unconditional)
+    | refFileName1=fileName ({Lookahead.whenOperandAhead()}? refFileName2=fileName)*             // gated CONTINUATION only (first operand unconditional)
     ;
 
 // { exception-name-1 }… | { exception-name-2 FILE file-name-2 }… — each operand the shared `exceptionSelectionOperand`.
 performWhenEcList
-    : nnExceptionSelectionOperand1=exceptionSelectionOperand ({whenOperandAhead()}? nnExceptionSelectionOperand2=exceptionSelectionOperand)*   // gated CONTINUATION only
+    : nnExceptionSelectionOperand1=exceptionSelectionOperand ({Lookahead.whenOperandAhead()}? nnExceptionSelectionOperand2=exceptionSelectionOperand)*   // gated CONTINUATION only
     ;
 // KNOWN LIMITATION (documented; masked while the F3 runtime is staged): a WHEN body that is a BARE 2023
 // inline-method-invocation (`WHEN EC-X  obj(args)`) whose object is a cobolWord can be annexed here as a
@@ -167,18 +167,18 @@ performUntilTarget
 // bind narrow: the project's standing posture for a general-format shape violation.
 performVarying
     // §1985:VI.6.21.2 underlines BY; the version pass refuses its omission at --std 85 (perform-varying-by-omitted-2002):
-    // audit:required-word BY decided-by VersionConformancePass.VisitPerformVarying at 1985
+    // audit:required-word BY decided-by ControlFlowConstructGate.CheckPerformVarying at 1985
     : (WITH? TEST (BEFORE | AFTER))?
       VARYING receivingIdentifier FROM valueOperand
-      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (ParseArm gate)
+      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (parse-arm gate)
       UNTIL performUntilTarget    // EXIT is the superset spelling §2023:14.9.28.3 SR8 refuses at bind
       performVaryingAfter*
     ;
 
 performVaryingAfter
-    // audit:required-word BY decided-by VersionConformancePass.VisitPerformVaryingAfter at 1985
+    // audit:required-word BY decided-by ControlFlowConstructGate.CheckPerformVaryingAfter at 1985
     : AFTER receivingIdentifier FROM valueOperand
-      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (ParseArm gate)
+      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (parse-arm gate)
       UNTIL performUntilTarget    // EXIT is the superset spelling §2023:14.9.28.3 SR8 refuses at bind
     ;
 
@@ -198,7 +198,7 @@ performVaryingAfter
 // The ELSE arm is the same rule: the bracket encloses `ELSE statement-2` as a UNIT, so writing ELSE obliges
 // statement-2. Pinned by RequiredImperativeStatementDriftTests (no `statementBlock*` may reappear in any .g4).
 // The two formats are ONE rule, so `END_IF?` also parses `IF X = 1 NEXT SENTENCE END-IF`, which neither format prints (and
-// which §1985:VI.6.16.3 SR3 forbids): VersionConformancePass.VisitIfStatement refuses it at every edition (COBOL7486).
+// which §1985:VI.6.16.3 SR3 forbids): ControlFlowConstructGate.CheckIfStatement refuses it at every edition (COBOL7486).
 ifStatement
     : IF condition THEN?
       statementBlock
@@ -264,7 +264,7 @@ evaluateSubject
     : booleanLiteral                                     // EVALUATE TRUE / FALSE
     | addressIdentifier                                  // identifier-1 that is an address-identifier (PB1060)
     | valueOperand                                       // identifier-1 / literal-1 / arithmetic-expression-1
-    | {boolExprAhead()}? booleanExpression               // boolean-expression-1 (§2023:14.9.13.4 GR3d)
+    | {Lookahead.boolExprAhead()}? booleanExpression               // boolean-expression-1 (§2023:14.9.13.4 GR3d)
     | condition                                          // condition-1 (§2023:14.9.13.4 GR3e)
     ;
 
@@ -350,7 +350,7 @@ evaluateWhenItem
     : NOT? valueRange                            // [NOT] range-expression: WHEN 1 THRU 10, WHEN NOT "A" THRU "M" IN ALPH
     | NOT? addressIdentifier                     // [NOT] identifier-2 that is an address-identifier (kb/Work PB1060)
     | NOT? valueOperand                          // [NOT] identifier-2 / literal-2 / arithmetic-expression-2: "A", 1, VAR
-    | {boolExprAhead()}? NOT? booleanExpression  // [NOT] boolean-expression-2: WHEN A B-AND C (§2023:14.9.13.4 GR4a.6)
+    | {Lookahead.boolExprAhead()}? NOT? booleanExpression  // [NOT] boolean-expression-2: WHEN A B-AND C (§2023:14.9.13.4 GR4a.6)
     | NOT? booleanLiteral                        // TRUE / FALSE: a NOT here is refused by name (COBOL3710)
     | condition                                  // condition-2 (EVALUATE TRUE / complex WHEN), owning its leading NOT
     | partialExpression                          // WHEN > 5, WHEN NOT NUMERIC, WHEN > 5 AND < 10 (§2023:14.9.13.3 SR5), owning its NOT
@@ -484,7 +484,7 @@ useStatement
     // — the qualified spelling and the ambiguity rule are then the same code (kb/Work PB365).
     // §1985:VII.4.6.2 underlines AFTER and PROCEDURE in Format 1; the version pass refuses each omission at --std 85
     // (use-without-after-2002, use-without-procedure-2002; kb/Work PB4919):
-    // audit:required-word AFTER PROCEDURE decided-by VersionConformancePass.VisitUseStatement at 1985
+    // audit:required-word AFTER PROCEDURE decided-by ControlFlowConstructGate.CheckUseStatement at 1985
     : USE GLOBAL? BEFORE REPORTING refReportGroupReference1=reportGroupReference
     // Format 3 (exception-name, EC model 2002+ — binder-gated): USE [AFTER] {EXCEPTION CONDITION | EC}
     // {exception-name-1 | exception-name-2 {FILE file-name-2}…}… (ISO §2023:14.9.49.2; SR12: EC ≡ EXCEPTION

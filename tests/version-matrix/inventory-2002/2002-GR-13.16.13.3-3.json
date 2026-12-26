@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.13.3-3",
  "rule-digest": "d57278e95611",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindCodeSetClause",
  "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
  "notes": "§2002:13.16.13.3 GR3: \"If the record description entries associated with the file do not contain a SELECT WHEN clause ...\" Observed: A record of an alphanumeric and a signed separate item is converted whole (EBCDIC); also a report file and an all-national record.",
  "next": {

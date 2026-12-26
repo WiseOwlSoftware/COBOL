@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** warning
 - **Reported by:** the descriptor `relation-operands-all-literal`
-- **Rule:** ISO [§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1)
+- **Rule:** ISO [§2023:8.3.3.6](../../../standard/2023/clause-8-3/#8-3-3-6) / [§2023:8.3.2.2.29](../../../standard/2023/clause-8-3/#8-3-2-2-29) / [§2023:13.10.4 GR1](../../../standard/2023/clause-13-10/#13-10-4-gr1) / [§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1)
 - **At `--std 85`:** The 'operand that is not a literal' wording is COBOL-2002's ([§2002:8.8.4.1.1](../../../standard/2002/clause-8/#8-8-4-1-1)); below 2002 CheckRelationHasNonLiteralOperand asks the 1985 sentence of [§1985:VI.6.3.1.1](../../../standard/1985/section-vi-6/#vi-6-3-1-1) ('The relation condition must contain at least one reference to a variable') and warns COBOL7609 (RelationNoVariableReference) instead, returning before this descriptor.
 
 Both operands of a relation condition are literals. ISO [§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1): "A relation condition shall contain at least one reference to an operand that is not a literal." A figurative constant ([§2023:8.3.3.6](../../../standard/2023/clause-8-3/#8-3-3-6), including a symbolic-character) and a constant-name ([§2023:13.10.4 GR1](../../../standard/2023/clause-13-10/#13-10-4-gr1)) are literals, so `IF 1 = 1`, `IF "A" = SPACE`, `IF ZERO = ZERO` and `PERFORM UNTIL 1 = 2` each compare two literals. The program compiles and the relation is evaluated as written; the warning is the [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) indication that the source is outside the standard.

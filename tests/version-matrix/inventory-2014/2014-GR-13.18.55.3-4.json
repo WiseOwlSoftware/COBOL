@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.55.3-4",
  "rule-digest": "6089952086fc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/SynchronizedPhrase.cs; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameEssentialCharacteristics; docs/CONFORMANCE.md#DOC-A.1-197",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/SynchronizedPhrase.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameEssentialCharacteristics; docs/CONFORMANCE.md#DOC-A.1-197",
  "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_sign_position; conformance:cases/13.18.55-SYNCHRONIZED/FMT-13_18_55_2",
  "notes": "§2014:13.18.55.3 GR4. SYNCHRONIZED RIGHT ends at the right byte: P4 puts 0042+ at positions 2 to 6, which a padded item would change (one-byte boundaries)."
 }

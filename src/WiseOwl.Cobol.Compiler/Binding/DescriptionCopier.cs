@@ -23,14 +23,16 @@ internal static class DescriptionCopier
 
     /// <summary>The entry a description is copied from, and its PICTURE side: what the entry holds, or what it held before the usage walk
     /// rewrote it, when a constant's length phrase completed the entry ahead of the pipeline
-    /// (<see cref="DataBinder.CopyClauseDescription"/>).</summary>
-    private readonly record struct Source(DataItem Entry, DescriptionDemand.PictureAsWritten PictureSide);
+    /// (<see cref="DataBinder.CopyClauseDescription"/>). The validation-clauses as written are in the source element's clause syntax, which a
+    /// copy to a temporary, given none of them, has no need of.</summary>
+    private readonly record struct Source(DataItem Entry, DescriptionDemand.PictureAsWritten PictureSide, ClauseSyntax? Syntax);
 
     /// <summary>Gives <paramref name="to"/>, a <paramref name="receiver"/>, the description <paramref name="from"/> has.
     /// <paramref name="picAsWritten"/> is the PICTURE side of <paramref name="from"/> as written, when it no longer holds it.</summary>
-    internal static void Copy(DataItem from, DataItem to, DescriptionReceiver receiver, DescriptionDemand.PictureAsWritten? picAsWritten = null)
+    internal static void Copy(DataItem from, DataItem to, DescriptionReceiver receiver, DescriptionDemand.PictureAsWritten? picAsWritten = null,
+        ClauseSyntax? syntax = null)
     {
-        var source = new Source(from, picAsWritten ?? new DescriptionDemand.PictureAsWritten(from.Pic, from.PicIsUsageSynthesized, from.Pending));
+        var source = new Source(from, picAsWritten ?? new DescriptionDemand.PictureAsWritten(from.Pic, from.PicIsUsageSynthesized, from.Pending), syntax);
         foreach (var kind in DescriptionRuleSet.Clauses)
             if (DescriptionRuleSet.CarryOf(receiver, kind) is ClauseCarry.Carried) CopierOf(kind)(in source, to);
     }
@@ -165,6 +167,7 @@ internal static class DescriptionCopier
     /// <summary>The validation-clauses (§2023:13.16.2), the receiver's own beside the copied.</summary>
     private static void CopyValidation(in Source from, DataItem to)
     {
-        if (from.Entry.Validation is { } validation) to.Validation = ValidationClauses.Compose(to, to.Validation, validation);
+        var syntax = from.Syntax!;
+        if (syntax.ValidationOf(from.Entry) is { } validation) syntax.SetValidation(to, ValidationClauses.Compose(to, syntax.ValidationOf(to), validation));
     }
 }

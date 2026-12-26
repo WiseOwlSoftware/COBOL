@@ -1,0 +1,18 @@
+{
+  "name": "DirectiveOnDebuggingLine",
+  "code": "COBOL8092",
+  "id": "directive-on-debugging-line",
+  "severity": "error",
+  "title": [
+    "A compiler directive is written on a debugging line (indicator D, or the floating indicator >>D). ISO ",
+    "§2002:7.2.2 SR8: \"A compiler directive may be specified anywhere in a compilation group, in source text or in library ",
+    "text, except ... d) on a debugging line.\" Write the directive on a line of its own."
+  ],
+  "citation": "ISO §2002:7.2.2 SR8 d)",
+  "no1985Reason": "No1985Directive",
+  "doc": [
+    "COBOL8092 — at COBOL 2002 a compiler directive written on a debugging line. ISO/IEC 1989:2002",
+    "clause 7.2.2 SR8 d): a compiler directive may be specified anywhere in a compilation group except on a debugging line. The",
+    "2014 and 2023 texts carry no such rule (they have no debugging line), so only the 2002 edition refuses it."
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.31.3-2",
  "rule-digest": "14d4d4272c11",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindCondition",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs#BindCondition",
  "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage; conformance:cases/13.16.31@2002-Level-number/2002-GR-13_16_31_3-2; conformance:cases/13.16.31@2002-Level-number/2002-GR-13_16_31_3-2-legal",
  "notes": "kb/Work PB5577: at --std 2002 level 88 for validation criteria (VALUE ... IS VALID, the content-validation entry) is accepted and read by the VALIDATE statement's stage three (DataBinder.BindCondition records it); the 77, 66 and condition-name arms match (draft g2-lvl-cd-special-levels, held). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#OnValidationClause (DeclinedFacilityPass is deleted: the VALIDATE facility is built (kb/Work PB5577), so a level-88 content-validation entry is accepted from 2002)"
 }

@@ -6,7 +6,7 @@
       "id": "digit-capacity-over-31",
       "severity": "error",
       "title": "A numeric item describes more than 31 digit positions, or a fixed-point literal has more than 31 digits.",
-      "rule": "ISO §2023:13.18.40.3 SR14 · §2023:8.3.3.3.2",
+      "rule": "ISO §2023:13.18.40.3 SR14 / §1985:VI.5.9.4 GR3a, GR6a.1 / §2023:8.3.3.3.2",
       "rule1985": "§1985:VI.5.9.4 GR3a / §1985:VI.5.9.4 GR6a.1 / §1985:IV.4.2.2.2.2"
     }
   ]

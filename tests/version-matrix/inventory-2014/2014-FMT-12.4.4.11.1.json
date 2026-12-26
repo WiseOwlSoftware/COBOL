@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-12.4.4.11.1",
  "rule-digest": "d1471151dff0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#RecordKey; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#RecordKey; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveFiles",
  "test-ref": "conformance:cases/12.4.5.12-RECORD-KEY/FMT-12_4_5_12_2; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/12.4.5.12-RECORD-KEY/GR-12_4_5_12_4-1; conformance:cases/14.8.9@2002-DELETE-STATEMENT/g2del01_record_format_phrases; conformance:cases/12.4.5.8-FILE-STATUS/suite14_file_control_optional_words",
  "notes": "§2014:12.4.4.11.1. Arms: data-name-1 (GR-12_4_5_12_4-1); record-key-name-1 SOURCE IS with two data-name-2 (FMT-12_4_5_12_2 prints REC1 B1; pb1099 N1-N3); IS omitted after KEY (g2del01 RECORD KEY K); KEY omitted, SOURCE without IS and a single data-name-2: suite14_file_control_optional_words. All run at 2014."
 }

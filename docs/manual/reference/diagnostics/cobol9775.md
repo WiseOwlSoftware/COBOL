@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `screen-elementary-incomplete`
-- **Rule:** ISO [§2023:13.17.3 SR7](../../../standard/2023/clause-13-17/#13-17-3-sr7)
+- **Rule:** ISO [§2023:13.17.3](../../../standard/2023/clause-13-17/#13-17-3) / [§2023:13.17.3 SR7](../../../standard/2023/clause-13-17/#13-17-3-sr7)
 - **At `--std 85`:** ANSI X3.23-1985 has no Screen Section ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).
 
 An elementary screen description entry has none of the clause combinations it needs. ISO [§2023:13.17.3 SR7](../../../standard/2023/clause-13-17/#13-17-3-sr7): "For an elementary screen item, the associated screen description entry shall include at least one of the following": a PICTURE clause and a FROM, TO, or USING clause; a PICTURE clause and a VALUE clause with a numeric literal; a VALUE clause specifying an alphanumeric, boolean, or national literal; a BLANK clause; an ERASE clause; a BELL clause.

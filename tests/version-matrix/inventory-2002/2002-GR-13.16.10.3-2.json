@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.10.3-2",
  "rule-digest": "8a1abfbe0c53",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindBlockContainsClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindBlockContainsClause",
  "test-ref": "conformance:cases/13.16.10@2002-BLOCK-CONTAINS-clause/2002-SR-13_16_10_2-1",
  "notes": "§2002:13.16.10.3 GR2 permits the RECORDS phrase except in the situations it lists, which bind the user's program. The case compiles and runs BLOCK CONTAINS 2 TO 5 RECORDS at 2002; a compiler that did not grant the permission would refuse it."
 }

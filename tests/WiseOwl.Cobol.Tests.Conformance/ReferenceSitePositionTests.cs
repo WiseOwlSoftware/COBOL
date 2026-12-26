@@ -34,14 +34,14 @@ public sealed class ReferenceSitePositionTests
         int site = LineOf(lines, siteMarker);
         var (ok, errors) = EditionHarness.Compile(source, edition);
         Assert.False(ok, $"{code} must refuse the program");
-        var mine = errors.Where(e => e.Contains(code, StringComparison.Ordinal)).ToList();
+        var mine = errors.Where(e => e.Code == code).ToList();
         Assert.True(mine.Count > 0, $"expected {code}; got:\n{string.Join("\n", errors)}");
-        Assert.All(mine, e => Assert.True(e.Contains($"({site},", StringComparison.Ordinal),
+        Assert.All(mine, e => Assert.True(e.ToString().Contains($"({site},", StringComparison.Ordinal),
             $"{code} must be positioned at line {site} ('{siteMarker.Trim()}'); got: {e}"));
         if (declarationMarker is not null)
         {
             int declaration = LineOf(lines, declarationMarker);
-            Assert.DoesNotContain(mine, e => e.Contains($"({declaration},", StringComparison.Ordinal));
+            Assert.DoesNotContain(mine, e => e.ToString().Contains($"({declaration},", StringComparison.Ordinal));
         }
     }
 
@@ -95,8 +95,8 @@ public sealed class ReferenceSitePositionTests
         var (ok, errors) = EditionHarness.Compile(string.Format(Head, "PB1629F8")
             + "       FD F.\n       01 R-NAMED TYPE TT.\n" + FileTail, 2023);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1526", StringComparison.Ordinal)
-            && e.Contains("'R-NAMED' copies in through its TYPE or SAME AS clause", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL1526"
+            && e.Message.Contains("'R-NAMED' copies in through its TYPE or SAME AS clause", StringComparison.Ordinal));
     }
 
     private const string WsHead =
@@ -160,11 +160,11 @@ public sealed class ReferenceSitePositionTests
         int template = LineOf(lines, templateMarker);
         var (ok, errors) = EditionHarness.Compile(source, 2023);
         Assert.False(ok);
-        var copies = errors.Where(e => e.Contains("COBOL6862", StringComparison.Ordinal)
-            && e.Contains("copies in through its TYPE or SAME AS clause", StringComparison.Ordinal)).ToList();
+        var copies = errors.Where(e => e.Code == "COBOL6862"
+            && e.Message.Contains("copies in through its TYPE or SAME AS clause", StringComparison.Ordinal)).ToList();
         Assert.Single(copies);
-        Assert.Contains($"({site},", copies[0], StringComparison.Ordinal);
-        Assert.DoesNotContain($"({template},", copies[0], StringComparison.Ordinal);
+        Assert.Contains($"({site},", copies[0].ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain($"({template},", copies[0].ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>A table written in place stays reported at itself, so the anchoring changed only the copies.</summary>
@@ -193,7 +193,7 @@ public sealed class ReferenceSitePositionTests
         string source = string.Format(WsHead, id) + data + WsTail;
         AssertReportedAt(source, 2023, "COBOL2646", siteMarker, declarationMarker);
         var (_, errors) = EditionHarness.Compile(source, 2023);
-        Assert.Single(errors, e => e.Contains("COBOL2646", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL2646");
     }
 
     /// <summary>A type declaration that itself nests eight deep is reported once, in the declaration, and its copy is
@@ -208,7 +208,7 @@ public sealed class ReferenceSitePositionTests
             + "       01 R9 TYPE TT9.\n" + WsTail;
         AssertReportedAt(source, 2023, "COBOL2646", "A8 PIC X OCCURS", "R9 TYPE TT9");
         var (_, errors) = EditionHarness.Compile(source, 2023);
-        Assert.Single(errors, e => e.Contains("COBOL2646", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL2646");
     }
 
     /// <summary>The seven-table body (B7 is subscripted seven times); a table under one more is an eighth dimension.</summary>
@@ -259,7 +259,7 @@ public sealed class ReferenceSitePositionTests
         int Count(string idSuffix, string data)
         {
             var (_, errors) = EditionHarness.Compile(string.Format(WsHead, id + idSuffix) + data + WsTail, 2023);
-            return errors.Count(e => e.Contains(code, StringComparison.Ordinal));
+            return errors.Count(e => e.Code == code);
         }
 
         int alone = Count("X", declaration);

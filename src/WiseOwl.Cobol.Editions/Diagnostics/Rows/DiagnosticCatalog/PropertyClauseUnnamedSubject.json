@@ -1,0 +1,31 @@
+{
+  "name": "PropertyClauseUnnamedSubject",
+  "code": "COBOL0842",
+  "id": "property-clause-unnamed-subject",
+  "severity": "error",
+  "title": [
+    "A PROPERTY clause is specified for a data description entry that has no data-name: the PROPERTY clause may be ",
+    "specified only for an elementary item whose name does not require qualification, and the property it ",
+    "defines is named by that data-name."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL0842 — a PROPERTY clause on an entry without a name (FILLER, or a data-name omitted): the",
+    "clause may be specified only for an elementary item whose name does not require qualification (§2023:13.18.42.3",
+    "SR3), and the property-name it defines is the subject's data-name."
+  ],
+  "arms": [
+    {
+      "name": "PropertyClauseRequiresNamedDataItem",
+      "template": "{0}: a PROPERTY clause requires a named data item ({rule0} — FILLER cannot be a property subject)",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.40.2 SR3",
+          "later": "§2023:13.18.42.3 SR3",
+          "y2002": "§2002:13.16.40.2 SR3",
+          "y2014": "§2014:13.18.42.2 SR3"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.16.2-7",
  "rule-digest": "30e370ab1e04",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#ControlOperandShapeViolation; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasVariableLengthSubordinate",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#ControlOperandShapeViolation; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordTree.cs#HasVariableLengthSubordinate",
  "test-ref": "conformance:cases/13.18.16@2014-CONTROL-clause/2014-SR-13_18_16_2-7; conformance:cases/13.18.16-CONTROL/pb177-control-variable-length-group",
  "notes": "§2014:13.18.16.2 SR7. A variable-length group refused when it holds a dynamic-length item (pb177-control-variable-length-group) or a dynamic-capacity table (the placed program, COBOL1699); a group with a fixed table accepted (its control)."
 }

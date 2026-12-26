@@ -1,0 +1,45 @@
+{
+  "name": "CallByValueLiteralKind",
+  "code": "COBOL1762",
+  "id": "call-by-value-literal-kind",
+  "severity": "error",
+  "title": [
+    "A CALL … USING literal argument is passed BY VALUE but is not a numeric literal. ISO §2023:14.9.4.3 SR23: ",
+    "\"If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, ",
+    "literal-2 shall be a numeric literal.\" The phrase may be WRITTEN on the argument or DERIVED from ",
+    "the corresponding formal parameter through §2023:14.9.4.4 GR9b, and both spellings are screened. The ",
+    "figurative ZERO is admitted: §2023:8.3.3.6.3 SR1a makes it a numeric literal wherever a literal is ",
+    "restricted to numeric. A constant-name argument is screened on the literal it SUBSTITUTES ",
+    "(§2023:13.10.4 GR1 — \"as if literal-1 … were written where constant-name-1 is written\" — and GR2 for ",
+    "its class and category), not on the name. Edition-invariant in substance; BY VALUE is a COBOL-2002 ",
+    "introduction, so it is unreachable below --std 2002 and needs no introduction axis of its own."
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR23 / §2023:8.3.3.6.3 SR1a / §2023:13.10.4 GR1",
+  "no1985Reason": "No1985Arguments",
+  "doc": [
+    "ISO §2023:14.9.4.3 SR23 — literal-2 shall be a NUMERIC literal when it, or its corresponding",
+    "formal parameter, carries the BY VALUE phrase. A SEPARATE code from SR22's",
+    "COBOL1628 because it is a separate rule about a separate subject: SR22 screens identifier-4's CLASS,",
+    "SR23 screens literal-2's KIND, and one code reporting both would name the wrong rule for one of them.",
+    "<para>Before this, SR23 was enforced only as a side effect of the expression grammar — the spine bottoms",
+    "out at <c>numericLiteral | ZERO_ARITH | functionCall | dataReference | ( … )</c>, so a non-numeric",
+    "literal after BY VALUE could not be written at all and the standard's verdict was delivered as a raw",
+    "ANTLR \"no viable alternative\" naming no rule; and the rule's SECOND subject (a keyword-less literal-2",
+    "whose FORMAL carries the phrase) had no reachable arm at all.</para>"
+  ],
+  "arms": [
+    {
+      "name": "Literal2NumericLiteral",
+      "template": "CALL USING {0} with {1}: literal-2 shall be a NUMERIC literal ({2})",
+      "citations": []
+    },
+    {
+      "name": "ArgumentRequiresLiteral2NumericLiteral",
+      "template": [
+        "CALL USING {0} with {1}: the argument is the {2}, and {3} requires literal-2 to be a numeric literal when it or its ",
+        "corresponding formal parameter is specified with the BY VALUE phrase"
+      ],
+      "citations": []
+    }
+  ]
+}

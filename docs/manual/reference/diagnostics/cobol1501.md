@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `intrinsic-function-unknown`
-- **Rule:** ISO [§2023:15.6](../../../standard/2023/clause-15/#15-6)
+- **Rule:** ISO [§2023:15.6](../../../standard/2023/clause-15/#15-6) / [§2023:8.3.2.6](../../../standard/2023/clause-8-3/#8-3-2-6) / [§2023:8.11](../../../standard/2023/clause-8-11/#8-11)
 - **At `--std 85`:** [§1989:A.2.4](../../../standard/1985/amendment-1/#a-2-4)
 
 FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier lists one (an intrinsic-function-name is a word of the 8.11 list, [§2023:8.3.2.6](../../../standard/2023/clause-8-3/#8-3-2-6)). [§2023:15.6](../../../standard/2023/clause-15/#15-6) summarizes the intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.

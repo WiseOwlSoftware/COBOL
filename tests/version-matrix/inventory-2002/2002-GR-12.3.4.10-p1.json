@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.4.10-p1",
  "rule-digest": "fb3266869625",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#CapturePadding",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PaddingClauseBinder.cs#CapturePadding",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-12.3.4.10-p1",
  "notes": "CONFORMS on the informative derivation DRV-2002-GR-12.3.4.10-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence introduces the clause by restating what 2002-GR-12.3.4.10.3-1 requires, and the second tells the reader the element is obsolete and due for deletion. The warning for obsolete elements is required by §2002:3.1.11, not by this row. Padding itself is inert here (docs/conformance 2002-DOC-B.3-9), which 2002-GR-12.3.4.10.3-2 permits."
 }

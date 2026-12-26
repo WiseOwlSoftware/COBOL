@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-166",
  "rule-digest": "80e7de860392",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-166; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-166; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/CompilationGroupBinder.cs#CompilationGroupBinder",
  "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/A.1-Implementor-defined-language-element-list/pb1522_replace_before_parameterized_expansion",
  "notes": "Own verdict from the read lineage-reads-2002/u-37.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-201, witnessed at 2002 by the cases test-ref names. The read: Same sentence in both (2002 places it in the clause 7 preamble, 2023 in 7.1; the item cites 7.1/7.2). No data-description, CD or debugging reach. The row's two witnesses run at 2002; the item needs no documentation in either edition. Cited: §2002:B.1; §2002:7."
 }

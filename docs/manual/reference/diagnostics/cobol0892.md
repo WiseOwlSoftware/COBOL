@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `currency-sign-clause-form`
-- **Rule:** ISO [§2023:12.3.7.3 SR18](../../../standard/2023/clause-12/#12-3-7-3-sr18), SR26; [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2); [§2023:7.3.10.4](../../../standard/2023/clause-7/#7-3-10-4)
+- **Rule:** ISO [§2023:12.3.7](../../../standard/2023/clause-12/#12-3-7) / [§2023:12.3.7.3 SR26](../../../standard/2023/clause-12/#12-3-7-3-sr26) / [§2002:12.2.6.2 SR22](../../../standard/2002/clause-12/#12-2-6-2-sr22) / [§2023:12.3.7.3 SR18](../../../standard/2023/clause-12/#12-3-7-3-sr18) / [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) / [§2023:7.3.10.4](../../../standard/2023/clause-7/#7-3-10-4)
 - **At `--std 85`:** [§1985:VI.4.5.3 SR12](../../../standard/1985/section-vi-4/#vi-4-5-3-sr12) / [§1985:VI.4.5.4 GR11](../../../standard/1985/section-vi-4/#vi-4-5-4-gr11)
 
 The CURRENCY SIGN clause is malformed: an operand is not the kind of literal the clause takes, the PICTURE SYMBOL phrase is misspelled, or its literal is not a single character. [§2023:12.3.7.3 SR18](../../../standard/2023/clause-12/#12-3-7-3-sr18): "Literal-7 shall be an alphanumeric or national literal that is not a figurative constant." SR26: "Literal-8 shall be an alphanumeric or national literal consisting of a single character from the computer's compile-time coded character set. It shall be neither a figurative constant nor a hexadecimal literal." At COBOL-85 the literal is a nonnumeric literal and not a figurative constant ([§1985:VI.4.5.3 SR12](../../../standard/1985/section-vi-4/#vi-4-5-3-sr12); [§1985:VI.4.5.4 GR11](../../../standard/1985/section-vi-4/#vi-4-5-4-gr11)).

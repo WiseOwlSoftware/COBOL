@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.27",
  "rule-digest": "0b90011630f1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#FractionPart; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#FractionPart; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_27",
  "notes": "§2002:15.5 Table 22 row 27 (Fraction part of Num1; row checked). FRACTION-PART(3.75)=0.75 and (-3.75)=-0.75 with sign kept; passes at 2002 (MATCH)."
 }

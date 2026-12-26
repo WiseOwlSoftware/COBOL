@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.3.6-L3.2",
  "rule-digest": "d5e4a981c87d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodSearchBinder.cs#MethodSearchBinder",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.3.6-L3.2",
- "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-9.3.6-L3.2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The violating state is a mismatch between the convention of the invocation and that of the invoked method (§2014:9.3.6 GRL3.2), which needs two conventions. No program can construct one; a match on the one convention is carried by the other method-resolution rules of the same list."
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-9.3.6-L3.2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The violating state is a mismatch between the convention of the invocation and that of the invoked method (§2014:9.3.6 GRL3.2), which needs two conventions. No program can construct one; a match on the one convention is carried by the other method-resolution rules of the same list. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

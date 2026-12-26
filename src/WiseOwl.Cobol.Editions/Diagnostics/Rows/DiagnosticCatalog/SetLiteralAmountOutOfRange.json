@@ -1,0 +1,36 @@
+{
+  "name": "SetLiteralAmountOutOfRange",
+  "code": "COBOL2113",
+  "id": "set-literal-amount-out-of-range",
+  "severity": "error",
+  "title": [
+    "A SET amount written as a literal is outside the range its general format's syntax rule allows. ISO ",
+    "§2023:14.9.39.3 SR30: \"Integer-1 shall be nonnegative and, if TO is specified, integer-1 shall be not less ",
+    "than the minimum capacity defined in the corresponding OCCURS clause and not greater than the expected ",
+    "capacity, if specified.\" SR34: \"Integer-2 shall be non-negative, and shall be equal to or less than ",
+    "the maximum size of data-name-3, as specified in 8.5.1.10.\" These are SYNTAX rules over the literal ",
+    "alternative, so the program is refused; the corresponding GENERAL rules (§2023:14.9.39.4 GR29/GR30 and ",
+    "GR37/GR38, with their EC-BOUND-SUBSCRIPT / EC-STORAGE-NOT-AVAIL conditions and their clamps) govern ",
+    "the arithmetic-expression alternative at run time instead. A sign written ADJACENT to the digits is ",
+    "part of the literal (§2023:8.3.3.3.2 rule 2), so `TO -1` is a negative integer-1/-2; `TO - 1` — separated — ",
+    "is a unary operator over an expression and takes the general rule."
+  ],
+  "citation": "ISO §2023:14.9.39.3 SR30 / SR34 / §2023:8.5.1.10.1 / §2023:13.18.38.4 GR16, GR17",
+  "no1985Rule": "Both sites belong to SET formats that 1985 lacks: the CAPACITY register of an OCCURS DYNAMIC table (occurs-dynamic-2014) and SET SIZE OF a dynamic-length item (set-dyn-length-size-2023). The 1985 SET statement has four formats (index-names, UP/DOWN BY, switches, condition-names TO TRUE, §1985:VI.6.23.2) and no capacity or size amount.",
+  "doc": [
+    "COBOL2113 — §2023:14.9.39.3 SR30 / SR34: a SET amount written as a LITERAL (integer-1 of Format 14,",
+    "integer-2 of Format 16) is outside the bound its own syntax rule states."
+  ],
+  "arms": [
+    {
+      "name": "Set",
+      "template": "SET '{0}' {1} {2}: {3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "Set2",
+      "template": "SET {0}'{1}' TO {2}: {3} ({4})",
+      "citations": []
+    }
+  ]
+}

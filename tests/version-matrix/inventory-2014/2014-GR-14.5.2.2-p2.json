@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.5.2.2-p2",
  "rule-digest": "b3d7a5c56420",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation.Associates; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#conditionalPhraseAssociates; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation.Associates; src/WiseOwl.Cobol.Frontend/Parsing/EditionWordPredicates.cs#conditionalPhraseAssociates; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
  "test-ref": "conformance:cases/14.5.2@2014-Scope-of-statements/2014-GR-14_5_2_2-p2",
  "notes": "§2014:14.5.2.2. Arms: the nearest unterminated statement (2002-GR-14_4_2_2-p2, l1c31_scope_termination); association by format (pb3830_phrase_format_selectors); a used-up phrase (pb3830-second-on-size-error, pb4449); a phrase offered to a statement already implicitly terminated is refused (this case)."
 }

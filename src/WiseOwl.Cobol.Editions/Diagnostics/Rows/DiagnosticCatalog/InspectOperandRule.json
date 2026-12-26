@@ -1,0 +1,50 @@
+{
+  "name": "InspectOperandRule",
+  "code": "COBOL0847",
+  "id": "inspect-operand-rule",
+  "severity": "error",
+  "title": [
+    "An INSPECT operand violates one of the statement's operand syntax rules: a TALLYING counter shall be an elementary ",
+    "numeric data item (§2023:14.9.22.3 SR5), and identifier-3 … identifier-n shall reference an elementary item described ",
+    "implicitly or explicitly as usage display or national (SR2) — which a binary, packed, float, index or pointer ",
+    "item, and a numeric, integer, index or boolean function-identifier (§2023:15.2), are not. Rejected at bind."
+  ],
+  "citation": "ISO §2023:14.9.22.3 SR2 / SR5",
+  "rule1985": "§1985:VI.6.18.3 SR6 / §1985:VI.6.18.3 SR2 / §1985:IV.4.3.8.4.4 GR5",
+  "comment": [
+    "0847 — an INSPECT operand that violates one of the statement's operand syntax rules, bind-time",
+    "§2023:14.9.22.3 SR2 and SR5: a TALLYING counter that is not an elementary",
+    "numeric data item (SR5), and an identifier-3 … identifier-n that is not an elementary item described implicitly or",
+    "explicitly as usage display or national — a data item of another usage, or a numeric, integer, index or boolean",
+    "function-identifier, to which §2023:15.2 gives no usage display or national (SR2). Edition-invariant."
+  ],
+  "arms": [
+    {
+      "name": "InspectTallyingCounterElementaryNumericData",
+      "template": "INSPECT TALLYING counter '{0}' shall be an elementary numeric data item ({cite0}){1}",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.22.3 SR5",
+          "y2002": "§2002:14.8.21.2 SR5",
+          "y2014": "§2014:14.9.21.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "InspectOperandReferenceElementaryItem",
+      "template": "INSPECT operand '{0}' shall reference an elementary item {1} {2}",
+      "citations": []
+    },
+    {
+      "name": "InspectOperandReferenceElementaryItem2",
+      "template": "INSPECT operand '{0}' {1}; it shall reference an elementary item {2} {3}",
+      "citations": []
+    },
+    {
+      "name": "InspectOperandNotElementaryItem",
+      "template": "INSPECT operand '{0}' is {1}, so it is not an elementary item {2} {3}",
+      "citations": []
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.4.1.1-11",
  "rule-digest": "1ec5906eb630",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-11",
  "notes": "§2002:8.8.4.1.1 SR11 'Two strongly-typed operands of the same type' (checked). The comparison itself is §2002:8.8.4.1.1.9 p1, element by element (checked). The case (two groups of TYPEDEF STRONG MONEY-T, AMT 123/123 then 123/124) MATCHes at --std 2002: EQUAL, LESS, DIFFERENT. So a same-type pair is accepted for equality and ordering, and it is ordered by its elements. The different-type side is §2002:8.8.4.1.1.2 SR1 (checked): probe drafts/s05/2002-SR-8_8_4_1_1-11-difftype.cob is refused with COBOL1533 at 2002. CheckRelationalOperands carries SR1 and SR4. StrongGroupComparison.Lower pairs the elementary items in order."
 }

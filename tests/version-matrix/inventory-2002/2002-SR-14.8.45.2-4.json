@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.45.2-4",
  "rule-digest": "a3844145acff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckDeclarativesBoundary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ResolveProcedureOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureReferenceRules.cs#CheckDeclarativesBoundary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ResolveProcedureOperand",
  "test-ref": "conformance:cases/14.9.49-USE/pb362_declaratives_reference_boundary; conformance:cases/14.9.49-USE/pb362-goto-into-declarative; conformance:cases/14.9.49-USE/pb6488-s2-decl-from-outside-2002",
  "notes": "§2002:14.8.45.2 SR4 \"Procedure-names within a declarative section may be referenced in a different declarative section or in a ...\" Observed at 2002: GO TO, GO TO DEPENDING and SORT INPUT PROCEDURE into a declarative section from outside are refused COBOL2376; PERFORM compiles. Link right: SR-14.9.49.3-4 has the same words and effect.",
  "next": {

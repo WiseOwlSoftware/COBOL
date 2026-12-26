@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Text;
 using WiseOwl.Cobol.Tests.Shared;
@@ -54,7 +55,7 @@ public sealed class ListingCallGraphTests : IDisposable
         File.WriteAllText(path, string.Join("\n", Source));
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(path, EditionInfo.Of(85), Path.Combine(_dir, "calls.dll"),
             Listing: new ListingRequest(Formats: ListingFormats.Text | ListingFormats.Json) { Sections = ListingSectionSet.All }));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         ListingJsonContract.AssertHolds(listing);
         return Assert.IsType<ListingCrossReference>(listing.CrossReference);
@@ -126,7 +127,7 @@ public sealed class ListingCallGraphTests : IDisposable
         File.WriteAllText(path, string.Join("\n", source));
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(path, EditionInfo.Of(dialect), Path.Combine(_dir, $"scope{dialect}.dll"),
             Listing: new ListingRequest(Formats: ListingFormats.Json) { Sections = ListingSectionSet.All }));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         ListingJsonContract.AssertHolds(listing);
         return Assert.IsType<ListingCrossReference>(listing.CrossReference);

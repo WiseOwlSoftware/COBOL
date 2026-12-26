@@ -4,6 +4,7 @@ using System.Xml;
 using System.Xml.Linq;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Html;
 using WiseOwl.Cobol.Tests.Shared;
@@ -74,7 +75,7 @@ public sealed class ListingHtmlTests : IDisposable
     {
         var request = new ListingRequest(Formats: ListingFormats.Html) { Sections = ListingSectionSet.All };
         var (result, html, source, copybook) = Compile(request);
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         Assert.Contains(html, result.OutputFiles);
         Assert.False(File.Exists(Path.Combine(_dir, "html85.lst")));   // html alone writes no text listing
         Assert.Equal(ListingRendering.Html(result.Listing!, request), File.ReadAllText(html));

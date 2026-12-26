@@ -68,7 +68,7 @@ public sealed class CsNameReservationDriftTests
 
     /// <summary>⛔ AN ALLOCATED NAME IS NEVER A C# KEYWORD, AND NO NAME CARRIES A C#-ONLY <c>@</c>. The
     /// model's names are CLR names, the same for every backend (DESIGN-backend-abstraction §1.2, §2.4); the <c>@int</c>
-    /// escape <see cref="DataItem.Sanitize"/> would append is a C# spelling stored on the model, and every name built
+    /// escape <see cref="CsNames.Sanitize"/> would append is a C# spelling stored on the model, and every name built
     /// from it — <c>_redef_@int</c>, <c>_scell_@int</c>, <c>__cap_@int</c>, <c>__sum_@int_1</c> — is refused by the C#
     /// compiler on legal COBOL. Every scope kind refuses every reserved keyword the Roslyn the compiler builds against
     /// knows, and <see cref="CsNames.CSharpReservedKeywords"/> — written in the model, which references no Roslyn
@@ -96,7 +96,7 @@ public sealed class CsNameReservationDriftTests
         // A keyword a COBOL word can spell (letters only; '__arglist' cannot be a word, §2023:8.3.2.1) keeps its spelling as
         // the base: the scope, not an '@', keeps the allocated name legal.
         foreach (string k in keywords.Where(static k => k.All(char.IsAsciiLetterLower)))
-            Assert.Equal(k, DataItem.Sanitize(k));
-        Assert.Equal("_redef_int_2", "_redef_" + CsNames.Allocate(DataItem.Sanitize("int"), CsNameScope.ProgramClass()));
+            Assert.Equal(k, CsNames.Sanitize(k));
+        Assert.Equal("_redef_int_2", "_redef_" + CsNames.Allocate(CsNames.Sanitize("int"), CsNameScope.ProgramClass()));
     }
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -131,15 +132,15 @@ internal static class VersionMatrixCatalogue
     /// (<see cref="VersionMatrixTests.EditionBandCode"/>) on every error: a removal strict refuses (class (a)) can end
     /// the compile before the sequence check runs, as the fixed-form word continuation removed by 2023 does in NC401M.
     /// Any other error is not a refusal INV-1 allows and is reported as a regression.</summary>
-    internal static void AssertDeclaredRefusal(ContinuityRefusal refusal, int edition, bool ok, IReadOnlyList<string> errors, bool permissive)
+    internal static void AssertDeclaredRefusal(ContinuityRefusal refusal, int edition, bool ok, IReadOnlyList<Diagnostic> errors, bool permissive)
     {
         string leg = permissive ? "permissive" : "strict";
         Assert.False(ok, $"[INV-1 refusal] {refusal.Program} is declared refused at COBOL-{edition} ({refusal.Code}: "
             + $"{refusal.Rule}) but compiled {leg}");
         Assert.True(errors.Count > 0
-                    && (!permissive || errors.Any(e => e.Contains(refusal.Code, StringComparison.Ordinal)))
-                    && errors.All(e => e.Contains(refusal.Code, StringComparison.Ordinal)
-                                       || (!permissive && VersionMatrixTests.EditionBandCode.IsMatch(e))),
+                    && (!permissive || errors.Any(e => e.Code == refusal.Code))
+                    && errors.All(e => e.Code == refusal.Code
+                                       || (!permissive && VersionMatrixTests.EditionBandCode.IsMatch(e.ToString()))),
             $"[INV-1 refusal] {refusal.Program} {leg} at COBOL-{edition} must be refused by {refusal.Code}"
             + $"{(permissive ? " alone" : " or edition-band codes only")} ({refusal.Rule}):\n" + string.Join("\n", errors));
     }
@@ -276,7 +277,7 @@ public abstract class VersionMatrixTestsBase<TSlot>
             // gate from its removal on, and the binder's own decline must stay silent there, or the statement draws both.
             if (c.Declined is { } declined && c.RemovedIn is { } removedIn && edition >= removedIn)
             {
-                Assert.DoesNotContain(diagnostics, d => d.Contains(declined, StringComparison.Ordinal));
+                Assert.DoesNotContain(diagnostics, d => d.ToString().Contains(declined, StringComparison.Ordinal));
             }
         }
     }
@@ -368,7 +369,7 @@ public abstract class VersionMatrixTestsBase<TSlot>
             // The wording is the edition's own list's (§2002:3.1.10, §2023:4.2.12 archaic; §2023:4.2.13 obsolete).
             bool obsolete = edition >= c.ObsoleteIn;
             string standing = obsolete ? "obsolete" : "archaic";
-            Assert.True(warnings.Any(w => w.Contains("COBOL0903") && w.Contains(standing) && (obsolete || !w.Contains("obsolete as of"))),
+            Assert.True(warnings.Any(w => w.Code == "COBOL0903" && w.ToString().Contains(standing) && (obsolete || !w.Message.Contains("obsolete as of"))),
                 $"[{constructId}] at COBOL-{edition} the COBOL0903 warning should say '{standing}': {string.Join("\n", warnings)}");
         }
         else
@@ -420,7 +421,7 @@ public abstract class VersionMatrixTestsBase<TSlot>
         var (strictOk, strictDiag) = EditionHarness.CompileNist(testName, edition, permissive: false, checkOnly: true);
         if (!strictOk)
         {
-            Assert.True(strictDiag.Any(d => VersionMatrixTests.EditionBandCode.IsMatch(d)),
+            Assert.True(strictDiag.Any(d => VersionMatrixTests.EditionBandCode.IsMatch(d.ToString())),
                 $"[INV-1 diagnosis] {testName} strict@COBOL-{edition} was rejected WITHOUT a recognized edition-band "
                 + "code (COBOL08xx/09xx):\n" + string.Join("\n", strictDiag));
         }
@@ -515,9 +516,9 @@ public sealed class VersionMatrixTests
         Assert.True(ok85, "ST101A must compile at --std 85");
         var (ok, diagnostics) = EditionHarness.CompileNist("ST101A", 2023);
         Assert.False(ok, "ST101A's removed '85 elements must be rejected at COBOL-2023 strict");
-        Assert.Contains(diagnostics, d => d.Contains("COBOL0902"));   // the FD LABEL RECORDS gate
+        Assert.Contains(diagnostics, d => d.Code == "COBOL0902");   // the FD LABEL RECORDS gate
         // Both removed elements surface in the ONE validator pass because the SD DATA RECORDS 0873 gate
         // is validator-side (Table-7 row 7.1): the fail-fast does not hide it behind Emit.
-        Assert.Contains(diagnostics, d => d.Contains("COBOL0873"));
+        Assert.Contains(diagnostics, d => d.Code == "COBOL0873");
     }
 }

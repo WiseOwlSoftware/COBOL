@@ -52,7 +52,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// image its UTF-16BE BYTES rather than its carrier characters (ISO §2023:13.18.60.4 GR8 leaves the
     /// size of a national character to the implementor and D-N1 pins two bytes, high-order first). The predicate is
     /// <see cref="NationalWindow.PositionsOf"/> — THE ONE national test, shared with the byte-window carriage gate
-    /// (<c>DataBinder.ByteWindowResidueOf</c>) and with the Tier-B window geometry, so the codec cannot disagree
+    /// (<c>RedefinesClassLayout.ByteWindowResidueOf</c>) and with the Tier-B window geometry, so the codec cannot disagree
     /// with them about which leaves are national. ⛔ It COMPOSES with <paramref name="NumLeaf"/> rather than
     /// excluding it (design D-N7): this flag decides how a CHARACTER is serialized, NumLeaf decides
     /// how the CARRIER becomes characters, and §2023:13.18.60.3 SR12's national-form numeric is both at once — a

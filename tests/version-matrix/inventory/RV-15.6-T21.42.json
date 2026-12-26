@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.42",
  "rule-digest": "bbdfbe33d3b4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/AR-15_48_3-1; conformance:cases/15.48.3-Argument-rules/l1_iofd_national_literal_arg1; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form",
  "editions": "2014,2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric and national format and data arguments, integer result (ANUM-LITERAL and NAT-LITERAL=0143951). add 2023 to l1_iofd_national_literal_arg1 (run at 2023, matches)."

@@ -1,0 +1,65 @@
+{
+  "name": "ReportClauseNameRule",
+  "code": "COBOL2714",
+  "id": "report-clause-name-rule",
+  "severity": "error",
+  "title": [
+    "A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the ",
+    "subject of a report description entry (ISO §2023:13.18.46.3 SR1), may appear in only one REPORT clause (SR2), and ",
+    "every report description entry shall be named by one and only one REPORT clause (§2023:13.14.3 SR1)."
+  ],
+  "rule1985": "§1985:XIII.3.3.3 SR1 / §1985:XIII.3.3.3 SR2 / §1985:XIII.3.5.3 SR1",
+  "doc": [
+    "COBOL2714 — the report-name ↔ REPORT-clause correspondence is broken: a REPORT clause",
+    "names a report with no report description entry (ISO §2023:13.18.46.3 SR1), a report is named in more than one",
+    "REPORT clause (§2023:13.18.46.3 SR2), or a report description entry is named in none (§2023:13.14.3 SR1 — \"one and only",
+    "one REPORT clause\"). It replaces `report-not-in-file`, which carried the not-implemented code for the third arm."
+  ],
+  "arms": [
+    {
+      "name": "ReportClauseNamesNotSubjectReport",
+      "template": [
+        "file '{0}': the REPORT clause names '{1}', which is not the subject of a report description entry in the report ",
+        "section: each report-name-1 shall be ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.46.3 SR1",
+          "y2002": "§2002:13.16.44.2 SR1",
+          "y2014": "§2014:13.18.46.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ReportClauseNamesAlreadyNamedReport",
+      "template": [
+        "file '{0}': the REPORT clause names '{1}', which is already named by the REPORT clause of file '{2}': each ",
+        "report-name-1 may appear in only one REPORT clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.3.3 SR2",
+          "later": "§2023:13.18.46.3 SR2; §2023:13.14.3 SR1",
+          "y2002": "§2002:13.16.44.2 SR2; §2002:13.12.2 SR1",
+          "y2014": "§2014:13.18.46.2 SR2; §2014:13.14.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ThereOneOnlyOneReportClause",
+      "template": [
+        "RD '{0}' is not named in any file description entry's REPORT clause: there shall be one and only one REPORT clause ",
+        "specifying report-name-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.14.3 SR1",
+          "y2002": "§2002:13.12.2 SR1",
+          "y2014": "§2014:13.14.2 SR1"
+        }
+      ]
+    }
+  ]
+}

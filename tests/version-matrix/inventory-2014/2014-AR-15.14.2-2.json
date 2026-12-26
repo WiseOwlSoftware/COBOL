@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.14.2-2",
  "rule-digest": "e667657efd52",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Char; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#AlphabetDef.PositionCount",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Char; src/WiseOwl.Cobol.Compiler/Binding/Model/AlphabetDef.cs#AlphabetDef.PositionCount",
  "test-ref": "conformance:cases/15.3-Arguments/pb6328_ec_argument_function_every_operand_position; conformance:cases/15.15-CHAR-function/pb7655_char_standard1_positions; conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative",
  "notes": "§2014:15.14.2 AR2, run at 2014. Arms: greater than zero (CHAR(W-Z) with zero prints CAUGHT in pb6328); at most the number of positions, STANDARD-1 (129 raises in pb7655) and literal-phrase (pb59 OVER =DEFAULT at 65535)."
 }

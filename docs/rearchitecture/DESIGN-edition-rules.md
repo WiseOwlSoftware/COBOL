@@ -85,7 +85,7 @@ edition is matched to the words and the clause:
 |---|---|---|
 | Citations of each edition by position, one requirement in 2023's words for every edition | 12 | `ReportEntryScreens.cs:397`: `CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR12", y2002: …, y2014: …)` |
 | The same, with a slot filled by a citation the site never prints | 3 | `DataBinder.cs:4218`: the 1985 slot holds `§2023:13.18.63.3 SR19`, for a construct COBOL-85 lacks |
-| A literal of one edition, right because the statement stands in a branch only that edition reaches | 7 | `FileControlBinder.FileSection.cs:476` cites `§1985:VII.3.3.3 GR4` in the `else` of a `DialectBehaviors.IsActive` test |
+| A literal of one edition, right because the statement stands in a branch only that edition reaches | 7 | `FileSectionBinder.cs:476` cites `§1985:VII.3.3.3 GR4` in the `else` of a `DialectBehaviors.IsActive` test |
 | A rule value or a helper that answers by edition | 7 | `CounterResolver.cs:219` (`LinageCounterRule`) |
 | A `§2023:` literal left to the rewriter, or of a construct only 2023 has | 5 | `TurnDirectiveProcessor.cs:221` |
 | Whole sentences chosen by edition (`Cite` over message text) | 4 | `ReferenceFormatDiagnostics.cs:247` |
@@ -122,7 +122,7 @@ elsewhere:
 
 A code is therefore not a rule, in either direction, and the design must not pretend it is.
 
-### 2.5 What drives the churn in `DiagnosticCatalog.cs`
+### 2.5 What drove the churn of the catalog as one file
 
 `churn.py`: 691 commits in the file's history; in the last 30 days 135 commits that are not merges, of 137 touching
 the file, which makes it the third most changed file under `src/`.
@@ -256,7 +256,7 @@ The editions are data: `rules/editions.json` lists `85`, `2002`, `2014`, `2023`,
 
 ### 6.2 The store
 
-`rules/diagnostics/<CODE>.json`, one file per diagnostic code. It replaces the descriptor in `DiagnosticCatalog.cs`
+`rules/diagnostics/<CODE>.json`, one file per diagnostic code. It replaces the diagnostic's row under `WiseOwl.Cobol.Editions/Diagnostics/Rows/`
 and the snapshot in `tests/doc-facts/diagnostics/`.
 
 ```json
@@ -354,9 +354,9 @@ void Refuse<TForm>(RuleInForce<TForm> rule, string finding) where TForm : struct
 
 and print `finding — ISO §…: "words"`, with `rule.Rule.Diagnostic` as the code. The severity is the descriptor's,
 through `EditionSeverityPolicy`. `EditionDiagnostic` carries the rule id and the `ClauseRef` as fields, so a test
-or a tool reads them without parsing the message. `Error(DiagnosticDescriptor, string)` stays for descriptors with
-no rule; the generator marks a descriptor that has rules so that calling `Error` with it does not compile (its
-generated type is `RuledDescriptor`, which `Error` does not accept).
+or a tool reads them without parsing the message. A descriptor with no rule is reported through an arm of its row
+(`Error(DiagnosticArm, values)`, DESIGN-architecture-review section 8.3 (2)); the generator writes no arm for a descriptor that
+has rules, so no site can report it but through its rule.
 
 ### 6.4 What a site looks like
 
@@ -444,7 +444,7 @@ and passes → lowering. The run time receives its generated subset and depends 
 
 ### 6.10 What is deleted
 
-`DiagnosticCatalog.cs` as a hand-written file; the descriptor fields `IsoSection`, `Rule1985`, `No1985Rule`,
+The rows of `WiseOwl.Cobol.Editions/Diagnostics/Rows/`; the descriptor fields `IsoSection`, `Rule1985`, `No1985Rule`,
 `Title1985`, `Title2002`, `Title2014`; the ten Cite-family methods and `Choose` over strings; `CitingInForce`,
 `RuleChains.g.cs`, `RuleChains.Iso.g.cs` and the run time's `IsoCitations.g.cs`; `EditionRule` and `EditionCite`;
 the seven description-technique properties of `EditionInfo` (they become seven rule entries); the per-edition slots

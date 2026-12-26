@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ THE ONE REASON SOURCE FOR AN OPERATION THAT NEEDS THE WHOLE-GROUP CHARACTER IMAGE OF A GROUP THAT HAS NONE: a VARIABLE-LENGTH group (the dynamic axis of
-/// <see cref="DataItem.IsImageCapable"/>), or a group with a POINTER, PROGRAM-POINTER, FUNCTION-POINTER or OBJECT REFERENCE leaf (class pointer or object). Every numeric leaf has an
+/// <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>), or a group with a POINTER, PROGRAM-POINTER, FUNCTION-POINTER or OBJECT REFERENCE leaf (class pointer or object). Every numeric leaf has an
 /// image. The operation fails loud by name (DESIGN §1.4): a bind-time site reports the reason, an emit-time site renders it as the run-time refusal. Each site asks the capability its
 /// operation needs (<see cref="Place.ImageCapable"/>, <see cref="Place.TransferImageCapable"/>, <see cref="Place.RecordImageCapable"/>) and names the operation; the rest of the text is here.
 /// </summary>
@@ -19,7 +19,7 @@ internal static class ImagelessGroup
     /// <summary>The uniform lead for the common shape (<paramref name="context"/> verb + the group name +
     /// its offending-leaf <paramref name="leafKind"/>), then the canonical tail. <paramref name="leafKind"/>
     /// reflects the caller's predicate: <c>"COMP/binary"</c> for the stricter
-    /// <see cref="DataItem.IsCharacterImage"/> guard; for an <see cref="DataItem.IsImageCapable"/> guard the
+    /// <see cref="ImageCapability.extension(DataItem).IsCharacterImage"/> guard; for an <see cref="ImageCapability.extension(DataItem).IsImageCapable"/> guard the
     /// default is DERIVED FROM THE ITEM (a fixed string blamed a leaf kind even when the
     /// group was imageless for a different reason): an imageless LEAF is named first (LIVE for the
     /// pointer/object-class usages — the R40 fleet's correction; R40 closed only the NUMERIC leaf kinds),
@@ -41,7 +41,7 @@ internal static class ImagelessGroup
     }
 
     /// <summary>Any elementary descendant whose SHAPE is imageless — the leaf half of
-    /// <see cref="DataItem.ElementImageCapable"/> answered false. LIVE for the pointer/object-class usages
+    /// <see cref="ImageCapability.extension(DataItem).ElementImageCapable"/> answered false. LIVE for the pointer/object-class usages
     /// (POINTER/PROGRAM-POINTER/FUNCTION-POINTER/OBJECT REFERENCE — the R40 pin closed the NUMERIC kinds
     /// only). Tested on the item itself when elementary.</summary>
     private static bool HasImagelessLeaf(DataItem item) =>

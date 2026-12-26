@@ -1,0 +1,33 @@
+{
+  "name": "PrototypeOrder",
+  "code": "COBOL2273",
+  "id": "prototype-order",
+  "severity": "error",
+  "title": [
+    "A program prototype or function prototype is written after a program, function, class or interface ",
+    "definition. ISO §2023:10.6.2 SR1: \"Within a compilation group, function-prototypes and program-prototypes ",
+    "shall precede all other types of source units.\""
+  ],
+  "no1985Reason": "No1985Function",
+  "doc": [
+    "COBOL2273 — a program or function prototype follows another kind of source unit in its",
+    "compilation group (ISO §2023:10.6.2 SR1)."
+  ],
+  "arms": [
+    {
+      "name": "WithinCompilationGroupFunctionPrototypesProgram",
+      "template": [
+        "a program or function prototype follows another kind of source unit: within a compilation group, function-prototypes ",
+        "and program-prototypes shall precede all other types of source units ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2 SR1",
+          "later": "§2023:10.6.2 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

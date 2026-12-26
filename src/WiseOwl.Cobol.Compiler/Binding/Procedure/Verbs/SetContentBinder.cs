@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -12,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Format 15, numeric content (ISO §2023:14.9.39.2; COBOL-2014): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetContentBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><c>SET CONTENT OF { identifier-14 } … TO { FARTHEST-FROM-ZERO [IN-ARITHMETIC-RANGE] |
     /// FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING | NEAREST-TO-ZERO
@@ -48,7 +49,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in SetFormatSelection.Receivers(sc.setReceivingIdentifier()))
         {
             using var atReceiver = ctx.Edition.At(dref);
-            if (host.Expr.ResolveReceiving(dref) is not { } written)
+            if (host.Receiving.ResolveReceiving(dref) is not { } written)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             // Format 15 states no identification of its own, so every identifier-14 is identified "in left to right order as the first operation
             // of the execution of that statement" (§2023:14.6.4), before the first store: SET CONTENT OF I T (I) sets the T the statement found.
@@ -66,17 +67,15 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                     || pic is not { Category: PicCategory.Numeric } || pic.Usage is Usage.Index
                     || AlgebraicRanges.Of(pic) is not { } range)
                 {
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentNotNumeric,
-                        $"SET CONTENT OF '{name}' TO {(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")}: "
-                        + $"identifier-14 shall reference a numeric data item ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR31", "§2023:14.9.39.3 SR31")})");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetContentNotNumeric.Identifier14ReferenceNumericDataItem,
+                        name, farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO");
                 }
                 // §2014:14.9.35.2 SR31a: "If identifier-14 describes an unsigned numeric item, the SIGN phrase shall not be specified." COBOL-2023
                 // dropped the rule: §2023:14.9.39.3 SR31 has the two arms for a signed item only.
                 if (signWritten && !pic.Signed && !pic.IsFloat && !DialectBehaviors.IsActive(DialectBehavior.SetContentSignOfUnsignedAdmitted, ctx.Edition.DialectLevel))
                 {
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                        $"SET CONTENT OF '{name}' TO {(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")} SIGN {(negative ? "NEGATIVE" : "POSITIVE")}: "
-                        + "identifier-14 describes an unsigned numeric item, for which the SIGN phrase shall not be specified (ISO §2014:14.9.35.2 SR31a)");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.Identifier14DescribesUnsignedNumericItem,
+                        name, farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO", negative ? "NEGATIVE" : "POSITIVE");
                 }
                 // SR31 a) (§2014:14.9.35.2 SR31b): the receiver's positive and negative extremes differ in magnitude — the two's-
                 // complement containers (§2023:13.18.60.4 GR12 / DOC-A.1-208) — so "the value farthest away from zero permitted
@@ -92,10 +91,8 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 if (farthest && !signWritten && range.FarthestNegative is { } fneg
                     && AlgebraicRanges.CompareMagnitude(range.Farthest, fneg) != 0)
                 {
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentSignRequired,
-                        $"SET CONTENT OF '{name}' TO FARTHEST-FROM-ZERO: this item's positive and negative "
-                        + $"values farthest from zero are {range.Farthest} and {fneg}, whose absolute values "
-                        + $"differ, so the SIGN phrase shall be specified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR31b", "§2023:14.9.39.3 SR31a")})");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetContentSignRequired.ItemPositiveNegativeValuesFarthestFrom,
+                        name, range.Farthest, fneg);
                 }
                 // GR32 a / GR36 a — the extreme the receiver's own description permits, in the direction the
                 // SIGN phrase selects. An UNSIGNED receiver has no negative extreme: GR32 a still yields its
@@ -110,9 +107,8 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 // become a silent null dereference if that screen ever moves.
                 if (magnitude is null)
                 {
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentNotNumeric,
-                        $"SET CONTENT OF '{name}' TO NEAREST-TO-ZERO: identifier-14 shall reference a numeric "
-                        + $"data item ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR31", "§2023:14.9.39.3 SR31")})");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetContentNotNumeric.Identifier14ReferenceNumericDataItem2,
+                        name);
                 }
                 string value = inArithmeticRange ? ClampToArithmeticRange(magnitude, farthest) : magnitude;
                 // The store is BOUND here, not synthesized at emission: BoundMove classifies its per-target
@@ -130,15 +126,8 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
             if (place is RefModPlace || pic is not { } fpic
                 || !(UsageFamilies.IsStandardBinaryFloat(fpic.Usage) || UsageFamilies.IsStandardDecimalFloat(fpic.Usage)))
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentNotStandardFloat,
-                    $"SET CONTENT OF '{name}' TO {FloatWordOf(v)}: identifier-14 shall reference a data item "
-                    + "described with a standard floating-point usage — FLOAT-BINARY-32/-64/-128 (ISO "
-                    + ctx.Edition.Edition.CiteFrom2014("§2014:4", "§2023:3.166") + ") or "
-                    + "FLOAT-DECIMAL-16/-34 (" + ctx.Edition.Edition.CiteFrom2014("§2014:4", "§2023:3.167") + "). FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 and COMP-2 "
-                    + "are floating-point but not STANDARD floating-point, and carry no "
-                    + ctx.Edition.Edition.CiteFrom2014("ISO/IEC/IEEE 60559:2011", "ISO/IEC 60559:2020") + " basic "
-                    + "interchange format for the canonical representation to be taken from "
-                    + "(ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.35.2 SR32", "§2023:14.9.39.3 SR32") + ")");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetContentNotStandardFloat.Identifier14ReferenceDataItemDescribed,
+                    name, FloatWordOf(v));
             }
             stores.Add(new SetContentStore(place, Store: null, IeeeBits: IeeeSpecials.Bits(IeeeSpecialOf(v), fpic.IsSingle, negative)));
         }

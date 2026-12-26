@@ -67,7 +67,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     internal void Declare(FileModel file, string name, bool selected)
     {
         // The entry stands at the file control entry (FileModel.EntryAt; none for the model an FD or SD with no SELECT synthesizes).
-        entries.Enter(NameClass.File, file.SelectName, NameKeys.PositionOf(file.EntryAt), file, file.WrittenName);
+        entries.Enter(NameClass.File, file.CobolName, NameKeys.PositionOf(file.EntryAt), file, file.WrittenName);
         files.Declare(file);
         _ownFiles[NameKeys.Key(name)] = file;
         if (selected) _selectedFiles[NameKeys.Key(name)] = file;
@@ -100,7 +100,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// record-names of a GLOBAL FD are global names). A container's file whose FILE-NAME is declared again here, or in a
     /// nearer container, stays the record's file: the record is the item the data-name lookup chose
     /// (§2023:8.4.6.2.1 GR1-GR3; §1985:X.1.3.8.2), and the declaration of a file-name hides a file-name alone. The one
-    /// record-to-file question: the binder's record-name-1 rule (<c>StatementValidation.ResolveRecordName</c>) and the flag
+    /// record-to-file question: the binder's record-name-1 rule (<c>FileOperandResolution.ResolveRecordName</c>) and the flag
     /// pass's probe of the same WRITE both ask it here, in the element's scope, a method's included (kb/Work PB5932).</summary>
     internal FileModel? FileWhoseRecordIs(DataItem record)
     {
@@ -142,7 +142,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     private readonly Dictionary<CobolName, int> _firstFileDescriptions = [];
 
     /// <summary>Declare where each file-name of the FILE SECTION <paramref name="fs"/> is first described, before any of its entries
-    /// binds (<c>FileControlBinder.BindFileSection</c>).</summary>
+    /// binds (<c>FileSectionBinder.BindFileSection</c>).</summary>
     internal void DeclareFileDescriptions(Core.FileSectionContext fs)
     {
         void Note(Core.FileNameContext? name, Antlr4.Runtime.IToken start)
@@ -287,5 +287,5 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// Format 6's one file-name qualifier naming this file.</summary>
     private static bool RecordKeyNameQualifiersAdmit(FileModel file, IReadOnlyList<string> qualifiers) =>
         qualifiers.Count == 0
-        || qualifiers.Count == 1 && (NameKeys.Key(qualifiers[0]) == NameKeys.Key(file.SelectName) || NameKeys.Key(qualifiers[0]) == NameKeys.Key(file.CobolName));
+        || qualifiers.Count == 1 && NameKeys.Key(qualifiers[0]) == NameKeys.Key(file.CobolName);
 }

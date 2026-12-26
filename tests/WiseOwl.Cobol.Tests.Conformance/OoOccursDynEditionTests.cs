@@ -20,8 +20,8 @@ public sealed class OoOccursDynEditionTests
     private static int Count0900(string source, int edition, string whereFragment)
     {
         var (_, errors, _) = EditionHarness.CompileFull(source, edition);
-        return errors.Count(e => e.Contains("COBOL0900", StringComparison.OrdinalIgnoreCase)
-            && e.Contains(whereFragment, StringComparison.OrdinalIgnoreCase));
+        return errors.Count(e => e.Code == "COBOL0900"
+            && e.ToString().Contains(whereFragment, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string Prog(string wsLines) => $"""

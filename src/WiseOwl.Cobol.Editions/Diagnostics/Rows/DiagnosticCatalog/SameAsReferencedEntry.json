@@ -1,0 +1,103 @@
+{
+  "name": "SameAsReferencedEntry",
+  "code": "COBOL1556",
+  "id": "same-as-referenced-entry",
+  "severity": "error",
+  "title": [
+    "A SAME AS reference violates a data-name-1 rule: the target shall resolve to exactly one elementary ",
+    "item or level-1 group item of the file/working-storage/local-storage/linkage section (§2023:13.18.49.3 SR7); ",
+    "it shall not be subject to any OCCURS clause (SR1) nor itself carry one (SR5); it shall not carry a ",
+    "CONSTANT RECORD clause (SR10); in the file section its description shall not contain a USAGE OBJECT ",
+    "REFERENCE item (SR6)."
+  ],
+  "no1985Reason": "No1985Type",
+  "arms": [
+    {
+      "name": "SameDoesNotResolveDataDescription",
+      "template": [
+        "'{0}': SAME AS '{1}' does not resolve to a data description entry ({rule0} — data-name-1 shall reference a data item; ",
+        "{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.47.1",
+          "later": "§2023:13.18.49.2",
+          "y2002": "§2002:13.16.47.1",
+          "y2014": "§2014:13.18.49.1"
+        },
+        {
+          "y1985": "§2002:13.16.47.2 SR7",
+          "later": "§2023:13.18.49.3 SR7",
+          "y2002": "§2002:13.16.47.2 SR7",
+          "y2014": "§2014:13.18.49.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "SameReferenceItemDescribedFileWorking",
+      "template": [
+        "'{0}': SAME AS '{1}' shall reference an item described in the file, working-storage, local-storage, or linkage ",
+        "section, and it is in the communication section ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.47.2 SR7",
+          "later": "§2002:13.16.47.2 SR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SameReferenceElementaryItemLevel1",
+      "template": "'{0}': SAME AS '{1}' shall reference an elementary item or a level 1 group item ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.47.2 SR7",
+          "later": "§2023:13.18.49.3 SR7",
+          "y2002": "§2002:13.16.47.2 SR7",
+          "y2014": "§2014:13.18.49.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "DescriptionSameTargetNotContainOccurs",
+      "template": [
+        "'{0}': the description of SAME AS target '{1}' shall not contain an OCCURS clause — only items subordinate to it may ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.47.2 SR5",
+          "later": "§2023:13.18.49.3 SR5",
+          "y2002": "§2002:13.16.47.2 SR5",
+          "y2014": "§2014:13.18.49.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "SameTarget",
+      "template": "'{0}': SAME AS target '{1}' {cite0}",
+      "citations": [
+        {
+          "y1985": "is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and \"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
+          "later": "{2}",
+          "y2002": "is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and \"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
+          "y2014": "is subject to an OCCURS clause, so naming it is a table element reference, which shall be subscripted, and \"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "DescriptionSameTargetNotContainConstant",
+      "template": "'{0}': the description of SAME AS target '{1}' shall not contain a CONSTANT RECORD clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.49.2 SR10",
+          "later": "§2023:13.18.49.3 SR10",
+          "y2002": "§2014:13.18.49.2 SR10",
+          "y2014": "§2014:13.18.49.2 SR10"
+        }
+      ]
+    }
+  ]
+}

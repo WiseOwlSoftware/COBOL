@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
@@ -22,7 +23,7 @@ using Core = CobolParserCore;
 /// §2023:14.9.28.4 GR3 guard re-derived the kind in the EMITTER from a bound-node C# type, which is one identifier
 /// SHAPE and not the rule's question.</para>
 /// </summary>
-internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder host)
+internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind a VARYING phrase (ISO §2023:14.9.28, the VARYING phrase of Formats 1 and 2 — §2023:14.9.28.4
     /// GR12/GR13; §2023:14.9.28.2 prints three formats and none of them is "VARYING") into its ordered induction
@@ -100,7 +101,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
     /// parses — SR4 b) ("a positive integer"), SR4 c) ("a nonzero integer") and SR6 ("shall not be zero") are
     /// value tests, and they are decidable entirely at compile time because they constrain a LITERAL.</param>
     /// <param name="IsInteger">The §2023:5.5 SR2 integer test, through the ONE classifier
-    /// (<see cref="IntrinsicResultType.IsIntegerOperand(BoundExpr)"/>).</param>
+    /// (<see cref="OperandClass.IsIntegerOperand(BoundExpr)"/>).</param>
     /// <param name="Text">The operand as written, for the diagnostics.</param>
     /// <param name="Present">False for an OMITTED BY phrase — §2023:14.9.28.4 GR12 "For any BY phrase that is
     /// omitted, the augment value is 1", and the SR4 c) / SR5 c) / SR6 rules all speak of "the literal in the BY
@@ -127,10 +128,10 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         // (SELF, NULL, a view, an address-identifier) is refused by its own rule at the chokepoint.
         if (varied.dataReference() is not { } dref)
         {
-            _ = host.Expr.ResolveReceiving(varied);
+            _ = host.Receiving.ResolveReceiving(varied);
             return null;
         }
-        var var = host.Expr.SetTargetOf(dref);   // null when it was refused: FROM, BY and UNTIL are bound all the same, so each reports its own fault
+        var var = host.Operand.SetTargetOf(dref);   // null when it was refused: FROM, BY and UNTIL are bound all the same, so each reports its own fault
         // §2023:14.9.28.4 GR12: "Item identification for identifier-2, identifier-5, index-name-1, or index-name-3 is done each
         // time the content of the data item referenced by the identifier ... is set or augmented", so ControlFlowEmitter
         // places an object-property induction variable's accessors around each setting and augmenting store, where the
@@ -204,14 +205,11 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
             : functionIdentifier ? (VaryingOperandKind.Identifier, null) : Classify(e);
         if (!Admits(slot, kind) && e is not BoundExprError)
         {
-            ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandShape,
-                $"'{text}' is not one of the operands {ctx.Edition.Edition.CiteRule("§1985:VI.6.21.2", "§2023:14.9.28.2", y2002: "§2002:14.8.27.1", y2014: "§2014:14.9.27.1")}'s varying-phrase prints in this slot — "
-                + (slot is VaryingSlot.By
+            ctx.Edition.Error(DiagnosticArms.PerformVaryingOperandShape.NotOneOperandsVaryingPhrasePrints, text, slot is VaryingSlot.By
                     ? "the BY phrase's brace group is { identifier-4 | literal-2 }"
-                    : "the FROM phrase's brace group is { identifier-3 | index-name-2 | literal-1 }")
-                + (kind is VaryingOperandKind.IndexName
+                    : "the FROM phrase's brace group is { identifier-3 | index-name-2 | literal-1 }", kind is VaryingOperandKind.IndexName
                     ? ". An index-name is not admitted here; SET a data item to the index's occurrence number and write that"
-                    : ". An arithmetic expression is not admitted here; compute it into a data item first"));
+                    : ". An arithmetic expression is not admitted here; compute it into a data item first");
             kind = VaryingOperandKind.Invalid;
         }
         // The §2023:5.5 SR2 integer test reads the function value through its OPERAND twin, so the LENGTH sum is the integer function
@@ -220,8 +218,8 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         // TYPE as Classify makes it transparent to the KIND: the integer test reads the value the carrier wraps.
         var valued = e is BoundUdfEvaluatedExpr carrier ? carrier.Inner : e;
         bool isInteger = functionIdentifier
-            ? IntrinsicResultType.IsIntegerOperand(IntrinsicBinder.OperandOf(valued, functionValue: true))
-            : IntrinsicResultType.IsIntegerOperand(valued);
+            ? OperandClass.IsIntegerOperand(IntrinsicBinder.OperandOf(valued, functionValue: true))
+            : OperandClass.IsIntegerOperand(valued);
         return new VaryingOperand(kind, e, literal, isInteger, text, op);
     }
 
@@ -322,10 +320,8 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
             using var atOperand = ctx.Edition.At(operand.Written);
             int number = int.Parse(space < 0 ? rule[2..] : rule[2..space], System.Globalization.CultureInfo.InvariantCulture);
             string earlier = $"SR{number + 1}{(space < 0 ? "" : rule[space..])}";
-            ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandRule,
-                $"the PERFORM VARYING {phrase} operand '{operand.Text}' violates "
-                + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", $"§2023:14.9.28.3 {rule}: \"{quoted}\"",
-                    $"§2002:14.8.27.2 {earlier}: \"{quoted}\"", $"§2014:14.9.27.2 {earlier}: \"{quoted}\""));
+            ctx.Edition.Error(DiagnosticArms.PerformVaryingOperandRule.PerformVaryingOperandViolates, phrase, operand.Text, rule1985,
+                quoted1985, rule, quoted, earlier);
         }
     }
 }

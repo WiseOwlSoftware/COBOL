@@ -1,0 +1,33 @@
+{
+  "name": "VariableLengthGroupComparison",
+  "code": "COBOL2492",
+  "id": "variable-length-group-comparison",
+  "severity": "error",
+  "title": [
+    "A relation compares a variable-length group (a group with a dynamic-length elementary item or a ",
+    "dynamic-capacity table subordinate to it) with an operand that is not a compatible group. ISO §2023:8.5.1.12.1: ",
+    "\"a variable-length group is not equivalent to an alphanumeric data item and may not undergo a comparison ",
+    "or a move operation, in either direction, explicitly or otherwise, unless the other operand is a compatible ",
+    "group.\" Compare it with a group whose dynamic-length items and dynamic-capacity tables correspond ",
+    "(§2023:8.5.1.12.2) and match (§2023:8.5.1.12.3), or compare its elementary items."
+  ],
+  "citation": "ISO §2023:8.5.1.12.1",
+  "no1985Reason": "No1985Dynamic",
+  "comment": [
+    "§2023:8.3.3.6.3 SR2's first sentence — literal-1 \"shall be an alphanumeric, boolean, or national literal\".",
+    "A quoted literal-1 is one of the three by construction of the grammar; the one spelling that can be of",
+    "another class is a constant-name (§2023:13.10.3 SR2 lets it stand for a literal of its OWN class), so `ALL K` with K",
+    "a numeric constant is refused by this rule rather than read as a symbolic-character.",
+    "§2023:8.5.1.12.1 over a RELATION: a variable-length group \"may not undergo a comparison … unless the",
+    "other operand is a compatible group\". The MOVE twin is §2023:14.9.25.3 SR9's COBOL1931; both ask the one",
+    "VariableLengthCompatibility.PairRefusal. Before this an incompatible pair compiled clean and aborted the run",
+    "unit on a whole-group image such a group does not have."
+  ],
+  "arms": [
+    {
+      "name": "NotCompatible",
+      "template": "{0}",
+      "citations": []
+    }
+  ]
+}

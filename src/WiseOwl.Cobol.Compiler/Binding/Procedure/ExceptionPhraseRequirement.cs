@@ -26,7 +26,7 @@ using Core = CobolParserCore;
 /// EXTEND), for the file may be in any mode it can be opened in when a statement executes, one the statement does not suit included (a READ
 /// of a file open OUTPUT raises status 47, which a USE ON OUTPUT procedure takes; CCVS-85's SQ148A is that program).
 /// A declarative of a containing program counts when it is written with the GLOBAL phrase, the only kind a contained
-/// program's statement selects outside its own program (§1985:X.5.5.4 GR1 b and c; <c>BinderDriver.ContainerUsesOf</c>
+/// program's statement selects outside its own program (§1985:X.5.5.4 GR1 b and c; <c>ProcedureBindPass.ContainerUsesOf</c>
 /// yields exactly those). The test is the most permissive reading of "applicable" that is still static, because
 /// the rule refuses the statement and a program that might be covered is not refused.</para>
 /// <para>One instance per bound unit (<see cref="BinderContext.ExceptionPhrases"/>); every verb binder of the keyed and
@@ -45,10 +45,9 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
     {
         if (!ctx.Edition.Edition.ExceptionPhraseIsRequired || Written(file, verb, phrases)) return true;
         if (!Rule.TryGet(verb, file, out var rule) || HasApplicableUse(file)) return true;
-        ctx.Edition.Error(DiagnosticCatalog.IoExceptionPhraseRequired,
-            $"{rule.Statement} of {(file.IsSequential ? "sequential" : file.Organization.ToString().ToLowerInvariant())} file '{file.DisplayName}' specifies no "
-            + $"{rule.Phrase} phrase, and no applicable USE AFTER STANDARD EXCEPTION procedure is specified for the file "
-            + $"({rule.Cite}: \"{rule.Words}\")");
+        ctx.Edition.Error(DiagnosticArms.IoExceptionPhraseRequired.FileSpecifiesNoPhraseNoApplicable, rule.Statement,
+            file.IsSequential ? "sequential" : file.Organization.ToString().ToLowerInvariant(), file.DisplayName, rule.Phrase, rule.Cite,
+            rule.Words);
         return false;
     }
 

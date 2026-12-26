@@ -1,0 +1,110 @@
+{
+  "name": "FloatingLiteral",
+  "code": "COBOL1661",
+  "id": "floating-point-literal",
+  "severity": "error",
+  "title": [
+    "A floating-point numeric literal shall have a significand of 1 to 36 digits with a decimal point, an exponent of at ",
+    "most four digits, and — when the significand is zero — a zero exponent and no negative sign (ISO §2023:8.3.3.3.3 ",
+    "SR2/SR3/SR4); its value shall lie within the implementor-defined exponent range (r3): the IEEE binary64 range ",
+    "(about 4.9E-324 to 1.8E+308) for a literal that evaluates in an arithmetic expression or seeds a FLOAT-LONG / ",
+    "FLOAT-BINARY-64 item, the binary32 range for FLOAT-SHORT / FLOAT-BINARY-32; a floating-point numeric-edited ",
+    "VALUE keeps the exact value."
+  ],
+  "no1985Reason": "No1985Float",
+  "comment": [
+    "§2023:8.3.3.3.3 SR2/SR3/SR4 — the floating-point literal's form — and r3's implementor-defined exponent",
+    "range (binary64 for a procedure-division literal, D16; the receiver's binary form for a VALUE on a FLOAT item)."
+  ],
+  "arms": [
+    {
+      "name": "ValueLiesOutsideImplementorDefinedExponent",
+      "template": [
+        "floating-point numeric literal '{0}': its value lies outside the implementor-defined exponent range for a ",
+        "floating-point literal — the decimal128 range, about 1E-6176 to 9.99E+6144 (ISO {cite0}; {cite1} r2; CONFORMANCE.md ",
+        "§7)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR3",
+          "later": "§2023:8.3.3.3.3 SR3",
+          "y2002": "§2002:8.3.1.2.2.2 SR3",
+          "y2014": "§2014:8.3.1.2.2.2 SR3"
+        },
+        {
+          "y1985": "§2014:8.8.1.5.1",
+          "later": "§2023:8.8.1.5.2",
+          "y2002": "§2014:8.8.1.5.1",
+          "y2014": "§2014:8.8.1.5.1"
+        }
+      ]
+    },
+    {
+      "name": "ValueLiteralLiesOutsideRangeItem",
+      "template": [
+        "{0}: the VALUE literal {1} lies outside the range of the item's {2} ({3}) usage — a numeric VALUE shall be a ",
+        "permissible value within the range the USAGE indicates (ISO {cite0}; the exponent range is implementor-defined, ",
+        "{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.2 SR2",
+          "later": "§2023:13.18.63.3 SR2",
+          "y2002": "§2002:13.16.61.2 SR2",
+          "y2014": "§2014:13.18.63.2 SR2"
+        },
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR3",
+          "later": "§2023:8.3.3.3.3 SR3",
+          "y2002": "§2002:8.3.1.2.2.2 SR3",
+          "y2014": "§2014:8.3.1.2.2.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "SignificandFrom1DigitsLength",
+      "template": "floating-point numeric literal '{0}': the significand shall be from 1 to {1} digits in length ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR2",
+          "later": "§2023:8.3.3.3.3 SR2",
+          "y2002": "§2002:8.3.1.2.2.2 SR2",
+          "y2014": "§2014:8.3.1.2.2.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "ExponentMaximumFourDigits",
+      "template": "floating-point numeric literal '{0}': the exponent shall have a maximum of {cite0} digits ({rule1})",
+      "citations": [
+        {
+          "y1985": "three",
+          "later": "four",
+          "y2002": "three",
+          "y2014": "four"
+        },
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR3",
+          "later": "§2023:8.3.3.3.3 SR3",
+          "y2002": "§2002:8.3.1.2.2.2 SR3",
+          "y2014": "§2014:8.3.1.2.2.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "WhenAllDigitsSignificandZeroAll",
+      "template": [
+        "floating-point numeric literal '{0}': when all the digits of the significand are zero, all the digits of the exponent ",
+        "shall be zero and neither part shall have a negative sign ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR4",
+          "later": "§2023:8.3.3.3.3 SR4",
+          "y2002": "§2002:8.3.1.2.2.2 SR4",
+          "y2014": "§2014:8.3.1.2.2.2 SR4"
+        }
+      ]
+    }
+  ]
+}

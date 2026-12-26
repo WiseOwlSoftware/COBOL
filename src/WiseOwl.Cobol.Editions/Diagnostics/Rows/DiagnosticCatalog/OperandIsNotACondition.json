@@ -1,0 +1,68 @@
+{
+  "name": "OperandIsNotACondition",
+  "code": "COBOL2318",
+  "id": "operand-is-not-a-condition",
+  "severity": "error",
+  "title": [
+    "An operand that is not a condition is written where a conditional expression is required (IF, EVALUATE, ",
+    "PERFORM UNTIL, SEARCH WHEN, or an operand of NOT / AND / OR / XOR). ISO §2023:8.8.4.2.1: \"The simple ",
+    "conditions are the relation, boolean, class, condition-name, switch-status, sign, and omitted-argument ",
+    "conditions\"; a complex condition combines them (§2023:8.8.4.1). A data item that is not a one-position ",
+    "boolean item, a literal, an arithmetic expression, a bare class-name or alphabet-name (which needs the ",
+    "identifier it tests, §2023:8.8.4.4.2) and a switch's mnemonic-name (a switch-status condition is written with ",
+    "its condition-name, §2023:8.8.4.6.2) are none of them, and neither are the words TRUE and FALSE, which are ",
+    "written only as an EVALUATE selection subject or selection object (§2023:14.9.13.3 SR7b). Parentheses ",
+    "around a simple condition change nothing (§2023:8.8.4.2.1), and make nothing else one. Within an abbreviated ",
+    "combined relation condition the same operand is the object of the carried relation (§2023:8.8.4.12) and is ",
+    "not refused."
+  ],
+  "rule1985": "§1985:VI.6.3.1",
+  "doc": [
+    "A bare operand that is none of the conditions is used as a condition:",
+    "<c>IF WS-X</c> over a PIC X item would otherwise compile with no diagnostic and abort the run unit when reached."
+  ],
+  "arms": [
+    {
+      "name": "SelectionSubjectBooleanExpressionSignCondition",
+      "template": "the selection subject is a boolean expression, and {cite0} splices the subject into the partial-expression)",
+      "citations": [
+        {
+          "y1985": "the sign condition determines \"whether or not the algebraic value of an arithmetic expression\" is less than, greater than, or equal to zero (ISO §2002:8.8.4.1.6; §2002:14.8.12.2 SR8",
+          "later": "a sign condition's operand shall be {0} (ISO §2023:8.8.4.7.3 SR1; §2023:14.9.13.3 SR8",
+          "y2002": "the sign condition determines \"whether or not the algebraic value of an arithmetic expression\" is less than, greater than, or equal to zero (ISO §2002:8.8.4.1.6; §2002:14.8.12.2 SR8",
+          "y2014": "a sign condition's operand shall be {0} (ISO §2014:8.8.4.1.6.2 SR1; §2014:14.9.12.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "ConditionalExpressionRelationBooleanClassCondition",
+      "template": "'{0}' is used as a condition, but it is {1}: a conditional expression is {cite0}",
+      "citations": [
+        {
+          "y1985": "a relation, class, condition-name, switch-status or sign condition, or a combination of them (§1985:VI.6.3.1)",
+          "later": "a relation, boolean, class, condition-name, switch-status, sign or omitted-argument condition, or a combination of them (ISO §2023:8.8.4.2.1; §2023:8.8.4.1)",
+          "y2002": "(ISO §2002:8.8.4.1; §2002:8.8.4)",
+          "y2014": "(ISO §2014:8.8.4.1; §2014:8.8.4)"
+        }
+      ]
+    },
+    {
+      "name": "AddressIdentifierDataItemClassPointer",
+      "template": "'{0}' is an address-identifier — a data item of class pointer ({rule0}) — and {cite1}",
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.11.3 GR1 / §2002:8.4.2.12.3 GR1",
+          "later": "§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1",
+          "y2002": "§2002:8.4.2.11.3 GR1 / §2002:8.4.2.12.3 GR1",
+          "y2014": "§2014:8.4.2.11.3 GR1 / §2014:8.4.2.13.3 GR1"
+        },
+        {
+          "y1985": "a sign condition is written on an arithmetic expression (ISO §2002:8.8.4.1.6.1)",
+          "later": "a sign condition's operand shall be \"any single numeric data item described with a usage other than a standard floating-point usage, or any form of arithmetic expression\" (ISO §2023:8.8.4.7.3 SR1)",
+          "y2002": "a sign condition is written on an arithmetic expression (ISO §2002:8.8.4.1.6.1)",
+          "y2014": "a sign condition's operand shall be \"any single numeric data item described with a usage other than a standard floating-point usage, or any form of arithmetic expression\" (ISO §2014:8.8.4.1.6.2 SR1)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -24,12 +25,12 @@ using Core = CobolParserCore;
 /// <para>A position whose rules give a BARE WORD another meaning first (CALL's program-prototype-name, SET LOCALE's locale-name,
 /// INSPECT's receiving identifier-1) asks <see cref="Temporary(Core.SendingIdentifierContext, string)"/>, which answers only an
 /// identifier that references a temporary item, and reads the data reference itself.</para></summary>
-internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The operand of <c>identifier-n | literal-n</c>. <paramref name="site"/> names the operand's statement in a refusal of
     /// the identifier's own format rules.</summary>
     internal BoundOperand Bind(Core.SendingOperandContext? operand, string site) =>
-        operand?.literal() is { } literal ? host.Expr.LiteralOperand(literal) : Bind(operand?.sendingIdentifier(), site);
+        operand?.literal() is { } literal ? host.Literal.LiteralOperand(literal) : Bind(operand?.sendingIdentifier(), site);
 
     /// <summary>The operand of <c>identifier-n</c>.</summary>
     internal BoundOperand Bind(Core.SendingIdentifierContext? identifier, string site) =>
@@ -38,7 +39,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     /// <summary>The operand of <c>identifier-n</c> from the node of the format it is written in, for the rule that lists the formats itself
     /// (<c>displayStatement</c>).</summary>
     internal BoundOperand BindFormat(ParserRuleContext format, string site) =>
-        format is Core.DataReferenceContext dref ? host.Expr.FieldOperand(dref) : OfFormat(format, site);
+        format is Core.DataReferenceContext dref ? host.Operand.FieldOperand(dref) : OfFormat(format, site);
 
     /// <summary>The operand of an identifier that references a TEMPORARY item — a function-identifier in either spelling, an inline method
     /// invocation, an object-view, SELF, an address-identifier, a counter register — or null when it is a reference to a declared item.</summary>
@@ -48,14 +49,20 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     /// <summary><see cref="Temporary(Core.SendingIdentifierContext, string)"/> for a position the grammar writes as an expression: the
     /// expression's sole primary, or null when it consists of anything but an identifier that references a temporary item.</summary>
     internal BoundOperand? Temporary(Core.ArithmeticExpressionContext? expression) =>
-        SoleOperand.DataRef(expression) is { } dref ? TemporaryNamed(dref)
-        : SoleOperand.TemporaryIdentifier(expression) is { } identifier ? OfFormat(identifier, "") : null;
+        expression is null ? null : SoleOperand.FormOf(expression) switch
+        {
+            SoleOperandForm.DataReference d => TemporaryNamed(d.Reference),
+            SoleOperandForm.Function f => OfFormat(f.Call, ""),
+            SoleOperandForm.OoIdentifier o => OfFormat(o.Identifier, ""),
+            SoleOperandForm.PredefinedObject p => OfFormat(p.Identifier, ""),
+            SoleOperandForm.NumericLiteral or SoleOperandForm.Compound => null,
+        };
 
     /// <summary>The two data references that name a temporary item: a function-identifier written without the word FUNCTION
     /// (§2023:8.4.3.2.3 SR2), and a counter register, "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1).
     /// Null for every other.</summary>
     private BoundOperand? TemporaryNamed(Core.DataReferenceContext dref) =>
-        dref.Register() != SpecialRegister.None ? host.Expr.FieldOperand(dref)
+        dref.Register() != SpecialRegister.None ? host.Operand.FieldOperand(dref)
         : host.Intrinsic.KeywordOmittedFunction(dref) is { } function ? IntrinsicBinder.OperandOf(function, functionValue: true) : null;
 
     /// <summary>Whether <see cref="Temporary(Core.ArithmeticExpressionContext)"/> has an operand for the data reference <paramref name="dref"/>,
@@ -82,7 +89,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     {
         BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } folded => (folded.Value, null),
         BoundFieldOperand { Place: var place } => (null, place),
-        _ when IntrinsicResultType.OperandCategory(temporary) is PicCategory.Alphanumeric or PicCategory.National =>
+        _ when OperandClass.OperandCategory(temporary) is PicCategory.Alphanumeric or PicCategory.National =>
             (null, host.SendingValue.Materialize(temporary, tag)),
         _ => (null, null),
     };
@@ -98,7 +105,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     private BoundOperand FormatOperand(ParserRuleContext format, string site) => format switch
     {
         Core.FunctionCallContext function => host.Intrinsic.IntrinsicOperand(function),
-        Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext => host.Oo.OoIdentifierOperand(format),
+        Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext => host.OoIdentifier.OoIdentifierOperand(format),
         Core.AddressIdentifierContext address => host.AddressId.AddressItemOperand(address, site),
         // A syntax error inside the identifier leaves no format, and was reported by the parser.
         _ => BoundFailure.Refused<BoundOperandError>(ctx.Edition, site),

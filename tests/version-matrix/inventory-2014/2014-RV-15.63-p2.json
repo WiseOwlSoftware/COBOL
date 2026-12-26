@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.63-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_63-p2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_55-p2",
  "notes": "§2014:15.63 p2: NUMVAL-C is a numeric function. Arms: not integer: this case refuses it as the argument of FACTORIAL (COBOL1627) and its control uses it in arithmetic; usable as a number: 2002-RV-15_55-p2."
 }

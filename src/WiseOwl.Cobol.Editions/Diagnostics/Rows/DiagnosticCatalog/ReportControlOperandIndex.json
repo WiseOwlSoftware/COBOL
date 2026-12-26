@@ -1,0 +1,22 @@
+{
+  "name": "ReportControlOperandIndex",
+  "code": "COBOL1700",
+  "id": "report-control-operand-index",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.60.3 syntax rule 10: \"",
+    "${ExplicitReferenceLists.Index}",
+    ".\" A CONTROL clause naming the item is an explicit reference (§2023:8.4.5)."
+  ],
+  "citation": "ISO §2023:13.18.60.3 SR10 / §2023:8.4.5",
+  "no1985Rule": "COBOL-85's CONTROL clause syntax rules (§1985:XIII.3.7.3) state no restriction on an index data item and §1985:XIII.3.7.4 GR3b provides the control-break test for one, so a COBOL-85 CONTROL clause may name an index data item and this rule is not applied.",
+  "comment": [
+    "An INDEX CONTROL operand is illegal for a reason that lives OUTSIDE §2023:13.18.16.3, which is why it gets its",
+    "own code rather than riding COBOL1699's clause list: §2023:13.18.60.3 SR10",
+    "closes the set of contexts in which an index data item may be referenced explicitly, and §2023:8.4.5 makes a",
+    "data-division clause naming a data item exactly such an explicit reference. It was a RUNTIME loud —",
+    "ReportWriterEmitter's §2023:13.18.16.4 GR3 \"no character image\" backstop — where a syntax rule requires the",
+    "compile-time rejection. (The FLOAT operand of the same runtime guard is NOT this: no syntax rule bars it,",
+    "and it stays loud because the RESTORE half has no float channel — see that guard's own comment.)"
+  ]
+}

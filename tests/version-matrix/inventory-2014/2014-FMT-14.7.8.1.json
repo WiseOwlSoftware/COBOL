@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-14.7.8.1",
  "rule-digest": "5034482226ef",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindRetry",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#BindRetry",
  "test-ref": "conformance:cases/14.7.8@2014-RETRY-phrase/2014-FMT-14_7_8_1; conformance:cases/14.6.8@2002-RETRY-phrase/2002-FMT-14_6_8_1; conformance:cases/14.7.8@2014-RETRY-phrase/2014-FMT-14_7_8_1-2",
  "notes": "§2014:14.7.8.1. expression TIMES, FOR expression SECONDS, FOREVER: 2002-FMT-14_6_8_1; FOR omitted before SECONDS: the accept draft; an expression with neither TIMES nor SECONDS refused: the refusal draft."
 }

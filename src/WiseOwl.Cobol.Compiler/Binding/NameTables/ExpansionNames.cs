@@ -154,13 +154,13 @@ internal sealed class ExpansionNames
 
     /// <summary>⛔ THE NAME THE CLASS TABLE HOLDS <paramref name="expansion"/> UNDER: its word when that is its externalized name too and no
     /// written definition of the group has the word for another externalized name; else a key made of the externalized name, which no
-    /// word spells (<see cref="OoClassTable.ImportedKey"/>). So a specifier that writes only a word finds the class of that externalized name,
+    /// word spells (<see cref="OoClassSymbol.ImportedKey"/>). So a specifier that writes only a word finds the class of that externalized name,
     /// and never an expansion another source element gave the word to.</summary>
     internal string GroupNameOf(OoExpansion.Expansion expansion) =>
         Runtime.ExternalizedNames.Same(expansion.Name, expansion.Identity)
             && (WrittenIdentity(expansion.Name) is not { } written || Runtime.ExternalizedNames.Same(written, expansion.Identity)) ? expansion.Name
-        : expansion.Of.IsInterface ? OoClassTable.ImportedInterfaceKey(expansion.Identity)
-        : OoClassTable.ImportedKey(expansion.Identity);
+        : expansion.Of.IsInterface ? OoInterfaceSymbol.ImportedKey(expansion.Identity)
+        : OoClassSymbol.ImportedKey(expansion.Identity);
 
     /// <summary>Whether an expansion the class table holds under a key of its externalized name has <paramref name="word"/> for that name:
     /// its emitted type has the word's name (<c>OoClassTableBuilder</c>), so a written definition of the word takes another.</summary>

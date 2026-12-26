@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
@@ -231,22 +232,22 @@ public sealed class ReportItemReferenceTests
                  })
             Assert.Contains("ReportEntryReferenceRefused(", File.ReadAllText(Path.Combine(root, rel)));
 
-        string dataBinder = Path.Combine(root, "Binding", "DataBinder.cs");
+        string operands = Path.Combine(root, "Binding", "DataDescription", "DataNameOperands.cs");
         // FILE STATUS / RELATIVE KEY / LINAGE / APPLY COMMIT and the file clauses' other data-name operands; the one ask that
         // carries the COBOL-85 edge.
         Assert.Contains("ReportItemOperandRefused(",
-            MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));
-        string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half
+            MethodText(operands, "internal DataItem? ResolveClauseOperand("));
+        string fileResolve = Path.Combine(root, "Binding", "FileResolver.cs");   // the file binder's post-build half
         foreach (string arm in new[]
                  {
                      "private void ResolveAssignUsing(",          // ASSIGN … USING
-                     "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY
+                     "private RecordKey? ResolveKey(",            // RECORD KEY / ALTERNATE RECORD KEY
                  })
-            Assert.Contains("_host.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver
+            Assert.Contains("_host.DataNameOperands.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver
 
         var reporters = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Where(f => File.ReadAllText(f).Contains("DiagnosticCatalog.ReportItemReference", StringComparison.Ordinal))
+            .Where(f => File.ReadAllText(f).Contains("DiagnosticArms.ReportItemReference.", StringComparison.Ordinal))
             .ToList();
         // Every reporter is a file of the report section's binder, and one is.
         Assert.NotEmpty(reporters);
@@ -391,7 +392,7 @@ public sealed class ReportItemReferenceTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(dialect);
-            new BinderDriver().Bind(tree!, edition);
+            new CompilationGroupBinder().Bind(tree!, edition);
             return [.. edition.Diagnostics];
         }
         finally { FileHarness.TryDelete(path); }

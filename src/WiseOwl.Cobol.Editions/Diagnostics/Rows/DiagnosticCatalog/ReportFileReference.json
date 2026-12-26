@@ -1,0 +1,38 @@
+{
+  "name": "ReportFileReference",
+  "code": "COBOL2577",
+  "id": "report-file-reference",
+  "severity": "error",
+  "title": [
+    "A statement references a REPORT FILE — a file whose file description entry specifies a REPORT clause — ",
+    "where the standard forbids it. \"The subject of a file description entry that specifies a REPORT clause ",
+    "may be referenced in the procedure division only by the USE statement, the WHEN phrase of a PERFORM ",
+    "statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\" (ISO §2023:13.4.5.3 ",
+    "SR9; §2023:13.18.46.3 SR3). The statements restate it for their own operands: SORT §2023:14.9.40.3 SR8 and MERGE ",
+    "§2023:14.9.24.3 SR9 (a USING or GIVING file \"not for a report file\"), WRITE §2023:14.9.51.3 SR12 and REWRITE ",
+    "§2023:14.9.35.3 SR11. A report file is written only by INITIATE, GENERATE and TERMINATE; use an ordinary ",
+    "sequential file for any other input-output."
+  ],
+  "rule1985": "§1985:XIII.3.3.3 SR3",
+  "comment": [
+    "The report-file reference restriction, asked where a procedure-division file-name resolves",
+    "(FileOperandResolution.ResolveFile / ScreenReportFileReference) and at WRITE / REWRITE of such a file's record."
+  ],
+  "arms": [
+    {
+      "name": "ReportFileFileDescriptionEntrySpecifies",
+      "template": [
+        "{0} '{1}' — '{1}' is a report file (its file description entry specifies a REPORT clause), and {rule0}{2}. A report ",
+        "file is written only through INITIATE, GENERATE and TERMINATE."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.3.3 SR3: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the Procedure Division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
+          "later": "§2023:13.4.5.3 SR9: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the procedure division only by the USE statement, the WHEN phrase of a PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
+          "y2002": "§2002:13.3.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
+          "y2014": "§2014:13.4.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\""
+        }
+      ]
+    }
+  ]
+}

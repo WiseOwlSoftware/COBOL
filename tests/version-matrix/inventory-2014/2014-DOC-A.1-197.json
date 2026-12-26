@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-197",
  "rule-digest": "26f535c78248",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-197; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-197; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-197; conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-10",
  "notes": "§2014:A.1 item 197, §2014:13.18.60.3 GR10. Arms: digits / 2 + 1 bytes for odd and even counts; sign nibbles C, D and F; leading zero nibble; no alignment, SYNCHRONIZED included; no storage for the point."
 }

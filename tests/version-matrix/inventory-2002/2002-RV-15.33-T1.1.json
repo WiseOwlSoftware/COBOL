@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.33-T1.1",
  "rule-digest": "3847e45debd8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NumericFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.TypeSix.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/TypeSixClassifier.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_33-T1_1-refuse; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/pb7653-folded-numeric-function-integer-arg-flagged",
  "notes": "§2002:15.33 Table 1 row 1: HIGHEST-ALGEBRAIC of an argument of type alphanumeric is a numeric function, so §2002:8.4.2.2.2 SR9 bars it where an integer operand is required, though its value is known at translation. The integer screen read a folded function value by value and accepted it (kb/Work PB7653); it now reads the folded value's function type (IntrinsicArgumentRules.NumericFunctionResult), and the type-6 classifier treats the folded value as a real atom. The refusal case is refused at 2002 with COBOL1627 citing §2002:8.4.2.2.2 SR9."
 }

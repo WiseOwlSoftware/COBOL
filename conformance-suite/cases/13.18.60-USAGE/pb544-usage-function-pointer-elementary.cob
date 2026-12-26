@@ -7,7 +7,7 @@
       *> kb/Work PB544 — §2023:13.18.60.3 syntax rule 14's SECOND unverifiable arm, now reachable. The rule's arm B
       *> is the ELEMENTARY one: an item of one of SR14's five phrase classes at a level other than 1, not
       *> subordinate to a STRONG type declaration. Its FUNCTION-POINTER leg could not fire at all while
-      *> `PictureAnalyzer.ParseUsage` staged the usage loud and left `Pic` null, so `Sr14PlacementClass` never
+      *> `UsageKeywords.ParseUsage` staged the usage loud and left `Pic` null, so `Sr14PlacementClass` never
       *> saw the item and `05 F USAGE FUNCTION-POINTER TO proto.` was refused by the staging band rather than
       *> by SR14. USAGE FUNCTION-POINTER went LIVE with kb/Work PB452 + PB817, so the arm now reports the rule
       *> (COBOL1724) and the row's second residue has a witness.

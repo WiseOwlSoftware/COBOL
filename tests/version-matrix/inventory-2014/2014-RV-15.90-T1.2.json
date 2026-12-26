@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.90-T1.2",
  "rule-digest": "fb02dc41ea16",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_78-T1_2",
  "notes": "Alphanumeric argument gives an alphanumeric function: MOVE FUNCTION UPPER-CASE(X) TO PIC X prints [AB1CD ]; typed national the MOVE would be refused. Run at 2014, expected output."
 }

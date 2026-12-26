@@ -1,0 +1,47 @@
+{
+  "name": "PredefinedObjectReferencePlacement",
+  "code": "COBOL6002",
+  "id": "predefined-object-reference-placement",
+  "severity": "error",
+  "title": [
+    "SELF or SUPER stands where it has no object to reference: outside a method definition, or SUPER in a class that ",
+    "inherits from no class. \"SELF and SUPER are predefined object references that reference the object ",
+    "on which the current method is executing.\" (§2023:8.4.3.8.1); \"This identifier format may be specified only in a ",
+    "method definition.\" (§2023:8.4.3.8.3 SR1)"
+  ],
+  "citation": "ISO §2023:8.4.3.8.1",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL6002 — the placement of the predefined object references SELF and SUPER;",
+    "split from COBOL0827, which is the EXIT statement's rule."
+  ],
+  "arms": [
+    {
+      "name": "SuperClassInheritsFromNoClass",
+      "template": "{0} SUPER in class '{1}', which INHERITS from no class ({rule0} — SUPER references the inherited class's methods)",
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.8",
+          "later": "§2023:8.4.3.8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "MaySpecifiedOnlyWithinMethodDefinition",
+      "template": [
+        "{0} may be specified only within a method definition ({rule0} — the predefined object references of the current ",
+        "object)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.8.3 SR1",
+          "later": "§2023:8.4.3.8.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.27.2-9",
  "rule-digest": "b3c280e37035",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.CheckDeclarativesRange",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureReferenceRules.cs#ProcedureReferenceRules.CheckDeclarativesRange",
  "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-9; conformance:cases/14.9.28-PERFORM/pb433-perform-range-straddles-declaratives; conformance:cases/14.9.28-PERFORM/pb433-perform-range-two-declarative-sections; conformance:cases/14.9.28-PERFORM/pb433_perform_range_one_declarative_section",
  "notes": "§2014:14.9.27.2 SR9, arm either: only procedure-name-2 in a declarative section (draft). procedure-name-1 declarative with name-2 outside: pb433-perform-range-straddles-declaratives; two declarative sections: pb433-perform-range-two-declarative-sections; both in one section accepted: pb433_perform_range_one_declarative_section."
 }

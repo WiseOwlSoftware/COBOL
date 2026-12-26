@@ -505,10 +505,10 @@ internal static class RecordLayout
 
     /// <summary>GR8 b)'s maximum for a record with variable-length members: a dynamic-length
     /// item contributes its MAXIMUM size (§2023:8.5.1.10.1 — <see cref="DataItem.DynMaxSize"/> characters, two bytes
-    /// each when national, D-N1). Every other member is <see cref="DataItem.ByteWidth"/>'s own sum, so this is
+    /// each when national, D-N1). Every other member is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>'s own sum, so this is
     /// that sum with the variable-length members filled in, never a second layout.
-    /// <para>⛔ IT IS <see cref="DataItem.ByteWidth"/> PLUS THE DYNAMIC-LENGTH LEAVES, NEVER A RE-SUMMATION OF THE
-    /// OTHER LEAVES: <see cref="DataItem.ByteWidth"/> already lays a bit-bearing
+    /// <para>⛔ IT IS <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> PLUS THE DYNAMIC-LENGTH LEAVES, NEVER A RE-SUMMATION OF THE
+    /// OTHER LEAVES: <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> already lays a bit-bearing
     /// subtree out by the one §2023:8.5.1.6.3 walk (§2023:13.18.43.4 GR4: "the entire byte in which that data item ends") and
     /// counts a dynamic-length leaf as zero bytes, so the maximum is that fixed part plus, for every dynamic-length leaf at
     /// or beneath <paramref name="item"/> that is not a redefinition, its maximum extent
@@ -529,7 +529,7 @@ internal static class RecordLayout
         Times(Plus(ExactByteWidth(item), DynamicLeafSum(item, static leaf => DynamicLeafMaximum(leaf))), item);
 
     /// <summary>A dynamic-length item's MAXIMUM extent in a record image: its maximum size in bytes (§2023:8.5.1.10.1 —
-    /// <see cref="DataItem.DynMaxSize"/> character positions of <see cref="DataItem.ImageUnit"/> bytes each)
+    /// <see cref="DataItem.DynMaxSize"/> character positions of <see cref="DataItemLayout.extension(DataItem).ImageUnit"/> bytes each)
     /// plus its dynamic length structure (<see cref="StructureOverhead"/>).</summary>
     private static long DynamicLeafMaximum(DataItem leaf) =>
         (long)leaf.DynMaxSize * leaf.ImageUnit + StructureOverhead(leaf);
@@ -539,8 +539,8 @@ internal static class RecordLayout
     /// a redefinition (a redefining entry overlays its target and adds no storage, §2023:13.18.44), each leaf counted once
     /// per occurrence of every table between it and <paramref name="item"/> — the child's own occurrence count,
     /// never <paramref name="item"/>'s, which is the caller's to apply: <see cref="DataItem.Occurs"/> (the maximum)
-    /// or, <paramref name="atMinimum"/>, <see cref="DataItem.MinimumOccurrences"/>. It is the variable part both
-    /// GR8 sums add to <see cref="DataItem.ByteWidth"/>: <see cref="MaxDynamicExtent"/> with each leaf's maximum
+    /// or, <paramref name="atMinimum"/>, <see cref="DataItemLayout.extension(DataItem).MinimumOccurrences"/>. It is the variable part both
+    /// GR8 sums add to <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>: <see cref="MaxDynamicExtent"/> with each leaf's maximum
     /// extent at the maximum occurrence counts, <see cref="MinExtent"/> with each leaf's structure overhead alone
     /// (the data itself is zero bytes at its minimum, §2023:8.5.1.10.1) at the minimum counts.</summary>
     private static long DynamicLeafSum(DataItem item, Func<DataItem, long> leafExtent, bool atMinimum = false) =>
@@ -568,7 +568,7 @@ internal static class RecordLayout
 
     /// <summary>⛔ THE LAYOUT CODE OF ONE VARIABLE-LENGTH COMPONENT of a cell-backed group's window
     /// (<c>VarGroupWindow.DynStructure</c>): the item's structure code (<see cref="StructureOf"/>) when its
-    /// clause names a structure, else the bare unit code of its data (<see cref="DataItem.ImageUnit"/>: two for a
+    /// clause names a structure, else the bare unit code of its data (<see cref="DataItemLayout.extension(DataItem).ImageUnit"/>: two for a
     /// national item); for a dynamic-capacity table the bare unit of its elements (two for a national one: what its
     /// space-filled element is made of, ISO §2023:14.6.9.4), its layout unit being its element width. The cell's layout reads
     /// each component's unit off it (<c>CobolContiguousLayout.Of</c>, the one layout builder); a declared group's
@@ -597,13 +597,13 @@ internal static class RecordLayout
     /// variable-length group (§2023:8.5.1.12.1). The subset of <see cref="IsOutOfLineRecord"/> that makes the implied
     /// RECORD clause Format 2 (<see cref="FileModel.ImpliesVariableFormat"/>).</summary>
     public static bool IsVariableLengthRecord(DataItem record) =>
-        record.IsDynamicLength || (record.IsGroup && DataItem.HasVariableLengthSubordinate(record));
+        record.IsDynamicLength || (record.IsGroup && RecordTree.HasVariableLengthSubordinate(record));
 
     /// <summary>The MAXIMUM byte size of one record description (ISO §2023:13.18.43.4 GR8b): "The maximum number of
     /// table elements described in the record is used in the summation above to determine the maximum number of
     /// bytes associated with the record description" — the twin of <see cref="MinRecordSize"/>, and the quantity
     /// §2023:13.18.43.3 SR3 and SR4's upper arm compare against.
-    /// <para>⛔ IT IS <see cref="DataItem.ByteWidth"/>, not a second summation, and this member exists to say so
+    /// <para>⛔ IT IS <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, not a second summation, and this member exists to say so
     /// ONCE: GR8's opening sentence is "the sum of the number of bytes in all elementary data items EXCLUDING
     /// REDEFINITIONS AND RENAMINGS", which is exactly the sum <c>ByteWidth</c> already computes (it skips every
     /// <c>RedefinesTargetName is not null</c> child, and lays a bit-bearing subtree out by the §2023:8.5.1.6.3 walk,
@@ -611,7 +611,7 @@ internal static class RecordLayout
     /// <see cref="DataItem.Occurs"/> is its MAXIMUM occurrence count, which is GR8 b)'s own choice.</para>
     /// <para>⛔ IN BYTES, NEVER CHARACTER POSITIONS: GR3 sizes a record by "the number of bytes
     /// required to store the logical record, regardless of the types of characters used". This read
-    /// <see cref="DataItem.ImageWidth"/> — the CARRIER's character positions, which count a national position
+    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> — the CARRIER's character positions, which count a national position
     /// once where D-N1 stores two bytes — so a national record measured half its size against the RECORD
     /// integers: legal source was refused and oversize source accepted.</para></summary>
     internal static int MaxRecordSize(DataItem item) =>
@@ -621,7 +621,7 @@ internal static class RecordLayout
     /// table elements described in the record is used in the summation above to determine the minimum number of
     /// bytes associated with the record description" — the twin of <see cref="MaxRecordSize"/> (a bare
     /// <c>RECORD IS VARYING</c> over an ODO record — RL211A — has minimum 120, not its 140-byte maximum).
-    /// <para>⛔ It is <see cref="DataItem.ByteWidth"/> with the varying tables at their minimum, NOT a second
+    /// <para>⛔ It is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> with the varying tables at their minimum, NOT a second
     /// re-summation of leaves: wherever no table varies beneath an item, the item's minimum IS
     /// its <c>ByteWidth</c> — BYTES (GR3, so a national position counts two, D-N1) laid out by the one
     /// §2023:8.5.1.6.3 walk (GR4, so two 3-bit items share a byte). The re-summation this replaced counted each leaf
@@ -630,11 +630,11 @@ internal static class RecordLayout
     internal static int MinRecordSize(DataItem item) => SaturatedBound(MinExtent(item));
 
     /// <summary>GR8 a)'s summation, per occurrence of <paramref name="item"/> (a parent multiplies by the item's
-    /// own <see cref="DataItem.MinimumOccurrences"/>). Three arms, the first two adding
+    /// own <see cref="DataItemLayout.extension(DataItem).MinimumOccurrences"/>). Three arms, the first two adding
     /// <see cref="MinimumStructureOverhead"/> (a dynamic-length item is zero bytes at its minimum, but its length
     /// field and delimiter are not, <see cref="StructureOverhead"/>):
     /// <list type="bullet">
-    ///   <item>no table varies beneath the item — its <see cref="DataItem.ByteWidth"/>, the fixed GR8 sum;</item>
+    ///   <item>no table varies beneath the item — its <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, the fixed GR8 sum;</item>
     ///   <item>a bit-bearing subtree over an occurs-depending table — the §2023:8.5.1.6.3 placement of that table (the
     ///         record's unique trailing variable part, §2023:13.18.38.3 SR22) plus its minimum run, rounded up to the
     ///         byte it ends in (GR4) — counted in BITS for the reason <see cref="OdoModel.WrapGroup"/> gives: a
@@ -642,9 +642,9 @@ internal static class RecordLayout
     ///   <item>otherwise the sum over the non-redefining children, each at its minimum occurrence count.</item>
     /// </list></summary>
     private static long MinExtent(DataItem item) =>
-        item.IsElementary || !DataItem.HasOdoBeneath(item)
+        item.IsElementary || !RecordTree.HasOdoBeneath(item)
             ? Plus(ExactByteWidth(item), MinimumStructureOverhead(item))
-        : item.HasBitDescendant && DataItem.OdoTableBeneath(item) is { OccursSpec: { } os } table
+        : item.HasBitDescendant && RecordTree.OdoTableBeneath(item) is { OccursSpec: { } os } table
                 && BitLayout.StartBitOf(item, table) is >= 0 and var start
             ? BitLayout.Characters(start
                 + BitLayout.TableBits(table, os.Min)) + MinimumStructureOverhead(item)
@@ -670,7 +670,7 @@ internal static class RecordLayout
     /// <summary>⛔ THE BYTES FROM A TABLE ELEMENT'S FIRST OCCURRENCE TO THE OCCURRENCE THE INTEGER-LITERAL SUBSCRIPTS SELECT:
     /// the sum, over the OCCURS levels of <paramref name="item"/> outermost first, of the occurrence number
     /// less one times that level's physical occurrence width — the stride <see cref="StorageExtent.OfEveryOccurrence"/> records
-    /// per level. Zero for no subscripts. The caller has screened the subscripts (<c>DataBinder.ScreenOperandOccurrence</c>).</summary>
+    /// per level. Zero for no subscripts. The caller has screened the subscripts (<c>DataNameOccurrences.ScreenOperandOccurrence</c>).</summary>
     public static int OccurrenceDisplacement(DataItem item, IReadOnlyList<int> occurrence)
     {
         if (occurrence.Count == 0) return 0;

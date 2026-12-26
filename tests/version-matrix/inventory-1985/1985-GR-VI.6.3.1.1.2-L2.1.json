@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.6.3.1.1.2-L2.1",
  "rule-digest": "4d95c48d8718",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ForComparison",
  "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs; conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85_nonnumeric_comparison_by_character_positions",
  "notes": "§1985:VI.6.3.1.1.2 GRL2.1: operands of equal size compare character by character from the left, the first unequal pair decides by the program collating sequence, and all pairs equal make them equal.",
  "next": {

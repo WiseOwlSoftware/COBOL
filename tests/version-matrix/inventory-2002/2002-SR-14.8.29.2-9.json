@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.29.2-9",
  "rule-digest": "e8f3db71e667",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReadKeyOrganization",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/ReadRules.cs#CheckReadKeyOrganization",
  "test-ref": "conformance:cases/14.9.30-READ/pb331_read_lock_brackets; conformance:cases/14.9.30-READ/pb334-read-key-sequential-org; conformance:cases/14.9.30-READ/pb6488-s2-read-key-2002",
  "notes": "§2002:14.8.29.2 SR9 \"The KEY phrase may be specified only if ORGANIZATION IS INDEXED is specified in the file ...\" Observed at 2002: KEY on a relative and a sequential file is refused COBOL0864. Link right: SR-14.9.30.3-10 has the same words and effect.",
  "next": {

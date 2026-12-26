@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.CompilerServices;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
@@ -685,8 +687,8 @@ public sealed class RepositoryCodecTests
         Assert.True(x.ByteWidth == y.ByteWidth, $"{at}: ByteWidth {x.ByteWidth} vs {y.ByteWidth}");
         Assert.True(BitLayout.ExtentBits(x) == BitLayout.ExtentBits(y), $"{at}: ExtentBits");
         Assert.True(HostSurface.TypeOf(x) == HostSurface.TypeOf(y), $"{at}: host type {HostSurface.TypeOf(x)} vs {HostSurface.TypeOf(y)}");
-        var xs = DataItem.DescendantsOf(x).Prepend(x).ToList();
-        var ys = DataItem.DescendantsOf(y).Prepend(y).ToList();
+        var xs = RecordTree.DescendantsOf(x).Prepend(x).ToList();
+        var ys = RecordTree.DescendantsOf(y).Prepend(y).ToList();
         Assert.True(xs.Count == ys.Count, $"{at}: {xs.Count} entries vs {ys.Count}");
         for (int i = 0; i < xs.Count; i++)
         {
@@ -724,8 +726,8 @@ public sealed class RepositoryCodecTests
         if (p.RestrictedPrototypeName is not null)
         {
             // The USAGE clause's TO phrase, which §2023:8.5.3.1 and the identity rules compare.
-            Assert.True(PrototypeSignatures.NamedRestriction(x) == PrototypeSignatures.NamedRestriction(y),
-                $"{at}: NamedRestriction {PrototypeSignatures.NamedRestriction(x)} vs {PrototypeSignatures.NamedRestriction(y)}");
+            Assert.True(PointerRestrictions.NamedRestriction(x) == PointerRestrictions.NamedRestriction(y),
+                $"{at}: NamedRestriction {PointerRestrictions.NamedRestriction(x)} vs {PointerRestrictions.NamedRestriction(y)}");
             Assert.True(x.PointerRestrictionIdentity == y.PointerRestrictionIdentity,
                 $"{at}: restriction identity {x.PointerRestrictionIdentity} vs {y.PointerRestrictionIdentity}");
             Assert.True(PrototypeSignatures.Same(x.RestrictedPrototype!.Signature, y.RestrictedPrototype!.Signature), $"{at}: referenced prototype signature");
@@ -750,7 +752,7 @@ public sealed class RepositoryCodecTests
         var tree = parsed.Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
         var context = new EditionContext(edition, permissive) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
-        var driver = new BinderDriver();
+        var driver = new CompilationGroupBinder();
         // the external repository a class of another group is imported from (DESIGN-external-repository §9.3), searched as the driver searches --repository DIR
         var repository = repositoryDirectory is null ? null
             : RepositorySearchSpace.None with { Directories = [repositoryDirectory], DirectoriesNamed = true, Inputs = new CompilationInputs() };

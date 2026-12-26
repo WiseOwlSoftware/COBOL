@@ -92,10 +92,10 @@ GREENFIELD = [
 #: looked, and it is named here or the check fails. An entry whose file semgrep now reads is stale and fails too. Each
 #: file is valid C# the product writes on purpose, and is not reshaped to dodge a tool's parser (CLAUDE.md rule 4).
 WHOLE_FILE_UNREADABLE = {
-    "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs":
-        "line 544: `is var (…)`, a positional var pattern (`Expected explicit type`)",
-    "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs":
-        "line 1490: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs":
+        "line 146: `is var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs":
+        "line 137: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs":
         "line 80: `is var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs":
@@ -106,14 +106,10 @@ WHOLE_FILE_UNREADABLE = {
         "line 177: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Compiler/Oo/RepositorySpecifierAnswers.cs":
         "line 92: `is var (…)`, a positional var pattern (`Expected explicit type`)",
-    "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs":
-        "first failing member: UsageConstructId (line 790), a conditional chain of `is { } x && …` arms",
     "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs":
         "line 72: `is var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Frontend/Parsing/OffendingPosition.cs":
         "line 97: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
-    "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs":
-        "line 526: `is var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs":
         "line 186: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
 }

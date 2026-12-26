@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `move-shape-invalid`
-- **Rule:** ISO [§2023:14.9.25.3 SR10](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10) / Table 16
+- **Rule:** ISO [§2023:15.2 GR4](../../../standard/2023/clause-15/#15-2-gr4) / [§2023:8.4.3.3.4 GR6](../../../standard/2023/clause-8-4/#8-4-3-3-4-gr6) / [§2023:8.4.3.2.3 SR11](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr11) / [§2023:14.9.25.3 SR10](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10) / Table 16
 - **At `--std 85`:** [§1985:VI.6.19.4 GR3a](../../../standard/1985/section-vi-6/#vi-6-19-4-gr3) / [§1985:VI.6.19.4 GR3b](../../../standard/1985/section-vi-6/#vi-6-19-4-gr3) / [§1985:VI.6.19.4 GR3c](../../../standard/1985/section-vi-6/#vi-6-19-4-gr3) / [§1989:A.2.3](../../../standard/1985/amendment-1/#a-2-3) / [§1985:IV.4.3.8.4.4 GR5](../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr5)
 
 A MOVE statement moves between operand shapes that [§2023:14.9.25.3 SR10](../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10) and its Table 16 do not permit: "For all other cases not described in Syntax rules 8 and 9, table 16, Validity of types of MOVE statements, specifies the validity of the move."

@@ -1,0 +1,34 @@
+{
+  "name": "SuperPosition",
+  "code": "COBOL2900",
+  "id": "super-position",
+  "severity": "error",
+  "title": [
+    "SUPER selects WHERE a method search starts; it is not an object of its own. It may be specified only as the ",
+    "object used to invoke a method (the INVOKE statement or an inline invocation) or as the object in an ",
+    "object-property identifier. Write SELF to name the object the method is executing on."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2900 — SUPER written as an operand that is neither the object an INVOKE statement or inline",
+    "invocation invokes a method on nor the object of an object-property identifier: a relation",
+    "operand (<c>IF O = SUPER</c>), an argument, a SET sender, a RAISING phrase's identifier-1."
+  ],
+  "arms": [
+    {
+      "name": "SuperMaySpecifiedOnlyObjectObject",
+      "template": [
+        "'{0}' is written as an operand: SUPER may be specified only as the object in an object-property identifier or as the ",
+        "object used to invoke a method ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.8.3 SR3",
+          "later": "§2023:8.4.3.8.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.14.4-3",
  "rule-digest": "d9d576996ecc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryByteWidth; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs; docs/CONFORMANCE.md#DOC-A.1-205",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryByteWidth; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs; docs/CONFORMANCE.md#DOC-A.1-205",
  "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_05",
  "notes": "§1985:VI.5.14.4 GR3: \"The USAGE IS BINARY clause specifies that a radix of 2 is used to represent a numeric item in the storage of the computer. Each implementor ...\" Observed at --std 85: S9(5) and S9(9)V9(9) BINARY hold their extreme values with sign; a result beyond S9(4) raises the size error. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.60.4-4).",
  "next": {

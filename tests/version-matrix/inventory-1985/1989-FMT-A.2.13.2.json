@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.13.2",
  "rule-digest": "fa0e023d444e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/A.2.13@1985-DAY-OF-INTEGER-FUNCTION/g85_f34_04",
  "notes": "§1989:A.2.13.2 \"FUNCTION DAY-OF-INTEGER ( argument-1 )\" Written as printed it compiles and runs; 20 further illegal forms with DAY-OF-INTEGER (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

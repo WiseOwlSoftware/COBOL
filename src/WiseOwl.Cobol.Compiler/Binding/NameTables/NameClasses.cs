@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Editions;
@@ -89,11 +90,6 @@ internal static class NameClasses
     /// <summary>Every report group the reference may reach (the class's funnel words two or more).</summary>
     public static readonly NameClassOf<ReportCandidates<(ReportModel Report, ReportGroupModel Group)>> ReportGroup = new(NameClass.ReportGroup,
         NameReading.Context, static (t, written, _, reach, _) => (t.Reports.ReportGroupsNamed(written!, reach), default));
-
-    /// <summary>Every sum counter the reference may reach within the report it is written in.</summary>
-    public static readonly NameClassOf<ReportCandidates<(ReportModel Report, ReportSumFamily Family)>> SumCounter = new(NameClass.SumCounter,
-        NameReading.Context, static (t, written, _, _, site) =>
-            written is Core.DataReferenceContext dref ? (t.Reports.SumCountersReached(dref, site.Report), default) : default);
 
     /// <summary>A VARYING counter in scope where the name is written.</summary>
     public static readonly NameClassOf<VaryingCounterModel> VaryingCounter = new(NameClass.ReportVarying,

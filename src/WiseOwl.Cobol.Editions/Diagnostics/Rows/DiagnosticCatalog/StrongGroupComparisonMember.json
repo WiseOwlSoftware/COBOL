@@ -1,0 +1,52 @@
+{
+  "name": "StrongGroupComparisonMember",
+  "family": "NotImplemented",
+  "id": "strong-group-comparison-member",
+  "severity": "error",
+  "title": [
+    "A relation between strongly-typed group items reaches a member this implementation cannot yet compare ",
+    "element by element (ISO §2023:8.8.4.2.12 — \"each elementary item of the first operand is compared with the ",
+    "corresponding elementary item of the second operand\"): an OCCURS DEPENDING ON object that is itself inside ",
+    "a table, or a member in a storage form the element walk has no access path to. No program that the rules of the ",
+    "data division accept is known to hold such a member."
+  ],
+  "suppressKey": "RecognizedNotImplemented",
+  "no1985Reason": "No1985Type",
+  "comment": [
+    "The A.4 DECLINED-OPTIONAL-ELEMENT band (§2023:4.2.7 / Annex A.4.1). ⛔ A DIFFERENT OBLIGATION FROM THE",
+    "WAVE-H BAND ABOVE, and the severity difference is the whole point. §2023:4.2.6 ¶3 covers PROCESSOR-DEPENDENT",
+    "elements (Annex A.3): we may accept them and must WARN — 1578 does exactly that. Annex A.4.1 covers",
+    "OPTIONAL elements: \"An implementation shall accept the syntax and provide the functionality for an",
+    "optional element ONLY when support for that language element is claimed by the implementor\", so for a",
+    "module docs/CONFORMANCE.md §5 records as Not claimed, ACCEPTING the syntax is itself the",
+    "non-conformance — the element has to be REFUSED BY NAME. Severity therefore routes through the ONE",
+    "EditionContext.Removed seam: Error under strict, Warning under --permissive (the migration mode), the",
+    "shape the locale module uses. Naming the module in the message is the point:",
+    "MEASURED before this band, every one of these constructs drew a bare COBOL0001/COBOL0307 parse error",
+    "(or, for the declined modules' EXCEPTION-NAMES, no diagnostic at all — they were ACCEPTED against",
+    "families with zero setting sites), so a user learned their syntax was bad rather than that this",
+    "implementation does not provide the facility.",
+    "⛔ `StrongGroupOrderingSignedLeaf` (\"strong-group-ordering-signed-leaf\") LIVED HERE AND IS GONE.",
+    "It staged an ordering over strongly-typed groups with a SIGNED numeric leaf because the relation was",
+    "a whole-group image comparison; ISO §2023:8.8.4.2.12 is now implemented element by element",
+    "(`StrongGroupComparison`), so every leaf kind orders by its own rule and there is nothing left to stage.",
+    "What remains unbuilt is a MEMBER SHAPE the element walk cannot reach, not a leaf kind:"
+  ],
+  "arms": [
+    {
+      "name": "ComparisonStronglyTypedGroupsReachesImplementation",
+      "template": [
+        "the comparison of the strongly-typed groups '{0}' and '{1}' reaches {2}, which this implementation cannot yet compare ",
+        "element by element ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.1.9",
+          "later": "§2023:8.8.4.2.12",
+          "y2002": "§2002:8.8.4.1.1.9",
+          "y2014": "§2014:8.8.4.1.1.9"
+        }
+      ]
+    }
+  ]
+}

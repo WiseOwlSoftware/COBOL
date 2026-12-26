@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-168",
  "rule-digest": "d9a066e38b34",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-168; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-168; src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1_alphabet_ucs4_utf8_utf16_correspondence",
  "notes": "§2014:A.1 item 168. The case MATCHes at 2014; another correspondence changes its lines."
 }

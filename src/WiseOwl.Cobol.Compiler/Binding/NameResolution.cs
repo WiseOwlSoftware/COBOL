@@ -73,11 +73,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>The COBOL1639 report for a reference no declaration identifies (kb/Work R30): "not defined"
     /// when the bare name exists nowhere; "does not uniquely identify" when it exists but the qualifiers or an
     /// ambiguity defeat resolution (§2023:8.4.2.2 — qualification shall establish uniqueness). <paramref name="written"/> is the
-    /// name <paramref name="dref"/> writes, or null for a reference that writes none (a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER
-    /// register, whose source text as written, WrittenSource.Of(dref), the wording then quotes).</summary>
-    internal void ReportUnidentified(Core.DataReferenceContext dref, WrittenQualifiedName? written)
+    /// name <paramref name="reference"/> writes, or null for a reference that writes none (a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER
+    /// register, whose source text as written the wording then quotes).</summary>
+    internal void ReportUnidentified(WrittenReference reference, WrittenQualifiedName? written)
     {
-        string name = written?.Name ?? WrittenSource.Of(dref);
+        string name = written?.Name ?? reference.Text;
         IReadOnlyList<string> qualifiers = written?.QualifierWords ?? [];
         // ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NOT UNDEFINED: the one query of
         // what it IS. "Not defined" would send the user hunting a declaration that is right there.
@@ -91,11 +91,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         object? refusedScreen = nonData is { Kind: DeclarationKind.ScreenEntry } ? data.Symbols.DataNames.RefusedScreenDeclarationOf(name) : null;
         if (refusedScreen is not null || nonData is { Kind: DeclarationKind.ConstantName, DeclarationRefused: true })
         {
-            if (refs.ReportOnce(dref))
+            if (refs.ReportOnce(reference))
                 data.Edition.NoteCauseReportedAtEntry(refusedScreen is not null ? [refusedScreen] : data.Symbols.Constants.DeclaredEntriesOf(name));
             return;
         }
-        if (!refs.ReportOnce(dref)) return;
+        if (!refs.ReportOnce(reference)) return;
         if (nonData is null && data.Edition.NoteCauseReportedAtEntry(data.Symbols.Reports.RefusedEntriesOf(name))) return;
         // ⛔ A DEBUG-ITEM WORD IS NOT UNDEFINED: §1985:XV.1.3.2 reserves the register's names, so no declaration can give
         // them, and the family is activated only inside a debugging section under WITH DEBUGGING MODE. A reference
@@ -104,10 +104,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // activated register — never "not defined" (kb/Work PB7396).
         if (nonData is null && NameTables.DebugRegisterNames.IsRegisterWord(WiseOwl.Cobol.Runtime.CobolNames.UpperFold(name), data.Edition.Edition.Year))
         {
-            data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
+            data.Edition.Error(DiagnosticArms.DebugItemOutsideDebuggingSection.StatementReferencesDebugItemSpecialRegister);
             return;
         }
-        string text = WrittenSource.Of(dref);
+        string text = reference.Text;
         // The name printed back is the programmer's spelling: `name` is the comparison key, which stands a character the edition does not fold
         // for a private-use one (CobolNames.EditionSpelling).
         string spelled = written is { } w ? WrittenSource.Of(w.Head) : name;
@@ -118,11 +118,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // CATEGORY — the same COBOL1637 DISPLAY / MOVE / COMPUTE already draw.
         if (nonData is { Kind: DeclarationKind.IndexName })
         {
-            data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"'{text}' is an index-name, which is not an identifier ({EditionInfo.Designated(data.Edition.Edition.NotAnIdentifier())}): {data.Edition.Edition.AdmitsIndexNameOnly()} "
-                + "as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a relation condition, and "
-                + $"this position needs an identifier. SET a data item to the index first (SET data-item TO {text}) "
-                + "and reference the data item");
+            data.Edition.Error(DiagnosticArms.IndexNameContext.SubscriptPerformSearchVaryingSetRelation, text,
+                data.Edition.Edition.AdmitsIndexNameOnly());
             return;
         }
         // ⛔ A DECLARED REPORT SECTION ENTRY IS NOT UNDEFINED EITHER. A printable item, a group entry or a
@@ -146,9 +143,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         static string ReportEntriesWording(int count) => count == 0
             ? ""
             : $" (counting {(count == 1 ? "a REPORT SECTION entry" : $"{count} REPORT SECTION entries")} of that spelling)";
-        string msg;
+        DiagnosticMessage message;
         // The uniqueness rule is the edition's own: §1985:IV.4.3.8.1 SRL2.1 below COBOL-2002.
-        string rule = data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1");
         // ⛔ A DECLARED CONDITION-NAME: one qualified by a data-name it is NOT subordinate to (`IS-A OF
         // H1`, H1 an unrelated record; `IS-A OF G1 OF S`, real ancestors in reversed order) is worded by the one
         // misqualified-condition text. Every other kind — an alphabet-name (GnuCOBOL's INSPECT CONVERTING
@@ -157,47 +153,42 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // ⛔ BUT AT COBOL-85 A CONDITION-NAME THE QUALIFIERS ALSO REACH BESIDE A DATA ITEM IS THE AMBIGUITY ITSELF:
         // condition-names, data-names and record-names are one disjoint set (§1985:IV.4.2.2.1.1), so the reference names neither.
         if (dataItems.ConditionNameCount > 0)
-            msg = $"'{text}' does not uniquely identify a data item — {dataItems.ItemCount + reportEntries} data "
-                + $"declaration{(dataItems.ItemCount + reportEntries == 1 ? "" : "s")} and {dataItems.ConditionNameCount} "
-                + $"condition-name{(dataItems.ConditionNameCount == 1 ? "" : "s")} of '{spelled}' match"
-                + (qualifiers.Count == 0 ? "" : " the written qualifiers")
-                + " (§1985:IV.4.2.2.1.1: condition-names, data-names and record-names are one disjoint set, and "
-                + $"{rule} — qualification shall establish uniqueness; qualify the reference to single one out).";
+            message = DiagnosticArms.UndefinedReference.ConditionNamesDataNamesRecordNamesOneDisjointSet.With(text,
+                dataItems.ItemCount + reportEntries, dataItems.ItemCount + reportEntries == 1 ? "" : "s", dataItems.ConditionNameCount,
+                dataItems.ConditionNameCount == 1 ? "" : "s", spelled, qualifiers.Count == 0 ? "" : " the written qualifiers");
         else if (nonData is { Kind: DeclarationKind.ConditionName })
-            msg = MisqualifiedConditionText(text, spelled, spelledQualifiers, data.Edition.Edition);
+            message = MisqualifiedCondition(text, spelled, spelledQualifiers, data.Edition.Edition);
         // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER: SPECIAL-NAMES declares it, but it names an
         // implementor switch, device or feature, never a data item, so `MOVE SW1 TO X` is refused for what SW1 is.
-        else if (qualifiers.Count == 0 && dref.dataReferenceSuffix().Length == 0
-                 && data.Symbols.Identify(dref.cobolWord(), NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
-            msg = $"'{text}' is the mnemonic-name of the {ImplementorNames.KindWord(mnemonic.Kind)} '{mnemonic.Name}' that SPECIAL-NAMES declares, "
-                + $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
+        else if (qualifiers.Count == 0 && reference.IsBareWord
+                 && data.Symbols.Identify(reference.Head!, NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
+            message = DiagnosticArms.UndefinedReference.MnemonicNameSpecialNamesDeclaresNot.With(text,
+                ImplementorNames.KindWord(mnemonic.Kind), mnemonic.Name, data.Edition.Edition.Quoted());
         else if (nonData is { } declared)
-            msg = $"'{text}' {declared.DeclaredAs(text, spelled, data.Edition.Edition)}, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
+            message = DiagnosticArms.UndefinedReference.ReferenceIdentifiesNoDataItem.With(text,
+                declared.DeclaredAs(text, spelled, data.Edition.Edition), data.Edition.Edition.Quoted());
         // ⛔ NOR IS A PROPERTY-NAME THE REPOSITORY PARAGRAPH DECLARES: it is referenced with the object that has the property.
         else if (ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.RepositoryProperty2002)
                  && data.Symbols.Properties.DeclaresPropertySpecifier(name)
                  && data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 })
-            msg = $"'{text}' identifies no data item: '{spelled}' is a property-name the REPOSITORY paragraph declares, and "
-                + (qualifiers.Count == 0
-                    ? $"an object property is written '{spelled} OF' its object or class ("
-                      + data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.9.1", "§2023:8.4.3.9.2", y2014: "§2014:8.4.2.9.1") + ")."
-                    : $"no object or class that '{string.Join(" OF ", spelledQualifiers)}' names has that property ("
-                      + data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.9.2 SR3, SR4", "§2023:8.4.3.9.3 SR3, SR4", y2014: "§2014:8.4.2.9.2 SR3, SR4") + ").");
+            message = (qualifiers.Count == 0
+                ? DiagnosticArms.UndefinedReference.PropertyNameRepositoryParagraphDeclaresObject.With(text, spelled)
+                : DiagnosticArms.UndefinedReference.PropertyNameRepositoryParagraphDeclaresNo.With(text, spelled,
+                string.Join(" OF ", spelledQualifiers)));
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
             // ⛔ NOR IS A SWITCH-STATUS CONDITION-NAME: SPECIAL-NAMES declares it, and its one format is the word alone, so a subscript or a
             // qualifier leaves the reference in no format; written alone where a data item is required, it identifies none.
-            msg = written is not null && data.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: false)?.Symbol is { } status
-                ? $"'{spelled}' is the condition-name of the {(status.IsOn ? "on" : "off")} status of the switch '{status.ImplementorName}' that SPECIAL-NAMES declares, "
-                  + (qualifiers.Count > 0 || dref.dataReferenceSuffix().Length > 0
-                      ? $"and '{text}' is no reference to it: a switch-status condition-name is written alone, with no qualifier or subscript ("
-                        + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.4", "§2023:8.4.4.2", y2002: "§2002:8.4.3.1", y2014: "§2014:8.4.3.1") + ")."
-                      : $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).")
-                : $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
-                + $"the statement's reference identifies no resource ({data.Edition.Edition.Quoted()}). Check the spelling, or declare the item.";
+            message = (written is not null && data.Symbols.Identify(reference.Head!, NameClasses.SwitchCondition, report: false)?.Symbol is { } status
+                ? qualifiers.Count > 0 || !reference.IsBareWord
+                    ? DiagnosticArms.UndefinedReference.SwitchStatusConditionNameWrittenAlone.With(spelled, status.IsOn ? "on" : "off",
+                status.ImplementorName, text)
+                    : DiagnosticArms.UndefinedReference.ConditionNameStatusSwitchSpecialNames.With(spelled, status.IsOn ? "on" : "off",
+                status.ImplementorName, data.Edition.Edition.Quoted())
+                : DiagnosticArms.UndefinedReference.NotDefinedNoDeclarationSourceElementGives.With(text, spelled,
+                data.Edition.Edition.Quoted()));
         else if (qualifiers.Count == 0)
-            msg = $"'{text}' does not uniquely identify a data item — {counts.Declared + reportEntries} declarations share the "
-                + $"name{ReportEntriesWording(reportEntries)} and no qualification distinguishes them ({rule} — "
-                + "qualification shall establish uniqueness).";
+            message = DiagnosticArms.UndefinedReference.DoesNotUniquelyIdentifyDataItem.With(text, counts.Declared + reportEntries,
+                ReportEntriesWording(reportEntries));
         else
         {
             int matches = counts.Reached + reportEntries;
@@ -205,16 +196,13 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             // is the refusal's cascade, answered through the ledger by the items the qualifier names.
             if (matches <= 1 && data.Edition.NoteCauseReportedAtEntry(spelledQualifiers.SelectMany(QualifierItems)))
                 return;
-            msg = matches > 1
-                ? $"'{text}' does not uniquely identify a data item — {matches} declarations of '{spelled}'"
-                  + $"{ReportEntriesWording(reportEntries)} match "
-                  + $"the written qualifiers ({rule} — qualification shall establish uniqueness; write "
-                  + "further qualifiers to single one out)."
-                : $"'{text}' does not uniquely identify a data item — '{spelled}' is declared, but not under the "
-                  + $"given qualifier{(qualifiers.Count > 1 ? "s" : "")} ({string.Join(" OF ", spelledQualifiers)}) "
-                  + $"({rule} — qualification shall establish uniqueness).";
+            message = (matches > 1
+                ? DiagnosticArms.UndefinedReference.DoesNotUniquelyIdentifyDataItemDeclarations.With(text, matches, spelled,
+                ReportEntriesWording(reportEntries))
+                : DiagnosticArms.UndefinedReference.DoesNotUniquelyIdentifyDataItemDeclared.With(text, spelled,
+                qualifiers.Count > 1 ? "s" : "", string.Join(" OF ", spelledQualifiers)));
         }
-        data.Edition.Error(DiagnosticCatalog.UndefinedReference, msg);
+        data.Edition.Error(message);
     }
 
     /// <summary>⛔ THE ONE WORDING of a reference whose word is a DECLARED level-88 condition-name that the written
@@ -224,19 +212,13 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// conditional variable with which the condition-name is associated, as well as by any name by which that
     /// conditional variable may be qualified" — in SR4's order of successively more inclusive levels. So a
     /// qualifier the conditional variable is not subordinate to, or ancestors written in reversed order, identify
-    /// NO condition-name. Unqualified, the word is a condition-name written where a data item is required.</summary>
-    internal static string MisqualifiedConditionText(string text, string name, IReadOnlyList<string> qualifiers, EditionInfo edition) =>
+    /// NO condition-name. Unqualified, the word is a condition-name written where a data item is required.
+    /// COBOL-2002 states the condition-name's qualifiers inside SR4; COBOL-2014 adds SR5 as COBOL-2023 does.</summary>
+    internal static DiagnosticMessage MisqualifiedCondition(string text, string name, IReadOnlyList<string> qualifiers, EditionInfo edition) =>
         qualifiers.Count == 0
-            ? $"'{text}' is a condition-name (a level-88 entry), which identifies no data item, and this "
-              + $"reference requires one ({edition.Quoted()})."
-            : $"'{text}' does not identify a condition-name — '{name}' is declared as a condition-name, but none "
-              + $"is subordinate to the given qualifier{(qualifiers.Count > 1 ? "s" : "")} "
-              + $"({string.Join(" OF ", qualifiers)}): a condition-name is qualified only by its conditional "
-              + "variable and that variable's containing groups, innermost first ("
-              + edition.CiteRule("§1985:IV.4.3.8.1 SRL2.4", "§2023:13.16.3 SR23; §2023:8.4.2.2.3 SR4, SR5",
-                  // 2002 states the condition-name's qualifiers inside SR4; 2014 adds SR5 as 2023 does.
-                  y2002: "§2002:13.14.2 SR21; §2002:8.4.1.1.2 SR4", y2014: "§2014:13.16.2 SR23; §2014:8.4.1.1.2 SR4, SR5")
-              + ").";
+            ? DiagnosticArms.UndefinedReference.ConditionNameLevel88EntryIdentifies.With(text, edition.Quoted())
+            : DiagnosticArms.UndefinedReference.ConditionNameQualifiedOnlyConditionalVariable.With(text, name,
+        qualifiers.Count > 1 ? "s" : "", string.Join(" OF ", qualifiers));
 
     /// <summary>The wording of a reference in a CONDITION-ONLY position whose word names a level-88 of a containing program
     /// that a nearer declaration of the spelling hides (<see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>;
@@ -252,7 +234,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>⛔ THE ONE WORDING OF "THIS NAME IS HIDDEN HERE": what <paramref name="written"/> names in this
     /// program (<see cref="DeclarationFact.Placed"/>), which GLOBAL name of a containing program it hides (<paramref name="globalKind"/>,
     /// "report-name" or "file-name") and the rule that makes the nearer declaration the referenced one. The report verbs' refusals
-    /// (<c>ReportWriterBinder.HidingOfReportName</c>) and the file verbs' (<c>StatementValidation.ResolveFileWord</c>, the I-O-CONTROL
+    /// (<c>ReportWriterBinder.HidingOfReportName</c>) and the file verbs' (<c>FileOperandResolution.ResolveFileWord</c>, the I-O-CONTROL
     /// clauses) each say it, so the file verbs never tell the programmer that no SELECT gave a name that one gives.</summary>
     internal static string HidingClause(DeclarationFact hider, string written, string globalKind, EditionInfo edition) =>
         $"'{written}' here names {hider.Placed(edition)}, which hides the GLOBAL {globalKind} '{written}' of a containing program "
@@ -276,11 +258,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// (<see cref="LinkageBinder.UnreferenceableLinkageRecord"/> is the decision). The reference still resolves, so the
     /// statement binds without a cascade; the compile fails here, once per written reference. The condition-name and
     /// index-name legs (e) ask <see cref="ReportUnreferenceableLinkage"/> from their own resolutions.</summary>
-    internal void ScreenLinkageReference(Core.DataReferenceContext dref, DataItem item)
+    internal void ScreenLinkageReference(WrittenReference reference, DataItem item)
     {
-        if (data.Linkage.UnreferenceableLinkageRecord(item) is not { } record || !refs.ReportOnce(dref)) return;
-        using var atReference = data.Edition.At(dref);
-        ReportUnreferenceableLinkage(WrittenSource.Of(dref), record);
+        if (data.Linkage.UnreferenceableLinkageRecord(item) is not { } record || !refs.ReportOnce(reference)) return;
+        using var atReference = data.Edition.At(reference.Node);
+        ReportUnreferenceableLinkage(reference.Text, record);
     }
 
     /// <summary>⛔ THE SAME RULE FOR AN IMPLICIT REFERENCE. A reference is explicit or implicit, and "Such an
@@ -293,9 +275,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// storage the caller never passed (the length taken as zero). The objects asked are the ones the operand's PLACE evaluates
     /// (<see cref="OdoDependence.ExtentObjects"/>), the reads the generated code makes; a reference already refused by
     /// <see cref="ScreenLinkageReference"/> is not refused twice. A table no statement references is not refused.</summary>
-    internal void ScreenImplicitLinkageReferences(Core.DataReferenceContext dref, Place operand)
+    internal void ScreenImplicitLinkageReferences(WrittenReference reference, Place operand)
     {
-        if (data.Linkage.HasUnreferenceableLinkage) ScreenImplicitLinkageObjects(dref, OdoDependence.ExtentObjects(operand));
+        if (data.Linkage.HasUnreferenceableLinkage) ScreenImplicitLinkageObjects(reference, OdoDependence.ExtentObjects(operand));
     }
 
     /// <summary>The screen of <see cref="ScreenImplicitLinkageReferences"/> over the current occurrence counts a statement
@@ -303,23 +285,21 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// SORT, which sorts the table's current occurrences (§2023:14.9.40.4 GR20), and a table(ALL) argument, which stands for
     /// every current occurrence (§2023:15.3). The data-name-1 of each OCCURS DEPENDING count is the object read
     /// (a record the header does not admit is never read for it).</summary>
-    internal void ScreenImplicitLinkageCounts(Core.DataReferenceContext dref, IEnumerable<AllCount> counts) =>
-        ScreenImplicitLinkageObjects(dref, counts.OfType<AllCount.Odo>().Select(odo => odo.Depending));
+    internal void ScreenImplicitLinkageCounts(WrittenReference reference, IEnumerable<AllCount> counts) =>
+        ScreenImplicitLinkageObjects(reference, counts.OfType<AllCount.Odo>().Select(odo => odo.Depending));
 
     /// <summary>The screen of <see cref="ScreenImplicitLinkageReferences"/> over OCCURS DEPENDING ON objects a statement
     /// reads beside its operand's place: the SEARCH statement's, whose search ends at the table's current number of
     /// occurrences (<see cref="Bound.BoundSearch.DependItem"/>), and the counts of <see cref="ScreenImplicitLinkageCounts"/>.</summary>
-    internal void ScreenImplicitLinkageObjects(Core.DataReferenceContext dref, IEnumerable<Place> objects)
+    internal void ScreenImplicitLinkageObjects(WrittenReference reference, IEnumerable<Place> objects)
     {
-        using var atReference = data.Edition.At(dref);
+        using var atReference = data.Edition.At(reference.Node);
         if (!data.Linkage.HasUnreferenceableLinkage) return;
         foreach (var depending in objects)
         {
-            if (data.Linkage.UnreferenceableLinkageRecord(depending.Item) is not { } record || !refs.ReportOnce(dref)) continue;
-            data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-                $"'{WrittenSource.Of(dref)}' implicitly references '{depending.Item.DisplayName}', its OCCURS DEPENDING ON "
-                + $"object (which fixes its length or its number of occurrences), and '{depending.Item.DisplayName}' belongs to LINKAGE SECTION record '{record.DisplayName}': the "
-                + $"procedure division may not reference it ({ImplicitLinkageRuleText(data.Edition.Edition)}). {HeaderAdvice(record, data.Edition.Edition)}");
+            if (data.Linkage.UnreferenceableLinkageRecord(depending.Item) is not { } record || !refs.ReportOnce(reference)) continue;
+            data.Edition.Error(DiagnosticArms.LinkageItemNotReferenceable.ProcedureDivisionMayNotReference2, reference.Text,
+                depending.Item.DisplayName, record.DisplayName, HeaderAdvice(record, data.Edition.Edition));
             return;
         }
     }
@@ -348,16 +328,15 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>The ONE wording of COBOL2746, whichever kind of name (data-name, condition-name, index-name) the
     /// written reference is; it cites the rule of the edition compiled at (1985 has no BASED clause).</summary>
     internal void ReportUnreferenceableLinkage(string written, DataItem record) =>
-        data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-            $"'{written}' belongs to LINKAGE SECTION record '{record.DisplayName}', which the procedure division may not "
-            + (data.Edition.Edition.Choose(
+        data.Edition.Error(DiagnosticArms.LinkageItemNotReferenceable.BelongsLinkageSectionRecordProcedureDivision, written,
+        record.DisplayName, data.Edition.Edition.Choose(
                 "reference (§1985:X.5.1 GR4): the record is not an operand of the USING phrase of the Procedure "
                     + "Division header, nor a redefinition or renaming of one. Name it in the header.",
                 "reference (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.6.2 SR4", "§2023:13.7.3 SR4",
                         "§2014:13.7.2 SR4")
                     + "): the record is not an operand of the USING or RETURNING phrase of the procedure division header, "
                     + "not a redefinition or renaming of one, and not BASED. Name it in the header, or describe it BASED ("
-                    + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ").")));
+                    + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ")."));
 
     /// <summary>⛔ THE ONE VERDICT OVER A WRITTEN DATA-NAME'S CANDIDATE SET (ISO §2023:8.4.2.2): the <see cref="DataItem"/>
     /// <paramref name="written"/> identifies, or null. The set is the symbol table's (<see cref="SymbolTable.IdentifyDataName"/>,
@@ -372,7 +351,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// REPORT SECTION entry of the same spelling and element counts with them. Several is
     /// §2023:8.4.2.2.1's ambiguity (kb/Work R33): "Qualification of a user-defined name is required unless … 1) No other name has
     /// the identical spelling." Strict: null, and the caller's <see cref="ReportUnidentified"/> words it. <c>--permissive</c>: the
-    /// traditional first-declared match through the ONE ambiguity verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>), warned
+    /// traditional first-declared match through the ONE ambiguity verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>), warned
     /// here once per committing resolution (R30 purity: a probe warns nothing).</para>
     /// <para>Used by every procedure-division reference (<see cref="ReferenceResolver"/>), the table(ALL) expansion (§2023:15.3) and
     /// the LENGTH OF and storage-claim operands, which read the OCCURS counts or the record before building any place.</para></summary>
@@ -381,13 +360,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         var candidates = data.Symbols.IdentifyDataName(written, report: !refs.Probing);
         if (written.QualifierWords.Count > 0 || candidates.Count <= 1) return candidates.Single;
         if (!data.Edition.Permissive) return null;
-        var first = data.UniqueOrReportAmbiguous(candidates, "", written.Name, out _, report: false);
+        var first = data.Uniqueness.UniqueOrReportAmbiguous(candidates, "", written.Name, out _, report: false);
         if (!refs.Probing)
-            data.Edition.Warning(DiagnosticCatalog.UndefinedReference,
-                $"'{written.Name}' is declared {candidates.Count} times and referenced without qualification — "
-                + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1", "§2023:8.4.2.2.1", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")
-                + " requires qualification when spellings collide; --permissive resolves to "
-                + "the first declaration");
+            data.Edition.Warning(DiagnosticArms.UndefinedReference.DeclaredTimesReferencedWithoutQualificationRequires, written.Name,
+                candidates.Count);
         return first;
     }
 
@@ -397,17 +373,17 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// two references that name a TABLE and not a place (the SEARCH / SORT table operand and the table(ALL) intrinsic
     /// argument), which read their own subscripts. Resolving without this screen would let `SEARCH L-TABLE`
     /// and `FUNCTION SUM (L-TABLE (ALL))` over a LINKAGE table the procedure division may not reference compile clean
-    /// while `MOVE L-TABLE (1) TO X` draws COBOL2746. <paramref name="written"/> is <paramref name="dref"/>'s name as the caller
+    /// while `MOVE L-TABLE (1) TO X` draws COBOL2746. <paramref name="written"/> is <paramref name="reference"/>'s name as the caller
     /// read it. Null having reported.</summary>
-    internal DataItem? FindReportedItem(Core.DataReferenceContext dref, WrittenQualifiedName written)
+    internal DataItem? FindReportedItem(WrittenReference reference, WrittenQualifiedName written)
     {
         if (DataItemNamed(written) is not { } item)
         {
-            ReportUnidentified(dref, written);
+            ReportUnidentified(reference, written);
             return null;
         }
-        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(dref, item);   // as ReferenceResolver.Identify records it
-        ScreenLinkageReference(dref, item);
+        if (refs.Site is not null && reference.Whole is { } whole) data.State.ResolvedOperands.RecordItem(whole, item);   // as ReferenceResolver.Identify records it
+        ScreenLinkageReference(reference, item);
         return item;
     }
 
@@ -425,23 +401,23 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// definition and in the data division of the containing object definition, the use of that word in this method refers to the
     /// declaration in this method. The declaration in the containing object definition is inaccessible to this method" — which
     /// the symbol table's lookup (<see cref="SymbolTable.IdentifyDataName"/>) implements.</para>
-    /// <para><paramref name="dref"/> is one word (the caller's own data-name screen). Returns null having REPORTED (COBOL1639) when
+    /// <para><paramref name="reference"/> is one word (the caller's own data-name screen). Returns null having REPORTED (COBOL1639) when
     /// no declaration in scope carries the name or when several do — §2023:8.4.2.2.1's ambiguity is the ordinary qualification
     /// question and gets the ordinary diagnostic, never the silent first-wins the bypass took. A caller distinguishes "reported"
     /// from "resolved to the wrong kind of item" with <see cref="WasDiagnosed"/>.</para></summary>
-    internal DataItem? DeclarationOf(Core.DataReferenceContext dref)
+    internal DataItem? DeclarationOf(WrittenReference reference)
     {
-        var written = WrittenQualifiedName.Of(dref);
+        var written = WrittenQualifiedName.Of(reference);
         if (written is { } named && DataItemNamed(named) is { } item) return item;
         // A special register names no data item: it is unidentified as written (its word is a qualifier, or none).
-        if (!refs.Probing) ReportUnidentified(dref, written);
+        if (!refs.Probing) ReportUnidentified(reference, written);
         return null;
     }
 
     /// <summary>⛔ THE ONE RESOLUTION OF A WRITTEN INDEX-NAME REFERENCE — <c>index-name-1 [OF|IN qualifier] …</c>
     /// (ISO §2023:8.4.2.2.2 Format 3) — for EVERY position that admits one: a subscript (the position walk) and the
     /// identifier positions of SET, PERFORM / SEARCH VARYING and the relation condition (through
-    /// <c>ExpressionBinder.IndexFieldOf</c>). A lookup of the bare spelling in a
+    /// <c>OperandBinder.IndexFieldOf</c>). A lookup of the bare spelling in a
     /// <c>name → cell</c> map would call a qualified reference "not defined" and read a duplicated one silently from the
     /// cell the two tables shared.
     /// <para>The candidate set is the symbol table's (<see cref="SymbolTable.IdentifyIndexName"/>);
@@ -449,7 +425,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <c>dataReference</c>, or the subscript's name token); the count is §2023:8.4.2.2.3 SR1's
     /// ("For each non unique user-defined name that is explicitly referenced, uniqueness shall be established
     /// through a sequence of qualifiers that precludes any ambiguity of reference"), judged by the ONE verdict
-    /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/> — the data-name's own diagnostic (COBOL1639) and
+    /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/> — the data-name's own diagnostic (COBOL1639) and
     /// its <c>--permissive</c> disposition. A spelling that IS an index-name but whose qualifiers name no table
     /// declaring it is the same diagnostic's "not defined" arm, citing SR6.</para></summary>
     internal IndexRef ResolveIndexName(WrittenQualifiedName reference, object writtenAt)
@@ -472,7 +448,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // reference, never from a probe (R30).
         if (qualifiers.Count > 0 && refs.ReportOnce(writtenAt, ReferenceReportRule.QualifiedIndexGate))
             ConstructRegistry.Check(data.Edition.Edition, data.Edition.Sink, Constructs.QualifiedIndexName2002,
-                $"the qualified index-name '{DataBinder.WrittenQualified(name, qualifiers)}'");
+                $"the qualified index-name '{ReferenceUniqueness.WrittenQualified(name, qualifiers)}'");
         if (cands.Single is { } one)
         {
             ScreenLinkageIndex(one, name, qualifiers, writtenAt);
@@ -483,16 +459,14 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // same at every ask — only the report is once (a second ask that answered Failed
         // handed the backend the inert "1" as a SET receiver, CS0131).
         bool report = refs.ReportOnce(writtenAt, ReferenceReportRule.IndexName);
-        string written = DataBinder.WrittenQualified(name, qualifiers);
+        string written = ReferenceUniqueness.WrittenQualified(name, qualifiers);
         if (cands.Count == 0)
         {
             if (report)
-                data.Edition.Error(DiagnosticCatalog.UndefinedReference, $"'{written}' is not defined — '{name}' is "
-                    + "an index-name, but no table that declares it is named by the written qualifiers ("
-                    + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.2.3 SR6", y2002: "§2002:8.4.1.1.1 Format 3", y2014: "§2014:8.4.1.1.2 SR6") + ")");
+                data.Edition.Error(DiagnosticArms.UndefinedReference.NotDefinedIndexNameNoTable, written, name);
             return new IndexRef(IndexRefOutcome.Failed, null);
         }
-        if (data.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)
+        if (data.Uniqueness.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)
             return new IndexRef(IndexRefOutcome.Failed, null);
         // --permissive: warned, and resolved to the first declaration, which is then screened like a unique one —
         // ambiguity is a fault of the WRITTEN reference and does not excuse the table it resolves to (§2023:13.7.3 SR4e):
@@ -519,7 +493,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (data.Linkage.UnreferenceableLinkageRecord(decl.Table) is not { } record
             || !refs.ReportOnce(writtenAt, ReferenceReportRule.LinkageLeg)) return;
         using var atName = data.Edition.At(WrittenStart(writtenAt));
-        ReportUnreferenceableLinkage(DataBinder.WrittenQualified(name, qualifiers), record);
+        ReportUnreferenceableLinkage(ReferenceUniqueness.WrittenQualified(name, qualifiers), record);
     }
 
     /// <summary>§2023:13.7.3 SR4 (§1985:X.5.1 GR4) for function-pointer-name-1 of a function-identifier (§2023:8.4.3.2.3 SR4),

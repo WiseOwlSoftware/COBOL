@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.17.3-2",
  "rule-digest": "8473ceb9d473",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Compiler/Listing/DirectiveEffectsBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply; src/WiseOwl.Cobol.Frontend/Preprocessor/TextStageTrace.cs#PageDirective; src/WiseOwl.Cobol.Listing/Text/PageComposer.cs#Compose",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Compiler/Listing/DirectiveEffectsBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply; src/WiseOwl.Cobol.Frontend/Preprocessor/TextStageTrace.cs#PageDirective; src/WiseOwl.Cobol.Listing/Text/PageComposer.cs#Compose",
  "test-ref": "conformance-test:Listing2014Tests.APageDirective_EjectsAPage_ThenIsListed_ButNotUnderListingOff",
  "notes": "The listed PAGE line has PageBreakBefore and starts the second page; no ejection, or no listing of the line, fails it. Listing2014Tests compiles at --std 2014 with a listing; its 7 methods passed on the rerun-2014 test build."
 }

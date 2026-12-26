@@ -16,21 +16,21 @@ using Core = CobolParserCore;
 /// <para>The steps are separate because the two arms run their own checks between them and the order in which a statement's
 /// diagnostics are reported is part of the compiler's output: <see cref="BindInto"/> and the AT END blocks first,
 /// <see cref="BindRetention"/> where the arm reads bracket 2, <see cref="BindBrackets"/> last.</para></summary>
-internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBinder host, FileLockBinder fileLock)
+internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBindContext host, FileLockBinder fileLock)
 {
     /// <summary>READ … INTO is an IMPLICIT MOVE and is bound as one (§2023:14.9.30.4 GR4b): the sender is the record area sliced to its
     /// §2023:13.18.43.4 GR16 byte count, resolved through the LARGEST record's view (<c>PlaceTable.RecordArea</c>,
     /// §2023:13.18.33.4 GR3) exactly as the emitter's splice is. A file with no usable record area leaves the move null and the phrase
     /// inert. identifier-1 is identified after the record has been read (GR4b): <c>ResolveReceivingAtStore</c>.</summary>
     public BoundMove? BindInto(Core.ReadStatementContext r, FileModel file) =>
-        r.readInto()?.receivingIdentifier() is { } d && host.Expr.ResolveReceivingAtStore(d) is { } recv
+        r.readInto()?.receivingIdentifier() is { } d && host.Receiving.ResolveReceivingAtStore(d) is { } recv
             && ctx.Refs.Places.RecordArea(file) is { } readArea
             ? host.Move.BindIntoPhrase(file, readArea, recv, IntoPhraseRules.Read)
             : null;
 
     /// <summary>The AT END and NOT AT END imperatives (§2023:14.9.30.2).</summary>
     public (List<BoundStatement>? AtEnd, List<BoundStatement>? NotAtEnd) BindAtEnd(Core.ReadStatementContext r) =>
-        PhraseBlocks.Bind(r.conditionalPhrases(), ConditionalPhraseFamily.AtEnd, b => host.BindBlocks([b]));
+        PhraseBlocks.Bind(r.conditionalPhrases(), ConditionalPhraseFamily.AtEnd, b => host.Statements.BindBlocks([b]));
 
     /// <summary>Bracket 2 of §2023:14.9.30.2, the retention phrase (§2023:14.9.30.3 SR4 → COBOL1512). The two brackets are
     /// INDEPENDENT (§2023:5.2.6.1) and SR3 tests bracket 1's IGNORING LOCK against this one, so it is bound before
@@ -56,8 +56,8 @@ internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBinder host, 
     public void ScreenInvalidKeyOnFormat1(FileModel file, Core.ConditionalPhrasesContext phrases, string why)
     {
         if (ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.InvalidKey) is not { } phrase) return;
-        ctx.Validation.ScreenForbiddenPhrase(true, ConditionalPhrases.KindOf(phrase).Words, "READ", why,
-            ctx.Validation.IoRule(file, "§1985:VII.4.4.2", "§1985:VIII.4.5.2 Format 1 · §1985:VIII.4.5.3 SR2",
+        ctx.Phrases.ScreenForbiddenPhrase(true, ConditionalPhrases.KindOf(phrase).Words, "READ", why,
+            ctx.Phrases.IoRule(file, "§1985:VII.4.4.2", "§1985:VIII.4.5.2 Format 1 · §1985:VIII.4.5.3 SR2",
                 "§1985:IX.4.5.2 Format 1 · §1985:IX.4.5.3 SR4", "§2023:14.9.30.2 Format 1 · §2023:14.9.30.4 GR19",
             "§2002:14.8.29.1 Format 1 · §2002:14.8.29.3 GR16", "§2014:14.9.29.1 Format 1 · §2014:14.9.29.3 GR17"));
     }

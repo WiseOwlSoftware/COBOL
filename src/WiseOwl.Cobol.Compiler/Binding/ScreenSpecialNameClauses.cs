@@ -83,20 +83,18 @@ internal sealed class ScreenSpecialNameClauses
         var edition = unit.Edition;
         DiagnosticCursor at;
         using (edition.At(reference)) at = edition.Cursor;
-        var written = unit.ClauseDataName(reference, clause, "");
-        if (unit.ResolveClauseOperand(written, clause, at, out bool _, stored: stored) is not { } item) return null;
+        var written = unit.DataNameOperands.ClauseDataName(reference, clause, "");
+        if (unit.DataNameOperands.ResolveClauseOperand(written, clause, at, out bool _, stored: stored) is not { } item) return null;
         using var here = edition.At(reference);
         if (fault(item, edition.Edition) is { } why)
         {
-            edition.Error(descriptor, $"{clause} '{written.Written}' {why}. {ruleText} ({rule})");
+            edition.Error(DiagnosticArms.CursorClauseItem.SpecialNameItem.With(clause, written.Written, why, ruleText, rule).For(descriptor));
             return null;
         }
         if (unit.UnitContainsPrograms && !item.IsGlobalName)
         {
-            edition.Error(DiagnosticCatalog.ScreenSpecialNameNotGlobal, $"{clause} '{written.Written}' is not described with the GLOBAL "
-                + "clause, and this program contains a program, whose ACCEPT screen statements store into the same item. In a program "
-                + "definition, data-name-1 and data-name-2 shall be described with the GLOBAL clause if the program definition contains "
-                + $"one or more program definitions ({Sr(edition.Edition, 4, 4)})");
+            edition.Error(DiagnosticArms.ScreenSpecialNameNotGlobal.NotDescribedGlobalClauseProgramContains, clause, written.Written, 4, 4,
+                4, 4);
             return null;
         }
         return item;
@@ -126,7 +124,7 @@ internal sealed class ScreenSpecialNameClauses
     private static string? CrtStatusFault(DataItem item, EditionInfo edition) =>
         SectionFault(item) is { } section ? section
         : !ItemCategory.IsAlphanumeric(item, edition) ? $"is {ItemCategory.Face(item, edition)}, not an alphanumeric data item"
-        : DataItem.HasOdoOnOrBeneath(item) ? "is a group whose size an OCCURS DEPENDING ON clause varies, not an item 4 characters in length"
+        : RecordTree.HasOdoOnOrBeneath(item) ? "is a group whose size an OCCURS DEPENDING ON clause varies, not an item 4 characters in length"
         : item.ByteWidth != 4 ? $"is {item.ByteWidth} character position{(item.ByteWidth == 1 ? "" : "s")} long, not 4"
         : null;
 }

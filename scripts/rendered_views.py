@@ -67,7 +67,7 @@ class View:
     renders OUTSIDE the tree on its own (the ledger lives in the coordination directory). ``render`` is the command
     that writes it (``{out}`` is replaced by the path); ``check`` is the generator's own render-without-writing check,
     or ``None`` when a test is the check (``checked_by`` names it). ``heavy`` marks a render that needs a build or an
-    external tool (the diagnostics table is rendered by a C# test; the grammar diagrams need java): a bare
+    external tool (the grammar diagrams need java): a bare
     ``rendered_views.py`` skips those, and naming one renders it."""
     name: str
     out: str | None
@@ -85,7 +85,7 @@ class View:
 
     @property
     def generator(self) -> str:
-        """The script that renders it (`scripts/spec/drift_rules.py`, `scripts/gen-diagnostics-doc.ps1`)."""
+        """The script that renders it (`scripts/spec/drift_rules.py`, `scripts/gen_diagnostics.py`)."""
         return next((a for a in self.render if a.endswith((".py", ".ps1"))), pathlib.Path(self.render[0]).name)
 
 
@@ -106,9 +106,8 @@ VIEWS: tuple[View, ...] = (
          _py("scripts/spec/gen_conformance_notes.py", "--out", "{out}"),
          _py("scripts/spec/gen_conformance_notes.py", "--check")),
     View("diagnostics", "docs/DIAGNOSTICS.md",
-         ("pwsh", "-NoProfile", "-File", "scripts/gen-diagnostics-doc.ps1"),
-         None, checked_by="DiagnosticRegistryDriftTests.DiagnosticsDoc_RendersTheWholeCatalogue", heavy=True,
-         sources="DiagnosticCatalog"),
+         _py("scripts/gen_diagnostics.py", "--doc", "{out}"),
+         _py("scripts/gen_diagnostics.py", "--check"), sources="src/WiseOwl.Cobol.Editions/Diagnostics/Rows/"),
     View("vault-reference", "kb/Reference/",
          ("pwsh", "-NoProfile", "-File", "scripts/gen-vault-reference.ps1"),
          None, checked_by="VaultReferenceGeneratorDriftTests"),
@@ -413,7 +412,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--write", metavar="FILE", type=pathlib.Path,
                     help="place FILE, a generator's raw render, as the ONE named view, stamped (a generator that cannot "
-                         "import write_rendered: gen-diagnostics-doc.ps1)")
+                         "import write_rendered)")
     a = ap.parse_args(argv)
 
     if a.self_test:

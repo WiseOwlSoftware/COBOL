@@ -21,7 +21,7 @@ internal static class EvaluateOperands
     /// any other boolean operand (§2023:8.8.2) is a boolean expression; everything else is <see cref="OperandKindOf"/>'s
     /// syntactic question. SR6's change for one WHEN phrase is the pair's (<c>WhenPhraseBinder.ClassifyPair</c>).</summary>
     /// <param name="written">The whole operand as written, its parentheses included; <paramref name="vo"/> is what they enclose.</param>
-    internal static EvaluateObjectOperand? BareOperandKind(StatementBinder host, Antlr4.Runtime.ParserRuleContext written, Core.ValueOperandContext vo,
+    internal static EvaluateObjectOperand? BareOperandKind(StatementBindContext host, Antlr4.Runtime.ParserRuleContext written, Core.ValueOperandContext vo,
         in BareOperandAnalysis bare) =>
         bare.Form switch
         {
@@ -39,17 +39,17 @@ internal static class EvaluateOperands
     /// not matter, so a boolean literal is one although §2023:8.8.2 also lists it among the boolean expressions. A constant-name
     /// is the literal it stands for (§2023:13.10.4 GR1) and a symbolic-character is a figurative constant (§2023:8.3.3.6.2
     /// Format 7), so neither is an identifier. An operand in parentheses is an expression, never a single literal.</summary>
-    private static bool IsSingleLiteral(StatementBinder host, Antlr4.Runtime.ParserRuleContext written, Core.ValueOperandContext vo)
+    private static bool IsSingleLiteral(StatementBindContext host, Antlr4.Runtime.ParserRuleContext written, Core.ValueOperandContext vo)
     {
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is null && written.Start.TokenIndex == vo.Start.TokenIndex;
-        return vo.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref && host.Expr.LiteralAliasOf(dref) is not null;
+        return vo.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref && host.Literal.LiteralAliasOf(dref) is not null;
     }
 
     /// <summary>Classify a bare value operand as identifier / literal / arithmetic-expression, or null when the
     /// shape is not one of those with certainty — §2023:14.9.13.4 GR1's question: "If an operand of the EVALUATE
     /// statement consists of a single literal, that operand is treated as a literal, not as an expression."
-    /// <c>SoleOperand.NumericLiteralOrZero</c> answers the "consists of a single literal" half, sign included
+    /// <c>SoleOperand.FormOf</c> answers the "consists of a single literal" half, sign included
     /// (§2023:8.3.3.3.2 SR2), which is what makes <c>-5</c> a literal and the SEPARATED <c>- 5</c> an arithmetic
     /// expression.</summary>
     private static EvaluateObjectOperand? OperandKindOf(Core.ValueOperandContext vo)
@@ -60,9 +60,13 @@ internal static class EvaluateOperands
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is not null ? EvaluateObjectOperand.Identifier : EvaluateObjectOperand.Literal;     // GR1
         if (vo.arithmeticExpression() is not { } expr) return null;
-        if (SoleOperand.DataRef(expr) is not null || SoleOperand.TemporaryIdentifier(expr) is not null) return EvaluateObjectOperand.Identifier;
-        if (SoleOperand.NumericLiteralOrZero(expr) is not null) return EvaluateObjectOperand.Literal;   // GR1
-        return EvaluateObjectOperand.ArithmeticExpression;
+        return SoleOperand.FormOf(expr) switch
+        {
+            SoleOperandForm.DataReference or SoleOperandForm.Function or SoleOperandForm.OoIdentifier or SoleOperandForm.PredefinedObject
+                => EvaluateObjectOperand.Identifier,
+            SoleOperandForm.NumericLiteral => EvaluateObjectOperand.Literal,   // GR1
+            SoleOperandForm.Compound => EvaluateObjectOperand.ArithmeticExpression,
+        };
     }
 
     /// <summary>Bind a <c>valueOperand</c> (an arithmetic expression or a non-numeric literal) as an EVALUATE subject
@@ -72,14 +76,14 @@ internal static class EvaluateOperands
     /// both copies would map a parenthesized operand to the item it encloses); one body answers both. NULL is admitted as on the
     /// relation side: §2023:14.9.13.3 SR7a makes a
     /// selection object "valid operands for comparison … in accordance with 8.8.4.2", a §2023:8.4.3.10.3 SR1 context.</summary>
-    internal static BoundOperand BindValueOperand(StatementBinder host, Core.ValueOperandContext vo) =>
+    internal static BoundOperand BindValueOperand(StatementBindContext host, Core.ValueOperandContext vo) =>
         host.Cond.Relation.ComparisonOperandOf(vo, "EVALUATE operand");
 
-    /// <summary><see cref="BindValueOperand(StatementBinder, Core.ValueOperandContext)"/> of the operand its classification bound already as a boolean one
+    /// <summary><see cref="BindValueOperand(StatementBindContext, Core.ValueOperandContext)"/> of the operand its classification bound already as a boolean one
     /// (<paramref name="bare"/>). ⛔ AN ACTIVATION THE OPERAND WRITES HAS ITS STEPS PENDING FROM THAT BIND, so the item it references is the operand and nothing is bound again: a
     /// function-identifier is evaluated once where it is written (§2023:8.4.3.2.4 GR1), and a second bind would activate it twice. An operand that activates nothing is bound as the
     /// relation's.</summary>
-    internal static BoundOperand BindValueOperand(StatementBinder host, Core.ValueOperandContext vo, in BareOperandAnalysis bare)
+    internal static BoundOperand BindValueOperand(StatementBindContext host, Core.ValueOperandContext vo, in BareOperandAnalysis bare)
     {
         if (bare.Boolean is not BoundBoolRef { Place: var item } || !host.Window.MayActivate(vo)) return BindValueOperand(host, vo);
         // Parentheses make the operand an expression, whatever they enclose (§2023:8.8.2).

@@ -29,7 +29,7 @@ internal static class PartwiseAreas
             var cls = new RedefinesClass { Canonical = item };
             cls.Members.Add(item);
             cls.Classify(RedefinesTier.StringCanonical, RecordLayout.OccupiedBytes(item), rejectReason: null);
-            DataBinder.AssignClassOffsets(item, 0, cls);
+            RedefinesClassLayout.AssignClassOffsets(item, 0, cls);
             if (item.ActivationLocal is not null) data.Linkage.SuppressRootField(cls.BackingClrName);   // emitted as a local of the method
         }
     }
@@ -66,8 +66,8 @@ internal static class PartwiseAreas
     /// <summary>A group that is its characters whatever holds them: each elementary item under it is characters, or is in an area already with the entries that redefine it. A
     /// number held as its value is not taken into an area, where each reference to it would convert it.</summary>
     private static bool IsGroupOfCharacters(DataItem group) =>
-        group is { IsAsIfElementary: false } && !DataItem.HasOdoOnOrBeneath(group)
-        && DataItem.DescendantsOf(group).All(static d => !d.IsDynamicTable
+        group is { IsAsIfElementary: false } && !RecordTree.HasOdoOnOrBeneath(group)
+        && RecordTree.DescendantsOf(group).All(static d => !d.IsDynamicTable
             && (d.Class is null or { Tier: RedefinesTier.StringCanonical, IsCellBacked: false })
             && (d.IsGroup ? !d.IsAsIfElementary : d.Class is not null || IsCharacters(d)));
 }

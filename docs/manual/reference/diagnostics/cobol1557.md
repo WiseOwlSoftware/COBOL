@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `same-as-cycle`
-- **Rule:** ISO [§2023:13.18.49.3 SR3](../../../standard/2023/clause-13-18-49/#13-18-49-3-sr3)/SR4; [§2023:13.18.57.3 SR1](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr1)
+- **Rule:** ISO [§2023:13.18.49.3 SR3](../../../standard/2023/clause-13-18-49/#13-18-49-3-sr3), SR4 / [§2023:13.18.57.3 SR1](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr1)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A SAME AS reference is cyclic: neither data-name-1's description nor any subordinate of the subject may directly or indirectly reference the subject or a group it is subordinate to, via SAME AS (SR3) or a TYPE clause (SR4; the TYPE clause's own statement of the cycle is [§2023:13.18.57.3 SR1](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr1)).

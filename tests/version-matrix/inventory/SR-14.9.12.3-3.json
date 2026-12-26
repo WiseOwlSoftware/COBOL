@@ -2,10 +2,10 @@
  "rule-id": "SR-14.9.12.3-3",
  "rule-digest": "3509352ffb92",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NumLiteral",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticExpressionBinder.cs#NumLiteral",
  "test-ref": "conformance:cases/14.9.2-ADD/pb155-add-string-literal; conformance:cases/14.9.12-DIVIDE/pb155-divide-figurative; conformance:cases/14.9.12-DIVIDE/SR-14_9_12_3-3",
  "editions": "85,2002,2014,2023",
- "notes": "LANDED (kb/Work PB155): shape (i) - STRINGLIT/HEXLIT raise COBOL0844 at bind (see SR-14.9.2.3-3; the DIVIDE literal slots ride the same NumLiteral funnel). Shape (ii) - a non-ZERO figurative constant in an arithmetic operand slot raises 0844 at bind (8.8.1.1 names ZERO as the only admissible figurative; the old bare BoundExprError rendered as a runtime NotImplemented). pb155-divide-figurative pins `DIVIDE SPACE INTO N`.",
+ "notes": "LANDED (kb/Work PB155): shape (i) - STRINGLIT/HEXLIT raise COBOL0844 at bind (see SR-14.9.2.3-3; the DIVIDE literal slots ride the same NumLiteral funnel). Shape (ii) - a non-ZERO figurative constant in an arithmetic operand slot raises 0844 at bind (8.8.1.1 names ZERO as the only admissible figurative; the old bare BoundExprError rendered as a runtime NotImplemented). pb155-divide-figurative pins `DIVIDE SPACE INTO N`. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NumLiteral (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

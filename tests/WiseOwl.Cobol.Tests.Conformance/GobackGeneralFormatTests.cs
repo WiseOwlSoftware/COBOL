@@ -212,8 +212,8 @@ public sealed class GobackGeneralFormatTests
     public void ARepeatedRecursiveAttribute_At85_DrawsTheEditionGatesErrorAlone()
     {
         var errors = EditionHarness.GetDiagnostics(Plain("PBFM19 RECURSIVE RECURSIVE", "STOP RUN"), 85);
-        Assert.DoesNotContain(errors, d => d.Contains(ChoiceRepeated));
-        Assert.Contains("COBOL0885", Assert.Single(errors));
+        Assert.DoesNotContain(errors, d => d.ToString().Contains(ChoiceRepeated));
+        Assert.Equal("COBOL0885", Assert.Single(errors).Code);
     }
 
     /// <summary>An alternative COBOL-85 HAS keeps the repetition rule at 85, and its message cites the 1985
@@ -221,9 +221,9 @@ public sealed class GobackGeneralFormatTests
     [Fact]
     public void ARepeatedInitialAttribute_At85_CitesTheClauseOfItsOwnEdition()
     {
-        string message = EditionHarness.GetDiagnostics(Plain("PBFM20 INITIAL INITIAL", "STOP RUN"), 85).First(d => d.Contains(ChoiceRepeated));
-        Assert.Contains("§1985:X.3.1.2", message);
-        Assert.DoesNotContain("§2023:11.10.2", message);
+        var message = EditionHarness.GetDiagnostics(Plain("PBFM20 INITIAL INITIAL", "STOP RUN"), 85).First(d => d.ToString().Contains(ChoiceRepeated));
+        Assert.Contains("§1985:X.3.1.2", message.Message);
+        Assert.DoesNotContain("§2023:11.10.2", message.Message);
     }
 
     /// <summary>The status phrase begins in 2023 (§2023:14.9.18.2), so at --std 85 a repeated status phrase is
@@ -233,9 +233,9 @@ public sealed class GobackGeneralFormatTests
     public void ARepeatedStatusPhrase_At85_DrawsTheEditionGatesErrorAlone()
     {
         var errors = EditionHarness.GetDiagnostics(Plain("PBFM21", "GOBACK WITH ERROR STATUS 5 WITH NORMAL STATUS 6"), 85);
-        Assert.DoesNotContain(errors, d => d.Contains(ChoiceRepeated));
-        Assert.Contains("GOBACK WITH NORMAL/ERROR STATUS", Assert.Single(errors, d => d.Contains("COBOL0900")));
-        Assert.Single(errors, d => d.Contains("COBOL0880"));
+        Assert.DoesNotContain(errors, d => d.ToString().Contains(ChoiceRepeated));
+        Assert.Contains("GOBACK WITH NORMAL/ERROR STATUS", Assert.Single(errors, d => d.Code == "COBOL0900").Message);
+        Assert.Single(errors, d => d.Code == "COBOL0880");
         Assert.Equal(2, errors.Count);
     }
 }

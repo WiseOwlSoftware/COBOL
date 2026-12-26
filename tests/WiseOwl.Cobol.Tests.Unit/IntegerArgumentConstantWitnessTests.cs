@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -92,8 +92,8 @@ public sealed class IntegerArgumentConstantWitnessTests
     private static (Screen Outcome, string? Why) OutcomeOf(BoundExpr expr, ArithmeticMode arithmetic)
     {
         var op = new BoundComputedOperand(expr);
-        return IntrinsicArgumentRules.IntegerViolation(op, arithmetic, EditionInfo.Latest) is { } why ? (Refuted, (string?)why)
-            : IntrinsicArgumentRules.NeedsRunTimeIntegerCheck(op, arithmetic) ? (Checked, null) : (Proven, null);
+        return IntegerArgumentRules.IntegerViolation(op, arithmetic, EditionInfo.Latest) is { } why ? (Refuted, (string?)why)
+            : TypeSixClassifier.NeedsRunTimeIntegerCheck(op, arithmetic) ? (Checked, null) : (Proven, null);
     }
 
     [Theory]

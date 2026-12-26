@@ -288,7 +288,7 @@ internal sealed class StorageClaimScan
         {
             bool asPhrase = call.callAsPhrase() is not null;
             AskedWord? prototypeWord = !asPhrase && call.callTarget()?.sendingOperand()?.sendingIdentifier()?.dataReference() is { } target
-                && CallBinder.BarePrototypeWord(target) is { } word
+                && CallTargetResolver.BarePrototypeWord(target) is { } word
                     ? new AskedWord(word.GetText(), NamesContainingProgram: PrototypeNames.NamesContainedProgramHolding(call, word.GetText()))
                     : null;
             var carried = CobolPassMode.Reference;   // GR5: "the BY REFERENCE phrase is assumed" before the first phrase

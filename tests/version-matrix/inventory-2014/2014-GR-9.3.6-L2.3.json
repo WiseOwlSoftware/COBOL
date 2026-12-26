@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.3.6-L2.3",
  "rule-digest": "4f8e0dc38ccf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeCase",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeCase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind",
  "test-ref": "conformance:cases/9.3-Objects/GR-9_3_6-L2_3; conformance:cases/9.3.6-Method-invocation/oo_invoke_content_unsigned_formal",
- "notes": "§2014:9.3.6 GRL2.3: CHILD 7 or SEVEN would become EC-OO-METHOD or a refusal if only exact matches bound. Arms: non-exact match by value (PIC 9(2) into 9(3)) and by content (signed into unsigned)."
+ "notes": "§2014:9.3.6 GRL2.3: CHILD 7 or SEVEN would become EC-OO-METHOD or a refusal if only exact matches bound. Arms: non-exact match by value (PIC 9(2) into 9(3)) and by content (signed into unsigned). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

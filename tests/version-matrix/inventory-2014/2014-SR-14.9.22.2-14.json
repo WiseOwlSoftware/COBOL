@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.22.2-14",
  "rule-digest": "cd73b6b74771",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind",
  "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/14.9.23-INVOKE/SR-14_9_23_3-14",
- "notes": "§2014:14.9.22.2 SR14. Arms: a) a valid argument with no BY phrase is by reference (MIX written back, pb1051_method_by_value); b) not when the formal is BY VALUE (N unchanged)."
+ "notes": "§2014:14.9.22.2 SR14. Arms: a) a valid argument with no BY phrase is by reference (MIX written back, pb1051_method_by_value); b) not when the formal is BY VALUE (N unchanged). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

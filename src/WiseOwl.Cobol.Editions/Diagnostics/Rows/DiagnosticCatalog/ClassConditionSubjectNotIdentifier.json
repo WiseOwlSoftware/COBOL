@@ -1,0 +1,35 @@
+{
+  "name": "ClassConditionSubjectNotIdentifier",
+  "code": "COBOL3318",
+  "id": "class-condition-subject-not-identifier",
+  "severity": "error",
+  "title": [
+    "The subject of a class condition is an expression or a literal. The class condition's format prints ",
+    "identifier-1 alone (ISO §2023:8.8.4.4.2), and the condition tests the characters of the data item identifier-1 ",
+    "references; a parenthesized operand, an arithmetic or boolean expression or a literal is a value, not a data item ",
+    "(§2023:8.8.1.2 GR1). Write the identifier without parentheses."
+  ],
+  "citation": "§2023:8.8.1.2 GR1",
+  "rule1985": "§1985:VI.6.3.1.2",
+  "doc": [
+    "COBOL3318 — a class condition whose subject is an arithmetic expression, not identifier-1:",
+    "<c>IF (N) IS NUMERIC</c>, <c>EVALUATE (N) WHEN IS NUMERIC</c>. A parenthesized",
+    "operand binds as the arithmetic expression it is (§2023:8.8.1.2 GR1), so it would reach the class test as a computed",
+    "value and answer from the decoded number, not from the item's characters. Reported by",
+    "<c>ClassConditionBinder.CheckClassConditionOperand</c>, the one screen of every class condition's subject."
+  ],
+  "arms": [
+    {
+      "name": "ClassConditionSubjectIdentifier1Not",
+      "template": "a class condition's subject {cite0}",
+      "citations": [
+        {
+          "y1985": "must be identifier-1, not an expression or a literal (§1985:VI.6.3.1.2)",
+          "later": "shall be identifier-1, not an expression or a literal (ISO §2023:8.8.4.4.2)",
+          "y2002": "shall be identifier-1, not an expression or a literal (ISO §2002:8.8.4.1.3.1)",
+          "y2014": "shall be identifier-1, not an expression or a literal (ISO §2014:8.8.4.1.3.1)"
+        }
+      ]
+    }
+  ]
+}

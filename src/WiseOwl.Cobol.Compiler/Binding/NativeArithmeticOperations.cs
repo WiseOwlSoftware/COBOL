@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundOperand, BoundExpr: a compared operand
 using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFamilies
 using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
@@ -45,10 +46,6 @@ internal interface IOperandFacts
 /// </summary>
 internal static class NativeArithmeticOperations
 {
-    internal static bool IsNativeUsage(Usage usage) =>
-        UsageFamilies.IsFixedWidthBinary(usage)
-        || usage is Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
-            or Usage.Float or Usage.Double;   // COMP-1 / COMP-2: this implementation's float-short / float-long (§2023:13.16.3 comment)
 
     /// <summary>The operands of an operation that denote a data item: every data reference, user-defined function-identifier and
     /// inline method invocation under it, except the ones inside a conditional phrase (ON SIZE ERROR …), which are the statements
@@ -87,7 +84,7 @@ internal static class NativeArithmeticOperations
     //     operator. For example, IF (A = 1)"; §2002:8.8.4.1.1.3 "the comparison proceeds by the rules of native arithmetic" when
     //     an operand is a native item) or is an argument of a function;
     //   - a numeric or integer function outside them, asked over the
-    //     arguments the function's argument schema makes arithmetic operands (IntrinsicArgumentRules.FlagsAsArithmetic).
+    //     arguments the function's argument schema makes arithmetic operands (IntrinsicSig.FlagsAsArithmetic).
     // A sole operand written as a subscript or reference-modification position selects an occurrence or a character and
     // performs no arithmetic, so it is no operation. The outermost operation asks for all of its nested operands.
 
@@ -134,7 +131,7 @@ internal static class NativeArithmeticOperations
     {
         if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
         (ParserRuleContext? reference, int position, int count) = ArgumentPosition(arg);
-        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, position, count);
+        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return function.FlagsAsArithmetic(position, count);
         // A subscript is a position of the data reference that writes it; an argument of a user-defined function is none.
         return reference is not CobolParserCore.FunctionCallContext && HasOperator(arg);
     }
@@ -226,33 +223,15 @@ internal static class NativeArithmeticOperations
         return false;
     }
 
-    /// <summary>Whether an operand of this description makes its operation use native arithmetic (§2002:8.8.1.3).</summary>
-    internal static bool IsNativeOperand(PicInfo? pic) => pic is { } p && IsNativeUsage(p.Usage);
-
-    /// <summary>⛔ WHETHER A COMPARED OPERAND IS ONE "FOR WHICH NATIVE ARITHMETIC APPLIES": "one or both of the operands is an
-    /// operand for which native arithmetic applies, the comparison proceeds by the rules of native arithmetic regardless of the mode
-    /// of arithmetic in effect" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3). It is an item of a native usage
-    /// (<see cref="IsNativeOperand(PicInfo?)"/>), or an expression or function evaluated by native arithmetic
-    /// (<see cref="BoundExpr.NativeArithmeticOperation"/>), which the value of one held for the statement states too (<see cref="BoundHeldValue"/>). An item of a standard floating-point usage (FLOAT-BINARY-64 ...) is none:
-    /// §2014:8.8.1.3 does not name it. Asked by the one numeric comparison of the emitter
-    /// (<c>ConditionRenderer.NumericRelationalNode</c>), so a relation, an EVALUATE pair and a condition-name share the answer.</summary>
-    public static bool IsNativeOperand(BoundOperand operand) => operand switch
-    {
-        BoundFieldOperand { Place.Item: var item } => IsNativeOperand(item.OperandPic),
-        BoundComputedOperand { Expr: var expression } =>
-            expression.NativeArithmeticOperation is true || expression is BoundNumRef { Place.Item: var item } && IsNativeOperand(item.OperandPic),
-        _ => false,
-    };
-
     /// <summary>Whether the ADD or SUBTRACT of one pair of corresponding items uses native arithmetic: each pair is a separate statement
     /// (§2002:14.8.2.3 GR5, §2002:14.8.40.3 GR5), whose two operands are the pair's items.</summary>
     internal static bool PairUsesNativeArithmetic(DataItem sending, DataItem receiving) =>
-        IsNativeOperand(sending.OperandPic) || IsNativeOperand(receiving.OperandPic);
+        NativeOperands.IsNativeOperand(sending.OperandPic) || NativeOperands.IsNativeOperand(receiving.OperandPic);
 
     /// <summary>Whether <paramref name="operation"/>'s own operands (<see cref="OperandsOf"/>) include one that denotes an item of a
     /// native usage.</summary>
     internal static bool UsesNativeArithmetic(IParseTree operation, IOperandFacts facts) =>
-        OperandsOf(operation, facts).Any(operand => IsNativeOperand(facts.OperandItemOf(operand)?.OperandPic));
+        OperandsOf(operation, facts).Any(operand => NativeOperands.IsNativeOperand(facts.OperandItemOf(operand)?.OperandPic));
 
     /// <summary>Whether the SUM clause of one report entry uses native arithmetic (§2002:8.8.1.3: the clause is itself an operation,
     /// its addends summed together by §2023:13.18.54.4 GR9): true when an addend that is written in the clause
@@ -261,7 +240,7 @@ internal static class NativeArithmeticOperations
     internal static bool SumClauseUsesNativeArithmetic(IEnumerable<IParseTree> written, IEnumerable<IParseTree> sources, IOperandFacts facts) =>
         written.Any(w => UsesNativeArithmetic(w, facts))
         || sources.Any(s => IsOperandReference(s, facts)
-            ? IsNativeOperand(facts.OperandItemOf((ParserRuleContext)s)?.OperandPic) : UsesNativeArithmetic(s, facts));
+            ? NativeOperands.IsNativeOperand(facts.OperandItemOf((ParserRuleContext)s)?.OperandPic) : UsesNativeArithmetic(s, facts));
 
     /// <summary>The arithmetic statements (§2002:14.6.6): ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT.</summary>
     internal static bool IsArithmeticStatement(IParseTree node) =>

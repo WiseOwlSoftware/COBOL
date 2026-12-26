@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-23",
  "rule-digest": "729eed24e9ed",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ReportMisqualifiedCondition; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#MisqualifiedConditionText; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#ConditionQualifierChainMatches",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ReportMisqualifiedCondition; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#MisqualifiedCondition; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#ConditionQualifierChainMatches",
  "test-ref": "conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/8.4.2.2-Qualification/pb567-condition-name-misqualified; conformance:cases/13.16-Data-description/SR-13_16_3-23",
  "notes": "§2014:13.16.2 SR23. A condition-name is qualified by its data-name and that item's groups (pb567 output); a qualifier that is not one of them is refused (pb567-condition-name-misqualified)."
 }

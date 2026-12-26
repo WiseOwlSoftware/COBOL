@@ -105,16 +105,16 @@ The design names the structures each part reads. Every claim is from the tree at
 | The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns, and the front end grants `InternalsVisibleTo` to two test assemblies only (`WiseOwl.Cobol.Tests.Unit`, and `WiseOwl.Cobol.Tests.Conformance` for the parse oracle's observer), so the Compiler cannot read it |
 | The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
 | Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `FrontendResult.LineMap` |
-| Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
+| Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `TextManipulationRun.Render` |
 | COPY expansion, its depth, the copybook found | `CopyProcessor.ExpandCopiesOneLevel` (the `expandCopybook` callback gets the depth and the resultant line piece where the copybook begins), `CopyProcessor.ResolveOneCopy` (`OneCopyResult`: outcome, path, the library text as written, the REPLACING operands), `CopyProcessor.ParseCopyStatement` (reads SUPPRESS) |
 | COPY text-names and library-names | `CopyNameUse`, `FrontendResult.CopyNames` |
 | REPLACE and COPY REPLACING | `ReplaceStatementProcessor.ApplyReplaceStatements`, `ReplacingMatcher.ApplyReplacements` |
-| `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `ConditionalCompilationProcessor.Run.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
-| `>>DISPLAY` | `ConditionalCompilationProcessor.ApplyDisplay` and `DisplayDestinations` (ConditionalCompilationProcessor.Display.cs): (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
+| `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `TextManipulationRun.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
+| `>>DISPLAY` | `DisplayDirective.ApplyDisplay` and `DisplayDestinations`: (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
 | Front-end diagnostics | `Diagnostic(Code, Severity, Message, Location, Span)` (src/WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs), structured, physical `SourceLocation` |
-| Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; `CompilerDriver.Result.Errors` and `Result.Warnings` are strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`; section 6.3 |
+| Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; the driver's result carried strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`, and `CompilerDriver.Result.Diagnostics` is the result's one list; section 6.3 |
 | Edition citation in a message | `EditionInfo.Cite` (src/WiseOwl.Cobol.Editions/EditionInfo.cs), chooses the edition's text when the message is built |
-| Program units | `BoundUnit.Name`, `ExternalizedName`, `ClassName`, `Parent`, `Children`, `Initial`, `Common`, `Recursive`, `IsFunction`, `IsPrototype`, `SourcePosition` (src/WiseOwl.Cobol.Compiler/Binding/Model/BoundUnit.cs); only after a successful bind |
+| Program units | `BoundUnit.Name`, `ExternalizedName`, `ClassName`, `Parent`, `Children`, `Initial`, `Common`, `Recursive`, `IsFunction`, `IsPrototype`, `SourcePosition` (src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundUnit.cs); only after a successful bind |
 | Data items | `DataItem.Level`, `CobolName`, `ClrName`, `StructName`, `Pic`, `PictureText`, `Occurs`, `OccursSpec`, `RedefinesTarget`, `Renames`, `Storage` (`StorageForm`: `NativeInt`, `NativeFloat`, `CharImage`, ...), `DeclaredAt`, `Indexes`, `Own88s`; roots in `DataBindResult.Forest` (`ForestSlice.Roots`) |
 | Offsets and lengths | `RecordLayout.OffsetInRootWithEveryIndexOne`, `RecordLayout.FirstOccurrenceOffsetOf`, `RecordLayout.OccupiedBytes`, `ItemLength.Positions` |
 | Data references of a statement | `BoundReferences.Of` returns `Reach` (the `Place`s a bound statement references, in source order) and a `Place` carries NO source position; `BoundStores.StoreKindOf(BoundStatement, DataItem)` answers per ITEM per statement (`StoreKind.Write`, `ReadWrite`, `WriteInPart`), not per occurrence; a written name reaches its symbol along many paths (section 6.7.2), none of which records the use: `ReferenceResolver.ResolveImpl` is one of them, not a funnel every reference passes |
@@ -352,7 +352,7 @@ most when the compile fails, which is when a listing is most read.
 The text stages run several times per compilation (the §2023:14.9.28.4 GR14 fixed point and the comment-entry fixed point
 in `Frontend.Parse` and `TextStages.Run`). The trace follows the discipline the per-pass `DiagnosticBag` already
 follows: one `TextStageTrace` per pass, created in `TextStages.Run` beside `passDiagnostics`, handed to
-`CopyProcessor` and to `ConditionalCompilationProcessor`. When no listing is requested the front end passes
+`CopyProcessor` and to `TextManipulationRun`. When no listing is requested the front end passes
 `TextStageTrace.None`, whose methods do nothing.
 
 **Which pass is listed.** The listing takes EVERY fact from ONE pass, the pass whose diagnostics are the compilation's:
@@ -374,10 +374,10 @@ Events, each recorded at the one place the stage acts:
 
 | Event | Recorded in | Carries |
 |---|---|---|
-| `InclusionBegun` | (step 1) `CopyProcessor.ExpandCopiesOneLevel`, which brackets the expansion (`TextStageTrace.BeginInclusion` before it hands the library text on, `EndInclusion` after, so a COPY met inside is a child) from `ResolveOneCopy`'s result (`OneCopyResult` carries the outcome, the path, the text-name and the library-name; SUPPRESS joins in step 4a), and `ConditionalCompilationProcessor.Run.RenderCopybook` (`PlaceInclusion`: the output-frame range it renders into), carried to the resultant frame by `ConditionalCompilationProcessor.Manipulate` through `ReplaceStatementProcessor.ReplaceLineMap` (`ToResultantFrame`) | id, parent id, depth, the COPY statement's first and last origin, text-name, library-name, the file read (or none), `CopyOutcome`, SUPPRESS, the RESULTANT line range the library text occupies in the final frame |
+| `InclusionBegun` | (step 1) `CopyProcessor.ExpandCopiesOneLevel`, which brackets the expansion (`TextStageTrace.BeginInclusion` before it hands the library text on, `EndInclusion` after, so a COPY met inside is a child) from `ResolveOneCopy`'s result (`OneCopyResult` carries the outcome, the path, the text-name and the library-name; SUPPRESS joins in step 4a), and `TextManipulationRun.RenderCopybook` (`PlaceInclusion`: the output-frame range it renders into), carried to the resultant frame by `TextManipulationDriver.Manipulate` through `ReplaceStatementProcessor.ReplaceLineMap` (`ToResultantFrame`) | id, parent id, depth, the COPY statement's first and last origin, text-name, library-name, the file read (or none), `CopyOutcome`, SUPPRESS, the RESULTANT line range the library text occupies in the final frame |
 | `Replaced` | `ReplacingMatcher.ApplyReplacements` (COPY REPLACING) and `ReplaceStatementProcessor.ApplyReplaceStatements` (REPLACE) | the inclusion or REPLACE statement that acted, the physical span of the matched text, the matched text and the replacement, the resultant line |
-| `ListingDirective` | `ConditionalCompilationProcessor.Run.Render`, emitting branch only | origin, ON or OFF |
-| `PageDirective` | `ConditionalCompilationProcessor.Run.Render`, emitting branch only | origin |
+| `ListingDirective` | `TextManipulationRun.Render`, emitting branch only | origin, ON or OFF |
+| `PageDirective` | `TextManipulationRun.Render`, emitting branch only | origin |
 
 **As built (step 4a), with the corrections the code proved.**
 
@@ -387,7 +387,7 @@ Events, each recorded at the one place the stage acts:
   and a POP restores it (the LISTING directive is pushable, §2023:7.3.22.4 GR2 saves every directive "other than EVALUATE, IF,
   PAGE, POP, or PUSH"), and the implicit PUSH ALL / POP ALL of an exception-checking PERFORM (§2023:14.9.28.4 GR14) restore it
   at END-PERFORM. Deciding GR5 in the listing would have been a second implementation of a rule the driver must apply anyway
-  (a PUSH after the COPY saves the restored state). So `ConditionalCompilationProcessor.Run` holds `_listingOn` (ON by default,
+  (a PUSH after the COPY saves the restored state). So `TextManipulationRun` holds `_listingOn` (ON by default,
   §2023:7.3.18.3 GR2), carried by its `DirectiveStateStack` (`DirectiveStateRegistry`'s LISTING row names the driver) and
   restored in `RenderCopybook` at the end of each library text, and records every change as a `TextListingSwitch(Cause, On,
   Inclusion, Line)`: `Directive` (the directive's physical line in its inclusion; the line itself is always listed, GR3),
@@ -538,7 +538,7 @@ lines 169, 175, 251, 271, 275, 284, 306, 312, 316 and 321 at 16cf618813), and th
 `Compile` becomes a thin wrapper over the existing body (`CompileCore`, the current method with every return point
 unchanged). The body takes a `ListingFacts` collector and DEPOSITS each fact as its phase finishes: the front end's
 listed pass (after `Frontend.Parse`), the diagnostics ((step 3) once, from `Result.Diagnostics`, which every return carries), the bound compilation (after
-`BinderDriver.Bind`, which hands over the finished symbol table), the assembly and PDB paths (after `backend.Emit`). The wrapper, when `Options.Listing` is set, builds and writes
+`CompilationGroupBinder.Bind`, which hands over the finished symbol table), the assembly and PDB paths (after `backend.Emit`). The wrapper, when `Options.Listing` is set, builds and writes
 the listing from whatever the collector holds and returns the result with `Result.Listing` set and the listing files
 added to `Result.OutputFiles`.
 
@@ -550,7 +550,9 @@ What is listed is decided by the collector's STATE, never by which return was ta
   may ask for both) has no object-code map ("check-only compile: no code generated"); an expansion's failure (return 306) and a
   backend error have the symbol-table sections and no object-code map; a host that refuses the assembly write (return 321) gets the
   listing written if its own path is writable, and each listing file the host refuses to write adds one error to
-  `Result.Errors` without changing the outcome, the other formats still written (step 2).
+  `Result.Diagnostics` (`Diagnostic.OfTheHost`), the other formats still written (step 2). A compilation that had succeeded
+  is then `OutputNotWritable` (exit status 73, as for a refused assembly: a listing is an output the user asked for), and any
+  other outcome stays what it was; the header of a listing names the outcome of the compilation it lists.
 
 A return point added to the body later needs no listing code. The no-listing path is the body alone, with a null
 collector. (Step 1:) `Compile` builds the facts, runs `CompileCore`, returns at once when no source text was deposited
@@ -664,8 +666,8 @@ with listing line, file, line and column. Each message keeps its citation of the
 
 To do this the binder's diagnostics become structured (step 3): `EditionContext` records each error and warning as a
 `Diagnostic` (code, severity, message, physical `SourceLocation`) plus its resultant cursor, and
-`EditionContext.Diagnostics` / `Warnings` and `CompilerDriver.Result.Errors` / `Warnings` become views rendered from those
-records by the one `Diagnostic.Render`. Front-end diagnostics gain the resultant line where the reporter knows it (the
+`EditionContext.Diagnostics` / `Warnings` become views rendered from those
+records by the one `Diagnostic.Render`; the driver's result has the records alone (`CompilerDriver.Result.Diagnostics`). Front-end diagnostics gain the resultant line where the reporter knows it (the
 parser's token line), so a diagnostic in a twice-copied copybook is anchored in the right inclusion. A backend diagnostic
 is placed by its COBOL source position like every other (never by a position in generated
 code). The Roslyn backend's `#line` directives (section 6.9) make Roslyn report its own diagnostics at COBOL
@@ -696,13 +698,15 @@ positions natively. A backend diagnostic with no COBOL position goes to the summ
   through), so a line of another numbering can never pick the wrong inclusion.
 - **`CompilerDriver.Result.Diagnostics` (correction).** Every return of the body carries the records of the source's
   diagnostics: the front end's bag, the binder's records, each expansion's own compilation's records moved to its EXPANDS
-  entry (`ExpansionAssemblies.AtTheEntry(Diagnostic, ...)`, the one decider; each printed line of the expansion's report is
-  its moved record's rendering), and the backend's errors. `Result.Errors` / `Warnings` stay the printed lines: each line
-  that reports a diagnostic is its record's `Diagnostic.Render`, and the only other lines name no source (the source file is
-  missing, the host refused an output, a listing file could not be written), which have no code and no position and are
-  not diagnostics of the source. `ListingDiagnosticsTests.EveryPrintedDiagnostic_IsARecord_AndTheListingHoldsEachOne` holds
-  that every line in a diagnostic's shape is a record's rendering. The test compile cache stores the records (format 4).
-- **Deposit.** The one exit deposits `Result.Diagnostics` into the collector once, after the body returns
+  entry (`ExpansionAssemblies.AtTheEntry(Diagnostic, ...)`, the one decider), and the backend's errors. It is the result's
+  only list: the CLI prints each record's `Diagnostic.Render`, warnings then errors (`DiagnosticList.Warnings` / `Errors`, the
+  one split by severity), and the tests ask the records. A fault of the command line or of the host (the source file is
+  missing, the host refused an output, a listing file could not be written) and the line that heads a failed expansion's
+  errors are records too (`Diagnostic.OfTheHost`): they have no code and no position, print their message alone, and are not
+  diagnostics of the source, so the listing does not hold them (`Diagnostic.IsOfTheHost`).
+  `ListingDiagnosticsTests.EveryPrintedDiagnostic_IsARecord_AndTheListingHoldsEachOne` holds the listing to the records. The
+  test compile cache stores the records.
+- **Deposit.** The one exit deposits the source's diagnostics of `Result.Diagnostics` into the collector once, after the body returns
   (`ListingFacts.DepositDiagnostics`): every return carries them, so no return point has listing code.
 - **Placement.** `DiagnosticSectionBuilder` places each record through `ListingLineIndex.Place(SourceLocation)`: a location
   of the index's frame goes to the inclusion its resultant line belongs to (`ListingLineIndex.Of(int, SourceOrigin)`, the
@@ -799,7 +803,7 @@ or any binder type. Each attribute is written into the entry by the binder at th
 
 | Column | Written into the entry by |
 |---|---|
-| level, name, definition position | the data division binder when it declares the item (`DataBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
+| level, name, definition position | the data division binder when it declares the item (`DataEntryBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
 | section | the same (`DataItem.Section`, `EntrySection`) |
 | usage, picture, category | the same, once the picture is settled (`PicInfo`, `DataItem.PictureText`) |
 | OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [CAPACITY IN #id] [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17); the table links to the implicit register its CAPACITY IN phrase names (`DynamicCapacity.CapacityRegister`, §2023:13.18.38.3 SR30) and the register back (`CapacityOf`, printed `CAPACITY OF #id`), as a DEPENDING ON object is linked by entry id |
@@ -814,8 +818,8 @@ RECORD KEY's (the key as written, the entries it is made of, the DUPLICATES phra
 area is the file's record entries; the file map also lists the reports its REPORT clause names. A file connector is held
 in the run unit's registry under a NAME, not in a native field (correction): the file map gives that name (`FileModel.CobolName`,
 the program's path and the file-name, or an EXTERNAL file's external name) and, for a file of an object or a factory, the
-field that holds each object's own connector key (`FileModel.InstanceKeyField`). So the table is finished after the run unit
-names every connector (`BinderDriver`, after `QualifyClassFiles`).
+field that holds each object's own connector key (`NamingConvention.InstanceFileKeyName`). So the table is finished after the run unit
+names every connector (`CompilationGroupBinder`, after `KeyClassFiles`).
 
 **As built (step 6), with the corrections the code proved:**
 
@@ -844,7 +848,7 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   CAPACITY register after its table's subordinates, marked implicit, the level-66 entries after their record), the type
   declarations (`ForestSlice.TypeDeclarations`: listed where written, with no offset, bytes or field, since "A type declaration has no
   storage associated with it", ISO §2023:13.18.58.4 GR2), the constant entries (`ConstantEntryBinder.DeclaredConstants`: a constant
-  makes no data item, ISO §2023:13.10.4 GR1, so it is read off the binder), the file-names (`FileModel.SelectName`), each report
+  makes no data item, ISO §2023:13.10.4 GR1, so it is read off the binder), the file-names (`FileModel.CobolName`), each report
   description entry with its report group description entries (`ReportScope.Declared`, `ReportModel.WrittenEntries`: stored
   nowhere of their own, so no offset, bytes or field), and each CD's
   cd-name with the implicit description of its record area (`CommunicationSlice.Declared`), ordered by their positions. The
@@ -959,7 +963,7 @@ internal readonly record struct SymbolOccurrence(
 The table is the only store of references: there is no ledger beside it. Occurrences go into their entry when
 `Identify` resolves a name; the table also keeps the global append order (an index into the entries' occurrence lists,
 not a copy), so `StatementBinder.BindStatement` holds a MARK where its statement began and classifies exactly the
-occurrences appended since (the store kind, below). When the bind finishes, `BinderDriver.Bind` hands the finished
+occurrences appended since (the store kind, below). When the bind finishes, `CompilationGroupBinder.Bind` hands the finished
 table to the listing collector as an immutable snapshot (`SymbolTable.Finish()` -> `SymbolTableSnapshot`, entries and
 occurrences only, no binder type), the one thing the listing's symbol-table views read.
 
@@ -1144,8 +1148,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - **The tables keyed by no COBOL user word**  are keyed by a type that says what the key is, so rule
       (1) does not read them as name tables: `FileModel.FdClauses` by the enum `FdClause` (the 1985 agreement-rule clauses are a
       fixed set); `Polynomial._terms` by a private `MonomialKey`
-      ordered as the string was; `ExpansionPlacements.ByName` by `ClrTypeName`; and `IntrinsicCatalog`'s table,
-      `IntrinsicArgumentRules.Verified` and `DeliberatelyUnscreened` and `ImplementorNameRegistry`'s rows by `StandardWord`, a word
+      ordered as the string was; `ExpansionPlacements.ByName` by `ClrTypeName`; and `IntrinsicCatalog`'s table
+      and `ImplementorNameRegistry`'s rows by `StandardWord`, a word
       the standard or the implementor defines, equal on the basic letters alone (`CobolKeywords`, §2023:8.1.3.2 GR3a). Three of
       those compared with the user-word fold before; every key of theirs is basic letters and the fold maps no extended letter to a
       basic one, so every lookup answers as before.
@@ -1268,8 +1272,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       `conformance:cases/13.18.54-SUM/pb5775-upon-homonym`. The head and the report-name qualifier are read by ONE decomposition,
       `ReportGroupResolution.Words`, which the table's lookup, the funnel's diagnostic and an UPON operand's quote
       (`ReportDetailRef.ToString`) all call, so the reference the table reads as qualified is the one the funnel treats as qualified.
-    - *A report clause's site is an input (correction, slice 5).* The VARYING counters in scope were a name table the clause binder
-      set for each entry (`ReferenceResolver.VaryingScope`, a dictionary). They are the reference's SITE, as a procedure-name's
+    - *A report clause's site is an input (correction, slice 5).* The VARYING counters in scope are the reference's SITE, as a procedure-name's
       method and section are: `ReportSite(Report, Varyings)` carries the enclosing report (§2023:13.18.53.3 SR4, "a sum counter
       defined in the current report") and the counters in scope, in declaration order (§2023:13.18.64.3 SR2), and the table finds
       the nearest declaration of a spelling. Only the sum-counter and VARYING classes read it.
@@ -1292,7 +1295,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *A member the first measurement counted as a lookup resolves no name.* `DataBinder.ReportPrintablePicture` takes the report-name
       and the entry's data-name to word its site in a diagnostic, and `ReportGroupResolution.Resolve` takes the written context
       and keeps its site string: each string is a diagnostic's words (rule (3)).
-  - *(Step 6b, slice 6, branch `listing-step-6b-6`.)* The program-prototype-names moved. `PrototypeNames.cs` owns what `ConfigurationSlice`, `DataBinder`, `BinderDriver` and `StatementBinder`
+  - *(Step 6b, slice 6, branch `listing-step-6b-6`.)* The program-prototype-names moved. `PrototypeNames.cs` owns what `ConfigurationSlice`, `DataBinder`, `CompilationGroupBinder` and `StatementBinder`
     held: the REPOSITORY paragraph's program-specifiers as written and the refused ones (§2023:12.3.8.2), inherited by a
     contained unit and a class half with the configuration-section names (`InheritConfigurationNames`, §2023:12.3.8.4 GR10), the program
     prototypes they resolve to with §2023:8.4.6.8's containing program definitions (`RepositoryPrototypeBinder.ResolvePrograms`, which was
@@ -1300,7 +1303,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     (`RepeatedRepositorySpecification`, which was `DataBinder.CheckRepositorySpecification` and its table). `NameClass` gains
     `ProgramPrototype`; every program-prototype-name a statement writes is `Identify(written, NameClass.ProgramPrototype, report)`: CALL's
     AS phrase and its bare-word spelling (b), CANCEL's operand, a program-address-identifier's program-prototype-name-1, and the
-    statement funnel's pure question (`CallBinder.CalleeSignatureOf`, `report: false`). The corrections the code proved:
+    statement funnel's pure question (`CallTargetResolver.CalleeSignatureOf`, `report: false`). The corrections the code proved:
     - *The progress table's "program, function, prototype, repository" row is two classes (correction, slice 6).* ISO §2023:8.3.2.2
       lists program-prototype-name and function-prototype-name as two user-defined words, each with its own scope rule (§2023:8.4.6.8 and
       §2023:8.4.6.6), and their tables, lookups and comparisons share nothing but the REPOSITORY paragraph that declares them. Slice 6
@@ -1317,7 +1320,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       and the table reads the text it holds, in the referencing element's scope as before. No caller handles the name, so rule (3) has
       nothing to see, and the written word (the USAGE clause's TO phrase, a `ref` slot of the grammar) is the occurrence step 7b records
       where it is declared.
-    - *The AS NESTED table is keyed by an externalized name (correction, slice 6).* `StatementBinder.NestedCallables` is read with the name
+    - *The AS NESTED table is keyed by an externalized name (correction, slice 6).* `StatementBindContext.NestedCallables` is read with the name
       a CALL's literal-1 forms (§2023:14.9.4.3 SR15), compared by the implementor's mapping rule exactly as the run-time program table
       compares it (`ExternalizedNames`, DOC-A.1-68), never a word the program writes. Like slice 2's tables keyed by no COBOL user word,
       it is keyed by a type that says so, `ExternalizedProgramName` (in the model layer, which the bound layer's `StatementBinder` may
@@ -1490,7 +1493,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       program SR2 and a program prototype SR8, END CLASS SR4, END METHOD SR5, END INTERFACE SR6, END FUNCTION for a user function SR7
       and a function prototype SR9); the order rule is SR3; SR1 is the end marker's presence, which neither member answers.
     - *Which file holds a record is one member, and a method asks it of its half.* The binder's record-name-1
-      rule (`StatementValidation.ResolveRecordName`) and the flag pass's probe of the same WRITE each walked the files themselves, the
+      rule (`FileOperandResolution.ResolveRecordName`) and the flag pass's probe of the same WRITE each walked the files themselves, the
       pass over program units only, so in a FACTORY or OBJECT method `WRITE FILE FF` found the LINAGE file and `WRITE FREC` did not.
       `FileNames.FileWhoseRecordIs` is the one question (own files, then visible GLOBAL ones) and both ask it;
       `FilesOfContainingChain` (every file of the element and its containers, GLOBAL or not) answers the FILE STATUS role, so
@@ -1543,15 +1546,15 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       whether an unqualified reference to a type-declaration member alone should be dropped the same way is an open question, with the sum-counter funnel that still asks the qualified set for an unqualified name.
     - *Each written word is read once (correction, section 9).* The first build answered the `None` row 0.05 to 0.32 MB over its
       parent: the identification step read the head word for its arms and again to make the `WrittenQualifiedName`, and a qualified
-      reference's qualifier words in `ReferenceResolver.ReadWritten` and again in the name. `WrittenQualifiedName.OfRead(dataReference,
-      qualifierWords)` makes the name from the words `ReadWritten` already read, reading the head once, and the identification step reads
+      reference's qualifier words in `ReferenceResolver.ReadWritten` and again in the name. `WrittenReference.Name`
+      makes the name from the words `ReadWritten` already read, reading the head once, and the identification step reads
       the reference once before its arms; every `None` row is then below the parent's (section 9).
     - *What remains of the class: the procedure division's word probes and ambiguity counts, and the data division's operands.*
      The procedure division still answers a
       spelling's text in two shapes, neither of which uses the item it finds. The word-class probes ask whether a word is declared
       as a data-name at all before choosing a reading (`DataNames.TryResolve` with its answer discarded: `SortBinder.SortBindTable`'s
       file-or-table split, `InspectBinder`'s CONVERTING alphabet-name test, `IntrinsicBinder.KeywordOmittedFunction`, `KeywordWordOf`
-      and `TypeNameArgument`, `PositionBinder.IsFunctionBearing`, `StatementValidation.RejectProcedureName`). The ambiguity counts
+      and `TypeNameArgument`, `PositionBinder.IsFunctionBearing`, `ProcedureReferenceRules.RejectProcedureName`). The ambiguity counts
       count a spelling's data items beside a declaration of another class (`DataBinder.QualifiedCandidates` from
       `KeyedIoBinder.RecordKeyNameOf`, `CounterResolver.SumCounterFamilyFor` and `SumCounterFor`, `ReportGroupResolution`, and
       `NameResolution.ReportUnidentified`'s wording, which also asks `TryResolve`); they are the arm that open question decides. The clause operands the data division keeps as `(name, qualifiers)`
@@ -1568,7 +1571,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       a parser type, and a published entry decoded from a repository (`RepositoryCodec`) has no tokens at all. So the model keeps the
       operand as a `Binding.Model.WrittenDataName(Name, Qualifiers)`, the written words of data-name-n innermost qualifier first, one
       value where every clause kept a `(name, qualifiers)` pair; it is made by the one capture of a data-name-n operand
-      (`DataBinder.ClauseDataName`, `ClauseDataNameSubscripted`, which now answer it) and by the codec, and only the table resolves it:
+      (`DataNameOperands.ClauseDataName`, `ClauseDataNameSubscripted`, which now answer it) and by the codec, and only the table resolves it:
       `SymbolTable.IdentifyDataName(WrittenDataName, Scope)` beside the procedure division's `IdentifyDataName(WrittenQualifiedName,
       report)`. The clause's own position is the model's cursor beside the operand (`FileStatusAt`, `DependingAt`, ...), where step
       7b records the occurrence. `WrittenDataName` carries no symbol (like `SymbolId`), so a member that takes or makes one is no
@@ -1576,7 +1579,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *What moved.* FILE STATUS, RELATIVE KEY, RECORD KEY and ALTERNATE RECORD KEY (data-name-1 and each SOURCE data-name-2), the
       key-level COLLATING SEQUENCE operands, ASSIGN USING, PADDING CHARACTER, each LINAGE operand, RECORD VARYING DEPENDING ON, APPLY
       COMMIT identifier-1, VALUE OF, and OCCURS DEPENDING ON (the data division's `OccursSpec` and the report section's
-      `ReportOccursSpec`) keep a `WrittenDataName`; `DataBinder.ResolveClauseOperand`, `ReportItemReferences.ReportItemOperandRefused`
+      `ReportOccursSpec`) keep a `WrittenDataName`; `DataNameOperands.ResolveClauseOperand`, `ReportItemReferences.ReportItemOperandRefused`
       and `ReportNames.SumCounterOperand85` (worded by `ReportItemReferences.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, no COBOL
       name). The record-key-names (§2023:8.3.2.2.24, scoped by the file control entry,
       §2023:8.4.6.2.4) are read off the file that declares them: `FileNames.RecordKeyNamesOf(FileModel, WrittenDataName)` and
@@ -1617,7 +1620,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *The data-entry and report clause operands keep a `WrittenDataName` (as remainder slice 2's file operands do).* OCCURS KEY
       (`OccursKey.Operand`), RENAMES (`RenamesInfo.FromOperand`, `ThruOperand`), SAME AS (`DataItem.SameAs`), the report section's
       CONTROL operand (`ReportControlRef.Operand`), SUM addend (`ReportSumAddend.Operand`), CODE identifier and SOURCE screen;
-      `DataBinder.KeyReference`, the one capture of a written data-name-n, answers it.
+      `DataNameOperands.KeyReference`, the one capture of a written data-name-n, answers it.
     - *A name a carrier holds is resolved from the carrier.* A REDEFINES clause's data-name-2 is the redefiner's own
       (`DataItem.RedefinesTargetName`), so `SymbolTable.RedefinitionCandidatesOf(redefiner, scope)` answers the preceding entries so
       named (an entry of the subject's level-number that the subject follows, §2023:13.18.44.3 SR2 and SR10; "Data-name-2
@@ -1644,7 +1647,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *What remains: part C and part D.* 1 table and 51 sites: the declarations (`DataBinder._dataEntryLocations` and its
       comparer, `BindDeclarations`, `IsBeingDescribed`, the screen index-name uniqueness and the two report sets; `LinkageBinder` (6),
       `OoDataBinder` (4), `CorrespondingBinder` (2), `FileControlBinder` (4), `CommunicationSectionBinder` (1)), the §2023:8.3.2.2
-      census (`UserWordCensus`, 4), the group tier's program and function units (`BinderDriver` (3),
+      census (`UserWordCensus`, 4), the group tier's program and function units (`CompilationGroupBinder` (3),
       `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18) and `TurnState.Fold`; then D, the
       data-names' and condition-names' entries made where they are declared.
   - *(Step 6b, remainder slice 4, branch `listing-step-6b-r4`.)* Part C's
@@ -1678,9 +1681,9 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       (`CorrespondingMembers<T>`, `NamesakeCounts`, §2023:14.7.6); no written name is resolved.
     - *The externalized-name uniqueness is EXTERNAL (classified, not moved).* `LinkageBinder.CheckExternalizedNameUniqueness` compares
       the externalized names of EXTERNAL subjects as the run-unit store keys them (§2023:13.18.22.3 SR2): identity across the run unit.
-    - *What remains: 24 sites.* The compilation group's units (`BinderDriver.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,
+    - *What remains: 24 sites.* The compilation group's units (`CompilationGroupRules.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,
       `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18), a TURN directive's file operand
-      (`TurnState.Fold`), the refused record-key operands (`FileControlBinder.ResolveFiles`, a set of operand names the key screen skips);
+      (`TurnState.Fold`), the refused record-key operands (`FileResolver.ResolveFiles`, a set of operand names the key screen skips);
       then D, the data-names' and condition-names' entries made where they are declared.
   - *(Step 6b, remainder slice 5, branch `listing-step-6b-r5`, the last slice.)*
     The rest of part C and part D: the five rules hold with no exceptions. As built, with the corrections the code
@@ -1728,7 +1731,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       neither. The sweep the two kinds made: `ObjectClassNames.IsAccessorOf(method, property)`, applied method by method in four searches of
       `OoClassTable` and `OoDataBinder`, is `ObjectClassNames.AccessorAmong(methods, property)`, the search inside the table; and
       `SpellsIndexName` takes the `IndexDeclaration`, not its name, so no caller hands it a declared name of its own choosing.
-    - *A refused record-key operand is marked on itself, never collected by name.* `FileControlBinder.ResolveFiles` kept a set of
+    - *A refused record-key operand is marked on itself, never collected by name.* `FileResolver.ResolveFiles` kept a set of
       the NAMES of the key operands it refused, which the key screen skipped; two operands that share a spelling were skipped
       together. Each carrier now says it was refused (`AlternateKeyClause.Refused`, `KeySourceOperand.Refused`,
       `FileModel.RecordKeyRefused`, `FileKeyOperand.Refused`), so the screen skips exactly the operand refused.
@@ -1893,7 +1896,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     `IdentifyConditionName`, `IdentifyWithin`, `IdentifyEntryClauseOperand`, `IdentifyRegionOperand`, `ObjectClassNames.Lookup`, and
     the two static funnels of step 6b's remainder slice 4, `IdentifyHeaderOperand` and `IdentifyDataRecord`, made instance members
     so they record. (Correction:) a data division clause operand is resolved from the model, which holds no token, so
-    `WrittenDataName` carries where it is written (`Line`, `Column`, `Length`, set by its one capture `DataBinder.KeyReference`;
+    `WrittenDataName` carries where it is written (`Line`, `Column`, `Length`, set by its one capture `DataNameOperands.KeyReference`;
     none for an operand no source wrote). The occurrence check found three references no funnel reached, each now recorded where its entry
     is known: a REDEFINES clause's data-name-2 when `LinkRedefinitionsPass` links it (`SymbolTable.NoteRedefinesWritten`,
     `RecordRedefinition`: the clause is resolved by its placement, after the forest is composed), and an END PROGRAM or END
@@ -1932,7 +1935,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     model names no runtime type, and only the binder compares names); a copy member, which is no entry, is folded by `CrossReferenceBuilder`
     with the same `CobolNames.UpperFold` as its sort key (review round 1).
   - *Every store occurrence carries its true store kind, the sites included (review round 1).* An index-name's cell is held as a field
-    name, so the receiver node is the reference: `ExpressionBinder.IndexTargetOf` builds each `SetIndexTarget` (SET, a PERFORM's VARYING
+    name, so the receiver node is the reference: `OperandBinder.IndexTargetOf` builds each `SetIndexTarget` (SET, a PERFORM's VARYING
     phrase, SEARCH's VARYING phrase) linked to its index-name's occurrence (`ReferenceResolver.Linked`), SEARCH's same-table VARYING index
     keeps its node in `BoundSearch.VaryingIndex`, and `BoundReferences` yields the index-name receivers beside the places. The store position
     is then SET UP BY and a VARYING phrase Modified (§2023:14.9.39.4 GR4b, §2023:14.9.28.4 GR12, §2023:14.9.37.4 GR3), SET TO Written
@@ -1943,11 +1946,11 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     §2023:14.9.5.3 SR2), so the literal is the reference the CALL graph is made of. The grammar declares it: `callTarget` and `cancelTarget`
     write `litProgramName1=literal` before `sendingOperand`, a `lit` label (a literal that names a symbol, beside `ref`, `qual`, `def`, `nn`
     and `name`), which the occurrence check reads as a reference slot (a program literal's occurrence is demanded) and the name-slot counter
-    leaves out of its one-for-one comparison. `CallBinder.RecordProgramName` records the occurrence at the literal of the entry of the program
-    the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `BinderDriver.ProgramVisibleFrom`: arms 1 to 3
+    leaves out of its one-for-one comparison. `CallTargetResolver.RecordProgramName` records the occurrence at the literal of the entry of the program
+    the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `ProgramNameVisibility.ReachedFrom`: arms 1 to 3
     are `ProgramNameScope.FirstVisible`, the one spelling of the rule the run-time resolver and the AS NESTED table also ask, with the COMMON
     exception, and arm 4 is an outermost unit of the compilation group, `ListingCallGraphTests` checks every arm). Every
-    statement binder carries that question (`StatementBinder.ProgramReached`): a method or factory method contains no program
+    statement binder carries that question (`StatementBindContext.ProgramReached`): a method or factory method contains no program
     and is contained in none, so its binders (`OoDriver.BindClassBody`) carry arm 4 alone. The occurrence is, where the group defines none, of the group's
     one entry of class `ExternalProgram` of that externalized name (`ListingSymbolKind.ExternalProgram`, declared nowhere, so no `Defined`
     reference and never flagged unreferenced). **Decided (section 6.7 was silent):** an unresolved literal target is an edge to a named

@@ -27,7 +27,15 @@ public static partial class WrittenSource
             return ctx.GetText();
         if (CommentEntryParagraph.HeaderPeriod(ctx) is { StopIndex: >= 0 } headerPeriod && headerPeriod.StopIndex >= start.StartIndex)
             stop = headerPeriod;
-        string raw = start.InputStream.GetText(new Antlr4.Runtime.Misc.Interval(start.StartIndex, stop.StopIndex));
+        return Of(start, stop);
+    }
+
+    /// <summary>The source extent from <paramref name="first"/> to <paramref name="last"/>, two tokens of one node, by the same line-break rule: a part
+    /// of a node that is no node of its own.</summary>
+    public static string Of(Antlr4.Runtime.IToken first, Antlr4.Runtime.IToken last)
+    {
+        if (first is not { StartIndex: >= 0, InputStream: { } input } || last.StopIndex < first.StartIndex) return Of(first);
+        string raw = input.GetText(new Antlr4.Runtime.Misc.Interval(first.StartIndex, last.StopIndex));
         return raw.AsSpan().IndexOfAny('\r', '\n') < 0 ? raw
             : LineBreakRun().Replace(raw, " ");
     }

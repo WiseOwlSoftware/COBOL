@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.3.6-1",
  "rule-digest": "f294017c054e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInstanceInvoke; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#FindFactoryMethod; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#FindFactoryMethod; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindInstanceInvoke",
  "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-1-2; conformance:cases/9.3.6-Method-invocation/pb389_object_reference_descriptor",
- "notes": "§2014:9.3.6 GR1: FACTORY GREET or FTAG-D would become the instance method or fail. Arms: universal reference holding a factory object (first case); FACTORY OF reference (F, second case)."
+ "notes": "§2014:9.3.6 GR1: FACTORY GREET or FTAG-D would become the instance method or fail. Arms: universal reference holding a factory object (first case); FACTORY OF reference (F, second case). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInstanceInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -73,7 +74,7 @@ public sealed class Flag02DirectiveScopeTests
         string.Concat(directives.Split('|', StringSplitOptions.RemoveEmptyEntries)
             .Select(d => "       >>FLAG-02 " + d.Trim() + "\n"));
 
-    private static IReadOnlyList<string> CompileWarnings(string source, int edition)
+    private static IReadOnlyList<Diagnostic> CompileWarnings(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Flag02Scope_");
         try
@@ -82,15 +83,15 @@ public sealed class Flag02DirectiveScopeTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "flag02.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            return r.Warnings;
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            return r.Diagnostics.Warnings();
         }
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static bool Has(IReadOnlyList<string> warnings, string option) =>
-        warnings.Any(w => w.Contains("warning COBOL1620", StringComparison.Ordinal)
-            && w.Contains(option, StringComparison.Ordinal));
+    private static bool Has(IReadOnlyList<Diagnostic> warnings, string option) =>
+        warnings.Any(w => w.ToString().Contains("warning COBOL1620", StringComparison.Ordinal)
+            && w.ToString().Contains(option, StringComparison.Ordinal));
 
     // ── GR5: no FLAG-02 directive anywhere → every option is off ─────────────────────────────────────────────
 
@@ -102,7 +103,7 @@ public sealed class Flag02DirectiveScopeTests
     public void Gr5_NoDirective_NoOptionIsOn(int edition)
     {
         var none = CompileWarnings(Program("F02S5A", "", "", ""), edition);
-        Assert.DoesNotContain(none, w => w.Contains("COBOL1620", StringComparison.Ordinal));
+        Assert.DoesNotContain(none, w => w.Code == "COBOL1620");
 
         var control = CompileWarnings(Program("F02S5B", "ALL", "", ""), edition);
         Assert.True(Has(control, IoStatus07), string.Join("\n", control));
@@ -113,7 +114,7 @@ public sealed class Flag02DirectiveScopeTests
         // whenever the TURN is present would pass the first pair. The >>TURN lines are present in BOTH programs; only
         // the >>FLAG-02 ALL line differs.
         var noneBef = CompileWarnings(StateCoupledProgram("F02S5C", flagAll: false), edition);
-        Assert.DoesNotContain(noneBef, w => w.Contains("COBOL1620", StringComparison.Ordinal));
+        Assert.DoesNotContain(noneBef, w => w.Code == "COBOL1620");
 
         var controlBef = CompileWarnings(StateCoupledProgram("F02S5D", flagAll: true), edition);
         Assert.True(Has(controlBef, EcProgramExceptions), string.Join("\n", controlBef));

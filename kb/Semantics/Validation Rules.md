@@ -38,7 +38,7 @@ figurative-category rules (ALL-digit→integer obsolete-2023; QUOTE→numeric ob
 are gated in the pass's `GateMove`, re-deriving classification from the bound MOVE's source × each receiver's resolved
 PICTURE. See [[kb/IR/Data Flow]].
 
-## The §2023:8.9 reserved-word funnel (`ParseArm.VisitCobolWord`)
+## The §2023:8.9 reserved-word funnel (`CobolWordGate.CheckCobolWord`)
 Every user-defined word reaches the tree through the `cobolWord` rule; one text-based check gates 2023-new words that
 lex as IDENTIFIER (COMMIT, FINALLY) plus the EC-band context tokens. It is **position-blind** for a fixed
 `CheckedTokenTypes` set and **position-aware** elsewhere via `IsProvableUserWordPosition` (only slots where no

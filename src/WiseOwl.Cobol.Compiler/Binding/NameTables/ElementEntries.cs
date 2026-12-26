@@ -50,6 +50,10 @@ internal sealed class ElementEntries(EntryStore group, SymbolTable element)
     internal OccurrenceId Record(SymbolId entry, ParserRuleContext written, bool report) =>
         report && group.RecordsReferences ? group.Record(entry, NameKeys.PositionOf(written.Start), LengthOf(written)) : default;
 
+    /// <summary>Record the reference <paramref name="written"/>, from its head word to its last.</summary>
+    internal OccurrenceId Record(SymbolId entry, WrittenReference written, bool report) =>
+        report && group.RecordsReferences ? group.Record(entry, NameKeys.PositionOf(written.Node.Start), LengthOf(written.Node.Start, written.Stop)) : default;
+
     /// <summary>Record the reference written as <paramref name="token"/>.</summary>
     internal OccurrenceId Record(SymbolId entry, IToken token, bool report) =>
         report && group.RecordsReferences ? group.Record(entry, NameKeys.PositionOf(token), token.Text.Length) : default;
@@ -81,8 +85,10 @@ internal sealed class ElementEntries(EntryStore group, SymbolTable element)
 
     /// <summary>The characters a context is written in: from its first token to the end of its last, when both are on one line;
     /// its first token's length otherwise (a reference continued onto another line).</summary>
-    private static int LengthOf(ParserRuleContext written) =>
-        written.Stop is { } stop && stop.TokenIndex >= written.Start.TokenIndex ? SpanLength(written.Start, stop) : written.Start.Text.Length;
+    private static int LengthOf(ParserRuleContext written) => LengthOf(written.Start, written.Stop);
+
+    private static int LengthOf(IToken first, IToken? last) =>
+        last is not null && last.TokenIndex >= first.TokenIndex ? SpanLength(first, last) : first.Text.Length;
 
     private static int SpanLength(IToken first, IToken last) =>
         first.Line == last.Line && last.StopIndex >= first.StartIndex && last.Column >= first.Column

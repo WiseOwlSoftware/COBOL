@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `entry-convention-violation`
-- **Rule:** ISO [§2023:11.9.7.3 SR1](../../../standard/2023/clause-11/#11-9-7-3-sr1); [§2023:11.9.7.4 GR3](../../../standard/2023/clause-11/#11-9-7-4-gr3)
+- **Rule:** ISO [§2023:11.9.7.3 SR1](../../../standard/2023/clause-11/#11-9-7-3-sr1) / [§2023:11.9.7.4 GR3](../../../standard/2023/clause-11/#11-9-7-4-gr3)
 - **At `--std 85`:** Externalized names (the AS phrase, EXTERNAL AS literal and ENTRY-CONVENTION) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 An ENTRY-CONVENTION clause is specified in a source element that may not carry it, or names an entry-convention-name this implementation does not define. ISO [§2023:11.9.7.3 SR1](../../../standard/2023/clause-11/#11-9-7-3-sr1): 'The ENTRY-CONVENTION clause may be specified only in a class definition, a function definition, a function-prototype definition, an interface definition, a program prototype definition, or a program definition that is not contained within another program.' [§2023:11.9.7.4 GR3](../../../standard/2023/clause-11/#11-9-7-4-gr3): 'When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined.' WiseOwl COBOL provides only the COBOL convention.

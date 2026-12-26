@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.1-p4",
  "rule-digest": "51d3aeac8b4d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Run; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Run; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-p5",
  "notes": "§2014:7.1 p4. The compilation stage compiles the structured group: the program prints HELLO only if it compiles the text after COPY and REPLACE."
 }

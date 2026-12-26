@@ -1,0 +1,33 @@
+{
+  "name": "ReportGroupIndicatePlacement",
+  "code": "COBOL2519",
+  "id": "report-group-indicate-placement",
+  "severity": "error",
+  "title": [
+    "A GROUP INDICATE clause is specified outside a detail report group description, or in an elementary ",
+    "entry without a COLUMN clause or without a SOURCE or VALUE clause. ISO §2023:13.18.28.3 SR1: \"The GROUP ",
+    "INDICATE clause may be specified only within a detail report group description, in an elementary entry ",
+    "that also contains a COLUMN clause and a SOURCE or VALUE clause.\""
+  ],
+  "rule1985": "§1985:XIII.3.13.3 SR1 / §1985:III.2",
+  "doc": [
+    "COBOL2519 — a GROUP INDICATE clause outside the placement §2023:13.18.28.3 SR1 admits: a report",
+    "group that is not a DETAIL, or an elementary entry lacking the COLUMN clause or the SOURCE-or-VALUE clause",
+    "that makes it a printed item. Only the rule's elementary half (§2023:13.15.3 SR11, COBOL2247) had a site, so",
+    "the clause in a control heading, or on a column-less entry, compiled in silence."
+  ],
+  "arms": [
+    {
+      "name": "SpecifiesGroupIndicateGroupIndicateClause",
+      "template": "{0} specifies GROUP INDICATE but {1}; the GROUP INDICATE clause may be specified only within {cite0}",
+      "citations": [
+        {
+          "y1985": "a detail report group entry that defines a printable item, one with a COLUMN NUMBER clause (§1985:XIII.3.13.3 SR1; §1985:III.2)",
+          "later": "a detail report group description, in an elementary entry that also contains a COLUMN clause and a SOURCE or VALUE clause (ISO §2023:13.18.28.3 SR1)",
+          "y2002": "a detail report group description, in an elementary entry that also contains a COLUMN clause and a SOURCE or VALUE clause (ISO §2002:13.16.26.2 SR1)",
+          "y2014": "a detail report group description, in an elementary entry that also contains a COLUMN clause and a SOURCE or VALUE clause (ISO §2014:13.18.28.2 SR1)"
+        }
+      ]
+    }
+  ]
+}

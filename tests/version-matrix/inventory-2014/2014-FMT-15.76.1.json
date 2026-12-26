@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.76.1",
  "rule-digest": "ca04d97abfb3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.66@2002-SIGN-FUNCTION/2002-FMT-15_66_1; conformance:cases/15.81.4-Returned-value-rule/pb9_reserved_intrinsic_names; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.76.1. FUNCTION SIGN, the printed format. Suite cases run at 2014: one argument: its sign lines change [2002-FMT-15_66_1]; one argument beside a reserved name [pb9_reserved_intrinsic_names]. The unit test's SIGN row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
 }

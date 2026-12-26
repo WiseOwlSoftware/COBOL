@@ -2,7 +2,7 @@
  "rule-id": "1985-FMT-VII.2.13.2",
  "rule-digest": "6df16ec31572",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-one-file; conformance:cases/VII.2.13@1985-SAME-CLAUSE/1985-FMT-VII_2_13_2",
  "notes": "§1985:VII.2.13.2 General format: SAME [RECORD] AREA FOR with two or more files accepted; a single file-name refused (COBOL2738). The code location is that of the linked rule (FMT-12.4.6.4.2).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.1.2-p2",
  "rule-digest": "6a24bca48a72",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#DataEntryBinder.BindEntries",
  "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_2-p2",
  "notes": "§2002:8.5.1.2 p2: a record may itself be an elementary item. The case declares 01 ELEM PIC X(4) VALUE \"WXYZ\" beside a group record and DISPLAYs it; it matches its .out at --std 2002 and would be refused or print otherwise if a level-01 elementary record were not a record. Adjudicated no-observable-obligation, overturned by the refuter on this witness."
 }

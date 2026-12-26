@@ -172,7 +172,7 @@ internal ref struct BooleanExpressionLookahead
     {
         int width = LiteralTokens.Types.Contains(Type) || Type is CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT
             ? 1
-            : CobolParserCoreBase.NumericLiteralWidth(_token, _tokens);
+            : TokenSpan.NumericLiteralWidth(_token, _tokens);
         for (int i = 0; i < width; i++) Advance();
         return width > 0;
     }

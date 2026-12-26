@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -154,7 +156,7 @@ internal static class SymbolTableFinish
     private static void DeclareTree(SymbolTableWriter into, EntryStore entries, RecordOffsets offsets, DataItem item, bool implicitly)
     {
         var at = WrittenAt(item);
-        bool type = DataBinder.InTypeDeclaration(item);
+        bool type = DataForests.InTypeDeclaration(item);
         DeclareEntered(into, entries, item, NameClass.Data, item.CobolName ?? "FILLER", at, ids => DataAttributesOf(item, implicitly, offsets, ids),
             required: true);
         foreach (var condition in item.Own88s)
@@ -226,7 +228,7 @@ internal static class SymbolTableFinish
     {
         var pic = item.Pic;
         var usage = pic?.Usage ?? item.OwnUsage;
-        bool type = DataBinder.InTypeDeclaration(item);
+        bool type = DataForests.InTypeDeclaration(item);
         bool ownsField = !item.OwnsNoField && !type && item.Section is not EntrySection.Linkage;
         return new DataAttributes(
             Level: item.Level,
@@ -322,7 +324,7 @@ internal static class SymbolTableFinish
 
     /// <summary>Declare the report description entry <paramref name="report"/>, then each of its report group description entries
     /// in the order written (ISO §2023:13.15): an entry's owner is the nearest entry before it of a lower level-number, a level-1
-    /// entry's the report. Each entry is described by the item its data-name names (<see cref="ReportModel.ItemOf"/>): a SUM
+    /// entry's the report. Each entry is described by the item its data-name names (<see cref="ReportEntry.Item"/>): a SUM
     /// entry's sum counter (ISO §2023:13.18.54.4 GR5), another entry's printable or unprintable item, and a group entry by none.
     /// Each entry is the bind's (<c>ReportNames.EnterReportEntries</c>, keyed by the written entry), and the item it describes answers the
     /// same entry, so an attribute naming the item (a COBOL-85 DEPENDING ON a sum counter) names the entry.</summary>
@@ -333,16 +335,17 @@ internal static class SymbolTableFinish
         var chain = new List<(int Level, object Symbol)>();
         foreach (var entry in report.WrittenEntries)
         {
-            int level = entry.levelNumber().Value() ?? 0;
+            int level = entry.Level;
             while (chain.Count > 0 && chain[^1].Level >= level) chain.RemoveAt(chain.Count - 1);
             object owner = chain.Count > 0 ? chain[^1].Symbol : report;
-            var item = report.ItemOf(entry);
+            var item = entry.Item;
             bool counter = item is not null && counters.Contains(item);
             var entryId = entries.IdOf(entry);
-            if (!entryId.IsSet) throw new InvalidOperationException($"the report group description entry at line {entry.Start.Line} entered no entry");
+            if (!entryId.IsSet) throw new InvalidOperationException($"the report group description entry at line {entry.At.Line} entered no entry");
             into.Declare(entryId, ids => ReportEntryAttributesOf(level, ids(owner), item, counter));
-            if (item is not null) into.Alias(item, entry);
-            chain.Add((level, entry));
+            object symbol = entries[entryId].Symbol;   // the written entry, which the report's own answers
+            if (item is not null) into.Alias(item, symbol);
+            chain.Add((level, symbol));
         }
     }
 
@@ -390,8 +393,8 @@ internal static class SymbolTableFinish
             file.PrimeKey is { } prime ? KeyOf(prime, duplicates: false, ids) : null,
             [.. file.AlternateKeys.Select(alternate => KeyOf(alternate.Key, alternate.Duplicates, ids))],
             file.RelativeKeyItem is { } relative ? ids(relative) : null,
-            file.CobolName,
-            file.InstanceKeyField);
+            file.ConnectorKey.Text,
+            NamingConvention.InstanceFileKeyName(file));
 
     /// <summary>A key as the file control entry writes it (<see cref="RecordKey.Face"/>) and the entries it is made of.</summary>
     private static FileKey KeyOf(RecordKey key, bool duplicates, Func<object, int?> ids) =>

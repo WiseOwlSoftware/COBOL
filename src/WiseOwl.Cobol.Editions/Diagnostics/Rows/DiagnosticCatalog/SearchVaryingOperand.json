@@ -1,0 +1,37 @@
+{
+  "name": "SearchVaryingOperand",
+  "code": "COBOL2325",
+  "id": "search-varying-operand",
+  "severity": "error",
+  "title": [
+    "The VARYING operand of a serial SEARCH violates ISO §2023:14.9.37.3 SR5: \"Identifier-2 shall reference a ",
+    "data item whose usage is index or a data item that is an integer. Identifier-2 shall not be ",
+    "subscripted by the first or only index-name specified in the INDEXED phrase in the OCCURS clause ",
+    "specified in the data description entry for identifier-1.\" A non-integer, floating-point, ",
+    "alphanumeric or group item is refused (§2023:14.9.37.4 GR3b increments it in step with the search ",
+    "index), and so is an item subscripted by the search index itself, whose occurrence would move with ",
+    "every step of the scan. Refused in both dialect lanes."
+  ],
+  "rule1985": "§1985:VI.6.22.3 SR2",
+  "doc": [
+    "SEARCH … VARYING identifier-2 is neither an index data item nor an integer data item, or is",
+    "subscripted by identifier-1's first index-name."
+  ],
+  "arms": [
+    {
+      "name": "SearchVaryingIdentifier2SubscriptedFirst",
+      "template": [
+        "SEARCH VARYING identifier-2 '{0}' is subscripted by '{1}', the first index-name in the INDEXED phrase of '{2}'s ",
+        "OCCURS clause, which {rule0} prohibits"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.37.3 SR5",
+          "y2002": "§2002:14.8.34.2 SR3",
+          "y2014": "§2014:14.9.34.2 SR3"
+        }
+      ]
+    }
+  ]
+}

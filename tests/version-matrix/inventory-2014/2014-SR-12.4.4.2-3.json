@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.2-3",
  "rule-digest": "7620a6797dae",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenSelectsHaveDescriptions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#ScreenSelectsHaveDescriptions",
  "test-ref": "conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-3; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-3-2; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-3-3; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-3-4",
  "notes": "§2014:12.4.4.2 SR3 \"For each file-name specified in a SELECT clause, there\". A file-name with no file description entry in the same factory, object or function definition is refused (placed, COBOL2635), also when the FD is in the other scope; the controls run."
 }

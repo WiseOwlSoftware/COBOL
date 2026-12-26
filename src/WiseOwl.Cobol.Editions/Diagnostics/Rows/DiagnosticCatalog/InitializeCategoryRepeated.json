@@ -1,0 +1,26 @@
+{
+  "name": "InitializeCategoryRepeated",
+  "code": "COBOL0834",
+  "id": "initialize-category-repeated",
+  "severity": "error",
+  "title": [
+    "An INITIALIZE statement's REPLACING phrase repeats a category. §2023:14.9.20.3 SR6: \"The same category shall not be ",
+    "repeated in a REPLACING phrase.\""
+  ],
+  "rule1985": "§1985:VI.6.17.3 SR3",
+  "doc": "COBOL0834 — initialize category repeated.",
+  "arms": [
+    {
+      "name": "InitializeReplacingRepeatsCategoryNameEach",
+      "template": "INITIALIZE REPLACING repeats the category-name {0} {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.6.17.3 SR3 — \"The same category cannot be repeated in a REPLACING phrase\")",
+          "later": "(ISO §2023:14.9.20.3 SR6 — each category at most once in the phrase; §2023:5.2.6.4 — each alternative at most once within one category-name)",
+          "y2002": "(ISO §2002:14.8.19.2 SR5 — each category at most once in the phrase; §2002:5.1.5.3 — each alternative at most once within one category-name)",
+          "y2014": "(ISO §2014:14.9.19.2 SR5 — each category at most once in the phrase; §2014:5.2.5.3 — each alternative at most once within one category-name)"
+        }
+      ]
+    }
+  ]
+}

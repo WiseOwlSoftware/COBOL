@@ -109,7 +109,7 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
     /// describes it "as though it were an elementary data item of usage bit and class and category boolean
     /// described with PICTURE 1(m), where m is the bit length of the group" — so its area is <b>m boolean
     /// positions</b> laid out by the §2023:8.5.1.6.3 walk, NOT the <c>ceil(m/8)</c> characters
-    /// <see cref="DataItem.ImageWidth"/> reports. The two are different numbers and the members do not tile the
+    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> reports. The two are different numbers and the members do not tile the
     /// character count: <c>01 BG GROUP-USAGE BIT VALUE B"1010". 05 B1 PIC 1(2). 05 B2 PIC 1(2).</c> is 4 bits =
     /// ONE character while B1 and B2 occupy <c>ceil(2/8)</c> = one character EACH. A positional CHARACTER slice
     /// over that group ran off the end of the area (an unhandled <c>ArgumentOutOfRangeException</c> out of
@@ -170,7 +170,7 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
         var op = FigurativeConstants.Classify(raw);
         if (op.Kind is { } kind)
             return Of("", FigurativeConstants.FillChar(kind, collating,
-                IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(group)), nationalCollating).ToString(), width, bits);
+                ItemClass.CharacterContext(ItemClass.ClassOfItem(group)), nationalCollating).ToString(), width, bits);
         if (op.AllLiteral is { } all && CobolLiteral.Decode(all) is { Length: > 0 } unit)
             return Of("", unit, width, bits);
         return CobolLiteral.IsStringLiteral(raw) ? Of(CobolLiteral.Decode(raw), pad, width, bits) : null;

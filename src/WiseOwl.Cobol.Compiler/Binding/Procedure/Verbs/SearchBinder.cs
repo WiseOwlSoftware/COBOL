@@ -3,6 +3,7 @@
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
@@ -15,8 +16,10 @@ using Core = CobolParserCore;
 /// <see cref="BinderContext"/>, on the shared <c>BoundSearch</c> machinery; the scope-aware index-cell
 /// is the table's own declaration (<c>DataItem.Indexes</c>), the dynamic-table bound the instance path
 /// <see cref="DynamicTablePath"/> builds, every other bound the whole table's own count).</summary>
-internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly SearchRules _rules = new(ctx.Edition);
+
     /// <summary>⛔ IDENTIFIER-1, FOR BOTH FORMATS, RESOLVED AND SCREENED IN ONE PLACE. Format 1
     /// and Format 2 print the SAME operand and are bound by the SAME three ALL-FORMATS syntax rules, and they had
     /// two copies of the same eight lines — the literal shape of this project's most reproducible defect, a
@@ -48,7 +51,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     {
         bail = null!;   // assigned on each null return below — a refusal is put on the ledger only when it is one
         written = null;
-        if (ctx.Validation.ResolveSearchTable(dref, verb, ctx.Refs) is not { } operand)   // fixed OR dynamic (D9)
+        if (_rules.ResolveSearchTable(dref, verb, ctx.Refs) is not { } operand)   // fixed OR dynamic (D9)
         {
             bail = BoundRejected.Reported(ctx.Edition);
             return null;
@@ -72,7 +75,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// ones the WHEN phrases wrote (§2023:14.9.37.4 GR1: "The subscript that is used to determine the occurrence of each
     /// superordinate table to search is specified by the user in the WHEN phrases"); a table in no other table needs
     /// none. A nested table no phrase subscripts has no occurrence to bound the scan, which is reported
-    /// (<see cref="StatementValidation.SearchNestedDynamicWithoutOccurrence"/>) rather than guessed.</summary>
+    /// (<see cref="SearchRules.SearchNestedDynamicWithoutOccurrence"/>) rather than guessed.</summary>
     private bool DynamicTablePath(Core.DataReferenceContext dref, string verb, DataItem table,
         IReadOnlyList<Position>? written, EnclosingOccurrence? fromWhens, out AccessPath? path,
         out IReadOnlyList<BoundStatement> prelude, out BoundStatement bail)
@@ -84,7 +87,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         IReadOnlyList<Position>? enclosing = written ?? fromWhens?.Subscripts ?? (table.SubscriptArity == 1 ? [] : null);
         if (enclosing is null)
         {
-            ctx.Validation.SearchNestedDynamicWithoutOccurrence(verb, dref, table);
+            _rules.SearchNestedDynamicWithoutOccurrence(verb, dref, table);
             bail = BoundRejected.Reported(ctx.Edition);
             return false;
         }
@@ -92,7 +95,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         // stores only when it is evaluated, and the scan bound is read before that: the subscripts' own evaluation runs
         // first, in the order a per-evaluation window drains it - the property GETs, then the pre-ops.
         if (written is null && fromWhens is not null)
-            prelude = host.Window.OperandSteps([.. host.Oo.OoReplayPropertyGets(fromWhens.PropertyOps), .. fromWhens.PreOps]);
+            prelude = host.Window.OperandSteps([.. host.PropertyAccess.OoReplayPropertyGets(fromWhens.PropertyOps), .. fromWhens.PreOps]);
         path = PlaceBuilder.BuildTablePath(table, enclosing);
         if (path is null)
         {
@@ -160,13 +163,13 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// A NEXT SENTENCE arm binds through the statement funnel, which admits it only as the WHOLE arm
     /// (<see cref="StatementBinder.IsNextSentenceArm"/>).</summary>
     /// <param name="table">identifier-1's table; when it is a dynamic-capacity table nested under other tables the
-    /// WHEN conditions are bound under <see cref="SubscriptBinder.CaptureEnclosingSubscripts"/>.</param>
+    /// WHEN conditions are bound for the occurrence they name (<see cref="EnclosingOccurrenceReading"/>).</param>
     private (List<BoundStatement>? AtEnd, List<BoundSearchWhen> Whens, EnclosingOccurrence? WhenEnclosing) Phrases(
         string verb, DataItem table, Core.ConditionalPhrasesContext phrases, ITerminalNode? endSearch,
         IReadOnlyList<(Core.ConditionContext Cond, Core.StatementBlockContext Arm)> whens)
     {
-        ctx.Validation.CheckSearchEndSearchNextSentence(verb, endSearch, whens.Select(w => w.Arm));
-        var (atEnd, _) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.AtEnd, b => host.BindBlocks([b]));
+        _rules.CheckSearchEndSearchNextSentence(verb, endSearch, whens.Select(w => w.Arm));
+        var (atEnd, _) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.AtEnd, b => host.Statements.BindBlocks([b]));
         // A WHEN condition re-evaluates on every scan pass — §2023:14.9.37.4 GR1, "Any subscripting specified in a
         // WHEN phrase is evaluated each time the conditions in that WHEN phrase are evaluated", over GR4's "The
         // process is then repeated using the new index setting" (Format 1) and per probe of GR9's
@@ -174,19 +177,17 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         // evaluation: the per-evaluation wrapper (§2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2).
         // A nested table's enclosing occurrence is named by the WHEN phrases (GR1): a dynamic-capacity table's scan is bounded by that
         // occurrence's capacity, and every nested table's whole-table operand (WrittenTable) is that occurrence's.
-        bool capture = table.SubscriptArity > 1;
+        bool nested = table.SubscriptArity > 1;
         EnclosingOccurrence? whenEnclosing = null;
         var bound = whens.Select(w =>
             {
                 var udfMark = host.Window.Mark;
-                BoundCondition condition = null!;
-                var named = capture
-                    ? ctx.Refs.Subscripts.CaptureEnclosingSubscripts(table, () => condition = host.Cond.BindCondition(w.Cond))
-                    : null;
-                if (!capture) condition = host.Cond.BindCondition(w.Cond);
-                whenEnclosing ??= named;   // the first WHEN phrase that references the table names the occurrence
+                BoundCondition condition;
+                var occurrence = new EnclosingOccurrenceReading(table);
+                using (ctx.Resolving(nested ? ctx.Refs.Naming(occurrence) : ctx.Refs)) condition = host.Cond.BindCondition(w.Cond);
+                whenEnclosing ??= occurrence.Named;   // the first WHEN phrase that references the table names the occurrence
                 var cond = host.Window.AttachPerEvaluation(condition, udfMark);
-                return new BoundSearchWhen(cond, host.BindBlocks([w.Arm]));
+                return new BoundSearchWhen(cond, host.Statements.BindBlocks([w.Arm]));
             })
             .ToList();
         return (atEnd, bound, whenEnclosing);
@@ -213,16 +214,16 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
             // address-identifier, a view) is refused by its own rule at the chokepoint.
             if (varying.dataReference() is not { } v)
             {
-                _ = host.Expr.ResolveReceiving(varying);
+                _ = host.Receiving.ResolveReceiving(varying);
                 return BoundRejected.Reported(ctx.Edition);
             }
             using var atVarying = ctx.Edition.At(v);
-            if (host.Expr.IndexTargetOf(v) is { } vix)
+            if (host.Operand.IndexTargetOf(v) is { } vix)
             {
                 if (table.Indexes.Any(d => d.Cell == vix.IndexField)) (searchIx, varyingIndex) = (vix.IndexField, vix);   // same table (GR3 c) 1.)
                 else also = vix;                                                                                      // other table (GR3 c) 2.)
             }
-            else if (host.Expr.ResolveReceiving(v) is { } p)                                       // data item (GR3 b)
+            else if (host.Receiving.ResolveReceiving(v) is { } p)                                       // data item (GR3 b)
             {
                 // §2023:14.9.37.3 SR5, BOTH sentences: identifier-2 is a class-closed position — "a
                 // data item whose usage is index or a data item that is an integer" — screened by the ONE
@@ -234,10 +235,8 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                 bool admitted = OperandClassScreen.Screen(ctx.Edition, OperandPositions.SearchVaryingIdentifier, p, text);
                 if (table.Indexes.Count > 0 && ctx.Refs.Subscripts.SubscriptNamesIndex(v, table.Indexes[0]))
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.SearchVaryingOperand,
-                        $"SEARCH VARYING identifier-2 '{text}' is subscripted by '{table.IndexNames[0]}', the first "
-                        + $"index-name in the INDEXED phrase of '{table.DisplayName}'s OCCURS clause, which "
-                        + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.37.3 SR5", y2002: "§2002:14.8.34.2 SR3", y2014: "§2014:14.9.34.2 SR3") + " prohibits");
+                    ctx.Edition.Error(DiagnosticArms.SearchVaryingOperand.SearchVaryingIdentifier2SubscriptedFirst, text,
+                        table.IndexNames[0], table.DisplayName);
                     admitted = false;
                 }
                 varyingRefused = !admitted;
@@ -286,7 +285,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// define behaviour when it is false, and GR6 a) 2. ends "It is undefined which of these alternatives
     /// occurs". A serial scan over unsequenced data therefore lands inside GR6 a)'s first alternative, which is
     /// an outcome the standard explicitly allows. The technique needs no syntax rule at all.</para>
-    /// <para>SR7–SR13 are screened by <c>ctx.Validation.CheckSearchAllFormat2</c> (the ONE Format-2 operand model,
+    /// <para>SR7–SR13 are screened by <see cref="SearchAllFormat2Rules"/> (the ONE Format-2 operand model,
     /// COBOL1964–1966); bound onto the same <see cref="BoundSearch"/> node with <c>IsAll</c>, which selects the
     /// Format-2 lowering.</para></summary>
     public BoundStatement BindSearchAll(Core.SearchAllStatementContext s)
@@ -298,7 +297,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         // bind, so a violation is reported against the source's own operands rather than after whatever the
         // general condition binder made of them; the bind proceeds either way (§2023:4.2.2 ¶2 — the indication is at
         // compile time, and one compile reports every violation it can see).
-        ctx.Validation.CheckSearchAllFormat2(s, table, ctx.Refs, host.Cond);
+        new SearchAllFormat2Rules(ctx.Data, ctx.Refs, ctx.Phrases, host.Cond).Check(s, table);
 
         // Format 2 prints exactly ONE WHEN phrase (its ellipsis is on the AND bracket), and the
         // grammar spells that, so there is one arm.

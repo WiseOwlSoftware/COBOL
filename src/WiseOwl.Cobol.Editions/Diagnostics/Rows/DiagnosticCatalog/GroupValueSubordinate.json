@@ -1,0 +1,79 @@
+{
+  "name": "GroupValueSubordinate",
+  "code": "COBOL1702",
+  "id": "group-value-subordinate",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.63.3 syntax rule 14: \"If a VALUE clause is specified at the group level, subordinate items ",
+    "within that group shall not be described with a JUSTIFIED or SYNCHRONIZED clause, and all data items ",
+    "subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage ",
+    "DISPLAY.\"; syntax rule 13, sentence 2: \"The VALUE clause shall not be specified at subordinate ",
+    "levels within this group.\" (Syntax rule 16 applies both to the format 2 (table) VALUE. From COBOL-2023, ",
+    "syntax rule 36 applies rule 13 to the entries with the VALID or INVALID phrase: none stands below a group that has one.)"
+  ],
+  "rule1985": "§1985:VI.5.15.6 GR3 / §1985:VI.5.15.6 GR4",
+  "comment": [
+    "⛔ THE GROUP-LEVEL VALUE SUBORDINATE SCREEN. §2023:13.18.63.3 SR13/SR14 restrict what may sit",
+    "UNDER an entry that carries a group-level VALUE, and NONE of the three restrictions existed: measured on",
+    "99bc08c8, `01 GV VALUE \"40537\". 05 GB PIC 9 COMP-5 OCCURS 5.` compiled CLEAN and left every occurrence",
+    "ZERO; so did a JUSTIFIED / SYNCHRONIZED subordinate and a subordinate carrying its own VALUE.",
+    "⚠ The gap was registered as a §2023:13.18.63.4 GR5 DISTRIBUTION gap — \"the group area is initialized without",
+    "consideration for the individual elementary or group items contained within this group\", so the byte-form",
+    "leaves should take their slice of the literal's BYTES. That premise is refuted by SR14: a COMP-5 leaf",
+    "under an alphanumeric group item carrying a VALUE is not usage DISPLAY, so the program is NOT CONFORMING",
+    "and there is no area to distribute. GR5 is already implemented for the population SR14 admits (every",
+    "subordinate usage DISPLAY, where the character image IS the byte image). The missing half was the",
+    "DIAGNOSTIC on the complement, never a widening of the distributor — the",
+    "[[validate_the_premise_not_only_the_rule]] shape.",
+    "SR14 is TWO conjuncts in one sentence and SR13's second sentence is the third restriction on the same",
+    "subject; all three live here so a future case is automatic rather than a fourth unscreened arm."
+  ],
+  "arms": [
+    {
+      "name": "DataItemSubordinateSpecifiesGroupLevel",
+      "template": [
+        "data item '{0}' is subordinate to '{1}', which specifies a group-level VALUE clause, and is described with a {2} ",
+        "clause — subordinate items within that group shall not be described with a JUSTIFIED or SYNCHRONIZED clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.63.3 SR14",
+          "y2002": "§2002:13.16.61.2 SR12",
+          "y2014": "§2014:13.18.63.2 SR13"
+        }
+      ]
+    },
+    {
+      "name": "DataItemSubordinateAlphanumericGroupItem",
+      "template": [
+        "data item '{0}' is subordinate to '{1}', an alphanumeric group item specifying a group-level VALUE clause, and is ",
+        "described with usage {2} — all data items subordinate to an alphanumeric group item shall be explicitly or implicitly ",
+        "described with usage DISPLAY ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.63.3 SR14",
+          "y2002": "§2002:13.16.61.2 SR12",
+          "y2014": "§2014:13.18.63.2 SR13"
+        }
+      ]
+    },
+    {
+      "name": "SubordinateSpecifiesValueClauseNotSpecified",
+      "template": [
+        "{0} subordinate to '{1}', which specifies {2} — the VALUE clause shall not be specified at subordinate levels within ",
+        "this group ({rule0}){4}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.15.6 GR3",
+          "later": "§2023:13.18.63.3 SR13{3}",
+          "y2002": "§2002:13.16.61.2 SR11",
+          "y2014": "§2014:13.18.63.2 SR12"
+        }
+      ]
+    }
+  ]
+}

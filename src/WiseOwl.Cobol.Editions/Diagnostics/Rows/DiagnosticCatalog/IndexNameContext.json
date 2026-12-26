@@ -1,0 +1,154 @@
+{
+  "name": "IndexNameContext",
+  "code": "COBOL1637",
+  "id": "index-name-context",
+  "severity": "error",
+  "title": [
+    "An index-name is written where the statement needs an identifier. An index-name is not an identifier ",
+    "(ISO §2023:8.4.3.1.2 defines the identifier formats and an index-name is none of them), and ",
+    "§2023:13.18.38.3 r7 closes the list of contexts that may reference one: a subscript, the VARYING phrase ",
+    "of PERFORM or SEARCH, the SET statement, and a relation-condition operand. To use the index's ",
+    "occurrence number elsewhere, SET a data item to it first (SET data-item TO index-name, §2023:14.9.39) ",
+    "and reference the data item."
+  ],
+  "rule1985": "§1985:VI.5.8.3 SR13",
+  "comment": [
+    "A SYNTAX RULE violation that would otherwise compile clean and abort at RUN TIME",
+    "(\"computed expression in a string context\") — DISPLAY IX, MOVE IX TO an alphanumeric, STRING IX — or,",
+    "worse, silently compute (MOVE IX TO a numeric item), against the SAME judgment the W2 review already",
+    "landed for class-index DATA ITEMS (COBOL0809 rejects a MOVE of one at every edition). §2023:13.18.38.3 SR7",
+    "is a closed LIST, so the diagnostic names it and the legal spelling."
+  ],
+  "arms": [
+    {
+      "name": "IndexNameUsedArithmeticOperandSubscript",
+      "template": [
+        "the index-name '{0}' is used as an arithmetic operand; {1} in a subscript, PERFORM/SEARCH VARYING, SET, or as an ",
+        "operand OF a relation condition, never inside an arithmetic expression{cite0} — accepted under --permissive, ",
+        "computing the occurrence number"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": " (§2023:8.8.4.2.13)",
+          "y2002": " (§2002:8.8.4.1.1.10)",
+          "y2014": " (§2014:8.8.4.1.1.10)"
+        }
+      ]
+    },
+    {
+      "name": "IndexNameNotArithmeticOperandSubscript",
+      "template": [
+        "the index-name '{0}' is not an arithmetic operand ({rule0}; {1} in a subscript, PERFORM/SEARCH VARYING, SET, or as an ",
+        "operand OF a relation condition, never inside an arithmetic expression{cite1}). SET a data item to the index first ",
+        "(SET data-item TO {0}) — or --permissive accepts it as the occurrence number"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.8.1.1 names no index-names",
+          "y2002": "§2002:8.8.1 names no index-names",
+          "y2014": "§2014:8.8.1 names no index-names"
+        },
+        {
+          "y1985": "",
+          "later": ", §2023:8.8.4.2.13",
+          "y2002": ", §2002:8.8.4.1.1.10",
+          "y2014": ", §2014:8.8.4.1.1.10"
+        }
+      ]
+    },
+    {
+      "name": "ReferencesIndexNameNotIdentifierSubscript",
+      "template": [
+        "{0} references the index-name '{1}', which is not an identifier ({rule0}); {2} as a subscript, in PERFORM/SEARCH ",
+        "VARYING, in SET, or in a relation condition. SET a data item to the index first (SET data-item TO {1}) and reference ",
+        "the data item"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        }
+      ]
+    },
+    {
+      "name": "AcceptReceiverIndexNameIndexName",
+      "template": [
+        "ACCEPT receiver '{0}' is an index-name — an index-name is not an identifier ({rule0}) and ACCEPT is not among the ",
+        "contexts that may reference one ({cite1}); SET a data item to it first ({cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        },
+        {
+          "y1985": "the formats of the 1985 standard",
+          "later": "§2023:13.18.38.3 SR7",
+          "y2002": "§2002:13.16.36.2 SR7",
+          "y2014": "§2014:13.18.38.2 SR7"
+        },
+        {
+          "y1985": "§1985:VI.6.23.1",
+          "later": "§2023:14.9.39",
+          "y2002": "§2002:14.8.35",
+          "y2014": "§2014:14.9.35"
+        }
+      ]
+    },
+    {
+      "name": "InspectIdentifier1IndexNameNot",
+      "template": [
+        "INSPECT identifier-1 is the index-name '{0}', which is not an identifier ({rule0}); {1} as a subscript, in ",
+        "PERFORM/SEARCH VARYING, in SET, or in a relation condition"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        }
+      ]
+    },
+    {
+      "name": "SubscriptPerformSearchVaryingSetRelation",
+      "template": [
+        "'{0}' is an index-name, which is not an identifier ({rule0}): {1} as a subscript, in PERFORM/SEARCH VARYING, in SET, ",
+        "or in a relation condition, and this position needs an identifier. SET a data item to the index first (SET data-item ",
+        "TO {0}) and reference the data item"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR13",
+          "later": "§2023:8.4.3.1.2",
+          "y2002": "§2002:8.4.2.1.1",
+          "y2014": "§2014:8.4.2.1.1"
+        }
+      ]
+    },
+    {
+      "name": "AcceptedUnderPermissiveComputingOccurrenceNumber",
+      "template": "{0}; accepted under --permissive, computing the occurrence number",
+      "citations": []
+    },
+    {
+      "name": "SetDataItemIndexFirstSet",
+      "template": "{0}. SET a data item to the index first (SET data-item TO {1})",
+      "citations": []
+    },
+    {
+      "name": "WriteIndexNameAloneIntegerSet",
+      "template": [
+        "{0}. Write the index-name alone, or {1} + or - an integer, or SET a data item to the index first (SET data-item TO ",
+        "{1})"
+      ],
+      "citations": []
+    }
+  ]
+}

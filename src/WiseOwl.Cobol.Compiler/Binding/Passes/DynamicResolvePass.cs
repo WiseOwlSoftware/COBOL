@@ -42,7 +42,7 @@ internal sealed class DynamicResolvePass : IBindPass
     /// </summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.ClauseResolutionForest())
+        foreach (var item in binder.Forests.ClauseResolutionForest())
         {
             if (item.OccursSpec is not { IsDynamic: true } spec) continue;
             // The dynamic-capacity OCCURS phrase is COBOL-2014's: below it the edition gate (COBOL0900) refuses the phrase and its
@@ -62,21 +62,19 @@ internal sealed class DynamicResolvePass : IBindPass
             if (rulesApply && item.Root.RecordOfFile is not null)
             {
                 using var __ = binder.Edition.At(item.ReferenceSite);
-                binder.Edition.Error(DiagnosticCatalog.DynamicCapacityTableInFileSection, $"OCCURS DYNAMIC on '{subject}': a dynamic-capacity table shall not be "
-                    + "defined in the FILE SECTION (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.6.3 SR3", "§2023:8.5.1.9.1 SR3") + ")" + item.ViaReference);
+                binder.Edition.Error(DiagnosticArms.DynamicCapacityTableInFileSection.DynamicCapacityTableNotDefinedFile, subject,
+                    item.ViaReference);
             }
 
             // SR28 (:19987): integer-4 (FROM) shall be nonnegative and integer-5 (TO), if both present, shall be
             // GREATER THAN integer-4. (FROM<0 cannot be written — the grammar takes an unsigned integerLiteral.)
             if (rulesApply && spec.InitialCap is { } from && spec.ExpectedMax is { } to && to <= from)
-                binder.Edition.Error(DiagnosticCatalog.DynamicCapacityBoundsInvalid, $"OCCURS DYNAMIC FROM {from} TO {to} on '{subject}': the expected "
-                    + $"capacity (TO integer-5) shall be greater than the minimum capacity (FROM integer-4) "
-                    + "(" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR28", "§2023:13.18.38.3 SR28") + ")");
+                binder.Edition.Error(DiagnosticArms.DynamicCapacityBoundsInvalid.ExpectedCapacityInteger5GreaterThan, from, to, subject);
 
             // ⛔ A TYPE DECLARATION DEFINES NO REGISTER: SR28 above is a fact of the written phrase and is
             // asked of the declaration too (§2023:4.3), but the CAPACITY register is "implicitly defined" by an OCCURS entry that
             // IS placed (SR30), and a type declaration has no storage (§2023:13.18.58.4 GR2) — each clone mints its own.
-            if (DataBinder.InTypeDeclaration(item)) continue;
+            if (DataForests.InTypeDeclaration(item)) continue;
 
             // ⛔ NO GUARD BELONGS HERE FOR A **FORMAT 1** VALUE ON OR UNDER A DYNAMIC ENTRY, AND THE RULE THAT
             //    LOOKS LIKE ONE DOES NOT REACH IT (the fixed-capacity lane makes the same two-arm
@@ -174,9 +172,8 @@ internal sealed class DynamicResolvePass : IBindPass
             if (binder.Symbols.DuplicatesCapacityRegister(method, capName, item))
             {
                 if (rulesApply)
-                    binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{reg.DisplayName}' on '{subject}': data-name-3 is implicitly "
-                        + "defined by the OCCURS DYNAMIC entry and shall not be defined elsewhere in the source element, neither as a data item or constant nor as another "
-                        + "CAPACITY register (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")");
+                    binder.Edition.Error(DiagnosticArms.CapacityRegisterNameDuplicated.DataName3ImplicitlyDefinedOccurs, reg.DisplayName,
+                        subject);
                 continue;
             }
             // "Defined elsewhere" is any user-defined word of ANOTHER type too (§2023:8.3.2.2: a given user-defined word "may be
@@ -200,7 +197,7 @@ internal sealed class DynamicResolvePass : IBindPass
     internal static DataItem RegisterOf(DataItem? parent, DataItem? table, string? name, string? written, int uid) => new()
     {
         Level = 49,
-        ClrName = NamingConvention.CapacityRegisterName(table?.ClrName ?? DataItem.WordIdentifier(name!)),
+        ClrName = NamingConvention.CapacityRegisterName(table?.ClrName ?? CsNames.WordIdentifier(name!)),
         CobolName = name,
         WrittenName = written,
         Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),

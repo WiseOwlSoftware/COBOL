@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `initialize-replacing-pointer-needs-identifier`
-- **Rule:** ISO [§2023:14.9.20.3](../../../standard/2023/clause-14-9-20/#14-9-20-3) / [§2023:14.9.20.4](../../../standard/2023/clause-14-9-20/#14-9-20-4) / [§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)
+- **Rule:** ISO [§2023:14.9.20.3 SR3](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr3) / [§2023:14.9.20.4 GR4](../../../standard/2023/clause-14-9-20/#14-9-20-4-gr4) / [§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)
 - **At `--std 85`:** Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 [§2023:14.9.20.3 SR3](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr3): "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified." literal-1 is what the rule excludes, and it excludes it because [§2023:14.9.20.4 GR4](../../../standard/2023/clause-14-9-20/#14-9-20-4-gr4) makes the implicit statement for exactly those five categories a SET — `SET receiving-operand TO sending-operand` — and no format of the SET statement ([§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)) admits a literal as its sending operand. Name a data item of the same category instead.

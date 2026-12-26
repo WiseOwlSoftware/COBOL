@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -52,7 +53,7 @@ public sealed class CommentLinePlacementTests
         "           STOP RUN.",
         "") + "\n";
 
-    private static IReadOnlyList<string> Flags(string source, int edition, bool flagExtensions)
+    private static IReadOnlyList<Diagnostic> Flags(string source, int edition, bool flagExtensions)
     {
         string dir = ScratchDirectory.Create("pb7318");
         try
@@ -61,8 +62,8 @@ public sealed class CommentLinePlacementTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition),
                 SourceFormat: InitialReferenceFormat.Fixed, CheckOnly: true, FlagExtensions: flagExtensions), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            return [.. r.Warnings.Where(w => w.Contains("COBOL2894", StringComparison.Ordinal))];
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            return [.. r.Diagnostics.Warnings().Where(w => w.Code == "COBOL2894")];
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -72,11 +73,11 @@ public sealed class CommentLinePlacementTests
     {
         var flags = Flags(TwoPrograms, 85, flagExtensions: true);
         Assert.Equal(2, flags.Count);
-        Assert.Contains(flags, w => w.Contains("cmt.cob(1,", StringComparison.Ordinal)
-            && w.Contains("writing 2 comment lines (lines 1 to 2)", StringComparison.Ordinal));
-        Assert.Contains(flags, w => w.Contains("cmt.cob(12,", StringComparison.Ordinal)
-            && w.Contains("writing a comment line (line 12)", StringComparison.Ordinal));
-        Assert.All(flags, w => Assert.Contains("§1985:I.1.5.2.5.2", w, StringComparison.Ordinal));
+        Assert.Contains(flags, w => w.ToString().Contains("cmt.cob(1,", StringComparison.Ordinal)
+            && w.Message.Contains("writing 2 comment lines (lines 1 to 2)", StringComparison.Ordinal));
+        Assert.Contains(flags, w => w.ToString().Contains("cmt.cob(12,", StringComparison.Ordinal)
+            && w.Message.Contains("writing a comment line (line 12)", StringComparison.Ordinal));
+        Assert.All(flags, w => Assert.Contains("§1985:I.1.5.2.5.2", w.Message, StringComparison.Ordinal));
     }
 
     [Fact]

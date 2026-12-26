@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.6.5-2",
  "rule-digest": "c55e73e9c484",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrRule2MoveValid; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#DataItemRefusal",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrRule2MoveValid; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#DataItemRefusal",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_table16_85; conformance:cases/14.9.25-MOVE/pb391_corresponding_rule2_sr8_binary",
  "notes": "§2002:14.6.5 GR2 (cite.py OK) defers pair validity to the MOVE rules: §2002:14.8.24.2 SR8 and Table 17 (cite.py OK). No citing case. Both cases are accepted at 2002 and pass with their .out. table16_85 (accept 85,2002): its cells agree with Table 17 as printed in the 2002 text (numeric integer->alphabetic No, alphabetic->numeric No, numeric noninteger->alphanumeric No, alphanumeric-edited->numeric No: receivers unchanged; alphanumeric->alphanumeric Yes and numeric integer->numeric Yes: moved), and the Yes controls prove a refuse-everything filter would fail. sr8_binary (accept 2002): binary-long->alphanumeric/national pairs excluded (SR8), ->numeric and numeric-edited pairs move. Code: CorrMatch drops a namesake pair when CorrRule2MoveValid (the one MoveTable16 refusal, SR8 plus table) says no, silently, as 'a pair ... correspond if' needs; the 'at least one elementary' half holds because group x group pairs descend."
 }

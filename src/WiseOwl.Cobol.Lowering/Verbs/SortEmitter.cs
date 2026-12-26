@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -58,7 +57,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // or another USE procedure running within any of them. So EVERY format 1 SORT registers and lands.
         bool ownDeclaratives = ec.SortUseScope is not null;
         var init = b.Commented(Init(so.File, so.Keys, so.Collating),
-            $"SORT {so.File.CobolName} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
+            $"SORT {so.File.DisplayName} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
         var body = b.Block(Phases());
         return [init, StatementBody(so.File, body, TerminationLanding(so.File, ownDeclaratives))];
 
@@ -238,7 +237,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         using var family = b.Family(EmitFamily.SortAndMerge);
         var tx = new Transfer(TerminationLabel(), merge: true);
         var init = b.Commented(Init(mg.File, mg.Keys, mg.Collating),
-            $"MERGE {mg.File.CobolName} (ISO §2023:14.9.24.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
+            $"MERGE {mg.File.DisplayName} (ISO §2023:14.9.24.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
         var body = b.Block(Phases());
         return [init, StatementBody(mg.File, body)];
 
@@ -383,7 +382,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             EmitExpr slots = b.Omitted(release, 6);
             if (places.RecordArea(sdFile) is { } sdArea && HoldsSlots(sdArea.Item))
             {
-                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.CobolName}' into SD record"));
+                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.DisplayName}' into SD record"));
                 slots = Tree.Places.GroupLeaves(sdArea);
             }
             var readSize = b.Call(RuntimeRefs.CobolFile.RecordReadLength, null, Key(input));
@@ -910,7 +909,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
 
     /// <summary>Does this SD record GROUP hold a managed-slot leaf (<see cref="SlotWindow.MembersOf"/>) — the question that
     /// sends a record through the store as its transfer image beside its leaf vector? Asked of the slot
-    /// leaves and never of <see cref="DataItem.IsImageCapable"/>, so a group whose image later reads back (the message-tag
+    /// leaves and never of <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>, so a group whose image later reads back (the message-tag
     /// image of DESIGN-message-control §4.4) still carries its slots rather than lose them through a FromImage that skips
     /// their positions. An ELEMENTARY pointer-class record is out of line and has no image at all (D-FRA), so it is no case.</summary>
     private static bool HoldsSlots(DataItem record) => record.IsGroup && SlotWindow.MembersOf(record).Any();
@@ -964,7 +963,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // §2023:14.9.34.4 GR3 — the at end condition: control transfers to imperative-statement-1, and on return from
         // it to the end of the statement. ⚠ The null guard is DEFENSIVE ONLY, and must not become an empty
         // else that reads as licensed: §2023:14.9.34.2 prints the AT END line unbracketed, so the phrase is required
-        // and COBOL1850 (SortBinder.BindReturn → StatementValidation.ScreenOmittedRequiredPhrase) rejects the
+        // and COBOL1850 (SortBinder.BindReturn → StatementPhraseRules.ScreenOmittedRequiredPhrase) rejects the
         // program before codegen. An empty arm here is exactly the wrong answer: control
         // falling through onto a record area the same rule leaves undefined.
         var atEnd = b.Block(rt.AtEnd is { } at ? statements.EmitStatementList(at).Statements : []);

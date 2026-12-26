@@ -55,8 +55,8 @@ internal sealed partial class PlaceTree
 
     /// <summary>⛔ A VARIABLE-LENGTH GROUP'S CONTIGUOUS IMAGE AT ITS CURRENT EXTENT (§2023:8.5.1.11.2: "a variable-length data item behaves in all respects as though it were in
     /// fact contiguous with its neighbors whenever a procedural operation is applied to a group containing it"), the generated <c>CurrentImage</c> or the cell's composition of it.
-    /// A record sent to a file and read back asks the carrier's capability (<see cref="DataItem.CurrentExtentImageCapable"/>); a one-way <paramref name="transfer"/> (DISPLAY,
-    /// FUNCTION LENGTH, a MOVE's sender) asks <see cref="DataItem.CurrentExtentTransferImageCapable"/>, which also admits a class pointer or object leaf. <paramref name="context"/>
+    /// A record sent to a file and read back asks the carrier's capability (<see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>); a one-way <paramref name="transfer"/> (DISPLAY,
+    /// FUNCTION LENGTH, a MOVE's sender) asks <see cref="ImageCapability.extension(DataItem).CurrentExtentTransferImageCapable"/>, which also admits a class pointer or object leaf. <paramref name="context"/>
     /// names the operation in the Tier-C island's message.</summary>
     public EmitExpr CurrentImage(Place group, bool transfer, string context) =>
         ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
@@ -110,8 +110,8 @@ internal sealed partial class PlaceTree
             _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo),
             count ?? _b.Constant(Int, g.Odo.Max), carrier, CellLayoutNodes.Shapes(_b, g.DynElem), _b.Constant(Bool, formalStorage))),
         _ when !group.Item.CurrentExtentImageCapable => LoudStatement(ImagelessGroup.Reason(group.Item, context)),
-        _ => _b.Do(GroupTargetCall(group, t => RecordStructMembers.FromVarImage(t, DataItem.HasOdoBeneath(group.Item)),
-            DataItem.HasOdoBeneath(group.Item) ? [carrier, _b.Constant(Bool, formalStorage), count ?? _b.Constant(Int, int.MaxValue)] : [carrier, _b.Constant(Bool, formalStorage)])),
+        _ => _b.Do(GroupTargetCall(group, t => RecordStructMembers.FromVarImage(t, RecordTree.HasOdoBeneath(group.Item)),
+            RecordTree.HasOdoBeneath(group.Item) ? [carrier, _b.Constant(Bool, formalStorage), count ?? _b.Constant(Int, int.MaxValue)] : [carrier, _b.Constant(Bool, formalStorage)])),
     };
 
 
@@ -127,7 +127,7 @@ internal sealed partial class PlaceTree
     {
         var composition = ComposeVarGroup(group, VarGroupUse.Store);
         if (composition is VarGroupComposition.Loud { Item: var loud }) return LoudStatement(ImagelessGroup.Reason(loud, context));
-        if (group is not OdoGroupPlace odo || !DataItem.HasOdoTableOfVariableLengthElements(odo.Inner.Item))
+        if (group is not OdoGroupPlace odo || !RecordTree.HasOdoTableOfVariableLengthElements(odo.Inner.Item))
             return _b.Do(ContiguousStore(composition, record, extents, fixedForm, count: null));
         // the first decomposition answers whether the record stated its own count; when it did not, data-name-1 is decomposed for, then searched
         var at = _b.NewLocal("__odoAt", Int);

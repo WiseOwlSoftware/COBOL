@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -461,12 +463,8 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     public void ProgramVarying_ACounterReference_AnswersItsOwnWordsEntry()
     {
         var bind = BindLive(ProgramVarying, 2023);
-        var declaring = At<Core.ReportGroupEntryContext>(bind, 14, "03");
-        var words = declaring.reportGroupBody().reportGroupClause().Select(c => c.reportVaryingClause()).OfType<Core.ReportVaryingClauseContext>()
-            .SelectMany(v => v.reportVaryingSpec()).Select(s => s.cobolWord()).ToList();
-        List<VaryingCounterModel> counters =
-            [new ReportVaryingModel { Name = "J", Word = words[0], Uid = 1, Entry = declaring },
-             new ReportVaryingModel { Name = "K", Word = words[1], Uid = 2, Entry = declaring }];
+        List<VaryingCounterModel> counters = [.. bind.Binder.Session.Elements.ClauseSyntax.VaryingCounters.Keys];
+        Assert.Equal(["J", "K"], counters.Select(c => c.Name));
         var answer = bind.Table("RPTV").Identify(TokenWord(bind, 14, "K", after: "SOURCE "), NameClasses.VaryingCounter, report: false,
             reportSite: new ReportSite(null, counters));
         Assert.NotNull(answer);
@@ -592,7 +590,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     /// <summary>A clean bind of a planted program, kept live: the finished snapshot, the parse tree, the bound units and the binder
     /// whose session holds each element's <see cref="SymbolTable"/> and the group's entries.</summary>
     private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationUnitContext Tree,
-        BoundCompilation Compilation, BinderDriver Binder)
+        BoundCompilation Compilation, CompilationGroupBinder Binder)
     {
         /// <summary>The compilation group's entries (one store, <c>SourceElementScopes.Entries</c>).</summary>
         public EntryStore Entries => Binder.Session.Elements.Entries;
@@ -612,7 +610,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var parsed = frontend.Parse(path, bag);
         var tree = parsed.Tree;
         Assert.True(tree is not null, string.Join("\n", bag.Diagnostics));
-        var binder = new BinderDriver();
+        var binder = new CompilationGroupBinder();
         var context = new EditionContext(edition, false) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
         var compilation = binder.Bind(tree, context, parsed.Directives);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));

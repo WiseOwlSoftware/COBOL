@@ -2,7 +2,7 @@
  "rule-id": "GR-8.8.4.2.1-12",
  "rule-digest": "1ec5906eb630",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower; src/WiseOwl.Cobol.Compiler/Binding/RelationPairShape.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/RelationPair.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/strong_group_element_order; conformance-test:TypedefResidueTests.StrongSignedGroupOrderingCompare_CompilesClean; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-12; conformance:cases/8.8.4.2-Simple-relation-conditions/pb7914_strong_group_dynamic_table",
  "editions": "2002,2014,2023",
  "notes": "Item 12, 'Two strongly-typed operands of the same type', is compared by §2023:8.8.4.2.12. RelationConditionBinder.CheckedRelational asks RelationPair.Classify and lowers a same-type strong pair (StrongGroupComparison) to relations between corresponding elementary items (by position, §2023:8.5.3.1), composed lexicographically, so each kind of item compares by its own rule: numeric items algebraically, character items under the collating sequence, pointer items by identity. An OCCURS DEPENDING table takes part with its current occurrences (§2023:13.18.38.4 GR8) and an OCCURS DYNAMIC table by §2023:14.6.9.3 (kb/Work PB1469, PB7914)."

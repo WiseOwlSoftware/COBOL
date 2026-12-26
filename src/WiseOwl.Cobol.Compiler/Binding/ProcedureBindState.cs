@@ -42,8 +42,8 @@ internal sealed class ProcedureBindState
     /// <summary>The OPTIONS model the statement now binding is governed by: the unit's own (<see cref="ConfigurationSlice.Options"/>,
     /// the root the reader passes to <see cref="Scoped{T}.Over"/>), or, while a method's sentences bind, the method's own
     /// OPTIONS model pushed over it
-    /// (<c>StatementBinder.BindClassBody</c>; §2023:11.9.4 GR1). Read per statement: the default rounding
-    /// (<c>ExpressionBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
+    /// (<c>ProcedureDivisionBinder.BindMethodRoster</c>; §2023:11.9.4 GR1). Read per statement: the default rounding
+    /// (<c>LiteralOperandBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
     /// <summary>Whether the statement or operation now binding is evaluated by native arithmetic under ARITHMETIC IS STANDARD:
@@ -67,7 +67,7 @@ internal sealed class ProcedureBindState
     ///   <item>a user-defined function activation (<c>UdfBinder</c>, ISO §2023:8.4.3.2.4 GR1 — the caller-side
     ///         <c>BoundCallProgram</c> into the result temp), and an inline method invocation (§2023:8.4.3.4.4 GR1);</item>
     ///   <item>a function-bearing subscript or reference-modifier segment's §2023:15.4 temporary store
-    ///         (<c>StatementBinder.BindPositionTemporary</c>);</item>
+    ///         (<c>StatementSite.BindPositionTemporary</c>);</item>
     ///   <item>a function argument's held value and its object-property GETs, placed at the argument's position by
     ///         <c>OperandOrder</c> (§2023:8.4.3.2.4 GR2).</item>
     /// </list>
@@ -82,13 +82,13 @@ internal sealed class ProcedureBindState
     public DrainQueue<Bound.BoundStatement> PendingPreOps { get; } = new();
 
     /// <summary>The unit's un-drained object-property reference ops (§2023:8.4.3.9): statement-scoped like
-    /// <see cref="PendingPreOps"/>, and drained by <c>OoBinder.OoWrapPropertyOps</c> into the GET before and the SET after
+    /// <see cref="PendingPreOps"/>, and drained by <c>PropertyAccessBinder.OoWrapPropertyOps</c> into the GET before and the SET after
     /// the statement that names the property.</summary>
     public DrainQueue<OoPendingPropertyOp> PropertyOps { get; } = new();
 
     /// <summary>The identifications of the RECEIVING data references the statement now binding identifies as it stores each one:
     /// what a receiver's subscripts and reference modifiers registered on <see cref="PendingPreOps"/> while it
-    /// resolved, taken off that queue by <c>ExpressionBinder.ResolveReceivingAtStore</c> so it is not hoisted before the
+    /// resolved, taken off that queue by <c>ReceivingOperandBinder.ResolveReceivingAtStore</c> so it is not hoisted before the
     /// statement, each keyed on the receiver's place. Statement-scoped like the two queues above, and drained by
     /// <c>StatementBinder.BindStatement</c> into the statement's <see cref="Bound.BoundReceiverBrackets"/>, which the emitter
     /// opens at that receiver's store.</summary>
@@ -123,7 +123,7 @@ internal sealed class ProcedureBindState
     /// <summary>⛔ THE ONE CLAIM A RECEIVER-PLACING BINDER MAKES: each of <paramref name="receivers"/> is a
     /// RECEIVING operand of a statement whose emitter places each receiver's accessors itself where the statement identifies
     /// and stores it (<c>ReceiverBracketEmitter.Identify / Receive / Settle</c>). When it is an object-property reference
-    /// this marks the pending op, so <c>OoBinder.OoWrapPropertyOps</c> brackets it per receiver; any other place (and a
+    /// this marks the pending op, so <c>PropertyAccessBinder.OoWrapPropertyOps</c> brackets it per receiver; any other place (and a
     /// null, an absent phrase) is none of this method's business.
     /// The claim and the emitter's <c>Receive</c> are one contract: a claimed property whose bracket the emitter never
     /// places fails the compilation (<c>ReceiverBracketEmitter.Emit</c>).</summary>

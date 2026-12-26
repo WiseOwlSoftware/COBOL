@@ -1,0 +1,37 @@
+{
+  "name": "IoExceptionPhraseRequired",
+  "code": "COBOL6826",
+  "id": "io-exception-phrase-required",
+  "severity": "error",
+  "title": [
+    "§1985:IX.4.5.3 SR7: \"The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER ",
+    "STANDARD EXCEPTION procedure is specified for file-name-1.\" The 1985 module of each organization words the same ",
+    "requirement for READ, WRITE, REWRITE, DELETE and START (the access mode qualifies DELETE and REWRITE: §1985:VIII.4.3.3 ",
+    "SR2, §1985:VIII.4.6.3 SR4). The statement omits the phrase and no USE AFTER STANDARD EXCEPTION procedure of the unit ",
+    "(or a containing program's) names the file or the mode it is opened in. COBOL-2002 and later do not print ",
+    "the requirement."
+  ],
+  "citation": [
+    "§1985:VII.4.4.3 SR2; §1985:VIII.4.5.3 SR5; §1985:IX.4.5.3 SR7; §1985:VIII.4.9.3 SR3; §1985:IX.4.9.3 SR3; ",
+    "§1985:VIII.4.6.3 SR4; §1985:IX.4.6.3 SR3; §1985:VIII.4.3.3 SR2; §1985:IX.4.3.3 SR2; §1985:VIII.4.7.3 SR3; §1985:IX.4.7.3 SR3"
+  ],
+  "doc": [
+    "COBOL6826 — a READ, WRITE, REWRITE, DELETE or START that omits the phrase COBOL-85 makes mandatory when no applicable",
+    "USE AFTER STANDARD EXCEPTION procedure is specified. Each 1985 I-O module words it once per statement",
+    "and organization: §1985:VII.4.4.3 SR2 (a sequential READ: AT END), §1985:VIII.4.5.3 SR5 and §1985:IX.4.5.3 SR7 (a relative or",
+    "indexed READ: INVALID KEY or AT END), §1985:VIII.4.9.3 SR3 and §1985:IX.4.9.3 SR3 (WRITE), §1985:VIII.4.6.3 SR4 and",
+    "§1985:IX.4.6.3 SR3 (REWRITE), §1985:VIII.4.3.3 SR2 and §1985:IX.4.3.3 SR2 (DELETE), §1985:VIII.4.7.3 SR3 and §1985:IX.4.7.3 SR3",
+    "(START). COBOL-2002 and later print no such rule: their general rules say where control goes when the exception",
+    "has no phrase and no declarative to take it (§2023:14.9.30.4 GR24d)."
+  ],
+  "arms": [
+    {
+      "name": "FileSpecifiesNoPhraseNoApplicable",
+      "template": [
+        "{0} of {1} file '{2}' specifies no {3} phrase, and no applicable USE AFTER STANDARD EXCEPTION procedure is specified ",
+        "for the file ({4}: \"{5}\")"
+      ],
+      "citations": []
+    }
+  ]
+}

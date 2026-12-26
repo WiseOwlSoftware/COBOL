@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Formats 14 and 16, a dynamic table's capacity and a dynamic-capacity item's size (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host, SetFormatSelection fmt)
+internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext host, SetFormatSelection fmt)
 {
     /// <summary>SET Format 14 (ISO §2023:14.9.39.2; OCCURS DYNAMIC, data-model D9) — <c>SET data-name-2
     /// {TO | UP BY | DOWN BY} {integer-1 | arithmetic-expression-4}</c> changes the table's current capacity.
@@ -57,7 +57,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         CapacityRegisterPlace place;
         if (cap.Fault is not ReferenceResolver.CapacityRefFault.None || cap.Place is null)
         {
-            if (host.Expr.ResolveSending(targets[0]).Place is not CapacityRegisterPlace resolved)
+            if (host.Operand.ResolveSending(targets[0]).Place is not CapacityRegisterPlace resolved)
                 return new BoundUnsupported("SET receiving operand");
             place = resolved;
         }
@@ -82,8 +82,8 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
             using var atAmount = ctx.Edition.At(amount);
             if (SetLiteralAmount.Violation(integer1, bound) is { } why)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,
-                    $"SET '{cap.Register.DisplayName}' {SetCapacityKinds.Text(kind)} {integer1}: {why} ({bound.Rule})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLiteralAmountOutOfRange.Set, cap.Register.DisplayName,
+                    SetCapacityKinds.Text(kind), integer1, why, bound.Rule);
             }
         }
         return new BoundSetCapacity(place.Table, host.Expr.BindExpr(amount), kind);
@@ -96,7 +96,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
     /// so <c>SET D OF G TO 2</c> — legal source (§2023:8.4.2.2.3 SR2: "a name may be qualified even though it does
     /// not need qualification"; §2023:13.16.3 SR18 leaves an OCCURS clause impossible here, so the subscript half had
     /// nothing legal to exclude) — would fall into the Format-1 numeric store and die at run time. The ONE receiver
-    /// resolution is <see cref="ExpressionBinder.ResolveReceiving"/>, the same one the explicit arm uses;
+    /// resolution is <see cref="ReceivingOperandBinder.ResolveReceiving"/>, the same one the explicit arm uses;
     /// the format is selected before either arm is entered, so no peek is needed to keep a speculative resolve
     /// off the OO property hook.</summary>
     internal BoundStatement BindSetSize(IReadOnlyList<Core.DataReferenceContext> targets,
@@ -124,7 +124,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
                                        bool explicitSizeOf)
     {
         using var atReceiver = ctx.Edition.At(dref);
-        if (host.Expr.ResolveReceiving(dref) is not { } p)
+        if (host.Receiving.ResolveReceiving(dref) is not { } p)
             return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // Below COBOL-2023 Format 16 is no statement of the edition: its gate, on the node, is its one report, and none of
         // Format 16's own rules (SR33, SR34) is asked (the gate first and alone; kb/Work PB7430).
@@ -132,9 +132,8 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
             return new BoundSetSize(p, host.Expr.BindExpr(amount), p.Item.DynMaxSize);
         if (!p.Item.IsDynamicLength)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetSizeTargetNotDynamicLength,
-                $"SET SIZE OF '{p.Item.DisplayName}': data-name-3 shall be a dynamic-length elementary item "
-                + "(ISO §2023:14.9.39.3 SR33, Format 16)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetSizeTargetNotDynamicLength.DataName3DynamicLengthElementary,
+                p.Item.DisplayName);
         }
         // §2023:14.9.39.3 SR34 over the LITERAL alternative — "Integer-2 shall be non-negative, and shall be equal to
         // or less than the maximum size of data-name-3, as specified in 8.5.1.10" — the maximum §2023:8.5.1.10.1
@@ -148,8 +147,8 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
             using var atAmount = ctx.Edition.At(amount);
             if (SetLiteralAmount.Violation(integer2, bound) is { } why)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,
-                    $"SET {(explicitSizeOf ? "SIZE OF " : "")}'{p.Item.DisplayName}' TO {integer2}: {why} ({bound.Rule})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLiteralAmountOutOfRange.Set2, explicitSizeOf ? "SIZE OF " : "",
+                    p.Item.DisplayName, integer2, why, bound.Rule);
             }
         }
         return new BoundSetSize(p, host.Expr.BindExpr(amount), p.Item.DynMaxSize);

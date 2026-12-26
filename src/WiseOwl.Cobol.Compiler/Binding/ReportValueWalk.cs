@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -40,7 +41,13 @@ internal static class ReportValueWalk
     /// <summary>Every <see cref="BoundExpr"/>, <see cref="BoundCondition"/>, <see cref="BoundOperand"/> and
     /// <see cref="BoundBoolExpr"/> the model node <paramref name="model"/> holds, directly or through the parts of the
     /// description under it, each model node entered once.</summary>
-    internal static IEnumerable<object> ValueNodes(object model)
+    internal static IEnumerable<object> ValueNodes(object model) =>
+        Parts(model).SelectMany(part => part is BoundStatement step ? StatementParts(step) : [part]);
+
+    /// <summary>The value nodes the model node <paramref name="model"/> holds and the operand-evaluation steps its clauses run before a read (the function activation or
+    /// the §2023:15.4 subscript store that computes an operand), each step as the <see cref="BoundStatement"/> it is. A step is bound outside any statement
+    /// of the procedure division and runs inside the GENERATE or TERMINATE that evaluates the clause.</summary>
+    internal static IEnumerable<object> Parts(object model)
     {
         var entered = new HashSet<object>(ReferenceEqualityComparer.Instance);
         var pending = new Stack<object>();
@@ -51,24 +58,24 @@ internal static class ReportValueWalk
             if (!entered.Add(node)) continue;
             foreach (object held in Holds(node))
             {
-                if (held is BoundExpr or BoundCondition or BoundOperand or BoundBoolExpr) yield return held;
+                if (held is BoundExpr or BoundCondition or BoundOperand or BoundBoolExpr or BoundStatement) yield return held;
                 else pending.Push(held);
             }
         }
     }
 
-    /// <summary>What one model node holds directly: value nodes and the model nodes under it. A node of any other kind holds
+    /// <summary>What one model node holds directly: value nodes, operand-evaluation steps and the model nodes under it. A node of any other kind holds
     /// nothing. <c>ReportValueWalkDriftTests</c> makes the list complete.</summary>
     internal static IEnumerable<object> Holds(object node) => node switch
     {
         ReportModel r => Of(r.Groups, r.Sums, r.SumFamilies, r.EntryFamilies, r.ItemOccurrences, r.UponTriggeredTerms, r.Code),
-        ReportCodeModel c => StepParts(c.Steps),
+        ReportCodeModel c => Of(c.Steps),
         ReportGroupModel g => Of(g.Lines),
         ReportLineModel l => Of(l.PresentWhen, l.Fields, l.PresentCounters),
         ReportFieldModel f => Of(f.PresentWhen, f.Sources, f.PresentCounters, f.Varyings),
-        FieldReferenceSource s => Of(s.Value).Concat(StepParts(s.Steps)),
-        FieldComputeSource s => Of(s.Value).Concat(StepParts(s.Steps)),
-        ReportFieldSource s => StepParts(s.Steps),
+        FieldReferenceSource s => Of(s.Value, s.Steps),
+        FieldComputeSource s => Of(s.Value, s.Steps),
+        ReportFieldSource s => Of(s.Steps),
         ReportVaryingUse u => Of(u.Counter),
         ReportVaryingModel v => Of(v.From, v.By, v.Group, v.Enclosing),
         ReportEntryFamily family => Of(family.Occurrences),
@@ -79,13 +86,8 @@ internal static class ReportValueWalk
         _ => [],
     };
 
-    /// <summary>The value nodes of the operand-evaluation steps a clause runs before each read — the function activation or the
-    /// §2023:15.4 subscript store that computes an operand — taken from each step and every statement nested
-    /// in it. A step is bound outside any statement of the procedure division and runs inside the GENERATE or TERMINATE that
-    /// evaluates the clause, so its function references are references of that statement.</summary>
-    private static IEnumerable<object> StepParts(IReadOnlyList<BoundStatement>? steps) =>
-        steps is null ? [] : steps.SelectMany(StatementParts);
-
+    /// <summary>The value nodes of <paramref name="step"/> and of every statement nested in it: the function references of a step are references of the statement
+    /// that evaluates the clause.</summary>
     private static IEnumerable<object> StatementParts(BoundStatement step) =>
         step.OwnValueParts().Concat(step.StatementChildren().SelectMany(StatementParts));
 

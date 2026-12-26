@@ -1,0 +1,35 @@
+{
+  "name": "IntrinsicRemovedByCobolWords",
+  "code": "COBOL5776",
+  "id": "intrinsic-removed-by-cobol-words",
+  "severity": "error",
+  "title": [
+    "A FUNCTION reference, or a REPOSITORY FUNCTION … INTRINSIC specifier, names an intrinsic function that a >>COBOL-WORDS ",
+    "directive of the compilation group withdrew. ",
+    "ISO §2023:7.3.10.4 GR3: when UNDEFINE is specified, the COBOL word that is the content of literal-3 \"shall no ",
+    "longer be reserved or restricted in any way\" and any syntax requiring the use of that word \"shall not be ",
+    "available for use in this compilation group\"; GR4 withdraws the word of SUBSTITUTE literal-4 from the group ",
+    "as an intrinsic function name the same way and hands its role to literal-5. The function exists (§15); the ",
+    "directive named in the message removed its name. Write the SUBSTITUTE's literal-5 where the function is ",
+    "wanted, or remove the directive."
+  ],
+  "citation": "ISO §2023:7.3.10.4 GR3; §2023:7.3.10.4 GR4",
+  "no1985Reason": "No1985Directive",
+  "comment": [
+    "FUNCTION LENGTH after >>COBOL-WORDS UNDEFINE \"LENGTH\" was refused with COBOL1501's \"is not an",
+    "intrinsic function of ISO/IEC 1989\" — the sentence a misspelling draws, and false of LENGTH (§2023:15.50). The cause is",
+    "the user's own directive, so the refusal names it (CobolWordsMap.RemovedBy) and cites where it is written."
+  ],
+  "arms": [
+    {
+      "name": "FunctionNotAvailableCompilationGroup",
+      "template": "FUNCTION {0} is not available in this compilation group: {1}{2}",
+      "citations": []
+    },
+    {
+      "name": "NotIntrinsicFunctionNameCompilationGroup",
+      "template": "{0}: {1} is not an intrinsic-function-name in this compilation group: {2}",
+      "citations": []
+    }
+  ]
+}

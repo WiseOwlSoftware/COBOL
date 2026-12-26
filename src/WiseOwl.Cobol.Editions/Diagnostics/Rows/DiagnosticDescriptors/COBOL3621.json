@@ -1,0 +1,5 @@
+{
+  "name": "COBOL3621",
+  "code": "COBOL3621",
+  "template": "Circular COPY: copybook '{0}' is already being included ({1})"
+}

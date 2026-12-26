@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.68.1",
  "rule-digest": "954e8495cc1b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.73.3-Returned-value-rules/l1_pi_format_native; conformance:cases/15.73-PI/l1-pi-argument-list",
  "notes": "§2014:15.68.1 general format of PI, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: no argument list: its value lines change [l1_pi_format_native]; an argument refused [l1-pi-argument-list]. FUNCTION PI () is also accepted: the empty parentheses belong to the function-identifier format of §2014:8.4.2.2.1, not to this one."
 }

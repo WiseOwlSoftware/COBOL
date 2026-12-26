@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.83.2-1",
  "rule-digest": "9f51c82096cb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NonIntegralItemReason",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NonIntegralItemReason",
  "test-ref": "conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/AR-15_90_3-1; conformance:cases/15.90.3-Argument-rule/pb58-testdate-frac",
  "notes": "Accept: integer item, literal, expression (AR-15_90_3-1). Refuse: item with decimal places (pb58-testdate-frac)."
 }

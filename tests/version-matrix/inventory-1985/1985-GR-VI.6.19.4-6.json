@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.6.19.4-6",
  "rule-digest": "6946bcf49fdc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Table16Operand.cs#Of",
  "test-ref": "conformance:cases/VI.6.19@1985-MOVE-STATEMENT/g85_f13_04",
  "notes": "§1985:VI.6.19.4 GR6: Every legal table cell sampled is accepted with the right result, every sampled No cell rejected.",
  "next": {

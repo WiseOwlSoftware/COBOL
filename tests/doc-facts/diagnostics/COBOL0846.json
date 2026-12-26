@@ -6,7 +6,7 @@
       "id": "inspect-literal-size",
       "severity": "error",
       "title": "An INSPECT literal is of the wrong size: §2023:14.9.22.3 SR7 \"When the CHARACTERS phrase is specified, literal-3 shall be one character in length\", and SR9 \"When both literal-4 and literal-5 are specified they shall be the same size except when literal-5 is a figurative constant.\" At --std 85 the size rules are syntax rules over the data items too, so a mis-sized identifier is refused here as well: §1985:VI.6.18.3 SR7 \"The size of literal-3 or the data item referenced by identifier-5 must be equal to the size of literal-1 or the data item referenced by identifier-3.\", SR8 and SR9 (from 2002 a mis-sized identifier is the run-time EC-RANGE-INSPECT-SIZE instead).",
-      "rule": "ISO §2023:14.9.22.3 SR7, SR9; §1985:VI.6.18.3 SR7, SR8, SR9"
+      "rule": "ISO §2023:14.9.22.3 SR7 / §2023:14.9.22.3 SR9 / §1985:VI.6.18.3 SR7, SR8, SR9"
     }
   ]
 }

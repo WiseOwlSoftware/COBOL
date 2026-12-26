@@ -1,0 +1,38 @@
+{
+  "name": "ExternalPointerOrObjectItem",
+  "code": "COBOL1796",
+  "id": "external-pointer-or-object-item",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.22.3 syntax rule 4: \"The EXTERNAL clause shall not be specified for a data item of class ",
+    "object or pointer.\" (The rule names the ITEM's own class, so a strongly-typed EXTERNAL group with a ",
+    "pointer MEMBER is not barred by it — that group's class is its type-name (§2023:8.5.2.1), not pointer, and ",
+    "§2023:13.18.22.3 SR5 requires ",
+    "only that its type declaration also be external. Class pointer covers the data-pointer and ",
+    "program-pointer categories; class object is the object-reference category.)"
+  ],
+  "no1985Reason": "No1985Oo",
+  "comment": [
+    "⛔ THE TWO SCREENS THE POINTER-CLASS STORAGE MODEL MAKES NECESSARY. A",
+    "pointer-class leaf under BASED / EXTERNAL / ADDRESS OF does not draw the byte-window residue diagnostic",
+    "COBOL1695 (\"recognized but not yet implemented\"), so without these screens each of these two NONCONFORMING",
+    "shapes would be a silent UNDER-REJECTION; the rules that actually bar them are enforced here."
+  ],
+  "arms": [
+    {
+      "name": "DataItemDescribedUsageClassExternal",
+      "template": [
+        "data item '{0}' is described with USAGE {1} — of class {2} — and with the EXTERNAL clause; the EXTERNAL clause shall ",
+        "not be specified for a data item of class object or pointer (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.20.2 SR4",
+          "later": "§2023:13.18.22.3 SR4",
+          "y2002": "§2002:13.16.20.2 SR4",
+          "y2014": "§2014:13.18.22.2 SR4"
+        }
+      ]
+    }
+  ]
+}

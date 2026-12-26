@@ -19,7 +19,7 @@ diagnostics path.
 flowchart TD
     BIND["BIND (edition-agnostic)\nBoundProgram + raw parse tree"] --> VCP
     subgraph VCP["VersionConformancePass — the SOLE edition gate"]
-        A1["Parse-tree arm (ParseArm)\nsyntactic intro/removal/phrase gates\n+ §2023:8.9 reserved-word funnel"]
+        A1["Parse-tree arm (ConformanceWalk)\nsyntactic intro/removal/phrase gates\n+ §2023:8.9 reserved-word funnel"]
         A2["Bound-tree arm (GateStatement/GateMove/GateData)\nresolved semantic facts:\nMOVE category · USAGE · file-org · pointer"]
     end
     A1 --> CHK
@@ -47,7 +47,7 @@ flowchart TD
 ## The reserved-word funnel (§2023:8.9)
 
 ```
-every user word ──► cobolWord rule ──► ParseArm.VisitCobolWord
+every user word ──► cobolWord rule ──► CobolWordGate.CheckCobolWord
                                           │
               position-blind (CheckedTokenTypes)  ── OR ──  position-aware (IsProvableUserWordPosition)
                                           │

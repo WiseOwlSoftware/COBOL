@@ -1,0 +1,116 @@
+{
+  "name": "AddressOfOperandKind",
+  "code": "COBOL2785",
+  "id": "address-of-operand-kind",
+  "severity": "error",
+  "title": [
+    "ADDRESS OF identifier-1 names a data item whose address a program may not take (ISO §2023:8.4.3.11.3): an object ",
+    "reference or an elementary item subordinate to a strongly-typed group item (syntax rule 2), a CONSTANT ",
+    "RECORD item or any item subordinate to one (rule 3), or a dynamic-length elementary item, an element of a ",
+    "dynamic-capacity table, an item subordinate to a dynamic-capacity table, or an item subordinate to a group ",
+    "that contains a dynamic-length elementary item (rule 6). A pointer to such an item would let a program ",
+    "defeat the strong-type, constant or storage-capacity guarantee the item carries."
+  ],
+  "no1985Reason": "No1985Pointer",
+  "doc": [
+    "COBOL2785 — the data-address-identifier's identifier-1 is a kind of data item whose address the",
+    "standard does not let a program take: an object reference or an elementary item subordinate to a",
+    "strongly-typed group (SR2), a CONSTANT RECORD item or one subordinate to it (SR3), a dynamic-length elementary",
+    "item, an element of or item under a dynamic-capacity table, or an item under a group that contains a",
+    "dynamic-length elementary item (SR6). The site names the rule it caught."
+  ],
+  "arms": [
+    {
+      "name": "OperandDefinedCommunicationSectionNotOne",
+      "template": [
+        "ADDRESS OF '{0}': the operand is defined in the communication section, which is not one of the file, working-storage, ",
+        "local-storage or linkage sections its identifier-1 shall reference ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.11.2 SR1",
+          "later": "§2002:8.4.2.11.2 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OperandObjectReferenceNotIdentifier1",
+      "template": "ADDRESS OF '{0}': the operand is an object reference, so it shall not be the identifier-1 of ADDRESS OF ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.11.2 SR2",
+          "later": "§2023:8.4.3.11.3 SR2",
+          "y2002": "§2002:8.4.2.11.2 SR2",
+          "y2014": "§2014:8.4.2.11.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "OperandElementaryItemSubordinateStronglyTyped",
+      "template": [
+        "ADDRESS OF '{0}': the operand is an elementary item subordinate to the strongly-typed group item '{1}', so it shall ",
+        "not be the identifier-1 of ADDRESS OF — the address of the group is the restricted data-pointer {cite0} defines ",
+        "({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.11.3 GR2",
+          "later": "§2023:8.4.3.11.4 GR2",
+          "y2002": "§2002:8.4.2.11.3 GR2",
+          "y2014": "§2014:8.4.2.11.3 GR2"
+        },
+        {
+          "y1985": "§2002:8.4.2.11.2 SR2",
+          "later": "§2023:8.4.3.11.3 SR2",
+          "y2002": "§2002:8.4.2.11.2 SR2",
+          "y2014": "§2014:8.4.2.11.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "OperandStronglyTypedGroupItemSubordinate",
+      "template": [
+        "ADDRESS OF '{0}': the operand is a strongly-typed group item subordinate to '{1}' and defined {2}, so it shall not be ",
+        "the identifier-1 of ADDRESS OF; identifier-1 shall be defined with a TYPE clause referencing a type declaration ",
+        "described with the STRONG phrase {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "(ISO §2002:8.4.2.11.2 SR4)",
+          "later": "(ISO §2002:8.4.2.11.2 SR4)",
+          "y2002": "(ISO §2002:8.4.2.11.2 SR4)",
+          "y2014": "(ISO §2014:8.4.2.11.2 SR5)"
+        }
+      ]
+    },
+    {
+      "name": "OperandDescribedSubordinateItemDescribedConstant",
+      "template": [
+        "ADDRESS OF '{0}': the operand is described with, or is subordinate to an item described with, the CONSTANT RECORD ",
+        "clause, so it shall not be the identifier-1 of ADDRESS OF — a pointer could write the constant ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.11.2 SR3",
+          "later": "§2023:8.4.3.11.3 SR3",
+          "y2002": "§2014:8.4.2.11.2 SR3",
+          "y2014": "§2014:8.4.2.11.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "OperandNotIdentifier1Address",
+      "template": "ADDRESS OF '{0}': the operand is {1}, so it shall not be the identifier-1 of ADDRESS OF ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.11.2 SR7",
+          "later": "§2023:8.4.3.11.3 SR6",
+          "y2002": "§2014:8.4.2.11.2 SR7",
+          "y2014": "§2014:8.4.2.11.2 SR7"
+        }
+      ]
+    }
+  ]
+}

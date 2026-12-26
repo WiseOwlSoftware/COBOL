@@ -316,7 +316,7 @@ public sealed class CopyProcessor(
 
     /// <summary>The replacing action of the COPY statement that <paramref name="copy"/> resolved (§2023:7.2.3.4 GR9), applied to
     /// <paramref name="libraryText"/>: the statement's library text once conditional compilation has selected its lines. The
-    /// merged driver calls it, because it alone knows them (<c>ConditionalCompilationProcessor.Run.RenderCopybook</c>).
+    /// merged driver calls it, because it alone knows them (<c>TextManipulationRun.RenderCopybook</c>).
     /// <paramref name="onMatch"/> is told the offset in <paramref name="libraryText"/> of each match (the listing's record).
     /// With <paramref name="report"/> false the action only answers what it does (<see cref="LineMap"/>).</summary>
     internal MappedText Replace(in OneCopyResult copy, MappedText libraryText, bool report, Action<int>? onMatch = null)

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///
 /// <para><b>A table(ALL) argument is a sequence of arguments, and is held as a table.</b> §2023:15.3 AR14: "When ALL is
 /// specified as a subscript, the effect is as if each table element associated with that subscript position were specified", each
-/// evaluated where it stands in the list. <c>IntrinsicBinder.TryBindAllArgument</c> records the operand it builds like any other, and
+/// evaluated where it stands in the list. <c>IntrinsicArgumentBinder.TryBindAllArgument</c> records the operand it builds like any other, and
 /// <see cref="StoreAt"/> holds it with <see cref="SendingValueTemp.MaterializeTableAll"/>: a compiler-temporary TABLE of the element's
 /// own description, copied from the enumeration at the argument's place, which the call then enumerates in its stead - so a nested call
 /// naming an ALL is held by holding its arguments (<see cref="Hold"/>) like every other selecting call.</para>
@@ -493,7 +493,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         // run-time length is the one shape no intermediate item can describe, and stays where it was.
         BoundOperand? held = operand switch
         {
-            BoundBoolOperand { Expr: var boolean } => BooleanExpressionBinder.BoolResultLength(boolean) is int positions and > 0
+            BoundBoolOperand { Expr: var boolean } => BooleanLengths.BoolResultLength(boolean) is int positions and > 0
                 ? Item(temps.MaterializeBoolean(boolean, positions, "fnarg", index))
                 : null,
             // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements.

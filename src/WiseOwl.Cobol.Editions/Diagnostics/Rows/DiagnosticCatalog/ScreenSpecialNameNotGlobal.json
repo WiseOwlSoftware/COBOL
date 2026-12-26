@@ -1,0 +1,33 @@
+{
+  "name": "ScreenSpecialNameNotGlobal",
+  "code": "COBOL9818",
+  "id": "screen-special-name-not-global",
+  "severity": "error",
+  "title": [
+    "The data item that the SPECIAL-NAMES CURSOR or CRT STATUS clause names is not described with the GLOBAL clause, and the program ",
+    "contains a program. ISO §2023:12.3.7.3 SR4: \"In a program definition, data-name-1 and data-name-2 shall be described with the ",
+    "GLOBAL clause if the program definition contains one or more program definitions.\" The clauses apply to the contained program ",
+    "too (ISO §2023:12.3.4 GR1), whose ACCEPT screen statements store into the same items."
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR4",
+  "no1985Reason": "No1985Screen",
+  "doc": "COBOL9818: the CURSOR or CRT STATUS item of a program that contains programs is not GLOBAL (§2023:12.3.7.3 SR4).",
+  "arms": [
+    {
+      "name": "NotDescribedGlobalClauseProgramContains",
+      "template": [
+        "{0} '{1}' is not described with the GLOBAL clause, and this program contains a program, whose ACCEPT screen ",
+        "statements store into the same item. In a program definition, data-name-1 and data-name-2 shall be described with the ",
+        "GLOBAL clause if the program definition contains one or more program definitions ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR{2}",
+          "later": "§2023:12.3.7.3 SR{3}",
+          "y2002": "§2002:12.2.6.2 SR{4}",
+          "y2014": "§2014:12.3.6.2 SR{5}"
+        }
+      ]
+    }
+  ]
+}

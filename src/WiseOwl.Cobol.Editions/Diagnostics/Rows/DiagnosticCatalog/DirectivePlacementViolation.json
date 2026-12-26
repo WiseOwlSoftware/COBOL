@@ -1,0 +1,44 @@
+{
+  "name": "DirectivePlacementViolation",
+  "code": "COBOL2652",
+  "id": "directive-placement-violation",
+  "severity": "error",
+  "title": [
+    "A compiler directive is written where its syntax rules forbid it: LEAP-SECOND (§2023:7.3.17.3 SR1) and PROPAGATE ",
+    "(§2023:7.3.21.3 SR1) not within a compilation unit, COBOL-WORDS (§2023:7.3.10.3 SR1) only before the first ",
+    "IDENTIFICATION DIVISION of the compilation group, and a POP or PUSH naming a directive (§2023:7.3.20.3 SR2, ",
+    "§2023:7.3.22.3 SR2) not where that directive must not be specified."
+  ],
+  "citation": "ISO §2023:7.3.17.3 SR1 / §2023:7.3.21.3 SR1 / §2023:7.3.10.3 SR1 / §2023:7.3.20.3 SR2 / §2023:7.3.22.3 SR2",
+  "no1985Reason": "No1985Directive",
+  "doc": [
+    "COBOL2652 — a directive is written where its placement rule forbids it:",
+    "LEAP-SECOND and PROPAGATE \"shall not be specified within a compilation unit\" (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1),",
+    "COBOL-WORDS \"may be specified only before the first IDENTIFICATION DIVISION within a compilation group\"",
+    "(§2023:7.3.10.3 SR1), and a PUSH or POP that names one of them \"shall not be specified where directive-name must not",
+    "be specified\" (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). The rule lives as data on the directive's the construct catalogue row;",
+    "<c>DirectiveSiteProcessor</c> (the text rule) and <c>DirectivePlacementPass</c> (the parse-tree rule) are its",
+    "only reporters. An ERROR: a directive misplaced in a unit has no well-defined compilation-group state to",
+    "apply (the warning rules of COBOL2344 and COBOL2187 leave the directive's effect unambiguous)."
+  ],
+  "arms": [
+    {
+      "name": "AllDirectiveLineWritten",
+      "template": "the >>{0} ALL directive on line {1} is written {2} — \"{3}\" ({4}).",
+      "citations": []
+    },
+    {
+      "name": "DirectiveNotSpecifiedWhereDirectiveName",
+      "template": [
+        "the >>{0} {1} directive on line {2} is written {3}, where {4} must not be specified ({5}: \"the {0} directive shall ",
+        "not be specified where directive-name must not be specified\") — \"{6}\" ({7})."
+      ],
+      "citations": []
+    },
+    {
+      "name": "DirectiveLineWritten",
+      "template": "the >>{0} directive on line {1} is written {2} — \"{3}\" ({4}).",
+      "citations": []
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XI.2.5.3-2",
  "rule-digest": "2ab31be718ed",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-external-file",
  "notes": "§1985:XI.2.5.3 SR2: \"File-name-1 and file-name-2 may not reference an external file connector.\" Observed at --std 85: an external file in the clause is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-3).",
  "next": {

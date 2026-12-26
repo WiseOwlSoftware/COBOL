@@ -709,7 +709,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     // operands — the former loud `_ =>` default handled them; now explicit (byte-identical loud value; §2023:8.8.1).
     public NumX Visit(BoundPredefinedNull n) =>
         throw new InvalidOperationException("the predefined NULL reached a numeric rendering: only a §2023:8.4.3.10.3 SR1 context "
-        + "binds it (ExpressionBinder.NullAdmittingOperand), and every such context renders it itself (kb/Work PB1427)");
+        + "binds it (LiteralOperandBinder.NullAdmittingOperand), and every such context renders it itself (kb/Work PB1427)");
     public NumX Visit(BoundAllLiteral n) => LoudNum($"bound operand '{nameof(BoundAllLiteral)}'");
     public NumX Visit(BoundBoolOperand n) => LoudNum($"bound operand '{nameof(BoundBoolOperand)}'");
 

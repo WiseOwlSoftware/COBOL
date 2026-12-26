@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
@@ -21,7 +22,7 @@ public sealed class CommunicationCcvsTests(ITestOutputHelper output)
         File.Copy(Path.Combine(TestRepo.Root, "tests", "nist", "data", "mcs.json"), Path.Combine(dir, "mcs.json"));
         string dll = Path.Combine(dir, program + ".dll");
         var compiled = CompiledProgramCache.Compile(CorpusManifest.CompileOptions(program, dll, 85, permissive: false, checkOnly: false));
-        Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+        Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Errors()));
         var (ok, _, detail) = CutRunner.Run(dll, dir, null, env, budget);
         Assert.True(ok, detail);
         return dir;
@@ -43,7 +44,7 @@ public sealed class CommunicationCcvsTests(ITestOutputHelper output)
         try
         {
             var compiled = CompiledProgramCache.Compile(CorpusManifest.CompileOptions(program, Path.Combine(dir, program + ".dll"), 85, permissive: false, checkOnly: true));
-            Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+            Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Errors()));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

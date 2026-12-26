@@ -632,7 +632,7 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
 #: BY POSITION, one more literal operand (a constant-name, §2023:13.10.3 SR2), so the parser always takes it as one and
 #: the binder tells the alphabet from the constant by SYMBOL (§2023:8.3.2.2). The rule therefore writes `(IN cobolWord)?`
 #: and the language accepts the IN-less spelling all the same. The rule says so in a comment line of its own:
-#:     // audit:optional-word IN decided-by DataBinder.RangeAlphabetPhraseOf
+#:     // audit:optional-word IN decided-by ValueOperandReader.RangeAlphabetPhraseOf
 #: and the audit reports that word as DECIDED, not as a candidate. ⛔ A MARKER IS CHECKED, NEVER TRUSTED: the member
 #: it names must be declared in a `src/**/<Type>*.cs` file, and a full run in which a marker matched no candidate
 #: fails — a grammar change that dropped the demand leaves a dead marker, and a dead marker would hide the next one.
@@ -647,7 +647,7 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
 #: underlines USE's AFTER and the 2002 format does not, so the grammar writes `AFTER?` for 2002 on and the version
 #: pass refuses the omission at --std 85: the candidate exists in the 1985 run alone, and a marker every run read
 #: would be dead in the 2023 one. Such a marker names its editions after the member,
-#:     // audit:required-word AFTER PROCEDURE decided-by VersionConformancePass.VisitUseStatement at 1985
+#:     // audit:required-word AFTER PROCEDURE decided-by ControlFlowConstructGate.CheckUseStatement at 1985
 #: decides that edition's candidates alone, and is found dead by a full run of that edition.
 DECIDED_BY = re.compile(r"audit:(?P<kind>optional-word|required-word|repeated-word)"
                         r"(?P<words>(?:\s+[A-Z][A-Z0-9-]*)+)\s+"
@@ -971,15 +971,15 @@ def self_test() -> int:
           {w for w, _ in words(page_lone)} == {"LIMIT"}, words(page_lone))
     marked = grammar_source.Rule(
         "valueClause", "parser", pathlib.Path("Fixture.g4"), 1, 3, "valueClause : VALUE cobolWord (IN cobolWord)? ;",
-        ("valueClause : VALUE cobolWord", "    // audit:optional-word IN decided-by DataBinder.RangeAlphabetPhraseOf",
+        ("valueClause : VALUE cobolWord", "    // audit:optional-word IN decided-by ValueOperandReader.RangeAlphabetPhraseOf",
          "    (IN cobolWord)? ;"), ())
     check("PB3751: an `audit:optional-word` line records the word and the member that decides it",
           decisions({"valueClause": marked})
-          == {("optional-word", "valueClause", "IN"): Decision("DataBinder", "RangeAlphabetPhraseOf", frozenset())},
+          == {("optional-word", "valueClause", "IN"): Decision("ValueOperandReader", "RangeAlphabetPhraseOf", frozenset())},
           decisions({"valueClause": marked}))
     gated = grammar_source.Rule(
         "useStatement", "parser", pathlib.Path("Fixture.g4"), 1, 3, "useStatement : USE AFTER? PROCEDURE? ;",
-        ("    // audit:required-word AFTER PROCEDURE decided-by VersionConformancePass.VisitUseStatement at 1985",
+        ("    // audit:required-word AFTER PROCEDURE decided-by ControlFlowConstructGate.CheckUseStatement at 1985",
          "useStatement : USE AFTER? PROCEDURE? ;"), ())
     scoped = decisions({"useStatement": gated})
     check("PB4929: a marker scoped `at 1985` decides that edition's candidates, and no other edition's",
@@ -987,7 +987,7 @@ def self_test() -> int:
           and all(d.editions == {1985} and d.decides(1985) and not d.decides(2023) for d in scoped.values())
           and decisions({"valueClause": marked})[("optional-word", "valueClause", "IN")].decides(1985), scoped)
     check("…and a member no src file names is UNDECLARED, so a marker can fail the run",
-          not member_declared("DataBinder", "RangeAlphabetPhraseOf", src=HERE / "no-such-src-tree"))
+          not member_declared("ValueOperandReader", "RangeAlphabetPhraseOf", src=HERE / "no-such-src-tree"))
     seq = demanded(parse_body("ON STATUS IS cobolWord | ON IS? cobolWord"), False)
     check("subsumption compares the ordered SEQUENCE, never the set (`ON STATUS IS … | ON IS? …` keeps IS)",
           seq == [frozenset({"ON", "STATUS", "IS"}), frozenset({"ON"})], seq)

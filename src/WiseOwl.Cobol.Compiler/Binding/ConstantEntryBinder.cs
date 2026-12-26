@@ -21,7 +21,7 @@ using WiseOwl.Cobol.Runtime;
 /// the entry into the unit's symbol table (<c>ConstantNames.cs</c>), and the reference
 /// chokepoints substitute the literal:
 /// <list type="bullet">
-/// <item><c>ExpressionBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
+/// <item><c>OperandBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
 /// mappings every verb consumes (MOVE/DISPLAY sources, relations, PERFORM TIMES, arithmetic);</item>
 /// <item><c>PositionBinder.ResolveSubscriptName</c> — subscript positions (§2023:13.10.3 SR2: an integer
 /// constant-name stands where the format specifies an integer);</item>
@@ -32,7 +32,7 @@ using WiseOwl.Cobol.Runtime;
 /// <item><see cref="IntegerOperandConstants.ExpandPicConstants"/> — PICTURE repetition <c>X(K)</c> (SR2 second sentence);</item>
 /// <item><c>ExtractValue</c> — a VALUE-clause constant-name operand substitutes its raw literal text (the
 /// text-plumbed data path, the ConcatFolder RawText precedent);</item>
-/// <item><c>ExpressionBinder.ResolveReceiving</c> — a constant-name as a receiving operand rejects
+/// <item><c>ReceivingOperandBinder.ResolveReceiving</c> — a constant-name as a receiving operand rejects
 /// (<c>COBOL1548</c> — a literal cannot be a receiver; SR2 permits a constant only where a LITERAL is
 /// permitted).</item>
 /// </list>
@@ -65,7 +65,7 @@ using WiseOwl.Cobol.Runtime;
 /// cycle; the operand of an entry is evaluated by <see cref="ConstantOperandEvaluator"/> (AS literal-1, AS
 /// arithmetic-expression-1, FROM) and <see cref="ConstantLengthOperand"/> (LENGTH OF, BYTE-LENGTH OF), which it constructs; an
 /// integer constant-name in an <c>integer-n</c> position or a PICTURE repetition is read by <see cref="IntegerOperandConstants"/>
-/// (<c>DataBinder.IntegerOperands</c>), and the VALUE operand's raw text by <c>DataBinder.ConstantValueRawText</c>.</para>
+/// (<c>DataBinder.IntegerOperands</c>), and the VALUE operand's raw text by <c>ValueOperandReader.ConstantValueRawText</c>.</para>
 /// </summary>
 internal sealed class ConstantEntryBinder(DataBinder owner)
 {
@@ -183,12 +183,10 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             d.Screened = true;
             // §2023:13.10.2: the general format admits level {1 | 01} only, and constant-name-1 is mandatory.
             if (d.Level.GetText() is not ("1" or "01"))
-                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule,
-                    $"{where}: a constant entry shall have level-number 1 or 01 ({owner.Edition.Edition.CiteRule("§2023:13.10.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1")})");
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.ConstantEntryLevelNumber101, where);
             if (name is null || CobolNames.Same(name, "FILLER"))
             {
-                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule,
-                    $"a constant entry shall be named — constant-name-1 is required ({owner.Edition.Edition.CiteRule("§2023:13.10.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1")})");
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.ConstantEntryNamedConstantName1);
                 d.State = ConstantBindState.Finished;
                 return;
             }
@@ -243,10 +241,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         {
             if (!WiseOwl.Cobol.Frontend.Preprocessor.TextWordSequence.Matches(prior.Specification, def.Specification,
                     owner.Edition.Edition.HasCompilerDirectives))
-                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: duplicates constant-name "
-                    + $"'{prior.Name}' with a different specification ('{def.Specification}', where the other entry "
-                    + $"specifies '{prior.Specification}') — a duplicated constant-name shall carry the same "
-                    + $"specification ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR9", "§2023:13.10.3 SR9", y2002: "§2002:13.9.2 SR9", y2014: "§2014:13.10.2 SR9")})");
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DuplicatesConstantNameDifferentSpecificationWhere, where, prior.Name,
+                    def.Specification, prior.Specification);
             return;
         }
     }
@@ -273,18 +269,16 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         string path = string.Join(" → ", cycle.Append(reentered).Select(c => c.NameCtx?.GetText() ?? "?"));
         string name = reentered.NameCtx?.GetText() ?? "?";
         using var _ = owner.Edition.At(reentered.Entry);
-        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, cycle.Any(c => c.IsLengthPhrase)
-            ? $"constant entry '{name}': circular dependence ({path}) — the length of the LENGTH OF / BYTE-LENGTH OF "
-                + $"operand depends, directly or indirectly, on the value of '{name}' ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR4", "§2023:13.10.3 SR4", y2002: "§2002:13.9.2 SR4", y2014: "§2014:13.10.2 SR4")})"
-            : $"constant entry '{name}': circular dependence ({path}) — its value depends, directly or indirectly, on "
-                + $"the value of '{name}' itself ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR5", "§2023:13.10.3 SR5", y2002: "§2002:13.9.2 SR5", y2014: "§2014:13.10.2 SR5")})");
+        owner.Edition.Error(cycle.Any(c => c.IsLengthPhrase)
+            ? DiagnosticArms.ConstantEntryRule.CircularDependenceLengthLengthByteLength
+            : DiagnosticArms.ConstantEntryRule.CircularDependenceValueDependsDirectlyIndirectly, name, path);
     }
 
     /// <summary>The constant a BARE (unqualified, unsubscripted) data reference names, or null. A constant-name
     /// takes no qualifiers, subscripts, or reference-modification — it substitutes a literal (§2023:13.10.4 GR1) —
     /// so any suffixed reference falls through to ordinary resolution.</summary>
-    internal ConstantDef? ConstantOf(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w ? ConstantNamed(w, report: true) : null;
+    internal ConstantDef? ConstantOf(WrittenReference reference) =>
+        reference is { IsBareWord: true, Head: { } w } ? ConstantNamed(w, report: true) : null;
 
     // ── The constant-entry bind (§2023:13.10) ─────────────────────────────────────────────────────────────────────
 
@@ -347,7 +341,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
 
     /// <summary>⛔ WHETHER THE COMPILE EDITION HAS A CONSTANT-NAME TO STAND WHERE A FORMAT SPECIFIES A LITERAL: ISO §2023:13.10.3 SR2 puts one "anywhere that a format specifies a literal", and the constant entry that
     /// declares it is COBOL-2002's (constant-entry-2002), so a COBOL-85 refusal of a word in a literal position never
-    /// offers one. The parse-side twin is <c>CobolParserCoreBase.PrintsConstantName</c>.</summary>
+    /// offers one. The parse-side twin is <c>EditionWordPredicates.PrintsConstantName</c>.</summary>
     internal static bool ConstantNamesExist(EditionContext edition) =>
         WiseOwl.Cobol.Editions.ConstructRegistry.IsAvailable(edition.Edition, WiseOwl.Cobol.Editions.Constructs.ConstantEntry2002);
 }

@@ -1,0 +1,50 @@
+{
+  "name": "ReportControlFinalPlacement",
+  "code": "COBOL2421",
+  "id": "report-control-final-placement",
+  "severity": "error",
+  "title": [
+    "FINAL is written more than once in a CONTROL clause, or after a data-name-1. ISO §2023:13.18.16.2 prints the ",
+    "second operand form as `FINAL [ data-name-1 ] …`: FINAL once, first, and the ellipsis applies only to ",
+    "the bracket enclosing data-name-1 (§2023:5.2.7: \"the ellipsis applies to the portion of the format between ",
+    "the determined pair of delimiters\"). §2023:13.18.16.4 GR2: \"FINAL, if specified, is associated with the ",
+    "highest level in the hierarchy\" — a FINAL written anywhere else would be a level that is not the ",
+    "highest, and a second FINAL a level that can never break. Write FINAL once, as the first operand."
+  ],
+  "rule1985": "§1985:XIII.3.7.2 / §1985:XIII.3.7.4 GR1",
+  "doc": [
+    "COBOL2421 — the §2023:13.18.16.2 CONTROL clause general format: FINAL is ONE",
+    "optional word written BEFORE the repeated data-name-1 bracket, never a repeatable operand. The grammar",
+    "parses the superset <c>(FINAL | data-name)+</c> so the violation is named here rather than as a bare",
+    "syntax error."
+  ],
+  "arms": [
+    {
+      "name": "AdmitsFinalOnceFirstOperandFinal",
+      "template": [
+        "RD '{0}': {1} — {rule0} admits FINAL once, as the first operand (`FINAL [ data-name-1 ] …`, {cite1}), and {cite2} ",
+        "makes it the highest level"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.7.2",
+          "later": "§2023:13.18.16.2",
+          "y2002": "§2002:13.16.15.1",
+          "y2014": "§2014:13.18.16.1"
+        },
+        {
+          "y1985": "§1985:XIII.3.7.2",
+          "later": "§2023:5.2.7",
+          "y2002": "§2002:5.1.6",
+          "y2014": "§2014:5.2.6"
+        },
+        {
+          "y1985": "§1985:XIII.3.7.4 GR1",
+          "later": "§2023:13.18.16.4 GR2",
+          "y2002": "§2002:13.16.15.3 GR2",
+          "y2014": "§2014:13.18.16.3 GR2"
+        }
+      ]
+    }
+  ]
+}

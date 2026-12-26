@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
@@ -90,7 +92,7 @@ public sealed class FunctionParenthesisTests
             var parsed = frontend.Parse(path, diagnostics);
             Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
             var context = new EditionContext(year);
-            new BinderDriver().Bind(parsed.Tree!, context, parsed.Directives);
+            new CompilationGroupBinder().Bind(parsed.Tree!, context, parsed.Directives);
             return [.. context.Diagnostics.Select(d => d.ToString()!)];
         }
         finally { FileHarness.TryDelete(path); }

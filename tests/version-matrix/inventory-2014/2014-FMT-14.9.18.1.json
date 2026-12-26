@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-14.9.18.1",
  "rule-digest": "1b8a72b26a35",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#nextSentenceStatement; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNextSentenceStatement; tests/version-matrix/constructs/next-sentence-archaic-2002.json",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#nextSentenceStatement; tests/version-matrix/constructs/next-sentence-archaic-2002.json; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ControlFlowConstructGate.cs#CheckNextSentenceStatement",
  "test-ref": "conformance:cases/14.8.18@2002-IF-STATEMENT/pb5723_if_next_sentence_archaic; conformance:cases/14.9.19-IF/pb7604-if-next-sentence-with-end-if; conformance:cases/14.5.3.2-Explicit-scope-termination/pb4382-stray-end-if-after-an-empty-if; conformance:cases/13.18.40-PICTURE/pb492_national_edited_2014",
- "notes": "§2014:14.9.18.1. Same two formats in 2002 and 2023. Arms: IF with THEN and END-IF, with ELSE: pb492_national_edited_2014; NEXT SENTENCE in either arm of format 2: pb5723 (ELSE output line); NEXT SENTENCE with END-IF refused (COBOL7486): pb7604; an IF with an empty arm refused: pb4382."
+ "notes": "§2014:14.9.18.1. Same two formats in 2002 and 2023. Arms: IF with THEN and END-IF, with ELSE: pb492_national_edited_2014; NEXT SENTENCE in either arm of format 2: pb5723 (ELSE output line); NEXT SENTENCE with END-IF refused (COBOL7486): pb7604; an IF with an empty arm refused: pb4382. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNextSentenceStatement (the member moved, DESIGN-architecture-review section 8.3)"
 }

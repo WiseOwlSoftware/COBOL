@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -19,7 +20,7 @@ using Core = CobolParserCore;
 /// EVALUATE selection subject and object and the function argument (DESIGN-architecture-review §8.3). A statement binder
 /// holds only its statement's rules over the bound operand; a change to an address-identifier's own syntax rules is made
 /// here, once.</summary>
-internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder host)
+internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The one §2023:8.4.3.11.3 operand screen of every data-address-identifier surface.</summary>
     private readonly AddressOfOperandScreen _addressScreen = new(ctx);
@@ -106,11 +107,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         {
             // The resolver's own §2023:8.4.2.3.3 screen already named the rule — once per reference.
             if (ctx.Refs.WasDiagnosed(addrRef)) return null;
-            ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': identifier-1 shall reference a data item defined in the file, "
-                + "working-storage, local-storage or linkage section (ISO §2023:8.4.3.11.3 SR1) — the operand names "
-                + "none (an undeclared name, a SCREEN SECTION or REPORT SECTION entry, a constant-name or a special "
-                + "register) or is mis-subscripted (ISO §2023:8.4.2.3)");
+            ctx.Edition.Error(DiagnosticArms.PointerOperandShape.Identifier1ReferenceDataItemDefined, WrittenSource.Of(addrRef));
             return null;
         }
         if (!_addressScreen.Admit(addrRef, r)) return null;
@@ -137,9 +134,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
                 ? reason
                 : $"record '{root.DisplayName}' was not claimed for a cell by the data pass; its storage "
                   + $"tier is {(root.Class is { } stored ? stored.Tier.ToString() : "unassigned")}";
-            ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': the operand's record could not be placed on addressable "
-                + $"cell storage ({why}; ISO §2023:8.4.3.11)");
+            ctx.Edition.Error(DiagnosticArms.PointerOperandShape.OperandRecordCouldNotPlacedAddressable, WrittenSource.Of(addrRef), why);
             return null;
         }
         return new BoundAddressOf(item, r.OccursDisplacement, AddressRefModOf(r)) { Written = r.Written };
@@ -164,7 +159,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// <summary>The edition gate of the function-address-identifier: COBOL 2014 introduces the format (§2014:8.4.2.12), and COBOL 2002 has the
     /// data-address-identifier (§2002:8.4.2.11) and the program-address-identifier (§2002:8.4.2.12) alone. True when the edition in force
     /// lacks it, having reported COBOL0900 at <paramref name="written"/>, which is then the one report. Asked where the format is
-    /// bound and where it stands as a receiving operand, which binds nothing (<c>ExpressionBinder.RefuseNonReceivable</c>).</summary>
+    /// bound and where it stands as a receiving operand, which binds nothing (<c>ReceivingOperandBinder.RefuseNonReceivable</c>).</summary>
     internal bool RefusedByEdition(Antlr4.Runtime.ParserRuleContext written)
     {
         using var _ = ctx.Edition.At(written);
@@ -201,7 +196,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             // the run-unit registry holds a unit under (§2023:11.5.4 GR1's AS literal-1 when one is written; the
             // word otherwise) — so the operand carries the externalized spelling, never the source word.
             return new BoundFunctionAddress(prototype.Signature?.Externalized ?? word, null, wordWritten, [])
-                { Restriction = prototype.Signature is { } signature ? RestrictedPrototype.Of(signature) : null };
+                { Restriction = prototype.Signature is { } signature ? signature.Restriction : null };
         }
         // identifier-1 in a format that references a temporary item (§2023:8.4.3.1.3 SR1): SR1's category screen is asked of
         // the item it references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).
@@ -214,7 +209,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
                 : null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
         // A reference with no place has its message already, or is a shape the caller's statement is unsupported for.
-        var nameAnswer = host.Expr.ResolveSending(operand!);
+        var nameAnswer = host.Operand.ResolveSending(operand!);
         if (nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) unbuilt = nameAnswer;
@@ -249,8 +244,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
         //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
-        ProgramNameOperand? literal1 = pai.literal() is { } written ? ProgramNameLiteral.Of(host.Expr, written)
-            : pai.sendingIdentifier()?.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
+        ProgramNameOperand? literal1 = pai.literal() is { } written ? ProgramNameLiteral.Of(host.Literal, written)
+            : pai.sendingIdentifier()?.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Literal, aliasRef)
             : null;
         if (literal1 is { } lit)
             return ProgramAddressLiteral(lit, site) is { } value ? new BoundProgramAddress(value, null, null) : null;
@@ -266,11 +261,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (operandRef is not null && ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
         {
             if (proto.Container is not { } container) return new BoundProgramAddress(proto.ExternalizedName, null, word);
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is here the program contained in {container.Name} "
-                + $"({ctx.Edition.Edition.CiteFrom2002("§2002:8.4.5.7", "§2023:8.4.6.8", y2014: "§2014:8.4.5.7")}), and a contained program has no address: \"the address is "
-                + $"that of the outermost program identified by the externalized program-name\" ({ProgramAddressRule2}). To take the "
-                + $"address of an outermost program of that name, write the name as a literal");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.HereProgramContainedContainedProgramNo, site, wordWritten,
+                container.Name, ProgramAddressRule2);
             return null;
         }
 
@@ -288,20 +280,18 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (ctx.Refs.NamedItem(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.RefusedProgramSpecifier(word))) return null;   // reported at the specifier
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
-                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.NoProgramPrototypeNameHereNo, site, wordWritten,
+                ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition), ProgramAddressRule3);
             return null;
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
         // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR3's reading.
-        if (host.Expr.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
+        if (host.Operand.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
             if (nameAnswer.DescriptionRefused is not null) return null;   // it names an identifier; the entry's refusal is the one report
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is neither a program-prototype-name declared in "
-                + $"the REPOSITORY paragraph ({ProgramAddressRule3}) nor a resolvable identifier (SR1)");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.NeitherProgramPrototypeNameDeclaredRepository, site, wordWritten,
+                ProgramAddressRule3);
             return null;
         }
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF PROGRAM {wordWritten}", wordWritten,
@@ -339,9 +329,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (fault == ProgramNameFault.RefusedLiteral) return null;   // the literal's gate reported it (kb/Work PB7431)
         if (fault != ProgramNameFault.None)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
-                $"{site} ADDRESS OF PROGRAM {literal1.Spelling}: literal-1 shall be an alphanumeric or national "
-                + $"literal whose length is not zero ({ProgramAddressLiteralRule})");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Literal1AlphanumericNationalLiteralWhose, site, literal1.Spelling,
+                ProgramAddressLiteralRule);
             return null;
         }
         return name;
@@ -361,8 +350,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     {
         using var _ = ctx.Edition.On(name);
         if (ItemCategory.IsAlphanumericOrNational(name, ctx.Edition.Edition)) return true;
-        ctx.Edition.Error(code,
-            $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{word}' is {ItemCategory.Face(name, ctx.Edition.Edition)}");
+        ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Identifier1CategoryAlphanumericNational.For(code), prefix, rule, word,
+            ItemCategory.Face(name, ctx.Edition.Edition));
         return false;
     }
 
@@ -380,9 +369,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (literal is not null) return (literal, null);
         if (place is not null && ScreenAddressName(place, prefix, text, code, rule)) return (null, place);
         if (place is null)
-            ctx.Edition.Error(code,
-                $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{text}' is of "
-                + $"category {(IntrinsicResultType.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)")}");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Identifier1CategoryAlphanumericNationalCategory.For(code), prefix, rule,
+                text, OperandClass.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)");
         return null;
     }
 }

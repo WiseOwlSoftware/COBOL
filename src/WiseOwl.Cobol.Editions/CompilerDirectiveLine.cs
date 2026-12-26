@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Editions;
 /// "optionally followed by the COBOL character space … The compiler directive indicator shall be treated as
 /// though it were followed by a space if no space is specified after the indicator"; SR3/SR4, a directive "may be
 /// followed only by space characters and an optional inline comment". That is one fact about every directive
-/// line, and it is written ONCE, not as <c>ConditionalCompilationProcessor.SplitDirective</c> plus
+/// line, and it is written ONCE, not as <c>TextManipulationRun.SplitDirective</c> plus
 /// a hand-rolled <c>trimmed[2..].TrimStart()</c> in each of the PROPAGATE, LEAP-SECOND, REF-MOD-ZERO-LENGTH,
 /// COBOL-WORDS, TURN and FLAG stages, and an end-anchored regex in the reference-format normalizer.
 /// A copy that knows nothing about the inline comment would REJECT <c>&gt;&gt;PROPAGATE ON *> on</c> and not recognize

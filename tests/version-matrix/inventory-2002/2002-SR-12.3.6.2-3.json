@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.3.6.2-3",
  "rule-digest": "122cd6428e07",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-external-file",
  "notes": "§2002:12.3.6.2 SR3: \"File-name-1 and file-name-2 shall not reference an external file connector\". Observed at --std 2002: legal and illegal SAME clauses: the violations are refused with COBOL2738 naming this rule, the legal clauses run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-3).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.11.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.11@2014-ATAN-function/2014-AR-15_11_2-1; conformance:cases/15.11-ATAN-function/AR-15_11_3-1",
  "notes": "§2014:15.11.2 AR1. A numeric argument is accepted (AR-15_11_3-1); an alphanumeric one is refused COBOL1627 citing AR1 (the placed case, one violation)."
 }

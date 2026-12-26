@@ -43,7 +43,7 @@ using Core = CobolParserCore;
 /// </para>
 ///
 /// <para><b>Why it is shared and consumer-generic</b> (the <see cref="BooleanExpressionResolver"/> pattern): the
-/// same rule has THREE evaluating arms — <c>ExpressionBinder.BindExprCore</c> in the compiler, and
+/// same rule has THREE evaluating arms — <c>ArithmeticExpressionBinder.BindExprCore</c> in the compiler, and
 /// <c>CompileTimeExpressionEvaluator.EvalArith</c> AND its <c>SoleNumericLiteral</c> literal-reclassification
 /// probe in the frontend. A gate copied into each is the anti-pattern, and the third arm is the one a two-arm fix
 /// misses: <c>SoleNumericLiteral</c> toggles the sign through a stacked unary chain and would happily reclassify

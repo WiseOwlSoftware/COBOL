@@ -34,6 +34,8 @@
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Cli\WiseOwl.Cobol.Cli.csproj" />
     <!-- The process Screens/PseudoTerminalTests.cs runs in a pseudo-terminal: referenced so that it is built and stands beside the tests. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Tests.TerminalDriver\WiseOwl.Cobol.Tests.TerminalDriver.csproj" />
+    <!-- The process OptimizedMethodTests.cs has the just-in-time compiler optimize every method in. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Tests.OptimizeAll\WiseOwl.Cobol.Tests.OptimizeAll.csproj" />
     <!-- The build's analyzers, as a library: EditionCiteAnalyzerTests runs each over planted source to prove it fires. Pinned
          to Release, as every reference to it is (src/Directory.Build.props): one configuration builds it. -->
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Analyzers\WiseOwl.Cobol.Analyzers.csproj" SetConfiguration="Configuration=Release" />

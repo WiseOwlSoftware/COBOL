@@ -26,7 +26,7 @@ internal enum SourceElementKind
     /// FUNCTION-ID). Any statement in a prototype's procedure division is refused by §2023:10.6.2 SR4f
     /// (COBOL2272, <c>PrototypeUnitRules</c>), NOT by the placement rules — which is what
     /// <c>ExitPlacementContextDriftTests.ProgramPrototypeDefinition_ExitProgram_IsRefusedBySr4fNotBySr7</c>
-    /// pins; §2023:14.9.4.3 SR13's NESTED screen (<c>CallBinder</c>) refuses this element, because its "program
+    /// pins; §2023:14.9.4.3 SR13's NESTED screen (<c>CallTargetResolver</c>) refuses this element, because its "program
     /// definition" does not name it.</para></summary>
     ProgramPrototype,
 
@@ -210,9 +210,8 @@ internal static partial class PlacementRules
     public static bool RefusedInGlobalDeclarative(BinderContext ctx, EcRaiseSite site)
     {
         if (!ctx.Enclosing.InGlobalDeclarative) return false;
-        ctx.Edition.Error(DiagnosticCatalog.ReturnInGlobalDeclarative,
-            $"{site.Verb} shall not be specified in a declarative procedure whose USE statement carries the "
-            + $"GLOBAL phrase ({site.Citation(ctx.Edition.Edition, EcRaiseRule.GlobalDeclarative)})");
+        ctx.Edition.Error(DiagnosticArms.ReturnInGlobalDeclarative.NotSpecifiedDeclarativeProcedureWhoseUse, site.Verb,
+            site.Citation(ctx.Edition.Edition, EcRaiseRule.GlobalDeclarative));
         return true;
     }
 
@@ -226,10 +225,9 @@ internal static partial class PlacementRules
     public static bool RefusedRaisingLastHere(BinderContext ctx, EcRaiseSite site)
     {
         if (ctx.Enclosing.InDeclarativeOrPerformWhen) return false;
-        ctx.Edition.Error(DiagnosticCatalog.RaisingLastOutOfPlace,
-            $"{site.Context} LAST EXCEPTION: the LAST phrase may be specified only in a declarative procedure"
-            + ctx.Edition.Edition.Cite("", " or a WHEN phrase of a PERFORM statement", y2002: "", y2014: "")   // 2002 and 2014 SR6: a declarative only
-            + $" ({site.Citation(ctx.Edition.Edition, EcRaiseRule.Last)})");
+        // 2002 and 2014 SR6: a declarative only
+        ctx.Edition.Error(DiagnosticArms.RaisingLastOutOfPlace.LastPhraseMaySpecifiedOnlyDeclarative, site.Context,
+            site.Citation(ctx.Edition.Edition, EcRaiseRule.Last));
         return true;
     }
 }

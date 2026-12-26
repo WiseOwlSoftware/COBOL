@@ -3,7 +3,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
@@ -61,7 +61,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // §2023:8.4.3.2.4 GR1: a function-identifier references a temporary data item (§2023:15.4); §2023:15.14.4 RV1 measures it in bytes (ByteLength) and
         // §2023:15.50.4 RV2 / r3 in national or alphanumeric character positions (Length). It is the item DISPLAY shows (FunctionValueField, DOC-A.1-92), so its length is read from that field
         // and never from a width of ours; the argument's value only fills the field, so a binary64 argument (SQRT) is no reason to
-        // leave this arm for the float lane below. The binder sends every such argument here (IntrinsicBinder.FunctionResultLength).
+        // leave this arm for the float lane below. The binder sends every such argument here (LengthBinder.FunctionResultLength).
         if (sig.Id is IntrinsicFunction.Length or IntrinsicFunction.ByteLength && FunctionDeviceText.IsNumericFunctionResult(ic.Args[0]))
             return new NumX(new FunctionDeviceText(num).Length(ic.Args[0], bytes: sig.Id is IntrinsicFunction.ByteLength), 0);
         // A string-class function result in a NUMERIC context reaches here only under --permissive (the binder's
@@ -600,7 +600,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         {
             NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
             x = StandardArgument(ic, x);
-            if (!IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Id, i)) return x;
+            if (!ic.Sig.IsIntegerPosition(i)) return x;
             if (x.Real) _floatsAtIntegerPositions[key] = x;
             return AtIntegerPosition(x, UndecidedIntegerSite(ic, i));
         }
@@ -667,7 +667,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     }
 
     /// <summary>⛔ THE SITE OF THE RUN-TIME INTEGER CHECK (kb/Work PB5889): non-null exactly when the argument at the integer position
-    /// <paramref name="i"/> is one the compile-time screen neither proved nor refuted (<see cref="IntrinsicArgumentRules.NeedsRunTimeIntegerCheck"/>),
+    /// <paramref name="i"/> is one the compile-time screen neither proved nor refuted (<see cref="TypeSixClassifier.NeedsRunTimeIntegerCheck"/>),
     /// so the value is tested where it is evaluated and a failure names the function and the argument. The failure takes the one
     /// path of every broken argument rule: a COBOL-85 element terminates the run unit (the 1985 text has no
     /// exception conditions; §1993:p.B-46 lets the run terminate), a later one raises EC-ARGUMENT-FUNCTION (§2023:15.3 AR14).</summary>
@@ -727,7 +727,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         if (ic.Args[i] is not BoundFieldOperand { Place: TableAllPlace all }) return (lowered ? RawArg(ic, i) : RawWideArg(ic, i)).Shape;
         var element = num.ReadShape(all);
-        if (IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Id, i) && (element.Real || element.Dec || element.Scale != 0))
+        if (ic.Sig.IsIntegerPosition(i) && (element.Real || element.Dec || element.Scale != 0))
             throw new InvalidOperationException($"FUNCTION {ic.Sig.Name}: the table(ALL) argument {i + 1} at an integer position has elements of scale {element.Scale}, "
                 + "which the enumeration takes without the type-6 intake");
         return element;
@@ -1552,7 +1552,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// character source formats (§2023:15.19.3 names no class, and §2023:15.3 Table 21 lists Num1 for CONVERT).
     /// The literal renders through the ONE <c>OperandCharacters.AsString</c> image (raw source text — correct for
     /// §2023:15.18.4 RV1; r3's value conditions are NOT the renderer's to enforce and stay recorded on the
-    /// DeliberatelyUnscreened rows). Never a blanket route — the drift test pins the caller set.</summary>
+    /// ArgumentRule.Unscreened rows). Never a blanket route — the drift test pins the caller set.</summary>
     private EmitExpr StrNum(BoundOperand op) => op.Accept(_strArgNum ??= new StrArgVisitor(this, admitNumeric: true));
     private StrArgVisitor? _strArgNum;
 
@@ -1601,7 +1601,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // BASECONVERT argument-1 (§2023:15.12.3 AR1) admit it bare and it compiled clean and died on the loud arm below (the
             // wrong-stage family). Its image is the unsigned integer item's, the ONE form OperandCharacters.AsString gives a register in a
             // string context (its digits zero-filled to the register's implicit digit count, AlgebraicRanges.CounterRegisterDigits).
-            // The usage screens see the register through IntrinsicArgumentRules.StaticUsageOf (its description's usage), so CONCAT
+            // The usage screens see the register through OperandUsage.StaticUsageOf (its description's usage), so CONCAT
             // r2/r3 and BASECONVERT r1 refuse LINE-/PAGE-COUNTER (binary) as they refuse a declared BINARY item, and only
             // LINAGE-COUNTER (a DISPLAY item) reaches this arm; it renders.
             : OperandCharacters.IsCounterRegister(n)
@@ -1621,7 +1621,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // An address-identifier is class pointer: the binder admits it only as a relation operand, which
         // ConditionRenderer's pointer arms render, and an INVOKE argument, which OoEmitter renders — never a
         // character or numeric value. A class-screened intrinsic position refuses it even under --permissive, whose
-        // coercion is offered only for an operand that holds characters (IntrinsicBinder.ReportClass;
+        // coercion is offered only for an operand that holds characters (IntrinsicArgumentRules.IsClassCoercible;
         // UPPER-CASE (ADDRESS OF X) is refused). Reaching this is a binder hole, so it is LOUD, never a guessed value.
         public EmitExpr Visit(BoundAddressOperand n) => K.Loud(NumNodes.Str, "address-identifier as a character argument");
         // Admitted PER-FUNCTION: the raw source-text image via the ONE OperandCharacters channel where the

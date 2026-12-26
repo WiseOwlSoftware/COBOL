@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.13.3-7",
  "rule-digest": "fe86eb15fcb3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches",
  "notes": "PHYS= line equals the plain form (9) for a variable-length group. The not-physically-located arm cannot arise: docs/conformance/4/LENGTH-PHYSICAL.md determines every such group is located where defined."
 }

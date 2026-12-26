@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `object-relation-shape`
-- **Rule:** ISO [§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1) / [§2023:8.8.4.2.2 Format 3](../../../standard/2023/clause-8-8/#8-8-4-2-2) / [§2023:8.8.4.2.3 SR5](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr5) / [§2023:8.4.3.9](../../../standard/2023/clause-8-4/#8-4-3-9) / [§2023:8.4.3.10.3](../../../standard/2023/clause-8-4/#8-4-3-10-3)
+- **Rule:** ISO [§2023:8.8.4.2.2 Format 3](../../../standard/2023/clause-8-8/#8-8-4-2-2) / [§2023:8.8.4.2.3 SR5](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr5) / [§2023:8.4.3.10.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-10-3-sr1) / [§2023:8.8.4.2.1 GR11](../../../standard/2023/clause-8-8/#8-8-4-2-1-gr11) / [§2023:8.4.3.9](../../../standard/2023/clause-8-4/#8-4-3-9)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 An object-reference relation condition is not of a shape ISO [§2023:8.8.4.2.2 Format 3](../../../standard/2023/clause-8-8/#8-8-4-2-2) admits — an ordering operator (that format prints only [NOT] EQUAL / '=' / '&lt;&gt;'), an operand that is neither of class message-tag, object or pointer nor the predefined NULL, or a pair whose two operands are of different categories ([§2023:8.8.4.2.3 SR5](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr5)). The site names the rule it caught.

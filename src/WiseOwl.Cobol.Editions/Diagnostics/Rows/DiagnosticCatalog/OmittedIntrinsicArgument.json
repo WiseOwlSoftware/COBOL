@@ -1,0 +1,29 @@
+{
+  "name": "OmittedIntrinsicArgument",
+  "code": "COBOL1544",
+  "id": "omitted-intrinsic-argument",
+  "severity": "error",
+  "title": [
+    "OMITTED is specified as an intrinsic-function argument. §2023:8.4.3.2.3 SR7: \"The word OMITTED shall not be specified ",
+    "if intrinsic-function-name-1 is specified.\""
+  ],
+  "no1985Reason": "No1985Arguments",
+  "doc": "COBOL1544 — omitted intrinsic argument.",
+  "arms": [
+    {
+      "name": "OmittedNotSpecifiedIntrinsicFunctionArgument",
+      "template": [
+        "OMITTED shall not be specified as an intrinsic-function argument ({rule0} — OMITTED applies to user-defined function ",
+        "parameters declared OPTIONAL)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.2.2 SR5",
+          "later": "§2023:8.4.3.2.3 SR7",
+          "y2002": "§2002:8.4.2.2.2 SR5",
+          "y2014": "§2014:8.4.2.2.2 SR7"
+        }
+      ]
+    }
+  ]
+}

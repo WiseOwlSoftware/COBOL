@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -83,7 +84,7 @@ public sealed class LongExpressionTests : WiseOwlCobolTestBase
     {
         string source = (checking ? ">>TURN EC-ALL CHECKING ON\n" : "") + Head + statement + "\nDISPLAY R\nSTOP RUN.\n";
         var result = Compile(source, backEnd, edition);
-        Assert.True(result.Success, string.Join('\n', result.Errors));
+        Assert.True(result.Success, string.Join('\n', result.Diagnostics.Errors()));
         Assert.Equal((true, "003000", ""), RunAssembly(result.OutputDll));
     }
 
@@ -104,8 +105,8 @@ public sealed class LongExpressionTests : WiseOwlCobolTestBase
     {
         var result = Compile(Head + statement + "\nSTOP RUN.\n", "srm", 85);
         Assert.Equal(CompilerDriver.Outcome.FrontendError, result.Status);
-        string error = Assert.Single(result.Errors);
-        Assert.True(error.Contains("COBOL9743", StringComparison.Ordinal), $"{what}: {error}");
-        Assert.Contains(limit.ToString(CultureInfo.InvariantCulture), error, StringComparison.Ordinal);
+        var error = Assert.Single(result.Diagnostics.Errors());
+        Assert.True(error.Code == "COBOL9743", $"{what}: {error}");
+        Assert.Contains(limit.ToString(CultureInfo.InvariantCulture), error.ToString(), StringComparison.Ordinal);
     }
 }

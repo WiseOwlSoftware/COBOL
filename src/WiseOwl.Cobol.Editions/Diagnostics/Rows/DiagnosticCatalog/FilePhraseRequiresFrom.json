@@ -1,0 +1,29 @@
+{
+  "name": "FilePhraseRequiresFrom",
+  "code": "COBOL7351",
+  "id": "write-rewrite-file-requires-from",
+  "severity": "error",
+  "title": [
+    "`WRITE FILE file-name-1` and `REWRITE FILE file-name-1` name no record, so what is released is the operand of ",
+    "the FROM phrase: \"If the FILE phrase is specified, the FROM phrase shall also be specified\" ",
+    "(§2023:14.9.51.3 SR7 and §2023:14.9.35.3 SR10; §2002:14.8.47.2 SR7 and §2002:14.8.33.2 SR10). A file whose ",
+    "description has no record description entries admits no other form (§2023:13.4.5.3 SR3b)."
+  ],
+  "citation": "ISO §2023:14.9.51.3 SR7 / §2023:14.9.35.3 SR10",
+  "no1985Reason": "No1985WriteFile",
+  "doc": "COBOL7351 — the FILE phrase of WRITE or REWRITE written without its FROM phrase.",
+  "comment": [
+    "1705 / 1706 — the REFUSE half of the band (see the header above). One code per A.4",
+    "MODULE, not per",
+    "clause: the module is the unit §2023:4.2.7 makes the implementor document and Annex A.4 makes optional, so",
+    "a user who reads CONFORMANCE.md §5 finds exactly one row per code. The `seen` half of the message is",
+    "composed at the site and names WHICH element of the module was written."
+  ],
+  "arms": [
+    {
+      "name": "FileName1NoFromPhrase",
+      "template": "{0} file-name-1 on '{1}' has no FROM phrase ({2})",
+      "citations": []
+    }
+  ]
+}

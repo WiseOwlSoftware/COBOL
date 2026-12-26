@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -23,7 +24,7 @@ public sealed class NonstandardExtensionWarningTests
         + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n" + data
         + "       PROCEDURE DIVISION.\n       MAIN-P.\n" + procedure + "           STOP RUN.\n";
 
-    private static IReadOnlyList<string> Warnings(string source, int edition, bool flag)
+    private static IReadOnlyList<Diagnostic> Warnings(string source, int edition, bool flag)
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, flagExtensions: flag);
         Assert.True(ok, $"--std {edition}: {string.Join("\n", errors)}");
@@ -44,9 +45,9 @@ public sealed class NonstandardExtensionWarningTests
         foreach (int edition in EditionHarness.Editions)
         {
             var flagged = Warnings(source, edition, flag: true);
-            Assert.True(flagged.Any(w => w.Contains(Code) && w.Contains(named)),
+            Assert.True(flagged.Any(w => w.Code == Code && w.ToString().Contains(named)),
                 $"--std {edition} --flag-extensions: {named} must draw {Code}; got [{string.Join(" | ", flagged)}]");
-            Assert.DoesNotContain(Warnings(source, edition, flag: false), w => w.Contains(Code));
+            Assert.DoesNotContain(Warnings(source, edition, flag: false), w => w.Code == Code);
         }
     }
 
@@ -62,7 +63,7 @@ public sealed class NonstandardExtensionWarningTests
     {
         string source = Prog($"       01 X PIC S9(4) {spelling} VALUE 5.\n", "           DISPLAY X.\n");
         foreach (int edition in EditionHarness.Editions.Where(e => e >= introducedIn))
-            Assert.DoesNotContain(Warnings(source, edition, flag: true), w => w.Contains(Code));
+            Assert.DoesNotContain(Warnings(source, edition, flag: true), w => w.Code == Code);
     }
 
     /// <summary><c>GOBACK RETURNING</c> (§2023:14.9.18.2 has no such phrase) and <c>SET program-pointer TO ENTRY</c> (the
@@ -75,20 +76,20 @@ public sealed class NonstandardExtensionWarningTests
     public void AnExtendedPhraseOrStatement_IsNamedAtTheOneSiteThatAcceptsIt(int edition)
     {
         string gobackReturning = Prog("       77 RC PIC 99 VALUE 7.\n", "           GOBACK RETURNING RC.\n");
-        Assert.Contains(Warnings(gobackReturning, edition, flag: true), w => w.Contains(Code) && w.Contains("GOBACK RETURNING"));
-        Assert.DoesNotContain(Warnings(gobackReturning, edition, flag: false), w => w.Contains(Code));
+        Assert.Contains(Warnings(gobackReturning, edition, flag: true), w => w.Code == Code && w.Message.Contains("GOBACK RETURNING"));
+        Assert.DoesNotContain(Warnings(gobackReturning, edition, flag: false), w => w.Code == Code);
 
         string setToEntry = Prog("       01 PP USAGE PROGRAM-POINTER.\n", "           SET PP TO ENTRY \"X\".\n");
         var flaggedSetToEntry = Warnings(setToEntry, edition, flag: true);
-        Assert.Contains(flaggedSetToEntry, w => w.Contains(Code) && w.Contains("SET 'PP' TO ENTRY"));
+        Assert.Contains(flaggedSetToEntry, w => w.Code == Code && w.Message.Contains("SET 'PP' TO ENTRY"));
         // ⛔ The rendered half of the net sees WARNINGS too: the extension seam writes the caller's
         // string as the HEAD of COBOL2894, so an elided `SET … TO ENTRY` there is the failure that net exists to refuse.
-        Assert.DoesNotContain(flaggedSetToEntry, w => ElidedMessageOpening.Rendered.IsMatch(w));
-        Assert.DoesNotContain(Warnings(setToEntry, edition, flag: false), w => w.Contains(Code));
+        Assert.DoesNotContain(flaggedSetToEntry, w => ElidedMessageOpening.Rendered.IsMatch(w.ToString()));
+        Assert.DoesNotContain(Warnings(setToEntry, edition, flag: false), w => w.Code == Code);
 
         // The standard forms of the same two jobs are not extensions.
         string standard = Prog("       01 PP USAGE PROGRAM-POINTER.\n", "           SET PP TO NULL.\n           GOBACK.\n");
-        Assert.DoesNotContain(Warnings(standard, edition, flag: true), w => w.Contains(Code));
+        Assert.DoesNotContain(Warnings(standard, edition, flag: true), w => w.Code == Code);
     }
 
     /// <summary>⛔ THE WARNING CITES THE STANDARD OF THE EDITION IN FORCE: the warning mechanism of COBOL-85 is
@@ -102,8 +103,8 @@ public sealed class NonstandardExtensionWarningTests
     public void TheWarning_CitesTheEditionInForce(int edition, string cites, string other)
     {
         string source = Prog("       01 X PIC S9(4) COMP-3.\n", "           CONTINUE.\n");
-        string warning = Assert.Single(Warnings(source, edition, flag: true), w => w.Contains(Code));
-        Assert.Contains(cites, warning, StringComparison.Ordinal);
-        Assert.DoesNotContain(other, warning, StringComparison.Ordinal);
+        var warning = Assert.Single(Warnings(source, edition, flag: true), w => w.Code == Code);
+        Assert.Contains(cites, warning.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(other, warning.ToString(), StringComparison.Ordinal);
     }
 }

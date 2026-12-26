@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -103,11 +104,11 @@ public sealed class ConditionalPhraseOrderTests
         var at85 = Check(85, source);
         Assert.False(at85.Success);
         string verb = head.Split(' ')[0];
-        Assert.Contains(at85.Errors, e => e.Contains("(35,16): error COBOL0900", StringComparison.Ordinal)
-            && e.Contains($"the {verb} statement writes {positive} after NOT {positive}", StringComparison.Ordinal));
-        Assert.Single(at85.Errors);
+        Assert.Contains(at85.Diagnostics.Errors(), e => e.ToString().Contains("(35,16): error COBOL0900", StringComparison.Ordinal)
+            && e.Message.Contains($"the {verb} statement writes {positive} after NOT {positive}", StringComparison.Ordinal));
+        Assert.Single(at85.Diagnostics.Errors());
         var at2002 = Check(2002, source);
-        Assert.True(at2002.Success, string.Join("\n", at2002.Errors));
+        Assert.True(at2002.Success, string.Join("\n", at2002.Diagnostics.Errors()));
     }
 
     [Theory]
@@ -115,6 +116,6 @@ public sealed class ConditionalPhraseOrderTests
     public void PrintedOrder_IsAcceptedAt85(string head, string positive, string terminator)
     {
         var at85 = Check(85, Program(head, positive, "NOT " + positive, terminator));
-        Assert.True(at85.Success, string.Join("\n", at85.Errors));
+        Assert.True(at85.Success, string.Join("\n", at85.Diagnostics.Errors()));
     }
 }

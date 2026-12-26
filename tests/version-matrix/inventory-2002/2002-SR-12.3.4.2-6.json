@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.3.4.2-6",
  "rule-digest": "d90efebe3b23",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveAssignUsing",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveAssignUsing",
  "test-ref": "conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/2002-SR-12_3_4_2-6",
  "notes": "§2002:12.3.4.2 SR6 by the recorded determination DOC-A.1-71 (the refuter OVERTURNED the owner question: the determination exists and 2002-DOC-B.1-52 shares it). The citing case writes no data-name-1. This draft extends the adjudicator's drafts/s09/sr6-to-using.cob so the program itself shows which physical file USING named. MATCH at --std 2002."
 }

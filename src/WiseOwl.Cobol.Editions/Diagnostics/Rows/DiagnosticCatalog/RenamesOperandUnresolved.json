@@ -1,0 +1,37 @@
+{
+  "name": "RenamesOperandUnresolved",
+  "code": "COBOL1655",
+  "id": "renames-operand-unresolved",
+  "severity": "error",
+  "title": [
+    "A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item or group of elementary items in ",
+    "the same record (ISO §2023:13.18.45.3 SR4; §2023:8.4.2.1 requires every reference to identify a resource). Name an ",
+    "item of the record the level-66 entry follows."
+  ],
+  "rule1985": "§1985:VI.5.11.3 SR4",
+  "arms": [
+    {
+      "name": "DoesNotNameItemRecord",
+      "template": "'{0}' RENAMES {1}{2}: '{3}' does not name an item of the record ({rule0}; {cite1})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.45.3 SR4",
+          "y2002": "§2002:13.16.43.2 SR4",
+          "y2014": "§2014:13.18.45.2 SR4"
+        },
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        }
+      ]
+    },
+    {
+      "name": "RecordLeavesDoNotTileAlias",
+      "template": "'{0}' RENAMES {1} THRU {2}: the record's leaves do not tile the alias's storage window",
+      "citations": []
+    }
+  ]
+}

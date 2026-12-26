@@ -1,0 +1,32 @@
+{
+  "name": "RepositoryWordNamesAnotherUnit",
+  "code": "COBOL2969",
+  "id": "repository-word-names-another-unit",
+  "severity": "warning",
+  "title": [
+    "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier names two different units. ISO §2023:12.3.8.3 SR10 and SR14 let ",
+    "the word of a FUNCTION or PROGRAM specifier be the name of a prototype or a definition, and SR6 and SR9 ask for information ",
+    "for the class or interface of the specifier's literal or word, so a unit that declares the word and has another externalized name (FUNCTION-ID. F AS ",
+    "\"G\") is a candidate. §2023:12.3.8.4 GR10 and GR11 take the details of a program and a function from the one whose ",
+    "externalized name is the specifier's, which their NOTEs make its literal, or the word itself when there is no AS phrase, ",
+    "and GR6 and GR9 leave the choice of a class and an interface to the implementor. The standard does not rank the two ",
+    "readings. The externalized name wins, for every kind of specifier; GnuCOBOL 3.2.0 answers the same for a function. The ",
+    "other unit is reachable through a specifier with its externalized name, FUNCTION F AS \"G\"."
+  ],
+  "citation": "ISO §2023:12.3.8.4 GR6/GR9/GR10/GR11 / §2023:12.3.8.3 SR6/SR9/SR10/SR14",
+  "no1985Reason": "No1985Repository",
+  "doc": [
+    "COBOL2969 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier whose externalized name selects one unit while a",
+    "DIFFERENT unit of the kind declares the specifier's word (determination D-R3, DESIGN-external-repository §8.3)."
+  ],
+  "arms": [
+    {
+      "name": "ExternalizedNameTakenFirstAlsoName",
+      "template": [
+        "REPOSITORY {0} {1} names the {2} externalized \"{3}\" ({4}: the externalized name is taken first), but {5} also {6} the ",
+        "name {1}: {7}{8}"
+      ],
+      "citations": []
+    }
+  ]
+}

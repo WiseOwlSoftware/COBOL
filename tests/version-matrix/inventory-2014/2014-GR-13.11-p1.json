@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.11-p1",
  "rule-digest": "4a319f557cdb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries",
  "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_10-p1; conformance:cases/13.18.33-Level-number/pb1246-fd-first-entry-not-level-1; conformance:cases/13.18.58-TYPEDEF/l1-typedef-name-no-storage",
  "notes": "§2014:13.11 p1. Arms: level-1 entry with its subordinates is one record (13_10-p1 prints ABC42 from the group MOVE); first entry shall be level 1 (pb1246-fd-first-entry-not-level-1 refuses, COBOL2771); a level-1 TYPEDEF is not a record (l1-typedef-name-no-storage refuses a reference to it, COBOL1639)."
 }

@@ -167,7 +167,7 @@ public sealed class BooleanOperatorTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Prog(id, proc), 2002);
         Assert.False(ok, "a boolean relation admits only [NOT] EQUAL between boolean operands (ISO §2023:8.8.4.2.2 Format 2)");
-        Assert.Single(errors, e => e.Contains("COBOL5995", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL5995");
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1511");
     }
 
@@ -195,7 +195,7 @@ public sealed class BooleanOperatorTests
     public void BooleanOperator_At85_Rejected()
     {
         // The operator is unavailable at COBOL-85: the .g4 F2 alternative is predicate-free and the
-        // introduction gate lives in VersionConformancePass.VisitComputeStatement (GateBooleanOperators).
+        // introduction gate lives in ProcedureConstructGate.CheckComputeStatement (GateBooleanOperators).
         // (The word B-AND stays a legal user
         // word at 85 — see below.)
         var (ok, _, _) = EditionHarness.CompileFull(Prog("BOP08", "COMPUTE R = A B-AND B."), 85);

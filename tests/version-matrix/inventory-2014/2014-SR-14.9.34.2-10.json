@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.34.2-10",
  "rule-digest": "1099c9331d5d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckKeySide; src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckSendingSide; src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#IsVariableLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#CheckKeySide; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#CheckSendingSide; src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#IsVariableLength",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-sending-variable-length; conformance:cases/14.9.37-SEARCH/pb445_search_all_format2_legal",
  "notes": "§2014:14.9.34.2 SR10; a variable-length group is as §2014:8.5.1.9 defines it. The identifier-3 refusal cites SR10 (COBOL1966). A KEY data item that is a variable-length group is refused at the OCCURS clause, so the data-name arm cannot arise in a legal table; that case (pb445-search-all-key-variable-length) reports other diagnostics and is not cited as the witness."
 }

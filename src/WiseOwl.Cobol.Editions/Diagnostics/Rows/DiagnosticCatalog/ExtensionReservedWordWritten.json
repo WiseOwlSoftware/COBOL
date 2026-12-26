@@ -1,0 +1,19 @@
+{
+  "name": "ExtensionReservedWordWritten",
+  "code": "COBOL0313",
+  "id": "extension-reserved-word-written",
+  "severity": "error",
+  "title": [
+    "A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due ",
+    "(a data-name, a paragraph-name, a >>COBOL-WORDS synonym), or a vendor JSON or XML statement is written. ",
+    "§2023:4.2.10 lets an implementation reserve words for its extensions, and a reserved word is no user-defined ",
+    "word. JSON and XML are reserved at every edition; the JSON and XML statements of other compilers are not ISO/IEC ",
+    "1989 statements, and WiseOwl COBOL does not implement them. The conformance statement lists the words (D-RW1)."
+  ],
+  "citation": "ISO §2023:4.2.10",
+  "rule1985": "§1985:I.1.5.2.5.2",
+  "doc": [
+    "COBOL0313 — a word this implementation reserves for a nonstandard extension (the parse-layer twin is",
+    "<c>DiagnosticDescriptors.COBOL0313</c>, which composes the message where the parse fails)."
+  ]
+}

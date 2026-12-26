@@ -2,12 +2,13 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>A report-section name meets the ONE §2023:8.4.2.2.3 SR1 verdict ("For each non unique user-defined name
 /// that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity of
-/// reference"), <c>DataBinder.UniqueOrReportAmbiguous</c>, as a data-name does: its disposition and its rule are the verdict's. The
+/// reference"), <c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>, as a data-name does: its disposition and its rule are the verdict's. The
 /// strict refusals keep each class's own code (COBOL1920 for a report group, COBOL2145 for a sum counter, COBOL2730 for a SUM
 /// clause's data-name-1) and are pinned by the goldens <c>pb365-report-group-ambiguous</c>, <c>pb882-sum-counter-ambiguous</c> and
 /// <c>pb3232-sum-counter-beside-data-item</c>; this class pins what the goldens cannot state, the <c>--permissive</c> disposition
@@ -47,13 +48,13 @@ public sealed class ReportNameAmbiguityVerdictTests
             STOP RUN.
         """;
 
-    private static IReadOnlyList<string> Codes(IEnumerable<string> diagnostics) =>
-        diagnostics.SelectMany(d => Regex.Matches(d, "COBOL[0-9]{4}").Select(m => m.Value)).ToList();
+    private static IReadOnlyList<string> Codes(IEnumerable<Diagnostic> diagnostics) =>
+        diagnostics.SelectMany(d => Regex.Matches(d.ToString(), "COBOL[0-9]{4}").Select(m => m.Value)).ToList();
 
     /// <summary>The diagnostics carry exactly one code, <paramref name="code"/>, however many times it is reported.</summary>
-    private static void AssertCodes(string code, IReadOnlyList<string> diagnostics) =>
+    private static void AssertCodes(string code, IReadOnlyList<Diagnostic> diagnostics) =>
         Assert.True(Codes(diagnostics).Distinct().SequenceEqual([code]),
-            $"expected only {code}; got:\n{string.Join("\n", diagnostics.DefaultIfEmpty("(none)"))}");
+            $"expected only {code}; got:\n{string.Join("\n", diagnostics.Select(d => d.ToString()).DefaultIfEmpty("(none)"))}");
 
     /// <summary>GENERATE of a group two RDs describe: refused at every edition without the option; under it, the verdict's warning
     /// and the first report's group (R1's DET, declared first), so the program runs and R1's DET is generated.</summary>

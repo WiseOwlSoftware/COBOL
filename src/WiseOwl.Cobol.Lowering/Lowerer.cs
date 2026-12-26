@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// prints. The emitter god class is dissolved: lowering lives on <see cref="ProgramEmitter"/> (run-unit orchestration) →
 /// <see cref="UnitEmitters"/> (the per-unit composition root) → <see cref="DispatchEmitter"/>/<see cref="StatementEmitter"/>/<c>Verbs/*Emitter</c>,
 /// and THIS class keeps only the entry (<see cref="Lower"/>). It binds nothing and names no parse context: every caller binds with
-/// <c>BinderDriver.Bind</c> itself, and the bound compilation is the lowering's whole input. It lowers NOTHING itself.
+/// <c>CompilationGroupBinder.Bind</c> itself, and the bound compilation is the lowering's whole input. It lowers NOTHING itself.
 /// </summary>
 public static class Lowerer
 {

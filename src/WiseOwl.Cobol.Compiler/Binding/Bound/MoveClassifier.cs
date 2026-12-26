@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
@@ -163,7 +164,7 @@ public static class MoveClassifier
     /// elementary item is an elementary move" — then makes the statement an ELEMENTARY move. The KIND changes,
     /// so the group path cannot carry the rule. Measured: <c>MOVE ZG TO R-NUM</c> with a zero-occurrence
     /// occurs-depending group stored <c>000</c> where the identical <c>MOVE "" TO R-NUM</c> stores spaces, and
-    /// GR1 makes those two statements the same statement. The predicate is <see cref="DataItem.MinimumLengthIsZero"/>
+    /// GR1 makes those two statements the same statement. The predicate is <see cref="DataItemLayout.extension(DataItem).MinimumLengthIsZero"/>
     /// — §2023:8.5.4's stem read as one structure — never a copy of its four group bullets.</para>
     /// <para>⚠ Which of the four is REACHABLE here is §2023:14.9.25.3 SR9's business, not this rule's: a
     /// VARIABLE-LENGTH group (items 5 and 7, and any group holding a dynamic-length member) may move only to or
@@ -395,7 +396,7 @@ public static class MoveClassifier
     /// Table 17 over §2023:8.5.2.1 Table 2), so a USAGE NATIONAL numeric-edited receiver takes the national
     /// sequence's digit and every other numeric receiver the alphanumeric one.</summary>
     public static char? FillDigit(BoundFigurative f, DataItem receiver) =>
-        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)) switch
+        ItemClass.CharacterContext(ItemClass.ClassOfItem(receiver)) switch
         {
             PicCategory.National => f.NationalDigit,
             PicCategory.Alphanumeric => f.AlphanumericDigit,
@@ -404,12 +405,12 @@ public static class MoveClassifier
 
     /// <summary>The character the figurative <paramref name="f"/> fills a receiver of character context <paramref name="context"/> with (§2023:14.9.25.4 GR7
     /// Table 17; §2023:8.3.3.6.4 GR2, GR6, GR7; kb/Work PB6871): the one the binder recorded for the program's collating sequences
-    /// (<see cref="BoundFigurative.Fills"/>), or, for a kind no sequence changes (ZERO, SPACE, QUOTE: <see cref="IntrinsicArgumentRules.ConstantFill"/>),
+    /// (<see cref="BoundFigurative.Fills"/>), or, for a kind no sequence changes (ZERO, SPACE, QUOTE: <see cref="ItemClass.ConstantFill"/>),
     /// the constant. A HIGH-VALUE or LOW-VALUE with no recorded table is a defect of its producer and throws, never a guessed character.</summary>
     public static char FillFor(BoundFigurative f, PicCategory context) => f.Fills is { } t
         ? context switch { PicCategory.National => t.National, PicCategory.Boolean => t.Boolean, _ => t.Alphanumeric }
-        : IntrinsicArgumentRules.ConstantFill(f.Kind, context)
-            ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (ExpressionBinder.FigurativeOperand is the one producer)");
+        : ItemClass.ConstantFill(f.Kind, context)
+            ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (LiteralOperandBinder.FigurativeOperand is the one producer)");
 
     /// <summary>The character a store into <paramref name="receiver"/> repeats: <see cref="FillFor(BoundFigurative, PicCategory)"/> in the receiver's CLASS
     /// context (§2023:14.9.25.4 GR7 Table 17), as <see cref="FillDigit"/> reads it.</summary>
@@ -420,14 +421,14 @@ public static class MoveClassifier
 
     /// <summary>The character context a store into <paramref name="receiver"/> gives a figurative constant it is sent (§2023:8.3.3.6.4 GR1: "When a figurative
     /// constant is used in a context requiring national characters, the figurative constant represents a national character value"; §2023:14.9.25.4 GR7 Table 17
-    /// names that context by the receiver): its CLASS projected through <see cref="IntrinsicArgumentRules.CharacterContext"/>, whatever the receiver's width, fixed,
+    /// names that context by the receiver): its CLASS projected through <see cref="ItemClass.CharacterContext"/>, whatever the receiver's width, fixed,
     /// dynamic or ANY LENGTH.</summary>
     public static PicCategory CharacterContext(DataItem receiver) =>
-        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver));
+        ItemClass.CharacterContext(ItemClass.ClassOfItem(receiver));
 
     /// <summary>The same for a store into a place: a reference-modified slice reads its own class.</summary>
     public static PicCategory CharacterContext(Place receiver) =>
-        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(receiver));
+        ItemClass.CharacterContext(OperandClass.ClassOfPlace(receiver));
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader

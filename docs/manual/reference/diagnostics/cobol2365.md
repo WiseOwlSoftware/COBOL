@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `write-advancing-operand`
-- **Rule:** ISO [§2023:14.9.51.3 SR14](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr14) / SR15
+- **Rule:** ISO [§2023:14.9.51.3 SR15](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr15) / [§2023:5.5](../../../standard/2023/clause-5/#5-5) / [§2023:14.9.51.3 SR14](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr14) / SR15
 - **At `--std 85`:** [§1985:VII.4.7.3 SR4](../../../standard/1985/section-vii/#vii-4-7-3-sr4) / [§1985:VII.4.7.3 SR5](../../../standard/1985/section-vii/#vii-4-7-3-sr5)
 
 The ADVANCING phrase of a WRITE statement counts lines with an operand its syntax rules do not admit. ISO [§2023:14.9.51.3 SR14](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr14): "Identifier-2 shall reference an integer data item." SR15: "Integer-1 shall be positive or zero." An alphanumeric, numeric-edited, group, index, floating-point or scaled item is refused ([§2023:14.9.51.4 GR25a](../../../standard/2023/clause-14-9-51/#14-9-51-4-gr25) advances the page "the number of lines equal to that value" — a count of lines, defined only for an integer), and so is a literal that is not an unsigned integer; before this screen a PIC X item holding "2" advanced two lines and a PIC 9V9 holding 1.5 advanced one. A constant-name standing for an integer literal is integer-1. Refused in both dialect lanes.

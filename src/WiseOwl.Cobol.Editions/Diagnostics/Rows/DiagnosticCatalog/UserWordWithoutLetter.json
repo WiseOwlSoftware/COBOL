@@ -1,0 +1,38 @@
+{
+  "name": "UserWordWithoutLetter",
+  "code": "COBOL2693",
+  "id": "user-word-without-letter",
+  "severity": "error",
+  "title": [
+    "A user-defined word that is not a section-name, paragraph-name or level-number contains no letter — for ",
+    "example the data-name 1-2. ISO §2023:8.3.2.2: \"With the exception of section-names, paragraph-names, and ",
+    "level-numbers, each user-defined word shall contain at least one basic letter or extended letter.\" ",
+    "Add a letter to the name."
+  ],
+  "rule1985": "§1985:IV.4.2.2.1.1",
+  "doc": [
+    "COBOL2693 — a user-defined word with no letter. §2023:8.3.2.2: \"With the exception of",
+    "section-names, paragraph-names, and level-numbers, each user-defined word shall contain at least one basic",
+    "letter or extended letter.\" The lexer must admit a letterless token (<c>1-2</c> is a legal paragraph-name), so",
+    "the rule is asked at the ONE declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>), for every type but",
+    "those three, and of the user-defined words of a compiler directive, which declares none there; its one body is",
+    "<c>CobolWordRule.LetterViolation</c>."
+  ],
+  "arms": [
+    {
+      "name": "NoLetter",
+      "template": [
+        "the {0} '{1}' contains no letter — with the exception of section-names, paragraph-names and level-numbers, each user-defined ",
+        "word shall contain at least one basic letter or extended letter ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.1.1",
+          "later": "§2023:8.3.2.2",
+          "y2002": "§2002:8.3.1.1.1",
+          "y2014": "§2014:8.3.1.1.1"
+        }
+      ]
+    }
+  ]
+}

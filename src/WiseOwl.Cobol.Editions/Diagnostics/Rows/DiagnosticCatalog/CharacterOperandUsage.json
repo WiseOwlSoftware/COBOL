@@ -1,0 +1,88 @@
+{
+  "name": "CharacterOperandUsage",
+  "code": "COBOL1626",
+  "id": "character-operand-usage",
+  "severity": "error",
+  "title": [
+    "An INSPECT, STRING or UNSTRING operand that must be a character item is not one. INSPECT identifier-1 ",
+    "shall be an alphanumeric/national GROUP item or an ELEMENTARY item of usage display or national ",
+    "(§2023:14.9.22.3 SR1 — note the rule admits a group outright and constrains only an elementary operand); ",
+    "STRING's identifiers other than the POINTER shall be usage display or national (§2023:14.9.43.3 SR1); and ",
+    "UNSTRING's INTO receiver shall be usage display with category alphabetic/alphanumeric/numeric, or usage ",
+    "national with category national/numeric (§2023:14.9.48.3 SR4). A binary, packed, float, index or pointer ",
+    "ELEMENTARY operand has no character image and is rejected at bind time. A GROUP receiver is NOT ",
+    "rejected: §2023:14.9.43.4 GR3a transfers into STRING's receiver \"in accordance with the MOVE statement rules ",
+    "for alphanumeric-to-alphanumeric moves\", so a group takes whatever an alphanumeric MOVE may deposit, ",
+    "including a group holding a BINARY or PACKED-DECIMAL leaf."
+  ],
+  "rule1985": "§1985:VI.6.18.3 SR1 / §1985:VI.6.25.3 SR2 / §1985:VI.6.27.3 SR3",
+  "comment": [
+    "1626 — the character-operand USAGE syntax rules of INSPECT / STRING / UNSTRING (DA7). These constructs were",
+    "already REJECTED correctly; the defect was the STAGE. Each violation was reported as a run-time",
+    "NotImplementedCobolFeatureException, so an illegal program compiled clean and then crashed when control",
+    "reached the statement — where the standard promises a compile-time error. Edition-invariant: all three rules",
+    "are present unchanged at 85/2002/2014/2023, so this is NOT edition-gated and needs no introduction axis."
+  ],
+  "arms": [
+    {
+      "name": "InspectIdentifier1NotElementaryItem",
+      "template": "INSPECT identifier-1 '{0}' is {1}, so it is not an elementary item described implicitly or explicitly as {cite0}",
+      "citations": [
+        {
+          "y1985": "USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)",
+          "later": "usage display or national (ISO §2023:14.9.22.3 SR1)",
+          "y2002": "usage display or national (ISO §2002:14.8.21.2 SR1)",
+          "y2014": "usage display or national (ISO §2014:14.9.21.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "InspectIdentifier1Sr1AdmitsAlphanumeric",
+      "template": "INSPECT identifier-1 '{0}' {1}; SR1 admits {cite0}",
+      "citations": [
+        {
+          "y1985": "a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)",
+          "later": "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2023:14.9.22.3 SR1)",
+          "y2002": "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2002:14.8.21.2 SR1)",
+          "y2014": "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2014:14.9.21.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "InspectIdentifier1Sr1AdmitsAlphanumericNational",
+      "template": "INSPECT identifier-1 '{0}' is {1}; SR1 admits {cite0}",
+      "citations": [
+        {
+          "y1985": "a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)",
+          "later": "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2023:14.9.22.3 SR1)",
+          "y2002": "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2002:14.8.21.2 SR1)",
+          "y2014": "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly or explicitly as usage display or national (ISO §2014:14.9.21.2 SR1)"
+        }
+      ]
+    },
+    {
+      "name": "UnstringIntoRequiresUsageDisplayAlphabetic",
+      "template": "UNSTRING INTO '{0}' requires {cite0}",
+      "citations": [
+        {
+          "y1985": "a usage-display alphabetic, alphanumeric or numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index and float receivers have no character image (§1985:VI.6.27.3 SR3)",
+          "later": "a usage-display alphabetic/alphanumeric/numeric or usage-national national/numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index, float and boolean (bit-group) receivers have no character image, and a strongly-typed group's category is its type-name (§2023:8.5.2.1) (ISO §2023:14.9.48.3 SR4)",
+          "y2002": "a usage-display alphabetic/alphanumeric/numeric or usage-national national/numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index, float and boolean (bit-group) receivers have no character image, and a strongly-typed group's category is its type-name (§2002:8.5.2) (ISO §2002:14.8.44.2 SR4)",
+          "y2014": "a usage-display alphabetic/alphanumeric/numeric or usage-national national/numeric receiver, a numeric one without the symbol P; edited, COMP, packed, index, float and boolean (bit-group) receivers have no character image, and a strongly-typed group's category is its type-name (§2014:8.5.2) (ISO §2014:14.9.44.2 SR4)"
+        }
+      ]
+    },
+    {
+      "name": "StringOperand",
+      "template": "{0} {1} ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.43.3 SR1",
+          "y2002": "§2002:14.8.39.2 SR1",
+          "y2014": "§2014:14.9.39.2 SR1"
+        }
+      ]
+    }
+  ]
+}

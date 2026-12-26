@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -22,14 +23,14 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
 {
     /// <summary>Resolve a report clause's (possibly IN/OF-qualified) data-name — CONTROL, SOURCE, SUM — through the
     /// ONE §2023:8.4.2.2 resolver (<see cref="SymbolTable.IdentifyDataName(WrittenDataName, Model.Scope)"/>) and the ONE ambiguity verdict
-    /// (<see cref="DataBinder.UniqueOrReportAmbiguous"/>). <paramref name="ambiguous"/> says the null was reported here as
+    /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous"/>). <paramref name="ambiguous"/> says the null was reported here as
     /// §2023:8.4.2.2.3 SR1's ambiguity; any other null names nothing, which the caller's own clause rule reports.
     /// <para>⛔ THIS WAS A PRIVATE FIRST-MATCH TWIN: an unqualified name took <c>ByName[n][0]</c>
     /// and a qualified one the first candidate whose chain matched, so <c>RD RPT CONTROL IS K OF G</c> with both
     /// <c>A.G.K</c> and <c>B.G.K</c> declared compiled clean and broke control on whichever K came first. Its
     /// qualifier walk also knew nothing of the file-name qualifier (§2023:8.4.2.2.2 Format 1).</para></summary>
     internal DataItem? LookupQualified(WrittenDataName operand, string face, out bool ambiguous) =>
-        _d.UniqueOrReportAmbiguous(_d.Symbols.IdentifyDataName(operand, Model.Scope.Program), face, operand.Written, out ambiguous);
+        _d.Uniqueness.UniqueOrReportAmbiguous(_d.Symbols.IdentifyDataName(operand, Model.Scope.Program), face, operand.Written, out ambiguous);
 
     /// <summary>True when <paramref name="name"/> is defined in the report section AND NOWHERE ELSE — the test
     /// §2023:13.18.16.3 SR2 needs of a CONTROL operand and §2023:13.15.3 SR16 needs of a PRESENT WHEN condition. A name
@@ -119,16 +120,14 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     /// arithmetic-expression-1 nor arithmetic-expression-2 references LINE-COUNTER or PAGE-COUNTER. Asked once per written entry.</summary>
     internal void ScreenReportVaryingCounters(ReportModel model)
     {
-        foreach (var ge in model.WrittenEntries)
+        foreach (var ge in model.WrittenEntries.Select(e => _d.ClauseSyntax.ReportEntries[e]))
             foreach (var spec in ge.reportGroupBody().reportGroupClause().Select(static c => c.reportVaryingClause())
                 .OfType<Core.ReportVaryingClauseContext>().SelectMany(static vc => vc.reportVaryingSpec()))
                 foreach (string counter in spec.arithmeticExpression().SelectMany(ReportCountersIn))
                 {
                     using var at = Edition.At(spec);
-                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' entry "
-                        + $"'{ge.dataName().NameOrNull() ?? "FILLER"}' VARYING '{spec.cobolWord().GetText()}': '{counter}' is referenced in "
-                        + "the VARYING clause. In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a "
-                        + $"SOURCE clause (ISO §2023:8.4.3.15.3 SR1{Since2002})");
+                    Edition.Error(DiagnosticArms.ReportGroupClauseRule.ReferencedVaryingClauseReportSectionPage, model.DisplayName,
+                        ge.dataName().NameOrNull() ?? "FILLER", spec.cobolWord().GetText(), counter, Since2002);
                 }
     }
 
@@ -166,17 +165,15 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     /// (<see cref="ReportSectionNameIn"/>, §2023:13.18.53.3 SR4 / §2023:13.18.54.3 SR6).</summary>
     internal void ScreenReportSubscripts(ReportModel model)
     {
-        foreach (var ge in model.WrittenEntries)
+        foreach (var ge in model.WrittenEntries.Select(e => _d.ClauseSyntax.ReportEntries[e]))
             foreach (var clause in ge.reportGroupBody().reportGroupClause())
             {
                 if (clause.reportPresentWhenClause() is not null) continue;
                 foreach (var word in _d.Symbols.ReportSubscriptCountersIn(SubscriptWordsOf(clause)))
                     {
                         using var at = Edition.At(clause);
-                        Edition.Error(DiagnosticCatalog.ReportSubscriptCounter, $"RD '{model.DisplayName}' entry "
-                            + $"'{ge.dataName().NameOrNull() ?? "FILLER"}': '{word}' is used as a subscript. In the report "
-                            + "section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER identifiers may be used "
-                            + $"as a subscript ({Edition.Edition.CiteRule("§1985:XIII.1.2.4", "§2023:8.4.2.3.3 SR8", y2002: "§2002:8.4.1.2.2 SR8", y2014: "§2014:8.4.1.2.2 SR8")})");
+                        Edition.Error(DiagnosticArms.ReportSubscriptCounter.UsedSubscriptReportSectionNeitherSum, model.DisplayName,
+                            ge.dataName().NameOrNull() ?? "FILLER", word);
                     }
             }
     }

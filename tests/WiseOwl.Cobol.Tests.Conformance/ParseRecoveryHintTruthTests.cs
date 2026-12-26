@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -184,8 +185,8 @@ public sealed class ParseRecoveryHintTruthTests
         EditionHarness.AssertNoDiagnostic(diagnostics, "A period may be missing");
     }
 
-    private static string[] Codes(IEnumerable<string> diagnostics) =>
-        [.. diagnostics.SelectMany(d => Regex.Matches(d, @"\bCOBOL\d{4}\b").Select(m => m.Value))];
+    private static string[] Codes(IEnumerable<Diagnostic> diagnostics) =>
+        [.. diagnostics.SelectMany(d => Regex.Matches(d.ToString(), @"\bCOBOL\d{4}\b").Select(m => m.Value))];
 
     private static string Program(string pid, string statement) => $"""
         IDENTIFICATION DIVISION.
