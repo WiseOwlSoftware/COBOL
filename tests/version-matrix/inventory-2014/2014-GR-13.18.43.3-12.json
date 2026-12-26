@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/13.18.43-RECORD/GR-13_18_43_4-12",
- "notes": "§2014:13.18.43.3 GR12. All arms in l1c23: WRITE (L=21 kept), REWRITE (L=25), START (L=77), DELETE (L=55), RELEASE (RL 5/7), unsuccessful READ sequential (E L=99) and keyed (RF L=66), unsuccessful RETURN (RE 88)."
+ "notes": "§2014:13.18.43.3 GR12. All arms in l1c23: WRITE (L=21 kept), REWRITE (L=25), START (L=77), DELETE (L=55), RELEASE (RL 5/7), unsuccessful READ sequential (E L=99) and keyed (RF L=66), unsuccessful RETURN (RE 88). retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs (PB2339 split the class: RELEASE and RETURN are ReleaseReturnEmitter and the table SORT is TableSortEmitter, which the row cites)"
 }
