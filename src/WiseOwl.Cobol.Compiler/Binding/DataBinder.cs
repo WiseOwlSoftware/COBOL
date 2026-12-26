@@ -197,36 +197,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     }
 
     /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL DATA NAMES BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2),
-    /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: the end of <see cref="BindDeclarations"/> — after this unit's own
-    /// names are declared, so a name it declares hides the container's (§2023:8.4.6.2.1 GR3), and BEFORE
-    /// <see cref="BindResolve"/>, so every clause of this unit's own data division that names a data item (FILE
-    /// STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING) finds the container's GLOBAL item.
-    /// Inheriting after the whole <c>Bind</c> would tell a programmer that a name the container declares GLOBAL "is not
-    /// defined" (the data-item twin of the report case). ⛔ ONE EARLIER CALLER: a constant entry, which binds DURING the section
-    /// walk because a PICTURE or OCCURS clause reads its value, may measure a container's GLOBAL item (§2023:8.4.6.2.1 p2: "A global
-    /// name may be referenced ... in any source elements that are directly or indirectly contained within that source element";
-    /// §2023:13.10.4 GR6), and asks for the inheritance AHEAD (<see cref="InheritContainerGlobalDataAhead"/>) once its operand names
-    /// no entry this element declares, written or still to come (kb/Work PB7498). The containers' items are then in the table
-    /// before this unit's later entries; the §2023:8.4.6.2.1 GR3 hide is by declaring depth at reference time
-    /// (<see cref="DataNames.NearestDeclaring{T}"/>), so the order changes no reference's verdict. Inherited once.</summary>
-    private void InheritContainerGlobalData()
+    /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: <see cref="InheritStep.Seed"/>, before this unit's first entry
+    /// binds, so every reference its own divisions make (FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING, a
+    /// SAME AS clause or a constant's LENGTH OF read while the entries bind) finds the container's GLOBAL item. A name this unit
+    /// declares hides the container's (§2023:8.4.6.2.1 GR3) at reference time, by the depth each item carries and by the words this
+    /// unit's divisions write (<see cref="SymbolTable.NearerNameHides"/>), never by the order the two are declared in.</summary>
+    internal void InheritContainerGlobalData()
     {
-        if (_containerGlobalDataInherited) return;
-        _containerGlobalDataInherited = true;
         foreach (var (root, depth) in State.Inherited.DataRoots)
             InheritGlobalSubtree(root, depth);
-    }
-
-    private bool _containerGlobalDataInherited;
-
-    /// <summary>The containers' GLOBAL data made visible now, ahead of the end of the declaration half
-    /// (<see cref="InheritContainerGlobalData"/>), for a constant entry's operand that names no entry of this element. True when
-    /// this call made new names visible, so the caller's lookup is worth asking again.</summary>
-    internal bool InheritContainerGlobalDataAhead()
-    {
-        if (_containerGlobalDataInherited || State.Inherited.DataRoots.Count == 0) return false;
-        InheritContainerGlobalData();
-        return true;
     }
 
     /// <summary>Make one container GLOBAL root's whole subtree visible here, <paramref name="depth"/> containment
@@ -240,9 +219,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// ARE EVERY NAME CLASS A DATA DESCRIPTION ENTRY DECLARES, and the list is
     /// total: a name index this binder gains is inherited here or excluded there with its reason. Each item carries its depth, so
     /// a nearer declaration of the same spelling wins by §2023:8.4.6.2.1 GR3 at REFERENCE time
-    /// (<see cref="DataNames.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
-    /// first, after this unit's own names are declared (the end of <see cref="BindDeclarations"/>), so each
-    /// ByName list stays in nearest-first order. The cells stay the container's: this unit reaches them through the GLOBAL bridge
+    /// (<see cref="DataNames.NearestDeclaring{T}"/>), not by being left out here. The cells stay the container's: this unit reaches them through the GLOBAL bridge
     /// (<see cref="LinkageBinder.GlobalBridgesOf"/>) and never emits them.</summary>
     private void InheritGlobalSubtree(DataItem item, int depth)
     {
@@ -486,6 +463,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Words.DeclareCopyWords();
         Symbols.Procedures.Headers.Read(program.procedureDivision());
 
+        // The words this element declares are known before anything binds, so each hides a container's GLOBAL name of its spelling
+        // whichever entry asks (§2023:8.4.6.2.1 GR3a). DeclareDataEntries reads the data division's.
+        Symbols.Words.Read(program.environmentDivision());
+
         // Every constant entry and every data description entry's place is DECLARED before anything binds, so a
         // reference may name a constant entry that follows it — in SPECIAL-NAMES, in an earlier section, or earlier in
         // the same one (§2023:13.10.3 SR4/SR5 forbid only a circular dependence). SymbolTable.Identify binds an
@@ -563,11 +544,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         // The index-name declaration-uniqueness rule (the GLOBAL data-name one is CheckGlobalNameUniquenessPass, on the composed forest), once this unit's own names are all declared.
         ScreenIndexNameUniqueness();
-
-        // The containers' GLOBAL data and reports (§2023:13.18.27.4 GR1/GR2), now that this unit's own names are all
-        // declared and before any clause of this data division resolves the names it uses (BindResolve).
-        ReportSection.InheritContainerReports();
-        InheritContainerGlobalData();
     }
 
     /// <summary>The C#-field-name scope at the class level, shared by FILE SECTION records, WORKING-STORAGE

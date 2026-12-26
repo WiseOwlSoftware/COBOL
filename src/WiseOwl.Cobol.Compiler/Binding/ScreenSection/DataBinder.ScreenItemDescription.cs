@@ -96,7 +96,10 @@ public sealed partial class DataBinder
         string? written = null;
         if (picture?.PIC_STRING() is { } text)
         {
-            string picText = written = Symbols.Constants.UnitHasConstants ? IntegerOperands.ExpandPicConstants(text.Symbol, where) : text.GetText();
+            bool pictureRefused = false;
+            string picText = written = Symbols.Constants.UnitHasConstants
+                ? IntegerOperands.ExpandPicConstants(text.Symbol, where, out pictureRefused) : text.GetText();
+            if (pictureRefused) return PicInfo.Recovery();
             pic = PictureAnalyzer.Analyze(picText, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
                 blankWhenZero: blankWhenZero, explicitUsage: explicitUsage, editing: PictureClauses.BuildEditingSpecs(picture, where),
                 localeFormat2: PictureClauses.PictureLocaleOf(picture, where), decimalPointIsComma: State.Configuration.DecimalPointIsComma);

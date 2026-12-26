@@ -22,6 +22,48 @@ public sealed class OneMistakeOneDiagnosticTests
         return error;
     }
 
+    // ── kb/Work PB9765: a PICTURE whose repetition is refused states no size ──────────────────────────────────
+
+    /// <summary>The repetition of a PICTURE names no usable constant (§2023:13.18.40.3 SR6; §2023:13.10.3 SR2), so the item has no size
+    /// that §2023:13.18.63.3 SR4 could hold its VALUE literal against, and an item or a constant that takes its length from it has none
+    /// either: the one report is the repetition's, or the refused constant's own entry.</summary>
+    [Theory]
+    [InlineData("01 A PIC X(NOPE) VALUE \"abc\".")]
+    [InlineData("01 A PIC 9(NOPE) VALUE 123.")]
+    [InlineData("01 KT CONSTANT AS \"t\".\n01 A PIC X(KT) VALUE \"abc\".")]
+    [InlineData("01 KU CONSTANT AS NOPE.\n01 A PIC X(KU) VALUE \"abc\".")]
+    [InlineData("01 A PIC X(NOPE).\n01 KL CONSTANT AS LENGTH OF A.\n01 B PIC X(KL) VALUE \"abc\".")]
+    [InlineData("01 A.\n   02 A1 PIC X.\n   02 A2 PIC X(NOPE).\n01 KL CONSTANT AS LENGTH OF A.\n01 B PIC X(KL) VALUE \"abc\".")]
+    [InlineData("SCREEN SECTION.\n01 S1.\n   02 LINE 1 COLUMN 1 PIC X(NOPE) VALUE \"abc\".")]
+    public void ARefusedPictureRepetition_IsReportedOnce(string entries)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            SingleError($"       >>SOURCE FORMAT FREE\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PB9765.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
+                + $"01 K CONSTANT AS 2.\n{entries}\nPROCEDURE DIVISION.\n    STOP RUN.\n", edition, "COBOL1547");
+    }
+
+    /// <summary>The same rule for the printable item of a report group (§2023:13.15.4 GR2 takes over the PICTURE and VALUE clauses).</summary>
+    [Fact]
+    public void ARefusedPictureRepetitionOfAReportItem_IsReportedOnce() => SingleError("       >>SOURCE FORMAT FREE\n" + """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PB9765R.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT F ASSIGN TO "PB9765R.TXT".
+        DATA DIVISION.
+        FILE SECTION.
+        FD F REPORT IS R.
+        WORKING-STORAGE SECTION.
+        01 K CONSTANT AS 2.
+        REPORT SECTION.
+        RD R.
+        01 D TYPE DETAIL LINE PLUS 1.
+           02 COLUMN 1 PIC X(NOPE) VALUE "abc".
+        PROCEDURE DIVISION.
+            STOP RUN.
+        """, 2023, "COBOL1547");
+
     // ── kb/Work PB7362: a refused declaration draws no second error at each later use ──────────────────────────
 
     /// <summary>§2023:12.3.8.3 SR10 refuses a REPOSITORY function-prototype entry that names no function the compilation group or

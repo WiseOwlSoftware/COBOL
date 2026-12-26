@@ -134,7 +134,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         int counterDepth = data.State.Reports.Depth(matches[0].Report);
         if (counterDepth > 0
             && (reference.Qualifiers.Count == 0
-                ? data.Symbols.Declared.DeclaredNearerThan(name, counterDepth)
+                ? data.Symbols.NearerNameHides(name, [], counterDepth)
                 : data.Symbols.IdentifyDataName(written, report: false).Single is { } nearer
                   && data.State.Forest.DeclaringDepth(nearer) < counterDepth))
             return null;

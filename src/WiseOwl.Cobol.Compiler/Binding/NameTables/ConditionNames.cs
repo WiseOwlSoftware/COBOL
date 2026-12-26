@@ -25,7 +25,7 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
         var table = method is null ? _conditionNames : tiers.Of(method).ConditionNames;
         var key = NameKeys.Key(cond.Name);
         if (!table.TryGetValue(key, out var list)) table[key] = list = [];
-        list.Add(cond);
+        dataNames.InsertNearestFirst(list, cond, static c => c.Parent);
     }
 
     /// <summary>The entry of a level-88 condition-name, made where the binder declares it (<see cref="DataNames.EnterDataItem"/>): at its own
