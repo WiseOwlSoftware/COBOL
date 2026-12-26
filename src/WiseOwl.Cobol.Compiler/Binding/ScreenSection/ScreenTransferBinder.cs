@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -33,8 +34,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     /// <summary>Bind the operands and transfers of every screen record this element declares.</summary>
     public void BindScreenRecords()
     {
-        var scope = ctx.Data.State.Screens;
-        foreach (var entry in scope.Entries)
+        foreach (var entry in ctx.Data.State.ScreenEntries.All)
         {
             using var at = Edition.At(entry.Syntax);
             string where = $"screen description entry '{entry.Model.Name ?? "FILLER"}'";
@@ -329,7 +329,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     /// <summary>Whether the reference names a screen item and no data item.</summary>
     private bool NamesScreenItem(Core.DataReferenceContext reference) =>
         WrittenQualifiedName.Of(reference) is { } written && ctx.Refs.Names.DataItemNamed(written) is null
-        && ctx.Data.State.Screens.Resolve(written.Name, written.QualifierWords).Count > 0;
+        && ScreenNames.Resolve(ctx.Data.State.Screens, written.Name, written.QualifierWords).Count > 0;
 
     /// <summary>"in the file, working-storage, local-storage, or linkage section": the sections of the identifier of FROM, TO,
     /// USING, LINE, COLUMN and the color clauses.</summary>

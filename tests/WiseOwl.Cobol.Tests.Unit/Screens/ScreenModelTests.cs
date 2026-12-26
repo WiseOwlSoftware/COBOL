@@ -74,7 +74,7 @@ public sealed class ScreenModelTests
                    03 WS-CELL PIC X(4) OCCURS 3 TIMES.
         """;
 
-    private static ScreenItemModel Item(ScreenScope scope, string name) => Assert.Single(scope.Resolve(name, []));
+    private static ScreenItemModel Item(ScreenScope scope, string name) => Assert.Single(ScreenNames.Resolve(scope, name, []));
 
     /// <summary>§2023:13.17.3 SR4 and SR6: an entry with subordinates is a group; "it is as if the FILLER format of the entry-name
     /// clause were specified" for an entry without a name (SR1). The entries stand in declaration order (§2023:9.2.1).</summary>
@@ -411,14 +411,14 @@ public sealed class ScreenModelTests
         """);
         Assert.Equal(2, scope.Declared.Count);
         Assert.Equal(1, scope.Declared[1].Ordinal);
-        Assert.Equal(2, scope.Resolve("F1", []).Count);
-        Assert.Equal(2, scope.Resolve("F1", ["S1"]).Count);
-        Assert.Equal(4, Assert.Single(scope.Resolve("F1", ["G2"])).Index);
-        Assert.Equal(2, Assert.Single(scope.Resolve("f1", ["g1", "s1"])).Index);
-        Assert.Empty(scope.Resolve("F1", ["S2"]));
-        Assert.Empty(scope.Resolve("F1", ["S1", "G1"]));   // the qualifiers are written from the innermost outward
-        Assert.Same(scope.Declared[1], Assert.Single(scope.Resolve("F2", ["S2"])).Record);
-        Assert.Empty(scope.Resolve("WS-A", []));
+        Assert.Equal(2, ScreenNames.Resolve(scope, "F1", []).Count);
+        Assert.Equal(2, ScreenNames.Resolve(scope, "F1", ["S1"]).Count);
+        Assert.Equal(4, Assert.Single(ScreenNames.Resolve(scope, "F1", ["G2"])).Index);
+        Assert.Equal(2, Assert.Single(ScreenNames.Resolve(scope, "f1", ["g1", "s1"])).Index);
+        Assert.Empty(ScreenNames.Resolve(scope, "F1", ["S2"]));
+        Assert.Empty(ScreenNames.Resolve(scope, "F1", ["S1", "G1"]));   // the qualifiers are written from the innermost outward
+        Assert.Same(scope.Declared[1], Assert.Single(ScreenNames.Resolve(scope, "F2", ["S2"])).Record);
+        Assert.Empty(ScreenNames.Resolve(scope, "WS-A", []));
     }
 
     /// <summary>§2023:13.18.27.4 GR1 and §2023:8.4.6.2.2: a contained program names a GLOBAL screen record of its container and the
@@ -450,11 +450,11 @@ public sealed class ScreenModelTests
         var inner = units.Single(u => u.Data.Screens.Declared.Count == 0).Data.Screens;
         Assert.True(outer.Declared[0].IsGlobal);
         Assert.False(outer.Declared[1].IsGlobal);
-        var named = Assert.Single(inner.Resolve("FG", ["SG"]));
+        var named = Assert.Single(ScreenNames.Resolve(inner, "FG", ["SG"]));
         Assert.Same(outer.Declared[0], named.Record);
         Assert.Equal(1, inner.Depth(named.Record));
         Assert.Equal(0, outer.Depth(named.Record));
-        Assert.Empty(inner.Resolve("FL", []));
+        Assert.Empty(ScreenNames.Resolve(inner, "FL", []));
     }
 
     /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13. "If two or more of these elementary screen items

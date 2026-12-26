@@ -284,7 +284,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
             // ExpressionAsWritten: an operator-bearing boolean expression is not identifier-1 of a class partial (§2023:8.8.4.4.2).
             var written = inPlace = new BoundBoolOperand(boolean) { ExpressionAsWritten = true };
             PlacePropertyGets(slot);
-            int? positions = BooleanExpressionBinder.BoolResultLength(boolean);
+            int? positions = BooleanLengths.BoolResultLength(boolean);
             if (!slot.NeedsIntermediate || positions is not > 0
                 || host.SendingValue.MaterializeBoolean(boolean, positions.Value, "evaluate") is not { } held)
                 return written;

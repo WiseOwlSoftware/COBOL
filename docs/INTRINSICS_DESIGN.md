@@ -1105,7 +1105,7 @@ screen that refused only on a witness valuation let `FUNCTION FACTORIAL (FUNCTIO
 compile there and return 33! for 33.5, and the screen of shapes that replaced it refused `FUNCTION FACTORIAL (N * (N + 1) / 2)`,
 an integer for every N because a product of two consecutive integers is even. The classifier lists no shapes: it computes the
 expression's VALUE as a polynomial and decides the integer-ness of that polynomial exactly. The classifier is
-`Binding/TypeSixClassifier.cs` (`Build`, `Intermediate`, `SameTerm`); the polynomial, its integer-valued test and its digit
+`Binding/Bound/Rules/TypeSixClassifier.cs` (`Build`, `Intermediate`, `SameTerm`); the polynomial, its integer-valued test and its digit
 bound are `Binding/ArgumentPolynomial.cs` (`Polynomial`, `PolynomialAtom`, `ExactRational`).
 
 1. **The atoms and purity.** Every leaf of the expression is a constant or an ATOM. A literal fold (`ExactValue`) is a rational constant,

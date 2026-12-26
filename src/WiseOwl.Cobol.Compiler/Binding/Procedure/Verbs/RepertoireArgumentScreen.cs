@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -147,6 +148,6 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
     /// value (saturated when <c>Beyond</c>); a diagnostic quotes <c>Text</c>, the literal as written.</summary>
     private static (int Value, bool Beyond, string Text)? StaticIntLiteral(IReadOnlyList<BoundOperand> args, int i) =>
         i < args.Count && args[i] is BoundNumericLiteral nl
-        && IntegerOperandRules.TryHostValue(nl.Text, out int v, out bool beyond)
+        && HostIntegers.TryHostValue(nl.Text, out int v, out bool beyond)
             ? (v, beyond, nl.Text) : null;
 }

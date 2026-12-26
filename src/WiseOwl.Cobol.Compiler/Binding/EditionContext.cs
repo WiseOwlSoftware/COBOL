@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
@@ -39,7 +40,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report"/> bridges back onto these channels.</item>
 /// </list>
 /// </remarks>
-public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink
+public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink, IRefusalLedger
 {
     /// <summary>The immutable edition value — the SINGLE source of the dialect year + the permissive axis (P5).
     /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
@@ -443,7 +444,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// The per-statement check is the funnel's; this one is the backstop for a node built outside any statement:
     /// with no error recorded at all, the compile is failed under <paramref name="unreported"/> (an internal-error
     /// descriptor) rather than let the node reach the generated program.</summary>
-    internal void NoteRefusal(DiagnosticDescriptor unreported, string feature)
+    public void NoteRefusal(DiagnosticDescriptor unreported, string feature)
     {
         _refusalsBound++;
         // A refusal node a verb binder built over an operand an expansion owns (an open deferral, below) is the
@@ -457,7 +458,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>Record that a statement was refused because a clause it depends on was. The clause's report can come after the statement is bound
     /// (an edition gate reports the clause's construct), so the question whether anything was reported waits for the end of the group bind
     /// (<c>CompilationGroupBinder.Bind</c>).</summary>
-    internal void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
+    public void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
 
     /// <summary>The ONE wording of the internal-error net, shared by <see cref="NoteRefusal"/> and the funnel.</summary>
     internal static string UnreportedRefusalMessage(string feature) =>
@@ -466,7 +467,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Record an operand shape WiseOwl COBOL has not BUILT (not a source error) — announced once per
     /// statement by the funnel as COBOL1756, exactly as a statement-level <c>BoundUnsupported</c> is.</summary>
-    internal void NoteUnbuilt(string feature) => _unbuilt.Add(feature);
+    public void NoteUnbuilt(string feature) => _unbuilt.Add(feature);
 
     private readonly List<string> _expansionDeferred = [];
 

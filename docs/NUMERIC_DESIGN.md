@@ -312,7 +312,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   **The comparison has an arithmetic of its own**: "If one or both of the operands of the comparison are data items for which
 >   native arithmetic applies, the comparison shall be done by the rules for native arithmetic" (§2002:8.8.4.1.1.3,
 >   §2014:8.8.4.1.1.3), so `FL = 0.1` compares binary64 values and `D / T * T = BL` does not round its left side to 31 digits.
->   `ConditionRenderer.NumericRelationalNode` pushes it, asking `NativeArithmeticOperations.IsNativeOperand` of each side.
+>   `ConditionRenderer.NumericRelationalNode` pushes it, asking `NativeOperands.IsNativeOperand` of each side.
 >   The
 >   `arithmetic-standard-2002` dual-window row emits 0900 below 2002, the 0903 obsolete flag at 2014, and 0807
 >   at 2023 (error strict / warning permissive).

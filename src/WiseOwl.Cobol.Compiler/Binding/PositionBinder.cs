@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -213,7 +214,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// saturated by sign at <see cref="Int128.MaxValue"/> past 38 digits (the standard's numeric literal
     /// maximum, and the 38-digit position temporary's capacity). Null when <paramref name="text"/> is not an integer.</summary>
     private static Position? HostPosition(string text) =>
-        !IntegerOperandRules.TryHostPosition(text, out long value, out bool saturated) ? null
+        !HostIntegers.TryHostPosition(text, out long value, out bool saturated) ? null
         : saturated ? new PositionWideConstant(Int128.TryParse(text, System.Globalization.NumberStyles.AllowLeadingSign,
                 System.Globalization.CultureInfo.InvariantCulture, out Int128 wide)
             ? wide : text[0] == '-' ? -Int128.MaxValue : Int128.MaxValue)
