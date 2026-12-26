@@ -2,7 +2,7 @@
       *> id: pb204-nested-returning-incompatible
       *> rules: [SR-14.8.3.2-p3, 2014-SR-14.8.2.1-p3,
       *>    2014-SR-14.9.4.2-25, GR-8.5.1.12.1-3, SR-13.7.3-3,
-      *>    SR-14.9.4.3-25]
+      *>    SR-14.9.4.3-25, 2014-SR-14.8.2.1-p1, SR-14.8.3.2-p1]
       *> flag: {kind: syntax, at: {from: 2014}, why: "The general rules of variable-length groups say which groups are compatible."}
       *> control: strong14-vlg-returning-legal
       *> requires: [A.4.4, A.4.5]

@@ -7,11 +7,13 @@
   {"id": "usage", "text": "an item of the type has its USAGE clause", "observable": "yes", "restricts": "no"},
   {"id": "picture-justified", "text": "an item of the type has its PICTURE and JUSTIFIED clauses", "observable": "yes", "restricts": "no"},
   {"id": "dynamic", "text": "an item of the type has its DYNAMIC LENGTH clause (2014)", "observable": "yes", "restricts": "no"},
-  {"id": "synchronized", "text": "an item of the type has its SYNCHRONIZED clause", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.55.3 GR8", "quote": "The effect of this clause is defined by the implementor"}],
+  {"id": "synchronized", "text": "an item of the type has its SYNCHRONIZED clause", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.55.3 GR8", "quote": "The effect of this clause is defined by the implementor"},
+  {"id": "synchronized-is-of-the-type", "text": "the SYNCHRONIZED clause of an elementary item is an essential characteristic of the type", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_5_3-p1", "test-digest": "b176d1aee85d73f6", "shows": ["template", "blank", "picture-justified"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_3_1-p1", "test-digest": "a828fe8be785c6d8", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "pb3682_typedef_picture_less_group_usage", "test-digest": "39cfa6a2454f5972", "shows": ["template", "usage"], "how": "read", "reader": "opus"},
   {"test": "pb574_typedef_dynamic_length_composes", "test-digest": "39edd4fa437bfae8", "shows": ["template", "dynamic"], "how": "read", "reader": "opus"},
   {"test": "sign_of_a_type_below_plain_groups_control", "test-digest": "a39785b6dcfdb24b", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "type-synchronized-clause-differs", "test-digest": "33a1d7c36d6640d8", "shows": ["synchronized-is-of-the-type"], "how": "read", "reader": "opus"},
   {"test": "type_declaration_template_2023", "test-digest": "04627fb38ea4989e", "shows": ["template", "blank", "sign", "picture-justified"], "how": "read", "reader": "opus"}]}

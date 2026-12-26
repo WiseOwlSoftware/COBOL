@@ -2,7 +2,8 @@
  "parts": [
   {"id": "currency", "text": "the currency string is ignored", "observable": "yes", "restricts": "no"},
   {"id": "grouping", "text": "grouping separators before the decimal separator are ignored", "observable": "yes", "restricts": "no"},
-  {"id": "no-currency-string", "text": "the currency string, if any: an argument without a currency string has its value", "observable": "yes", "restricts": "no"}],
+  {"id": "no-currency-string", "text": "the currency string, if any: an argument without a currency string has its value", "observable": "yes", "restricts": "no"},
+  {"id": "numval-c-without-currency-string", "text": "The currency string, if any: an argument that holds no currency string, its grouping separators still ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["currency", "grouping", "no-currency-string"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["currency", "grouping", "no-currency-string", "numval-c-without-currency-string"], "how": "read", "reader": "opus"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["currency", "grouping"], "how": "read", "reader": "opus"}]}

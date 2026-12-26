@@ -4,8 +4,10 @@
   {"id": "then", "text": "then control goes to the end or as rule 20 says", "observable": "yes", "restricts": "no"},
   {"id": "common", "text": "with WHEN COMMON, imperative-statement-4 follows", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "a USE declarative that would match is ignored", "observable": "yes", "restricts": "no"},
-  {"id": "matched-not-other", "text": "a condition that a WHEN phrase names: WHEN OTHER is not executed", "observable": "yes", "restricts": "no"}],
+  {"id": "matched-not-other", "text": "a condition that a WHEN phrase names: WHEN OTHER is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "no-other-phrase-use-runs", "text": "no WHEN phrase matches and there is no WHEN OTHER phrase: the USE procedure is not ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "open_unsuccessful_when_or_use_2023", "test-digest": "3643a7aeffa75861", "shows": ["no-other-phrase-use-runs"], "how": "read", "reader": "opus"},
   {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["other", "then", "use"], "how": "read", "reader": "opus"},
   {"test": "perform_exception_in_handlers_2023", "test-digest": "0d4307b66baea35e", "shows": ["other", "then", "matched-not-other"], "how": "read", "reader": "opus"},
   {"test": "when-other-and-when-common-of-a-nonfatal-condition", "test-digest": "27b964cfc888c718", "shows": ["other", "then", "common"], "how": "read", "reader": "opus"}]}

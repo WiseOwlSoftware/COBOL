@@ -367,7 +367,8 @@ class _Read:
 def _divided(given: Any, known: Reading | None, restricts: bool) -> tuple[Reading | None, list[str]]:
     """`known` (or a new reading) divided into the parts a line gives. A part that does not say whether it restricts takes the rule's
     answer where it is the only part; where the rule restricts and has several, each says it. Pairs that show the whole of an
-    undivided rule show each part of it; any other pair must fit the new parts."""
+    undivided rule show each part of it, unless the division keeps the whole as a part and adds a case to it: the added case
+    was not read. Any other pair must fit the new parts."""
     if not isinstance(given, list) or not all(isinstance(p, dict) for p in given):
         return None, ["`parts` is a list of parts, each a JSON object"]
     if restricts and len(given) > 1 and any("restricts" not in p for p in given):
@@ -377,7 +378,7 @@ def _divided(given: Any, known: Reading | None, restricts: bool) -> tuple[Readin
         return None, bad
     pairs = known.pairs if known else ()
     observable = tuple(p.id for p in parts if p.observable == "yes")
-    if known is not None and [p.id for p in known.parts] == [WHOLE]:
+    if known is not None and [p.id for p in known.parts] == [WHOLE] and WHOLE not in {p.id for p in parts}:
         pairs = tuple(replace(p, shows=observable) if p.shows == (WHOLE,) else p for p in pairs)
     if unfit := sorted(p.test for p in pairs if not set(p.shows) <= set(observable)):
         return None, [f"the readings of {', '.join(unfit)} are of other parts: delete them and read those tests again with these"]

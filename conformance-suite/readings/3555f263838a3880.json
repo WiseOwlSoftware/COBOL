@@ -1,7 +1,9 @@
 {"rule-digest": "3555f263838a3880",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "other-level-names-a-group", "text": "a subject that is no level 77 item may name a group item: accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-level-names-a-group", "text": "a subject that is no level 77 item may name a group item: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "same-as-group-any-level", "text": "the subject is not a level 77 item: data-name-1 may be a group", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_49_2-7-2", "test-digest": "e9c9769e0c1eb8ad", "shows": ["same-as-group-any-level"], "how": "read", "reader": "opus"},
   {"test": "g2-same-as-77-group", "test-digest": "06a3685fe2b33c7a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "same_as_a_working_storage_group_beside_reports", "test-digest": "a5f0635d75e5ea92", "shows": ["other-level-names-a-group"], "how": "read", "reader": "opus"}]}

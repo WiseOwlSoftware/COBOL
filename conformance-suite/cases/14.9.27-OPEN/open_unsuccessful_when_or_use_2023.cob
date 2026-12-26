@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: open_unsuccessful_when_or_use_2023
-      *> rules: [GR-14.9.27.4-25]
+      *> rules: [GR-14.9.27.4-25, GR-14.9.28.4-18]
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.3-46, A.4.7]
       *> source-format: fixed

@@ -3,7 +3,8 @@
   {"id": "by-type", "text": "items described with equivalent types are of the same type", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "so are the same subordinate items of them", "observable": "yes", "restricts": "no"},
   {"id": "other-position", "text": "subordinate items that start at another relative position are not of the same type", "observable": "yes", "restricts": "yes"},
-  {"id": "other-length", "text": "subordinate items of another length are not of the same type", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-length", "text": "subordinate items of another length are not of the same type", "observable": "yes", "restricts": "yes"},
+  {"id": "types-of-two-names-differ", "text": "the items are described with TYPE clauses that reference type declarations that are not equivalent, so they are not of the same type", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "same-length-at-another-position-is-another-type", "test-digest": "426854a94eae61ae", "shows": ["other-position"], "how": "read", "reader": "opus"},
   {"test": "same-length-at-another-position-is-another-type-control", "test-digest": "d25a27d21aaa5625", "shows": ["subordinate"], "how": "read", "reader": "opus"},

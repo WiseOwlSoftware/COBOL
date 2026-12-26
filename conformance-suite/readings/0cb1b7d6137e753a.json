@@ -1,8 +1,12 @@
 {"rule-digest": "0cb1b7d6137e753a",
  "parts": [
   {"id": "addend", "text": "Each data-name-1, identifier-1 or arithmetic-expression-1 is an addend", "observable": "no", "restricts": "no", "clause": "§2023:13.18.54.3 SR1", "quote": "Each data-name-1, identifier-1 or arithmetic-expression-1 is an addend"},
-  {"id": "sums", "text": "one SUM clause even though the SUM keyword may appear more than once", "observable": "yes", "restricts": "no"}],
+  {"id": "sums", "text": "one SUM clause even though the SUM keyword may appear more than once", "observable": "yes", "restricts": "no"},
+  {"id": "sum-several-data-names", "text": "data-name-1 is an addend, and so is each of several addends after one SUM keyword", "observable": "yes", "restricts": "no"},
+  {"id": "sum-arithmetic-expression-addend", "text": "arithmetic-expression-1 is an addend", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-13_16_52_1", "test-digest": "7a02ce3c31b87d99", "shows": ["sum-arithmetic-expression-addend"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_52_2-1", "test-digest": "58527696d76c4a63", "shows": ["sums"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-1", "test-digest": "5a3069e375108be8", "shows": ["sums"], "how": "read", "reader": "opus"},
-  {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["sums"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["sums"], "how": "read", "reader": "opus"},
+  {"test": "report_group_clauses_in_any_order", "test-digest": "770694c3d7bb4f6e", "shows": ["sum-several-data-names"], "how": "read", "reader": "opus"}]}

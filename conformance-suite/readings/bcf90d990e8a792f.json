@@ -10,7 +10,8 @@
   {"id": "zero-class-through", "text": "a zero-length literal-6", "observable": "yes", "restricts": "yes"},
   {"id": "zero-locale", "text": "literal-4", "observable": "yes", "restricts": "yes"},
   {"id": "zero-order", "text": "literal-9", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-second-also", "text": "a zero-length literal-3 in a second ALSO phrase, the literals before it being good", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero-second-also", "text": "a zero-length literal-3 in a second ALSO phrase, the literals before it being good", "observable": "yes", "restricts": "yes"},
+  {"id": "special-names-other-figurative-constant", "text": "a literal that is a figurative constant other than a symbolic-character one, which the rule does not bar", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-11", "test-digest": "b263b3825ab4a781", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-11", "test-digest": "2fa73ab75b95a2f4", "shows": [], "how": "read", "reader": "opus"},
@@ -29,4 +30,5 @@
   {"test": "suite14-locale-symbolic-character", "test-digest": "f4f6c558028b9cf5", "shows": ["symbolic-locale"], "how": "read", "reader": "opus"},
   {"test": "suite14-locale-zero-length-literal", "test-digest": "987f965574be69ea", "shows": ["zero-locale"], "how": "read", "reader": "opus"},
   {"test": "suite14-order-table-zero-length-literal", "test-digest": "d1a0639588c47728", "shows": ["zero-order"], "how": "read", "reader": "opus"},
-  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["special-names-other-figurative-constant"], "how": "read", "reader": "opus"}]}

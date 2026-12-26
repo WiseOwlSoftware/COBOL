@@ -1,7 +1,9 @@
 {"rule-digest": "ca9a6f32dc2499ce",
  "parts": [
   {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"},
-  {"id": "parameterized", "text": "one with the USING phrase only in the REPOSITORY paragraph", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+  {"id": "parameterized", "text": "one with the USING phrase only in the REPOSITORY paragraph", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "parameterized-class-in-repository", "text": "a class described with the USING phrase is specified in the REPOSITORY paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_8_4-1", "test-digest": "712dbc4d89ee6d33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["parameterized-class-in-repository"], "how": "read", "reader": "opus"},
   {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["scope"], "how": "read", "reader": "opus"}]}

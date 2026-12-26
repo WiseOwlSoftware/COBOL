@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: returning_item_clauses_are_the_same
-*> rules: [SR-14.8.3.3-p2]
-*> accept: {from: 2023}
+*> rules: [SR-14.8.3.3-p2, 2014-SR-14.8.2.2-p2]
+*> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
 *>---
