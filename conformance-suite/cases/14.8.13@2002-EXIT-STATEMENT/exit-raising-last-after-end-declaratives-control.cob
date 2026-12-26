@@ -6,8 +6,10 @@
       *> source-format: fixed
       *>---
       *> The control of exit-raising-last-after-end-declaratives: the
-      *> statement after END DECLARATIVES is CONTINUE, and LAST stands
-      *> in the declarative procedure alone.
+      *> marked statement has no RAISING phrase, and LAST stands in
+      *> the declarative procedure alone. EXIT PROGRAM has no effect
+      *> in a program that no CALL statement activated. It is an
+      *> archaic element at 2023, so the control marks it too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G7EXAD-C.
        PROCEDURE DIVISION.
@@ -20,6 +22,6 @@
        M-S SECTION.
        MAIN.
            DISPLAY "X".
-           CONTINUE.
+<<         EXIT PROGRAM.
            STOP RUN.
        END PROGRAM G7EXAD-C.
