@@ -241,7 +241,7 @@ internal static class ReceivingStore
     /// <item>any other group: its character positions (a bit or national group's as-if positions);</item>
     /// <item>a dynamic-length item: <see cref="DynamicReceivingSize"/> (DETERMINATION D-DL2);</item>
     /// <item>an ANY LENGTH item: the length of its carrier (<see cref="AnyLengthWidth(EmitBuilder, PlaceTree, Place)"/>);</item>
-    /// <item>otherwise the elementary item's text positions, <see cref="DataItem.DisplayTextWidthOf"/> (a numeric item's digits plus a SEPARATE sign's position).</item>
+    /// <item>otherwise the elementary item's text positions, <see cref="DataItemLayout.DisplayTextWidthOf"/> (a numeric item's digits plus a SEPARATE sign's position).</item>
     /// </list></summary>
     internal static EmitExpr CharacterPositions(EmitBuilder b, PlaceTree places, Place target) => target switch
     {
@@ -250,7 +250,7 @@ internal static class ReceivingStore
         _ when target.Item.IsGroup => b.Constant(NodeInt, target.Item.AsIfPic?.Length ?? target.Item.ImageWidth),
         _ when target.Item.IsDynamicLength => b.Constant(NodeInt, DynamicReceivingSize(target.Item)),
         _ when target.Item.IsAnyLength => AnyLengthWidth(b, places, target),
-        _ => b.Constant(NodeInt, target.Item.Pic is { } pic ? DataItem.DisplayTextWidthOf(pic) : 0),
+        _ => b.Constant(NodeInt, target.Item.Pic is { } pic ? DataItemLayout.DisplayTextWidthOf(pic) : 0),
     };
 
     /// <summary>§2023:14.9.48.4 GR11b, UNSTRING without a governing delimiter: "the number of characters examined is equal to the size of the current receiving area. However, if the

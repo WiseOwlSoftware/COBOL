@@ -167,12 +167,12 @@ public static class OdoModel
     /// result is in use (<c>ResultLength</c>). It learns nothing here about where the ACTIVATED element keeps its count: the description is a prototype's, an interface
     /// method's or an overridden method's, and the conformance rules do not compare the OCCURS clause (§2023:9.3.8.2.3).</summary>
     public static bool CountLeftBehind(DataItem returning) =>
-        DataItem.OdoTableBeneath(returning) is { OccursSpec: { } spec } && (spec.Depending is not { } count || !IsCopiedWith(count, returning));
+        RecordTree.OdoTableBeneath(returning) is { OccursSpec: { } spec } && (spec.Depending is not { } count || !IsCopiedWith(count, returning));
 
     /// <summary>The count item of a result's temporary that its activation stores, or null when the count is in the content
     /// (<see cref="OccursSpec.CountArrivesWithResult"/>).</summary>
     public static DataItem? ArrivingCount(DataItem temporary) =>
-        DataItem.OdoTableBeneath(temporary) is { OccursSpec: { CountArrivesWithResult: true, Depending: { } count } } ? count : null;
+        RecordTree.OdoTableBeneath(temporary) is { OccursSpec: { CountArrivesWithResult: true, Depending: { } count } } ? count : null;
 
     /// <summary>The dynamic-capacity table <paramref name="group"/> ends in, or null when it ends in something else. It can correspond to the occurs-depending table
     /// another description of the group ends in, whose count is then its capacity (§2023:8.5.1.12.2, §2023:8.5.1.12.3).</summary>
@@ -261,7 +261,7 @@ public static class OdoModel
     /// the unit. Asked by <see cref="WrapGroup"/> for a group OPERAND and by the variable-length group codec
     /// (<c>GroupImageCodec</c>: the current image, the carrier's fixed run, the receiving splice and the record layout)
     /// for a group MEMBER, so the operand and the member cannot measure one table two ways — they did: the codec took
-    /// one occurrence's <see cref="DataItem.ImageWidth"/>, a national element's POSITIONS, where the image holds its
+    /// one occurrence's <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>, a national element's POSITIONS, where the image holds its
     /// BYTES, so a variable-length group's current image carried two bytes too many per unused national occurrence.
     /// <para>The extent is counted in the group's own position unit, BITS when the subtree holds a USAGE BIT leaf (see
     /// <see cref="WrapGroup"/>); <see cref="OdoGeometry.PositionsPerCharacter"/> records it.</para></summary>

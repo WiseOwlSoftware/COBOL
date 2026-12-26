@@ -355,7 +355,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
                 + $"clause shall be defined in the file, working-storage, local-storage, or linkage section ({SectionRule(clause)})");
             return false;
         }
-        if (!Edition.Edition.ScreenOperandRulesOf2014 || described is not { IsGroup: true } || !DataItem.HasVariableLengthSubordinate(described)) return true;
+        if (!Edition.Edition.ScreenOperandRulesOf2014 || described is not { IsGroup: true } || !RecordTree.HasVariableLengthSubordinate(described)) return true;
         Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {clause} "
             + "clause is a variable-length group ("
             + (clause == "FROM" ? Edition.Edition.CiteRuleFrom2014("§2014:13.18.25.2 SR4", "§2023:13.18.25.3 SR4")

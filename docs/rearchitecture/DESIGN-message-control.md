@@ -361,7 +361,7 @@ then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's
 2. SEND SR1: literal-1 is alphanumeric or national.
 3. SEND SR4, RECEIVE SR1: RETURNING data-name-1, TO data-name-2 and RECEIVE data-name-1 are message-tag items.
 4. RECEIVE SR3: data-name-2 is an integer numeric item.
-5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`DataItem.SelfAndDescendantsOf`) asks for each
+5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SelfAndDescendantsOf`) asks for each
    forbidden clause (`MessagingBinder.ForbiddenClause`). A depending-on item outside identifier-1 is found from the
    table's `OccursSpec` (`Binding/Model/OdoModel.cs`). RECEIVE's CONSTANT RECORD arm is the receiving funnel's, not the
    walk's: a RECEIVE writes identifier-1, so `ResolveReceiving` has already

@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-179",
  "rule-digest": "ef0ba4a34c9e",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-179; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryByteWidth; src/WiseOwl.Cobol.Runtime/Control/PointerImage.cs#Of; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#UpByAmount",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-179; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryByteWidth; src/WiseOwl.Cobol.Runtime/Control/PointerImage.cs#Of; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#UpByAmount",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb970_pointer_by_content_storage_image; conformance:cases/14.9.39-SET/pb465_set_pointer_range_ec; conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-179",
  "notes": "§2002:13.16.58.3 GR15 with docs/conformance DOC-A.1-216: a data-pointer is 8 bytes and has no alignment. A strongly-typed group of X(3), a pointer and X(2) is 13 bytes long, so no slack byte precedes or follows the pointer."
 }

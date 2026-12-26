@@ -90,7 +90,7 @@ All counts are of `src/` at the head this branch was cut from, comment lines lef
 | What | Size |
 |---|---|
 | `Binding/DataBinder.cs` and its 14 partials | 6,605 lines (`DataBinder.cs` 4,662) |
-| `Binding/Model/DataItem.cs` | 1,745 lines, 82 stored properties |
+| `Binding/Model/DataItem.cs` | 1,131 lines, 82 stored properties |
 | `Binding/Model/PicInfo.cs`, `Binding/PictureAnalyzer.cs` | 1,388 and 1,642 lines |
 | `Binding/TypeExpansion.cs`, `DescriptionInheritance.cs`, `DescriptionDemand.cs`, `CompilerTemps.cs` | 868, 531, 488, 250 lines |
 | `Binding/Passes/` | 47 files, 7,847 lines; 37 passes per unit and 5 for the group |

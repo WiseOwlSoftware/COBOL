@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-193",
  "rule-digest": "74129d30838e",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-193; src/WiseOwl.Cobol.Runtime/Control/PointerImage.cs#PointerImage; src/WiseOwl.Cobol.Runtime/Control/FunctionPointer.cs#FunctionPointer; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-193; src/WiseOwl.Cobol.Runtime/Control/PointerImage.cs#PointerImage; src/WiseOwl.Cobol.Runtime/Control/FunctionPointer.cs#FunctionPointer; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-193; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_function_address_runtime",
  "notes": "§2014:A.1 item 193, §2014:13.18.60.3 GR25. Arms: size 8; no alignment (the group is 13); NULL is eight X\"00\" positions, an address is not; COBOL only (NF-RAISED and B-NULL of pb452). The section 7 entry said eight spaces inside a group; it now states the image the code writes."
 }

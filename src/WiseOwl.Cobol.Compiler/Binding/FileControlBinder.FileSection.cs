@@ -445,7 +445,7 @@ public sealed partial class FileControlBinder
             Level = 1,
             DeclaredAt = Edition.Cursor,
             CobolName = null,   // implied, so unnamed and unreferenceable — never RegisterName'd
-            ClrName = CsNames.Allocate($"_impliedRecord{DataItem.Sanitize(fdName)}", rootNames),
+            ClrName = CsNames.Allocate($"_impliedRecord{CsNames.Sanitize(fdName)}", rootNames),
             IsImpliedRecord = true,   // real storage, but no record description entry: WrittenRecords leaves it out
         };
         record.Uid = _host.TakeUid();

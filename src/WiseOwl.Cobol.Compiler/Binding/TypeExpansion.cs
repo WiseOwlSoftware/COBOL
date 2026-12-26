@@ -57,7 +57,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // is a refused co-clause (§2023:13.16.3 SR12 lists no TYPEDEF) whose recovery keeps the role clause and the
         // reference, so it is expanded here as a legal one would be (§2023:13.18.49.4 GR1): the
         // references to the type then draw nothing further.
-        foreach (var member in DataItem.SelfAndDescendantsOf(template).ToList())
+        foreach (var member in RecordTree.SelfAndDescendantsOf(template).ToList())
         {
             if (member.TypeRefName is not null) ExpandType(member);
             if (member.SameAs is not null) ExpandSameAs(member);
@@ -412,7 +412,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// reaches here at those editions.</summary>
     private void ScreenExternalRecordTypes(DataItem subject)
     {
-        foreach (var typed in DataItem.DescendantsOf(subject).Prepend(subject))
+        foreach (var typed in RecordTree.DescendantsOf(subject).Prepend(subject))
         {
             if (typed.TypeName is not { } tn || !ReferenceEquals(StrongTypeModel.TypeAnchor(typed), typed)
                 || data.Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
@@ -695,7 +695,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // CloneItem never re-expands): a chained SAME AS on the target or any entry in its subtree expands first,
         // and so does every TYPE clause there. A TYPE clause naming a declaration still being completed is this entry's
         // own enclosing declaration: the circle ReportsCircle describes, met before the TYPE clause starts.
-        foreach (var pending in DataItem.DescendantsOf(target).Prepend(target).ToList())
+        foreach (var pending in RecordTree.DescendantsOf(target).Prepend(target).ToList())
         {
             if (pending.SameAs is not null) ExpandSameAs(pending);
             if (pending.TypeRefName is not { } pendingType) continue;
@@ -770,7 +770,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // which §2023:13.18.55.4 GR1 makes its own. The first two hold already inside the pipeline (no-ops there); a subject expanded
         // AHEAD of it for a constant's length phrase (CompleteDescriptionAhead) may copy a source the pipeline has not reached.
         SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(data, target);
-        foreach (var pending in DataItem.SelfAndDescendantsOf(target).Where(t => t.TypeRefName is not null).ToList()) ExpandType(pending);
+        foreach (var pending in RecordTree.SelfAndDescendantsOf(target).Where(t => t.TypeRefName is not null).ToList()) ExpandType(pending);
         DataBinder.InheritSynchronizedFromGroups(target);
         // §2023:13.16.3 SR12 admits no BASED beside SAME AS; the copy's BASED screen is an error-recovery guard here.
         CopyComposedDescription(target, item, DescriptionReceiver.SameAsSubject, $"SAME AS '{targetName}'");

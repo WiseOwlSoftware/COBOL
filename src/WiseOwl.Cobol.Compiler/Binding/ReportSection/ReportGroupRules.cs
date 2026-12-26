@@ -243,12 +243,12 @@ internal static class ReportGroupRules
                 $"is subject to the OCCURS clause on '{innermost.DisplayName}': data-name-1 shall "
                 + $"not be {edition.Cite("subject to any OCCURS clauses", "subject to any OCCURS clauses", y2014: "subscripted", y2002: "subscripted")} "
                 + $"({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3", y2002: null, y2014: "§2014:13.18.16.2 SR3")})");
-        if (DataItem.OdoTableBeneath(item) is { } odo)
+        if (RecordTree.OdoTableBeneath(item) is { } odo)
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"has the occurs-depending table '{odo.DisplayName}' subordinate to it: the "
                 + "entry specified by data-name-1 shall not have an occurs-depending table subordinate to it "
                 + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5", y2002: "§2002:13.16.15.2 SR5", y2014: "§2014:13.18.16.2 SR5")})");
-        if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
+        if (item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
             return (DiagnosticCatalog.ReportControlOperandShape,
                 "is a variable-length group (ISO " + edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1") + " — a dynamic-length elementary item or a "
                 + "dynamic-capacity table is subordinate to it): data-name-1 shall not reference a "

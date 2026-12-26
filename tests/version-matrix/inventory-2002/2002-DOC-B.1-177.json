@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-177",
  "rule-digest": "cac055d5dea6",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-177; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-177; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryByteWidth",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb496_object_reference_storage; conformance:cases/A.1-Implementor-defined-language-element-list/pb1527_object_reference_group_image",
  "notes": "§2002:13.16.58.3 GR14 (object reference; the storage amount is the implementor's, B.1 item 177); DOC-A.1-214: 8 bytes for every shape. Both cases accept 2002 and pass on pin6: BYTE-LENGTH is 00008 for five shapes and a strong group counts 3+8=11."
 }

@@ -252,7 +252,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// a group data-name-1 — the record holding the table, or a record whose own table depends on this one — is
     /// refused there with its SR17/SR20 diagnostics and never reaches this wrap.</para></summary>
     private Place WrapIfOdoGroup(Place place, DataItem item) =>
-        item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } table
+        item.IsGroup && RecordTree.OdoTableBeneath(item) is { OccursSpec: { } spec } table
             && ResolveDepending(spec) is { } depPlace   // data-name-1's place, or the count a statement holds for a copy of the table
             ? OdoModel.WrapGroup(place, depPlace, item, table) is { DependingInside: true } holder && facts.OdoReferenceChecking && !item.Root.IsCompilerTemp
                 ? holder with { TestedWhenReceived = true } : OdoModel.WrapGroup(place, depPlace, item, table)

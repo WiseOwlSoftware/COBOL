@@ -656,7 +656,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // sharing semantics silently dropped (the W1-test finding, Phase 4a). Loud at bind: the
             // interpolated reason names the actual leaf (the RESIDUE-11 national layout, the bit-packing
             // residue, or a pointer-class leaf with no byte form). A refused description in the record was reported at its entry.
-            if (DataItem.AreaHasRefusedDescription(item.Class?.Members ?? [item])) return;
+            if (RecordTree.AreaHasRefusedDescription(item.Class?.Members ?? [item])) return;
             data.Edition.Error(DiagnosticCatalog.ExternalRecordNotCellBacked, $"EXTERNAL record '{item.DisplayName}' cannot be cell-backed — "
                 + $"{item.Class?.RejectReason ?? "unsupported leaf"} — recognized but not yet implemented");
             return;

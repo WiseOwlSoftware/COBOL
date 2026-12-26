@@ -423,7 +423,7 @@ build; there was a predicate that stopped short.
      the dissolve loop (a per-class screen lets a nested entry's violation escape into the outer class's
      staged-loud arm). "Variable-length group" is §2023:8.5.1.12.1's defined term — a group with a dynamic-length
      elementary item or a dynamic-CAPACITY table subordinate — so the predicate is
-     `DataItem.HasVariableLengthSubordinate`, the standard's own definition, not a second walk.
+     `RecordTree.HasVariableLengthSubordinate`, the standard's own definition, not a second walk.
      COBOL1698, two negative fixtures (one per side), and the class TIER is set Rejected as well as the
      diagnostic raised. The underlying defect was not merely an under-rejection: `StorageFormPass.Classify`
      returns `DynamicString` for an `IsDynamicLength` item BEFORE reaching its Tier-B view arm, so such a view
@@ -783,7 +783,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
   draws one diagnostic, at its own entry.
   **Nor is it read as a size** (kb/Work PB7383): its length is a storage placeholder (one position when the PICTURE gave
-  nothing usable), and a group that contains one has no declared size either. `DataItem.HasRefusedDescription` is the one
+  nothing usable), and a group that contains one has no declared size either. `RecordTree.HasRefusedDescription` is the one
   walk, and every size rule asks it: the reference-modification range (`RefModBinder.FixedPositionCount`,
   `RefModPlace.StaticInnerPositions`), an operand's compile-time width (`IntrinsicBinder.KnownWidth`), a group VALUE's
   size (`ValueSubject.ForGroup`), REDEFINES SR8, a STRING pointer's capacity and the external-record agreement. The
@@ -807,7 +807,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   `PicInfo.NotProvided`: the analysed profile marked `IsRecovery`.
   **A storage area that holds a refused description has no layout, and neither its layout report nor a reference to it is a
   second diagnostic** (kb/Work PB8596). The reports that an area cannot be laid out (a file's shared record area, a file
-  record, an EXTERNAL record's or a BASED item's cell) ask `DataItem.AreaHasRefusedDescription` first. A reference that finds
+  record, an EXTERNAL record's or a BASED item's cell) ask `RecordTree.AreaHasRefusedDescription` first. A reference that finds
   no place asks `EditionContext.IsEntryRefusalReported`, which the `IsRecovery` marker itself answers, so a refused
   description needs no ledger entry and the internal-error net (COBOL2362) stays for a refusal nobody reported.
   **A statement has no place for an item whose description tells nothing** (kb/Work PB9122). `PicInfo.IsPlaceholder` is a refused description that gives
@@ -864,7 +864,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     literal) and an identity record could not follow the copies: `PicInfo.IsRecovery` on a data item's profile
     (`PicInfo.Recovery`, and `PicInfo.RefusedByGate`, the same profile naming the gate that refused it in `RefusingGate`),
     and `IsRefused` on a bound literal (`BoundStringLiteral`, `BoundAllLiteral`). The rest are views of that one marker, not
-    records of their own: `DataItem.HasRefusedDescription` is the subtree walk the size rules ask, `Table16Operand.IsRefused`
+    records of their own: `RecordTree.HasRefusedDescription` is the subtree walk the size rules ask, `Table16Operand.IsRefused`
     is either marker seen from Table 16, and the operand classifiers answer "not statically decidable" for either. A rule
     that reads a refused description fails open; the net is the end of the group bind (`BinderDriver.Bind`): a group that
     recorded no error and still holds a refused description draws COBOL2362.

@@ -79,7 +79,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
             if (!declaration.Writes(DataClauseKind.Global)) continue;
             _inheritedTypeNames.TryAdd(name, declaration);
             _inheritedDeclarations.Add(declaration);
-            foreach (var item in DataItem.SelfAndDescendantsOf(declaration)) forest.Inherit(item, depth);
+            foreach (var item in RecordTree.SelfAndDescendantsOf(declaration)) forest.Inherit(item, depth);
         }
     }
 
@@ -152,7 +152,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
             throw new InvalidOperationException("the lapsed type members are indexed once, by ExpandTypesPass (kb/Work PB2296)");
         var index = new Dictionary<CobolName, List<DataItem>>();
         foreach (var declaration in TypeDeclarationsOf(null).Where(d => d.ReferencedByTypeClause))
-            foreach (var member in DataItem.DescendantsOf(declaration))
+            foreach (var member in RecordTree.DescendantsOf(declaration))
                 if (member.CobolName is { } n)
                 {
                     if (!index.TryGetValue(NameKeys.Key(n), out var list)) index[NameKeys.Key(n)] = list = [];
@@ -198,7 +198,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         foreach (var declaration in TypeDeclarationsOf(method))
         {
             if (!declaration.ReferencedByTypeClause || forest.DeclaringDepth(declaration) > depth) continue;
-            foreach (var table in DataItem.DescendantsOf(declaration))
+            foreach (var table in RecordTree.DescendantsOf(declaration))
                 if (table.IndexNames.Exists(n => NameKeys.Key(n) == name)
                     && !declared.Any(d => IsCopyOf(d.Table, table))
                     && new IndexDeclaration(name.Word, table, "") is var member && qualifies(member))
@@ -222,7 +222,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         if (method is null && _lapsedTypeMembers is { } index)
             return index.TryGetValue(name, out var hits) ? hits : [];
         return TypeDeclarationsOf(method).Where(d => d.ReferencedByTypeClause)
-            .SelectMany(DataItem.DescendantsOf).Where(m => m.CobolName is { } n && NameKeys.Key(n) == name);
+            .SelectMany(RecordTree.DescendantsOf).Where(m => m.CobolName is { } n && NameKeys.Key(n) == name);
     }
 
     /// <summary>The CONDITION-NAME arm of <see cref="WithLapsedTypeMembers"/>: §2023:8.4.2.2.1 SR4 is about "the name" of any
@@ -237,7 +237,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         foreach (var declaration in TypeDeclarationsOf(method))
         {
             if (!declaration.ReferencedByTypeClause) continue;
-            foreach (var holder in DataItem.DescendantsOf(declaration).Prepend(declaration))
+            foreach (var holder in RecordTree.DescendantsOf(declaration).Prepend(declaration))
                 foreach (var member in holder.Own88s)
                 {
                     if (NameKeys.Key(member.Name) != name || registered.Exists(c => IsCopyOf(c, member))) continue;

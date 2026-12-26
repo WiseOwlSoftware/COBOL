@@ -96,7 +96,7 @@ internal static class StorageFormEquivalence
         var printItems = data.Reports.Declared.SelectMany(r => r.Groups).SelectMany(g => g.Lines)
             .SelectMany(l => l.Fields).Select(f => f.PrintItem);
         foreach (var root in data.Forest.Roots.Concat(printItems))
-            foreach (var item in DataItem.SelfAndDescendantsOf(root))
+            foreach (var item in RecordTree.SelfAndDescendantsOf(root))
                 if (visited.Add(item)) yield return item;
     }
 

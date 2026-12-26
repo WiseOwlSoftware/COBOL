@@ -48,7 +48,7 @@ public sealed partial class DataBinder
     /// group entry in it that WROTE the clause.</summary>
     internal void CompleteSynchronized(DataItem root)
     {
-        foreach (var item in DataItem.SelfAndDescendantsOf(root))
+        foreach (var item in RecordTree.SelfAndDescendantsOf(root))
             if (item.HasSubordinates) GateSynchronizedGroup(item);
         InheritSynchronized(root, inherited: null, permitted: true);
     }

@@ -129,8 +129,8 @@ internal static class OoClassTableBuilder
         // externalized name takes the word's, by the word and a space, which no externalized name ends in (ExternalizedNames.Form).
         string TypeName(Antlr4.Runtime.ParserRuleContext definition, string word, string externalized) =>
             (expansionAssembly || expanded.Origins.ContainsKey(definition)) && Runtime.ExternalizedNames.Form(externalized) is { Length: > 0 } identity
-                ? DataItem.WordIdentifier(identity)
-                : DataItem.WordIdentifier(expansionNames.ExpansionTakesTypeNameOf(word) ? word + " " : word);
+                ? CsNames.WordIdentifier(identity)
+                : CsNames.WordIdentifier(expansionNames.ExpansionTakesTypeNameOf(word) ? word + " " : word);
 
         // One interface definition's symbol (the table's and the parameterized ones); §2023:11.6.3 SR1 screens the AS literal.
         OoInterfaceSymbol NewInterfaceSymbol(Core.InterfaceDefinitionContext ictx)
@@ -171,7 +171,7 @@ internal static class OoClassTableBuilder
                 hasReturning: pd?.returningClause() is not null,
                 OoSymbolOrigin.Source)
             {
-                ClrName = sel is null ? DataItem.WordIdentifier(word) : rosterName,
+                ClrName = sel is null ? CsNames.WordIdentifier(word) : rosterName,
                 Owner = owner!,
                 IsFactory = isFactory,
                 HasOverride = m.OVERRIDE() is not null,

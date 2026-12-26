@@ -57,7 +57,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     {
         string name = HeaderName(header, "paragraph");
         ctx.Data.Words.DeclareUserWord(name, UserWordKind.ParagraphName);   // §2023:8.3.2.2 — the one declaration funnel
-        string baseName = "P_" + DataItem.IdentifierCharacters(name);   // extended letters too
+        string baseName = "P_" + CsNames.IdentifierCharacters(name);   // extended letters too
         string method = baseName;
         for (int n = 2; !used.Add(method); n++) method = $"{baseName}_{n}";
         // ⛔ DECLARE, never TryAdd: a repeated spelling is KEPT, so §2023:8.4.2.2.1's "No other name

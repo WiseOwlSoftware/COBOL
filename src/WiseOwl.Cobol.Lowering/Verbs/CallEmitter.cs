@@ -290,7 +290,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         var question = B.NewLocal("__asked", RuntimeRefs.Types.ResultLength);
         EmitExpr Question() => B.Load(B.LocalAt(question));
         Call? answer = null;
-        if (DataItem.OdoTableBeneath(returning) is not null)
+        if (RecordTree.OdoTableBeneath(returning) is not null)
         {
             var group = OccursDepending(returning);
             answer = B.Call(RuntimeRefs.ResultLength.Answer, Question(), [Tree.Places.CountOf(group), .. TableBounds(group)]);
@@ -784,7 +784,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// in: a bit / national group's as-if position count, else its record image width. ONE
     /// answer for the CALL callee's carrier window and the INVOKE argument / copy-out windows.
     /// <para>⛔ An ELEMENTARY <c>USAGE BIT</c> item crosses as its boolean POSITIONS too, exactly as a bit
-    /// group does: <see cref="DataItem.ImageWidth"/> is its OCCUPANCY (<c>ceil(n/8)</c> storage characters,
+    /// group does: <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> is its OCCUPANCY (<c>ceil(n/8)</c> storage characters,
     /// <c>BitLayout.Characters</c>), so a <c>PIC 1(8) USAGE BIT</c> RETURNING item stated length 1 and the delivery fitted
     /// its eight-position result to one position: the caller read all zeros.</para></summary>
     internal static int BoundaryImageWidth(DataItem item) =>
@@ -794,7 +794,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
 
     /// <summary>The character window of an ELEMENTARY string-carried formal — its carrier's width: the PICTURE's
     /// length for every character category, and for an image-stored NUMERIC formal its storage image
-    /// (<see cref="DataItem.ImageWidth"/>, the one width authority), which for a BINARY / PACKED formal is its BYTES,
+    /// (<see cref="DataItemLayout.extension(DataItem).ImageWidth"/>, the one width authority), which for a BINARY / PACKED formal is its BYTES,
     /// not its digit count (a promoted <c>USAGE BINARY-DOUBLE</c> formal is 8 positions, not 19). ONE
     /// answer for the CALL callee's resident carrier and the INVOKE argument / copy-out windows.</summary>
     internal static int ElementaryFormalWindow(DataItem formal) =>

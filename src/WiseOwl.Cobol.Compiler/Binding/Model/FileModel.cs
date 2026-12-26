@@ -473,7 +473,7 @@ public sealed class FileModel
     /// records: the character half of the area (every record with a window) is ONE cell named for the file, and each
     /// OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/>) has its own, numbered by its ordinal among the file's out-of-line
     /// records in declaration order. Read by the re-basing (<c>LinkageBinder.CallBindExternalAndGlobal</c>) and by the
-    /// corresponding-external-item identity (<see cref="DataItem.ExternalItemIdentity(IReadOnlyList{int})"/>), so the two agree.</summary>
+    /// corresponding-external-item identity (<see cref="ExternalItem.extension(DataItem).ExternalItemIdentity(IReadOnlyList{int})"/>), so the two agree.</summary>
     public string? ExternalAreaName(DataItem record)
     {
         if (!IsExternal || ExternalName is not { } file) return null;
@@ -1321,7 +1321,7 @@ public sealed class FileModel
     public bool TransfersPastRecord(DataItem record) =>
         HoldsRecord(record) && Organization != FileOrganization.LineSequential && !RecordLayout.IsOutOfLineRecord(record)
         && AreaRecord is { } area
-        && (Model.RecordLayout.PhysicalWidth(area) > Model.RecordLayout.PhysicalWidth(record) || DataItem.HasOdoBeneath(record))
+        && (Model.RecordLayout.PhysicalWidth(area) > Model.RecordLayout.PhysicalWidth(record) || RecordTree.HasOdoBeneath(record))
         && (Varying?.DependingOperand is not null || !RecordSizeVaries || ReleaseFloor(record) is not null);
 
     /// <summary>True for either sequential shape (the only organizations this slice can OPEN/READ/WRITE).</summary>

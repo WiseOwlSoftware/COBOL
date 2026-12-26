@@ -460,8 +460,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
 
     /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike
     /// (docs/rearchitecture/DESIGN-screen-facility.md row I11). They are the positions the item has as text
-    /// (<see cref="DataItem.DisplayTextWidthOf"/>), so a separate sign has its own.</summary>
-    private static int CharacterPositions(PicInfo picture) => DataItem.DisplayTextWidthOf(picture);
+    /// (<see cref="DataItemLayout.DisplayTextWidthOf"/>), so a separate sign has its own.</summary>
+    private static int CharacterPositions(PicInfo picture) => DataItemLayout.DisplayTextWidthOf(picture);
 
     /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: a numeric item whose device form (row I4) needs a
     /// character position the PICTURE does not have, so some of its values appear as asterisks.</summary>

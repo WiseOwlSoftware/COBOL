@@ -40,8 +40,8 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     /// (§2023:13.18.55.4 GR2). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree)
     {
-        foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
-        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs);
+        foreach (var typed in RecordTree.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
+        foreach (var sameAs in RecordTree.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs);
         DataBinder.InheritSynchronizedFromGroups(subtree);
     }
 

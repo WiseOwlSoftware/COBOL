@@ -256,7 +256,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     + "GROUP-USAGE clause may be specified only if the subject of the entry is not strongly typed "
                     + "(ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
             using (data.Edition.Muted(answered))
-                if (DataItem.HasVariableLengthSubordinate(item))
+                if (RecordTree.HasVariableLengthSubordinate(item))
                     data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
                         + "GROUP-USAGE clause may be specified only if the subject of the entry is not a "
                         + "variable-length group (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + "; " + data.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ")");

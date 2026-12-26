@@ -161,27 +161,27 @@ public closed record Place
     /// exactly one shape: a subscripted element of a DYNAMIC-capacity table. The dynamic axis belongs to the
     /// TABLE (§2023:8.5.1.12.1 — "a group item whose data description has at least one dynamic-length elementary item
     /// or dynamic-capacity table as a subordinate item"), so the table entry's own
-    /// <see cref="DataItem.IsImageCapable"/> is false, while ONE occurrence of it has no such subordinate and is an
+    /// <see cref="ImageCapability.extension(DataItem).IsImageCapable"/> is false, while ONE occurrence of it has no such subordinate and is an
     /// ordinary fixed-length item whose record struct carries <c>AsImage()</c>/<c>FromImage()</c> (emitted for
-    /// <see cref="DataItem.ElementImageCapable"/>). A consumer that asked the entry refused a legal §2023:14.9.11.4 GR4
+    /// <see cref="ImageCapability.extension(DataItem).ElementImageCapable"/>). A consumer that asked the entry refused a legal §2023:14.9.11.4 GR4
     /// operand (DISPLAY T(3)) at run time although the image sat on the element's struct.
     /// <para>Decorators forward (the decoration never changes which occurrence is referenced);
     /// <see cref="DynTablePlace"/> overrides. Every image guard — <c>PlaceTree.GroupImage</c>,
     /// <c>WriteGroupImage</c> and the DISPLAY sender's current-extent arm — asks THIS.</para></summary>
     public virtual bool ImageCapable => Item.IsImageCapable;
 
-    /// <summary>The operand-level twin of <see cref="DataItem.TransferImageCapable"/> — the
+    /// <summary>The operand-level twin of <see cref="ImageCapability.extension(DataItem).TransferImageCapable"/> — the
     /// ONE-WAY transfer image, asked of the REFERENCED operand for the same reason as <see cref="ImageCapable"/>.
     /// Only the transfer readers (DISPLAY, a MOVE's sending group) ask it; comparison and every read-back keep
     /// <see cref="ImageCapable"/>.</summary>
     public virtual bool TransferImageCapable => Item.TransferImageCapable;
 
-    /// <summary>The operand-level twin of <see cref="DataItem.RecordImageCapable"/>: the file record image,
+    /// <summary>The operand-level twin of <see cref="ImageCapability.extension(DataItem).RecordImageCapable"/>: the file record image,
     /// two-way over a pointer or message-tag token, asked of the REFERENCED operand for the same reason as <see cref="ImageCapable"/>.
     /// Only the file record codec (a record area's send and store) asks it.</summary>
     public virtual bool RecordImageCapable => Item.RecordImageCapable;
 
-    /// <summary>The operand-level twin of <see cref="DataItem.BoundaryImageCapable"/>: the
+    /// <summary>The operand-level twin of <see cref="ImageCapability.extension(DataItem).BoundaryImageCapable"/>: the
     /// fixed half asks <see cref="ImageCapable"/> (the OPERAND), the variable-length half the entry's own
     /// current-extent composer.</summary>
     public bool BoundaryImageCapable => ImageCapable || Item.CurrentExtentImageCapable;
@@ -263,7 +263,7 @@ public sealed record DynTablePlace(AccessPath Path, DataItem ElementItem) : Plac
     public override DataItem Item => ElementItem;
 
     /// <summary>A subscripted reference to the dynamic-capacity table entry itself denotes ONE OCCURRENCE, whose
-    /// capability is the element shape's (<see cref="DataItem.ElementImageCapable"/>) — the dynamic axis is the
+    /// capability is the element shape's (<see cref="ImageCapability.extension(DataItem).ElementImageCapable"/>) — the dynamic axis is the
     /// table's, not the occurrence's (§2023:8.5.1.12.1). A member path beneath the element asks its
     /// own item as usual.</summary>
     public override bool ImageCapable => ElementItem.IsDynamicTable ? ElementItem.ElementImageCapable : ElementItem.IsImageCapable;
@@ -315,7 +315,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// and for every coding the answer is still yes — the string is the member's boolean carrier or its national
     /// characters instead of its bytes. Only <c>PlaceTree</c>'s Read/Write pair reads this, so a NEW coding
     /// is one record here plus one arm there, and the byte-window channel cannot grow a coding that some surface
-    /// silently ignores. The WIDTH stays the member's <see cref="DataItem.ByteWidth"/> in every coding, because
+    /// silently ignores. The WIDTH stays the member's <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> in every coding, because
     /// the backing is byte-addressed (§2023:13.18.44.4 GR1's "area sufficient to contain the number of bits
     /// required").</para></summary>
     public WindowCoding? Coding { get; init; }
@@ -529,7 +529,7 @@ public closed record CellWindowCoding(AccessPath Cell) : WindowCoding;
 /// <summary>A <see cref="RedefViewPlace"/>'s MANAGED-SLOT window (the pointer third): the member
 /// is of a pointer class, whose value is a managed reference and therefore has no byte image at all. Its bytes in
 /// the class backing are RESERVED placeholder positions — <see cref="RedefViewPlace.Width"/> of them, the item's
-/// <see cref="DataItem.ByteWidth"/> — so §2023:14.9.3.4 GR3's "the amount of storage to be allocated is the number of
+/// <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> — so §2023:14.9.3.4 GR3's "the amount of storage to be allocated is the number of
 /// bytes required to hold an item as described by data-name-1" and every following member's offset are exactly
 /// what a byte-addressed area says; the VALUE rides <c>StorageCell.SlotAt</c> at that same byte offset, through
 /// <c>CobolPtr.SlotRead</c>/<c>SlotWrite</c>.
@@ -568,7 +568,7 @@ public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
     /// must carry besides the bytes (the image holds only the slot's reserved placeholder positions): the shared-area
     /// table SORT reads and writes these with each element. Empty for an item holding none.</summary>
     public static IEnumerable<DataItem> MembersOf(DataItem item) =>
-        CarriedBySlot(item) ? [item] : DataItem.DescendantsOf(item).Where(CarriedBySlot);
+        CarriedBySlot(item) ? [item] : RecordTree.DescendantsOf(item).Where(CarriedBySlot);
 
     /// <summary>The table levels of the slot member <paramref name="member"/> that lie INSIDE <paramref name="item"/>
     /// (the item <see cref="MembersOf"/> enumerated it from), outermost first: a member under an inner OCCURS — a
@@ -621,7 +621,7 @@ public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
 /// so every description sharing the cell (§2023:13.18.22.4 GR1 / GR4 b)) shares its content. <paramref name="Ordinal"/> is
 /// its typed component ordinal (a <see cref="PositionOffset"/>): <see cref="DataItem.ClassDynOrdinal"/> plus, for each
 /// fixed table level crossed within the scope, <c>(index − 1) ×</c> that level's components per occurrence (one slot per
-/// OCCURRENCE). It occupies ZERO bytes of the backing (its <see cref="DataItem.ByteWidth"/>),
+/// OCCURRENCE). It occupies ZERO bytes of the backing (its <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>),
 /// which is §2023:8.5.1.12.3's own accounting of the fixed run. Its read IS its content string, so
 /// <see cref="RedefViewPlace.ReadsCharacterImage"/> holds.</summary>
 public sealed record DynSlotWindow(AccessPath Cell, Position Ordinal) : CellWindowCoding(Cell)
@@ -780,7 +780,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
     /// one-element extent a dynamic-capacity table inside the element reserves in the window is not part of the run),
     /// the maximum count and how many components one occurrence holds (<see cref="CellComponents.PerOccurrence"/>).</summary>
     private static OdoTail OdoOf(DataItem group) =>
-        DataItem.OdoTableBeneath(group) is not { } table ? default
+        RecordTree.OdoTableBeneath(group) is not { } table ? default
         : CellComponents.PerOccurrence(table) is var comps && comps == 0
             ? OdoModel.FixedImageTail(OdoModel.ImageHolder(group, table), table)
         : new OdoTail(table.ByteWidth - RecordLayout.ItemSize(CellComponents.Of(table).Where(p => p.Item.IsDynamicTable).Aggregate(0L, (sum, p) => RecordLayout.Plus(sum, p.Item.ByteWidth))),
@@ -988,7 +988,7 @@ public sealed record NationalBytesPlace(Place Inner) : PlaceDecorator(Inner);
 /// <c>AsImage()</c> (an occurs-depending group with data-name-1 outside sends its CURRENT-count part, §2023:13.18.38.4 GR8);
 /// writing distributes the spliced image back through the ONE group-image store (<c>PlaceTree.WriteGroupImage</c>
 /// — <c>FromImage</c>, or the GR8a current-extent splice). A variable-length group or a group with a pointer/object-class leaf has no image (every NUMERIC leaf kind is in the image)
-/// (<see cref="DataItem.IsImageCapable"/>) and stays the loud Tier-C island. The <see cref="NumericImagePlace"/>
+/// (<see cref="ImageCapability.extension(DataItem).IsImageCapable"/>) and stays the loud Tier-C island. The <see cref="NumericImagePlace"/>
 /// shape for groups: without it, the resolver's category gate returns null for every group, which
 /// is a run-time NotImplemented for a sending ref-mod and a SILENT no-op for a receiving one. Rendered by
 /// <c>Lowering.Roslyn.PlaceTree</c>.
@@ -1332,7 +1332,7 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// positions used in evaluation are character positions." It is the maximum extent any slice of
     /// <paramref name="inner"/> can have, and therefore the capacity §2023:14.9.25.4 GR1's intermediate result item
     /// needs (<c>SendingValueTemp.OfPlace</c>).
-    /// <para>⛔ NOT <see cref="DataItem.ImageWidth"/>, which is the item's OCCUPANCY in characters and answers a
+    /// <para>⛔ NOT <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>, which is the item's OCCUPANCY in characters and answers a
     /// different question for exactly the two shapes this reader exists for: a <c>USAGE BIT</c>
     /// item of <c>PIC 1(8)</c> occupies ONE character (§2023:8.5.1.6.3 packs eight boolean positions into a byte) while
     /// GR5 a) counts EIGHT positions, and a DYNAMIC LENGTH item occupies NONE statically (§2023:8.5.1.10 — its current
@@ -1343,7 +1343,7 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// <para>The BIT position count, and a NATIONAL GROUP's, are read through <see cref="DataItem.OperandPic"/> —
     /// THE ONE operand-category/length reader — so §2023:13.18.29.4 GR1b/GR2b's as-if PICTURE answers for a bit group and
     /// a national group, which §2023:8.4.3.3.3 SR1's last sentence ("bit group items and national group items are treated
-    /// as elementary data items") requires. An ELEMENTARY national item is counted by <see cref="DataItem.ImageWidth"/>,
+    /// as elementary data items") requires. An ELEMENTARY national item is counted by <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>,
     /// whose leaf width is in national positions (D-N1: one UTF-16 code unit each, never the two bytes each
     /// occupies) and carries GR4's SIGN IS SEPARATE position ("the sign position is assigned an ordinal number within
     /// that data item"): its PICTURE length is the digit count alone, so reading it would measure
@@ -1400,8 +1400,8 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// <see cref="MaximumInnerPositions"/>. ⛔ A GROUP'S length is static too: reading it through
     /// <see cref="DataItem.OperandPic"/>, which an alphanumeric group lacks, measured <c>G(3:)</c> as a run-time slice
     /// and every slice of a group as zero positions. An identifier-1 whose description (or a subordinate's) was refused has no
-    /// length the program declared (<see cref="DataItem.HasRefusedDescription"/>; kb/Work PB7383).</summary>
+    /// length the program declared (<see cref="RecordTree.HasRefusedDescription"/>; kb/Work PB7383).</summary>
     public int? StaticInnerPositions =>
-        Inner.Item is { IsAnyLength: false, IsDynamicLength: false } && !DataItem.HasRefusedDescription(Inner.Item)
+        Inner.Item is { IsAnyLength: false, IsDynamicLength: false } && !RecordTree.HasRefusedDescription(Inner.Item)
             ? PositionCount(Inner.Item) : null;
 }

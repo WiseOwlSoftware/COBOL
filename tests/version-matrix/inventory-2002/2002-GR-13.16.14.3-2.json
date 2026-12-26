@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.14.3-2",
  "rule-digest": "63dd5304ec6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DisplayTextWidth; docs/CONFORMANCE.md#DOC-A.1-160; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#DisplayTextWidth; docs/CONFORMANCE.md#DOC-A.1-160; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb541_report_national_item; conformance:cases/13.18.14-COLUMN/national_columns_fixed_correspondence",
  "notes": "§2002:13.16.14.3 GR2: \"There is a fixed correspondence, specified by the implementor, between a column and a character in ...\" Observed: One column for each national character (documented, docs/conformance/10/2002-DOC-B.1-127.md): PIC N(3) at column 2 is followed by COLUMN PLUS 1 at column 5, COLUMN RIGHT 12 of N(2) ends in column 12.",
  "next": {

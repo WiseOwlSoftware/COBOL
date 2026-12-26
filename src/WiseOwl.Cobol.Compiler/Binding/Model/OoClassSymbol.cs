@@ -99,7 +99,7 @@ public sealed class OoClassSymbol
     /// what an expansion that names the class is keyed on (<c>ExpansionKey</c>, DESIGN-external-repository §10.5).</summary>
     internal Binding.Model.RepositoryRecord? Record { get; init; }
     /// <summary>The CLR type name of the class's OBJECT half — the module's ABI, the same for every backend:
-    /// <see cref="DataItem.WordIdentifier"/> of the class-name, an upper-case fold, so never a C#
+    /// <see cref="CsNames.WordIdentifier"/> of the class-name, an upper-case fold, so never a C#
     /// keyword.</summary>
     public string ClrName { get; }
 
@@ -408,7 +408,7 @@ public sealed class OoClassSymbol
     /// <summary>The CLR type name an object-reference description of this class carries (<see cref="ObjectRefDescriptor.ClrName"/>): null
     /// for a class of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
     internal string? DescribedClrName => Origin is OoSymbolOrigin.Imported or OoSymbolOrigin.Standard
-        || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != DataItem.WordIdentifier(Name) ? ClrName : null;
+        || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != CsNames.WordIdentifier(Name) ? ClrName : null;
 
     /// <summary>⛔ THE description of a reference to this class — <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
     /// (§2023:13.18.60.4 GR22 d)) — with the class's identity, its CLR name when it is imported, whether it is carried and

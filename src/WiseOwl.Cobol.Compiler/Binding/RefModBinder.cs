@@ -217,7 +217,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         if (item.IsGroup)
             return StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"
-                : DataItem.HasVariableLengthSubordinate(item)
+                : RecordTree.HasVariableLengthSubordinate(item)
                     ? $"a variable-length group item ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12")} — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
                 : null;
         // A leaf subordinate to a strongly-typed group (its own class/category still decides bullets 1–4).
@@ -288,10 +288,10 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>The positions of <paramref name="item"/> when its size is a compile-time fact, else null: a DYNAMIC LENGTH item
     /// (§2023:8.5.1.10), an ANY LENGTH item (§2023:13.18.2) and an item with an OCCURS DEPENDING beneath it (or a dynamic table)
     /// have a run-time size, which is the run-time range test's. An item whose description (or a subordinate's) was refused
-    /// has no size the program declared (<see cref="DataItem.HasRefusedDescription"/>), so its reference is not screened.</summary>
+    /// has no size the program declared (<see cref="RecordTree.HasRefusedDescription"/>), so its reference is not screened.</summary>
     internal static int? FixedPositionCount(DataItem item) =>
-        item.IsDynamicLength || item.IsAnyLength || DataItem.HasOdoOnOrBeneath(item) || item.IsDynamicTable
-        || DataItem.HasVariableLengthSubordinate(item) || DataItem.HasRefusedDescription(item)
+        item.IsDynamicLength || item.IsAnyLength || RecordTree.HasOdoOnOrBeneath(item) || item.IsDynamicTable
+        || RecordTree.HasVariableLengthSubordinate(item) || RecordTree.HasRefusedDescription(item)
             ? null
             : RefModPlace.PositionCount(item);
 

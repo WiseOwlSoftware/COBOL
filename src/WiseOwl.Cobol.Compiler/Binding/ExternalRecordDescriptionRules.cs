@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// element is that element's own error (§1985:X.4.5.3 SR2, §2023:13.18.22.3 SR2: COBOL2159), reported where it is written, and
 /// comparing it here would answer one mistake under two rules (kb/Work PB7382). The first description of a name in each element
 /// is the one compared. Nor is a description compared whose record (or an entry in it) was refused at its declaration
-/// (<see cref="Model.DataItem.HasRefusedDescription"/>): it defines no size the program declared (kb/Work PB7383).</para>
+/// (<see cref="RecordTree.HasRefusedDescription"/>): it defines no size the program declared (kb/Work PB7383).</para>
 /// <para>⛔ EVERY REPORT IS POSITIONED: this is a group-level pass, so each report is made at the record
 /// description entry that disagrees.</para>
 /// </summary>
@@ -54,7 +54,7 @@ internal static class ExternalRecordDescriptionRules
             foreach (var record in ExternalRecordDescription.DescribedBy(e.Data))
             {
                 if (edition.Edition.ExternalFileRecordsAreOneLength && record.Record.RecordOfFile is not null) continue;   // §1985:VII.3.8.4 GR2's, above
-                if (!describedHere.Add(record.Name) || Model.DataItem.HasRefusedDescription(record.Record)) continue;
+                if (!describedHere.Add(record.Name) || RecordTree.HasRefusedDescription(record.Record)) continue;
                 string describer = e.Unit is { } u ? $"program '{u.WrittenName}'" : "a class";
                 first ??= new Dictionary<string, (string, ExternalRecordDescriptor)>(ExternalizedNames.Comparer);
                 if (!first.TryGetValue(record.Name, out var earlier))

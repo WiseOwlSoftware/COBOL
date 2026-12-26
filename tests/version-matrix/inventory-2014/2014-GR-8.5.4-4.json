@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.4-4",
  "rule-digest": "cea64dbc86c8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
  "test-ref": "conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-4; conformance:cases/8.5.4-Zero-length-items/ca7_class_zero_length",
  "notes": "§2014:8.5.4 item 4. One arm: a DYNAMIC LENGTH item of current length 0 prints ZERO and [] and its class condition is false (ca7 NOTALPHA)."
 }

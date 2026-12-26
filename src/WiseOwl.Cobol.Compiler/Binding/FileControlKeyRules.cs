@@ -545,14 +545,14 @@ internal static class FileControlKeyRules
             "must not reference a group item that contains a variable occurrence data item",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
-            (_, op) => op.Item is { IsGroup: true } g && DataItem.HasOdoBeneath(g),
+            (_, op) => op.Item is { IsGroup: true } g && RecordTree.HasOdoBeneath(g),
             (_, op) => $"{op.ClauseFace} {op.Written} is a group item that contains a variable occurrence data item "
                 + "(a table with OCCURS DEPENDING ON); it must not be (ANSI §1985:IX.2.7.3 SR3)"),
         new("1985-SR-IX.2.5.3-3", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR3",
             "must not reference a group item that contains a variable occurrence data item",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
-            (_, op) => op.Item is { IsGroup: true } g && DataItem.HasOdoBeneath(g),
+            (_, op) => op.Item is { IsGroup: true } g && RecordTree.HasOdoBeneath(g),
             (_, op) => $"{op.ClauseFace} {op.Written} is a group item that contains a variable occurrence data item "
                 + "(a table with OCCURS DEPENDING ON); it must not be (ANSI §1985:IX.2.5.3 SR3)"),
 
@@ -727,7 +727,7 @@ internal static class FileControlKeyRules
             "shall not reference a variable-length data item",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
-            (_, op) => op.Item is { IsGroup: true } g && DataItem.HasOdoBeneath(g),
+            (_, op) => op.Item is { IsGroup: true } g && RecordTree.HasOdoBeneath(g),
             (_, op) => $"{op.ClauseFace} {op.Written} is a group item that contains a variable-table OCCURS clause "
                 + "(OCCURS DEPENDING ON), so it is a variable-length data item and shall not be referenced "
                 + "(§2002:12.3.4.12.2 SR3 and §2002:13.16.36.3 GR8)"),
@@ -735,7 +735,7 @@ internal static class FileControlKeyRules
             "shall not reference a variable-length data item",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
-            (_, op) => op.Item is { IsGroup: true } g && DataItem.HasOdoBeneath(g),
+            (_, op) => op.Item is { IsGroup: true } g && RecordTree.HasOdoBeneath(g),
             (_, op) => $"{op.ClauseFace} {op.Written} is a group item that contains a variable-table OCCURS clause "
                 + "(OCCURS DEPENDING ON), so it is a variable-length data item and shall not be referenced "
                 + "(§2002:12.3.4.5.2 SR3 and §2002:13.16.36.3 GR8)"),

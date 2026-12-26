@@ -91,7 +91,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// zoned, radix-2, BCD and the IEEE forms per the leaves' pinned byte representations,
     /// DESIGN §14.4/§8.2; only a variable-length or pointer/object-leafed record keeps the record out
     /// of the image store — every NUMERIC leaf kind is in the image — deferred, loud).
-    /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="DataItem.CurrentExtentImageCapable"/>)
+    /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>)
     /// is admitted: the store carries its CONTIGUOUS image (ISO §2023:8.5.1.11.2 — RELEASE sends
     /// <c>CurrentImage()</c>) and RETURN decomposes it back (determination D-FRA, docs/CONFORMANCE.md §3).</para></summary>
     internal static DataItem? SortRecordOf(FileModel file) =>
@@ -102,7 +102,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// <summary>⛔ AN SD RECORD THAT HOLDS MANAGED SLOTS: the one record description of a sort-merge file,
     /// a fixed-size strongly-typed group (§2023:13.18.60.3 SR14 confines a message tag, object reference or pointer to one) with a
     /// message-tag, object-reference or pointer leaf. Such a group has no character image that reads back
-    /// (<see cref="DataItem.IsImageCapable"/>), so the store carries the record as its ONE-WAY transfer image — the
+    /// (<see cref="ImageCapability.extension(DataItem).IsImageCapable"/>), so the store carries the record as its ONE-WAY transfer image — the
     /// positions the keys are windows over — beside its LEAF VECTOR (<see cref="ActivationCrossing.LeafCarried"/>), the
     /// carrier the managed slots of D-SLOT (DOC-A.1-210) ride in everywhere else. Two record descriptions would share one area by the
     /// synthesized REDEFINES a strong group may not take part in (§2023:13.18.44.3 SR14), a SAME RECORD AREA peer would need the

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// layout is a cursor walk, and the character widths derive FROM it rather than the other way round.</para>
 ///
 /// <para>⛔ <b>ONLY reached for a subtree that actually contains a USAGE BIT leaf</b>
-/// (<see cref="DataItem.HasBitDescendant"/>). Without one there are no sub-byte runs, so this walk and the plain
+/// (<see cref="DataItemLayout.extension(DataItem).HasBitDescendant"/>). Without one there are no sub-byte runs, so this walk and the plain
 /// character sum agree BY CONSTRUCTION — gating on it makes the change provably byte-identical for every program
 /// that writes no <c>USAGE BIT</c>, which is the entire pre-existing corpus. Same discipline as the scale-0
 /// fast path: the new machinery must not perturb the text it is not needed for.</para>
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal static class BitLayout
 {
     /// <summary>Bits per character position. §2023:8.1.2 makes this implementor-specified; WiseOwl COBOL pins <b>8</b>,
-    /// consistent with <see cref="DataItem.ByteWidth"/>'s "DISPLAY = 1 byte per character position" and recorded
+    /// consistent with <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>'s "DISPLAY = 1 byte per character position" and recorded
     /// in <c>docs/CONFORMANCE.md</c> §4.2.16.</summary>
     public const int BitsPerCharacter = 8;
 
@@ -699,7 +699,7 @@ internal static class BitLayout
 
     /// <summary>⛔ THE STORAGE AREA OF <c>RENAMES data-name-2 THROUGH data-name-3</c> IN A RECORD THAT HOLDS A BIT ITEM, in bits of
     /// <paramref name="root"/>: from <paramref name="from"/>'s first bit to the end of <paramref name="thru"/>'s run. §2023:8.5.1.6.3 packs same-level
-    /// bit items into shared bytes, so the record's character offset walk (each bit item its own <see cref="DataItem.ByteWidth"/>) does not see where
+    /// bit items into shared bytes, so the record's character offset walk (each bit item its own <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>) does not see where
     /// the area begins or ends; this does. Null for a record with no bit item (whose character walk is exact) and for a layout not resolved.
     /// §2023:13.18.45.3 SR10 requires the area to be an integral number of bytes, and §2023:13.18.45.4 GR2 makes data-name-1 the alphanumeric group
     /// item over it.</summary>

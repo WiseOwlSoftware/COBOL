@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// walked the storage tree, where a level-66 entry is not (it rides <see cref="DataItem.Renames66"/>): each such program
 /// ended the compiler with an unhandled <see cref="InvalidOperationException"/> during C# emission.
 /// <para>The first fact is the general one, so a clause operand kind added later is covered without a new line here:
-/// every item a data-name can reference (<see cref="DataItem.SelfDescendantsAndAliasesOf"/>) has a table entry. The
+/// every item a data-name can reference (<see cref="RecordTree.SelfDescendantsAndAliasesOf"/>) has a table entry. The
 /// second pins the by-item clause operands of today, THROUGH form included: each has a place, and a no-THROUGH alias's
 /// place denotes the alias itself.</para>
 /// </summary>
@@ -83,7 +83,7 @@ public sealed class RenamesEntryPlaceDriftTests
     public void EveryReferenceableItem_HasAPlaceTableEntry_Level66Included()
     {
         var unit = Unit();
-        var items = unit.Data.Forest.Roots.SelectMany(DataItem.SelfDescendantsAndAliasesOf).ToList();
+        var items = unit.Data.Forest.Roots.SelectMany(RecordTree.SelfDescendantsAndAliasesOf).ToList();
         Assert.Equal(10, items.Count(i => i.Level == 66));
         var missing = new List<string>();
         foreach (var item in items)

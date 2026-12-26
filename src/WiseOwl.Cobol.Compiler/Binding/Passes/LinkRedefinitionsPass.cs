@@ -123,7 +123,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
             foreach (var sibling in above.Children)
             {
                 if (ReferenceEquals(sibling, at)) break;
-                foreach (var d in DataItem.SelfAndDescendantsOf(sibling).Where(d => d.Level != item.Level))
+                foreach (var d in RecordTree.SelfAndDescendantsOf(sibling).Where(d => d.Level != item.Level))
                     if (binder.Symbols.RedefinitionCandidatesOf(item, [d]).Count > 0) return d;
             }
         }
@@ -138,7 +138,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
             foreach (var sibling in record.Children)
             {
                 if (ReferenceEquals(sibling, above)) break;
-                foreach (var d in DataItem.DescendantsOf(sibling).Where(d => d.Level == item.Level))
+                foreach (var d in RecordTree.DescendantsOf(sibling).Where(d => d.Level == item.Level))
                     if (binder.Symbols.RedefinitionCandidatesOf(item, [d]).Count > 0) return d;
             }
         return null;

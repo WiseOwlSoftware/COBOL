@@ -112,7 +112,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     [tempPlace]));
             // A temporary no GET fills has no count of its own (§2023:8.4.3.9.4 GR2): the statement stores into the whole table area.
             if (!needGet && OdoModel.ArrivingCount(op.Temp) is { } count && ctx.Refs.Places.ResolveItem(count) is { } countPlace)
-                pre.Add(new BoundMove(new BoundNumericLiteral(RecordLayout.Occurrences(DataItem.OdoTableBeneath(op.Temp)!).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                pre.Add(new BoundMove(new BoundNumericLiteral(RecordLayout.Occurrences(RecordTree.OdoTableBeneath(op.Temp)!).ToString(System.Globalization.CultureInfo.InvariantCulture)),
                     [countPlace]));
             if (needSet)
             {
@@ -1347,7 +1347,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // (a no-THROUGH alias of such a group has its attributes, §2023:13.18.45.4 GR1, so asking IsGroup over the
         // alias's own entry, which has no Children, would admit it).
         if (p.DescribedItem is not { } g || !ItemCategory.IsGroupItem(g)) return true;
-        if (DataItem.SubordinatesOf(g).FirstOrDefault(d => d.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass })
+        if (RecordTree.SubordinatesOf(g).FirstOrDefault(d => d.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass })
             is not { } leaf)
             return true;
         ctx.Edition.Error(DiagnosticCatalog.InvokeActiveClassSubordinate,

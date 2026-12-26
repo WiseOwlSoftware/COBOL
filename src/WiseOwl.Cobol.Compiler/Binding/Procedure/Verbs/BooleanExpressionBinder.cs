@@ -311,7 +311,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
 
     /// <summary>The most boolean positions a boolean argument can have when it is read, or null when its description bounds none (an ANY LENGTH
     /// or dynamic-length item, a function whose length is a run-time value). A position is one bit of the value whatever the usage, so
-    /// this is no count of storage characters (<see cref="DataItem.ImageWidth"/> packs a usage-bit item eight to a character).</summary>
+    /// this is no count of storage characters (<see cref="DataItemLayout.extension(DataItem).ImageWidth"/> packs a usage-bit item eight to a character).</summary>
     internal static int? GreatestPositions(BoundOperand boolean) => boolean switch
     {
         BoundStringLiteral literal => literal.Value.Length,

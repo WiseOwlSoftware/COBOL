@@ -259,12 +259,12 @@ internal static class RepositoryCodec
         }
 
         /// <summary>The index of <paramref name="item"/> in the preorder of <paramref name="root"/>'s tree (the root 0, the
-        /// order <see cref="DataItem.DescendantsOf"/> walks and the renderer's ordinals number), or null when it is not in it.</summary>
+        /// order <see cref="RecordTree.DescendantsOf"/> walks and the renderer's ordinals number), or null when it is not in it.</summary>
         private static int? PreorderIndex(DataItem root, DataItem item)
         {
             if (ReferenceEquals(item, root)) return 0;
             int index = 0;
-            foreach (var entry in DataItem.DescendantsOf(root))
+            foreach (var entry in RecordTree.DescendantsOf(root))
             {
                 index++;
                 if (ReferenceEquals(entry, item)) return index;
@@ -402,7 +402,7 @@ internal static class RepositoryCodec
             int first = _dependingLinks.Count;
             var root = Item(r, parent: null);
             root.RootSection = EntrySection.Linkage;
-            var entries = DataItem.DescendantsOf(root).Prepend(root).ToList();
+            var entries = RecordTree.DescendantsOf(root).Prepend(root).ToList();
             for (int i = first; i < _dependingLinks.Count; i++)
             {
                 var (table, entry) = _dependingLinks[i];

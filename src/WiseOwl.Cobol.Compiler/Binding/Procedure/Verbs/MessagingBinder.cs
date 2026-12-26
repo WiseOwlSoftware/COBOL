@@ -237,7 +237,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         // and subordinates (§2023:13.18.45.4 GR1), and its own entry, which has no Children, is not all that is walked.
         var described = place.DescribedItem;
         var root = described ?? place.Item;
-        IEnumerable<DataItem> items = described is null ? [root] : [root, .. DataItem.SubordinatesOf(root)];
+        IEnumerable<DataItem> items = described is null ? [root] : [root, .. RecordTree.SubordinatesOf(root)];
         foreach (var item in items)
         {
             string? clause = ForbiddenClause(item, root);
