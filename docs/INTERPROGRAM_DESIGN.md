@@ -371,7 +371,7 @@ the activating element knows the formal, which it does not under §2023:12.3.8.4
 as EC-PROGRAM-ARG-MISMATCH. At bind, `ParameterConformance.ContentConformanceReason` gives NULL the §2023:14.8.2.3.3 verdict
 of an identifier of class pointer — the SET paragraph for a pointer / object-reference formal, and a refusal for every
 other formal, whose MOVE or COMPUTE admits no pointer or object operand (§2023:14.9.25.3 SR1). The INVOKE lane is typed, so
-it renders the formal's own `PicInfo.DefaultInitializer` (`BoundInvokeArg.PredefinedNull`). The CALL and
+it renders the formal's own `PicInfo.InitialState` (`BoundInvokeArg.PredefinedNull`). The CALL and
 function lanes do not cross NULL as a one-character LOW-VALUE fill, which a pointer formal would refuse at run time and a PIC X
 formal accept.
 

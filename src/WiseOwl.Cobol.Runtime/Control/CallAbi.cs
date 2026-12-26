@@ -1484,7 +1484,7 @@ public static class CobolArgAdapt
     /// is the <see cref="ManagedPointer.Null"/> carrier, never a CLR null a later dereference would trip on;
     /// <see cref="ProgramPointer"/> and <see cref="FunctionPointer"/> are readonly structs whose <c>default</c> IS their
     /// null address; an object reference's CLR null IS its null reference. The compiler's twin is each managed
-    /// item's <c>PicInfo.DefaultInitializer</c>, which the INVOKE lane and INITIALIZE's implicit SET TO NULL render.</summary>
+    /// item's <c>PicInfo.InitialState</c>, which the INVOKE lane and INITIALIZE's implicit SET TO NULL render.</summary>
     internal static T PredefinedNull<T>() =>
         typeof(T) == typeof(ManagedPointer) ? (T)(object)ManagedPointer.Null : default!;
 
