@@ -92,7 +92,7 @@ public enum ObjectRefKind
 /// DESIGN-external-repository §6.4) — null for a universal description, a FORMAL one, and one whose name resolved to
 /// nothing. A word is per source element and a class's emitted name per group, so what two separately compiled groups
 /// agree on is this identity: the readers that hold no class table
-/// (<c>PrototypeSignatures.Identity</c> over <c>ActivationDescriptions.Of(item, null)</c>) spell it. It is a
+/// (<c>PrototypeSignatures.Identity</c> over <c>ActivationDescriptions.Of(item, null)</c>, and <see cref="KeyText"/>) spell it. It is a
 /// function of <paramref name="Name"/> over the group's one class table, so it is NOT part of the description's equality
 /// (<see cref="Equals(ObjectRefDescriptor)"/>): two descriptions of one class are one description whoever built them. The
 /// descriptor names the class by identity and never holds its symbol, because <c>Binding.Model</c> may not reference
@@ -221,6 +221,11 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
         ObjectRefKind.ActiveClass => ObjectReferenceKind.ActiveClass,
         _ => ObjectReferenceKind.ObjectClass,
     };
+
+    /// <summary>⛔ WHAT THE TYPE-IDENTITY KEY SAYS OF THE REFERENCE (<c>StrongTypeModel.TypeIdentityKey</c>, compared across separately compiled programs): the alternative of the
+    /// general format, its phrases, and the class or interface by its EXTERNALIZED name (<see cref="Identity"/>). "The same … USAGE clauses" (§2023:8.5.3.1) are clauses that name the
+    /// same class, and two compilation groups agree on nothing else of it: its word is per source element, and its emitted type per group (§2023:8.3.2.2; kb/Work PB9742).</summary>
+    public string KeyText => $"{Kind}{(Factory ? " FACTORY" : "")}{(Only ? " ONLY" : "")}{((Identity ?? Name) is { } named ? $" \"{CobolNames.Fold(named)}\"" : "")}";
 
     /// <summary>The general-format phrase text, for a message that must echo the description verbatim.</summary>
     public override string ToString() => Kind switch
