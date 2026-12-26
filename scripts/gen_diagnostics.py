@@ -20,6 +20,11 @@ strings that are joined with nothing between them; a list element `${Name}` is a
 `${Class.Name}` of WiseOwl.Cobol.Editions, which the C# names and the reference prints. `doc` is the field's XML summary and
 `comment` what a maintainer needs beside the row: lists of lines.
 
+A catalog row's `arms` are the messages its sites report, each `{name, template, citations}`, generated as `DiagnosticArms.<row>.<name>`
+(a `DiagnosticArm`, whose C# comment defines the holes of a template). A citation holds the four slots of `EditionInfo.Cite`, every one
+written: `y1985` null is the rule the lineage derives from `later`, and `y2002` or `y2014` null says that the edition prints what
+`EditionInfo.Choose` reads next. `scripts/spec/rule_chains.py` and `edition_cite_sites.py` judge the slots with the calls that cite by edition.
+
 `Rows/tables.json` holds what rows share: `families`, `suppressKeys`, `no1985Reasons` and `quotations`, each emitted as a
 constant; the summary of each class (`catalogs`); and the `retired` codes, with the reason: a code that a released compiler
 reported keeps its meaning for ever, so no row may take one.
@@ -44,12 +49,14 @@ EDITIONS = "src/WiseOwl.Cobol.Editions"
 ROWS = f"{EDITIONS}/Diagnostics/Rows"
 VERDICT = "=== DIAGNOSTIC ROWS: "
 
-CATALOG, FRONTEND, CODES = "DiagnosticCatalog", "DiagnosticDescriptors", "EditionCodes"
+CATALOG, FRONTEND, CODES, ARMS = "DiagnosticCatalog", "DiagnosticDescriptors", "EditionCodes", "DiagnosticArms"
 COL_CODE = ("code", "family", "twinOf")
 COL_TEXT = ("doc", "comment")
 #: The columns of a row that are arguments of `DiagnosticDescriptor`'s optional parameters, in the order they are written.
 COL_OPTIONAL = ("annex", "no1985Rule", "no1985Reason", "title1985", "rule1985", "title2002", "title2014")
-COL_CATALOG = ("name", *COL_CODE, "id", "severity", "title", "citation", "suppressKey", *COL_OPTIONAL, *COL_TEXT)
+COL_CATALOG = ("name", *COL_CODE, "id", "severity", "title", "citation", "suppressKey", *COL_OPTIONAL, *COL_TEXT, "arms")
+COL_ARM = ("name", "template", "citations")
+SLOTS = ("y1985", "later", "y2002", "y2014")
 COL_FRONTEND = ("name", *COL_CODE, "template", *COL_TEXT)
 COL_CODES = ("name", "code", *COL_TEXT)
 COLUMNS: Mapping[str, tuple[str, ...]] = {CATALOG: COL_CATALOG, FRONTEND: COL_FRONTEND, CODES: COL_CODES}
@@ -64,6 +71,8 @@ ANNEXES = ("A3", "A4")
 CODE = re.compile(r"COBOL\d{4}")
 NAME = re.compile(r"[A-Z][A-Za-z0-9]*")
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+#: A hole of an arm's template: a value of the site, or a citation, bare (`cite`) or with its standard named (`rule`).
+HOLE = re.compile(r"\{(rule|cite|)(\d+)\}")
 REFERENCE = re.compile(r"\$\{([A-Za-z0-9.]+)\}")
 #: A clause that a citation names of COBOL-2002 or a later edition, whose clauses the bands are (`§2023:13.18.60.3`).
 CLAUSE = re.compile(r"§20\d\d:([0-9A-Z]+(?:\.\d+)*)")
@@ -176,8 +185,60 @@ def _shape(where: str, entry: Row, allowed: Iterable[str], required: Iterable[st
     yield from (f"{where}: '{k}' is no column" for k in entry if k not in allowed)
     yield from (f"{where}: '{k}' is missing or empty" for k in required if not entry.get(k))
     for key, value in entry.items():
+        if key == "arms":
+            continue        # a list of records, which `_arm_findings` judges
         if not (isinstance(value, str) or isinstance(value, list) and value and all(isinstance(v, str) for v in value)):
             yield f"{where}: '{key}' is neither a string nor a list of strings"
+
+
+def _printed_at(citation: Row, year: int) -> str:
+    """The slot `EditionInfo.Choose` prints at COBOL-2002 or COBOL-2014."""
+    return (citation["y2014"] if year == 2014 else None) or citation["y2002"] or citation["later"]
+
+
+def _arm_findings(where: str, row: Row, resolver: Resolver) -> Iterator[str]:
+    """The rules of a row's arms: each has its columns and a name of its own, and its template has a hole for each citation and for each
+    value, counted from 0."""
+    arms = row["arms"]
+    if not isinstance(arms, list) or not arms or not all(isinstance(a, dict) and set(a) == set(COL_ARM) for a in arms):
+        yield f"{where}: arms is a list of records of {', '.join(COL_ARM)}"
+        return
+    seen = {row["name"]}   # the C# class of the arms, whose name no member may have
+    for arm in arms:
+        here = f"{where} arm {arm['name']}"
+        if not NAME.fullmatch(arm["name"]) or arm["name"] in seen:
+            yield f"{here}: the name is no C# identifier in PascalCase of its own"
+        seen.add(arm["name"])
+        citations = arm["citations"]
+        if not isinstance(citations, list) or not all(isinstance(c, dict) and set(c) == set(SLOTS) and c["later"]
+                                                      and all(v is None or isinstance(v, str) and v for v in c.values()) for c in citations):
+            yield f"{here}: a citation is the four slots {', '.join(SLOTS)}, each a citation or null, and later a citation"
+            continue
+        for citation in citations:
+            for year in (2002, 2014):
+                if any(f"§{year}:" in (v or "") for v in citation.values()) and f"§{year}:" not in _printed_at(citation, year):
+                    yield f"{here}: it cites a rule of §{year} that COBOL-{year} never prints: write it as y{year}"
+        try:
+            text = resolver.text(arm["template"]).replace("{{", "").replace("}}", "")
+        except Invalid as e:
+            yield f"{here}: template: {e}"
+            continue
+        if re.search(r"[{}]", HOLE.sub("", text)):
+            yield f"{here}: a brace of the template is neither a hole nor doubled"
+        holes = HOLE.findall(text)
+        values, cited = ({int(n) for kind, n in holes if bool(kind) is citing} for citing in (False, True))
+        if values != set(range(len(values))):
+            yield f"{here}: the values' holes are not counted from 0"
+        if cited != set(range(len(citations))):
+            yield f"{here}: the citations' holes are not one for each citation, counted from 0"
+
+
+def arm_citations(rows: Rows) -> Iterator[tuple[str, Row]]:
+    """Each citation of each arm, with where it is written."""
+    for row in rows.classes[CATALOG]:
+        for arm in row.get("arms", ()):
+            for citation in arm["citations"]:
+                yield f"{ROWS}/{CATALOG}/{row['name']}.json", citation
 
 
 def findings(rows: Rows, root: Path) -> list[str]:
@@ -227,6 +288,8 @@ def findings(rows: Rows, root: Path) -> list[str]:
                 out.append(f"{where}: {e}")
             if cls != CATALOG:
                 continue
+            if "arms" in row:
+                out += _arm_findings(where, row, resolver)
             if not ID.fullmatch(row["id"]):
                 out.append(f"{where}: the id '{row['id']}' is not in kebab-case")
             if row["id"] in ids:
@@ -296,6 +359,19 @@ def catalog_field(row: Row) -> str:
                       f"{pad}{head}", pad + f",\n{pad}".join(arguments) + ");"])
 
 
+def arms_class(row: Row) -> str:
+    """The class of a row's arms."""
+    pad = " " * 12
+    arms = []
+    for arm in row["arms"]:
+        slots = (", ".join("null" if c[s] is None else literal(c[s]) for s in SLOTS) for c in arm["citations"])
+        said = "".join(f",\n{pad}new ArmCitation({s})" for s in slots)
+        arms.append(f"        public static readonly DiagnosticArm {arm['name']} = new({CATALOG}.{row['name']},\n"
+                    f"{pad}{expression(arm['template'], pad)}{said});")
+    return "\n".join([f"    /// <summary>The messages of <see cref=\"{CATALOG}.{row['name']}\"/>.</summary>", f"    public static class {row['name']}",
+                      "    {", "\n\n".join(arms), "    }"])
+
+
 def band(row: Row, resolver: Resolver) -> str:
     cited = CLAUSE.search(resolver.text(row["citation"]))
     clause = cited[1] if cited else ""
@@ -349,6 +425,12 @@ def render(rows: Rows, root: Path) -> dict[str, str]:
         if members:
             out[f"{EDITIONS}/Diagnostics/{CATALOG}.{name}.g.cs"] = HEADER + space + _class(
                 rows, CATALOG, "partial class", map(catalog_field, members), documented=False)
+    for name in dict.fromkeys([*(b for _, b in BANDS), GENERAL]):
+        stated = [r for r in catalog if "arms" in r and band(r, resolver) == name]
+        if stated:
+            first = not any(f"/{ARMS}." in path for path in out)
+            out[f"{EDITIONS}/Diagnostics/{ARMS}.{name}.g.cs"] = HEADER + space + _class(
+                rows, ARMS, "partial class", map(arms_class, stated), documented=first)
     out[f"{EDITIONS}/{CODES}.g.cs"] = HEADER + "namespace WiseOwl.Cobol.Editions;\n\n" + _class(
         rows, CODES, "class", ("\n".join([*_comment(r), *_doc(r), f"    public const string {r['name']} = {literal(r['code'])};"]) for r in codes))
     out[f"src/WiseOwl.Cobol.Frontend/Diagnostics/{FRONTEND}.g.cs"] = (
@@ -394,7 +476,7 @@ def load(root: Path) -> Rows:
 
 def generated(root: Path) -> set[str]:
     """Every generated file the tree holds, by its repository path: one that no row yields is left over."""
-    return {p.relative_to(root).as_posix() for pattern in (f"{EDITIONS}/Diagnostics/{CATALOG}*.g.cs", f"{EDITIONS}/{CODES}.g.cs",
+    return {p.relative_to(root).as_posix() for pattern in (f"{EDITIONS}/Diagnostics/{CATALOG}*.g.cs", f"{EDITIONS}/Diagnostics/{ARMS}*.g.cs", f"{EDITIONS}/{CODES}.g.cs",
                                                            f"src/WiseOwl.Cobol.Frontend/Diagnostics/{FRONTEND}*.g.cs") for p in root.glob(pattern)}
 
 

@@ -77,6 +77,18 @@ def case_03_the_audit_reads_the_call_sites(expect):
                  ["X.cs:2", "X.cs:12"])
 
 
+def case_04_the_audit_reads_the_diagnostic_arms(expect):
+    def slots(where, y1985, later):
+        return where, {"y1985": y1985, "later": later, "y2002": None, "y2014": None}
+
+    found = R.arm_findings([slots("derived", None, "§2023:14.9.43.3 SR4"), slots("new", None, "§2023:14.9.43.3 SR11"),
+                            slots("several", None, "§2023:14.1.1 GR2"), slots("uncitable", None, "§2023:14.1.1 GR1"),
+                            slots("no-rule", None, "§2023:99.1 SR1"), slots("by-hand", "§1985:VI.6.25.3 SR3", "§2023:14.9.43.3 SR4"),
+                            slots("chosen", "§1985:VI.9.9 SR1", "§2023:14.1.1 GR2")], _planted())
+    expect.equal("an arm that leaves its 1985 rule to the chain has one, and one the chain derives is not written",
+                 [f.where for f in found], ["several", "uncitable", "no-rule", "by-hand"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -13,12 +13,19 @@ from standard_streams import ensure_utf8
 G = selftest_cases.subject(__file__)   # scripts/gen_diagnostics.py
 
 TABLES = {
-    "catalogs": [{"name": n, "doc": "<summary>S</summary>"} for n in (G.CATALOG, G.FRONTEND, G.CODES)],
+    "catalogs": [{"name": n, "doc": "<summary>S</summary>"} for n in (G.CATALOG, G.FRONTEND, G.CODES, G.ARMS)],
     "families": [{"name": "Staged", "code": "COBOL0899", "doc": "Shared."}],
     "suppressKeys": [{"name": "NotYet", "key": "not-yet", "doc": "The key."}],
     "no1985Reasons": [{"name": "No1985Oo", "reason": "1985 has no classes."}],
     "quotations": [{"name": "Quote", "text": ["a ", "b"], "doc": "The rule."}],
     "retired": [{"code": "COBOL0875", "id": "old-one", "reason": "Gone."}]}
+
+
+RULE = {"y1985": None, "later": "§2023:14.9.25.3 SR1", "y2002": "§2002:14.8.24.2 SR1", "y2014": "§2014:14.9.24.2 SR1"}
+
+
+def _arm(**columns):
+    return {"name": "Twice", "template": "'{0}' ({rule0})", "citations": [RULE], **columns}
 
 
 def _row(name, **columns):
@@ -73,6 +80,30 @@ def case_a_row_keeps_its_schema(expect) -> None:
     except G.Invalid as e:
         refused = str(e)
     expect("a file not named for its row is refused", "B.json" in refused, refused)
+
+
+def case_an_arm_states_its_message(expect) -> None:
+    def found(*arms):
+        return _found(_row("A", code="COBOL1000", arms=list(arms)))
+
+    expect.equal("a valid arm has no finding", found(_arm()), [])
+    expect.equal("a doubled brace and a citation printed two ways are no finding",
+                 found(_arm(template="{{'{0}'}} is '{0}' of {1} ({rule0}; {cite0})")), [])
+    for label, wrong in (
+            ("a name the class of the arms has", {"name": "A"}), ("a brace that is no hole", {"template": "{x} {0} ({rule0})"}),
+            ("values not counted from 0", {"template": "{1} ({rule0})"}), ("a citation the template drops", {"template": "{0}"}),
+            ("a hole of no citation", {"template": "{0} {rule0} {rule1}"}), ("a slot left out", {"citations": [{"later": "§2023:7.1"}]}),
+            ("an unknown quotation", {"template": ["${Nope}", "{rule0}"]}),
+            ("a rule of an edition that never prints it", {"citations": [{**RULE, "y1985": "§2002:14.8.24.2 SR1", "y2002": None}]})):
+        expect.equal(f"{label} is a finding", len(found(_arm(**wrong))), 1)
+    expect.equal("two arms of one name are a finding", len(found(_arm(), _arm())), 1)
+    expect.equal("a record of other columns is a finding", len(found({"name": "Twice"})), 1)
+    rows = G.load(root := _planted([_row("A", code="COBOL1000", arms=[_arm(), _arm(name="Final", template="no rule", citations=[])])]))
+    expect.equal("the audits read each citation with its row", [(p.rpartition("/")[2], c) for p, c in G.arm_citations(rows)], [("A.json", RULE)])
+    text = G.render(rows, root)[f"{G.EDITIONS}/Diagnostics/{G.ARMS}.Statements.g.cs"]
+    expect("an arm is a field of its diagnostic's class, its citations by slot",
+           "public static class A\n    {\n        public static readonly DiagnosticArm Twice = new(DiagnosticCatalog.A,\n"
+           "            \"'{0}' ({rule0})\",\n            new ArmCitation(null, \"§2023:14.9.25.3 SR1\", \"§2002:14.8.24.2 SR1\", \"§2014:14.9.24.2 SR1\"));" in text, text)
 
 
 def case_the_output_is_what_the_rows_yield(expect) -> None:
