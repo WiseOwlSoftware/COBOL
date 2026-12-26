@@ -5,7 +5,6 @@
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.CollationElement.Deconstruct(out int Primary, out int Secondary, out int Tertiary, out bool IsVariable, out WiseOwl.Cobol.Runtime.Collation.ElementCase Case) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.CollationOptions.CollationOptions(WiseOwl.Cobol.Runtime.Collation.CollationStrength Strength = WiseOwl.Cobol.Runtime.Collation.CollationStrength.Tertiary, WiseOwl.Cobol.Runtime.Collation.AlternateHandling Alternate = WiseOwl.Cobol.Runtime.Collation.AlternateHandling.NonIgnorable, WiseOwl.Cobol.Runtime.Collation.MaxVariable MaxVariable = WiseOwl.Cobol.Runtime.Collation.MaxVariable.Punct, WiseOwl.Cobol.Runtime.Collation.CaseFirst CaseFirst = WiseOwl.Cobol.Runtime.Collation.CaseFirst.Off, bool BackwardsSecondary = false) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.CollationOptions.Deconstruct(out WiseOwl.Cobol.Runtime.Collation.CollationStrength Strength, out WiseOwl.Cobol.Runtime.Collation.AlternateHandling Alternate, out WiseOwl.Cobol.Runtime.Collation.MaxVariable MaxVariable, out WiseOwl.Cobol.Runtime.Collation.CaseFirst CaseFirst, out bool BackwardsSecondary) -> void
-*REMOVED*WiseOwl.Cobol.Runtime.Collation.Collator.With(WiseOwl.Cobol.Runtime.Collation.CollationStrength? strength = null, WiseOwl.Cobol.Runtime.Collation.AlternateHandling? alternate = null, WiseOwl.Cobol.Runtime.Collation.CollationTable? table = null, WiseOwl.Cobol.Runtime.Collation.MaxVariable? maxVariable = null, WiseOwl.Cobol.Runtime.Collation.CaseFirst? caseFirst = null, bool? backwardsSecondary = null) -> WiseOwl.Cobol.Runtime.Collation.Collator!
 *REMOVED*WiseOwl.Cobol.Runtime.DebugItem.DebugItem() -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ArgumentFunction -> bool
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.BoundOdo -> bool
@@ -784,7 +783,6 @@ WiseOwl.Cobol.Runtime.Collation.CollationOptions.NumericOrdering.init -> void
 WiseOwl.Cobol.Runtime.Collation.CollationTable.HasQuaternary.get -> bool
 WiseOwl.Cobol.Runtime.Collation.CollationTable.ReorderGroups.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.ReorderGroup>
 WiseOwl.Cobol.Runtime.Collation.CollationTable.TryGetDecimalDigit(int codePoint, out int value) -> bool
-WiseOwl.Cobol.Runtime.Collation.Collator.With(WiseOwl.Cobol.Runtime.Collation.CollationStrength? strength = null, WiseOwl.Cobol.Runtime.Collation.AlternateHandling? alternate = null, WiseOwl.Cobol.Runtime.Collation.CollationTable? table = null, WiseOwl.Cobol.Runtime.Collation.MaxVariable? maxVariable = null, WiseOwl.Cobol.Runtime.Collation.CaseFirst? caseFirst = null, bool? backwardsSecondary = null, bool? caseLevel = null, bool? numericOrdering = null) -> WiseOwl.Cobol.Runtime.Collation.Collator!
 WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable
 WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.Edition.get -> int
 WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.Name.get -> string!
@@ -1200,7 +1198,6 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Canonical.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Extension.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsRoot.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
-WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.get -> int
 WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.init -> void
@@ -2691,7 +2688,6 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.MinString(WiseOwl.Cobol.Runtime.Cob
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.MinString(params System.ReadOnlySpan<string!> xs) -> string!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.MinWide(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolWide> xs) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ModDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.ModExact(WiseOwl.Cobol.Runtime.CobolRounding mode, WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ModWhole(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ModWide(WiseOwl.Cobol.Runtime.CobolWide a, WiseOwl.Cobol.Runtime.CobolWide b) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalCDec(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null, bool contentUnrestricted = false) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -2722,7 +2718,6 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.RangeScaled(params System.ReadOnlyS
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.RangeWhole(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolExact> xs) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.RangeWide(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolWide> xs) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.RemDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.RemExact(WiseOwl.Cobol.Runtime.CobolRounding mode, WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.RemWhole(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.RemWide(WiseOwl.Cobol.Runtime.CobolWide a, WiseOwl.Cobol.Runtime.CobolWide b) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.SignExact(WiseOwl.Cobol.Runtime.CobolExact v) -> long
@@ -3094,7 +3089,6 @@ static WiseOwl.Cobol.Runtime.MoveValidity.Table16Refusal(WiseOwl.Cobol.Runtime.T
 static WiseOwl.Cobol.Runtime.NationalImage.Bytes(string! s) -> string!
 static WiseOwl.Cobol.Runtime.NationalImage.FromStorage(string! image) -> string!
 static WiseOwl.Cobol.Runtime.NationalImage.ReadWindow(string? image, int startByte, int positions) -> string!
-static WiseOwl.Cobol.Runtime.NationalImage.WriteWindow(string? image, int startByte, int positions, string! value) -> string!
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator !=(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator ==(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.ObjectReferenceSet.ClassNameWord(string! setRules) -> string!

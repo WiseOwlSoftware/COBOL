@@ -509,7 +509,7 @@ sealed class LocaleCollation(string? localeTag) : CobolCollation     // null = t
 {
     public static LocaleCollation Current { get; }                    // the `IS LOCALE` phrase without a locale-name
     public Collator Resolve() =>
-        LocaleCollationResolver.ForLocale(localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Collate));
+        LocaleCollationResolver.ResolveLocale(localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Collate)).Collator;
     public override int Compare(string? l, string? r2)
     {
         string a = TrimForLocale(l), b = TrimForLocale(r2);            // §2023:8.8.4.2.11 sentence 1 — no padding

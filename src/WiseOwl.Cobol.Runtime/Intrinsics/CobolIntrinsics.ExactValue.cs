@@ -183,31 +183,6 @@ public static partial class CobolIntrinsics
             : CobolExact.FromDec(CobolExact.Quotient(Total(xs), CobolExact.From(xs.Length, 0), mode, jam: false));
     }
 
-    /// <summary>MOD (§2023:15.64.4): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the
-    /// exact values (the renderer passes the §2023:15.3 type-6 integers; <see cref="ModWide"/>), rounded once. A zero divisor is §2023:15.64.3
-    /// r2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
-    [GeneratedCodeCallable]
-    public static CobolDec ModExact(CobolRounding mode, CobolExact a, CobolExact b)
-    {
-        if (ModOfNoInteger(a, b)) return CobolDec.From(0, 0);
-        if (b.Sign == 0) return CobolDec.From(ModZeroDivisor(), 0);
-        return CobolExact.TryAlign([a, b], out CobolWide[] v, out int s)
-            ? ModWide(v[0], v[1]).ToDecRounded(s, mode)
-            : CobolExact.Remainder(a, b, floored: true).ToDecRounded(mode);
-    }
-
-    /// <summary>REM (§2023:15.77.4): <c>argument-1 − argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2)</c>, the truncated
-    /// remainder of the exact values (<see cref="RemWide"/>), rounded once. A zero divisor is §2023:15.77.3 AR2's one raise site
-    /// (<see cref="RemZeroDivisor"/>).</summary>
-    [GeneratedCodeCallable]
-    public static CobolDec RemExact(CobolRounding mode, CobolExact a, CobolExact b)
-    {
-        if (b.Sign == 0) return CobolDec.From(RemZeroDivisor(), 0);
-        return CobolExact.TryAlign([a, b], out CobolWide[] v, out int s)
-            ? RemWide(v[0], v[1]).ToDecRounded(s, mode)
-            : CobolExact.Remainder(a, b, floored: false).ToDecRounded(mode);
-    }
-
     /// <summary>An argument of MOD that the integer intake refused (<see cref="IntegerArgExact"/>): the value is 0 (DOC-A.1-90).</summary>
     private static bool ModOfNoInteger(CobolExact a, CobolExact b) => a.IsNonFinite(out _) || b.IsNonFinite(out _);
 

@@ -35,7 +35,6 @@ public sealed class StorageByteLawDriftTests
         }
         Assert.Equal(NativeCollatingSequence.HighValue, CobolLiteral.DecodeHex("X\"FF\"")[0]);
         Assert.Equal("￿￿￿þ", CobolLiteral.DecodeHex("X\"FFFFFFFE\""));
-        Assert.Equal(StorageByte.ToChars([0xFF, 0xFF, 0xFF, 0xFE]), CobolLiteral.DecodeHex("X\"FFFFFFFE\""));
         Assert.Null(CobolLiteral.DecodeHexDigits("F"));
         Assert.Null(CobolLiteral.DecodeHexDigits("ZZ"));
     }

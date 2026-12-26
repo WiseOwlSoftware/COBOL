@@ -573,7 +573,7 @@ statement the failed action served (Q8); it names the action, because a failed `
 `Enumerate` or `Connect` owes an answer that it replaces, and a `Publish` or `RingBells` owes none (a lost ring costs nothing; a listener that never published
 makes the first RECEIVE that needs a requestor EC-MCS-IMP). `IPeerTransport` is the medium an action runs on: `Publish`, `Unpublish`,
 `EnumerateServers`, `Connect` (which applies the refusal rule), `Write`, `Close`, `RingBells` and `TryTake`, which hands
-the peer the next `FrameReceived`, `LinkLost`, `LinkAccepted` or `BellRung` in arrival order. `InMemoryTransport` implements it over a shared
+the peer the next `FrameReceived`, `LinkLost`, `LinkAccepted` or `BellRung` in arrival order. `InMemoryTransport`, of the unit tests, implements it over a shared
 `InMemoryNetwork` that stands for the socket directory: `Abort` ends every link as a kill does and leaves the published
 files, `Dispose` ends as `Terminate` does, and `BetweenListenAndRename` is the §5.4.1 window a test can probe. The peer
 answers every action in the order it issued them, and an action that fails answers with `ActionFailed` in place of its own
@@ -987,7 +987,7 @@ communication facility's slice 2 builds.
 |---|---|---|
 | S0 | `unit:PlatformAssumptionTests` (§7.2) green on Windows and Linux CI. **If the kill or backlog witness fails on Windows, stop:** no runtime slice starts, and the owner re-decides the 2023 transport with §8's liveness-byte design as the candidate. A failed rename witness only switches that OS to `McsPublishByte` publishing (§5.4.1) | |
 | S1 | the type: `PicCategory.MessageTag`, `CobolClass.MessageTag`, `StorageForm.MessageTagRef`, the slot, `MessageTag`, NULL, VALUE, SET Format 17, relation Format 3 and strongly-typed groups, INITIALIZE, argument passing; COBOL1943, COBOL2205 and `MessageTagRecovery` retire; §7.1's cases for these; one witness per class rule of §2.3 and row of §4.6; DOC-A.1-212, -125, -46, D-SET17, D-MCS-ARG, CONFORMANCE §4 item 1's MESSAGE-TAG and SET paragraphs; the user guide's tag section; the §2023:8.8.4.2.14 gap note | GR-13.18.60.4-9, SR-13.18.60.3-21, SR-14.9.39.3-35, GR-14.9.39.4-40, -41, GR-8.4.3.10.4-4, GR-8.8.4.2.1-9, DOC-A.1-212; witnesses for §4.6's CONFORMS rows |
-| S2a | `MessagingProtocol`, `IPeerTransport`, `InMemoryTransport`, their unit tests; no socket, no `RunUnit` change | |
+| S2a | `MessagingProtocol`, `IPeerTransport`, their unit tests with `InMemoryTransport`; no socket, no `RunUnit` change | |
 | S2b | `SocketTransport`, `PeerLink`, `MessagingPeer`, `MessagingSettings`, server start-up and pending bells, `End` in `Terminate`, `McsStartByte`, the `RuntimeConfig` rows; behavior-neutral for existing tests; D-MCS-TRANSPORT | |
 | S3 | binding: `MessagingBinder`, the screens, the three nodes, the grammar renames and RECEIVED, with refusal goldens; `StatementBinder` still answers COBOL1578 and the EC-MCS decline stands | FMT-14.9.31.2, FMT-14.9.38.2, SR-14.9.31.3-1 to -3, SR-14.9.38.3-1 to -4 |
 | S4 | the exchange: `AsyncMessaging`, `MessagingEmitter`, the `NodeKindRaises` rows and raise helpers, CONTINUE AFTER, the runner's per-test MCS directory, §7.1's SEND and RECEIVE cases, §7.2's in-process and kill cases; COBOL1578, the EC-MCS rows of `DeclinedEcFamilies` and `declined-raise-sites.json`, `mcs-only` and CONFORMANCE §4 item 1 retire; A.3 row 4 flips; D-MCS-SERVER, -LENGTH, -WAIT, -RAISE, -CHECK, D-MCS-NR, DOC-A.1-100; the user guide's messaging section; the §2023:14.6.12 gap note | GR-14.9.31.4-1 to -5, GR-14.9.38.4-1 to -8, GR-14.6.11-7 |

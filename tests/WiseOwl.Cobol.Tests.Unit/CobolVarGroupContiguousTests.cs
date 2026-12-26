@@ -398,18 +398,6 @@ public sealed class CobolVarGroupContiguousTests
     }
 
     [Fact]
-    public void ConcatVarImages_TakesTheFirstCountOccurrencesCarriers_InOrder_AndClampsTheCount()
-    {
-        string[] table = ["a1", "b2", "c3"];
-        CobolVarGroup Carrier(string e) => new(e[1..], [e[..1]]);
-        var two = CobolTable.ConcatVarImages(table, 2, Carrier);
-        Assert.Equal("12", two.Fixed);
-        Assert.Equal(["a", "b"], two.Contents());
-        Assert.Equal(["a", "b", "c"], CobolTable.ConcatVarImages(table, 9, Carrier).Contents());
-        Assert.Empty(CobolTable.ConcatVarImages(table, 0, Carrier).Contents());
-    }
-
-    [Fact]
     public void Concat_JoinsEveryOccurrencesFixedRunAndComponents_InOrder()
     {
         var joined = CobolVarGroup.Concat([new CobolVarGroup("a1", ["ab"]), new CobolVarGroup("c2", ["c"])]);

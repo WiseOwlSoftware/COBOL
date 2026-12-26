@@ -137,7 +137,7 @@ public sealed class CobolDynTable<T>
     /// capacity had already been exceeded before the operation, no exception shall exist." Every capacity change
     /// that is not a SET Format 14 (§2023:8.5.1.9.4 makes the SET the only EXPLICIT one) is implicit: a receiving
     /// subscript past the current capacity (§2023:8.5.1.9.3, <see cref="RefReceiving"/>) and the recreation of a
-    /// receiving table by a variable-length group transfer (§2023:14.6.9.2, <see cref="FromCurrentImage(string, int, Func{T, string, T})"/>). Both come
+    /// receiving table by a variable-length group transfer (§2023:14.6.9.2, <see cref="FromCurrentImage(string, int, string, Func{T, string, T})"/>). Both come
     /// here, so neither can raise the explicit SET's EC-BOUND-SET instead or forget the
     /// already-exceeded exemption.
     /// <para>Called BEFORE the change, like its explicit twin in <see cref="SetCapacity"/>: a declarative that
@@ -378,7 +378,8 @@ public sealed class CobolDynTable<T>
     /// §2023:8.5.1.12.3 admits corresponding tables at an activation boundary only "when the byte length of their
     /// elements is equal" — the bind-time compatibility check is what makes this division meaningful.
     /// <paramref name="store"/> distributes one occurrence's image into a freshly seeded element, so a group
-    /// element keeps whatever storage its initializer allocated.</summary>
+    /// element keeps whatever storage its initializer allocated. <paramref name="blank"/> is the image of a space-filled
+    /// element; a national element's is national spaces.</summary>
     /// <remarks>⛔ THIS IS §2023:14.6.9.2's RECREATION, NOT A SET. "The operation recreates or overwrites
     /// the receiving table with a copy of the sending table, after freeing, if applicable, all the resources
     /// previously occupied by the receiving table", and then "If the receiving table is a dynamic-capacity table
@@ -392,21 +393,16 @@ public sealed class CobolDynTable<T>
     /// an implicit change to a table already past its expected capacity. The new table is built whole and swapped
     /// in, so a table that cannot be recreated (EC-BOUND-TABLE-LIMIT, <see cref="TableLimit"/>) is left exactly as
     /// it was.</remarks>
-    public void FromCurrentImage(string content, int elementWidth, Func<T, string, T> store) =>
-        FromCurrentImage(content, elementWidth, new string(' ', Math.Max(0, elementWidth)), store);
-
-    /// <summary><see cref="FromCurrentImage(string, int, Func{T, string, T})"/> with the image of a space-filled element, <paramref name="blank"/>:
-    /// a national element's is national spaces.</summary>
     internal void FromCurrentImage(string content, int elementWidth, string blank, Func<T, string, T> store) =>
         Recreate(CobolVarGroup.Occurrences(content, elementWidth), blank, store);
 
     /// <summary>⛔ §2023:14.6.9.2's RECREATION, over whatever one occurrence travels as: the table becomes
     /// <paramref name="parts"/>.Count occurrences, each a freshly seeded element <paramref name="store"/> distributes one
     /// part into, raised to the FROM minimum by elements filled from <paramref name="blank"/> ("further elements are
-    /// created and filled with spaces"). <see cref="FromCurrentImage(string, int, Func{T, string, T})"/> recreates from an occurrence IMAGE; a table whose
+    /// created and filled with spaces"). <see cref="FromCurrentImage(string, int, string, Func{T, string, T})"/> recreates from an occurrence IMAGE; a table whose
     /// elements are variable-length groups recreates from each occurrence's own §2023:8.5.1.12 carrier, because "Correspondingly
     /// numbered elements are moved according to the rules of the MOVE statement" — a group MOVE per element. See
-    /// <see cref="FromCurrentImage(string, int, Func{T, string, T})"/>'s remarks for why this is a recreation and not a SET.</summary>
+    /// <see cref="FromCurrentImage(string, int, string, Func{T, string, T})"/>'s remarks for why this is a recreation and not a SET.</summary>
     [GeneratedCodeCallable]
     public void Recreate<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
@@ -433,7 +429,7 @@ public sealed class CobolDynTable<T>
     /// to a variable-length group that is to be space filled as part of the execution of a MOVE statement, the
     /// current capacity of the dynamic table is unaffected, and each element of the dynamic table is
     /// space-filled." It is §2023:14.9.25.4 GR9b step 2 — the receiving group's EXCESS part — so it is deliberately
-    /// NOT <see cref="FromCurrentImage(string, int, Func{T, string, T})"/> with an empty content: that one recreates the table at capacity zero,
+    /// NOT <see cref="FromCurrentImage(string, int, string, Func{T, string, T})"/> with an empty content: that one recreates the table at capacity zero,
     /// which is §2023:14.6.9.2's rule for a sender that really did carry an empty table. The two cases arrive as the
     /// same zero-length string and are told apart by <c>CobolVarGroup.HasDyn</c>.
     /// <para>A NUMERIC element holds those spaces because the compiler stores it as its character image — a

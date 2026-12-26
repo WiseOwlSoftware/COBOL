@@ -163,7 +163,7 @@ numeric value"), where ICU splits it into 254-digit numbers and orders a 255-dig
 one key) = `CldrLocaleLoader.ResolveCollation(tag)` → `CldrTailoringBuilder.Build` over the root table
 → then `TailoringRules.ForLocale(baseTag)` (a `.tailor` for the tag or its language — site override) layered on top
 via `CollationTable.WithTailoring` → a `ResolvedLocaleCollation` (table, options, the CLDR selection, the tailoring,
-`Unsupported`, `Notes`, whether the locale is available, and its collator, each decided once). `LocaleCollationResolver.ForLocale`,
+`Unsupported`, `Notes`, whether the locale is available, and its collator, each decided once). `LocaleCollationResolver`'s
 `IsKnownLocale`, `TryGetOrderingTable` (an `ORDER TABLE` literal may name a locale) and
 `LocaleManager.GetLocale` / `SetLocale` all read that one resolution; `LocaleManager.CldrLocales` / `TailoredLocales` /
 `SupportedLocales` derive from what exists. Every `ALPHABET … IS LOCALE` comparison, SORT/MERGE, indexed key and
