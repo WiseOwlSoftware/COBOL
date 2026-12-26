@@ -17,5 +17,6 @@
   {"test": "GR-8_5_3_1-2", "test-digest": "fd11a144d754d001", "shows": ["period-neither", "comma-neither"], "how": "read", "reader": "opus"},
   {"test": "repository-decimal-point-differs", "test-digest": "ab2639396a763b42", "shows": ["comma-one"], "how": "read", "reader": "opus"},
   {"test": "strong-type-dpc-in-both-control", "test-digest": "64429456ba072a1e", "shows": ["period-both"], "how": "read", "reader": "opus"},
+  {"test": "type-period-symbol-clause-for-the-argument-only", "test-digest": "a20f462badb636e9", "shows": ["period-one-argument"], "how": "read", "reader": "opus"},
   {"test": "w66g-pb1475-strong-type-dpc-differs", "test-digest": "73f65d26f5968ebe", "shows": ["period-one"], "how": "read", "reader": "opus"},
   {"test": "w66g_pb1475_strong_type_locale_identification", "test-digest": "03aba36f2263faeb", "shows": ["period-neither"], "how": "read", "reader": "opus"}]}

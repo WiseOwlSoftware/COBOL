@@ -4,6 +4,8 @@
   {"id": "with-parentheses", "text": "a function-pointer-name with its parentheses is accepted, with an argument and without one", "observable": "yes", "restricts": "no"},
   {"id": "prototype-without", "text": "if function-pointer-name-1 is specified: a function-prototype-name needs no parentheses", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-8_4_3_2_3-5", "test-digest": "c3cc6e9a0ba79a49", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["prototype-without"], "how": "read", "reader": "opus"},
   {"test": "pb847-function-pointer-no-parentheses", "test-digest": "cfba265e8ceb5140", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb847-function-pointer-no-parentheses-control", "test-digest": "c8525649a9e10c84", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb847_function_pointer_call", "test-digest": "b81582129e4ddb72", "shows": ["with-parentheses"], "how": "read", "reader": "opus"}]}

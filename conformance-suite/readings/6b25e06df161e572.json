@@ -2,7 +2,7 @@
  "parts": [
   {"id": "equivalent", "text": "two declarations alike in all of this are one type", "observable": "yes", "restricts": "no"},
   {"id": "name", "text": "another type-name: not equivalent", "observable": "yes", "restricts": "yes"},
-  {"id": "external", "text": "EXTERNAL present in one only: not equivalent", "observable": "yes", "restricts": "yes"},
+  {"id": "external", "text": "EXTERNAL present in the declaration of the argument's type only: not equivalent", "observable": "yes", "restricts": "yes"},
   {"id": "strong", "text": "STRONG present in the declaration of the argument only: not equivalent", "observable": "yes", "restricts": "yes"},
   {"id": "position", "text": "an elementary item without a corresponding one at the same relative position: not equivalent", "observable": "yes", "restricts": "yes"},
   {"id": "length", "text": "an elementary item without a corresponding one of the same length: not equivalent", "observable": "yes", "restricts": "yes"},
@@ -18,7 +18,8 @@
   {"id": "one-more-parameter", "text": "an additional elementary item in the other declaration alone (that of the formal parameter): not equivalent", "observable": "yes", "restricts": "yes"},
   {"id": "names", "text": "declarations that differ only in the names of their items and groups are equivalent", "observable": "yes", "restricts": "no"},
   {"id": "groups", "text": "declarations that differ only in how their elementary items are grouped are equivalent", "observable": "yes", "restricts": "no"},
-  {"id": "strong-parameter", "text": "STRONG present in the declaration of the formal parameter only: not equivalent", "observable": "yes", "restricts": "yes"}],
+  {"id": "strong-parameter", "text": "STRONG present in the declaration of the formal parameter only: not equivalent", "observable": "yes", "restricts": "yes"},
+  {"id": "external-parameter", "text": "EXTERNAL present in the declaration of the formal parameter's type only: not equivalent", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-GR-8_5_3-p6", "test-digest": "0c5341ce443b4b73", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_5_3-p6-2", "test-digest": "a47eac0c8e6d469d", "shows": ["blank"], "how": "read", "reader": "opus"},
@@ -34,6 +35,7 @@
   {"test": "strongly_typed_by_type_and_by_subordination", "test-digest": "e7f764ef69a2df89", "shows": ["equivalent", "names"], "how": "read", "reader": "opus"},
   {"test": "type-aligned-clause-differs", "test-digest": "5e116b9f516cf7b7", "shows": ["aligned"], "how": "read", "reader": "opus"},
   {"test": "type-external-clause-differs", "test-digest": "ce525df48dfa09ab", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "type-external-clause-for-the-parameter-only", "test-digest": "b86e6c434b75c7ec", "shows": ["external-parameter"], "how": "read", "reader": "opus"},
   {"test": "type-item-position-differs", "test-digest": "8013f4a1078c8a9f", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "type-last-item-in-the-argument-only", "test-digest": "85256230303f9b07", "shows": ["one-more-argument"], "how": "read", "reader": "opus"},
   {"test": "type-last-item-in-the-parameter-only", "test-digest": "1712e9bff5976cd7", "shows": ["one-more-parameter"], "how": "read", "reader": "opus"},

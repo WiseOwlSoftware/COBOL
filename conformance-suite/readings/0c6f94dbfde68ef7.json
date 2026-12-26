@@ -4,4 +4,5 @@
   {"id": "level-2", "text": "in level 2 the count has any value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIV_2_2_4-16", "test-digest": "62a0a6961624e235", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_destination_count_outside_the_table", "test-digest": "8ca328a05022c5de", "shows": ["level-2"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": [], "how": "read", "reader": "opus"}]}

@@ -8,6 +8,6 @@
   {"test": "2002-SR-8_4_5_4-p3", "test-digest": "a3b84b43800aba1c", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_4-p3-control", "test-digest": "c86a2117574f100d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_4-p3-legal", "test-digest": "7e831b2adbc3debb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1499_interface_return_covariance", "test-digest": "eae734f7166bf7ca", "shows": ["two-different-interface-definitions-declarin"], "how": "read", "reader": "opus"},
+  {"test": "pb1499_interface_return_covariance", "test-digest": "eae734f7166bf7ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "prototypes-of-one-name-with-other-parameters", "test-digest": "7c9c7ae6d8e764cd", "shows": ["unique", "name-alone"], "how": "read", "reader": "opus"},
   {"test": "prototypes-of-one-name-with-other-parameters-control", "test-digest": "6d366c4b0e6d190e", "shows": ["two-different-interface-definitions-declarin"], "how": "read", "reader": "opus"}]}

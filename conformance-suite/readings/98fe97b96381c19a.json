@@ -5,5 +5,6 @@
  "pairs": [
   {"test": "1985-GR-XII_2_4-12", "test-digest": "8fd7388c62a2ab40", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_2_4-12-control", "test-digest": "bc989b370fa1739a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "copy-replacing-that-joins-a-copy-statement-85-control", "test-digest": "6f43a6640ed26f99", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5732-copy-replacing-leaves-nested-copy-refused", "test-digest": "da1eb32b4256fe02", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5732-copy-replacing-produces-comment-entry", "test-digest": "5e813e9ac759de2a", "shows": [], "how": "read", "reader": "opus"}]}
