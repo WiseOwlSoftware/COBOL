@@ -197,7 +197,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     };
 
     /// <summary>Reject a non-numeric literal alias in a numeric-expression position (ISO §2023:8.8.1.1, arithmetic
-    /// operands shall be numeric): a constant-name stands for its literal (§2023:13.10.3 SR2), and a symbolic-character is a
+    /// operands shall be numeric): a constant-name stands for its literal (§2023:13.10.4 GR1), and a symbolic-character is a
     /// figurative constant other than ZERO, the only one §2023:8.3.3.6.3 SR1a admits where a literal is restricted to
     /// numeric (it does not fall to name resolution to be reported "not defined"). Mirrors the written
     /// national/boolean-literal rejection in <see cref="NonNumericInNumericContext"/> (COBOL0844).</summary>

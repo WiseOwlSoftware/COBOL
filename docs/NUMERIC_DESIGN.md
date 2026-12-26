@@ -1205,7 +1205,7 @@ exactly, so an unsigned receiver's absolute value (§2023:14.9.25.4 GR6b, every 
 different things:** a DISPLAY / COMP / PACKED receiver takes the DECIMAL low-order digits, so the widening is
 `RescaleStoreCap` (the ≤38-digit cap applied BEFORE the multiply — exact, since 10^D divides 10^38 for every
 D ≤ 38, hence (v·10^s mod 10^38) mod 10^D = v·10^s mod 10^D); a BinaryCapacity receiver (COMP-5 / the BINARY-CHAR
-family, §2023:13.18.60.4 GR12 / DOC-A.1-208) takes the CONTAINER's two's-complement residue, and there the carrier's own wrap IS
+family, §2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5) takes the CONTAINER's two's-complement residue, and there the carrier's own wrap IS
 modulo 2^128, which 2^bits divides — so that arm keeps `Rescale` and is exact as it stands. A value already past the carrier (a wide sum or
 product, a power, a binary64) lands in such a receiver by its low-order bits (`ReceiverContext.LowOrderBits`, `CobolExact.ToUnscaledBits`),
 because the low-order 38 digits the other landings keep do not determine them. `StoreU` has had this
@@ -1312,7 +1312,7 @@ and `MoveAlphanumericSenderTests`.
 
 1. *Can this operation leave the `Int128` carrier?* `NumX.Digits` is an UPPER BOUND on the decimal digits of an exact
    operand's unscaled value (0 = unknown): a field read states `PicInfo.UnscaledDigitBound` (the PICTURE's digits; a
-   COMP-5 / BINARY-CHAR… item owns its whole container range, §2023:13.18.60.4 GR12 / DOC-A.1-208), a literal its own digit count, and the
+   COMP-5 / BINARY-CHAR… item owns its whole container range, §2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5), a literal its own digit count, and the
    exact sum, difference, negation and product derive theirs. A product of N- and M-digit unscaled values is below
    10^(N+M), so `NumericRenderer.Multiply` decides at COMPILE time: N+M ≤ 38 — a bare multiply (no check needed, none
    emitted); N+M > 38 — the exact 256-bit product, which is (i) when it IS the final transfer to a resultant (the

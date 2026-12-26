@@ -1203,7 +1203,7 @@ is unreachable. Nothing else in the compiler constructs a bound error node.
 - WHEN with no match and no WHEN OTHER → EVALUATE does nothing (no final else emitted).
 - ON SIZE ERROR leaves the receiver UNCHANGED; without the phrase, overflow silently truncates to the PICTURE low-order digits — UNLESS EC-SIZE is >>TURNed on (the bridge between the phrase and the EC mechanisms).
 - ROUNDED happens BEFORE the size-error test (round to scale, then check integer-part capacity).
-- AT END/INVALID KEY phrase, when present and the condition exists, suppresses all OTHER applicable exception processing (ISO §11409) — the phrase wins over declaratives.
+- AT END/INVALID KEY phrase, when present and the condition exists, suppresses all OTHER applicable exception processing (ISO §2023:9.1.12: the applicable statements "are the default that happen when the explicit phrases AT END, AT EOP, AT END-OF-PAGE, ON EXCEPTION, or INVALID KEY are not specified or applicable") — the phrase wins over declaratives.
 - Pointer relations support only = / NOT = (ISO §2023:8.8.4.2.2 Format 3 — the message-tag-object-or-pointer-reference general format admits only the EQUAL/=/<> operators; comparison rule §2023:8.8.4.2.16) → ReferenceEquals / is null on ManagedPointer.
 - EC-I-O-WARNING can only be turned on/off explicitly in a >>TURN or PERFORM WHEN (§2023:7.3.25.4 GR4); EC-ALL does not include it.
 - Whole-group comparison routes through the record struct's AsImage() character image into CobolString.Compare.

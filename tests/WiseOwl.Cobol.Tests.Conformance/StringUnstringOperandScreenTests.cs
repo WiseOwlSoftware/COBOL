@@ -131,7 +131,7 @@ public sealed class StringUnstringOperandScreenTests
     }
 
     /// <summary>§2023:14.9.48.3 SR1 on the BOOLEAN literal (a 2002 literal) and on a CONSTANT-NAME standing for a numeric
-    /// literal — the substituted literal is a literal like any other (§2023:13.10.3 SR2).</summary>
+    /// literal — the substituted literal is a literal like any other (§2023:13.10.4 GR1).</summary>
     [Theory]
     [InlineData("U1H", "", "UNSTRING S DELIMITED BY B\"1\" INTO A B C.", "is a boolean literal")]
     [InlineData("U1I", Constants, "UNSTRING S DELIMITED BY KN INTO A B C.", "is a numeric literal")]

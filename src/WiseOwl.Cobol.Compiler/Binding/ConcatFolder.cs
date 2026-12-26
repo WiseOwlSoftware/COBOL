@@ -356,7 +356,7 @@ internal static class ConcatFolder
             return Term.Refusal("NULL");
         }
         string word = op.cobolWord().GetText();
-        // §2023:13.10.3 SR2: a constant-name stands for its literal, "as if [the] literal were written" (§2023:13.10.4 GR1).
+        // A constant-name stands for its literal, "as if literal-1 … were written" (§2023:13.10.4 GR1).
         if (env.Constant(op.cobolWord()) is { } k)
         {
             if (k.Category is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)

@@ -369,7 +369,7 @@ public sealed class CompileTimeExpressionEvaluator
                 if (ReadsNoNames) return CtValue.Unread(CtCategory.Unread);
                 if (_resolveName(w) is { } cv) return cv;
                 if (IsRefusedName(w)) return null;   // its DEFINE was reported
-                ReportDirective(where, $"'{WrittenSource.Of(w)}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)", w.GetText());
+                ReportDirective(where, $"'{WrittenSource.Of(w)}' is not a previously-defined compilation variable (ISO §2023:7.3.11.4 GR1)", w.GetText());
                 return null;
             }
             // §2023:8.8.2: "a boolean expression enclosed in parentheses" is a boolean expression, and the name of a boolean variable

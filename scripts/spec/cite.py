@@ -328,9 +328,15 @@ def norm(s: str) -> str:
     THE UNDERLINE IS NOT CONTENT EITHER (kb/Work PB5256): the underline of a key word (`<u>FUNCTION</u> <u>ABS</u>`) left
     its tag's letter behind as a word ("u function u u abs u"), so no quotation of two underlined words, in a general
     format or a rule, could ever be found. Only the underline tag goes: the standard's own angle-bracketed words, the
-    domain of a definition in clause 3 (`<for classes>`, §2023:3.103), are content."""
-    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", _UNDERLINE.sub(" ", s))).strip().lower()
+    domain of a definition in clause 3 (`<for classes>`, §2023:3.103), are content.
 
+    A RELATIONAL OPERATOR OF TWO CHARACTERS IS A WORD. "<> is an abbreviation for NOT EQUAL" (§2023:8.7.5.2 SR11) without
+    its `<>` is also the end of SR8, "NOT = is an abbreviation for NOT EQUAL", so the operator stays."""
+    return re.sub(r"\s+", " ", _TYPOGRAPHY.sub(lambda m: f" {m[1] or ''} ", _UNDERLINE.sub(" ", s))).strip().lower()
+
+
+#: What `norm` drops, and in group 1 what it keeps of it: the relational operators of two characters.
+_TYPOGRAPHY = re.compile(r"(<>|<=|>=)|[^\w\s]")
 
 #: The transcription's underline markup (`<u>`, `</u>`): typography, never words.
 _UNDERLINE = re.compile(r"</?u>")
@@ -1635,6 +1641,10 @@ def self_test() -> int:
         ("a quotation of underlined key words is found: the markup is no word (kb/Work PB5256)",
          norm("FUNCTION ABS") in norm("<u>FUNCTION</u> <u>ABS</u> ( argument-1 )")
          and norm("<u>MOVE</u>") == "move" and norm("a < b > c") == "a b c"),
+        ("a relational operator of two characters is a word of the quotation",
+         resolve(citation.parse("§2023:8.7.5.2 SR11"), "<> is an abbreviation for NOT EQUAL").ok
+         and resolve(citation.parse("§2023:8.7.5.2 SR8"), "<> is an abbreviation for NOT EQUAL").kind == "text-not-in-rule"
+         and resolve(citation.parse("§2023:8.7.5.2 SR8"), "NOT = is an abbreviation for NOT EQUAL").ok),
         ("a definition's angle-bracketed domain is content, not markup (branch review R1-6)",
          norm("for classes mechanism for using the interface")
          in norm("<for classes> mechanism for using the interface of a class")),

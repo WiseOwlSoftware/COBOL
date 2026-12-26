@@ -17,6 +17,8 @@ on others. Therefore:
     Where the construct is a GnuCOBOL/vendor extension, rejecting it is OUR CORRECT BEHAVIOUR.
   * WE_ACCEPT_THEY_REJECT is the higher-confidence signal: GnuCOBOL's permissive default rejected it, so
     an ISO-conforming compiler almost certainly should too. These are prime "our grammar is too lax" leads.
+  * GNUCOBOL_XFAIL is no divergence: the suite marks the case AT_XFAIL_IF, so GnuCOBOL itself does not do what the
+    case expects.
 Confidence tiers are emitted so triage can start where the signal is cleanest.
 """
 from __future__ import annotations
@@ -132,6 +134,17 @@ def evidence_control(exe: str) -> list[str]:
     return fails
 
 
+def verdict_of(xfail: bool, we_ok: bool, they_ok: bool) -> str:
+    """The verdict of a case our compiler accepted (`we_ok`) or not, whose expected status says acceptance (`they_ok`)
+    or refusal. `GNUCOBOL_XFAIL` when the suite marks the case AT_XFAIL_IF: GnuCOBOL does not do what the case expects,
+    so its expected status says nothing about what GnuCOBOL accepts, and no comparison with it is a divergence."""
+    if xfail:
+        return 'GNUCOBOL_XFAIL'
+    if we_ok:
+        return 'AGREE_ACCEPT' if they_ok else 'WE_ACCEPT_THEY_REJECT'
+    return 'WE_REJECT_THEY_ACCEPT' if they_ok else 'AGREE_REJECT'
+
+
 def run_case(args):
     exe, group, workroot = args
     gid = group['id']
@@ -190,14 +203,7 @@ def run_case(args):
 
     we_ok = (rc == 0)
     they_ok = not chk['expects_failure']
-    if we_ok and they_ok:
-        verdict = 'AGREE_ACCEPT'
-    elif not we_ok and not they_ok:
-        verdict = 'AGREE_REJECT'
-    elif we_ok and not they_ok:
-        verdict = 'WE_ACCEPT_THEY_REJECT'
-    else:
-        verdict = 'WE_REJECT_THEY_ACCEPT'
+    verdict = verdict_of(group.get('xfail', False), we_ok, they_ok)
 
     # The compiler's one code scheme: COBOL<n>.
     codes = sorted(set(re.findall(r'\b(COBOL\d{4})\b', diag)))

@@ -18,13 +18,13 @@
   (before, the line's open literal was forgotten and its continuation line was appended as loose text).
   **A debugging line between the parts of a continued literal, at COBOL-85** (a choice: ISO 2023 has no `D` indicator, and
   GnuCOBOL is followed): a debugging line is a comment line unless the clause says otherwise, and "Comment lines and blank lines may be interspersed among lines containing
-  the parts of a literal" (§2023:6.3.5 SR2, `cite.py --check 6.3.5 "Comment lines and blank lines may be interspersed"` → OK),
+  the parts of a literal" (§2023:6.3.5 p7),
   so when the line before it leaves a literal open — an open literal, or a floating literal continuation indicator —
   the debugging line does NOT become the latest logical line: the continuation line after it continues the literal, and
   the debugging line keeps a logical line of its own, after the joined one (GnuCOBOL reads the same program without
   `-fdebugging-line` as the joined literal, and rejects it with `-fdebugging-line`, "continuation character expected").
   Under WITH DEBUGGING MODE the line is source, and a source line between the parts of a literal is outside the
-  continuation rule (§2023:6.3.5 SR2 lets only comment and blank lines stand there); that program is non-conforming and is
+  continuation rule (§2023:6.3.5 p7 lets only comment and blank lines stand there); that program is non-conforming and is
   REJECTED (COBOL3473), at the debugging line's indicator: the walk
   cannot tell the two modes apart, so it passes the line over as it would a comment and NOTES it to the per-compilation
   reference-format diagnostics, `DebuggingLineRewriter` names the lines it keeps as source, and the front end reports

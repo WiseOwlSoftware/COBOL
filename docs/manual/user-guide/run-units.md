@@ -124,3 +124,35 @@ host continues
 The host's `Cobol.stopper.STOPPER.Call` is the generated host entry; see [.NET interoperability](../../dotnet-interop/)
 for it and for how to build such a host. A call made outside `RunUnit.Run` joins the run unit current for the host's
 execution context, and that run unit ends at process exit.
+
+### Several run units in one process
+
+A host can run any number of run units, one after another or at the same time. Each `RunUnit.Run` begins a run unit of
+its own, and section 14.6.1 calls a run unit "an independent entity", so none of these is shared between two of them:
+
+- the WORKING-STORAGE of every program and function, factory objects and instance objects, and allocated storage;
+- EXTERNAL items and external switches;
+- file connectors with their open modes, positions and record locks, sort files, and open transactions;
+- the locale, the FUNCTION RANDOM sequence, the last exception and the termination status.
+
+To run them at the same time, give each its own thread or task and its own `RunUnit.Run`:
+
+```csharp
+Parallel.ForEach(orders, order =>
+    RunUnit.Run(_ => order.Total = Cobol.pricing.PRICING.Call(order.Quantity)));
+```
+
+One run unit executes one statement at a time. The current run unit follows the .NET execution context, so a task started
+inside the body of `RunUnit.Run` belongs to that run unit. Such a task may call a COBOL program while the body waits for it,
+but two calls at the same moment in one run unit are not supported.
+
+What belongs to the process is common to its run units, as it is to any .NET code:
+
+- The standard streams. A `DISPLAY` writes to `Console.Out`, and an `ACCEPT` takes the next line of `Console.In`,
+  whichever run unit executes it.
+- The current directory and the environment variables. The current directory is where a file-name without a directory is.
+  The runtime reads an environment variable when it needs it and never sets one.
+- The files themselves. Two run units that open one file, in one process or in two, are subject to the sharing mode and
+  the record locks of that file ([Files](../files/)).
+- The process exit code. Only a program's own `Main` sets it. A host that calls the generated entries reads the status from
+  `RunUnitEndedException` or `RunUnit.ExitStatus`.

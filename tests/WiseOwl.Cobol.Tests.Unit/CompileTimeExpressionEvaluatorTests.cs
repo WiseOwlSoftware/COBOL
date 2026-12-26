@@ -170,7 +170,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
         AssertValue(value, r.Value.Value);
     }
 
-    [Fact] // A previously-defined numeric constant-name substitutes its value (§2023:7.3.6.2 SR1b / §2023:13.10.3 SR2).
+    [Fact] // A previously-defined numeric constant-name substitutes its value (§2023:7.3.6.2 SR1b).
     public void Substitutes_NumericName()
     {
         var (r, diag) = Eval("K * 2 + 1", new() { ["K"] = "5" });

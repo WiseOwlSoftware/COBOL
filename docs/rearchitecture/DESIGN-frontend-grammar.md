@@ -1268,9 +1268,9 @@ reference formats, and the only place source comments are recognized. Its model:
   comment line receive the continuation and a blank line crash the origin tracking.
   The continuation RULES are checks of this state, written once for both formats: the first nonblank character of a
   continuation line is the literal's opening quotation symbol (§2023:6.2.3.2 SR6; COBOL2684), a national literal is
-  continued only by the floating form (§2023:6.3.5 SR2; 2685), a floating indicator never stands on a line
+  continued only by the floating form (§2023:6.3.5 p5; 2685), a floating indicator never stands on a line
   whose hyphen continues a literal (SR5, "a fixed literal continuation indicator"; 2686; where the hyphen continues a COBOL word or
-  another character-string it may), a literal is continued by one form only (SR4; 2687), a join never spells `==` or `::` (§2023:6.3.5 SR2; 2688,
+  another character-string it may), a literal is continued by one form only (SR4; 2687), a join never spells `==` or `::` (§2023:6.3.5 p6; 2688,
   and `*>` / `>>` keep 2496), no inline comment follows the indicator (§2023:6.3.7.3 / §2023:6.4.4.3; 2689), and a free-form
   line of a continued literal holds literal content (§2023:6.4.2; 2690). §2023:6.2.3.2 SR4's first sentence — the floating
   indicator only for an alphanumeric, boolean or national literal — has no violation to detect: the indicator is
@@ -1355,7 +1355,7 @@ reference formats, and the only place source comments are recognized. Its model:
   like any source line (`LogicalLineBuilder.EmitDebugging`: the literal state it ends in is tracked, a blank one is a
   blank line) and, so that both readings agree on every other line, a `D` line written while the latest
   logical line is inside a literal that needs its continuation is passed over like a comment — the continuation line
-  after it continues the literal (§2023:6.3.5 SR2) — and keeps a logical line of its own after the joined one, NOTED to the
+  after it continues the literal (§2023:6.3.5 p7) — and keeps a logical line of its own after the joined one, NOTED to the
   per-compilation `ReferenceFormatDiagnostics` (docs/CONFORMANCE.md D-DEBUG: `Rewrite` also names the
   lines it keeps as source, `Frontend.Parse` hands their origins back to the diagnostics, and a noted line that is
   source stands between the parts of a literal where only comment and blank lines may — COBOL3473). That is COBOL-85's

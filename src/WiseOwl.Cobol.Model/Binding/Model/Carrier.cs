@@ -12,7 +12,7 @@ public enum CarrierKind
     Int64,
     /// <summary>The 19-38 digit fixed-point numeric (the 2002+ wide tier).</summary>
     Int128,
-    /// <summary>An unsigned 8-byte BinaryCapacity container (§2023:13.18.60.4 GR12 / DOC-A.1-208).</summary>
+    /// <summary>An unsigned 8-byte BinaryCapacity container (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5).</summary>
     UInt64,
     /// <summary>An unsigned 16-byte BinaryCapacity container.</summary>
     UInt128,
