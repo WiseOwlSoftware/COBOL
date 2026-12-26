@@ -7565,13 +7565,6 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"
   },
   {
-   "key": "DRV-2002-GR-B.3-7",
-   "arm": "unpopulatable-antecedent",
-   "names": "the set of DISPLAY devices on which positioning is not applicable is empty: the output device-names are CONSOLE, SYSOUT and SYSERR (the closed table ImplementorNames), all character streams that take the line advance, and the screen format is refused",
-   "signature": "claude: 2026-12-21",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"
-  },
-  {
    "key": "DRV-2002-GR-B.3-p1",
    "arm": "informative",
    "names": "describes the standard's term processor: \"hardware and associated software used to translate\"",
@@ -7687,13 +7680,6 @@
    "key": "DRV-2002-SR-8.3.1.1.3-p2",
    "arm": "informative",
    "names": "describes the standard's reserved word formation: \"rules apply to the formation of reserved words\"",
-   "signature": "claude: 2026-12-21",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
-  },
-  {
-   "key": "DRV-2002-SR-8.4.2.2.2-10",
-   "arm": "unpopulatable-antecedent",
-   "names": "Every 2002 position requiring an unsigned integer operand that could be a function-identifier is a screen LINE or COLUMN operand, and screen handling is not provided",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -9014,13 +9000,6 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
-   "key": "DRV-2014-GR-A.3-18",
-   "arm": "unpopulatable-antecedent",
-   "names": "the set of DISPLAY devices on which positioning is not applicable is empty: CONSOLE, SYSOUT and SYSERR are character streams that take the line advance, and the screen format is refused",
-   "signature": "claude: 2026-12-22",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
-  },
-  {
    "key": "DRV-2014-GR-A.3-p1",
    "arm": "informative",
    "names": "describes the standard's term processor: \"hardware and associated software used to translate\"",
@@ -9166,13 +9145,6 @@
    "names": "explains 2014-SR-8.4.2.10.2-1: \"is defined in 8.4.2.10, NULL address pointer\"",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
-  },
-  {
-   "key": "DRV-2014-SR-8.4.2.2.2-12",
-   "arm": "unpopulatable-antecedent",
-   "names": "Every 2014 position requiring an unsigned integer operand that could be a function-identifier is a screen LINE or COLUMN operand, and screen handling is not provided",
-   "signature": "claude: 2026-12-22",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
   },
   {
    "key": "DRV-2014-SR-8.4.5.9-p1",

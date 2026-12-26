@@ -21375,10 +21375,6 @@
         {
           "code": "COBOL9792",
           "severity": "error"
-        },
-        {
-          "code": "COBOL9795",
-          "severity": "warning"
         }
       ]
     },

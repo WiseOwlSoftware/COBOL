@@ -1,3 +1,0 @@
----
-cells: ["DRV-2014-GR-A.3-18", "unpopulatable-antecedent", "the set of DISPLAY devices on which positioning is not applicable is empty: CONSOLE, SYSOUT and SYSERR are character streams that take the line advance, and the screen format is refused", "The item says what a DISPLAY does on a device where positioning is not applicable (§2014:A.3 GR18). No DISPLAY reaches such a device; what the compiled DISPLAY does is carried by the DISPLAY general rules. The independent refuter of the row upheld that it states no obligation a program can observe.", "claude: 2026-12-22", "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"]
----
