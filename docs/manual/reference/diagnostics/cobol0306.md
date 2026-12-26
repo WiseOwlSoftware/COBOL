@@ -1,6 +1,6 @@
 ---
 title: "COBOL0306"
-description: "{0} appears without a matching {1} statement."
+description: "{0} appears without a matching {1} statement. {2}"
 sidebar:
   order: 4
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the parser descriptor `COBOL0306`
 
-{0} appears without a matching {1} statement.
+{0} appears without a matching {1} statement. {2}
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -27,6 +27,11 @@ The statement it should close was never written, was already closed by an earlie
 separator period before the terminator. An explicit scope terminator delimits the scope of its own statement
 ([§1985:IV.4.4.4](../../../standard/1985/section-iv/#iv-4-4-4)), and a separator period ends every statement not yet
 terminated, so a terminator after the period has nothing to close.
+
+The message ends with the rule of the edition in force. A PERFORM statement that names a procedure has no END-PERFORM
+([§1985:VI.6.21.3 SR1](../../../standard/1985/section-vi-6/#vi-6-21-3-sr1), and the general format in
+[§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2)), so `PERFORM READ-LOOP UNTIL DONE END-PERFORM` draws this
+code: only a PERFORM statement that holds its own statements ends with END-PERFORM.
 
 To fix it, remove the stray terminator, or write the statement it belongs to. If a period ends the sentence inside
 the statement, remove the period.

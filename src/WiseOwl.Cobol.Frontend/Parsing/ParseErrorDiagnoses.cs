@@ -817,7 +817,53 @@ internal static class ParseErrorDiagnoses
         var token = fault.Token;
         var ruleStack = fault.RuleStack;
         if (ParseErrorDiagnoses.UnownedScopeTerminator(token.Type, ruleStack) is { } terminator)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0306, HintRank.Adjunct, [terminator.Word, terminator.StatementName]));
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0306, HintRank.Adjunct,
+                [terminator.Word, terminator.StatementName, WhyUnowned(fault, terminator)]));
+    }
+
+    /// <summary>The rule that leaves the terminator with no statement, of the edition in force. END-PERFORM after a PERFORM statement that
+    /// names a procedure is that statement's fault: COBOL-85 has a syntax rule for it, and the later editions print END-PERFORM in the
+    /// formats that hold statements alone. Any other terminator has the rule of explicit scope termination.</summary>
+    private static string WhyUnowned(Fault fault, ScopeTerminatorInfo terminator) =>
+        fault.Token.Type == CobolLexer.END_PERFORM && FollowsAPerformOfAProcedure(fault.Stream, fault.Token)
+            ? "The PERFORM statement before it names a procedure, and END-PERFORM ends only a PERFORM statement that holds its own statements ("
+              + CiteRuleAt(fault.Recognizer, "§1985:VI.6.21.3 SR1", "§2023:14.9.28.2", "§2002:14.8.27.1", "§2014:14.9.27.1") + ")."
+            : $"An explicit scope terminator ends the most recently preceding {terminator.StatementName} statement that is not yet terminated ("
+              + CiteRuleAt(fault.Recognizer, "§1985:IV.6.4.3", "§2023:14.5.3.2", "§2002:14.4.2.1", "§2014:14.5.2.1") + ").";
+
+    /// <summary>Whether a PERFORM statement that names a procedure stands before <paramref name="terminator"/> in its sentence, with every
+    /// END-PERFORM between paired with a PERFORM that holds its statements. Read from the tokens, because the parse can fail in the
+    /// prediction of an enclosing statement, before it has built the PERFORM.</summary>
+    private static bool FollowsAPerformOfAProcedure(ITokenStream stream, IToken terminator)
+    {
+        int closed = 0;
+        for (var token = TokenSpan.PreviousDefault(stream, terminator.TokenIndex); token is not null && !TokenSpan.EndsSentence(token);
+             token = TokenSpan.PreviousDefault(stream, token.TokenIndex))
+        {
+            if (token.Type == CobolLexer.END_PERFORM) closed++;
+            else if (token.Type != CobolLexer.PERFORM) continue;
+            else if (NamesAProcedure(stream, token)) { if (closed == 0) return true; }
+            else if (closed > 0) closed--;
+        }
+        return false;
+    }
+
+    /// <summary>Whether the PERFORM statement that <paramref name="perform"/> begins names a procedure: a name follows it, and that name is
+    /// not the count of a TIMES phrase.</summary>
+    private static bool NamesAProcedure(ITokenStream stream, IToken perform)
+    {
+        if (TokenSpan.NextDefault(stream, perform.TokenIndex) is not { } name
+            || !(name.Type == CobolLexer.INTEGERLIT || IsIdentifier(name) || ParserGrammarFacts.UserWordSpellings.Contains(name.Type)))
+            return false;
+        int open = 0;
+        for (var token = TokenSpan.NextDefault(stream, name.TokenIndex); token is not null; token = TokenSpan.NextDefault(stream, token.TokenIndex))
+        {
+            if (token.Type == CobolLexer.LPAREN) open++;
+            else if (token.Type == CobolLexer.RPAREN) open--;
+            else if (open == 0 && token.Type is CobolLexer.OF or CobolLexer.IN) token = TokenSpan.NextDefault(stream, token.TokenIndex) ?? token;
+            else if (open == 0) return token.Type != CobolLexer.TIMES;
+        }
+        return true;
     }
 
     // 14. Missing period at end of sentence — a GUESS, and the lowest-ranked one here, so it is suppressed
