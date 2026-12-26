@@ -171,6 +171,16 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return walk.Consume(word.Type) && walk.Takes(after.Type);
     }
 
+    /// <summary>Do <paramref name="word"/> and the token after it begin what a general format prints at <paramref name="start"/> in
+    /// <paramref name="context"/>, the error productions left out and every predicate evaluated at the token it precedes?</summary>
+    public static bool TakesTheHeadAt(Parser recognizer, ATNState start, RuleContext context, IToken word)
+    {
+        var walk = new ResimulationWalk(recognizer, start, context, evaluateBefore: word, skipsErrorProductions: true);
+        if (TokenSpan.NextDefault((ITokenStream)recognizer.InputStream, word.TokenIndex) is not { Type: not TokenConstants.EOF } next) return false;
+        walk.startIndex = next.TokenIndex;   // the closure after the word precedes `next`: its predicates are next's
+        return walk.Consume(word.Type) && walk.Takes(next.Type);
+    }
+
     /// <summary>The walk's configurations moved over a token of type <paramref name="ttype"/> where a format spells it as a keyword:
     /// over the keyword's own edge, or, for a word that is no token (IDENTIFIER), over the edge of a rule that is that one word
     /// (<see cref="ParserGrammarFacts.IsContextWordRule"/>), which its predicate opened for this word alone.</summary>
@@ -299,12 +309,14 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// <summary>A walk over <paramref name="closed"/>, a construct the parser has completed, re-run from its rule's
     /// start in its real context over its own tokens, so every path the parser's prediction did NOT take in it is
     /// open again; null when the walk cannot take them, or they cross a separator period (a construct closed by its
-    /// period is no candidate: the period is where it ended).</summary>
-    public static ResimulationWalk? Over(Parser recognizer, ParserRuleContext closed, bool throughItsPeriods = false)
+    /// period is no candidate: the period is where it ended). With <paramref name="before"/> the walk stops before that token of the
+    /// construct, which may still be open.</summary>
+    public static ResimulationWalk? Over(Parser recognizer, ParserRuleContext closed, bool throughItsPeriods = false, IToken? before = null)
     {
         var stream = (ITokenStream)recognizer.InputStream;
         var walk = new ResimulationWalk(recognizer, recognizer.Atn.ruleToStartState[closed.RuleIndex], closed);
-        for (int i = closed.Start.TokenIndex; i <= closed.Stop.TokenIndex; i++)
+        int end = before?.TokenIndex ?? closed.Stop.TokenIndex + 1;
+        for (int i = closed.Start.TokenIndex; i < end; i++)
         {
             var t = stream.Get(i);
             if (t.Channel != Lexer.DefaultTokenChannel) continue;
@@ -316,6 +328,10 @@ internal sealed class ResimulationWalk : ParserATNSimulator
 
     /// <summary>Can some configuration at the walk's position take a token of type <paramref name="ttype"/>?</summary>
     public bool Takes(int ttype) => _configs.Elements.Any(c => TakesToken(c, ttype));
+
+    /// <summary>Does a general format print a token of type <paramref name="ttype"/> at the walk's position: can some configuration
+    /// outside every error production take it (<see cref="WithoutErrorProductions"/>)?</summary>
+    public bool TakesInAFormat(int ttype) => WithoutErrorProductions(_configs).Elements.Any(c => TakesToken(c, ttype));
 
     /// <summary>Can the parse at the walk's position take the tokens <paramref name="ttypes"/>, in order? The walk
     /// itself does not move.</summary>
@@ -593,16 +609,44 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// <summary>The configurations of <paramref name="closed"/> that stand in a rule of a general format: a walk that
     /// skips the error productions (<see cref="_skipsErrorProductions"/>) drops each configuration inside one, so a
     /// token is taken only where a general format prints it. A residue run takes any word, and without this the walk
-    /// took the head of every entry. The ATN's own closure is not overridable, so the configurations are dropped after
-    /// it, before any token is stepped over them.</summary>
+    /// took the head of every entry. A configuration stands inside one where its stack returns into one: the production is
+    /// written through rules of its own and of the literals (<c>residueOpening</c>, <c>quotedLiteral</c>), so the state's rule
+    /// does not tell. The ATN's own closure is not overridable, so the configurations are dropped after it, before any token is
+    /// stepped over them.</summary>
     private ATNConfigSet WithoutErrorProductions(ATNConfigSet closed)
     {
-        if (!_skipsErrorProductions) return closed;
         var kept = new ATNConfigSet(fullCtx: true);
         foreach (var c in closed.Elements)
-            if (!ClosedFormats.IsErrorProduction(c.state.ruleIndex)) kept.Add(c, mergeCache);
+            if (!ClosedFormats.IsErrorProduction(c.state.ruleIndex) && OutsideErrorProductions(c.context) is { } stack)
+                kept.Add(ReferenceEquals(stack, c.context) ? c : new ATNConfig(c, c.state, stack), mergeCache);
         return kept;
     }
+
+    /// <summary>The paths of <paramref name="stack"/> that return into no error production, or null where every path does.</summary>
+    private PredictionContext? OutsideErrorProductions(PredictionContext stack)
+    {
+        if (_outside.TryGetValue(stack, out var known)) return known;
+        var parents = new List<PredictionContext?>();
+        var returns = new List<int>();
+        bool whole = true;
+        for (int i = 0; i < stack.Size; i++)
+        {
+            int returnState = stack.GetReturnState(i);
+            bool isRoot = returnState == PredictionContext.EMPTY_RETURN_STATE;
+            var parent = isRoot || ClosedFormats.IsErrorProduction(atn.states[returnState].ruleIndex) ? null
+                : OutsideErrorProductions(stack.GetParent(i));
+            if (!isRoot && parent is null) { whole = false; continue; }
+            whole &= isRoot || ReferenceEquals(parent, stack.GetParent(i));
+            parents.Add(parent);
+            returns.Add(returnState);
+        }
+        return _outside[stack] = whole ? stack
+            : returns.Count == 0 ? null
+            : returns.Count == 1 ? SingletonPredictionContext.Create(parents[0], returns[0])
+            : new ArrayPredictionContext([.. parents], [.. returns]);
+    }
+
+    private readonly Dictionary<PredictionContext, PredictionContext?> _outside = [];
 
     /// <summary>Step every configuration over one token of type <paramref name="ttype"/> and close the result;
     /// false when none can take it, and the walk then stays where it was. A walk that evaluates predicates
@@ -622,7 +666,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         if (_evaluatesPredicates) _closureWords = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var c in seeds)
             Closure(c, closed, busy, collectPredicates: _evaluatesPredicates, fullCtx: true, treatEofAsEpsilon: false);
-        return WithoutErrorProductions(closed);
+        return _skipsErrorProductions ? WithoutErrorProductions(closed) : closed;
     }
 
     /// <summary>What the closed configurations show at the refused token: every call of the error production on a

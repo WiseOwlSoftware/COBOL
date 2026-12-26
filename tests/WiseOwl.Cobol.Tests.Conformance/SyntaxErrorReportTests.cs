@@ -54,6 +54,141 @@ public sealed class SyntaxErrorReportTests
         Assert.DoesNotContain(places, p => p.StartsWith("COBOL0314", StringComparison.Ordinal));
     }
 
+    // ── An integer that is no level-number ──
+
+    /// <summary>A level-number is "a one-digit or two-digit number" (ISO §2023:8.3.2.2.13), so 123 after a data entry's clauses begins no
+    /// entry and no period is missing before it: it is refused as no clause of the entry. The one-digit 5 may begin one.</summary>
+    [Theory, MemberData(nameof(EveryEdition))]
+    public void AnIntegerThatIsNoLevelNumber_DrawsNoMissingPeriod(int edition)
+    {
+        var diagnostics = Compile("""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. LEVELP.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 A PIC X 123.
+                   01 B PIC X VALEU 123.
+                   01 C PIC X
+                   05 D PIC X.
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       STOP RUN.
+
+            """, edition);
+        Assert.Equal(["COBOL1941@5", "COBOL1941@6", "COBOL0307@8"], Places(diagnostics));
+        EditionHarness.AssertHasDiagnostic(diagnostics, "'123' is not a clause of the data description entry for 'A'");
+        EditionHarness.AssertHasDiagnostic(diagnostics, "'VALEU' is not a clause of the data description entry for 'B'");
+    }
+
+    // ── A missing period before a sentence with a fault of its own ──
+
+    /// <summary>The period missing after a paragraph-name is the fault, however near the sentence after it has one of its own.</summary>
+    [Theory]
+    [InlineData("IF A > 1 AND A < 9 AND A NOT = 5 AND A NOT = 6 AND (A < 9")]
+    [InlineData("IF (A > 1 AND (A < 9)")]
+    [InlineData("IF (A < 9")]
+    public void AMissingPeriod_IsNamedHoweverNearTheNextFaultIs(string condition)
+    {
+        foreach (int edition in EditionHarness.Editions)
+        {
+            var places = Places(Compile($"""
+                       IDENTIFICATION DIVISION.
+                       PROGRAM-ID. PERIODP.
+                       DATA DIVISION.
+                       WORKING-STORAGE SECTION.
+                       01 A PIC 9 VALUE 1.
+                       PROCEDURE DIVISION.
+                       MAIN
+                           {condition}
+                             DISPLAY "Y" END-IF.
+                           STOP RUN.
+
+                """, edition));
+            Assert.Equal("COBOL0307@8", places[0]);
+        }
+    }
+
+    // ── A comma decimal is one literal ──
+
+    /// <summary>A comma that no space follows is no separator (ISO §2023:8.3.5 SR2), so 1,5 is one character-string: a clause that takes an
+    /// integer refuses the whole literal, never the half of it after the comma.</summary>
+    [Theory, MemberData(nameof(EveryEdition))]
+    public void ACommaDecimal_IsRefusedWhole(int edition)
+    {
+        var diagnostics = Compile("""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. COMMAP.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   SPECIAL-NAMES.
+                       DECIMAL-POINT IS COMMA.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 T.
+                      05 X PIC X OCCURS 1,5 TIMES.
+                   01 V PIC X(3) JUSTIFIED 1,5.
+                   01 W PIC X(3) 1,5 JUSTIFIED.
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       PERFORM 1,5 TIMES DISPLAY "A" END-PERFORM.
+                       STOP RUN.
+
+            """, edition);
+        Assert.Equal(["COBOL5506@10", "COBOL1941@11", "COBOL1941@12", "COBOL5506@15"], Places(diagnostics));
+        Assert.All(diagnostics.Where(d => d.IsError), d => Assert.Contains("unexpected '1,5'.", d.Message, StringComparison.Ordinal));
+        Assert.All(diagnostics.Where(d => d.Code == "COBOL5506"),
+            d => Assert.Contains("The fixed-point numeric literal 1,5 is not expected here", d.Message, StringComparison.Ordinal));
+        EditionHarness.AssertHasDiagnostic(diagnostics, "'1,5' is not a clause of the data description entry for 'V'");
+    }
+
+    /// <summary>One wrong operand is one error, whether or not the literal opens a run the recovery reads.</summary>
+    [Theory, MemberData(nameof(EveryEdition))]
+    public void ASignedOperandAnIntegerPositionRefuses_IsReportedOnce(int edition)
+        => Assert.Equal(["6", "7", "8"], Places(Compile("""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. SIGNP.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 T.
+                      05 X PIC X OCCURS +1.5 TIMES.
+                      05 Y PIC X OCCURS "A" TIMES.
+                      05 Z PIC X OCCURS - 1 TIMES.
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       STOP RUN.
+
+            """, edition)).Select(p => p.Split('@')[1]));
+
+    // ── The entry after a refused run ──
+
+    /// <summary>An entry of the SPECIAL-NAMES paragraph may begin with a word that is no reserved word (ISO §2023:12.3.7.2:
+    /// device-name-1), and a refused run before it is not a reason to pass over its own fault.</summary>
+    [Theory]
+    [InlineData("FOO GLOBAL\n           CONSOLE IS 5", "COBOL1970@6 COBOL5506@7")]
+    [InlineData("GLOBAL\n           CONSOLE IS 5", "COBOL1970@6 COBOL5506@7")]
+    [InlineData("FOO BAR BAZ\n           CONSOLE IS 5", "COBOL1970@6 COBOL5506@7")]
+    [InlineData("FOO GLOBAL CONSOLE IS 5\n", "COBOL1970@6 COBOL5506@6")]
+    // the words after the refused one are its run's, not an entry's
+    [InlineData("LOCAL FR IS \"fr-FR\"\n", "COBOL1970@6")]
+    [InlineData("FOO GLOBAL\n           CONSOLE IS CRT-1", "COBOL1970@6")]
+    public void TheEntryAfterARefusedRun_KeepsItsOwnFault(string entries, string expected)
+    {
+        foreach (int edition in EditionHarness.Editions)
+            Assert.Equal(expected.Split(' '), Places(Compile($"""
+                       IDENTIFICATION DIVISION.
+                       PROGRAM-ID. ENTRYP.
+                       ENVIRONMENT DIVISION.
+                       CONFIGURATION SECTION.
+                       SPECIAL-NAMES.
+                           {entries}
+                           SYSOUT IS OUT-1.
+                       PROCEDURE DIVISION.
+                       MAIN.
+                           STOP RUN.
+
+                """, edition)));
+    }
+
     // ── A removed construct beside a declaration of its word ──
 
     /// <summary>With the removed constructs admitted, a program may declare a word the edition no longer reserves and still write the

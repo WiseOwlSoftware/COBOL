@@ -41,6 +41,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         /// decision's first token (<see cref="ReadsAsTheNameAhead"/>)? Its recovery then resumes there (<see cref="Recover"/>).</summary>
         public bool ReparsedFromItsStart;
 
+        /// <summary>The index of the last token of the comma decimal the last report named (<see cref="TokenSpan.CommaDecimalAt"/>), or -1.
+        /// The literal is one character-string, so the recovery never resumes at a token inside it (<see cref="ConsumeUntil"/>).</summary>
+        public int LiteralThrough = -1;
+
         public ReportedFault() => Covered = (-1, -2);
     }
 
@@ -65,9 +69,13 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// same token again, so <c>IF LENGTH OF X = 30</c> drew the same COBOL0001 twice where the lone IF draws it once.
     /// A report carried forward from where the parser stood to the token where the closed construct's own parse dies
     /// covers the tokens between the same way (the recovery resumes among them). One fault is one diagnostic; a later
-    /// report at a token the last one covered is that fault re-met by the recovery, never a new one.</summary>
+    /// report at a token the last one covered is that fault re-met by the recovery, never a new one. Nor is the end of a residue run the
+    /// recovery opened at such a token: <c>OCCURS +1.5 TIMES</c> is refused at the sign, the clause list then reads <c>+1.5</c> as
+    /// a run, and the run's report at TIMES would name the sign again.</summary>
     private bool Reported(OffendingPosition at)
-        => at.Token.TokenIndex >= _fault.Covered.From && at.Token.TokenIndex <= _fault.Covered.Through;
+        => IsCovered(at.Token) || at.ResidueRunOpening?.Start is { } opening && IsCovered(opening);
+
+    private bool IsCovered(IToken token) => token.TokenIndex >= _fault.Covered.From && token.TokenIndex <= _fault.Covered.Through;
 
     /// <summary>The one report path every Report* override takes: the one-report-per-fault rule, the hints, the position
     /// the report names, the message. A STRUCTURAL diagnosis of the token where the parser stands (a hint of
@@ -82,7 +90,17 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         var diedAt = token;
         token = HeaderAnEntryLoopReadAsAName(recognizer, token) ?? token;
-        var at = new OffendingPosition(recognizer, token, IsPredictionFailedAt(e, token));
+        // A comma decimal is one literal, whichever of its tokens the parse died at: the report reads it whole, at its first character.
+        // The position is the literal's (OffendingPosition), and one the parse cut in two is where the literal begins.
+        int literalThrough = -1;
+        OffendingPosition? cut = null;
+        if (TokenSpan.CommaDecimalAt((ITokenStream)recognizer.InputStream, token) is { } comma)
+        {
+            literalThrough = comma.Last;
+            if (comma.Literal.TokenIndex < token.TokenIndex) cut = OffendingPosition.OfACutLiteral(recognizer, comma.Literal);
+        }
+        var at = cut ?? new OffendingPosition(recognizer, token, IsPredictionFailedAt(e, token));
+        if (cut is not null) kind = ErrorKind.InputMismatch;
         at.LeftStatementPrintingTheToken = () => _ledger.NameOfALeftStatementPrinting(recognizer, token);
         if (Reported(at)) return;
         // An embedded precompiler block the parse cannot take here is the block's own fault, which its reading reports
@@ -113,7 +131,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             for (var closed = carried.ClosedEarly; closed is not null; closed = ParseTreeTail.LastRuleChild(closed))
                 _ledger.NoteLeft(recognizer, closed.RuleIndex, closed.Start.TokenIndex, closed, at.Token);
         }
-        _fault.Covered = (Math.Min(at.ParserTokenIndex, at.Token.TokenIndex), Math.Max(at.Token.TokenIndex, diedAt.TokenIndex));
+        _fault.LiteralThrough = literalThrough;
+        _fault.Covered = (Math.Min(at.ParserTokenIndex, at.Token.TokenIndex),
+            Math.Max(Math.Max(at.Token.TokenIndex, diedAt.TokenIndex), _fault.LiteralThrough));
         _fault.OrphansItsTail = OrphansItsTail(hints, kind);
         string? violation = ReservedWordUse(recognizer, at);
         var named = at.Token;
@@ -462,7 +482,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             && ClosedFormatResidues.ClosedFormatResidue(recognizer, new OffendingPosition(recognizer, word), predictionFailedAt: true) is { } residue)
         {
             recognizer.Consume();
-            ConsumeUntil(recognizer, GetErrorRecoverySet(recognizer).Subtract(ParserGrammarFacts.ResidueRunTokens(residue.Production)));
+            ConsumeTheRun(recognizer, GetErrorRecoverySet(recognizer).Subtract(ParserGrammarFacts.ResidueRunTokens(residue.Production)),
+                recognizer.Atn.ruleToStopState[recognizer.Context.RuleIndex]);
         }
         else if (e is NoViableAltException { StartToken: { } start, OffendingToken: { } dead }
                  && dead.TokenIndex > start.TokenIndex && start.Type != CobolLexer.DOT && !_fault.ReparsedFromItsStart
@@ -657,6 +678,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
         var discard = BeginUnitTailDiscard(recognizer);
         if (discard is not null) set = UnitEnd;
+        // A comma decimal the report named is consumed whole: its last digits are no element of their own.
+        if (_fault.LiteralThrough >= 0 && input.LT(1).TokenIndex >= _fault.Covered.From)
+            while (input.LT(1).TokenIndex <= _fault.LiteralThrough) recognizer.Consume();
         var around = discard is null ? UnitTailDiscard.Of(recognizer) : null;
         var within = around?.HeldWithin(set.Subtract(GetErrorRecoverySet(recognizer)));
         // A reserved word the report named as an operand is consumed before the resynchronization asks the set.
@@ -667,7 +691,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         for (int ttype = input.LA(1);
              ttype != TokenConstants.EOF
              && !(set.Contains(ttype) && (within is null || within.Contains(ttype) || around!.Resumes(input)))
-             && discard?.Resumes(input) != true;
+             && discard?.Resumes(input) != true
+             && !(_nextEntryFrom is { } after && ANamedEntryBegins(recognizer, after));
              ttype = input.LA(1))
         {
             if (!IsOpenParen(ttype))
@@ -882,10 +907,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 return;
             }
         }
+        EndTheErrorWhereANamedEntryBegins(recognizer);
         if (!InErrorRecoveryMode(recognizer) && IsClosedFormatResidueAhead(recognizer))
         {
             ReportUnwantedToken(recognizer);
-            ConsumeUntil(recognizer, GetExpectedTokens(recognizer).Or(GetErrorRecoverySet(recognizer)));
+            ConsumeTheRun(recognizer, GetExpectedTokens(recognizer).Or(GetErrorRecoverySet(recognizer)), recognizer.Atn.states[recognizer.State]);
+            EndTheErrorWhereANamedEntryBegins(recognizer);
             return;
         }
         if (!InErrorRecoveryMode(recognizer) && IsStrayTokenBeforeOptionalPeriod(recognizer)
@@ -920,14 +947,55 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                && !ParserGrammarFacts.HeaderWords.Contains(la1) && !atn.NextTokens(state, recognizer.Context).Contains(la1);
     }
 
+    /// <summary>Does the state stand where a closed format's list may go on, or inside the error production itself (its word run, in
+    /// either form), where the residue CONTINUES: <c>SOURCE-COMPUTER. XYZ WIBBLE GLOBAL.</c> stands in the paragraph's single
+    /// optional residue, and no loop of the list's own would Sync once the run ended?</summary>
+    private static bool StandsAtAClosedList(ATNState state)
+        => ClosedFormats.IsErrorProduction(state.ruleIndex) || ParserGrammarFacts.ReachesErrorProduction(state);
+
+    /// <summary>The next entry of a closed format's list is no part of the fault before it, so the error condition ends where it
+    /// begins (<see cref="ANamedEntryBegins"/>) and its own faults are reported.</summary>
+    private void EndTheErrorWhereANamedEntryBegins(Parser recognizer)
+    {
+        if (InErrorRecoveryMode(recognizer) && recognizer.Atn.states[recognizer.State] is var here && StandsAtAClosedList(here)
+            && ANamedEntryBegins(recognizer, here))
+            ReportMatch(recognizer);
+    }
+
+    /// <summary>Consume a refused run up to a token of <paramref name="set"/> (<see cref="ConsumeUntil"/>), or to the next entry of the
+    /// list, which begins with a word a run holds too (<see cref="ANamedEntryBegins"/>). <paramref name="after"/> is where the
+    /// parse goes on after the run.</summary>
+    private void ConsumeTheRun(Parser recognizer, IntervalSet set, ATNState after)
+    {
+        _nextEntryFrom = after;
+        ConsumeUntil(recognizer, set);
+        _nextEntryFrom = null;
+    }
+
+    /// <summary>Where the parse goes on after the run being consumed (<see cref="ConsumeTheRun"/>); null while none is.</summary>
+    private ATNState? _nextEntryFrom;
+
+    /// <summary>⛔ DOES THE WORD AHEAD BEGIN THE NEXT ENTRY OF THE LIST, NOT CONTINUE THE REFUSED RUN? An entry of the
+    /// SPECIAL-NAMES paragraph may begin with a word that is no reserved word (ISO §2023:12.3.7.2: switch-name-1,
+    /// feature-name-1, device-name-1), and so may a run, so the word's type does not tell. The word begins an entry where a
+    /// general format takes it and the token after it at the position (<see cref="ResimulationWalk.TakesTheHeadAt"/>), and it
+    /// is a name this implementation specifies there (<see cref="ImplementorNames"/>) or the first word of its line. A word
+    /// inside a line that is neither (the FR of <c>LOCAL FR IS "fr-FR"</c>) is the run's.</summary>
+    private static bool ANamedEntryBegins(Parser recognizer, ATNState from)
+    {
+        var stream = (ITokenStream)recognizer.InputStream;
+        var word = stream.LT(1);
+        return word.Type == CobolLexer.IDENTIFIER
+               && (ImplementorNames.Lookup(word.Text) is not null
+                   || TokenSpan.PreviousDefault(stream, word.TokenIndex) is { } before && before.Line < word.Line)
+               && ResimulationWalk.TakesTheHeadAt(recognizer, from, recognizer.Context, word);
+    }
+
     private static bool IsClosedFormatResidueAhead(Parser recognizer)
     {
         var atn = recognizer.Atn;
         var state = atn.states[recognizer.State];
-        // Inside the production itself (its word run, in either form) the residue CONTINUES:
-        // `SOURCE-COMPUTER. XYZ WIBBLE GLOBAL.` stands in the paragraph's single optional residue, and no loop of the
-        // list's own would Sync once the run ended.
-        if (!ClosedFormats.IsErrorProduction(state.ruleIndex) && !ParserGrammarFacts.ReachesErrorProduction(state)) return false;
+        if (!StandsAtAClosedList(state)) return false;
         var token = recognizer.CurrentToken;
         if (token.Type is CobolLexer.IDENTIFIER or TokenConstants.EOF || atn.NextTokens(state).Contains(token.Type))
             return false;   // the production takes an IDENTIFIER itself; a token the rule continues with is legal

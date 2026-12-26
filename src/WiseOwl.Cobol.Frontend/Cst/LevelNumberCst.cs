@@ -28,6 +28,11 @@ public static class LevelNumberCst
     /// binders give its entry a place that says nothing about the entries around it (kb/Work PB9120).</summary>
     public static bool IsLevelNumber(this Core.LevelNumberContext? ln) => ln.Value() is >= 1 and <= 49 or 66 or 77 or 88;
 
+    /// <summary>Is the digit run <paramref name="digits"/> written as a level-number is: "expressed as a one-digit or two-digit number"
+    /// (§2023:8.3.2.2.13)? <c>LevelNumberPass</c> asks it of every entry's level-number, and the parse's error recovery of an integer that
+    /// may be the next entry's.</summary>
+    public static bool IsWrittenAsALevelNumber(string digits) => digits.Length <= 2;
+
     /// <summary>The report group description entries of <paramref name="rd"/>: those whose level-number is 1 through 49 (§2023:13.18.33.3 SR4). An
     /// entry of any other level-number is COBOL1746's and takes no place in the report group's hierarchy: counted, it would make the entry
     /// before it a group (kb/Work PB9120).</summary>
