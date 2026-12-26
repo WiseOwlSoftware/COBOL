@@ -465,7 +465,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         };
 
         Place ConceptualItem(PicCategory category, string tag) =>
-            host.SendingValue.ConceptualCharacterItem(category, tag)
+            ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForExaminedCharacters(category, tag))
             ?? throw new InvalidOperationException($"UNSTRING: the {tag} conceptual item (ISO §2023:14.9.48.4 GR11) did not resolve");
     }
 
