@@ -13,7 +13,6 @@
     "by Format 4 through SR34; Format 1 applies neither, which is why VALUES is not a Format-1 spelling. ",
     "§2023:13.18.63.3 SR39 states the same pairing for Format 5, the one format that detaches the connective."
   ],
-  "citation": "ISO §2023:13.18.63.2 / §2023:13.18.63.3 SR17 / SR39 / §2023:5.2.6.3",
   "rule1985": "§1985:VI.5.15.2",
   "doc": [
     "COBOL2177 — §2023:13.18.63.2: the VALUE clause's leading words are not a pairing the general",

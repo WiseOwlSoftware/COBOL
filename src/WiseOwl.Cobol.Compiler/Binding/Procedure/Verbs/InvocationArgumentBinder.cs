@@ -85,8 +85,6 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
     internal static BoundInvokeArg OmittedArg(DataItem _formal) =>
         new(_formal, null, null, null, WriteBack: false) { Omitted = true, MatchesExactly = true };   // §2023:9.3.6 rules 3 b), 4 b), 5 b)
 
-    private void Err(string msg) => ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentNotConforming, $"{verb} \"{methodName}\": {msg}");
-
     private string ContentRefusal(string argument, string why) => $"BY CONTENT argument '{argument}' does not conform to formal '{_formal.DisplayName}': {why} "
         + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1 via §2002:14.8.22.2 SR5c", "§2023:14.8.2 via §2023:14.9.23.3 SR5c", y2014: "§2014:14.8.1 via §2014:14.9.22.2 SR5c")})";
 
@@ -146,14 +144,14 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             }
             if (arg.ByValueWritten && !_byValue)
             {
-                Err($"BY VALUE argument for formal '{_formal.DisplayName}': the corresponding formal parameter is "
-                    + $"BY REFERENCE (ISO {host.InvokeOperand.InvokeSyntaxRule("SR5b")})");
+                ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ValueArgumentFormalCorrespondingFormalParameter, verb,
+                    methodName, _formal.DisplayName);
                 return false;
             }
             if (_byValue && (arg.ByReferenceWritten || arg.ByContentWritten))
             {
-                Err($"{(arg.ByReferenceWritten ? "BY REFERENCE" : "BY CONTENT")} argument for formal '{_formal.DisplayName}': "
-                    + $"the corresponding formal parameter is BY VALUE (ISO {host.InvokeOperand.InvokeSyntaxRule("SR5a")})");
+                ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ArgumentFormalCorrespondingFormalParameterValue, verb,
+                    methodName, arg.ByReferenceWritten ? "BY REFERENCE" : "BY CONTENT", _formal.DisplayName);
                 return false;
             }
             _byValue = true;
@@ -176,8 +174,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         var addressMode = _byValue ? CobolPassMode.Value : arg.ByContentWritten ? CobolPassMode.Content : CobolPassMode.Reference;
         if (host.Params.ChecksConformance && host.Ptr.AddressConformanceReason(_formal, ao, addressMode) is { } awhy)
         {
-            Err($"USING argument '{ao.Written}' does not conform to "
-                + $"formal parameter '{_formal.DisplayName}': {awhy}");
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.UsingArgumentDoesNotConformFormal, verb, methodName, ao.Written,
+                _formal.DisplayName, awhy);
             return null;
         }
         return new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true)
@@ -200,13 +198,13 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         if (host.OoCurrentClass is not { } selfClass)
         {
             using var atWord = ctx.Edition.At(arg.Arith?.Start);   // SR1 is about the SELF word
-            Err("SELF is defined only within a method definition (ISO §2023:8.4.3.8.3 SR1)");
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.SelfDefinedOnlyWithinMethodDefinition, verb, methodName);
             return null;
         }
         if (_formal.Pic is not { Category: PicCategory.ObjectReference })
         {
-            Err($"SELF is an object reference and formal '{_formal.DisplayName}' is not one — an object-reference "
-                + $"argument conforms by the SET rules ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")})");
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.SelfObjectReferenceFormalNotOne, verb, methodName,
+                _formal.DisplayName);
             return null;
         }
         bool selfConforms = true;
@@ -216,15 +214,13 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         if (_formal.Pic.ObjectRef is { Kind: ObjectRefKind.ActiveClass }
             && !OoConformance.InvokedThroughActiveClass(invokedWith))
         {
-            Err($"SELF for ACTIVE-CLASS formal '{_formal.DisplayName}': the method is invoked with "
-                + $"{invokedWith.Spelled}, not with SELF, SUPER or an ACTIVE-CLASS reference, and the other "
-                + $"alternative's receiver is described ONLY, which admits no SELF sender ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")}; "
-                + $"{OoConformance.SetRules(ctx.Edition.Edition)} SR12c.1)");
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.SelfActiveClassFormalMethodInvoked, verb, methodName,
+                _formal.DisplayName, invokedWith.Spelled);
             selfConforms = false;
         }
         foreach (string why in host.PredefinedObject.SelfSenderRefusals(_formal.Pic.ObjectRef ?? ObjectRefDescriptor.Universal, selfClass))
         {
-            Err($"SELF for formal '{_formal.DisplayName}': {why} (the SET rules, {ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")})");
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.SelfFormalSetRules, verb, methodName, _formal.DisplayName, why);
             selfConforms = false;
         }
         return selfConforms
@@ -404,15 +400,16 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item.
             else if (OperandClass.OperandCategory(fnOperand) is PicCategory.Numeric)
             {
-                if (host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return false; }
+                if (host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ContentArgumentDoesNotConformFormal,
+                    verb, methodName, WrittenSource.Of(soleFn), _formal.DisplayName, unfit); return false; }
                 _inlinePlace = host.SendingValue.MaterializeFor(fnOperand, _formal, "invokearg");
                 _sentFunction = fnOperand;
             }
             else if (host.SendingValue.Materialize(fnOperand, "invokearg") is { } fnTemp) _inlinePlace = fnTemp;
             else
             {
-                Err($"BY CONTENT function-identifier argument '{WrittenSource.Of(soleFn)}' for formal "
-                    + $"'{_formal.DisplayName}': its returned value has no intermediate item to cross by");
+                ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ContentFunctionIdentifierArgumentFormalReturned, verb,
+                    methodName, WrittenSource.Of(soleFn), _formal.DisplayName);
                 return false;
             }
         }
@@ -443,8 +440,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             // A data reference's null is already reported, by the resolver or the receiving chokepoint;
             // only an argument that is neither a reference nor an inline invocation reaches Err.
             if (_dref is null)
-                Err($"USING argument '{argText}' is not resolvable to storage (or uses a reference "
-                    + "form not yet carried across INVOKE)");
+                ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.UsingArgumentNotResolvableStorageUses, verb, methodName,
+                    argText);
             return null;
         }
         // §2023:14.9.23.3 SR 10: object data (factory/instance WS) cannot cross BY REFERENCE — explicit
@@ -485,9 +482,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 ConformanceChapter.Of(ctx.Edition.Edition));
             if (host.Params.ChecksConformance && verdict.Refusal is { } why)
             {
-                Err($"USING argument '{argText}' does not conform to formal parameter "
-                    + $"'{_formal.DisplayName}' BY REFERENCE: {why}"
-                    + (place is RefModPlace && !_formal.IsGroup ? " — pass it BY CONTENT" : ""));
+                ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.UsingArgumentDoesNotConformFormalParameter, verb, methodName,
+                    argText, _formal.DisplayName, why, place is RefModPlace && !_formal.IsGroup ? " — pass it BY CONTENT" : "");
                 return null;
             }
             return Located(new BoundInvokeArg(_formal, place, null, null, WriteBack: true),
@@ -501,7 +497,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             new BoundCallArg(WiseOwl.Cobol.Runtime.CobolPassMode.Content, place, null), invokedWith);
         if (contentVerdict.Refusal is { } cerr)
         {
-            Err(ContentRefusal(argText, cerr));
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ContentArgumentDoesNotConformFormal, verb, methodName, argText,
+                _formal.DisplayName, cerr);
             return null;
         }
         // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender
@@ -531,8 +528,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         var boolVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = bound });
         if (boolVerdict.Refusal is { } bErr)
         {
-            Err($"BY CONTENT boolean-expression argument '{WrittenSource.Of(bx)}' for formal "
-                + $"'{_formal.DisplayName}': {bErr}");
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ContentBooleanExpressionArgumentFormal, verb, methodName,
+                WrittenSource.Of(bx), _formal.DisplayName, bErr);
             return null;
         }
         return Located(new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true)
@@ -552,8 +549,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         var exprVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(_registerValue ?? new BoundComputedOperand(expr) { FunctionValue = functionValue }));
         if (exprVerdict.Refusal is { } aErr)
         {
-            Err($"BY CONTENT arithmetic-expression argument '{(arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(written))}' for formal "
-                + $"'{_formal.DisplayName}': {aErr}");
+            ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ContentArithmeticExpressionArgumentFormal, verb, methodName,
+                arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(written), _formal.DisplayName, aErr);
             return null;
         }
         return Located(new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true)
@@ -596,7 +593,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 var boolLitVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) }, literal: true);
                 if (boolLitVerdict.Refusal is { } blErr)
                 {
-                    Err($"boolean literal argument {literalText} for formal '{_formal.DisplayName}': {blErr}");
+                    ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.BooleanLiteralArgumentFormal, verb, methodName,
+                        literalText, _formal.DisplayName, blErr);
                     return null;
                 }
                 return Located(new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true)
@@ -609,7 +607,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 var textVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(textLit), literal: _foldedAlnum is null);
                 if (textVerdict.Refusal is { } tErr)
                 {
-                    Err($"nonnumeric literal argument {literalText} for formal '{_formal.DisplayName}': {tErr}");
+                    ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.NonnumericLiteralArgumentFormal, verb, methodName,
+                        literalText, _formal.DisplayName, tErr);
                     return null;
                 }
                 // The BOUND literal crosses, category and all: a national literal is usage NATIONAL, which the
@@ -620,7 +619,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 var numVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(numLit), literal: !numLit.FunctionValue);
                 if (numVerdict.Refusal is { } nErr)
                 {
-                    Err($"numeric literal argument {numLit.Text} for formal '{_formal.DisplayName}' — {nErr}");
+                    ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.NumericLiteralArgumentFormal, verb, methodName,
+                        numLit.Text, _formal.DisplayName, nErr);
                     return null;
                 }
                 // The numeric literal crosses as ITSELF into an elementary formal: rule 2a's COMPUTE for a numeric
@@ -643,7 +643,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 var nullVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(_literal2));
                 if (nullVerdict.Refusal is { } nullErr)
                 {
-                    Err($"argument NULL for formal '{_formal.DisplayName}': {nullErr}");
+                    ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ArgumentNullFormal, verb, methodName, _formal.DisplayName,
+                        nullErr);
                     return null;
                 }
                 // An ACTIVE-CLASS formal: a SET of NULL is valid into either alternative's receiver (§2023:14.9.39.3 SR14
@@ -652,9 +653,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                     && !OoConformance.InvokedThroughActiveClass(invokedWith)
                     && !OoConformance.InvokedThroughOnlyClass(invokedWith))
                 {
-                    Err($"argument NULL for ACTIVE-CLASS formal '{_formal.DisplayName}': the method is invoked with "
-                        + $"{invokedWith.Spelled} — {ctx.Edition.Edition.CiteFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")} requires it to be invoked with SELF, SUPER or an "
-                        + $"ACTIVE-CLASS reference, or with {ctx.Edition.Edition.AnObjectClassName} or a reference described with one and ONLY");
+                    ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ArgumentNullActiveClassFormalMethod, verb, methodName,
+                        _formal.DisplayName, invokedWith.Spelled, ctx.Edition.Edition.AnObjectClassName);
                     return null;
                 }
                 return Located(new BoundInvokeArg(_formal, null, null, null, WriteBack: false, ByContent: true)
@@ -669,7 +669,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 var fillVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(_literal2));
                 if (fillVerdict.Refusal is { } fErr)
                 {
-                    Err($"figurative-constant argument {literalText} for formal '{_formal.DisplayName}': {fErr}");
+                    ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.FigurativeConstantArgumentFormal, verb, methodName,
+                        literalText, _formal.DisplayName, fErr);
                     return null;
                 }
                 // §2023:14.8.2.3.3 rule 2 d)'s MOVE also carries §2023:14.9.25.3 SR5's edition rows — the CALL and function
@@ -680,7 +681,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             case BoundOperandError { IsUnbuilt: false }:
                 return null;   // refused, and the rule it breaks reported where the operand was bound
         }
-        Err($"argument form for formal '{_formal.DisplayName}' is not yet carried across a method activation");
+        ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ArgumentFormFormalNotYetCarried, verb, methodName,
+            _formal.DisplayName);
         return null;
     }
 }

@@ -10,7 +10,6 @@
     "non-independent segments or wholly in one independent segment, the statement's own when it is itself in an ",
     "independent segment (§1985:XVI.3.3.2, XVI.3.3.3, XVI.3.3.4)."
   ],
-  "citation": "X3.23-1985 Segmentation module restrictions on program flow (§1985:XVI.3.3.1 through XVI.3.3.4)",
   "doc": [
     "COBOL6877 — a statement breaks a restriction the X3.23-1985 Segmentation module places on program flow:",
     "an ALTER in another segment refers to a GO TO of an independent segment (§1985:XVI.3.3.1), or the procedures a",

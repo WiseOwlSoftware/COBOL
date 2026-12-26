@@ -8,7 +8,6 @@
     "(§2023:14.9.28.2) requires at least one WHEN phrase; WHEN OTHER, WHEN COMMON and FINALLY are admitted only ",
     "after one."
   ],
-  "citation": "ISO §2023:14.9.28.2 Format 3",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1597 — a Format-3 PERFORM with no WHEN phrase: the WHEN phrase is a required brace group of the",

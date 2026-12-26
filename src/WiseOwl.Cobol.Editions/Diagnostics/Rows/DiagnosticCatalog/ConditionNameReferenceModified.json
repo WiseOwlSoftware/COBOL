@@ -12,7 +12,6 @@
     "conditional variable, not a data item. Remove the modifier, or reference-modify the conditional variable ",
     "in a relation condition."
   ],
-  "citation": "ISO §2023:8.4.4.2; §2023:8.8.4.5.2; §2023:8.4.3.3.3 SR5",
   "rule1985": "§1985:IV.4.3.8.6 / §1985:IV.4.3.8.4.3 SR3",
   "doc": [
     "COBOL3317 — a condition-name reference written with a reference modifier:",

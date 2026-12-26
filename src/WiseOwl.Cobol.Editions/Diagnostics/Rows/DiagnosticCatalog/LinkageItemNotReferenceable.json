@@ -11,7 +11,6 @@
     "redefinition, or a condition-name or index-name associated with such an item — or it is a BASED item ",
     "(§2023:13.18.5). Name the item in USING (or RETURNING), or describe it BASED."
   ],
-  "citation": "ISO §2023:13.7.3 SR4",
   "rule1985": "§1985:X.5.1 GR4",
   "doc": [
     "COBOL2746 — the procedure division references a LINKAGE SECTION data item that §2023:13.7.3 SR4 does not",

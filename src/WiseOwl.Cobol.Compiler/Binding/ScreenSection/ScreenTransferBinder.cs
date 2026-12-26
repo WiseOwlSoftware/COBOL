@@ -73,11 +73,10 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
                 Core.ScreenForegroundColorClauseContext => Rule("§2002:13.16.21.2 SR1", "§2014:13.18.23.2 SR1", "§2023:13.18.23.3 SR1"),
                 _ => Rule("§2002:13.16.4.2 SR1", "§2014:13.18.4.2 SR1", "§2023:13.18.4.3 SR1"),
             };
-            Edition.Error(position ? DiagnosticCatalog.ScreenPositionOperand : DiagnosticCatalog.ScreenColorOperand,
-                $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {name} clause shall be described in the file, "
-                + "working-storage, local-storage, or linkage section as "
-                + $"{(position ? "an elementary unsigned integer data item" : "an unsigned integer data item")}"
-                + $"{(screenName ? "; it names a screen item" : "")} ({rule})");
+            Edition.Error(DiagnosticArms.ScreenPositionOperand.IdentifierClauseDescribedFileWorkingStorage.For(position ? DiagnosticCatalog.ScreenPositionOperand : DiagnosticCatalog.ScreenColorOperand),
+                where, WrittenSource.Of(reference), name,
+                position ? "an elementary unsigned integer data item" : "an unsigned integer data item",
+                screenName ? "; it names a screen item" : "", rule);
         }
         // The record's operand list keeps one operand for each index the entries hold.
         return operand ?? BoundFailure.Refused<BoundOperandError>(Edition, $"the operand '{WrittenSource.Of(reference)}' of a screen description entry");

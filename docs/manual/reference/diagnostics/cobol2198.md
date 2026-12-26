@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-usage-not-display-or-national`
-- **Rule:** ISO [§2023:13.18.60.3 SR7](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr7) / SR2
+- **Rule:** ISO [§2023:13.18.60.3 SR2](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr2), SR7 / [§2023:13.15.4 GR2](../../../standard/2023/clause-13-15/#13-15-4-gr2)
 - **At `--std 85`:** [§1985:XIII.3.21.3 SR3](../../../standard/1985/section-xiii/#xiii-3-21-3-sr3)
 
 A USAGE clause associated with a report group item specifies neither DISPLAY nor NATIONAL. ISO [§2023:13.18.60.3 SR7](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr7): "Only the DISPLAY or NATIONAL phrase may be specified in any USAGE clause associated with a report group item." The same code carries SR2's group/subordinate agreement ("the same usage shall be specified in both entries"), which is what makes [§2023:13.18.60.4 GR1](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr1)'s inheritance of a group entry's usage unambiguous.

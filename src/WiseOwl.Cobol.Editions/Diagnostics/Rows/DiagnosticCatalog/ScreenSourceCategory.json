@@ -9,7 +9,6 @@
     "where the receiving operand has the same PICTURE clause as the subject of the entry.\" §2023:13.18.61.3 SR2 says the same of ",
     "the USING clause."
   ],
-  "citation": "ISO §2023:13.18.25.3 SR2 / §2023:13.18.61.3 SR2",
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9785: the operand of FROM or USING is no legal MOVE sender for the item.",
   "arms": [

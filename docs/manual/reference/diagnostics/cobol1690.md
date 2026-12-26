@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `commit-rollback-context`
-- **Rule:** ISO [§2023:14.9.7.3](../../../standard/2023/clause-14-9-7/#14-9-7-3) / [§2023:14.9.36.3](../../../standard/2023/clause-14-9-36/#14-9-36-3)
+- **Rule:** ISO [§2023:8.6.6](../../../standard/2023/clause-8-6/#8-6-6) / [§2023:14.9.7.3](../../../standard/2023/clause-14-9-7/#14-9-7-3) / [§2023:14.9.36.3](../../../standard/2023/clause-14-9-36/#14-9-36-3)
 - **At `--std 85`:** The COMMIT and ROLLBACK statements and the APPLY COMMIT clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A COMMIT or ROLLBACK statement in a context its syntax rules ban: "This statement shall not be specified in a recursive source element" (ISO [§2023:14.9.7.3 SR1](../../../standard/2023/clause-14-9-7/#14-9-7-3-sr1) / [§2023:14.9.36.3 SR1](../../../standard/2023/clause-14-9-36/#14-9-36-3-sr1) — and a function or a method always is one, ISO [§2023:8.6.6](../../../standard/2023/clause-8-6/#8-6-6)), and ISO [§2023:14.9.7.3 SR2](../../../standard/2023/clause-14-9-7/#14-9-7-3-sr2) — "shall not be specified in the input or output procedure of a MERGE or file SORT statement"; ISO [§2023:14.9.36.3 SR2](../../../standard/2023/clause-14-9-36/#14-9-36-3-sr2) states the same rule for ROLLBACK, with SORT unqualified.

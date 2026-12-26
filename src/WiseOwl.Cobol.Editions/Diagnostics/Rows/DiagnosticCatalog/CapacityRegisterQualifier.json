@@ -11,7 +11,7 @@
     "hierarchy\". Qualification is never REQUIRED here — SR30's first sentence makes data-name-3 unique in ",
     "the source element — but §2023:8.4.2.2.3 SR2 permits it, and a written qualifier shall still be correct."
   ],
-  "citation": "ISO §2023:13.18.38.3 SR30 · §2023:8.4.2.2.3 SR4",
+  "citation": "ISO §2023:13.18.38.3 SR30",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2127 — §2023:13.18.38.3 SR30 with §2023:8.4.2.2.3 SR4: the OF/IN qualifiers written on a CAPACITY",

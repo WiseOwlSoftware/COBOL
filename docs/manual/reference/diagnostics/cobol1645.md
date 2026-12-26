@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `all-subscript-not-repeatable-argument`
-- **Rule:** ISO [§2023:15.3](../../../standard/2023/clause-15/#15-3) (the ALL subscript)
+- **Rule:** ISO [§2023:15.3](../../../standard/2023/clause-15/#15-3)
 - **At `--std 85`:** [§1989:A.2.2](../../../standard/1985/amendment-1/#a-2-2)
 
 A table(ALL) argument is written to an intrinsic function whose general format does not repeat an argument. ISO [§2023:15.3](../../../standard/2023/clause-15/#15-3): "When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL." The ALL subscript stands for every occurrence, so it belongs only where the format is `{ argument } …` (MAX, MIN, SUM, MEAN, MEDIAN, MIDRANGE, RANGE, ORD-MAX, ORD-MIN, VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE, CONCAT, SUBSTITUTE, TRIM's argument-2). Write the occurrence you mean.

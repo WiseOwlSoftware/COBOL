@@ -10,7 +10,6 @@
     "requires an elementary data-name-1 (SR8); no group containing the subject may carry a GROUP-USAGE, ",
     "SIGN, or USAGE clause (SR9)."
   ],
-  "citation": "ISO §2023:13.18.49.3 / §2023:13.16.3 SR12",
   "no1985Reason": "No1985Type",
   "comment": [
     "COBOL1555/1556/1557 — the SAME AS clause, one code per rule family (§2023:13.18.49 / §2023:13.16.3;",

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-expression-operand-section`
-- **Rule:** ISO [§2023:13.18.53.3](../../../standard/2023/clause-13-18-53/#13-18-53-3) / [§2023:13.18.54.3](../../../standard/2023/clause-13-18-54/#13-18-54-3)
+- **Rule:** ISO [§2023:13.18.53.3 SR4](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr4) / [§2023:13.18.54.3 SR6](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr6)
 - **At `--std 85`:** [§1985:XIII.3.18.3 SR1](../../../standard/1985/section-xiii/#xiii-3-18-3-sr1) / [§1985:XIII.3.19.2](../../../standard/1985/section-xiii/#xiii-3-19-2)
 
 An identifier inside a report value clause's arithmetic-expression operand references a data item its clause does not admit. [§2023:13.18.53.3 SR4](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr4) says of SOURCE: "Identifier-1 specifies a data item defined in any section of the data division. If identifier-1 specifies a report section item, it shall be a report counter identifier or a sum counter defined in the current report. This same Syntax rule applies to any identifier appearing in arithmetic-expression-1." [§2023:13.18.54.3 SR6](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr6) says of SUM: "If the addend is arithmetic-expression-1, any identifiers it contains may reference entries in any section of the data division other than the report section." The two clauses draw the line in different places and each is enforced against its own rule.

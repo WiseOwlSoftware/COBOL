@@ -13,7 +13,6 @@
     "accepting it would silently read or write the wrong table element rather than fail — there is no ",
     "leniency to offer that is not a wrong answer."
   ],
-  "citation": "ISO §2023:8.4.2.3.3 SR4",
   "rule1985": "§1985:IV.4.3.8.2.3 SR3",
   "doc": [
     "COBOL1961 — an index-name subscripting a table it is not INDEXED BY (§2023:8.4.2.3.3 SR4).",

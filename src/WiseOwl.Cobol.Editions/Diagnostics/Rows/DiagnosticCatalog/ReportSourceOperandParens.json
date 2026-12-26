@@ -10,7 +10,7 @@
     "parentheses `SOURCES ARE A + B C` has two readings and the standard removes the choice by requiring ",
     "`(A + B) (C)`. EVERY operand takes them, including the ones that are bare identifiers."
   ],
-  "citation": "ISO §2023:13.18.53.2 / §2023:13.18.53.3",
+  "citation": "ISO §2023:13.18.53.2",
   "no1985Rule": "COBOL-85's SOURCE clause is `SOURCE IS identifier-1` (§1985:XIII.3.18.2), one identifier and no arithmetic expression, so a multi-operand SOURCE with an expression is refused first by the edition gates report-multi-source-2002 and report-source-expression-2002.",
   "doc": [
     "COBOL2142 — a multi-operand SOURCE clause with at least one arithmetic-expression operand",

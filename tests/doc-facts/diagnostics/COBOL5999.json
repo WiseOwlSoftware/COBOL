@@ -6,7 +6,7 @@
       "id": "type-name-undefined",
       "severity": "error",
       "title": "The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.60.4 GR23, §2023:13.18.58).",
-      "rule": "ISO §2023:13.18.57; §2023:13.18.60.4 GR23; §2023:13.18.58",
+      "rule": "ISO §2023:13.18.58 / §2023:13.18.57 / §2023:13.18.60.4 GR23",
       "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

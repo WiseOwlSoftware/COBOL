@@ -8,7 +8,6 @@
     "instance or method definition (a method prototype included) specifies the GLOBAL clause: \"The GLOBAL ",
     "clause shall not be specified in a factory definition, an instance definition, or a method definition.\""
   ],
-  "citation": "ISO §2023:13.18.27.3 SR4",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL1520 — a GLOBAL clause written in a factory, instance or method definition.",

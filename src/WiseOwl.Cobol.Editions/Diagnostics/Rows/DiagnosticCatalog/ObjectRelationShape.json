@@ -4,7 +4,7 @@
   "id": "object-relation-shape",
   "severity": "error",
   "title": "An object-reference relation condition is not of a shape ISO §2023:8.8.4.2.2 Format 3 admits — an ordering operator (that format prints only [NOT] EQUAL / '=' / '<>'), an operand that is neither of class message-tag, object or pointer nor the predefined NULL, or a pair whose two operands are of different categories (§2023:8.8.4.2.3 SR5). The site names the rule it caught.",
-  "citation": "ISO §2023:8.8.4.2.1 / §2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5 / §2023:8.4.3.9 / §2023:8.4.3.10.3",
+  "citation": "§2023:8.4.3.9",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL0868 — the OBJECT-REFERENCE RELATION band: the fourth bare-string code of the sweep above,",
@@ -14,5 +14,83 @@
     "condition): that format prints only <c>IS [NOT] EQUAL TO</c> / <c>=</c> / <c>&lt;&gt;</c>, and",
     "§2023:8.8.4.2.3 SR5 requires both operands to be of class message-tag, object or pointer and of the same",
     "category. The predefined object reference NULL rides (§2023:8.4.3.9; §2023:8.4.3.10.3 SR1)."
+  ],
+  "arms": [
+    {
+      "name": "RelationAdmitsOnlyNotEqualMessage",
+      "template": [
+        "{0} relation admits only [NOT] EQUAL / '=' / '<>' — {rule0}{cite1} prints no ordering operator, and no ordering is ",
+        "defined for a reference or an address"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.4.2.2 Format 3",
+          "later": "§2023:8.8.4.2.2 Format 3",
+          "y2002": "§2002:8.8.4.1.1.1 Format 3",
+          "y2014": "§2014:8.8.4.1.1.1 Format 3"
+        },
+        {
+          "y1985": " (message-tag-object-or-pointer-reference)",
+          "later": " (message-tag-object-or-pointer-reference)",
+          "y2002": " (pointer-or-object-reference)",
+          "y2014": " (pointer-or-object-reference)"
+        }
+      ]
+    },
+    {
+      "name": "BothOperandsRelationClassMessageTag",
+      "template": [
+        "both operands of {0} relation shall be of class {cite0} — a data item of one of those classes, or the predefined NULL ",
+        "({rule1}; {cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "message-tag, object or pointer",
+          "later": "message-tag, object or pointer",
+          "y2002": "pointer or object",
+          "y2014": "pointer or object"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:8.8.4.2.3 SR5",
+          "y2002": "§2002:8.8.4.1.1.2 SR5",
+          "y2014": "§2014:8.8.4.1.1.2 SR5"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:8.4.3.10.3 SR1",
+          "y2002": "§2002:8.4.2.10.2 SR1",
+          "y2014": "§2014:8.4.2.10.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "TwoOperandsRelationNotSameCategory",
+      "template": [
+        "the two operands of {0} relation are not of the same category ({rule0} — \"Identifier-3 and identifier-4 shall ",
+        "reference data items of class {cite1}\"; {cite2} defines the pointer comparison only \"where each operand is of the ",
+        "same category\")"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.8.4.2.3 SR5",
+          "y2002": "§2002:8.8.4.1.1.2 SR5",
+          "y2014": "§2014:8.8.4.1.1.2 SR5"
+        },
+        {
+          "y1985": "message-tag, object, or pointer, and shall be of the same category",
+          "later": "message-tag, object, or pointer, and shall be of the same category",
+          "y2002": "pointer or object, and both shall be of the same category",
+          "y2014": "pointer or object, and both shall be of the same category"
+        },
+        {
+          "y1985": "§2023:8.8.4.2.1 GR11",
+          "later": "§2023:8.8.4.2.1 GR11",
+          "y2002": "§2002:8.8.4.1.1 SR10",
+          "y2014": "§2014:8.8.4.1.1 item 10"
+        }
+      ]
+    }
   ]
 }

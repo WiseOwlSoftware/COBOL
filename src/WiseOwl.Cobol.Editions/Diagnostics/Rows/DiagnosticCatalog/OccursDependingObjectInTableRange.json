@@ -9,7 +9,6 @@
     "first byte position defined by the data description entry containing the OCCURS clause and the last byte ",
     "position defined by the record description entry containing that OCCURS clause.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR20",
   "rule1985": "§1985:VI.5.8.3 SR7",
   "doc": "COBOL0857 — occurs depending object in table range.",
   "arms": [

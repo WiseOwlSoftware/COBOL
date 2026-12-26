@@ -8,7 +8,7 @@
     "class index, object, or pointer; or §2002:13.16.17.2 SR3 — if the subject of the entry is a global name, every data-name appearing in ",
     "identifier-1 shall be a global name."
   ],
-  "citation": "ISO §2023:13.16.3 SR20 / §2023:13.18.17.3 / §2023:13.18.18.3 / §2023:13.18.31.3 / §2023:13.18.41.3 / §2023:13.18.62.3 / §2023:13.18.64.3 / §2023:5.2.6.4 / §2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
+  "citation": "§2023:13.18.17.3 / §2023:13.18.31.3 / §2023:5.2.6.4 / §2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
   "no1985Reason": "No1985Validate",
   "doc": [
     "COBOL9097 — a syntax rule of the DEFAULT or DESTINATION clause that the MOVE statement's rules do not already ask",
@@ -184,6 +184,141 @@
           "later": "index, message-tag, object, or pointer",
           "y2002": "index, object, or pointer",
           "y2014": "index, object, or pointer"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNames",
+      "template": "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; identifier-2 shall not be reference modified ({rule0})",
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR5",
+          "y2002": "§2002:13.16.60.2 SR4",
+          "y2014": "§2014:13.18.62.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNamesLevel",
+      "template": [
+        "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; it is a level 66 entry, which no VALIDATE statement ",
+        "may reference ({rule0}) and which is subordinate to no item; the data item referenced by identifier-2 shall be the ",
+        "operand of a VALIDATE statement, or shall be subordinate to such an item ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:14.9.50.3 SR4",
+          "y2002": "§2002:14.8.46.2 SR4",
+          "y2014": "§2014:14.9.46.2 SR4"
+        },
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR4",
+          "y2002": "§2002:13.16.60.2 SR3",
+          "y2014": "§2014:13.18.62.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNamesClass",
+      "template": [
+        "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; it is of class {2}, and identifier-2 shall not be of ",
+        "class index, {cite0}object, or pointer ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "message-tag, ",
+          "y2002": "",
+          "y2014": ""
+        },
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR6",
+          "y2002": "§2002:13.16.60.2 SR5",
+          "y2014": "§2014:13.18.62.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNamesSubject",
+      "template": [
+        "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; it is subject to no OCCURS clause, so the ",
+        "VALIDATE-STATUS clause shall not be specified in an entry that is subject to any OCCURS clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR7",
+          "y2002": "§2002:13.16.60.2 SR6",
+          "y2014": "§2014:13.18.62.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNamesEntry",
+      "template": [
+        "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; the entry is subject to no OCCURS clause, so ",
+        "identifier-2 shall be subscripted, the number of subscripts shall be the same as the number of nested OCCURS clauses ",
+        "to which the data item referenced by identifier-2 is subject ({2}), and only literal subscripts may be specified ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR7",
+          "y2002": "§2002:13.16.60.2 SR6",
+          "y2014": "§2014:13.18.62.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNamesEntrySubject",
+      "template": [
+        "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; the entry is subject to an OCCURS clause, so ",
+        "identifier-2 shall not be subscripted, and the data item it references and the subject of the entry shall both be ",
+        "subject to the same number of OCCURS clauses with equal numbers of occurrences in the corresponding OCCURS clauses ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR7",
+          "y2002": "§2002:13.16.60.2 SR6",
+          "y2014": "§2014:13.18.62.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNamesGlobal",
+      "template": [
+        "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; it is a global name, so the subject of the entry shall ",
+        "be global ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR8",
+          "y2002": "§2002:13.16.60.2 SR7",
+          "y2014": "§2014:13.18.62.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "ValidateStatusClauseWhosePhraseNamesNo",
+      "template": [
+        "{0} has a VALIDATE-STATUS clause whose FOR phrase names '{1}'; no VALIDATE statement of the compilation group ",
+        "references it or an item it is subordinate to; the data item referenced by identifier-2 shall be the operand of a ",
+        "VALIDATE statement, or shall be subordinate to such an item ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "§2023:13.18.62.3 SR4",
+          "y2002": "§2002:13.16.60.2 SR3",
+          "y2014": "§2014:13.18.62.2 SR4"
         }
       ]
     }

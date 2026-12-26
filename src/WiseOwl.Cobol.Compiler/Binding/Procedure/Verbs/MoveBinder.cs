@@ -533,8 +533,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // rules row rather than applied to every verb. The compiler already owns the predicate — it is the same
         // BoundStringLiteral test ControlFlowBinder applies to the STOP RUN / GOBACK status literal. ──
         if (rules.ZeroLengthLiteralRuleCite is { } zlCite && source is BoundStringLiteral { IsZeroLength: true })
-            ctx.Edition.Error(DiagnosticCatalog.FromPhraseZeroLengthLiteral,
-                $"{rules.Statement}: {zlCite.At(ctx.Edition.DialectLevel, file.Organization)}");
+            ctx.Edition.Error(DiagnosticArms.FromPhraseZeroLengthLiteral.FromPhrase, rules.Statement,
+                zlCite.At(ctx.Edition.DialectLevel, file.Organization));
 
         return BindMoveOf(source, [record], rules.PhraseAt(ctx.Edition.DialectLevel, file.Organization));
     }
@@ -690,16 +690,19 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // Y=[WiseOwl.Cobol] (the CLR carrier's type name) into an alphanumeric item, and `MOVE NULL TO P` would reach
         // Roslyn and surface CS0029 about generated C#. One rule, one core, asked of both positions.
         if (MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is { } classRefusal)
-            ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed, classRefusal
-                + (source is BoundFieldOperand sIdx
-                    // A compiler temporary is named by the identifier it stands for (DataItem.WrittenName), or by what it is.
-                    ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) && sIdx.Place.Item.WrittenName is null ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName)}"
-                      + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)
-                    : ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)));
+        {
+            string via = ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf);
+            if (source is BoundFieldOperand sIdx)
+                ctx.Edition.Error(DiagnosticArms.MoveOperandClassNotAllowed.SendingItem, classRefusal,
+                    SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) && sIdx.Place.Item.WrittenName is null ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName,
+                    via);
+            else
+                ctx.Edition.Error(DiagnosticArms.MoveOperandClassNotAllowed.Sending, classRefusal, via);
+        }
         foreach (var t in targets)
             if (MoveTable16.ReceiverClassRefusal(t, ctx.Edition.Edition) is { } recvRefusal)
-                ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed,
-                    $"{recvRefusal} — {ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, t.Item.DisplayName)}");
+                ctx.Edition.Error(DiagnosticArms.MoveOperandClassNotAllowed.Receiving, recvRefusal,
+                    ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, t.Item.DisplayName));
 
         // (The §2023:14.9.25.3 SR5 EDITION gates — MoveAllDigitIntegerObsolete2023 / MoveQuoteNumericObsolete2014 /
         // MoveAlphanumericFigurativeRemoved2023 — live in the post-bind VersionConformancePass,
@@ -813,7 +816,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
                 break;
             }
             case MoveRule.SourceShape:
-                ctx.Edition.Error(DiagnosticCatalog.MoveShapeInvalid, $"{where}: {refusal.Reason}");
+                ctx.Edition.Error(DiagnosticArms.MoveShapeInvalid.SourceShape, where, refusal.Reason);
                 break;
             // Table 16 has no row for a sender of a class SR1 bars, which MoveOperandClassChecks has refused.
             case var _ when MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is not null:

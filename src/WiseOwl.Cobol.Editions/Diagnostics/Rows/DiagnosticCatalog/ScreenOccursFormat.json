@@ -7,7 +7,6 @@
     "The OCCURS clause of a screen description entry writes a phrase beside its integer. ISO §2023:13.18.38.3 SR11: \"An OCCURS ",
     "clause specified in a screen description entry shall be a format 1 OCCURS clause without any optional phrases.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR11",
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9789: an OCCURS clause with an optional phrase.",
   "arms": [

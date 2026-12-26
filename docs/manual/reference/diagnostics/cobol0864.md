@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `read-key-on-non-indexed-file`
-- **Rule:** ISO [§2023:14.9.30.3 SR10](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr10); [§2023:14.9.30.2](../../../standard/2023/clause-14-9-30/#14-9-30-2); [§2023:14.9.30.4 GR19](../../../standard/2023/clause-14-9-30/#14-9-30-4-gr19); [§2023:12.4.5.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-5-3-gr1)/GR3
+- **Rule:** ISO [§2023:14.9.30.3 SR10](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr10), SR11 / [§2023:14.9.30.2](../../../standard/2023/clause-14-9-30/#14-9-30-2) / [§2023:14.9.30.4 GR19](../../../standard/2023/clause-14-9-30/#14-9-30-4-gr19) / [§2023:12.4.5.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-5-3-gr1)/GR3
 - **At `--std 85`:** [§1985:IX.2.4.4 GR1](../../../standard/1985/section-ix/#ix-2-4-4-gr1) / [§1985:IX.2.4.4 GR3](../../../standard/1985/section-ix/#ix-2-4-4-gr3) / [§1985:IX.4.5.2](../../../standard/1985/section-ix/#ix-4-5-2) / [§1985:IX.4.5.3 SR2](../../../standard/1985/section-ix/#ix-4-5-3-sr2) / [§1985:IX.4.5.3 SR4](../../../standard/1985/section-ix/#ix-4-5-3-sr4) / [§1985:IX.4.5.3 SR6](../../../standard/1985/section-ix/#ix-4-5-3-sr6) / [§1985:IX.4.5.4 GR2](../../../standard/1985/section-ix/#ix-4-5-4-gr2)
 
 A READ statement's KEY phrase is specified for a file that is not indexed, or names a key the file does not define. [§2023:14.9.30.3 SR10](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr10): "The KEY phrase may be specified only if ORGANIZATION IS INDEXED is specified in the file control entry for file-name-1."

@@ -490,11 +490,10 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
                 count[(f, site.Clause.Kind)] = count.GetValueOrDefault((f, site.Clause.Kind)) + 1;
                 if (count[(f, site.Clause.Kind)] <= max) continue;
                 using var _ = Edition.At(site.Names[f]);
-                Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{site.Clause.Written}: {SameKindName(role)} '{f.DisplayName}' "
-                    + (max == 0 ? $"is named in a {SameFormatName(site.Clause.Kind)} format clause, which its kind bars"
-                                : $"is named in more than one {SameFormatName(site.Clause.Kind)} format clause")
-                    + $" ({cite}: {text})");
+                Edition.Error(max == 0
+                    ? DiagnosticArms.SameClauseRule.NamedFormatClauseKindBars
+                    : DiagnosticArms.SameClauseRule.NamedMoreThanOneFormatClause, site.Clause.Written, SameKindName(role), f.DisplayName,
+                    SameFormatName(site.Clause.Kind), cite, text);
             }
 
         // §2023:13.18.27.3 SR2: the GLOBAL clause is written on neither the file description entry nor a

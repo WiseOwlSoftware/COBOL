@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `value-literal-class-numeric-edited`
-- **Rule:** ISO [§2023:13.18.63.3 SR7](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr7)
+- **Rule:** ISO [§2023:13.18.63.3 SR7](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr7) / [§2023:8.5.2.1 Table 2](../../../standard/2023/clause-8-5/#8-5-2-1)
 - **At `--std 85`:** The refusal needs a national literal or a USAGE NATIONAL numeric-edited item (construct gates national-literal-2002, national-data-2002); the 1985 VALUE clause requires only that the literal of a numeric edited item be nonnumeric and states no class-conformance rule ([§1985:VI.5.15.4 GR1b](../../../standard/1985/section-vi-5/#vi-5-15-4-gr1)).
 
 The VALUE literal of a numeric-edited item is of the wrong class. [§2023:13.18.63.3 SR7](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr7): "If the item is of category numeric-edited and the literal is of class alphanumeric or national, the class of the literal shall conform to that of the data item".

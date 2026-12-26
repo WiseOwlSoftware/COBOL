@@ -619,7 +619,7 @@ public sealed partial class SpecialNamesBinder
     /// one text for the two statement-level sites that share <see cref="CollatingAlphabetFault"/> (PROGRAM COLLATING
     /// SEQUENCE and the SORT/MERGE phrase), alphabet-name-1 being the alphanumeric slot and alphabet-name-2 the
     /// national one. <paramref name="rule"/> names the slot's own syntax rule, never its sibling's.</summary>
-    internal static string CollatingAlphabetViolation(string site, string name, bool national, string fault, string rule) =>
-        $"{site} '{name}': alphabet-name-{(national ? 2 : 1)} shall reference an alphabet that defines "
-        + $"{(national ? "a NATIONAL" : "an ALPHANUMERIC")} collating sequence — {fault} ({rule})";
+    internal static DiagnosticMessage CollatingAlphabetViolation(string site, string name, bool national, string fault, string rule) =>
+        DiagnosticArms.CollatingSequenceAlphabetKind.AlphabetNameReferenceAlphabetDefinesCollating.With(site, name, national ? 2 : 1,
+        national ? "a NATIONAL" : "an ALPHANUMERIC", fault, rule);
 }

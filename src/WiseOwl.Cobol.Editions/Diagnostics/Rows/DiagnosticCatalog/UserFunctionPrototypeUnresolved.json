@@ -8,7 +8,7 @@
     "FUNCTION-ID definition specified before the source element nor a function prototype for it (§2023:12.3.8.4 GR11), so ",
     "the activation has no signature to bind to."
   ],
-  "citation": "ISO §2023:12.3.8.4 GR11; §2023:12.3.8.3 SR10",
+  "citation": "ISO §2023:12.3.8.4 GR11",
   "no1985Rule": [
     "User-defined functions (FUNCTION-ID, a function prototype, a REPOSITORY function-specifier) are not in ANSI ",
     "X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite ",

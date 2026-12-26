@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `write-advancing-mnemonic-not-feature`
-- **Rule:** ISO [§2023:14.9.51.3 SR16](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr16)
+- **Rule:** ISO [§2023:14.9.51.3 SR16](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr16) / [§2023:12.3.7.3 SR5](../../../standard/2023/clause-12/#12-3-7-3-sr5), SR7
 - **At `--std 85`:** [§1985:VI.4.5.3 SR1](../../../standard/1985/section-vi-4/#vi-4-5-3-sr1) / [§1985:VII.4.7.3 SR6](../../../standard/1985/section-vii/#vii-4-7-3-sr6)
 
 The ADVANCING phrase of a WRITE statement names a mnemonic-name that is associated with a switch-name or a device-name. ISO [§2023:14.9.51.3 SR16](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr16): "When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the implementor." [§2023:12.3.7.3 SR5](../../../standard/2023/clause-12/#12-3-7-3-sr5) and SR7 confine a switch's mnemonic to SET and a device's to ACCEPT and DISPLAY. WiseOwl COBOL's feature-names are C01 (top of the next page) and CSP (suppress spacing).

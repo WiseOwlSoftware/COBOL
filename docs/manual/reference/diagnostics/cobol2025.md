@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `linage-clause-operand-rule`
-- **Rule:** ISO [§2023:13.18.34.3](../../../standard/2023/clause-13-18-34/#13-18-34-3)
+- **Rule:** ISO [§2023:13.18.34.3 SR1](../../../standard/2023/clause-13-18-34/#13-18-34-3-sr1)
 - **At `--std 85`:** [§1985:IV.4.3.8.2.3 SR4](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr4) / [§1985:VII.3.7.3 SR1](../../../standard/1985/section-vii/#vii-3-7-3-sr1) / [§1985:VII.3.7.3 SR3](../../../standard/1985/section-vii/#vii-3-7-3-sr3)
 
 A LINAGE clause operand breaks one of the clause's syntax rules (ISO [§2023:13.18.34.3](../../../standard/2023/clause-13-18-34/#13-18-34-3)): SR1 — "Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses"; SR2 — they "shall reference elementary unsigned numeric integer data items"; SR3 — "Integer-2 shall not be greater than integer-1". The site names the rule it caught.

@@ -6,6 +6,31 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MoveShapeInvalid"/>.</summary>
+    public static class MoveShapeInvalid
+    {
+        public static readonly DiagnosticArm AcceptedUnderPermissiveFunctionLiteralText = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: {1}; accepted under --permissive as the function's literal text (a NUMERIC-typed function is the Noninteger "
+            + "sender, {cite0})",
+            new ArmCitation("§1989:A.2.3", "ISO §2023:15.2 GR4", "ISO §2002:15.1 GR4", "ISO §2014:15.2 GR4"));
+
+        public static readonly DiagnosticArm AcceptedUnderPermissiveReadingReferenceModified = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: {1}; accepted under --permissive reading the reference-modified view as plain alphanumeric ({rule0} keeps it "
+            + "alphabetic)",
+            new ArmCitation("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", "§2002:8.4.2.3.3 GR6", "§2014:8.4.2.3.3 GR6"));
+
+        public static readonly DiagnosticArm MoveInvalidNumericTypedFunctionNoninteger = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: MOVE is invalid — {1} (a NUMERIC-typed function is the Noninteger sender, {cite0}; an INTEGER function moves to "
+            + "a character receiver; --permissive accepts this as the function's literal text)",
+            new ArmCitation("§1989:A.2.3", "§2023:15.2 GR4 / §2023:8.4.3.2.3 SR11", "§2002:15.1 GR4 / §2002:8.4.2.2.2 SR9", "§2014:15.2 GR4 / §2014:8.4.2.2.2 SR11"));
+
+        public static readonly DiagnosticArm MoveInvalid = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: MOVE is invalid — {1}");
+
+        public static readonly DiagnosticArm SourceShape = new(DiagnosticCatalog.MoveShapeInvalid,
+            "{0}: {1}");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.IntrinsicFunctionUnknown"/>.</summary>
     public static class IntrinsicFunctionUnknown
     {
@@ -21,52 +46,14 @@ public static partial class DiagnosticArms
             new ArmCitation("§2002:8.11", "§2023:8.11", "§2002:8.11", "§2014:8.11"));
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.ConvertFunctionRule"/>.</summary>
-    public static class ConvertFunctionRule
+    /// <summary>The messages of <see cref="DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced"/>.</summary>
+    public static class IntrinsicFunctionNotYetIntroduced
     {
-        public static readonly DiagnosticArm Argument1NamesTypeDeclarationTable = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no "
-            + "semantics for one (recorded as a standard-text inconsistency, CONFORMANCE.md); write a data item described with the "
-            + "type instead");
-
-        public static readonly DiagnosticArm ArgumentsAfterArgument1SourceFormat = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: the arguments after argument-1 shall be the source-format and destination-format keywords, in that "
-            + "order ({0})");
-
-        public static readonly DiagnosticArm NotValidSourceFormatDestinationFormat = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: '{0}' is not a valid source-format destination-format pair ({1} — ANY|ANUM|HEX|NAT then ANUM|NAT "
-            + "[HEX] | BYTE)");
-
-        public static readonly DiagnosticArm SourceFormatDestinationFormatSame = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: the source-format and destination-format are the same ({0})");
-
-        public static readonly DiagnosticArm SourceFormatAnyRequiresDestinationAnum = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: a source-format of ANY requires a destination of ANUM HEX or NAT HEX ({0})");
-
-        public static readonly DiagnosticArm DestinationFormatByteRequiresSourceFormat = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: a destination-format of BYTE requires a source-format of HEX ({0})");
-
-        public static readonly DiagnosticArm Argument1ZeroLength = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: argument-1 is of zero length ({0})");
-
-        public static readonly DiagnosticArm AnumSourceFormatReadsArgument1 = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: an ANUM source-format reads argument-1 as a string of characters from the alphanumeric coded "
-            + "character set, which usage {0} does not hold ({1})");
-
-        public static readonly DiagnosticArm NatSourceFormatReadsArgument1 = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: a NAT source-format reads argument-1 as a string of national characters, which usage {0} does not "
-            + "hold ({1})");
-
-        public static readonly DiagnosticArm HexSourceFormatTakesArgument1 = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: a HEX source-format takes argument-1 of display or national usage, not {0} ({1})");
-
-        public static readonly DiagnosticArm AnySourceFormatArgument1Not = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: an ANY source-format argument-1 shall not be of usage index, message-tag, object reference, "
-            + "pointer, function-pointer or program-pointer ({0})");
-
-        public static readonly DiagnosticArm HexSourceLiteralViolationFlaggedAt = new(DiagnosticCatalog.ConvertFunctionRule,
-            "FUNCTION CONVERT: the HEX source {0} ({1}; {cite0} — a literal violation is flagged at compile time)",
-            new ArmCitation("§2023:4.2.2", "§2023:4.2.2", null, null));
+        public static readonly DiagnosticArm FunctionTrimArgument2FormRemoving = new(DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced,
+            "the FUNCTION TRIM argument-2 form (removing characters other than space) was introduced by ISO/IEC 1989:2023 "
+            + "({cite0}; Annex E.3.3 item 31) — it requires --std 2023 or later (targeting COBOL-{0}); TRIM removed only spaces "
+            + "through 2014",
+            new ArmCitation("§2023:15.96", "§2023:15.96", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ModuleNameNestedOutsideNestedProgram"/>.</summary>
@@ -167,6 +154,46 @@ public static partial class DiagnosticArms
 
         public static readonly DiagnosticArm FunctionSubstituteArgument2PairZero = new(DiagnosticCatalog.IntrinsicArgumentClass,
             "FUNCTION SUBSTITUTE argument-2 of pair {0} is of zero length, which {1} does not admit");
+
+        public static readonly DiagnosticArm PermissiveAcceptsCoercionExtension = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "{0}. --permissive accepts it as a coercion extension");
+
+        public static readonly DiagnosticArm FunctionArgumentVariableLengthGroupAdmits = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION {0} argument-{1} ('{2}') is a variable-length group, which {3} admits only where the function definition "
+            + "explicitly permits it — only LENGTH ({4}) and BYTE-LENGTH ({5}) do");
+
+        public static readonly DiagnosticArm FunctionArgumentZeroLengthLiteralDoes = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION {0} argument-{1} is a zero-length literal, which {2} does not admit");
+
+        public static readonly DiagnosticArm FunctionArgument = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION {0} argument-{1} {2}");
+
+        public static readonly DiagnosticArm FunctionArgument2 = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION {0} argument-{1} {2} ({3})");
+
+        public static readonly DiagnosticArm Function = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION {0} {1}");
+
+        public static readonly DiagnosticArm FunctionConcatArgumentRequiresNumericArgument = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION CONCAT argument-{0} {1}; {2} requires a numeric argument to be an unsigned integer");
+
+        public static readonly DiagnosticArm FunctionConcatArgumentNumericItemUsage = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION CONCAT argument-{0} is a numeric item of usage {1}; {2} requires a numeric argument to be usage display or "
+            + "national");
+
+        public static readonly DiagnosticArm FunctionConcatArgumentNumericItemRequires = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION CONCAT argument-{0} is a {1} numeric item; {2} requires a numeric argument to be an unsigned integer");
+
+        public static readonly DiagnosticArm FunctionConcatArgumentNumericLiteralRequires = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION CONCAT argument-{0} is the numeric literal {1}; {2} requires a numeric argument to be an unsigned integer");
+
+        public static readonly DiagnosticArm FunctionConcatArgumentUsageRequiresEvery = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION CONCAT argument-{0} is of usage {1}; {2} requires every argument to be usage national or every argument to "
+            + "be usage display");
+
+        public static readonly DiagnosticArm FunctionConcatArgumentUsageDisplayWhile = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION CONCAT argument-{0} is usage display while another argument is usage national; {1} — if any argument is "
+            + "usage national, all arguments shall be usage national");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.DateTimeFormatKindMismatch"/>.</summary>
@@ -195,34 +222,6 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:15.33.3", "§2023:15.33.3", null, null));
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.BaseConvertArgumentRule"/>.</summary>
-    public static class BaseConvertArgumentRule
-    {
-        public static readonly DiagnosticArm Argument1UsageDisplayNationalData = new(DiagnosticCatalog.BaseConvertArgumentRule,
-            "FUNCTION BASECONVERT: argument-1 shall be a usage display or national data item or literal, not usage {0} ({1})");
-
-        public static readonly DiagnosticArm Argument2Range216Not = new(DiagnosticCatalog.BaseConvertArgumentRule,
-            "FUNCTION BASECONVERT: argument-2 shall be in the range 2 to 16, not {0} ({1}; {cite0} — a literal violation is "
-            + "flagged at compile time)",
-            new ArmCitation("§2023:4.2.2", "§2023:4.2.2", null, null));
-
-        public static readonly DiagnosticArm Argument3Range216Not = new(DiagnosticCatalog.BaseConvertArgumentRule,
-            "FUNCTION BASECONVERT: argument-3 shall be in the range 2 to 16, not {0} ({1}; {cite0} — a literal violation is "
-            + "flagged at compile time)",
-            new ArmCitation("§2023:4.2.2", "§2023:4.2.2", null, null));
-
-        public static readonly DiagnosticArm Argument2Argument3UnequalValues = new(DiagnosticCatalog.BaseConvertArgumentRule,
-            "FUNCTION BASECONVERT: argument-2 and argument-3 shall have unequal values — both are {0} ({1})");
-
-        public static readonly DiagnosticArm WhenBaseArgument2LessThan = new(DiagnosticCatalog.BaseConvertArgumentRule,
-            "FUNCTION BASECONVERT: when the base in argument-2 is less than 11, argument-1 shall be an unsigned integer data item "
-            + "or literal; argument-1 {0} ({1})");
-
-        public static readonly DiagnosticArm Argument1LiteralViolationFlaggedAt = new(DiagnosticCatalog.BaseConvertArgumentRule,
-            "FUNCTION BASECONVERT: argument-1 {0} ({1}; {cite0} — a literal violation is flagged at compile time)",
-            new ArmCitation("§2023:4.2.2", "§2023:4.2.2", null, null));
-    }
-
     /// <summary>The messages of <see cref="DiagnosticCatalog.NumvalCAmbiguousCurrency"/>.</summary>
     public static class NumvalCAmbiguousCurrency
     {
@@ -240,15 +239,6 @@ public static partial class DiagnosticArms
             + "argument to be repeated a variable number of times ({rule0}), and FUNCTION {0}'s general format repeats none — write "
             + "the occurrence you mean, or use a function whose format is `{{ argument }} …` (MAX, MIN, SUM, MEAN, …).",
             new ArmCitation("§1989:A.2.2", "§2023:15.3", "§2002:15.2", "§2014:15.3"));
-    }
-
-    /// <summary>The messages of <see cref="DiagnosticCatalog.AlgebraicFloatEditedRange"/>.</summary>
-    public static class AlgebraicFloatEditedRange
-    {
-        public static readonly DiagnosticArm Argument1DescribesValueOutsideIntermediate = new(DiagnosticCatalog.AlgebraicFloatEditedRange,
-            "FUNCTION {0}: argument-1's {1} describes the value {2}, outside the {3} intermediate's range — the entry shall be "
-            + "such that it passes an IN-ARITHMETIC-RANGE test ({4}; {cite0})",
-            new ArmCitation("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l", "§2014:8.8.4.1.3.3 GR3l", "§2014:8.8.4.1.3.3 GR3l"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.StandardCompareArgument"/>.</summary>

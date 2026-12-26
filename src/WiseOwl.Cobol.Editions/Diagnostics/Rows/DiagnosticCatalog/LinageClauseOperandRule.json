@@ -9,7 +9,6 @@
     "\"shall reference elementary unsigned numeric integer data items\"; SR3 — \"Integer-2 shall not be ",
     "greater than integer-1\". The site names the rule it caught."
   ],
-  "citation": "ISO §2023:13.18.34.3",
   "rule1985": "§1985:IV.4.3.8.2.3 SR4 / §1985:VII.3.7.3 SR1 / §1985:VII.3.7.3 SR3",
   "doc": [
     "COBOL2025 — the LINAGE clause's own operand syntax rules (ISO §2023:13.18.34.3), screened at the",

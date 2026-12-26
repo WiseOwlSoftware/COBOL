@@ -7,7 +7,7 @@
     "The TO phrase of a USAGE FUNCTION-POINTER / PROGRAM-POINTER clause shall name a function-prototype or ",
     "program-prototype in the source element's scope, and FUNCTION-POINTER's phrase is not optional."
   ],
-  "citation": "ISO §2023:13.18.60.2 / §2023:8.4.6.6 / §2023:8.4.6.8",
+  "citation": "§2023:8.4.6.6 / §2023:8.4.6.8",
   "no1985Reason": "No1985Function",
   "doc": [
     "COBOL1958 — the <c>TO {function|program}-prototype-name-1</c> phrase of ISO §2023:13.18.60.2's",

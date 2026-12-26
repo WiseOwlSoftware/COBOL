@@ -9,7 +9,7 @@
     "item of class index, message-tag, object, or pointer, nor a strongly-typed group, nor a ",
     "variable-length group.\""
   ],
-  "citation": "ISO §2023:8.8.4.4.3 SR1 / §2023:13.18.60.4",
+  "citation": "§2023:13.18.60.4",
   "rule1985": "§1985:VI.6.3.1.2",
   "doc": [
     "A class condition's identifier-1 references a data item of class index, message-tag, object or",

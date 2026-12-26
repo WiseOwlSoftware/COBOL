@@ -7,7 +7,6 @@
     "ISO §2023:13.18.63.3 syntax rule 18: \"A data description entry that contains the VALUE clause shall contain ",
     "an OCCURS clause or be subordinate to a data description entry that contains an OCCURS clause.\""
   ],
-  "citation": "ISO §2023:13.18.63.3 SR18",
   "no1985Rule": [
     "The Format 2 (table) VALUE clause, VALUE … FROM … TO, is not in ANSI X3.23-1985: its VALUE clause has a format",
     " 1 (literal-1) and a format 2 for condition-names (§1985:VI.5.15.2), so there is no 1985 rule to cite (the ",

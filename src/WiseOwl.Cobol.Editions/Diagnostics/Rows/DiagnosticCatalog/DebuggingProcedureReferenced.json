@@ -11,7 +11,6 @@
     "appear within USE FOR DEBUGGING statements.\" A debugging section is entered only by the debugging facility ",
     "(general rule 3), so nothing else may name its procedures."
   ],
-  "citation": "§1985:XV.3.2.3 SR3 / SR5",
   "comment": "A procedure-name of a debugging section is referenced from where §1985:XV.3.2.3 SR3 or SR5 forbids it.",
   "arms": [
     {

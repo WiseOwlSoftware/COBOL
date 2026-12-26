@@ -8,7 +8,6 @@
     "file-name for each instance. §2023:14.9.28.3 SR15: \"All instances of an exception-name shall be specified ",
     "only once in a format 3 PERFORM statement unless done so in conjunction with different file-names.\""
   ],
-  "citation": "ISO §2023:14.9.28.3 SR15",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1600 — §2023:14.9.28.3 SR15: an exception-name repeats within one Format-3 PERFORM only in",

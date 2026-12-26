@@ -14,7 +14,6 @@
     "clause. If the parenthesis was meant to be reference modification, write the colon form ",
     "(§2023:8.4.3.3) — `ITEM (1:4)`."
   ],
-  "citation": "ISO §2023:8.4.2.3.3 SR2",
   "rule1985": "§1985:IV.4.3.8.2.3 SR1 / §1985:IV.4.3.8.4",
   "doc": [
     "COBOL2096 — §2023:8.4.2.3.3 SR2: a subscript is written on a data item whose description neither",

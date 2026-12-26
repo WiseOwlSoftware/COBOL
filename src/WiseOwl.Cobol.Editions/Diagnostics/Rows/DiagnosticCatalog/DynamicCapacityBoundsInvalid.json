@@ -7,7 +7,6 @@
     "The FROM and TO capacities of an OCCURS DYNAMIC phrase are out of order. §2023:13.18.38.3 SR28: \"Integer-4 shall be ",
     "nonnegative and integer-5, if both are present, shall be greater than integer-4.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR28",
   "no1985Reason": "No1985Dynamic",
   "doc": "COBOL1522 — dynamic capacity bounds invalid.",
   "arms": [

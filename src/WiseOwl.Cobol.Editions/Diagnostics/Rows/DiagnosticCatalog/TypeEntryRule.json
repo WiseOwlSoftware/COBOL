@@ -8,7 +8,6 @@
     "DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS, PRESENT WHEN, ",
     "PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING may."
   ],
-  "citation": "ISO §2023:13.16.3 SR14",
   "no1985Reason": "No1985Type",
   "doc": [
     "A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of",

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** warning
 - **Reported by:** the descriptor `directive-in-exception-checking-perform`
-- **Rule:** ISO [§2023:7.3.25.3](../../../standard/2023/clause-7/#7-3-25-3) / [§2023:7.3.22.3](../../../standard/2023/clause-7/#7-3-22-3) / [§2023:7.3.20.3](../../../standard/2023/clause-7/#7-3-20-3)
+- **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) / [§2023:14.9.28.4 GR14](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr14) / [§2023:7.3.25.4 GR6](../../../standard/2023/clause-7/#7-3-25-4-gr6) / [§2023:7.3.25.3](../../../standard/2023/clause-7/#7-3-25-3) / [§2023:7.3.22.3](../../../standard/2023/clause-7/#7-3-22-3) / [§2023:7.3.20.3](../../../standard/2023/clause-7/#7-3-20-3)
 - **At `--std 85`:** Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct.
 
 A TURN, PUSH or POP directive is written inside an exception-checking PERFORM statement.

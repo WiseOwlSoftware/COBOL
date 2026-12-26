@@ -10,7 +10,6 @@
     "signed literal (written with a '+' or a '-') seeds an unsigned subject (SR3). A syntax-rule violation, rejected at bind time rather ",
     "than silently mis-stored as an out-of-range native value."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR2/SR3",
   "rule1985": "§1985:VI.5.15.3 SR2 / §1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR1, SR2",
   "comment": [
     "1625 — the fixed-point-numeric VALUE range/sign syntax rules (§2023:13.18.63.3 SR2/SR3; the 08xx value/picture band",

@@ -7,10 +7,23 @@
     "A GO TO statement is specified in a WHEN phrase of an exception-checking PERFORM. §2023:14.9.17.3 SR3: \"A GO ",
     "TO statement shall not be specified in a WHEN phrase of an exception-checking PERFORM statement.\""
   ],
-  "citation": "ISO §2023:14.9.17.3 SR3",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1608 — §2023:14.9.17.3 SR3: a GO TO anywhere in a WHEN phrase (WHEN, WHEN OTHER, WHEN COMMON) of an",
     "exception-checking PERFORM."
+  ],
+  "arms": [
+    {
+      "name": "GoNotAppearWhenPhraseException",
+      "template": "GO TO shall not appear in a WHEN phrase of an exception-checking PERFORM ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.17.3 SR3",
+          "later": "§2023:14.9.17.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -9,7 +9,6 @@
     "INDICATE clause may be specified only within a detail report group description, in an elementary entry ",
     "that also contains a COLUMN clause and a SOURCE or VALUE clause.\""
   ],
-  "citation": "ISO §2023:13.18.28.3 SR1",
   "rule1985": "§1985:XIII.3.13.3 SR1 / §1985:III.2",
   "doc": [
     "COBOL2519 — a GROUP INDICATE clause outside the placement §2023:13.18.28.3 SR1 admits: a report",

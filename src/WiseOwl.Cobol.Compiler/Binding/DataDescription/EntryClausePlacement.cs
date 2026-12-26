@@ -71,8 +71,9 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
             }
             if (rule.Fault(written, level ?? 1, isFiller, section) is not { } why) continue;
             bool one = (subject & (subject - 1)) == 0;
-            Edition.Error(rule.Code, $"{entryWhere}: the {DataClauseKinds.Name(subject)} clause{(one ? " is" : "s are")} "
-                + $"not admitted here — {why}. \"{rule.SentenceIn(Edition.Edition)}\" ({EditionInfo.Designated(rule.RuleIn(Edition.Edition))})");
+            Edition.Error(DiagnosticArms.DataClausePlacement.ClauseNotAdmittedHere.For(rule.Code), entryWhere,
+                DataClauseKinds.Name(subject), one ? " is" : "s are", why, rule.SentenceIn(Edition.Edition),
+                EditionInfo.Designated(rule.RuleIn(Edition.Edition)));
             refused |= subject;
         }
         return refused;
@@ -147,11 +148,11 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
         for (int i = 1; i < clauses.Count; i++)
             foreach (var (kind, rule, rule1985, rule2002, rule2014, code) in LeadingClauses)
                 if (clauses[i].Kind() == kind)
-                    Edition.Error(code, $"'{cobolName ?? "FILLER"}': the {DataClauseKinds.Name(kind)} clause follows "
-                        + $"{DataClauseKinds.Name(clauses[0].Kind())} but shall immediately follow the entry-name clause"
-                        + (kind == DataClauseKind.Redefines
-                            ? ", or the level-number when the entry-name clause is not specified" : "")
-                        + $" ({Edition.Edition.CiteRule(rule1985, rule, y2002: rule2002, y2014: rule2014)})");
+                    Edition.Error(DiagnosticArms.DataClausePlacement.ClauseFollowsImmediatelyFollowEntryName.For(code),
+                        cobolName ?? "FILLER", DataClauseKinds.Name(kind), DataClauseKinds.Name(clauses[0].Kind()),
+                        kind == DataClauseKind.Redefines
+                            ? ", or the level-number when the entry-name clause is not specified" : "",
+                        Edition.Edition.CiteRule(rule1985, rule, y2002: rule2002, y2014: rule2014));
     }
 
     /// <summary>The CONSTANT RECORD clause's company in its own entry (a violation reports and clears the flag, so the item binds as ordinary
@@ -163,21 +164,16 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     {
         if (clauses.IsConstantRecord)
         {
-            string? crViolation =
+            DiagnosticMessage? crViolation =
                 clauses.Level != 1
-                    ? "the CONSTANT RECORD clause may be specified only in a data description entry whose "
-                      + "level-number is 1 (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR6", "§2023:13.16.3 SR6") + ")"
+                    ? DiagnosticArms.ConstantRecordRule.ConstantRecordClauseMaySpecifiedOnlyData.With(clauses.Where)
                 : clauses.RedefinesTargetName is not null
-                    ? "REDEFINES shall not be specified in the same data description entry as the CONSTANT "
-                      + "RECORD clause (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR3", "§2023:13.16.3 SR3") + ")"
+                    ? DiagnosticArms.ConstantRecordRule.RedefinesNotSpecifiedSameDataDescription.With(clauses.Where)
                 // ⛔ SR13 ¶1 over the WRITTEN clause set: an `||` chain would list five of the
                 // rule's EIGHT excluded clauses — DYNAMIC LENGTH, select-when and the validation clauses would be
                 // missing, and no amount of care would keep a hand list complete as the grammar grew.
                 : (clauses.Written & DataClauseKinds.ConstantRecordExcluded) is var crBad && crBad != DataClauseKind.None
-                    ? "the ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, select-when, SYNCHRONIZED, and "
-                      + "TYPEDEF clauses and validation-clauses shall not be specified in the same data "
-                      + "description entry with the CONSTANT RECORD clause (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + "); this entry also "
-                      + $"specifies {DataClauseKinds.Name(crBad)}"
+                    ? DiagnosticArms.ConstantRecordRule.AnyLengthBasedBlankWhenZeroDynamic.With(clauses.Where, DataClauseKinds.Name(crBad))
                 // VCR 16 (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10): the "EXTERNAL CONSTANT RECORD requires a strong
                 // TYPE" requirement is a COBOL-2023 addition — below 2023 the bare external constant record (no TYPE)
                 // was the legacy accepted form (its content initializes per §2023:13.18.15.4 GR1 and is not re-initialized
@@ -185,12 +181,11 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
                 // states it, and no ConstructRegistry row gates it.
                 // The entry a SAME AS clause composes may take the TYPE clause from data-name-1 (TypeExpansion.ScreenExternalConstantRecord).
                 : clauses.External is not null && clauses.TypeRefName is null && clauses.SameAs is null && Edition.Edition.ExternalConstantRecordNeedsStrongType
-                    ? "a CONSTANT RECORD clause specified with the EXTERNAL clause requires a TYPE clause "
-                      + "naming a strongly typed definition (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + " ¶2; ≥2023)"
+                    ? DiagnosticArms.ConstantRecordRule.ConstantRecordClauseSpecifiedExternalClauseRequires.With(clauses.Where)
                 : null;
             if (crViolation is not null)
             {
-                Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"{clauses.Where}: {crViolation}");
+                Edition.Error(crViolation);
                 clauses.IsConstantRecord = false;
             }
         }

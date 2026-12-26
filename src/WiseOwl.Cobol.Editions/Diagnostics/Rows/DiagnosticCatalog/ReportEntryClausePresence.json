@@ -18,7 +18,6 @@
     "clauses in the data description of the item\"). At COBOL-85 an elementary format 3 entry's clauses shall be ",
     "the cells of one row of §1985:XIII.3.9.3 SR11 Table 1, where a blank cell means the clause is not permitted."
   ],
-  "citation": "ISO §2023:13.15.3 SR5/SR9/SR10/SR11/SR12/SR13/SR14/SR15; §2023:13.15.2; §1985:XIII.3.9.3 SR11",
   "doc": [
     "COBOL2247 — a report group description entry carries, or lacks, a clause in violation of",
     "§2023:13.15.3's clause-presence rules. SR10 had NO site: an elementary entry with a COLUMN clause and no",

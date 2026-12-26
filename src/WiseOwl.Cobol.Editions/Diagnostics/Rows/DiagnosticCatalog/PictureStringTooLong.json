@@ -16,7 +16,6 @@
     "error at --std 85 and one of 51 to 63 at --std 2002, the message naming the edition's bound and where ",
     "63 begins."
   ],
-  "citation": "ISO §2023:13.18.40.3 SR4",
   "rule1985": "§1985:VI.5.9.3 SR4",
   "doc": [
     "COBOL2146 — character-string-1 is longer than the characters ISO §2023:13.18.40.3 SR4 allows the",

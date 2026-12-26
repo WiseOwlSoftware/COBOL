@@ -7,7 +7,6 @@
     "A method prototype breaks a syntax rule of the METHOD-ID paragraph: SR2 — the OVERRIDE phrase shall not be ",
     "specified in a method prototype; SR8 — the FINAL clause shall not be specified in a method prototype."
   ],
-  "citation": "ISO §2023:11.7.3 SR2/SR8",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL4212 — a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)",

@@ -15,5 +15,36 @@
   "comment": [
     "⛔ ITS OWN CODE, NOT THE 0899 BAND (kb/Work PB7366): an argument only the program-prototype format prints, written in a CALL",
     "that names no prototype, is a rule the program broke, never a construct WiseOwl COBOL has yet to implement."
+  ],
+  "arms": [
+    {
+      "name": "CallUsingCallNamesNoPrototype",
+      "template": "CALL USING {0}{1} — a CALL that names no prototype admits BY REFERENCE and BY CONTENT only",
+      "citations": []
+    },
+    {
+      "name": "ExpressionOperandContentPhraseCallNames",
+      "template": [
+        "CALL USING {0}: an expression operand{1}. The BY CONTENT phrase of a CALL that names no prototype admits `{{ ",
+        "identifier-2 }} …` only"
+      ],
+      "citations": []
+    },
+    {
+      "name": "KeywordLessLiteralExpressionArgumentBare",
+      "template": [
+        "CALL USING {0}: a keyword-less literal or expression argument{1} — the bare argument of a CALL that names no ",
+        "prototype is identifier-2 only"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OmittedPhraseUsingPhraseCallNames",
+      "template": [
+        "CALL USING {0}: the OMITTED phrase{1} — the USING phrase of a CALL that names no prototype prints `{{ identifier-2 }} ",
+        "…` only"
+      ],
+      "citations": []
+    }
   ]
 }

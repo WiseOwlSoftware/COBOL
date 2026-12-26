@@ -10,7 +10,7 @@
     "describes a data item's initial value, so on a level-01/05/77 entry there is no rule under which ",
     "they could take effect."
   ],
-  "citation": "ISO §2023:13.18.63.3 / §2023:13.18.63.2",
+  "citation": "§2023:13.18.63.2",
   "rule1985": "§1985:VI.5.15.5 GR2",
   "doc": [
     "COBOL2167 — a VALUE clause that carries a FORMAT-3 or FORMAT-5 phrase on an entry whose",

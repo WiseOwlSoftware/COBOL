@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `externalized-name-not-unique`
-- **Rule:** ISO [§2023:13.18.22.3 SR2](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr2)
+- **Rule:** ISO [§2023:13.18.22.3 SR2](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr2) / [§2023:13.18.22.4 GR5](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr5)
 - **At `--std 85`:** [§1985:X.4.5.3 SR2](../../../standard/1985/section-x/#x-4-5-3-sr2)
 
 Two entries in one source element externalize the same name.

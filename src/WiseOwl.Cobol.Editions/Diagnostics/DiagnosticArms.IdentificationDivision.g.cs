@@ -16,6 +16,10 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm InterfaceMethodNameInheritedFromInterface = new(DiagnosticCatalog.OverrideSignatureMismatch,
             "interface '{0}', method '{1}', a name inherited from interface '{2}': {3}; {rule0}",
             new ArmCitation("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", "§2002:11.6.2 SR9", "§2014:11.7.2 SR9"));
+
+        public static readonly DiagnosticArm Message2 = new(DiagnosticCatalog.OverrideSignatureMismatch,
+            "{0}: {1}; {rule0}",
+            new ArmCitation("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", "§2002:11.6.2 SR9", "§2014:11.7.2 SR9"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.OverrideWithoutInheritedMethod"/>.</summary>
@@ -58,6 +62,23 @@ public static partial class DiagnosticArms
             new ArmCitation(null, "§2023:11.10.3 SR4", "§2002:11.9.2 SR4", "§2014:11.10.2 SR4"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.UserFunctionPrototypeUnresolved"/>.</summary>
+    public static class UserFunctionPrototypeUnresolved
+    {
+        public static readonly DiagnosticArm DefinitionFollowsElementNotSpecifiedPreviously = new(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
+            "FUNCTION {0} is declared in the REPOSITORY paragraph but the compilation group contains neither a FUNCTION-ID "
+            + "definition specified BEFORE this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({1}: a definition that "
+            + "follows this element is not \"specified previously\") — declare a function prototype ({rule0}) so its signature is "
+            + "available for a separately-compiled or later target, or place the definition ahead of this element",
+            new ArmCitation("§2002:11.4 / §2002:12.2.7.2 SR10", "§2023:11.5 / §2023:12.3.8.3 SR10", "§2002:11.4 / §2002:12.2.7.2 SR10", "§2014:11.5 / §2014:12.3.7.2 SR10"));
+
+        public static readonly DiagnosticArm FunctionPointerRestrictedFunctionPrototypeCompilation = new(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
+            "FUNCTION {0}: function-pointer '{1}' is restricted to function-prototype '{2}', but the compilation group contains "
+            + "neither a FUNCTION-ID definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({3}) — "
+            + "the prototype supplies the characteristics of the activated function ({rule0}) and the result's description",
+            new ArmCitation("§2014:8.4.2.2.3 GR4", "§2023:8.4.3.2.4 GR4", "§2014:8.4.2.2.3 GR4", "§2014:8.4.2.2.3 GR4"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.OptionsInitializeFillLiteral"/>.</summary>
     public static class OptionsInitializeFillLiteral
     {
@@ -86,46 +107,12 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:8.3.3.2.3 SR5", "§2023:8.3.3.2.3 SR5", null, null));
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.ExternalizedNameLiteral"/>.</summary>
-    public static class ExternalizedNameLiteral
-    {
-        public static readonly DiagnosticArm ExternalizedNameBeginsNamesStandardClass = new(DiagnosticCatalog.ExternalizedNameLiteral,
-            "{0} '{1}' AS {2}: an externalized name that begins with \"{3}\" names the standard class {4} or one of its interfaces "
-            + "({rule0})",
-            new ArmCitation("§2002:8.3.1.1.1", "§2023:8.3.2.2", "§2002:8.3.1.1.1", "§2014:8.3.1.1.1"));
-    }
-
     /// <summary>The messages of <see cref="DiagnosticCatalog.ExternalizedNameContained"/>.</summary>
     public static class ExternalizedNameContained
     {
         public static readonly DiagnosticArm Literal1NotSpecifiedProgramContained = new(DiagnosticCatalog.ExternalizedNameContained,
             "{0} '{1}' AS {2}: literal-1 shall not be specified in a program that is contained within another program ({rule0})",
             new ArmCitation("§2002:11.9.2 SR2", "§2023:11.10.3 SR2", "§2002:11.9.2 SR2", "§2014:11.10.2 SR2"));
-    }
-
-    /// <summary>The messages of <see cref="DiagnosticCatalog.ParameterizedDefinitionUsing"/>.</summary>
-    public static class ParameterizedDefinitionUsing
-    {
-        public static readonly DiagnosticArm ParameterNameWrittenMoreThanOnce = new(DiagnosticCatalog.ParameterizedDefinitionUsing,
-            "{0} '{1}' USING: the parameter-name '{2}' is written more than once — a given parameter-name shall not appear more "
-            + "than once in a USING clause ({3})");
-
-        public static readonly DiagnosticArm ParameterNameNotDeclaredClassSpecifier = new(DiagnosticCatalog.ParameterizedDefinitionUsing,
-            "{0} '{1}' USING: the parameter-name '{2}' is not declared by a class-specifier or interface-specifier in the "
-            + "REPOSITORY paragraph of this {3} definition ({4})");
-
-        public static readonly DiagnosticArm ParameterNameWrittenTimesUsingClause = new(DiagnosticCatalog.ParameterizedDefinitionUsing,
-            "{0} '{1}': the parameter-name '{2}' is written {3} times in the USING clause, so it names {3} formal parameters and "
-            + "this reference identifies none of them uniquely — \"{4}\" ({rule0})",
-            new ArmCitation("§1985:IV.4.3.8", "§2023:8.4.2.1", "§2002:8.4.1", "§2014:8.4.1"));
-
-        public static readonly DiagnosticArm ParameterNameWrittenParameterNameMay = new(DiagnosticCatalog.ParameterizedDefinitionUsing,
-            "{0} '{1}': the parameter-name '{2}' is written as a {3} — a parameter-name may be specified within the definition "
-            + "only where {4} or an interface-name is permitted ({5})");
-
-        public static readonly DiagnosticArm ParameterizedUsingClauseRepositoryParagraphNot = new(DiagnosticCatalog.ParameterizedDefinitionUsing,
-            "{0} '{1}' is parameterized (it has a USING clause), so its REPOSITORY paragraph shall not specify the EXPANDS phrase "
-            + "of '{2}' ({3})");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.EntryConventionViolation"/>.</summary>
@@ -235,6 +222,20 @@ public static partial class DiagnosticArms
             "class '{0}' inherits the {1}s {2}, whose prototypes no one method conforms to; a method with the same method-name "
             + "shall be declared in this class ({rule0})",
             new ArmCitation("§2002:11.2.2 SR7", "§2002:11.2.2 SR7", null, null));
+
+        public static readonly DiagnosticArm InheritsFromNamesClassItself2Not = new(DiagnosticCatalog.InheritsClauseRule,
+            "class '{0}': INHERITS FROM '{1}' names the class itself; {2}-2 shall not be the name of the class declared by this "
+            + "class definition ({rule0})",
+            new ArmCitation("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", "§2002:11.2.2 SR3", "§2014:11.3.2 SR3"));
+
+        public static readonly DiagnosticArm InheritsFromInheritsFromChain2 = new(DiagnosticCatalog.InheritsClauseRule,
+            "class '{0}': INHERITS FROM '{1}', which inherits from '{0}' (the chain {2}); {3}-2 shall not inherit from {3}-1 "
+            + "directly or indirectly ({rule0})",
+            new ArmCitation("§2023:11.3.3 SR4", "§2023:11.3.3 SR4", "§2002:11.2.2 SR4", "§2014:11.3.2 SR4"));
+
+        public static readonly DiagnosticArm InheritsFromClassExpands = new(DiagnosticCatalog.InheritsClauseRule,
+            "parameterized class '{0}': INHERITS FROM '{1}', a class that expands '{0}'{cite0}",
+            new ArmCitation("; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly (ISO §2002:11.2.2 SR4)", "{2}", "; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly (ISO §2002:11.2.2 SR4)", "{2}"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.MethodPrototypeOverrideOrFinal"/>.</summary>

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `object-reference-assignment-not-conforming`
-- **Rule:** ISO [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3) (SET Format 17); [§2023:8.5.2.2](../../../standard/2023/clause-8-5/#8-5-2-2); [§2023:8.4.3.8.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr1)
+- **Rule:** ISO [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3) / [§2023:8.4.3.8.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr1) / [§2023:14.9.39.2 Format 5](../../../standard/2023/clause-14-9-39/#14-9-39-2) / [§2023:14.9.39.4 GR10](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr10) / [§2023:8.5.2.2](../../../standard/2023/clause-8-5/#8-5-2-2)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 An object-reference assignment, SET ... TO SELF or comparison pairs a sender and a receiver whose object-reference descriptions do not conform: the receiver's class or interface is not the sender's or one it inherits.

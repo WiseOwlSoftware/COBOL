@@ -10,7 +10,7 @@
     "sign representation comes from the locale (§2023:13.18.40.5 GR13), never from a SIGN clause. (A report ",
     "group description entry carries NO such rule — §2023:13.15.3 — and the pair is legal there.)"
   ],
-  "citation": "ISO §2023:13.16.3 SR19 / §2023:13.17.3 SR9",
+  "citation": "§2023:13.17.3 SR9",
   "no1985Reason": "No1985Locale",
   "arms": [
     {

@@ -10,7 +10,6 @@
     "FROM clause, §2023:13.18.25.3 SR4: \"Identifier-1 shall not reference a variable-length group.\" The rule of the ",
     "variable-length group begins with COBOL-2014."
   ],
-  "citation": "ISO §2023:13.18.56.3 SR2 / §2023:13.18.61.3 SR3 / §2023:13.18.25.3 SR4",
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9787: the operand of FROM, TO or USING is a variable-length group, or is not defined in one of the four sections.",
   "arms": [

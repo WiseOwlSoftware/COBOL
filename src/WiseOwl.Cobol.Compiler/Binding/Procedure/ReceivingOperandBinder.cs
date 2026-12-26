@@ -73,9 +73,9 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
         if (ReceivingPlaceBar(dref, place) is { } placeBar) return Refuse(placeBar);
         return place;
 
-        Place? Refuse(ReceivingBar bar)
+        Place? Refuse(DiagnosticMessage bar)
         {
-            ctx.Edition.Error(bar.Code, bar.Message);
+            ctx.Edition.Error(bar);
             return null;
         }
     }
@@ -172,17 +172,14 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
             return null;
         }
         var bar = Bar(form, written);
-        ctx.Edition.Error(bar.Code, bar.Message);
+        ctx.Edition.Error(bar);
         return null;
     }
 
-    /// <summary>The <see cref="ReceivingBar"/> of a <see cref="NonReceivableForm"/> — its table row, naming the operand as
+    /// <summary>The prohibition of a <see cref="NonReceivableForm"/> — its table row, naming the operand as
     /// written (rendered only here, once a prohibition applies: the screens run on every receiver).</summary>
-    private ReceivingBar Bar(NonReceivableForm form, Antlr4.Runtime.ParserRuleContext written)
-    {
-        var rule = ReceivingOperandForms.Rules[form];
-        return new(rule.Descriptor.Code, rule.Message(WrittenSource.Of(written), ctx.Edition.Edition));
-    }
+    private DiagnosticMessage Bar(NonReceivableForm form, Antlr4.Runtime.ParserRuleContext written) =>
+        ReceivingOperandForms.Rules[form](WrittenSource.Of(written));
 
     /// <summary>Whether <paramref name="dref"/>, already resolved (as a SENDING operand) to <paramref name="place"/>,
     /// is "an identifier that is permitted as a receiving operand" — the test ISO §2023:8.4.3.2.4 GR5 a)/b) choose a
@@ -191,12 +188,9 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
     internal bool PermitsReceiving(Core.DataReferenceContext dref, Place place) =>
         ReceivingFormBar(dref) is null && ReceivingPlaceBar(dref, place) is null;
 
-    /// <summary>One receiving-operand prohibition: the diagnostic code it reports under and its message.</summary>
-    private readonly record struct ReceivingBar(string Code, string Message);
-
     /// <summary>The prohibitions decided by the reference's FORM, before it is resolved — a report counter the
     /// input-output control system owns, the predefined EXCEPTION-OBJECT, and a constant-name (a literal).</summary>
-    private ReceivingBar? ReceivingFormBar(Core.DataReferenceContext dref)
+    private DiagnosticMessage? ReceivingFormBar(Core.DataReferenceContext dref)
     {
         if (dref.LINE_COUNTER() is not null) return Bar(NonReceivableForm.LineCounter, dref);
         // ⛔ THE THIRD ARM OF THE SAME DISPATCH. LINE-COUNTER above is rejected by rule and
@@ -224,9 +218,7 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
         // word FUNCTION (SR2), which parses as a data reference; with the word it is a syntax error at FUNCTION, reported by the
         // same rule (ParseErrorDiagnoses).
         if (host.Intrinsic.IsKeywordOmittedFunction(dref))
-            return new(DiagnosticCatalog.FunctionIdentifierReceiving.Code, $"'{WrittenSource.Of(dref)}' is a function-identifier written without "
-                + $"the word FUNCTION ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR2", "§2023:8.4.3.2.3 SR2", y2014: "§2014:8.4.2.2.2 SR2")}), and a function-identifier shall not be "
-                + $"specified as a receiving operand ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR1", "§2023:8.4.3.2.3 SR1", y2014: "§2014:8.4.2.2.2 SR1")})");
+            return DiagnosticArms.FunctionIdentifierReceiving.FunctionIdentifierWrittenWithoutWordFunction.With(WrittenSource.Of(dref));
         // A constant-name substitutes a LITERAL (ISO §2023:13.10.3 SR2 / §2023:13.10.4 GR1) and a symbolic-character IS one, a
         // figurative constant (§2023:12.3.7.4 GR11a) — a literal can never be a receiving operand; without this the name
         // would fall to Refs.Resolve and fail as merely "unresolved" (a symbolic-character would).
@@ -235,29 +227,27 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
         // reference (NameResolution; kb/Work PB7440).
         if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord()?.GetText() is { } refusedWord
             && ctx.Data.Symbols.Constants.IsRefusedConstantName(refusedWord))
-            return new(DiagnosticCatalog.ConstantAsReceiver.Code, ConstantReceiverMessage(WrittenSource.Of(dref)));
+            return ConstantReceiverMessage(WrittenSource.Of(dref));
         if (host.Literal.LiteralAliasOf(dref) is { } alias)
-            return new(DiagnosticCatalog.ConstantAsReceiver.Code, alias.Constant is not null
+            return alias.Constant is not null
                 ? ConstantReceiverMessage(alias.Word)
-                : $"symbolic-character '{alias.Word}' shall not be specified as a receiving operand — it is a figurative "
-                    + $"constant ({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.2.3", "§2023:12.3.7.4 GR11a", y2002: "§2002:12.2.6.3 GR11a", y2014: "§2014:12.3.6.3 GR11a")}), and a literal is never a receiving operand");
+                : DiagnosticArms.ConstantAsReceiver.SymbolicCharacterNotSpecifiedReceivingOperand.With(alias.Word);
         return null;
     }
 
     /// <summary>The COBOL1548 wording for constant-name <paramref name="word"/> written as a receiving operand.</summary>
-    private static string ConstantReceiverMessage(string word) =>
-        $"constant-name '{word}' shall not be specified as a receiving operand — it substitutes a literal (ISO §2023:13.10.4 GR1)";
+    private static DiagnosticMessage ConstantReceiverMessage(string word) =>
+        DiagnosticArms.ConstantAsReceiver.ConstantNameNotSpecifiedReceivingOperand.With(word);
 
     /// <summary>The prohibitions decided by the RESOLVED place — the OCCURS DYNAMIC CAPACITY register and a
     /// CONSTANT RECORD's content.</summary>
-    private ReceivingBar? ReceivingPlaceBar(Core.DataReferenceContext dref, Place place)
+    private DiagnosticMessage? ReceivingPlaceBar(Core.DataReferenceContext dref, Place place)
     {
         // The OCCURS DYNAMIC CAPACITY register (§2023:13.18.38.3 SR30–32; D9) is set ONLY by a SET Format 14 statement
         // (which reroutes BEFORE this chokepoint). Any other receiving use — MOVE/arithmetic resultant/ordinary SET
         // receiver — is illegal; reject it here rather than reach CapacityRegisterPlace.Write (an internal throw).
         if (place is CapacityRegisterPlace cap)
-            return new(DiagnosticCatalog.CapacityRegisterReceiving.Code, $"the CAPACITY register '{cap.RegisterItem.DisplayName}' shall not be a "
-                + $"receiving operand except in a SET statement Format 14 ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32")})");
+            return DiagnosticArms.CapacityRegisterReceiving.CapacityRegisterNotReceivingOperandExceptSetStatement.With(cap.RegisterItem.DisplayName);
         // The rules of the ITEM: a receiver the statement writes asks them here, one it refers to implicitly in ScreenImplicitStores.
         return ReceivingItemBar(place, WrittenSource.Of(dref), role: null);
     }
@@ -270,16 +260,13 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
     /// <para>A formal parameter is barred in any reference form (whole or reference-modified); an item subordinate to a group
     /// parameter is not "a formal parameter" (SR4 b) of the same clause says "subordinate to" when it means it), and the RETURNING item
     /// is no formal parameter.</para></summary>
-    private ReceivingBar? ReceivingItemBar(Place place, string written, string? role)
+    private DiagnosticMessage? ReceivingItemBar(Place place, string written, string? role)
     {
         if (ctx.Data.Linkage.IsFunctionFormal(place.Item))
-            return new(DiagnosticCatalog.FunctionFormalReceiving.Code,
-                $"'{written}' is a formal parameter of this function and shall not be used as a receiving operand ("
-                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:13.6.2 SR5", "§2023:13.7.3 SR5", "§2014:13.7.2 SR5") + "); "
-                + (role is null ? "store into the RETURNING item or a WORKING-STORAGE copy"
-                    : $"the statement stores into it as {role}; use the RETURNING item or a WORKING-STORAGE item there"));
-        return ConstantStoreProhibition(place, role is null ? $"receiving operand '{written}'" : $"'{written}', into which the statement stores as {role},")
-            is { } constant ? new(DiagnosticCatalog.ConstantAsReceiver.Code, constant) : null;
+            return DiagnosticArms.FunctionFormalReceiving.FormalParameterFunctionNotUsedReceiving.With(written,
+                role is null ? "store into the RETURNING item or a WORKING-STORAGE copy"
+                    : $"the statement stores into it as {role}; use the RETURNING item or a WORKING-STORAGE item there");
+        return ConstantStoreProhibition(place, role is null ? $"receiving operand '{written}'" : $"'{written}', into which the statement stores as {role},");
     }
 
     /// <summary>⛔ THE RECEIVERS A STATEMENT DOES NOT WRITE. "Operands may be referenced either explicitly or
@@ -302,7 +289,7 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
             if (!ctx.Data.Linkage.IsFunctionFormal(stored.Item) && !stored.Item.IsWithinConstantRecord) return;
             if (!(reported ??= new(ReferenceEqualityComparer.Instance)).Add(stored.Item.IsWithinConstantRecord ? stored.Item.Root : stored.Item)) return;
             if (ReceivingItemBar(stored, stored.Item.DisplayName, clause ?? RoleIn(statement, stored)) is { } bar)
-                ctx.Edition.Error(bar.Code, bar.Message);
+                ctx.Edition.Error(bar);
         }, Placed, ctx.Refs.Places.ControlStores);
 
         IEnumerable<Place> Placed(FileModel file, FileConnectorStore store)
@@ -340,11 +327,10 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
     /// it resolved identifier-1 with the plain resolver:
     /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so
     /// the repair is always the routing.</para></summary>
-    private string? ConstantStoreProhibition(Place place, string what)
+    private DiagnosticMessage? ConstantStoreProhibition(Place place, string what)
     {
         if (!place.Item.IsWithinConstantRecord) return null;
         DataItem root = place.Item.Root;
-        return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayName}' — the content "
-            + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
+        return DiagnosticArms.ConstantAsReceiver.NamesDataItemConstantRecordContent.With(what, root.DisplayName);
     }
 }

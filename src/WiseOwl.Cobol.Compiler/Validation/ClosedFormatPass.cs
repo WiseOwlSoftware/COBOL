@@ -263,7 +263,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
         // (ClosedFormats.IsEntryOfForeignParagraph): `SOURCE-COMPUTERS. WISEOWL.` is one fault, not two.
         if (ClosedFormats.IsEntryOfForeignParagraph(ctx)) return false;
         var (diagnostic, message) = ClosedFormats.RefusalOf(ctx, _edition.Edition);
-        _edition.Error(diagnostic, message);
+        _edition.Error(DiagnosticArms.ClosedFormatUnrecognizedClause.ErrorProduction.With(message).For(diagnostic));
         return false;   // nothing below an error production is diagnosed — one diagnostic per word run
     }
 

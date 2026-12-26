@@ -56,13 +56,13 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
     /// never an object result (§15), so it is refused by the same rule. A bound error was already reported by the
     /// identifier's own binder.</summary>
     internal Place? OoObjectReferenceTemporary(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written, string text,
-                                               string code, string rule)
+                                               DiagnosticDescriptor code, string rule)
     {
         using var atReference = ctx.Edition.At(written);
         if (bound is BoundExprError) return null;
         if (IntrinsicBinder.TemporaryItemOf(bound) is { Item.Pic.Category: PicCategory.ObjectReference } temp)
             return temp;
-        ctx.Edition.Error(code, $"'{text}': {rule}");
+        ctx.Edition.Error(DiagnosticArms.InvokeReceiverNotObjectReference.NotObjectReference.With(text, rule).For(code));
         return null;
     }
 

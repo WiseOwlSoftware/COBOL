@@ -8,7 +8,6 @@
     "a variable-length group.\" (A variable-length group is §2023:8.5.1.12.1's — a group with a dynamic-length ",
     "elementary item or a dynamic-capacity table subordinate to it.)"
   ],
-  "citation": "ISO §2023:13.18.63.3 SR1",
   "no1985Rule": "Neither a strongly-typed group (TYPEDEF STRONG, construct gate typedef-def-2002) nor a variable-length group (dynamic-length items and dynamic-capacity tables, gates dynamic-length-item-2014 and occurs-dynamic-2014) can be written in 1985, and the 1985 VALUE clause's syntax rules state no rule on the shape of a group subject (§1985:VI.5.15.3).",
   "comment": [
     "The SUBJECT half of the same screen. SR1 restricts what the VALUE-carrying entry may BE, and it is the",

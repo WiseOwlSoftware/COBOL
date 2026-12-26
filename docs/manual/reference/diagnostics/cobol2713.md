@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-code-clause-rule`
-- **Rule:** ISO [§2023:13.18.12.3 SR1](../../../standard/2023/clause-13-18-12/#13-18-12-3-sr1)–SR3
+- **Rule:** ISO [§2023:13.10.4 GR1](../../../standard/2023/clause-13-10/#13-10-4-gr1) / [§2023:13.18.12.3 SR1](../../../standard/2023/clause-13-18-12/#13-18-12-3-sr1), SR2, SR3 / [§1985:XIII.3.6.2](../../../standard/1985/section-xiii/#xiii-3-6-2) / [§1985:XIII.3.6.3 SR1](../../../standard/1985/section-xiii/#xiii-3-6-3-sr1) / [§2023:12.3.7.4 GR11c](../../../standard/2023/clause-12/#12-3-7-4-gr11)
 - **At `--std 85`:** [§1985:XIII.3.6.2](../../../standard/1985/section-xiii/#xiii-3-6-2) / [§1985:XIII.3.6.3 SR1](../../../standard/1985/section-xiii/#xiii-3-6-3-sr1) / [§1985:XIII.3.6.3 SR2](../../../standard/1985/section-xiii/#xiii-3-6-3-sr2)
 
 A CODE clause breaks a syntax rule of ISO [§2023:13.18.12.3](../../../standard/2023/clause-13-18-12/#13-18-12-3): literal-1 shall be an alphanumeric literal (SR1); identifier-1 shall reference an alphanumeric data item that is not an occurs-depending-on group item, a variable-length group, or a dynamic-length elementary item (SR2); and if the CODE clause is specified for any report it shall be specified for each report associated with the same report file (SR3).

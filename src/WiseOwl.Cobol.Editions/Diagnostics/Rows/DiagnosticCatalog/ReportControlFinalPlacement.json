@@ -11,7 +11,6 @@
     "highest level in the hierarchy\" — a FINAL written anywhere else would be a level that is not the ",
     "highest, and a second FINAL a level that can never break. Write FINAL once, as the first operand."
   ],
-  "citation": "ISO §2023:13.18.16.2 · §2023:5.2.7 · §2023:13.18.16.4 GR2",
   "rule1985": "§1985:XIII.3.7.2 / §1985:XIII.3.7.4 GR1",
   "doc": [
     "COBOL2421 — the §2023:13.18.16.2 CONTROL clause general format: FINAL is ONE",

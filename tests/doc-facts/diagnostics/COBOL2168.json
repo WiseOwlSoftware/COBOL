@@ -6,7 +6,7 @@
       "id": "value-on-non-literal-usage",
       "severity": "error",
       "title": "§2023:13.16.3 SR10: \"The VALUE clause shall not be specified for data items of class index, message-tag, object, or pointer.\" §2023:8.5.2.1 Table 2 files USAGE INDEX under class index, USAGE OBJECT REFERENCE under class object, and USAGE POINTER, FUNCTION-POINTER and PROGRAM-POINTER under class pointer; §2023:13.18.63.3 SR9 restates the rule for FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE and PROGRAM-POINTER. NULL is no escape: §2023:8.4.3.10.1 makes it \"a predefined address of class pointer or a predefined content of class message-tag\", not a literal. §2023:13.18.63.4 GR4 settles such an item's initial value with no VALUE clause at all: \"data items of class message-tag, class object, and class pointer are initialized to null\".",
-      "rule": "ISO §2023:13.16.3 SR10 / §2023:13.18.63.3 SR9 / §2023:13.18.63.4 GR4",
+      "rule": "ISO §2023:13.18.60.4 GR1 / §2023:13.18.57.4 GR1 / §2023:13.16.3 SR10 / §2023:13.18.63.3 SR9 / §2023:13.18.63.4 GR4",
       "rule1985": "§1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1"
     }
   ]

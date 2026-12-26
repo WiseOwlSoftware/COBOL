@@ -13,7 +13,6 @@
     "receive the record. Applies to the sequential, relative and indexed formats (Formats 1 and 2); a report ",
     "file (Format 3) is not read at all (§2023:13.4.5.3 SR9)."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR3c",
   "no1985Rule": "The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception (§1985:VII.3.2.3 SR3, VIII.3.2.3 SR3, IX.3.2.3 SR3), so at 85 a record-less FD is refused under COBOL1837 and no READ rule of it arises.",
   "doc": [
     "COBOL3983 — the READ half of the record-less entry's verb rules. The implied record",

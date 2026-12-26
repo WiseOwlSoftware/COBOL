@@ -6,7 +6,7 @@
       "id": "address-identifier-receiving",
       "severity": "error",
       "title": "An address-identifier (ADDRESS OF identifier, ADDRESS OF FUNCTION, ADDRESS OF PROGRAM) is specified as a receiving operand. ISO §2023:8.4.3.11.3 SR5, §2023:8.4.3.12.3 SR3 and §2023:8.4.3.13.3 SR4: \"This identifier format shall not be specified as a receiving operand.\" Each creates a unique item that contains an address; store the address into a pointer item instead.",
-      "rule": "ISO §2023:8.4.3.11.3 SR5; §2023:8.4.3.12.3 SR3; §2023:8.4.3.13.3 SR4",
+      "rule": "ISO §2023:8.4.3.11.3 SR5 / §2023:14.9.39.2 / §2023:8.4.3.12.3 SR3 / §2023:8.4.3.13.3 SR4",
       "no1985Rule": "Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

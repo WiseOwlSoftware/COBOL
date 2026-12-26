@@ -11,7 +11,6 @@
     "condition.\" So an abbreviated relation that follows a class, sign, condition-name, switch-status, boolean ",
     "or parenthesized condition, or that opens a parenthesized group, has no subject. Write the subject."
   ],
-  "citation": "ISO §2023:8.8.4.12.1; §2023:8.8.4.12.4 GR1",
   "rule1985": "§1985:VI.6.3.3",
   "comment": [
     "The termination half of §2023:8.8.4.12.4 GR1. An abbreviated relation (subject omitted) whose",

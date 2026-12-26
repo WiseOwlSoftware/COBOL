@@ -6,6 +6,24 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EcNameUnknown"/>.</summary>
+    public static class EcNameUnknown
+    {
+        public static readonly DiagnosticArm NotExceptionName = new(DiagnosticCatalog.EcNameUnknown,
+            "{0}: '{1}' is not an exception-name of ISO/IEC 1989 {cite0} (and not a valid EC-USER- name; this "
+            + "implementation defines no EC-IMP- name, DOC-A.1-99)",
+            new ArmCitation("§2002:14.5.12.1", "§2023:14.6.13.1", "§2002:14.5.12.1", "§2014:14.6.12.1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EcUserNotSpecifiedInRaising"/>.</summary>
+    public static class EcUserNotSpecifiedInRaising
+    {
+        public static readonly DiagnosticArm EcUserExceptionNameSpecifiedRaising = new(DiagnosticCatalog.EcUserNotSpecifiedInRaising,
+            "{0} {1}: an EC-USER exception-name shall be specified in the RAISING phrase of the procedure division header ({2} — "
+            + "otherwise EC-RAISING-NOT-SPECIFIED, {rule0})",
+            new ArmCitation("§2002:14.5.12.1.5 Table 14", "§2023:14.6.13.1.6 Table 13", "§2002:14.5.12.1.5 Table 14", "§2014:14.6.12.1.5 Table 14"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ArithmeticCompositeTooWide"/>.</summary>
     public static class ArithmeticCompositeTooWide
     {
@@ -16,24 +34,6 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm CompositeOperandsSpansDigitsIntegerFraction2 = new(DiagnosticCatalog.ArithmeticCompositeTooWide,
             "{0}: the composite of operands spans {1} digits ({2} integer + {3} fraction); {cite0}",
             new ArmCitation("ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)", "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))", "ISO/IEC 1989 caps the composite of operands at 31 digits (§2002:14.6.6 rule 2 a))", "ISO/IEC 1989 caps the composite of operands at 31 digits (§2014:14.7.6 rule 2 a))"));
-    }
-
-    /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeArgumentNotConforming"/>.</summary>
-    public static class InvokeArgumentNotConforming
-    {
-        public static readonly DiagnosticArm UsingArgumentFormalParameterMethodCorrespondence = new(DiagnosticCatalog.InvokeArgumentNotConforming,
-            "{0} \"{1}\": {2} USING argument(s) for {3} formal parameter(s) of the method ({4}; {cite0} — correspondence is "
-            + "positional){5}",
-            new ArmCitation("§2002:14.8.22.3 GR3", "§2023:14.9.23.4 GR3", "§2002:14.8.22.3 GR3", "§2014:14.9.22.3 GR3"));
-
-        public static readonly DiagnosticArm MethodDeclaresNoReturningItemNothing = new(DiagnosticCatalog.InvokeArgumentNotConforming,
-            "{0} \"{1}\" RETURNING: the method declares no RETURNING item ({2} / {3} — nothing to deliver)");
-
-        public static readonly DiagnosticArm MethodDeclaresReturningItemInvokeMust = new(DiagnosticCatalog.InvokeArgumentNotConforming,
-            "INVOKE \"{0}\": the method declares a RETURNING item ('{1}') — the INVOKE must specify RETURNING to receive it ({2})");
-
-        public static readonly DiagnosticArm ReturningItemConformance = new(DiagnosticCatalog.InvokeArgumentNotConforming,
-            "INVOKE \"{0}\" RETURNING '{1}': {2} ({3} returning-item conformance)");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RaisingPhraseNameInvalid"/>.</summary>
@@ -58,6 +58,13 @@ public static partial class DiagnosticArms
             "{0} {1}: not an exception-name, and not a class or interface this source element may reference ({rule0} / {rule1})",
             new ArmCitation("§2002:14.1.2 SR7–SR9", "§2023:14.2.2 SR7–SR9", "§2002:14.1.2 SR7–SR9", "§2014:14.2.2 SR7–SR9"),
             new ArmCitation("§2002:8.4.5.3", "§2023:8.4.6.4", "§2002:8.4.5.3", "§2014:8.4.5.3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EcNameIntroducedLater"/>.</summary>
+    public static class EcNameIntroducedLater
+    {
+        public static readonly DiagnosticArm IntroducedBy = new(DiagnosticCatalog.EcNameIntroducedLater,
+            "{0}: exception-name {1} was introduced by ISO/IEC 1989:{2} — it requires --std {2} or later (targeting COBOL-{3})");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot"/>.</summary>
@@ -114,6 +121,23 @@ public static partial class DiagnosticArms
             + "except for trailing formal parameters declared OPTIONAL and omitted");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallArgumentConformance"/>.</summary>
+    public static class CallArgumentConformance
+    {
+        public static readonly DiagnosticArm FormalParameterStronglyTypedGroupObject = new(DiagnosticCatalog.CallArgumentConformance,
+            "{0} argument {1}: formal parameter '{2}' is a strongly-typed group with an object-reference or pointer leaf; the "
+            + "argument conforms ({3} — both of the same type), but {4}");
+
+        public static readonly DiagnosticArm ArgumentDoesNotConformFormalParameter = new(DiagnosticCatalog.CallArgumentConformance,
+            "{0} argument {1} ('{2}') does not conform to formal parameter '{3}': {4}");
+
+        public static readonly DiagnosticArm ArgumentDoesNotConformFormalParameterVia = new(DiagnosticCatalog.CallArgumentConformance,
+            "{0} argument {1} ('{2}') does not conform to formal parameter '{3}': {4} ({5} via {6})");
+
+        public static readonly DiagnosticArm ArgumentDoesNotConformFormalParameter2 = new(DiagnosticCatalog.CallArgumentConformance,
+            "{0} argument {1} ({2}) does not conform to formal parameter '{3}' {4}: {5} ({6} via {7})");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ProcedureHeaderParameter"/>.</summary>
     public static class ProcedureHeaderParameter
     {
@@ -121,6 +145,35 @@ public static partial class DiagnosticArms
             "{0}: formal parameter '{1}' is written OPTIONAL after a BY VALUE phrase — the OPTIONAL word belongs to the BY "
             + "REFERENCE alternative of the using-phrase only ({rule0})",
             new ArmCitation("§2023:14.2.1", "§2023:14.2.1", null, null));
+
+        public static readonly DiagnosticArm DataName1AppearsMoreThan = new(DiagnosticCatalog.ProcedureHeaderParameter,
+            "{0}: data-name-1 '{1}' appears more than once in the USING phrase — {cite0} ({rule1})",
+            new ArmCitation("\"A particular user-defined word may not appear more than once as data-name-1\"", "\"A particular user-defined word shall not appear more than once as data-name-1\"", "\"A particular user-defined word shall not appear more than once as data-name-1\"", "\"A particular user-defined word shall not appear more than once as data-name-1\""),
+            new ArmCitation("§1985:X.5.1", "§2023:14.2.2 SR1", "§2002:14.1.2 SR1", "§2014:14.2.2 SR1"));
+
+        public static readonly DiagnosticArm FormalParameterNotContainRedefinesClause = new(DiagnosticCatalog.ProcedureHeaderParameter,
+            "{0}: formal parameter '{1}' shall not contain a REDEFINES clause — {cite0} ({rule1})",
+            new ArmCitation("\"The data description entry for data-name-1 must not contain a REDEFINES clause\"", "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"", "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"", "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\""),
+            new ArmCitation("§1985:X.5.1", "§2023:14.2.2 SR1", "§2002:14.1.2 SR1", "§2014:14.2.2 SR1"));
+
+        public static readonly DiagnosticArm FormalParameterNotContainBasedClause = new(DiagnosticCatalog.ProcedureHeaderParameter,
+            "{0}: formal parameter '{1}' shall not contain a BASED clause — \"The data description entry for data-name-1 shall not "
+            + "contain a BASED clause or a REDEFINES clause\" ({rule0})",
+            new ArmCitation("§2002:14.1.2 SR1", "§2023:14.2.2 SR1", "§2002:14.1.2 SR1", "§2014:14.2.2 SR1"));
+
+        public static readonly DiagnosticArm ReturningItemNotContainRedefinesClause = new(DiagnosticCatalog.ProcedureHeaderParameter,
+            "{0}: RETURNING item '{1}' shall not contain a REDEFINES clause — \"The data description entry for data-name-2 shall "
+            + "not contain a BASED clause or a REDEFINES clause\" ({rule0})",
+            new ArmCitation("§2002:14.1.2 SR5", "§2023:14.2.2 SR5", "§2002:14.1.2 SR5", "§2014:14.2.2 SR5"));
+
+        public static readonly DiagnosticArm ReturningItemNotContainBasedClause = new(DiagnosticCatalog.ProcedureHeaderParameter,
+            "{0}: RETURNING item '{1}' shall not contain a BASED clause — \"The data description entry for data-name-2 shall not "
+            + "contain a BASED clause or a REDEFINES clause\" ({rule0})",
+            new ArmCitation("§2002:14.1.2 SR5", "§2023:14.2.2 SR5", "§2002:14.1.2 SR5", "§2014:14.2.2 SR5"));
+
+        public static readonly DiagnosticArm ReturningItemAlsoFormalParameterData = new(DiagnosticCatalog.ProcedureHeaderParameter,
+            "{0}: RETURNING item '{1}' is also a formal parameter — \"Data-name-2 shall not be the same as data-name-1\" ({rule0})",
+            new ArmCitation("§2002:14.1.2 SR6", "§2023:14.2.2 SR6", "§2002:14.1.2 SR6", "§2014:14.2.2 SR6"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RaiseCheckingNotEnabled"/>.</summary>

@@ -9,7 +9,6 @@
     "description contains an object reference — is COBOL1556, and the TYPE twin — §2023:13.18.57.3 SR8 — is ",
     "COBOL2960; this is the DIRECT declaration arm.)"
   ],
-  "citation": "ISO §2023:13.18.60.3 SR15",
   "no1985Reason": "No1985Oo",
   "arms": [
     {

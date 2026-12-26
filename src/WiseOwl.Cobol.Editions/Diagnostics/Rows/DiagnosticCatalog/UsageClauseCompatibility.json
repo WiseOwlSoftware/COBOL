@@ -4,7 +4,7 @@
   "id": "usage-clause-compatibility",
   "severity": "error",
   "title": "A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO §2023:13.18.60.3 / §2023:13.18.60.4) — a PICTURE (§2023:13.18.40.3) or VALUE (§2023:13.18.63) clause on a usage that admits neither, a restricted `USAGE POINTER TO type-name` whose subject carries no TYPEDEF clause (SR18), and the neighbouring clause exclusions. The site names the rule it caught.",
-  "citation": "ISO §2023:13.16.3 SR8 / §2023:13.18.60.3 / §2023:13.18.60.4 / §2023:13.18.40.3 / §2023:13.18.63",
+  "citation": "§2023:13.18.63",
   "rule1985": "§1985:VI.5.14.3 SR3 / §1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1 / §1985:VI.5.3.3 SR3",
   "doc": [
     "COBOL0881 — the USAGE-CLAUSE COMPATIBILITY band: which other data description clauses may",
@@ -180,6 +180,63 @@
           "later": "§2023:13.18.60.3 SR3",
           "y2002": "§2002:13.16.58.2 SR3",
           "y2014": "§2014:13.18.60.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsageItem",
+      "template": "{0}: PICTURE may not be specified with USAGE {1} — the item is picture-less ({rule0}){2}",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsagePointer",
+      "template": "{0}: PICTURE may not be specified with USAGE POINTER — a data-pointer item is picture-less ({rule0}){1}",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsageIndex",
+      "template": [
+        "{0}: PICTURE may not be specified with USAGE INDEX — an index data item is picture-less, and its content is an ",
+        "occurrence number rather than a pictured value ({rule0}){1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.3 SR6; §1985:VI.5.9.3 SR5",
+          "later": "§2023:13.16.3 SR8; §2023:13.18.60.4 GR10",
+          "y2002": "§2002:13.14.2 SR8; §2002:13.16.58.3 GR9",
+          "y2014": "§2014:13.16.2 SR8; §2014:13.18.60.3 GR9"
+        }
+      ]
+    },
+    {
+      "name": "PictureMayNotSpecifiedUsageMessage",
+      "template": "{0}: PICTURE may not be specified with USAGE MESSAGE-TAG — a message-tag item is picture-less ({rule0}; {cite1}){1}",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.18.60.4 GR9",
+          "later": "§2023:13.18.60.4 GR9",
+          "y2002": null,
+          "y2014": null
         }
       ]
     }

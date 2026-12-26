@@ -11,7 +11,6 @@
     "the entry containing the OCCURS clause.\" Name a data item of the table, qualified (K OF B) where the table ",
     "holds more than one item of that name."
   ],
-  "citation": "ISO §2023:13.18.38.3 SR3",
   "rule1985": "§1985:VI.5.8.3 SR3",
   "doc": [
     "An OCCURS KEY data-name-2 names no data item that is the table entry or subordinate to it.",

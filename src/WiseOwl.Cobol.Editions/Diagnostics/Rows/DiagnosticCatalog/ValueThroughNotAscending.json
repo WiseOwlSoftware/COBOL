@@ -13,7 +13,6 @@
     "order; every such sequence is known at compile time, and only a LOCALE sequence is not, so a range ",
     "ordered by a locale is not screened here (an inverted one raises EC-RANGE-INVALID at run time, §2023:14.7.8)."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR26",
   "rule1985": "§1985:VI.5.15.5 GR2",
   "doc": [
     "COBOL2961 — §2023:13.18.63.3 SR26: a condition-name's VALUE range does not ascend. The",

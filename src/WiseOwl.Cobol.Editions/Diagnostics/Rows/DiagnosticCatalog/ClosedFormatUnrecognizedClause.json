@@ -34,5 +34,12 @@
     "anywhere. COBOL1941 closes ONE of them (§2023:13.16.2); these two close the other seven.",
     "1970 is for the formats whose list is a list of CLAUSES, 1971 for the two whose list is a list of",
     "PARAGRAPHS — the distinction is not cosmetic: it decides which subclause the reader is sent to."
+  ],
+  "arms": [
+    {
+      "name": "ErrorProduction",
+      "template": "{0}",
+      "citations": []
+    }
   ]
 }

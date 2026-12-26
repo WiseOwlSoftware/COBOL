@@ -8,7 +8,7 @@
     "class alphabetic, alphanumeric, or national; §2002:13.16.61.2 SR27 — the VALID phrase and the INVALID phrase shall not both be ",
     "specified for the same conditional variable; or §2002:13.16.61.1 — the content-validation-entry format has no WHEN SET TO FALSE phrase."
   ],
-  "citation": "ISO §2023:13.18.11.3 SR1 / §2023:13.18.63.2 / §2023:13.18.63.3 / §2002:13.16.11.2 SR1 / §2002:13.16.61.2 SR27",
+  "citation": "§2002:13.16.11.2 SR1 / §2002:13.16.61.2 SR27",
   "no1985Reason": "No1985Validate",
   "doc": [
     "COBOL9446 — a syntax rule of the content validation stage's data description (stage three of the VALIDATE statement,",

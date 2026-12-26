@@ -9,7 +9,7 @@
     "class specified in that INHERITS clause (SR4), because the method search is restricted to the methods ",
     "defined for object-class-name-1 (GR4)."
   ],
-  "citation": "ISO §2023:8.4.3.8.3 SR4; §2023:8.4.3.8.4 GR4",
+  "citation": "§2023:8.4.3.8.4 GR4",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2777 — `object-class-name-1 OF SUPER` names a class that is not the one the containing class",

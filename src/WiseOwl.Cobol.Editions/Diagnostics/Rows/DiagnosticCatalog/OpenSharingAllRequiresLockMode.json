@@ -9,7 +9,6 @@
     "the file control entry for file-name-1 or if the ALL phrase is specified on the OPEN statement, the LOCK MODE ",
     "clause shall be specified in the file control entry for file-name-1.\""
   ],
-  "citation": "ISO §2023:14.9.27.3 SR8",
   "no1985Reason": "No1985Locking",
   "doc": "COBOL5994 — open sharing all requires lock mode.",
   "arms": [

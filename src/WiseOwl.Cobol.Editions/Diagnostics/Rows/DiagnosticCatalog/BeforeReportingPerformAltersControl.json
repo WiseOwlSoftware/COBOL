@@ -10,7 +10,6 @@
     "break: \"A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE ",
     "statement\" (§2023:13.8.6.3), and the changed value is the one the next GENERATE statement tests."
   ],
-  "citation": "ISO §2023:14.9.49.3 SR11",
   "rule1985": "§1985:XIII.4.9.3 SR4",
   "doc": [
     "COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11:",

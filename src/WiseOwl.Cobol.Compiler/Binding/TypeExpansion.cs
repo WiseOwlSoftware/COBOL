@@ -91,12 +91,9 @@ internal sealed class TypeExpansion(DataBinder data)
     /// entry" (§2023:8.3.2.2.30). <paramref name="use"/> is the clause as the entry writes it, <paramref name="clauseRule"/> the
     /// clause's own citation.</summary>
     internal void ReportTypeNameUndefined(string use, string typeName, string clauseRule) =>
-        data.Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"{use}: "
-            + (data.Symbols.Declared.TypeNameHiddenBy(typeName) is { } hider
-                ? NameResolution.HidingClause(hider, typeName, "type-name", data.Edition.Edition) + " ("
-                : "the type-name is not defined by any TYPEDEF entry (")
-            + clauseRule + " / "
-            + data.Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
+        data.Edition.Error(DiagnosticArms.TypeNameUndefined.Message2, use, data.Symbols.Declared.TypeNameHiddenBy(typeName) is { } hider
+                ? NameResolution.HidingClause(hider, typeName, "type-name", data.Edition.Edition)
+                : "the type-name is not defined by any TYPEDEF entry", clauseRule);
 
     /// <summary>Clone the referenced TYPEDEF template into <paramref name="item"/> (ISO §2023:13.18.57.4 GR1/GR2): an
     /// ELEMENTARY type copies its PICTURE onto the item (a leaf); a GROUP type clones each subordinate under the item
@@ -288,8 +285,8 @@ internal sealed class TypeExpansion(DataBinder data)
     private void ScreenSuperordinateRepresentation(DataItem item, string subject, CompositionClause clause)
     {
         if (SuperordinateWithRepresentationClause(item) is { } group)
-            data.Edition.Error(clause.SuperordinateCode, $"'{subject}': a group item to which a {clause.Keyword} entry is subordinate "
-                + $"shall not contain a GROUP-USAGE, SIGN, or USAGE clause — '{group.DisplayName}' does ({EditionInfo.Designated(clause.SuperordinateRule)})");
+            data.Edition.Error(DiagnosticArms.TypeSuperordinateUsageClause.GroupItemEntrySubordinateNotContain.For(clause.SuperordinateCode),
+                subject, clause.Keyword, group.DisplayName, EditionInfo.Designated(clause.SuperordinateRule));
     }
 
     /// <summary>§2023:13.18.57.3 SR7 / §2023:13.18.49.3 SR8: a level-77 subject requires an ELEMENTARY source — a level-77 item is
@@ -297,8 +294,8 @@ internal sealed class TypeExpansion(DataBinder data)
     private bool RefusesLevel77(DataItem item, string subject, DataItem source, string sourceName, CompositionClause clause)
     {
         if (item.Level != 77 || !source.HasSubordinates) return false;
-        data.Edition.Error(clause.Level77Code, $"'{subject}': a level-77 item referencing {clause.Keyword} '{sourceName}' requires an "
-            + $"elementary {clause.SourceNoun} — a level-77 item is an independent elementary item ({EditionInfo.Designated(clause.Level77Rule)})");
+        data.Edition.Error(DiagnosticArms.TypeLevel77NotElementary.Level77ItemReferencingRequiresElementary.For(clause.Level77Code),
+            subject, clause.Keyword, sourceName, clause.SourceNoun, EditionInfo.Designated(clause.Level77Rule));
         return true;
     }
 
@@ -307,8 +304,8 @@ internal sealed class TypeExpansion(DataBinder data)
     private bool RefusesObjectReferenceInFileSection(DataItem item, string subject, DataItem source, string sourceName, CompositionClause clause)
     {
         if (!item.IsInFileSectionRecord || !HasObjectReferenceLeaf(source)) return false;
-        data.Edition.Error(clause.ObjectReferenceCode, $"'{subject}': a {clause.Keyword} clause in the file section shall not reference "
-            + $"'{sourceName}', whose description contains a USAGE OBJECT REFERENCE data item ({clause.ObjectReferenceRule(data.Edition.Edition)})");
+        data.Edition.Error(DiagnosticArms.TypeObjectReferenceFileSection.ClauseFileSectionNotReferenceWhose.For(clause.ObjectReferenceCode),
+            subject, clause.Keyword, sourceName, clause.ObjectReferenceRule(data.Edition.Edition));
         return true;
     }
 
@@ -357,9 +354,8 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             if (rule.Kind is ClausePlacementKind.Residence && item.RecordOfFile is { IsExternal: true }) continue;
             if (rule.Fault(present, item.Level, item.CobolName is null, item.Section) is not { } why) continue;
-            data.Edition.Error(rule.Code, $"'{subject}': {via} brings an EXTERNAL clause into this entry — a record described with an external "
-                + $"type declaration is \"also external and subject to the same rules\" (ISO §2023:13.18.22.4 GR3) — but {why}. "
-                + $"\"{rule.SentenceIn(data.Edition.Edition)}\" ({EditionInfo.Designated(rule.RuleIn(data.Edition.Edition))})");
+            data.Edition.Error(DiagnosticArms.DataClausePlacement.BringsExternalClauseIntoEntryRecord.For(rule.Code), subject, via, why,
+                rule.SentenceIn(data.Edition.Edition), EditionInfo.Designated(rule.RuleIn(data.Edition.Edition)));
             return true;
         }
         return false;

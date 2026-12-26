@@ -67,8 +67,6 @@ internal readonly record struct RecordClauseSubject(DataItem? Record, int MinByt
 /// one the targeted edition's text carries (<see cref="Citation"/>, or <see cref="Of1985"/> below COBOL-2002), so a row cannot
 /// name a rule of an edition the program is not written to. It is given the edition because a rule's own words may differ by edition
 /// (§1985:VII.3.8.3 SR4 names two sections where §2023:13.18.43.3 SR6 names three).</param>
-/// <param name="Code">The diagnostic this row reports under: the clause's own integers and a record
-/// description's size are different subjects with different remedies, so they carry different codes.</param>
 internal sealed record RecordClauseRule(
     string RuleId,
     string Clause,
@@ -78,8 +76,7 @@ internal sealed record RecordClauseRule(
     RecordRuleSubject Subject,
     int Since,
     Func<RecordClauseFacts, RecordClauseSubject, bool> Violated,
-    Func<FileModel, RecordClauseFacts, RecordClauseSubject, EditionContext, string> Message,
-    DiagnosticDescriptor Code)
+    Func<FileModel, RecordClauseFacts, RecordClauseSubject, EditionContext, string, DiagnosticMessage> Message)
 {
     /// <summary>⛔ THE COBOL-85 RULE THIS ROW IS, where §1985:VII.3.8.3 prints one: the same obligation under
     /// the 1985 numbering and wording, so a refusal at <c>--std 85</c> cites the rule that edition's text carries rather than the
@@ -107,8 +104,8 @@ internal sealed record RecordClauseRule(
     }
 
     /// <summary>The diagnostic text: <see cref="Message"/>'s body, then the citation of the edition's own rule.</summary>
-    internal string Render(FileModel file, RecordClauseFacts clause, RecordClauseSubject subject, EditionContext edition) =>
-        $"{Message(file, clause, subject, edition)} ({CitationAt(edition)})";
+    internal DiagnosticMessage Render(FileModel file, RecordClauseFacts clause, RecordClauseSubject subject, EditionContext edition) =>
+        Message(file, clause, subject, edition, CitationAt(edition));
 
     /// <summary>Whether this row screens a <paramref name="subject"/> of a clause written in <paramref name="clause"/>'s
     /// format at the targeted edition: the format and subject match and the edition has the rule (<see cref="Since"/>).</summary>
@@ -204,10 +201,8 @@ internal static class RecordClauseRules
             "No record description entry for the file may specify a number of bytes greater than integer-1",
             RecordClauseFormat.Fixed, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Upper is { } n && s.MaxBytes > n,
-            (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, but the RECORD "
-                + $"clause states {c.UpperName} = {c.Upper}; no record description entry for the file may specify "
-                + ed.Edition.Choose("a number of character positions greater than integer-1", "a number of bytes greater than integer-1"),
-            DiagnosticCatalog.RecordClauseDescriptionSize)
+            (f, c, s, ed, rule) => DiagnosticArms.RecordClauseDescriptionSize.DescribesRecordClauseStatesNoRecord.With(f.EntryFace,
+        f.DisplayName, s.Face, s.SizeFace, c.UpperName, c.Upper, rule))
             { Of1985 = new("VII.3.8.3", 1, "No record description entry for the file may specify a number of character positions greater than integer-1") },
 
         // ── FORMAT 2 (variable-length) ───────────────────────────────────────────────────────────────────────
@@ -217,9 +212,8 @@ internal static class RecordClauseRules
             "Integer-3 shall be greater than integer-2",
             RecordClauseFormat.Varying, RecordRuleSubject.Clause, 85,
             (c, _) => c is { Lower: { } lo, Upper: { } hi } && hi <= lo,
-            (f, c, _, _) => $"{f.EntryFace} '{f.DisplayName}': the RECORD IS VARYING IN SIZE clause states "
-                + $"FROM {c.Lower} TO {c.Upper}; {c.UpperName} shall be greater than {c.LowerName}",
-            DiagnosticCatalog.FileClauseSizeRange)
+            (f, c, _, _, rule) => DiagnosticArms.FileClauseSizeRange.RecordVaryingSizeClauseStatesFrom.With(f.EntryFace, f.DisplayName,
+        c.Lower, c.Upper, c.UpperName, c.LowerName, rule))
             { Of1985 = new("VII.3.8.3", 3, "Integer-3 must be greater than integer-2") },
 
         // SR4, arm 1 of 2 — "neither records that contain a LESSER number of bytes than that specified by
@@ -229,10 +223,8 @@ internal static class RecordClauseRules
             "shall describe neither records that contain a lesser number of bytes than that specified by integer-2",
             RecordClauseFormat.Varying, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Lower is { } lo && s.MinBytes < lo,
-            (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, which is fewer "
-                + $"than the {c.LowerName} = {c.Lower} its RECORD IS VARYING IN SIZE clause states; "
-                + Sr4Sentence(ed),
-            DiagnosticCatalog.RecordClauseDescriptionSize)
+            (f, c, s, ed, rule) => DiagnosticArms.RecordClauseDescriptionSize.DescribesFewerThanRecordVaryingSize.With(f.EntryFace,
+        f.DisplayName, s.Face, s.SizeFace, c.LowerName, c.Lower, rule))
             { Of1985 = new("VII.3.8.3", 2, "must not describe records which contain a lesser number of character positions than that specified by integer-2") },
 
         // SR4, arm 2 of 2 — "nor records that contain a GREATER number of bytes than that specified by
@@ -241,10 +233,8 @@ internal static class RecordClauseRules
             "nor records that contain a greater number of bytes than that specified by integer-3",
             RecordClauseFormat.Varying, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Upper is { } hi && s.MaxBytes > hi,
-            (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, which is more "
-                + $"than the {c.UpperName} = {c.Upper} its RECORD IS VARYING IN SIZE clause states; "
-                + Sr4Sentence(ed),
-            DiagnosticCatalog.RecordClauseDescriptionSize)
+            (f, c, s, ed, rule) => DiagnosticArms.RecordClauseDescriptionSize.DescribesMoreThanRecordVaryingSize.With(f.EntryFace,
+        f.DisplayName, s.Face, s.SizeFace, c.UpperName, c.Upper, rule))
             { Of1985 = new("VII.3.8.3", 2, "nor records which contain a greater number of character positions than that specified by integer-3") },
 
         // SR6 — "Data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or
@@ -259,18 +249,16 @@ internal static class RecordClauseRules
             "Data-name-1 shall describe an elementary",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
             (_, s) => s.Depending is { IsElementary: false },
-            (f, _, s, ed) => $"{f.EntryFace} '{f.DisplayName}': the RECORD clause's DEPENDING ON '{s.Depending?.DisplayName}' "
-                + $"is a group item; {Sr6Sentence(ed)}",
-            DiagnosticCatalog.RecordDependingOperand)
+            (f, _, s, ed, rule) => DiagnosticArms.RecordDependingOperand.RecordClauseDependingGroupItemData.With(f.EntryFace,
+        f.DisplayName, s.Depending?.DisplayName, rule))
             { Of1985 = new("VII.3.8.3", 4, "Data-name-1 must describe an elementary") },
 
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
             "elementary unsigned integer",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
             (_, s) => s.Depending is { IsElementary: true, IsUndescribed: false } d && d.Pic is not ({ IsIntegerDescription: true, Signed: false }),
-            (f, _, s, ed) => $"{f.EntryFace} '{f.DisplayName}': the RECORD clause's DEPENDING ON '{s.Depending?.DisplayName}' "
-                + $"is not an unsigned integer; {Sr6Sentence(ed)}",
-            DiagnosticCatalog.RecordDependingOperand)
+            (f, _, s, ed, rule) => DiagnosticArms.RecordDependingOperand.RecordClauseDependingNotUnsignedInteger.With(f.EntryFace,
+        f.DisplayName, s.Depending?.DisplayName, rule))
             { Of1985 = new("VII.3.8.3", 4, "must describe an elementary unsigned integer") },
 
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
@@ -278,10 +266,8 @@ internal static class RecordClauseRules
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
             (_, s) => s.Depending?.Section is { } sec
                 && sec is not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage),
-            (f, _, s, ed) => $"{f.EntryFace} '{f.DisplayName}': the RECORD clause's DEPENDING ON '{s.Depending?.DisplayName}' "
-                + $"is described in the {(s.Depending?.Section is { } sec ? sec.Words() : "file section")}; "
-                + Sr6Sentence(ed),
-            DiagnosticCatalog.RecordDependingOperand)
+            (f, _, s, ed, rule) => DiagnosticArms.RecordDependingOperand.RecordClauseDependingDescribedDataName.With(f.EntryFace,
+        f.DisplayName, s.Depending?.DisplayName, s.Depending?.Section is { } sec ? sec.Words() : "file section", rule))
             { Of1985 = new("VII.3.8.3", 4, "in the Working-Storage or Linkage Section") },
 
         // ── FORMAT 3 (fixed-or-variable-length) ──────────────────────────────────────────────────────────────
@@ -295,9 +281,8 @@ internal static class RecordClauseRules
             "Integer-5 shall be greater than integer-4",
             RecordClauseFormat.FixedOrVariable, RecordRuleSubject.Clause, 2002,
             (c, _) => c is { Lower: { } lo, Upper: { } hi } && hi <= lo,
-            (f, c, _, _) => $"{f.EntryFace} '{f.DisplayName}': the RECORD CONTAINS clause states "
-                + $"{c.Lower} TO {c.Upper}; {c.UpperName} shall be greater than {c.LowerName}",
-            DiagnosticCatalog.FileClauseSizeRange),
+            (f, c, _, _, rule) => DiagnosticArms.FileClauseSizeRange.RecordContainsClauseStatesGreaterThan.With(f.EntryFace, f.DisplayName,
+        c.Lower, c.Upper, c.UpperName, c.LowerName, rule)),
     ];
 
     /// <summary>⛔ FORMAT 3 AT COBOL-85, WHICH NO ROW CAN BE: §1985:VII.3.8 prints no syntax rule ordering integer-4 and integer-5
@@ -337,7 +322,7 @@ internal static class RecordClauseRules
             if (!rule.AppliesAt(clause, edition, RecordRuleSubject.Clause)) continue;
             var subject = default(RecordClauseSubject);
             if (!rule.Violated(clause, subject)) continue;
-            edition.Error(rule.Code, rule.Render(file, clause, subject, edition));
+            edition.Error(rule.Render(file, clause, subject, edition));
             file.RecordClauseRefused = true;
         }
         ScreenFormat3Bounds1985(file, clause, edition);
@@ -350,7 +335,7 @@ internal static class RecordClauseRules
             foreach (var rule in Rules)
             {
                 if (!rule.AppliesAt(clause, edition, RecordRuleSubject.DependingOperand)) continue;
-                if (rule.Violated(clause, subject)) edition.Error(rule.Code, rule.Render(file, clause, subject, edition));
+                if (rule.Violated(clause, subject)) edition.Error(rule.Render(file, clause, subject, edition));
             }
         }
         if (file.RecordClauseRefused || !Rules.Any(r => r.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription))) return;
@@ -369,7 +354,7 @@ internal static class RecordClauseRules
             foreach (var rule in Rules)
             {
                 if (!rule.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription)) continue;
-                if (rule.Violated(clause, subject)) edition.Error(rule.Code, rule.Render(file, clause, subject, edition));
+                if (rule.Violated(clause, subject)) edition.Error(rule.Render(file, clause, subject, edition));
             }
         }
     }

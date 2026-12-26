@@ -11,7 +11,6 @@
     "required\" (as corrected by Errata C160); syntax rule 12: \"Identifier-1 must not be reference modified\"). The section runs for every ",
     "occurrence, and DEBUG-SUB-1 to DEBUG-SUB-3 tell which one a statement referenced."
   ],
-  "citation": "§1985:XV.3.2.3 SR10 / SR12",
   "comment": [
     "The identifier-1 of a data-name USE FOR DEBUGGING target is written as the data item, never as an",
     "element of it. X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12, which the debug triggers' DEBUG-SUB-n and",

@@ -10,7 +10,6 @@
     "other-language routine is ever entered and no other-language text is compiled in-line. Call the routine with the ",
     "CALL statement."
   ],
-  "citation": "X3.23-1985 ENTER statement (§1985:I.1.5.2.5.5; §1985:VI.6.12.3 SR1)",
   "doc": [
     "COBOL7240 - the X3.23-1985 ENTER statement, which this implementation does not provide.",
     "§1985:I.1.5.2.5.5 leaves it to the implementor; ISO 2023 has no ENTER, so GnuCOBOL decides and it refuses the statement",

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `parameterized-definition-using`
-- **Rule:** ISO [§2023:11.3.3 SR8](../../../standard/2023/clause-11/#11-3-3-sr8)/SR9 / [§2023:11.3.4 GR6](../../../standard/2023/clause-11/#11-3-4-gr6) / [§2023:11.6.3 SR4](../../../standard/2023/clause-11/#11-6-3-sr4)/SR7 / [§2023:11.6.4 GR4](../../../standard/2023/clause-11/#11-6-4-gr4) / [§2023:12.3.8.3 SR3](../../../standard/2023/clause-12/#12-3-8-3-sr3)
+- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) / [§2023:11.3.3 SR8](../../../standard/2023/clause-11/#11-3-3-sr8)/SR9 / [§2023:11.3.4 GR6](../../../standard/2023/clause-11/#11-3-4-gr6) / [§2023:11.6.3 SR4](../../../standard/2023/clause-11/#11-6-3-sr4)/SR7 / [§2023:11.6.4 GR4](../../../standard/2023/clause-11/#11-6-4-gr4) / [§2023:12.3.8.3 SR3](../../../standard/2023/clause-12/#12-3-8-3-sr3)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 A parameterized class or interface definition's USING clause names a parameter that its own REPOSITORY paragraph does not declare with a class-specifier or interface-specifier, names a parameter twice, or the definition's REPOSITORY paragraph specifies an EXPANDS phrase.

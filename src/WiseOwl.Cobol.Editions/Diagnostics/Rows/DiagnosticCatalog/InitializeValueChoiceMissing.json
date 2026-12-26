@@ -11,7 +11,6 @@
     "(§2023:14.9.20.4 GR2) says what ALL means, not that the choice may be omitted. Write `ALL TO VALUE` to ",
     "initialize every category. TO itself is an optional word (it is not underlined), so `ALL VALUE` is equally correct."
   ],
-  "citation": "ISO §2023:14.9.20.2 / §2023:5.2.6.3",
   "no1985Reason": "No1985InitializeValue",
   "doc": "COBOL1981 — <c>INITIALIZE … TO VALUE</c> written with neither ALL nor a category-name.",
   "comment": [
@@ -19,5 +18,19 @@
     "words. 1981 closes an OVER-acceptance the old scalar shape hid; 1982 and 1983 are the",
     "two syntax rules (§2023:14.9.20.3 SR3 and SR4) that were unreachable while the five pointer-ish category",
     "names could not be spelled at all."
+  ],
+  "arms": [
+    {
+      "name": "InitializeValueRequiresAllCategoryName",
+      "template": "INITIALIZE TO VALUE requires ALL or a category-name before VALUE ({cite0})",
+      "citations": [
+        {
+          "y1985": "ISO §2002:14.8.19.1 — the braced choice is mandatory, §2002:5.1.5.2",
+          "later": "ISO §2023:14.9.20.2 — the braced choice is mandatory, §2023:5.2.6.3",
+          "y2002": "ISO §2002:14.8.19.1 — the braced choice is mandatory, §2002:5.1.5.2",
+          "y2014": "ISO §2014:14.9.19.1 — the braced choice is mandatory, §2014:5.2.5.2"
+        }
+      ]
+    }
   ]
 }

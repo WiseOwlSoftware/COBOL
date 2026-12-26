@@ -8,7 +8,6 @@
     "subject of a report description entry (ISO §2023:13.18.46.3 SR1), may appear in only one REPORT clause (SR2), and ",
     "every report description entry shall be named by one and only one REPORT clause (§2023:13.14.3 SR1)."
   ],
-  "citation": "ISO §2023:13.18.46.3 SR1/SR2; §2023:13.14.3 SR1",
   "rule1985": "§1985:XIII.3.3.3 SR1 / §1985:XIII.3.3.3 SR2 / §1985:XIII.3.5.3 SR1",
   "doc": [
     "COBOL2714 — the report-name ↔ REPORT-clause correspondence is broken: a REPORT clause",

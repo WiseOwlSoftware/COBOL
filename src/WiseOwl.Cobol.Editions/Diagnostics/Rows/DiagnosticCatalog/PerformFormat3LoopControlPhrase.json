@@ -10,7 +10,7 @@
     "Nest the exception-checking PERFORM inside an ordinary inline PERFORM (or the other way round) to get ",
     "both behaviours."
   ],
-  "citation": "ISO §2023:4.2.2 / §2023:14.9.28.2 Format 3",
+  "citation": "ISO §2023:4.2.2",
   "no1985Rule": "The exception-checking PERFORM is a COBOL-2023 construct (row perform-exception-checking-2023), refused before this rule is asked; the 1985 PERFORM general format §1985:VI.6.21.2 prints only the procedure and inline (imperative-statement-1 END-PERFORM) forms, with no WHEN or FINALLY phrase.",
   "doc": [
     "COBOL2118 — an exception-checking (Format-3) PERFORM carries a loop-control phrase.",

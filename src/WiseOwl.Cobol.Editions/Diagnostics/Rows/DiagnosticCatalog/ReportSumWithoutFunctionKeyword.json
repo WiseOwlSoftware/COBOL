@@ -9,7 +9,7 @@
     "intrinsic function. Otherwise, SUM refers to the report writer SUM clause, even when SUM is implicitly or explicitly included as ",
     "an intrinsic-function-name in the intrinsic format of a function-specifier in the REPOSITORY paragraph.\" Write FUNCTION SUM."
   ],
-  "citation": "ISO §2023:13.18.54.3 SR9; ISO/IEC 1989:2014 §13.18.54.2 SR9",
+  "citation": "ISO/IEC 1989:2014 §13.18.54.2 SR9",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL7933 — from COBOL 2014, a SUM written without FUNCTION where a report description entry owes an operand:",

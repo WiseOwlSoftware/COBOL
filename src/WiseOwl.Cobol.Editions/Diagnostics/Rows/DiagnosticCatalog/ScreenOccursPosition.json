@@ -9,7 +9,6 @@
     "clause also contains the COLUMN clause, then the COLUMN clause shall include the PLUS or MINUS phrase, unless the screen ",
     "description entry also includes a LINE clause with a PLUS or MINUS phrase.\" SR15 says the same of the LINE clause."
   ],
-  "citation": "ISO §2023:13.18.38.3 SR14 / §2023:13.18.38.3 SR15",
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9792: an absolute LINE or COLUMN in an entry with OCCURS.",
   "arms": [

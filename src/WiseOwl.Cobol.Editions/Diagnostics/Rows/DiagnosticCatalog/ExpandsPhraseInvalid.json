@@ -11,7 +11,7 @@
     "of the same externalized name but different actual parameters (an assembly the group references, or the file the expansion ",
     "would be written to)."
   ],
-  "citation": "ISO §2023:12.3.8.3 SR4/SR7 / §2023:12.3.8.4 GR5/GR8 / §2023:9.3.12 / §2023:9.3.13",
+  "citation": "ISO §2023:12.3.8.3 SR4/SR7",
   "no1985Rule": [
     "The REPOSITORY paragraph, parameterized classes and interfaces and the EXPANDS phrase are not in ANSI X3.23-1985, ",
     "which has no object-orientation and no REPOSITORY paragraph, so there is no 1985 rule to cite; the facility begins in ",

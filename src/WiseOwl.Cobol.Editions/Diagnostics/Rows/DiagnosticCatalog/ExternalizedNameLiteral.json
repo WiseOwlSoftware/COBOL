@@ -11,7 +11,7 @@
     "the same rule WITHOUT the zero-length exclusion — \"shall be an alphanumeric literal or a national ",
     "literal and shall not be a figurative constant\" — and that asymmetry is honoured exactly."
   ],
-  "citation": "ISO §2023:11.10.3 SR1 / §2023:11.5.3 SR1 / §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1 / §2023:8.3.2.2",
+  "citation": "ISO §2023:11.10.3 SR1 / §2023:11.5.3 SR1 / §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1",
   "no1985Reason": "No1985Externalized",
   "doc": [
     "COBOL1794 — the AS-phrase literal's own syntax rule, in whichever id paragraph carries the",
@@ -34,6 +34,62 @@
           "y2014": "§2014:8.3.1.1.1"
         }
       ]
+    },
+    {
+      "name": "LiteralNamesNoConstantEntryWord",
+      "template": [
+        "{0}: {1} is a literal, and '{2}' names no constant entry — a word stands there only as a constant-name ({rule0}: ",
+        "\"constant-name-1 may be used anywhere that a format specifies a literal of the class and category of ",
+        "constant-name-1\") ({3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "ConstantNameStandsLiteralAdmitsAlphanumeric",
+      "template": [
+        "{0}: {1} is the constant-name '{2}', which stands for a {3} literal; {4} admits an alphanumeric or national literal ",
+        "({rule0} admits a constant-name only where a literal of its class and category is specified)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "NotZeroLengthLiteral",
+      "template": "{0}: {1} shall not be a zero-length literal ({2})",
+      "citations": []
+    },
+    {
+      "name": "AlphanumericNationalLiteralNumericLiteralNot",
+      "template": "{0}: {1} shall be an alphanumeric or national literal — a numeric literal is not an externalized name ({2})",
+      "citations": []
+    },
+    {
+      "name": "NotFigurativeConstant",
+      "template": "{0}: {1} shall not be a figurative constant ({2})",
+      "citations": []
+    },
+    {
+      "name": "FoldsLiteralAdmitsAlphanumericNationalLiteral",
+      "template": "{0}: {1} folds to a {2} literal; {3} admits an alphanumeric or national literal",
+      "citations": []
+    },
+    {
+      "name": "AlphanumericNationalLiteralBooleanLiteralNot",
+      "template": "{0}: {1} shall be an alphanumeric or national literal — a boolean literal is not an externalized name ({2})",
+      "citations": []
     }
   ]
 }

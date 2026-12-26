@@ -22,6 +22,13 @@ public sealed class DiagnosticArm(DiagnosticDescriptor descriptor, string templa
     /// <summary>The diagnostic the arm belongs to.</summary>
     public DiagnosticDescriptor Descriptor => descriptor;
 
+    /// <summary>This message reported as the diagnostic <paramref name="other"/>: a screen that several diagnostics share states its message
+    /// once, in the row of one of them, and reports it as the one its caller names.</summary>
+    public DiagnosticArm For(DiagnosticDescriptor other) => other == descriptor ? this : new(other, template, citations);
+
+    /// <summary>The message with the site's values, for a rule that answers what is wrong and leaves the report to its caller.</summary>
+    public DiagnosticMessage With(params ReadOnlySpan<object?> values) => new(this, values.ToArray());
+
     /// <summary>The message at <paramref name="edition"/>, each citation the clause of that edition. A count of
     /// <paramref name="values"/> other than the template's is a defect of the site and throws: a message with a hole in it, or one that
     /// drops a value, would reach the user as if it were whole.</summary>
@@ -85,6 +92,19 @@ public sealed class DiagnosticArm(DiagnosticDescriptor descriptor, string templa
             : throw Defect($"the hole '{digits}' of {count}");
 
     private InvalidOperationException Defect(string what) => new($"{descriptor.Code} {descriptor.Id}: {what} in the message '{template}'");
+}
+
+/// <summary>What a rule says is wrong: a message and its values, which the caller reports or renders.</summary>
+public sealed class DiagnosticMessage(DiagnosticArm arm, object?[] values)
+{
+    /// <summary>The diagnostic it reports.</summary>
+    public DiagnosticDescriptor Descriptor => arm.Descriptor;
+
+    /// <summary>This message reported as <paramref name="other"/> (<see cref="DiagnosticArm.For"/>).</summary>
+    public DiagnosticMessage For(DiagnosticDescriptor other) => new(arm.For(other), values);
+
+    /// <summary>The text at <paramref name="edition"/>.</summary>
+    public string In(EditionInfo edition) => arm.Render(edition, values);
 }
 
 /// <summary>A rule an arm cites, or the words of each edition where they differ, by the four editions <see cref="EditionInfo.Cite"/>

@@ -8,7 +8,6 @@
     "SR2: \"The RESUME statement shall not be specified in a declarative procedure for which the GLOBAL phrase is ",
     "specified in the associated USE statement.\""
   ],
-  "citation": "ISO §2023:14.9.33.3 SR2",
   "no1985Reason": "No1985Exception",
   "doc": "COBOL0713 — RESUME in a GLOBAL declarative.",
   "arms": [

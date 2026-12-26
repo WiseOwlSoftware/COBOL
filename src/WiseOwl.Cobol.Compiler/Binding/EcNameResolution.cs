@@ -37,7 +37,7 @@ internal static class EcNameResolution
         // this binder.
         if (!ExceptionNameRule.TryGet(raw, where, edition.Edition, out info, out var unknown))
         {
-            edition.Error(unknown.Descriptor, unknown.Message);
+            edition.Error(unknown);
             return false;
         }
         // The EC-LOCALE family (Annex A.4.9 item 1) is LEGAL here: the locale module is claimed, so EC-LOCALE-MISSING,
@@ -54,7 +54,7 @@ internal static class EcNameResolution
         }
         if (ExceptionNameRule.Window(info, edition.DialectLevel, where) is { } later)
         {
-            edition.Error(later.Descriptor, later.Message);
+            edition.Error(later);
             return false;
         }
         return Advise(edition, info, where);
@@ -68,7 +68,7 @@ internal static class EcNameResolution
     {
         if (!ExceptionNameRule.TryGet(resolvedName, where, edition.Edition, out info, out var violation))
             throw new InvalidOperationException(
-                $"{where}: the front end handed the binder an exception-name it never resolved: {violation.Message}");
+                $"{where}: the front end handed the binder an exception-name it never resolved: {violation.In(edition.Edition)}");
         return Advise(edition, info, where);
     }
 

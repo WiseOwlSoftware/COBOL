@@ -12,7 +12,7 @@
     "unchanged; applying that exclusion to identifier-1 itself is what turned this syntax error into a ",
     "no-op, so a subordinate index item is still skipped without a word and only the target is diagnosed."
   ],
-  "citation": "ISO §2023:14.9.20.3 / §2023:8.5.2.1 / §2023:8.5.2.8",
+  "citation": "§2023:8.5.2.1 / §2023:8.5.2.8",
   "rule1985": "§1985:VI.6.17.3 SR5",
   "doc": [
     "COBOL2030 — identifier-1 of an INITIALIZE statement is of class index, the one class",

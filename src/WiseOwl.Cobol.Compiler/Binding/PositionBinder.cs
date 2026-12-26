@@ -319,7 +319,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             string text = tokens[0].InputStream is { } stream
                 ? stream.GetText(new Antlr4.Runtime.Misc.Interval(tokens[0].StartIndex, tokens[^1].StopIndex))
                 : string.Join(" ", tokens.Select(t => t.Text));
-            data.Edition.Error(DiagnosticCatalog.NotASubscript, IllegalPositionMessage(text.Trim(), position, data.Edition.Edition));
+            data.Edition.Error(IllegalPosition(text.Trim(), position, data.Edition.Edition));
             return null;
         }
         var value = site.MaterializeSegment(expr, position, tokens[0].Line);
@@ -330,28 +330,12 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The COBOL2363 text for a position that is not an arithmetic expression — the
     /// word ALL in a subscript names §2023:8.4.2.3.3 SR6's two contexts; anything else names the position's own rule.</summary>
-    private static string IllegalPositionMessage(string segment, SegmentPosition position, EditionInfo edition) =>
+    private static DiagnosticMessage IllegalPosition(string segment, SegmentPosition position, EditionInfo edition) =>
         position == SegmentPosition.RefMod
-            ? $"'{segment}' is written as a reference-modification bound, but a leftmost-position and a length shall "
-              + $"be arithmetic expressions ({edition.CiteRuleByChain("§2023:8.4.3.3.3 SR4",
-                  y2002: "§2002:8.4.2.3.2 SR4",
-                  y2014: "§2014:8.4.2.3.2 SR4")})."
+            ? DiagnosticArms.NotASubscript.WrittenReferenceModificationBoundLeftmostPosition.With(segment)
         : CobolNames.Same(segment, "ALL")
-            ? "the subscript ALL is written where it is not permitted: "
-              + edition.CiteRule(
-                  "§1985:IV.4.3.8.2.3 SR7 — \"The subscript ALL may be used only\" when the subscripted identifier is used as a "
-                  + "function argument. Write the occurrence you mean.",
-                  AllSubscriptRule2023,
-                  y2002: "§2002:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic "
-                      + "function argument, or to identify the table in the table format of the SORT statement. Write the occurrence you mean.",
-                  y2014: "§2014:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic "
-                      + "function argument, or as the rightmost or only subscript of a table in the table format of a SORT statement. "
-                      + "Write the occurrence you mean.")
-        : $"'{segment}' is written as a subscript, but a subscript is "
-          + edition.Cite("ALL, an integer, a data-name or an index-name, the last two optionally followed by + or - and an integer (§1985:IV.4.3.8.2.2).",
-              "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2023:8.4.2.3.2).",
-              y2002: "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2002:8.4.1.2.1).",
-              y2014: "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2014:8.4.1.2.1).");
+            ? DiagnosticArms.NotASubscript.SubscriptAllWrittenWhereNotPermitted.With()
+        : DiagnosticArms.NotASubscript.WrittenSubscriptSubscriptAllArithmeticExpression.With(segment);
 
     /// <summary>§2023:8.4.2.3.3 SR6 as the 2002 and later editions word the places the subscript ALL is admitted.</summary>
     private const string AllSubscriptRule2023 =

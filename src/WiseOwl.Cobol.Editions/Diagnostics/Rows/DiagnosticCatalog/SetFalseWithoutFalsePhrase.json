@@ -12,7 +12,7 @@
     "phrase specifies just one of possibly many false values\", so the processor cannot choose one). Add ",
     "'WHEN SET TO FALSE IS literal-4' to the condition-name's VALUE clause."
   ],
-  "citation": "ISO §2023:14.9.39.3 SR7 / §2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20",
+  "citation": "§2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20",
   "no1985Rule": [
     "SET condition-name TO FALSE and the WHEN SET TO FALSE phrase of the VALUE clause are not in ANSI X3.23-1985, whose ",
     "SET statement sets a condition-name TO TRUE only, so there is no 1985 rule to cite (the phrase begins in ",

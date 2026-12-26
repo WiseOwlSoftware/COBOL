@@ -13,7 +13,7 @@
     "by the data-names of the report group description entries it is subordinate to (§2023:8.4.2.2.3 SR4) and ",
     "by its report-name (§2023:8.4.2.2.2 Format 1)."
   ],
-  "citation": "ISO §2023:13.18.54.4 / §2023:8.4.2.2.1 / §2023:8.4.2.2.2",
+  "citation": "§2023:8.4.2.2.1",
   "rule1985": "§1985:IV.4.3.8.1 SR3 / §1985:XIII.3.19.3 SR5 / §1985:XIII.3.19.4 GR1 / §1985:XIII.3.19.4 GR5",
   "doc": [
     "COBOL2145 — a procedure division reference to a SUM COUNTER that identifies no single counter:",

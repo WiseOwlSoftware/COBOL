@@ -11,7 +11,7 @@
     "SR2, §2023:13.18.22.3 SR3) therefore refuse this literal too; CLASS-ID, whose §2023:11.3.3 SR1 admits a zero-length ",
     "literal, forms the zero-length name without a diagnostic."
   ],
-  "citation": "ISO §2023:8.3.2.2 rule 2 / DOC-A.1-68",
+  "citation": "DOC-A.1-68",
   "no1985Reason": "No1985Externalized",
   "doc": [
     "COBOL2643 — an AS literal of spaces only forms the zero-length externalized name.",

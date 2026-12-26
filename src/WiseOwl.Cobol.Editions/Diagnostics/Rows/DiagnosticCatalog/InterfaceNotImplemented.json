@@ -8,7 +8,7 @@
     "implement all the method specifications of the interface, including inherited ones, each with a method ",
     "whose procedure division header conforms to the prototype."
   ],
-  "citation": "ISO §2023:9.3.11 / §2023:11.7.3 SR9 / §2023:9.3.8.2.3 / §2023:8.5.1.12",
+  "citation": "§2023:11.7.3 SR9 / §2023:9.3.8.2.3 / §2023:8.5.1.12",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL0841 — a class does not implement an interface its FACTORY or OBJECT paragraph IMPLEMENTS",

@@ -10,7 +10,7 @@
     "literal, an object reference or any other figurative constant is not one. An operand of ADD, SUBTRACT, MULTIPLY or ",
     "DIVIDE is refused by the statement's own rules, which require numeric data items and numeric literals."
   ],
-  "citation": "ISO §2023:8.8.1.1 / §2023:14.9.2.3 / §2023:14.9.12.3 / §2023:14.9.26.3 / §2023:14.9.44.3",
+  "citation": "§2023:14.9.2.3 / §2023:14.9.12.3 / §2023:14.9.26.3 / §2023:14.9.44.3",
   "rule1985": [
     "§1985:VI.6.2.1 / §1985:VI.6.6.3 SR1 / §1985:VI.6.6.3 SR2 / §1985:VI.6.11.3 SR1 / §1985:VI.6.11.3 SR2 / ",
     "§1985:VI.6.20.3 SR1 / §1985:VI.6.20.3 SR2 / §1985:VI.6.26.3 SR1 / §1985:VI.6.26.3 SR2"

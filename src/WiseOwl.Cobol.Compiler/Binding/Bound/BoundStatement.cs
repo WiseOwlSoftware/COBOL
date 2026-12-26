@@ -151,22 +151,22 @@ public sealed record BoundRejected : BoundStatement
         return new BoundRejected((string?)null);
     }
 
-    /// <summary>Report <paramref name="message"/> under <paramref name="rule"/> and return the refusal node. A
+    /// <summary>Report <paramref name="message"/> and return the refusal node. A
     /// warning-severity descriptor is a programming error: a refusal that does not fail the compile would reach
     /// code generation with no meaning to emit.</summary>
-    public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
-        string message)
+    public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticMessage message)
     {
+        var rule = message.Descriptor;
         if (rule.Severity != Editions.Diagnostics.DiagnosticSeverity.Error)
             throw new InvalidOperationException(
                 $"BoundRejected needs an error-severity descriptor; {rule.Code} is {rule.Severity} (kb/Work PB909).");
-        edition.Error(rule, message);
+        edition.Error(message);
         return new BoundRejected(rule.Code);
     }
 
     /// <summary>The same for the message an arm states, with the site's <paramref name="values"/>.</summary>
     public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticArm arm, params ReadOnlySpan<object?> values) =>
-        Report(edition, arm.Descriptor, arm.Render(edition.Edition, values));
+        Report(edition, arm.With(values));
 }
 
 /// <summary>A no-op statement: bare <c>EXIT</c>, <c>CONTINUE</c>, or <c>EXIT PROGRAM</c> in the main program.</summary>

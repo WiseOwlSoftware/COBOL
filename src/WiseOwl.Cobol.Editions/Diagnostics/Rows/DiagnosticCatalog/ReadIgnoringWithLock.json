@@ -12,7 +12,6 @@
     "phrase\" and GR11 d) \"the LOCK phrase\" as different things in this same statement — so IGNORING ",
     "LOCK WITH NO LOCK is legal and is accepted."
   ],
-  "citation": "ISO §2023:14.9.30.3",
   "no1985Rule": [
     "The record-locking phrases of READ (IGNORING LOCK, WITH LOCK, WITH NO LOCK, ADVANCING ON LOCK, RETRY) are not ",
     "in ANSI X3.23-1985, whose READ formats print no lock phrase (§1985:VII.4.4.2), so there is no 1985 rule to ",

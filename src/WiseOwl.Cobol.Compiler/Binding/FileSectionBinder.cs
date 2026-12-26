@@ -705,8 +705,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         {
             if (record.CobolName is not null) continue;
             using var _ = Edition.At(record);
-            Edition.Error(rule.Code, $"a record description entry of file '{file.DisplayName}' has no data-name, and "
-                + $"the file description entry contains the {clause} clause. \"{rule.SentenceIn(Edition.Edition)}\" ({EditionInfo.Designated(rule.RuleIn(Edition.Edition))})");
+            Edition.Error(DiagnosticArms.DataClausePlacement.RecordDescriptionEntryFileNoData.For(rule.Code), file.DisplayName, clause,
+                rule.SentenceIn(Edition.Edition), EditionInfo.Designated(rule.RuleIn(Edition.Edition)));
         }
     }
 }

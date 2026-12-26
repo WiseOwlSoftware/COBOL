@@ -248,14 +248,13 @@ internal static class ExpansionPlacementPass
             bool shallNot)
         {
             using var at = edition.At(origin.Entry);
-            string what = $"the expansion \"{externalized}\" in '{other.From.AssemblyFile}' expands {other.Identity.DefinitionIdentity} USING "
-                + $"{string.Join(" ", other.Identity.ActualIdentities)}, which is not what this compilation's expansion of that name is: two classes "
-                + $"with different actual parameters are not the same class instance and shall not have the same externalized {edition.Edition.ObjectClassName} "
-                + "within a run unit (ISO §2023:9.3.12, §2023:9.3.13)";
-            if (!shallNot) edition.Warning(DiagnosticCatalog.RepositoryEntryShadowedDiffers, what);
+            var what = DiagnosticArms.RepositoryEntryShadowedDiffers.TwoClassesDifferentActualParametersNot.With(externalized,
+                other.From.AssemblyFile, other.Identity.DefinitionIdentity, string.Join(" ", other.Identity.ActualIdentities),
+                edition.Edition.ObjectClassName);
+            if (!shallNot) edition.Warning(what);
             else
                 edition.Error(DiagnosticArms.ExpandsPhraseInvalid.TwoNecessarilyShareRunUnitBecause, RepositoryWord(symbol), externalized,
-                    origin.Skeleton.Name, what);
+                    origin.Skeleton.Name, what.In(edition.Edition));
         }
 
         void ReportForeignState(object symbol, ExpansionOrigin origin, string externalized, string whyNotApart)

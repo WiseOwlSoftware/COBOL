@@ -35,13 +35,8 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         }
         if (subscripts.Count != arity)
         {
-            edition.Error(subscripts.Count == 0 ? DiagnosticCatalog.TableElementNotSubscripted : DiagnosticCatalog.SubscriptCountMismatch,
-                $"{face} '{written}': '{item.DisplayName}' is a table element described under {arity} OCCURS "
-                + $"clause{(arity == 1 ? "" : "s")}, and the reference writes {subscripts.Count} subscript"
-                + $"{(subscripts.Count == 1 ? "" : "s")}; each table element reference shall be subscripted, one subscript "
-                + "for each OCCURS clause, outermost first ("
-                + edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR2, SR4", "§2023:8.4.2.3.3 SR3, SR5", y2002: "§2002:8.4.1.2.2 SR3, SR5",
-                    y2014: "§2014:8.4.1.2.2 SR3, SR5") + ")");
+            edition.Error(DiagnosticArms.SubscriptCountMismatch.TableElementDescribedUnderOccursClause.For(subscripts.Count == 0 ? DiagnosticCatalog.TableElementNotSubscripted : DiagnosticCatalog.SubscriptCountMismatch),
+                face, written, item.DisplayName, arity, arity == 1 ? "" : "s", subscripts.Count, subscripts.Count == 1 ? "" : "s");
             return false;
         }
         var levels = item.SubscriptLevels();

@@ -125,11 +125,12 @@ public sealed partial class SpecialNamesBinder
             // not "names no constant entry" (the kb/Work PB7392 sweep; TryClauseTextLiteral asks the same of literal-4/-9).
             if (IsSymbolicCharacterName(word.GetText()))
             {
-                Report($"CURRENCY SIGN {word.GetText()}: {op.NameAt(Edition.Edition)} shall be {op.RequirementAt(Edition.Edition)} — this is a figurative constant, "
-                    + $"the symbolic-character '{word.GetText()}' ({EditionInfo.Designated(op.CitationAt(Edition.Edition))})");
+                Edition.Error(DiagnosticArms.CurrencySignClauseForm.FigurativeConstantSymbolicCharacter, word.GetText(),
+                    op.NameAt(Edition.Edition), op.RequirementAt(Edition.Edition), word.GetText(),
+                    EditionInfo.Designated(op.CitationAt(Edition.Edition)));
                 return null;
             }
-            if (_host.SpecialNamesConstant(word, Report, $"CURRENCY SIGN {word.GetText()}", op.NameAt(Edition.Edition)) is not { } k)
+            if (_host.SpecialNamesConstant(word, DiagnosticCatalog.CurrencySignClauseForm, $"CURRENCY SIGN {word.GetText()}", op.NameAt(Edition.Edition)) is not { } k)
                 return null;
             // A constant's literal-1 is never a figurative constant (§2023:13.10.3 SR6), so its class and its form remain;
             // the form is literal-1 as written (ConstantDef.WrittenLiteral: through a constant-name written AS another,
@@ -151,8 +152,8 @@ public sealed partial class SpecialNamesBinder
         if (value is { Class: LiteralClass.National } && op == CurrencyOperand.Literal8
             && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
         {
-            Report($"CURRENCY SIGN {spelling}: {op.NameAt(Edition.Edition)} shall be an alphanumeric literal consisting of a single character — this is a national literal "
-                + $"({EditionInfo.Designated("§2002:12.2.6.2 SR22")})");
+            Edition.Error(DiagnosticArms.CurrencySignClauseForm.AlphanumericLiteralConsistingSingleCharacterNational, spelling,
+                op.NameAt(Edition.Edition));
             // The symbol is still named: binding it keeps a later PIC U... from cascading behind the clause's one diagnostic.
         }
         if (value is not null) return value;
@@ -160,11 +161,9 @@ public sealed partial class SpecialNamesBinder
         // constant (kb/Work PB4950).
         string rule = what == "a numeric literal" ? Edition.Edition.Choose("§1985:VI.4.5.4 GR11", op.CitationAt(Edition.Edition))
             : op.CitationAt(Edition.Edition);
-        Report($"CURRENCY SIGN {spelling}: {op.NameAt(Edition.Edition)} shall be {op.RequirementAt(Edition.Edition)} — this is {what} ({EditionInfo.Designated(rule)})");
+        Edition.Error(DiagnosticArms.CurrencySignClauseForm.CurrencySign, spelling, op.NameAt(Edition.Edition),
+            op.RequirementAt(Edition.Edition), what, EditionInfo.Designated(rule));
         return null;
-
-        // The clause's one report: the pre-catalog COBOL0892 band of CURRENCY SIGN operand rules.
-        void Report(string message) => Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, message);
     }
 
     /// <summary>Bind <c>CURRENCY [SIGN] [IS] literal-7 [WITH PICTURE SYMBOL literal-8]</c> (ISO §2023:12.3.7.3

@@ -146,17 +146,15 @@ internal static class EndMarkerPass
     private static void ReportMissing(Unit unit, string position, bool nesting, EditionContext edition)
     {
         string name = WrittenSource.Of(unit.Declared);   // as written, for the messages
-        Report(unit.Paragraph, "SR1", nesting ? "§1985:X.2.5.4 GR1" : "§1985:VI.2.3.3 GR2",
-            $"PROGRAM-ID '{name}' {position} another source unit, so its end marker END PROGRAM {name} shall be present — "
-            + edition.Edition.Choose(
-                // At COBOL-85 the reason is the rule cited, worded as 1985 words it.
-                nesting
+        // At COBOL-85 the reason is the rule cited, worded as 1985 words it.
+        // §2002:10.6.2 SR1 and §2014:10.7.2 SR1 print 2023's sentence.
+        Report(unit.Paragraph, (nesting
+            ? DiagnosticArms.EndMarkerRule.ProgramIdAnotherSourceUnitEnd
+            : DiagnosticArms.EndMarkerRule.ProgramIdAnotherSourceUnitEndMarker).With(name,
+            position, nesting
                     ? "the end program header must be present in every program which either contains or is contained within another program"
                     : "all separately compiled source programs in a sequence of programs must be terminated by an end program header "
-                      + "except for the last program in the sequence",
-                // §2002:10.6.2 SR1 and §2014:10.7.2 SR1 print 2023's sentence.
-                "an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit"),
-            edition);
+                      + "except for the last program in the sequence"), edition);
     }
 
     /// <summary>A marker that does not name the innermost open definition: SR3 where it names another program of the same nesting
@@ -167,11 +165,8 @@ internal static class EndMarkerPass
         string paragraph = unit.IsProgram ? "PROGRAM-ID" : "FUNCTION-ID";
         if (outOfOrder)
         {
-            Report(marker, "SR3", "§1985:X.2.5.3 SR3",
-                $"END {(unit.IsProgram ? "PROGRAM" : "FUNCTION")} {WrittenSource.Of(marker)} stands where the end marker "
-                + $"of {paragraph} '{name}' belongs — the end markers of nested programs are out of order: an END "
-                + "PROGRAM marker referencing a program whose PROGRAM-ID paragraph is stated inside another program "
-                + "shall precede the END PROGRAM marker referencing the containing program", edition);
+            Report(marker, DiagnosticArms.EndMarkerRule.EndProgramMarkerReferencingProgramWhose.With(unit.IsProgram ? "PROGRAM" : "FUNCTION",
+                WrittenSource.Of(marker), paragraph, name), edition);
             return;
         }
         var (rule, noun) = (unit.IsProgram, unit.IsPrototype) switch
@@ -181,9 +176,8 @@ internal static class EndMarkerPass
             (false, false) => ("SR7", "user-function-name"),
             (false, true) => ("SR9", "function-prototype-name"),
         };
-        Report(marker, rule, "§1985:X.2.5.3 SR2",
-            $"the end marker names '{WrittenSource.Of(marker)}', but the {noun} declared in the {paragraph} paragraph it "
-            + $"ends is '{name}' — the name in the end marker shall be identical to it", edition);
+        Report(marker, DiagnosticArms.EndMarkerRule.EndMarkerNamesDeclaredParagraphEnds.With(WrittenSource.Of(marker), noun, paragraph,
+            name, rule), edition);
     }
 
     private static void ScreenClass(Core.ClassDefinitionContext c, EditionContext edition)
@@ -191,9 +185,8 @@ internal static class EndMarkerPass
         var declared = c.classIdParagraph()?.className(0);
         var endName = c.endClassHeader()?.className();
         if (declared is not null && endName is not null && !EndMarkerNames.Agrees(endName, declared))
-            Report(endName, "SR4", null,
-                $"END CLASS {WrittenSource.Of(endName)} ends CLASS-ID '{WrittenSource.Of(declared)}' — {edition.Edition.ObjectClassName}-1 shall be "
-                + $"identical to the {edition.Edition.ObjectClassName} declared in the corresponding CLASS-ID paragraph", edition);
+            Report(endName, DiagnosticArms.EndMarkerRule.EndClassEndsClassId1.With(WrittenSource.Of(endName), WrittenSource.Of(declared),
+                edition.Edition.ObjectClassName), edition);
         foreach (var m in (c.factoryParagraph()?.methodDefinition() ?? []).Concat(c.objectParagraph()?.methodDefinition() ?? []))
             ScreenMethod(m, edition);
     }
@@ -203,9 +196,8 @@ internal static class EndMarkerPass
         // `interfaceName()` lists the INTERFACE-ID name, then the INHERITS names, then the END INTERFACE name.
         var names = f.interfaceName();
         if (names.Length > 1 && f.END() is not null && !EndMarkerNames.Agrees(names[^1], names[0]))
-            Report(names[^1], "SR6", null,
-                $"END INTERFACE {WrittenSource.Of(names[^1])} ends INTERFACE-ID '{WrittenSource.Of(names[0])}' — interface-name-1 shall "
-                + "be identical to the interface-name declared in the corresponding INTERFACE-ID paragraph", edition);
+            Report(names[^1], DiagnosticArms.EndMarkerRule.EndInterfaceEndsInterfaceIdInterface.With(WrittenSource.Of(names[^1]),
+                WrittenSource.Of(names[0])), edition);
         foreach (var m in f.methodDefinition())
             ScreenMethod(m, edition);
     }
@@ -219,28 +211,21 @@ internal static class EndMarkerPass
         if (m.methodPropertySelector() is { } sel)
         {
             if (names.Length > 0)
-                Report(names[0], "SR5", null,
-                    $"END METHOD {WrittenSource.Of(names[0])} names a {sel.GetChild(0).GetText().ToUpperInvariant()} PROPERTY "
-                    + $"method (property '{WrittenSource.Of(sel.propertyName())}') — if the PROPERTY phrase is specified in "
-                    + "the METHOD-ID paragraph, method-name-1 shall be omitted (write END METHOD.)", edition);
+                Report(names[0], DiagnosticArms.EndMarkerRule.EndMethodNamesPropertyMethodProperty.With(WrittenSource.Of(names[0]),
+                    sel.GetChild(0).GetText().ToUpperInvariant(), WrittenSource.Of(sel.propertyName())), edition);
         }
         else if (names.Length > 1 && !EndMarkerNames.Agrees(names[1], names[0]))
-            Report(names[1], "SR5", null,
-                $"END METHOD {WrittenSource.Of(names[1])} ends METHOD-ID '{WrittenSource.Of(names[0])}' — method-name-1 shall be "
-                + "identical to the method-name declared in the corresponding METHOD-ID paragraph", edition);
+            Report(names[1], DiagnosticArms.EndMarkerRule.EndMethodEndsMethodIdMethod.With(WrittenSource.Of(names[1]),
+                WrittenSource.Of(names[0])), edition);
     }
 
     /// <summary>Report one end-marker rule. <paramref name="rule1985"/> is where COBOL-85 states it (kb/Work PB4950); null for a
     /// rule COBOL-85 has no counterpart of (the class, interface, method and function markers, which COBOL-2002 introduced),
     /// whose message then cites the COBOL-2002 rule at COBOL-85 too. The rule numbers are the same in every edition's
     /// end-marker syntax rules (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3); each edition cites its own clause.</summary>
-    private static void Report(ParserRuleContext at, string rule, string? rule1985, string message, EditionContext edition)
+    private static void Report(ParserRuleContext at, DiagnosticMessage message, EditionContext edition)
     {
         using var _ = edition.At(at);
-        string later = $"§2023:10.7.3 {rule}", y2002 = $"§2002:10.6.2 {rule}", y2014 = $"§2014:10.7.2 {rule}";
-        string cited = rule1985 is null
-            ? edition.Edition.CiteRuleFrom2002(y2002, later, y2014)
-            : edition.Edition.CiteRule(rule1985, later, y2002, y2014);
-        edition.Error(DiagnosticCatalog.EndMarkerRule, $"{message} ({cited})");
+        edition.Error(message);
     }
 }

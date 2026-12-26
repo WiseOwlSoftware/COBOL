@@ -9,7 +9,7 @@
     "counter to the printable item, and an entry with no COLUMN clause defines no printable item ",
     "(§2023:13.18.14), so the phrase would have nothing to round."
   ],
-  "citation": "ISO §2023:13.18.54.3 / §2023:13.18.54.4",
+  "citation": "ISO §2023:13.18.54.3",
   "no1985Reason": "No1985SumRounded",
   "doc": [
     "COBOL2143 — a ROUNDED phrase in a SUM clause on an entry with no COLUMN clause (ISO",

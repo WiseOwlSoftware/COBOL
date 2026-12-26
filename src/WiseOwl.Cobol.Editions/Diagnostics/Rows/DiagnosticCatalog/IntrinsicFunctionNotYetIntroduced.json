@@ -9,6 +9,7 @@
     "added is not a word of the earlier one."
   ],
   "citation": "ISO §15; Annex E",
+  "no1985Reason": "No1985LaterIntrinsic",
   "doc": "COBOL1502 — intrinsic function not yet introduced.",
   "arms": [
     {

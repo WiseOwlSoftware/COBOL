@@ -16,7 +16,6 @@
     "SUBORDINATE entry, against the NEAREST enclosing entry that wrote a clause, so a chain of ",
     "contradictions reports each link once."
   ],
-  "citation": "ISO §2023:13.18.60.3 SR2",
   "rule1985": "§1985:VI.5.14.3 SR2",
   "comment": [
     "ISO §2023:13.18.60.4 GR1 lets a group's USAGE clause reach an elementary item that never wrote",

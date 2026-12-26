@@ -261,12 +261,10 @@ internal sealed class FileOperandResolution(DataBinder data)
             return false;
         }
         DataItem root = record.Item.Root;
-        data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-            $"{verb} '{refText}' — {rule}"
-            + (!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
-                ? $"; '{refText}' is subordinate to '{root.DisplayName}', which is the logical record of "
-                  + $"'{containing.DisplayName}' — name that record, not one of its items"
-                : $"; '{refText}' is not a logical record of any file description entry"));
+        data.Edition.Error(!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
+                ? DiagnosticArms.StatementOperandRule.SubordinateLogicalRecordNameRecordNot.With(verb, refText, rule, root.DisplayName,
+            containing.DisplayName)
+                : DiagnosticArms.StatementOperandRule.NotLogicalRecordAnyFileDescription.With(verb, refText, rule));
         return false;
 
         // The file record-name-1 is a logical record of, recorded for the post-bind reader.

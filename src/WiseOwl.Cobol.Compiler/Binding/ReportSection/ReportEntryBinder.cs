@@ -489,10 +489,10 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 // character-string contains the symbol 'S'" — and SR2, through the ONE elementary-subject test the
                 // data description entry reads.
                 if (ownSign is not null
-                    && ClauseSubjectRules.SignClauseElementaryDefect(pic, picText, "report group description entry", Edition.Edition,
+                    && ClauseSubjectRules.SignClauseElementaryDefect($"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'", pic, picText, "report group description entry", Edition.Edition,
                         reportGroup: true) is { } signDefect)
                 {
-                    Edition.Error(DiagnosticArms.SignClauseSubject.RdEntry, model.DisplayName, entryName ?? "FILLER", signDefect);
+                    Edition.Error(signDefect);
                     ownSign = null;
                 }
                 // ⛔ §2023:13.15.4 GR2 — "the USAGE, PICTURE, BLANK WHEN ZERO and JUSTIFIED clauses are the same clauses as

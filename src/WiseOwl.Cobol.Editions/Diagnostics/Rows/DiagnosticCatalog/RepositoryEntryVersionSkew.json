@@ -26,6 +26,11 @@
       "name": "RepositoryEntryCannotReadRecompile",
       "template": "the repository entry '{0}' cannot be read: {1}; recompile it ({2})",
       "citations": []
+    },
+    {
+      "name": "OtherSchemaVersion",
+      "template": "{0} ({1})",
+      "citations": []
     }
   ]
 }

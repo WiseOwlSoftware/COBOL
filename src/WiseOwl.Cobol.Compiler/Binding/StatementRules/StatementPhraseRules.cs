@@ -14,9 +14,9 @@ internal sealed class StatementPhraseRules(EditionContext edition)
     /// requires one of <c>OUTPUT PROCEDURE</c> or <c>GIVING</c>; §2023:14.9.40.3's table-sort rules fix what a key
     /// may be. ISO §2023:4.2.2 ¶2 puts violations of "the general formats and the explicit syntax rules" in the
     /// compile-time warning mechanism, so these are compile-time diagnostics, not run-time louds.</summary>
-    public bool RejectStatementOperand(string message)
+    public bool RejectStatementOperand(DiagnosticMessage message)
     {
-        edition.Error(DiagnosticCatalog.StatementOperandRule, message);
+        edition.Error(message);
         return false;
     }
 

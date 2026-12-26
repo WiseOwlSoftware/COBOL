@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `communication-statement-operand`
-- **Rule:** ISO/IEC 1989:2002 A.2.5.2; A.2.6.2
+- **Rule:** [§1985:XIV.3](../../../standard/1985/section-xiv/#xiv-3) / [§2002:A.2.5.2 SR2](../../../standard/2002/annex-a/#a-2-5-2-sr2) / [§2002:A.2.6.2 SR2](../../../standard/2002/annex-a/#a-2-6-2-sr2) / ISO/IEC 1989:2002 A.2.5.2; A.2.6.2
 - **At `--std 85`:** [§1985:IV.4.3.8.3.3 SR3](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3) / [§1985:VI.5.9.4 GR8](../../../standard/1985/section-vi-5/#vi-5-9-4-gr8) / [§1985:XIV.3.2.3 SR4](../../../standard/1985/section-xiv/#xiv-3-2-3-sr4) / [§1985:XIV.3.3.3 SR4](../../../standard/1985/section-xiv/#xiv-3-3-3-sr4) / [§1985:XIV.3.6.3 SR2](../../../standard/1985/section-xiv/#xiv-3-6-3-sr2) / [§1985:XIV.3.6.3 SR3](../../../standard/1985/section-xiv/#xiv-3-6-3-sr3) / [§1985:XIV.3.6.3 SR4](../../../standard/1985/section-xiv/#xiv-3-6-3-sr4) / [§1985:XIV.3.6.3 SR6](../../../standard/1985/section-xiv/#xiv-3-6-3-sr6)
 
 An operand of a statement of the communication facility is not of the class or category its syntax rule requires: RECEIVE identifier-1 shall be of category alphanumeric (ISO/IEC 1989:2002 A.2.5.2 SR2), SEND identifier-1 of class alphanumeric (A.2.6.2 SR2, SR7), identifier-2 a one-character integer without an operational sign (SR3), identifier-3 an integer data item (SR4), and mnemonic-name-1 the name of a feature (SR5).

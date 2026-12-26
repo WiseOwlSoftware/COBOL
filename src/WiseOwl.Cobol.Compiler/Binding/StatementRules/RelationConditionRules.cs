@@ -183,7 +183,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
             using var atOther = edition.On(MoveTable16.OperandItem(left) is { } first && VariableLengthCompatibility.IsVariableLength(first) ? right : left);
             if (VariableLengthCompatibility.PairRefusal(MoveTable16.OperandItem(left), MoveTable16.OperandItem(right), "first", "second",
                     "may be compared only with a compatible GROUP", edition.Edition) is { } why)
-                edition.Error(DiagnosticCatalog.VariableLengthGroupComparison, why);
+                edition.Error(DiagnosticArms.VariableLengthGroupComparison.NotCompatible, why);
         }
         // Every other pair is a GENERAL relation (or a boolean / Format 3 one, which the table answers "not mine"):
         // §2023:8.8.4.2.1's closed "Comparisons are defined for the following:" list, asked of the ONE table.
@@ -316,16 +316,12 @@ internal sealed class RelationConditionRules(EditionContext edition)
         // COBOL0868 is the object-reference band, COBOL0869 the pointer/address one (whose descriptor
         // names object references and message tags too); a relation that mentions class object reports under 0868.
         bool obj = lc is CobolClass.Object || rc is CobolClass.Object;
-        string code = obj ? DiagnosticCatalog.ObjectRelationShape.Code : DiagnosticCatalog.PointerOperandShape.Code;
+        var code = obj ? DiagnosticCatalog.ObjectRelationShape : DiagnosticCatalog.PointerOperandShape;
         string band = obj ? "an object-reference"
             : lc is CobolClass.MessageTag || rc is CobolClass.MessageTag ? "a message-tag" : "a data-pointer";
         if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
         {
-            edition.Error(code, $"{band} relation admits only [NOT] EQUAL / '=' / '<>' — "
-                + edition.Edition.CiteRule("§2023:8.8.4.2.2 Format 3", "§2023:8.8.4.2.2 Format 3", y2002: "§2002:8.8.4.1.1.1 Format 3", y2014: "§2014:8.8.4.1.1.1 Format 3")
-                + edition.Edition.Choose(" (message-tag-object-or-pointer-reference)", " (message-tag-object-or-pointer-reference)",
-                    y2002: " (pointer-or-object-reference)", y2014: " (pointer-or-object-reference)")
-                + " prints no ordering operator, and no ordering is defined for a reference or an address");
+            edition.Error(DiagnosticArms.ObjectRelationShape.RelationAdmitsOnlyNotEqualMessage.For(code).With(band));
             return;   // ONE diagnostic per written relation: the operand rule below is about the same pair
         }
         // §2023:8.8.4.2.3 SR5's two halves, asked of the pair. An operand whose class is not statically decidable
@@ -339,11 +335,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
         if (!IsFormat3(lc) || !IsFormat3(rc))
         {
             if (Decided(left, lc) && Decided(right, rc))
-                edition.Error(code, $"both operands of {band} relation shall be of class "
-                    + edition.Edition.Choose("message-tag, object or pointer", "message-tag, object or pointer", y2002: "pointer or object", y2014: "pointer or object")
-                    + " — a data item of one of those classes, or the predefined NULL "
-                    + $"({edition.Edition.CiteRuleByChain("§2023:8.8.4.2.3 SR5", y2002: "§2002:8.8.4.1.1.2 SR5", y2014: "§2014:8.8.4.1.1.2 SR5")}; "
-                    + edition.Edition.CiteByChain("§2023:8.4.3.10.3 SR1", y2002: "§2002:8.4.2.10.2 SR1", y2014: "§2014:8.4.2.10.2 SR1") + ")");
+                edition.Error(DiagnosticArms.ObjectRelationShape.BothOperandsRelationClassMessageTag.For(code).With(band));
             return;
         }
         // "… and shall be of the same category" — the three pointer CATEGORIES are ONE class (Table 2) but SR5
@@ -353,12 +345,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
         if (IsNull(left) || IsNull(right)) return;
         if (lc != rc || (OperandClass.OperandCategory(left) is { } lcat
                          && OperandClass.OperandCategory(right) is { } rcat && lcat != rcat))
-            edition.Error(code, $"the two operands of {band} relation are not of the same category "
-                + $"({edition.Edition.CiteRuleByChain("§2023:8.8.4.2.3 SR5", y2002: "§2002:8.8.4.1.1.2 SR5", y2014: "§2014:8.8.4.1.1.2 SR5")} — \"Identifier-3 and identifier-4 shall reference data items of class "
-                + edition.Edition.Choose("message-tag, object, or pointer, and shall be of the same category", "message-tag, object, or pointer, and shall be of the same category",
-                    y2002: "pointer or object, and both shall be of the same category", y2014: "pointer or object, and both shall be of the same category")
-                + $"\"; {edition.Edition.Cite("§2023:8.8.4.2.1 GR11", "§2023:8.8.4.2.1 GR11", y2002: "§2002:8.8.4.1.1 SR10", y2014: "§2014:8.8.4.1.1 item 10")} "
-                + "defines the pointer comparison only \"where each operand is of the same category\")");
+            edition.Error(DiagnosticArms.ObjectRelationShape.TwoOperandsRelationNotSameCategory.For(code).With(band));
     }
 
     /// <summary>True when a group (or elementary) item has any elementary item of a CLASS §2023:8.8.4.2.3 SR4 names —

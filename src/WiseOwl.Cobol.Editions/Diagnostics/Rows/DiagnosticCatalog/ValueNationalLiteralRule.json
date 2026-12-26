@@ -10,7 +10,6 @@
     "shall be national literals. National literals in the VALUE clause of an elementary item shall not exceed the ",
     "size indicated by an explicit PICTURE clause.\""
   ],
-  "citation": "ISO §2023:13.18.63.3 SR5",
   "no1985Rule": [
     "The national category and the national literal (N\"...\") are not in ANSI X3.23-1985, whose literals are ",
     "numeric or nonnumeric and whose categories are alphabetic, alphanumeric, numeric and the two edited ones ",
@@ -53,6 +52,11 @@
           "y2014": "§2014:13.18.63.2 SR5"
         }
       ]
+    },
+    {
+      "name": "LiteralMaySeedOnlyDataItem",
+      "template": "{0}: a {1} literal may seed only a data item of its own category ({2})",
+      "citations": []
     }
   ]
 }

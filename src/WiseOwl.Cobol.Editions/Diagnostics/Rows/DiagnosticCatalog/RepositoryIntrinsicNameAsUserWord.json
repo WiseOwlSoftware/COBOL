@@ -12,7 +12,6 @@
     "word FUNCTION (§2023:8.4.3.2.3 SR2), so the same word cannot also name a data item. Rename the item, or take ",
     "the function out of the REPOSITORY and write FUNCTION name(…) at each reference."
   ],
-  "citation": "ISO §2023:8.3.2.1 SR5",
   "no1985Reason": "No1985Repository",
   "comment": [
     "§2023:8.3.2.1 SR5 — an intrinsic-function-name \"identified in a function-specifier in the REPOSITORY paragraph\"",

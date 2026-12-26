@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `reserve-areas-beyond-limit`
-- **Rule:** ISO [§2023:4.2.15](../../../standard/2023/clause-4/#4-2-15); [§2023:12.4.5.14.3 GR1](../../../standard/2023/clause-12/#12-4-5-14-3-gr1)
+- **Rule:** ISO [§2023:4.2.15](../../../standard/2023/clause-4/#4-2-15) / [§2023:12.4.5.14.3 GR1](../../../standard/2023/clause-12/#12-4-5-14-3-gr1)
 - **At `--std 85`:** [§1985:VII.2.9.3 GR1](../../../standard/1985/section-vii/#vii-2-9-3-gr1)
 
 The RESERVE clause asks for more input-output areas than this implementation can allocate: a file connector's areas are one buffer of 4,096 bytes per area, and the limit is 524,287 areas. ISO [§2023:4.2.15](../../../standard/2023/clause-4/#4-2-15): 'A conforming implementation may place such limits.' [§2023:12.4.5.14.3 GR1](../../../standard/2023/clause-12/#12-4-5-14-3-gr1) requires the number allocated to equal integer-1, so the count is never reduced; write a smaller integer-1. The limit is documented in the conformance statement, DOC-A.1-164.

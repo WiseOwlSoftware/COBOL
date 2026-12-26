@@ -61,6 +61,11 @@
       "name": "MoveInvalid",
       "template": "{0}: MOVE is invalid — {1}",
       "citations": []
+    },
+    {
+      "name": "SourceShape",
+      "template": "{0}: {1}",
+      "citations": []
     }
   ]
 }

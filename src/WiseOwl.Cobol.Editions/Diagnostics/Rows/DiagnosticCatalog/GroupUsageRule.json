@@ -11,7 +11,6 @@
     "the entry is subordinate to, and applies to each elementary item in it (SR2/SR3); or a signed numeric item subordinate to a ",
     "national group is not described with the SIGN IS SEPARATE clause (SR3)."
   ],
-  "citation": "ISO §2023:13.18.29.3",
   "no1985Reason": "No1985GroupUsage",
   "comment": [
     "⛔ `object-computer-duplicate-clause` (COBOL1652) is DELETED, not disabled: the binder's count of the",

@@ -339,7 +339,8 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     else if (ctl.Item is { } ctlItem
                              && ControlOperandShapeViolation(ctlItem, Edition.Edition, occursAdmitted: SubscriptedClauseOperand.Control.AdmitsAt(Edition.Edition),
                                  indexAdmitted: Edition.Edition.ControlOperandMayBeIndexDataItem) is { } shape)
-                        Edition.Error(shape.Code, $"RD '{model.DisplayName}': CONTROL operand '{op}' {shape.Clause}");
+                        Edition.Error(DiagnosticArms.ReportControlOperandShape.ControlOperand.For(shape.Code), model.DisplayName, op,
+                            shape.Clause);
                     // §2023:8.4.3.3.3 SR1 governs a ref-modded operand here exactly as in the procedure division, and
                     // it is read through the ONE exclusion test so the two paths cannot drift.
                     else if (op.RefModStart is not null && ctl.Item is not null
@@ -353,9 +354,9 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     // clause cannot be folded against); the run-time test still owns it.
                     else if (op.RefModStart is { } ctlStart && ctl.Item is { } ctlRmItem
                              && RefModBinder.FixedPositionCount(ctlRmItem) is { } ctlSize
-                             && RefModBinder.LiteralRefModRangeViolation(ctlSize, ctlStart, op.RefModLength,
+                             && RefModBinder.LiteralRefModRangeViolation($"RD '{model.DisplayName}': CONTROL operand '{op}'", ctlSize, ctlStart, op.RefModLength,
                                  omittedLength: op.RefModLength is null, allowZeroLength: true, Edition.Edition) is { } outOfRange)
-                        Edition.Error(DiagnosticArms.RefModLiteralOutOfRange.ControlOperand, model.DisplayName, op, outOfRange);
+                        Edition.Error(outOfRange);
                 }
 
             ScreenControlItemsDistinct(model);   // §1985:XIII.3.7.3 SR2 — COBOL-85 only

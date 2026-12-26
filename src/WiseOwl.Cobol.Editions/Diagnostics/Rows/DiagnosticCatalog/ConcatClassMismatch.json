@@ -7,7 +7,6 @@
     "Both operands of a concatenation expression shall be of the same class — alphanumeric, boolean, or ",
     "national (a figurative constant takes the other operand's class)."
   ],
-  "citation": "ISO §2023:8.8.3.2 SR1",
   "no1985Reason": "No1985Concat",
   "comment": "COBOL1540/1541/1545 — concatenation expressions, one code per rule (§2023:8.8.3)",
   "arms": [

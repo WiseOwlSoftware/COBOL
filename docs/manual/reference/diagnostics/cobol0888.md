@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `procedure-header-item-not-linkage-root`
-- **Rule:** ISO [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1); [§2023:14.2.2 SR5](../../../standard/2023/clause-14-2/#14-2-2-sr5)
+- **Rule:** ISO [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1), SR5
 - **At `--std 85`:** [§1985:X.5.1](../../../standard/1985/section-x/#x-5-1)
 
 A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry. [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1), for USING: "Data-name-1 shall be defined as a level 01 entry or a level 77 entry in the linkage section." SR5, for RETURNING: "Data-name-2 shall be defined as a level 01 entry or level 77 entry in the linkage section."

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `prototype-pointer-signature`
-- **Rule:** ISO [§2023:14.9.39.3 SR20](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr20) / SR22
+- **Rule:** ISO [§2023:8.4.3.12.4 GR3](../../../standard/2023/clause-8-4/#8-4-3-12-4-gr3) / [§2023:14.9.39.3 SR22](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr22) / [§2023:8.4.3.13.4 GR3](../../../standard/2023/clause-8-4/#8-4-3-13-4-gr3) / [§2023:14.9.39.3 SR20](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr20) / SR22
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
 A SET between restricted pointers requires the associated function-prototypes or program-prototypes to have the same signature.

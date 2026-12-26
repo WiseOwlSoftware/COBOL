@@ -151,7 +151,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
             return host.SetObjectReference.ScreenObjectRefAssignment(spic, rpic, writtenReceiver: null, implicitSet);
         string? fault = PointerAssignmentReason(receiver.Item, sender);
         if (fault is not { } why) return true;
-        ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");
+        ctx.Edition.Error(DiagnosticArms.PrototypePointerSignature.ImplicitSet, implicitSet, why);
         return false;
     }
 }

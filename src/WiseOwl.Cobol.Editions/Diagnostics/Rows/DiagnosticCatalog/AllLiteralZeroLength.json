@@ -8,7 +8,6 @@
     "\"Literal-1 shall be an alphanumeric, boolean, or national literal … The literal shall be neither a ",
     "figurative constant nor a zero-length literal.\" Write at least one character."
   ],
-  "citation": "ISO §2023:8.3.3.6.3 SR2",
   "rule1985": "§1985:IV.4.2.2.2.3 GR6",
   "comment": [
     "kb/Work R30. Found while probing R22's name-collision control: MOVE NO-SUCH-NAME TO X and DISPLAY",

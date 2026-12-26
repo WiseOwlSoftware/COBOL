@@ -10,7 +10,6 @@
     "expression, PRESENT WHEN condition, SUM addend or VARYING expression cannot name it. Move it to a data ",
     "item in a procedure division statement and name that item."
   ],
-  "citation": "ISO §2023:8.4.3.14.3 SR1",
   "rule1985": "§1985:VII.1.3.7",
   "doc": [
     "COBOL2904 — LINAGE-COUNTER written in a DATA DIVISION operand that is not a data-name-n clause",

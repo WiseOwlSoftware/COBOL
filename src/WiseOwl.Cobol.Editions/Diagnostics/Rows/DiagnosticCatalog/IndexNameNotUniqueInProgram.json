@@ -8,7 +8,6 @@
     "phrase twice) declare the same index-name. The rule is unconditional: it does not wait for a reference. ",
     "(COBOL-2002 and later let an index-name be qualified, so two tables may each declare one spelling.)"
   ],
-  "citation": "§1985:VI.5.8.3 SR14",
   "doc": [
     "COBOL6863 — two INDEXED BY declarations of one program spell the same index-name, at a dialect that requires it",
     "unique. §1985:VI.5.8.3 SR14: \"Index-name-1 must be a unique word within the program.\" COBOL-2002 and",

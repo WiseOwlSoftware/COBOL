@@ -23,7 +23,7 @@
     "(§1985:XIII.3.8.3 SR9), a report heading or page heading that reaches FIRST DETAIL (§1985:XIII.3.8.4 GR1c), and ",
     "a line presented outside the vertical subdivision of the page (§1985:XIII.3.15.3 SR1)."
   ],
-  "citation": "ISO §2023:13.18.35.3 SR3/SR4/SR5/SR6/SR7/SR8/SR10; §2023:13.18.35.4 GR5; §2023:13.18.39.4 GR1/GR2; §2023:13.18.57.4 GR7/GR8",
+  "citation": "§2023:13.18.35.3 SR3, SR5, SR6, SR7, SR8, SR10 / §2023:13.18.35.4 GR5 / §2023:13.18.39.4 GR1/GR2 / §2023:13.18.57.4 GR7/GR8",
   "rule1985": "§1985:XIII.3.10.10 GR2 / §1985:XIII.3.10.6 GR2b / §1985:XIII.3.10.9 GR2 / §1985:XIII.3.15.3 SR1 / §1985:XIII.3.15.3 SR2 / §1985:XIII.3.15.3 SR3 / §1985:XIII.3.15.3 SR4 / §1985:XIII.3.15.3 SR5 / §1985:XIII.3.15.3 SR6 / §1985:XIII.3.15.3 SR7 / §1985:XIII.3.15.3 SR9 / §1985:XIII.3.15.4 GR4 / §1985:XIII.3.8.3 SR8 / §1985:XIII.3.8.3 SR9 / §1985:XIII.3.8.4 GR1c",
   "comment": [
     "COBOL2199 — the LINE clause (§2023:13.18.35 Format 1) syntax-rule family, one code for the family (the",

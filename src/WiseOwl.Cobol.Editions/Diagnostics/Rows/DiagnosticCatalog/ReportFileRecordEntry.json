@@ -10,7 +10,6 @@
     "file.\" (ISO §2023:13.4.5.3 SR8). The report file's lines are composed by the report writer from the report ",
     "description entries of the REPORT SECTION; remove the entries, or describe a separate file for records."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR8",
   "rule1985": "§1985:XIII.3.2.3 SR4",
   "arms": [
     {

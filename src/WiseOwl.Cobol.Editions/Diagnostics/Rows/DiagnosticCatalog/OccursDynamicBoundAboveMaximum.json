@@ -9,7 +9,6 @@
     "shall not exceed this maximum value.\" The maximum is 1,073,741,823, the highest permissible occurrence ",
     "number of a dynamic-capacity table (the conformance statement, DOC-A.1-60)."
   ],
-  "citation": "ISO §2023:13.18.38.3 SR29",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2647 — an OCCURS DYNAMIC FROM / TO value exceeds the implementor's maximum.",

@@ -6,7 +6,7 @@
       "id": "prototype-pointer-restriction",
       "severity": "error",
       "title": "The TO phrase of a USAGE FUNCTION-POINTER / PROGRAM-POINTER clause shall name a function-prototype or program-prototype in the source element's scope, and FUNCTION-POINTER's phrase is not optional.",
-      "rule": "ISO §2023:13.18.60.2 / §2023:8.4.6.6 / §2023:8.4.6.8",
+      "rule": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR26 / §2023:8.4.6.6 / §2023:8.4.6.8",
       "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
     }
   ]

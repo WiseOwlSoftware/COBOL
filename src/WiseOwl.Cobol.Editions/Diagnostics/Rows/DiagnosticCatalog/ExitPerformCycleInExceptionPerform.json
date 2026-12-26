@@ -8,7 +8,6 @@
     "§2023:14.9.14.3 SR8: \"The CYCLE phrase shall not be specified within an exception-checking PERFORM ",
     "statement.\""
   ],
-  "citation": "ISO §2023:14.9.14.3 SR8",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1604 — §2023:14.9.14.3 SR8, second sentence: EXIT PERFORM CYCLE within an exception-checking",

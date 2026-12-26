@@ -7,7 +7,7 @@
     "An argument of an INVOKE statement does not conform to the formal parameter of the invoked method: its ",
     "description, passing mode or presence is not the one the method's procedure division header declares (§2023:14.8.2)."
   ],
-  "citation": "ISO §2023:14.8.2; §2023:14.8.3.3; §2023:9.3.6; §2023:14.9.23",
+  "citation": "§2023:14.8.3.3 / §2023:9.3.6 / §2023:14.9.23",
   "no1985Reason": "No1985Oo",
   "doc": "COBOL0828 — invoke argument not conforming.",
   "arms": [
@@ -39,6 +39,181 @@
     {
       "name": "ReturningItemConformance",
       "template": "INVOKE \"{0}\" RETURNING '{1}': {2} ({3} returning-item conformance)",
+      "citations": []
+    },
+    {
+      "name": "ValueArgumentFormalCorrespondingFormalParameter",
+      "template": "{0} \"{1}\": BY VALUE argument for formal '{2}': the corresponding formal parameter is BY REFERENCE (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.2 SR5b",
+          "later": "§2023:14.9.23.3 SR5b",
+          "y2002": "§2002:14.8.22.2 SR5b",
+          "y2014": "§2014:14.9.22.2 SR5b"
+        }
+      ]
+    },
+    {
+      "name": "ArgumentFormalCorrespondingFormalParameterValue",
+      "template": "{0} \"{1}\": {2} argument for formal '{3}': the corresponding formal parameter is BY VALUE (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.2 SR5a",
+          "later": "§2023:14.9.23.3 SR5a",
+          "y2002": "§2002:14.8.22.2 SR5a",
+          "y2014": "§2014:14.9.22.2 SR5a"
+        }
+      ]
+    },
+    {
+      "name": "UsingArgumentDoesNotConformFormal",
+      "template": "{0} \"{1}\": USING argument '{2}' does not conform to formal parameter '{3}': {4}",
+      "citations": []
+    },
+    {
+      "name": "SelfDefinedOnlyWithinMethodDefinition",
+      "template": "{0} \"{1}\": SELF is defined only within a method definition ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.8.3 SR1",
+          "later": "§2023:8.4.3.8.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SelfObjectReferenceFormalNotOne",
+      "template": [
+        "{0} \"{1}\": SELF is an object reference and formal '{2}' is not one — an object-reference argument conforms by the SET ",
+        "rules ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.7.1.2.2",
+          "later": "§2023:14.8.2.3.3",
+          "y2002": "§2002:14.7.1.2.2",
+          "y2014": "§2014:14.8.1.2.2"
+        }
+      ]
+    },
+    {
+      "name": "SelfActiveClassFormalMethodInvoked",
+      "template": [
+        "{0} \"{1}\": SELF for ACTIVE-CLASS formal '{2}': the method is invoked with {3}, not with SELF, SUPER or an ",
+        "ACTIVE-CLASS reference, and the other alternative's receiver is described ONLY, which admits no SELF sender ({rule0}; ",
+        "{cite1} SR12c.1)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.7.1.2.2",
+          "later": "§2023:14.8.2.3.3",
+          "y2002": "§2002:14.7.1.2.2",
+          "y2014": "§2014:14.8.1.2.2"
+        },
+        {
+          "y1985": "§2002:14.8.35.2",
+          "later": "§2023:14.9.39.3",
+          "y2002": "§2002:14.8.35.2",
+          "y2014": "§2014:14.9.35.2"
+        }
+      ]
+    },
+    {
+      "name": "SelfFormalSetRules",
+      "template": "{0} \"{1}\": SELF for formal '{2}': {3} (the SET rules, {rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.7.1.2.2",
+          "later": "§2023:14.8.2.3.3",
+          "y2002": "§2002:14.7.1.2.2",
+          "y2014": "§2014:14.8.1.2.2"
+        }
+      ]
+    },
+    {
+      "name": "ContentArgumentDoesNotConformFormal",
+      "template": "{0} \"{1}\": BY CONTENT argument '{2}' does not conform to formal '{3}': {4} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.7.1 via §2002:14.8.22.2 SR5c",
+          "later": "§2023:14.8.2 via §2023:14.9.23.3 SR5c",
+          "y2002": "§2002:14.7.1 via §2002:14.8.22.2 SR5c",
+          "y2014": "§2014:14.8.1 via §2014:14.9.22.2 SR5c"
+        }
+      ]
+    },
+    {
+      "name": "ContentFunctionIdentifierArgumentFormalReturned",
+      "template": [
+        "{0} \"{1}\": BY CONTENT function-identifier argument '{2}' for formal '{3}': its returned value has no intermediate ",
+        "item to cross by"
+      ],
+      "citations": []
+    },
+    {
+      "name": "UsingArgumentNotResolvableStorageUses",
+      "template": "{0} \"{1}\": USING argument '{2}' is not resolvable to storage (or uses a reference form not yet carried across INVOKE)",
+      "citations": []
+    },
+    {
+      "name": "UsingArgumentDoesNotConformFormalParameter",
+      "template": "{0} \"{1}\": USING argument '{2}' does not conform to formal parameter '{3}' BY REFERENCE: {4}{5}",
+      "citations": []
+    },
+    {
+      "name": "ContentBooleanExpressionArgumentFormal",
+      "template": "{0} \"{1}\": BY CONTENT boolean-expression argument '{2}' for formal '{3}': {4}",
+      "citations": []
+    },
+    {
+      "name": "ContentArithmeticExpressionArgumentFormal",
+      "template": "{0} \"{1}\": BY CONTENT arithmetic-expression argument '{2}' for formal '{3}': {4}",
+      "citations": []
+    },
+    {
+      "name": "BooleanLiteralArgumentFormal",
+      "template": "{0} \"{1}\": boolean literal argument {2} for formal '{3}': {4}",
+      "citations": []
+    },
+    {
+      "name": "NonnumericLiteralArgumentFormal",
+      "template": "{0} \"{1}\": nonnumeric literal argument {2} for formal '{3}': {4}",
+      "citations": []
+    },
+    {
+      "name": "NumericLiteralArgumentFormal",
+      "template": "{0} \"{1}\": numeric literal argument {2} for formal '{3}' — {4}",
+      "citations": []
+    },
+    {
+      "name": "ArgumentNullFormal",
+      "template": "{0} \"{1}\": argument NULL for formal '{2}': {3}",
+      "citations": []
+    },
+    {
+      "name": "ArgumentNullActiveClassFormalMethod",
+      "template": [
+        "{0} \"{1}\": argument NULL for ACTIVE-CLASS formal '{2}': the method is invoked with {3} — {cite0} requires it to be ",
+        "invoked with SELF, SUPER or an ACTIVE-CLASS reference, or with {4} or a reference described with one and ONLY"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.7.1.2.2",
+          "later": "§2023:14.8.2.3.3",
+          "y2002": "§2002:14.7.1.2.2",
+          "y2014": "§2014:14.8.1.2.2"
+        }
+      ]
+    },
+    {
+      "name": "FigurativeConstantArgumentFormal",
+      "template": "{0} \"{1}\": figurative-constant argument {2} for formal '{3}': {4}",
+      "citations": []
+    },
+    {
+      "name": "ArgumentFormFormalNotYetCarried",
+      "template": "{0} \"{1}\": argument form for formal '{2}' is not yet carried across a method activation",
       "citations": []
     }
   ]

@@ -11,7 +11,6 @@
     "occurrence number elsewhere, SET a data item to it first (SET data-item TO index-name, §2023:14.9.39) ",
     "and reference the data item."
   ],
-  "citation": "ISO §2023:13.18.38.3 r7 / §2023:8.4.3.1.2",
   "rule1985": "§1985:VI.5.8.3 SR13",
   "comment": [
     "A SYNTAX RULE violation that would otherwise compile clean and abort at RUN TIME",

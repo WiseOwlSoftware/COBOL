@@ -13,7 +13,6 @@
     "§2023:14.9.35.3 SR11. A report file is written only by INITIATE, GENERATE and TERMINATE; use an ordinary ",
     "sequential file for any other input-output."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR9",
   "rule1985": "§1985:XIII.3.3.3 SR3",
   "comment": [
     "The report-file reference restriction, asked where a procedure-division file-name resolves",

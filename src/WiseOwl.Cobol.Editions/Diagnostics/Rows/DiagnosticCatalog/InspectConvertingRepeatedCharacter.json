@@ -8,7 +8,6 @@
     "character must not appear more than once either in literal-4 or in the data item referenced by identifier-6.\" ",
     "From 2002 the rule is gone and the first occurrence decides (§2023:14.9.22.4 GR23)."
   ],
-  "citation": "§1985:VI.6.18.3 SR10",
   "doc": "COBOL6859 — an INSPECT CONVERTING literal-4 that repeats a character, at --std 85.",
   "arms": [
     {

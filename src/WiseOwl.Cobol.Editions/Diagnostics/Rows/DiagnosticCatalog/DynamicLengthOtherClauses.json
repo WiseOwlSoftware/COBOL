@@ -8,7 +8,6 @@
     "DYNAMIC LENGTH clause is specified, the only other clauses permitted are level-number, entry-name, PICTURE, ",
     "USAGE, and VALUE.\""
   ],
-  "citation": "ISO §2023:13.16.3 SR18",
   "no1985Reason": "No1985Dynamic",
   "doc": "COBOL1563 — dynamic length other clauses.",
   "arms": [

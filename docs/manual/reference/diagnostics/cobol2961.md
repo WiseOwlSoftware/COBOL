@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `value-through-not-ascending`
-- **Rule:** ISO [§2023:13.18.63.3 SR26](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr26)
+- **Rule:** ISO [§2023:13.18.63.3 SR26](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr26), SR38
 - **At `--std 85`:** [§1985:VI.5.15.5 GR2](../../../standard/1985/section-vi-5/#vi-5-15-5-gr2)
 
 ISO [§2023:13.18.63.3 SR26](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr26): "When the THROUGH phrase is specified: a) when literal-2 is of a class other than alphanumeric or national, the value of literal-2 shall be less than the value of literal-3. b) when literal-2 is of class alphanumeric or national, and the runtime collating sequence is known, the value of literal-2 shall be less than the value of literal-3." A reversed or equal pair names a range the condition can never (or only once) be TRUE for — write the lower value first. The order of a character range is the IN alphabet-name-1 phrase's alphabet, else the PROGRAM COLLATING SEQUENCE, else the native order; every such sequence is known at compile time, and only a LOCALE sequence is not, so a range ordered by a locale is not screened here (an inverted one raises EC-RANGE-INVALID at run time, [§2023:14.7.8](../../../standard/2023/clause-14-7/#14-7-8)).

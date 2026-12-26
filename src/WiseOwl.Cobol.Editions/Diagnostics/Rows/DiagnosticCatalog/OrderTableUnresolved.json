@@ -12,7 +12,7 @@
     "tailored collation. Every FUNCTION STANDARD-COMPARE reference to this ordering-name sets ",
     "EC-ORDER-NOT-SUPPORTED at run time (§2023:15.85.4 RV2). The clause itself stays legal."
   ],
-  "citation": "ISO §2023:12.3.7.4 GR17 / §2023:15.85.4 RV2",
+  "citation": "§2023:15.85.4 RV2",
   "no1985Reason": "No1985OrderTable",
   "comment": [
     "DESIGN-locale-facility §4.9: the SPECIAL-NAMES ORDER TABLE clause and",

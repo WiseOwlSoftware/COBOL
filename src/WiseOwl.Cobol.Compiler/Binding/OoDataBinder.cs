@@ -257,7 +257,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // ancestor walk starts from.
         var resolved = OoClasses is { } classes
             ? OoNameResolution.Resolve(classes.Names, Edition, site, written,
-                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule)
+                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable, resolveRule)
             : default;
         // A PARAMETER-NAME of the parameterized definition being bound as itself: it stands where
         // an object-class-name or an interface-name is permitted (§2023:11.3.4 GR6), so the description takes the alternative
@@ -270,10 +270,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // The general format's interface-name-1 alternative is the BARE name: FACTORY OF and ONLY belong to
             // the object-class-name-1 alternative alone, and GR22 c) states the interface reading with no
             // subordinate rules at all ("the object referenced by this data item shall implement interface-1").
-            Edition.Error(interfacePhrase, $"{where} names the interface '{nameWritten}' with "
-                + (factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase")
-                + $" — those phrases belong to the {Edition.Edition.ObjectClassName}-1 alternative of the general format; the "
-                + $"interface-name-1 alternative carries neither ({interfaceRule})");
+            Edition.Error(DiagnosticArms.ObjectReferenceInterfacePhrase.NamesInterfaceThosePhrasesBelong1.For(interfacePhrase), where,
+                nameWritten, factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase",
+                Edition.Edition.ObjectClassName, interfaceRule);
         if (resolved.IsFormal) return ObjectRefDescriptor.FormalParameter(name, isInterface, factory, only) with { DisplayName = nameWritten };
         if (!resolved.Ok)
             // The funnel has already reported WHICH of the two failures this is (defined in the group but out

@@ -8,7 +8,6 @@
     "not be specified in character-string-1 when the NO SIGN phrase of the USAGE Clause is specified for the subject ",
     "of the entry.\""
   ],
-  "citation": "ISO §2023:13.18.40.3 SR31",
   "no1985Rule": [
     "The NO SIGN phrase of the USAGE clause, and so the rule that a PICTURE with S shall not be specified with it, ",
     "are not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-",

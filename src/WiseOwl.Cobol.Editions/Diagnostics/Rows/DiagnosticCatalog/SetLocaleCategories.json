@@ -11,7 +11,6 @@
     "alternation — categories OR USER-DEFAULT). The TO phrase of SET pointer TO LOCALE (format 12), which saves a whole ",
     "locale: a word other than LC_ALL or USER-DEFAULT follows LOCALE, or a second word does."
   ],
-  "citation": "ISO §2023:14.9.39.2 format 11 / §2023:14.9.39.2 format 12 / §2023:5.2.6.4",
   "no1985Reason": "No1985Locale",
   "comment": [
     "⛔ `LocaleNameDuplicate` (COBOL1665, `locale-name-duplicate`) LIVED HERE AND IS GONE, and this",

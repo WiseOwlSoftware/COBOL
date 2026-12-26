@@ -10,7 +10,7 @@
     "containing the program which describes that external data record. The rule is about the declarations, so an item ",
     "no statement references is refused too."
   ],
-  "citation": "ISO §2023:8.4.2.1; §1985:IV.4.3.8.1 p2",
+  "citation": "§1985:IV.4.3.8.1 p2",
   "doc": [
     "COBOL7282 — a data-name names an external record and also an item subordinate to an external record.",
     "§2023:8.4.2.1: \"The same name shall not be used both as the name of an external record and as the name of any other",

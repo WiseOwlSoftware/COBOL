@@ -246,7 +246,9 @@ a receiver it takes only `XXYY` of the six characters sent.
 - [COBOL0854](../../../../reference/diagnostics/cobol0854/) (error): An occurs-depending table is subordinate to another OCCURS item.
 - [COBOL0856](../../../../reference/diagnostics/cobol0856/) (error): The subject of an OCCURS DEPENDING ON entry is followed, within its record, by an entry that is not subordinate to it.
 - [COBOL0857](../../../../reference/diagnostics/cobol0857/) (error): The data item of an OCCURS DEPENDING ON phrase occupies a byte position within its own table's record range.
+- [COBOL1547](../../../../reference/diagnostics/cobol1547/) (error): A constant entry violates a §2023:13.10.3 syntax rule (figurative operand SR6; duplicate constant-name SR9; ANY-LENGTH…
 - [COBOL1637](../../../../reference/diagnostics/cobol1637/) (error): An index-name is written where the statement needs an identifier.
+- [COBOL1639](../../../../reference/diagnostics/cobol1639/) (error): A statement or clause references a name that no declaration in the source element defines, or that the written…
 - [COBOL1920](../../../../reference/diagnostics/cobol1920/) (error): A report-group reference names a group described in more than one report and is not qualified by a report-name.
 - [COBOL1961](../../../../reference/diagnostics/cobol1961/) (error): ISO §2023:8.4.2.3.3 syntax rule 4: "Index-name-1 shall correspond to a data description entry in the hierarchy of the…
 - [COBOL1965](../../../../reference/diagnostics/cobol1965/) (error): The four ISO §2023:14.9.37.3 syntax rules about the KEY side of a Format-2 WHEN phrase.

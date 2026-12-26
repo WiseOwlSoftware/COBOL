@@ -10,7 +10,7 @@
     "data-name-1 be an item described with the USAGE IS INDEX clause.\" SR2: \"Data-name-1 must be in the ",
     "Working-Storage Section.\""
   ],
-  "citation": "§1985:VII.3.5.3 SR1; §1985:VII.3.9.3 SR1, SR2",
+  "citation": "§1985:VII.3.9.3 SR1, SR2",
   "doc": [
     "COBOL6849 — an operand of an obsolete COBOL-85 file description clause breaks the clause's syntax rules:",
     "a DATA RECORDS data-name that names no 01 record description of the entry (§1985:VII.3.5.3 SR1), or a",

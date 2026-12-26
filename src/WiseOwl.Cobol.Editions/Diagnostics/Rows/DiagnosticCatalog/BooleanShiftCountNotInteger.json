@@ -10,7 +10,6 @@
     "integer intrinsic function, or a fixed-point numeric data item with no digit positions to the right of the ",
     "radix point; §2023:8.4.3.2.3 SR11 bars a numeric function even when its value is integral. Write an integer count."
   ],
-  "citation": "ISO §2023:8.8.2 SR5",
   "no1985Reason": "No1985Boolean",
   "comment": [
     "The INTEGER half of §2023:8.8.2 SR5 for a boolean shift count. Its SHAPE half (Table 4's single",

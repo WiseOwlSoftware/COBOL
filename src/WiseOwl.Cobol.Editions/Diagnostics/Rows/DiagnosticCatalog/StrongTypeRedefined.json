@@ -8,7 +8,6 @@
     "entries of an FD or SD). §2023:13.18.57.3 SR4: \"If type-name-1 is described with the STRONG phrase, the subject of ",
     "the entry shall not be implicitly or explicitly redefined in whole or in part.\""
   ],
-  "citation": "ISO §2023:13.18.57.3 SR4",
   "no1985Reason": "No1985Type",
   "doc": "COBOL5991 — strong type redefined.",
   "arms": [

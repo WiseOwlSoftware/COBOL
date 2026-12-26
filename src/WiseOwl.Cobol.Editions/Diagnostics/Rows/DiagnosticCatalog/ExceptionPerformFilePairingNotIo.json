@@ -8,7 +8,6 @@
     "§2023:14.9.28.3 SR16: \"If file-name-2 is specified, exception-name-2 shall begin with the COBOL characters ",
     "'EC-I-O'.\""
   ],
-  "citation": "ISO §2023:14.9.28.3 SR16",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1601 — §2023:14.9.28.3 SR16: a WHEN phrase pairs a FILE operand with an exception-name that is not",

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -196,17 +195,11 @@ internal static class ConcatFolder
         return new Folded(k.Category, k.Text);
     }
 
-    private static void ReportNumeric(string what, EditionContext? report) => ReportLiteral1(what,
-        "\"The literal must be a nonnumeric literal.\"", "literal-1 of an ALL figurative shall be an alphanumeric, boolean, or national literal", y2002: null, report);
+    private static void ReportNumeric(string what, EditionContext? report) =>
+        report?.Error(DiagnosticArms.AllLiteralClass.Literal1AllFigurativeAlphanumericBoolean, what);
 
-    private static void ReportFigurative(string what, EditionContext? report) => ReportLiteral1(what,
-        "\"The literal must not be a figurative constant.\"", "literal-1 of an ALL figurative shall be neither a figurative constant nor a zero-length literal",
-        y2002: "literal-1 of an ALL figurative shall not be a figurative constant", report);
-
-    private static void ReportLiteral1(string what, string rule1985, string rule, string? y2002, EditionContext? report) =>
-        report?.Error(DiagnosticCatalog.AllLiteralClass, what + " — "
-            + report.Edition.Cite(rule1985, rule, y2002, y2014: rule)
-            + $" ({report.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6", "§2023:8.3.3.6.3 SR2", y2002: "§2002:8.3.1.2.5.2 SR2", y2014: "§2014:8.3.1.2.5.2 SR2")})");
+    private static void ReportFigurative(string what, EditionContext? report) =>
+        report?.Error(DiagnosticArms.AllLiteralClass.Literal1AllFigurativeNeitherFigurative, what);
 
     /// <summary>⛔ THE ONE spelling of a figurative constant in a diagnostic — <c>ALL "AB"</c>, <c>ALL "A" &amp; K</c>,
     /// <c>ALL K</c>. ANTLR's <c>GetText()</c> joins a rule's tokens with no separator, so a message built from it read
@@ -270,25 +263,12 @@ internal static class ConcatFolder
     public static Folded Fold(Core.ConcatenationExpressionContext ctx, EditionContext edition, LiteralEnvironment env)
     {
         var folded = Walk(ctx, env, edition);
-        if (ResultLengthViolation(folded, edition.DialectLevel) is { } tooLong)
-            edition.Error(DiagnosticCatalog.ConcatResultTooLong, tooLong);
+        if (folded.Value.Length > CobolLiteral.MaxPositions(edition.DialectLevel))
+            edition.Error(DiagnosticArms.ConcatResultTooLong.ConcatenatedValueCharacterPositionsMaximum, Name(folded.Category),
+                folded.Value.Length, CobolLiteral.MaxPositionsText(edition.DialectLevel),
+                CobolLiteral.BoundProvenance(edition.DialectLevel));
         return folded;
     }
-
-    /// <summary>§2023:8.8.3.2 SR2–SR4 — the value a concatenation results in is at most 8,191 character positions of its
-    /// class (alphanumeric / boolean / national) — the bound of the EDITION targeted
-    /// (<see cref="CobolLiteral.MaxPositions"/>: 160 below COBOL-2014, the number a literal itself is
-    /// held to, so the result of a concatenation and the literal it is equivalent to (§2023:8.8.3.3 GR3) agree): the message,
-    /// or null when <paramref name="folded"/> is within bounds. ONE statement of the rule for every concatenation form —
-    /// the <c>&amp;</c> expression and the concatenated ALL literal-1 both reach it through <see cref="Fold"/> (the ALL form is checked too).</summary>
-    internal static string? ResultLengthViolation(Folded folded, int dialectLevel) =>
-        folded.Value.Length <= CobolLiteral.MaxPositions(dialectLevel) ? null
-            : $"the concatenated {Name(folded.Category)} value is {folded.Value.Length} character positions — the "
-              + $"maximum is {CobolLiteral.MaxPositionsText(dialectLevel)}{CobolLiteral.BoundProvenance(dialectLevel)} "
-              + "("
-              + EditionInfo.Of(dialectLevel).CiteRuleFrom2002("§2002:8.8.3.2 SR2–SR4", "§2023:8.8.3.2 SR2–SR4",
-                  y2014: "§2014:8.8.3.2 SR2–SR4")
-              + ")";
 
     /// <summary>THE ONE CHARACTER a KEYWORD figurative constant (ZERO · SPACE · QUOTE · HIGH-VALUE · LOW-VALUE ·
     /// NULL, with or without ALL) stands for in class <paramref name="cat"/> wherever its string is one character

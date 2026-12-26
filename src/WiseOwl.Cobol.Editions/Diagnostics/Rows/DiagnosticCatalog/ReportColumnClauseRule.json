@@ -13,7 +13,7 @@
     "than one operand) shall not have an OCCURS clause in the same entry (a), and all the occurrences of ",
     "integer-1 shall be in increasing order of magnitude (b)."
   ],
-  "citation": "ISO §2023:13.18.14.3 SR7/SR8/SR10",
+  "citation": "§2023:13.18.14.3 SR7, SR8",
   "rule1985": "§1985:XIII.3.11.3 SR2",
   "doc": [
     "COBOL2745 — a report line's COLUMN clauses break an ARRANGEMENT rule of ISO §2023:13.18.14.3: SR7",

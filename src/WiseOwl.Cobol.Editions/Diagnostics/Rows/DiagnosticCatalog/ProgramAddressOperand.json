@@ -4,7 +4,7 @@
   "id": "program-address-operand",
   "severity": "error",
   "title": "The operand of ADDRESS OF PROGRAM is not an admissible program-address-identifier operand.",
-  "citation": "ISO §2023:8.4.3.13.3 SR1/SR2/SR3 / §2023:8.4.3.13.4 GR2 / §2023:8.4.6.8",
+  "citation": "ISO §2023:8.4.3.13.3 SR1/SR2/SR3 / §2023:8.4.3.13.4 GR2",
   "no1985Reason": "No1985Function",
   "doc": [
     "A §2023:8.4.3.13 program-address-identifier — `ADDRESS OF PROGRAM { identifier-1 | literal-1 |",
@@ -48,6 +48,16 @@
     {
       "name": "Literal1AlphanumericNationalLiteralWhose",
       "template": "{0} ADDRESS OF PROGRAM {1}: literal-1 shall be an alphanumeric or national literal whose length is not zero ({2})",
+      "citations": []
+    },
+    {
+      "name": "Identifier1CategoryAlphanumericNational",
+      "template": "{0}: identifier-1 shall be of category alphanumeric or national ({1}) — '{2}' is {3}",
+      "citations": []
+    },
+    {
+      "name": "Identifier1CategoryAlphanumericNationalCategory",
+      "template": "{0}: identifier-1 shall be of category alphanumeric or national ({1}) — '{2}' is of category {3}",
       "citations": []
     }
   ]

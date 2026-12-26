@@ -8,7 +8,6 @@
     "\"If type-name-1 is described with the STRONG phrase, the subject of the entry shall be specified only with level ",
     "number 1 or be subordinate to a type declaration that includes the STRONG phrase.\""
   ],
-  "citation": "ISO §2023:13.18.57.3 SR6",
   "no1985Reason": "No1985Type",
   "doc": "COBOL1532 — strong type level rule.",
   "comment": [

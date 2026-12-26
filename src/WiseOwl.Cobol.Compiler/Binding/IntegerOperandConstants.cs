@@ -96,8 +96,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                 // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.
                 if (beyondLimit && !IntegerOperandRules.IsFullValueSlot(operand))
                 {
-                    edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                        IntegerOperandRules.BeyondLimitMessage(where, $"{what} '{word}', the integer {it},", edition.DialectLevel));
+                    edition.Error(IntegerOperandRules.BeyondLimit(where, $"{what} '{word}', the integer {it},", edition.Edition));
                     return null;
                 }
                 // §2023:5.5 SR1 — "unsigned": a signed literal is not an integer-n, so a constant that is one is not the

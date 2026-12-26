@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -45,21 +46,11 @@ internal sealed class UserWordCensus
 
     /// <summary>THE one wording of a §2023:8.3.2.2 conflict (COBOL2692), for the declaration funnel and the method
     /// reference record alike: <paramref name="first"/> is the type the word was first recorded as.</summary>
-    public static string ConflictMessage(string word, UserWordKind first, UserWordKind second, EditionInfo edition) =>
-        $"'{word}' names two types of user-defined word in this source element ({first.Spelling(edition)} and "
-        + $"{second.Spelling(edition)}) — a given user-defined word may be used as only one type of user-defined word "
-        + edition.Cite(
-            "(§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, can belong to one and only "
-            + "one of these disjoint sets\"); the exceptions are the segment-numbers and the level-numbers, and the one set of "
-            + "condition-names, data-names and record-names",
-            $"(ISO §2023:8.3.2.2){LaterExceptions}",
-            y2002: $"(ISO §2002:8.3.1.1.1){LaterExceptions}",
-            y2014: $"(ISO §2014:8.3.1.1.1){LaterExceptions}")
-        + (UserWordKinds.IsCopyName(first) || UserWordKinds.IsCopyName(second)
-            ? "; below COBOL-2002 a COPY statement's text-name and library-name are user-defined words of disjoint sets of "
-              + "their own (§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, can belong to "
-              + "one and only one of these disjoint sets\")"
-            : "");
+    public static DiagnosticMessage Conflict(string word, UserWordKind first, UserWordKind second, EditionInfo edition) =>
+        (UserWordKinds.IsCopyName(first) || UserWordKinds.IsCopyName(second)
+        ? DiagnosticArms.UserWordTypeConflict.AllUserDefinedWordsExceptSegment
+        : DiagnosticArms.UserWordTypeConflict.NamesTwoTypesUserDefinedWord).With(word,
+        first.Spelling(edition), second.Spelling(edition));
 
     /// <summary>The exceptions COBOL-2002, 2014 and 2023 list after the rule, in the same words in each (§2002:8.3.1.1.1,
     /// §2014:8.3.1.1.1, §2023:8.3.2.2).</summary>

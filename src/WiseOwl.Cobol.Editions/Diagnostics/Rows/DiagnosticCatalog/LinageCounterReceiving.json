@@ -11,7 +11,6 @@
     "OPEN OUTPUT and by each WRITE (GR7 c / GR7 d); a program that needs its own line count shall keep it ",
     "in its own data item."
   ],
-  "citation": "ISO §2023:8.4.3.14.3 SR2 / §2023:13.18.34.4 GR7b",
   "rule1985": "§1985:VII.1.3.7",
   "doc": [
     "COBOL2026 — LINAGE-COUNTER as a RECEIVING operand. §2023:8.4.3.14.3 SR2: \"The",
@@ -23,5 +22,28 @@
     "receiver — had no arm and inherited the catch-all, so permanently illegal source was reported as \"a",
     "reference shape WiseOwl COBOL does not yet implement as a receiver\" (COBOL0899). A user reads that as a",
     "promise and a future implementer reads it as a gap to close (feedback_two_arm_dispatch).</para>"
+  ],
+  "arms": [
+    {
+      "name": "LinageCounterNotReferencedReceivingOperand",
+      "template": [
+        "LINAGE-COUNTER shall not be referenced as a receiving operand ({rule0}); only the input-output control system may ",
+        "change its value ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.1.3.7",
+          "later": "§2023:8.4.3.14.3 SR2",
+          "y2002": "§2002:8.4.2.13.2 SR2",
+          "y2014": "§2014:8.4.2.14.2 SR2"
+        },
+        {
+          "y1985": "§1985:VII.1.3.7",
+          "later": "§2023:13.18.34.4 GR7b",
+          "y2002": "§2002:13.16.32.3 GR7b",
+          "y2014": "§2014:13.18.34.3 GR7b"
+        }
+      ]
+    }
   ]
 }

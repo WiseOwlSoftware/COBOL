@@ -14,7 +14,7 @@
     "of an exception-checking PERFORM whose imperative-statement-1 contains the RAISE (§2023:14.9.28.4 GR14). Write ",
     ">>TURN <exception-name> CHECKING ON before the statement if the RAISE is meant to raise."
   ],
-  "citation": "ISO §2023:14.6.13.1.1; §2023:14.6.13.1.4; §2023:14.9.29.4 GR1",
+  "citation": "§2023:14.9.29.4 GR1",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL3803 — a <c>RAISE EXCEPTION</c> of a NONFATAL exception-name whose checking is not enabled at",

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `set-locale-categories`
-- **Rule:** ISO [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2) format 11 / [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2) format 12 / [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4)
+- **Rule:** ISO [§2023:14.9.39.2 Format 11](../../../standard/2023/clause-14-9-39/#14-9-39-2), Format 12 / [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4)
 - **At `--std 85`:** Locales (the LOCALE clause of SPECIAL-NAMES, SET LOCALE, locale-based PICTURE editing) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 The locale categories of a SET statement are malformed. The first operand of SET LOCALE (ISO [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2) format 11): a category is specified more than once (the category brace carries choice indicators — [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4): one or more of LC_ALL, LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, each at most once, in any order), a word that is not a locale category appears in the list, or USER-DEFAULT is combined with a category (the outer brace is a plain alternation — categories OR USER-DEFAULT). The TO phrase of SET pointer TO LOCALE (format 12), which saves a whole locale: a word other than LC_ALL or USER-DEFAULT follows LOCALE, or a second word does.

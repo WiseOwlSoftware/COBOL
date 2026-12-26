@@ -9,6 +9,7 @@
   ],
   "citation": "WiseOwl COBOL implementation limit (no ISO rule)",
   "suppressKey": "RecognizedNotImplemented",
+  "no1985Rule": "The diagnostic enforces no rule: it reports a limit of WiseOwl COBOL, and its message names the rule of the edition in force that the reference obeys.",
   "comment": [
     "The SENDING twin — a reference the resolver DEFERS, in a position whose binder has no node that",
     "can carry a deferral (a pointer / object-reference operand, a helper answering \"place or reported\")."

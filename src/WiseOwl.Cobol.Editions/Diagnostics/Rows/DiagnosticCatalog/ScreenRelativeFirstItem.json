@@ -8,7 +8,6 @@
     "§2023:13.18.14.3 SR13: \"Neither the PLUS phrase nor the MINUS phrase shall be specified for the first elementary item in a ",
     "screen record.\""
   ],
-  "citation": "ISO §2023:13.18.35.3 SR13 / §2023:13.18.14.3 SR13",
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9782: PLUS or MINUS on the first elementary item of a screen record.",
   "arms": [

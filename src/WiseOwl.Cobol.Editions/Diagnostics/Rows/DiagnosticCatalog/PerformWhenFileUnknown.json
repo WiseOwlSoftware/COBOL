@@ -7,7 +7,6 @@
     "A WHEN phrase of an exception-checking PERFORM names a file the program does not define. The Format 3 general ",
     "format (§2023:14.9.28.2) takes a file-name there."
   ],
-  "citation": "ISO §2023:14.9.28.2 Format 3",
   "no1985Reason": "No1985Exception",
   "doc": "COBOL5998 — perform when file unknown.",
   "arms": [

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `function-pointer-parentheses-required`
-- **Rule:** ISO [§2023:8.4.3.2.3](../../../standard/2023/clause-8-4/#8-4-3-2-3)
+- **Rule:** ISO [§2023:8.4.3.2.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr5)
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
 A function-identifier that names a function-pointer shall write its argument-list parentheses. ISO [§2023:8.4.3.2.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr5): "If function-pointer-name-1 is specified, the parentheses shall be specified."

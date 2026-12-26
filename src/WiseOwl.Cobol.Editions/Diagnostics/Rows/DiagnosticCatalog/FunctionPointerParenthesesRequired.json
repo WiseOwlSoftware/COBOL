@@ -7,7 +7,6 @@
     "A function-identifier that names a function-pointer shall write its argument-list parentheses. ISO ",
     "§2023:8.4.3.2.3 SR5: \"If function-pointer-name-1 is specified, the parentheses shall be specified.\""
   ],
-  "citation": "ISO §2023:8.4.3.2.3",
   "no1985Reason": "No1985Function",
   "doc": [
     "A function-identifier names a function-pointer but writes no argument-list parentheses.",

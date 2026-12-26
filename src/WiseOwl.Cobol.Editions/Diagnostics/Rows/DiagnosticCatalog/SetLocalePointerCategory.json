@@ -8,7 +8,6 @@
     "shall reference an elementary data item of category data-pointer (USAGE POINTER) — the saved-locale handle ",
     "of §2023:14.9.39.4 GR26/GR27 is a pointer value, stored and read only through such an item."
   ],
-  "citation": "ISO §2023:14.9.39.3 SR27 / SR28",
   "no1985Reason": "No1985Locale",
   "arms": [
     {

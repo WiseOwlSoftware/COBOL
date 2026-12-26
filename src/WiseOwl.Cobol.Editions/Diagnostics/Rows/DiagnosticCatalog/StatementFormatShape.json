@@ -17,7 +17,7 @@
     "a reference-modified INSPECT … REPLACING ALL over the trailing span, and SEARCH … NOT AT END ",
     "becomes a WHEN branch."
   ],
-  "citation": "ISO §2023:4.2.2 / §2023:5.2.1 / §2023:14.5.3.3 / §2023:14.9 (the general format of each statement)",
+  "citation": "§2023:5.2.1 / §2023:14.9 (the general format of each statement)",
   "rule1985": "§1985:I.1.5.2.5.2 / §1985:IV.2.1 / §1985:IV.4.3.8.1 / §1985:VI.4.5.3 SR2 / §1985:VI.6.10.2 / §1985:VI.6.11.2 / §1985:VI.6.16.2 / §1985:VI.6.18.2 / §1985:VI.6.19.2 / §1985:VI.6.20.2 / §1985:VI.6.22.2 / §1985:VI.6.23.2 / §1985:VI.6.26.2 / §1985:VI.6.5.2 / §1985:VI.6.6.2 / §1985:VII.4.7.2",
   "doc": [
     "COBOL2269 — a statement written in a SHAPE none of its general formats prints.",
@@ -331,6 +331,26 @@
           "y2014": null
         }
       ]
+    },
+    {
+      "name": "NotDeclaredScreenSectionPrintsNo",
+      "template": [
+        "{0} {1}: {2} is not declared in the SCREEN SECTION, so this is {3}, which prints no exception phrase — only {4}, ",
+        "prints [NOT] ON EXCEPTION — and the phrase may be syntactically associated with no statement open here ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.6.4.3",
+          "later": "§2023:14.5.3.3",
+          "y2002": "§2002:14.4.2.2 p2",
+          "y2014": "§2014:14.5.2.2 p2"
+        }
+      ]
+    },
+    {
+      "name": "MnemonicNameSuffix",
+      "template": "{0}",
+      "citations": []
     }
   ]
 }

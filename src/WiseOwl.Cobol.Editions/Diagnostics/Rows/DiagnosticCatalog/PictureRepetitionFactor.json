@@ -11,7 +11,6 @@
     "the integer this rule admits, whether written as a literal or through a constant-name ",
     "(`01 N CONSTANT AS -3.` with `PIC 9(N)`)."
   ],
-  "citation": "ISO §2023:13.18.40.3 SR6",
   "rule1985": "§1985:VI.5.9.4 GR7",
   "doc": [
     "COBOL2147 — a parenthesized repetition factor that is not an unsigned nonzero integer (ISO",

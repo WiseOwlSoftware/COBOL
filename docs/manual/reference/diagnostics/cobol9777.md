@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `screen-locale-sign`
-- **Rule:** ISO [§2023:13.17.3 SR9](../../../standard/2023/clause-13-17/#13-17-3-sr9)
+- **Rule:** ISO [§2023:13.17.3](../../../standard/2023/clause-13-17/#13-17-3) / [§2023:13.17.3 SR9](../../../standard/2023/clause-13-17/#13-17-3-sr9)
 - **At `--std 85`:** ANSI X3.23-1985 has no Screen Section ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).
 
 A screen description entry writes the LOCALE phrase of the PICTURE clause and the SIGN clause. ISO [§2023:13.17.3 SR9](../../../standard/2023/clause-13-17/#13-17-3-sr9): "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified."

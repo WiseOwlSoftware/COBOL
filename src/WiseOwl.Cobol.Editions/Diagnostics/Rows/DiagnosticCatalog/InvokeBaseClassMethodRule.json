@@ -8,7 +8,6 @@
     "item the method requires, or names a RETURNING item of the wrong kind. §2023:16.2 specifies the formal interfaces of the standard BASE class, and §2023:14.9.23.4 GR8: ",
     "\"If a RETURNING phrase is specified, the result of the activated method is placed into identifier-4.\""
   ],
-  "citation": "ISO §2023:16.2; §2023:14.9.23.4 GR8",
   "no1985Reason": "No1985Oo",
   "doc": "COBOL0826 — an INVOKE of a method of the standard class BASE.",
   "arms": [

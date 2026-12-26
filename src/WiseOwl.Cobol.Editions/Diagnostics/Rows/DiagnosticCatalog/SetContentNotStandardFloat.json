@@ -15,7 +15,6 @@
     "carry an implementor-defined representation (§2023:13.18.60.4 GR13) and so cannot. Declare the item ",
     "FLOAT-BINARY-32 or FLOAT-BINARY-64."
   ],
-  "citation": "ISO §2023:14.9.39.3 SR32 / §2023:3.166 / §2023:3.167",
   "no1985Reason": "No1985Float",
   "arms": [
     {

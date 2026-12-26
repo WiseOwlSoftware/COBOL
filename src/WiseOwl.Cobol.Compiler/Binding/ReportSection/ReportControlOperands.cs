@@ -47,32 +47,21 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
             if (SubscriptedClauseOperand.Control.AdmitsAt(Edition.Edition))
                 subscript = SubscriptIdentity(dref, sfx.Subscript);
             else
-                Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is subscripted. A control operand may not be subject "
-                    + Edition.Edition.Cite(
-                        "to an OCCURS clause: data-name-1 \"may be qualified\" and its general format prints no subscript (§1985:XIII.3.7.3 SR1), "
-                        + "so a subscripted control operand is never legal.",
-                        "to an OCCURS clause (ISO §2023:13.18.16.3 SR3), and a subscript may be written only for an item that "
-                        + "has one (§2023:8.4.2.3.3 SR2), so a subscripted control operand is never legal.",
-                        y2002: "to an OCCURS clause: data-name-1 \"may be qualified\" (§2002:13.16.15.2 SR3), which this edition reads as "
-                        + "admitting a subscript",
-                        y2014: "to an OCCURS clause (ISO §2014:13.18.16.2 SR3, \"Data-name-1 shall not be subscripted\"), and a subscript "
-                        + "may be written only for an item that has one (§2014:8.4.1.2.2 SR2), so a subscripted control operand is never legal."));
+                Edition.Error(DiagnosticArms.ReportControlOperandShape.SubscriptedControlOperandMayNotSubject.For(code), where,
+                    WrittenSource.Of(dref));
         }
         if (sfx.RefMods > 1)
             Edition.Error(DiagnosticArms.RefModOfRefMod.CarriesReferenceModificationsReferenceModifiedItemCannot, where,
                 WrittenSource.Of(dref), sfx.RefMods);
         else if (sfx.NonLiteral)
-            Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is reference-modified with a leftmost-position or "
-                + $"length that is not an integer literal. The operand may be reference-modified, but if it is, "
-                + $"leftmost-position and length shall be integer literals ({EditionInfo.Designated(rule.In(Edition.Edition))}) — the prior control has the "
-                + "same data description as the slice (§2023:13.18.16.4 GR3), so its extent is fixed at compile time.");
+            Edition.Error(DiagnosticArms.ReportControlOperandShape.ReferenceModifiedLeftmostPositionLengthNot.For(code), where,
+                WrittenSource.Of(dref), EditionInfo.Designated(rule.In(Edition.Edition)));
         else if (sfx.BeyondHostLimit)
             // The literals ARE integer literals (the rule above holds), but one lies beyond the host
             // range, and the slice is laid out as the prior control's own description — the limit a written
             // integer-n that sizes or positions something meets (COBOL2427), never a saturated bound allocated.
-            Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                IntegerOperandRules.BeyondLimitMessage(where,
-                    $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.DialectLevel));
+            Edition.Error(IntegerOperandRules.BeyondLimit(where,
+                    $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.Edition));
         return new ReportControlRef(operand, subscript, sfx.Start, sfx.Length) { Written = dref };
     }
 

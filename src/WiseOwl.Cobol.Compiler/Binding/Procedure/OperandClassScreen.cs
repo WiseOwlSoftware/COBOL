@@ -300,9 +300,8 @@ internal static class OperandClassScreen
             : $"a function-identifier of category {(OperandClass.OperandCategory(op) is { } category ? ItemCategory.CategoryName(category) : "unknown")}";
 
     private static void Report(EditionContext edition, OperandPosition pos, string text, string what) =>
-        edition.Error(pos.Diagnostic,
-            $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.RequirementIn(edition.Edition)} ({pos.RuleIn(edition.Edition)}); "
-            + $"'{text}' is {what}");
+        edition.Error(DiagnosticArms.StatementOperandRule.Reference.For(pos.Diagnostic), pos.Statement, pos.Operand, text,
+        pos.RequirementIn(edition.Edition), pos.RuleIn(edition.Edition), what);
 
     /// <summary>What <paramref name="p"/> is, in the words of the edition in force: a reference-modified operand cites its own
     /// edition's rule (COBOL-85 has no national category, and "the categories numeric, numeric edited, and alphanumeric edited

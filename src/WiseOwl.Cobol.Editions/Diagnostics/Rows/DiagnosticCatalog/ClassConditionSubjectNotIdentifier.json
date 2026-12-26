@@ -9,7 +9,7 @@
     "references; a parenthesized operand, an arithmetic or boolean expression or a literal is a value, not a data item ",
     "(§2023:8.8.1.2 GR1). Write the identifier without parentheses."
   ],
-  "citation": "ISO §2023:8.8.4.4.2; §2023:8.8.1.2 GR1",
+  "citation": "§2023:8.8.1.2 GR1",
   "rule1985": "§1985:VI.6.3.1.2",
   "doc": [
     "COBOL3318 — a class condition whose subject is an arithmetic expression, not identifier-1:",

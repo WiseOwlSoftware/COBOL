@@ -349,8 +349,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
     {
         using var _ = ctx.Edition.On(name);
         if (ItemCategory.IsAlphanumericOrNational(name, ctx.Edition.Edition)) return true;
-        ctx.Edition.Error(code,
-            $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{word}' is {ItemCategory.Face(name, ctx.Edition.Edition)}");
+        ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Identifier1CategoryAlphanumericNational.For(code), prefix, rule, word,
+            ItemCategory.Face(name, ctx.Edition.Edition));
         return false;
     }
 
@@ -368,9 +368,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         if (literal is not null) return (literal, null);
         if (place is not null && ScreenAddressName(place, prefix, text, code, rule)) return (null, place);
         if (place is null)
-            ctx.Edition.Error(code,
-                $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{text}' is of "
-                + $"category {(OperandClass.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)")}");
+            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Identifier1CategoryAlphanumericNationalCategory.For(code), prefix, rule,
+                text, OperandClass.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)");
         return null;
     }
 }

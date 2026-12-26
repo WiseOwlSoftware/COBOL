@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-control-type-operand`
-- **Rule:** ISO [§2023:13.18.57.3 SR10](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr10)/SR11
+- **Rule:** ISO [§2023:13.18.57.3 SR10](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr10), SR11
 - **At `--std 85`:** [§1985:XIII.3.20.3 SR4](../../../standard/1985/section-xiii/#xiii-3-20-3-sr4) / [§1985:XIII.3.7.3 SR1](../../../standard/1985/section-xiii/#xiii-3-7-3-sr1)
 
 A TYPE CH/CF operand is not the same as one of the operands of the CONTROL clause, or its reference modification is not written with integer literals.

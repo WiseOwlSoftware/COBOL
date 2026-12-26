@@ -15,7 +15,6 @@
     "first, or compare it with a numeric operand. --permissive accepts it with a warning as the character ",
     "comparison of the value's text."
   ],
-  "citation": "ISO §2023:8.8.4.2.5",
   "rule1985": "§1985:VI.6.3.1.1.2",
   "comment": [
     "§2023:8.8.4.2.1's CLOSED \"Comparisons are defined for the following:\" list over the general relation,",

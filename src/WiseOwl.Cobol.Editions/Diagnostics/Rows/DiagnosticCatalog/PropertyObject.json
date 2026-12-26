@@ -9,7 +9,6 @@
     "universal object reference and NULL name no class: write an object-view (identifier AS class-name) to give ",
     "the reference one."
   ],
-  "citation": "ISO §2023:8.4.3.9.3 SR2",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2918 — the object of an object-property identifier (§2023:8.4.3.1.2 Format 7's identifier-3) is no",

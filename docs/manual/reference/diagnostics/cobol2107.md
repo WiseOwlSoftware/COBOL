@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `evaluate-range-operand`
-- **Rule:** ISO [§2023:14.9.13.3 SR4](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr4) / SR9
+- **Rule:** ISO [§2023:14.9.13.3 SR4](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr4), SR9 / [§2023:8.5.2.1 Table 2](../../../standard/2023/clause-8-5/#8-5-2-1) / [§2023:8.3.3.6.4 GR1](../../../standard/2023/clause-8-3/#8-3-3-6-4-gr1) / [§2023:8.5.1.12.1](../../../standard/2023/clause-8-5/#8-5-1-12-1)
 - **At `--std 85`:** [§1985:VI.6.13.3 SR4](../../../standard/1985/section-vi-6/#vi-6-13-3-sr4)
 
 An EVALUATE range-expression (`WHEN a THROUGH b`) has an inadmissible operand. ISO [§2023:14.9.13.3 SR4](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr4): "The two operands in a range-expression shall be of the same class and shall not be of class boolean, message-tag, object, or pointer." SR9: "Neither identifier-3 nor identifier-4 shall reference a variable-length group." CLASS is [§2023:8.5.2.1 Table 2](../../../standard/2023/clause-8-5/#8-5-2-1)'s, not category — so alphabetic and alphanumeric are two classes, the three pointer categories are one, and numeric-edited takes the class of its usage. A range over pointers has no meaning to give: [§2023:8.8.4.2.2 Format 3](../../../standard/2023/clause-8-8/#8-8-4-2-2) (the message-tag-object-or-pointer-reference relation condition) prints no ordering operator at all, so the inclusive `&gt;=`/`&lt;=` pair a range lowers to ([§2023:14.9.13.4 GR4a.5](../../../standard/2023/clause-14-9-13/#14-9-13-4-gr4)) is not a comparison the standard defines. Write a list of WHEN phrases, or an explicit condition, instead of a range.

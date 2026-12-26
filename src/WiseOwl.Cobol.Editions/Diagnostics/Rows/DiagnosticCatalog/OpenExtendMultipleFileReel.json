@@ -10,7 +10,7 @@
     "physical reel of tape\"), and the rule is the OPEN statement's, not the clause's: it holds whatever the ",
     "processor's reel support."
   ],
-  "citation": "X3.23-1985 OPEN syntax rule 2 (§1985:VII.4.3.3 SR2; §1985:VII.2.11.3 GR1)",
+  "citation": "§1985:VII.2.11.3 GR1)",
   "comment": [
     "The MULTIPLE FILE TAPE clause's membership was parsed and dropped, so the three rules that read it had",
     "nothing to ask. Emitted by OpenRules.CheckOpenModeForFile (EXTEND, GR20 d) and SortMergePhraseBinder.ScreenMultipleFileReels",

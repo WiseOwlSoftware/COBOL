@@ -10,11 +10,30 @@
     "the implementor.\" WiseOwl COBOL allows ONE operand, which names the physical file, or a device class (DISK ",
     "or PRINTER) followed by ONE operand naming the file (the conformance statement, section 7 DOC-A.1-71)."
   ],
-  "citation": "ISO §2023:12.4.5.2 SR5 / Annex A.1 item 71",
+  "citation": "Annex A.1 item 71",
   "rule1985": "§1985:VII.2.3.3 SR3",
   "doc": [
     "COBOL2256 — an ASSIGN clause whose TO-phrase list is not one this implementation allows (ISO",
     "§2023:12.4.5.2 SR5, determination DOC-A.1-71). The general format admits the list; the grammar parses",
     "it, and a second operand is not answered with COBOL0308."
+  ],
+  "arms": [
+    {
+      "name": "AssignClausePhraseListsOperandsLeaves",
+      "template": [
+        "SELECT {0}: the ASSIGN clause's TO phrase lists {1} operands ({2}); {rule0} leaves the allowable specification of ",
+        "device-name-1 and literal-1 to the implementor, and this implementation allows ONE operand naming the file, or a ",
+        "device class ({4}) followed by ONE operand naming the file (WiseOwl COBOL's conformance statement, section 7, ",
+        "DOC-A.1-71){5}"
+      ],
+      "citations": [
+        {
+          "y1985": "{3}",
+          "later": "§2023:12.4.5.2 SR5",
+          "y2002": "§2002:12.3.4.2 SR5",
+          "y2014": "§2014:12.4.4.2 SR5"
+        }
+      ]
+    }
   ]
 }

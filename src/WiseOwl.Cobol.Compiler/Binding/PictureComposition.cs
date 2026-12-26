@@ -240,11 +240,12 @@ internal static class PictureComposition
         if (runs == 0) return PictureShape.Empty;   // the empty string is already COBOL0808 at the caller
         int n = syms[^1].Last + 1;    // the SYMBOL count, which the decimal point position counts in
 
-        PictureShape? Fail(DiagnosticDescriptor code, string why)
+        // Only a repetition factor makes the expansion longer to read than the string as written.
+        string Shown() => picture.Contains('(') ? $"PICTURE {picture} (expanded: {expanded})" : $"PICTURE {picture}";
+
+        PictureShape? Fail(DiagnosticMessage message)
         {
-            // Only a repetition factor makes the expansion longer to read than the string as written.
-            string shown = picture.Contains('(') ? $"PICTURE {picture} (expanded: {expanded})" : $"PICTURE {picture}";
-            edition.Error(code, $"invalid {shown} — {where}: {why}");
+            edition.Error(message);
             return null;
         }
 
@@ -254,9 +255,6 @@ internal static class PictureComposition
         string Rule(string sr, string rule1985) =>
             edition.Edition.Cite(rule1985, $"§2023:13.18.40.3 {sr}", y2002: $"§2002:13.16.38.2 {SyntaxRuleNumbers[sr].Y2002}",
                 y2014: $"§2014:13.18.40.2 {SyntaxRuleNumbers[sr].Y2014}");
-        // SR13's role swap: at COBOL-85 it is the period symbol's own rule (§1985:VI.5.9.4 GR8, "the rules for the period apply to the comma").
-        string Swap() => edition.Edition.Cite("§1985:VI.5.9.4 GR8", "SR13", y2002: SyntaxRuleNumbers["SR13"].Y2002,
-            y2014: SyntaxRuleNumbers["SR13"].Y2014);
 
         int Count(string sym)
         {
@@ -296,33 +294,35 @@ internal static class PictureComposition
         // that edition (§1985:VI.4.5.4 GR11), so it is skipped wherever its letter is a symbol of the set.
         foreach (string once in new[] { "CR", "DB", "E", "S", "V", decimalSep.ToString() })
             if (once != cs.ToString() && Count(once) is var k and > 1)
-                return Fail(DiagnosticCatalog.PictureComposition,
-                    $"the symbol '{once}' appears {k} times — each of the symbols 'CR', 'DB', 'E', 'S', 'V', "
-                    + $"'{decimalSep}' may appear only once in character-string-1 ({EditionInfo.Designated(Rule("SR12 b", "§1985:VI.5.9.4 GR7"))}"
-                    + (decimalPointIsComma ? $"; {Swap()} — the rules for the symbol period apply to the symbol comma)" : ")"));
+                return Fail(decimalPointIsComma
+                    ? DiagnosticArms.PictureComposition.SymbolAppearsTimesEachSymbolsCr.With(Shown(), where, once, k, decimalSep,
+                    EditionInfo.Designated(Rule("SR12 b", "§1985:VI.5.9.4 GR7")), SyntaxRuleNumbers["SR13"].Y2002,
+                    SyntaxRuleNumbers["SR13"].Y2014)
+                    : DiagnosticArms.PictureComposition.SymbolAppearsTimesEachSymbolsCrDb.With(Shown(), where, once, k, decimalSep,
+                    EditionInfo.Designated(Rule("SR12 b", "§1985:VI.5.9.4 GR7"))));
 
         // SR20 "The symbol 'V' and the symbol '.' are mutually exclusive in character-string-1."
         if (Count("V") > 0 && Count(decimalSep.ToString()) > 0)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"the symbol 'V' and the symbol '{decimalSep}' are mutually exclusive in character-string-1 — both "
-                + $"indicate the decimal point position ({EditionInfo.Designated(Rule("SR20", "§1985:VI.5.9.5 GR5"))}"
-                + (decimalPointIsComma ? $"; {Swap()})" : ")"));
+            return Fail(decimalPointIsComma
+                ? DiagnosticArms.PictureComposition.SymbolVSymbolMutuallyExclusiveCharacter.With(Shown(), where, decimalSep,
+                EditionInfo.Designated(Rule("SR20", "§1985:VI.5.9.5 GR5")), SyntaxRuleNumbers["SR13"].Y2002,
+                SyntaxRuleNumbers["SR13"].Y2014)
+                : DiagnosticArms.PictureComposition.SymbolVSymbolMutuallyExclusiveCharacterString.With(Shown(), where, decimalSep,
+                EditionInfo.Designated(Rule("SR20", "§1985:VI.5.9.5 GR5"))));
 
         // SR17 "The symbol 'P' and the symbol '.' are mutually exclusive in character-string-1."
         if (Count("P") > 0 && Count(decimalSep.ToString()) > 0)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"the symbol 'P' and the symbol '{decimalSep}' are mutually exclusive in character-string-1 — 'P' "
-                + $"already implies the assumed decimal point ({EditionInfo.Designated(Rule("SR17", "§1985:VI.5.9.4 GR8"))}"
-                + (decimalPointIsComma ? $"; {Swap()})" : ")"));
+            return Fail(decimalPointIsComma
+                ? DiagnosticArms.PictureComposition.SymbolPSymbolMutuallyExclusiveCharacter.With(Shown(), where, decimalSep,
+                EditionInfo.Designated(Rule("SR17", "§1985:VI.5.9.4 GR8")), SyntaxRuleNumbers["SR13"].Y2002,
+                SyntaxRuleNumbers["SR13"].Y2014)
+                : DiagnosticArms.PictureComposition.SymbolPSymbolMutuallyExclusiveCharacterString.With(Shown(), where, decimalSep,
+                EditionInfo.Designated(Rule("SR17", "§1985:VI.5.9.4 GR8"))));
 
         // SR21 "The symbol 'Z' and the symbol '*' are mutually exclusive in character-string-1."
         if (Count("Z") > 0 && Count("*") > 0)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                "the symbol 'Z' and the symbol '*' are mutually exclusive in character-string-1 — one item has one "
-                + $"replacement character, space for 'Z' and asterisk for '*' ({EditionInfo.Designated(Rule("SR21", "§1985:VI.5.9.5 GR3"))}"
-                + edition.Edition.Cite("; §1985:VI.5.9.5 GR8", "; §2023:13.18.40.5 GR7",
-                    y2002: "; §2002:13.16.38.4 GR7",
-                    y2014: "; §2014:13.18.40.4 GR7") + ")");
+            return Fail(DiagnosticArms.PictureComposition.SymbolZSymbolMutuallyExclusiveCharacter.With(Shown(), where,
+                EditionInfo.Designated(Rule("SR21", "§1985:VI.5.9.5 GR3"))));
 
         // SR23 "The editing sign control symbols '+', '-', 'CR', and 'DB' are mutually exclusive in
         // character-string-1 with the exception of a numeric-edited data item for a floating-point edited
@@ -331,14 +331,13 @@ internal static class PictureComposition
         var signKinds = new List<string>(2);
         foreach (string k in new[] { "+", "-", "CR", "DB" }) if (Count(k) > 0) signKinds.Add(k);
         if (signKinds.Count > 1)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"the editing sign control symbols '{signKinds[0]}' and '{signKinds[1]}' are mutually exclusive in "
-                + $"character-string-1 ({EditionInfo.Designated(Rule("SR23", "§1985:VI.5.9.4 GR8"))})");
+            return Fail(DiagnosticArms.PictureComposition.EditingSignControlSymbolsMutuallyExclusive.With(Shown(), where, signKinds[0],
+                signKinds[1], EditionInfo.Designated(Rule("SR23", "§1985:VI.5.9.4 GR8"))));
 
         // SR18 "The symbol 'S', if present, shall be the first symbol in character-string-1."
         if (Count("S") > 0 && syms[0].Kind != 'S')
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"the symbol 'S' shall be the FIRST symbol in character-string-1 ({EditionInfo.Designated(Rule("SR18", "§1985:VI.5.9.4 GR8"))})");
+            return Fail(DiagnosticArms.PictureComposition.SymbolFirstSymbolCharacterString1.With(Shown(), where,
+                EditionInfo.Designated(Rule("SR18", "§1985:VI.5.9.4 GR8"))));
 
         // SR16 "The symbol 'P' may appear only as a continuous string of 'P's in the leftmost or rightmost digit
         // positions in character-string-1." Both halves are measured: one contiguous run, and that run standing
@@ -350,9 +349,8 @@ internal static class PictureComposition
         {
             if (syms[r].Kind != 'P') continue;
             if (pRun >= 0)
-                return Fail(DiagnosticCatalog.PictureComposition,
-                    "the symbols 'P' do not form a CONTINUOUS string — 'P' may appear only as a continuous "
-                    + $"string of 'P's in the leftmost or rightmost digit positions ({EditionInfo.Designated(Rule("SR16", "§1985:VI.5.9.4 GR8"))})");
+                return Fail(DiagnosticArms.PictureComposition.SymbolsPDoNotFormContinuous.With(Shown(), where,
+                    EditionInfo.Designated(Rule("SR16", "§1985:VI.5.9.4 GR8"))));
             pRun = r;
         }
         bool leadingP = false, trailingP = false;
@@ -362,9 +360,8 @@ internal static class PictureComposition
             leadingP = firstP == firstDigit;
             trailingP = lastP == lastDigit;
             if (!leadingP && !trailingP)
-                return Fail(DiagnosticCatalog.PictureComposition,
-                    "the string of 'P's stands at neither the leftmost nor the rightmost digit positions of "
-                    + $"character-string-1 ({EditionInfo.Designated(Rule("SR16", "§1985:VI.5.9.4 GR8"))})");
+                return Fail(DiagnosticArms.PictureComposition.StringPStandsAtNeitherLeftmost.With(Shown(), where,
+                    EditionInfo.Designated(Rule("SR16", "§1985:VI.5.9.4 GR8"))));
         }
 
         // SR19 "When the symbol 'V' and one or more symbols 'P' are used in character-string-1, the symbol 'V'
@@ -374,9 +371,8 @@ internal static class PictureComposition
             int v = -1;
             for (int r = 0; r < runs; r++) if (syms[r].Kind == 'V') { v = syms[r].At; break; }
             if (v != firstP - 1 && v != lastP + 1)
-                return Fail(DiagnosticCatalog.PictureComposition,
-                    "the symbol 'V' neither immediately precedes the first symbol 'P' nor immediately follows the "
-                    + $"last ({EditionInfo.Designated(Rule("SR19", "§1985:VI.5.9.4 GR8"))})");
+                return Fail(DiagnosticArms.PictureComposition.SymbolVNeitherImmediatelyPrecedesFirst.With(Shown(), where,
+                    EditionInfo.Designated(Rule("SR19", "§1985:VI.5.9.4 GR8"))));
         }
 
         // SR22 "Neither the symbol 'S' nor the symbol '*' shall be specified in character-string-1 when the
@@ -385,18 +381,9 @@ internal static class PictureComposition
         // may not appear in the same entry" (§1985:VI.5.9.3 SR7), and its BLANK WHEN ZERO clause takes any numeric
         // PICTURE (§1985:VI.5.4.3 SR1), so PIC S9(4) BLANK WHEN ZERO is a COBOL-85 entry.
         if (blankWhenZero && Count("*") > 0)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                "the symbol '*' is specified beside a BLANK WHEN ZERO clause — "
-                + (edition.Edition.Cite(
-                    "the asterisk when used as the zero suppression symbol and the clause BLANK WHEN ZERO may not appear in "
-                      + "the same entry (§1985:VI.5.9.3 SR7)",
-                    "neither 'S' nor '*' may be (ISO §2023:13.18.40.3 SR22)",
-                    y2002: "neither 'S' nor '*' may be (ISO §2002:13.16.38.2 SR18)",
-                    y2014: "neither 'S' nor '*' may be (ISO §2014:13.18.40.2 SR19)")));
+            return Fail(DiagnosticArms.PictureComposition.SymbolSpecifiedBesideBlankWhenZero.With(Shown(), where));
         if (blankWhenZero && Count("S") > 0 && !edition.Edition.BlankWhenZeroAdmitsSignedPicture)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                "the symbol 'S' is specified beside a BLANK WHEN ZERO clause — neither 'S' nor '*' may be (ISO "
-                + "§2023:13.18.40.3 SR22)");
+            return Fail(DiagnosticArms.PictureComposition.SymbolSpecifiedBesideBlankWhenZeroClause.With(Shown(), where));
 
         // SR24 "For fixed insertion with editing sign control symbols, only one currency symbol and only one
         // editing sign control symbol may be used in character-string-1."
@@ -415,17 +402,11 @@ internal static class PictureComposition
             else if (syms[r].Text is "+" or "-" or "CR" or "DB") fixedSign += syms[r].Count;
         }
         if (fixedCurrency > 1)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"character-string-1 uses {fixedCurrency} currency symbols as FIXED insertion — only one currency "
-                + $"symbol may be used ({EditionInfo.Designated(Rule("SR24", "§1985:VI.5.9.5 GR6"))}). Two or more ADJACENT occurrences would be a floating "
-                + $"insertion string ({edition.Edition.CiteByChain("§2023:13.18.40.5 GR6",
-                    y2002: "§2002:13.16.38.4 GR6",
-                    y2014: "§2014:13.18.40.4 GR6")}); "
-                + "these are separated by other symbols");
+            return Fail(DiagnosticArms.PictureComposition.CharacterString1UsesCurrencySymbols.With(Shown(), where, fixedCurrency,
+                EditionInfo.Designated(Rule("SR24", "§1985:VI.5.9.5 GR6"))));
         if (fixedSign > 1)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"character-string-1 uses {fixedSign} editing sign control symbols as FIXED insertion — only one may "
-                + $"be used ({EditionInfo.Designated(Rule("SR24", "§1985:VI.5.9.5 GR6"))})");
+            return Fail(DiagnosticArms.PictureComposition.CharacterString1UsesEditingSign.With(Shown(), where, fixedSign,
+                EditionInfo.Designated(Rule("SR24", "§1985:VI.5.9.5 GR6"))));
 
         // SR24, second sentence: "For extended editing sign control symbols, either one or two extended editing sign
         // control symbols may be used in character-string-1." A symbol is an OCCURRENCE — a FLOATING string of one
@@ -442,10 +423,8 @@ internal static class PictureComposition
             if (IsFloating(r)) extendedFloating.Add(syms[r].Kind); else extendedFixed += syms[r].Count;
         }
         if (extendedFixed + extendedFloating.Count > 2)
-            return Fail(DiagnosticCatalog.PictureEditingExtendedCount,
-                $"character-string-1 uses {extendedFixed + extendedFloating.Count} extended editing sign control "
-                + "symbols (each fixed occurrence, and each floating string of one character-1, is one) — either ONE "
-                + "or TWO may be used (ISO §2023:13.18.40.3 SR24)");
+            return Fail(DiagnosticArms.PictureEditingExtendedCount.CharacterString1UsesExtendedEditing.With(Shown(), where,
+                extendedFixed + extendedFloating.Count));
 
         // SR27 admits ONE floating insertion string in character-string-1 ("No more than one of the following may be
         // specified in character-string-1: a string of two or more symbols '+' / '-' / currency symbol, ..."; NOTE 5:
@@ -463,10 +442,8 @@ internal static class PictureComposition
             if (!ContinuesEarlierRun(syms, r, char1, decimalSep, grouping)) extendedFloatingStrings++;
         }
         if (extendedFloatingStrings > 1)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"character-string-1 holds {extendedFloatingStrings} floating insertion strings of extended editing sign "
-                + "control symbols — no more than one floating insertion string may be specified "
-                + "(ISO §2023:13.18.40.3 SR27)");
+            return Fail(DiagnosticArms.PictureComposition.CharacterString1HoldsFloatingInsertion.With(Shown(), where,
+                extendedFloatingStrings));
 
         // The same SR27 count across KINDS: a floating string of the currency symbol is a floating insertion
         // string beside a floating extended one, in either order, so it is a second string. The floating '+' / '-' strings
@@ -475,10 +452,7 @@ internal static class PictureComposition
         if (extendedFloatingStrings >= 1)
             for (int r = 0; r < runs; r++)
                 if (syms[r].Kind == cs && IsFloating(r))
-                    return Fail(DiagnosticCatalog.PictureComposition,
-                        $"character-string-1 holds a floating insertion string of the currency symbol '{cs}' beside a floating "
-                        + "insertion string of extended editing sign control symbols — no more than one floating insertion string "
-                        + "may be specified (ISO §2023:13.18.40.3 SR27)");
+                    return Fail(DiagnosticArms.PictureComposition.CharacterString1HoldsFloatingInsertionString.With(Shown(), where, cs));
 
         // SR26, second sentence: "For extended editing sign control, the currency symbol when used shall be either the leftmost
         // symbol in character-string-1, optionally preceded by character-1, or the rightmost symbol in character-string-1
@@ -495,11 +469,8 @@ internal static class PictureComposition
             {
                 if (char1Extended.Contains(syms[r].Kind) && IsFloating(r)) afterString = true;
                 else if (afterString && syms[r].Kind == cs)
-                    return Fail(DiagnosticCatalog.PictureComposition,
-                        $"the currency symbol '{syms[r].Text}' at symbol position {syms[r].At + 1} follows a floating insertion string "
-                        + "of an extended editing sign control symbol — the currency symbol shall be either the leftmost symbol, "
-                        + "optionally preceded by one character-1, or the rightmost symbol, optionally followed by one "
-                        + "(ISO §2023:13.18.40.3 SR26)");
+                    return Fail(DiagnosticArms.PictureComposition.CurrencySymbolAtSymbolPositionFollows.With(Shown(), where, syms[r].Text,
+                        syms[r].At + 1));
             }
         }
 
@@ -518,21 +489,11 @@ internal static class PictureComposition
             foreach (char c in Doubled(char1, cs))
                 if (Count(c.ToString()) >= 2) { anyContent = true; break; }
         }
+        // §1985:VI.5.9.6 names 'A', 'X', 'Z', '9', '*' and the '+', '-', 'cs' pairs: no 'N', '1' or character-1.
+        // §2002:13.16.38.2 SR9 and §2014:13.18.40.2 SR8 have no character-1 (the editing sign control is 2023's).
         if (!anyContent)
-            return Fail(DiagnosticCatalog.PictureComposition,
-                "character-string-1 describes no digit position and no character position — it shall contain at "
-                + edition.Edition.Cite(
-                    // §1985:VI.5.9.6 names 'A', 'X', 'Z', '9', '*' and the '+', '-', 'cs' pairs: no 'N', '1' or character-1.
-                    "least one of the symbols 'A', 'X', 'Z', '9', '*', or at least two occurrences of one "
-                    + $"of '+', '-', '{cs}'",
-                    "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one "
-                    + $"of character-1, 'X', '+', '-', '{cs}'",
-                    // §2002:13.16.38.2 SR9 and §2014:13.18.40.2 SR8 have no character-1 (the editing sign control is 2023's).
-                    y2002: "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one "
-                    + $"of '+', '-', '{cs}'",
-                    y2014: "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one "
-                    + $"of '+', '-', '{cs}'")
-                + $" ({EditionInfo.Designated(Rule("SR12", "§1985:VI.5.9.6"))})");
+            return Fail(DiagnosticArms.PictureComposition.CharacterString1DescribesNoDigit.With(Shown(), where, cs,
+                EditionInfo.Designated(Rule("SR12", "§1985:VI.5.9.6"))));
 
         // The DECIMAL POINT POSITION — derived ONCE, here, because two rules count from it: SR29 just below and
         // the Table-10 role assignment (which of the eight two-row symbols' halves an occurrence takes).
@@ -559,13 +520,12 @@ internal static class PictureComposition
                 : dp < n && atPoint == decimalSep
                     ? $"the symbol '{decimalSep}' at symbol position {dp + 1}"
                     : $"the assumed point to the left of the 'P' string at symbol position {dp + 1}";
-            return Fail(DiagnosticCatalog.PictureComposition,
-                $"the floating insertion string of '{syms[firstFloat].Text}' lies wholly to the RIGHT of the "
-                + $"decimal point position ({point}) — for floating insertion, at least one insertion symbol "
-                + $"shall be specified to the LEFT of the decimal point position ({EditionInfo.Designated(Rule("SR29", "§1985:VI.5.9.5 GR7"))}"
-                + (decimalPointIsComma ? $"; {Swap()} — the rules for the symbol period apply to the symbol comma" : "")
-                + $"). {edition.Edition.CiteByChain("§2023:13.18.40.5 GR6", y2002: "§2002:13.16.38.4 GR6", y2014: "§2014:13.18.40.4 GR6")} "
-                + "defines the image only for a string that starts left of the point");
+            return Fail(decimalPointIsComma
+                ? DiagnosticArms.PictureComposition.FloatingInsertionStringLiesWhollyRight.With(Shown(), where,
+                syms[firstFloat].Text, point, EditionInfo.Designated(Rule("SR29", "§1985:VI.5.9.5 GR7")), SyntaxRuleNumbers["SR13"].Y2002,
+                SyntaxRuleNumbers["SR13"].Y2014)
+                : DiagnosticArms.PictureComposition.FloatingInsertionStringLiesWhollyRightDecimal.With(Shown(), where,
+                syms[firstFloat].Text, point, EditionInfo.Designated(Rule("SR29", "§1985:VI.5.9.5 GR7"))));
         }
 
         // ── §2023:13.18.40.6 Table 10 — the ORDER question SR2 delegates ("The allowable combinations of symbols for
@@ -573,7 +533,7 @@ internal static class PictureComposition
         // then require an 'x' for EVERY ordered pair: an 'x' means the column symbol "may precede (BUT NOT
         // NECESSARILY IMMEDIATELY)" the row symbol, so the relation binds non-adjacent pairs too.
         if (!Precedence(syms, cs, char1, char1Extended, dp, decimalSep, grouping, IsFloating, leadingP,
-                edition.DialectLevel, (code, why) => Fail(code, why)))
+                edition.DialectLevel, $"invalid {Shown()} — {where}", m => Fail(m)))
             return null;
         int pCount = pRun >= 0 ? syms[pRun].Count : 0;
         // GR14's two places of the assumed point: a 'P' string at BOTH ends of the digit positions (it is all of them)
@@ -707,7 +667,7 @@ internal static class PictureComposition
     private static bool Precedence(List<Sym> syms, char cs, IReadOnlySet<char> char1,
         IReadOnlySet<char> char1Extended, int dp, char decimalSep, char grouping, Func<int, bool> isFloating,
         bool leadingP, int dialectLevel,
-        Action<DiagnosticDescriptor, string> fail)
+        string of, Action<DiagnosticMessage> fail)
     {
         // One entry per RUN. A run never straddles the decimal point position: 'V' and the decimal
         // separator are runs of their own, and a leading 'P' string puts the point at its own first symbol, so every
@@ -872,29 +832,10 @@ internal static class PictureComposition
         // Each edition's own rule and words (kb/Work PB7377): the COBOL-85 chart is the 2023 table cell for cell save its one
         // non-floating cs row and column, the leading ones, so the 85 message names its own clause and that difference.
         var edition = EditionInfo.Of(dialectLevel);
-        fail(DiagnosticCatalog.PicturePrecedence,
-            $"the symbol '{syms[secondRun].Text}' at symbol position {worst.Second + 1} may not follow the symbol "
-            + $"'{syms[firstRun].Text}' at symbol position {worst.First + 1}. "
-            + edition.Cite(
-                "\"A character-string consists of certain allowable combinations of characters in the COBOL character set used as "
-                + "symbols\" (§1985:VI.5.9.3 SR2), and the chart of §1985:VI.5.9.6 \"shows the order of precedence when using "
-                + "characters as symbols in a character-string\", whose blank intersection here is a prohibition; its fixed "
-                + "currency symbol is leftmost, preceded at most by '+' or '-' (§1985:VI.5.9.5 GR6)",
-                "Character-string-1 shall consist of an allowable COMBINATION of characters used as picture symbols (ISO "
-                + "§2023:13.18.40.3 SR2), and the allowable combinations are §2023:13.18.40.6, Table 10 — Format 1 picture symbol "
-                + "order of precedence, whose blank cell here is a prohibition",
-                y2002: "Character-string-1 shall consist of an allowable combination of characters from the COBOL character "
-                + "repertoire used as symbols (ISO §2002:13.16.38.2 SR2), and the allowable combinations are §2002:13.16.38.5, "
-                + "Table 11 — Format 1 picture symbol order of precedence, whose blank cell here is a prohibition",
-                y2014: "Character-string-1 shall consist of an allowable combination of characters used as picture symbols (ISO "
-                + "§2014:13.18.40.2 SR2), and the allowable combinations are §2014:13.18.40.5, Table 11 — Format 1 picture symbol "
-                + "order of precedence, whose blank cell here is a prohibition")
-            + (esInPair
-                ? ". A non-floating extended editing sign control symbol (a character-1 written with the FOR phrase) "
-                  + "\"has the same precedence as the 'cs' symbol in the column and row of non-floating insertion "
-                  + "symbols\" (§2023:13.18.40.6), so it may stand only where a fixed currency symbol may: first or "
-                  + "second, or last or penultimate"
-                : ""));
+        fail((esInPair
+            ? DiagnosticArms.PicturePrecedence.SymbolAtSymbolPositionMayNot
+            : DiagnosticArms.PicturePrecedence.SymbolAtSymbolPositionMayNotFollow).With(of,
+            syms[secondRun].Text, worst.Second + 1, syms[firstRun].Text, worst.First + 1));
         return false;
 
         bool IsFixedExtended(Sym s, int at) => char1Extended.Contains(s.Kind) && !isFloating(at);

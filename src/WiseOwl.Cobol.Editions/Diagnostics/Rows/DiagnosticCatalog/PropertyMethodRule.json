@@ -10,7 +10,7 @@
     "an ACTIVE-CLASS object reference; SR7 — a set property method has a single USING parameter, not an ",
     "ACTIVE-CLASS object reference, and no RETURNING phrase. The site names the rule it caught."
   ],
-  "citation": "ISO §2023:11.7.3 SR5/SR6/SR7",
+  "citation": "§2023:11.7.3 SR6, SR7",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL2790 — a GET or SET PROPERTY method (an explicit METHOD-ID, or an interface's prototype) breaks",

@@ -7,7 +7,6 @@
     "A literal of a PICTURE EDITING phrase exceeds 50 characters. §2023:13.18.40.3 SR9: \"The total number of characters in ",
     "literal-1, literal-2, or literal-3 shall not exceed 50.\""
   ],
-  "citation": "ISO §2023:13.18.40.3 SR9",
   "no1985Reason": "No1985PictureEditing",
   "doc": "COBOL1594 — picture editing literal too long.",
   "arms": [

@@ -6,7 +6,7 @@
       "id": "report-control-type-operand",
       "severity": "error",
       "title": "A TYPE CH/CF operand is not the same as one of the operands of the CONTROL clause, or its reference modification is not written with integer literals.",
-      "rule": "ISO §2023:13.18.57.3 SR10/SR11",
+      "rule": "ISO §2023:13.18.57.3 SR10, SR11",
       "rule1985": "§1985:XIII.3.20.3 SR4 / §1985:XIII.3.7.3 SR1"
     }
   ]

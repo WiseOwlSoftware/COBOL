@@ -14,7 +14,7 @@
     "description entry's rule, COBOL6847 (§1985:VII.3.8.4 GR2). A complete REDEFINES of the record need not agree. At COBOL-2023 the same rule ",
     "(§2023:13.18.22.4 GR6) is checked at run time, EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), and is not reported here."
   ],
-  "citation": "ISO §2002:13.16.20.3 GR4; ISO §2014:13.18.22.3 GR4",
+  "citation": "ISO §2002:13.16.20.3 GR4; §2014:13.18.22.3 GR4",
   "rule1985": "§1985:X.4.5.4 GR2",
   "doc": [
     "COBOL7735 — two source elements of one compilation group describe one external record differently.",

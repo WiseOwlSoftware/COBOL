@@ -11,7 +11,7 @@
     "under the same rule: \"If identifier-1 is specified with the ROUNDED phrase, it is considered to be ",
     "an arithmetic-expression.\""
   ],
-  "citation": "ISO §2023:13.18.53.3 / §2023:13.18.53.4",
+  "citation": "§2023:13.18.53.4",
   "no1985Rule": [
     "The SOURCE clause of ANSI X3.23-1985 names an identifier (§1985:XIII.3.18.2: SOURCE IS identifier-1): an ",
     "arithmetic-expression and the ROUNDED phrase of the SOURCE clause, and so the rule that the entry then define a numeric ",

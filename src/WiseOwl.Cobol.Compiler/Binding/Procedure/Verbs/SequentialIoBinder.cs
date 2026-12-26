@@ -564,8 +564,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             // qualifier. The grammar cannot refuse one in THIS slot (it is identifier-2's
             // dataReference too), so this arm does, with the one message the parse layer gives the other three.
             if (m.dataReferenceSuffix().Length > 0)
-                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
-                    MnemonicNameSlot.SuffixMessage("WRITE … ADVANCING", name, MnemonicNameSlot.SlotFormat.Write,
+                ctx.Edition.Error(DiagnosticArms.StatementFormatShape.MnemonicNameSuffix, MnemonicNameSlot.SuffixMessage("WRITE … ADVANCING", name, MnemonicNameSlot.SlotFormat.Write,
                         (y1985, later, y2002, y2014) => ctx.Edition.Edition.Cite(y1985, later, y2002, y2014)));
             // ⛔ LINE / LINES BELONG TO THE COUNT ALTERNATIVE ONLY. §2023:14.9.51.2 Format 1 prints
             // `{ identifier-2 | integer-1 } [ LINE | LINES ]` and `{ mnemonic-name-1 | PAGE }` as the two operand
@@ -680,5 +679,5 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     /// as its loud belt. Every ISO §2023:12.4.5.10 organization (sequential, line sequential, relative, indexed)
     /// has a dedicated bind/emit path — the relative/indexed verbs route through the KeyedIo partial —
     /// so this seam fires only for an SD file, and stays the single seam a future organization gates on.</summary>
-    private string? UnsupportedOrg(FileModel file, string verb) => ctx.SortMerge.ScreenSortMergeFile(file, verb);
+    private string? UnsupportedOrg(FileModel file, string verb) => ctx.SortMerge.ScreenSortMergeFile(file, verb)?.In(ctx.Edition.Edition);
 }

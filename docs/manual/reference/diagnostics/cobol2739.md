@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `redefines-entry-rule`
-- **Rule:** ISO [§2023:13.18.44.3 SR1](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr1), SR2, SR3, SR10, SR13, SR15
+- **Rule:** ISO [§2023:13.18.44.3 SR2](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr2), SR3, SR10, SR13, SR15 / [§2002:13.16.42.2 SR4](../../../standard/2002/clause-13-16-42/#13-16-42-2-sr4) / [§2023:8.5.1.6.3](../../../standard/2023/clause-8-5/#8-5-1-6-3) / [§2023:13.18.44.3 SR1](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr1)
 - **At `--std 85`:** [§1985:VI.5.10.3 SR1](../../../standard/1985/section-vi-5/#vi-5-10-3-sr1) / [§1985:VI.5.10.3 SR11](../../../standard/1985/section-vi-5/#vi-5-10-3-sr11) / [§1985:VI.5.10.3 SR2](../../../standard/1985/section-vi-5/#vi-5-10-3-sr2) / [§1985:VI.5.10.3 SR3](../../../standard/1985/section-vi-5/#vi-5-10-3-sr3) / [§1985:VI.5.10.3 SR4](../../../standard/1985/section-vi-5/#vi-5-10-3-sr4)
 
 A REDEFINES clause violates one of its entry-level syntax rules. It shall immediately follow the entry-name clause, or the level-number when there is none (SR1); the level-numbers of data-name-2 and the subject of the entry shall be identical (SR2); it shall not be specified in a level-1 entry in the file section (SR3); the entries giving the new descriptions of the storage area shall follow the entries defining the area of data-name-2, without intervening entries that define new storage areas (SR10); data-name-2 shall not be described with the CONSTANT RECORD clause (SR13); and the subject's required alignment shall be the same as the alignment of data-name-2 (SR15).

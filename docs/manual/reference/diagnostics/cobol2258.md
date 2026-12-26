@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `dynamic-length-structure-reference`
-- **Rule:** ISO [§2023:13.18.19.3 SR2](../../../standard/2023/clause-13-18-19/#13-18-19-3-sr2) / SR4
+- **Rule:** ISO [§2023:13.18.19.3 SR2](../../../standard/2023/clause-13-18-19/#13-18-19-3-sr2), SR4
 - **At `--std 85`:** Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them.
 
 A DYNAMIC LENGTH clause's dynamic-length-structure-name-1 violates a syntax rule of ISO [§2023:13.18.19.3](../../../standard/2023/clause-13-18-19/#13-18-19-3). SR2: "If dynamic-length-structure-name-1 is specified, it shall correspond to a dynamic-length-structure-name specified in the DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph" (this source element's or a containing one's). SR4: "If the LIMIT phrase and dynamic-structure-name-1 are both specified, integer-1 shall not be greater than the maximum length associated with dynamic-length-structure-name-1" — the capacity of the structure's PREFIXED length field (ISO [§2023:12.3.7.4 GR18](../../../standard/2023/clause-12/#12-3-7-4-gr18): 65535 for SHORT PREFIXED, 32767 for SIGNED SHORT PREFIXED), bounded by the implementor maximum.

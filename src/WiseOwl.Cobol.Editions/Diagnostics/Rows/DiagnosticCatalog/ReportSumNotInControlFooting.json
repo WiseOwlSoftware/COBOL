@@ -8,7 +8,6 @@
     "The entry is in a report group of another TYPE. (COBOL-2002 and later admit a SUM entry in a detail, a report ",
     "footing and a page footing, §2023:13.18.54.3 SR4 f).)"
   ],
-  "citation": "§1985:XIII.3.19.3 SR3",
   "doc": [
     "COBOL6763 — a SUM clause is written in a report group that is not a control footing, at a dialect that admits it",
     "only there. §1985:XIII.3.19.3 SR3: \"A SUM clause can appear only in the description of a control footing",

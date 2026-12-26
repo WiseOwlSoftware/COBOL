@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `prototype-definition-signature-mismatch`
-- **Rule:** ISO [§2023:10.6.2 SR2](../../../standard/2023/clause-10/#10-6-2-sr2), SR3; [§2023:8.13](../../../standard/2023/clause-8-13/#8-13); [§2023:13.7.3 SR2](../../../standard/2023/clause-13-7/#13-7-3-sr2)
+- **Rule:** ISO [§2023:10.6.2](../../../standard/2023/clause-10/#10-6-2) / [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) / [§2023:13.7.3 SR2](../../../standard/2023/clause-13-7/#13-7-3-sr2) / [§2023:10.6.2 SR2](../../../standard/2023/clause-10/#10-6-2-sr2), SR3
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
 A function or program prototype and its definition share an externalized name but not a signature: the USING formals (count, BY REFERENCE or BY VALUE, OPTIONAL, description), the RETURNING item, the RAISING phrase, the DECIMAL-POINT IS COMMA clause or the currency symbols differ. [§2023:10.6.2](../../../standard/2023/clause-10/#10-6-2) requires the signatures of the two compilation units to be the same, and [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) lists what a signature holds.

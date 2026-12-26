@@ -33,12 +33,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
 
     private readonly HashSet<DataItem> _formals = new(ReferenceEqualityComparer.Instance);
 
-    private void Refuse(string requirement, string rule, string? rule1985 = null) =>
-        edition.Error(DiagnosticCatalog.ProcedureHeaderParameter,
-            // The procedure division header's syntax rules are numbered alike at 2002 (§2002:14.1.2), 2014 (§2014:14.2.2) and 2023
-            // (§2023:14.2.2), SR1 to SR13.
-            $"{where}: {requirement} ({edition.Edition.CiteRule(rule1985 ?? $"§2002:14.1.2 {rule}", $"§2023:14.2.2 {rule}",
-                $"§2002:14.1.2 {rule}", $"§2014:14.2.2 {rule}")})");
+    private void Refuse(DiagnosticMessage message) => edition.Error(message);
 
     /// <summary>Screen one formal parameter (data-name-1) against SR1. Returns false when the parameter shall not be
     /// admitted as a formal — a repeated one, whose second occurrence would be a second formal of the same item.
@@ -48,21 +43,12 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         bool admitted = _formals.Add(item);
         if (!admitted)
-            Refuse($"data-name-1 '{written}' appears more than once in the USING phrase — "
-                + edition.Edition.Cite("\"A particular user-defined word may not appear more than once as data-name-1\"",
-                    "\"A particular user-defined word shall not appear more than once as data-name-1\"",
-                    y2002: "\"A particular user-defined word shall not appear more than once as data-name-1\"",
-                    y2014: "\"A particular user-defined word shall not appear more than once as data-name-1\""), "SR1", "§1985:X.5.1");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.DataName1AppearsMoreThan.With(where, written));
         if (item.RedefinesTargetName is not null)
-            Refuse($"formal parameter '{written}' shall not contain a REDEFINES clause — "
-                + edition.Edition.Cite("\"The data description entry for data-name-1 must not contain a REDEFINES clause\"",
-                    "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
-                    y2002: "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"",
-                    y2014: "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\""), "SR1", "§1985:X.5.1");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.FormalParameterNotContainRedefinesClause.With(where, written));
         if (item.IsBased)
         {
-            Refuse($"formal parameter '{written}' shall not contain a BASED clause — \"The data description entry for "
-                + "data-name-1 shall not contain a BASED clause or a REDEFINES clause\"", "SR1");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.FormalParameterNotContainBasedClause.With(where, written));
             item.IsBased = false;
         }
         return admitted;
@@ -78,17 +64,14 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         if (!method) ReturningIndexItem(edition, item, $"{where}: RETURNING item '{written}'");
         if (item.RedefinesTargetName is not null)
-            Refuse($"RETURNING item '{written}' shall not contain a REDEFINES clause — \"The data description entry "
-                + "for data-name-2 shall not contain a BASED clause or a REDEFINES clause\"", "SR5");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemNotContainRedefinesClause.With(where, written));
         if (item.IsBased)
         {
-            Refuse($"RETURNING item '{written}' shall not contain a BASED clause — \"The data description entry for "
-                + "data-name-2 shall not contain a BASED clause or a REDEFINES clause\"", "SR5");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemNotContainBasedClause.With(where, written));
             item.IsBased = false;
         }
         if (_formals.Contains(item))
-            Refuse($"RETURNING item '{written}' is also a formal parameter — \"Data-name-2 shall not be the same as "
-                + "data-name-1\"", "SR6");
+            Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemAlsoFormalParameterData.With(where, written));
     }
 
     /// <summary>⛔ NO INDEX DATA ITEM IN THE RETURNING PHRASE of a program's or function's procedure division header (a

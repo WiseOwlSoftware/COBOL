@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `perform-range-declaratives`
-- **Rule:** ISO [§2023:14.9.28.3](../../../standard/2023/clause-14-9-28/#14-9-28-3)
+- **Rule:** ISO [§2023:14.9.28.3 SR11](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr11) / [§2023:14.9.28.4 GR4](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr4)
 - **At `--std 85`:** [§1985:VI.6.21.3 SR11](../../../standard/1985/section-vi-6/#vi-6-21-3-sr11) / [§1985:VI.6.21.4 GR7](../../../standard/1985/section-vi-6/#vi-6-21-4-gr7)
 
 A PERFORM THRU range crosses the declaratives boundary or two declarative sections.

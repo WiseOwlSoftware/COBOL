@@ -12,7 +12,7 @@
     "ORGANIZATION clause writes LINE SEQUENTIAL cannot take BINARY-SEQUENTIAL. See the conformance statement, section 7, ",
     "Annex A.1 item 150."
   ],
-  "citation": "§1985:VII.2.8.4 GR3 / §2023:12.4.5.11.3 SR2 / §2023:12.4.5.11.4 GR4",
+  "citation": "§1985:VII.2.8.4 GR3 / §2023:12.4.5.11.4 GR4",
   "doc": [
     "COBOL7598 — the RECORD DELIMITER clause names a word that is no implementor-name of the clause, or one whose",
     "method the file cannot have."

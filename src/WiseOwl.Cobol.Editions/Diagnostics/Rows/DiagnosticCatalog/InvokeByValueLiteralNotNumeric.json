@@ -9,7 +9,6 @@
     "nonnumeric literal is that literal (§2023:13.10.3 SR2). The predicate is the one the CALL statement's ",
     "§2023:14.9.4.3 SR23 asks."
   ],
-  "citation": "ISO §2023:14.9.23.3 SR16",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL4268 — a non-numeric literal-2 passed BY VALUE in an INVOKE. It was the",

@@ -11,7 +11,6 @@
     "ACCESS MODE, not the organization: EXTEND stays legal on a relative or indexed file whose ACCESS MODE ",
     "IS SEQUENTIAL. The site names which of the two conjuncts the statement violated."
   ],
-  "citation": "ISO §2023:14.9.27.3",
   "rule1985": "§1985:VII.4.3.3 SR3 / §1985:VIII.4.4.3 SR1 / §1985:IX.4.4.3 SR1",
   "arms": [
     {

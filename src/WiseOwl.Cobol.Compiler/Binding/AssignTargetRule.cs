@@ -61,14 +61,9 @@ internal static class AssignTargetRule
         bool deviceLed = first.cobolWord() is not null && DeviceClasses.Contains(first.GetText());
         if (targets.Length == 2 && deviceLed) return Text(edition, env, targets[1], file);
         using (edition.At(targets[1]))
-            file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignTargetListNotAllowed, edition.Cursor,
-                $"SELECT {file.DisplayName}: the ASSIGN clause's TO phrase lists {targets.Length} operands ("
-                + string.Join(" ", targets.Select(t => WrittenSource.Of(t))) + "); ", "SR5", " leaves the "
-                + "allowable specification of device-name-1 and literal-1 to the implementor, and this "
-                + "implementation allows ONE operand naming the file, or a device class ("
-                + string.Join(" or ", DeviceClasses.Order(StringComparer.Ordinal)) + ") followed by ONE operand "
-                + "naming the file (WiseOwl COBOL's conformance statement, section 7, DOC-A.1-71)"
-                + (targets.Length == 2 ? (IsLiteral(first)
+            file.EntryShapeFindings.Add(new(edition.Cursor, rule1985 => DiagnosticArms.AssignTargetListNotAllowed.AssignClausePhraseListsOperandsLeaves.With(file.DisplayName,
+                targets.Length, string.Join(" ", targets.Select(t => WrittenSource.Of(t))), rule1985,
+                string.Join(" or ", DeviceClasses.Order(StringComparer.Ordinal)), targets.Length == 2 ? (IsLiteral(first)
                     ? " — here the first operand is a literal, not a device class"
                     : $" — here '{WrittenSource.Of(first)}' is not a device class this implementation provides") : "")));
         return Text(edition, env, targets[^1], file);
@@ -92,8 +87,8 @@ internal static class AssignTargetRule
             // A numeric literal is no alphanumeric literal (SR4), and like the figurative constant that refusal belongs to the
             // entry's FORMAT: §1985:XI.2.3.3 has no rule making literal-1 nonnumeric, so Screen decides.
             using (edition.At(num))
-                file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignLiteralShape, edition.Cursor,
-                    $"ASSIGN TO {WrittenSource.Of(num)}: literal-1 shall be an alphanumeric literal (", "SR4", ")"));
+                file.EntryShapeFindings.Add(new(edition.Cursor, rule1985 => DiagnosticArms.AssignLiteralShape.Literal1AlphanumericLiteral.With(WrittenSource.Of(num),
+                    rule1985)));
             return "";
         }
         if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord(), CobolWordRule.WrittenText(t.cobolWord()));
@@ -104,16 +99,12 @@ internal static class AssignTargetRule
         // file as NULLS does.
         if (nn.predefinedNull() is not null && UnreservedKeywordReference.IsFreeAt("NULL", edition))
             return WordText(edition, env, nn, CobolWordRule.WrittenText(nn));
-        void Refuse(string why, bool zeroLength = false) =>
-            Report(edition, nn, $"ASSIGN TO {WrittenSource.Of(nn)}: literal-1 {why} ("
-                + EditionInfo.Designated(zeroLength ? edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.4.5.2 SR4",
-                    y2002: "§2002:12.3.4.2 SR4",
-                    y2014: "§2014:12.4.4.2 SR4") : Sr4(edition, Rule1985Of(file))) + ")");
         string value;
         if (nn.concatenationExpression() is { } ce)
         {
             var folded = ConcatFolder.Fold(ce, edition, env);
-            if (folded.Category != PicCategory.Alphanumeric) { Refuse("shall be an alphanumeric literal, and this concatenation expression is not one"); return ""; }
+            if (folded.Category != PicCategory.Alphanumeric) { Report(edition, nn, DiagnosticArms.AssignLiteralShape.Literal1AlphanumericLiteralConcatenationExpression.With(WrittenSource.Of(nn),
+                Rule1985Of(file))); return ""; }
             value = folded.Value;
         }
         else if (nn.predefinedNull() is not null)
@@ -129,20 +120,21 @@ internal static class AssignTargetRule
             // §2023:12.4.5.2 SR4's figurative-constant arm is a rule of the entry's FORMAT, and the 1985 sort-merge entry
             // carries none (§1985:XI.2.3.3): the file's kind is not known until its SD is read, so Screen decides.
             using (edition.At(nn))
-                file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignLiteralShape, edition.Cursor,
-                    $"ASSIGN TO {WrittenSource.Of(nn)}: literal-1 shall not be a figurative constant (", "SR4", ")"));
+                file.EntryShapeFindings.Add(new(edition.Cursor, rule1985 => DiagnosticArms.AssignLiteralShape.Literal1NotFigurativeConstant.With(WrittenSource.Of(nn),
+                    rule1985)));
             return "";
         }
         else
         {
             if (QuotedLiteral.In(nn) is not { Class: LiteralClass.Alphanumeric } literal)
             {
-                Refuse("shall be an alphanumeric literal");
+                Report(edition, nn, DiagnosticArms.AssignLiteralShape.Literal1AlphanumericLiteral.With(WrittenSource.Of(nn),
+                    Rule1985Of(file)));
                 return "";
             }
             value = literal.Value;
         }
-        if (value.Length == 0) { Refuse("shall not be a zero-length literal", zeroLength: true); return ""; }
+        if (value.Length == 0) { Report(edition, nn, DiagnosticArms.AssignLiteralShape.Literal1NotZeroLengthLiteral.With(WrittenSource.Of(nn))); return ""; }
         return value;
     }
 
@@ -174,11 +166,7 @@ internal static class AssignTargetRule
             : reading.Value.Value.Length == 0 ? $"shall not be a zero-length literal; the constant-name '{spelling}' stands for a zero-length literal"
             : null;
         if (fault is null) return reading.Value.Value;
-        Report(edition, word, $"ASSIGN TO {spelling}: literal-1 {fault} ({edition.Edition.CiteRuleFrom2002("§2002:12.3.4.2 SR4", "§2023:12.4.5.2 SR4", y2014: "§2014:12.4.4.2 SR4")}; "
-            + $"{edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")} admits a "
-            + "constant-name only where a literal of its class and category is specified, and "
-            + $"{edition.Edition.CiteFrom2002("§2002:13.9.3 GR1", "§2023:13.10.4 GR1", y2014: "§2014:13.10.3 GR1")} makes it "
-            + "\"as if literal-1 … were written\")");
+        Report(edition, word, DiagnosticArms.AssignLiteralShape.Literal1AdmitsConstantNameOnly.With(spelling, fault));
         return "";
     }
 
@@ -199,13 +187,6 @@ internal static class AssignTargetRule
         using var _ = edition.At(word);
         edition.Error(DiagnosticArms.AssignNameOfAnotherType.ImplementationDeviceName1DeviceName, spelling, type);
     }
-
-    /// <summary>The rule that literal-1 of the ASSIGN clause is an alphanumeric literal and no figurative constant, in the edition in
-    /// force (kb/Work PB4950): §2023:12.4.5.2 SR4, and at COBOL-85 <paramref name="rule1985"/>, the SR3 of the module whose file
-    /// control entry the file's is (<see cref="Rule1985Of(FileOrganization)"/>) — "Literal-1 must be a nonnumeric literal and must
-    /// not be a figurative constant".</summary>
-    private static string Sr4(EditionContext edition, string rule1985) =>
-        edition.Edition.Cite(rule1985, SyntaxRule2023("SR4"), y2002: SyntaxRule2002("SR4"), y2014: SyntaxRule2014("SR4"));
 
     /// <summary>The file control entry's syntax rule <paramref name="rule"/> ("SR4") in the edition in force, or
     /// <paramref name="rule1985"/> at COBOL-85; 2002, 2014 and 2023 number its SR4 and SR5 alike.</summary>
@@ -236,9 +217,9 @@ internal static class AssignTargetRule
     internal static string Rule1985Of(FileModel file) => file.IsReportFile ? "§1985:XIII.2.3.3 SR3" : Rule1985Of(file.Organization);
 
     /// <summary>The ONE report of an ASSIGN operand's literal-1 shape (COBOL2645), anchored at the operand.</summary>
-    private static void Report(EditionContext edition, Antlr4.Runtime.ParserRuleContext at, string message)
+    private static void Report(EditionContext edition, Antlr4.Runtime.ParserRuleContext at, DiagnosticMessage message)
     {
         using var _ = edition.At(at);
-        edition.Error(DiagnosticCatalog.AssignLiteralShape, message);
+        edition.Error(message);
     }
 }

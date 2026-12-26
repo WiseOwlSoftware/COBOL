@@ -10,7 +10,6 @@
     "(§2023:13.18.39.4 GR2a) and the phrases subdivide the page it bounds, so a PAGE clause that gives only the ",
     "page width (integer-2 COLUMNS) cannot carry them. Write the page limit, or drop the phrases."
   ],
-  "citation": "ISO §2023:13.18.39.3 SR3",
   "rule1985": "§1985:XIII.3.8.2",
   "doc": [
     "COBOL2709 — a PAGE clause that writes one of its five subdividing phrases (HEADING, FIRST",

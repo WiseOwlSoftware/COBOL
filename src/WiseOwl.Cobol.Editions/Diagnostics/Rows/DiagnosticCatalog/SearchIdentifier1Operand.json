@@ -23,7 +23,7 @@
     "search-identifier-1-enclosing-subscript-2023 construct (COBOL0900, which sits beside this diagnostic ",
     "when the subscript is the searched level's)."
   ],
-  "citation": "ISO §2023:14.9.37.3 SR1, SR2, SR3",
+  "citation": "§2023:14.9.37.3 SR3",
   "rule1985": "§1985:VI.6.22.3 SR1 / §1985:VI.6.22.4 GR2",
   "doc": "COBOL2075 — identifier-1 of a SEARCH or SEARCH ALL statement (§2023:14.9.37.3 SR1, SR2, SR3).",
   "comment": [
@@ -33,5 +33,109 @@
     "always identifier-1 itself, read as the whole qualified reference, not its BASE WORD: the base word alone",
     "could not answer the three predicates, and a QUALIFIED identifier-1 would search whichever same-named table was",
     "declared first — a silent wrong answer on legal COBOL."
+  ],
+  "arms": [
+    {
+      "name": "Identifier1SpecialRegisterNoData",
+      "template": "{0} {1}: identifier-1 is a special register, which has no data description entry: {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.37.3 SR2",
+          "y2002": "§2002:14.8.34.2 SR1",
+          "y2014": "§2014:14.9.34.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "NotTable",
+      "template": "{0} {1}: '{2}' is not a table — {3} ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.37.3 SR2",
+          "y2002": "§2002:14.8.34.2 SR1",
+          "y2014": "§2014:14.9.34.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "OccursClauseNoIndexedPhraseSearch",
+      "template": [
+        "{0} {1}: the OCCURS clause of '{2}' has no INDEXED phrase — {3} ({rule0}). The search varies the first index ",
+        "associated with identifier-1 ({4}), so a table with no index cannot be searched; add INDEXED BY to the OCCURS clause."
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.37.3 SR2",
+          "y2002": "§2002:14.8.34.2 SR1",
+          "y2014": "§2014:14.9.34.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "Identifier1NotReferenceModified",
+      "template": "{0} {1}: {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "\"identifier-1 must not be subscripted or reference modified\"",
+          "later": "\"Identifier-1 shall not be reference-modified\"",
+          "y2002": "\"Identifier-1 shall not be subscripted or reference modified\"",
+          "y2014": "\"Identifier-1 shall not be subscripted or reference modified\""
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.37.3 SR1",
+          "y2002": "§2002:14.8.34.2 SR1",
+          "y2014": "§2014:14.9.34.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "Identifier1CarriesSubscriptIdentifier1",
+      "template": [
+        "{0} {1}: identifier-1 carries {2} subscript{3} and '{4}' has {5} — {cite0} ({rule1}). The search supplies that ",
+        "occurrence itself by varying the table's first index ({6}); {7}"
+      ],
+      "citations": [
+        {
+          "y1985": "\"identifier-1 must not be subscripted or reference modified\"",
+          "later": "\"identifier-1 shall not be subscripted at the level for which the SEARCH is applicable\"",
+          "y2002": "\"Identifier-1 shall not be subscripted or reference modified\"",
+          "y2014": "\"Identifier-1 shall not be subscripted or reference modified\""
+        },
+        {
+          "y1985": null,
+          "later": "§2023:14.9.37.3 SR2",
+          "y2002": "§2002:14.8.34.2 SR1",
+          "y2014": "§2014:14.9.34.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "DynamicCapacityTableInsideEnclosingTable",
+      "template": [
+        "{0} {1}: '{2}' is a dynamic-capacity table inside {3} enclosing table{4}, so the search is bounded by the current ",
+        "capacity of ONE occurrence's table ({cite0}: \"The number of occurrences allocated at a particular time is referred to ",
+        "as the current capacity of the table\"), and neither identifier-1 nor any WHEN phrase subscripts it: \"The subscript ",
+        "that is used to determine the occurrence of each superordinate table to search is specified by the user in the WHEN ",
+        "phrases\" ({rule1}). {5} an element of '{2}' in a WHEN phrase{6}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.5.1.6.3",
+          "later": "§2023:8.5.1.9.1",
+          "y2002": "§2014:8.5.1.6.3",
+          "y2014": "§2014:8.5.1.6.3"
+        },
+        {
+          "y1985": "§2014:14.9.34.3 GR1",
+          "later": "§2023:14.9.37.4 GR1",
+          "y2002": "§2002:14.8.34.3 GR1",
+          "y2014": "§2014:14.9.34.3 GR1"
+        }
+      ]
+    }
   ]
 }

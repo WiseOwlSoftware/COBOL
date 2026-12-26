@@ -12,5 +12,12 @@
   ],
   "citation": "ISO §2023:12.3.7.3 SR29",
   "no1985Reason": "No1985Screen",
-  "doc": "COBOL9816: the description of the item the CURSOR clause names (§2023:12.3.7.3 SR29)."
+  "doc": "COBOL9816: the description of the item the CURSOR clause names (§2023:12.3.7.3 SR29).",
+  "arms": [
+    {
+      "name": "SpecialNameItem",
+      "template": "{0} '{1}' {2}. {3} ({4})",
+      "citations": []
+    }
+  ]
 }

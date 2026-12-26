@@ -10,7 +10,7 @@
     "contain more than 31 digits.\" §1985:VI.6.4.4 SR2: \"must not contain more than 18 ",
     "decimal digits\"; the 1985 MULTIPLY and DIVIDE composite superimposes the receiving data items only."
   ],
-  "citation": "ISO §2023:14.7.7 rule 2 a), b); §1985:VI.6.4.4 SR2",
+  "citation": "§1985:VI.6.4.4 SR2",
   "doc": "COBOL0805 — arithmetic composite too wide.",
   "arms": [
     {

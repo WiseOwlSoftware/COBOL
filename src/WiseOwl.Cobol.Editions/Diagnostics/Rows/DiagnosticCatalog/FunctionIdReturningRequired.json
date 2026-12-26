@@ -9,7 +9,6 @@
     "A function delivers its result through the RETURNING item. The code is reported once, at the FUNCTION-ID; an ",
     "activation of such a function reports nothing more, unless the function is not defined in the compilation group."
   ],
-  "citation": "ISO §2023:14.2.2 SR3",
   "no1985Rule": [
     "A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no ",
     "user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002."

@@ -15,7 +15,6 @@
     "position (§2023:8.5.1.12.2) or do not match (§2023:8.5.1.12.3). INITIALIZE is the statement that fills such a ",
     "group without a compatible sender (§2023:14.9.20.4 GR7/GR10)."
   ],
-  "citation": "ISO §2023:14.9.25.3 SR9 / §2023:8.5.1.12",
   "no1985Reason": "No1985Dynamic",
   "comment": [
     "§2023:14.9.25.3 SR9 is the MOVE statement's own application of the §2023:8.5.1.12 compatibility",

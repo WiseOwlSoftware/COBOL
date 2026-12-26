@@ -88,7 +88,7 @@ internal sealed class ScreenSpecialNameClauses
         using var here = edition.At(reference);
         if (fault(item, edition.Edition) is { } why)
         {
-            edition.Error(descriptor, $"{clause} '{written.Written}' {why}. {ruleText} ({rule})");
+            edition.Error(DiagnosticArms.CursorClauseItem.SpecialNameItem.With(clause, written.Written, why, ruleText, rule).For(descriptor));
             return null;
         }
         if (unit.UnitContainsPrograms && !item.IsGlobalName)

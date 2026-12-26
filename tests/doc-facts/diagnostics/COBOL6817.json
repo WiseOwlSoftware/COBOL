@@ -6,7 +6,7 @@
       "id": "stop-literal-operand",
       "severity": "error",
       "title": "The literal of an X3.23-1985 STOP literal statement breaks one of its syntax rules. §1985:VI.6.24.3 SR1: \"Literal-1 must not be a figurative constant that begins with the word ALL.\" SR3: \"If literal-1 is numeric, then it must be an unsigned integer.\" A signed numeric literal, or one with a digit position right of the decimal point, is not an unsigned integer.",
-      "rule": "X3.23-1985 STOP statement syntax rules 1 and 3 (§1985:VI.6.24.3)"
+      "rule": "§1985:VI.6.24.3"
     }
   ]
 }

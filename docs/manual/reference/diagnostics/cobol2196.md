@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `exception-object-receiving`
-- **Rule:** ISO [§2023:8.4.3.6.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-6-3-sr1) / [§2023:8.4.3.6.4](../../../standard/2023/clause-8-4/#8-4-3-6-4)
+- **Rule:** ISO [§2023:8.4.3.6.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-6-3-sr1) / [§2023:8.4.3.6.4 GR1](../../../standard/2023/clause-8-4/#8-4-3-6-4-gr1)
 - **At `--std 85`:** Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct.
 
 EXCEPTION-OBJECT is specified as a receiving operand. ISO [§2023:8.4.3.6.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-6-3-sr1): "EXCEPTION-OBJECT shall not be specified as a receiving operand." It is the predefined object reference for the current exception object ([§2023:8.4.3.6.4 GR1](../../../standard/2023/clause-8-4/#8-4-3-6-4-gr1)), of which there is one instance in a run unit (GR2).

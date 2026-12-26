@@ -8,7 +8,6 @@
     "numeric-edited and the literal is of class alphanumeric or national, the class of the literal shall conform to ",
     "that of the data item\"."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR7",
   "no1985Rule": "The refusal needs a national literal or a USAGE NATIONAL numeric-edited item (construct gates national-literal-2002, national-data-2002); the 1985 VALUE clause requires only that the literal of a numeric edited item be nonnumeric and states no class-conformance rule (§1985:VI.5.15.4 GR1b).",
   "doc": "COBOL5984 — value literal class numeric edited.",
   "arms": [

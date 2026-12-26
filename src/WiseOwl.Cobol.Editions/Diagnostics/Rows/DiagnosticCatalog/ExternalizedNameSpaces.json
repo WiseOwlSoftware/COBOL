@@ -10,7 +10,7 @@
     "INVOKE method name — by removing leading and trailing spaces (the conformance statement, DOC-A.1-68), so the ",
     "name the entity is known by differs from the literal as written."
   ],
-  "citation": "ISO §2023:8.3.2.2 rule 2 / DOC-A.1-68",
+  "citation": "DOC-A.1-68",
   "no1985Reason": "No1985Externalized",
   "doc": [
     "COBOL2642 — an AS literal's leading or trailing spaces are removed when the externalized name is",

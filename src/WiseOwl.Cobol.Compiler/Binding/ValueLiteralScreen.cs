@@ -405,9 +405,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    VALUE N"  1"` from being refused here as "a national literal may seed only its own category".
             case not (PicCategory.National or PicCategory.Boolean)
                     when isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited:
-                Edition.Error(isNatLit ? DiagnosticCatalog.ValueNationalLiteralRule : DiagnosticCatalog.ValueBooleanLiteralRule,
-                    $"{where}: a {(isNatLit ? "national (N\"…\")" : "boolean (B\"…\")")} "
-                    + $"literal may seed only a data item of its own category ({SubjectLiteralRule(pic)})");
+                Edition.Error(DiagnosticArms.ValueNationalLiteralRule.LiteralMaySeedOnlyDataItem.For(isNatLit ? DiagnosticCatalog.ValueNationalLiteralRule : DiagnosticCatalog.ValueBooleanLiteralRule),
+                    where, isNatLit ? "national (N\"…\")" : "boolean (B\"…\")", SubjectLiteralRule(pic));
                 break;
             // ── §2023:13.18.63.3 SR2: a NUMERIC subject takes numeric literals (and figurative ZERO) only.
             //    A digits-only alphanumeric literal (or a digits-only ALL "literal" repeated to the digit width) is

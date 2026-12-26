@@ -6,7 +6,7 @@
       "id": "inline-invocation-receiver",
       "severity": "error",
       "title": "An inline method invocation's receiver or method-name literal is excluded by §2023:8.4.3.4.3.",
-      "rule": "ISO §2023:8.4.3.4.3 SR2 / §2023:8.4.3.4.2",
+      "rule": "ISO §2023:8.4.3.4.2 / §2023:8.4.3.4.3 SR3 / §2023:14.9.23.3 SR2 / §2023:13.10.3 SR2 / §2023:14.9.23.4 GR7c / §2023:8.4.3.4.3 SR2",
       "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
     }
   ]

@@ -8,7 +8,6 @@
     "\"Character-1 shall be any basic letter in the COBOL character set except those specified in a CURRENCY-SIGN ",
     "clause or a basic letter character A, B, C, D, E, N, P, R, S, V, X, Z or their lowercase equivalents.\""
   ],
-  "citation": "ISO §2023:13.18.40.3 SR8",
   "no1985Reason": "No1985PictureEditing",
   "doc": "COBOL1591 — picture editing character invalid.",
   "arms": [

@@ -6,7 +6,7 @@
       "id": "occurs-depending-object-undefined",
       "severity": "error",
       "title": "The data-name-1 of an OCCURS DEPENDING ON phrase names no data item that the reference uniquely identifies: it is not defined (or not under the given qualifiers), or it is declared as something other than a data item. §2023:8.4.2.1: a statement \"shall contain a reference that uniquely identifies that resource\"; §2023:13.18.38.2 format 2 names data-name-1 as the object of DEPENDING ON.",
-      "rule": "ISO §2023:8.4.2.1; §2023:13.18.38.2 Format 2",
+      "rule": "ISO §2023:8.4.2.2.1 / §2023:13.18.38 / §2023:8.4.2.1; §2023:13.18.38.2 Format 2",
       "rule1985": "§1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:VI.5.8"
     }
   ]

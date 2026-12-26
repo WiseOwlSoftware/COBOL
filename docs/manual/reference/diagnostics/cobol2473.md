@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `concat-operand-not-literal`
-- **Rule:** ISO [§2023:8.8.3.1](../../../standard/2023/clause-8-8/#8-8-3-1) · [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) · [§2023:12.3.7.4 GR11](../../../standard/2023/clause-12/#12-3-7-4-gr11)
+- **Rule:** ISO [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) / [§2023:12.3.7.4 GR11](../../../standard/2023/clause-12/#12-3-7-4-gr11) / [§2023:8.8.3.1](../../../standard/2023/clause-8-8/#8-8-3-1)
 - **At `--std 85`:** The concatenation operator (&amp;) of literals is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 An operand of a concatenation expression is a literal (ISO [§2023:8.8.3.1](../../../standard/2023/clause-8-8/#8-8-3-1) — literal-1 &amp; literal-2) or a figurative constant ([§2023:8.8.3.2 SR1](../../../standard/2023/clause-8-8/#8-8-3-2-sr1)). The only words that stand for one are a constant-name ([§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2)) and a symbolic-character, which is a figurative constant ([§2023:12.3.7.4 GR11](../../../standard/2023/clause-12/#12-3-7-4-gr11)); a data-name or any other word is not.

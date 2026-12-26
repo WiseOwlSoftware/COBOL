@@ -12,7 +12,6 @@
     "Format 1, so an indexed file shall specify one. The figure notes say that no choice indicators appear and ",
     "every stacked group is a plain brace (exactly one) or a plain bracket (zero or one)."
   ],
-  "citation": "ISO §2023:12.4.5.1 Formats 1 to 4",
   "rule1985": "§1985:VII.2.3.2 / §1985:VIII.2.3.2 / §1985:IX.2.3.2 / §1985:XI.2.3.2",
   "doc": [
     "COBOL5701 — a file control entry omits a clause that the general format of its kind prints with NO",

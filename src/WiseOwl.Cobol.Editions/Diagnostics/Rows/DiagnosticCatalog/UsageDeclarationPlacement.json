@@ -14,7 +14,6 @@
     "through §2023:13.18.60.4 GR1, which applies a group's usage \"only to each elementary item in the ",
     "group\" — at that item's own level.)"
   ],
-  "citation": "ISO §2023:13.18.60.3 SR14",
   "no1985Rule": [
     "The MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER and PROGRAM-POINTER usages are not in ANSI ",
     "X3.23-1985, whose USAGE clause has BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only ",

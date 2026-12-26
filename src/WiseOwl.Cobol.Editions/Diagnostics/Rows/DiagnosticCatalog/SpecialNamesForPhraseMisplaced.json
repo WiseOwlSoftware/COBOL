@@ -10,7 +10,6 @@
     "class-name-1 [FOR {ALPHANUMERIC | NATIONAL}] IS …) or, for SYMBOLIC CHARACTERS, before the first ",
     "symbolic-character-1. No edition and no dialect admits the trailing spelling; move the phrase."
   ],
-  "citation": "ISO §2023:12.3.7.2",
   "no1985Rule": [
     "The FOR ALPHANUMERIC / FOR NATIONAL phrase is not in ANSI X3.23-1985, whose ALPHABET, CLASS and SYMBOLIC ",
     "CHARACTERS clauses (§1985:VI.4.5.2) have no FOR phrase, so no 1985 rule places it."

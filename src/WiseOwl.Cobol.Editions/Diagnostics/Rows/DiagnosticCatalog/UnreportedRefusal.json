@@ -16,5 +16,47 @@
     "drew no error, and by the refusal factory itself when no error has been recorded anywhere. Either way the",
     "refused node would otherwise compile clean and abort the run unit when reached. (A refused CONDITION keeps",
     "its own COBOL2319.)"
+  ],
+  "arms": [
+    {
+      "name": "RefusedWithoutDiagnosticNamingRuleBreaks",
+      "template": [
+        "{0} was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — please ",
+        "report it with the source that produced it"
+      ],
+      "citations": []
+    },
+    {
+      "name": "UseDebuggingOperandDeclarativeSectionRefused",
+      "template": [
+        "the USE FOR DEBUGGING operand '{0}' of declarative section '{1}' was refused without a diagnostic naming the rule it ",
+        "breaks; this is a WiseOwl COBOL internal error — please report it with the source that produced it"
+      ],
+      "citations": []
+    },
+    {
+      "name": "StatementRefusedWithoutDiagnosticNamingRule",
+      "template": [
+        "a {0} statement was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — ",
+        "please report it with the source that produced it"
+      ],
+      "citations": []
+    },
+    {
+      "name": "DataDescriptionRefusedWithoutDiagnosticNaming",
+      "template": [
+        "the data description of '{0}' was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL ",
+        "internal error — please report it with the source that produced it"
+      ],
+      "citations": []
+    },
+    {
+      "name": "StatementOverRefusedClauseRefusedWithout",
+      "template": [
+        "a statement over a refused clause was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL ",
+        "internal error — please report it with the source that produced it"
+      ],
+      "citations": []
+    }
   ]
 }

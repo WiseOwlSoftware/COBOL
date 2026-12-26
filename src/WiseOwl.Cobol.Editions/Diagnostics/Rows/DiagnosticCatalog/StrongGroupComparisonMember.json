@@ -10,7 +10,6 @@
     "a table, or a member in a storage form the element walk has no access path to. No program that the rules of the ",
     "data division accept is known to hold such a member."
   ],
-  "citation": "ISO §2023:8.8.4.2.12",
   "suppressKey": "RecognizedNotImplemented",
   "no1985Reason": "No1985Type",
   "comment": [

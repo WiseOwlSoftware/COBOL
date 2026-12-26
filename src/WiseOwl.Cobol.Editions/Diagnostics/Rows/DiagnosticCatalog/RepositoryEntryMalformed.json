@@ -9,7 +9,6 @@
     "than 65,536 units. Nothing an entry holds is trusted: the record is refused whole, naming the file and the fault, ",
     "and the unit is not bound against it (ISO §2023:8.13)."
   ],
-  "citation": "ISO §2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5965 — REPO-4: a repository entry's record or index is malformed or over the reader's limits",

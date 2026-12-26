@@ -12,7 +12,6 @@
     "reference-modified item are refused here for the same reason: none of them is a numeric data item ",
     "under §2023:8.5.2.12."
   ],
-  "citation": "ISO §2023:14.9.39.3 SR31",
   "no1985Reason": "No1985SetContent",
   "comment": "SET statement Format 15 (numeric-content), ISO §2023:14.9.39.3 SR31/SR32",
   "arms": [

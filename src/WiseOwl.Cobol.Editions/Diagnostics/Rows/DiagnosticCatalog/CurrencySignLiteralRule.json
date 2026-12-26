@@ -10,7 +10,7 @@
     "the digits 0 through 9 or the characters + - , . * (SR23). A single character that is excluded as a currency ",
     "symbol is COBOL0891."
   ],
-  "citation": "ISO §2023:12.3.7.3 SR19, SR22, SR23",
+  "citation": "§2023:12.3.7.3 SR19, SR23",
   "rule1985": "§1985:VI.4.5.4 GR11",
   "doc": "COBOL0890 — currency sign literal rule.",
   "arms": [

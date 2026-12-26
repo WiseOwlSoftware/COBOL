@@ -11,7 +11,6 @@
     "name mean a caller compiled against the other entry is not checked against this one. At run time the program is ",
     "activated by its name from the run unit's application directory."
   ],
-  "citation": "ISO §2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5963 — REPO-2: a later entry of the external repository publishes the unit the resolver chose, from",
@@ -25,6 +24,28 @@
         {
           "y1985": "§2023:8.13",
           "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "TwoClassesDifferentActualParametersNot",
+      "template": [
+        "the expansion \"{0}\" in '{1}' expands {2} USING {3}, which is not what this compilation's expansion of that name is: ",
+        "two classes with different actual parameters are not the same class instance and shall not have the same externalized ",
+        "{4} within a run unit ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.12",
+          "later": "§2023:9.3.12",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:9.3.13",
+          "later": "§2023:9.3.13",
           "y2002": null,
           "y2014": null
         }

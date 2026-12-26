@@ -9,7 +9,6 @@
     "specify whether to update the external repository when a compilation unit is compiled\"; a compilation that did not ",
     "update it left no information to bind against. Recompile that unit with --repository-update on (the default)."
   ],
-  "citation": "ISO §2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5968 — REPO-8: a specifier resolves to an entry built with <c>--repository-update off</c>",

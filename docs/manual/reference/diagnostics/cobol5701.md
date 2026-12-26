@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `file-control-clause-required`
-- **Rule:** ISO [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1) Formats 1 to 4
+- **Rule:** ISO [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1)
 - **At `--std 85`:** [§1985:VII.2.3.2](../../../standard/1985/section-vii/#vii-2-3-2) / [§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2) / [§1985:IX.2.3.2](../../../standard/1985/section-ix/#ix-2-3-2) / [§1985:XI.2.3.2](../../../standard/1985/section-xi/#xi-2-3-2)
 
 A file control entry omits a clause that the general format of its kind prints with no bracket around it. ISO [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1) prints the ASSIGN clause unbracketed in Format 1 (indexed), Format 2 (relative), Format 3 (sequential) and Format 4 (sort-merge), so every SELECT entry shall specify one — either ASSIGN [ TO ] { device-name-1 \| literal-1 } … [ USING data-name-1 ] or ASSIGN USING data-name-1 — and no file-name is bound to a name the program did not write; and it prints the RECORD KEY clause unbracketed in Format 1, so an indexed file shall specify one. The figure notes say that no choice indicators appear and every stacked group is a plain brace (exactly one) or a plain bracket (zero or one).
