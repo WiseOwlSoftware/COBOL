@@ -42,10 +42,11 @@ internal readonly struct WrittenReference
     }
 
     /// <summary>A slice: <paramref name="head"/> and <paramref name="parts"/> of a reference, written at <paramref name="node"/> and ending
-    /// at <paramref name="stop"/>.</summary>
-    private WrittenReference(ParserRuleContext node, Core.CobolWordContext head, WrittenPart[] parts, IToken stop)
+    /// at <paramref name="stop"/>; the slice is what the parse node <paramref name="whole"/> names, when it names no more than the slice.</summary>
+    private WrittenReference(ParserRuleContext node, Core.CobolWordContext head, WrittenPart[] parts, IToken stop, Core.DataReferenceContext? whole = null)
     {
         Node = node;
+        Whole = whole;
         Head = head;
         _parts = parts.Length == 0 ? null : parts;
         _qualifiers = QualifierWords(_parts);
@@ -59,8 +60,9 @@ internal readonly struct WrittenReference
     /// report by.</summary>
     public ParserRuleContext Node { get; }
 
-    /// <summary>The whole <c>dataReference</c> this value decomposes, or null for a slice of one: a fact about what a parse node names
-    /// (<see cref="ResolvedOperands"/>) is the whole reference's, never a part's.</summary>
+    /// <summary>The <c>dataReference</c> this value is the reference of, or null for a slice that names a part of it: a fact about what a parse node names
+    /// (<see cref="ResolvedOperands"/>) is the whole reference's, never a part's. A reference parsed with the word of a phrase after it
+    /// (<see cref="WithoutTrailingWord"/>) is still its node's.</summary>
     public Core.DataReferenceContext? Whole { get; }
 
     /// <summary>The word the reference begins with; null for a counter register, which names no word, and for a parse-error recovery node.</summary>
@@ -99,7 +101,7 @@ internal readonly struct WrittenReference
     public WrittenReference WithoutTrailingWord()
     {
         var kept = Parts[..^1].ToArray();
-        return new(Node, Head!, kept, kept is [.., var last] ? last.Node.Stop : Head!.Stop);
+        return new(Node, Head!, kept, kept is [.., var last] ? last.Node.Stop : Head!.Stop, Whole);
     }
 
     /// <summary>The slice that is identifier-3 of a property reference written as a word chain: the reference less its head word (the
