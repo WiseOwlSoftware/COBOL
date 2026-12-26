@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-156 conformance-suite test(s) name a rule of this entry in their header:
+159 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
@@ -377,6 +377,7 @@ CLOSE: 00
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-3`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-5`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-8`
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-indexed-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_07`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_03`
@@ -436,6 +437,7 @@ CLOSE: 00
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-1`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-4`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-7`
+- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-relative-85`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-assign-to-implementor-name`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-select-optional-words-omitted`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_06`
@@ -485,6 +487,7 @@ CLOSE: 00
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-XIII_2_3_2`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-1`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-3`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-report-85`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04-use-85`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-assign-literal-report-control`
