@@ -31,7 +31,6 @@
   {"test": "2014-GR-14_9_4_3-3", "test-digest": "1b08c00547e43b02", "shows": ["zero-length", "on-exception"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-1", "test-digest": "d309b627c02e83ae", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "call-imperative-statement-that-branches-85", "test-digest": "71823c30c8228b79", "shows": ["not-located", "branch"], "how": "read", "reader": "opus"},
-  {"test": "call_argument_mismatch_checked_in_one_element", "test-digest": "4fa2ef5f1111263a", "shows": ["mismatch", "on-exception", "success", "mismatch-one-element"], "how": "read", "reader": "opus"},
   {"test": "call_on_exception_before_the_declarative", "test-digest": "bdc4d4db89a1e50f", "shows": ["phrase-declarative-for-condition-phrase"], "how": "read", "reader": "opus"},
   {"test": "call_on_overflow_and_the_declaratives", "test-digest": "6c17dc7d0e1cb305", "shows": ["evaluated", "not-located", "on-overflow", "declarative", "success", "on-overflow-before-the-declarative", "other-condition-ignores-on-overflow"], "how": "read", "reader": "opus"},
   {"test": "call_propagated_program_condition", "test-digest": "bd10b14c9edffbe7", "shows": ["not-located", "on-exception", "propagated", "phrase-declarative-for-condition-phrase", "propagated-program-condition"], "how": "read", "reader": "opus"},

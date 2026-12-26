@@ -24,5 +24,4 @@
   {"test": "pb842_evaluate_condition_subject", "test-digest": "273c2173662c0c32", "shows": ["false-conditional-subject"], "how": "read", "reader": "opus"},
   {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["literal", "identifier-subject"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["literal", "range", "identifier-subject"], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-literal-subject-and-expression-range", "test-digest": "c79bc25c38e17f3f", "shows": ["identifier-object"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-zero-and-any", "test-digest": "142a8b6891ff30fb", "shows": ["zero", "any"], "how": "read", "reader": "opus"}]}

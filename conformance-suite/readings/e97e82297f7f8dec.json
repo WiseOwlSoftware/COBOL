@@ -45,7 +45,6 @@
   {"test": "pb1112_active_class_universal", "test-digest": "3593f8ea73629f29", "shows": ["active", "factory-of-other-class"], "how": "read", "reader": "opus"},
   {"test": "pb7818_property_through_interface", "test-digest": "095e4a5f1f114de3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "signature_clauses_of_the_invoking_program_alone", "test-digest": "b7397fe11c9fca82", "shows": ["comma", "invoker-only"], "how": "read", "reader": "opus"},
-  {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1500_universal_no_match", "test-digest": "53cc51637aaf4453", "shows": ["class", "each-parameter"], "how": "read", "reader": "opus"}]}

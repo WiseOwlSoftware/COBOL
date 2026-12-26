@@ -10,5 +10,4 @@
   {"id": "checked-statement-without-exception", "text": "no exception is detected during the execution of a checked statement: no condition is raised, the indicators being cleared at the beginning of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1-p4", "test-digest": "ee8dc7723e419808", "shows": ["raised", "status"], "how": "read", "reader": "opus"},
-  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["checked-statement-without-exception"], "how": "read", "reader": "opus"},
-  {"test": "suite02_exception_object_null_and_unchecked", "test-digest": "99ba50442736c545", "shows": ["raised", "objnull", "disabled", "not-detected", "cleared"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["checked-statement-without-exception"], "how": "read", "reader": "opus"}]}

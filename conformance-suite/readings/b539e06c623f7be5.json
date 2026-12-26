@@ -7,6 +7,4 @@
   {"test": "c13d-report-name-without-rd", "test-digest": "3b95d8e249c03e3f", "shows": ["defined"], "how": "read", "reader": "opus"},
   {"test": "c13d-report-name-without-rd-control", "test-digest": "2dfdd5e138cdc996", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "report-file-without-a-report-description", "test-digest": "f7edf243e85bd886", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "report-of-the-preceding-program-85", "test-digest": "67a600bfc0816c64", "shows": ["same-program"], "how": "read", "reader": "opus"},
-  {"test": "report-of-the-preceding-program-85-control", "test-digest": "256c82736a326225", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "report-file-without-a-report-description", "test-digest": "f7edf243e85bd886", "shows": [], "how": "read", "reader": "opus"}]}

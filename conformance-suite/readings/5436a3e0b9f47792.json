@@ -38,7 +38,6 @@
   {"test": "2002-GR-14_8_5_3-11", "test-digest": "5475517e3f6e072e", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_6_12_1_5-T14_77", "test-digest": "106d5572e5f3a195", "shows": ["recursive", "declarative", "recursive-name"], "how": "read", "reader": "opus"},
   {"test": "call-imperative-statement-that-branches-85", "test-digest": "71823c30c8228b79", "shows": ["literal", "not-found", "successful", "branch"], "how": "read", "reader": "opus"},
-  {"test": "call_argument_mismatch_checked_in_one_element", "test-digest": "4fa2ef5f1111263a", "shows": ["mismatch-checking-for-ec-program"], "how": "read", "reader": "opus"},
   {"test": "call_on_exception_before_the_declarative", "test-digest": "bdc4d4db89a1e50f", "shows": ["not-found", "on-exception", "declarative", "not-found-name", "phrase-first"], "how": "read", "reader": "opus"},
   {"test": "call_on_overflow_and_the_declaratives", "test-digest": "6c17dc7d0e1cb305", "shows": ["evaluate", "not-found", "on-overflow", "declarative", "other-condition", "not-found-name", "on-overflow-before-the-declarative", "other-condition-ignores-on-overflow"], "how": "read", "reader": "opus"},
   {"test": "call_propagated_program_condition", "test-digest": "bd10b14c9edffbe7", "shows": ["not-found", "on-exception", "phrase-first", "h-exception-propagated-from-called", "propagated-program-condition"], "how": "read", "reader": "opus"},

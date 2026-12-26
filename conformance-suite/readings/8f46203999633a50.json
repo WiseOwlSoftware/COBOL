@@ -14,6 +14,5 @@
   {"test": "pb5607-string-unstring-pointer-fits", "test-digest": "b0f1dad3872ba84d", "shows": ["size-fits"], "how": "read", "reader": "opus"},
   {"test": "pb5607-unstring-pointer-too-small", "test-digest": "5df0485d51507200", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb88-unstring-pointer-not-integer", "test-digest": "f57a9c586d63386e", "shows": ["numeric-integer"], "how": "read", "reader": "opus"},
   {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring_national_pointer_of_one_digit", "test-digest": "c3264d16d6919246", "shows": ["size-fits", "size-national"], "how": "read", "reader": "opus"}]}

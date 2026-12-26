@@ -6,6 +6,5 @@
  "pairs": [
   {"test": "pb482-sum-upon-not-detail", "test-digest": "05748db97c3afd1d", "shows": ["detail"], "how": "read", "reader": "opus"},
   {"test": "pb482-sum-upon-not-detail-ok", "test-digest": "0c39f1cf25909885", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb482_sum_addend_written_reference_85", "test-digest": "07da4fd3487f9600", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum-upon-second-name-not-a-detail", "test-digest": "237bd541d0c4c9d2", "shows": ["detail", "later-name"], "how": "read", "reader": "opus"},
   {"test": "sum_upon_detail_qualified_by_its_report", "test-digest": "f00b9cba036a53c2", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

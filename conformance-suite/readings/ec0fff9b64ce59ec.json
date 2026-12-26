@@ -5,5 +5,4 @@
   {"id": "variable-item-below-subordinate-group", "text": "any group structure: the variable-length data item is part of a subordinate group or a table element, and the operation is applied to the containing group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_5_1_12_3-p2-control", "test-digest": "7b71b76ae900c1dc", "shows": ["variable-item-below-subordinate-group"], "how": "read", "reader": "opus"},
-  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["any-neighbors", "contiguous"], "how": "read", "reader": "opus"},
-  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["contiguous"], "how": "read", "reader": "opus"}]}
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["any-neighbors", "contiguous"], "how": "read", "reader": "opus"}]}
