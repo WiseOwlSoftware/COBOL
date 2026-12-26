@@ -2,7 +2,9 @@
  "parts": [
   {"id": "defined", "text": "compilation-variable-name-1 IS DEFINED", "observable": "yes", "restricts": "no"},
   {"id": "not", "text": "NOT", "observable": "yes", "restricts": "no"},
-  {"id": "no-is", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-is", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "not-defined-of-defined-name", "text": "IS NOT DEFINED where the compilation variable is defined, so that the condition is false", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-7_3_8_4_2", "test-digest": "fb943670f7f25b9d", "shows": ["defined", "not"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_3_8_4_4-2", "test-digest": "2f2a5acaf1244315", "shows": ["not-defined-of-defined-name"], "how": "read", "reader": "opus"},
   {"test": "pb5703_defined_condition_flag_85", "test-digest": "90bd5330ac6e20b3", "shows": ["no-is"], "how": "read", "reader": "claude-opus-5-6"}]}

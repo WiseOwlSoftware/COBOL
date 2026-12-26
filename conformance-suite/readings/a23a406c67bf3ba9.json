@@ -2,8 +2,10 @@
  "parts": [
   {"id": "format-1", "text": "format 1, both quotation symbols", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "format 2, both quotation symbols", "observable": "yes", "restricts": "no"},
-  {"id": "format-2-single-digit", "text": "{hexadecimal-digit-1} …: one digit, an odd number", "observable": "yes", "restricts": "no"}],
+  {"id": "format-2-single-digit", "text": "{hexadecimal-digit-1} …: one digit, an odd number", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-literal-without-characters", "text": "format 1 has one or more boolean characters: B\"\" is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_2_3_2-1", "test-digest": "724d93c74932b7f0", "shows": ["boolean-literal-without-characters"], "how": "read", "reader": "opus"},
   {"test": "boolean-literals-of-admitted-characters", "test-digest": "0e5f0313b2e894a0", "shows": ["format-2-single-digit"], "how": "read", "reader": "opus"},
   {"test": "g2002-hex-boolean-literal-zero-length", "test-digest": "058b9a70a4995fb7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002_boolean_literal_forms", "test-digest": "3145ce1ed502c2f3", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"}]}

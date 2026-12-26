@@ -1,8 +1,9 @@
 {"rule-digest": "c1ab2b11eb28c940",
  "parts": [
   {"id": "global", "text": "the index-name of a table with the global attribute is global", "observable": "yes", "restricts": "no"},
-  {"id": "local", "text": "the index-name of a table that is not global is local", "observable": "yes", "restricts": "no"}],
+  {"id": "local", "text": "the index-name of a table that is not global is local", "observable": "yes", "restricts": "no"},
+  {"id": "global-index-is-one-index", "text": "the index-name of a table in a global data item possesses the global attribute: a contained program refers to the same index as the containing program", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_5_1_2-p1", "test-digest": "970ba5b6dc821f49", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_5_1_2-p1", "test-digest": "970ba5b6dc821f49", "shows": ["global", "global-index-is-one-index"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_6_2_3-p1-index", "test-digest": "e77e82fc1268b066", "shows": ["local"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_6_2_3-p1-index-control", "test-digest": "e964e13d45684a48", "shows": ["global"], "how": "read", "reader": "opus"}]}

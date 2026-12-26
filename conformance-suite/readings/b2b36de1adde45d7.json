@@ -1,7 +1,8 @@
 {"rule-digest": "b2b36de1adde45d7",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "each-alone-accepted", "text": "each alone accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "each-alone-accepted", "text": "each alone accepted", "observable": "yes", "restricts": "no"},
+  {"id": "advancing-page-with-not-end-of", "text": "only ADVANCING PAGE and END-OF-PAGE exclude each other: ADVANCING PAGE with the NOT END-OF-PAGE phrase alone is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-17", "test-digest": "df6f63b9ee50374a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_51_3-18", "test-digest": "e60df9e5f79a86e5", "shows": [], "how": "read", "reader": "opus"},

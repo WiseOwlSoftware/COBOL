@@ -23,7 +23,10 @@
   {"id": "g-shared", "text": "g) a report footing with a relative line on a page with a body group and no page footing: the FOOTING integer plus 1", "observable": "yes", "restricts": "no"},
   {"id": "d2-above", "text": "d) 2. a control heading of a lower level on the last line of the next higher-level heading is above its limit", "observable": "yes", "restricts": "no"},
   {"id": "f-above", "text": "f) a report footing on a page by itself above the HEADING integer is above its limit", "observable": "yes", "restricts": "no"},
-  {"id": "a-ph-above", "text": "a) a page heading, no report heading on its page, above the HEADING integer is above its limit", "observable": "yes", "restricts": "no"}],
+  {"id": "a-ph-above", "text": "a) a page heading, no report heading on its page, above the HEADING integer is above its limit", "observable": "yes", "restricts": "no"},
+  {"id": "footing-below-lowest-of-two-headings", "text": "d) 4. the lowest-level control heading with an OR PAGE phrase at the level of the control footing or higher, where two headings qualify (each listed report with a control footing has one)", "observable": "yes", "restricts": "yes"},
+  {"id": "next-higher-of-two-control-headings", "text": "d) 2. the line following the last line of the NEXT higher-level control heading, where two headings are higher (each listed report has one higher heading)", "observable": "yes", "restricts": "yes"},
+  {"id": "report-footing-on-the-page-footing", "text": "g) the upper limit of a report footing that shares its page is the line following the last line of the page footing, if one is specified (the listed refusal stands on the FOOTING line, above both limits)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-7", "test-digest": "6157e452d0207482", "shows": ["a-rh", "b", "c"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-7", "test-digest": "908fd0bf12b272ce", "shows": ["a-ph", "c"], "how": "read", "reader": "opus"},

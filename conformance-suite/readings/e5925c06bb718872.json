@@ -1,7 +1,9 @@
 {"rule-digest": "e5925c06bb718872",
  "parts": [
   {"id": "null", "text": "the address of a based item is null in the initial state", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "that of each one, where there are several", "observable": "yes", "restricts": "no"}],
+  {"id": "each", "text": "that of each one, where there are several", "observable": "yes", "restricts": "no"},
+  {"id": "based-null-at-initial-state-again", "text": "the address of a based item that was set is null again when the data is placed in the initial state another time (after a CANCEL statement, at each activation of an initial program)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_2_1_2_1-L2_4", "test-digest": "2750e9dba943ce5e", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_6_4-p3", "test-digest": "b645e36d8c605fcd", "shows": ["based-null-at-initial-state-again"], "how": "read", "reader": "opus"},
   {"test": "automatic_data_and_based_items", "test-digest": "b0c8e78f649c3e42", "shows": ["null", "each"], "how": "read", "reader": "opus"}]}

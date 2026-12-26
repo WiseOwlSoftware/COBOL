@@ -1,8 +1,10 @@
 {"rule-digest": "279a891385832bae",
  "parts": [
   {"id": "first", "text": "the SELECT clause is the first of the file control entry", "observable": "yes", "restricts": "yes"},
-  {"id": "any-order", "text": "the clauses after it are written in any order", "observable": "yes", "restricts": "no"}],
+  {"id": "any-order", "text": "the clauses after it are written in any order", "observable": "yes", "restricts": "no"},
+  {"id": "relative-clauses-any-order", "text": "the clauses which follow the SELECT clause may appear in any order, in the entry of a relative file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf21_05", "test-digest": "193f79cef26568c6", "shows": ["relative-clauses-any-order"], "how": "read", "reader": "opus"},
   {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["first"], "how": "read", "reader": "opus", "places": 4},
   {"test": "l1c11-select-not-first-control", "test-digest": "71f7dbe5426821d9", "shows": [], "how": "read", "reader": "opus", "places": 4},
   {"test": "l1c11_select_clause_any_order", "test-digest": "3cbc2dde1883f5ef", "shows": ["any-order"], "how": "read", "reader": "opus", "places": 4},

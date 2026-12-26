@@ -4,7 +4,8 @@
   {"id": "national-literal", "text": "a national literal", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric-item", "text": "a data item of class alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "national-item", "text": "a data item of class national", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "an argument of another class, a numeric item, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "an argument of another class, a numeric item, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabetic-item-as-argument-1", "text": "argument-1 is a data item of class alphanumeric or national: an alphabetic data item is of neither class (at 2002 it is allowed, §2002:8.5.2.1)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "AR-15_95_3-1", "test-digest": "265a3ff5c7e2489a", "shows": ["alphanumeric-literal", "alphanumeric-item"], "how": "read", "reader": "opus"},
   {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},

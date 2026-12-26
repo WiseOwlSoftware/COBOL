@@ -1,7 +1,9 @@
 {"rule-digest": "eced364509b12aa0",
  "parts": [
   {"id": "format-1", "text": "format 1 (FROM only) updates the status key", "observable": "yes", "restricts": "no"},
-  {"id": "format-2", "text": "format 2 (with an indicator) updates the status key", "observable": "yes", "restricts": "no"}],
+  {"id": "format-2", "text": "format 2 (with an indicator) updates the status key", "observable": "yes", "restricts": "no"},
+  {"id": "send-io-cd-status-updated", "text": "the status key data item of the area referenced by cd-name-1 is updated when cd-name-1 is an input-output CD (both listed 2002 tests SEND through an output CD only; the 1985 row has the case)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-A_1_2_4-TA_1", "test-digest": "b4fda5891cc84ea0", "shows": ["format-1"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-A_2_6_3-4", "test-digest": "45763b7a2467a793", "shows": ["format-2"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-A_2_6_3-4", "test-digest": "45763b7a2467a793", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["send-io-cd-status-updated"], "how": "read", "reader": "opus"}]}

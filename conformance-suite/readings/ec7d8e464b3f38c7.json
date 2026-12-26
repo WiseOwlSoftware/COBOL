@@ -3,8 +3,11 @@
   {"id": "rule", "text": "a given character must not be specified more than once in the literal phrase", "observable": "yes", "restricts": "yes"},
   {"id": "other-clause", "text": "the same character in two ALPHABET clauses is accepted", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "a character that a THROUGH range specifies is specified again: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "also", "text": "a character that an ALSO phrase specifies is specified again: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "also", "text": "a character that an ALSO phrase specifies is specified again: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabet-character-twice-one-literal", "text": "A given character must not be specified more than once in the ALPHABET clause: twice within one literal", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabet-character-and-its-ordinal", "text": "A given character must not be specified more than once in the ALPHABET clause: once by a nonnumeric literal and once by its ordinal position", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "alphabet-character-twice-in-one-literal", "test-digest": "ca4039fd09929c3b", "shows": ["alphabet-character-twice-one-literal"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-also-character-again", "test-digest": "d9b0e869d601de69", "shows": ["rule", "also"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-also-character-again-control", "test-digest": "f08e120aafcc0b8c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-character-within-range-again", "test-digest": "384e39c8ba1d7523", "shows": ["rule", "range"], "how": "read", "reader": "opus"},

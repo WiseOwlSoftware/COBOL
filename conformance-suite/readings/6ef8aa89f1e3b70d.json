@@ -9,7 +9,10 @@
   {"id": "all-each", "text": "nor must another literal, literal-5 among them", "observable": "yes", "restricts": "yes"},
   {"id": "nonnumeric-formats-2-and-4", "text": "ALL FORMATS: each literal must be a nonnumeric literal (a numeric literal in formats 2 and 4)", "observable": "yes", "restricts": "yes"},
   {"id": "nonnumeric-format-3", "text": "ALL FORMATS: a numeric literal is refused in format 3", "observable": "yes", "restricts": "yes"},
-  {"id": "nonnumeric-literals-same-places-accepted", "text": "nonnumeric literals in the same places are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "nonnumeric-literals-same-places-accepted", "text": "nonnumeric literals in the same places are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "all-figurative-delimiter-85", "text": "literal-2, in the BEFORE or AFTER phrase, is a figurative constant that begins with the word ALL: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "all-figurative-replacement-85", "text": "literal-3, after BY in the REPLACING phrase, is a figurative constant that begins with the word ALL: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "all-figurative-converting-from-85", "text": "literal-4, before TO in the CONVERTING phrase, is a figurative constant that begins with the word ALL: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_18_5-p7", "test-digest": "0e0149707b1c7fb0", "shows": ["one-character-2"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_6_18_3-3", "test-digest": "3a579cabaa167c58", "shows": ["one-character-1"], "how": "read", "reader": "opus"},

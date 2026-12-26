@@ -15,7 +15,8 @@
   {"id": "data-address", "text": "format 9, a data-address-identifier", "observable": "yes", "restricts": "no"},
   {"id": "program-address", "text": "format 9, a program-address-identifier", "observable": "yes", "restricts": "no"},
   {"id": "linage-counter", "text": "format 10, a qualified-linage-counter", "observable": "yes", "restricts": "no"},
-  {"id": "report-counter", "text": "format 11, a qualified-report-counter", "observable": "yes", "restricts": "no"}],
+  {"id": "report-counter", "text": "format 11, a qualified-report-counter", "observable": "yes", "restricts": "no"},
+  {"id": "super-qualified-by-class-name", "text": "format 6, object-class-name-1 OF SUPER", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_4_3_10_2", "test-digest": "022c9511c24b52c9", "shows": ["null-address"], "how": "read", "reader": "opus"},
   {"test": "FMT-8_4_3_11_2", "test-digest": "131eff0b000ea0f3", "shows": ["data-address"], "how": "read", "reader": "opus"},
@@ -29,4 +30,5 @@
   {"test": "FMT-8_4_3_8_2", "test-digest": "42fb7b5561c0ec71", "shows": ["self", "super"], "how": "read", "reader": "opus"},
   {"test": "FMT-8_4_3_9_2", "test-digest": "85b907c6bd0d7b66", "shows": ["property"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_property_identifier", "test-digest": "ffeca94f4e5d3f34", "shows": ["function", "data-name", "modified", "inline-invocation", "object-view", "self", "super", "class-of-super", "property"], "how": "read", "reader": "opus"},
-  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["inline-invocation", "object-view"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["inline-invocation", "object-view"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["super-qualified-by-class-name"], "how": "read", "reader": "opus"}]}

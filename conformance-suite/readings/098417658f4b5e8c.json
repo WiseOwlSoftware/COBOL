@@ -1,8 +1,10 @@
 {"rule-digest": "098417658f4b5e8c",
  "parts": [
-  {"id": "increment", "text": "the pointer goes up by one for each character examined, and ends at its initial value plus that number", "observable": "yes", "restricts": "no"}],
+  {"id": "increment", "text": "the pointer goes up by one for each character examined, and ends at its initial value plus that number", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-stops-before-sender-end", "text": "the initial value plus the number of characters examined, where the receiving areas are exhausted before identifier-1 is (the only listed 85 test examines the sender to its end each time)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_44_3-13", "test-digest": "4551795e6a620db1", "shows": ["increment"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_48_4-13", "test-digest": "e4673e027067c01c", "shows": ["increment"], "how": "read", "reader": "opus"},
   {"test": "l1c35_unstring_zero_length_delimiter", "test-digest": "5ffb636430217998", "shows": ["increment"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["increment"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["increment"], "how": "read", "reader": "opus"},
+  {"test": "pb979_unstring_receiver_size", "test-digest": "45223e196b2d1727", "shows": ["pointer-stops-before-sender-end"], "how": "read", "reader": "opus"}]}

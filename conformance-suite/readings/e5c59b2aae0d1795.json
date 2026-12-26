@@ -3,9 +3,11 @@
   {"id": "sum", "text": "the sum of the operands is determined first and added to identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "standard arithmetic: the operands are added in the order specified, then identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "standard-binary-arithmetic-operands-added", "text": "standard-binary arithmetic: the operands are added in the order specified, in that form", "observable": "yes", "restricts": "no"},
-  {"id": "format-1-under-standard-binary", "text": "format 1 under standard-binary arithmetic", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1-under-standard-binary", "text": "format 1 under standard-binary arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "add-to-initial-evaluation-once", "text": "the initial evaluation determines the value to be added, and that value is added to each identifier-2, where a receiver before the last is also an operand of the sum", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_2_3-1", "test-digest": "c46aa89b3f0a18f5", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "add_standard_binary", "test-digest": "f03feb4921a5bb5c", "shows": ["standard-binary-arithmetic-operands-added", "format-1-under-standard-binary"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["add-to-initial-evaluation-once"], "how": "read", "reader": "opus"},
   {"test": "l1c09_overlap_same_entry", "test-digest": "a286c0fac1f001dd", "shows": ["sum"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["standard"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "2b53d239f6e470ba",
  "parts": [
   {"id": "unique", "text": "Data-name-1 to data-name-5 must be unique within a CD entry", "observable": "yes", "restricts": "yes"},
-  {"id": "other-entry", "text": "the same data-name may stand in another CD entry", "observable": "yes", "restricts": "no"}],
+  {"id": "other-entry", "text": "the same data-name may stand in another CD entry", "observable": "yes", "restricts": "no"},
+  {"id": "cd-output-duplicate-table-name", "text": "data-name-4 or data-name-5 (ERROR KEY, SYMBOLIC DESTINATION) is not unique within an output CD entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-10-2", "test-digest": "a7ba372e4234ec57", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-output-names", "test-digest": "ab9afc7f053c2aec", "shows": [], "how": "read", "reader": "opus"},

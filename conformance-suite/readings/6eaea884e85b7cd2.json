@@ -1,6 +1,7 @@
 {"rule-digest": "6eaea884e85b7cd2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "generate-a-control-footing", "text": "data-name-1 names a type detail report group: another group than the page heading, a control footing, which is a body group as the detail is", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-generate-non-detail-group", "test-digest": "5afa42453a841928", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_f31_01", "test-digest": "66ca3435df46b2a1", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

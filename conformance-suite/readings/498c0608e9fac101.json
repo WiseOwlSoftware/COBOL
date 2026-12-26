@@ -7,7 +7,8 @@
   {"id": "pairs-separate", "text": "(in format 3) separately for each pair", "observable": "yes", "restricts": "no"},
   {"id": "format-1-later-sending", "text": "in format 1 all of the operands count: a second operand before TO that makes the composite longer than 18 digits is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-1-later-receiving", "text": "in format 1 all of the operands count: a second receiving item that makes the composite longer than 18 digits is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "each-pair", "text": "in format 3 each pair counts: a second pair whose composite is longer than 18 digits is refused though the first complies", "observable": "yes", "restricts": "yes"}],
+  {"id": "each-pair", "text": "in format 3 each pair counts: a second pair whose composite is longer than 18 digits is refused though the first complies", "observable": "yes", "restricts": "yes"},
+  {"id": "add-composite-with-a-literal", "text": "a. in format 1 the composite of operands is determined by using all of the operands in a given statement: a literal among them", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_6_6_3-3", "test-digest": "cfbba0c6dcf2012e", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "add-1985-composite-format-1-second-receiver", "test-digest": "2582faeec652b878", "shows": ["format-1", "format-1-later-receiving"], "how": "read", "reader": "opus"},

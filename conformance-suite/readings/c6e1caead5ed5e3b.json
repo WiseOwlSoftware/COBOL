@@ -3,10 +3,12 @@
   {"id": "write", "text": "WRITE FILE writes a record from an operand outside the file", "observable": "yes", "restricts": "no"},
   {"id": "identifier-record", "text": "the implicit record for an identifier has the description and size of that identifier", "observable": "yes", "restricts": "no"},
   {"id": "function-record", "text": "the implicit record for a function has the length of its value", "observable": "yes", "restricts": "no"},
-  {"id": "literal-record", "text": "the implicit record for a literal has the class and length of the literal", "observable": "yes", "restricts": "no"}],
+  {"id": "literal-record", "text": "the implicit record for a literal has the class and length of the literal", "observable": "yes", "restricts": "no"},
+  {"id": "file-phrase-from-national-function", "text": "when identifier-1 references an intrinsic function, implicit-record-1 has the same class, category and usage as the returned value: a national function (at 2002 only alphanumeric functions are shown)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "file_phrase_operand_keeps_its_description", "test-digest": "c581f0aa2ccec4f3", "shows": ["write", "identifier-record"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative_2002", "test-digest": "585b64aafc195544", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential_2002", "test-digest": "0ffb48cbd416d5e7", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": ["identifier-record", "literal-record"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_write_file_function_length", "test-digest": "f664adcc66b6fd08", "shows": ["function-record"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_write_file_function_length", "test-digest": "f664adcc66b6fd08", "shows": ["function-record"], "how": "read", "reader": "opus"},
+  {"test": "write_file_from_a_national_function", "test-digest": "2a844789dcc4aaf2", "shows": ["file-phrase-from-national-function"], "how": "read", "reader": "opus"}]}

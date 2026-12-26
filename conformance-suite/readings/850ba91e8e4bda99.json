@@ -11,7 +11,9 @@
   {"id": "d-sum", "text": "data-name-1 of a sum counter may be referenced", "observable": "yes", "restricts": "no"},
   {"id": "e-entry-source-sum-column", "text": "e: an entry with SOURCE or SUM and no COLUMN NUMBER clause is accepted", "observable": "yes", "restricts": "no"},
   {"id": "c-entry-neither-column-number", "text": "c: an entry with neither COLUMN NUMBER nor LINE NUMBER, below no entry with LINE NUMBER, is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "c-entry-column-number-two", "text": "c: the entry with COLUMN NUMBER is two levels below the entry with LINE NUMBER", "observable": "yes", "restricts": "no"}],
+  {"id": "c-entry-column-number-two", "text": "c: the entry with COLUMN NUMBER is two levels below the entry with LINE NUMBER", "observable": "yes", "restricts": "no"},
+  {"id": "group-indicate-in-control-heading", "text": "a GROUP INDICATE clause only in a detail report group: another group than the control footing, a control heading", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-clause-in-a-report-footing", "text": "a SUM clause only in a control footing report group: another group than the detail, a report footing", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-rgd-column-without-line", "test-digest": "05bb4b34dd0126e6", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-column-without-line-control", "test-digest": "404a4809ea7acde2", "shows": [], "how": "read", "reader": "opus"},
@@ -23,6 +25,7 @@
   {"test": "c13d-rgd-sum-in-detail-control", "test-digest": "f465dddedda628a3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-value-without-column", "test-digest": "8bdaced449e55b86", "shows": ["e"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-value-without-column-control", "test-digest": "19202b34dc2d17aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-not-detail", "test-digest": "c3b1394164959b26", "shows": ["group-indicate-in-control-heading"], "how": "read", "reader": "opus"},
   {"test": "pb5243_table1_permitted_rows", "test-digest": "bf031a8ca35cfe51", "shows": ["e-entry-source-sum-column"], "how": "read", "reader": "opus"},
   {"test": "pb5310_nested_global_sum_counter_odo_object", "test-digest": "50b722e5b1faca4f", "shows": ["b-footing", "d-sum"], "how": "read", "reader": "opus"},
   {"test": "pb5310_nested_sum_counter_hides_global", "test-digest": "c72a1cd1e9d08faf", "shows": ["b-footing", "d-sum"], "how": "read", "reader": "opus"},

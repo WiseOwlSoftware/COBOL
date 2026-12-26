@@ -8,7 +8,8 @@
   {"id": "refmod-d2", "text": "D2 may not be reference modified", "observable": "yes", "restricts": "yes"},
   {"id": "usage-index", "text": "an item of D1 or D2 with USAGE IS INDEX is ignored", "observable": "yes", "restricts": "no"},
   {"id": "subordinate-to-index", "text": "items subordinate to an item with USAGE IS INDEX are ignored too", "observable": "yes", "restricts": "no"},
-  {"id": "d1-itself-described-occurs-subscripted", "text": "D1 itself described with OCCURS (subscripted): its subordinate items still correspond", "observable": "yes", "restricts": "no"}],
+  {"id": "d1-itself-described-occurs-subscripted", "text": "D1 itself described with OCCURS (subscripted): its subordinate items still correspond", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding-index-in-receiver-alone-85", "text": "a data item subordinate to D2 that contains the USAGE IS INDEX clause is ignored, its namesake in D1 having no such clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_4_3-4", "test-digest": "d0dffc67536c05c7", "shows": ["clauses-d1", "clauses-d2", "subordinates"], "how": "read", "reader": "opus"},
   {"test": "corresponding-ignores-index-items-85", "test-digest": "c5a7bcdba688c633", "shows": ["usage-index", "subordinate-to-index"], "how": "read", "reader": "opus"},

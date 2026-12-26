@@ -1,5 +1,7 @@
 {"rule-digest": "efa2589b3202f59b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "lock-mode-effective-under-both-others", "text": "Otherwise, the LOCK MODE clause has the effects described in the general rules that follow: open in the sharing with read only mode (no edition) and in the sharing with all other mode (2002 and 2014)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "record_locks_under_each_sharing_mode", "test-digest": "fe5c070ef168fdf6", "shows": ["lock-mode-effective-under-both-others"], "how": "read", "reader": "opus"},
   {"test": "suite23_lock_mode_without_effect", "test-digest": "4b269760d529b9b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

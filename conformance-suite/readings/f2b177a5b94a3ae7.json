@@ -4,7 +4,9 @@
   {"id": "comments", "text": "it may hold comment lines", "observable": "yes", "restricts": "no"},
   {"id": "space", "text": "it may hold the separator space", "observable": "yes", "restricts": "no"},
   {"id": "bounded", "text": "the delimiters bound it and are no part of it", "observable": "yes", "restricts": "no"},
-  {"id": "library", "text": "it may stand in a COBOL library", "observable": "yes", "restricts": "no"}],
+  {"id": "library", "text": "it may stand in a COBOL library", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo-text-of-the-separator-space", "text": "pseudo-text that is the separator space alone, without a text word, bounded by pseudo-text delimiters", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-III_2-p229", "test-digest": "a19fb8da7ac226c4", "shows": ["words", "comments", "space", "bounded"], "how": "read", "reader": "opus"},
-  {"test": "pb5422-replace-library-text-after-period", "test-digest": "fb00ff69047d5b41", "shows": ["words", "bounded", "library"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5422-replace-library-text-after-period", "test-digest": "fb00ff69047d5b41", "shows": ["words", "bounded", "library"], "how": "read", "reader": "opus"},
+  {"test": "pb6963-pseudo-text-2-separator-space", "test-digest": "1531a4dded0c47d9", "shows": ["pseudo-text-of-the-separator-space"], "how": "read", "reader": "opus"}]}

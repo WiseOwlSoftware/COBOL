@@ -1,5 +1,9 @@
 {"rule-digest": "6f5b22796ccc4f43",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "divide-multiple-results-temporary", "text": "DIVIDE with multiple results behaves as though written with the temporary location: the divisor is also the first receiver", "observable": "yes", "restricts": "no"},
+  {"id": "subtract-multiple-results-temporary", "text": "SUBTRACT with multiple results behaves as though written with the temporary location: the subtrahend is also the first receiver", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_6-p1", "test-digest": "9974c4310289eccf", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_4_6-p1", "test-digest": "9974c4310289eccf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_04", "test-digest": "a312f2159976c7fc", "shows": ["divide-multiple-results-temporary"], "how": "read", "reader": "opus"},
+  {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["subtract-multiple-results-temporary"], "how": "read", "reader": "opus"}]}

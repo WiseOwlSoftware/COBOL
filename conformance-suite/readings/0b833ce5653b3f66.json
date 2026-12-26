@@ -2,7 +2,8 @@
  "parts": [
   {"id": "external", "text": "data-name-1 shall reference a data item possessing the external attribute", "observable": "yes", "restricts": "yes"},
   {"id": "same-division", "text": "that is described in the same data division", "observable": "yes", "restricts": "yes"},
-  {"id": "table-record-without-external-depends", "text": "a table in a record without EXTERNAL depends on an item that is not external: accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "table-record-without-external-depends", "text": "a table in a record without EXTERNAL depends on an item that is not external: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "counter-within-an-external-record", "text": "data-name-1 possesses the external attribute because it is subordinate to an external record, with no EXTERNAL clause in its own entry: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-occurs-depending-external-outer", "test-digest": "5c3dc18db8f8b228", "shows": ["same-division"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-not-external", "test-digest": "aa83c7aaa7023c49", "shows": ["external"], "how": "read", "reader": "opus"},

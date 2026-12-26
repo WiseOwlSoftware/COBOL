@@ -2,7 +2,8 @@
  "parts": [
   {"id": "all", "text": "The ALL phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "The FIRST phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
-  {"id": "leading", "text": "The LEADING phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"}],
+  {"id": "leading", "text": "The LEADING phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
+  {"id": "transitive-replacing-in-format-3", "text": "The ALL, FIRST, and LEADING phrases are transitive across the operands that follow them in the REPLACING phrase of a format 3 statement (the rule stands under FORMATS 2 AND 3)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["all", "first", "leading"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_first_repeated", "test-digest": "d4b95522c04446be", "shows": [], "how": "read", "reader": "claude-opus-5-6"},

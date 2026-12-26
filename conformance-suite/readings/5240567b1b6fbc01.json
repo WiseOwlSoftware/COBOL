@@ -3,7 +3,8 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "fraction", "text": "an item with a digit position to the right of the decimal point is no integer", "observable": "yes", "restricts": "yes"},
   {"id": "p-right", "text": "an item whose PICTURE has P at the right (9P) has no digit position to the right of the decimal point and is an integer", "observable": "yes", "restricts": "no"},
-  {"id": "p-left", "text": "an item whose PICTURE has P at the left (P9) has its digit position to the right of the decimal point and is no integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "p-left", "text": "an item whose PICTURE has P at the left (P9) has its digit position to the right of the decimal point and is no integer", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-item-with-a-trailing-v", "text": "a numeric data item whose PICTURE ends in the symbol V does not include any digit positions to the right of the decimal point, so it is an integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "item-with-a-leading-p-is-no-integer-85", "test-digest": "94be34d8cf5c2a8a", "shows": ["p-left"], "how": "read", "reader": "opus"},
   {"test": "item-with-a-leading-p-is-no-integer-85-control", "test-digest": "f139106a12e7184c", "shows": ["rule", "p-right"], "how": "read", "reader": "opus"},

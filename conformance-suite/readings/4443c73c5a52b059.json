@@ -1,5 +1,7 @@
 {"rule-digest": "4443c73c5a52b059",
  "parts": [
-  {"id": "rule", "text": "ALL before another figurative constant changes nothing", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "ALL before another figurative constant changes nothing", "observable": "yes", "restricts": "no"},
+  {"id": "all-before-spaces-is-redundant", "text": "the word ALL is redundant before a figurative constant other than ALL literal that is not ZERO, such as SPACES (the one listed test has ALL ZEROS only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_2_2_2_3-L3_3", "test-digest": "21c9e9750648f326", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_4_2_2_2_3-L3_3", "test-digest": "21c9e9750648f326", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_2_3-p1", "test-digest": "a7994004e3dad77d", "shows": ["all-before-spaces-is-redundant"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,8 @@
   {"id": "range", "text": "a numeric literal is in the range of the PICTURE", "observable": "yes", "restricts": "yes"},
   {"id": "truncation", "text": "it loses no nonzero digit", "observable": "yes", "restricts": "yes"},
   {"id": "size", "text": "a nonnumeric literal is no longer than the item", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-digit", "text": "a literal that loses only a zero digit is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-digit", "text": "a literal that loses only a zero digit is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "negative-value-of-unsigned-item", "text": "a value within the range of values indicated by the PICTURE clause: the lower bound, a negative literal for an item without S", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_22_3-2", "test-digest": "43240a4252448b3d", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_22_3-2-control", "test-digest": "698505c0269e9f3c", "shows": [], "how": "read", "reader": "opus"},

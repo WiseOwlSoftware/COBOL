@@ -3,8 +3,10 @@
   {"id": "written", "text": "NOT GREATER THAN, NOT <, >, LESS THAN, NOT EQUAL TO, NOT = and the extended operators", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "GREATER THAN, NOT >, NOT LESS THAN, <, EQUAL TO, =", "observable": "yes", "restricts": "no"},
   {"id": "no-is-to", "text": "an operator without the optional word IS, and without the optional word TO", "observable": "yes", "restricts": "no"},
-  {"id": "no-than", "text": "an operator without the optional word THAN", "observable": "yes", "restricts": "no"}],
+  {"id": "no-than", "text": "an operator without the optional word THAN", "observable": "yes", "restricts": "no"},
+  {"id": "not-before-extended-operator", "text": "the extended relational operators of format 2 have no NOT, which only format 1 prints", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-FMT-8_7_5_1", "test-digest": "4f1f64e9454845e6", "shows": ["written"], "how": "read", "reader": "opus"},
   {"test": "g2_relop_format1_simple", "test-digest": "0dc9906f8c25a270", "shows": ["others", "no-is-to", "no-than"], "how": "read", "reader": "opus"},
-  {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["no-is-to", "no-than"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["no-is-to", "no-than"], "how": "read", "reader": "opus"},
+  {"test": "suite14-relation-not-greater-or-equal", "test-digest": "015b7116f0a41b96", "shows": ["not-before-extended-operator"], "how": "read", "reader": "opus"}]}

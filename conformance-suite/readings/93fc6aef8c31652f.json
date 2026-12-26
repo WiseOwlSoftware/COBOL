@@ -1,6 +1,7 @@
 {"rule-digest": "93fc6aef8c31652f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-file-entry-with-file-status", "text": "only the ASSIGN clause is permitted to follow file-name-1 of a sort or merge file: a clause other than ORGANIZATION, FILE STATUS, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XI_2_3_3-2", "test-digest": "b6b935dfc611433c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XI_2_3_3-2-control", "test-digest": "62968abbde625edd", "shows": [], "how": "read", "reader": "opus"},

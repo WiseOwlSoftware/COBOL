@@ -4,7 +4,8 @@
   {"id": "indexed", "text": "format 2 is the entry for an indexed file", "observable": "yes", "restricts": "no"},
   {"id": "avail", "text": "availability depends on the level of the module", "observable": "implementor", "restricts": "no", "clause": "§1985:X.4.2.3", "quote": "The availability of specific clauses in this file description entry is dependent on the level of Relative I-O module or Indexed I-O module supported by the implementation."},
   {"id": "indexed-refused", "text": "a clause that format 2 does not have is refused in the entry of an indexed file", "observable": "yes", "restricts": "yes"},
-  {"id": "relative-refused", "text": "a clause that format 2 does not have is refused in the entry of a relative file", "observable": "yes", "restricts": "yes"}],
+  {"id": "relative-refused", "text": "a clause that format 2 does not have is refused in the entry of a relative file", "observable": "yes", "restricts": "yes"},
+  {"id": "code-set-in-relative-entry", "text": "Format 2, the entry of a relative or an indexed file, has no CODE-SET clause: the clause in the file description entry of a relative file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "fd-external-global-value-of-series-indexed-85", "test-digest": "6ed6a715ee951f6b", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "fd-external-global-value-of-series-relative-85", "test-digest": "4edb45df4006dd08", "shows": ["relative"], "how": "read", "reader": "opus"},

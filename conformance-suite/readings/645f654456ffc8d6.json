@@ -1,6 +1,8 @@
 {"rule-digest": "645f654456ffc8d6",
  "parts": [
   {"id": "on", "text": "with ON the condition-name of the switch reflects an on status", "observable": "yes", "restricts": "no"},
-  {"id": "off", "text": "with OFF it reflects an off status", "observable": "yes", "restricts": "no"}],
+  {"id": "off", "text": "with OFF it reflects an off status", "observable": "yes", "restricts": "no"},
+  {"id": "two-switches-before-one-to", "text": "the status of each external switch associated with the specified mnemonic-name-1 is modified, where mnemonic-name-1 is repeated with two different switches", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_39_4-5", "test-digest": "7aaa6d5550fb94a7", "shows": ["two-switches-before-one-to"], "how": "read", "reader": "opus"},
   {"test": "r85-set-external-switch", "test-digest": "9e4a398a926ffb5b", "shows": ["on", "off"], "how": "read", "reader": "opus"}]}
