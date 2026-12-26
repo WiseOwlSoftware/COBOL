@@ -6,5 +6,7 @@
   {"id": "above-49", "text": "a level-number greater than 49 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_15_2-5", "test-digest": "a0e6f80aa2fc8510", "shows": ["level-49"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-legal-level-numbers-1-48-and-49", "test-digest": "03e6187b1d22711a", "shows": ["level-1", "level-49"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-elementary-item-at-level-0", "test-digest": "a152dce7ad72508e", "shows": ["below-1"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-elementary-item-at-level-50", "test-digest": "a7d8c7e0a19e2f37", "shows": ["above-49"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-elementary-item-at-level-50-control", "test-digest": "266c33c6b31f0ce9", "shows": ["level-49"], "how": "read", "reader": "opus-screen-3"}]}

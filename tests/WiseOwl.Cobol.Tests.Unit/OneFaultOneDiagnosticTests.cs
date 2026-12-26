@@ -139,6 +139,17 @@ public sealed partial class OneFaultOneDiagnosticTests
            DISPLAY TOTAL
            STOP RUN.
 """ },
+        // kb/Work PB9840 — the replacement completes the word COPY with the text beside it, and the statement is left out the same way.
+        { "replace-joins-copy", 85, "(6,14) COBOL2574", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPNEST3.
+       PROCEDURE DIVISION.
+           REPLACE ==(4)== BY ====.
+       MAIN-PARAGRAPH.
+           CO(4)PY SOMETEXT.
+           STOP RUN.
+""" },
+        { "replace-joins-copy", 2023, "(6,14) COBOL2574", null! },
         // kb/Work PB7386 — §2023:8.3.5 rule 2 / §1985:IV.4.2.1 SR2: a comma no space follows is no separator, reported once
         // (it drew COBOL5506 "expected an integer literal" after COBOL2631).
         { "comma-without-space", 85, "(11,21) COBOL2631;(12,22) COBOL2631", """

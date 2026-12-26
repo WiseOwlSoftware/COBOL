@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-12_2_6_3-1
-      *> rules: [2002-GR-12.2.6.3-1, 2014-GR-12.3.6.3-1]
+      *> rules: [2002-GR-12.2.6.3-1, 2014-GR-12.3.6.3-1,
+      *>    2014-GR-8.3.1.1.1-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
@@ -9,6 +10,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.3.1.1.1 p2 lists the types of user-defined words.
+      *> HEX-DIGIT is a class-name (for truth value proposition): the
+      *> program declares and uses it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTER.
        ENVIRONMENT DIVISION.

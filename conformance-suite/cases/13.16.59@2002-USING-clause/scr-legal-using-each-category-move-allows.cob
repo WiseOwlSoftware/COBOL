@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: scr-legal-using-each-category-move-allows
-*> rules: [2002-SR-13.16.59.2-2, 2014-SR-13.18.61.2-2, SR-13.18.61.3-2]
+*> rules: [2002-SR-13.16.59.2-2, 2014-SR-13.18.61.2-2, SR-13.18.61.3-2, 2002-SR-13.16.59.2-1, 2014-SR-13.18.61.2-1,
+*>    SR-13.18.61.3-1]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-legal-using-each-category-move-allows.in
@@ -28,7 +29,10 @@
 *> the program; one that does not read the operand, or does not write it, leaves it as it was or gives another value.
 *> The national items are in a record of their own, because the columns a national character takes are the
 *> implementor's.
-*> The later texts have the same rule: §2014:13.18.61.2 SR2, §2023:13.18.61.3 SR2.
+*> §2002:13.16.59.2 SR1 is the rule for the other direction: the item is "a permissible category as a receiving
+*> operand" of the screen item. The items of the first, second, fourth, fifth and eighth kinds have the category of
+*> their screen item, and each gets the content of the screen item back.
+*> The later texts have the same rule: §2014:13.18.61.2 SR2 and SR1, §2023:13.18.61.3 SR2 and SR1.
 *> The standard input holds the keys of the operator; a line end is the enter key.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SLGUCA.

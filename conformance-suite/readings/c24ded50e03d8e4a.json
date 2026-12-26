@@ -5,4 +5,5 @@
   {"id": "status-8001", "text": "inconsistent data that is allowed to remain gives the CRT status 8001", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR20", "quote": "It is implementor-defined whether inconsistent data causes the EC-DATA-INCOMPATIBLE exception condition to exist or whether the system indicates an error until consistent data is entered or until execution of the ACCEPT statement is terminated.", "reason": "an implementation may never let inconsistent data remain"},
   {"id": "further-io", "text": "a later terminal I-O statement can be executed after the failure", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["status-8000", "further-io"], "how": "read", "reader": "opus-screen-3"}]}
+  {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["status-8000", "further-io"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-show-accept-condition-beside-a-valid-item", "test-digest": "2f474d1d5d4f41da", "shows": ["one-valid-item"], "how": "read", "reader": "opus-screen-b"}]}

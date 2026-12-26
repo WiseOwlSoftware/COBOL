@@ -20,9 +20,10 @@
 *> test shows of this entry that it is translated and that its DISPLAY, the one item of its record, sets no condition.
 *> A compiler that asks for a PICTURE clause beside a national literal does not translate the program.
 *> The later texts have the rule as a syntax rule and for a literal that is not of length zero: §2014:13.17.2 SR10,
-*> §2023:13.17.3 SR10. A boolean literal is not written: "In the screen section, literal-1 shall be an alphanumeric
-*> literal if usage display is specified or a national literal if usage national is specified." (§2002:13.16.61.2
-*> SR13).
+*> §2023:13.17.3 SR10. Case b): "if the literal is boolean, 'PICTURE 1(length)'". The entry of the literal B"101" has
+*> no USAGE clause, so the rule of the VALUE clause on the literal of a specified usage says nothing of it
+*> (§2002:13.16.61.2 SR13). It has three positions, columns 1 to 3: the second item in column 4 is beside it and in
+*> column 3 on it.
 >>TURN EC-SCREEN CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SHWVALPX.
@@ -35,6 +36,8 @@ WORKING-STORAGE SECTION.
     05  R3 PIC X(4) VALUE "NONE".
     05  R4 PIC X(4) VALUE "NONE".
     05  R5 PIC X(4) VALUE "NONE".
+    05  R6 PIC X(4) VALUE "NONE".
+    05  R7 PIC X(4) VALUE "NONE".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
 SCREEN SECTION.
@@ -52,6 +55,12 @@ SCREEN SECTION.
     05  LINE 1 COLUMN 5 PIC X FROM WS-F.
 01  S5.
     05  LINE 1 COLUMN 1 USAGE NATIONAL VALUE N"AB".
+01  S6.
+    05  LINE 1 COLUMN 1 VALUE B"101".
+    05  LINE 1 COLUMN 4 PIC X FROM WS-F.
+01  S7.
+    05  LINE 1 COLUMN 1 VALUE B"101".
+    05  LINE 1 COLUMN 3 PIC X FROM WS-F.
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY S1
@@ -73,6 +82,14 @@ MAIN-PARA.
     DISPLAY S5
         ON EXCEPTION MOVE "EXC" TO R5
         NOT ON EXCEPTION MOVE "OK" TO R5
+    END-DISPLAY
+    DISPLAY S6
+        ON EXCEPTION MOVE "EXC" TO R6
+        NOT ON EXCEPTION MOVE "OK" TO R6
+    END-DISPLAY
+    DISPLAY S7
+        ON EXCEPTION MOVE "EXC" TO R7
+        NOT ON EXCEPTION MOVE "OK" TO R7
     END-DISPLAY
     MOVE SPACES TO RESULT-LINE
     STRING "TWO CHARACTERS, NEXT IN COLUMN 3 " R1 DELIMITED BY SIZE
@@ -96,6 +113,16 @@ MAIN-PARA.
     DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
     STRING "NATIONAL LITERAL, NO PICTURE " R5 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "THREE BOOLEAN POSITIONS, NEXT IN COLUMN 4 " R6 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "THREE BOOLEAN POSITIONS, NEXT IN COLUMN 3 " R7 DELIMITED BY SIZE
         INTO RESULT-LINE
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE

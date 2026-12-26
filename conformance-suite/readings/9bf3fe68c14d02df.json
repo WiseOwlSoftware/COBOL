@@ -6,4 +6,5 @@
   {"id": "current-item", "text": "data keyed is assigned to the item the cursor is in, and to no other", "observable": "yes", "restricts": "no"},
   {"id": "display-changes", "text": "the display of the current item can change with the data keyed", "observable": "implementor", "restricts": "no", "clause": "§2002:9.2.6", "quote": "might cause the display of the current screen item to change", "reason": "the effect is on the terminal alone"}],
  "pairs": [
+  {"test": "2002-GR-13_16_3_2-4", "test-digest": "cae375b64d58a775", "shows": ["automatic-move", "current-item"], "how": "read", "reader": "opus-screen-b"},
   {"test": "2002-GR-9_2_6-p1", "test-digest": "71970c5bb0bd0fec", "shows": ["current-item"], "how": "read", "reader": "opus-screen-3"}]}

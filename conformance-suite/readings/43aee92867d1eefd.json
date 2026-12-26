@@ -1,0 +1,9 @@
+{"rule-digest": "43aee92867d1eefd",
+ "parts": [
+  {"id": "one", "text": "a group screen item of level-number 1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "forty-eight", "text": "a group screen item of level-number 48 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "forty-nine", "text": "a group screen item of level-number 49 is refused", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.33.3 SR6", "quote": "Screen description entries shall have level-numbers 1 through 49.", "reason": "An entry of level 49 is a group only when an entry of level 50 or more follows it, and that entry breaks this rule; without one it is an elementary item, to which level 49 is open."},
+  {"id": "outside", "text": "a group screen item of level-number 0, or of one above 49, is refused", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.33.3 SR6", "quote": "Screen description entries shall have level-numbers 1 through 49.", "reason": "The same level-number breaks this rule, which is for every screen description entry, at the same line."}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-3", "test-digest": "0b4c33fa8b225aeb", "shows": ["one", "forty-eight"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-legal-level-numbers-1-48-and-49", "test-digest": "03e6187b1d22711a", "shows": ["one", "forty-eight"], "how": "read", "reader": "opus-screen-21"}]}

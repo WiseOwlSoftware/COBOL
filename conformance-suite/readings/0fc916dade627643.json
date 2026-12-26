@@ -4,4 +4,4 @@
   {"id": "accept", "text": "an ACCEPT is executed with each color value from 0 to 7", "observable": "yes", "restricts": "no"},
   {"id": "outside", "text": "a value outside 0 to 7 breaks the rule", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.23.4 GR4", "quote": "the foreground color is implementor-defined", "reason": "the only consequence the text states is an implementor-defined color"}],
  "pairs": [
-  {"test": "2002-GR-13_16_21_3-1", "test-digest": "779d86a191367c92", "shows": ["display"], "how": "read", "reader": "opus-screen-1", "places": 2}]}
+  {"test": "2002-GR-13_16_21_3-1", "test-digest": "9bfcba28bd1007c0", "shows": ["display", "accept"], "how": "read", "reader": "opus-screen-a", "places": 2}]}

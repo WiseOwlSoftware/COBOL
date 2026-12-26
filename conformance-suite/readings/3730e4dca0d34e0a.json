@@ -1,8 +1,10 @@
 {"rule-digest": "3730e4dca0d34e0a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "report", "text": "the two words mean the same in the report section: in the COLUMN, LINE or NEXT GROUP clause of the rule", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "the two words mean the same in the screen section: in format 2 of the COLUMN or LINE clause of the rule", "observable": "yes", "restricts": "no", "open-at": ["2002-SR-13.16.35.2-2", "2014-SR-13.18.37.2-2", "SR-13.18.37.3-2"], "clause": "§2023:13.18.37.1", "quote": "The NEXT GROUP clause specifies additional blank lines following the printing of the last line of a report group.", "reason": "the NEXT GROUP clause of these rows is one of the report section alone; the COLUMN and LINE clauses have a screen format"}],
  "pairs": [
-  {"test": "2002-SR-13_16_14_2-2", "test-digest": "cdd038a51994ea75", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-13_18_14_3-2", "test-digest": "867707d9b8ba60be", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "next_group_plus_forms", "test-digest": "e5a38a40f5f1fbaa", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "plus_synonyms_by_line_counter", "test-digest": "64886eb19c271bbb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2}]}
+  {"test": "2002-SR-13_16_14_2-2", "test-digest": "cdd038a51994ea75", "shows": ["report"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "SR-13_18_14_3-2", "test-digest": "867707d9b8ba60be", "shows": ["report"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "next_group_plus_forms", "test-digest": "e5a38a40f5f1fbaa", "shows": ["report"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "plus_synonyms_by_line_counter", "test-digest": "64886eb19c271bbb", "shows": ["report"], "how": "read", "reader": "opus-screen-c", "places": 2},
+  {"test": "scr-show-plus-and-its-sign", "test-digest": "9b5069e4d68509ef", "shows": ["screen"], "how": "read", "reader": "opus-screen-c", "places": 2}]}

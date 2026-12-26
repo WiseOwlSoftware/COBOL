@@ -8,9 +8,9 @@
   {"id": "screen", "text": "its screen item attributes are static items", "observable": "implementor", "restricts": "no", "clause": "§2023:A.4.1", "quote": "This list identifies features, statements, formats (or parts of formats), clauses, or phrases that are optional."},
   {"id": "working-storage-function-static-keeps", "text": "working-storage of a function is static: it keeps its content between activations", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_6_4-p6", "test-digest": "f6c1989fbba984b4", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_6_4-p6", "test-digest": "f6c1989fbba984b4", "shows": ["object"], "how": "read", "reader": "opus-screen-c"},
   {"test": "automatic_data_initial_in_function_and_method", "test-digest": "d2961ee5765c9df6", "shows": ["working-storage-function-static-keeps"], "how": "read", "reader": "opus"},
-  {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["cancel-container"], "how": "read", "reader": "opus"},
-  {"test": "scope_8_6_3-p3", "test-digest": "d779afaab4c9c52b", "shows": ["data-item"], "how": "read", "reader": "opus"},
-  {"test": "scope_8_6_3-p8", "test-digest": "a8d8f615a60da5dc", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector", "cancel"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["data-item", "cancel", "cancel-container"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scope_8_6_3-p3", "test-digest": "d779afaab4c9c52b", "shows": ["data-item"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scope_8_6_3-p8", "test-digest": "a8d8f615a60da5dc", "shows": ["object"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector", "cancel"], "how": "read", "reader": "opus-screen-c"}]}

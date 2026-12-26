@@ -3,4 +3,4 @@
   {"id": "input", "text": "the subject of a USING clause is an input screen item", "observable": "yes", "restricts": "no"},
   {"id": "output", "text": "it is also an output screen item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_59_3-1", "test-digest": "94c5fd3a6d9e320a", "shows": ["input", "output"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_59_3-1", "test-digest": "8cdfcb2094828dc9", "shows": ["input", "output"], "how": "read", "reader": "opus-screen-a"}]}

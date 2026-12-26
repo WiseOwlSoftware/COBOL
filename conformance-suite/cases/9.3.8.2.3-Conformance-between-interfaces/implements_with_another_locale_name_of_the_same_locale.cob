@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: implements_with_another_locale_name_of_the_same_locale
-*> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6, 2014-GR-9.3.8.1.2-3,
-*>    2014-GR-9.3.8.1.2-6, 2002-GR-9.3.7.1.2-3, 2002-GR-9.3.7.1.2-6]
+*> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6, 2014-GR-9.3.8.1.2-3, 2014-GR-9.3.8.1.2-6, 2002-GR-9.3.7.1.2-3,
+*>    2002-GR-9.3.7.1.2-6, 2014-GR-8.3.1.1.1-p2]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
@@ -13,6 +13,7 @@
 *> the picture in its parameter and MR in its returning item.
 *> Fails if the locale-names are compared in place of the locales they stand for. (Two locales behind one name are in
 *> implements-parameter-locale-differs and implements-returning-item-locale-differs.)
+*> §2014:8.3.1.1.1 p2 lists the types of user-defined words. LC-A is a locale-name: the program declares and uses it.
 IDENTIFICATION DIVISION.
 INTERFACE-ID. ICD43I.
 ENVIRONMENT DIVISION.

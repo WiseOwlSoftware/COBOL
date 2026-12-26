@@ -4,8 +4,16 @@
   {"id": "other-category", "text": "an item of another category that MOVE allows to receive from the screen item is accepted", "observable": "yes", "restricts": "no"},
   {"id": "edited-to-numeric", "text": "an alphanumeric-edited screen item with a numeric item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "noninteger", "text": "a numeric noninteger screen item with an alphanumeric item is refused: the sending operand has the PICTURE of the entry", "observable": "yes", "restricts": "yes"},
-  {"id": "other-pairs", "text": "the other pairs that MOVE does not allow (alphabetic to numeric, national to alphanumeric, numeric to alphabetic) are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "national-to-alphanumeric", "text": "a national screen item with an alphanumeric item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "edited-to-boolean", "text": "an alphanumeric-edited screen item with a boolean item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "national-edited", "text": "a national-edited screen item with an alphanumeric item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "both-directions", "text": "the pairs that MOVE allows in neither direction (alphabetic and numeric, alphabetic and boolean, boolean and numeric) are refused", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.61.3 SR2", "quote": "shall be a permissible category as a sending operand in a MOVE statement", "reason": "such a pair always breaks this rule on the other direction at the same line, so no program separates the two"}],
  "pairs": [
-  {"test": "2002-SR-13_16_59_2-1", "test-digest": "4cd0e156c8937ae9", "shows": ["other-category"], "how": "read", "reader": "opus-screen-5"},
-  {"test": "scr-sr-using-a-category-move-does-not-receive", "test-digest": "4cb86358412bfa06", "shows": ["edited-to-numeric"], "how": "read", "reader": "opus-screen-5"},
-  {"test": "scr-sr-using-a-category-move-does-not-receive-control", "test-digest": "c7234a4e3f0c933f", "shows": ["other-category"], "how": "read", "reader": "opus-screen-5"}]}
+  {"test": "2002-SR-13_16_59_2-1", "test-digest": "4cd0e156c8937ae9", "shows": ["other-category"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scr-legal-using-each-category-move-allows", "test-digest": "bd482a512632c17c", "shows": ["same-category", "other-category"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scr-sr-using-a-category-move-does-not-receive", "test-digest": "4cb86358412bfa06", "shows": ["edited-to-numeric"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scr-sr-using-a-category-move-does-not-receive-control", "test-digest": "c7234a4e3f0c933f", "shows": ["other-category"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scr-sr-using-alphanumeric-edited-to-boolean", "test-digest": "27b4a774979fb564", "shows": ["edited-to-boolean"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scr-sr-using-national-edited-to-alphanumeric", "test-digest": "84c1433ffc283362", "shows": ["national-edited"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scr-sr-using-national-to-alphanumeric", "test-digest": "60d611e8e79333bb", "shows": ["national-to-alphanumeric"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scr-sr-using-noninteger-to-alphanumeric", "test-digest": "5ce0067b57b6e7f1", "shows": ["noninteger"], "how": "read", "reader": "opus-screen-c"}]}

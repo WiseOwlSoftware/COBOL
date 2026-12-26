@@ -70,13 +70,22 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// (§1985:XIII.3.22.3, §1985:XIII.3.22.4) in the words of the data description entry's (§1985:VI.5.15.3, §1985:VI.5.15.4).</summary>
     public bool OfReportEntry { get; private init; }
 
+    /// <summary>Whether the usage of the item is settled when its entry is read: a report group and a screen description entry are read
+    /// with the USAGE clauses above them, a data description entry before its groups have handed theirs down. The rule that reads the
+    /// item's class off its usage (§2023:13.18.63.3 SR7) is asked at once of the first two and by a later pass of the third.</summary>
+    public bool UsageIsSettled { get; private init; }
+
     /// <summary>The 1985 rule of this subject's VALUE clause: <paramref name="dataEntry"/> for a data description entry,
     /// <paramref name="reportEntry"/> for a report group description entry.</summary>
     public string Rule1985(string dataEntry, string reportEntry) => OfReportEntry ? reportEntry : dataEntry;
 
     /// <summary>The subject of a report group description entry's VALUE clause: its printable item.</summary>
     public static ValueSubject ForReportEntry(PicInfo pic, bool implicitPicture) =>
-        ForElementary(pic, isDynamicLength: false, isAnyLength: false, implicitPicture) with { OfReportEntry = true };
+        ForElementary(pic, isDynamicLength: false, isAnyLength: false, implicitPicture) with { OfReportEntry = true, UsageIsSettled = true };
+
+    /// <summary>The subject of a screen description entry's VALUE clause: its elementary item.</summary>
+    public static ValueSubject ForScreenEntry(PicInfo pic, bool implicitPicture) =>
+        ForElementary(pic, isDynamicLength: false, isAnyLength: false, implicitPicture) with { UsageIsSettled = true };
 
     /// <summary>An ELEMENTARY item's VALUE clause (§2023:13.18.63 formats 1, 2 and 4). Its size is "the size indicated
     /// by an explicit PICTURE clause" (§2023:13.18.63.3 SR4/SR5/SR10 sentence 2).

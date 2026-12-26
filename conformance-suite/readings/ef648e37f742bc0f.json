@@ -13,9 +13,17 @@
   {"id": "nonnumeric", "text": "an item that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_21_2-1", "test-digest": "c01f5397205165f4", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "2002-SR-13_16_21_2-1-2", "test-digest": "180a7e1132b4cbcb", "shows": ["signed"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_21_2-1-3", "test-digest": "bf6a30c8b80d16af", "shows": ["noninteger"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_21_2-1-4", "test-digest": "9a4d3d8db119e07a", "shows": ["nonnumeric"], "how": "read", "reader": "opus-screen-b"},
   {"test": "2002-SR-13_16_4_2-1", "test-digest": "87172719780d59fe", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "2002-SR-13_16_4_2-1-2", "test-digest": "96c3f7d6c4bdc1ee", "shows": ["signed"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_4_2-1-3", "test-digest": "758508c696312b53", "shows": ["noninteger"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_4_2-1-4", "test-digest": "2610ac8d24da885e", "shows": ["nonnumeric"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-legal-color-item-of-each-section", "test-digest": "882df25a27e48b48", "shows": ["file-section", "working-storage", "local-storage", "linkage"], "how": "read", "reader": "opus-screen-4", "places": 2},
+  {"test": "scr-sr-background-color-a-communication-section-item", "test-digest": "2446e51d0b1ab79b", "shows": ["communication"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-background-color-identifier-is-a-report-counter", "test-digest": "f4f371b5d74eae87", "shows": ["report-counter"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-background-color-identifier-is-a-report-counter-control", "test-digest": "6369a07be87361f4", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-foreground-color-a-communication-section-item", "test-digest": "82e375c2c64aaa66", "shows": ["communication"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-foreground-color-identifier-is-a-report-counter", "test-digest": "cb91dcd4afcfcacc", "shows": ["report-counter"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-foreground-color-identifier-is-a-report-counter-control", "test-digest": "edc41dc5edfa1cc3", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"}]}

@@ -8,6 +8,10 @@
   {"id": "column-not-integer", "text": "an item in the COLUMN phrase that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_1_2-5", "test-digest": "6e92147049eac71d", "shows": ["line-item", "column-item"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "2002-SR-14_8_1_2-5-2", "test-digest": "6f8d7738fb077d85", "shows": ["line-signed"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-14_8_1_2-5-3", "test-digest": "4cf5b3a22fd29b61", "shows": ["line-not-integer"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-14_8_1_2-5-4", "test-digest": "bac34bb4076a6183", "shows": ["line-not-integer"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-legal-accept-at-line-column-items", "test-digest": "7a0a419238202f16", "shows": ["line-item", "column-item"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-accept-at-column-no-integer", "test-digest": "ab06da2e118a8682", "shows": ["column-not-integer"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-accept-at-column-signed", "test-digest": "9823fcd7ccb10472", "shows": ["column-signed"], "how": "read", "reader": "opus-screen-5"},
   {"test": "scr-sr-accept-at-column-signed-control", "test-digest": "3ce565d98cdc3e0d", "shows": ["column-item"], "how": "read", "reader": "opus-screen-5"}]}

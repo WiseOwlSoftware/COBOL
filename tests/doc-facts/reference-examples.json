@@ -9298,6 +9298,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol9510_1",
+      "page": "docs/manual/reference/diagnostics/cobol9510.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       FUNCTION-ID. DOUBLE-IT.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  IN-VALUE    PIC 9(4).\n       01  OUT-VALUE   PIC 9(4).\n       PROCEDURE DIVISION USING IN-VALUE RETURNING OUT-VALUE.\n       MAIN-PARAGRAPH.\n           COMPUTE OUT-VALUE = IN-VALUE * 2\n           GOBACK.\n       END FUNCTION DOUBLE-IT.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CALLPTR.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           FUNCTION DOUBLE-IT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  DOUBLER     USAGE FUNCTION-POINTER TO DOUBLE-IT.\n       01  OTHER-PTR   USAGE POINTER.\n       01  ANSWER      PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET DOUBLER TO ADDRESS OF FUNCTION DOUBLE-IT\n           MOVE FUNCTION DOUBLER (21) TO ANSWER\n           DISPLAY ANSWER\n           STOP RUN.\n       END PROGRAM CALLPTR.\n",
+      "expected": "0042\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol9511_1",
       "page": "docs/manual/reference/diagnostics/cobol9511.md",
       "edition": 2023,
@@ -9331,6 +9340,33 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NAMEHERE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BYTE-LENGTH CONSTANT AS 4.\n       01  TOTAL-LENGTH CONSTANT AS 1 + BYTE-LENGTH.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-LENGTH\n           STOP RUN.\n",
       "expected": "5\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9640_1",
+      "page": "docs/manual/reference/diagnostics/cobol9640.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DECLEND.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT INPUT-FILE ASSIGN TO \"declend.tmp\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  INPUT-FILE.\n       01  INPUT-RECORD    PIC X(10).\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       FILE-ERRORS SECTION.\n           USE AFTER STANDARD ERROR PROCEDURE ON INPUT-FILE.\n       REPORT-ERROR.\n           DISPLAY \"FILE ERROR\".\n       END DECLARATIVES.\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"STARTED\"\n           STOP RUN.\n",
+      "expected": "STARTED\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9641_1",
+      "page": "docs/manual/reference/diagnostics/cobol9641.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRAY.\n       DATA DIVISION.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"A\".\n           STOP RUN.\n",
+      "expected": "A\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9642_1",
+      "page": "docs/manual/reference/diagnostics/cobol9642.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PERIODS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-COUNT     PIC 9(3) VALUE 999.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           ADD 1 TO TOTAL-COUNT\n               ON SIZE ERROR DISPLAY \"TOO BIG\"\n           END-ADD\n           STOP RUN.\n",
+      "expected": "TOO BIG\n",
       "clean": true
     },
     {
@@ -9385,6 +9421,303 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CONCERT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS CHILD2.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 OBJ USAGE OBJECT REFERENCE CHILD2.\n       PROCEDURE DIVISION.\n           INVOKE CHILD2 \"NEW\" RETURNING OBJ\n           INVOKE OBJ \"PERFORMANCE\"\n           STOP RUN.\n       END PROGRAM CONCERT.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. FATHER2.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. WALK.\n       PROCEDURE DIVISION.\n           DISPLAY \"WALK\".\n       END METHOD WALK.\n       END OBJECT.\n       END CLASS FATHER2.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. MOTHER2 INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. SING.\n       PROCEDURE DIVISION.\n           DISPLAY \"SING\".\n       END METHOD SING.\n       END OBJECT.\n       END CLASS MOTHER2.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. CHILD2 INHERITS FROM FATHER2 MOTHER2.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS FATHER2\n           CLASS MOTHER2.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. PERFORMANCE.\n       PROCEDURE DIVISION.\n           INVOKE MOTHER2 OF SUPER \"SING\".\n       END METHOD PERFORMANCE.\n       END OBJECT.\n       END CLASS CHILD2.\n",
       "expected": "SING\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9772_1",
+      "page": "docs/manual/reference/diagnostics/cobol9772.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GLOBSCR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR IS GLOBAL.\n           05  TITLE-LINE LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9773_1",
+      "page": "docs/manual/reference/diagnostics/cobol9773.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GRPERASE.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  HEADING-GROUP.\n               10  LINE 1 COLUMN 1 VALUE \"MENU\" ERASE EOL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9774_1",
+      "page": "docs/manual/reference/diagnostics/cobol9774.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TWOSRC.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(20) VALUE \"SMITH\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(20) USING CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9775_1",
+      "page": "docs/manual/reference/diagnostics/cobol9775.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOCONT.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n           05  LINE 2 COLUMN 1 HIGHLIGHT VALUE \"CHOOSE\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9776_1",
+      "page": "docs/manual/reference/diagnostics/cobol9776.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FULLJUST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PART-CODE       PIC X(5).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(5) TO PART-CODE\n               FULL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9777_1",
+      "page": "docs/manual/reference/diagnostics/cobol9777.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LOCSIGN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC S9(4)V99 VALUE 12.5.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC +ZZZ9.99 LOCALE SIZE IS 14\n               FROM AMOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9778_1",
+      "page": "docs/manual/reference/diagnostics/cobol9778.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BOTHINT.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\" HIGHLIGHT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9779_1",
+      "page": "docs/manual/reference/diagnostics/cobol9779.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRUSAGE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  QUANTITY        PIC 9(4) COMPUTATIONAL VALUE 12.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC 9(4) FROM QUANTITY.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9780_1",
+      "page": "docs/manual/reference/diagnostics/cobol9780.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RULELINE.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 2 COLUMN 1 VALUE \"----------\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9781_1",
+      "page": "docs/manual/reference/diagnostics/cobol9781.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SIGNLINE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  MESSAGE-LINE    PIC 99 VALUE 5.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE MESSAGE-LINE COLUMN 1 VALUE \"SAVED\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9782_1",
+      "page": "docs/manual/reference/diagnostics/cobol9782.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELFIRST.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 2 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9783_1",
+      "page": "docs/manual/reference/diagnostics/cobol9783.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COLORITM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ALERT-COLOR     PIC 9 VALUE 4.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ALERT\"\n               FOREGROUND-COLOR ALERT-COLOR.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9784_1",
+      "page": "docs/manual/reference/diagnostics/cobol9784.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COLOR12.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ALERT\"\n               FOREGROUND-COLOR 4 HIGHLIGHT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9785_1",
+      "page": "docs/manual/reference/diagnostics/cobol9785.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PRICEOUT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  UNIT-PRICE      PIC 9(3)V99 VALUE 12.50.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC ZZ9.99 FROM UNIT-PRICE.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9786_1",
+      "page": "docs/manual/reference/diagnostics/cobol9786.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. QTYIN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  QUANTITY        PIC 9(4).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC 9(4) TO QUANTITY.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9787_1",
+      "page": "docs/manual/reference/diagnostics/cobol9787.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRFROM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  MENU-TITLE      PIC X(4) VALUE \"MENU\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(4) FROM MENU-TITLE.\n           05  LINE 2 COLUMN 1 PIC X(4) FROM MENU-TITLE.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9788_1",
+      "page": "docs/manual/reference/diagnostics/cobol9788.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EMPTYFR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(3) FROM \"   \".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9789_1",
+      "page": "docs/manual/reference/diagnostics/cobol9789.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCCIDX.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ITEMS\".\n           05  LINE PLUS 1 COLUMN 1 VALUE \"-\"\n               OCCURS 3 TIMES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9790_1",
+      "page": "docs/manual/reference/diagnostics/cobol9790.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCC3D.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"GRID\".\n           05  OCCURS 2 TIMES.\n               10  LINE PLUS 1 COLUMN PLUS 1 VALUE \"B\"\n                   OCCURS 2 TIMES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9791_1",
+      "page": "docs/manual/reference/diagnostics/cobol9791.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCCSHAPE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ITEM-TABLE.\n           05  ITEM-NAME   PIC X(8) OCCURS 3 TIMES.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ITEMS\".\n           05  LINE PLUS 1 COLUMN 1 PIC X(8)\n               OCCURS 3 TIMES FROM ITEM-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9792_1",
+      "page": "docs/manual/reference/diagnostics/cobol9792.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCCPOS.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"GRID\".\n           05  LINE PLUS 1 COLUMN 1 VALUE \"-\" OCCURS 3 TIMES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9795_1",
+      "page": "docs/manual/reference/diagnostics/cobol9795.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OVERLAP.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"TOTAL:\".\n           05  LINE 1 COLUMN 8 VALUE \"0\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9796_1",
+      "page": "docs/manual/reference/diagnostics/cobol9796.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NARROW.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC 9(3)V99 VALUE 12.50.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC ZZ9.99 FROM AMOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9811_1",
+      "page": "docs/manual/reference/diagnostics/cobol9811.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ACCPROMPT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(20).\n       01  ASK-OPERATOR    PIC X VALUE \"N\".\n       SCREEN SECTION.\n       01  SCR.\n           05  PROMPT-LINE.\n               10  LINE 1 COLUMN 1 VALUE \"NAME:\".\n           05  ENTRY-LINE.\n               10  LINE 2 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF ASK-OPERATOR = \"Y\"\n               ACCEPT SCR\n           END-IF\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "expected": "DONE\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9812_1",
+      "page": "docs/manual/reference/diagnostics/cobol9812.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ACCATPOS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(20).\n       01  TOP-LINE        PIC 99 VALUE 5.\n       01  ASK-OPERATOR    PIC X VALUE \"N\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF ASK-OPERATOR = \"Y\"\n               ACCEPT SCR AT LINE TOP-LINE\n           END-IF\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "expected": "DONE\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9813_1",
+      "page": "docs/manual/reference/diagnostics/cobol9813.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DSPATPOS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  LEFT-COLUMN     PIC 9 VALUE 2.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR AT COLUMN LEFT-COLUMN\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9814_1",
+      "page": "docs/manual/reference/diagnostics/cobol9814.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SETATTR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE \"SAVED\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET MESSAGE-FIELD ATTRIBUTE BLINK OFF\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9815_1",
+      "page": "docs/manual/reference/diagnostics/cobol9815.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(8) FROM TOTAL-TEXT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR AT LINE 5\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9816_1",
+      "page": "docs/manual/reference/diagnostics/cobol9816.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSORPOS.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURSOR IS CURSOR-AT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CURSOR-AT.\n           05  CURSOR-LINE     PIC 9(3).\n           05  CURSOR-COLUMN   PIC 9(3).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9817_1",
+      "page": "docs/manual/reference/diagnostics/cobol9817.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CRTSTAT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CRT STATUS IS KEY-STATUS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  KEY-STATUS      PIC X(4).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9818_1",
+      "page": "docs/manual/reference/diagnostics/cobol9818.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OUTERPGM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CRT STATUS IS KEY-STATUS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  KEY-STATUS      PIC X(4) IS GLOBAL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"INNERPGM\"\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INNERPGM.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"IN INNER PROGRAM\"\n           GOBACK.\n       END PROGRAM INNERPGM.\n       END PROGRAM OUTERPGM.\n",
+      "expected": "IN INNER PROGRAM\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9819_1",
+      "page": "docs/manual/reference/diagnostics/cobol9819.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SETATTR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE \"SAVED\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET MESSAGE-FIELD ATTRIBUTE HIGHLIGHT ON\n           SET MESSAGE-FIELD ATTRIBUTE LOWLIGHT OFF\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9820_1",
+      "page": "docs/manual/reference/diagnostics/cobol9820.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOPIC.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 BELL VALUE \"100\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "expected": "SCREEN OK\n",
       "clean": true
     }
   ],
@@ -20600,6 +20933,19 @@
       ]
     },
     {
+      "name": "reference_diagnostics_cobol9510_0",
+      "page": "docs/manual/reference/diagnostics/cobol9510.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       FUNCTION-ID. DOUBLE-IT.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  IN-VALUE    PIC 9(4).\n       01  OUT-VALUE   PIC 9(4).\n       PROCEDURE DIVISION USING IN-VALUE RETURNING OUT-VALUE.\n       MAIN-PARAGRAPH.\n           COMPUTE OUT-VALUE = IN-VALUE * 2\n           GOBACK.\n       END FUNCTION DOUBLE-IT.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CALLPTR.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           FUNCTION DOUBLE-IT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  DOUBLER     USAGE FUNCTION-POINTER TO DOUBLE-IT.\n       01  OTHER-PTR   USAGE POINTER.\n       01  ANSWER      PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET DOUBLER TO ADDRESS OF FUNCTION DOUBLE-IT\n           MOVE FUNCTION OTHER-PTR (21) TO ANSWER\n           DISPLAY ANSWER\n           STOP RUN.\n       END PROGRAM CALLPTR.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9510",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "name": "reference_diagnostics_cobol9511_0",
       "page": "docs/manual/reference/diagnostics/cobol9511.md",
       "edition": 2023,
@@ -20647,6 +20993,45 @@
       "diagnostics": [
         {
           "code": "COBOL9600",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9640_0",
+      "page": "docs/manual/reference/diagnostics/cobol9640.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DECLEND.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT INPUT-FILE ASSIGN TO \"declend.tmp\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  INPUT-FILE.\n       01  INPUT-RECORD    PIC X(10).\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       FILE-ERRORS SECTION.\n           USE AFTER STANDARD ERROR PROCEDURE ON INPUT-FILE.\n       REPORT-ERROR.\n           DISPLAY \"FILE ERROR\".\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"STARTED\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9640",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9641_0",
+      "page": "docs/manual/reference/diagnostics/cobol9641.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRAY.\n       DATA DIVISION.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"A\".\n           .\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9641",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9642_0",
+      "page": "docs/manual/reference/diagnostics/cobol9642.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PERIODS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-COUNT     PIC 9(3) VALUE 999.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           ADD 1 TO TOTAL-COUNT.\n               ON SIZE ERROR DISPLAY \"TOO BIG\".\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9642",
           "severity": "error"
         }
       ]
@@ -20700,6 +21085,439 @@
         {
           "code": "COBOL9771",
           "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9772_0",
+      "page": "docs/manual/reference/diagnostics/cobol9772.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GLOBSCR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  TITLE-LINE IS GLOBAL LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9772",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9773_0",
+      "page": "docs/manual/reference/diagnostics/cobol9773.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GRPERASE.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  HEADING-GROUP ERASE EOL.\n               10  LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9773",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9774_0",
+      "page": "docs/manual/reference/diagnostics/cobol9774.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TWOSRC.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(20) VALUE \"SMITH\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(20)\n               FROM CUSTOMER-NAME USING CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9774",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9775_0",
+      "page": "docs/manual/reference/diagnostics/cobol9775.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOCONT.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n           05  LINE 2 COLUMN 1 HIGHLIGHT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9775",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9776_0",
+      "page": "docs/manual/reference/diagnostics/cobol9776.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FULLJUST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PART-CODE       PIC X(5).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(5) TO PART-CODE\n               FULL JUSTIFIED RIGHT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9776",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9777_0",
+      "page": "docs/manual/reference/diagnostics/cobol9777.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LOCSIGN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC S9(4)V99 VALUE 12.5.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC +ZZZ9.99 LOCALE SIZE IS 14\n               SIGN IS LEADING FROM AMOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9777",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9778_0",
+      "page": "docs/manual/reference/diagnostics/cobol9778.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BOTHINT.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\" HIGHLIGHT LOWLIGHT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9778",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9779_0",
+      "page": "docs/manual/reference/diagnostics/cobol9779.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRUSAGE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  QUANTITY        PIC 9(4) VALUE 12.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC 9(4) COMPUTATIONAL FROM QUANTITY.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9779",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9780_0",
+      "page": "docs/manual/reference/diagnostics/cobol9780.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RULELINE.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 2 COLUMN 1 VALUE SPACES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9780",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9781_0",
+      "page": "docs/manual/reference/diagnostics/cobol9781.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SIGNLINE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  MESSAGE-LINE    PIC S99 VALUE 5.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE MESSAGE-LINE COLUMN 1 VALUE \"SAVED\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9781",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9782_0",
+      "page": "docs/manual/reference/diagnostics/cobol9782.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELFIRST.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE PLUS 2 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9782",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9783_0",
+      "page": "docs/manual/reference/diagnostics/cobol9783.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COLORITM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ALERT-COLOR     PIC X VALUE \"4\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ALERT\"\n               FOREGROUND-COLOR ALERT-COLOR.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9783",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9784_0",
+      "page": "docs/manual/reference/diagnostics/cobol9784.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COLOR12.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ALERT\" FOREGROUND-COLOR 12.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9784",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9785_0",
+      "page": "docs/manual/reference/diagnostics/cobol9785.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PRICEOUT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  UNIT-PRICE      PIC 9(3)V99 VALUE 12.50.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(8) FROM UNIT-PRICE.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9785",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9786_0",
+      "page": "docs/manual/reference/diagnostics/cobol9786.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. QTYIN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  QUANTITY        PIC 9(4).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC A(4) TO QUANTITY.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9786",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9787_0",
+      "page": "docs/manual/reference/diagnostics/cobol9787.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRFROM.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  TITLE-FIELD LINE 1 COLUMN 1 VALUE \"MENU\".\n           05  LINE 2 COLUMN 1 PIC X(4) FROM TITLE-FIELD.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9787",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9788_0",
+      "page": "docs/manual/reference/diagnostics/cobol9788.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EMPTYFR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(3) FROM \"\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9788",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9789_0",
+      "page": "docs/manual/reference/diagnostics/cobol9789.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCCIDX.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ITEMS\".\n           05  LINE PLUS 1 COLUMN 1 VALUE \"-\"\n               OCCURS 3 TIMES INDEXED BY ROW-X.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9789",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9790_0",
+      "page": "docs/manual/reference/diagnostics/cobol9790.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCC3D.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"GRID\".\n           05  OCCURS 2 TIMES.\n               10  OCCURS 2 TIMES.\n                   15  LINE PLUS 1 COLUMN PLUS 1 VALUE \"B\"\n                       OCCURS 2 TIMES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9790",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9791_0",
+      "page": "docs/manual/reference/diagnostics/cobol9791.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCCSHAPE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ITEM-TABLE.\n           05  ITEM-NAME   PIC X(8) OCCURS 3 TIMES.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"ITEMS\".\n           05  LINE PLUS 1 COLUMN 1 PIC X(8)\n               OCCURS 4 TIMES FROM ITEM-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9791",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9792_0",
+      "page": "docs/manual/reference/diagnostics/cobol9792.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCCPOS.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"GRID\".\n           05  LINE 2 COLUMN 1 VALUE \"-\" OCCURS 3 TIMES.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9792",
+          "severity": "error"
+        },
+        {
+          "code": "COBOL9795",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9795_0",
+      "page": "docs/manual/reference/diagnostics/cobol9795.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OVERLAP.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"TOTAL:\".\n           05  LINE 1 COLUMN 6 VALUE \"0\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9795",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9796_0",
+      "page": "docs/manual/reference/diagnostics/cobol9796.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NARROW.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC 9(3)V99 VALUE 12.50.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC 9(3)V99 FROM AMOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9796",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9811_0",
+      "page": "docs/manual/reference/diagnostics/cobol9811.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ACCPROMPT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(20).\n       01  ASK-OPERATOR    PIC X VALUE \"N\".\n       SCREEN SECTION.\n       01  SCR.\n           05  PROMPT-LINE.\n               10  LINE 1 COLUMN 1 VALUE \"NAME:\".\n           05  ENTRY-LINE.\n               10  LINE 2 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF ASK-OPERATOR = \"Y\"\n               ACCEPT PROMPT-LINE\n           END-IF\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9811",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9812_0",
+      "page": "docs/manual/reference/diagnostics/cobol9812.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ACCATPOS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(20).\n       01  TOP-LINE        PIC S99 VALUE 5.\n       01  ASK-OPERATOR    PIC X VALUE \"N\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF ASK-OPERATOR = \"Y\"\n               ACCEPT SCR AT LINE TOP-LINE\n           END-IF\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9812",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9813_0",
+      "page": "docs/manual/reference/diagnostics/cobol9813.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DSPATPOS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  LEFT-COLUMN     PIC 9V9 VALUE 2.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR AT COLUMN LEFT-COLUMN\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9813",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9814_0",
+      "page": "docs/manual/reference/diagnostics/cobol9814.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SETATTR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE \"SAVED\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET MESSAGE-FIELD ATTRIBUTE BLINK ON BLINK OFF\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9814",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9815_0",
+      "page": "docs/manual/reference/diagnostics/cobol9815.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-TEXT AT LINE 5\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9815",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9816_0",
+      "page": "docs/manual/reference/diagnostics/cobol9816.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSORPOS.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURSOR IS CURSOR-AT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CURSOR-AT       PIC 9(4).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9816",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9817_0",
+      "page": "docs/manual/reference/diagnostics/cobol9817.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CRTSTAT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CRT STATUS IS KEY-STATUS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  KEY-STATUS      PIC 9(4).\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 VALUE \"MENU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9817",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9818_0",
+      "page": "docs/manual/reference/diagnostics/cobol9818.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OUTERPGM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CRT STATUS IS KEY-STATUS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  KEY-STATUS      PIC X(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"INNERPGM\"\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INNERPGM.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"IN INNER PROGRAM\"\n           GOBACK.\n       END PROGRAM INNERPGM.\n       END PROGRAM OUTERPGM.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9818",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9819_0",
+      "page": "docs/manual/reference/diagnostics/cobol9819.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SETATTR.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE \"SAVED\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET MESSAGE-FIELD ATTRIBUTE HIGHLIGHT ON LOWLIGHT OFF\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9819",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9820_0",
+      "page": "docs/manual/reference/diagnostics/cobol9820.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOPIC.\n       DATA DIVISION.\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 BELL VALUE 100.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9820",
+          "severity": "error"
         }
       ]
     }

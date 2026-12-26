@@ -3,4 +3,4 @@
   {"id": "only-field", "text": "data in the last character of the only input field ends the ACCEPT successfully with normal termination", "observable": "yes", "restricts": "no"},
   {"id": "last-of-several", "text": "the same for the last of several input fields", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_3_2-5", "test-digest": "64496ab301c4c6db", "shows": ["only-field"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_3_2-5", "test-digest": "f96e23ce3e06a4aa", "shows": ["only-field", "last-of-several"], "how": "read", "reader": "opus-screen-a"}]}

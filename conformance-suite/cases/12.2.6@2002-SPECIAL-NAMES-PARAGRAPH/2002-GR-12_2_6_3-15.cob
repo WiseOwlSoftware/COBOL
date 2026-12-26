@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: 2002-GR-12_2_6_3-15
 *> rules: [2002-GR-12.2.6.3-15, 2002-GR-9.2.4-p1, 2002-GR-9.2.5-p2, 2014-GR-12.3.6.3-15, GR-12.3.7.4-15,
-*>     2014-GR-9.2.4-p1, GR-9.2.4-p1, 2014-GR-9.2.5-p2, GR-9.2.5-p2, DOC-A.4.2-25, 2014-DOC-A.4.1-24, 2002-DOC-B.3-1]
+*>    2014-GR-9.2.4-p1, GR-9.2.4-p1, 2014-GR-9.2.5-p2, GR-9.2.5-p2, DOC-A.4.2-25, 2014-DOC-A.4.1-24, 2002-DOC-B.3-1,
+*>    2002-GR-9.2.4-p4, 2014-GR-9.2.4-p4, GR-9.2.4-p4]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: 2002-GR-12_2_6_3-15.in
@@ -16,6 +17,10 @@
 *> second input item, so XY goes there. The enter key is pressed with the cursor after XY, at column 9. A compiler
 *> that ignores the content puts XY into the first item; one that does not update it shows 005007. The standard input
 *> holds the keys of the operator; a line end is the enter key.
+*> §2002:9.2.4 p4 (§2014:9.2.4 p4, §2023:9.2.4 p4) says where the cursor starts: at the first elementary item with TO
+*> or USING "unless the CURSOR clause is specified in the SPECIAL-NAMES paragraph, in which case the cursor is
+*> positioned as specified in that clause." The first such item is the one in line 3, and XY goes to the one in line
+*> 5.
 *> The later texts have the same rules: §2014:12.3.6.3 GR15, §2023:12.3.7.4 GR15, §2014:9.2.4 p1, §2023:9.2.4 p1,
 *> §2014:9.2.5 p2, §2023:9.2.5 p2.
 IDENTIFICATION DIVISION.

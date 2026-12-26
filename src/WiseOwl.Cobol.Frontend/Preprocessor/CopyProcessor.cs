@@ -281,14 +281,17 @@ public sealed class CopyProcessor(
         bool libraryHoldsCopy = FindStatementKeyword(normalized, 0, "COPY", edition) >= 0;
         // Before 2002 the combination is not the only violation: §1985:XII.2.4 GR12 forbids ANY COPY statement in the
         // text a COPY statement produces, so the edition's own introduction gate speaks for both arms,
-        // at the OUTER statement the library text belongs to. The text it judges IS the produced text in the one respect a
-        // replacing action could change: the REPLACING phrase can neither write nor remove a COPY word (ForbiddenIn;
-        // COPY is no text-word to match), but it can make a word the head of a comment-entry paragraph, whose COPY is part
-        // of the comment-entry (§1985:XII.2.3 SR10), and the conversion above read the entries of the replaced text
-        // (ParagraphWordAsReplaced).
+        // at the OUTER statement the library text belongs to. It judges the PRODUCED text: the replacing action can join the
+        // word COPY to the text beside it (COPY(4)-X with (4) replaced by nothing is the word COPY-X). A COPY statement the
+        // action introduces is ApplyReplacements' to report, which leaves it out of this text. The conversion above read the
+        // comment-entries of the replaced text (ParagraphWordAsReplaced), whose COPY is part of the comment-entry
+        // (§1985:XII.2.3 SR10).
+        var resolved = new OneCopyResult(CopyOutcome.Found, "", copybookPath, normalizedMapped, libraryName, statement.LibraryName,
+            statement.Suppress, statement.Replacements, _inclusions);
         if (libraryHoldsCopy && !ConstructRegistry.IsAvailable(edition, Constructs.CopyNestedLibraryText2002))
         {
-            if (_diagnostics is not null)
+            if (_diagnostics is not null
+                && FindStatementKeyword(Replace(resolved, normalizedMapped, report: false).Text, 0, "COPY", edition) >= 0)
                 ConstructRegistry.Check(edition, new BagSink(_diagnostics, at), Constructs.CopyNestedLibraryText2002,
                     $"COPY {libraryName} — §1985:XII.2.4 GR12: \"The text produced as a result of the complete processing "
                     + "of a COPY statement must not contain a COPY statement\"");
@@ -301,8 +304,7 @@ public sealed class CopyProcessor(
                 + "(" + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13")
                 + "). Flatten the copybook, or drop the REPLACING phrase.",
                 at, default);
-        return new OneCopyResult(CopyOutcome.Found, "", copybookPath, normalizedMapped, libraryName, statement.LibraryName,
-            statement.Suppress, statement.Replacements, _inclusions);
+        return resolved;
     }
 
     /// <summary>The replacing action of the COPY statement that <paramref name="copy"/> resolved (§2023:7.2.3.4 GR9), applied to

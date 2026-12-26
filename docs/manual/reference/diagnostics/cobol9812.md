@@ -24,13 +24,61 @@ The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The LINE or COLUMN phrase of an ACCEPT screen statement names an item that is not an unsigned integer. The phrase
+gives a position on the screen, and [§2023:14.9.1.3 SR5](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr5) says: "Identifier-3 and
+identifier-4 shall be unsigned integer data items."
+
+To fix it, describe the item as `PIC 9(n)`, with no sign and no decimal places.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+Both programs skip the ACCEPT unless `ASK-OPERATOR` is `Y`, so that they run without waiting for the keyboard. The first one positions the screen with a signed item:
+
+```cobol edition=2002 format=fixed expect=COBOL9812
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCATPOS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(20).
+       01  TOP-LINE        PIC S99 VALUE 5.
+       01  ASK-OPERATOR    PIC X VALUE "N".
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ASK-OPERATOR = "Y"
+               ACCEPT SCR AT LINE TOP-LINE
+           END-IF
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program describes it unsigned:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCATPOS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(20).
+       01  TOP-LINE        PIC 99 VALUE 5.
+       01  ASK-OPERATOR    PIC X VALUE "N".
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ASK-OPERATOR = "Y"
+               ACCEPT SCR AT LINE TOP-LINE
+           END-IF
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text title="Output"
+DONE
+```
 <!-- /hand:example -->

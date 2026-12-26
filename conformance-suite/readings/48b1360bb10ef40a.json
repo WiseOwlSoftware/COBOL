@@ -8,5 +8,10 @@
   {"id": "one-way", "text": "the item only receives: a category that MOVE allows to receive from the screen item and not to send to it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_54_2-1", "test-digest": "53eaa45b306a4683", "shows": ["same-category", "other-category"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-legal-to-an-item-that-only-receives", "test-digest": "709863d625b4b830", "shows": ["other-category", "one-way"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-to-a-category-move-does-not-allow", "test-digest": "606703edef389f20", "shows": ["edited-to-numeric"], "how": "read", "reader": "opus-screen-5"},
-  {"test": "scr-sr-to-a-category-move-does-not-allow-control", "test-digest": "61a7ca31c3c2b7b7", "shows": ["other-category"], "how": "read", "reader": "opus-screen-5"}]}
+  {"test": "scr-sr-to-a-category-move-does-not-allow-control", "test-digest": "61a7ca31c3c2b7b7", "shows": ["other-category"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-to-alphabetic-to-numeric", "test-digest": "464299e9ebda176d", "shows": ["other-pairs"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-to-national-to-alphanumeric", "test-digest": "b1baa4a9ff50844d", "shows": ["other-pairs"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-to-noninteger-to-alphanumeric", "test-digest": "035c1088cb426e78", "shows": ["noninteger"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-to-numeric-to-alphabetic", "test-digest": "825aa0c2d2d79763", "shows": ["other-pairs"], "how": "read", "reader": "opus-screen-b"}]}
