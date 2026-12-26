@@ -4,7 +4,8 @@
   {"id": "by-item", "text": "The identifier in the associated BY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "without-an-index-name-in-from-noninteger-varying", "text": "without an index-name in FROM noninteger VARYING and BY items are legal", "observable": "yes", "restricts": "no"},
-  {"id": "without-index-name-by-literal", "text": "without an index-name in the FROM phrase a noninteger BY literal is legal", "observable": "yes", "restricts": "no"}],
+  {"id": "without-index-name-by-literal", "text": "without an index-name in the FROM phrase a noninteger BY literal is legal", "observable": "yes", "restricts": "no"},
+  {"id": "from-index-by-integer-item", "text": "an index-name in the FROM phrase and an identifier in the BY phrase that references an integer data item: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-noninteger-from-index", "test-digest": "4d21ea349add7602", "shows": ["varying"], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "perform-from-index-noninteger-by-literal-control", "test-digest": "455f717d2ab4e91d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-from-index-noninteger-varying", "test-digest": "d09971de30d9ec37", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "perform-from-index-noninteger-varying-control", "test-digest": "45ba5733370160a6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "perform_operands_numeric_elementary", "test-digest": "6497d81fdae1d87f", "shows": ["without-an-index-name-in-from-noninteger-varying", "without-index-name-by-literal"], "how": "read", "reader": "opus"}]}
+  {"test": "perform_operands_numeric_elementary", "test-digest": "6497d81fdae1d87f", "shows": ["without-an-index-name-in-from-noninteger-varying", "without-index-name-by-literal"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-after-with-index-names", "test-digest": "10a82263d0c37f7d", "shows": ["from-index-by-integer-item"], "how": "read", "reader": "opus"}]}

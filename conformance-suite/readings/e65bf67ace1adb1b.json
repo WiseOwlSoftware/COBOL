@@ -1,8 +1,10 @@
 {"rule-digest": "e65bf67ace1adb1b",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "not-subdivided", "text": "a noncontiguous item (level 77) is not itself subdivided: an entry of level 2 to 49 directly after it is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-subdivided", "text": "a noncontiguous item (level 77) is not itself subdivided: an entry of level 2 to 49 directly after it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "level-77-after-a-group", "text": "a level 77 item written after a record with subordinate items is not a subdivision of that record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_5_1_3_2-3", "test-digest": "6860ed534af731c3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_f03_04", "test-digest": "c49697657804dabe", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1246-subdivided-level-77", "test-digest": "6a8368a12b8cedef", "shows": ["not-subdivided"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1246-subdivided-level-77", "test-digest": "6a8368a12b8cedef", "shows": ["not-subdivided"], "how": "read", "reader": "opus"},
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["level-77-after-a-group"], "how": "read", "reader": "opus"}]}

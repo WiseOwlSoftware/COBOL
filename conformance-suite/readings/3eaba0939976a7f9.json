@@ -2,10 +2,13 @@
  "parts": [
   {"id": "minimum", "text": "a dynamic-capacity table's capacity is set to the minimum", "observable": "yes", "restricts": "no"},
   {"id": "value-exception", "text": "except a table defined by an elementary entry with VALUE", "observable": "yes", "restricts": "no"},
-  {"id": "initialized", "text": "with INITIALIZED, all occurrences are initialized", "observable": "yes", "restricts": "no"}],
+  {"id": "initialized", "text": "with INITIALIZED, all occurrences are initialized", "observable": "yes", "restricts": "no"},
+  {"id": "group-table-value-keeps-minimum", "text": "the table is defined by a group entry (not \"an elementary entry with a VALUE clause\") whose subordinate item has a VALUE clause: the capacity is the minimum capacity", "observable": "yes", "restricts": "no"},
+  {"id": "initialized-table-opens-empty", "text": "INITIALIZED is present and the table has no occurrence (\"all the occurrences, if any\"): the minimum capacity is zero and stays zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_6_2_3_2-L2_6", "test-digest": "c636166c927e55eb", "shows": ["minimum", "initialized"], "how": "read", "reader": "sonnet"},
   {"test": "dyn_initialized", "test-digest": "67f77fc61379b101", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
+  {"test": "group_table_opens_at_its_minimum", "test-digest": "019d5d49fbed33f7", "shows": ["group-table-value-keeps-minimum", "initialized-table-opens-empty"], "how": "read", "reader": "opus"},
   {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
   {"test": "pb8031_initialized_table_opening_in_a_class", "test-digest": "09833e91ac938544", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
   {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": ["initialized"], "how": "read", "reader": "sonnet"},

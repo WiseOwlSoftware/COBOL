@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7243-validate-first-condition-selects
       *> rules: [GR-14.9.49.4-11, GR-14.9.50.4-6, 2014-GR-14.9.46.3-6,
-      *>    2014-GR-14.9.45.3-11]
+      *>    2014-GR-14.9.45.3-11, 2002-GR-14.8.46.3-6]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed

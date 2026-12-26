@@ -1,5 +1,7 @@
 {"rule-digest": "3322fb3031cd8937",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "quotient-with-leading-zeros", "text": "the quotient is truncated to 32 significant digits and normalized when it has zeros after the decimal point", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_8_1_3_1_2-p1", "test-digest": "080bee39d76cc007", "shows": ["quotient-with-leading-zeros"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_1_3_5-p1", "test-digest": "3d9b617a5c061af7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

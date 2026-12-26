@@ -11,7 +11,8 @@
   {"id": "locks", "text": "it releases the record locks of the files", "observable": "yes", "restricts": "no"},
   {"id": "other-changes", "text": "the changes of a file without an APPLY COMMIT clause stay", "observable": "yes", "restricts": "no"},
   {"id": "other-locks", "text": "the record locks of a file to which the rollback does not apply stay", "observable": "yes", "restricts": "no"},
-  {"id": "canceled-external-initial-active", "text": "an external item of a canceled element is restored when the other defining entry stands in an initial program that has not been exited", "observable": "yes", "restricts": "no"}],
+  {"id": "canceled-external-initial-active", "text": "an external item of a canceled element is restored when the other defining entry stands in an initial program that has not been exited", "observable": "yes", "restricts": "no"},
+  {"id": "rollback-releases-several-locks", "text": "the rollback releases all record locks for the files to which it applies, more than one held", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_36_4-3", "test-digest": "ff7f4116c51e9d27", "shows": ["restore"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_36_4-4", "test-digest": "f2d4a149e4d8ebc9", "shows": ["canceled", "canceled-contained"], "how": "read", "reader": "opus"},
@@ -26,6 +27,7 @@
   {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": ["restore", "start"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_restores_key_of_reference", "test-digest": "51a95b469fdcec83", "shows": ["restore"], "how": "read", "reader": "opus"},
   {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["items-to-start"], "how": "read", "reader": "opus"},
+  {"test": "rollback_releases_all_locks_since_the_start", "test-digest": "4db1eb6a03fb1740", "shows": ["rollback-releases-several-locks"], "how": "read", "reader": "opus"},
   {"test": "rollback_restores_an_external_item_an_active_initial_program_names", "test-digest": "97ee5a6d802e650a", "shows": ["canceled-external-initial-active"], "how": "read", "reader": "opus"},
   {"test": "rollback_restores_an_external_item_of_an_ended_program", "test-digest": "12518ffc13dc8674", "shows": ["restore", "canceled-external"], "how": "read", "reader": "opus"},
   {"test": "rollback_restores_items_of_the_file_description", "test-digest": "00e5409c5bfc8fb2", "shows": ["fd-items"], "how": "read", "reader": "opus"}]}

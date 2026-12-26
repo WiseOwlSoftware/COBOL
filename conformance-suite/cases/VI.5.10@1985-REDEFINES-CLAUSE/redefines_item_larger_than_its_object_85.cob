@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: redefines_item_larger_than_its_object_85
       *> rules: [1985-GR-VI.5.10.4-1, GR-13.18.44.4-1,
-      *>    1985-SR-VI.5.10.3-6]
+      *>    1985-SR-VI.5.10.3-6, 2002-GR-13.16.42.3-1,
+      *>    2014-GR-13.18.44.3-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

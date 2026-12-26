@@ -1,7 +1,8 @@
 {"rule-digest": "00c2a5f25342babd",
  "parts": [
   {"id": "first", "text": "identification of the identifiers is done first, before the operation of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "ltr", "text": "identifiers are evaluated left to right", "observable": "yes", "restricts": "no"}],
+  {"id": "ltr", "text": "identifiers are evaluated left to right", "observable": "yes", "restricts": "no"},
+  {"id": "item-left-of-changing-function", "text": "the identifiers within a statement are evaluated in left to right order: a data item to the left of a function that changes it has its old value, one to the right the new value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_4-p2", "test-digest": "c6fc544b7e84d327", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "operand_order_functions_before_operators", "test-digest": "c30af59938f368c1", "shows": ["first", "ltr"], "how": "read", "reader": "sonnet"},
@@ -11,7 +12,7 @@
   {"test": "pb1123_unstring_string_item_identification_once", "test-digest": "aeb87a8d9d83c700", "shows": ["first"], "how": "read", "reader": "sonnet"},
   {"test": "pb1908_string_function_order", "test-digest": "e4d3703873c776e0", "shows": ["first", "ltr"], "how": "read", "reader": "sonnet"},
   {"test": "pb1908_string_overlap_function", "test-digest": "809f995cd08c1155", "shows": ["first", "ltr"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7993_statement_operands_left_to_right", "test-digest": "067a2e5a089cb721", "shows": ["first", "ltr"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7993_statement_operands_left_to_right", "test-digest": "067a2e5a089cb721", "shows": ["first", "ltr", "item-left-of-changing-function"], "how": "read", "reader": "opus"},
   {"test": "pb8290_bounds_are_tested_at_identification", "test-digest": "bec537f6d7e6d3c4", "shows": ["first", "ltr"], "how": "read", "reader": "sonnet"},
   {"test": "pb8290_function_before_a_tested_bound", "test-digest": "c77f5ca6acd082c6", "shows": ["first", "ltr"], "how": "read", "reader": "sonnet"},
   {"test": "pb8293_allocate_size_before_returning", "test-digest": "90ecf04f1265d56e", "shows": ["first", "ltr"], "how": "read", "reader": "sonnet"}]}

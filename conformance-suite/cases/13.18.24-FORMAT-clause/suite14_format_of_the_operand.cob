@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_format_of_the_operand
-      *> rules: [GR-13.18.24.4-2, 2014-GR-13.18.24.3-2]
-      *> accept: {from: 2014}
+      *> rules: [GR-13.18.24.4-2, 2014-GR-13.18.24.3-2,
+      *>    2002-GR-13.16.22.3-2]
+      *> accept: {from: 2002}
       *> requires: [A.1-84, A.4.8, A.4.13]
       *> source-format: fixed
       *>---

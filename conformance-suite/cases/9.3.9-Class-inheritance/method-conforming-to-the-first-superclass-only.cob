@@ -1,0 +1,91 @@
+*>--- conformance-case
+*> id: method-conforming-to-the-first-superclass-only
+*> rules: [SR-9.3.9-p3, 2014-SR-9.3.9-p3]
+*> flag: {kind: syntax, at: {from: 2014}, why:
+*>    "the conformance rules between interfaces are among those the
+*>    warning mechanism checks (§2023:4.2.2)"}
+*> control: method-conforming-to-the-first-superclass-only-control
+*> requires: [A.4.10]
+*> source-format: free
+*>---
+*> §2023:9.3.9 (§2014:9.3.9): "The interface of a subclass shall always
+*> conform to the interface of the inherited classes". The subclass R3BMCSS
+*> inherits R3BMCSA and R3BMCSB. Its method M raises the class R3BMCSE, as the
+*> M of R3BMCSA does; the M of R3BMCSB has no RAISING phrase. "If the RAISING
+*> phrase is specified in the procedure division header of the method in
+*> interface-1, the corresponding method in interface-2 specifies the RAISING
+*> phrase" (§2023:9.3.8.2.3 rule 9, §2014:9.3.8.1.2 rule 9), so R3BMCSS
+*> conforms to its first superclass and not to the second.
+*> Accepted by a compiler that compares M with that of the first superclass
+*> only.
+IDENTIFICATION DIVISION.
+CLASS-ID. R3BMCSE.
+END CLASS R3BMCSE.
+IDENTIFICATION DIVISION.
+CLASS-ID. R3BMCSA INHERITS BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    CLASS R3BMCSE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+PROCEDURE DIVISION RAISING R3BMCSE.
+    DISPLAY "M OF A".
+END METHOD M.
+END OBJECT.
+END CLASS R3BMCSA.
+IDENTIFICATION DIVISION.
+CLASS-ID. R3BMCSB INHERITS BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+PROCEDURE DIVISION.
+    DISPLAY "M OF B".
+END METHOD M.
+END OBJECT.
+END CLASS R3BMCSB.
+IDENTIFICATION DIVISION.
+CLASS-ID. R3BMCSS INHERITS R3BMCSA R3BMCSB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS R3BMCSA
+    CLASS R3BMCSB
+    CLASS R3BMCSE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M OVERRIDE. *> <<
+PROCEDURE DIVISION RAISING R3BMCSE.
+    DISPLAY "M OF S".
+END METHOD M.
+END OBJECT.
+END CLASS R3BMCSS.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. R3BMCSM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS R3BMCSA
+    CLASS R3BMCSB
+    CLASS R3BMCSS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 OA USAGE OBJECT REFERENCE R3BMCSA.
+01 OB USAGE OBJECT REFERENCE R3BMCSB.
+PROCEDURE DIVISION.
+MAIN-P.
+    INVOKE R3BMCSS "NEW" RETURNING OA
+    INVOKE OA "M"
+    INVOKE R3BMCSS "NEW" RETURNING OB
+    INVOKE OB "M"
+    STOP RUN.
+END PROGRAM R3BMCSM.

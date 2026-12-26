@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_sequential_access_sequences
-*> rules: [GR-12.4.5.5.3-2]
+*> rules: [GR-12.4.5.5.3-2, GR-9.1.8.1-p2]
 *> accept: {from: 2023}
 *> requires: [A.3-34]
 *> source-format: free

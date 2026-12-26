@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_use_sr14_pair_twice_one_statement
 *> rules: [SR-14.9.49.3-14, 2002-SR-14.8.45.2-14, 2014-SR-14.9.45.2-14]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

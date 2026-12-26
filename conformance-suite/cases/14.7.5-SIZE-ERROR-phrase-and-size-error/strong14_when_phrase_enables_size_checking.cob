@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: strong14_when_phrase_enables_size_checking
-      *> rules: [GR-14.7.5-p1]
+      *> rules: [GR-14.7.5-p1, GR-14.6.13.1.3-4]
       *> accept: {from: 2023}
       *> termination: error
       *> requires: [A.3-46, A.3-44]

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: merge-key-with-own-occurs-control
       *> rules: [2014-SR-14.9.23.2-4, SR-14.9.24.3-4]
-      *> accept: {from: 2014}
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

@@ -1,9 +1,11 @@
 {"rule-digest": "57215d092bc9de03",
  "parts": [
   {"id": "search", "text": "with no exact match the inherited classes are searched upward in INHERITS order for a method that matches", "observable": "yes", "restricts": "no"},
-  {"id": "own-method-does-not-match", "text": "otherwise: the class of the object defines a method of the name that does not match, and an inherited one matches, not exactly", "observable": "yes", "restricts": "no"}],
+  {"id": "own-method-does-not-match", "text": "otherwise: the class of the object defines a method of the name that does not match, and an inherited one matches, not exactly", "observable": "yes", "restricts": "no"},
+  {"id": "inspected-class-without-match-passed", "text": "inspected until one or more of those methods match: the first inherited class that defines the method-name has no match, the next one has", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_6-L2_4", "test-digest": "9965d971a1af1eb9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "content_argument_that_cannot_be_moved", "test-digest": "c1ef17f1f44488c7", "shows": ["inspected-class-without-match-passed"], "how": "read", "reader": "opus"},
   {"test": "own_method_does_not_match_and_an_inherited_one_does", "test-digest": "7baf415bf8af100e", "shows": ["own-method-does-not-match"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["search"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": [], "how": "read", "reader": "opus"},

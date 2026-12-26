@@ -3,7 +3,9 @@
   {"id": "transfer", "text": "control is transferred to the called program", "observable": "yes", "restricts": "no"},
   {"id": "ignored", "text": "after return ON OVERFLOW or ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
   {"id": "not", "text": "NOT ON EXCEPTION: imperative-statement-2 is executed, then the end of the CALL", "observable": "yes", "restricts": "no"},
-  {"id": "branch", "text": "an explicit transfer in imperative-statement-2 is followed", "observable": "yes", "restricts": "no"}],
+  {"id": "branch", "text": "an explicit transfer in imperative-statement-2 is followed", "observable": "yes", "restricts": "no"},
+  {"id": "not-exception-alone-successful-call-85", "text": "control is transferred, if the NOT ON EXCEPTION phrase is specified, to imperative-statement-2: the ON OVERFLOW or ON EXCEPTION phrase ('if specified') is not specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_2_4-2", "test-digest": "fd063cf747582eb3", "shows": ["transfer", "ignored", "not"], "how": "read", "reader": "opus"},
-  {"test": "call-imperative-statement-that-branches-85", "test-digest": "71823c30c8228b79", "shows": ["branch"], "how": "read", "reader": "opus"}]}
+  {"test": "call-imperative-statement-that-branches-85", "test-digest": "71823c30c8228b79", "shows": ["branch"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_call_forms_85", "test-digest": "bef1a10d456f7723", "shows": ["not-exception-alone-successful-call-85"], "how": "read", "reader": "opus"}]}

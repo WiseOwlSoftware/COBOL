@@ -1,6 +1,8 @@
 {"rule-digest": "176acc055bfe1378",
  "parts": [
   {"id": "fail", "text": "an applicable USE procedure runs for a condition other than successful completion", "observable": "yes", "restricts": "no"},
-  {"id": "success", "text": "no USE procedure runs for a status of successful completion", "observable": "yes", "restricts": "no"}],
+  {"id": "success", "text": "no USE procedure runs for a status of successful completion", "observable": "yes", "restricts": "no"},
+  {"id": "no-use-after-optional-05", "text": "one of the conditions listed under Successful Completion results, here 05 (absent optional file): no USE procedure is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["fail", "success"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["fail", "success"], "how": "read", "reader": "sonnet"},
+  {"test": "pb344_use_mode_invalid_key_85", "test-digest": "fef210e7eea199df", "shows": ["no-use-after-optional-05"], "how": "read", "reader": "opus"}]}

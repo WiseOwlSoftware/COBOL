@@ -1,5 +1,7 @@
 {"rule-digest": "900053eb5180a4f8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "push-define-saves-every-variable", "text": "all instances are pushed by a PUSH with the directive-name DEFINE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pop_define_restores_every_variable", "test-digest": "811ab5dee655189d", "shows": ["push-define-saves-every-variable"], "how": "read", "reader": "opus"},
   {"test": "suite23_pushed_directives_remain_active", "test-digest": "967e6493c86973dd", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"}]}

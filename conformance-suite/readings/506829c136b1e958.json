@@ -2,7 +2,8 @@
  "parts": [
   {"id": "position", "text": "the position is that of the first or last record", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "no record: the invalid key condition and the START unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "start-last-after-delete", "text": "the last EXISTING record: the record with the highest relative record number has been deleted, and the position is that of the one before it", "observable": "yes", "restricts": "no"}],
+  {"id": "start-last-after-delete", "text": "the last EXISTING record: the record with the highest relative record number has been deleted, and the position is that of the one before it", "observable": "yes", "restricts": "no"},
+  {"id": "start-last-not-last-written", "text": "LAST: the last existing record is the one with the highest relative record number, though another was written last", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_37_3-12", "test-digest": "56a7f5d4185070f8", "shows": ["position", "empty"], "how": "read", "reader": "opus"},
   {"test": "l1_start_first_last_relative", "test-digest": "3b2b1275cc400b19", "shows": ["position", "empty"], "how": "read", "reader": "opus"},

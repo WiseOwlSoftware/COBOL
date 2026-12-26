@@ -1,5 +1,7 @@
 {"rule-digest": "4c79480aa4b48a13",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "invoke-returning-any-length", "text": "the activated element is a method: the ANY LENGTH sending operand has the length of the receiving operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_8_3_3-L3_5", "test-digest": "f1d52db3f1928f2b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_8_3_3-L3_5", "test-digest": "f1d52db3f1928f2b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "returning_any_length_to_any_length", "test-digest": "3c69579561adb449", "shows": ["invoke-returning-any-length"], "how": "read", "reader": "opus"}]}

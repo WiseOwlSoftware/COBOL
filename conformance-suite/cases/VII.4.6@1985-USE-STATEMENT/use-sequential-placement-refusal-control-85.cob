@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: use-sequential-placement-refusal-control-85
-      *> rules: [1985-SR-VII.4.6.3-1, 1985-SR-VII.4.6.3-3]
+      *> rules: [1985-SR-VII.4.6.3-1, 1985-SR-VII.4.6.3-3,
+      *>    1985-SR-IV.6.4.1.1-p1, 1985-SR-IV.6.4.1.4.2-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

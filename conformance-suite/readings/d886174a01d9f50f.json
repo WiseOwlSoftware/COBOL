@@ -1,9 +1,11 @@
 {"rule-digest": "d886174a01d9f50f",
  "parts": [
   {"id": "two", "text": "two file-level clauses in one entry", "observable": "yes", "restricts": "yes"},
-  {"id": "key-level", "text": "a key-level clause beside the file-level one is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "key-level", "text": "a key-level clause beside the file-level one is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "one-file-level-clause-per-entry", "text": "only one file-level clause in ONE file control entry: two entries may each have one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_6_2-3", "test-digest": "a1283c86077d89b0", "shows": ["two"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_6_2-3-control", "test-digest": "9a3adbe0fbf419a3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_7_3-3", "test-digest": "50aa6bf9d79d14ba", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": ["key-level"], "how": "read", "reader": "opus"}]}
+  {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": ["key-level"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_has_the_class_of_its_items", "test-digest": "18f9188a823e852c", "shows": ["one-file-level-clause-per-entry"], "how": "read", "reader": "opus"}]}

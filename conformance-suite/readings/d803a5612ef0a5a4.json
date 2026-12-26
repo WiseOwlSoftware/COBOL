@@ -2,8 +2,10 @@
  "parts": [
   {"id": "qualified", "text": "where more than one library is available, the text-name is qualified", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.4", "quote": "An implementation may require specifications outside the source program to interface with the operating environment"},
   {"id": "unique", "text": "the text-names of one library are unique", "observable": "no", "restricts": "yes", "clause": "§1985:I.1.5.2.4", "quote": "An implementation may require specifications outside the source program to interface with the operating environment"},
-  {"id": "one-library-available-unqualified-text", "text": "with one library available an unqualified text-name is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "one-library-available-unqualified-text", "text": "with one library available an unqualified text-name is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "unqualified-text-in-one-library", "text": "more than one library is available, only one of them holds the text, and text-name-1 is not qualified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XII_2_3-1", "test-digest": "5e68f580d44ccffd", "shows": ["one-library-available-unqualified-text"], "how": "read", "reader": "opus"},
+  {"test": "copy-unqualified-text-in-one-library-85", "test-digest": "7bd10d76e2a355f5", "shows": ["unqualified-text-in-one-library"], "how": "read", "reader": "opus"},
   {"test": "copy-unqualified-with-two-libraries-85", "test-digest": "56a9723e37ccaccd", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

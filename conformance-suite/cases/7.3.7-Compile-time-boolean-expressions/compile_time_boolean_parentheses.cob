@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: compile_time_boolean_parentheses
-      *> rules: [GR-7.3.7.3-1, 2014-GR-7.3.6.2-1, 2002-GR-7.2.6.2-1]
+      *> rules: [GR-7.3.7.3-1, 2014-GR-7.3.6.2-1, 2002-GR-7.2.6.2-1,
+      *>    2002-SR-7.2.6.1-1, 2014-SR-7.3.6.1-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

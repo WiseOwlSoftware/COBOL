@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_18_3-7
-      *> rules: [2002-GR-14.8.18.3-7]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.18.3-7, 2002-GR-14.8.18.3-1,
+      *>    2014-GR-14.9.18.3-1, GR-14.9.19.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.18.3 GR7 (IF statement). An output test: the program

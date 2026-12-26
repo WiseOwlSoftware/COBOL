@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb929_set_sr10_interface_receiver_senders
-*> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10, 2002-SR-14.8.35.2-10]
+*> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10, 2002-SR-14.8.35.2-10,
+*>    2002-GR-9.3.7.1-p1, 2014-GR-9.3.8.1-p1, GR-9.3.8.2.1-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

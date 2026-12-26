@@ -6,11 +6,13 @@
   {"id": "overflow-item", "text": "the same with data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "imperative-statement-1 is executed after the record is written and the device repositioned", "observable": "yes", "restricts": "no"},
   {"id": "overflow-after-presents-on-next-page", "text": "at a page overflow with AFTER the record is presented after the device is repositioned to the first line of the next logical page", "observable": "yes", "restricts": "no"},
-  {"id": "overflow-before-presents-on-current-page", "text": "at a page overflow with BEFORE the record is presented before the device is repositioned to the first line of the next logical page", "observable": "yes", "restricts": "no"}],
+  {"id": "overflow-before-presents-on-current-page", "text": "at a page overflow with BEFORE the record is presented before the device is repositioned to the first line of the next logical page", "observable": "yes", "restricts": "no"},
+  {"id": "overflow-top-margin", "text": "automatic page overflow: the device is repositioned to the first line that can be written on the next logical page as specified in the LINAGE clause, with a top margin", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-III_2-p19", "test-digest": "1f9a2a6b951a4085", "shows": ["overflow-before-presents-on-current-page"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_7_4-18", "test-digest": "ae46169fb0ea677a", "shows": ["footing", "overflow", "after"], "how": "read", "reader": "opus"},
   {"test": "pb6854-seq-linage-footing-operands-85", "test-digest": "02baa5985e450911", "shows": ["footing-item"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "758866b137d7db52", "shows": ["footing-item", "overflow-item", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "b59e8a9d4ae5eb88", "shows": ["overflow-top-margin"], "how": "read", "reader": "opus"},
   {"test": "suite85_linage_without_margins_and_footing", "test-digest": "1c4e2771803a4ac8", "shows": ["overflow-after-presents-on-next-page"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7142_rd_absent_linage_counter", "test-digest": "84d5da0b120553bc", "shows": ["footing", "overflow"], "how": "read", "reader": "opus"}]}

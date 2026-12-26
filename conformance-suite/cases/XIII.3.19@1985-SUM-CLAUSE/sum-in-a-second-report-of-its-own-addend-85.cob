@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: sum-in-a-second-report-of-its-own-addend-85
-      *> rules: [1985-SR-XIII.3.19.3-1]
+      *> rules: [1985-SR-XIII.3.19.3-1, 1985-GR-XIII.3.19.4-9]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,5 +1,7 @@
 {"rule-digest": "72ed8e1d720e74aa",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "control-inner-variable-table-85", "text": "a variable occurrence data item subordinate to data-name-1 through an inner group", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "controls-later-group-inner-odo-at-85", "test-digest": "52705bf5e9fa2827", "shows": ["control-inner-variable-table-85"], "how": "read", "reader": "opus"},
   {"test": "pb177-control-occurs-depending", "test-digest": "891696f3a64597e7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

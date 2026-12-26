@@ -13,7 +13,8 @@
   {"id": "page-heading-above-heading-line", "text": "b. integer-2 is the FIRST line number on which a report heading or page heading may be presented: an absolute line above it is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "body-group-above-first-detail", "text": "c. integer-3 is the FIRST line number on which a body group may be presented: an absolute line above it is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "control-heading-below-last-detail", "text": "d. integer-4 is the LAST line number on which a control heading or detail may be presented: an absolute line beyond it is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "control-footing-below-footing-line", "text": "e. integer-5 is the LAST line number on which a control footing may be presented: an absolute line beyond it is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "control-footing-below-footing-line", "text": "e. integer-5 is the LAST line number on which a control footing may be presented: an absolute line beyond it is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "report-heading-above-heading-line", "text": "b. HEADING integer-2 is the first line on which a report heading may be presented: a report heading above it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_2-p8", "test-digest": "c4f137a7412c610a", "shows": ["heading-page"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["size"], "how": "read", "reader": "opus"},
@@ -30,4 +31,5 @@
   {"test": "rw85-report-heading-before-first-detail-ok", "test-digest": "9a24544b02984a43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rw85-report-heading-on-first-detail", "test-digest": "0913e808b6328d60", "shows": ["regions"], "how": "read", "reader": "opus"},
   {"test": "rw85-report-heading-on-its-own-page-ok", "test-digest": "88142df8ebe44277", "shows": ["own-page-heading"], "how": "read", "reader": "opus"},
+  {"test": "suite85-report-heading-above-the-heading-line", "test-digest": "5aaee3827d639935", "shows": ["report-heading-above-heading-line"], "how": "read", "reader": "opus"},
   {"test": "w85_l1c20_page_clause_defaults", "test-digest": "fffe9448afff0867", "shows": ["last-detail", "footing", "last-heading"], "how": "read", "reader": "opus"}]}

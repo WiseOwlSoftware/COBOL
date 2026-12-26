@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: program-id-without-a-program-name-85
-      *> rules: [1985-GR-VI.3.2-p1, 1985-FMT-VI.3.3.2]
+      *> rules: [1985-GR-VI.3.2-p1, 1985-FMT-VI.3.3.2,
+      *>    1985-SR-IV.6.1.2-p1]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the paragraph is in the text and gives no name"}
       *> control: program-id-without-a-program-name-85-control

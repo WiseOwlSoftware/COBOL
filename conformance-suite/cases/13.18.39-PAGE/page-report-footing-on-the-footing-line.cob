@@ -2,7 +2,9 @@
       *> id: page-report-footing-on-the-footing-line
       *> rules: [GR-13.18.39.4-2, GR-13.18.39.4-4,
       *>    2014-GR-13.18.39.3-2, 2014-GR-13.18.39.3-4,
-      *>    2002-GR-13.16.37.3-2, 2002-GR-13.16.37.3-4]
+      *>    2002-GR-13.16.37.3-2, 2002-GR-13.16.37.3-4,
+      *>    2002-GR-13.16.55.3-7, 2014-GR-13.18.57.3-7,
+      *>    GR-13.18.57.4-7]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the LINE clause
       *>    of the report footing and the FOOTING phrase show it"}
       *> control: page-report-footing-on-the-footing-line-control

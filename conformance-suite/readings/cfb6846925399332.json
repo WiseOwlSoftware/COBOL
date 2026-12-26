@@ -1,5 +1,7 @@
 {"rule-digest": "cfb6846925399332",
  "parts": [
-  {"id": "rule", "text": "the library text replaces the entire COPY statement, through its period", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the library text replaces the entire COPY statement, through its period", "observable": "yes", "restricts": "no"},
+  {"id": "copy-text-after-the-period", "text": "replaces the COPY statement ending with the period: source text on the same line after it stays", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-XII_2_3-2-control", "test-digest": "ab728390d6b243bc", "shows": ["copy-text-after-the-period"], "how": "read", "reader": "opus"},
   {"test": "g85_bf34_01", "test-digest": "45cdf8752f3d9e27", "shows": ["rule"], "how": "read", "reader": "opus"}]}

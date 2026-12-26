@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: dynamic_length_argument_through_every_reference
-*> rules: [GR-9.3.6-L3.3, GR-9.3.6-p1, GR-14.2.3-8, 2014-GR-9.3.6-L3.3, 2014-GR-9.3.6-p1, 2014-GR-14.2.3-8]
+*> rules: [GR-9.3.6-L3.3, GR-9.3.6-p1, GR-14.2.3-8, 2014-GR-9.3.6-L3.3, 2014-GR-9.3.6-p1, 2014-GR-14.2.3-8,
+*>    2014-GR-9.3.6-p9, GR-9.3.6-p9]
 *> accept: {from: 2014}
 *> requires: [A.4.5, A.4.10, A.4.12]
 *> source-format: free

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: copy_replacing_introduces_no_comment
-      *> rules: [GR-7.2.3.4-13, 2014-GR-7.2.2.3-14, 2002-GR-7.1.2.3-15]
+      *> rules: [GR-7.2.3.4-13, 2014-GR-7.2.2.3-14, 2002-GR-7.1.2.3-15,
+      *>    2002-SR-7.1.1.3-p1, 2014-SR-7.2.1.3-p1, SR-7.2.2.4-p1]
       *> accept: {from: 2002}
       *> files: [CPYSPOT.cpy]
       *> source-format: fixed

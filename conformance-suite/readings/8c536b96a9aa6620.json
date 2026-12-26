@@ -30,7 +30,8 @@
   {"id": "delimiter-feature", "text": "format 3: RECORD DELIMITER IS feature-name-1, the word IS written", "observable": "yes", "restricts": "no"},
   {"id": "format-1-indexed-lock-mode", "text": "format 1 (indexed): the LOCK MODE clause without MODE, IS and WITH", "observable": "yes", "restricts": "no"},
   {"id": "format-3-words-omitted", "text": "format 3 (sequential): ASSIGN without TO, ACCESS without MODE IS, STATUS without FILE IS, LOCK without MODE IS and WITH", "observable": "yes", "restricts": "no"},
-  {"id": "format-4-to-omitted", "text": "format 4 (sort-merge): ASSIGN without the optional word TO", "observable": "yes", "restricts": "no"}],
+  {"id": "format-4-to-omitted", "text": "format 4 (sort-merge): ASSIGN without the optional word TO", "observable": "yes", "restricts": "no"},
+  {"id": "collating-sequence-clause-repeated", "text": "format 1: [ collating-sequence-clause ] …, more than one clause in one entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_3-7", "test-digest": "a342fd543c398c86", "shows": ["f2-random"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_3-9", "test-digest": "7899400b94098ce7", "shows": ["sort"], "how": "read", "reader": "opus"},
@@ -45,6 +46,7 @@
   {"test": "fixed_records_without_record_delimiter", "test-digest": "391f87b449554000", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["assign-to", "optional", "f1-optional", "f2-optional"], "how": "read", "reader": "opus"},
   {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["assign-to", "relative", "lock-sharing", "f2-random", "f2-lock-multiple", "f2-sharing"], "how": "read", "reader": "opus"},
+  {"test": "national_file_key_sequence", "test-digest": "4452c5ccb80d7f37", "shows": ["collating-sequence-clause-repeated"], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["assign-to", "f1-lock-multiple"], "how": "read", "reader": "opus"},
   {"test": "pb5071_sort_merge_entry_organization", "test-digest": "dd94233a9f6e7267", "shows": ["assign-to", "optional", "sort", "sort-organization"], "how": "read", "reader": "opus"},
   {"test": "pb695_alternate_suppress_no_when", "test-digest": "9ede4e617143dac3", "shows": ["assign-to", "suppress-when-omitted"], "how": "read", "reader": "opus"},

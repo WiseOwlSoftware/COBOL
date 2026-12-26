@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_odo_ends_the_record
       *> rules: [SR-13.18.38.3-22, 2014-SR-13.18.38.2-22,
-      *>    2002-SR-13.16.36.2-20, 1985-SR-VI.5.8.3-10]
+      *>    2002-SR-13.16.36.2-20, 1985-SR-VI.5.8.3-10,
+      *>    2002-SR-8.4.1.2.2-2, 2014-SR-8.4.1.2.2-2, SR-8.4.2.3.3-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

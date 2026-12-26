@@ -2,7 +2,9 @@
  "parts": [
   {"id": "position", "text": "the position is that of the first record by the primary key", "observable": "yes", "restricts": "no"},
   {"id": "reference", "text": "the key of reference becomes the primary key", "observable": "yes", "restricts": "no"},
-  {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "first-is-lowest-key-not-first", "text": "FIRST sets the primary key of the first record in the order of the primary key when another record was written first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb356_start_first_last_indexed", "test-digest": "506d5a9b6591676a", "shows": ["position", "reference", "empty"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb356_start_first_last_suppressed", "test-digest": "0a14f26ec000ad53", "shows": ["position", "reference"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb356_start_first_last_suppressed", "test-digest": "0a14f26ec000ad53", "shows": ["position", "reference"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["first-is-lowest-key-not-first"], "how": "read", "reader": "opus"}]}

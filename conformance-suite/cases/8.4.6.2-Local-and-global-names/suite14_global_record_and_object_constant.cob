@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_global_record_and_object_constant
       *> rules: [2002-GR-8.4.5.1.1-p1, 2014-GR-8.4.5.1.1-p1,
-      *>    GR-8.4.6.2.2-p1]
+      *>    GR-8.4.6.2.2-p1, GR-8.3.2.2.6-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

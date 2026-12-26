@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-XII_2_3-2-control
-      *> rules: [1985-SR-XII.2.3-2]
+      *> rules: [1985-SR-XII.2.3-2, 1985-GR-XII.2.4-2]
       *> accept: [85]
       *> files: [PDTEXT.cpy]
       *> source-format: fixed

@@ -6,9 +6,14 @@
   {"id": "s02-rewrite", "text": "02 for a REWRITE that creates an allowed duplicate", "observable": "yes", "restricts": "no"},
   {"id": "s04", "text": "04 when the record read does not conform to the fixed attributes", "observable": "yes", "restricts": "no"},
   {"id": "s05-i-o", "text": "05 for OPEN I-O of an absent optional file, which creates it", "observable": "yes", "restricts": "no"},
-  {"id": "s05-extend", "text": "05 for OPEN EXTEND of an absent optional file, which creates it", "observable": "yes", "restricts": "no"}],
+  {"id": "s05-extend", "text": "05 for OPEN EXTEND of an absent optional file, which creates it", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-read-duplicate-status-02", "text": "For a READ statement (a sequential one, READ NEXT) the key value for the current key of reference is equal to the value of the same key in the next record: 02", "observable": "yes", "restricts": "no"},
+  {"id": "prime-read-ignores-alternate-duplicate", "text": "the same key in the next record within the current key of reference: a READ by the prime key of a record whose alternate key repeats gives 00", "observable": "yes", "restricts": "no"},
+  {"id": "duplicate-in-later-alternate-key", "text": "a duplicate key value for at least one alternate record key for which duplicates are allowed: not the first alternate key of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_1_3_4-L2_1", "test-digest": "c7ae46a706168985", "shows": ["s00", "s02-read", "s02-write", "s05-i-o"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-rewrite-creates-duplicate", "test-digest": "f82a6e832a591fcb", "shows": ["s00", "s02-rewrite"], "how": "read", "reader": "opus"},
   {"test": "g85_bf19_03-use-85", "test-digest": "6a2e689f68dff47f", "shows": ["s00", "s05-i-o", "s05-extend"], "how": "read", "reader": "opus"},
+  {"test": "l1c38_write_alt_key_dup_order", "test-digest": "6f38ee95d3237a01", "shows": ["duplicate-in-later-alternate-key"], "how": "read", "reader": "opus"},
+  {"test": "pb5117_random_read_dup_status_1985", "test-digest": "77b056a2bbcede2a", "shows": ["sequential-read-duplicate-status-02", "prime-read-ignores-alternate-duplicate"], "how": "read", "reader": "opus"},
   {"test": "suite85_length_conflict_indexed", "test-digest": "d8a6644d1da07c4b", "shows": ["s04"], "how": "read", "reader": "opus"}]}

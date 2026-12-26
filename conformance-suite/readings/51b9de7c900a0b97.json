@@ -1,7 +1,9 @@
 {"rule-digest": "51b9de7c900a0b97",
  "parts": [
   {"id": "ignored", "text": "NO REWIND that does not apply to the medium is ignored and the OPEN is successful", "observable": "yes", "restricts": "no"},
-  {"id": "status", "text": "the I-O status is then 07", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "the I-O status is then 07", "observable": "yes", "restricts": "no"},
+  {"id": "no-rewind-ignored-open-output", "text": "the NO REWIND phrase is ignored in OPEN OUTPUT: the statement is successful and the I-O status is 07", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2002_open_norewind_input_output", "test-digest": "689cebd5279b243c", "shows": ["no-rewind-ignored-open-output"], "how": "read", "reader": "opus"},
   {"test": "open_no_rewind_positions_at_beginning", "test-digest": "fc475717eb01d6e5", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}]}

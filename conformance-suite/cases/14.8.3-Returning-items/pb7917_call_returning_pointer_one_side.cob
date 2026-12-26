@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: pb7917_call_returning_pointer_one_side
-      *> rules: [SR-14.8.3.1-p1, GR-14.9.4.4-3]
+      *> rules: [SR-14.8.3.1-p1, GR-14.9.4.4-3, 2002-SR-13.16.58.2-7,
+      *>    2014-SR-13.18.60.2-8, SR-13.18.60.3-8,
+      *>    2002-SR-13.16.58.2-8, 2014-SR-13.18.60.2-9,
+      *>    SR-13.18.60.3-9]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed

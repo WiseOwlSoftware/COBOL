@@ -1,6 +1,8 @@
 {"rule-digest": "6a35ccd26d9e9d5a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "if-true-without-else", "text": "condition-1 is true and the ELSE phrase is not specified (format 1, with END-IF)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_18_3-1", "test-digest": "482bec8ee9017270", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_18_3-7", "test-digest": "9b56319d4c8fe26e", "shows": ["if-true-without-else"], "how": "read", "reader": "opus"},
   {"test": "l1_if_format1_arms", "test-digest": "9cf7a5709a77375e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

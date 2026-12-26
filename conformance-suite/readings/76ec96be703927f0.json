@@ -1,7 +1,9 @@
 {"rule-digest": "76ec96be703927f0",
  "parts": [
   {"id": "rule", "text": "a nonzero value in floating-point edited form is aligned with a nonzero leftmost digit", "observable": "yes", "restricts": "no"},
-  {"id": "value-zero-not-normalized", "text": "the value zero is not normalized", "observable": "yes", "restricts": "no"}],
+  {"id": "value-zero-not-normalized", "text": "the value zero is not normalized", "observable": "yes", "restricts": "no"},
+  {"id": "several-digit-significand", "text": "aligned so that the leftmost digit is not zero, where the significand has several digits before the exponent", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-8", "test-digest": "e6dc5b454f84a4ee", "shows": ["value-zero-not-normalized"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_8-4", "test-digest": "515adffc93a21530", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_8-4", "test-digest": "515adffc93a21530", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "picture_numeric_edited_compositions", "test-digest": "da914765fdb40a68", "shows": ["several-digit-significand"], "how": "read", "reader": "opus"}]}

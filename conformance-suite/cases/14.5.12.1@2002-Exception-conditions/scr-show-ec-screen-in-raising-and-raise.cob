@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: scr-show-ec-screen-in-raising-and-raise
 *> rules: [DOC-A.4.2-10, 2014-DOC-A.4.1-10, 2002-GR-14.5.12.1.5-T14.92, 2002-GR-14.5.12.1.5-T14.95,
-*>     2002-GR-14.5.12.1.5-T14.96, 2002-GR-14.5.12.1.5-T14.97]
+*>     2002-GR-14.5.12.1.5-T14.96, 2002-GR-14.5.12.1.5-T14.97,
+*>    GR-14.6.13.1.6-T13.132]
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free

@@ -12,8 +12,10 @@
   {"id": "locks", "text": "the set of file and record locks belongs to each file connector", "observable": "yes", "restricts": "no"},
   {"id": "concept", "text": "report file connector and current volume pointer", "observable": "no", "restricts": "no", "clause": "§2023:9.1.10", "quote": "The current volume pointer is a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file."},
   {"id": "open-extend", "text": "the open mode extend of a file connector", "observable": "yes", "restricts": "no"},
-  {"id": "lock-mode-none", "text": "the lock mode none", "observable": "yes", "restricts": "no"}],
+  {"id": "lock-mode-none", "text": "the lock mode none", "observable": "yes", "restricts": "no"},
+  {"id": "report-file-connector-attribute", "text": "the attribute \"whether or not it is a report file connector\": a file connector that is a report file connector beside one that is not", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_14_3-1", "test-digest": "c9bfdc096fc0c809", "shows": ["report-file-connector-attribute"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_29_3-10", "test-digest": "5aa268a25b4d00e0", "shows": ["lock-mode", "locking-mode"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_3-p2", "test-digest": "af6980650ee7325a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_lock_mode_omitted_sets_no_lock", "test-digest": "b91af8fc54a54804", "shows": ["lock-mode-none"], "how": "read", "reader": "opus"},

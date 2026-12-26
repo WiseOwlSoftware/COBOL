@@ -3,8 +3,12 @@
   {"id": "method", "text": "a method definition may have the RETURNING phrase", "observable": "yes", "restricts": "no"},
   {"id": "program", "text": "a program definition may have it", "observable": "yes", "restricts": "no"},
   {"id": "prototype", "text": "a program prototype may have it", "observable": "yes", "restricts": "no"},
-  {"id": "format-1", "text": "FORMATS 1 AND 2: the RETURNING phrase in the header of a program with sections", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "FORMATS 1 AND 2: the RETURNING phrase in the header of a program with sections", "observable": "yes", "restricts": "no"},
+  {"id": "program-prototype-without-returning", "text": "the RETURNING phrase may be specified in a program prototype: the prototype without it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "method-without-returning", "text": "the RETURNING phrase may be specified in a method definition: the method without it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_2_2-4", "test-digest": "970ca6a211615517", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["method", "program", "prototype"], "how": "read", "reader": "opus"},
-  {"test": "pb1216_recursive_initial_pointer_lifetime", "test-digest": "1888a5b42397d2bc", "shows": ["program", "format-1"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1216_recursive_initial_pointer_lifetime", "test-digest": "1888a5b42397d2bc", "shows": ["program", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["method-without-returning"], "how": "read", "reader": "opus"},
+  {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["program-prototype-without-returning"], "how": "read", "reader": "opus"}]}

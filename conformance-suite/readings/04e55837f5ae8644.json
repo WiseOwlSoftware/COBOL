@@ -24,7 +24,7 @@
   {"test": "2002-RV-15_9-p2", "test-digest": "97a505fb278cd838", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_10_3-1", "test-digest": "204548ad5f22f346", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_11_3-1", "test-digest": "8e428602f07fbcff", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "AR-15_20_3-1", "test-digest": "c8c628fdf60998d2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_20_3-1", "test-digest": "9f8fb71f4979f55c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_55_3-1", "test-digest": "00f9218cf27dfab8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_68_3-1", "test-digest": "5d80090078492a73", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_69_3-3", "test-digest": "9ed827c56e564a81", "shows": ["rule"], "how": "read", "reader": "sonnet"},

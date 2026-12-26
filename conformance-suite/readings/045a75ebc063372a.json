@@ -5,7 +5,8 @@
   {"id": "sort-reset", "text": "it no longer exists when the SORT terminates", "observable": "yes", "restricts": "no"},
   {"id": "merge-reset", "text": "it no longer exists when the MERGE terminates", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "other files: it exists when the I-O status is 10, and not when its first character is another", "observable": "yes", "restricts": "no"},
-  {"id": "file-class", "text": "other files: it exists for another status whose first character is 1", "observable": "yes", "restricts": "no"}],
+  {"id": "file-class", "text": "other files: it exists for another status whose first character is 1", "observable": "yes", "restricts": "no"},
+  {"id": "at-end-of-an-empty-sort", "text": "the sort operation has returned all of the records that were sent to it, when none was sent: the at end condition exists at the first RETURN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_3_4-2", "test-digest": "db1c8945c14c3d62", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_34_3-1", "test-digest": "b81fc8a349408a7c", "shows": ["sort"], "how": "read", "reader": "opus"},
@@ -17,5 +18,6 @@
   {"test": "g85_bf29_03", "test-digest": "02d7047d9ad3a7bd", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "pb336_optional_absent_read_46-use-85", "test-digest": "21249ee19dbca590", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "pb336_optional_absent_read_46_85-use-85", "test-digest": "61c4a836a9df852b", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["at-end-of-an-empty-sort"], "how": "read", "reader": "opus"},
   {"test": "pb810_read_46_takes_no_at_end-use-85", "test-digest": "5a3c316ae3f98e15", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "strong14_at_end_ends_with_the_sort", "test-digest": "64340251e0791083", "shows": ["sort", "sort-reset"], "how": "read", "reader": "opus"}]}

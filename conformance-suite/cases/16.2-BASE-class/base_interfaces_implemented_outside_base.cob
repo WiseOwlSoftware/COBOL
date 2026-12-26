@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: base_interfaces_implemented_outside_base
-      *> rules: [GR-16.2-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-16.2-p1, 2002-GR-16.1-p1, 2014-GR-16.2-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:16.2 p1 (GR-16.2-p1): "The following is

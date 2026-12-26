@@ -4,7 +4,8 @@
   {"id": "multiple", "text": "Multiple redefinitions of this record are permitted", "observable": "yes", "restricts": "no"},
   {"id": "first-value", "text": "only the first redefinition may contain VALUE clauses", "observable": "yes", "restricts": "yes"},
   {"id": "mcs", "text": "The MCS always references the record according to the data description defined in general rule 16", "observable": "yes", "restricts": "no"},
-  {"id": "value-second-alone", "text": "the second redefinition alone with a VALUE clause, the first without one, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "value-second-alone", "text": "the second redefinition alone with a VALUE clause, the first without one, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "cd-output-second-condition-name-value", "text": "only the first redefinition may contain VALUE clauses: the VALUE clause of a condition-name entry in the second record", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-9", "test-digest": "358791219e596417", "shows": ["multiple"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["multiple"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "cd-mcs-uses-the-positions-of-the-general-rules", "test-digest": "7824a8e4148352a4", "shows": ["mcs"], "how": "read", "reader": "opus"},
   {"test": "cd-output-second-record-alone-has-value", "test-digest": "de6e7a1d0cb22b18", "shows": ["value-second-alone"], "how": "read", "reader": "opus"},
   {"test": "cd-output-second-value", "test-digest": "b02e83f3f6b96cb5", "shows": ["first-value"], "how": "read", "reader": "opus"},
-  {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["redefinition"], "how": "read", "reader": "opus"}]}
+  {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["redefinition"], "how": "read", "reader": "opus"},
+  {"test": "pb5290-cd-later-record-condition-value", "test-digest": "50446ad05b65493e", "shows": ["cd-output-second-condition-name-value"], "how": "read", "reader": "opus"}]}

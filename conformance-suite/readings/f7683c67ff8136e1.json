@@ -4,8 +4,10 @@
   {"id": "indexed-record", "text": "For an indexed file, one or more record description entries shall be associated with the file description entry", "observable": "yes", "restricts": "yes"},
   {"id": "format-2-indexed", "text": "and for an indexed file", "observable": "yes", "restricts": "yes"},
   {"id": "accepted", "text": "a relative and an indexed file with the clauses of format 2", "observable": "yes", "restricts": "no"},
-  {"id": "relative-no-record", "text": "a relative file may have no record description entry", "observable": "yes", "restricts": "no"}],
+  {"id": "relative-no-record", "text": "a relative file may have no record description entry", "observable": "yes", "restricts": "no"},
+  {"id": "indexed-file-two-record-descriptions", "text": "for an indexed file, one or MORE record description entries", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-12_4_5_12_4-4", "test-digest": "c25ba31ccaac6b42", "shows": ["indexed-file-two-record-descriptions"], "how": "read", "reader": "opus"},
   {"test": "fd-indexed-without-a-record", "test-digest": "40d08e0427db86be", "shows": ["indexed-record"], "how": "read", "reader": "opus"},
   {"test": "fd-indexed-without-a-record-ok", "test-digest": "896d8bae1d5be137", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "fd-linage-indexed", "test-digest": "1ab10e248c8f0799", "shows": ["format-2-indexed"], "how": "read", "reader": "opus"},

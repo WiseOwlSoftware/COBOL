@@ -5,7 +5,9 @@
   {"id": "national", "text": "a national function is accepted and its value written", "observable": "yes", "restricts": "no"},
   {"id": "same-storage", "text": "Record-name-1 and identifier-1 shall not reference the same storage area", "observable": "yes", "restricts": "yes"},
   {"id": "another-record", "text": "the same storage area under another name: a second record description of the file", "observable": "yes", "restricts": "yes"},
-  {"id": "user-function", "text": "a function-identifier of a user-defined function of class numeric is refused too", "observable": "yes", "restricts": "yes"}],
+  {"id": "user-function", "text": "a function-identifier of a user-defined function of class numeric is refused too", "observable": "yes", "restricts": "yes"},
+  {"id": "random-write-own-record-2002", "text": "record-name-1 and identifier-1 reference the same storage area in a WRITE of format 2 (random)", "observable": "yes", "restricts": "yes"},
+  {"id": "random-write-numeric-function-2002", "text": "identifier-1 is a function-identifier of a function neither alphanumeric nor national in a WRITE of format 2 (random)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-4", "test-digest": "df34a249de649816", "shows": ["same-storage"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-4-legal", "test-digest": "ec284fbb0d183446", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
@@ -16,4 +18,6 @@
   {"test": "write-from-another-record-of-the-file", "test-digest": "91b4ab6341094e19", "shows": ["another-record"], "how": "read", "reader": "opus"},
   {"test": "write-from-another-record-of-the-file-control", "test-digest": "127a4f21c9843924", "shows": [], "how": "read", "reader": "opus"},
   {"test": "write-from-the-item-that-is-the-whole-record", "test-digest": "0d0e8c72c166ea33", "shows": ["same-storage"], "how": "read", "reader": "opus"},
-  {"test": "write-from-user-numeric-function", "test-digest": "45a819fa32575504", "shows": ["function", "user-function"], "how": "read", "reader": "opus"}]}
+  {"test": "write-from-user-numeric-function", "test-digest": "45a819fa32575504", "shows": ["function", "user-function"], "how": "read", "reader": "opus"},
+  {"test": "write-indexed-from-numeric-function-85-at-2002", "test-digest": "ee4d16a0d3d20af4", "shows": ["random-write-numeric-function-2002"], "how": "read", "reader": "opus"},
+  {"test": "write-indexed-from-same-storage-85-at-2002", "test-digest": "6c13bc4d9b1a87da", "shows": ["random-write-own-record-2002"], "how": "read", "reader": "opus"}]}

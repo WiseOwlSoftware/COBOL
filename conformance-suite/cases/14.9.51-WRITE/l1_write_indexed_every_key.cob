@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_write_indexed_every_key
       *> rules: [GR-14.9.51.4-34, 2014-GR-14.9.47.3-31,
-      *>    1985-GR-IX.4.9.4-11]
+      *>    1985-GR-IX.4.9.4-11, 1985-GR-IX.1.3.1-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

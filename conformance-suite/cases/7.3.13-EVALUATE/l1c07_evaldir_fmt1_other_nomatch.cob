@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_fmt1_other_nomatch
       *> rules: [GR-7.3.13.4-5, GR-7.3.13.4-6, 2014-GR-7.3.10.3-6,
-      *>    2014-GR-7.3.10.3-5]
-      *> accept: [2002, 2014]
+      *>    2014-GR-7.3.10.3-5, 2002-GR-7.2.10.3-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.13.4 GR5 GR6 — format 1 EVALUATE directive with no

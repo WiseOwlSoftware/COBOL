@@ -5,8 +5,10 @@
   {"id": "picture", "text": "picture character-string", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric", "text": "an alphanumeric literal may be broken", "observable": "yes", "restricts": "no"},
   {"id": "several-lines", "text": "part of it appears on more than one subsequent line", "observable": "yes", "restricts": "no"},
-  {"id": "archaic", "text": "the continuation of a COBOL word is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "archaic", "text": "the continuation of a COBOL word is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "word-broken-over-three-lines", "text": "a COBOL word is broken such that part of it appears on more than one subsequent line", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-6_4-10", "test-digest": "6b1cae955beb476a", "shows": ["word-broken-over-three-lines"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-6_2_4-1", "test-digest": "ff0e4002c75f2685", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-6_2_4-p2", "test-digest": "1c1a74f27b496a4f", "shows": ["word", "literal", "picture"], "how": "read", "reader": "opus"},
   {"test": "archaic-2002-word-continuation", "test-digest": "b2b0465233169c4b", "shows": ["word", "archaic"], "how": "read", "reader": "opus"},

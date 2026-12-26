@@ -10,7 +10,8 @@
   {"id": "an-edited-ok", "text": "the literal of an alphanumeric edited item is printed as written", "observable": "yes", "restricts": "no"},
   {"id": "num-edited-ok", "text": "the literal of a numeric edited item is printed as written", "observable": "yes", "restricts": "no"},
   {"id": "an-edited", "text": "a numeric literal for an alphanumeric edited item is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "num-edited", "text": "a numeric literal for a numeric edited item is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "num-edited", "text": "a numeric literal for a numeric edited item is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-edited-value-not-edited", "text": "b: the editing characters of a numeric edited item have no effect on its initialization", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["numeric-ok", "alphanumeric-ok"], "how": "read", "reader": "opus"},
   {"test": "r85-numeric-literal-for-a-numeric-edited-item", "test-digest": "199b4e4bc38be2a1", "shows": ["num-edited"], "how": "read", "reader": "opus"},
@@ -20,4 +21,4 @@
   {"test": "rw85-alphanumeric-value-numeric", "test-digest": "ba77915f49ff585d", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "rw85-numeric-value-nonnumeric", "test-digest": "95eebe44639f882b", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "rw85-sign-and-value-ok", "test-digest": "d55c4ad69f566db0", "shows": ["numeric-ok", "alphanumeric-ok"], "how": "read", "reader": "opus"},
-  {"test": "rw85-value-of-edited-and-justified-items", "test-digest": "1cb7fb6f3d4911e2", "shows": ["alphabetic-ok", "justified", "an-edited-ok", "num-edited-ok"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-value-of-edited-and-justified-items", "test-digest": "2a4e1270a20e910f", "shows": ["alphabetic-ok", "justified", "an-edited-ok", "num-edited-ok", "numeric-edited-value-not-edited"], "how": "read", "reader": "opus"}]}

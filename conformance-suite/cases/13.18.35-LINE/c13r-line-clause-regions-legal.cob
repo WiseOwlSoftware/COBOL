@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-line-clause-regions-legal
       *> rules: [2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6,
-      *>     SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8]
+      *>     SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8,
+      *>    1985-SR-XIII.3.9.3-5]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

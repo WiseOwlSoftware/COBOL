@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14_reference_and_value_transitive
       *> rules: [GR-14.2.3-4, 2014-GR-14.2.3-4, 2002-GR-14.1.3-4,
-      *>    FMT-14.2.1, 2002-FMT-14.1.1, 2014-FMT-14.2.1]
+      *>    FMT-14.2.1, 2002-FMT-14.1.1, 2014-FMT-14.2.1,
+      *>    2002-GR-14.8.4.3-9, 2014-GR-14.9.4.3-9, GR-14.9.4.4-9]
       *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed

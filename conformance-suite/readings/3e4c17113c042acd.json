@@ -23,8 +23,10 @@
   {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand", "observable": "yes", "restricts": "no"},
   {"id": "next-text-word", "text": "e: after a match that fails behind its first text-word, the next successive source text-word is the leftmost one: the operand A B matches in A A B", "observable": "yes", "restricts": "no"},
   {"id": "whole-word", "text": "b: partial-word-1 as long as the source text-word matches it, with LEADING and with TRAILING", "observable": "yes", "restricts": "no"},
-  {"id": "replace-partial-match-consumes-word", "text": "f: after a match of partial-word-1 the source text-word immediately following is the leftmost one: the changed word is not compared with the next operand", "observable": "yes", "restricts": "no"}],
+  {"id": "replace-partial-match-consumes-word", "text": "f: after a match of partial-word-1 the source text-word immediately following is the leftmost one: the changed word is not compared with the next operand", "observable": "yes", "restricts": "no"},
+  {"id": "replace-match-on-last-word-2023", "text": "g) the rightmost text-word within the scope of the REPLACE statement participates in a match", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-7_2_4_4-4", "test-digest": "447797c3949380f1", "shows": ["replace-match-on-last-word-2023"], "how": "read", "reader": "opus"},
   {"test": "GR-7_2_4_4-7", "test-digest": "392490cd2a0c51b0", "shows": ["first-operand-wins", "restart"], "how": "read", "reader": "opus"},
   {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["order", "case-of-literals"], "how": "read", "reader": "opus"},
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["concatenation"], "how": "read", "reader": "opus"},

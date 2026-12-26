@@ -2,11 +2,12 @@
  "parts": [
   {"id": "user-word", "text": "context-sensitive words may be used as user-defined words outside their construct", "observable": "yes", "restricts": "no"},
   {"id": "system-name", "text": "context-sensitive words may be used as system-names outside their construct", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "specific rules may apply to the interpretation of a word", "observable": "no", "restricts": "no", "clause": "§2023:8.3.2.1", "quote": "Specific rules may apply to the interpretation of a word as user-defined or context-sensitive."}],
+  {"id": "others", "text": "specific rules may apply to the interpretation of a word", "observable": "no", "restricts": "no", "clause": "§2023:8.3.2.1", "quote": "Specific rules may apply to the interpretation of a word as user-defined or context-sensitive."},
+  {"id": "context-word-as-type-name", "text": "Context-sensitive words may be used as user-defined words: a kind other than a data-name (type-name, index-name)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_1-3", "test-digest": "186ea612cb0f2668", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "context_sensitive_word_as_a_system_name", "test-digest": "944b41767e43ac48", "shows": ["system-name"], "how": "read", "reader": "opus"},
-  {"test": "pb2721_context_word_user_word_slots", "test-digest": "5e08da2f77ff4221", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb2721_context_word_user_word_slots", "test-digest": "5e08da2f77ff4221", "shows": ["user-word", "context-word-as-type-name"], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "pb655_context_sensitive_user_words", "test-digest": "3d1b6e550291b29a", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "pb655_context_sensitive_user_words_2023", "test-digest": "86d0a7e4c95deaac", "shows": ["user-word"], "how": "read", "reader": "opus"}]}

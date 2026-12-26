@@ -6,9 +6,11 @@
   {"id": "stop", "text": "a STOP statement in the declarative", "observable": "yes", "restricts": "no"},
   {"id": "fatal", "text": "a fatal exception within the scope of the declarative", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "none of them, a normal completion", "observable": "yes", "restricts": "no"},
-  {"id": "other-element", "text": "the statement of another element that the declarative activates does not count", "observable": "yes", "restricts": "no"}],
+  {"id": "other-element", "text": "the statement of another element that the declarative activates does not count", "observable": "yes", "restricts": "no"},
+  {"id": "resume-in-function-or-method-declarative", "text": "a statement of the list specified in this function or method (the listed tests have programs only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "declarative_with_resume_ends_the_merge", "test-digest": "1b5e456ec24ac6f9", "shows": ["resume", "none"], "how": "read", "reader": "opus"},
+  {"test": "ec_flow_under_a_function_and_a_method", "test-digest": "18e956ba9068611e", "shows": ["resume-in-function-or-method-declarative"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_last", "test-digest": "2872625cfad9f39d", "shows": ["exit-program"], "how": "read", "reader": "opus"},
   {"test": "goback_in_declarative_2023", "test-digest": "c51bc4881c8799ca", "shows": ["goback"], "how": "read", "reader": "opus"},
   {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": ["resume"], "how": "read", "reader": "opus"},

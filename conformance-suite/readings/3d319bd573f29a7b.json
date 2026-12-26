@@ -50,7 +50,8 @@
   {"id": "common-exception", "text": "WHEN COMMON EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "finally", "text": "FINALLY", "observable": "yes", "restricts": "no"},
   {"id": "inline-alone", "text": "an inline PERFORM without a times-, until- or varying-phrase", "observable": "yes", "restricts": "no"},
-  {"id": "common-no-when", "text": "the optional word WHEN left out of the COMMON phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "common-no-when", "text": "the optional word WHEN left out of the COMMON phrase", "observable": "yes", "restricts": "no"},
+  {"id": "out-of-line-until-exit", "text": "format 1 (out-of-line) with the until-phrase UNTIL EXIT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_27_3-2", "test-digest": "46bb6b7b237221fa", "shows": ["procedure", "thru", "inline-alone"], "how": "read", "reader": "opus"},
   {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["location", "when-name"], "how": "read", "reader": "opus"},
@@ -72,4 +73,5 @@
   {"test": "perform_common_without_the_word_when", "test-digest": "15d1996daff8be5f", "shows": ["when-name", "common-no-when"], "how": "read", "reader": "opus"},
   {"test": "perform_exception_in_handlers_2023", "test-digest": "0d4307b66baea35e", "shows": ["procedure", "when-name", "when-repeated", "other", "common", "finally"], "how": "read", "reader": "opus"},
   {"test": "perform_exception_phrases_with_several_names", "test-digest": "ea4c0c398ceefabd", "shows": ["location-no-with", "when-files", "when-name-file", "when-name-files", "other-exception"], "how": "read", "reader": "opus"},
-  {"test": "perform_until_exit", "test-digest": "b933fc2abacc5f70", "shows": ["until-exit"], "how": "read", "reader": "opus"}]}
+  {"test": "perform_until_exit", "test-digest": "b933fc2abacc5f70", "shows": ["until-exit"], "how": "read", "reader": "opus"},
+  {"test": "perform_until_exit_out_of_line", "test-digest": "375459d78e322fd6", "shows": ["out-of-line-until-exit"], "how": "read", "reader": "opus"}]}

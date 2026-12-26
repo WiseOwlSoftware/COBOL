@@ -4,7 +4,8 @@
   {"id": "illegal", "text": "one whose MOVE is not legal is refused", "observable": "yes", "restricts": "yes"},
   {"id": "direction", "text": "the subject sends and identifier-1 receives: refused where only the opposite MOVE is legal", "observable": "yes", "restricts": "yes"},
   {"id": "destination-subject-needs-a-qualifier", "text": "the subject of the entry, qualified where necessary, is the sending operand: two subjects of one name", "observable": "yes", "restricts": "no"},
-  {"id": "destination-subject-needs-a-subscript", "text": "the subject of the entry, subscripted where necessary, is the sending operand: a subject with an OCCURS clause", "observable": "yes", "restricts": "no"}],
+  {"id": "destination-subject-needs-a-subscript", "text": "the subject of the entry, subscripted where necessary, is the sending operand: a subject with an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "destination-subject-in-a-table", "text": "the subject of the entry, subscripted where necessary, is the sending operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_17_3-5", "test-digest": "4a6ab17e48b29836", "shows": ["legal", "destination-subject-needs-a-subscript"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_17_2-1", "test-digest": "5ec804b31eb4fa8d", "shows": ["legal"], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "destination-alphanumeric-of-a-noninteger-item", "test-digest": "ff3f376a1928b0be", "shows": ["illegal", "direction"], "how": "read", "reader": "opus"},
   {"test": "destination_that_a_move_accepts", "test-digest": "d620315cf2f09c70", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-method-scope", "test-digest": "c1faf60a652a5cf6", "shows": ["legal"], "how": "read", "reader": "opus"},
-  {"test": "pb7726-destination-of-wrong-class", "test-digest": "c3de8b4bf8f5a485", "shows": ["illegal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7726-destination-of-wrong-class", "test-digest": "c3de8b4bf8f5a485", "shows": ["illegal"], "how": "read", "reader": "opus"},
+  {"test": "suite02_destination_subscripts", "test-digest": "daefd3176d9baee7", "shows": ["destination-subject-in-a-table"], "how": "read", "reader": "opus"}]}

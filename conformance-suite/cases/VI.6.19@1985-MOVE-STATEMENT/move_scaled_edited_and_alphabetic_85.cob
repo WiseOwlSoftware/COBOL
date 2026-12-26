@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: move_scaled_edited_and_alphabetic_85
-      *> rules: [1985-GR-VI.6.19.4-4]
+      *> rules: [1985-GR-VI.6.19.4-4, 1985-GR-VI.5.9.4-8]
       *> accept: [85]
       *> source-format: fixed
       *>---

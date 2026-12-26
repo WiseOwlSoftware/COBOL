@@ -4,8 +4,10 @@
   {"id": "character", "text": "CHARACTER", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "NUMERIC", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "more than one, in any order, DATA optional", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-as-only-word-clause", "text": "NUMERIC as the only word of the clause", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-as-only-word-clause", "text": "NUMERIC as the only word of the clause", "observable": "yes", "restricts": "no"},
+  {"id": "format-bit-with-others", "text": "BIT specified together with other alternatives of the choice indicators", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["format-bit-with-others"], "how": "read", "reader": "opus"},
   {"test": "format_odo_table_roundtrip_2002", "test-digest": "86fb527e3bf351e6", "shows": ["character", "numeric"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": ["bit"], "how": "read", "reader": "sonnet"},
   {"test": "format_roundtrip_bit_2002", "test-digest": "d56bae0695414f5b", "shows": ["bit"], "how": "read", "reader": "sonnet"},

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: set_float_nan_quiet_and_signaling
       *> rules: [GR-14.9.39.4-34, GR-14.9.39.4-35,
-      *>    2014-GR-14.9.35.3-34, 2014-GR-14.9.35.3-35]
+      *>    2014-GR-14.9.35.3-34, 2014-GR-14.9.35.3-35,
+      *>    SR-14.9.39.3-32]
       *> accept: {from: 2014}
       *> requires: [A.3-17]
       *> source-format: fixed

@@ -5,7 +5,7 @@
  "pairs": [
   {"test": "2002-RV-15_5-T22_10", "test-digest": "2e1f4611758664e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_10_3-1", "test-digest": "204548ad5f22f346", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "AR-15_20_3-1", "test-digest": "c8c628fdf60998d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "AR-15_20_3-1", "test-digest": "9f8fb71f4979f55c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_34_3-1", "test-digest": "98789621c73deaaa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_35_3-1", "test-digest": "2151ae2c9ea3cbb3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_44_3-1", "test-digest": "e5bb280889d750ca", "shows": [], "how": "read", "reader": "opus"},

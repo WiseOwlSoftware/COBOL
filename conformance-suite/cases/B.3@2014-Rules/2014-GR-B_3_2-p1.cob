@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-GR-B_3_2-p1
-      *> rules: [2014-GR-B.3.2-p1]
-      *> flag: {kind: syntax, at: [2014],
+      *> rules: [2014-GR-B.3.2-p1, 2002-GR-C.2.2-p1]
+      *> flag: {kind: syntax, at: [2002, 2014],
       *>    why: "the word and the place of the character in it are in the source text"}
       *> control: suite14_middle_dot_in_a_word
       *> requires: [A.4.6]

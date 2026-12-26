@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite02_exception_object_null_and_unchecked
-      *> rules: [2002-GR-14.5.12.1-p4]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.12.1-p4, 2014-GR-14.6.12.1-p4,
+      *>    GR-14.6.13.1.1-p5]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1 p4: when a checked condition is raised, "the

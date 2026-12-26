@@ -1,6 +1,7 @@
 {"rule-digest": "be7a68e9f6b05bcd",
  "parts": [
-  {"id": "exception-object", "text": "EXCEPTION-OBJECT references the exception object on entry to the declarative", "observable": "yes", "restricts": "no"}],
+  {"id": "exception-object", "text": "EXCEPTION-OBJECT references the exception object on entry to the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "exception-object-of-later-raise", "text": "upon entry EXCEPTION-OBJECT references the exception object of this raise, when an earlier raise had another object", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_49_4-15", "test-digest": "48e3cb10fbaf5985", "shows": ["exception-object"], "how": "read", "reader": "opus"},
-  {"test": "pb370_exception_object_identity", "test-digest": "4c90ceac1de6e633", "shows": ["exception-object"], "how": "read", "reader": "opus"}]}
+  {"test": "pb370_exception_object_identity", "test-digest": "4c90ceac1de6e633", "shows": ["exception-object", "exception-object-of-later-raise"], "how": "read", "reader": "opus"}]}

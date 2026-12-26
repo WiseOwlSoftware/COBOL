@@ -9,12 +9,16 @@
   {"id": "at-end", "text": "not executed when an AT END phrase takes precedence", "observable": "yes", "restricts": "no"},
   {"id": "input-file-process-being-opened", "text": "INPUT: a file in the process of being opened in the input mode", "observable": "yes", "restricts": "no"},
   {"id": "i-o-file-process-being", "text": "I-O: a file in the process of being opened in the I-O mode", "observable": "yes", "restricts": "no"},
-  {"id": "extend-file-process-being-opened", "text": "EXTEND: a file in the process of being opened in the extend mode", "observable": "yes", "restricts": "no"}],
+  {"id": "extend-file-process-being-opened", "text": "EXTEND: a file in the process of being opened in the extend mode", "observable": "yes", "restricts": "no"},
+  {"id": "use-i-o-except-named-file", "text": "d. I-O is specified: the procedure is not executed for a file open in the I-O mode that file-name-1 of another USE statement references", "observable": "yes", "restricts": "no"},
+  {"id": "use-extend-except-named-file", "text": "e. EXTEND is specified: the procedure is not executed for a file in the process of being opened in the extend mode that file-name-1 of another USE statement references", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_4_4_4-10", "test-digest": "63d6e014bd33a39b", "shows": ["at-end"], "how": "read", "reader": "sonnet"},
   {"test": "e85-rel-use-while-opened-in-the-i-o-mode", "test-digest": "b1602c285b855fc6", "shows": ["i-o-file-process-being"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["extend-file-process-being-opened"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": ["file-name", "input", "output", "i-o", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["use-i-o-except-named-file"], "how": "read", "reader": "opus"},
   {"test": "pb344_use_mode_read_exception-use-85", "test-digest": "aa886e6453a820db", "shows": ["input", "output"], "how": "read", "reader": "opus"},
   {"test": "pb370_use_file_beats_mode-use2-85", "test-digest": "bd69d80ed5c7ad4e", "shows": ["input-file-process-being-opened"], "how": "read", "reader": "opus"},
-  {"test": "pb5200_use_mode_of_open_refused_closed_with_lock_38-use-85", "test-digest": "2dbad0e8f5a9c22e", "shows": ["output", "opening"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5200_use_mode_of_open_refused_closed_with_lock_38-use-85", "test-digest": "2dbad0e8f5a9c22e", "shows": ["output", "opening"], "how": "read", "reader": "sonnet"},
+  {"test": "r85-use-file-name-not-extend-for-a-report-file", "test-digest": "e4bffc34758c9606", "shows": ["use-extend-except-named-file"], "how": "read", "reader": "opus"}]}

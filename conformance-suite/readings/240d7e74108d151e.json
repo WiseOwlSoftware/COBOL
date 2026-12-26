@@ -7,9 +7,11 @@
   {"id": "cancel-silent", "text": "that CANCEL raises no condition in the caller", "observable": "yes", "restricts": "no"},
   {"id": "raising", "text": "the condition of the RAISING phrase exists after it", "observable": "yes", "restricts": "no"},
   {"id": "called-program-not-initial-keeps", "text": "a called program that is not initial keeps its data after EXIT PROGRAM", "observable": "yes", "restricts": "no"},
-  {"id": "exit-program-program-not-initial", "text": "EXIT PROGRAM of a program that is NOT initial leaves it in its last-used state: no implicit CANCEL (a working-storage counter goes on at the next CALL)", "observable": "yes", "restricts": "no"}],
+  {"id": "exit-program-program-not-initial", "text": "EXIT PROGRAM of a program that is NOT initial leaves it in its last-used state: no implicit CANCEL (a working-storage counter goes on at the next CALL)", "observable": "yes", "restricts": "no"},
+  {"id": "raising-condition-after-implicit-cancel", "text": "the exception condition of the RAISING phrase exists after the execution of the implicit CANCEL statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["called-program-not-initial-keeps", "exit-program-program-not-initial"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_13_3-6", "test-digest": "12cde8f02abced19", "shows": ["returns", "initial-cancel"], "how": "read", "reader": "opus"},
   {"test": "exit_program_initial_with_active_report", "test-digest": "5968fedd3617b696", "shows": ["returns", "initial-cancel", "cancel-silent"], "how": "read", "reader": "sonnet"},
-  {"test": "g2exi02_exit_program_called", "test-digest": "c43529a0e6b71499", "shows": ["returns", "returning-value", "caller-state", "initial-cancel", "raising"], "how": "read", "reader": "opus"}]}
+  {"test": "g2exi02_exit_program_called", "test-digest": "c43529a0e6b71499", "shows": ["returns", "returning-value", "caller-state", "initial-cancel", "raising"], "how": "read", "reader": "opus"},
+  {"test": "initial_exit_raising_after_the_implicit_close", "test-digest": "da592128cfbdf9f8", "shows": ["raising-condition-after-implicit-cancel"], "how": "read", "reader": "opus"}]}

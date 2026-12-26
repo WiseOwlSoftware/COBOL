@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-10_5_2-4-control
-      *> rules: [2002-SR-10.5.2-4, 2002-GR-16-p1]
+      *> rules: [2002-SR-10.5.2-4, 2002-GR-16-p1, 2002-FMT-13.1.1]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

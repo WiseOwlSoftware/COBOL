@@ -91,8 +91,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15.20-COS-function/AR-15_20_3-1`
 - `conformance-suite/cases/15.20-COS-function/cos-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/1989-GR-A_2_10_1-p1`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/g85_f34_03`

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7920-invoke-method-name-function
-      *> rules: [SR-14.9.23.3-8, GR-15.2-p1]
+      *> rules: [SR-14.9.23.3-8, GR-15.2-p1, GR-13.18.60.4-22]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

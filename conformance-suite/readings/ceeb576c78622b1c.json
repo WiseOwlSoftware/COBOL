@@ -1,5 +1,7 @@
 {"rule-digest": "ceeb576c78622b1c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "status-41-open-not-output", "text": "an OPEN statement is attempted for a file connector that is in an open mode other than output (input, I-O or extend)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_1_12_6-1", "test-digest": "8bebf130dbd7cdee", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_12_6-1", "test-digest": "8bebf130dbd7cdee", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_without_read_each_organization", "test-digest": "36f6dc8c2527124c", "shows": ["status-41-open-not-output"], "how": "read", "reader": "opus"}]}

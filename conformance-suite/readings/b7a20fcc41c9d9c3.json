@@ -18,7 +18,9 @@
   {"id": "move-two-entries", "text": "no flag for a MOVE of alphanumeric-edited items that two data description entries describe", "observable": "yes", "restricts": "no"},
   {"id": "turn-other", "text": "no flag for a TURN directive of another exception although the source element calls a function", "observable": "yes", "restricts": "no"},
   {"id": "set-receiver-not", "text": "no flag for a SET statement whose receiving field is no index while EC-RANGE-INDEX is checked", "observable": "yes", "restricts": "no"},
-  {"id": "move-occurrence", "text": "described by the same data description entry: two occurrences that one entry describes", "observable": "yes", "restricts": "no"}],
+  {"id": "move-occurrence", "text": "described by the same data description entry: two occurrences that one entry describes", "observable": "yes", "restricts": "no"},
+  {"id": "flag-02-turn-user-function", "text": "EC-PROGRAM-EXCEPTIONS: the source element calls any function, here a user-defined one and no intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "flag-02-turn-other-element-calls", "text": "EC-PROGRAM-EXCEPTIONS: the source element calls any function; a call in another source element of the compilation group does not count", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-7_1-T1_8-flag-02-stage", "test-digest": "358799b756dc6bf5", "shows": ["all", "move-edited", "all-move"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-7_3_11_3-1-ec-program", "test-digest": "7920cfc84c81e6ce", "shows": ["ec-program"], "how": "read", "reader": "opus"},
@@ -50,6 +52,7 @@
   {"test": "flag_02_set_of_two_receiving_fields_control", "test-digest": "de50eb2726e1cbd4", "shows": ["set-receiver-not"], "how": "read", "reader": "opus"},
   {"test": "flag_02_terminate_of_two_reports", "test-digest": "e5cac66717619583", "shows": ["terminate"], "how": "read", "reader": "opus"},
   {"test": "flag_02_terminate_of_two_reports_control", "test-digest": "4bf39e7fe04446d5", "shows": ["terminate-not"], "how": "read", "reader": "opus"},
+  {"test": "flag_02_turn_and_a_user_function", "test-digest": "0f00d2a40490e223", "shows": ["flag-02-turn-user-function", "flag-02-turn-other-element-calls"], "how": "read", "reader": "opus"},
   {"test": "flag_02_turn_of_a_program_exception", "test-digest": "e0051e61cec5b32f", "shows": ["ec-program", "turn-other"], "how": "read", "reader": "opus"},
   {"test": "flag_02_turn_of_a_program_exception_control", "test-digest": "b652643f89405da0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "flag_02_turn_of_two_exceptions", "test-digest": "ffaae8516f49a765", "shows": ["ec-program"], "how": "read", "reader": "opus"},

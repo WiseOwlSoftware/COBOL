@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-copy-text-words-of-322-characters
-      *> rules: [1985-SR-XII.2.3-8]
+      *> rules: [1985-SR-XII.2.3-8, 1985-GR-XII.2.4-6]
       *> accept: [85]
       *> files: [R85W322.cpy]
       *> source-format: fixed

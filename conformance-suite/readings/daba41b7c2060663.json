@@ -1,6 +1,8 @@
 {"rule-digest": "daba41b7c2060663",
  "parts": [
   {"id": "empty", "text": "without a sequence the literal is a zero-length literal", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "each character has the bit configuration of one sequence; the number of its digits is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.3.5.3", "quote": "the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to a national character"}],
+  {"id": "value", "text": "each character has the bit configuration of one sequence; the number of its digits is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.3.5.3", "quote": "the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to a national character"},
+  {"id": "hex-national-literal-has-characters", "text": "else the value is a string of national characters, each of which has the bit configuration of one hex-character-sequence-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1136_invoke_selector_forms", "test-digest": "f6a776a1ebc7dece", "shows": ["hex-national-literal-has-characters"], "how": "read", "reader": "opus"},
   {"test": "suite14_hexadecimal_national_literal_of_no_character", "test-digest": "d306cf460c3b3bed", "shows": ["empty"], "how": "read", "reader": "opus"}]}

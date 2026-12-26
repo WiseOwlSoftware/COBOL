@@ -3,10 +3,15 @@
   {"id": "all", "text": "The ALL phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "The FIRST phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
   {"id": "leading", "text": "The LEADING phrase is transitive across the operands that follow it until another ALL, FIRST, or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
-  {"id": "transitive-replacing-in-format-3", "text": "The ALL, FIRST, and LEADING phrases are transitive across the operands that follow them in the REPLACING phrase of a format 3 statement (the rule stands under FORMATS 2 AND 3)", "observable": "yes", "restricts": "no"}],
+  {"id": "transitive-replacing-in-format-3", "text": "The ALL, FIRST, and LEADING phrases are transitive across the operands that follow them in the REPLACING phrase of a format 3 statement (the rule stands under FORMATS 2 AND 3)", "observable": "yes", "restricts": "no"},
+  {"id": "first-phrase-ends-all-phrase", "text": "the ALL phrase holds until another FIRST phrase is encountered", "observable": "yes", "restricts": "no"},
+  {"id": "leading-phrase-ends-all-phrase", "text": "the ALL phrase holds until another LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
+  {"id": "leading-phrase-ends-all-2002", "text": "the ALL phrase holds until another LEADING phrase is encountered", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_18_4-2", "test-digest": "49c4d6fc6f0f183c", "shows": ["first-phrase-ends-all-phrase"], "how": "read", "reader": "opus"},
   {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["all", "first", "leading"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_first_repeated", "test-digest": "d4b95522c04446be", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "inspect_tallying_replacing_transitive_phrases", "test-digest": "f17043cbf0b6fa3b", "shows": ["first", "leading", "transitive-replacing-in-format-3"], "how": "read", "reader": "opus"},
   {"test": "l1p5_inspect_general_rules", "test-digest": "c09a139fd1187383", "shows": ["all", "first"], "how": "read", "reader": "opus"},
+  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["leading-phrase-ends-all-phrase", "leading-phrase-ends-all-2002"], "how": "read", "reader": "opus"},
   {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,10 +1,12 @@
 {"rule-digest": "69a8a8c5eea1c54a",
  "parts": [
   {"id": "external", "text": "LINAGE and EXTERNAL: the LINAGE-COUNTER data item is an external data item", "observable": "yes", "restricts": "no"},
-  {"id": "global", "text": "LINAGE and GLOBAL: LINAGE-COUNTER is a global name", "observable": "yes", "restricts": "no"}],
+  {"id": "global", "text": "LINAGE and GLOBAL: LINAGE-COUNTER is a global name", "observable": "yes", "restricts": "no"},
+  {"id": "linage-counter-not-external", "text": "the file description entry contains the LINAGE clause and not the EXTERNAL clause: the LINAGE-COUNTER data item is not an external data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_4_5_4-3", "test-digest": "0e051881da4da735", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "global-record-qualified-by-a-redeclared-file-name", "test-digest": "c7ebbe5b803f824b", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "l1c11_linage_counter_external_global", "test-digest": "c66add94fc4f5b00", "shows": ["external", "global"], "how": "read", "reader": "opus"},
+  {"test": "linage-counters-of-two-local-files-of-one-name-85-at-2002", "test-digest": "4a92dae83a6ac3de", "shows": ["linage-counter-not-external"], "how": "read", "reader": "opus"},
   {"test": "pb7033_linage_counter_scope_85", "test-digest": "44c839d92cb07abe", "shows": ["external", "global"], "how": "read", "reader": "opus"}]}

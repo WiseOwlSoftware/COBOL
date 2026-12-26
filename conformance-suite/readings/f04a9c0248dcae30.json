@@ -2,9 +2,11 @@
  "parts": [
   {"id": "false", "text": "the condition is false: its phrase does not run", "observable": "yes", "restricts": "no"},
   {"id": "undelimited", "text": "a statement with a conditional phrase and no terminator is conditional (it runs to the period)", "observable": "yes", "restricts": "no"},
-  {"id": "true", "text": "the condition is true: its phrase runs", "observable": "yes", "restricts": "no"}],
+  {"id": "true", "text": "the condition is true: its phrase runs", "observable": "yes", "restricts": "no"},
+  {"id": "undelimited-phrase-makes-conditional", "text": "a statement with a conditional phrase (ADD with ON SIZE ERROR) that is not terminated by its explicit scope terminator is a conditional statement, so it may not stand where only an imperative statement may", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_4-p5", "test-digest": "19b6336251bbd66b", "shows": ["false", "undelimited"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_4-p7", "test-digest": "f7864ae31edbb2d0", "shows": ["false", "undelimited", "true"], "how": "read", "reader": "opus"},
   {"test": "GR-14_5_3_3-3", "test-digest": "d6c6de1d119d8944", "shows": ["false", "undelimited", "true"], "how": "read", "reader": "opus"},
+  {"test": "g85_x22-at-2002", "test-digest": "70a90db5b76c603f", "shows": ["undelimited-phrase-makes-conditional"], "how": "read", "reader": "opus"},
   {"test": "pb3830_phrase_association", "test-digest": "46279b0a8b0814b0", "shows": ["false", "undelimited", "true"], "how": "read", "reader": "opus"}]}

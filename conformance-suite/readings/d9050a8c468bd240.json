@@ -5,7 +5,9 @@
   {"id": "reverse", "text": "LESS, NOT GREATER, LESS OR EQUAL: the first searching in reverse", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"},
   {"id": "not-greater-equal", "text": "NOT GREATER finds the record of an equal key", "observable": "yes", "restricts": "no"},
-  {"id": "not-less-equal", "text": "NOT LESS finds the record of an equal key", "observable": "yes", "restricts": "no"}],
+  {"id": "not-less-equal", "text": "NOT LESS finds the record of an equal key", "observable": "yes", "restricts": "no"},
+  {"id": "greater-first-of-several", "text": "a) GREATER sets the first record that satisfies the comparison, searching sequentially, when more than one record satisfies it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1_start_relative_key_item", "test-digest": "756702fcfc79b22a", "shows": ["greater-first-of-several"], "how": "read", "reader": "opus"},
   {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["forward"], "how": "read", "reader": "opus"},
   {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "forward", "reverse", "invalid", "not-greater-equal", "not-less-equal"], "how": "read", "reader": "opus"}]}

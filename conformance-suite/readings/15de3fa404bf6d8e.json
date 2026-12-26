@@ -6,7 +6,8 @@
   {"id": "file-global", "text": "record descriptions associated with a file description entry that contains the clause GLOBAL", "observable": "yes", "restricts": "yes"},
   {"id": "later-record", "text": "a later record description of such a file has no data-name, the first has one", "observable": "yes", "restricts": "yes"},
   {"id": "entry-without", "text": "an entry without the GLOBAL and EXTERNAL clauses needs no data-name", "observable": "yes", "restricts": "no"},
-  {"id": "file-without", "text": "a record description of a file whose entry has neither clause needs no data-name", "observable": "yes", "restricts": "no"}],
+  {"id": "file-without", "text": "a record description of a file whose entry has neither clause needs no data-name", "observable": "yes", "restricts": "no"},
+  {"id": "filler-below-external-record", "text": "an entry that does not itself contain the GLOBAL or EXTERNAL clause needs no data-name, also when it is subordinate to an entry that contains it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "data-description-entry-unnamed-and-two-keys-85", "test-digest": "4ba3bdeb653d278e", "shows": ["entry-without"], "how": "read", "reader": "opus"},
   {"test": "external-file-second-record-without-a-data-name-85", "test-digest": "da99a0764a0856e2", "shows": ["later-record"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "g2-dde-fd-external-filler-record", "test-digest": "a2987be7929d7a68", "shows": ["file-external"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-fd-global-unnamed-record", "test-digest": "888e0955730117ec", "shows": ["file-global"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-ws-filler-external", "test-digest": "7e59393775dbc721", "shows": ["entry-external"], "how": "read", "reader": "opus"},
-  {"test": "g2-dde-ws-unnamed-global", "test-digest": "e1c284197a813aaf", "shows": ["entry-global"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-dde-ws-unnamed-global", "test-digest": "e1c284197a813aaf", "shows": ["entry-global"], "how": "read", "reader": "opus"},
+  {"test": "pb6771-external-relative-key-other-name-85", "test-digest": "b938970c0cbd0b30", "shows": ["filler-below-external-record"], "how": "read", "reader": "opus"}]}

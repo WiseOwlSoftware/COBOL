@@ -3,8 +3,10 @@
   {"id": "index", "text": "of class index", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "of class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "of class pointer", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric-etc-88-accepted", "text": "numeric etc. with 88 accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-etc-88-accepted", "text": "numeric etc. with 88 accepted", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name-on-inherited-index", "text": "an item that is of class index by the USAGE clause of its group is no conditional variable", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "condition-name-on-an-item-of-an-index-group", "test-digest": "d8e439d4f6686f48", "shows": ["condition-name-on-inherited-index"], "how": "read", "reader": "opus"},
   {"test": "usage-condition-name-on-index-item", "test-digest": "4f9ba9af373b79d6", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "usage-condition-name-on-object-item", "test-digest": "d965078adae751ad", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "usage-condition-name-on-pointer-item", "test-digest": "3166b864fc6b2033", "shows": ["pointer"], "how": "read", "reader": "opus"},

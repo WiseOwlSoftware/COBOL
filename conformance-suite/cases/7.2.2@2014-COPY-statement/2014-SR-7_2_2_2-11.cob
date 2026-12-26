@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2014-SR-7_2_2_2-11
-      *> rules: [2014-SR-7.2.2.2-11]
+      *> rules: [2014-SR-7.2.2.2-11, 2014-GR-6.5-p1]
       *> accept: [2014]
       *> files: [WD65535.cpy]
       *> source-format: fixed

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8140_integer_of_boolean_standard_decimal
-      *> rules: [RV-15.45.4-1, 2014-RV-15.41.3-1, RV-15.4.1-1, 2014-GR-11.9.4.2-4, GR-11.9.5.2-3]
+      *> rules: [RV-15.45.4-1, 2014-RV-15.41.3-1, RV-15.4.1-1, 2014-GR-11.9.4.2-4, GR-11.9.5.2-3,
+      *>    RV-15.4.1-p3]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed

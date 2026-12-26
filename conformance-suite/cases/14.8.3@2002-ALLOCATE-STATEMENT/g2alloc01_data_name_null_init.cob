@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2alloc01_data_name_null_init
-      *> rules: [2002-GR-14.8.3.3-9, 2014-GR-14.9.3.3-9]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.8.3.3-9, 2014-GR-14.9.3.3-9, GR-14.9.3.4-9]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.3.3 GR9 - "If the INITIALIZED phrase is not

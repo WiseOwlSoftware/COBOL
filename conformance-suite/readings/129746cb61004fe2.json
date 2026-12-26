@@ -4,8 +4,10 @@
   {"id": "subordinate", "text": "and its subordinate items global names", "observable": "yes", "restricts": "no"},
   {"id": "local", "text": "without GLOBAL the names are local", "observable": "yes", "restricts": "no"},
   {"id": "file-global", "text": "an entry of the File Section with GLOBAL gives its record and items global names, the file being local", "observable": "yes", "restricts": "no"},
-  {"id": "file-local", "text": "an entry of the File Section without GLOBAL, of a file that is not global, has local names", "observable": "yes", "restricts": "no"}],
+  {"id": "file-local", "text": "an entry of the File Section without GLOBAL, of a file that is not global, has local names", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-item-of-local-record", "text": "the level 01 entry determines that the subordinate data items of the record have local names (no GLOBAL clause in it)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "global-record-of-a-file-that-is-not-global-85", "test-digest": "801c16916f836143", "shows": ["file-global"], "how": "read", "reader": "opus"},
+  {"test": "local-names-of-subordinate-items-85", "test-digest": "b9f78bf788219e63", "shows": ["subordinate-item-of-local-record"], "how": "read", "reader": "opus"},
   {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["global", "local", "file-local"], "how": "read", "reader": "opus"},
   {"test": "pb7033_global_data_rules_85", "test-digest": "e537982f6b61710f", "shows": ["global", "subordinate", "local"], "how": "read", "reader": "opus"}]}

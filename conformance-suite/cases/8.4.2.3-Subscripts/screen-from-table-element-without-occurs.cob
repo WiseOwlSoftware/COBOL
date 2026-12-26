@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: screen-from-table-element-without-occurs
-*> rules: [SR-8.4.2.3.3-5, 2014-SR-8.4.1.2.2-5]
+*> rules: [SR-8.4.2.3.3-5, 2014-SR-8.4.1.2.2-5,
+*>    2002-SR-8.4.1.2.2-5]
 *> flag: {kind: syntax, at: {from: 2014}}
 *> control: screen-from-table-element-without-occurs-control
 *> requires: [A.4.2]

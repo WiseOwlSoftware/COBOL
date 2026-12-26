@@ -12,7 +12,11 @@
       *> — but the record itself, and its PRIME-key path, are unaffected.
       *> Record 02 has alternate key "XX" = the suppression value. Reading on the
       *> ALTERNATE key returns only 01 and 03; reading on the PRIME key returns
-      *> all three (01, 02, 03). Greenfield-only (the legacy has no SUPPRESS WHEN).
+      *> all three (01, 02, 03).
+      *> §2023:14.9.41.4 GR17 e): "If the key of reference is an alternate key, any record identified as being
+      *> suppressed by the SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause is ignored." The last START
+      *> names the PRIME key and the value of the suppressed record 02: it is found, and the next READ gives it. A
+      *> runtime whose START skips a suppressed record whatever the key of reference is displays NOT FOUND.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALTSUPWHEN.
        ENVIRONMENT DIVISION.
@@ -62,5 +66,16 @@
                    NOT AT END DISPLAY "  KEY=" R-KEY
                END-READ
            END-PERFORM.
+           CLOSE F.
+           OPEN INPUT F.
+           DISPLAY "START ON THE PRIME KEY OF 02:".
+           MOVE "02" TO R-KEY.
+           START F KEY IS EQUAL TO R-KEY
+               INVALID KEY DISPLAY "  NOT FOUND " WS-FS
+               NOT INVALID KEY DISPLAY "  FOUND " WS-FS
+           END-START.
+           MOVE SPACES TO R.
+           READ F NEXT AT END DISPLAY "  AT END" END-READ.
+           DISPLAY "  KEY=" R-KEY " ALT=" R-ALT.
            CLOSE F.
            STOP RUN.

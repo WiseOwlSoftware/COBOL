@@ -6,9 +6,11 @@
   {"id": "deactivate-initial", "text": "the clauses of exited initial programs are deactivated", "observable": "yes", "restricts": "no"},
   {"id": "all-clauses", "text": "the files of the active APPLY COMMIT clauses of every program are committed, not only those of the program that executes COMMIT", "observable": "yes", "restricts": "no"},
   {"id": "other-files-locks", "text": "the record locks of a file that no active APPLY COMMIT clause specifies are kept", "observable": "yes", "restricts": "no"},
-  {"id": "clause-exited-program-not-initial", "text": "a clause of an exited program that is not initial stays active: a later COMMIT still commits it", "observable": "yes", "restricts": "no"}],
+  {"id": "clause-exited-program-not-initial", "text": "a clause of an exited program that is not initial stays active: a later COMMIT still commits it", "observable": "yes", "restricts": "no"},
+  {"id": "commit-initial-program-not-exited", "text": "the clause of an initial program that has NOT been exited when the COMMIT is executed is not deactivated (\"in exited initial programs\")", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_36_4-4", "test-digest": "f2d4a149e4d8ebc9", "shows": ["clause-exited-program-not-initial"], "how": "read", "reader": "opus"},
+  {"test": "apply_commit_of_an_exited_initial_program", "test-digest": "a846f6143312a9c8", "shows": ["commit-initial-program-not-exited"], "how": "read", "reader": "opus"},
   {"test": "commit_deactivates_clause_of_initial_program", "test-digest": "73815015c117ce5f", "shows": ["deactivate-initial"], "how": "read", "reader": "opus"},
   {"test": "commit_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "a7bb2b63dde53d68", "shows": ["deactivate-initial"], "how": "read", "reader": "opus"},
   {"test": "commit_of_the_clause_of_another_program", "test-digest": "42f6304db9b5f7e2", "shows": ["permanent", "all-clauses"], "how": "read", "reader": "opus"},

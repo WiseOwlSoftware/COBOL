@@ -7,7 +7,8 @@
   {"id": "number-arguments-function-reference", "text": "the number of arguments of a function reference", "observable": "yes", "restricts": "yes"},
   {"id": "optional-several", "text": "two trailing OPTIONAL formal parameters are both omitted from the list of arguments", "observable": "yes", "restricts": "no"},
   {"id": "invoke", "text": "the number of arguments of an INVOKE statement", "observable": "yes", "restricts": "yes"},
-  {"id": "required-argument-left-out-before-optional", "text": "the arguments left out are a trailing formal parameter with the OPTIONAL phrase and, before it, one without the phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "required-argument-left-out-before-optional", "text": "the arguments left out are a trailing formal parameter with the OPTIONAL phrase and, before it, one without the phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "invoke-trailing-optional-left-out", "text": "a trailing formal parameter with the OPTIONAL phrase omitted from the list of arguments of an INVOKE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1-p1", "test-digest": "921a9247e2c580ee", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1-p1-2", "test-digest": "63fc70b5a457cac9", "shows": ["fewer"], "how": "read", "reader": "opus"},
@@ -23,4 +24,5 @@
   {"test": "invoke-argument-count-more-than-formals", "test-digest": "b463b269bd265ac0", "shows": ["invoke"], "how": "read", "reader": "opus"},
   {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb133_omitted_args", "test-digest": "e26916f10e399315", "shows": ["optional", "optional-several"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["invoke-trailing-optional-left-out"], "how": "read", "reader": "opus"},
   {"test": "user-function-with-an-argument-too-many", "test-digest": "6b087c97cbc1b5a1", "shows": ["number-arguments-function-reference"], "how": "read", "reader": "opus"}]}

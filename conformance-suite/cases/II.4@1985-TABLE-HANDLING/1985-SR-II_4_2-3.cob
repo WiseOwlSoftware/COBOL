@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-II_4_2-3
-      *> rules: [1985-SR-II.4.2-3]
-      *> accept: [85]
+      *> rules: [1985-SR-II.4.2-3, GR-13.18.63.4-9]
+      *> accept: [85, 2023]
       *> source-format: fixed
       *>---
       *> §1985:II.4.2 SR3 (TABLE HANDLING). An output test: the program

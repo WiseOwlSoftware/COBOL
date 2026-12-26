@@ -2,6 +2,8 @@
  "parts": [
   {"id": "status", "text": "the REWRITE is unsuccessful and the I-O status indicates the cause", "observable": "yes", "restricts": "no"},
   {"id": "not-updated", "text": "the updating operation does not take place", "observable": "yes", "restricts": "no"},
-  {"id": "record-area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+  {"id": "record-area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-size-from-record-description", "text": "the number of character positions specified in the record referenced by record-name-1 (its own description, no DEPENDING ON item) is not equal to that of the record being replaced", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-seq-rewrite-size-not-allowed", "test-digest": "61dfacafd257de7a", "shows": ["status", "not-updated", "record-area"], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-seq-rewrite-size-not-allowed", "test-digest": "61dfacafd257de7a", "shows": ["status", "not-updated", "record-area"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5924-seq-update-in-place-use-85", "test-digest": "63d94bd261824fbc", "shows": ["rewrite-size-from-record-description"], "how": "read", "reader": "opus"}]}

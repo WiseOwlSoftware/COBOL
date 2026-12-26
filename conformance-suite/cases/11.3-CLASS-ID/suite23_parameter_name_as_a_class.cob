@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_parameter_name_as_a_class
-*> rules: [GR-11.3.4-6, GR-8.3.2.2-p2]
+*> rules: [GR-11.3.4-6, GR-8.3.2.2-p2, GR-9.3.8.2.4-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.10]
 *> source-format: free

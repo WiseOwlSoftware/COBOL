@@ -1,6 +1,9 @@
 {"rule-digest": "312cd4f2a2768359",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "zero-float-without-significand-sign", "text": "the value is zero and the significand has no sign (\"the sign of the significand, if present\")", "observable": "yes", "restricts": "no"},
+  {"id": "zero-float-minus-sign-symbol", "text": "the value is zero and the sign of the significand is the symbol -, which is positive and so a space", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-8", "test-digest": "e6dc5b454f84a4ee", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["zero-float-without-significand-sign", "zero-float-minus-sign-symbol"], "how": "read", "reader": "opus"},
   {"test": "pb66_float_edited_picture", "test-digest": "616d32d252916a93", "shows": ["rule"], "how": "read", "reader": "opus"}]}

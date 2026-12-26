@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_bf09_07-control
-      *> rules: [1985-SR-XIII.3.14.3-1]
+      *> rules: [1985-SR-XIII.3.14.3-1, 1985-FMT-XIII.3.14.2]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

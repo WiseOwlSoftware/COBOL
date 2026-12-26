@@ -2,8 +2,10 @@
  "parts": [
   {"id": "either", "text": "pseudo-text may start in area A or area B", "observable": "yes", "restricts": "no"},
   {"id": "continued", "text": "a continued line of pseudo-text goes on in area B", "observable": "yes", "restricts": "no"},
-  {"id": "blank", "text": "area A of a continuation line must be blank", "observable": "yes", "restricts": "yes"}],
+  {"id": "blank", "text": "area A of a continuation line must be blank", "observable": "yes", "restricts": "yes"},
+  {"id": "copy-pseudo-text-in-area-a", "text": "the text words comprising pseudo-text start in area A, in the pseudo-text of COPY REPLACING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_7_2_5-p1", "test-digest": "0fedefd924bedf76", "shows": ["either"], "how": "read", "reader": "opus"},
+  {"test": "pb5313-copy-pseudo-text-area-a", "test-digest": "c7239a03fe23346d", "shows": ["copy-pseudo-text-in-area-a"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pseudo-text-continuation-85", "test-digest": "79c8b33d02e7fa21", "shows": ["continued"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pseudo-text-continuation-area-a-85", "test-digest": "1befbedcb9fab5c1", "shows": ["blank"], "how": "read", "reader": "opus"}]}

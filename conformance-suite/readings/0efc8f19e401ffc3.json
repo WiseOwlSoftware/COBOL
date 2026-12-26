@@ -1,7 +1,9 @@
 {"rule-digest": "0efc8f19e401ffc3",
  "parts": [
   {"id": "dynamic-length", "text": "a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "variable-group", "text": "a variable-length group", "observable": "yes", "restricts": "yes"}],
+  {"id": "variable-group", "text": "a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "file-status-group-dynamic-table", "text": "data-name-1 references a group that is variable-length because a dynamic-capacity table is subordinate to it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "file-status-group-with-dynamic-capacity-table", "test-digest": "7341aef089e44887", "shows": ["file-status-group-dynamic-table"], "how": "read", "reader": "opus"},
   {"test": "pb1080-file-status-dynamic-length", "test-digest": "b4ed9dfe23ca412a", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
   {"test": "pb7726-file-status-variable-length", "test-digest": "21b114a6b3336f20", "shows": ["variable-group"], "how": "read", "reader": "opus"}]}

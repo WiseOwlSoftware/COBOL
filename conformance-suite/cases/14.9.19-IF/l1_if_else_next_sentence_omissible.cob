@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_if_else_next_sentence_omissible
-      *> rules: [SR-14.9.19.3-3, 2014-SR-14.9.18.2-3, 2002-SR-14.8.18.2-3]
+      *> rules: [SR-14.9.19.3-3, 2014-SR-14.9.18.2-3, 2002-SR-14.8.18.2-3,
+      *>    2014-GR-14.9.18.3-3, GR-14.9.19.4-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

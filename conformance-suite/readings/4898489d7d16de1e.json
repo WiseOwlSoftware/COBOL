@@ -2,10 +2,12 @@
  "parts": [
   {"id": "class", "text": "in an expansion of a parameterized class the actual parameters stand for the formal ones", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "so they do in an expansion of a parameterized interface", "observable": "yes", "restricts": "no"},
-  {"id": "conformance-to-the-actual-class", "text": "an implementing method described with another class than the actual parameter of the expanded interface does not conform", "observable": "yes", "restricts": "yes"}],
+  {"id": "conformance-to-the-actual-class", "text": "an implementing method described with another class than the actual parameter of the expanded interface does not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "actual-class-throughout-the-class", "text": "The actual parameter class is substituted for the parameter throughout the class definition: INHERITS clause, object data, formal parameters, not only the class-name of an INVOKE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_3-p1", "test-digest": "1bce0aaf92636cd8", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_8_4-4", "test-digest": "1c014e1b52ba6514", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_8_4-5", "test-digest": "72d903cd5d089a11", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "implements-expanded-interface-with-another-class", "test-digest": "eab8a44fff5dfbe5", "shows": ["conformance-to-the-actual-class"], "how": "read", "reader": "opus"},
-  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class", "interface"], "how": "read", "reader": "opus"}]}
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class", "interface"], "how": "read", "reader": "opus"},
+  {"test": "suite23_parameter_name_as_a_class", "test-digest": "dde8d721e73de94c", "shows": ["actual-class-throughout-the-class"], "how": "read", "reader": "opus"}]}

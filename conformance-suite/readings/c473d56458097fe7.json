@@ -6,9 +6,11 @@
   {"id": "receive", "text": "b) data-name-1 inside, receiving: the maximum length", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "the rule holds for a national group", "observable": "yes", "restricts": "no"},
   {"id": "bit", "text": "the rule holds for a bit group", "observable": "yes", "restricts": "no"},
-  {"id": "strongly-typed", "text": "the rule holds for a strongly-typed group", "observable": "yes", "restricts": "no"}],
+  {"id": "strongly-typed", "text": "the rule holds for a strongly-typed group", "observable": "yes", "restricts": "no"},
+  {"id": "count-at-start-of-operation", "text": "a) the part of the table is specified by data-name-1 at the start of the operation", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_38_3-16", "test-digest": "8ddc5dc9f267996b", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "move_length_once_and_zero_length_sender", "test-digest": "c375e5fd72e951d7", "shows": ["count-at-start-of-operation"], "how": "read", "reader": "opus"},
   {"test": "pb202_odo_refmod_group_direction", "test-digest": "d8fd9b3902f1215c", "shows": ["send", "receive"], "how": "read", "reader": "opus"},
   {"test": "pb202_odo_refmod_national_group", "test-digest": "db6c64dc49b8cc5c", "shows": ["send", "receive", "national"], "how": "read", "reader": "opus"},
   {"test": "pb5776_string_odo_group_receiver_maximum_length_2023", "test-digest": "86849408a9bf559b", "shows": ["receive"], "how": "read", "reader": "opus"},

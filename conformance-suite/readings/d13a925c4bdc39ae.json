@@ -2,9 +2,11 @@
  "parts": [
   {"id": "subject", "text": "the data item described by the subject of the entry", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "any data item subordinate to the subject of the entry", "observable": "yes", "restricts": "yes"},
-  {"id": "other-statement", "text": "a receiving data item of a statement other than MOVE: the INTO phrase of READ", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-statement", "text": "a receiving data item of a statement other than MOVE: the INTO phrase of READ", "observable": "yes", "restricts": "yes"},
+  {"id": "constant-record-inner-item-receives", "text": "any data item subordinate to the subject: an item in a group that is subordinate to it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-constant-record-subject-receiving", "test-digest": "f3a2122e9e47fbf5", "shows": ["subject"], "how": "read", "reader": "opus"},
   {"test": "c13n2-constant-record-subordinate-receiving", "test-digest": "22dbbb9c1671438d", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "constant-record-item-of-an-inner-group-receiving", "test-digest": "b0120fb3081d9bd6", "shows": ["constant-record-inner-item-receives"], "how": "read", "reader": "opus"},
   {"test": "pb881-move-corresponding-constant-record", "test-digest": "39a3e25b5f90f0d3", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb881-read-into-constant-record", "test-digest": "44d2bf92c66d6ef6", "shows": ["subject", "other-statement"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the relative record number of the record read is moved to the relative key", "observable": "yes", "restricts": "no"},
   {"id": "previous", "text": "READ PREVIOUS moves the number too", "observable": "yes", "restricts": "no"},
-  {"id": "relative-key-after-a-gap", "text": "the relative record number of the record made available is moved to the relative key data item, where the record numbers have gaps", "observable": "yes", "restricts": "no"}],
+  {"id": "relative-key-after-a-gap", "text": "the relative record number of the record made available is moved to the relative key data item, where the record numbers have gaps", "observable": "yes", "restricts": "no"},
+  {"id": "read-key-stored-sequential-access", "text": "the RELATIVE KEY clause is specified for a file in sequential access mode: READ (no NEXT) moves the relative record number to the key item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["read-key-stored-sequential-access"], "how": "read", "reader": "opus"},
   {"test": "l1_read_relative_key_moved", "test-digest": "d563fbef7f402033", "shows": ["rule", "previous"], "how": "read", "reader": "opus"},
   {"test": "pb343_read_previous_relative_2023", "test-digest": "53b7f6f192abfb42", "shows": ["rule", "previous"], "how": "read", "reader": "opus"},
   {"test": "pb370_read_relative_invalid_key", "test-digest": "157c288167abbebe", "shows": ["relative-key-after-a-gap"], "how": "read", "reader": "opus"},

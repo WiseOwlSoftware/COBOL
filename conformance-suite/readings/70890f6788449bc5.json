@@ -1,5 +1,7 @@
 {"rule-digest": "70890f6788449bc5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "justified-in-a-move-statement", "text": "receiving item with JUSTIFIED smaller and larger than the sending item, in a MOVE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1c16_justified_spellings", "test-digest": "ccee44d5f23ffe62", "shows": ["justified-in-a-move-statement"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_85", "test-digest": "4d5c70572c041478", "shows": ["rule"], "how": "read", "reader": "opus"}]}

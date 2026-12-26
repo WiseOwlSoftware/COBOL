@@ -1,6 +1,8 @@
 {"rule-digest": "09bdfb77913ad066",
  "parts": [
   {"id": "factory", "text": "there is at most one factory object of a class in a run unit", "observable": "yes", "restricts": "no"},
-  {"id": "instances", "text": "there may be any number of instance objects at a time", "observable": "yes", "restricts": "no"}],
+  {"id": "instances", "text": "there may be any number of instance objects at a time", "observable": "yes", "restricts": "no"},
+  {"id": "one-factory-object-two-programs", "text": "at most one runtime instance of a factory object for a given class in a given run unit: two programs of the run unit reference the factory object of one class", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "objects_9_3_1-p2", "test-digest": "ee8450b468cbcfc0", "shows": ["factory", "instances"], "how": "read", "reader": "opus"}]}
+  {"test": "objects_9_3_1-p2", "test-digest": "ee8450b468cbcfc0", "shows": ["factory", "instances"], "how": "read", "reader": "opus"},
+  {"test": "pb7958_expansion_is_its_externalized_name", "test-digest": "722b779d5067421c", "shows": ["one-factory-object-two-programs"], "how": "read", "reader": "opus"}]}

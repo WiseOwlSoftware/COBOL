@@ -15,10 +15,12 @@
   {"id": "spaces", "text": "b7) leading and trailing spaces", "observable": "yes", "restricts": "no"},
   {"id": "no-digit", "text": "b7) an argument-1 with no digit is an incorrect value", "observable": "yes", "restricts": "no"},
   {"id": "undeclared", "text": "a) a locale-name-1 that no LOCALE clause declares is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "case-sensitive-value", "text": "b1) without ANYCASE NUMVAL-C itself does not take the currency string in another case", "observable": "yes", "restricts": "no"}],
+  {"id": "case-sensitive-value", "text": "b1) without ANYCASE NUMVAL-C itself does not take the currency string in another case", "observable": "yes", "restricts": "no"},
+  {"id": "grouping-of-the-locale", "text": "grouping separators in accordance with locale field mon_grouping", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["current", "alphanumeric", "national", "spaces"], "how": "read", "reader": "opus"},
   {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "c6a8785e26a0b2c6", "shows": ["anycase", "alphanumeric", "currency-code", "case-sensitive-value"], "how": "read", "reader": "opus"},
+  {"test": "locale_picture_groups_of_two_locales", "test-digest": "f80f2627cec98f6f", "shows": ["grouping-of-the-locale"], "how": "read", "reader": "opus"},
   {"test": "numval-c-by-an-undeclared-locale", "test-digest": "ca72f3273ca80bcc", "shows": ["undeclared"], "how": "read", "reader": "opus"},
   {"test": "numval_c_anycase_and_the_currency_code_of_a_locale", "test-digest": "3e3d44948050de5d", "shows": ["anycase", "alphanumeric", "currency-code", "case-sensitive-value"], "how": "read", "reader": "opus"},
   {"test": "numval_c_by_a_declared_locale_control", "test-digest": "c1aca914bdd8b148", "shows": [], "how": "read", "reader": "opus"},

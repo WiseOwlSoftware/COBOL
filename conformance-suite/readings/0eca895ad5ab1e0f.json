@@ -1,6 +1,8 @@
 {"rule-digest": "0eca895ad5ab1e0f",
  "parts": [
-  {"id": "range", "text": "01 through 28/29/30/31 by month and year", "observable": "yes", "restricts": "no"}],
+  {"id": "range", "text": "01 through 28/29/30/31 by month and year", "observable": "yes", "restricts": "no"},
+  {"id": "february-30-leap-year", "text": "The day of month is at most 29 in February of a leap year: 30 is in error", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "4e64e48692651e89", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "GR-15_3_1_3-p3", "test-digest": "0f0285dbd3818deb", "shows": ["range"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-15_3_1_3-p3", "test-digest": "0f0285dbd3818deb", "shows": ["range"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_test_formatted_datetime_same_type", "test-digest": "f5a64b61f3631636", "shows": ["february-30-leap-year"], "how": "read", "reader": "opus"}]}

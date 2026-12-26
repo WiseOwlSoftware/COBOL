@@ -7,11 +7,15 @@
   {"id": "report-name", "text": "GENERATE report-name does not present the detail group", "observable": "yes", "restricts": "no"},
   {"id": "present", "text": "otherwise the group is presented", "observable": "yes", "restricts": "no"},
   {"id": "no-detail", "text": "without a detail group GENERATE report-name subtotals", "observable": "yes", "restricts": "no"},
-  {"id": "use-before-format", "text": "the USE procedure runs before the detail is formatted", "observable": "yes", "restricts": "no"}],
+  {"id": "use-before-format", "text": "the USE procedure runs before the detail is formatted", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable-detail-is-subtotalled", "text": "a before c: a detail group that is not printable is subtotalled before its processing ends", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable-detail-runs-use", "text": "b before c: the USE BEFORE REPORTING procedure of a detail group that is not printable is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": ["subtotal"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_7_4-p1-at-85", "test-digest": "f496a71ae69a3472", "shows": ["nonprintable-detail-runs-use"], "how": "read", "reader": "opus"},
   {"test": "g85_bf09_08", "test-digest": "1a521cfa0e1c1f01", "shows": ["use", "present", "use-before-format"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["nonprintable", "present"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["subtotal", "use", "suppress", "report-name", "present"], "how": "read", "reader": "opus"},
   {"test": "pb5789_generate_report_name_no_detail_85", "test-digest": "2861e0879792d93d", "shows": ["no-detail"], "how": "read", "reader": "opus"},
-  {"test": "rw85-subtotal-before-the-detail", "test-digest": "051fa9278c19aecc", "shows": ["subtotal"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-subtotal-before-the-detail", "test-digest": "051fa9278c19aecc", "shows": ["subtotal"], "how": "read", "reader": "opus"},
+  {"test": "rw85-sum-counter-sign-and-edited-size", "test-digest": "d652a7808f80c5af", "shows": ["nonprintable-detail-is-subtotalled"], "how": "read", "reader": "opus"}]}

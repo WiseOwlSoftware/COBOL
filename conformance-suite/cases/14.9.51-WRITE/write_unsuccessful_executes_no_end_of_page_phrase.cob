@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: write_unsuccessful_executes_no_end_of_page_phrase
-*> rules: [GR-14.9.51.4-28]
+*> rules: [GR-14.9.51.4-28, 2002-GR-14.8.47.3-24, 2014-GR-14.9.47.3-25,
+*>    GR-9.1.12-p1]
 *> accept: {from: 2002}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free

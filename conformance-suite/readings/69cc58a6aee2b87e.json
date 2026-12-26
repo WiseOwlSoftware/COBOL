@@ -6,8 +6,10 @@
   {"id": "none", "text": "no condition is raised when none is detected", "observable": "yes", "restricts": "no"},
   {"id": "func-decl", "text": "the EXCEPTION functions identify the condition inside the declarative", "observable": "yes", "restricts": "no"},
   {"id": "func-when", "text": "and inside the statements of a WHEN phrase", "observable": "yes", "restricts": "no"},
-  {"id": "clear", "text": "the indicators are cleared at the start of each statement", "observable": "yes", "restricts": "no"}],
+  {"id": "clear", "text": "the indicators are cleared at the start of each statement", "observable": "yes", "restricts": "no"},
+  {"id": "statement-condition-nulls-exception-object", "text": "a condition raised as a result of an exception detected during the execution of a statement sets EXCEPTION-OBJECT to null", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "checking_enabled_by_turn_or_when", "test-digest": "14bdd7e9232dca80", "shows": ["status", "off", "func-decl", "func-when"], "how": "read", "reader": "opus"},
   {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["status", "eonull", "off", "func-decl"], "how": "read", "reader": "opus"},
-  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["status", "none", "func-decl", "clear"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["status", "none", "func-decl", "clear"], "how": "read", "reader": "opus"},
+  {"test": "suite02_exception_object_null_and_unchecked", "test-digest": "f446ae8a0bee2773", "shows": ["statement-condition-nulls-exception-object"], "how": "read", "reader": "opus"}]}

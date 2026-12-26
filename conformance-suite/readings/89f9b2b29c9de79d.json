@@ -3,8 +3,10 @@
   {"id": "body-first", "text": "data-name-1 at OPEN OUTPUT gives the body of the first page", "observable": "yes", "restricts": "no"},
   {"id": "body-next", "text": "its value at PAGE or overflow gives that of the next page", "observable": "yes", "restricts": "no"},
   {"id": "margins-first", "text": "data-name-3 and data-name-4 at OPEN OUTPUT give the margins of the first page", "observable": "yes", "restricts": "no"},
-  {"id": "margins-next", "text": "their values at PAGE or overflow give those of the next page", "observable": "yes", "restricts": "no"}],
+  {"id": "margins-next", "text": "their values at PAGE or overflow give those of the next page", "observable": "yes", "restricts": "no"},
+  {"id": "linage-values-at-open", "text": "the values of data-name-1, -3 and -4 at the time the OPEN statement is executed specify the first logical page", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-linage-page-values-at-overflow", "test-digest": "bf0f2b7f429d86a6", "shows": ["margins-first", "margins-next"], "how": "read", "reader": "sonnet"},
+  {"test": "linage-values-at-each-open-85", "test-digest": "0d2540ac3bb8ac78", "shows": ["linage-values-at-open"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "758866b137d7db52", "shows": ["body-first", "body-next"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "b59e8a9d4ae5eb88", "shows": ["margins-first"], "how": "read", "reader": "sonnet"}]}

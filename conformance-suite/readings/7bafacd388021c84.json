@@ -2,9 +2,11 @@
  "parts": [
   {"id": "own", "text": "the qualifying declarative of the source element that holds the statement comes first", "observable": "yes", "restricts": "no"},
   {"id": "global-outer", "text": "then a qualifying GLOBAL declarative of the directly containing source element", "observable": "yes", "restricts": "no"},
-  {"id": "repeated", "text": "then those of the next containing elements, up to the outermost", "observable": "yes", "restricts": "no"}],
+  {"id": "repeated", "text": "then those of the next containing elements, up to the outermost", "observable": "yes", "restricts": "no"},
+  {"id": "global-not-qualifying-file", "text": "format 1, b) a QUALIFYING declarative with the GLOBAL attribute: a GLOBAL one of the directly containing element that does not qualify is passed over and the step is repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_4_8_4-1", "test-digest": "a3da5a75e9b8819b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_45_3-4", "test-digest": "df8f362cfe678bf9", "shows": ["global-outer", "repeated"], "how": "read", "reader": "sonnet"},
   {"test": "pb369_global_report_use_selection", "test-digest": "ebb4574b95002414", "shows": ["own", "repeated"], "how": "read", "reader": "sonnet"},
+  {"test": "use_global_of_another_open_mode_is_passed_over", "test-digest": "5126411d0ec3cf35", "shows": ["global-not-qualifying-file"], "how": "read", "reader": "opus"},
   {"test": "use_global_procedure_selected_at_end_of_file", "test-digest": "b271d16c2072f48c", "shows": ["own", "repeated"], "how": "read", "reader": "sonnet"}]}

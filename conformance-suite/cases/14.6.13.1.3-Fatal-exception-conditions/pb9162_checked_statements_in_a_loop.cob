@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb9162_checked_statements_in_a_loop
 *> rules: [GR-14.6.13.1.3-5, GR-14.9.33.4-2, 2014-GR-14.9.31.3-2, 2002-GR-14.8.31.3-2,
-*>    2014-GR-14.6.12.1-p4, GR-14.6.13.1.1-p5]
+*>    2014-GR-14.6.12.1-p4, GR-14.6.13.1.1-p5, 2002-GR-14.5.12.1-p4]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

@@ -1,8 +1,10 @@
 {"rule-digest": "c6e70e127643458c",
  "parts": [
   {"id": "rule", "text": "the output procedure may lie in the same independent segment as the MERGE", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "an output procedure wholly in another independent segment is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "an output procedure wholly in another independent segment is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "merge-procedure-partly-same-segment", "text": "the output procedure is partly in the independent segment of the MERGE and partly in a non-independent one: not wholly within it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-XVI_3_3_3-L2_1", "test-digest": "4f396bd63c2e4b2f", "shows": ["merge-procedure-partly-same-segment"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_2", "test-digest": "bd2c20b91721791c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_2-control", "test-digest": "60ad063200e5f291", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "e85-merge-proc-other-independent-segment", "test-digest": "ef63a1629899eea1", "shows": ["other"], "how": "read", "reader": "opus"},

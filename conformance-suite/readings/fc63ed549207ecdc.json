@@ -10,8 +10,10 @@
   {"id": "default-function-pointer", "text": "c: a function-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-message-tag", "text": "c: a message-tag has the content NULL", "observable": "yes", "restricts": "no"},
   {"id": "value-result", "text": "the result is the same as the initial value of the data item as produced by the VALUE clause: an edited and a JUSTIFIED item get it neither edited nor right-justified", "observable": "yes", "restricts": "no"},
-  {"id": "item-qualifies-value-phrase-replacing", "text": "an item that qualifies by the VALUE phrase and by the REPLACING phrase gets the literal of its VALUE clause", "observable": "yes", "restricts": "no"}],
+  {"id": "item-qualifies-value-phrase-replacing", "text": "an item that qualifies by the VALUE phrase and by the REPLACING phrase gets the literal of its VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-before-default", "text": "c) only if the item does not qualify by a) and b): with REPLACING and DEFAULT both written, an item of the named category receives the REPLACING operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["replacing-before-default"], "how": "read", "reader": "opus"},
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["value-message-tag", "default-message-tag"], "how": "read", "reader": "opus"},
   {"test": "initialize_items_that_receive", "test-digest": "02213daa8914aaca", "shows": ["item-qualifies-value-phrase-replacing"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": [], "how": "read", "reader": "opus"},

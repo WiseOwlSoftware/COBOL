@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5847_cancel_implicit_close_status-use-85
-      *> rules: [1985-GR-VII.4.2.4-4]
+      *> rules: [1985-GR-VII.4.2.4-4, 1985-GR-X.5.3.4-10]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
@@ -14,6 +14,10 @@
       *> The CANCEL of a program with a file left open closes it as a
       *> CLOSE would and updates its I-O status (00), also when the
       *> file belongs to a program contained in the cancelled one.
+      *> V5847N closes its file itself, so the file is not in the open
+      *> mode and its CANCEL executes no CLOSE for it: ZZ, moved to the
+      *> I-O status item before the CANCEL, stays. A compiler that
+      *> closes every file of the cancelled program shows 42 or 00.
       *> Sibling of the withdrawn pb5847_cancel_implicit_close_status_85
       *> (kb/Work PB6880, PB6883, PB6888), with no critical I-O
       *> status: every I-O statement it runs is successful or an
@@ -32,6 +36,11 @@
            DISPLAY "B " GST.
            CALL "V5847S".
            CANCEL "V5847S".
+           CALL "V5847N".
+           DISPLAY "D " GST.
+           MOVE "ZZ" TO GST.
+           CANCEL "V5847N".
+           DISPLAY "E " GST.
            CALL "V5847C".
            DISPLAY "F " GST.
            CANCEL "V5847C".
@@ -58,6 +67,23 @@
            READ WF AT END CONTINUE.
            EXIT PROGRAM.
        END PROGRAM V5847S.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V5847N.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NF ASSIGN TO "V5847B.DAT"
+               FILE STATUS IS GST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NF.
+       01  NR PIC X(4).
+       PROCEDURE DIVISION.
+       P-CLOSED.
+           OPEN OUTPUT NF.
+           CLOSE NF.
+           EXIT PROGRAM.
+       END PROGRAM V5847N.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. V5847C.
        PROCEDURE DIVISION.

@@ -3,12 +3,14 @@
   {"id": "dynamic", "text": "DYNAMIC", "observable": "yes", "restricts": "yes"},
   {"id": "random", "text": "RANDOM", "observable": "yes", "restricts": "yes"},
   {"id": "accepted", "text": "DYNAMIC or RANDOM with the RELATIVE clause is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "neither-phrase", "text": "without DYNAMIC and RANDOM no RELATIVE clause is needed", "observable": "yes", "restricts": "no"}],
+  {"id": "neither-phrase", "text": "without DYNAMIC and RANDOM no RELATIVE clause is needed", "observable": "yes", "restricts": "no"},
+  {"id": "access-sequential-without-relative-key", "text": "the ACCESS clause is specified with neither the DYNAMIC nor the RANDOM phrase (ACCESS MODE IS SEQUENTIAL): the RELATIVE clause may be left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_2-11", "test-digest": "dd8a159a4e375575", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_2-10", "test-digest": "c5f79698fb8be3c4", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "g2002-relative-key-required-dynamic", "test-digest": "72bcec195fa517ea", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "g2002-relative-key-required-dynamic-control", "test-digest": "17d895fbc3e1d481", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb318_open_extend_sequential_access", "test-digest": "5d56377ecb9f99dc", "shows": ["access-sequential-without-relative-key"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-required-entry-only", "test-digest": "51088ad6d6650b19", "shows": ["random"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-required-entry-only-control", "test-digest": "4c57e6bd5b9fceec", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb742-relative-format-on-sort-merge-entry-control", "test-digest": "14a1c0063c9845ef", "shows": ["neither-phrase"], "how": "read", "reader": "opus"}]}

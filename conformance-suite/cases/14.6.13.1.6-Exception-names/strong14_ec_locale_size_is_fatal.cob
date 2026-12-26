@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14_ec_locale_size_is_fatal
       *> rules: [GR-14.6.13.1.6-T13.69, 2014-GR-14.6.12.1.5-T14.53,
-      *>    2002-GR-14.5.12.1.5-T14.43]
+      *>    2002-GR-14.5.12.1.5-T14.43, 2002-GR-13.16.38.4-14,
+      *>    2014-GR-13.18.40.4-14, GR-13.18.40.5-14]
       *> accept: {from: 2002}
       *> requires: [A.3-44, A.3-46, A.4.9]
       *> termination: error

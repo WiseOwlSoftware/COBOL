@@ -4,32 +4,34 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.5.4 GR5 (Data description and representation). An
-      *> output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: TRIM is not among the 2002 intrinsic function
-      *> names; GR5 'An intrinsic function that returns a zero-length
-      *> value' must be shown with a 2002 function; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.5.4 GR5 and §2014:8.5.4 GR6 name, as a zero-length
+      *> item, "An intrinsic function that returns a zero-length
+      *> value." (The item exists when its length at execution time is
+      *> zero.) ZL-GRP is a national group with no occurrence of its
+      *> table. DISPLAY-OF returns an alphanumeric character for each
+      *> national one of its argument, and the length of its value
+      *> "depends on the number of characters contained in argument-1"
+      *> (§2002:15.21.3 RV4, §2014:15.23.3 RV4), so here it is zero.
+      *> The argument rules of DISPLAY-OF ask for class national and
+      *> for no least length. LENGTH of the value is 0, and
+      *> STRING puts nothing between the A and the B.
+      *> Fails if the function returns a space or another character.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ZLFUNC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-CNT     PIC 9 VALUE 0.
-       01 ZL-GRP.
-          05 ZL-CH   PIC X OCCURS 0 TO 5 TIMES DEPENDING ON WS-CNT.
+       01 ZL-GRP     GROUP-USAGE NATIONAL.
+          05 ZL-CH   PIC N OCCURS 0 TO 5 TIMES DEPENDING ON WS-CNT.
        01 WS-OUT     PIC X(7) VALUE ALL "*".
        PROCEDURE DIVISION.
-           IF FUNCTION LENGTH(FUNCTION UPPER-CASE(ZL-GRP)) = 0
+           IF FUNCTION LENGTH(FUNCTION DISPLAY-OF(ZL-GRP)) = 0
                DISPLAY "LEN 0"
            ELSE
                DISPLAY "LEN NOT 0"
            END-IF
-           DISPLAY "[" FUNCTION UPPER-CASE(ZL-GRP) "]"
            MOVE SPACES TO WS-OUT
-           STRING "A" FUNCTION UPPER-CASE(ZL-GRP) "B"
+           STRING "A" FUNCTION DISPLAY-OF(ZL-GRP) "B"
                DELIMITED BY SIZE INTO WS-OUT
            END-STRING
            DISPLAY "[" WS-OUT "]"

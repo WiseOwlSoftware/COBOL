@@ -3,8 +3,10 @@
   {"id": "opened", "text": "an OPEN shall have been executed before any other input-output statement", "observable": "yes", "restricts": "no"},
   {"id": "permitted", "text": "the statements marked X in table 20 are permitted in the open mode", "observable": "yes", "restricts": "no"},
   {"id": "refused", "text": "the statements not marked are unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "still-open", "text": "the file connector shall be in an open mode at the time of the statement: after a CLOSE the statement is unsuccessful", "observable": "yes", "restricts": "no"}],
+  {"id": "still-open", "text": "the file connector shall be in an open mode at the time of the statement: after a CLOSE the statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-open-then-read", "text": "an OPEN statement shall previously be SUCCESSFULLY executed: an OPEN that was executed and failed does not permit a later input-output statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["unsuccessful-open-then-read"], "how": "read", "reader": "opus"},
   {"test": "g2002_open_not_open_connector", "test-digest": "02a3ae836b444531", "shows": ["opened", "still-open"], "how": "read", "reader": "opus"},
   {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["permitted", "refused"], "how": "read", "reader": "opus"},
   {"test": "open_not_open_exempt_statements", "test-digest": "e1c176fa04d82954", "shows": ["opened"], "how": "read", "reader": "opus"},

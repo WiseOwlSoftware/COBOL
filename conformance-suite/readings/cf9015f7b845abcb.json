@@ -21,7 +21,8 @@
   {"id": "no-later-section", "text": "format 1 without a section after END DECLARATIVES", "observable": "yes", "restricts": "no"},
   {"id": "declarative-sentence", "text": "a declarative section with a sentence and no paragraph-name", "observable": "yes", "restricts": "no"},
   {"id": "no-method", "text": "format 3 without a method-definition", "observable": "yes", "restricts": "no"},
-  {"id": "header-alone", "text": "format 2 in a program with the header alone: no sentence and no paragraph", "observable": "yes", "restricts": "no"}],
+  {"id": "header-alone", "text": "format 2 in a program with the header alone: no sentence and no paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "by-reference-with-optional", "text": "using-phrase: the two optional phrases BY REFERENCE and OPTIONAL written together before data-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_1_1", "test-digest": "a3cff08b9a535b55", "shows": ["format2"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_3-p5", "test-digest": "941877a1c3f19afa", "shows": ["paragraph-name-without-sentence"], "how": "read", "reader": "opus"},
@@ -30,6 +31,7 @@
   {"test": "declaratives_without_a_later_section", "test-digest": "44b1ed2a7039ff4b", "shows": ["declaratives", "no-later-section"], "how": "read", "reader": "opus"},
   {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": ["declaratives", "sections", "using"], "how": "read", "reader": "opus"},
   {"test": "g2-pd-raising-ec-user", "test-digest": "bde104b249809ed8", "shows": ["declaratives", "sections", "raising-ec"], "how": "read", "reader": "opus"},
+  {"test": "g2call05_three_formats", "test-digest": "fa8c038f6e3a457c", "shows": ["by-reference-with-optional"], "how": "read", "reader": "opus"},
   {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["header-alone"], "how": "read", "reader": "opus"},
   {"test": "pb1146-paragraph-after-declaratives", "test-digest": "13e52071959f3981", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1146_procedure_division_formats", "test-digest": "fd3946056b3d6fb9", "shows": ["declaratives", "sections", "format2"], "how": "read", "reader": "opus"},

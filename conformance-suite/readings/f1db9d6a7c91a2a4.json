@@ -3,9 +3,11 @@
   {"id": "category", "text": "the argument or the formal parameter shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "no", "restricts": "no", "clause": "§2023:14.8.2.2", "quote": "If either the formal parameter or the argument is an alphanumeric group item and neither of them is strongly typed"},
   {"id": "length", "text": "the formal parameter shall be described with the same number or a smaller number of bytes as the argument", "observable": "yes", "restricts": "yes"},
   {"id": "argument-group", "text": "a group argument passed by reference conforms to an elementary formal parameter of category alphanumeric", "observable": "yes", "restricts": "no"},
-  {"id": "formal-parameter-shorter-than-argument", "text": "a formal parameter shorter than the argument, and a group formal with an elementary alphanumeric argument, are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "formal-parameter-shorter-than-argument", "text": "a formal parameter shorter than the argument, and a group formal with an elementary alphanumeric argument, are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "two-groups-of-unequal-length", "text": "the argument and the formal parameter are both alphanumeric group items: the formal has a smaller number of bytes (accepted) or a larger one (not conforming)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_1-1", "test-digest": "01c33f58ce560eae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "f8bc25708e333010", "shows": ["two-groups-of-unequal-length"], "how": "read", "reader": "opus"},
   {"test": "pb5335_alias_group_argument_length", "test-digest": "eb21c361002e8bbf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["argument-group"], "how": "read", "reader": "opus"},
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["argument-group"], "how": "read", "reader": "opus"},

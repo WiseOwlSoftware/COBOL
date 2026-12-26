@@ -6,7 +6,8 @@
   {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"},
   {"id": "content-accepted", "text": "a BY CONTENT argument for a formal parameter with BY REFERENCE specified is accepted", "observable": "yes", "restricts": "no"},
   {"id": "content-implied", "text": "the same where BY REFERENCE is implied for the formal parameter", "observable": "yes", "restricts": "no"},
-  {"id": "later-argument", "text": "USING { argument } ...: a later argument that breaks the rule is refused, the first complying", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-argument", "text": "USING { argument } ...: a later argument that breaks the rule is refused, the first complying", "observable": "yes", "restricts": "yes"},
+  {"id": "invoke-universal-no-static-conformance", "text": "identifier-1 is a universal object reference, so the conformance rules of c) do not bind the source text", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_22_2-5", "test-digest": "0af92958bc5674d0", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_22_2-5-control", "test-digest": "434d9ab21d5064dd", "shows": [], "how": "read", "reader": "opus"},
@@ -21,4 +22,5 @@
   {"test": "invoke-second-argument-by-value-control", "test-digest": "7d25f81826fb7101", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal-control", "test-digest": "a3d9c6ca81227f91", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["invoke-universal-no-static-conformance"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: sort_using_dynamic_and_sequential_access
-*> rules: [SR-14.9.40.3-12, 2014-SR-14.9.36.2-12, 2002-SR-14.8.36.2-12]
+*> rules: [SR-14.9.40.3-12, 2014-SR-14.9.36.2-12, 2002-SR-14.8.36.2-12,
+*>    2002-GR-14.8.36.3-11, 2014-GR-14.9.36.3-12, GR-14.9.40.4-12]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

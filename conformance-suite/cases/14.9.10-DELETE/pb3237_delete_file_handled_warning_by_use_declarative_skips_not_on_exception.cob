@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception
 *> rules: [GR-14.9.10.4-14, GR-14.9.10.4-21, GR-14.6.13.1.4-3, GR-9.1.13.1-p5,
-*>    GR-14.6.13.1.1-p4, GR-14.6.13.1.4-p1]
+*>    GR-14.6.13.1.1-p4, GR-14.6.13.1.4-p1, FMT-14.9.10.2]
 *> accept: {from: 2023}
 *> requires: [A.3-31]
 *> source-format: free

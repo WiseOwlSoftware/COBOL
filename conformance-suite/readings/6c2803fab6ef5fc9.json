@@ -4,6 +4,8 @@
   {"id": "advance", "text": "without a match the next cycle starts one character to the right", "observable": "yes", "restricts": "no"},
   {"id": "match", "text": "after a match comparison goes on to the right of the characters matched", "observable": "yes", "restricts": "no"},
   {"id": "adjectives", "text": "LEADING and FIRST match only as defined in general rules 12 and 15", "observable": "yes", "restricts": "no"},
-  {"id": "characters", "text": "CHARACTERS always matches one character", "observable": "yes", "restricts": "no"}],
+  {"id": "characters", "text": "CHARACTERS always matches one character", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-characters-in-the-cycle", "text": "e: the CHARACTERS phrase of REPLACING participates in the cycle as if specified by literal-1, after another operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_18_4-15", "test-digest": "e515d1384c190886", "shows": ["replacing-characters-in-the-cycle"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_18_4-7", "test-digest": "39e74e5b5bc64495", "shows": ["order", "advance", "match", "adjectives", "characters"], "how": "read", "reader": "opus"}]}

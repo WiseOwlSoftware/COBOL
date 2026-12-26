@@ -3,7 +3,8 @@
   {"id": "report-group", "text": "Identifier-1 must reference a report group", "observable": "yes", "restricts": "yes"},
   {"id": "once", "text": "The same identifier-1 must not appear in more than one USE BEFORE REPORTING statement within the same procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "two-divisions", "text": "the same identifier-1 in USE BEFORE REPORTING statements of two Procedure Divisions is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "accepted-different-report-groups-two", "text": "accepted: different report groups in two USE BEFORE REPORTING statements", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-different-report-groups-two", "text": "accepted: different report groups in two USE BEFORE REPORTING statements", "observable": "yes", "restricts": "no"},
+  {"id": "same-group-name-two-reports", "text": "two USE BEFORE REPORTING statements of one procedure division whose identifiers have the same data-name and different report-name qualifiers: not the same identifier-1, so accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["accepted-different-report-groups-two"], "how": "read", "reader": "opus"},
   {"test": "r02-use-before-reporting-group-twice", "test-digest": "5bced9f3c8baac67", "shows": ["once"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "use-before-reporting-85-group-twice-ok", "test-digest": "1f1117e89553f42f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-85-item-in-a-group", "test-digest": "dfd970097b52bac5", "shows": ["report-group"], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-first-qualifying-declarative-85", "test-digest": "849b12f49a54dcf5", "shows": ["two-divisions"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-one-name-in-two-reports", "test-digest": "4a2ff38d556bcd70", "shows": ["same-group-name-two-reports"], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-refusal-control", "test-digest": "7bb1aa8f196bf13a", "shows": [], "how": "read", "reader": "opus"}]}

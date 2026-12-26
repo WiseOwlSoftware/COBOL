@@ -9,8 +9,12 @@
   {"id": "b-spaces", "text": "so does a sequence of several spaces", "observable": "yes", "restricts": "no"},
   {"id": "b-pseudo", "text": "a separator comma or semicolon of pseudo-text-1 counts as one space", "observable": "yes", "restricts": "no"},
   {"id": "e-result", "text": "the replacing text is not compared again; the first pseudo-text-1 is tried first after every match", "observable": "yes", "restricts": "no"},
-  {"id": "b-only-if", "text": "source text that is not equal character for character is not replaced (if, and only if)", "observable": "yes", "restricts": "no"}],
+  {"id": "b-only-if", "text": "source text that is not equal character for character is not replaced (if, and only if)", "observable": "yes", "restricts": "no"},
+  {"id": "several-spaces-in-pseudo-text-1", "text": "each sequence of one or more space separators is considered to be a single space: the sequence stands in pseudo-text-1", "observable": "yes", "restricts": "no"},
+  {"id": "match-at-last-word-of-scope", "text": "the comparison continues until the rightmost text word within the scope of the REPLACE statement has participated in a match", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-III_2-p229", "test-digest": "a19fb8da7ac226c4", "shows": ["several-spaces-in-pseudo-text-1"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_3_4-6", "test-digest": "2cdf049514d92dc4", "shows": ["a-d", "b", "b-comma", "b-spaces"], "how": "read", "reader": "opus"},
   {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["a-d", "c", "b-only-if"], "how": "read", "reader": "opus"},
+  {"test": "replace-match-at-the-last-word-85", "test-digest": "905f7aa1da71f905", "shows": ["match-at-last-word-of-scope"], "how": "read", "reader": "opus"},
   {"test": "replace-order-and-case-of-the-comparison-85", "test-digest": "5492992808b14621", "shows": ["a-d", "b-case", "c", "e", "b-pseudo", "e-result", "b-only-if"], "how": "read", "reader": "opus"}]}

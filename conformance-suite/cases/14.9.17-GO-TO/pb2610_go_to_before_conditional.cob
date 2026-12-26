@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2610_go_to_before_conditional
       *> rules: [SR-14.9.17.3-2, SR-14.9.42.3-1, 1985-SR-VI.6.15.3-4,
-      *>    2014-SR-14.9.16.2-2]
+      *>    2014-SR-14.9.16.2-2, 1985-SR-VI.6.24.3-2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

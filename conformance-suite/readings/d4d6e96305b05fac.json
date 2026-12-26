@@ -1,10 +1,12 @@
 {"rule-digest": "d4d6e96305b05fac",
  "parts": [
   {"id": "declarative", "text": "the range may hold declarative sections executed within it", "observable": "yes", "restricts": "no"},
-  {"id": "only", "text": "and only one of the listed kinds of sections", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "and only one of the listed kinds of sections", "observable": "yes", "restricts": "yes"},
+  {"id": "perform-range-fixed-and-own", "text": "only one of the following: the range holds sections of a non-independent segment and of the PERFORM's own independent segment: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XVI_3_3_2-L2_1", "test-digest": "5e06218f7d5028f1", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-L2_1-control", "test-digest": "1addbd4c722cdb8f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-L2_2", "test-digest": "b20d4227f00df82e", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-L2_2-control", "test-digest": "405a34aebf32caea", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XVI_3_3_2-p2-use-85", "test-digest": "9ff424d4a8b0d004", "shows": ["declarative"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XVI_3_3_2-p2-use-85", "test-digest": "9ff424d4a8b0d004", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-over-a-fixed-and-its-own-segment", "test-digest": "c0e81923c938a116", "shows": ["perform-range-fixed-and-own"], "how": "read", "reader": "opus"}]}

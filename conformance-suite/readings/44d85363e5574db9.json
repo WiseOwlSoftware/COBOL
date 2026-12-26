@@ -6,7 +6,8 @@
   {"id": "index-alone", "text": "index-name-1 alone", "observable": "yes", "restricts": "no"},
   {"id": "index-offset", "text": "index-name-1 with + or - integer-1", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "format 2: a subscripted qualified-condition-name", "observable": "yes", "restricts": "no"},
-  {"id": "condition-alone", "text": "format 2: a qualified-condition-name without subscripts", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-alone", "text": "format 2: a qualified-condition-name without subscripts", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name-with-several-subscripts", "text": "format 2: qualified-condition-name-1 ( subscript … ) with more than one subscript", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-8_4_1_2_1", "test-digest": "4c6afed31630703b", "shows": ["arithmetic", "index-offset"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_4_1_2_3-1", "test-digest": "433d3215a179f0e6", "shows": ["all", "arithmetic", "index-alone", "index-offset"], "how": "read", "reader": "opus"},
@@ -14,6 +15,7 @@
   {"test": "all-subscript-in-its-place", "test-digest": "6da924db4ce1e117", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "g2-subscript-all-function-and-sort", "test-digest": "4c64cadf94612d1e", "shows": ["all", "several"], "how": "read", "reader": "opus"},
   {"test": "pb1030-all-subscript-outside-function", "test-digest": "6513c139014e8f09", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4577_search_bare_nested_table_85", "test-digest": "fffc158d0341a10e", "shows": ["condition-name-with-several-subscripts"], "how": "read", "reader": "opus"},
   {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["condition-alone"], "how": "read", "reader": "opus"},
   {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["index-offset", "condition"], "how": "read", "reader": "opus"},
   {"test": "pb8211_index_offset_constant", "test-digest": "07a9952e22d42dfb", "shows": ["index-offset"], "how": "read", "reader": "opus"}]}

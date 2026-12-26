@@ -3,7 +3,8 @@
       *> rules: [1985-SR-XI.4.3.3-1, 1985-SR-XI.4.3.3-2,
       *>     1985-SR-XI.4.2.3-1, 1985-SR-XI.4.2.3-3, 1985-FMT-XI.4.3.2,
       *>    2014-FMT-14.9.32.1, FMT-14.9.34.2, 2002-FMT-14.8.32.1,
-      *>    SR-14.9.32.3-1]
+      *>    SR-14.9.32.3-1, 2002-GR-14.6.1-p1, 2014-GR-14.7.1-p1,
+      *>    GR-14.7.2-p1]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

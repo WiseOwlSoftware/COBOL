@@ -19,9 +19,11 @@
   {"id": "second-single-value", "text": "condition-name-2, after AND, must have only a single value", "observable": "yes", "restricts": "yes"},
   {"id": "second-condition-name-in-key", "text": "the data-name associated with condition-name-2, after AND, must appear in the KEY IS phrase", "observable": "yes", "restricts": "yes"},
   {"id": "format-1", "text": "the rule binds format 2 only: in format 1 a WHEN on an item that is not in the KEY IS phrase is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "sender-other-index", "text": "a sending operand subscripted by an index-name of the table that is not the first is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "sender-other-index", "text": "a sending operand subscripted by an index-name of the table that is not the first is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "preceding-key-by-condition-name", "text": "a data-name of the KEY phrase is referenced and the preceding data-name only through its associated condition-name: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_22_3-4-relative-subscript", "test-digest": "af4bc5d553fdaddf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["preceding-key-by-condition-name"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-all-condition-name-skips-preceding-key", "test-digest": "e4eaa95f5b9375ba", "shows": ["preceding-keys"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-all-condition-name-skips-preceding-key-control", "test-digest": "832d078c3fd687de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-condition-name-multivalue", "test-digest": "1624126afcf423ce", "shows": ["single-value"], "how": "read", "reader": "opus"},

@@ -9,7 +9,8 @@
   {"id": "specifier", "text": "a name in a function-specifier of the REPOSITORY paragraph may not be so used", "observable": "yes", "restricts": "yes"},
   {"id": "specifier-second", "text": "names in a function-specifier: the second function-name that one function-specifier lists may not be so used either", "observable": "yes", "restricts": "yes"},
   {"id": "function-all-intrinsic-identifies-every", "text": "FUNCTION ALL INTRINSIC identifies every intrinsic function: MAX is no data-name", "observable": "yes", "restricts": "yes"},
-  {"id": "excepted-system-name", "text": "and system-names, except: one of the four names (RANDOM) may not be used as a system-name either", "observable": "yes", "restricts": "yes"}],
+  {"id": "excepted-system-name", "text": "and system-names, except: one of the four names (RANDOM) may not be used as a system-name either", "observable": "yes", "restricts": "yes"},
+  {"id": "function-name-as-file-name", "text": "Intrinsic-function-names may be used as user-defined words: a kind other than a data-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_7_2-13", "test-digest": "ffbcbf1fa8994544", "shows": ["function-all-intrinsic-identifies-every"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1-5", "test-digest": "0cac81c831a6cbf9", "shows": ["user-word"], "how": "read", "reader": "opus"},
@@ -22,4 +23,5 @@
   {"test": "function-name-of-a-function-specifier-as-data-name-control", "test-digest": "722e0c314608f0a9", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "function-name-random-as-a-computer-name", "test-digest": "dc50a9fafb3da902", "shows": ["excepted-system-name"], "how": "read", "reader": "opus"},
   {"test": "function_name_as_a_text_name", "test-digest": "15d20297e3b5046d", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"},
+  {"test": "pb7870_select_when_same_position_usage_size", "test-digest": "a7a0685af404f143", "shows": ["function-name-as-file-name"], "how": "read", "reader": "opus"},
   {"test": "second-function-name-of-a-function-specifier-as-data-name", "test-digest": "3077f3c325926c56", "shows": ["specifier", "specifier-second"], "how": "read", "reader": "opus"}]}

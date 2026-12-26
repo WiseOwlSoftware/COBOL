@@ -1,5 +1,7 @@
 {"rule-digest": "7e8b04f4c311fc46",
  "parts": [
-  {"id": "rule", "text": "AUTO on a group applies to each input item in it", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "AUTO on a group applies to each input item in it", "observable": "yes", "restricts": "no"},
+  {"id": "auto-group-within-group", "text": "each input screen item in that group: an input item that belongs to a group subordinate to the group with the AUTO clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_3_2-1", "test-digest": "b145c53d16568857", "shows": ["rule"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_3_2-1", "test-digest": "b145c53d16568857", "shows": ["rule"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-legal-usage-display-and-national", "test-digest": "dfe76e3eb00a5266", "shows": ["auto-group-within-group"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cce01_nonnumeric_relation
       *> rules: [2002-GR-7.2.7.2-2, 2014-GR-7.3.7.2-2, GR-7.3.8.3-2,
-      *>    2014-SR-7.3.7.1-1, SR-7.3.8.2-1]
+      *>    2014-SR-7.3.7.1-1, SR-7.3.8.2-1, 2002-SR-7.2.7.1-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

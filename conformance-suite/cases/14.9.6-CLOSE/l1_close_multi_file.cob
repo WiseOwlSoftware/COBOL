@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_close_multi_file
-      *> rules: [GR-14.9.6.4-10, 2014-GR-14.9.6.3-10, SR-14.9.6.3-3]
-      *> accept: {from: 2014}
+      *> rules: [GR-14.9.6.4-10, 2014-GR-14.9.6.3-10, SR-14.9.6.3-3,
+      *>    2002-GR-14.8.6.3-10]
+      *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed
       *>---

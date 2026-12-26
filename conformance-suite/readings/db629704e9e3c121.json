@@ -11,8 +11,11 @@
   {"id": "move-refused", "text": "no match when a MOVE statement could not store the argument in the parameter", "observable": "yes", "restricts": "no"},
   {"id": "set-index-refused", "text": "a parameter of class index does not match an argument that a SET statement could not store in it, a numeric item", "observable": "yes", "restricts": "no"},
   {"id": "set-pointer-refused", "text": "a parameter of class pointer does not match a pointer that a SET statement could not store in it (another restriction, another category)", "observable": "yes", "restricts": "no"},
-  {"id": "item-truncated", "text": "a data item that the MOVE statement truncates matches: only a literal shall not be truncated", "observable": "yes", "restricts": "no"}],
+  {"id": "item-truncated", "text": "a data item that the MOVE statement truncates matches: only a literal shall not be truncated", "observable": "yes", "restricts": "no"},
+  {"id": "content-search-skips-value-parameter", "text": "there shall be a corresponding parameter in the invoked method that is specified with the BY REFERENCE phrase: the search passes over a method whose parameter is BY VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "content-object-that-cannot-be-set", "text": "a parameter of class object may be a receiving data item in a SET statement with the parameter of the invocation as a sending data item: a method that no SET could serve does not match", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "content_argument_passes_over_a_method", "test-digest": "f93e70bf60b164e3", "shows": ["content-search-skips-value-parameter", "content-object-that-cannot-be-set"], "how": "read", "reader": "opus"},
   {"test": "content_argument_that_cannot_be_moved", "test-digest": "c1ef17f1f44488c7", "shows": ["move", "move-refused"], "how": "read", "reader": "opus"},
   {"test": "content_argument_that_no_move_could_store", "test-digest": "9324fd740b669a30", "shows": ["move", "move-refused"], "how": "read", "reader": "opus"},
   {"test": "content_pointer_that_cannot_be_set", "test-digest": "b9a0f215b2a4184b", "shows": ["set-pointer", "move", "set-pointer-refused"], "how": "read", "reader": "opus"},

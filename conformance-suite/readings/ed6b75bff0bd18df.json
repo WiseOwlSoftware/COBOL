@@ -1,8 +1,10 @@
 {"rule-digest": "ed6b75bff0bd18df",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "next-group-break-above-only-footing", "text": "a control footing at a level other than the highest level at which the control break is detected, where the level of the break has no control footing of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "next-group-of-a-lower-control-footing-85-at-2002", "test-digest": "5d5e152cf6238029", "shows": ["next-group-break-above-only-footing"], "how": "read", "reader": "opus"},
   {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

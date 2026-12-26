@@ -4,7 +4,9 @@
   {"id": "dynamic", "text": "the same in dynamic access", "observable": "yes", "restricts": "no"},
   {"id": "invalid-key", "text": "no such record: the invalid key condition, with a status that indicates it", "observable": "yes", "restricts": "no"},
   {"id": "not-updated", "text": "then the updating operation does not take place", "observable": "yes", "restricts": "no"},
-  {"id": "record-area", "text": "and the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+  {"id": "record-area", "text": "and the content of the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-rewrite-uses-key", "text": "in dynamic access mode the record specified by the relative key data item is replaced, whatever record was read last", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf26_03-use-85", "test-digest": "f285e67b776faafc", "shows": ["random", "invalid-key", "not-updated", "record-area"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_relative_invalid_key-use-85", "test-digest": "c79814b4e95916c4", "shows": ["dynamic-rewrite-uses-key"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["dynamic", "invalid-key", "not-updated"], "how": "read", "reader": "opus"}]}

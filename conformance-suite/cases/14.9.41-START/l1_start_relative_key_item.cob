@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_start_relative_key_item
       *> rules: [GR-14.9.41.4-10, GR-14.9.41.1-p1, 2014-SR-14.9.37.2-4,
-      *>    2014-GR-14.9.37.3-10]
+      *>    2014-GR-14.9.37.3-10, 2002-GR-14.8.37.3-9, GR-14.9.41.4-9]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

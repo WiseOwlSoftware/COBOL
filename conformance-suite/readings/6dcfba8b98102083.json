@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rule", "text": "condition-names, data-names and record-names are user-defined words, one set", "observable": "yes", "restricts": "no"},
   {"id": "condition-name-data-name-one", "text": "a condition-name and a data-name are of ONE set: the same word names both and qualification separates them", "observable": "yes", "restricts": "no"},
-  {"id": "unqualified", "text": "one set: an unqualified reference to a word that is a condition-name and a data-name is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "unqualified", "text": "one set: an unqualified reference to a word that is a condition-name and a data-name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name-also-paragraph-name-85", "text": "a condition-name that is also a word of another disjoint set (a paragraph-name)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "condition-name-that-is-a-paragraph-name-85", "test-digest": "f6863de6243b8b02", "shows": ["condition-name-also-paragraph-name-85"], "how": "read", "reader": "opus"},
   {"test": "pb5972-condition-data-name-one-set-85", "test-digest": "71cab787d7e26ac7", "shows": ["condition-name-data-name-one"], "how": "read", "reader": "opus"},
   {"test": "pb5972-data-name-unqualified-85", "test-digest": "26ddcac9acb84166", "shows": ["unqualified"], "how": "read", "reader": "opus"},
   {"test": "pb5972-data-name-unqualified-85-control", "test-digest": "80d425667dcc5d9b", "shows": ["condition-name-data-name-one"], "how": "read", "reader": "opus"},

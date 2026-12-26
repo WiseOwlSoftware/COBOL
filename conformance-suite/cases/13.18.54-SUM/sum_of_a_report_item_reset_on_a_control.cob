@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: sum_of_a_report_item_reset_on_a_control
       *> rules: [FMT-13.18.54.2, 2002-FMT-13.16.52.1,
-      *>    2014-FMT-13.18.54.1]
+      *>    2014-FMT-13.18.54.1, 2014-GR-13.18.54.3-2, GR-13.18.54.4-2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

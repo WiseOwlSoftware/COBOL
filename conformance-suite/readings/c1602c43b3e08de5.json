@@ -2,9 +2,11 @@
  "parts": [
   {"id": "file-section", "text": "record-name-1 must name a logical record of the file section", "observable": "yes", "restricts": "yes"},
   {"id": "qualified", "text": "it may be qualified by the file-name", "observable": "yes", "restricts": "no"},
-  {"id": "record-outside-the-file-section", "text": "the name of a logical record in the file section of the data division (record outside the file section)", "observable": "yes", "restricts": "yes"}],
+  {"id": "record-outside-the-file-section", "text": "the name of a logical record in the file section of the data division (record outside the file section)", "observable": "yes", "restricts": "yes"},
+  {"id": "record-name-qualifier-selects", "text": "Record-name-1 may be qualified: two files have a record of the same name and the qualifier says which record WRITE and REWRITE take", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-5", "test-digest": "9c471e4b5852a9bf", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "e85-record-name-qualified", "test-digest": "c448b13c75dc5abc", "shows": ["record-name-qualifier-selects"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb347-rewrite-subordinate-item", "test-digest": "8e39193b9166d434", "shows": ["file-section"], "how": "read", "reader": "opus"},
   {"test": "pb347-rewrite-subordinate-item-control", "test-digest": "073e1bac51ad49b3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb347-write-record-of-no-file", "test-digest": "4c0171f2480475fc", "shows": ["record-outside-the-file-section"], "how": "read", "reader": "opus"},

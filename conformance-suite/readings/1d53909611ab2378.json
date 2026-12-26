@@ -1,5 +1,7 @@
 {"rule-digest": "1d53909611ab2378",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "redefines-same-mid-byte-alignment", "text": "the required alignment is the same as that of data-name-2 where data-name-2 is a bit item that begins inside a byte: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1280-redefines-character-over-mid-byte-bits", "test-digest": "73de5af55f1148fa", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1280-redefines-character-over-mid-byte-bits", "test-digest": "73de5af55f1148fa", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "redefines_bit_item_that_begins_inside_a_byte", "test-digest": "6c1156bd25188781", "shows": ["redefines-same-mid-byte-alignment"], "how": "read", "reader": "opus"}]}

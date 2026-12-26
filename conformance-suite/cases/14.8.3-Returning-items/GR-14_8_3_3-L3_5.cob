@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: GR-14_8_3_3-L3_5
       *> rules: [GR-14.8.3.3-L3.5, GR-13.18.2.4-1, SR-13.18.2.3-3,
-      *>    2014-SR-13.18.2.2-3, 2014-GR-13.18.2.3-1, GR-14.8.3.3-L3.4]
-      *> accept: {from: 2014}
+      *>    2014-SR-13.18.2.2-3, 2014-GR-13.18.2.3-1, GR-14.8.3.3-L3.4,
+      *>    2002-SR-13.16.2.2-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.8.3.3 GRL3.5 (Returning items). An output test: the

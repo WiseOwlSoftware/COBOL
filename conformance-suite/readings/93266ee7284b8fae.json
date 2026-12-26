@@ -1,5 +1,7 @@
 {"rule-digest": "93266ee7284b8fae",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-delete-updates-status", "text": "an unsuccessful DELETE updates the I-O status", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["unsuccessful-delete-updates-status"], "how": "read", "reader": "opus"}]}

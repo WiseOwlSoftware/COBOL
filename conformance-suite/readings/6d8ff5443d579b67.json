@@ -13,11 +13,12 @@
   {"id": "identifier-7-numeric-or-edited", "text": "identifier-7 numeric or edited", "observable": "yes", "restricts": "no"},
   {"id": "format-3", "text": "format 3", "observable": "yes", "restricts": "no"},
   {"id": "identifier-6", "text": "identifier-6 numeric or edited", "observable": "yes", "restricts": "no"},
-  {"id": "separate-sign-trailing", "text": "excluding any separate sign position: one that trails, as well as one that leads", "observable": "yes", "restricts": "no"}],
+  {"id": "separate-sign-trailing", "text": "excluding any separate sign position: one that trails, as well as one that leads", "observable": "yes", "restricts": "no"},
+  {"id": "converting-keeps-the-sign", "text": "c (ALL FORMATS): identifier-1 is a signed numeric item of a format 4 statement; the original value of the sign is retained upon completion", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-1", "test-digest": "d20caa265d14f939", "shows": ["edited", "unsigned", "alphabetic", "alphanumeric-edited"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_21_3-3", "test-digest": "7d38416fe1be2e06", "shows": ["edited", "unsigned", "signed", "alphabetic", "alphanumeric-edited", "separate-sign-trailing"], "how": "read", "reader": "opus"},
-  {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},
+  {"test": "inspect_replacing_keeps_the_sign", "test-digest": "434421acd5794b73", "shows": ["sign-kept", "converting-keeps-the-sign"], "how": "read", "reader": "opus"},
   {"test": "inspect_signed_and_edited_operands", "test-digest": "dc4d9e80123822b0", "shows": ["edited", "unsigned", "signed", "sign-kept", "identifier-3-numeric-or-edited", "identifier-4-numeric-or-edited", "identifier-5-numeric-or-edited", "identifier-7-numeric-or-edited", "format-3", "identifier-6"], "how": "read", "reader": "opus"},
   {"test": "pb5375-inspect-scaled-numeric-characters", "test-digest": "cdab2887921175f1", "shows": ["unsigned", "signed"], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_converting_signed_operand", "test-digest": "b7ec68038aa0e908", "shows": ["signed", "alphanumeric", "identifier-6"], "how": "read", "reader": "opus"}]}

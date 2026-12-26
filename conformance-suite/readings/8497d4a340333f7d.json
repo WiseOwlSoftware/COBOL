@@ -8,7 +8,8 @@
   {"id": "level-1", "text": "an elementary item at level 1 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "strong", "text": "an elementary item subordinate to a STRONG type declaration is accepted", "observable": "yes", "restricts": "no"},
   {"id": "type-not-strong", "text": "an item subordinate to a type declaration without the STRONG phrase is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "other-usage-below-group-accepted", "text": "other usage below group accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-usage-below-group-accepted", "text": "other usage below group accepted", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-two-levels-down-strong", "text": "an elementary item subordinate, below an inner group, to a type declaration with STRONG: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb183-usage-objref-in-group", "test-digest": "ad496f86ffee6ad6", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-pointer-in-group", "test-digest": "712fadfd49f0fba8", "shows": ["pointer"], "how": "read", "reader": "opus"},
@@ -16,6 +17,7 @@
   {"test": "pb183-usage-pointer-in-weak-typedef", "test-digest": "cbb9b2640c0c549f", "shows": ["type-not-strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-progptr-in-group", "test-digest": "65cd1c172bd2a430", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb183_usage_pointer_placement_ok", "test-digest": "44c28b93b87b784f", "shows": ["level-1", "strong"], "how": "read", "reader": "opus"},
+  {"test": "strongly_typed_by_type_and_by_subordination", "test-digest": "e7f764ef69a2df89", "shows": ["pointer-two-levels-down-strong"], "how": "read", "reader": "opus"},
   {"test": "usage-function-pointer-in-group", "test-digest": "b2e10e0c5797db87", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
   {"test": "usage-pointer-on-group-item", "test-digest": "a6f69636c9652d58", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "usage_binary_long_on_group_item", "test-digest": "10d84512848133f1", "shows": ["other-usage-below-group-accepted"], "how": "read", "reader": "opus"},

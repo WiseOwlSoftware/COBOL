@@ -5,7 +5,8 @@
   {"id": "not-permitted", "text": "READ in the output mode and WRITE and REWRITE in the input mode are unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "READ in the extend mode, WRITE in the I-O mode and REWRITE in the output and extend modes are unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "write-not-open", "text": "a WRITE to a file not open is unsuccessful as well", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite-not-open", "text": "a REWRITE to a file not open is unsuccessful as well", "observable": "yes", "restricts": "no"}],
+  {"id": "rewrite-not-open", "text": "a REWRITE to a file not open is unsuccessful as well", "observable": "yes", "restricts": "no"},
+  {"id": "read-of-never-opened-file", "text": "An OPEN statement must be successfully executed prior to the execution of any of the permissible input-output statements: a file for which no OPEN was executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_4_3_4-4-use-47-85", "test-digest": "7d99af64a1cd37da", "shows": ["permitted", "not-permitted"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_3_4-4-use-48-85", "test-digest": "52560f105a7852be", "shows": ["permitted", "not-permitted"], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "g85_f20_01-notopen-use-85", "test-digest": "f342ae1b561052ab", "shows": ["open-first"], "how": "read", "reader": "opus"},
   {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "g85_f20_03-notopen-use-85", "test-digest": "a83426c32ed39289", "shows": ["open-first", "permitted", "write-not-open"], "how": "read", "reader": "opus"},
+  {"test": "read-of-a-file-never-opened-85", "test-digest": "f75b916ead8e63b7", "shows": ["read-of-never-opened-file"], "how": "read", "reader": "opus"},
   {"test": "rewrite-of-a-closed-sequential-file-85", "test-digest": "65962d8a9e03d98d", "shows": ["open-first", "rewrite-not-open"], "how": "read", "reader": "opus"}]}

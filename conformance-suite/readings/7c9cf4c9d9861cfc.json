@@ -4,7 +4,9 @@
   {"id": "ec-eop", "text": "footing area: EC-I-O-EOP is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "phrase", "text": "imperative-statement-1 is executed, then control goes to the end of the WRITE", "observable": "yes", "restricts": "no"},
   {"id": "not-ignored", "text": "the NOT END-OF-PAGE phrase is ignored", "observable": "yes", "restricts": "no"},
-  {"id": "transfer", "text": "b) a statement of imperative-statement-1 that transfers control: control goes by its rules", "observable": "yes", "restricts": "no"}],
+  {"id": "transfer", "text": "b) a statement of imperative-statement-1 that transfers control: control goes by its rules", "observable": "yes", "restricts": "no"},
+  {"id": "eop-phrase-runs-on-overflow", "text": "the end-of-page condition was caused by a page overflow (the action of general rule 23a) and the END-OF-PAGE phrase is specified: control is transferred to imperative-statement-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-23", "test-digest": "c45ac5d6daf27d25", "shows": ["phrase", "not-ignored", "transfer"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["eop-phrase-runs-on-overflow"], "how": "read", "reader": "opus"},
   {"test": "pb854_write_eop_exception_conditions", "test-digest": "852543af950b3039", "shows": ["ec-overflow", "ec-eop", "phrase"], "how": "read", "reader": "opus"}]}

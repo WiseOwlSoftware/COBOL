@@ -6,7 +6,8 @@
   {"id": "assumed", "text": "If no such control footing is defined, it is assumed to be present", "observable": "yes", "restricts": "no"},
   {"id": "indicator", "text": "the size error indicator is unset by INITIATE", "observable": "yes", "restricts": "no"},
   {"id": "indicator-group", "text": "the size error indicator is unset at the end of the group in which the counter is printed", "observable": "yes", "restricts": "no"},
-  {"id": "size-indicator-survives-later-addition", "text": "the size error indicator is unset at the end of the processing of the group in which the counter is printed, and not by a later addition without a size error", "observable": "yes", "restricts": "no"}],
+  {"id": "size-indicator-survives-later-addition", "text": "the size error indicator is unset at the end of the processing of the group in which the counter is printed, and not by a later addition without a size error", "observable": "yes", "restricts": "no"},
+  {"id": "reset-phrase-with-footing-defined", "text": "If the RESET phrase is specified, the sum counter is reset to zero at the end of the processing of the control footing for the specified level of control (the footing is defined)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["initiate", "group", "reset"], "how": "read", "reader": "opus"},
   {"test": "initiate-unsets-the-size-indicator-of-a-sum", "test-digest": "880eb64118c6ca80", "shows": ["initiate", "group", "indicator"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "suite02_sum_size_error_and_line_overlap", "test-digest": "437aa0c1d3aa777b", "shows": ["initiate", "group", "indicator"], "how": "read", "reader": "opus"},
   {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["initiate", "group", "indicator-group"], "how": "read", "reader": "opus"},
   {"test": "sum_counter_set_to_zero_and_reset", "test-digest": "fd7cea1dc4e325e4", "shows": ["assumed"], "how": "read", "reader": "opus"},
+  {"test": "sum_of_a_report_item_reset_on_a_control", "test-digest": "64954bc0ee1c1d9f", "shows": ["reset-phrase-with-footing-defined"], "how": "read", "reader": "opus"},
   {"test": "sum_size_indicator_stays_set_by_a_later_addition", "test-digest": "4c1a4ea937d770f3", "shows": ["size-indicator-survives-later-addition"], "how": "read", "reader": "opus"}]}

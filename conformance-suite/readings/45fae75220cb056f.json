@@ -1,7 +1,9 @@
 {"rule-digest": "45fae75220cb056f",
  "parts": [
   {"id": "basic", "text": "a basic offset time format: 23 accepted, 24 rejected", "observable": "yes", "restricts": "no"},
-  {"id": "extended", "text": "an extended offset time format: 23 accepted, 24 rejected", "observable": "yes", "restricts": "no"}],
+  {"id": "extended", "text": "an extended offset time format: 23 accepted, 24 rejected", "observable": "yes", "restricts": "no"},
+  {"id": "offset-hours-zero-in-data", "text": "offset-hours 00, the lower bound, in data that is read", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "offset_hours_bounds", "test-digest": "f570dccc22194e42", "shows": ["basic", "extended"], "how": "read", "reader": "opus"},
+  {"test": "offset_sign_characters", "test-digest": "ea023910196ec9ac", "shows": ["offset-hours-zero-in-data"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": [], "how": "read", "reader": "opus"}]}

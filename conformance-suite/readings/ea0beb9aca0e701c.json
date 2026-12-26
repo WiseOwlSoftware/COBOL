@@ -2,7 +2,9 @@
  "parts": [
   {"id": "pairs", "text": "the results are those of separate MOVE statements for the corresponding pairs", "observable": "yes", "restricts": "no"},
   {"id": "subscript-sender", "text": "a subscript of identifier-3 is evaluated once, at the start", "observable": "yes", "restricts": "no"},
-  {"id": "subscript-receiver", "text": "a subscript of identifier-4 is evaluated once, at the start", "observable": "yes", "restricts": "no"}],
+  {"id": "subscript-receiver", "text": "a subscript of identifier-4 is evaluated once, at the start", "observable": "yes", "restricts": "no"},
+  {"id": "corr-pair-moved-as-move", "text": "the results are the same as if each pair had been referred to in separate MOVE statements: a pair whose descriptions differ is converted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_5-p3", "test-digest": "ec00b1c31cf1f0d9", "shows": ["pairs", "subscript-sender"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_24_3-6", "test-digest": "58698af231b1cf0d", "shows": ["pairs", "subscript-receiver"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_24_3-6", "test-digest": "58698af231b1cf0d", "shows": ["pairs", "subscript-receiver"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_24_2-11", "test-digest": "d43d9aecc3bfa183", "shows": ["corr-pair-moved-as-move"], "how": "read", "reader": "opus"}]}

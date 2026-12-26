@@ -5,7 +5,9 @@
   {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "length", "text": "an argument of at least one character position is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "reverse-of-one-character", "text": "an argument of exactly one character position is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "reverse-of-one-character", "text": "an argument of exactly one character position is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "lower-case-of-one-character", "text": "argument-1 of LOWER-CASE is exactly one character position in length", "observable": "yes", "restricts": "no"},
+  {"id": "upper-case-of-one-character", "text": "argument-1 of UPPER-CASE is exactly one character position in length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_45_2-1", "test-digest": "1066dbcfcdb2ea9f", "shows": ["alphabetic", "alphanumeric", "national", "length", "reverse-of-one-character"], "how": "read", "reader": "opus"},
   {"test": "RV-15_78_4-1", "test-digest": "6f5b51b7d23347a1", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},

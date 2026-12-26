@@ -9,9 +9,11 @@
   {"id": "false-none", "text": "d. false without ELSE: statement-1 is ignored", "observable": "yes", "restricts": "no"},
   {"id": "false-none-end", "text": "d. control passes to the end of the IF statement, not to the next sentence", "observable": "yes", "restricts": "no"},
   {"id": "true-transfer", "text": "a. a procedure branching statement executed in statement-1 transfers control explicitly, out of the IF statement", "observable": "yes", "restricts": "no"},
-  {"id": "false-transfer", "text": "c. a procedure branching statement executed in statement-2 transfers control explicitly, out of the IF statement", "observable": "yes", "restricts": "no"}],
+  {"id": "false-transfer", "text": "c. a procedure branching statement executed in statement-2 transfers control explicitly, out of the IF statement", "observable": "yes", "restricts": "no"},
+  {"id": "next-sentence-without-else", "text": "b: the condition is true, NEXT SENTENCE stands instead of statement-1 and no ELSE phrase is specified (\"the ELSE phrase, if specified, is ignored\")", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_16_2", "test-digest": "f5803d635e93a32a", "shows": ["true", "false", "false-none", "false-none-end"], "how": "read", "reader": "opus"},
   {"test": "pb396_required_imperative_85", "test-digest": "dedcb3cf3372a734", "shows": ["true", "true-end", "false", "false-end"], "how": "read", "reader": "opus"},
+  {"test": "pb5798-if-next-sentence-with-end-if-85-control", "test-digest": "e02a392dce434408", "shows": ["next-sentence-without-else"], "how": "read", "reader": "opus"},
   {"test": "pb7030_if_next_sentence_forms_85", "test-digest": "9572b8c9de45fc6e", "shows": ["true", "false", "false-none"], "how": "read", "reader": "opus"},
   {"test": "r85-if-next-sentence-inside-a-sentence", "test-digest": "b9601aac5e0cfc7a", "shows": ["true-next", "false-next", "false", "true-transfer", "false-transfer"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "93a64c55e2c73d5d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "exit-passed-outside-a-perform", "text": "the EXIT statement has no other effect on the execution: control that falls into its paragraph with no PERFORM active continues with the next paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_exit_format1_common_endpoint", "test-digest": "5f0ad51411075786", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb397-exit-not-alone-ok", "test-digest": "4610cf5e912fd85a", "shows": ["exit-passed-outside-a-perform"], "how": "read", "reader": "opus"},
   {"test": "w85_pb440_perform_range_composition", "test-digest": "48ceaf204ef8f702", "shows": [], "how": "read", "reader": "opus"}]}

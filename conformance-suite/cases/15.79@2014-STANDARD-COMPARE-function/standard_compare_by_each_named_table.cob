@@ -18,6 +18,10 @@
       *> each edition one named table gives another result than the
       *> default. Fails if a table is looked up by the ordering-name
       *> and the comparison is still by the default one.
+      *> The last line of M12STDD has no ordering-name either: "If
+      *> ordering-name-1 is not specified, the default ordering table"
+      *> is used, not the one of the ORDER TABLE clause. Fails at 2014
+      *> if that one is used (< and not =).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. M12STDC.
        ENVIRONMENT DIVISION.
@@ -43,5 +47,7 @@
        MAIN-P.
            DISPLAY "SECOND TABLE  "
                FUNCTION STANDARD-COMPARE(N"o" NX"00F8" OU 1).
+           DISPLAY "DEFAULT BESIDE THE SECOND "
+               FUNCTION STANDARD-COMPARE(N"o" NX"00F8" 1).
            EXIT PROGRAM.
        END PROGRAM M12STDD.

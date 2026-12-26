@@ -9,10 +9,12 @@
   {"id": "removed-blank", "text": "blank lines are removed", "observable": "yes", "restricts": "no"},
   {"id": "removed-fixed", "text": "they are removed from the fixed format", "observable": "yes", "restricts": "no"},
   {"id": "removed-free", "text": "they are removed from the free format", "observable": "yes", "restricts": "no"},
-  {"id": "no-limit", "text": "There is no restriction on the maximum line length of the text resulting from logical conversion", "observable": "yes", "restricts": "no"}],
+  {"id": "no-limit", "text": "There is no restriction on the maximum line length of the text resulting from logical conversion", "observable": "yes", "restricts": "no"},
+  {"id": "continued-library-text-before-replacing", "text": "library text in fixed form is converted, its continued and continuation lines concatenated, before the application of replacing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["joined-fixed", "no-limit"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["before-conditional"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-7_2_2_2-11", "test-digest": "de2785dbd67f4bae", "shows": ["continued-library-text-before-replacing"], "how": "read", "reader": "opus"},
   {"test": "logical_line_longer_than_a_free_form_line", "test-digest": "bda817c8eff199c3", "shows": ["joined-fixed", "no-limit"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_copy_replacing", "test-digest": "8454247ff63aed3f", "shows": ["before-replacing", "library", "joined-fixed"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["joined-free", "removed-comments", "removed-blank", "removed-free"], "how": "read", "reader": "opus"},

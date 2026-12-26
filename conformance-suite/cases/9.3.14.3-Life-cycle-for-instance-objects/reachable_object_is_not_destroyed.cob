@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: reachable_object_is_not_destroyed
-      *> rules: [GR-9.3.14.3-p2]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.3.14.3-p2, 2002-GR-9.3.14.2-p2,
+      *>    2014-GR-9.3.14.2-p2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.3.14.3 p2 (GR-9.3.14.3-p2): "An

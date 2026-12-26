@@ -2,9 +2,12 @@
  "parts": [
   {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "record-key-name-1", "text": "record-key-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted-form-two-different-keys", "text": "the accepted form: two different keys named in two clauses", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-form-two-different-keys", "text": "the accepted form: two different keys named in two clauses", "observable": "yes", "restricts": "no"},
+  {"id": "name-twice-in-one-clause", "text": "a name specified twice in ONE COLLATING SEQUENCE clause is not in more than one clause", "observable": "yes", "restricts": "no"},
+  {"id": "name-twice-in-one-clause-2023", "text": "a name specified twice in ONE COLLATING SEQUENCE clause is not in more than one clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_6_2-8", "test-digest": "7e14e3b93d2b47f4", "shows": ["record-key-name-1"], "how": "read", "reader": "opus"},
   {"test": "g2002-collating-sequence-twice-data-name", "test-digest": "71dee4062b9ba89d", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb703-collating-key-in-two-clauses", "test-digest": "58b133b2b8dbd3a1", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb703-collating-key-in-two-clauses-control", "test-digest": "456012fb979555ca", "shows": ["accepted-form-two-different-keys"], "how": "read", "reader": "opus"}]}
+  {"test": "pb703-collating-key-in-two-clauses-control", "test-digest": "456012fb979555ca", "shows": ["accepted-form-two-different-keys"], "how": "read", "reader": "opus"},
+  {"test": "pb703_collating_key_named_twice", "test-digest": "d978730a8b083a26", "shows": ["name-twice-in-one-clause", "name-twice-in-one-clause-2023"], "how": "read", "reader": "opus"}]}

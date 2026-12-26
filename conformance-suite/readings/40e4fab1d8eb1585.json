@@ -9,7 +9,8 @@
   {"id": "screen-from", "text": "no subscript in the FROM phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
   {"id": "screen-to", "text": "no subscript in the TO phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
   {"id": "screen-using", "text": "no subscript in the USING phrase of a screen entry with OCCURS", "observable": "yes", "restricts": "no"},
-  {"id": "all-anywhere-but-as-rightmost", "text": "ALL anywhere but as the rightmost subscript in a SORT statement is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "all-anywhere-but-as-rightmost", "text": "ALL anywhere but as the rightmost subscript in a SORT statement is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "screen-from-table-without-occurs", "text": "e) the FROM clause of a screen description entry that is not subject to an OCCURS clause names a table element without a subscript", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-5", "test-digest": "9520c42a1ee80454", "shows": ["screen-from"], "how": "read", "reader": "opus"},
   {"test": "all-subscript-left-of-the-rightmost-in-sort", "test-digest": "68533590efc49f1f", "shows": ["all-anywhere-but-as-rightmost"], "how": "read", "reader": "opus"},
@@ -25,4 +26,5 @@
   {"test": "pb7522-same-as-varying-subscript-2002", "test-digest": "0be3897869eca9a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8210_select_when_subscripted", "test-digest": "e0bec209ada348f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["redefines"], "how": "read", "reader": "opus"},
+  {"test": "screen-from-table-element-without-occurs", "test-digest": "bdd378a3f461f0b3", "shows": ["screen-from-table-without-occurs"], "how": "read", "reader": "opus"},
   {"test": "screen_to_and_using_name_table_elements", "test-digest": "8d341b3546512178", "shows": ["screen-from", "screen-to", "screen-using"], "how": "read", "reader": "opus"}]}

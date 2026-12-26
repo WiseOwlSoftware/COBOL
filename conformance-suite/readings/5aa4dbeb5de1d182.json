@@ -2,8 +2,10 @@
  "parts": [
   {"id": "imp2", "text": "after the record is made available and after any implicit INTO move, control is transferred to imperative-statement-2", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "otherwise, control is transferred to the end of the RETURN statement", "observable": "yes", "restricts": "no"},
-  {"id": "at-end", "text": "the at end condition exists: imperative-statement-2 is not executed", "observable": "yes", "restricts": "no"}],
+  {"id": "at-end", "text": "the at end condition exists: imperative-statement-2 is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "not-at-end-without-into", "text": "imperative-statement-2 is executed after a RETURN without the INTO phrase ('any implicit move resulting from the presence of an INTO phrase': none)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XI_4_3_4-2", "test-digest": "db1c8945c14c3d62", "shows": ["not-at-end-without-into"], "how": "read", "reader": "opus"},
   {"test": "g85_bf33_03", "test-digest": "60724c1caecba62c", "shows": ["imp2", "end", "at-end"], "how": "read", "reader": "opus"},
   {"test": "pb337_into_receiver_admissible_2014", "test-digest": "134bf97bfcc68f59", "shows": ["end"], "how": "read", "reader": "opus"},
   {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["imp2", "at-end"], "how": "read", "reader": "opus"},

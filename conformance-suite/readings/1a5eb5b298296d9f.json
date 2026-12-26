@@ -1,5 +1,7 @@
 {"rule-digest": "1a5eb5b298296d9f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid-key-alone-successful", "text": "successful execution with NOT INVALID KEY present and INVALID KEY absent: control goes to the NOT INVALID KEY statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["not-invalid-key-alone-successful"], "how": "read", "reader": "opus"},
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["rule"], "how": "read", "reader": "opus"}]}

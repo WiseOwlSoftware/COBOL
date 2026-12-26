@@ -5,3 +5,6 @@ PRIME-KEY WALK (all three present):
   KEY=01
   KEY=02
   KEY=03
+START ON THE PRIME KEY OF 02:
+  FOUND 00
+  KEY=02 ALT=XX

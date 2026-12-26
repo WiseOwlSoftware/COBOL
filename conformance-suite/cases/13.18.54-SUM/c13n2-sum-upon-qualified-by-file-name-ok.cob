@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: c13n2-sum-upon-qualified-by-file-name-ok
       *> rules: [SR-13.18.54.3-7, 2014-SR-13.18.54.2-7]
-      *> accept: {from: 2014}
+      *> accept: [85, 2014, 2023]
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

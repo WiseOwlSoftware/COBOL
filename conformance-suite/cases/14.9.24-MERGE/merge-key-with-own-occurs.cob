@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: merge-key-with-own-occurs
-      *> rules: [2014-SR-14.9.23.2-4, SR-14.9.24.3-4]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [2014-SR-14.9.23.2-4, SR-14.9.24.3-4,
+      *>    2002-SR-14.8.23.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: merge-key-with-own-occurs-control
       *> source-format: fixed
       *>---

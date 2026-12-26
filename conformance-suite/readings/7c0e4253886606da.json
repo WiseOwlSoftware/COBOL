@@ -1,8 +1,9 @@
 {"rule-digest": "7c0e4253886606da",
  "parts": [
   {"id": "first", "text": "week 1 includes January 4", "observable": "yes", "restricts": "no"},
-  {"id": "last", "text": "the last week immediately precedes week 1 of the next year", "observable": "yes", "restricts": "no"}],
+  {"id": "last", "text": "the last week immediately precedes week 1 of the next year", "observable": "yes", "restricts": "no"},
+  {"id": "january-days-in-week-52", "text": "The last week of a year is the week immediately preceding the first week of the following year: the first days of January that precede week 1 when that last week is week 52", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["first"], "how": "read", "reader": "sonnet"},
   {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "week_date_year_edges", "test-digest": "8481514815d5651b", "shows": ["first", "last"], "how": "read", "reader": "sonnet"}]}
+  {"test": "week_date_year_edges", "test-digest": "0dc8378e7bc8de0b", "shows": ["first", "last", "january-days-in-week-52"], "how": "read", "reader": "opus"}]}

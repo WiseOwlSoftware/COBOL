@@ -258,6 +258,7 @@ SIZE ERROR
 <!-- generated:proven-by -->
 51 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association`
 - `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/corresponding_occurs_and_redefines_in_the_receiver_alone`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs`

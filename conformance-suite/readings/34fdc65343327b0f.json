@@ -1,5 +1,7 @@
 {"rule-digest": "34fdc65343327b0f",
  "parts": [
-  {"id": "rule", "text": "the data-name is the name of the sum counter", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the data-name is the name of the sum counter", "observable": "yes", "restricts": "no"},
+  {"id": "sum-name-without-printable-item", "text": "the data-name of an entry with SUM that defines no printable item (no COLUMN) names the sum counter", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7034_sum_counters_roll_forward_85", "test-digest": "cf0639c2a2e04e17", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_sum_counters_roll_forward_85", "test-digest": "cf0639c2a2e04e17", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-nonprintable-footing-rolls-forward-and-resets", "test-digest": "f56bca1b0a008eda", "shows": ["sum-name-without-printable-item"], "how": "read", "reader": "opus"}]}

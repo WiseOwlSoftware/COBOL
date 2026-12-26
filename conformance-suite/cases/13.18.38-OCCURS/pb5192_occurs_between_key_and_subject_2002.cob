@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5192_occurs_between_key_and_subject_2002
-      *> rules: [SR-13.18.38.3-4, 2014-SR-13.18.38.2-4]
+      *> rules: [SR-13.18.38.3-4, 2014-SR-13.18.38.2-4,
+      *>    2002-SR-13.16.36.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

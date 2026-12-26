@@ -7,8 +7,10 @@
   {"id": "exponent", "text": "b) the exponent +9, +99, +999, +9999", "observable": "yes", "restricts": "no"},
   {"id": "exponent-repeat", "text": "b) the exponent +9(n)", "observable": "yes", "restricts": "no"},
   {"id": "significand", "text": "neither floating insertion nor zero suppression with replacement in the significand (the precedence table, a syntax rule, forbids both too)", "observable": "yes", "restricts": "yes"},
-  {"id": "other-exponent", "text": "no other exponent: +99999 and an exponent without a sign, a restriction of the general rule alone", "observable": "implementor", "restricts": "yes", "clause": "§2014:3.2.1", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+  {"id": "other-exponent", "text": "no other exponent: +99999 and an exponent without a sign, a restriction of the general rule alone", "observable": "implementor", "restricts": "yes", "clause": "§2014:3.2.1", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "suppression-symbols-without-a-nine", "text": "at least one symbol 'Z', or at least one symbol '*', in a character-string that has no symbol '9'", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "edited_zero_with_each_suppression_and_floating_symbol", "test-digest": "39516d0ce74d302e", "shows": ["suppression-symbols-without-a-nine"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "picture_numeric_edited_compositions", "test-digest": "da914765fdb40a68", "shows": ["fixed", "pairs", "insertion", "float"], "how": "read", "reader": "opus"},

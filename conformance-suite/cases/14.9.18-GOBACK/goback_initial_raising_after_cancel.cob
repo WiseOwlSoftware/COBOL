@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: goback_initial_raising_after_cancel
-*> rules: [GR-14.9.18.4-2, GR-14.9.18.4-1]
+*> rules: [GR-14.9.18.4-2, GR-14.9.18.4-1, 2002-GR-14.8.13.3-3,
+*>    2014-GR-14.9.13.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

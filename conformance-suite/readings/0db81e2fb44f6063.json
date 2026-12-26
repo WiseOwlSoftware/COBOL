@@ -6,8 +6,14 @@
   {"id": "after", "text": "c) AFTER: from the position right of the first occurrence of a literal-2 of one character", "observable": "yes", "restricts": "no"},
   {"id": "absent", "text": "no occurrence of literal-2: BEFORE has no effect, AFTER leaves nothing eligible", "observable": "yes", "restricts": "no"},
   {"id": "before-first", "text": "b) BEFORE: the first of several occurrences of literal-2 ends the part", "observable": "yes", "restricts": "no"},
-  {"id": "after-long", "text": "c) AFTER: a literal-2 of several characters; the part begins right of its rightmost character", "observable": "yes", "restricts": "no"}],
+  {"id": "after-long", "text": "c) AFTER: a literal-2 of several characters; the part begins right of its rightmost character", "observable": "yes", "restricts": "no"},
+  {"id": "before-ineligible-is-no-match", "text": "b: on a cycle where the operand with BEFORE is not eligible it is considered not to match, so the next operand is compared", "observable": "yes", "restricts": "no"},
+  {"id": "after-ineligible-is-no-match", "text": "c: on a cycle where the operand with AFTER is not yet eligible it is considered not to match, so the next operand is compared", "observable": "yes", "restricts": "no"},
+  {"id": "characters-before-absent-literal", "text": "b: no occurrence of literal-2; the implied operand of the CHARACTERS phrase participates as though BEFORE had not been specified", "observable": "yes", "restricts": "no"},
+  {"id": "after-position-fixed-before-cycle", "text": "c: the position of the first occurrence of the AFTER literal-2 is determined before the first cycle", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_18_4-8", "test-digest": "4b9e844377b122fa", "shows": ["characters-before-absent-literal", "after-position-fixed-before-cycle"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_21_3-8", "test-digest": "cd928e6a29e539ba", "shows": ["before", "after", "absent", "after-long"], "how": "read", "reader": "opus"},
   {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["neither", "zero", "before", "after", "absent"], "how": "read", "reader": "opus"},
-  {"test": "g2-inspect-length-and-scan", "test-digest": "acde2de3c036b53e", "shows": ["neither", "before", "after", "before-first"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-inspect-length-and-scan", "test-digest": "acde2de3c036b53e", "shows": ["neither", "before", "after", "before-first"], "how": "read", "reader": "opus"},
+  {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["before-ineligible-is-no-match", "after-ineligible-is-no-match"], "how": "read", "reader": "opus"}]}

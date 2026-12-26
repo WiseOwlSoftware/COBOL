@@ -1,5 +1,7 @@
 {"rule-digest": "716cfb6cefbf3fb4",
  "parts": [
-  {"id": "rule", "text": "national group, item, literal or type: length in national positions", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "national group, item, literal or type: length in national positions", "observable": "yes", "restricts": "no"},
+  {"id": "length-numeric-usage-national", "text": "argument-1 is an elementary data item of usage national whose class is not national (a numeric item, PIC 9(4) USAGE NATIONAL)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-AR-15_39_2-1", "test-digest": "107dd981352edecf", "shows": ["length-numeric-usage-national"], "how": "read", "reader": "opus"},
   {"test": "suite14_length_in_national_positions", "test-digest": "ae037437f2d65cf8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

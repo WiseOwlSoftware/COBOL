@@ -1,5 +1,7 @@
 {"rule-digest": "dd450b56004983bc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-at-end-without-into", "text": "imperative-statement-2 is executed after a RETURN without the INTO phrase ('any implicit move resulting from the presence of an INTO phrase': none)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XI_4_3_4-2", "test-digest": "db1c8945c14c3d62", "shows": ["not-at-end-without-into"], "how": "read", "reader": "opus"},
   {"test": "g85_bf33_03", "test-digest": "60724c1caecba62c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

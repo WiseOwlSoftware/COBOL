@@ -9,9 +9,11 @@
   {"id": "none", "text": "no optional phrase at all", "observable": "yes", "restricts": "no"},
   {"id": "categories", "text": "each category-name of the list is written", "observable": "yes", "restricts": "no"},
   {"id": "short-value-default", "text": "the optional words WITH, TO and THEN left out in FILLER, VALUE and DEFAULT", "observable": "yes", "restricts": "no"},
-  {"id": "short-replacing", "text": "the optional words THEN and DATA left out in REPLACING", "observable": "yes", "restricts": "no"}],
+  {"id": "short-replacing", "text": "the optional words THEN and DATA left out in REPLACING", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-several-categories-one-by", "text": "category-name within choice indicators in the REPLACING phrase: more than one category before one DATA BY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2ini01_cd_initialize_phrases", "test-digest": "4f2eef2f81a16ecc", "shows": ["identifiers", "filler", "all-value", "category-value", "replacing", "default", "none", "categories"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["identifiers", "filler", "all-value", "category-value", "replacing", "default", "none", "categories"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["short-replacing"], "how": "read", "reader": "opus"},
+  {"test": "initialize-category-list-ok", "test-digest": "7416baa82580969a", "shows": ["replacing-several-categories-one-by"], "how": "read", "reader": "opus"},
   {"test": "pb695_initialize_optional_words", "test-digest": "4e691e01e0d16d71", "shows": ["short-value-default"], "how": "read", "reader": "opus"}]}

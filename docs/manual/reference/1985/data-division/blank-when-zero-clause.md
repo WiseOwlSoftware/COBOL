@@ -105,7 +105,7 @@ leaves both items all spaces ([§1985:VI.5.4.4 GR1](../../../../standard/1985/se
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/blank-when-zero-in-a-computational-group`
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-alphanumeric-item-flagged`
@@ -115,6 +115,7 @@ leaves both items all spaces ([§1985:VI.5.4.4 GR1](../../../../standard/1985/se
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-packed-usage-flagged`
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb566_blank_when_zero_stored_value`
+- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/pb5790-sign-separate-blank-when-zero-85`
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/1985-SR-VI_5_4_3-1`
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/1985-SR-VI_5_4_3-2`
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/blank-when-zero-item-as-an-addend-85`

@@ -1,8 +1,10 @@
 {"rule-digest": "bee5f8b2e3ec5d87",
  "parts": [
   {"id": "positions", "text": "the number of boolean positions of the result is that of the largest boolean item referenced in the expression", "observable": "yes", "restricts": "no"},
-  {"id": "move", "text": "the resulting value is moved to identifier-2 according to the rules of the MOVE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "move", "text": "the resulting value is moved to identifier-2 according to the rules of the MOVE statement", "observable": "yes", "restricts": "no"},
+  {"id": "compute-boolean-receiver-in-expression", "text": "The boolean value is determined, and then the resulting value is stored in each data item referenced by identifier-2: the first receiving item is also an operand of the expression", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_7_3-3", "test-digest": "6493238357ef47a7", "shows": ["positions", "move"], "how": "read", "reader": "opus"},
+  {"test": "boolean_compute_stores_one_value", "test-digest": "aec82eb5cc7160da", "shows": ["compute-boolean-receiver-in-expression"], "how": "read", "reader": "opus"},
   {"test": "boolean_ops", "test-digest": "9245c640e261d16b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb589_bool_refmod_width", "test-digest": "bf365cbe2a5a48ef", "shows": [], "how": "read", "reader": "opus"}]}

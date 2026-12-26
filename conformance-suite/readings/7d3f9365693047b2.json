@@ -4,9 +4,10 @@
   {"id": "valid", "text": "eight digits with a year or month that CURRENT-DATE cannot return are an incorrect argument", "observable": "yes", "restricts": "no"},
   {"id": "day", "text": "eight digits with a day that CURRENT-DATE cannot return are an incorrect argument", "observable": "yes", "restricts": "no"},
   {"id": "calendar", "text": "a day that the month does not have in that year (30 February, 29 February of a common year) is an incorrect argument", "observable": "yes", "restricts": "no"},
-  {"id": "year-below-first-gregorian-date", "text": "a year below the first of the Gregorian date form (1600) is an incorrect argument, 1601 is taken", "observable": "yes", "restricts": "no"}],
+  {"id": "year-below-first-gregorian-date", "text": "a year below the first of the Gregorian date form (1600) is an incorrect argument, 1601 is taken", "observable": "yes", "restricts": "no"},
+  {"id": "locale-date-of-a-leap-day", "text": "argument-1 is a valid date on 29 February of a leap year, the accepted form next to the refused 20020229", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_41_2-2", "test-digest": "bec9da87c45bab52", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_41_2-2", "test-digest": "45365f3c772b5308", "shows": ["locale-date-of-a-leap-day"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_41_2-2-2", "test-digest": "6428e9ec192a0aea", "shows": ["valid", "day", "calendar"], "how": "read", "reader": "opus"},
   {"test": "AR-15_52_3-2", "test-digest": "594fcb0bb9392493", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7656_locale_date_year_floor_2002", "test-digest": "b2a281fbfa544cea", "shows": ["valid", "year-below-first-gregorian-date"], "how": "read", "reader": "opus"},

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1111_corresponding_unique_name_counts_ineligible_namesakes
 *> rules: [GR-14.7.6-6, 2014-GR-14.7.5-6, 2002-GR-14.6.5-6,
-*>    SR-8.4.2.2.1-p1, 2014-SR-8.4.1.1-p1]
+*>    SR-8.4.2.2.1-p1, 2014-SR-8.4.1.1-p1, 2002-SR-8.4.1.1.2-1,
+*>    2014-SR-8.4.1.1.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

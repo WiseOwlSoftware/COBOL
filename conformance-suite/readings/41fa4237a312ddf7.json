@@ -1,5 +1,7 @@
 {"rule-digest": "41fa4237a312ddf7",
  "parts": [
-  {"id": "rule", "text": "DEBUG-CONTENTS is large enough for the data", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "DEBUG-CONTENTS is large enough for the data", "observable": "yes", "restricts": "no"},
+  {"id": "debug-contents-holds-record-read", "text": "DEBUG-CONTENTS is large enough for the record read of file-name-1 when no other monitored item is as large", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XV_3_2_4-15", "test-digest": "220057495689a98c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XV_3_2_4-15", "test-digest": "220057495689a98c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debug-contents-of-a-file-record-alone-85", "test-digest": "a1843c9dee719ce7", "shows": ["debug-contents-holds-record-read"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "own-type", "text": "a strongly-typed group with a TYPE clause of its own that references a STRONG declaration is accepted, the outer one and an inner one", "observable": "yes", "restricts": "no"},
-  {"id": "not-strong", "text": "outside the condition: a group of a type without STRONG and a group without a TYPE clause are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "not-strong", "text": "outside the condition: a group of a type without STRONG and a group without a TYPE clause are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "address-of-weak-typed-strong-subgroup", "text": "a strongly-typed group item (subordinate to a strong one) defined with a TYPE clause whose type declaration has no STRONG phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "address-of-weak-type-group-in-a-strong-group", "test-digest": "c47b38459d6555fd", "shows": ["address-of-weak-typed-strong-subgroup"], "how": "read", "reader": "opus"},
   {"test": "pb5705-address-of-strong-group-own-type", "test-digest": "d684d25deff53d3c", "shows": ["own-type", "not-strong"], "how": "read", "reader": "opus"},
   {"test": "pb5705-address-of-strong-subgroup-no-type", "test-digest": "eb307feb6123e15f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
