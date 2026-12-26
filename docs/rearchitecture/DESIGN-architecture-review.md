@@ -1074,9 +1074,10 @@ keeps its effect-free readings (the materializer's occurrence 1, `OoBinder.OoBin
 `.CurrentOccurrenceCount` at its comparator's run-time element numbers (three `SortEmitter` sites): bound-tree data when SortBinder
 builds those windows over `StatementLocal` positions.
 *The written reference is the funnel's input.* `ReferenceResolver.ReadWritten` is the one decomposition of a
-written reference, and the funnel reads the suffix chain only through it: `WrittenReference` carries the head word, each
-qualifier segment with its own subscript group and reference modifiers, the property object, and the node the programmer
-wrote, which is the key of `ReferenceReports`. A reference the resolved symbols split (a THROUGH range's alphabet-name, the
+written reference, and the funnel reads the suffix chain only through it: `WrittenReference` (`Binding/WrittenReference.cs`), an
+immutable value every funnel member takes, carries the head word, then each part in written order (a qualifier's word, a
+subscript list, a reference modifier, the property object), and the node the programmer
+wrote, which is the key of `ReferenceReports`. A parsed `dataReference` converts to it, so a caller passes the node. A reference the resolved symbols split (a THROUGH range's alphabet-name, the
 subject of an object view, identifier-3 of a property reference, a function result's reference modifier) is a SLICE of that
 value and never a new parse node: no binder constructs a generated context for a data reference.
 The steps, each a note of the register: the model complete and the funnel reading through it; the trailing-qualifier

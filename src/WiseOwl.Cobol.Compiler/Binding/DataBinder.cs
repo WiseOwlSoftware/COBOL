@@ -1511,7 +1511,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 ? ClauseOccurrence.Of(suffixes.Subscript.Values) : null;
         using var _ = Edition.At(at);
         var refs = new ReferenceResolver(this, site: null);
-        var failure = refs.Subscripts.ReadSubscripts(written, item, SubscriptBinder.SubscriptGroupOf(written), out var positions);
+        var failure = refs.Subscripts.ReadSubscripts(written, item, out var positions);
         if (failure is null)
         {
             var occurrence = new ClauseOccurrence(positions) { WrittenSubscripts = SubscriptBinder.WrittenIdentity(written) };
@@ -1522,7 +1522,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (failure.Outcome != RefOutcome.Deferred) return null;
         // A description names no occurrence (SubscriptedClauseOperand.DescribesOnly): the subscript is never evaluated, so no temporary is needed.
         if (row.DescribesOnly) return ClauseOccurrence.None;
-        var pending = ClauseOccurrence.Pending(SubscriptBinder.SubscriptGroupOf(written)?.subscriptList()?.subscriptItem().Length ?? 0,
+        var pending = ClauseOccurrence.Pending(ReferenceResolver.ReadWritten(written).SubscriptGroup?.subscriptList()?.subscriptItem().Length ?? 0,
             SubscriptBinder.WrittenIdentity(written));
         _runTimeOccurrences.Add(new(pending, item, written, face, at, table, report));
         return pending;

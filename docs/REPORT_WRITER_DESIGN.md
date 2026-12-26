@@ -470,7 +470,7 @@ off-by-one through every later counter check.
   second registration would destroy the first — `0022  0022` printed where the standard owes `0011  0022`.) GR5 also puts that name in the source element's name space, because
   GR12 permits procedure division statements to "alter the content of sum counters" and altering presupposes
   referencing: the symbol table's sum counters (name → EVERY counter carrying it, a list because the collision is legal
-  to DECLARE; `SymbolTable.Identify` with `NameClass.SumCounter`, behind the `FilesResolved` watermark, docs/rearchitecture/
+  to DECLARE; `SymbolTable.IdentifySumCounter`, behind the `FilesResolved` watermark, docs/rearchitecture/
   DESIGN-listing.md section 6.7.1) feed `CounterResolver.SumCounterFor`, which builds a `ReportSumCounterPlace` — the CAPACITY /
   DEBUG register pattern, a VIEW over engine state whose read and write `PlaceTree` maps to
   `CobolReport.SumImage` / `SetSumImage` (the counter's character image under its GR1 profile: the register is

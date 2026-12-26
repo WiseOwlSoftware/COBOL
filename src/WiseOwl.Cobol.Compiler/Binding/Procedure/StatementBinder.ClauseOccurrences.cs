@@ -43,8 +43,7 @@ public sealed partial class StatementBinder
             var temporaries = new List<DataItem>();
             using var owner = data.Procedure.TemporaryOwner.Enter(temporaries);
             var mark = Window.Mark;
-            var failure = Ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
-                out var positions);
+            var failure = Ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, out var positions);
             var steps = Window.DrainPerEvaluation(mark);
             if (failure is null)
             {

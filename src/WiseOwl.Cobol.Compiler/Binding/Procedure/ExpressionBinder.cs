@@ -595,7 +595,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // resolution, which records the word as used as a symbolic-character (§2023:8.3.2.2). In one element the two
         // cannot coexist (COBOL2692 at the second declaration), so the own-item test changes no own-element answer.
         : ctx.Data.SpecialNames.NamesSymbolic(dref) && !ctx.Refs.DescribesOwnItem(dref)
-          && ctx.Data.SpecialNames.SymbolicOf(dref) is { } s ? new(WrittenSource.Of(dref), null, s)
+          && ctx.Data.SpecialNames.SymbolicNamedBy(dref) is { } s ? new(WrittenSource.Of(dref), null, s)
         : null;
 
     /// <summary>The literal-alias a BARE WORD spells where the grammar writes <c>literal | cobolWord</c> — a position no

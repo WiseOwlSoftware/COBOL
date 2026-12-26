@@ -3749,7 +3749,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (written.IsReferenceModified)
         {
             if (!ctx.Refs.RefMods.ScreenRefModCount(written.RefModCount, dref, name)
-                || ctx.Refs.RefMods.ReadScreenedRefMod(dref, written, element.Item, out _) is not { } spec)
+                || ctx.Refs.RefMods.ReadScreenedRefMod(written, element.Item, out _) is not { } spec)
             {
                 args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"reference modification of table(ALL) argument '{name}'"));
                 return true;

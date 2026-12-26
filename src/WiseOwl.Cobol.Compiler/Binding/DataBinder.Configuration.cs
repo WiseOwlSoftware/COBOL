@@ -208,11 +208,11 @@ public sealed partial class DataBinder
     /// references the name stays legal. The data items are the ones the active scope sees (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>,
     /// the set every ordinary lookup reads), so a position that cannot be reached by an identifier asks <see cref="ConstantEntryBinder.ConstantOf"/>
     /// instead, as do the silent probes.</summary>
-    internal ConstantDef? ConstantOfIdentifierPosition(Core.DataReferenceContext dref)
+    internal ConstantDef? ConstantOfIdentifierPosition(WrittenReference reference)
     {
-        if (Constants.ConstantOf(dref) is not { } constant) return null;
+        if (Constants.ConstantOf(reference) is not { } constant) return null;
         // The constant-name is the reference's one word (ConstantOf answers only a bare reference).
-        var written = new WrittenQualifiedName(dref.cobolWord().Start, []);
+        var written = reference.Name;
         string name = written.Name;
         // §2023:8.4.6.2.1 GR3: among items of one spelling declared at different tiers the NEAREST declaration is the referenced
         // item — a constant THIS source element declares is "the item in source element B is the referenced item" (GR3a), a
@@ -223,9 +223,9 @@ public sealed partial class DataBinder
         int constantTier = Symbols.Constants.IsDeclaredConstant(name) ? 0 : Symbols.Constants.InheritedConstantDepthOf(name);
         int dataItems = Symbols.IdentifyDataName(written, report: false)
             .Where(d => State.Forest.DeclaringDepth(d) == constantTier).Count;
-        if (dataItems > 0 && _sharedSpellingReported.Add(dref))
+        if (dataItems > 0 && _sharedSpellingReported.Add(reference.Node))
         {
-            string msg = $"'{WrittenSource.Of(dref)}' does not uniquely identify its item — it is the name of a constant-name "
+            string msg = $"'{reference.Text}' does not uniquely identify its item — it is the name of a constant-name "
                 + $"(ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + $") and of {(dataItems == 1 ? "a data item" : $"{dataItems} data items")} "
                 + "(" + Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1") + " exception 3 lets them share a spelling), and a constant-name cannot be qualified: \"For each non unique "
                 + "user-defined name that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers "

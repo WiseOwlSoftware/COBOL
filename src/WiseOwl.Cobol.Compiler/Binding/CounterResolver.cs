@@ -50,17 +50,16 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// <para>⛔ TWO ENTRIES MAY LEGALLY CARRY ONE NAME (GR1): §2023:8.4.2.2.1's uniqueness requirement
     /// is about a REFERENCE, so the collision is diagnosed HERE, where a reference exists, and never by dropping
     /// a declaration.</para></summary>
-    internal RefResolution? SumCounterFor(Core.DataReferenceContext dref, bool report)
+    internal RefResolution? SumCounterFor(WrittenReference reference, bool report)
     {
-        if (SumCounterFamilyFor(dref, report) is not ({ } rep, { } family)) return null;
-        var written = ReferenceResolver.ReadWritten(dref);
-        string name = dref.cobolWord().GetText();
+        if (SumCounterFamilyFor(reference, report) is not ({ } rep, { } family)) return null;
+        string name = reference.Head!.GetText();
         // §2023:8.4.3.3.3 SR3 — the count screen every identifier entry runs (ScreenRefModCount), asked of the counter too.
-        if (!refs.RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return RefResolution.Refused(WrittenSource.Of(dref));
-        if (refs.Subscripts.ReadSubscripts(dref, family.Register, written.SubscriptGroup, out var indexExprs) is { } refusal)
+        if (!refs.RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, name)) return RefResolution.Refused(reference.Text);
+        if (refs.Subscripts.ReadSubscripts(reference, family.Register, out var indexExprs) is { } refusal)
             return refusal;
         var counter = SumCounterPlace(rep, family, indexExprs);
-        if (written.RefModCount == 0) return RefResolution.Resolved(counter, "");
+        if (!reference.IsReferenceModified) return RefResolution.Resolved(counter, "");
         // ⛔ A REFERENCE-MODIFIED COUNTER TAKES THE ONE REFERENCE-MODIFICATION TAIL, after its
         // subscripts like every item: §2023:8.4.3.3.3 SR1 admits "a numeric data item of usage display or national", and the
         // counter's register IS one (PicInfo.SumCounterItem — GR1 states no usage, so DISPLAY is the implementor's
@@ -68,10 +67,10 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // (RefModView: the counter's DISPLAY character image, GR1's digits) as every other numeric item. This used
         // to return null here, which sent the reference to ordinary resolution, where a sum counter is not in
         // ByName: COBOL1639 "'CF-T(1:2)' is not defined", naming a rule the program had not broken.
-        if (refs.RefMods.ReadScreenedRefMod(dref, written, counter.Item, out var refModRefusal) is not { } spec) return refModRefusal;
+        if (refs.RefMods.ReadScreenedRefMod(reference, counter.Item, out var refModRefusal) is not { } spec) return refModRefusal;
         return refs.RefMods.RefModView(counter.Item, counter, spec) is { } view
             ? RefResolution.Resolved(view, "")
-            : RefResolution.Deferred(DeferredShape.NumericRefModSubstrate, WrittenSource.Of(dref));
+            : RefResolution.Deferred(DeferredShape.NumericRefModSubstrate, reference.Text);
     }
 
     /// <summary>The place of one counter occurrence of <paramref name="family"/>: its rendered one-based subscripts
@@ -98,18 +97,17 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// counter's, when an ordinary item answers the qualifiers, or when the reference was diagnosed (no counter
     /// is subordinate to the qualifiers; two counters are; a counter and an ordinary data item of the same source
     /// element are, the counters and the ordinary items being ONE §2023:8.4.2.2.3 SR1 candidate set).</summary>
-    internal (ReportModel Report, ReportSumFamily Family)? SumCounterFamilyFor(Core.DataReferenceContext dref, bool report)
+    internal (ReportModel Report, ReportSumFamily Family)? SumCounterFamilyFor(WrittenReference reference, bool report)
     {
         // §2023:13.18.53.3 SR4 — inside a report's own clauses the only sum counters a SOURCE operand may name are those "defined in
         // the current report", so a homonym of another report is no candidate: the reference is unambiguous by the rule
         // and never needs a qualifier to say so. §2023:8.4.6.2.1 GR3 — a counter of a report this source
         // element declares hides a same-named counter of a container's GLOBAL report; only candidates of the NEAREST
-        // declaring element can be ambiguous. Both are the ONE lookup's (SymbolTable.Identify, NameClass.SumCounter), which reads
+        // declaring element can be ambiguous. Both are the ONE lookup's (SymbolTable.IdentifySumCounter), which reads
         // the written name and its qualifiers from the reference and the enclosing report from its site.
-        if (data.Symbols.Identify(dref, NameClasses.SumCounter, report, reportSite: refs.ReportSite)?.Symbol
+        if (data.Symbols.IdentifySumCounter(reference, report, refs.ReportSite.Report)?.Symbol
             is not { Hits: var matches }) return null;
-        List<string> qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
-        var written = WrittenQualifiedName.OfRead(dref, qualifiers);
+        var written = reference.Name;
         string name = written.Name;
         if (matches.Count == 0)
         {
@@ -118,8 +116,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // resolution carries on; otherwise the name IS a sum counter and the ordinary resolver would only say
             // "not defined", so name the real rule (§2023:8.4.2.2.2 / §2023:8.4.2.2.3 SR4).
             if (data.Symbols.IdentifyDataName(written, report: false).Single is not null) return null;
-            if (report && refs.ReportOnce(dref))
-                data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{WrittenSource.Of(dref)}': '{name}' is a sum counter "
+            if (report && refs.ReportOnce(reference))
+                data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{reference.Text}': '{name}' is a sum counter "
                     + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5",
                         y2002: "§2002:13.16.52.3 GR5",
                         y2014: "§2014:13.18.54.3 GR5")}), "
@@ -140,7 +138,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // left shares one report depth.
         int counterDepth = data.State.Reports.Depth(matches[0].Report);
         if (counterDepth > 0
-            && (qualifiers.Count == 0
+            && (reference.Qualifiers.Count == 0
                 ? data.Symbols.Declared.DeclaredNearerThan(name, counterDepth)
                 : data.Symbols.IdentifyDataName(written, report: false).Single is { } nearer
                   && data.State.Forest.DeclaringDepth(nearer) < counterDepth))
@@ -165,8 +163,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // Under --permissive the verdict warns and takes the first-declared counter.
             var families = matches.Select(m => m.Family).ToList();
             var counters = new NameCandidates<ReportSumFamily>(families);
-            bool reportIt = report && counters.Count > 1 && refs.ReportOnce(dref);
-            return data.UniqueOrReportAmbiguous(counters, "", WrittenSource.Of(dref), out _, reportIt,
+            bool reportIt = report && counters.Count > 1 && refs.ReportOnce(reference);
+            return data.UniqueOrReportAmbiguous(counters, "", reference.Text, out _, reportIt,
                     reportIt ? AmbiguityWording.SumCounters(data.Edition.Edition, families) : null)
                 is { } family ? matches.First(m => ReferenceEquals(m.Family, family)) : null;
         }
@@ -175,8 +173,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // so the first-declared candidate --permissive takes is a data item and the reference is that item's. Null either way:
         // refused here, or handed to ordinary resolution, whose own --permissive warning (NameResolution.DataItemNamed) is the one
         // this reference gets.
-        bool reportBoth = report && !data.Edition.Permissive && refs.ReportOnce(dref);
-        data.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", WrittenSource.Of(dref), out _, reportBoth,
+        bool reportBoth = report && !data.Edition.Permissive && refs.ReportOnce(reference);
+        data.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", reference.Text, out _, reportBoth,
             reportBoth
                 ? new AmbiguityWording(DiagnosticCatalog.ReportSumCounterReference, "a sum counter or data item",
                     $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "

@@ -1176,7 +1176,7 @@ public sealed class ReportSumFamily : ReportEntryFamily
     /// that behaves as a data item of the category numeric"), carrying the GR1 profile
     /// (<see cref="PicInfo.SumCounterItem"/>) and, for a repeating entry, the synthetic OCCURS chain of
     /// <see cref="Extents"/>. It is engine state, not storage — kept off the symbol table's data-names and the forest roots, and
-    /// reachable only through the symbol table's sum counters (<c>SymbolTable.Identify</c>, <c>NameClass.SumCounter</c>), the resolver
+    /// reachable only through the symbol table's sum counters (<c>SymbolTable.IdentifySumCounter</c>), the resolver
     /// hook that builds a
     /// <see cref="Model.ReportSumCounterPlace"/> (the CAPACITY-register pattern). Every occurrence shares it: they
     /// are occurrences of ONE description.</summary>
