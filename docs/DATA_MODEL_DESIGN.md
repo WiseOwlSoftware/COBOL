@@ -2187,7 +2187,7 @@ specified-fill-character"; action 2 — "The internal data described in the work
 local-storage section is initialized as described in 13.18.63, VALUE clause." §2023:11.9.10.4 GR2/GR3/GR4 route the
 three sections to that consumer point and GR1 folds `ALL` into all three. **No sequencing code implements the
 ordering:** a generated field initializer is one expression, and only its no-VALUE case changed, so the
-re-application sites (`RecordStructEmitter`'s field initializers and `__ResetStatics`, the LOCAL-STORAGE
+re-application sites (`RecordStructEmitter`'s field initializers and a static storage object's `__Reset`, the LOCAL-STORAGE
 per-activation re-seed in `ProgramEmitter`, the OO instance cell) inherit it by construction.
 
 **Why one choke point is the design and not a tidiness preference.** "What fills storage that has no VALUE

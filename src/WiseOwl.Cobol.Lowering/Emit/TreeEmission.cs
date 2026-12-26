@@ -42,15 +42,15 @@ internal sealed class TreeEmission
     public ModuleType Self { get; }
 
     /// <param name="selfType">The qualified name of the program class the unit's code stands in.</param>
-    /// <param name="isStaticMember">Whether a member of the unit's class is static (<c>StorageTierSlice.IsStaticMember</c>).</param>
+    /// <param name="isStaticMember">Whether a data member is in the unit's static storage (<c>StorageTierSlice.IsStaticMember</c>).</param>
     /// <param name="profileOwners">The class that declares each <c>NumProfile</c> field the unit's code may name (<see cref="ProfileOwners"/>).</param>
     /// <param name="referenceBridges">The members of the unit's class that alias a containing program's storage by reference (a contained program's GLOBAL bridges,
     /// <c>ProgramClassEmitter.ReferenceBridges</c>): each is a by-reference property, never a field.</param>
-    /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties, each to whether it is static (<c>ObjectCellEmitter.CellProperties</c>).</param>
+    /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties (<c>ObjectCellEmitter.CellProperties</c>).</param>
     /// <param name="containerClasses">The qualified names of the unit's containing programs' classes, nearest first (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
-    /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit, each to whether it is static (<c>ObjectCellEmitter.PointerFieldStatics</c>).</param>
+    /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit (<c>ObjectCellEmitter.PointerFields</c>).</param>
     public TreeEmission(string selfType, Func<string, bool> isStaticMember, IReadOnlyDictionary<string, string> profileOwners,
-        IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
+        IReadOnlySet<string> referenceBridges, IReadOnlySet<string> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlySet<string> pointerFields)
     {
         SelfType = selfType;
         Builder = new EmitBuilder();
@@ -58,14 +58,14 @@ internal sealed class TreeEmission
         Places = new PlaceTree(Builder, Names, selfType, isStaticMember, profileOwners, referenceBridges, cellProperties, containerClasses, pointerFields);
     }
 
-    /// <summary>The tree of a host-entry class (<c>HostEntryEmitter</c>), whose code is the fresh cells of the records the host builds an area of: every member of the class is
-    /// static, and the numeric profiles its seeds name are the class's own fields (<paramref name="declaredProfiles"/>, the items whose <c>_P_</c> fields the host entry declares);
+    /// <summary>The tree of a host-entry class (<c>HostEntryEmitter</c>), whose code is the fresh cells of the records the host builds an area of: the class holds no data
+    /// item, and the numeric profiles its seeds name are the class's own fields (<paramref name="declaredProfiles"/>, the items whose <c>_P_</c> fields the host entry declares);
     /// a seed that names any other profile is refused (<see cref="PlaceTree.UnbuiltPlaceException"/>).</summary>
     public static TreeEmission OfHostEntry(string entryClass, IEnumerable<DataItem> declaredProfiles)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in declaredProfiles) owners[item.ProfileName] = entryClass;
-        return new TreeEmission(entryClass, static _ => true, owners, new HashSet<string>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
+        return new TreeEmission(entryClass, static _ => false, owners, new HashSet<string>(), new HashSet<string>(), [], new HashSet<string>());
     }
 
     /// <summary>⛔ THE CLASS THAT DECLARES EACH <c>NumProfile</c> A UNIT'S CODE MAY NAME: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one

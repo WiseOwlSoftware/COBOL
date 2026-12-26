@@ -63,9 +63,9 @@ internal sealed partial class PlaceTree
     private readonly Func<string, bool> _isStaticMember;
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly IReadOnlySet<string> _referenceBridges;
-    private readonly IReadOnlyDictionary<string, bool> _cellProperties;
+    private readonly IReadOnlySet<string> _cellProperties;
     private readonly ImmutableArray<ModuleType> _containers;
-    private readonly IReadOnlyDictionary<string, bool> _pointerFields;
+    private readonly IReadOnlySet<string> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
     private readonly Dictionary<MethodLocal, int> _identified = [];
 
@@ -73,19 +73,19 @@ internal sealed partial class PlaceTree
     internal Func<PositionEvaluated, EmitExpr>? EvaluatedPosition { get; set; }
     private readonly Dictionary<MethodLocal, EmitPlace> _boundPlaces = [];   // a position local that is no local of the body: a lambda's parameter, or a variable its environment captured
 
-    /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a member of the
-    /// class is static: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, a static ADDRESS-OF cell, a BASED bridge's address, an index cell). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
+    /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a data member
+    /// is in the unit's static storage: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, an ADDRESS-OF cell, a BASED bridge's address, an index cell; <see cref="StaticStorage"/>). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
     /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902). <paramref name="cellProperties"/>
     /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>): a
     /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="MemberNames.OuterField"/> passes (<see cref="ReportEngine"/>).
-    /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
-    /// (<c>ObjectCellEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
+    /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields;
+    /// <c>ObjectCellEmitter.PointerFields</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
         IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges,
-        IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
+        IReadOnlySet<string> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlySet<string> pointerFields)
     {
         _pointerFields = pointerFields;
         _b = builder;
@@ -866,22 +866,21 @@ internal sealed partial class PlaceTree
     }
 
     private Access RootField(RootFieldSegment root) =>
-        _cellProperties.TryGetValue(root.MemberClrName, out bool isStatic)
-            ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), isStatic, 0, MethodRole.Getter, [], false),
-                isStatic ? null : _b.Load(_b.ThisAt(_self))), null, root.Type)
+        _cellProperties.Contains(root.MemberClrName)
+            ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), false, 0, MethodRole.Getter, [], false),
+                _b.Load(_b.ThisAt(_self))), null, root.Type)
             : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type)), root);
 
     /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: the cell a statement
     /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
-    /// <summary>A member of the program class that holds storage: its field, static when the class declares it static (<c>StorageTierSlice.IsStaticMember</c>), or, for a contained program's GLOBAL bridge, the
-    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2). Each prints as the member's name.</summary>
+    /// <summary>A member of the unit that holds storage: its field, of the unit's static storage (<c>StorageTierSlice.IsStaticMember</c>, <see cref="StaticStorage"/>) or of the instance, or, for a contained program's GLOBAL bridge, the
+    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2).</summary>
     private EmitPlace Member(string name, EmitType type)
     {
         if (_referenceBridges.Contains(name)) return Bridge(name, type);
-        bool isStatic = _isStaticMember(name);
-        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, isStatic));
+        return _isStaticMember(name) ? StaticStorage.Member(_b, _self, name, type) : _b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, false));
     }
 
     /// <summary>The variable the by-reference property <paramref name="name"/> of the program class returns, read through its getter.</summary>

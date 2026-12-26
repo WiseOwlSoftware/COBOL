@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and every class's factory object, a process static — survive into the next run unit. A new run unit is a
 /// new <see cref="RunUnit"/> object, and <see cref="EveryMember_IsFreshInTheNextRunUnit"/> holds that by
 /// reflection over the members, never by a list.</para>
-/// <para>STATIC storage of a compiled unit is reset when a run unit adopts it and again at its termination
-/// (<see cref="StaticStorage_IsResetAtAdoption_OnceEach_AndAgainAtTermination"/>).</para>
+/// <para>The static items of a compiled unit are of the run unit too: its registration creates their storage, which
+/// <c>RunUnitScopeHostTests</c> (conformance) shows over compiled programs in two live run units.</para>
 /// </remarks>
 public sealed class RunUnitStateDriftTests
 {
@@ -122,30 +122,6 @@ public sealed class RunUnitStateDriftTests
         Assert.False(second.DebugMode);
         Assert.NotSame(first.FactoryObject<ProbeFactory>(), second.FactoryObject<ProbeFactory>());
         Assert.Same(second.FactoryObject<ProbeFactory>(), second.FactoryObject<ProbeFactory>());
-    }
-
-    /// <summary>STATIC storage is the one kind of run-unit state a new
-    /// <see cref="RunUnit"/> object cannot make fresh by construction, so the run unit ADOPTS each unit's static reset:
-    /// it runs at adoption (§2023:14.6.2.3.2 1) — initial state at the first activation in a run unit), once per reset
-    /// however many factories on a subclass chain adopt it, and again at <see cref="RunUnit.Terminate"/> (§2023:14.6.11 3/4/6 —
-    /// what the static held is released). Both run-unit boundaries end in that one epilogue.</summary>
-    [Fact]
-    public void StaticStorage_IsResetAtAdoption_OnceEach_AndAgainAtTermination()
-    {
-        StaticProbe.Resets = 0;
-        RunUnit.Run(ru =>
-        {
-            ru.AdoptStaticStorage(StaticProbe.Reset);
-            ru.AdoptStaticStorage(StaticProbe.Reset);      // a second factory on the chain — no second reset
-            Assert.Equal(1, StaticProbe.Resets);
-        });
-        Assert.Equal(2, StaticProbe.Resets);                // RunUnit.Run's termination ran the adopted reset
-    }
-
-    private static class StaticProbe
-    {
-        public static int Resets;
-        public static void Reset() => Resets++;
     }
 
     private sealed class ProbeFactory : CobolObject;
