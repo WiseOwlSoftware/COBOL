@@ -16,6 +16,6 @@
   {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": ["all-referenced", "associated-condition-name"], "how": "read", "reader": "opus"},
   {"test": "search-all-keys-in-another-order", "test-digest": "1a5a46bc8ddd4bfa", "shows": ["all-referenced"], "how": "read", "reader": "opus"},
   {"test": "search-all-middle-condition-name-left-out", "test-digest": "bb3633abe1e97a60", "shows": ["condition-name", "all-condition-names"], "how": "read", "reader": "opus"},
-  {"test": "search-all-middle-key-left-out", "test-digest": "f7c8f5707e1f5bff", "shows": ["data-name", "all-data-names"], "how": "read", "reader": "opus"},
+  {"test": "search-all-middle-key-left-out", "test-digest": "0b166f29a2c69961", "shows": ["data-name", "all-data-names"], "how": "read", "reader": "opus"},
   {"test": "search-all-three-condition-names-control", "test-digest": "7251e7448ec49638", "shows": [], "how": "read", "reader": "opus"},
   {"test": "search-all-three-keys-control", "test-digest": "b02b4dc565f86ed4", "shows": [], "how": "read", "reader": "opus"}]}

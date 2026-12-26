@@ -39,6 +39,11 @@ internal static class WrittenPositions
     internal static BoundOperand PlacedAs(this BoundOperand replacement, BoundOperand operand) =>
         CursorOf(operand) is { IsSet: true } at ? replacement with { WrittenAt = new(at) } : replacement;
 
+    /// <summary><paramref name="place"/>, which the statement reaches through <paramref name="operand"/>, at the position of that operand: a subordinate
+    /// item of a group the program wrote stands at the group.</summary>
+    internal static T PlacedAs<T>(this T place, Place operand) where T : Place =>
+        CursorOf(operand) is { IsSet: true } at ? (T)(place with { WrittenAt = new(at) }) : place;
+
     /// <summary>Position <paramref name="edition"/> at <paramref name="operand"/> while a rule about it is asked.</summary>
     internal static DiagnosticCursorScope On(this EditionContext edition, BoundOperand? operand) => edition.At(CursorOf(operand));
 
