@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: same_as_a_working_storage_group_beside_reports
       *> rules: [SR-13.18.49.3-7, 2014-SR-13.18.49.2-7,
-      *>    2002-SR-13.16.47.2-7]
+      *>    2002-SR-13.16.47.2-7, SR-13.18.49.3-8,
+      *>    2014-SR-13.18.49.2-8, 2002-SR-13.16.47.2-8]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: send-numeric-function-format-1-85-control
-      *> rules: [1985-SR-XIV.3.6.3-6]
-      *> accept: [85]
+      *> rules: [1985-SR-XIV.3.6.3-6, 2002-SR-A.2.6.2-7]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014, intrinsic-function-module]
       *> source-format: fixed
       *>---

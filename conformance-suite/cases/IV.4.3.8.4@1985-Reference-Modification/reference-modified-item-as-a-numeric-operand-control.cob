@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: reference-modified-item-as-a-numeric-operand-control
-      *> rules: [1985-SR-IV.4.3.8.4.3-3]
-      *> accept: [85]
+      *> rules: [1985-SR-IV.4.3.8.4.3-3, 2002-SR-8.4.2.3.2-5,
+      *>    2014-SR-8.4.2.3.2-5, SR-8.4.3.3.3-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of

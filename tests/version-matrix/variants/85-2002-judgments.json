@@ -18814,6 +18814,16 @@
     "reached": false,
     "why": "The one INDEXED BY phrase names two different index-names, OD-I1 and OD-I2, each defined once."
    }
+  },
+  "counter-within-an-external-or-a-global-record-85": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no FILE SECTION and no file description entry: EXTERNAL stands on the two working-storage records CE and RE alone, so no external file connector exists that could lack BLOCK CONTAINS."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no FILE SECTION and no file description entry: EXTERNAL stands on the two working-storage records CE and RE alone, so no external file connector exists that could lack CODE-SET."
+   }
   }
  }
 }
