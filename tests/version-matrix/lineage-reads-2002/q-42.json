@@ -1599,7 +1599,7 @@
       "check": "OK"
      }
     ],
-    "reason": "Format and type table identical. 2002 itself creates zero-length group items (§2002:13.16.36.3 GR8a), so the rule's length half reaches a run-time case. The compiler checks only a static width (MinWidth(1) in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs, REVERSE row); Runtime TextFunctions.Reverse (Intrinsics/CobolIntrinsics.Text.cs) has no empty-argument arm, unlike its sibling Ord which raises ArgumentError. The gap is in both editions (the 2023 text is identical), so it is not a 2002/2023 difference but a part of the 2002 scope the twin does not show, and the behaviour contradicts §2002:15.2. Siblings to sweep: LOWER-CASE and UPPER-CASE (same MinWidth-only screen).",
+    "reason": "Format and type table identical. 2002 itself creates zero-length group items (§2002:13.16.36.3 GR8a), so the rule's length half reaches a run-time case. The compiler checks only a static width (MinWidth(1) in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs, REVERSE row); Runtime CobolIntrinsics.Reverse (Intrinsics/CobolIntrinsics.Text.cs) has no empty-argument arm, unlike its sibling Ord which raises ArgumentError. The gap is in both editions (the 2023 text is identical), so it is not a 2002/2023 difference but a part of the 2002 scope the twin does not show, and the behaviour contradicts §2002:15.2. Siblings to sweep: LOWER-CASE and UPPER-CASE (same MinWidth-only screen).",
     "probe": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-q-42/fnmore.log",
     "widening": null,
     "class": "other",
