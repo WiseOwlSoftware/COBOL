@@ -14,7 +14,7 @@
   "doc": [
     "COBOL6819 — an X3.23-1985 segment-number outside the range the Segmentation module gives it:",
     "SEGMENT-LIMIT 1 through 49, a section 0 through 99, a declarative section less than 50. Emitted by",
-    "VersionConformancePass.ParseArm.ScreenSegmentNumber where the module's constructs exist (COBOL-85; from 2002 they are",
+    "SegmentNumberScreen.Check where the module's constructs exist (COBOL-85; from 2002 they are",
     "COBOL0902, removed), and for a section's number also where --permissive keeps its COBOL-85 meaning at a later edition",
     "(<c>Segmentation.MeaningKept</c>)."
   ]

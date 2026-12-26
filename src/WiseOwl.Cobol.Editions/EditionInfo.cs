@@ -56,6 +56,7 @@ public readonly partial record struct EditionInfo
 
     /// <summary>The value as text, which never throws: a <c>default(EditionInfo)</c> prints its year 0 for a debugger or an
     /// assertion message to show (the record's generated printer would read <see cref="Year"/>, which refuses it).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0051", Justification = "The record's generated ToString calls it: the analyzer does not see the synthesized caller.")]
     private bool PrintMembers(System.Text.StringBuilder builder)
     {
         builder.Append("Year = ").Append(year).Append(", Permissive = ").Append(Permissive);
@@ -319,7 +320,7 @@ public readonly partial record struct EditionInfo
     /// <summary>⛔ THE ONE CITATION OF THE RULE THAT BARS A RESERVED WORD FROM A USER-DEFINED WORD OR SYSTEM-NAME:
     /// §2023:8.3.2.1 SR1, "Reserved words shall not be used as user-defined words or system-names", and its counterpart at each
     /// edition. The COBOL0901 sentence (<see cref="ReservedWordSet.UserWordViolationMessage"/>) and the diagnostic's Citation
-    /// field (<c>VersionConformancePass.ReportReservedWord</c>) both print it, so one report names one clause. §2023:8.9 is the
+    /// field (<c>CobolWordGate.ReportReservedWord</c>) both print it, so one report names one clause. §2023:8.9 is the
     /// LIST of reserved words, which says which word is reserved, not the prohibition.</summary>
     public string ReservedWordProhibitionRule =>
         CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.3.2.1 SR1", y2002: "§2002:8.3.1.1 SR1", y2014: "§2014:8.3.1.1 SR1");

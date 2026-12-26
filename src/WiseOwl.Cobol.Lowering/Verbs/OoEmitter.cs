@@ -124,8 +124,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     private UnitEmitters U => program.Current;
     private EmitContext Ctx => U.Ctx;
 
-    /// <summary>The module's static field holding a §2023:8.5.1.12 atom array (<see cref="GroupAtomTable"/>).</summary>
-    private string Atoms(GroupAtom[] shape) => Ctx.Atoms.Ref(shape);
     private NumericRenderer Num => U.Num;
     private PlaceTable Places => U.Places;
 

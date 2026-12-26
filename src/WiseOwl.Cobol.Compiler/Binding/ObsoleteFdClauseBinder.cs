@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Runtime;
 
 // ⛔ THE OPERAND RULES OF THE OBSOLETE COBOL-85 FILE DESCRIPTION CLAUSES, IN ONE PLACE. DATA RECORDS
 // (§1985:VII.3.5) and VALUE OF (§1985:VII.3.9) are obsolete elements of X3.23-1985, deleted from COBOL-2002 (the version
-// gates, VersionConformancePass.VisitDataRecordsClause and VisitValueOfClause). Both are documentation or label processing
+// gates, DataConstructGate.CheckDataRecordsClause and VisitValueOfClause). Both are documentation or label processing
 // this implementation does not perform, so neither changes the program's I-O; their syntax rules are rules of the source
 // program and are enforced (COBOL6849). Their general formats are the grammar's (CobolData.g4 dataRecordsClause,
 // valueOfClause). The LABEL RECORDS clause has no operand rule: its format is the whole rule (STANDARD or OMITTED).

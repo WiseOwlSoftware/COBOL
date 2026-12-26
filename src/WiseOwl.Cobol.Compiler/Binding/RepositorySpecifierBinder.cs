@@ -41,7 +41,7 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
                      ?.repositoryEntry() ?? [])
         {
             // REPOSITORY PROPERTY/INTERFACE/CLASS (§2023:12.3.8, OO): the COBOL-2002 introduction gates are now
-            // VersionConformancePass ParseArm.VisitRepositoryEntry (14g.5). The PROPERTY name still registers here for
+            // EnvironmentConstructGate.CheckRepositoryEntry. The PROPERTY name still registers here for
             // reference resolution; INTERFACE/CLASS names are declarative-only in this loop (the pass-1 table resolves
             // them), so they need no branch.
             // Every specifier's `[ AS literal-n ]` (§2023:12.3.8.2) is screened HERE, once — §2023:12.3.8.3 SR2 (the literal's

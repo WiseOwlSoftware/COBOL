@@ -158,7 +158,7 @@ public sealed class PaddingCharacterSpec
     public DataItem? Item { get; set; }
 
     /// <summary>Whether the targeted edition has the clause at all: COBOL-85 and COBOL-2002 (obsolete there) do, 2014 deleted it
-    /// (the version gate refuses it, VersionConformancePass.VisitPaddingCharacterClause). Only a clause the edition has
+    /// (the version gate refuses it, IoConstructGate.CheckPaddingCharacterClause). Only a clause the edition has
     /// specifies a file control format (<c>FileEntryFormats.EntryClauses</c>).</summary>
     public bool InEdition { get; set; }
 }

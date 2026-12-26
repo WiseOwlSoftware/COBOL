@@ -64,6 +64,17 @@ public enum PicCategory
     MessageTag,
 }
 
+/// <summary>The decisions a <see cref="PicCategory"/> alone settles.</summary>
+internal static class PicCategoryRules
+{
+    /// <summary>⛔ WHETHER AN OPERAND OF THIS CATEGORY IS COMPARED AS TEXT, not by its algebraic value: the categories of the classes alphanumeric (numeric-edited
+    /// among them), national and boolean (§2023:8.5.2.1; the relation rules §2023:8.8.4.2). The ONE list, read by the relation renderer, the condition-name
+    /// test and the MAX/MIN argument classification. A group answers <see cref="PicCategory.Group"/> or no category at all: each reader asks
+    /// <c>IsGroup</c> itself. This is the COMPARISON rule; whether a leaf is held in a C# string is <see cref="PicInfo.IsStringCarrier"/>'s, a separate one.</summary>
+    public static bool IsComparedAsText(this PicCategory category) => category is PicCategory.Alphanumeric or PicCategory.NumericEdited
+        or PicCategory.National or PicCategory.Boolean;
+}
+
 /// <summary>A SIGN clause's content (ISO §2023:13.18.52): position (LEADING/TRAILING) and SEPARATE CHARACTER mode.
 /// Captured per data-description entry — including on a GROUP item, whose clause applies to every subordinate
 /// signed numeric item with the NEAREST enclosing clause taking precedence (§2023:13.18.52.4 GR1–3).</summary>

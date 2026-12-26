@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>Edition axis.</b> ALIGNED is reserved from COBOL-2002 (§2023:8.9; <c>ReservedWords.Table.cs</c>), so at
 /// <c>--std 85</c> the word is a user-defined word and never reaches this pass as a clause — the reservation
 /// gate on <c>cobolWord</c>/<c>reservedGatedWord</c> routes it to the §2023:8.9 funnel instead. The 2002 introduction
-/// gate for the CLAUSE is <c>VersionConformancePass ParseArm.VisitAlignedClause</c>; this pass is a plain syntax
+/// gate for the CLAUSE is <c>DataConstructGate.CheckAlignedClause</c>; this pass is a plain syntax
 /// rule and is edition-agnostic, per the design's binder-is-edition-agnostic invariant.</para>
 /// </para>
 /// </remarks>

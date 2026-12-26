@@ -191,7 +191,7 @@ public sealed class PictureEditingTests
     // ── Edition gating ──
 
     /// <summary>The COBOL-2023 introduction gate (§2023:13.18.40.2; Annex E.3.3 item 19): a PICTURE EDITING phrase is
-    /// rejected below 2023 with COBOL0900 (VersionConformancePass ParseArm.VisitPictureClause).</summary>
+    /// rejected below 2023 with COBOL0900 (DataConstructGate.CheckPictureClause).</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]

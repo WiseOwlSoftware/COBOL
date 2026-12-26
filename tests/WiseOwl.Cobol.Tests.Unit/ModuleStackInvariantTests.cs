@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ModuleStackInvariantTests
 {
     private const ModuleNameKeyword Current = ModuleNameKeyword.Current, Activating = ModuleNameKeyword.Activating,
-        Nested = ModuleNameKeyword.Nested, Stack = ModuleNameKeyword.Stack, TopLevel = ModuleNameKeyword.TopLevel;
+        Stack = ModuleNameKeyword.Stack, TopLevel = ModuleNameKeyword.TopLevel;
 
     [Fact]
     public void NoTrailingSpaces_AndNoTruncation_AtEveryDepth()

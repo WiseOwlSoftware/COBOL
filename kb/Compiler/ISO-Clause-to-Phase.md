@@ -32,7 +32,7 @@ phase(s) implement or enforce it.** Phases: **Pre** (preprocess), **Lex**, **Par
 | **§2023:8.8.2** | Boolean/bit expressions | Bind · Run | `BoundBool*`; `CobolBool` at Run |
 | **§2023:8.8.3** | Concatenation | Bind | `ConcatFolder` (COBOL1540/1541/1545) |
 | **§2023:8.8.4** | Conditions (relation/class/sign/88/switch) | Bind · Run | `ConditionBinder` → `ConditionRenderer` short-circuit C# |
-| **§2023:8.9** | Reserved-word repertoire | **Val** | the §2023:8.9 funnel (`ParseArm`, COBOL0901) → [[kb/Spec/Lookup/Semantic Rules]] |
+| **§2023:8.9** | Reserved-word repertoire | **Val** | the §2023:8.9 funnel (`ConformanceWalk`, COBOL0901) → [[kb/Spec/Lookup/Semantic Rules]] |
 | **§2023:9.1.13** | I-O status codes | **Run** | two-char `FileStatusCode` on the connectors |
 | **§2023:9.4** | User-defined functions | Bind · Gen · Run | `IntrinsicBinder`/UDF resolution |
 | **§10** | Structured compilation group | Parse · Bind | repository/prototypes |

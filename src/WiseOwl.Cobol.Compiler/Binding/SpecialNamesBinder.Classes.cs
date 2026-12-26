@@ -62,7 +62,7 @@ public sealed partial class SpecialNamesBinder
     private void SwitchBindClass(Core.ClassDefinitionClauseContext cd)
     {
         // CLASS … FOR ALPHANUMERIC/NATIONAL — the FOR phrase edition gate is VersionConformancePass
-        // ParseArm.VisitClassDefinitionClause (14g.4, recognition).
+        // EnvironmentConstructGate.CheckClassDefinitionClause (14g.4, recognition).
         using var _ = Edition.At(cd);
         string name = cd.cobolWord(0).GetText();
         _host.Words.DeclareUserWord(cd.cobolWord(0), UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel

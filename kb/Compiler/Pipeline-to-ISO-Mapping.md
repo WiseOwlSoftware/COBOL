@@ -103,7 +103,7 @@ two arms, and **halts before emit** on any error. `FlagConformancePass` runs aft
 - **ISO constructs handled:** every edition-varying construct (see the full inventory [[kb/Spec/Lookup/Construct Catalogue]] — 183 constructs × edition).
 - **ISO rules enforced:** introduction gating (§ per construct → COBOL0900); removal gating (Annex F/VCR → 0902); §2023:8.9 reserved-word funnel (→ 0901); obsolete/archaic flags (Annex F → 0903); the §4 conformance posture (documented non-support → 1560 band / 1518); external-file consistency (§2023:9.1/§2023:12.4 → 1573/1575/1624); migration flags §2023:7.3.14/.15 (→ 1620/1621). See [[kb/Spec/Lookup/Semantic Rules]].
 - **Constraints applied:** strict vs `--permissive` via the one `EditionSeverityPolicy` seam; `constructs.json` single-sources version numbers; **no codegen on errors** (D8). See [[kb/Spec/Lookup/Constraints]].
-- **IR / semantic links:** two-arm design — ParseArm (recognition-based) + bound-arm (resolved facts); all ~88 sites funnel through `ConstructRegistry.Check`. See [[kb/Spec/Version Targeting]].
+- **IR / semantic links:** two-arm design — ConformanceWalk (recognition-based) + bound-arm (resolved facts); all ~88 sites funnel through `ConstructRegistry.Check`. See [[kb/Spec/Version Targeting]].
 
 ## Phase 5 — Optimization (delegated)
 

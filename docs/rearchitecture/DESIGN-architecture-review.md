@@ -1128,49 +1128,36 @@ the lowering's arms read, and the lowering names each body it emits through a `n
 `IntrinsicSig` (the catalog row) and `IntrinsicCallTail.PhraseCall(IntrinsicSig, operands) → BoundIntrinsicCall`, to which a format
 binder adds its phrase facts; the tail has one copy.
 
-**(6) `WiseOwl.Cobol.Validation.VersionConformancePass`** (the bound arm and the word checks) with its nested
-`ParseArm` (the widest fan-out R0 measured).
-*Responsibilities.* The ONE edition gate (D7, `DESIGN-version-conformance-pipeline.md`): the bound arm over
-`BoundUnit` (STOP RUN status, CALL forms, prototypes), the parse arm (one `Visit` per construct family firing
-`ConstructRegistry.Check` with its `constructs/` id), the word checks (`reservedWords` and `cobolWords` constructor
-parameters; "A COBOL word is a character-string of not more than 63 characters", §2023:8.3.2.1, through `CobolWordRule`),
-and the removed and obsolete flags.
-*Target types.* The parse arm stays ONE tree walk, and the walk dispatches each context to the gate of the grammar
-fragment that defines it — the modules of §8.4 (Identification, Environment with Special-Names, Data, Procedure,
-Control flow, I-O, Expressions, OO, Report Writer, Screen, Declined), one `…ConstructGate` type per fragment (`IdentificationConstructGate`, `EnvironmentConstructGate`, `DataConstructGate`, `ProcedureConstructGate`, `ControlFlowConstructGate`, `IoConstructGate`, `ExpressionConstructGate`, `OoConstructGate`, `ReportWriterConstructGate`, `ScreenConstructGate`, `DeclinedConstructGate`), each
-owning the checks for its fragment's contexts, plus `CompilationGroupConstructGate` for the core skeleton's; the bound
-arm stays `VersionConformancePass`; the word checks (`CobolWords.g4`'s contexts) become `CobolWordGate`. *Why one walk and not eleven:* the diagnostic stream is reported IN ORDER and
-nothing sorts it (`DiagnosticBag.Diagnostics` returns the insertion list, `Frontend/Diagnostics/DiagnosticBag.cs:14`),
-so eleven gates each walking the unit would report a program's diagnostics grouped by gate instead of in tree order,
-which changes what the user sees; one walk in today's order, delegating per context, keeps the stream identical by
-construction. *Seam:* `Descent IConstructGate<TContext>.Check(TContext context, ConformanceWalk walk)`, registered in
-one explicit list. **`Descent`** is the gate's answer to the walk (descend into the children, or not, the gate having
-visited what it wants through `walk.Visit(child)`), because the walk prunes today: `VisitDeclarativeSection` visits
-ONLY the USE statement of a USE FOR DEBUGGING section compiled without WITH DEBUGGING MODE, never its body, which
-keeps the reserved-word funnel off the DEBUG-* register references inside it (`VersionConformancePass.cs:921-937`;
-DB103M is the corpus witness), so a seam with no descent decision would add diagnostics to DB103M's stream.
-**`ConformanceWalk`** is the walk state, named once and created per walk (one per compilation's parse arm; the
-gates are per-walk instances it creates and hold no state of their own, so nothing leaks across compilations): the
-`EditionContext`; the debugging posture (`_debuggingModeDeclared`, set by the environment fragment's
-`VisitDebuggingModeClause`, `:721-727`, read by the procedure fragment's declarative-section visit and by the word
-check, `:2598`, and RESET at each program unit, `:627-630`); the flagged-word set that reports the reserved-word
-diagnostic once per word (`_flaggedWords`, `:616`, read by both of the word gate's contexts, `:2600` and `:2639`); and
-the over-long-word set that reports COBOL1567 once per word (`_overlongWords`, `:618`, `:2524-2544`). The core
-skeleton keeps its own gate, `CompilationGroupConstructGate`, which owns the contexts the core still defines after the
-regroup (`programUnit` and the §10 shells, `CobolParserCore.g4#programUnit`); its `ProgramUnitContext` check calls
-`walk.BeginProgramUnit()`, the walk's one method that resets the per-unit posture, so the second program of a
-compilation group never inherits the first one's WITH DEBUGGING MODE. The walk's context-type → gate map is total over
-the generated parser's context types, so no grammar rule passes unchecked; and `ConstructRegistry.Check` (existing, the
-one funnel) sits underneath. **Which gate owns a context:** the gate of the fragment that DEFINES its rule. ANTLR generates one context
-type per rule name, so a rule defined in two fragments makes the map ambiguous: `className` was defined in
-`CobolExpressions.g4` and in `CobolOO.g4`, and ANTLR kept the first imported definition, so the OO class-name took the
-class-condition keyword set. The two are now two rules — the class-condition operand
-`classConditionName` (Expressions) and the OO class-name `className` (OO) — and no rule name is defined in two grammar
-files, which this map relies on. The map also needs the
-identification, environment and procedure fragments the core-defined contexts belong to (§8.4's regroup); the notes'
-`blocked_by` carry the order. Why
-this partition: a construct's grammar rule (§8.4), its gate and its `constructs/` row then share one name, so a
-§2023:14.9 GAP fix lands in the procedure gate's file only — the shape that makes the next case automatic. Then the bound arm and `CobolWordGate`.
+**(6) `WiseOwl.Cobol.Compiler.Validation.VersionConformancePass`** (the bound arm) and `Validation/EditionGates/` (the parse arm).
+*Responsibilities.* The ONE edition gate (D7, `DESIGN-version-conformance-pipeline.md`): the bound arm over the bound statements and
+data (the constructs only a resolved fact identifies), the parse arm (each construct the grammar identifies, asked through
+`ConstructRegistry.Check` with its `constructs/` id), and the word checks (§2023:8.9's reserved words; "A COBOL word is a
+character-string of not more than 63 characters", §2023:8.3.2.1, through `CobolWordRule`).
+*Types.* The parse arm is ONE tree walk per text, `ConformanceWalk`, which hands each context to the gate of the grammar fragment that
+defines its rule: one `…ConstructGate` type per fragment of §8.4 that defines a gated construct (`IdentificationConstructGate`,
+`EnvironmentConstructGate`, `DataConstructGate`, `ProcedureConstructGate`, `ControlFlowConstructGate`, `IoConstructGate`,
+`ExpressionConstructGate`, `OoConstructGate`, `ReportWriterConstructGate`, `ScreenConstructGate`, `CommunicationConstructGate`,
+`ValidationConstructGate`), and `CobolWordGate` for `CobolWords.g4`'s contexts. The bound arm is `VersionConformancePass`, whose `Run`
+starts both arms. *Why one walk and not one per gate:* the diagnostic stream is reported IN ORDER and nothing sorts it
+(`DiagnosticBag.Diagnostics` returns the insertion list), so gates that each walked the unit would report a program's diagnostics
+grouped by gate instead of in tree order.
+*Seam:* the `closed` class `ConstructGate`. A gate registers a check per context type in the walk's `ConstructGateMap`
+(`map.On<CobolParserCore.XContext>(CheckX)`); the walk overrides `VisitChildren` alone, the method every generated `VisitX` calls, asks
+the map, and visits the children. A check that decides the walk itself returns **`Descent`** (visit the children, or not):
+`CheckDeclarativeSection` visits ONLY the USE statement of a USE FOR DEBUGGING section compiled without WITH DEBUGGING MODE, which keeps
+the reserved-word check off the DEBUG-* register references inside it (DB103M is the corpus witness); a VALIDATE clause and, below 2002,
+the SCREEN SECTION are refused whole. A context with no check is walked: most grammar rules have no edition edge, so the map lists the
+checks and no rule that lacks one.
+*State.* `ConformanceWalk` owns what every gate shares: the edition, the sink with its cursor at the node, and the once-per-statement rule of
+a repeated format phrase (`Check`, `PhraseOwnerOf`). A gate owns what only its own checks carry from node to node (`CobolWordGate` the
+words already reported, `DataConstructGate` the record being read), and is created with its walk, so nothing is carried from one text to
+another. Whether a unit is in WITH DEBUGGING MODE is no walk state: `ProcedureConstructGate` asks `DebuggingModeUnits`, the parse's own
+record, of the unit that contains the section. `ConstructRegistry.Check` (the one funnel) sits underneath.
+**Which gate owns a context:** the gate of the fragment that DEFINES its rule; `GrammarRuleUniquenessDriftTests` holds both halves, that no
+rule name is defined in two grammar files (ANTLR keeps the first and drops the other in silence) and that no gate checks another
+fragment's rule. The core skeleton (`CobolParserCore.g4`) defines no gated construct and has no gate. Why this partition: a construct's
+grammar rule (§8.4), its gate and its `constructs/` row share one name, so a §2023:14.9 GAP fix lands in the procedure gate's file only.
+A screen two fragments' clauses share is a type of its own (`SegmentNumberScreen`: SEGMENT-LIMIT and the section headers).
 *Amended:* the procedure-region rules the bound arm grew after R0 — the SORT/MERGE/COMMIT/ROLLBACK
 placement in a SORT or MERGE procedure, the COBOL-85 RELEASE/RETURN range with its CALL reach, and the COBOL-85 USE BEFORE REPORTING
 PERFORM range — are their own type, `Validation/ProcedureRangeRules`, built once per group in `Run` and called by `WalkProgram` at the
@@ -2197,7 +2184,7 @@ carries its order and blockers):
 | `CodeGen.GroupImageCodec` | AsImage/FromImage (`Image`), bit images, image initialization; the variable-length carrier (AsVarImage/FromVarImage, the record layout) | `GroupImageCodec`; `BitImageCodec`; `ImageInitializer`. The carrier's rules are runtime operations both lanes call (landed): the component stores `CobolVarGroup.ReceivedDyn` / `StoreTableComponent` / `StoreGroupTableComponent` and the layout builder `CobolContiguousLayout.Of`, which the emitted `FromVarImage` and layout field and the cell-backed `StorageCell.StoreVarGroupAt` and layout share | the AsImage / FromImage entries (existing). Landed: `GroupImageCodec` keeps the run-time faces and the variable-length carrier; `ImageInitializer` is the compile-time seed (`ImageInitOf`, `BackingSeedOver`, `CellDynSeeds`), reached through `FieldInitializer` (the layout holds no `Images` back-edge), `GroupValueSlicer` and the `DataEmitter` facade; the static `BitImageCodec` is the USAGE BIT faces (`EmitBitGroupFaces`, `EmitBitMethods`) and a run's slice (`PackedRunOf`, `EmitRunFromImage`), and `BitAreaOf` is the one §2023:8.5.1.6.3 placement both the face and the seed compose over |
 | `Binding.Procedure.EvaluateBinder` | subjects and objects (`Subject`), WHEN phrases | `EvaluateSubjectBinder`; `WhenPhraseBinder` (`EvaluateBinder` keeps the statement, `EvaluateOperands` the one bare-operand classification and operand bind both sides share) | EvaluateOperandCombinations (existing) pairs subjects and objects |
 | `CodeGen.SortEmitter` | keys, INPUT/OUTPUT PROCEDURE ranges, MERGE | `SortKeyEmitter`; `SortProcedureEmitter`; `MergeEmitter` | Emit(BoundSort or BoundMerge, EmitContext); SortKeyEmitter.Render(keys) |
-| `Validation.FlagConformancePass` | the directive-axis flags; the `FileStatus` partial | `FlagConformancePass`; `FileStatusFlagRules` | FlagState (existing) |
+| `Validation.FlagConformancePass` | the directive-axis flags | `FlagConformancePass` (the one walk, the source elements, FLAG-02 and the statement rules of FLAG-14); `ValueClauseFlagRules`; `FileStatusFlagRules`; `Flag85Rules`; `NativeArithmeticFlagRules` | `FlagContext`: the `FlagState` fold, `ResolvedOperands`, the element's procedure state and the one report |
 | `Binding.Procedure.SortBinder` | SORT and MERGE (`Sort`) | `SortBinder` (SORT, RELEASE, RETURN); `MergeBinder` (MERGE); `SortMergePhraseBinder` (the KEY, COLLATING, USING, GIVING and procedure phrases and the file screens both verbs state, once) — **landed** (PB2341, PB2347) | SortKeyAdmission (existing) |
 | `Runtime.IO.IndexedConnector` | random and sequential access over an unindexed store  | KeyIndex; the connector keeps the access modes | KeyIndex: find, insert, remove and ordered scan by key |
 | `CodeGen.ReportWriterEmitter` | groups, controls | `ReportGroupEmitter`; `ReportControlEmitter` | Emit(ReportGroupModel, EmitContext) |

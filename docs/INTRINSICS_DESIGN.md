@@ -930,7 +930,7 @@ only from 2023). Golden `conformance:cases/12.3.8-REPOSITORY/pb1083_repository_a
 **The edition of the omission is the edition of its declaration.** The REPOSITORY FUNCTION entry
 (§2023:12.3.8.2's intrinsic-function-specifier and user-defined-function-specifier — three grammar alternatives, one
 construct) is a 2002 introduction: the construct catalogue row `repository-function-2002`, gated at the declaration by
-`VersionConformancePass.ParseArm.VisitRepositoryEntry` beside its CLASS / INTERFACE / PROGRAM / PROPERTY siblings
+`EnvironmentConstructGate.CheckRepositoryEntry` beside its CLASS / INTERFACE / PROGRAM / PROPERTY siblings
 (COBOL0900), so a program below 2002 cannot write the declaration that §2023:8.4.3.2.3 SR2 requires before FUNCTION may
 be omitted. `KeywordOmittedFunction` is inert where the row is not available and the reserved-name arm names the
 missing edition in its COBOL1543 text; both read the row through `ConstructRegistry.IsAvailable`, never a literal

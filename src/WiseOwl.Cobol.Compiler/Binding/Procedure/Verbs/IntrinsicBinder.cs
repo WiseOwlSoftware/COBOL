@@ -454,7 +454,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         // 2002 the routing is inert, so the 85/NIST surface is byte-invariant (a lone name(args) stays a data
         // reference exactly as before). The FUNCTION-keyword form is unaffected at every edition. ⛔ The edition is
         // the construct catalogue row of the declaration that licenses the omission: the entry's own gate
-        // (VersionConformancePass ParseArm.VisitRepositoryEntry) and this route read ONE fact, not two copies of 2002.
+        // (EnvironmentConstructGate.CheckRepositoryEntry) and this route read ONE fact, not two copies of 2002.
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)) return null;
         if (reference.Head is not { } cw) return null;                    // special registers (LINAGE/LINE/PAGE-COUNTER) are never functions
         // ⛔ ZERO SUFFIXES IS A LEGAL FORM, and requiring exactly one made every ZERO-ARGUMENT intrinsic

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-10.3-p3",
  "rule-digest": "2a12dc8b2f01",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#identificationDivision; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitIdentificationDivision",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#identificationDivision; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IdentificationConstructGate.cs#CheckIdentificationDivision",
  "test-ref": "conformance:cases/10@2014-Structured-compilation-group/2014-GR-10_3-p3; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p3; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-1; conformance:cases/9.3@2002-Objects/2002-GR-9_3_1-p2",
- "notes": "§2014:10.3 p3. Header-omitted starts: program prototype, function prototype, function, outermost, contained and last program (this case); CLASS-ID and INTERFACE-ID (2002-GR-9_3_7_1_2-1), FACTORY, OBJECT and METHOD-ID (2002-GR-9_3_1-p2), PROGRAM-ID (2002-GR-10_2-p3)."
+ "notes": "§2014:10.3 p3. Header-omitted starts: program prototype, function prototype, function, outermost, contained and last program (this case); CLASS-ID and INTERFACE-ID (2002-GR-9_3_7_1_2-1), FACTORY, OBJECT and METHOD-ID (2002-GR-9_3_1-p2), PROGRAM-ID (2002-GR-10_2-p3). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitIdentificationDivision (the member moved, DESIGN-architecture-review section 8.3)"
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-14.9.31.1",
  "rule-digest": "81f8c3066282",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#RESUME; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitResumeStatement; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#resume-statement-2002; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#resumeStatement",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#RESUME; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#resume-statement-2002; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#resumeStatement; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ProcedureConstructGate.cs#CheckResumeStatement",
  "test-ref": "conformance:cases/14.8.17@2002-GOBACK-STATEMENT/g2-goback-raise-resume-formats; conformance:cases/14.8.31@2002-RESUME-STATEMENT/2002-FMT-14_8_31_1",
- "notes": "§2014:14.9.31.1. Same format in 2002 and 2023. Arms: NEXT STATEMENT and procedure-name-1, AT written and omitted: g2-goback-raise-resume-formats; NEXT without STATEMENT refused: 2002-FMT-14_8_31_1."
+ "notes": "§2014:14.9.31.1. Same format in 2002 and 2023. Arms: NEXT STATEMENT and procedure-name-1, AT written and omitted: g2-goback-raise-resume-formats; NEXT without STATEMENT refused: 2002-FMT-14_8_31_1. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitResumeStatement (the member moved, DESIGN-architecture-review section 8.3)"
 }

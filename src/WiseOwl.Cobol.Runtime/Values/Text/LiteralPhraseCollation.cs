@@ -31,7 +31,6 @@ public abstract class LiteralPhraseCollation : CobolCollation
     public const int Repertoire = 0x10000;
 
     private readonly ushort[] _codes;      // the SPECIFIED code units, sorted ascending by code (the search key)
-    private readonly ushort[] _positions;  // parallel to _codes: each specified code's 0-based position (ALSO shares one)
     private readonly ushort[] _repByPos;   // per specified position: the FIRST character defined there (§2023:15.15.4 RV2 / §2023:15.16.4 RV2)
     private readonly int _nextFree;        // the first position after the specified block (§2023:12.3.7.4 GR7 k3)
     private readonly int[] _fast;          // code → weight, for every code up to the highest SPECIFIED one (the cache)
@@ -47,7 +46,6 @@ public abstract class LiteralPhraseCollation : CobolCollation
         char highValue, char lowValue)
     {
         _codes = codes;
-        _positions = positions;
         _repByPos = repByPos;
         _nextFree = nextFree;
         HighValue = highValue;

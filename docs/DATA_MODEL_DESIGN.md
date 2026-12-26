@@ -409,7 +409,7 @@ content-validation half is answered by the same conjunction: a content-validatio
 - **§2023:13.18.63.2's LEADING WORDS — `ValueClauseReader.CheckValueConnective`, COBOL2177**. Format 1 prints `VALUE IS literal-1` — VALUE underlined, IS not, and neither VALUES nor ARE anywhere — while Formats 2, 3 and 4 print a two-line REQUIRED CHOICE between `VALUE IS` and `VALUES ARE`, which §2023:5.2.6.3 makes exactly one of its alternatives. So VALUE pairs with IS, VALUES with ARE, and `VALUE ARE` / `VALUES IS` / a Format-1 `VALUES` are spellings no figure prints; §2023:13.18.63.3 SR17 ("*The words VALUE and VALUES are equivalent*") is what admits VALUES at all and is a **Format 2** rule, reached by Format 3 through SR24 and Format 4 through SR34, which Format 1 applies to neither, and SR39 states the identical pairing in words for Format 5 — the one format that detaches the connective. **The screen takes the format from its CALLER and is deliberately not a grammar rule**: Format 1 and Format 3 are the same token sequence and differ by the entry's level-number (SR33), Format 4 by the section, and a parse rule cannot see either — so the grammar keeps the `(VALUE|VALUES) (IS|ARE)?` superset and all three live bind arms screen it (the condition-name arm, the data-item/table arm, and the report-section arm in `ReportSectionBinder`; the screen-section VALUE clause is refused whole as a declined facility by `ScreenFacility`, and Format 5 by COBOL1708). Negatives `conformance:cases/13.18.63-VALUE/pb559-value-connective-crossed` and `conformance:cases/13.18.63-VALUE/pb559-value-format1-values`; the four LEGAL heads are covered by `conformance:cases/13.18.63-VALUE/l1_value_values_equivalent_2002` and `conformance:cases/8.8.4.5-Simple-condition-name-condition/l1_value_values_equivalent`.
 - **§2023:13.18.63.4 GR20 / §2023:14.9.39.4 GR7 — the SET store.** See `CONDITIONS_EXCEPTIONS_DESIGN.md` D7.
 
-**Edition.** The phrase and the `SET … TO FALSE` arm it feeds are a COBOL-2002 introduction, gated recognition-first in `VersionConformancePass.ParseArm` (`VisitValueClauseFalsePhrase`, `VisitSetBooleanStatement`) on `constructs/` rows `value-false-phrase-2002` and `set-condition-false-2002`. The edge is QUOTED from the edition texts: COBOL-85's condition-name VALUE clause is Format 2 with no FALSE phrase (§1985:VI.5.15.5 GR2) and its SET sets a condition-name only to TRUE (§1985:VI.6.23.2 Format 4); §2002:13.16.61.3 GR17 places "the value of literal-4 from the FALSE phrase" in the conditional variable on `SET condition-name TO FALSE`, and §2002:F.2 item 144 states the change: "The WHEN SET TO FALSE phrase allows specification of a FALSE condition value." Goldens `conformance:cases/13.18.63-VALUE/pb555_value_false_phrase` (positive) and `conformance:cases/*/pb555-*` (SR27 both arms, SR7, and the 85 edition edge).
+**Edition.** The phrase and the `SET … TO FALSE` arm it feeds are a COBOL-2002 introduction, gated recognition-first in `ConformanceWalk` (`DataConstructGate.CheckValueClauseFalsePhrase`, `ProcedureConstructGate.CheckSetBooleanStatement`) on `constructs/` rows `value-false-phrase-2002` and `set-condition-false-2002`. The edge is QUOTED from the edition texts: COBOL-85's condition-name VALUE clause is Format 2 with no FALSE phrase (§1985:VI.5.15.5 GR2) and its SET sets a condition-name only to TRUE (§1985:VI.6.23.2 Format 4); §2002:13.16.61.3 GR17 places "the value of literal-4 from the FALSE phrase" in the conditional variable on `SET condition-name TO FALSE`, and §2002:F.2 item 144 states the change: "The WHEN SET TO FALSE phrase allows specification of a FALSE condition value." Goldens `conformance:cases/13.18.63-VALUE/pb555_value_false_phrase` (positive) and `conformance:cases/*/pb555-*` (SR27 both arms, SR7, and the 85 edition edge).
 
 ### D5. REDEFINES uses the 3-tier ONE-canonical-backing model (A Alias / B StringCanonical / D reject-loud — Tier C `ByteCanonical` is DELETED); every non-canonical view is a computed `Place` accessor over the single backing — never two stored fields per storage area. [Canonical: `DESIGN.md` §4 + `REDEFINES_DESIGN.md`]
 
@@ -1096,7 +1096,7 @@ Each ONE descriptor, positioned at the entry through the cursor.
 `groupUsageClause : GROUP_USAGE IS? (BIT | NATIONAL)` as a `dataDescriptionClause` alternative; `GROUP_USAGE`
 admitted to `cobolWord` as a user word BELOW 2002 and listed in the funnel's `CheckedTokenTypes` so a ≥2002 use
 as a name is 0901'd (the B-AND / SHARING precedent); `constructs/` row `group-usage-2002` (introducedIn 2002;
-VCR row) with the ParseArm gate on `VisitGroupUsageClause`; the edition-gate sweep (the 85 corpus keeps parsing).
+VCR row) with the parse-arm gate on `DataConstructGate.CheckGroupUsageClause`; the edition-gate sweep (the 85 corpus keeps parsing).
 
 **Consumers to switch to `OperandPic` (the sweep list, each with its rule):** `OperandClass.OperandCategory`
 (the National/Boolean arms are already written against a group Pic — they become live), `ClassOfPlace`,
@@ -1759,7 +1759,7 @@ chokepoint) / the class-condition arm (`CheckClassConditionOperand`) / `OoConfor
 **Grammar (shared-.g4 rules → FULL legacy guard per change).** `typedefClause : IS? TYPEDEF STRONG? ;` and
 `sameAsClause : SAME AS cobolWord ((OF|IN) cobolWord)* ;` on `dataDescriptionClause` (superset parse — no edition
 predicates); the TYPE-reference rule pre-existed. The COBOL-2002 introduction gates are the `VersionConformancePass`
-parse arms (`VisitTypedefClause` / `VisitTypeClause` / `VisitSameAsClause`, recognition-based) → **COBOL0900**
+parse arms (`DataConstructGate.CheckTypedefClause` / `DataConstructGate.CheckTypeClause` / `DataConstructGate.CheckSameAsClause`, recognition-based) → **COBOL0900**
 (rows `typedef-def-2002` / `type-clause-2002` / `same-as-clause-2002`). The `AS` token is shared with the
 CONSTANT-entry surface (both §2023:8.9-interval words; `AS` is nameSlot-only — the FU-1 ledger). `POINTER TO type-name`
 stays out.
@@ -2708,7 +2708,7 @@ standard / the ISO2023_CONFORMANCE_PLAN M2 catalog) + `docs/VERSION_TEST_MATRIX_
     of it.
   • SET condition-name TO FALSE / the `VALUE … WHEN SET TO FALSE` phrase: 2002 introduction — diagnose at
     `--std 85` (COBOL0900; rows `set-condition-false-2002` / `value-false-phrase-2002`, fired
-    recognition-first by `VersionConformancePass.ParseArm`).
+    recognition-first by `ConformanceWalk`).
   • Zero-length reference modification: edition-varying, 2023-only directive control — see §5
     (REF-MOD-ZERO-LENGTH / EC-BOUND-REF-MOD, `VERSION_CHANGE_REFERENCE.md` #30).
   • `BINARY-CHAR…BINARY-DOUBLE` usages: 2002 introduction — diagnose at `--std 85`; `COMP-5` is a dialect

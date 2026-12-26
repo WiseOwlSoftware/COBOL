@@ -95,7 +95,7 @@ public sealed record SetContentStore(Place Target, BoundMove? Store, ulong? Ieee
 /// [SIGN …]</c> / <c>… TO { FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING } [SIGN …]</c>
 /// (ISO §2023:14.9.39.2 Format 15, numeric-content; COBOL-2014). Every value is a compile-time property
 /// of the receiver's data description and the arithmetic mode, so the whole statement resolves at BIND time to one
-/// store per receiver; a self-identifying node whose edition gate fires on RECOGNITION in the ParseArm
+/// store per receiver; a self-identifying node whose edition gate fires on RECOGNITION in the ConformanceWalk
 /// (set-numeric-content-2014), not here.</summary>
 public sealed record BoundSetContent(IReadOnlyList<SetContentStore> Stores) : BoundStatement;
 

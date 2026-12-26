@@ -45,8 +45,6 @@ public sealed class WrittenKindRefusalTests
     // words, literals, and separators beginning with a COBOL verb" (§1985:IV.6.4.1.2).
     private const string AStatementIsNoLiteral85 = "a statement may begin at this position, and a statement begins with the first "
         + "word of its statement name, which a literal is not (§1985:IV.6.4.1.2).";
-    private const string AStatementIsNoWord85 = "a statement may begin at this position, and a statement begins with the first "
-        + "word of its statement name, which a user-defined word is not (§1985:IV.6.4.1.2).";
     private const string Files = "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n"
         + "           SELECT F ASSIGN TO \"pb3428u.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD F.\n"
         + "       01 R PIC X(4).\n";

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.13.3-4",
  "rule-digest": "8c38b9f5f888",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/NativeArithmeticFlagRules.cs#CheckOperation",
  "test-ref": "conformance:wiseowl/cases/7.3.13@2014-FLAG-NATIVE-ARITHMETIC-directive/2014-GR-7_3_13_3-4",
- "notes": "§2014:7.3.13.3 GR4 \"If native arithmetic is in effect, no flagging of\". Under ARITHMETIC IS NATIVE nothing is flagged while the same ADD under standard arithmetic is."
+ "notes": "§2014:7.3.13.3 GR4 \"If native arithmetic is in effect, no flagging of\". Under ARITHMETIC IS NATIVE nothing is flagged while the same ADD under standard arithmetic is. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic (the member moved, DESIGN-architecture-review section 8.3)"
 }
