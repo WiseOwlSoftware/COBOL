@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 
-namespace WiseOwl.Cobol.Compiler.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>An exact rational in lowest terms with a positive denominator: the carrier of the type 6 classifier's literal fold
 /// (<c>IntegralExpression.ExactValue</c>) and of its polynomial coefficients (<see cref="Polynomial"/>). A decimal literal is

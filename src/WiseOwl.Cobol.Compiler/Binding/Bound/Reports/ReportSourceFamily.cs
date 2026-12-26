@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Compiler.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>An entry that carries a SOURCE or VALUE clause and no SUM clause (ISO §2023:13.18.54.4 GR6 — "the value added
 /// is that of the operand of the SOURCE or VALUE clause"), printable or not.

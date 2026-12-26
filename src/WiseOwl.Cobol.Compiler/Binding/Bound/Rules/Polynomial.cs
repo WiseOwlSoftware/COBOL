@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 
-namespace WiseOwl.Cobol.Compiler.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>⛔ THE VALUE OF A TYPE 6 ARGUMENT AS A POLYNOMIAL WITH RATIONAL COEFFICIENTS IN ITS ATOMS. Monomials are
 /// kept in ordinal order of their key, so every walk over them, and every diagnostic it names, is deterministic. Immutable: every
