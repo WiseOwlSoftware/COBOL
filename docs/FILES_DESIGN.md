@@ -84,7 +84,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
 
 **The decision — one predicate, two halves of one area.**
 - `RecordLayout.IsOutOfLineRecord` is THE predicate (a dynamic-length elementary record, a variable-length group, a
-  pointer-class elementary record). `FileControlBinder.LinkImplicitRecordArea` — the ONE linker for the FD and SD arms —
+  pointer-class elementary record). `FileSectionBinder.LinkImplicitRecordArea` — the ONE linker for the FD and SD arms —
   and the SAME RECORD AREA arm link only character-window records, anchored on `FileModel.CharacterAnchor`; each
   file of a record-area SAME clause learns its `SameRecordAreaPeers`. The predicate is asked of the COMPOSED record, so
   every implicit record area (FD, SD, SAME RECORD AREA, and the CD's of §2002:A.1.2.2 SR9) is linked in ONE pass,
@@ -1245,11 +1245,11 @@ legal on both the sequential and the relative organizations. §2023:14.9.30.4 GR
 record area IS: a READ INTO *"proceeds as though there were one record description entry describing an
 alphanumeric group item of the maximum size established by the RECORD clause"*.
 
-**The decision:** `FileControlBinder.MaterializeImpliedRecord` builds that entry — an unnamed level-01 GROUP over one
+**The decision:** `FileSectionBinder.MaterializeImpliedRecord` builds that entry — an unnamed level-01 GROUP over one
 FILLER `PIC X(n)` — as the last act of binding each FD, and everything downstream sees an ordinary record.
 `FileModel.AreaRecord` is consequently non-null for every FD that can be opened with data, and is null only for a
 REPORT file (§2023:13.4.5.3 SR8 forbids it record descriptions). A SELECT with no FD or SD at all never reaches code
-generation: §2023:12.4.5.2 SR3 rejects it (COBOL2635, `FileControlBinder.ScreenSelectsHaveDescriptions`), and an FD or SD
+generation: §2023:12.4.5.2 SR3 rejects it (COBOL2635, `FileSectionBinder.ScreenSelectsHaveDescriptions`), and an FD or SD
 that no SELECT names is rejected by §2023:13.4.5.3 SR1 / §2023:13.4.6.3 SR1 (COBOL2636).
 
 - **A GROUP, not an elementary `PIC X(n)`,** because the distinction is observable: §2023:14.9.25.4 makes a MOVE whose
@@ -2047,7 +2047,7 @@ lesser number of bytes than that specified by integer-2 nor records that contain
 that specified by integer-3"*; **SR5** (Format 2) *"Integer-3 shall be greater than integer-2"*; **SR9**
 (Format 3) *"Integer-5 shall be greater than integer-4"*.
 
-**What was wrong.** `FileControlBinder.BindRecordClause` parsed the integers and stored them, and nothing checked any of
+**What was wrong.** `FileSectionBinder.BindRecordClause` parsed the integers and stored them, and nothing checked any of
 it. `FD F RECORD IS VARYING IN SIZE FROM 20 TO 5 DEPENDING ON L.` — an SR5 violation written in two adjacent
 literals — compiled clean at 85, 2002, 2014 and 2023, and the program learned about it only as an I-O status
 `'44'` on the first WRITE, which is §2023:13.18.43.4 GR14a's runtime CONSEQUENCE and not the clause's diagnosis. An
@@ -2171,7 +2171,7 @@ token is exactly how that right gets lost silently. Three programs say which is 
 `conformance:cases/13.18.43-RECORD/pb721_zero_length_record_2002` (the CHARACTERS spelling, accepted from 2002) and
 `conformance:cases/_unassigned/pb721_bytes_user_word_85` (the word as a data-name, a table and a paragraph-name at 85).
 
-**SR1 stays where it is** (`FileControlBinder.MaterializeImpliedRecord`, COBOL1836): it is about the clause's
+**SR1 stays where it is** (`FileSectionBinder.MaterializeImpliedRecord`, COBOL1836): it is about the clause's
 PRESENCE, decidable while the entry is read — D19's first list, not its second.
 
 **SR6 is the one rule of this subclause still without a site, and that is a decision.** *"Data-name-1 shall
@@ -2600,7 +2600,7 @@ says for both, and the group is refused unless `ExternalActivationChecks` finds 
 and a clause an edition does not have leaves its segment empty in every entry, so no row carries an edition window. The externality
 conjunct reads `DataItem.ExternalItemIdentity` (a model member, so the emitter does not call the binder driver): RELATIVE KEY at
 every edition, PADDING CHARACTER's data-name-1 where the clause exists, FILE STATUS and LINAGE at 2023. The identity is the item's STORAGE as well as its name: the external record (its externalized name, `DataItem.ExternalizedRecordName`, §2023:13.18.22.4 GR5) and no name below it, neither the groups between nor the item's own (each program describes the subordinate entries its own way, §1985:X.4.5.4 GR2, and §1985:II.6.2.2.2 holds that "References to an external object from different programs using separate descriptions of the object are always to the same object"), its character offset in the external record (`RecordLayout.OffsetOf`, the offset the RECORD KEY segment carries) and its width, because the items "shall refer to the same corresponding storage" (`§2023:14.8.4.2`; `§1985:VIII.2.4.4 GR8`'s "that same external data item"); a same-named item at other character positions is another item and a differently named one at the same positions is the same item, refused at compile time and mismatched at run time alike. The PADDING CHARACTER clause
-is captured (`FileModel.Padding`, `FileControlBinder.CapturePadding`) for its syntax rules and its segment; it changes no I-O. **The file DESCRIPTION
+is captured (`FileModel.Padding`, `PaddingClauseBinder.CapturePadding`) for its syntax rules and its segment; it changes no I-O. **The file DESCRIPTION
 entries**: `FileDescriptionIdentity.Rules` is the same table for the FD, one row per 1985 clause that states its own
 agreement (LABEL RECORDS §1985:VII.3.6.3 GR4, BLOCK CONTAINS §1985:VII.3.3.3 GR5, CODE-SET §1985:VII.3.4.4 GR3, LINAGE §1985:VII.3.7.4 GR11, RECORD §1985:VII.3.8.4 GR2, VALUE OF
 §1985:VII.3.9.4 GR2): the binder captures what each entry writes (`FileModel.FdClauses`, LINAGE read from `FileModel.Linage` and RECORD from `FileModel.RecordClause`), and

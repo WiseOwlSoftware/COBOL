@@ -144,7 +144,7 @@ internal static class IntegerOperandRules
             + "§1985:XVI.3.2.3 SR3 (VersionConformancePass ScreenSegmentNumber, COBOL6819)")),
 
         // ── DATA DIVISION ───────────────────────────────────────────────────────────────────────────────────
-        [typeof(Core.BlockContainsClauseContext)] = Nonzero,   // §2023:13.18.10 — nothing permits 0; SR1 orders them (FileControlBinder.BindBlockContainsClause)
+        [typeof(Core.BlockContainsClauseContext)] = Nonzero,   // §2023:13.18.10 — nothing permits 0; SR1 orders them (FileSectionBinder.BindBlockContainsClause)
         [typeof(Core.RecordClauseContext)] = RecordClause,
         [typeof(Core.LinageClauseContext)] = Nonzero,          // §2023:13.18.34 integer-1
         [typeof(Core.LinageFootingPhraseContext)] = Nonzero,   // §2023:13.18.34 integer-2

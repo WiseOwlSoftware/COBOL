@@ -194,7 +194,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
 
     /// <summary>Each CD's records and its interface area share one area (§2002:A.1.2.2 SR9). A record with no character window, a pointer-class
     /// item or a dynamic-length or variable-length one (RecordLayout.IsOutOfLineRecord, D-FRA), is no implicit redefinition: it has no image to overlay,
-    /// as in an FD. Asked of the COMPOSED record, as the FD's linker asks it (<see cref="FileControlBinder.LinkRecordAreas"/>): a
+    /// as in an FD. Asked of the COMPOSED record, as the FD's linker asks it (<see cref="FileSectionBinder.LinkRecordAreas"/>): a
     /// record described through a TYPE clause (<c>01 CP TYPE PTR-T.</c>) has its category only once the composition has run, so this runs in
     /// <see cref="Passes.LinkImplicitRecordAreasPass"/>.</summary>
     internal void LinkRecordAreas()

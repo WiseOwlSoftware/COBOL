@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.1-p4",
  "rule-digest": "cc4162b78957",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.BindBlockContainsClause",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.1-p4",
- "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.1-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences define the physical record and say its size is hardware dependent and unrelated to the size of the file. Neither requires anything of a compiler or a program (§2002:9.1.1 p4)."
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.1-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences define the physical record and say its size is hardware dependent and unrelated to the size of the file. Neither requires anything of a compiler or a program (§2002:9.1.1 p4). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

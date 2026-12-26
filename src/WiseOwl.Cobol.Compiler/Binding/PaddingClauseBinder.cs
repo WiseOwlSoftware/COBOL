@@ -25,11 +25,20 @@ using Core = CobolParserCore;
 // in the Communication Section, the File Section, or the Report Section"; §2002:12.3.4.10.2 SR3 "defined in the
 // working-storage, local-storage, or linkage section". The two name the same sections (COBOL-85 has no local-storage
 // section). Its resolution (an undefined or ambiguous name) is the one clause-operand resolver's.
-public sealed partial class FileControlBinder
+/// <summary>
+/// The PADDING CHARACTER clause of the file control entry (§1985:VII.2.7, §2002:12.3.4.10): <see cref="FileControlBinder"/> hands it the
+/// clause as it walks the SELECT entry, and data-name-1 is resolved and screened once the data division is built. The data binder
+/// constructs one per unit (<see cref="DataBinder.PaddingClause"/>).
+/// </summary>
+internal sealed class PaddingClauseBinder(DataBinder host, EditionContext edition)
 {
+    private readonly DataBinder _host = host;
+
+    private EditionContext Edition { get; } = edition;
+
     /// <summary>Capture the clause as written and screen literal-1 (data-name-1 is screened once resolved,
     /// <see cref="ScreenPaddingDataName"/>).</summary>
-    private PaddingCharacterSpec CapturePadding(Core.PaddingCharacterClauseContext clause)
+    internal PaddingCharacterSpec CapturePadding(Core.PaddingCharacterClauseContext clause)
     {
         if (clause.dataReference() is { } dref)
         {
@@ -112,6 +121,15 @@ public sealed partial class FileControlBinder
     /// alphanumeric literal, §2002:12.3.4.10.2 SR1).</summary>
     private static string? SymbolicCharacter(Antlr4.Runtime.ParserRuleContext word, LiteralEnvironment env) =>
         env.IsSymbolicCharacter(word.GetText()) && env.SymbolicOf(word) is { National: false } sym ? sym.Value : null;
+
+    /// <summary>Resolve and screen the clause's data-name-1 once the data division is built; a clause that writes literal-1, and a file
+    /// with no PADDING CHARACTER clause, have none.</summary>
+    internal void ResolvePadding(FileModel file)
+    {
+        if (file.Padding is not { DataName: { } name } pad) return;
+        pad.Item = _host.ResolveClauseOperand(name, "PADDING CHARACTER", pad.At, out _);
+        ScreenPaddingDataName(pad);
+    }
 
     /// <summary>Screen a resolved data-name-1 (an unresolved one was reported by its resolution).</summary>
     private void ScreenPaddingDataName(PaddingCharacterSpec pad)

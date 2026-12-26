@@ -13,10 +13,9 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// The binder of one source element's FILES (DESIGN-architecture-review §8.3 (1)): the INPUT-OUTPUT SECTION's FILE-CONTROL paragraph, whose SELECT entries (§2023:12.4.5) it captures into
-/// <see cref="FileModel"/>s before the FD records bind, and its I-O-CONTROL paragraph (§2023:12.4.6;
-/// <c>IoControlBinder.cs</c>), bound against those files; the FILE SECTION's FD and SD entries (§2023:13.4.5, §2023:13.4.6;
-/// <c>FileControlBinder.FileSection.cs</c>); and the post-build resolution of every file's clause operands to data items
-/// (<c>FileControlBinder.Resolve.cs</c>). The data binder constructs one per unit
+/// <see cref="FileModel"/>s before the FD records bind; and the post-build resolution of every file's clause operands to data items
+/// (<c>FileControlBinder.Resolve.cs</c>). The I-O-CONTROL paragraph is <see cref="IoControlBinder"/>'s and the FILE SECTION's FD and
+/// SD entries are <see cref="FileSectionBinder"/>'s. The data binder constructs one per unit
 /// (<see cref="DataBinder.FileControl"/>) and drives it from its declaration half; the files it declares are the
 /// <see cref="FileSlice"/> of <see cref="DataBindState"/> (<see cref="FileSlice.Declared"/>, <c>SymbolTable</c>'s own file-names),
 /// where the report section and the file resolution reach them, and it asks the data binder for what is not a file concern: the
@@ -25,14 +24,6 @@ using Core = CobolParserCore;
 public sealed partial class FileControlBinder
 {
     private readonly DataBinder _host;
-
-    /// <summary>Each report-name-1 of an FD's REPORT clause (<see cref="FileModel.ReportNames"/>, which keeps the names as written) and
-    /// the word the parser read: the clause's report-name is a reference the symbol table identifies (docs/rearchitecture/
-    /// DESIGN-listing.md section 6.7.1, "Step 6b, slice 5"), and the model names no parse context.</summary>
-    private readonly Dictionary<ReportClauseName, Core.ReportNameContext> _reportNamesWritten = new(ReferenceEqualityComparer.Instance);
-
-    /// <summary>The report-name of an FD's REPORT clause as the parser read it.</summary>
-    internal Core.ReportNameContext WrittenReportName(ReportClauseName clause) => _reportNamesWritten[clause];
 
     private EditionContext Edition { get; }
 
@@ -46,8 +37,8 @@ public sealed partial class FileControlBinder
     /// <see cref="FileControlBinder.ReadSuppressWhen"/> once the data division's constant-names are declared).</summary>
     private Dictionary<AlternateKeyClause, Core.ValueClauseOperandContext> SuppressWhenOperands { get; } = [];
 
-    /// <summary>The FILE STATUS, RELATIVE KEY, ASSIGN USING and RECORD DEPENDING ON operands as written (captured in
-    /// <see cref="BindFileControl"/> and the file description entry): their subscripts,
+    /// <summary>The FILE STATUS, RELATIVE KEY and ASSIGN USING operands as written (captured in
+    /// <see cref="BindFileControl"/>): their subscripts,
     /// which any subscript form may write (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by
     /// <see cref="DataBinder.ResolveClauseOccurrence"/> once the operand resolves.</summary>
     private Dictionary<FileModel, Core.DataReferenceContext> FileStatusWritten { get; } = new(ReferenceEqualityComparer.Instance);
@@ -58,11 +49,8 @@ public sealed partial class FileControlBinder
     /// <inheritdoc cref="FileStatusWritten"/>
     private Dictionary<FileModel, Core.DataReferenceContext> AssignUsingWritten { get; } = new(ReferenceEqualityComparer.Instance);
 
-    /// <inheritdoc cref="FileStatusWritten"/>
-    private Dictionary<FileModel, Core.DataReferenceContext> DependingWritten { get; } = new(ReferenceEqualityComparer.Instance);
-
     /// <summary>Bind the FILE-CONTROL paragraph's SELECT clauses into <see cref="FileModel"/>s (assign target,
-    /// organization, access mode, OPTIONAL, FILE STATUS). The FD records attach in <see cref="BindFileSection"/>.
+    /// organization, access mode, OPTIONAL, FILE STATUS). The FD records attach in <see cref="FileSectionBinder.BindFileSection"/>.
     /// A unit carries at most ONE environment division: an OO definition's synthetic unit (<c>OoDriver.OoReparent</c>)
     /// carries only its own, and a class definition's configuration reaches its factory and instance definitions by
     /// inheritance (<see cref="ConfigurationStep"/>), never as a second division.</summary>
@@ -200,7 +188,7 @@ public sealed partial class FileControlBinder
                 // the external file connector's entry identity.
                 else if (clauses.paddingCharacterClause() is { } pad)
                 {
-                    file.Padding = CapturePadding(pad);
+                    file.Padding = _host.PaddingClause.CapturePadding(pad);
                     file.Padding.InEdition = ConstructRegistry.IsAvailable(Edition.Edition, Constructs.PaddingCharacterRemoved2014);
                 }
                 // RESERVE clause (ISO §2023:12.4.5.14) — integer-1 is the connector's input-output area count
@@ -306,6 +294,39 @@ public sealed partial class FileControlBinder
             // conformance:OpenSharingLockModeTests pins the single-diagnostic count).
             _host.Words.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel
             _host.Symbols.Files.Declare(file, name, selected: screened);
+        }
+    }
+
+    /// <summary>The 1985 rule that a file-name has one file control entry and a description is its module's: a relative or an
+    /// indexed file's by its organization, a report file's and a sort or merge file's by its description. A file with no
+    /// description is one of no known kind where its entry leaves the organization sequential, so the three rules are named.</summary>
+    internal static string SelectRule1985(FileModel file) => file switch
+    {
+        { IsSortMerge: true } => "§1985:XI.2.3.3 SR1",
+        { IsReportFile: true } => "§1985:XIII.2.3.3 SR2",
+        { Organization: FileOrganization.Relative } => "§1985:VIII.2.3.3 SR2",
+        { Organization: FileOrganization.Indexed } => "§1985:IX.2.3.3 SR2",
+        { HasFd: false } => "§1985:VII.2.3.3 SR2 (of a report file §1985:XIII.2.3.3 SR2, of a sort or merge file §1985:XI.2.3.3 SR1)",
+        _ => "§1985:VII.2.3.3 SR2",
+    };
+
+    /// <summary>Each file control entry of a file-name an earlier one specifies: its place, and the file of the first entry.</summary>
+    private readonly List<(DiagnosticCursor At, FileModel First)> _selectedAgain = [];
+
+    /// <summary>ISO §2023:12.4.5.2 SR2 — one SELECT per file-name. Asked once every FD and SD has attached: the 1985 rule is that of
+    /// the file's module, and a report file and a sort or merge file are known by their descriptions (<see cref="SelectRule1985"/>).</summary>
+    internal void ScreenFileNamesSelectedOnce()
+    {
+        foreach (var (at, first) in _selectedAgain)
+        {
+            using var _ = Edition.At(at);
+            string subject = first.IsSortMerge ? "Each sort or merge file described" : first.IsReportFile ? "Each report file described" : "Each file-name";
+            Edition.Error(DiagnosticCatalog.FileNameSelectedTwice, $"file-name '{first.CobolName}' is specified in a second "
+                + "SELECT clause; "
+                + Edition.Edition.CiteRule($"{SelectRule1985(first)}: \"{subject} in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"",
+                    "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+                    y2002: "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+                    y2014: "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
         }
     }
 

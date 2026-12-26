@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.4.5.2-2",
  "rule-digest": "138822ef79d7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#RecordLessSd; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#RecordLessSd; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb345-sd-no-record; conformance:cases/13.4.6-Sort-merge-file-description/SR-13_4_6_3-2",
  "notes": "§2014:13.4.5.2 SR2. Arm: SD without a record refused (COBOL1837); control SR-13_4_6_3-2."
 }

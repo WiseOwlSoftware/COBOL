@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.4.10.3-5",
  "rule-digest": "6425e4eff2c6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PaddingClauseBinder.cs#PaddingClauseBinder",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-12.3.4.10.3-5",
- "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.10.3-5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:12.3.4.10.3 GR5 has the implementor define the padding character used when the clause is not written. §2002:B.1 item 106 makes the item depend on the existence of a device that requires padding, and 2002-DOC-B.1-106 records that there is none: the implementation forms no blocks on any file. No program can therefore reach a state in which a default padding character is used."
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.10.3-5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:12.3.4.10.3 GR5 has the implementor define the padding character used when the clause is not written. §2002:B.1 item 106 makes the item depend on the existence of a device that requires padding, and 2002-DOC-B.1-106 records that there is none: the implementation forms no blocks on any file. No program can therefore reach a state in which a default padding character is used. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

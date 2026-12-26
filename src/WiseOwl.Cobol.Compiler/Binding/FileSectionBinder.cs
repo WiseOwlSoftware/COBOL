@@ -13,46 +13,35 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The FILE SECTION half of the file binder (ISO §2023:13.4.5 FD, §2023:13.4.6 SD; DESIGN-architecture-review §8.3 (1)):
+/// The binder of one source element's FILE SECTION (ISO §2023:13.4.5 FD, §2023:13.4.6 SD; DESIGN-architecture-review §8.3 (1)):
 /// binds the FD and SD entries into the storage forest and onto the <see cref="FileModel"/>s the SELECT entries declared
 /// (<see cref="BindFileSection"/>, with the RECORD, BLOCK CONTAINS and LINAGE clauses and the implied record of a record-less
 /// FD), and screens that every SELECT has its description (<see cref="ScreenSelectsHaveDescriptions"/>, §2023:12.4.5.2 SR3). The
-/// post-build half is <c>FileControlBinder.Resolve.cs</c>.
+/// clauses COBOL-2002 deleted are <see cref="ObsoleteFdClauseBinder"/>'s, and the operands are resolved to data items once the data
+/// division is built (<see cref="FileControlBinder.ResolveFiles"/>). The data binder constructs one per unit
+/// (<see cref="DataBinder.FileSection"/>).
 /// </summary>
-public sealed partial class FileControlBinder
+internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
 {
-    /// <summary>The 1985 rule that a file-name has one file control entry and a description is its module's: a relative or an
-    /// indexed file's by its organization, a report file's and a sort or merge file's by its description. A file with no
-    /// description is one of no known kind where its entry leaves the organization sequential, so the three rules are named.</summary>
-    private static string SelectRule1985(FileModel file) => file switch
-    {
-        { IsSortMerge: true } => "§1985:XI.2.3.3 SR1",
-        { IsReportFile: true } => "§1985:XIII.2.3.3 SR2",
-        { Organization: FileOrganization.Relative } => "§1985:VIII.2.3.3 SR2",
-        { Organization: FileOrganization.Indexed } => "§1985:IX.2.3.3 SR2",
-        { HasFd: false } => "§1985:VII.2.3.3 SR2 (of a report file §1985:XIII.2.3.3 SR2, of a sort or merge file §1985:XI.2.3.3 SR1)",
-        _ => "§1985:VII.2.3.3 SR2",
-    };
+    private readonly DataBinder _host = host;
 
-    /// <summary>Each file control entry of a file-name an earlier one specifies: its place, and the file of the first entry.</summary>
-    private readonly List<(DiagnosticCursor At, FileModel First)> _selectedAgain = [];
+    private EditionContext Edition { get; } = edition;
 
-    /// <summary>ISO §2023:12.4.5.2 SR2 — one SELECT per file-name. Asked once every FD and SD has attached: the 1985 rule is that of
-    /// the file's module, and a report file and a sort or merge file are known by their descriptions (<see cref="SelectRule1985"/>).</summary>
-    internal void ScreenFileNamesSelectedOnce()
-    {
-        foreach (var (at, first) in _selectedAgain)
-        {
-            using var _ = Edition.At(at);
-            string subject = first.IsSortMerge ? "Each sort or merge file described" : first.IsReportFile ? "Each report file described" : "Each file-name";
-            Edition.Error(DiagnosticCatalog.FileNameSelectedTwice, $"file-name '{first.CobolName}' is specified in a second "
-                + "SELECT clause; "
-                + Edition.Edition.CiteRule($"{SelectRule1985(first)}: \"{subject} in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"",
-                    "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
-                    y2002: "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
-                    y2014: "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
-        }
-    }
+    /// <summary>Each report-name-1 of an FD's REPORT clause (<see cref="FileModel.ReportNames"/>, which keeps the names as written) and
+    /// the word the parser read: the clause's report-name is a reference the symbol table identifies (docs/rearchitecture/
+    /// DESIGN-listing.md section 6.7.1, "Step 6b, slice 5"), and the model names no parse context.</summary>
+    private readonly Dictionary<ReportClauseName, Core.ReportNameContext> _reportNamesWritten = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The report-name of an FD's REPORT clause as the parser read it.</summary>
+    internal Core.ReportNameContext WrittenReportName(ReportClauseName clause) => _reportNamesWritten[clause];
+
+    /// <summary>Each file's RECORD DEPENDING ON operand as written: its subscripts, which any subscript form may write
+    /// (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by <see cref="DataBinder.ResolveClauseOccurrence"/>
+    /// once the operand resolves.</summary>
+    private readonly Dictionary<FileModel, Core.DataReferenceContext> _dependingWritten = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The RECORD DEPENDING ON operand of <paramref name="file"/>'s RECORD clause as the parser read it.</summary>
+    internal Core.DataReferenceContext WrittenDepending(FileModel file) => _dependingWritten[file];
 
     /// <summary>ISO §2023:12.4.5.2 SR3 — <i>"For each file-name specified in a SELECT clause, there shall be a file
     /// description entry or a sort-merge file description entry in the file section of the factory, function,
@@ -69,7 +58,7 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(file.EntryAt);
             Edition.Error(DiagnosticCatalog.SelectWithoutFileDescription, $"file '{name}' is specified in a SELECT "
                 + "clause but has no file description entry (FD) or sort-merge file description entry (SD); "
-                + Edition.Edition.CiteRule(SelectRule1985(file), "§2023:12.4.5.2 SR3",
+                + Edition.Edition.CiteRule(FileControlBinder.SelectRule1985(file), "§2023:12.4.5.2 SR3",
                     y2002: "§2002:12.3.4.2 SR3",
                     y2014: "§2014:12.4.4.2 SR3"));
         }
@@ -160,11 +149,11 @@ public sealed partial class FileControlBinder
                 else if (clause.linageClause() is { } lc)
                     BindLinageClause(lc, file);   // LINAGE logical-page model → FileModel.Linage (ISO §2023:13.18.34)
                 else if (clause.dataRecordsClause() is { } drc)
-                    ScreenDataRecords(drc, records, name);   // §1985:VII.3.5.3 SR1
+                    _host.ObsoleteFdClauses.ScreenDataRecords(drc, records, name);   // §1985:VII.3.5.3 SR1
                 else if (clause.valueOfClause() is { } voc)
-                    CaptureValueOf(voc, file);   // §1985:VII.3.9.3 SR1, SR2, screened post-build
+                    _host.ObsoleteFdClauses.CaptureValueOf(voc, file);   // §1985:VII.3.9.3 SR1, SR2, screened post-build
                 else if (clause.labelRecordsClause() is { } lr)
-                    CaptureLabelRecords(lr, file);   // §1985:VII.3.6.3 GR4, compared across an external connector's entries
+                    _host.ObsoleteFdClauses.CaptureLabelRecords(lr, file);   // §1985:VII.3.6.3 GR4, compared across an external connector's entries
                 else if (clause.reportClause() is { } rep)
                     // REPORT(S) clause (ISO §2023:13.18.46): the FD hosts these reports — a report FILE (§2023:9.1.22,
                     // legally record-less). Names resolve to ReportModels post-build (ResolveReports).
@@ -259,7 +248,7 @@ public sealed partial class FileControlBinder
                 if (clause.recordClause() is { } rc)
                     BindRecordClause(rc, sdFile);
                 else if (clause.dataRecordsClause() is { } drc)
-                    ScreenDataRecords(drc, sdRecords, sdName);   // §1985:VII.3.5.3 SR1, the SD's own records
+                    _host.ObsoleteFdClauses.ScreenDataRecords(drc, sdRecords, sdName);   // §1985:VII.3.5.3 SR1, the SD's own records
                 // (The SD DATA RECORDS 0873 gate MIGRATED to the version-conformance pass parse-arm (VisitDataRecordsClause) — one
                 // enforcement site covering FD AND SD via the shared grammar rule; P2.6 / Table-7 row 7.1.)
             }
@@ -473,7 +462,7 @@ public sealed partial class FileControlBinder
     /// <c>RECORD IS VARYING [FROM m] [TO n] [DEPENDING ON d]</c> and <c>RECORD CONTAINS m TO n</c> describe
     /// variable-length records; the fixed Format-1 <c>RECORD CONTAINS n</c> leaves it null). Shared by the FD and
     /// SD loops — ONE binding for the clause. The DEPENDING operand is a qualified-data-name like every other
-    /// clause operand (<see cref="DataBinder.ClauseDataName"/>) and resolves post-build in <see cref="ResolveFiles"/>; it
+    /// clause operand (<see cref="DataBinder.ClauseDataName"/>) and resolves post-build in <see cref="FileControlBinder.ResolveFiles"/>; it
     /// does not keep only the base word: that would bind another item of that name for a qualified one.</summary>
     private void BindRecordClause(Core.RecordClauseContext rc, FileModel file)
     {
@@ -507,7 +496,7 @@ public sealed partial class FileControlBinder
         {
             dep = _host.ClauseDataNameSubscripted(d, "RECORD DEPENDING ON", SubscriptedClauseOperand.RecordDependingOn,
                 _host.OperandSubscriptRule("", "", "", "")).Name;
-            DependingWritten[file] = d;
+            _dependingWritten[file] = d;
             // The OPERAND's own position, inside the clause cursor pushed at the method top.
             using var _dep = Edition.At(d);
             depAt = Edition.Cursor;
@@ -573,7 +562,7 @@ public sealed partial class FileControlBinder
     /// {data-name-1 | integer-1} LINES [WITH FOOTING AT {data-name-2 | integer-2}] [LINES AT TOP
     /// {data-name-3 | integer-3}] [LINES AT BOTTOM {data-name-4 | integer-4}]</c>). Each operand is a fixed
     /// literal (GR6a) or a data-name (GR6b — read at the evaluation points), resolved post-build by
-    /// <see cref="ResolveLinage"/>. Absent FOOTING/TOP/BOTTOM phrases stay null (GR1 — margins zero; no footing
+    /// <see cref="FileControlBinder.ResolveFiles"/>. Absent FOOTING/TOP/BOTTOM phrases stay null (GR1 — margins zero; no footing
     /// ⇒ no end-of-page condition independent of page overflow).
     /// <para>⛔ A DATA-NAME OPERAND KEEPS ITS WHOLE WRITTEN REFERENCE. It does not keep only
     /// <c>d.cobolWord()?.GetText()</c> — the FIRST word — "the FILE STATUS capture pattern", which is wrong

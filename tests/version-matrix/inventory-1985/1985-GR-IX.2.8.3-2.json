@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.2.8.3-2",
  "rule-digest": "d88ed3f1ffc9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#LinkRecordAreas",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/l1c28_same_area_mixed_org; conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close",
  "notes": "§1985:IX.2.8.3 GR2: SAME RECORD AREA with indexed files shares the record area as in the sequential module; SAME AREA accepted (suite run l1c28_same_area_mixed_org). The code location is that of the linked rule (FMT-12.4.6.4.2, SR-12.4.6.4.3-4, GR-12.4.6.4.4-1, GR-12.4.6.4.4-2).",
  "next": {

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The post-build half of the file binder (ISO §2023:12.4.5 FILE-CONTROL clauses, §2023:13.18.34 LINAGE; DESIGN-architecture-review §8.3 (1)): <see cref="ResolveFiles"/>, the <c>FilesResolved</c> pass's body, resolves each file's FILE STATUS, RECORD
 /// KEY, ALTERNATE KEY, RELATIVE KEY, ASSIGN USING and LINAGE operands to data items once the data division is built, and applies
-/// each clause's own syntax rules over the resolved item. The SELECT entry and the FD / SD binding are the other partials.
+/// each clause's own syntax rules over the resolved item. The SELECT entry is the other partial.
 /// </summary>
 public sealed partial class FileControlBinder
 {
@@ -116,11 +116,7 @@ public sealed partial class FileControlBinder
                 // below marks the clause refused too when one of its own syntax rules refuses the resolved item.
                 file.RelativeKeyRefused = file.RelativeKeyItem is null;
             }
-            if (file.Padding is { DataName: { } pn } pad)
-            {
-                pad.Item = _host.ResolveClauseOperand(pn, "PADDING CHARACTER", pad.At, out _);
-                ScreenPaddingDataName(pad);
-            }
+            _host.PaddingClause.ResolvePadding(file);
             ResolveAssignUsing(file);   // §2023:12.4.5.3 GR3 b + §2023:12.4.5.2 SR7
             // ⛔ THE FILE CONTROL ENTRY'S OWN SYNTAX RULES, screened HERE — at the ENTRY, for EVERY declared file,
             // whatever the procedure division does with it. They are not left to KeyedIoBinder on the first keyed
@@ -144,7 +140,7 @@ public sealed partial class FileControlBinder
                 // (SubscriptedClauseOperand.RecordDependingOn); a table element written without one is SR5's unsubscripted reference.
                 if (file.VaryingDependingItem is { } depending)
                 {
-                    var written = DependingWritten[file];
+                    var written = _host.FileSection.WrittenDepending(file);
                     if (RefModBinder.SuffixParts(written).Subscripts.Count == 0)
                     {
                         if (!ScreenRecordDependingOccurs(file, depending, vn.Name)) file.VaryingDependingItem = null;
@@ -159,7 +155,6 @@ public sealed partial class FileControlBinder
             ScreenRecordDelimiter(file);   // §2023:12.4.5.11.3 SR1 — over the records the RECORD clause rules just judged
             ResolveLinage(file);   // §2023:13.18.34 — the logical-page operands and §2023:13.18.34.3's syntax rules
         }
-        ResolveValueOfDataNames();   // §1985:VII.3.9.3 SR1, SR2
     }
 
     /// <summary>⛔ THE RECORD CLAUSE'S DEPENDING OPERAND NAMES NO TABLE ELEMENT. The clause's data-name-1 is written

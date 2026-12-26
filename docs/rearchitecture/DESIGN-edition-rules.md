@@ -85,7 +85,7 @@ edition is matched to the words and the clause:
 |---|---|---|
 | Citations of each edition by position, one requirement in 2023's words for every edition | 12 | `ReportEntryScreens.cs:397`: `CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR12", y2002: …, y2014: …)` |
 | The same, with a slot filled by a citation the site never prints | 3 | `DataBinder.cs:4218`: the 1985 slot holds `§2023:13.18.63.3 SR19`, for a construct COBOL-85 lacks |
-| A literal of one edition, right because the statement stands in a branch only that edition reaches | 7 | `FileControlBinder.FileSection.cs:476` cites `§1985:VII.3.3.3 GR4` in the `else` of a `DialectBehaviors.IsActive` test |
+| A literal of one edition, right because the statement stands in a branch only that edition reaches | 7 | `FileSectionBinder.cs:476` cites `§1985:VII.3.3.3 GR4` in the `else` of a `DialectBehaviors.IsActive` test |
 | A rule value or a helper that answers by edition | 7 | `CounterResolver.cs:219` (`LinageCounterRule`) |
 | A `§2023:` literal left to the rewriter, or of a construct only 2023 has | 5 | `TurnDirectiveProcessor.cs:221` |
 | Whole sentences chosen by edition (`Cite` over message text) | 4 | `ReferenceFormatDiagnostics.cs:247` |

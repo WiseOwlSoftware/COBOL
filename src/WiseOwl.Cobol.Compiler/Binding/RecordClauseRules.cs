@@ -121,7 +121,7 @@ internal sealed record RecordClauseRule(
 /// <c>FileControlBinder.ResolveFiles</c> over EVERY declared file once the data forest is indexed — the sibling of
 /// <see cref="FileControlKeyRules"/>, at the same site, in the same shape.
 ///
-/// <para>WHY IT EXISTS. <c>FileControlBinder.BindRecordClause</c> parsed the clause's integers and stored them, and
+/// <para>WHY IT EXISTS. <c>FileSectionBinder.BindRecordClause</c> parsed the clause's integers and stored them, and
 /// NOTHING checked them. Six of the subclause's nine syntax rules had no enforcement site anywhere in the
 /// compiler: <c>FD F RECORD IS VARYING IN SIZE FROM 20 TO 5 DEPENDING ON L.</c> — an SR5 violation written in
 /// two adjacent literals — compiled clean at every edition, and the program learned about it only as an I-O
@@ -159,7 +159,7 @@ internal sealed record RecordClauseRule(
 /// <list type="bullet">
 /// <item><b>SR1</b> ("If no record description entries are specified … the RECORD clause shall be specified") is
 /// about the clause's PRESENCE, is decidable while the entry is read, and is screened inline in
-/// <c>FileControlBinder.MaterializeImpliedRecord</c> (COBOL1836) — the same "needs nothing resolved, reports as the
+/// <c>FileSectionBinder.MaterializeImpliedRecord</c> (COBOL1836) — the same "needs nothing resolved, reports as the
 /// entry is read" criterion that keeps §2023:12.4.5.9.3 SR2 out of <see cref="FileControlKeyRules"/>.</item>
 /// <item><b>SR2</b> ("The words BYTES and CHARACTERS are synonymous and may be used interchangeably") is a
 /// LEXICAL permission, not a check: it is discharged by the grammar admitting both words in
@@ -307,7 +307,7 @@ internal static class RecordClauseRules
     /// a smallest record larger than the largest, which no file has: the program is refused under the same code as SR9, citing the
     /// rule it contradicts. It is a general rule, not a numbered syntax rule, so it is no row of <see cref="Rules"/> (whose rows and
     /// 1985 designations are syntax rules the drift tests re-derive). The BLOCK CONTAINS clause's GR4 twin is screened where that
-    /// clause is bound (<c>FileControlBinder.BindBlockContainsClause</c>; kb/Work PB7375).</summary>
+    /// clause is bound (<c>FileSectionBinder.BindBlockContainsClause</c>; kb/Work PB7375).</summary>
     private static void ScreenFormat3Bounds1985(FileModel file, RecordClauseFacts clause, EditionContext edition)
     {
         if (!edition.Edition.RecordRangeIsAGeneralRule || clause is not { Format: RecordClauseFormat.FixedOrVariable, Lower: { } lo, Upper: { } hi }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.5.1.5-p1",
  "rule-digest": "682c753cc34d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindLinageClause; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/pb8151-linage-counter-of-a-containers-local-file; conformance:cases/13.4.5-File-description/l1c11_linage_counter_external_global; conformance:cases/13.4.5-File-description/GR-13_4_5_4-3",
  "notes": "§2014:8.4.5.1.5 p1. LINAGE-COUNTER of a global file is global: l1c11_linage_counter_external_global and GR-13_4_5_4-3. Of a local file it is local: pb8151-linage-counter-of-a-containers-local-file is refused."
 }

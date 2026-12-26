@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.3.4.3-1",
  "rule-digest": "f5573691ab4a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Registration; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Registration; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023",
  "notes": "§2002:13.3.4.3 GR1: \"A file description entry associates file-name-1 with a file connector.\" Observed: Internal connectors, an external one shared by two programs under two file-names, and two files open together, each with its own record sequence.",
  "next": {

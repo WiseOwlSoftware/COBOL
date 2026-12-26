@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.3.4.2-4",
  "rule-digest": "98e48aad5011",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb5810_record_depending_elementary_relative; conformance:cases/13.18.43-RECORD/pb5810-record-depending-table-element-indexed; conformance:cases/13.4.5-File-description/pb1238-fd-file-control-clause; conformance:cases/13.4.5-File-description/pb1238-fd-linage-relative; conformance:cases/13.4.5-File-description/pb1238-report-fd-linage",
  "notes": "§2002:13.3.4.2 SR4: \"Format 1 is the file description entry for a sequential file.\" Observed: 3 legal form(s) accepted (relok, relnorec, idxok), 7 illegal form(s) refused (relln, relcs, idxln, idxcs, idxnorec, relfmt, relrpt; COBOL1837, COBOL2604).",
  "next": {

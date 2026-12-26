@@ -142,7 +142,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     private readonly Dictionary<CobolName, int> _firstFileDescriptions = [];
 
     /// <summary>Declare where each file-name of the FILE SECTION <paramref name="fs"/> is first described, before any of its entries
-    /// binds (<c>FileControlBinder.BindFileSection</c>).</summary>
+    /// binds (<c>FileSectionBinder.BindFileSection</c>).</summary>
     internal void DeclareFileDescriptions(Core.FileSectionContext fs)
     {
         void Note(Core.FileNameContext? name, Antlr4.Runtime.IToken start)

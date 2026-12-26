@@ -297,7 +297,7 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
     }
 
     /// <summary>Link the storage of every record-area SAME clause (<see cref="LinkSameRecordArea"/>), over the files' character anchors
-    /// that <see cref="FileControlBinder.LinkRecordAreas"/> settled: <see cref="Passes.LinkImplicitRecordAreasPass"/> runs the two in
+    /// that <see cref="FileSectionBinder.LinkRecordAreas"/> settled: <see cref="Passes.LinkImplicitRecordAreasPass"/> runs the two in
     /// that order, once the records are composed.</summary>
     internal void LinkSameRecordAreas()
     {

@@ -30,6 +30,17 @@ public sealed partial class DataBinder
     /// One per binder, made with it.</summary>
     public FileControlBinder FileControl => field ??= new(this, Edition);
 
+    /// <summary>The unit's FILE SECTION binder (ISO §2023:13.4.5, §2023:13.4.6): the FD and SD entries, attached to the files the
+    /// FILE-CONTROL paragraph declared. One per binder, made with it.</summary>
+    internal FileSectionBinder FileSection => field ??= new(this, Edition);
+
+    /// <summary>The binder of the FD and SD clauses COBOL-2002 deleted: DATA RECORDS, VALUE OF and LABEL RECORDS. One per binder, made
+    /// with it.</summary>
+    internal ObsoleteFdClauseBinder ObsoleteFdClauses => field ??= new(this, Edition);
+
+    /// <summary>The binder of the file control entries' PADDING CHARACTER clauses. One per binder, made with it.</summary>
+    internal PaddingClauseBinder PaddingClause => field ??= new(this, Edition);
+
     /// <summary>The unit's I-O-CONTROL binder (ISO §2023:12.4.6): the SAME, MULTIPLE FILE and RERUN clauses, bound against the files
     /// the FILE-CONTROL paragraph declared. One per binder, made with it.</summary>
     internal IoControlBinder IoControl => field ??= new(this, Edition);
