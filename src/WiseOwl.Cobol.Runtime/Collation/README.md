@@ -156,7 +156,7 @@ A locale's order is built in TWO layers over the root table — never a mutation
    together with the settings the rules declare
    (`CollationOptions`). This is the primary source: Spanish ñ, Danish æ ø å + caseFirst, Czech ch, Vietnamese tone
    marks, Russian Cyrillic-first, Chinese pinyin … 135 locale files, cross-checked against the host's ICU.
-2. **A `.tailor` file** for the tag or its language (`TailoringRules`, format below) — the SITE-OVERRIDE layer:
+2. **A `.tailor` file** for the tag or a parent of it in the CLDR chain (`TailoringRules`, format below) — the SITE-OVERRIDE layer:
    numeric weights in the root scale, applied on top through `table.WithTailoring(rules)` (translated through the
    CLDR-tailored table's `WeightMap`s when it renumbered). The shipped `es-ES` / `es` files reproduce the CLDR
    derivation (a drift test keeps them in agreement); `en-US` / `fr-FR` are header-only ("the root order is

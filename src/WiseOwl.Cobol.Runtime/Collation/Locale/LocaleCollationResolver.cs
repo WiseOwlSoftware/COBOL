@@ -32,7 +32,7 @@ public static class LocaleCollationResolver
 
     /// <summary>Resolve (once per locale; cached) what a locale tag means to the engine: the CLDR collation of the tag
     /// (<see cref="CldrLocaleLoader.ResolveCollation"/> → <see cref="CldrTailoringBuilder"/>) over the root table,
-    /// then the site's numeric tailoring for the tag or its language (<see cref="TailoringSearch.ForLocale"/>) on top,
+    /// then the site's numeric tailoring for the tag or a parent of it in the CLDR chain (<see cref="TailoringSearch.ForLocale"/>) on top,
     /// the settings the CLDR collation and the tag's <c>-u-</c> keys declare, and whether the locale is available
     /// (<see cref="IsKnownLocale"/>). Any spelling of one tag is one locale: the cache is keyed by
     /// <see cref="LocaleTag.Canonical"/>, so "es_es", "es-ES" and " ES-es " share one resolution, and a caller that already
@@ -76,7 +76,7 @@ public static class LocaleCollationResolver
 
     /// <summary>The known-locale rule over a resolution that succeeded, for a well-formed tag (<see cref="LocaleTag.IsWellFormed"/>:
     /// "es-ES@foo", an <c>@modifier</c> that is no collation type (L1), names no locale even though its language has a
-    /// <c>.tailor</c>; see <see cref="IsKnownLocale"/>): the root; a <c>.tailor</c> for the tag or its language
+    /// <c>.tailor</c>; see <see cref="IsKnownLocale"/>): the root; a <c>.tailor</c> for the tag or a parent of it in the CLDR chain
     /// (<paramref name="rules"/>, which the resolution already found); a CLDR collation file of the base tag's own (never
     /// the parent chain alone); a culture .NET recognizes.</summary>
     private static bool IsAvailable(string baseTag, TailoringRules? rules) =>
@@ -100,7 +100,7 @@ public static class LocaleCollationResolver
     /// <summary>Resolve an <c>ORDER TABLE ordering-name IS literal</c> name (§2023:12.3.7 / §2023:15.85): the name an edition
     /// gives its default table (→ that edition's <see cref="DefaultOrderingTable"/>, whichever edition the program is compiled
     /// at), or an available locale tag (<see cref="IsKnownLocale"/>): one with a CLDR collation file of its own, one with a
-    /// <c>.tailor</c> for the tag or its language, or one .NET recognizes (which collates by its parent chain, down to the
+    /// <c>.tailor</c> for the tag or a parent of it in the CLDR chain, or one .NET recognizes (which collates by its parent chain, down to the
     /// root order); a <c>-u-co-</c> type is honored. Anything else is not a supported ordering table (→ EC-ORDER-NOT-SUPPORTED at the reference, §2023:15.85.4 RV2),
     /// and so is a locale whose site collation data cannot be used, whose reason is
     /// <c>ResolveLocale(name).</c><see cref="ResolvedLocaleCollation.Failure"/>.</summary>
@@ -124,7 +124,7 @@ public static class LocaleCollationResolver
 
     /// <summary>Is <paramref name="localeTag"/> a locale this implementation knows: one with a CLDR collation file of
     /// its own ("de-AT" finds CLDR's "de_AT"), a
-    /// <c>.tailor</c> for the tag or its language, or a culture .NET recognizes? The CLDR parent chain alone does not
+    /// <c>.tailor</c> for the tag or a parent of it in the CLDR chain, or a culture .NET recognizes? The CLDR parent chain alone does not
     /// make a tag known: "NO SUCH TABLE" parses as the tag <c>no-Such-TABLE</c>, whose chain reaches Norwegian's
     /// file, an <c>ORDER TABLE</c> literal or a LOCALE name that names nothing must stay unknown
     /// (EC-ORDER-NOT-SUPPORTED; an unselectable locale). The one rule <see cref="TryGetOrderingTable"/>,
