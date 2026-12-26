@@ -8,7 +8,6 @@
   {"id": "class-condition-dynamic-table-group", "text": "Identifier-1 references a variable-length group that is one by a dynamic-capacity table (2014 8.5.1.9 names both the dynamic-length item and the table)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_8_4_1_3_2-1", "test-digest": "a99260676fa47f59", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "class-condition-of-an-object-reference", "test-digest": "9b172acaf96d5172", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "class-condition-on-a-group-with-dynamic-capacity-table", "test-digest": "e9b3ba412b0af284", "shows": ["class-condition-dynamic-table-group"], "how": "read", "reader": "opus"},
   {"test": "class-condition-on-a-pointer", "test-digest": "a38377d9ad99acd9", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "class-condition-on-a-program-pointer", "test-digest": "cd0194c7a70636b2", "shows": ["class-condition-on-program-pointer"], "how": "read", "reader": "opus"},

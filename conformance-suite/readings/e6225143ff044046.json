@@ -5,8 +5,11 @@
   {"id": "i-o", "text": "I-O", "observable": "yes", "restricts": "no"},
   {"id": "extend", "text": "EXTEND", "observable": "yes", "restricts": "no"},
   {"id": "series", "text": "several files in one phrase, several phrases in one statement", "observable": "yes", "restricts": "no"},
-  {"id": "several-i-o", "text": "The I-O phrase names more than one relative or indexed file (the part series is shown by OUTPUT and INPUT only).", "observable": "yes", "restricts": "no"}],
+  {"id": "several-i-o", "text": "The I-O phrase names more than one relative or indexed file (the part series is shown by OUTPUT and INPUT only).", "observable": "yes", "restricts": "no"},
+  {"id": "several-extend", "text": "the EXTEND phrase names more than one file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IX_4_4_2", "test-digest": "06bc0f5947d695f8", "shows": ["input", "output", "i-o"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-IX_4_4_4-5-use-85", "test-digest": "39d8a8476da822e2", "shows": ["extend"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-FMT-VIII_4_4_2", "test-digest": "54d79cdd60aeccac", "shows": ["input", "output", "i-o", "extend", "series", "several-extend"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IX_4_4_4-5-use-85", "test-digest": "39d8a8476da822e2", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "e85-idx-open-several-files", "test-digest": "87c476e96cc992a3", "shows": ["input", "output", "extend", "series", "several-extend"], "how": "read", "reader": "opus"},
   {"test": "e85-record-name-qualified", "test-digest": "c448b13c75dc5abc", "shows": ["several-i-o"], "how": "read", "reader": "opus", "places": 2}]}

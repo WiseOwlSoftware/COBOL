@@ -1,5 +1,7 @@
 {"rule-digest": "1543471d2a722f6c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "an adjective applies to the succeeding literal-1 without one of its own, and the next adjective takes its place", "observable": "yes", "restricts": "no"},
+  {"id": "tallying-bare-literal-after-the-second-adjective", "text": "TALLYING with two adjectives and a literal-1 without one of its own after the second: it takes the nearest preceding adjective, not the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "inspect-tallying-adjective-of-a-later-literal-85", "test-digest": "6270f0ad1c5955e9", "shows": ["rule", "tallying-bare-literal-after-the-second-adjective"], "how": "read", "reader": "opus"}]}

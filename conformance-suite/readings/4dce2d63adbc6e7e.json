@@ -3,7 +3,9 @@
   {"id": "value", "text": "contains a value that shall correspond to an occurrence number of a table element", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "The class and category of an index data item are index", "observable": "no", "restricts": "no", "clause": "§2023:13.18.60.4 GR10", "quote": "The class and category of an index data item are index"},
   {"id": "effect", "text": "alignment, representation and the actual value assigned are the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR10", "quote": "Each implementor specifies the precise effect of the USAGE INDEX clause"},
-  {"id": "index-data-item-is-of-class-index-not-numeric", "text": "The class of an index data item is index: a class condition whose operand is an index data item is refused.", "observable": "yes", "restricts": "no"}],
+  {"id": "index-data-item-is-of-class-index-not-numeric", "text": "The class and category of an index data item are index, not numeric: MAX of index data items is an index function, refused as an operand of an arithmetic expression.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_58_3-9", "test-digest": "560de690e14ba353", "shows": ["value"], "how": "read", "reader": "opus"},
-  {"test": "class-condition-on-an-index-data-item", "test-digest": "02adb28945dc5932", "shows": ["index-data-item-is-of-class-index-not-numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_2_6-1-2", "test-digest": "4792855f5a1686f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_2_6-2", "test-digest": "f38702529ff1a061", "shows": ["index-data-item-is-of-class-index-not-numeric"], "how": "read", "reader": "opus"},
+  {"test": "class-condition-on-an-index-data-item", "test-digest": "02adb28945dc5932", "shows": [], "how": "read", "reader": "opus"}]}

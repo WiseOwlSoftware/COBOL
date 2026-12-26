@@ -7,9 +7,11 @@
   {"id": "range", "text": "CONTAINS integer-4 TO integer-5 CHARACTERS", "observable": "yes", "restricts": "no"},
   {"id": "contains-short", "text": "RECORD without CONTAINS and without CHARACTERS", "observable": "yes", "restricts": "no"},
   {"id": "varying-short", "text": "VARYING without IS, IN, SIZE, FROM and CHARACTERS", "observable": "yes", "restricts": "no"},
-  {"id": "range-short", "text": "RECORD integer-4 TO integer-5 without CONTAINS and CHARACTERS", "observable": "yes", "restricts": "no"}],
+  {"id": "range-short", "text": "RECORD integer-4 TO integer-5 without CONTAINS and CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "sd-varying-one-of-from-and-to", "text": "RECORD VARYING with TO integer-3 and no FROM phrase, and with FROM integer-2 and no TO phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_3_5_3-1-2", "test-digest": "5d73fb661a0eabb5", "shows": ["contains"], "how": "read", "reader": "opus"},
+  {"test": "g2002-record-formats-accepted", "test-digest": "2c5a1b92ea4f0781", "shows": ["varying", "contains-short", "sd-varying-one-of-from-and-to"], "how": "read", "reader": "opus"},
   {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": ["range"], "how": "read", "reader": "opus"},

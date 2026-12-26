@@ -2,6 +2,9 @@
  "parts": [
   {"id": "previous-commit", "text": "with an earlier COMMIT the implicit ROLLBACK goes back to it", "observable": "yes", "restricts": "no"},
   {"id": "start", "text": "with none it goes back to the start of the run unit", "observable": "yes", "restricts": "no"},
-  {"id": "data", "text": "data items still in program storage are available for debugging", "observable": "no", "restricts": "no", "clause": "§2023:14.6.12", "quote": "those data items still in program storage are available for debugging in the state they were in at the point of abnormal termination being invoked"}],
+  {"id": "data", "text": "data items still in program storage are available for debugging", "observable": "no", "restricts": "no", "clause": "§2023:14.6.12", "quote": "those data items still in program storage are available for debugging in the state they were in at the point of abnormal termination being invoked"},
+  {"id": "abnormal-termination-after-two-commits", "text": "after two COMMIT statements the rollback goes back to the second, the previous one, not to the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "abnormal_termination_rolls_back", "test-digest": "496e1a8eee50b60b", "shows": ["previous-commit", "abnormal-termination-after-two-commits"], "how": "read", "reader": "opus"},
+  {"test": "abnormal_termination_rolls_back_a_called_programs_file", "test-digest": "59ad151990844ee4", "shows": ["previous-commit"], "how": "read", "reader": "opus"},
   {"test": "abnormal_termination_rolls_back_to_the_start", "test-digest": "1ba680377aa63bdc", "shows": ["start"], "how": "read", "reader": "opus"}]}

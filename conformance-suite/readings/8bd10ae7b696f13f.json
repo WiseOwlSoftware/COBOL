@@ -2,8 +2,10 @@
  "parts": [
   {"id": "stop", "text": "the program operates as if executing a STOP statement", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "with the status phrase, if any", "observable": "yes", "restricts": "no"},
-  {"id": "raising-ignored", "text": "a RAISING phrase is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "raising-ignored", "text": "a RAISING phrase is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "raising-phrase-with-status-phrase-in-main", "text": "a GOBACK with both phrases: the RAISING phrase is ignored and the status phrase still takes effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_18_4-3", "test-digest": "17342768a91bc451", "shows": ["stop"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "goback_raising_in_main_ignored", "test-digest": "33af4d48c0b92fe4", "shows": ["stop", "raising-ignored"], "how": "read", "reader": "sonnet"},
-  {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["stop", "status"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_9_18_4-3", "test-digest": "17342768a91bc451", "shows": ["stop"], "how": "read", "reader": "opus"},
+  {"test": "goback_raising_in_main_ignored", "test-digest": "33af4d48c0b92fe4", "shows": ["stop", "raising-ignored"], "how": "read", "reader": "opus"},
+  {"test": "goback_raising_with_error_status_in_main", "test-digest": "92e0878b1ef4cfe8", "shows": ["stop", "status", "raising-ignored", "raising-phrase-with-status-phrase-in-main"], "how": "read", "reader": "opus"},
+  {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["stop", "status"], "how": "read", "reader": "opus"}]}

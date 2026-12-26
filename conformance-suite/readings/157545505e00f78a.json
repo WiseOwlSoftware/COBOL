@@ -1,5 +1,7 @@
 {"rule-digest": "157545505e00f78a",
  "parts": [
   {"id": "first-item", "text": "neither LINE nor COLUMN, no previous item: line 1, column 1", "observable": "yes", "restricts": "no"},
-  {"id": "next-item", "text": "neither clause, a previous item: its line and COLUMN PLUS 1", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "next-item", "text": "neither clause, a previous item: its line and COLUMN PLUS 1", "observable": "yes", "restricts": "no"},
+  {"id": "no-line-no-column-after-an-item-that-is-not-the-first", "text": "neither clause, in the third item of the record: the line of the second item, on another line and column than the first, and COLUMN PLUS 1 from it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-17", "test-digest": "735cb0d672dc6574", "shows": ["first-item", "next-item", "no-line-no-column-after-an-item-that-is-not-the-first"], "how": "read", "reader": "opus"}]}
