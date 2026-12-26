@@ -24,13 +24,13 @@ A reference modification of an item of fixed size has a leftmost-position or len
 ## Cause and fix
 
 <!-- hand:cause -->
-A reference modification of a data item of fixed size writes a literal leftmost position or length that reaches outside
+A reference modification of a data item of fixed size has a leftmost position or length, a literal or an expression of literals, that reaches outside
 the item ([§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) rules 5 b and c), and checking for the
 EC-BOUND-REF-MOD exception condition is enabled at the statement, by a `>>TURN EC-BOUND-REF-MOD CHECKING ON` directive or
 an exception-checking PERFORM. The program compiles, with the warning. Every execution of the statement raises
 EC-BOUND-REF-MOD, a fatal exception condition: unless a declarative or a WHEN phrase handles it, the run unit ends there.
 
-To fix it, correct the literal so that the substring lies inside the item. Without checking enabled the same reference
+To fix it, correct the position or length so that the substring lies inside the item. Without checking enabled the same reference
 is the error [COBOL2670](../cobol2670/).
 <!-- /hand:cause -->
 
