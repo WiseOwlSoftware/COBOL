@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.41.3-12",
  "rule-digest": "5a6ebc2b0282",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending",
  "notes": "§2002:13.16.41.3 GR12: \"If data-name-1 is specified, the execution of a DELETE, RELEASE, REWRITE, START, or WRITE statement or ...\" Observed: The item keeps its value over WRITE (also unsuccessful), REWRITE, START, DELETE, RELEASE, and READ and RETURN at end.",
  "next": {

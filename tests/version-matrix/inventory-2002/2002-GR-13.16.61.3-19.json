@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.61.3-19",
  "rule-digest": "0589607a5dbb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueClauseReader.cs#ExtractValueOperandList; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportFieldModel.cs#SourceAt; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportFieldModel.cs#ReportFieldModel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueClauseReader.cs#ExtractValueOperandList; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportFieldModel.cs#SourceAt; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportFieldModel.cs#ReportFieldModel; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb506_report_operand_lists_2002",
  "notes": "§2002:13.16.61.3 GR19: \"If the VALUE clause has more than one operand, successive operands are assigned to successive repeating ...\" Observed: 6 operands over 2 lines by 3 columns horizontally first, 3 operands reused on the second line, an absent item (PRESENT WHEN, OCCURS DEPENDING) uses its operand.",
  "next": {

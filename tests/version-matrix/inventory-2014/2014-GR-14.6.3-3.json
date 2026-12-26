@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.3-3",
  "rule-digest": "af3ee15175ac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
  "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-3; conformance:cases/14.2-Procedure-division-structure/GR-14_2_3-12; conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface; conformance:cases/13.14-Report-description/pb483_control_final_first",
  "notes": "§2014:14.6.3 rule 3. One rule over every statement that runs a declarative: I-O statement (2002-..-3 DECL 10), exception condition (GR-14_2_3-12 CAUGHT), exception object (pb815 HANDLED lines), report statement entering USE BEFORE REPORTING (pb483). MATCH at 2014."
 }

@@ -52,7 +52,10 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     private ReportWriterEmitter _reportWriter => _u.ReportWriter;
     private ControlFlowEmitter _controlFlow => _u.ControlFlow;
     private CallEmitter _call => _u.Call;
-    private EcEmitter _ecEmit => _u.Ec;
+    private EcCheckingEmitter _checking => _u.Checking;
+    private CheckingScopeEmitter _scopes => _u.CheckingScopes;
+    private RaiseStatementEmitter _raise => _u.RaiseStatements;
+    private OperandEvaluationEmitter _operands => _u.OperandEvaluation;
     private ReceiverBracketEmitter _brackets => _u.Brackets;
     private DebugTriggerEmitter _debug => _u.Debug;
     private readonly OoEmitter _oo;
@@ -66,19 +69,19 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     }
 
     /// <inheritdoc/>
-    public EmitExpr? NothingHandled() => _ecEmit.NothingHandled();
+    public EmitExpr? NothingHandled() => _checking.NothingHandled();
 
     /// <summary>The bounded dispatch that runs ONE procedure range from inside a statement — an out-of-line
     /// PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, as the nodes of <see cref="DispatchState.DispatchCallNodes"/> (the ONE caller of them:
     /// <c>ProcedureRangeCheckingDriftTests</c> pins that): the range's paragraphs are OTHER source statements, so
     /// when the enclosing statement's guard has run-time checking flags standing they run inside an all-off
-    /// <see cref="EcEmitter.CheckingBaseline"/> scope and set only what their own lines enable (§2023:7.3.25.4
+    /// <see cref="CheckingScopeEmitter.CheckingBaseline"/> scope and set only what their own lines enable (§2023:7.3.25.4
     /// GR6). Nothing is emitted around the call when no flag guard encloses it. <paramref name="lastUsed"/> is the per-PERFORM <c>bool</c> local an
     /// ITERATIVE out-of-line PERFORM declared before its loop (null for every other call): the call passes it as the dispatch method's <c>__lastUsed</c>
     /// argument and sets it, so the PERFORM's first execution of the range is the explicit transfer it is and every later one is the implicit transfer
     /// from the control mechanism, which enters an independent segment in its last-used state (§1985:XVI.1.4.3, the last-used case (1); §1985:IV.4.4.2 GR1).</summary>
     public ImmutableArray<EmitStmt> EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null) =>
-        _ecEmit.CheckingBaseline(() =>
+        _scopes.CheckingBaseline(() =>
         {
             var b = _dispatchState.Builder;
             using var family = b.Family(Tree.EmitFamily.PerformAndGoTo);
@@ -90,9 +93,9 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     /// <para>⛔ THE LIST IS A REGION BOUNDARY. Every member is a source statement of its own and
     /// carries its own <c>BoundEcChecked</c> — or none, because §2023:7.3.25.4 GR6 enables nothing at ITS line — so the
     /// enclosing statement's EC region must not stay ambient across it. See
-    /// <see cref="EcEmitter.NestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
+    /// <see cref="CheckingScopeEmitter.NestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
     public Lowered EmitStatementList(IReadOnlyList<BoundStatement> stmts) =>
-        _ecEmit.NestedStatements(() =>
+        _scopes.NestedStatements(() =>
         {
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             bool terminated = false;
@@ -154,12 +157,12 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
         Lowered lowered;
         bool argument = _dispatchState.InArgumentEvaluation;
         _dispatchState.InArgumentEvaluation |= s.ArgumentEvaluation;
-        if (_dispatchState.InOperandEvaluation) lowered = _ecEmit.OperandStep(s, () => s.Accept(this));
+        if (_dispatchState.InOperandEvaluation) lowered = _operands.Step(s, () => s.Accept(this));
         else if (!s.OperandEvaluation) lowered = s.Accept(this);
         else
         {
             bool saved = _dispatchState.EnterOperandEvaluation();
-            try { lowered = _ecEmit.OperandStep(s, () => s.Accept(this)); }
+            try { lowered = _operands.Step(s, () => s.Accept(this)); }
             finally { _dispatchState.ExitOperandEvaluation(saved); }
         }
         _dispatchState.InArgumentEvaluation = argument;
@@ -305,10 +308,10 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     // ── SORT / MERGE / RELEASE / RETURN ──────────────────────────────────────────────────────────────────────
     public Lowered Visit(BoundSort n) => Lowered.Through(_sort.EmitSort(n));
-    public Lowered Visit(BoundTableSort n) => Lowered.Through(_sort.EmitTableSort(n));
+    public Lowered Visit(BoundTableSort n) => Lowered.Through(_u.TableSort.EmitTableSort(n));
     public Lowered Visit(BoundMerge n) => Lowered.Through(_sort.EmitMerge(n));
-    public Lowered Visit(BoundRelease n) => Lowered.Through(_sort.EmitRelease(n));
-    public Lowered Visit(BoundReturn n) => Lowered.Through(_sort.EmitReturn(n));
+    public Lowered Visit(BoundRelease n) => Lowered.Through(_u.ReleaseReturn.EmitRelease(n));
+    public Lowered Visit(BoundReturn n) => Lowered.Through(_u.ReleaseReturn.EmitReturn(n));
 
     // ── STRING / UNSTRING / ACCEPT / INITIALIZE ──────────────────────────────────────────────────────────────
     public Lowered Visit(BoundStringStmt n) => Lowered.Through(_strings.EmitString(n));
@@ -360,11 +363,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundMethodReturn n) => Lowered.Transfer(_call.EmitMethodReturn(n));   // EXIT METHOD, a method's GOBACK
 
     // ── Exception-condition model (ISO §2023:7.3.25 / §2023:14.9.29 / §2023:14.9.33 / §2023:14.9.39) ─────────────────────────────
-    public Lowered Visit(BoundRaiseObject n) => _ecEmit.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)
-    public Lowered Visit(BoundEcChecked n) => _ecEmit.EmitChecked(n);         // TURN scope (§2023:7.3.25)
-    public Lowered Visit(BoundActivationSite n) => _ecEmit.EmitActivationSite(n);   // §2023:14.9.33.4 GR2a.2
+    public Lowered Visit(BoundRaiseObject n) => _raise.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)
+    public Lowered Visit(BoundEcChecked n) => _checking.EmitChecked(n);         // TURN scope (§2023:7.3.25)
+    public Lowered Visit(BoundActivationSite n) => _checking.EmitActivationSite(n);   // §2023:14.9.33.4 GR2a.2
     public Lowered Visit(BoundDebugTriggered n) => _debug.Emit(n, EmitStatement);   // X3.23-1985 USE FOR DEBUGGING general rules 5-8 (D20)
-    public Lowered Visit(BoundRaise n) => _ecEmit.EmitRaise(n);               // RAISE (§2023:14.9.29)
-    public Lowered Visit(BoundResume n) => _ecEmit.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
+    public Lowered Visit(BoundRaise n) => _raise.EmitRaise(n);               // RAISE (§2023:14.9.29)
+    public Lowered Visit(BoundResume n) => _raise.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
     public Lowered Visit(BoundSetLastException n) => Lowered.Through([SetNodes.ClearException(_ctx)]);
 }

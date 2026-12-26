@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.45.3-12",
  "rule-digest": "809b50e19e49",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetIo",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetIo",
  "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-12; conformance:cases/B@2002-Rules/2002-DOC-B_1-181",
  "notes": "§2002:14.8.45.3 GR12 \"If the I-O status value does not indicate a fatal input-output error, the input-output control system returns control to the next executable statement\". The implementor decides the fatal arm, within §2002:14.5.12.1.2 (\"If execution of the declarative completes normally the execution of the run unit is terminated abnormally\"). 2002-GR-14_8_45_3-12 (PASS at 2002): the EC-I-O-AT-END declarative runs (DECL), then control returns to the DISPLAY after the READ (NEXT 10 Y). 2002-DOC-B_1-181 (PASS at 2002): status 35, a fatal status, runs the EC-I-O-PERMANENT-ERROR declarative with the status already set. p2b, re-run at 2002, prints USE-EC 10, AFTER-EOF, USE-EC 47, then ends in abnormal termination with EC-I-O-LOGIC-ERROR, as §2002:14.5.12.1.2 rule 2 requires. The refuter's status 38 (CLOSE WITH LOCK) is another input to the same fatal 3x path, which the refuter's probe (r7) found correct. The text leaves nothing open there."
 }

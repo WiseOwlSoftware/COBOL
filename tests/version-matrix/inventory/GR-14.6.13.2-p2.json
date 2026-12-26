@@ -2,7 +2,7 @@
  "rule-id": "GR-14.6.13.2-p2",
  "rule-digest": "d42740dd43a8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates",
  "test-ref": "conformance:cases/14.6.13-Exception-condition-handling/GR-14_6_13_2-p2; conformance:cases/14.9.43-STRING/pb8181_string_content_at_its_turn",
  "editions": "2002,2014,2023",
  "notes": "§2023:14.6.13.2: the content of a sending operand a given execution does not reference is not checked for incompatible data."

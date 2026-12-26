@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.36.3-23",
  "rule-digest": "237cfad48759",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#EmitTableSort",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Lowering/Verbs/TableSortEmitter.cs#EmitTableSort",
  "test-ref": "conformance:cases/14.9.40-SORT/sort_table_format2; conformance:cases/14.9.40-SORT/GR-14_9_40_4-23",
  "notes": "KEY phrase with no data-name-1 sorts on the element itself: ascending and descending output lines of sort_table_format2."
 }

@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// ⛔ THE ONE BUILDER OF THE FORMAT-1 USE SELECTION TIERS — ISO/IEC 1989:2023 §2023:14.9.49.4 GR3a)/GR5 (the
 /// FILE-NAME scope) followed by GR3 b)/GR6 b)–e) (the OPEN-MODE scope, "for any file open in the input mode or
 /// in the process of being opened in the input mode" and its three siblings).
-/// <para><b>Why it exists.</b> That switch pair was written THREE times — <c>DispatchEmitter.__IoCheck</c>,
-/// <c>EcEmitter.__IoCheckEc</c> and <c>ProgramClassEmitter.__RunGlobalUse</c> — differing only in the per-case
+/// <para><b>Why it exists.</b> That switch pair was written THREE times — <c>DeclarativeDispatchEmitter.__IoCheck</c>,
+/// <c>DeclarativeDispatchEmitter.__IoCheckEc</c> and <c>ProgramClassEmitter.__RunGlobalUse</c> — differing only in the per-case
 /// action (<c>return X;</c> / <c>__sel = X;</c> and leave the switch / <c>X; return true;</c>) and in the precondition
 /// carried into the mode tier. Three copies of one rule is this repo's most reproducible defect shape. The
 /// callers now hand in their action; the RULE is written once, as emit-tree nodes (kb/Work PB6908).</para>
@@ -94,7 +94,7 @@ internal static class UseTierEmitter
     /// <summary><c>{ var __sel_u = CobolFile.UseSelected(__f); try { <paramref name="body"/> } finally { __sel_u.End(); } }</c>: the I-O status trace's selection scope,
     /// naming the file <paramref name="file"/> whose status selected the procedure <paramref name="body"/> invokes, so the declarative's start names the file
     /// and a declined invocation names nothing. The ONE builder of the scope: every file-name and open-mode case above and <c>__IoCheckEc</c>'s Format-3 tier
-    /// (<see cref="EcEmitter"/>) take it from here.</summary>
+    /// (<see cref="ConditionRaiseEmitter"/>) take it from here.</summary>
     public static Block SelectionScope(EmitBuilder b, EmitExpr file, ImmutableArray<EmitStmt> body)
     {
         var scope = b.NewLocal("__sel_u", RuntimeRefs.Types.UseSelection);
