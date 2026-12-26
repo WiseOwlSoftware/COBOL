@@ -2042,6 +2042,7 @@ const WiseOwl.Cobol.Runtime.ActivationCategory.Object = "object" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.ProgramPointer = "program-pointer" -> string!
 const WiseOwl.Cobol.Runtime.ActivationDescription.Unrestricted = "*" -> string!
 const WiseOwl.Cobol.Runtime.ActivationStack.ActivationReserveBytes = 1048576 -> int
+const WiseOwl.Cobol.Runtime.ActivationStack.RangeReserveBytes = 262144 -> int
 const WiseOwl.Cobol.Runtime.ActivationStack.RunUnitThreadStackBytes = 402653184 -> int
 const WiseOwl.Cobol.Runtime.CobolArg.Unstated = -1 -> int
 const WiseOwl.Cobol.Runtime.CobolDynString.MaxLength = 1073741791 -> int
@@ -2320,6 +2321,7 @@ static WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(WiseOwl.Cobo
 static WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> bool
 static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 static WiseOwl.Cobol.Runtime.ActivationStack.RequireForMethod(string! method, string! className) -> void
+static WiseOwl.Cobol.Runtime.ActivationStack.RequireForRange() -> void
 static WiseOwl.Cobol.Runtime.__FACTORY_BASE.__Instance.get -> WiseOwl.Cobol.Runtime.__FACTORY_BASE!
 static WiseOwl.Cobol.Runtime.BoundaryItem.operator !=(WiseOwl.Cobol.Runtime.BoundaryItem left, WiseOwl.Cobol.Runtime.BoundaryItem right) -> bool
 static WiseOwl.Cobol.Runtime.BoundaryItem.operator ==(WiseOwl.Cobol.Runtime.BoundaryItem left, WiseOwl.Cobol.Runtime.BoundaryItem right) -> bool
@@ -2743,7 +2745,7 @@ static WiseOwl.Cobol.Runtime.CobolObject.ObjectView<T>(object? value, bool exact
 static WiseOwl.Cobol.Runtime.CobolObject.RequireNonNull<T>(T? receiver) -> T!
 static WiseOwl.Cobol.Runtime.CobolPtr.Allocate(System.Int128 size, char fill, out bool notAvail, System.ReadOnlySpan<int> nullImageAt = default(System.ReadOnlySpan<int>)) -> WiseOwl.Cobol.Runtime.ManagedPointer!
 static WiseOwl.Cobol.Runtime.CobolPtr.AllocateReal(double size, char fill, out bool notAvail) -> WiseOwl.Cobol.Runtime.ManagedPointer!
-static WiseOwl.Cobol.Runtime.CobolPtr.Deref(WiseOwl.Cobol.Runtime.ManagedPointer? p, long classWidth) -> WiseOwl.Cobol.Runtime.StorageCell!
+static WiseOwl.Cobol.Runtime.CobolPtr.Deref(WiseOwl.Cobol.Runtime.ManagedPointer? p, long positions) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.CobolPtr.DynBaseOf(WiseOwl.Cobol.Runtime.ManagedPointer? p) -> int
 static WiseOwl.Cobol.Runtime.CobolPtr.Free(WiseOwl.Cobol.Runtime.ManagedPointer? p, out bool notAlloc) -> WiseOwl.Cobol.Runtime.ManagedPointer!
 static WiseOwl.Cobol.Runtime.CobolPtr.OffsetOf(WiseOwl.Cobol.Runtime.ManagedPointer? p) -> long
@@ -2777,6 +2779,7 @@ static WiseOwl.Cobol.Runtime.CobolStringOps.UnstringSkipRun(string? source, stri
 WiseOwl.Cobol.Runtime.IntrinsicArguments
 static WiseOwl.Cobol.Runtime.IntrinsicArguments.AllArgs<T>(System.Func<long[]!, long>![]! counts, System.Func<long[]!, T>! element, System.Func<long[]!, T>? lead = null) -> T[]!
 static WiseOwl.Cobol.Runtime.IntrinsicArguments.ArgConcat<T>(params T[]![]! parts) -> T[]!
+static WiseOwl.Cobol.Runtime.CobolTable.AfterTest(long value, long test) -> long
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.ConcatImages<T>(T[]! table, int count, System.Func<T, string!>! image) -> string!

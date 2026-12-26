@@ -156,4 +156,59 @@ public sealed class ActivationResourcesTests
         Assert.Contains("EC-OO-METHOD (fatal): INVOKE 'DIVE' of class 'PB2659CC'", stderr, StringComparison.Ordinal);
         Assert.Contains("ISO §2023:14.9.23.4 GR7b", stderr, StringComparison.Ordinal);
     }
+
+    /// <summary>A PERFORM whose range a GO TO left is still active (§2023:14.9.28.4 GR5), so a loop that abandons every range holds one more each time. A hundred thousand of them
+    /// are far inside the limit (docs/conformance D-PERFORM-ACTIVE-LIMIT), and one without an end stops as an abnormal termination that names the PERFORM and closes the files.</summary>
+    [Theory]
+    [InlineData(100_000, 0)]
+    [InlineData(99_999_999, 1)]
+    public void PerformsLeftByGoTo_EndAtADefinedLimit(int count, int expectedExit)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB9852GO.
+            ENVIRONMENT DIVISION.
+            INPUT-OUTPUT SECTION.
+            FILE-CONTROL.
+                SELECT OUT-F ASSIGN TO "pb9852go.txt"
+                    ORGANIZATION IS LINE SEQUENTIAL.
+            DATA DIVISION.
+            FILE SECTION.
+            FD OUT-F.
+            01 OUT-R PIC X(20).
+            WORKING-STORAGE SECTION.
+            01 N PIC 9(9) VALUE 0.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                OPEN OUTPUT OUT-F
+                MOVE "WRITTEN BEFORE" TO OUT-R
+                WRITE OUT-R
+                DISPLAY "STARTED".
+            LOOP-P.
+                ADD 1 TO N
+                IF N > {count} GO TO DONE-P.
+                PERFORM READ-P.
+                DISPLAY "NOT REACHED".
+            READ-P.
+                IF N > 0 GO TO LOOP-P.
+            DONE-P.
+                DISPLAY "DONE"
+                CLOSE OUT-F
+                STOP RUN.
+            """;
+        string dir = ScratchDirectory.Create("pb9852go");
+        try
+        {
+            CompileTo(source, dir, "PB9852GO");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "PB9852GO.dll"), dir);
+            Assert.Equal(expectedExit, exit);
+            Assert.Equal("WRITTEN BEFORE", File.ReadAllText(Path.Combine(dir, "pb9852go.txt")).TrimEnd());
+            if (expectedExit == 0) { Assert.Equal("STARTED\nDONE", stdout.ReplaceLineEndings("\n")); return; }
+            Assert.Equal("STARTED", stdout);
+            Assert.Contains("abnormal run-unit termination: a range of procedures cannot be performed", stderr, StringComparison.Ordinal);
+            Assert.Contains("ISO §2023:14.9.28.4 GR5", stderr, StringComparison.Ordinal);
+            Assert.DoesNotContain("Stack overflow", stderr, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

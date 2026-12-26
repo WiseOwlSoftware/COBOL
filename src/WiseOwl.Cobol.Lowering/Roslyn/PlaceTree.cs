@@ -388,7 +388,10 @@ internal sealed partial class PlaceTree
     public EmitExpr CountOf(OdoGroupPlace group) => ToOccurrence(CountRead(group.Depending));
 
     /// <summary>The characters of the view <paramref name="v"/>'s window at <paramref name="length"/> positions.</summary>
-    private EmitExpr WindowRead(RedefViewPlace v, int length) => AreaRead(v, RuntimeRefs.StorageCell.Window, RuntimeRefs.CharacterArea.Window, WindowStart(v), _b.Constant(Int, length));
+    private EmitExpr WindowRead(RedefViewPlace v, int length) => WindowRead(v, _b.Constant(Int, length));
+
+    /// <summary>The characters of the view <paramref name="v"/>'s window at a length the program computes: an occurs-depending group's current extent.</summary>
+    private EmitExpr WindowRead(RedefViewPlace v, EmitExpr length) => AreaRead(v, RuntimeRefs.StorageCell.Window, RuntimeRefs.CharacterArea.Window, WindowStart(v), length);
 
     /// <summary>⛔ THE ONE READ OF A VIEW'S AREA, by what holds the area: a cell-backed class's through its <c>StorageCell</c> (<paramref name="ofCell"/>), a REDEFINES
     /// class's through the address of its <c>CharacterArea</c> (<paramref name="ofArea"/>); both copy the window's own positions. The two take the same <paramref name="window"/>
@@ -414,8 +417,15 @@ internal sealed partial class PlaceTree
         Received(v, recordReceipt, _b.Do(AreaCall(v, AccessDir.Receiving, new(ofCell, ofArea), window)));
 
     /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/> (<see cref="AreaWrite"/>).</summary>
-    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true) =>
-        AreaWrite(v, recordReceipt, RuntimeRefs.StorageCell.StoreWindow, RuntimeRefs.CharacterArea.StoreWindow, WindowStart(v), _b.Constant(Int, v.Width), image);
+    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true) => WindowWrite(v, _b.Constant(Int, v.Width), image, recordReceipt);
+
+    /// <summary><see cref="WindowWrite(RedefViewPlace, EmitExpr, bool)"/> over the first <paramref name="length"/> positions of the window.</summary>
+    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr length, EmitExpr image, bool recordReceipt) =>
+        AreaWrite(v, recordReceipt, RuntimeRefs.StorageCell.StoreWindow, RuntimeRefs.CharacterArea.StoreWindow, WindowStart(v), length, image);
+
+    /// <summary>Whether the storage image of the group <paramref name="group"/> is the characters of its window: an alphanumeric or a national group view. Its current
+    /// extent is then a window of that length, so no position past it is referenced.</summary>
+    private static bool ImageIsWindow(Place group) => group is RedefViewPlace { ViewItem.IsGroup: true, Coding: null or NationalWindow };
 
     /// <summary>The store <paramref name="store"/> through the view <paramref name="v"/>, recorded as a receiving reference on its area's cell when the view is one of a class located by a
     /// data-address pointer whose description holds a table of a fixed or DEPENDING occurrence count (<see cref="PlaceFacts.RecordsReceipt"/>): one block of the store and
@@ -694,6 +704,21 @@ internal sealed partial class PlaceTree
         { Subscript: { } subscript, Highest: { } highest } => TermDisplacement(new OffsetTerm(subscript, 1, new OccurrenceBound(highest, test.Odo))),
         { Subscript: { } subscript } => _b.Call(RequirePositiveSubscript, null, ToOccurrence(PositionOf(subscript))),
     };
+
+    /// <summary>The value <paramref name="value"/>, a <c>long</c>, after the tests of the bounds of <paramref name="p"/> as a sending operand, in the order of its
+    /// identification, with no access of its storage: a subscript of a dynamic-capacity table is tested against the current capacity (§2023:8.5.1.9.2).</summary>
+    public EmitExpr AfterBoundsTests(Place p, long value)
+    {
+        EmitExpr result = LongConstant(value);
+        foreach (var test in ItemIdentification.BoundsTests(p))
+        {
+            var made = test is { DynamicTable: { } table, Subscript: { } subscript }
+                ? _b.Call(Displacement, null, ToOccurrence(PositionOf(subscript)), Capacity(Walk(table, AccessDir.Sending)), LongConstant(1))
+                : BoundsTest(test);
+            result = _b.Call(RuntimeRefs.CobolTable.AfterTest, null, result, ToLong(made));
+        }
+        return result;
+    }
 
     /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
     private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : _b.Call(StringLength, SliceBase(r));
@@ -1024,7 +1049,8 @@ internal sealed partial class PlaceTree
     /// <summary>A group operand's character image as seen in direction <paramref name="dir"/>: the current-extent slice when the occurs-depending group uses its current extent
     /// (<see cref="PlaceFacts.UsesCurrentExtent"/>), else the full (maximum) image.</summary>
     private EmitExpr GroupImageAs(Place group, AccessDir dir, string context, bool transfer) => group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
-        ? _b.Call(RuntimeRefs.String.Substring_Int32_Int32, GroupImage(o.Inner, transfer, context), _b.Constant(Int, 0), CurrentChars(o))
+        ? ImageIsWindow(o.Inner) ? WindowRead((RedefViewPlace)o.Inner, CurrentChars(o))
+        : _b.Call(RuntimeRefs.String.Substring_Int32_Int32, GroupImage(o.Inner, transfer, context), _b.Constant(Int, 0), CurrentChars(o))
         : GroupImage(group, transfer, context);
 
     /// <summary>⛔ THE ONE READER OF A BIT OR NATIONAL GROUP'S VALUE: its positions (<see cref="GroupPositions"/>), cut to §2023:13.18.38.4 GR8's current extent in direction
@@ -1133,7 +1159,8 @@ internal sealed partial class PlaceTree
     /// positions past the count unmodified. A zero extent is a no-op store, never a reference-modification violation: the window is the compiler's, not a reference modification
     /// the program wrote (<c>CobolString.WindowInto</c>).</summary>
     private EmitStmt ReceiveInto(OdoGroupPlace o, EmitExpr image, bool fromFile) =>
-        WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: fromFile), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' ')),
+        ImageIsWindow(o.Inner) ? AfterValue(o.Inner, image, value => WindowWrite((RedefViewPlace)o.Inner, CurrentChars(o), value, recordReceipt: true))
+        : WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: fromFile), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' ')),
             "occurs-depending group receive", fromFile);
 
     /// <summary>The FULL-image store into a group at a storage boundary (a FILE STATUS group, a file record area, an activation's copy-in and copy-out), never the
