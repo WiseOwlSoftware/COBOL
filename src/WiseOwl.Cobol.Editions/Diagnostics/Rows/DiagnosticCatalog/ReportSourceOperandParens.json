@@ -1,0 +1,21 @@
+{
+  "name": "ReportSourceOperandParens",
+  "code": "COBOL2142",
+  "id": "report-source-operand-parens",
+  "severity": "error",
+  "title": [
+    "§2023:13.18.53.3 SR7: \"If the SOURCE clause has more than one operand of which at least one is an ",
+    "arithmetic-expression, each operand shall be enclosed in parentheses.\" Operands of a SOURCE clause ",
+    "are separated by nothing but a space (§2023:13.18.53.2's ellipsis repeats the brace pair), so without the ",
+    "parentheses `SOURCES ARE A + B C` has two readings and the standard removes the choice by requiring ",
+    "`(A + B) (C)`. EVERY operand takes them, including the ones that are bare identifiers."
+  ],
+  "citation": "ISO §2023:13.18.53.2 / §2023:13.18.53.3",
+  "no1985Rule": "COBOL-85's SOURCE clause is `SOURCE IS identifier-1` (§1985:XIII.3.18.2), one identifier and no arithmetic expression, so a multi-operand SOURCE with an expression is refused first by the edition gates report-multi-source-2002 and report-source-expression-2002.",
+  "doc": [
+    "COBOL2142 — a multi-operand SOURCE clause with at least one arithmetic-expression operand",
+    "whose operands are not each parenthesized (ISO §2023:13.18.53.3 SR7). The rule is what makes the operand LIST",
+    "readable at all once an operand may itself contain operators, so it is enforced, never assumed from the",
+    "grammar's shape."
+  ]
+}

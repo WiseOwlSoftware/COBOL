@@ -1,0 +1,9 @@
+{
+  "name": "TurnFileNameNonIo",
+  "code": "COBOL0719",
+  "id": "turn-file-name-non-io",
+  "severity": "error",
+  "title": "A >>TURN file-name may follow only an exception-name beginning 'EC-I-O' (ISO §2023:7.3.25.3 SR4).",
+  "citation": "ISO §2023:7.3.25.3 SR4",
+  "no1985Reason": "No1985Exception"
+}

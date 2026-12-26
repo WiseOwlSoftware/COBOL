@@ -1,0 +1,21 @@
+{
+  "name": "InheritedCopyUnbound",
+  "code": "COBOL9468",
+  "id": "inherited-copy-unbound",
+  "severity": "error",
+  "title": [
+    "A class imported from the external repository is copied into a subclass of several superclasses from the definition its ",
+    "module carries (§2002:9.3.9), which binds in this compilation under the state it was compiled under and with each class ",
+    "and interface its REPOSITORY paragraph named. This definition does not: compile the subclass under the same edition, ",
+    "options and directives as the imported class's module, with no class of the same name standing for a different one."
+  ],
+  "citation": "§2002:9.3.9 / §2023:11.3.2",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL9468 — the carried definition of an imported class that a class of several superclasses copies does not bind in the",
+    "importing compilation as it was compiled: it does not parse from its recorded text, a line of it would be compiled under another",
+    "state than the one it was compiled under (an edition, an option or a directive of the importing compilation in force there:",
+    "<c>CompileState.BindsAs</c>), or a specifier of its REPOSITORY paragraph names another class or interface here. A copy that bound",
+    "otherwise would not run the class its module published (docs/OO_DESIGN.md, \"A copy of an imported class\")."
+  ]
+}

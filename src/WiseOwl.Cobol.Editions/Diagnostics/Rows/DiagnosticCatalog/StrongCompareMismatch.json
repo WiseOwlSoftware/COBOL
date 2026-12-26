@@ -1,0 +1,9 @@
+{
+  "name": "StrongCompareMismatch",
+  "family": "StrongType",
+  "id": "strong-compare-mismatch",
+  "severity": "error",
+  "title": "A strongly-typed group may be compared only with a group of the same type.",
+  "citation": "ISO §2023:8.8.4.2.3 SR1",
+  "no1985Reason": "No1985Type"
+}

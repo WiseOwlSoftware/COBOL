@@ -1,0 +1,15 @@
+{
+  "name": "OccursDependingObjectInTableRange",
+  "code": "COBOL0857",
+  "id": "occurs-depending-object-in-table-range",
+  "severity": "error",
+  "title": [
+    "The data item of an OCCURS DEPENDING ON phrase occupies a byte position within its own table's record range. ",
+    "§2023:13.18.38.3 SR20: \"The data item defined by data-name-1 shall not occupy a byte position within the range of the ",
+    "first byte position defined by the data description entry containing the OCCURS clause and the last byte ",
+    "position defined by the record description entry containing that OCCURS clause.\""
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR20",
+  "rule1985": "§1985:VI.5.8.3 SR7",
+  "doc": "COBOL0857 — occurs depending object in table range."
+}

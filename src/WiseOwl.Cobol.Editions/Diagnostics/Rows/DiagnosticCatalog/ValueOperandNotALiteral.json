@@ -1,0 +1,25 @@
+{
+  "name": "ValueOperandNotALiteral",
+  "code": "COBOL1902",
+  "id": "value-operand-not-a-literal",
+  "severity": "error",
+  "title": [
+    "A VALUE clause operand is not a literal. Every general format of the VALUE clause (ISO §2023:13.18.63.2) ",
+    "writes literal-n in every operand position — Format 1 literal-1, Format 2 {literal-1}…, Format 3 ",
+    "literal-2 [THROUGH literal-3] and its second position [WHEN SET TO FALSE IS literal-4], Format 4 ",
+    "{literal-1}…, Format 5 literal-5 [THROUGH literal-6] — and ",
+    "no format admits an identifier or an expression. A figurative constant (§2023:8.3.3.6.3 SR1), a ",
+    "constant-name (§2023:13.10.3 SR2) and a symbolic-character (§2023:8.3.3.6.2 Format 7) stand where a literal ",
+    "stands, each written as a BARE word; an arithmetic expression, a function-identifier, and a ",
+    "qualified, subscripted or reference-modified reference do not."
+  ],
+  "citation": "ISO §2023:13.18.63.2 / §2023:4.2.2",
+  "rule1985": "§1985:VI.5.15.2 / §1985:IV.4.2.2.2.3",
+  "comment": [
+    "The VALUE clause resolves its own operands and never enters the R30 chokepoint",
+    "(ReferenceResolver.Resolve), so its literal-position screen is DataBinder.IsLiteralValueOperand. A word",
+    "there draws COBOL1639 (the position admits a constant-name or a symbolic-character, and it named",
+    "neither — §2023:8.4.2.1); a shape that is not a word and not a literal draws THIS code, because nothing is",
+    "undefined and the violation is the general format itself."
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "COBOL2173",
+  "twinOf": "DiagnosticCatalog.MoveCorrespondingPosition",
+  "template": "{0}"
+}

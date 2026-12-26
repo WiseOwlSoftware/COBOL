@@ -1,0 +1,23 @@
+{
+  "name": "PropertyAccessorDescriptionMismatch",
+  "code": "COBOL2727",
+  "id": "property-accessor-description-mismatch",
+  "severity": "error",
+  "title": [
+    "The RETURNING item of a property's get property method and the USING parameter of its set property method ",
+    "are not described identically. ISO §2023:8.4.3.9.3 SR7: \"The data description of the item specified in the ",
+    "RETURNING phrase of the get property method shall be the same as the data description of the item ",
+    "specified as the USING parameter of the set property method.\""
+  ],
+  "citation": "ISO §2023:8.4.3.9.3 SR7",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2727 — the get and set property methods of ONE property disagree about the property's data",
+    "description. ISO §2023:8.4.3.9.3 SR7: \"The data description of the item specified in the RETURNING",
+    "phrase of the get property method shall be the same as the data description of the item specified as the USING",
+    "parameter of the set property method.\" The pair is read as the class sees it, so a GET inherited from a",
+    "superclass and a SET written in the subclass (or the reverse) is compared like two accessors of one class.",
+    "Rejected at bind — the §2023:8.4.3.9.4 temp is modelled on ONE description, and with two it would cross a formal",
+    "of another."
+  ]
+}

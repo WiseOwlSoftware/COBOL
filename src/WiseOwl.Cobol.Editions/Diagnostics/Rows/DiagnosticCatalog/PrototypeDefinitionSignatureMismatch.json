@@ -1,0 +1,15 @@
+{
+  "name": "PrototypeDefinitionSignatureMismatch",
+  "code": "COBOL1513",
+  "id": "prototype-definition-signature-mismatch",
+  "severity": "error",
+  "title": [
+    "A function or program prototype and its definition share an externalized name but not a signature: the USING ",
+    "formals (count, BY REFERENCE or BY VALUE, OPTIONAL, description), the RETURNING item, the RAISING phrase, the ",
+    "DECIMAL-POINT IS COMMA clause or the currency symbols differ. §2023:10.6.2 requires the signatures of the two ",
+    "compilation units to be the same, and §2023:8.13 lists what a signature holds."
+  ],
+  "citation": "ISO §2023:10.6.2 SR2, SR3; §2023:8.13; §2023:13.7.3 SR2",
+  "no1985Reason": "No1985Function",
+  "doc": "COBOL1513 — prototype definition signature mismatch."
+}

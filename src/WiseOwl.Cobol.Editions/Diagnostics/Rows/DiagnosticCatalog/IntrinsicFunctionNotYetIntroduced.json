@@ -1,0 +1,13 @@
+{
+  "name": "IntrinsicFunctionNotYetIntroduced",
+  "code": "COBOL1502",
+  "id": "intrinsic-function-not-yet-introduced",
+  "severity": "error",
+  "title": [
+    "An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the ",
+    "edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition ",
+    "added is not a word of the earlier one."
+  ],
+  "citation": "ISO §15; Annex E",
+  "doc": "COBOL1502 — intrinsic function not yet introduced."
+}

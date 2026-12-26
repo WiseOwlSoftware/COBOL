@@ -1,0 +1,22 @@
+{
+  "name": "DirectingStatementSynonymBeforeSyntaxError",
+  "code": "COBOL6085",
+  "id": "directing-statement-synonym-before-syntax-error",
+  "severity": "warning",
+  "title": [
+    "A syntax error stands at, or right after, a word that a >>COBOL-WORDS directive of the compilation group made a ",
+    "synonym for COPY or REPLACE. ISO §2023:7.3.10.4 GR6: \"A COBOL-WORDS directive does not affect any Compiler directing ",
+    "statements or Compiler directives.\" The compiler directing statements are the COPY statement and the REPLACE ",
+    "statement (§2023:7.2.2.2), and §2023:7.2.1 applies the directive's actions last, in Step 4, after COPY (Step 1) and REPLACE ",
+    "(Step 3), so the synonym begins no statement. Write COPY or REPLACE as the reserved word, or remove the directive."
+  ],
+  "citation": "ISO §2023:7.3.10.4 GR6; §2023:7.2.2.2; §2023:7.2.1",
+  "no1985Reason": "No1985Directive",
+  "doc": "COBOL6085 — a syntax error stands at, or right after, a synonym of COPY or REPLACE.",
+  "comment": [
+    "`>>COBOL-WORDS EQUATE \"COPY\" WITH \"CPY\"` then `CPY BOOK.` is no COPY statement, and the syntax error it",
+    "drew said \"A period may be missing\" of a sentence that has its period. The error stands (the source is not legal);",
+    "this NOTE beside it names the user's own directive and the rule. Emitted by the front end's CobolErrorListener, the",
+    "twin of COBOL5926 for a synonym of a word that begins a compiler directing statement."
+  ]
+}

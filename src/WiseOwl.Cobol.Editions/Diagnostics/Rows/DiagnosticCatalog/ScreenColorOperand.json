@@ -1,0 +1,14 @@
+{
+  "name": "ScreenColorOperand",
+  "code": "COBOL9783",
+  "id": "screen-color-operand",
+  "severity": "error",
+  "title": [
+    "The identifier of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is no unsigned integer data item of the file, ",
+    "working-storage, local-storage or linkage section. ISO §2023:13.18.23.3 SR1 and §2023:13.18.4.3 SR1: \"Identifier-1 shall be ",
+    "described in the file, working-storage, local-storage, or linkage section as an unsigned integer data item.\""
+  ],
+  "citation": "ISO §2023:13.18.23.3 SR1 / §2023:13.18.4.3 SR1",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9783: the identifier of a color clause."
+}

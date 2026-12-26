@@ -1,0 +1,16 @@
+{
+  "name": "ReferenceShapeNotImplemented",
+  "family": "NotImplemented",
+  "id": "reference-shape-not-implemented",
+  "severity": "error",
+  "title": [
+    "An operand names a declared item in a reference shape WiseOwl COBOL does not yet implement in this position. ",
+    "The statement is rejected."
+  ],
+  "citation": "WiseOwl COBOL implementation limit (no ISO rule)",
+  "suppressKey": "RecognizedNotImplemented",
+  "comment": [
+    "The SENDING twin — a reference the resolver DEFERS, in a position whose binder has no node that",
+    "can carry a deferral (a pointer / object-reference operand, a helper answering \"place or reported\")."
+  ]
+}

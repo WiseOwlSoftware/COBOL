@@ -1,0 +1,15 @@
+{
+  "name": "BooleanRelationForm",
+  "code": "COBOL5995",
+  "id": "boolean-relation-form",
+  "severity": "error",
+  "title": [
+    "A relation condition over boolean operands is not one the general format defines: a boolean operand compares ",
+    "only with another boolean operand or the figurative constant ZERO, and only for equality. §2023:8.8.4.2.3 SR2: \"All ",
+    "identifiers shall be of class alphabetic, alphanumeric, index, national, or numeric or shall be strongly-typed ",
+    "group items.\""
+  ],
+  "citation": "ISO §2023:8.8.4.2.2; §2023:8.8.4.2.3 SR2",
+  "no1985Reason": "No1985Boolean",
+  "doc": "COBOL5995 — boolean relation form."
+}

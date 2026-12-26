@@ -1,0 +1,16 @@
+{
+  "name": "ScreenOccursOperandTable",
+  "code": "COBOL9791",
+  "id": "screen-occurs-operand-table",
+  "severity": "error",
+  "title": [
+    "The operand of the FROM, TO or USING clause of a screen item in a table is not an element of a table of the same shape, or is ",
+    "written with subscripts. ISO §2023:13.18.38.3 SR13 requires that the screen description entry \"be part of a table with the ",
+    "same number of dimensions and number of occurrences in each dimension as the identifier representing the receiving or ",
+    "sending operand\", and §2023:13.18.25.3 SR3 that \"identifier-1 shall be specified without the subscripting normally ",
+    "required\"."
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR13 / §2023:13.18.25.3 SR3 / §2023:13.18.56.3 SR3 / §2023:13.18.61.3 SR4",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9791: the table of a FROM, TO or USING operand does not match the screen item's."
+}

@@ -1,0 +1,80 @@
+[
+ {
+  "line": 516,
+  "citation": "§2023:13.18.40.3 SR12",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ },
+ {
+  "line": 518,
+  "citation": "§2023:13.18.40.3 SR12",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ },
+ {
+  "line": 543,
+  "citation": "§2023:13.18.38.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 547,
+  "citation": "§2023:13.18.38.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 628,
+  "citation": "§2023:13.18.40.3 SR12",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ },
+ {
+  "line": 629,
+  "citation": "§2023:13.18.40.4 GR13",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ },
+ {
+  "line": 1260,
+  "citation": "§2023:13.18.43.4 GR8",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1879,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 2059,
+  "citation": "§2023:13.18.14.4 GR6",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 2067,
+  "citation": "§2023:13.18.14.4 GR6",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 2069,
+  "citation": "§2023:13.18.14.4 GR6",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 2146,
+  "citation": "§2023:13.18.54.3 SR4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ },
+ {
+  "line": 2154,
+  "citation": "§2023:13.18.54.3 SR4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ }
+]

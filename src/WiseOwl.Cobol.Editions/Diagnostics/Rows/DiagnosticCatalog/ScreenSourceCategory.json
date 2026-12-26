@@ -1,0 +1,15 @@
+{
+  "name": "ScreenSourceCategory",
+  "code": "COBOL9785",
+  "id": "screen-source-category",
+  "severity": "error",
+  "title": [
+    "The operand of the FROM or USING clause of a screen description entry cannot be moved to the screen item. ISO §2023:13.18.25.3 ",
+    "SR2: \"The category of identifier-1 and literal-1 shall be a permissible category as a sending operand in a MOVE statement ",
+    "where the receiving operand has the same PICTURE clause as the subject of the entry.\" §2023:13.18.61.3 SR2 says the same of ",
+    "the USING clause."
+  ],
+  "citation": "ISO §2023:13.18.25.3 SR2 / §2023:13.18.61.3 SR2",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9785: the operand of FROM or USING is no legal MOVE sender for the item."
+}

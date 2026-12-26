@@ -1,0 +1,15 @@
+{
+  "name": "ContinuedLiteralOnDebuggingLine",
+  "code": "COBOL7039",
+  "id": "continued-literal-on-debugging-line",
+  "severity": "error",
+  "title": [
+    "A COPY REPLACING or REPLACE replacement places on a debugging line a literal too long for one line, so the ",
+    "literal would have to be continued on a debugging line, which is an error."
+  ],
+  "citation": "§1985:XII.2.4 GR9; §1985:XII.3.4 GR11",
+  "comment": [
+    "At COBOL-85 the text a replacement introduces is laid out in fixed-form lines, so a literal too long",
+    "for one line is continued, and a debugging line cannot carry the continuation."
+  ]
+}

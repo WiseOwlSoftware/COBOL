@@ -1,0 +1,14 @@
+{
+  "name": "NationalConversionArgumentRule",
+  "code": "COBOL1546",
+  "id": "national-conversion-argument-rule",
+  "severity": "error",
+  "title": [
+    "An argument of FUNCTION NATIONAL-OF or DISPLAY-OF breaks its argument rules. §2023:15.66.3 rule 1: \"Argument-1 shall ",
+    "be of class alphabetic or class alphanumeric.\"; rule 2: \"Argument-2 shall be of category national and shall be ",
+    "one character in length.\"; §2023:15.26.3 rule 1: \"Argument-1 shall be of class national.\""
+  ],
+  "citation": "ISO §2023:15.66.3 rules 1-3; §2023:15.26.3 rules 1, 2",
+  "no1985Reason": "No1985National",
+  "doc": "COBOL1546 — national conversion argument rule."
+}

@@ -1,0 +1,21 @@
+{
+  "name": "TextManipulationStatementSyntax",
+  "code": "COBOL2449",
+  "id": "text-manipulation-statement-syntax",
+  "severity": "error",
+  "title": [
+    "A COPY or REPLACE statement does not follow its general format: a word is out of place, a phrase is ",
+    "incomplete (REPLACING with no operands, an operand with no BY, an unterminated ==pseudo-text==), or the ",
+    "statement has no terminating separator period."
+  ],
+  "citation": "ISO §2023:7.2.3.2 / §2023:7.2.4.2 / §2023:7.2.4.3 SR2 / §2023:7.2.3.4 GR6",
+  "rule1985": "§1985:XII.2.2 / §1985:XII.3.2 / §1985:XII.3.3 SR1",
+  "doc": [
+    "COBOL2449 — a COPY or REPLACE statement that does not follow its general format.",
+    "Both statements are parsed over §2023:7.2.2.5 text-words in general-format order (COPY: text-name-1/literal-1, the",
+    "OF/IN phrase, SUPPRESS [PRINTING], REPLACING operands, the separator period); a word out of place, a missing BY,",
+    "an empty REPLACING phrase, an unterminated pseudo-text or a missing separator period is this error. Before, a",
+    "hand scan read the header positionally and skipped everything else to the next '.', so",
+    "<c>COPY t SUPPRESS REPLACING …</c> silently lost its REPLACING phrase and every malformed header compiled."
+  ]
+}

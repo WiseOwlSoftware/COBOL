@@ -53,6 +53,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citation  # noqa: E402  (the one citation parser and writer)
 from inventory_schema import REPO  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+import gen_diagnostics  # noqa: E402  (the rows of the diagnostics, whose arms cite by edition)
 from standard_streams import ensure_utf8  # noqa: E402
 
 GENERATED_REL = "src/WiseOwl.Cobol.Editions/RuleChains.g.cs"
@@ -174,6 +175,32 @@ def _line(text: str, at: int) -> int:
     return text.count("\n", 0, at) + 1
 
 
+def underivable(rule: str, chains: Chains) -> str | None:
+    """Why the lineage derives no one 1985 citation of the 2023 rule `rule`, or None when it does."""
+    if rule in chains.several:
+        return f"several 1985 rules carry into {rule}: name the one this site violates with Cite(y1985, later)"
+    if rule in chains.uncitable:
+        return (f"the 1985 rule that carries into {rule} has no designator (a paragraph or a general format): cite its 1985 text by hand "
+                "with Cite(y1985, later)")
+    if rule not in chains.table and rule not in chains.new:
+        return f"{rule!r} is not a 2023 rule with a numbered designator (§2023:<clause> SR<n>)"
+    return None
+
+
+def arm_findings(citations: Iterable[tuple[str, Row]], chains: Chains) -> list[Finding]:
+    """The findings of the diagnostic arms' `citations`, each with where it stands: an absent `y1985` is the chain's, so the chain derives
+    it, and one that is written differs from the chain."""
+    found = []
+    for where, slots in citations:
+        y1985, later = slots["y1985"], slots["later"]
+        if y1985 is None:
+            if fault := underivable(later, chains):
+                found.append(Finding(where, fault))
+        elif chains.table.get(later) == y1985:
+            found.append(Finding(where, f"y1985 {y1985!r} writes by hand what the lineage derives from {later}: write null"))
+    return found
+
+
 def site_findings(rel: str, text: str, chains: Chains) -> tuple[list[Finding], list[Finding]]:
     """The findings of one source file (`rel`, its `text`), and its hand pairs that differ from their chain (for `--list`)."""
     found: list[Finding] = []
@@ -185,15 +212,8 @@ def site_findings(rel: str, text: str, chains: Chains) -> tuple[list[Finding], l
             found.append(Finding(where, "a chain call's argument is one string literal naming a 2023 rule, so this audit can "
                                         "read it"))
             continue
-        rule = lit[1]
-        if rule in chains.several:
-            found.append(Finding(where, f"several 1985 rules carry into {rule}: name the one this site violates with "
-                                        "Cite(y1985, later)"))
-        elif rule in chains.uncitable:
-            found.append(Finding(where, f"the 1985 rule that carries into {rule} has no designator (a paragraph or a "
-                                        "general format): cite its 1985 text by hand with Cite(y1985, later)"))
-        elif rule not in chains.table and rule not in chains.new:
-            found.append(Finding(where, f"{rule!r} is not a 2023 rule with a numbered designator (§2023:<clause> SR<n>)"))
+        if fault := underivable(lit[1], chains):
+            found.append(Finding(where, fault))
     for m in HAND_PAIR.finditer(text):
         y1985, later = m["y1985"], m["later"]
         derived = chains.table.get(later)
@@ -236,7 +256,7 @@ def audit(root: pathlib.Path = REPO) -> tuple[list[Finding], list[Finding], Chai
         f, d = site_findings(rel, (root / rel).read_text(encoding="utf-8"), chains)
         found += f
         differ += d
-    return found, differ, chains
+    return found + arm_findings(gen_diagnostics.arm_citations(gen_diagnostics.read(root)), chains), differ, chains
 
 
 def check() -> int:

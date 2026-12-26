@@ -1,0 +1,16 @@
+{
+  "name": "RedefinesSubjectIsDynamicTable",
+  "code": "COBOL1525",
+  "id": "redefines-subject-is-dynamic-table",
+  "severity": "error",
+  "title": [
+    "The subject of a REDEFINES clause is itself a dynamic-capacity table. Its capacity \"may vary during execution\" ",
+    "(§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires: \"Storage association ",
+    "for the subject of the entry starts at the first bit of the data item referenced by data-name-2 and continues ",
+    "over an area sufficient to contain the number of bits required by the data item referenced by the subject of the ",
+    "entry.\""
+  ],
+  "citation": "ISO §2023:13.18.44.4 GR1; §2023:8.5.1.9.1",
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL1525 — redefines subject is dynamic table."
+}

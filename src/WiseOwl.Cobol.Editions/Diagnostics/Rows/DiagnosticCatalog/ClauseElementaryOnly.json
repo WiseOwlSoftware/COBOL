@@ -1,0 +1,25 @@
+{
+  "name": "ClauseElementaryOnly",
+  "code": "COBOL2403",
+  "id": "clause-elementary-only",
+  "severity": "error",
+  "title": [
+    "A JUSTIFIED or BLANK WHEN ZERO clause was specified on an entry that has subordinate entries. ISO §2023:13.16.3 ",
+    "SR11: \"The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an elementary data ",
+    "item.\""
+  ],
+  "citation": "ISO §2023:13.16.3 SR11 / §2023:13.18.32.3 SR1",
+  "rule1985": "§1985:VI.5.3.4 GR1",
+  "doc": [
+    "§2023:13.16.3 SR11 — \"The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an",
+    "elementary data item.\" The JUSTIFIED and BLANK WHEN ZERO halves (the PICTURE half is COBOL2191,",
+    "§2023:13.18.40.3 SR1). Recorded on a GROUP entry, both clauses would be silently ignored: the group's MOVE would be",
+    "neither right-justified nor blanked, and nothing would tell the programmer the clause is illegal.",
+    "Unchanged in all four editions."
+  ],
+  "comment": [
+    "The data-description CLAUSE-PLACEMENT screen. One table —",
+    "DataClausePlacement.Rules in the binder — reports through these three codes plus COBOL2191 (the",
+    "PICTURE row, which predates the table)."
+  ]
+}

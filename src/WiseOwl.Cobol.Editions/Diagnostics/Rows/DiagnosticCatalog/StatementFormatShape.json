@@ -1,0 +1,39 @@
+{
+  "name": "StatementFormatShape",
+  "code": "COBOL2269",
+  "id": "statement-format-shape",
+  "severity": "error",
+  "title": [
+    "A statement is written in a shape that none of its ISO general formats prints, so the standard gives ",
+    "it no meaning: for example INSPECT … TALLYING … FOR FIRST or FOR TRAILING and INSPECT … REPLACING ",
+    "TRAILING (§2023:14.9.22.2 prints only CHARACTERS / ALL / LEADING in a tallying-phrase and CHARACTERS / ",
+    "ALL / LEADING / FIRST in a replacing-phrase), SEARCH or SEARCH ALL with a NOT AT END phrase ",
+    "(§2023:14.9.37.2 prints AT END alone), a KEY phrase or a second WHEN phrase on SEARCH ALL (§2023:14.9.37.2 ",
+    "Format 2 prints one WHEN and no KEY phrase), a SEARCH or SEARCH ALL that ends before any WHEN phrase (§2023:14.9.37.2 prints the WHEN phrase unbracketed), a second receiving item after MOVE, ADD or SUBTRACT CORRESPONDING (§2023:14.9.25.2 Format 2, §2023:14.9.2.2 and §2023:14.9.44.2 Format 3 print one), NEXT SENTENCE anywhere but the whole of an IF Format-2 ",
+    "THEN/ELSE phrase or a SEARCH WHEN phrase (§2023:14.9.19.2, §2023:14.9.37.2), or the ENTRY statement (ISO/IEC 1989 defines none). Refused at ",
+    "every edition and every strictness: §2023:4.2.2 makes a general format the definition of what may be ",
+    "written, and this implementation declares no vendor dialect under which an extension could be ",
+    "admitted. Rewrite the statement in a printed format — e.g. an INSPECT … REPLACING TRAILING becomes ",
+    "a reference-modified INSPECT … REPLACING ALL over the trailing span, and SEARCH … NOT AT END ",
+    "becomes a WHEN branch."
+  ],
+  "citation": "ISO §2023:4.2.2 / §2023:5.2.1 / §2023:14.5.3.3 / §2023:14.9 (the general format of each statement)",
+  "rule1985": "§1985:I.1.5.2.5.2 / §1985:IV.2.1 / §1985:IV.4.3.8.1 / §1985:VI.4.5.3 SR2 / §1985:VI.6.10.2 / §1985:VI.6.11.2 / §1985:VI.6.16.2 / §1985:VI.6.18.2 / §1985:VI.6.19.2 / §1985:VI.6.20.2 / §1985:VI.6.22.2 / §1985:VI.6.23.2 / §1985:VI.6.26.2 / §1985:VI.6.5.2 / §1985:VI.6.6.2 / §1985:VII.4.7.2",
+  "doc": [
+    "COBOL2269 — a statement written in a SHAPE none of its general formats prints.",
+    "The grammar accepts some shapes the standard does not print — vendor extensions (INSPECT … TRAILING,",
+    "SEARCH … NOT AT END, the ENTRY statement) and the defensive residue of a union-parsed rule — and each used",
+    "to reach the binder's DEFERRAL carrier, so a program the standard gives no meaning to compiled with a",
+    "COBOL1756 warning claiming WiseOwl COBOL was incomplete, and aborted the run unit when the statement ran.",
+    "ISO §2023:4.2.2 ¶1 fixes what may be accepted — \"An implementation shall accept the syntax and provide the",
+    "functionality for all standard language elements\" — and ¶2 requires the compile-time indication of",
+    "\"violations of the general formats and the explicit syntax rules of standard COBOL\". This",
+    "implementation declares no vendor dialect under which an extension could be admitted (the COBOL1941 /",
+    "COBOL1970 posture), so the shape is refused at every edition and every strictness. The CODE is the",
+    "mechanism; the MESSAGE names the statement and the general format it departs from. Two emit layers:",
+    "the binder, for a shape the grammar parses (and for a NEXT SENTENCE written anywhere but",
+    "the whole of an IF Format-2 or SEARCH WHEN phrase — <c>StatementBinder.IsNextSentenceArm</c>), and the",
+    "parse-layer twin in <c>DiagnosticDescriptors</c>, for a SEARCH phrase the grammar now refuses (NOT AT END,",
+    "a KEY phrase, a second Format-2 WHEN)."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "PictureComposition",
+  "code": "COBOL1934",
+  "id": "picture-composition",
+  "severity": "error",
+  "title": [
+    "A Format-1 PICTURE character-string breaks one of ISO §2023:13.18.40.3's COMPOSITION syntax rules — the ",
+    "message names which: SR12 a) — it shall contain at least one of 'A', 'N', 'X', 'Z', '1', '9', '*', or ",
+    "at least two occurrences of one of character-1, 'X', '+', '-', the currency symbol; SR12 b) — each of ",
+    "'CR', 'DB', 'E', 'S', 'V' and the decimal separator at most once; SR16 — 'P' only as a CONTINUOUS ",
+    "string at the leftmost or rightmost digit positions; SR17 — 'P' and the decimal separator are ",
+    "mutually exclusive; SR18 — 'S' shall be the FIRST symbol; SR19 — 'V' shall immediately precede the ",
+    "first 'P' or immediately follow the last; SR20 — 'V' and the decimal separator are mutually ",
+    "exclusive; SR21 — 'Z' and '*' are mutually exclusive; SR22 — neither 'S' nor '*' beside a BLANK WHEN ",
+    "ZERO clause; SR23 — '+', '-', 'CR', 'DB' are mutually exclusive; SR24 — one currency symbol and one ",
+    "editing sign control symbol as FIXED insertion; SR26 — the currency symbol not after a floating insertion string of an ",
+    "EXTENDED editing sign control symbol, except at the right end; SR29 — for floating insertion, at least one insertion ",
+    "symbol to the LEFT of the decimal point position. Under DECIMAL-POINT IS COMMA every rule written for ",
+    "the period reads for the comma and vice versa (SR13), so the message names the separator in force."
+  ],
+  "citation": "ISO §2023:13.18.40.3 SR12-SR29",
+  "rule1985": "§1985:VI.5.4.3 SR1 / §1985:VI.5.9.3 SR7 / §1985:VI.5.9.4 GR7 / §1985:VI.5.9.4 GR8 / §1985:VI.5.9.5 GR3 / §1985:VI.5.9.5 GR5 / §1985:VI.5.9.5 GR6 / §1985:VI.5.9.5 GR7 / §1985:VI.5.9.6",
+  "comment": [
+    "Data-model design D24. The COMPOSITION of a Format-1 PICTURE character-string, which",
+    "ISO §2023:13.18.40.3 SR2 states in two halves: the symbols shall be picture symbols (MEMBERSHIP — COBOL0808)",
+    "and they shall form \"an allowable COMBINATION\", whose allowable combinations \"are specified in 13.18.40.6,",
+    "Precedence rules\". The two codes split that the way a reader does: a named syntax rule versus the table."
+  ]
+}

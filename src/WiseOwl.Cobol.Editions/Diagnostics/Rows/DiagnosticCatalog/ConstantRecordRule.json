@@ -1,0 +1,14 @@
+{
+  "name": "ConstantRecordRule",
+  "code": "COBOL1549",
+  "id": "constant-record-rule",
+  "severity": "error",
+  "title": [
+    "A CONSTANT RECORD clause violates a structural rule: WS/LS sections only (SR1); level-01 only, no ",
+    "REDEFINES, and no ANY LENGTH / BASED / BLANK WHEN ZERO / SYNCHRONIZED / TYPEDEF on the record or any ",
+    "subordinate (§2023:13.16.3 SR3/SR6/SR13); no format 2 OCCURS or DEPENDING phrase in a subordinate item and no ",
+    "dynamic-capacity table on the record's items (§2023:13.18.38.3 SR19/SR23/SR33)."
+  ],
+  "citation": "ISO §2023:13.18.15.3 / §2023:13.16.3 / §2023:13.18.38.3",
+  "no1985Reason": "No1985Constant"
+}

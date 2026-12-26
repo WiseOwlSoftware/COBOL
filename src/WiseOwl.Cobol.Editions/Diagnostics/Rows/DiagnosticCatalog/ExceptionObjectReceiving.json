@@ -1,0 +1,25 @@
+{
+  "name": "ExceptionObjectReceiving",
+  "code": "COBOL2196",
+  "id": "exception-object-receiving",
+  "severity": "error",
+  "title": [
+    "EXCEPTION-OBJECT is specified as a receiving operand. ISO §2023:8.4.3.6.3 SR1: \"EXCEPTION-OBJECT shall not ",
+    "be specified as a receiving operand.\" It is the predefined object reference for the current ",
+    "exception object (§2023:8.4.3.6.4 GR1), of which there is one instance in a run unit (GR2)."
+  ],
+  "citation": "ISO §2023:8.4.3.6.3 SR1 / §2023:8.4.3.6.4",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "EXCEPTION-OBJECT was written as a receiving operand. §2023:8.4.3.6.3 SR1 states the rule for EVERY",
+    "receiving operand in the language — \"EXCEPTION-OBJECT shall not be specified as a receiving operand\" —",
+    "and §2023:8.4.3.6.4 GR1 gives the reason: the predefined object reference denotes \"the current exception",
+    "object\", which the run unit sets when an exception is raised.",
+    "<para>⛔ IT EXISTS BECAUSE THE ARM WAS MISSING, NOT BECAUSE THE OUTCOME WAS (the",
+    "<c>LinageCounterReceiving</c> shape one dispatch later). Only SET asked the question; the general",
+    "receiving chokepoint did not, and neither did the resolver, so <c>MOVE U TO EXCEPTION-OBJECT</c> drew",
+    "COBOL1639 (\"is not defined … Check the spelling, or declare the item\") beside COBOL0901 (\"is a",
+    "reserved word … cannot be used as a user-defined word\") — two diagnostics that contradict each other,",
+    "and neither of them the rule that was broken.</para>"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "COBOL9600",
+  "twinOf": "DiagnosticCatalog.ContextSensitiveWordAsName",
+  "template": "{0}",
+  "comment": [
+    "COBOL9600: a context-sensitive word written as a name where the general format permits its keyword",
+    "(CobolParserCoreBase.ExitRule composes the message). Same single-sourcing as 2269."
+  ]
+}

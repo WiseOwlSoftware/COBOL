@@ -512,6 +512,11 @@ public readonly record struct BoundFailure
         return Refused<TNode>(edition, feature);
     }
 
+    /// <summary>The same for the message an arm states, with the site's <paramref name="values"/>.</summary>
+    public static TNode Report<TNode>(EditionContext edition, Editions.Diagnostics.DiagnosticArm arm, string feature,
+        params ReadOnlySpan<object?> values) where TNode : IBoundErrorNode<TNode> =>
+        Report<TNode>(edition, arm.Descriptor, arm.Render(edition.Edition, values), feature);
+
     /// <summary>A legal shape WiseOwl COBOL has not built — announced by the statement funnel (COBOL1756).</summary>
     public static TNode Unbuilt<TNode>(EditionContext edition, string feature) where TNode : IBoundErrorNode<TNode>
     {
@@ -1510,6 +1515,10 @@ public sealed record BoundRejected : BoundStatement
         edition.Error(rule, message);
         return new BoundRejected(rule.Code);
     }
+
+    /// <summary>The same for the message an arm states, with the site's <paramref name="values"/>.</summary>
+    public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticArm arm, params ReadOnlySpan<object?> values) =>
+        Report(edition, arm.Descriptor, arm.Render(edition.Edition, values));
 }
 
 /// <summary>⛔ WHAT A REFUSED SORT OR MERGE KEEPS OF ITS PROCEDURE PHRASES: the sort-merge <paramref name="File"/>,

@@ -1,0 +1,40 @@
+{
+  "name": "FileClauseSizeRange",
+  "code": "COBOL2009",
+  "id": "file-clause-size-range",
+  "severity": "error",
+  "title": [
+    "A file description clause states an ordered integer pair whose upper bound is not greater than its lower. ",
+    "ISO §2023:13.18.43.3 ",
+    "syntax rule 5 requires \"Integer-3 shall be greater than integer-2\" of the Format 2 ",
+    "(RECORD IS VARYING IN SIZE FROM integer-2 TO integer-3) clause, and syntax rule 9 requires ",
+    "\"Integer-5 shall be greater than integer-4\" of the Format 3 (RECORD CONTAINS integer-4 TO ",
+    "integer-5) clause; §2023:13.18.10.3 SR1 requires of BLOCK CONTAINS [integer-1 TO] integer-2 that ",
+    "\"If integer-1 is specified, integer-2 shall be greater than integer-1\". Equal bounds ",
+    "break the rule as surely as inverted ones — the standard says ",
+    "GREATER, not \"greater than or equal\", and a fixed-size file is written in Format 1. At --std 85 only the RECORD IS ",
+    "VARYING pair is ordered by a syntax rule (§1985:VII.3.8.3 SR3); the BLOCK CONTAINS pair and the format 3 RECORD CONTAINS ",
+    "pair are the minimum and the maximum by their general rules (§1985:VII.3.3.3 GR4, §1985:VII.3.8.4 GR14), so there an ",
+    "equal pair is legal and an inverted one is refused."
+  ],
+  "citation": "ISO §2023:13.18.43.3 SR5 / SR9; §2023:13.18.10.3 SR1",
+  "rule1985": "§1985:VII.3.3.3 GR4 / §1985:VII.3.8.3 SR3 / §1985:VII.3.8.4 GR14",
+  "doc": [
+    "COBOL2009 — the RECORD clause's own integer pair is inconsistent: ISO §2023:13.18.43.3 SR5",
+    "(\"Integer-3 shall be greater than integer-2\") for Format 2, SR9 (\"Integer-5 shall be greater than",
+    "integer-4\") for Format 3. The two rules are the same sentence one format apart, so they share one code",
+    "and the message names the operands of the format the program actually wrote.",
+    "<para>⚠ NOT the place for the lower bound itself: §2023:13.18.43.3 SR7/SR8 permit integer-2 / integer-4 to be",
+    "ZERO (\"shall be greater than or equal to zero\" — the express override of §2023:5.5 SR1's nonzero default), so",
+    "<c>RECORD IS VARYING IN SIZE FROM 0</c> is legal COBOL and draws nothing. A NEGATIVE lower bound cannot be",
+    "written at all: §2023:5.5 SR1 makes every <c>integer-n</c> an unsigned literal and the general format spells it",
+    "with the grammar's unsigned <c>integerLiteral</c>, so the minus sign is refused at parse.</para>"
+  ],
+  "comment": [
+    "COBOL2009–2010 — the RECORD clause's own size syntax rules (ISO §2023:13.18.43.3)",
+    "⛔ TWO CODES, BECAUSE THE TWO KINDS OF VIOLATION HAVE DIFFERENT SUBJECTS AND DIFFERENT REMEDIES. SR5 and",
+    "SR9 are about the CLAUSE's own pair of integers and are repaired by editing the clause; SR3 and SR4 are",
+    "about a RECORD DESCRIPTION ENTRY disagreeing with the clause and may be repaired at either end. Both arms",
+    "are rows of ONE table, `Binding.RecordClauseRules`, run from `FileControlBinder.ResolveFiles`."
+  ]
+}

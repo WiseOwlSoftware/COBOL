@@ -1,0 +1,19 @@
+{
+  "name": "MultipleFileNamesNoFile",
+  "code": "COBOL5944",
+  "id": "multiple-file-names-no-file",
+  "severity": "error",
+  "title": [
+    "The X3.23-1985 MULTIPLE FILE clause of the I-O-CONTROL paragraph names no file. Its format is MULTIPLE FILE ",
+    "[TAPE] [CONTAINS] {file-name [POSITION integer]} ..., with the file list in braces and followed by an ",
+    "ellipsis, so at least one file-name is required: the clause states which files share one reel. The format ",
+    "is quoted from the 1985 text: §1985:VII.2.11.2 prints MULTIPLE FILE TAPE CONTAINS { file-name-1 [ POSITION ",
+    "integer-1 ] } ..., TAPE and CONTAINS being optional words."
+  ],
+  "citation": "§1985:VII.2.11.2 (X3.23-1985 MULTIPLE FILE TAPE clause)",
+  "comment": [
+    "`MULTIPLE FILE TAPE.` and `MULTIPLE FILE.` compiled clean at --std 85, where `TAPE CONTAINS.`",
+    "drew COBOL0001. Emitted by FileControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:",
+    "from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its files is malformed too."
+  ]
+}

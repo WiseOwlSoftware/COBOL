@@ -26,11 +26,13 @@ import json
 import pathlib
 import re
 import sys
+from collections.abc import Mapping
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[1]))
 import citation  # noqa: E402  (the one citation parser)
 import csharp_modifiers  # noqa: E402  (scripts/: the C# modifier vocabulary by position)
+import gen_diagnostics  # noqa: E402  (scripts/: the rows of the diagnostics, whose arms cite by edition)
 
 #: The generated 2023-to-2002/2014 maps (`iso_rule_chains.py --check` holds them equal to the transcriptions' derivation).
 CHAINS = "src/WiseOwl.Cobol.Editions/RuleChains.Iso.g.cs"
@@ -275,7 +277,14 @@ def read_calls(root: pathlib.Path) -> list[Call]:
         if {"obj", "bin"} & set(path.relative_to(root).parts) or path.name.endswith(".g.cs"):
             continue
         out += calls_in(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8-sig", errors="replace"))
-    return out
+    return out + [arm_call(where, slots) for where, slots in gen_diagnostics.arm_citations(gen_diagnostics.read(root))]
+
+
+def arm_call(where: str, slots: Mapping[str, str | None]) -> Call:
+    """The citation of a diagnostic arm as the call that cites the same: one whose COBOL-2002 slot holds a COBOL-2014 rule names no rule
+    of COBOL-2002, as `CiteFrom2014` says."""
+    method = "CiteFrom2014" if (slots["y2002"] or "").startswith("§2014:") else "Cite"
+    return Call(where, 1, method, slots["y1985"], slots["later"], slots["y2002"], slots["y2014"])
 
 
 # ── COMPARING ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -433,6 +442,9 @@ def self_test() -> bool:
     check(kinds([call(two, None)], none) == ["AGREEMENT-EDITION"],
           "fires on a null 2014 slot, which prints the 2002 citation at COBOL-2014")
     absent = Call("p.cs", 3, "CiteFrom2014", "§1985:VI.1", r, four, four)
+    check([arm_call("a.json", {"y1985": None, "later": r, "y2002": first, "y2014": four}).method for first in (two, four)] == ["Cite", "CiteFrom2014"]
+          and kinds([arm_call("a.json", {"y1985": None, "later": r, "y2002": wrong, "y2014": four})], chains) == ["AGREEMENT-CHAIN"],
+          "reads the slots of a diagnostic arm as a call's")
     check(kinds([call(two, four), absent], chains) == ["AGREEMENT-CHAIN"]
           and kinds([call(two, four), absent], chains, [dict(entry, citations=[""])]) == [],
           "reads a From2014 call as naming no COBOL-2002 rule, and accepts that only where listed")

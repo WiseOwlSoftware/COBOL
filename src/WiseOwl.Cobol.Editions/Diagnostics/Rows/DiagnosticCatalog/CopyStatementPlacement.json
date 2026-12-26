@@ -1,0 +1,14 @@
+{
+  "name": "CopyStatementPlacement",
+  "code": "COBOL2451",
+  "id": "copy-statement-placement",
+  "severity": "error",
+  "title": "A COPY statement appears within a COPY statement, or is not preceded by a space.",
+  "citation": "ISO §2023:7.2.3.3 SR1 / SR2",
+  "rule1985": "§1985:XII.2.3 SR2 / §1985:XII.2.3 SR7",
+  "doc": [
+    "COBOL2451 — a COPY statement in a place §2023:7.2.3.3 forbids: within another COPY",
+    "statement (SR1 — in its header or its REPLACING operands, where it would otherwise have been spliced and",
+    "expanded), or not preceded by a space (SR2)."
+  ]
+}

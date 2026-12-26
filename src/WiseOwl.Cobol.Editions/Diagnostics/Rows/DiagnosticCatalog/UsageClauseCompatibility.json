@@ -1,0 +1,15 @@
+{
+  "name": "UsageClauseCompatibility",
+  "code": "COBOL0881",
+  "id": "usage-clause-compatibility",
+  "severity": "error",
+  "title": "A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO §2023:13.18.60.3 / §2023:13.18.60.4) — a PICTURE (§2023:13.18.40.3) or VALUE (§2023:13.18.63) clause on a usage that admits neither, a restricted `USAGE POINTER TO type-name` whose subject carries no TYPEDEF clause (SR18), and the neighbouring clause exclusions. The site names the rule it caught.",
+  "citation": "ISO §2023:13.16.3 SR8 / §2023:13.18.60.3 / §2023:13.18.60.4 / §2023:13.18.40.3 / §2023:13.18.63",
+  "rule1985": "§1985:VI.5.14.3 SR3 / §1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1 / §1985:VI.5.3.3 SR3",
+  "doc": [
+    "COBOL0881 — the USAGE-CLAUSE COMPATIBILITY band: which other data description clauses may",
+    "share an entry with which usage. Covers ISO §2023:13.18.60.3 (the USAGE clause's own syntax rules, incl.",
+    "SR18's restricted-pointer TYPEDEF requirement) and §2023:13.18.60.4, plus the clauses those rules exclude —",
+    "PICTURE (§2023:13.18.40.3), VALUE (§2023:13.18.63), BLANK WHEN ZERO, JUSTIFIED, SIGN and SYNCHRONIZED."
+  ]
+}

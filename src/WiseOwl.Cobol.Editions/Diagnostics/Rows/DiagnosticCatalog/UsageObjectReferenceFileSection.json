@@ -1,0 +1,14 @@
+{
+  "name": "UsageObjectReferenceFileSection",
+  "code": "COBOL1725",
+  "id": "usage-object-reference-file-section",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.60.3 syntax rule 15: \"The USAGE OBJECT REFERENCE clause shall not be specified in the ",
+    "file section.\" (The SAME AS twin — §2023:13.18.49.3 SR6, a file-section SAME AS whose data-name-1 ",
+    "description contains an object reference — is COBOL1556, and the TYPE twin — §2023:13.18.57.3 SR8 — is ",
+    "COBOL2960; this is the DIRECT declaration arm.)"
+  ],
+  "citation": "ISO §2023:13.18.60.3 SR15",
+  "no1985Reason": "No1985Oo"
+}

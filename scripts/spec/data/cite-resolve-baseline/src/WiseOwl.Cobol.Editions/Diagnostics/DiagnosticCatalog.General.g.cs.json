@@ -1,0 +1,32 @@
+[
+ {
+  "line": 484,
+  "citation": "§2023:5.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 490,
+  "citation": "§2023:5.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 866,
+  "citation": "§2023:E.3.3",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 882,
+  "citation": "§2023:6.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1077,
+  "citation": "§2023:13.18.54.3 SR4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ }
+]

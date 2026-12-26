@@ -1,0 +1,24 @@
+{
+  "name": "ProgramTextInAreaA",
+  "code": "COBOL3735",
+  "id": "program-text-in-area-a",
+  "severity": "error",
+  "title": [
+    "COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and ",
+    "paragraph headers, level indicators, level-numbers, DECLARATIVES, END DECLARATIVES and end markers: a ",
+    "sentence, a statement, and an entry or clause continued on a subsequent line begin in area B (position 12 or ",
+    "later), and area A of a continuation line (a hyphen in column 7) is blank. Indent the text into area B, or ",
+    "target COBOL-2002 or later (ISO §2023:6.3.1, §2023:6.3.5)."
+  ],
+  "citation": "ANSI X3.23-1985 reference format (area B); ISO §2023:6.3.1, §2023:6.3.5",
+  "rule1985": "§1985:IV.7.3.3 / §1985:IV.7.2.2",
+  "doc": [
+    "COBOL3735 — at COBOL-85, fixed-form program text that begins its line in AREA A but is not an",
+    "area-A item or a level-number: a statement, a sentence, a clause or entry continued on a new",
+    "line, a period. ANSI X3.23-1985 writes everything else in area B (positions 12 to margin R); ISO/IEC 1989:2002",
+    "removed the areas (ISO §2023:6.3.5 continues an entry \"in the program-text area of a subsequent line\"), so the rule is",
+    "the <c>fixed-form-text-in-area-a-2002</c> construct row's. Also the text of a CONTINUATION line (a hyphen in the",
+    "indicator area) that begins in area A - X3.23-1985 \"Area A of a continuation line must be blank\",",
+    "reported by the reference format's own gate, <c>ReferenceFormatDiagnostics.OnContinuationTextInAreaA</c>."
+  ]
+}

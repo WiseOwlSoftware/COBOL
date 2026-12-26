@@ -1,0 +1,18 @@
+{
+  "name": "ReadDynamicNextRequired",
+  "code": "COBOL7144",
+  "id": "read-dynamic-next-required",
+  "severity": "error",
+  "title": [
+    "§1985:IX.4.5.3 SR5: \"The NEXT phrase must be specified for files in dynamic access mode, when records are to be ",
+    "retrieved sequentially.\" §1985:VIII.4.5.3 SR3 words the relative file's rule the same, without the comma. A READ of a ",
+    "dynamic-access file that writes the AT END or the NOT AT END phrase (format 1 of the 1985 READ, the sequential ",
+    "retrieval) omits NEXT. COBOL-2002 and later imply the NEXT phrase from AT END or NOT AT END (§2023:14.9.30.3 SR9)."
+  ],
+  "citation": "§1985:VIII.4.5.3 SR3; §1985:IX.4.5.3 SR5",
+  "doc": [
+    "COBOL7144 — a READ of a dynamic-access file that retrieves sequentially (writes AT END) at COBOL-85 without the NEXT",
+    "phrase: §1985:VIII.4.5.3 SR3 (relative) and §1985:IX.4.5.3 SR5 (indexed). COBOL-2002 and later imply NEXT",
+    "from AT END, NOT AT END or ADVANCING (§2023:14.9.30.3 SR9)."
+  ]
+}

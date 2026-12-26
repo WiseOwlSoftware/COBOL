@@ -35,7 +35,7 @@ legal source, is debt, recorded as a `kind: decision` note.
 - Every bug is a pattern: the other arms of the dispatch, found by grep, are fixed in the same change.
 - A defect that needs a redesign becomes a `kb/Work` note with its repro and code site.
 - Diagnostic codes: `session_probe.py` prints the next free one; codes live in `DiagnosticCatalog`
-  (`pwsh scripts/gen-diagnostics-doc.ps1` renders the gitignored `docs/DIAGNOSTICS.md`).
+  (`python scripts/rendered_views.py diagnostics` renders the gitignored `docs/DIAGNOSTICS.md`).
 - The code cites the exact clause and rule (`§2023:14.9.24.4 GR4b`), checked with `python scripts/spec/cite.py --check`.
 
 ## Tests

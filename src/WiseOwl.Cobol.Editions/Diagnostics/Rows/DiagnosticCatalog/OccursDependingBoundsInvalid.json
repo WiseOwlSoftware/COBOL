@@ -1,0 +1,14 @@
+{
+  "name": "OccursDependingBoundsInvalid",
+  "code": "COBOL0850",
+  "id": "occurs-depending-bounds-invalid",
+  "severity": "error",
+  "title": [
+    "The bounds of an OCCURS integer-1 TO integer-2 phrase (formats 2 and 3) are out of order. §2023:13.18.38.3 SR16: ",
+    "\"Integer-1 shall be greater than or equal to zero and integer-2 shall be greater than integer-1.\""
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR16",
+  "rule1985": "§1985:VI.5.8.3 SR5",
+  "doc": "COBOL0850 — occurs depending bounds invalid.",
+  "comment": "One descriptor per rule: OCCURS, REDEFINES, ANY LENGTH, VALUE, TYPE, SPECIAL-NAMES collating, file locking"
+}

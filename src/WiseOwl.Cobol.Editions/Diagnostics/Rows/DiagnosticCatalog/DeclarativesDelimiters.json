@@ -1,0 +1,18 @@
+{
+  "name": "DeclarativesDelimiters",
+  "code": "COBOL9640",
+  "id": "declaratives-delimiters",
+  "severity": "error",
+  "title": [
+    "The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and followed by ",
+    "the keywords END DECLARATIVES (§2023:14.3), with one or more sections between them (§2023:14.2.1). One of the ",
+    "two is written without the other, or no section is between them."
+  ],
+  "citation": "ISO §2023:14.3; §2023:14.2.1",
+  "rule1985": "§1985:IV.6.4.1.1",
+  "doc": [
+    "COBOL9640: the declaratives of a procedure division are not closed or not opened, or hold no section. The keywords",
+    "DECLARATIVES and END DECLARATIVES stand around one or more sections (§2023:14.2.1, §2023:14.3). Reported by the parser's diagnosis",
+    "(<c>ParseErrorDiagnoses</c>), at the DECLARATIVES whose end is missing or at the END that ends none."
+  ]
+}

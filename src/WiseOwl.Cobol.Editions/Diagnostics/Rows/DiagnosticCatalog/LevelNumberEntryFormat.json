@@ -1,0 +1,31 @@
+{
+  "name": "LevelNumberEntryFormat",
+  "code": "COBOL1747",
+  "id": "level-number-entry-format",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them ",
+    "nowhere else: (b) \"Level-number 66 is assigned to identify RENAMES entries and may be used only as ",
+    "described by the renames format of the data description entry\"; (c) \"Level-number 88 may be used only ",
+    "as described by the condition-name format or the validation format of the data description entry\". ",
+    "§2023:13.16.2 gives those formats their shapes — format 2 is `66 data-name-1 RENAMES …`, formats 3 and 4 ",
+    "are `88 [condition-name] value-clause .` — and §2023:13.16.3 SR1 closes the set for everything else: ",
+    "\"Level-number may be 77 or 1 through 49.\" §2023:13.16.3 SR2 adds the one obligation that runs the other ",
+    "way: \"The data-name format of the entry-name clause shall be specified if level-number is 77\", which ",
+    "SR4 extends to an OMITTED entry-name (\"it is as though the filler format … were specified\"). Formats 2 ",
+    "and 3 print their names UNBRACKETED and carry no entry-name clause, so a nameless or FILLER 66 entry and ",
+    "a FILLER 88 entry are neither format either; only format 4 brackets its condition-name. This is ",
+    "the FORMAT axis; COBOL1746 is the SECTION axis, and a level-number can violate either alone."
+  ],
+  "citation": "ISO §2023:13.18.33.4 GR2 / §2023:13.16.3",
+  "rule1985": "§1985:VI.5.2.1 / §1985:VI.5.3.2 / §1985:VI.5.3.3 SR1 / §1985:X.4.1.1",
+  "comment": [
+    "The SECOND level-number axis: the entry FORMAT. §2023:13.18.33.3 above bounds the level-number by the SECTION;",
+    "§2023:13.18.33.4 GR2 and §2023:13.16.3 bound it by the general format the entry is WRITTEN in, and the two are",
+    "independent — 78 in working-storage is a section violation, `05 R RENAMES A THRU B.` is a format one and its",
+    "level is perfectly in range. Kept a separate code because the user action differs: 1746 says \"this",
+    "level-number may not appear here at all\", 1747 says \"this level-number is fine, but the entry under it is",
+    "not the format it requires\". The format axis was the one that reached the EMITTER: a renames body at level",
+    "05 produced uncompilable C# rather than any diagnostic."
+  ]
+}

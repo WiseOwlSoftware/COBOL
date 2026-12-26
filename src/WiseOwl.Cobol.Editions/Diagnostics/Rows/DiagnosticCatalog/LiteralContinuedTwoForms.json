@@ -1,0 +1,18 @@
+{
+  "name": "LiteralContinuedTwoForms",
+  "code": "COBOL2687",
+  "id": "literal-continued-two-forms",
+  "severity": "error",
+  "title": [
+    "A literal is continued with more than one form of continuation (the fixed indicator, a hyphen in column 7, ",
+    "and the floating indicator, a quotation symbol followed by a hyphen). ISO §2023:6.2.3.2 SR4: \"A given literal ",
+    "shall not be continued with more than one form of continuation.\" Use the floating indicator on every ",
+    "line of the literal."
+  ],
+  "citation": "ISO §2023:6.2.3.2 SR4",
+  "no1985Rule": "COBOL-85 has one form of literal continuation, the hyphen in the indicator area (\"A hyphen in the indicator area of a line indicates ...\", §1985:IV.7.2.2), so a literal cannot be continued by two forms; the floating literal continuation indicator is construct row floating-literal-continuation-2002 (COBOL0900).",
+  "doc": [
+    "COBOL2687 — a literal continued with both the fixed and the floating form.",
+    "§2023:6.2.3.2 SR4, second sentence."
+  ]
+}

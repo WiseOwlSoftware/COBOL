@@ -1,0 +1,16 @@
+{
+  "name": "WhenOtherOutOfPosition",
+  "code": "COBOL2073",
+  "id": "when-other-out-of-position",
+  "severity": "error",
+  "title": "A WHEN OTHER phrase is repeated or precedes a WHEN phrase.",
+  "citation": "ISO §2023:14.9.13.2 / §2023:14.9.28.2 Format 3 / §2023:5.2.7",
+  "rule1985": "§1985:VI.6.13.2 / §1985:IV.2.1.5",
+  "doc": [
+    "A WHEN OTHER phrase was written more than once, or ahead of a WHEN phrase. In EVALUATE's format",
+    "`[ WHEN OTHER imperative-statement-2 ]` is ONE bracketed phrase that FOLLOWS the `{ … } …` repetition —",
+    "§2023:5.2.7 scopes an ellipsis to the portion between the matching delimiters immediately to its left, so the",
+    "OTHER phrase is outside it — and PERFORM Format 3 stacks `[ WHEN OTHER EXCEPTION imperative-statement-3 ]`",
+    "the same way. §2023:14.9.13.4 GR5b is written for exactly one such phrase."
+  ]
+}

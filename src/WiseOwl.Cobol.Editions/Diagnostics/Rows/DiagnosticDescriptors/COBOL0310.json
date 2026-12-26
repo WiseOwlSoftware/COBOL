@@ -1,0 +1,9 @@
+{
+  "name": "COBOL0310",
+  "code": "COBOL0310",
+  "template": "The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}).",
+  "comment": [
+    "COBOL0308 (\"A data-name is expected here, not a literal.\") and COBOL0309 (\"A literal value is expected here, not",
+    "a data-name.\") named the kind a position admits in two shapes only; COBOL5506 names it in every shape."
+  ]
+}

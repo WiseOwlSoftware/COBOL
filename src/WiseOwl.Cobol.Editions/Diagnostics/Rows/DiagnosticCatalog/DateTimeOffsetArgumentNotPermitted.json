@@ -1,0 +1,27 @@
+{
+  "name": "DateTimeOffsetArgumentNotPermitted",
+  "code": "COBOL1633",
+  "id": "datetime-offset-argument-not-permitted",
+  "severity": "error",
+  "title": [
+    "An offset-from-UTC argument is supplied for a format whose time portion is a LOCAL time — it carries no ",
+    "place to put an offset. ISO §2023:15.41.3 AR5: \"Argument-3 shall not be specified if the time portion of ",
+    "the format in argument-1 is neither a UTC format nor an offset format\"; §2023:15.40.3 AR6 says the same of ",
+    "FORMATTED-DATETIME's argument-4. A UTC format ends in 'Z' and an offset format carries an explicit ",
+    "'+hhmm' / '+hh:mm' subformat (§2023:15.3.3.4–§2023:15.3.3.6); a plain 'hhmmss' / 'hh:mm:ss' is local. The ",
+    "converse is NOT an error: omitting the argument for a UTC or offset format is explicitly legal and ",
+    "evaluates as though 0 were specified (§2023:15.40.3 r7 / §2023:15.41.3 AR6)."
+  ],
+  "citation": "ISO §2023:15.40.3 AR6 / §2023:15.41.3 AR5 (zone per §2023:15.3.3.4–§2023:15.3.3.6)",
+  "no1985Rule": [
+    "FORMATTED-TIME and FORMATTED-DATETIME, and the UTC and offset time formats whose argument this rule governs, ",
+    "are not in ANSI X3.23-1985 or its 1989 intrinsic function amendment, whose function summary (§1989:A.2.4) ",
+    "lists no formatted-date or time function, so there is no 1985 rule to cite; the intrinsic-function edition ",
+    "gate names the edition where the function begins (COBOL-2014)."
+  ],
+  "comment": [
+    "The VALUE half. Decidable at BIND time and therefore a diagnostic rather than a run-time check:",
+    "§2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a LITERAL, so the format's zone is known at compile time, and the",
+    "offset argument's PRESENCE is syntactic. Before this the argument was accepted and silently DISCARDED."
+  ]
+}

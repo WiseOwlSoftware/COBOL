@@ -1,0 +1,35 @@
+{
+  "name": "PerformInlineHeadMultipleControlPhrases",
+  "code": "COBOL2117",
+  "id": "perform-inline-head-multiple-control-phrases",
+  "severity": "error",
+  "title": [
+    "An inline PERFORM statement specifies more than one loop-control phrase. The ISO §2023:14.9.28.2 Format 2 ",
+    "general format is PERFORM [ times-phrase | until-phrase | varying-phrase ] imperative-statement-1 ",
+    "END-PERFORM: one bracket over three stacked alternatives, which admits at most one of them. A ",
+    "varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further ",
+    "condition, nest one inline PERFORM inside another."
+  ],
+  "citation": "ISO §2023:4.2.2 / §2023:14.9.28.2 Format 2",
+  "rule1985": "§1985:VI.6.21.2",
+  "doc": [
+    "COBOL2117 — an inline PERFORM carries more than one loop-control phrase. §2023:14.9.28.2 Format 2",
+    "prints ONE pair of square brackets over three STACKED alternatives (times-phrase / until-phrase /",
+    "varying-phrase), so at most one may be written. A phrase must not be lost silently: a grammar that spells",
+    "the head a repetition and read through <c>FirstOrDefault()</c>, so every phrase after",
+    "the first would never reach the bound tree at all — <c>PERFORM 3 TIMES UNTIL X &gt; 100</c> would run three times,",
+    "<c>PERFORM UNTIL X &gt; 4 3 TIMES</c> would run five (the FIRST phrase always winning, whichever it was), and",
+    "<c>PERFORM 3 TIMES UNTIL … VARYING I FROM 1 …</c> would leave I never initialized."
+  ],
+  "comment": [
+    "COBOL2117-2120 — the PERFORM statement's FORMAT rules. ⛔ WHY THESE ARE",
+    "ERRORS AND NOT THE §2023:4.2.2 WARNING: the COBOL1970 reading. §2023:4.2.2's SECOND paragraph obliges an",
+    "implementation to be ABLE to \"indicate violations of the general formats and the explicit syntax rules",
+    "of standard COBOL\", which is the floor; its FIRST paragraph fixes what may be ACCEPTED — \"An",
+    "implementation shall accept the syntax and provide the functionality for all standard language",
+    "elements required by this Working Draft International Standard and the optional or processor-dependent",
+    "language elements for which support is claimed\" — and a construct the general format does not print is",
+    "neither. Refused at every edition and every strictness: none of the four formats changed shape across",
+    "1985/2002/2014/2023 (Format 3 itself is 2023-only and gated by COBOL0900, upstream of these)."
+  ]
+}

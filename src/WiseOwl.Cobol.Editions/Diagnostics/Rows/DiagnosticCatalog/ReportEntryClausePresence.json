@@ -1,0 +1,40 @@
+{
+  "name": "ReportEntryClausePresence",
+  "code": "COBOL2247",
+  "id": "report-entry-clause-presence",
+  "severity": "error",
+  "title": [
+    "A report group description entry violates a clause-presence syntax rule: the TYPE clause may be specified ",
+    "only in a level 1 entry and shall be specified in every level 1 entry (§2023:13.15.3 SR5); every elementary ",
+    "entry with a COLUMN clause but no LINE clause shall be subordinate to an entry with a LINE clause (SR9; ",
+    "§2023:13.18.14.3 SR3); every elementary entry with a COLUMN clause shall also contain either a SOURCE, VALUE ",
+    "or SUM clause (SR10); the PICTURE, COLUMN, SOURCE, VALUE, SUM, and GROUP INDICATE clauses may be written ",
+    "only in an elementary entry (SR11); a PICTURE clause shall be specified in every elementary entry that ",
+    "has a SOURCE or SUM clause (SR12), and may be omitted only for an alphanumeric, boolean or national ",
+    "VALUE literal (SR14); a COLUMN clause shall be specified in each elementary entry that has a VALUE ",
+    "clause (SR13); and if BLANK WHEN ZERO or JUSTIFIED is specified, a COLUMN clause shall also be ",
+    "specified (SR15). At every edition the SOURCE, SUM and VALUE clauses are alternatives of one brace ",
+    "(§2023:13.15.2; §1985:XIII.3.9.2; §1985:XIII.3.22.4 GR1: \"The VALUE clause must not conflict with other ",
+    "clauses in the data description of the item\"). At COBOL-85 an elementary format 3 entry's clauses shall be ",
+    "the cells of one row of §1985:XIII.3.9.3 SR11 Table 1, where a blank cell means the clause is not permitted."
+  ],
+  "citation": "ISO §2023:13.15.3 SR5/SR9/SR10/SR11/SR12/SR13/SR14/SR15; §2023:13.15.2; §1985:XIII.3.9.3 SR11",
+  "doc": [
+    "COBOL2247 — a report group description entry carries, or lacks, a clause in violation of",
+    "§2023:13.15.3's clause-presence rules. SR10 had NO site: an elementary entry with a COLUMN clause and no",
+    "SOURCE, VALUE or SUM clause compiled clean and the binder FABRICATED a figurative SPACE operand for it,",
+    "which printed a made-up image (<c>000</c> under <c>PIC 999</c>) or aborted the run unit; SR11, SR13 and",
+    "SR15 had no site either, so a group entry's PICTURE/VALUE and a column-less VALUE, JUSTIFIED or BLANK WHEN",
+    "ZERO entry were dropped in silence. SR5 (the TYPE clause only in, and in every, level 1 entry), SR9 (a",
+    "COLUMN entry subordinate to a LINE entry), SR12 (a PICTURE in every elementary SOURCE or SUM entry) and SR14",
+    "(a PICTURE only omitted for an alphanumeric, boolean or national VALUE literal) joined it when",
+    "`report-column-without-line` and `report-item-missing-picture` — two genuine errors that had been staged",
+    "on the shared COBOL0899 \"not implemented\" code — were folded in. Screened ONCE",
+    "per written entry, over the flat entry array, so a §2023:13.18.38 Format 3 subtree replay cannot multiply",
+    "it."
+  ],
+  "comment": [
+    "COBOL2247 — the §2023:13.15.3 CLAUSE-PRESENCE family of a report group description entry, one code for",
+    "the family (the COBOL2021 / COBOL2199 bundling precedent)."
+  ]
+}

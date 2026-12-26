@@ -1,0 +1,20 @@
+{
+  "name": "SeparatorConditionOperatorSpacing",
+  "code": "COBOL7672",
+  "id": "separator-condition-operator-spacing",
+  "severity": "error",
+  "title": [
+    "A relational operator (each of its words and relation characters) or a logical operator (AND, OR, NOT) of a ",
+    "condition is not immediately preceded and followed by a separator space (COBOL-85)."
+  ],
+  "citation": "§1985:VI.6.3.1.1 · §1985:VI.6.3.2",
+  "doc": [
+    "COBOL7672 — a relational operator or a logical connective of a condition not immediately preceded and followed by a",
+    "separator space, at COBOL-85. §1985:VI.6.3.1.1: \"A space must precede and follow each reserved word",
+    "comprising the relational operator\" (a relation character is a special character word, so a reserved word,",
+    "§1985:IV.4.2.2.1.3.1); §1985:VI.6.3.2: \"The logical operators must be preceded by a space and followed by a space\". No later",
+    "edition states either rule. The lexer skips the separator space, so <c>IF (A = 1)AND(B = 2)</c> and <c>IF N=M</c> are one",
+    "token run with their spaced spellings; decided by <c>SeparatorRule</c> over the parse tree, which alone says which AND, OR or",
+    "NOT is a logical operator and which words make up a relational operator."
+  ]
+}

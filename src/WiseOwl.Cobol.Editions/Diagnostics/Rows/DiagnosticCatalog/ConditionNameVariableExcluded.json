@@ -1,0 +1,30 @@
+{
+  "name": "ConditionNameVariableExcluded",
+  "code": "COBOL1976",
+  "id": "condition-name-variable-excluded",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.16.3 syntax rule 24: \"A condition-name may be associated with any data description entry that ",
+    "contains a level-number except the following: a) Another level 88 entry. b) A level 66 entry. c) An ",
+    "alphanumeric group containing items with a usage other than display. d) A group containing items ",
+    "described with a JUSTIFIED or SYNCHRONIZED clause. e) A data item of the class index, message-tag, ",
+    "object, or pointer. f) A data item described with the ANY LENGTH clause. g) A type declaration ",
+    "described with the STRONG phrase, or a group item subordinate to such a type declaration. h) A ",
+    "variable-length group.\" The message names the lettered exclusion that applies. Exclusion e) is the ",
+    "same prohibition as §2023:13.18.60.3 SR11 (\"An elementary data item of class index, message-tag, object, ",
+    "or pointer shall not be a conditional variable\") and both are enforced by this one screen. A syntax ",
+    "rule is a \"shall\", so the conforming response is a compile-time diagnostic; there is no permissive ",
+    "lane, because every one of these shapes either evaluates a condition the standard gives no meaning ",
+    "(c, d, e-index, f, g) or reaches code generation with no representation to compare (e-pointer, h)."
+  ],
+  "citation": "ISO §2023:13.16.3 SR24",
+  "rule1985": "§1985:VI.5.3.4 GR2 / §1985:VI.5.14.3 SR7",
+  "doc": [
+    "COBOL1976 — the entry a level-88 condition-name entry follows is one ISO §2023:13.16.3 SR24",
+    "EXCLUDES from being a conditional variable. Without this screen, <c>BindCondition</c> (a VALUE decoder) would have",
+    "no eligibility check, so seven of the rule's eight lettered exclusions would be unenforced and the",
+    "eighth (a) would hold only by construction — <c>01 IX USAGE INDEX. 88 C VALUE 1.</c> would compile AND EVALUATE,",
+    "and the pointer spelling would leak a raw Roslyn <c>CS0103</c> at the user."
+  ],
+  "comment": "COBOL1976–1977 — the level-88 condition-name association rules (ISO §2023:13.16.3 SR24)"
+}

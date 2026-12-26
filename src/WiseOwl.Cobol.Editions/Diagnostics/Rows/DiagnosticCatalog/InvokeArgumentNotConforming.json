@@ -1,0 +1,13 @@
+{
+  "name": "InvokeArgumentNotConforming",
+  "code": "COBOL0828",
+  "id": "invoke-argument-not-conforming",
+  "severity": "error",
+  "title": [
+    "An argument of an INVOKE statement does not conform to the formal parameter of the invoked method: its ",
+    "description, passing mode or presence is not the one the method's procedure division header declares (§2023:14.8.2)."
+  ],
+  "citation": "ISO §2023:14.8.2; §2023:14.8.3.3; §2023:9.3.6; §2023:14.9.23",
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL0828 — invoke argument not conforming."
+}

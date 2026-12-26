@@ -1,0 +1,13 @@
+{
+  "name": "InvokeReceiverNotObjectReference",
+  "code": "COBOL0824",
+  "id": "invoke-receiver-not-object-reference",
+  "severity": "error",
+  "title": [
+    "The identifier-1 of an INVOKE statement is not an object reference. §2023:14.9.23.3 SR1: \"Identifier-1 shall be an ",
+    "object reference.\""
+  ],
+  "citation": "ISO §2023:14.9.23.3 SR1",
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL0824 — the receiver of an INVOKE is not an object reference."
+}

@@ -1,0 +1,18 @@
+{
+  "name": "InvokeBitAlignment",
+  "code": "COBOL2453",
+  "id": "invoke-bit-alignment",
+  "severity": "error",
+  "title": [
+    "A bit data item referenced by an INVOKE BY REFERENCE argument (identifier-3) or RETURNING item ",
+    "(identifier-4) shall be aligned on a byte boundary, and its subscripts and reference-modification ",
+    "leftmost position shall consist of only fixed-point numeric literals or all-literal arithmetic ",
+    "expressions without exponentiation — the referenced address must be statically byte-aligned."
+  ],
+  "citation": "ISO §2023:14.9.23.3 SR12 / §2023:8.5.1.6.3",
+  "no1985Reason": "No1985Boolean",
+  "doc": [
+    "COBOL2453 — a misaligned bit data item as an INVOKE BY REFERENCE argument or RETURNING item",
+    "(the INVOKE twin of COBOL1683)."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "DigitCapacityOver31",
+  "code": "COBOL0801",
+  "id": "digit-capacity-over-31",
+  "severity": "error",
+  "title": "A numeric item describes more than 31 digit positions, or a fixed-point literal has more than 31 digits.",
+  "citation": "ISO §2023:13.18.40.3 SR14 · §2023:8.3.3.3.2",
+  "rule1985": "§1985:VI.5.9.4 GR3a / §1985:VI.5.9.4 GR6a.1 / §1985:IV.4.2.2.2.2",
+  "comment": "Digit-capacity band (emitted by EditionContext.CheckDigitCapacity)"
+}

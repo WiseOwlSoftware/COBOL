@@ -1,0 +1,19 @@
+{
+  "name": "AlgebraicFloatEditedRange",
+  "code": "COBOL1660",
+  "id": "algebraic-float-edited-range",
+  "severity": "error",
+  "title": [
+    "FUNCTION HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC: the floating-point numeric-edited argument-1's data description ",
+    "entry shall be such that its value farthest from zero (all-nines significand at the maximum exponent) would ",
+    "pass an IN-ARITHMETIC-RANGE test under the arithmetic mode in effect — the intermediate data item cannot hold ",
+    "it (ISO §2023:15.43.4 r1 / §2023:15.58.4 r1; §2023:8.8.4.4.4 GR3l). Narrow the exponent, or change ARITHMETIC."
+  ],
+  "citation": "ISO §2023:15.43.4 r1 / §2023:15.58.4 r1",
+  "no1985Reason": "No1985Float",
+  "comment": [
+    "§2023:15.43.4 RV1 / §2023:15.58.4 RV1 — the well-formedness of a floating-point numeric-edited argument-1 of",
+    "HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC: its extreme shall pass an IN-ARITHMETIC-RANGE test, i.e. lie within the",
+    "intermediate data item's range for the arithmetic mode in effect (§2023:8.8.4.4.4 GR3l)."
+  ]
+}

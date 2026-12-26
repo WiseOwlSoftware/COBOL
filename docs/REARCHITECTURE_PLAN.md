@@ -373,7 +373,7 @@ already-derivable coverage; none change the pipeline.
   `wiseowl/cases/`), each with a metadata header (`rules`, `accept`, `source-format`); refused programs are
   `wiseowl/diagnostics/<id>.json` files (`refuse-at`, `expect`); `ConformanceSuiteTests` is the runner
   (conformance-suite/README.md). Matrix rows: `tests/version-matrix/constructs/` (+ `reserved-words.json`); regen `.g.cs` via
-  `scripts/gen-constructs.ps1` / docs via `gen-vcr.ps1`, `gen-diagnostics-doc.ps1`.
+  `scripts/gen-constructs.ps1` / docs via `gen-vcr.ps1`, `gen_diagnostics.py`.
 - Work register: `python scripts/spec/work.py check` (frontmatter well-formed, and the register against the inventory).
 
 ## §10 Document map (post-consolidation)

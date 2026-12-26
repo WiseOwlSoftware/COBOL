@@ -1,0 +1,14 @@
+{
+  "name": "FloatUsageUnsupported",
+  "code": "COBOL1564",
+  "id": "float-usage-unsupported",
+  "severity": "error",
+  "title": [
+    "USAGE FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 binary128, decimal64, ",
+    "decimal128; §2023:13.18.60.4 GR16, GR17, GR18) is a processor-dependent language element (Annex A.3 items 17 and 19, ",
+    "§2023:4.2.6) that this implementation does not support: .NET provides no such IEEE 754 type."
+  ],
+  "citation": "ISO §2023:4.2.6 / Annex A.3 items 17, 19 / §2023:13.18.60.4 GR16-GR18",
+  "no1985Reason": "No1985Float",
+  "doc": "COBOL1564 — float usage unsupported."
+}

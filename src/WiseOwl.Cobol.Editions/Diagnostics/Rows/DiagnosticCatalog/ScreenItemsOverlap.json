@@ -1,0 +1,16 @@
+{
+  "name": "ScreenItemsOverlap",
+  "code": "COBOL9795",
+  "id": "screen-items-overlap",
+  "severity": "warning",
+  "title": [
+    "An ACCEPT or DISPLAY screen statement names an entry that holds two items at the same character position, in a screen ",
+    "record whose LINE and COLUMN operands are all integers, so the statement sets the EC-SCREEN-FIELD-OVERLAP exception ",
+    "condition to exist each time it is executed (ISO §2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The program is legal: the ",
+    "later item is shown over the earlier. Two items at one position that are shown by statements of their own draw no ",
+    "warning."
+  ],
+  "citation": "ISO §2023:14.9.11.4 GR13 / §2023:14.9.1.4 GR22",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9795 (warning): an ACCEPT or DISPLAY screen statement references two items that overlap at every execution."
+}

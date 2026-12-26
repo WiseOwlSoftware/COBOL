@@ -1,0 +1,98 @@
+[
+ {
+  "line": 1051,
+  "citation": "§2023:14.9.30.4 GR11",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1091,
+  "citation": "§2023:14.9.51.4 GR25",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1100,
+  "citation": "§2023:14.9.51.4 GR25",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1180,
+  "citation": "§2023:14.9.39.3 SR31",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1320,
+  "citation": "§2023:14.9.30.4 GR4",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1321,
+  "citation": "§2023:14.9.34.4 GR5",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1596,
+  "citation": "§2023:8.3.3.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 1677,
+  "citation": "§2023:14.9.30.4 GR21",
+  "kind": "designator-not-canonical",
+  "reason": "the designator ends its string literal and the string is concatenated, so its text may continue"
+ },
+ {
+  "line": 1892,
+  "citation": "§2023:14.9.23.3 SR4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1892,
+  "citation": "§2023:14.9.23.3 SR4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 2329,
+  "citation": "§2023:14.9.51.3 SR7",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 2330,
+  "citation": "§2023:14.9.35.3 SR10",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 2330,
+  "citation": "§2002:14.8.47.2 SR7",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 2330,
+  "citation": "§2002:14.8.33.2 SR10",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 2333,
+  "citation": "§2023:14.9.51.3 SR7",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 2333,
+  "citation": "§2023:14.9.35.3 SR10",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ }
+]

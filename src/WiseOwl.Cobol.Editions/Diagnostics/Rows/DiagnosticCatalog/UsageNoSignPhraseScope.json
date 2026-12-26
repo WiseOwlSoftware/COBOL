@@ -1,0 +1,14 @@
+{
+  "name": "UsageNoSignPhraseScope",
+  "code": "COBOL1565",
+  "id": "usage-no-sign-phrase-scope",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.60.2 general format: the WITH NO SIGN phrase is printed only on the PACKED-DECIMAL line of the ",
+    "figure, `PACKED-DECIMAL [ WITH NO SIGN ]`. §2023:13.18.60.4 general rule 11 gives it its meaning there ",
+    "alone: \"If the WITH NO SIGN phrase is specified the representation of the data item in the storage of ",
+    "the computer reserves no storage for representing any sign value.\""
+  ],
+  "citation": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR11",
+  "rule1985": "§1985:VI.5.14.2"
+}

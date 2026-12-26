@@ -1,0 +1,14 @@
+{
+  "name": "IntrinsicFunctionUnknown",
+  "code": "COBOL1501",
+  "id": "intrinsic-function-unknown",
+  "severity": "error",
+  "title": [
+    "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC ",
+    "specifier lists one (an intrinsic-function-name is a word of the 8.11 list, §2023:8.3.2.6). §2023:15.6 summarizes the ",
+    "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead."
+  ],
+  "citation": "ISO §2023:15.6",
+  "rule1985": "§1989:A.2.4",
+  "doc": "COBOL1501 — intrinsic function unknown."
+}

@@ -950,64 +950,40 @@ The boundary: no `DataBinder.Oo*` partial or member beyond the door; one maker o
 the OO binder; one constructor of a compiler temporary. `StatementBinder`'s reads of `OoDataBinder` and
 `CompilerTemps` are inside its own layer since it moved to `Binding/Procedure/` (PB2347).
 
-**(2) `WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog`**: `public static readonly DiagnosticDescriptor`
-fields beside four string constants (`NotImplemented`, `StrongType`, `RecognizedNotImplemented`,
-`DeclinedOptionalElement`); R0's data-ize rule fires (its measures are on the note). And its twin: `WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptors` holds descriptors (`CBLnnnn`, `COBOLnnnn`, and twins
-whose code is another constant) of a second `DiagnosticDescriptor` record, `(Code, MessageTemplate)` (it has no
-severity column: every frontend descriptor is an error by its emit path, and its message is composed only by
-`DiagnosticDescriptor.Format`; a frontend row's `severity` is therefore `error`); and `WiseOwl.Cobol.Editions.EditionCodes` holds the four edition-band codes that
-`ConstructRegistry`, `CobolWordRule`, `VersionConformancePass` and the frontend's `CobolErrorListener` all read.
-*Target: data plus a generator, keeping every identity.* One data file,
-`src/WiseOwl.Cobol.Editions/Diagnostics/diagnostics.json`, holds every row of the three. The row schema is the union of the
-records, so nothing a descriptor carries is lost: `catalog` (`DiagnosticCatalog`, `DiagnosticDescriptors` or
-`EditionCodes`, the generated type the row lands in), `name` (the C# field name, the identity the callers use), `code`,
-`id`, `severity`, `message` (the editions record's title, or the frontend record's message template), `citation`,
-`suppressKey`, **`permissiveInert`** (`DiagnosticDescriptor.cs` declares it; catalog rows set it,
-`DiagnosticCatalog.cs:3333,3344,3355`, and `EditionContext.cs:310` reads it to keep those declined optional elements
-inert under `--permissive`, so a schema without it would silently change behaviour the default-mode tests never
-exercise), `annex`, `doc` (the XML summary), and **`twinOf`**: the frontend rows that are parse-layer twins of a
-catalog row (the eight `COBOLnnnn` fields of `DiagnosticDescriptors`) carry no `code` of
-their own but `twinOf: "<catalog>.<name>"`, and the generator emits the reference (`Code =
-DiagnosticCatalog.GoToFormatShape.Code`), so the code is written once and a twin round-trips exactly as the source
-spells it today. And **`family`**: catalog rows take their code from the private constant `NotImplemented`
-(`COBOL0899`) or from `StrongType` (`COBOL1533`) (`DiagnosticCatalog.cs:44,47`) — the split-code families, and the
-reason `All` sorts by code, then id. They are a `families` table in the same file (`{ "name": "NotImplemented", "code":
-"COBOL0899" }` and `StrongType`'s), a member row carries `family: "<name>"` instead of a `code`, and the generator
-emits the two private constants from the table and `Code = NotImplemented` in each member, so each family's code is
-written once. **`suppressKeys`** is the same shape for the suppression keys: rows share the two PUBLIC constants
-`RecognizedNotImplemented` (`"recognized-not-implemented"`) and `DeclinedOptionalElement`
-(`"declined-optional-element"`) (`DiagnosticCatalog.cs:51,57`), which callers outside the catalog name. They are a `suppressKeys` table in the same file (`{ "name":
-"RecognizedNotImplemented", "key": "recognized-not-implemented" }` and its sibling), a row's `suppressKey` names a
-table entry (never a literal), and the generator emits the two public constants under today's names and
-`SuppressKey = RecognizedNotImplemented` in each row, so each key is written once and no caller changes. `EditionCodes` becomes generated from its four rows, so the edition band is single-sourced in the same
-file. One generator, `scripts/gen-diagnostics.ps1`, on the pattern this repository already runs
-(`gen-constructs.ps1` → `Constructs.g.cs` and `ConstructRegistry.g.cs`; `gen-cobol-words.ps1` → `CobolWords.g4`),
-emits `DiagnosticCatalog.g.cs` (one generated partial per band: edition band, digit capacity, directives, §12, §13,
-§14, §15, OO, report writer, declined), `DiagnosticDescriptors.g.cs` and `EditionCodes.g.cs` under today's names — so
-no caller changes and the three identities (field name, user-visible code, stable `Id`) are preserved — with `All` as a
-generated collection expression sorted as today (by code, then id: `DiagnosticCatalog.cs:6877-6878`), and renders
-`docs/DIAGNOSTICS.md` from the same rows. No two rows share a code except through `twinOf` or a `family` (the two
-sanctioned sharings), every `twinOf` names a row, every `family` names a families entry, every `suppressKey` names a
-`suppressKeys` entry, and no `COBOLnnnn` literal is emitted outside the generated files. The two
-descriptor records stay two types: they serve two reporting channels with different contracts (a positional message
-template in the front end's bag; a title, a citation and the suppression and permissive behaviour in the edition
-catalog), and the duplicated RULE — code allocation — is unified by the one file. PB1708's lesson is honored as stated
-there: layer 1 ("modular, data-driven tables") is this change; an entry edit touches one row and the generated files;
-each type still initializes in one static constructor, and that coupling can change the order tests run in, never
-what runs. *Seam:* the generated fields under today's names, and the row schema.
-*The message is part of the row.* A catalog descriptor states its rule text and its citation once, as one or
-more ARMS: `{ name, template, citations }`. `template` is the message a site composes today, with a positional hole for each
-name or value the site supplies and a hole for each citation; a citation is the four edition slots `EditionInfo.Cite` takes
-(1985, later, 2002, 2014), so an arm renders the clause of the edition in force. The arms are a column of the descriptor record
-(`DiagnosticDescriptor.Arms`), so the row schema above, the union of the records, carries them whichever of the two changes
-lands first. The emit seam is `EditionContext.Error` and `EditionContext.Warning` over an arm and the site's arguments (and the
-`Report` factories of the bound error nodes over the same pair): the seam renders the template, and a site supplies names and
-values only. `IsoSection` is derived, the union of the arms' citations, and `Title` is the summary the rendered document
-prints (a one-arm descriptor's is its template with the holes named). The citation analyzers read the arm's slots. The
-migration is a rewriter's, by file set: each slice moves emit calls that still pass a descriptor with a composed string,
-and the last slice deletes the string-taking overloads, after which no emit call outside the catalog can carry a
-citation. The arm, the seam, the rewriter and the first slice are one step; the later slices and the deletion are steps
-after it, notes of the register.
+**(2) `WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog`**, with its twins `WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptors`
+(the front end's descriptors, of a second record `(Code, MessageTemplate)`) and `WiseOwl.Cobol.Editions.EditionCodes` (the four codes of
+the edition gate). *As built: data plus a generator, every identity kept.* A diagnostic is one JSON file,
+`src/WiseOwl.Cobol.Editions/Diagnostics/Rows/<class>/<field>.json`: the directory is the generated class the row lands in, the file name
+the C# field, the identity the callers use. One file for each row, and not one file for all, is the rule of every shared registry here
+(`.gitattributes`, kb/Work PB5110): two branches that add a diagnostic, or reword two, edit no common source.
+*The row schema* is the union of the records, in the terms of `scripts/gen_diagnostics.py`, which owns it. The code comes from exactly one of
+`code`, **`family`** (COBOL0899 and COBOL1533, which several rows share by design) and **`twinOf`** (`<class>.<field>`: a parse-layer twin
+of a catalog row, or a catalog row of the edition gate), so a code is written once in the tree. `id`, `severity`, `title`, `citation`,
+`suppressKey`, `annex`, `rule1985`, `no1985Rule`, `title1985`, `title2002` and `title2014` are `DiagnosticDescriptor`'s parameters; a front-end
+row has a `template` instead. `doc` is the field's summary and `comment` a maintainer's note. `Rows/tables.json` holds what rows share: the
+`families`, the `suppressKeys`, the `no1985Reasons` (a row names one with `no1985Reason`), the `quotations` that several titles print, and the
+**`retired`** codes with the reason each is gone, which no row may take again.
+*The generator*, `scripts/gen_diagnostics.py`, writes `DiagnosticCatalog.g.cs` (the shared constants and `All`), one partial for each part of the
+standard (`DiagnosticCatalog.<Band>.g.cs`; the band is read from the first clause the row cites, so no row states it), `EditionCodes.g.cs`
+and `DiagnosticDescriptors.g.cs`, and renders `docs/DIAGNOSTICS.md`. `All` is a generated list, by code and then by id, made at its first use,
+and no reader reflects over the class. `--check`, an audit of `doc_audits.py`, holds the schema (one owner for a code, a `twinOf` that
+names a row, a shared name that is in its table) and the C# to the rows, byte for byte; `DiagnosticRegistryDriftTests` asks the compiled
+descriptors. The two descriptor records stay two types: they serve two reporting channels with different contracts (a positional message
+template in the front end's bag; a title, a citation and the suppression behaviour in the edition catalog), and the duplicated RULE, code
+allocation, is unified by the one store. `DESIGN-edition-rules.md` section 6.2 designs what a row becomes when its rules are data too.
+*The message is part of the row.* A row states each message of its diagnostic once, as an ARM of its `arms` column:
+`{ name, template, citations }`. `template` is the message with a hole for each name or value the site supplies (`{0}`) and for each
+citation (`{cite0}`, or `{rule0}` with its standard named); a citation is the four slots `EditionInfo.Cite` takes, every one written, so an
+arm renders the clause of the edition in force. A null `y1985` is the rule the lineage derives from the 2023 one, as `CiteByChain` reads it.
+The generator writes an arm as `DiagnosticArms.<row>.<name>`, a `DiagnosticArm` that holds its descriptor; the descriptor does not list
+its arms, because a record that did would compare and print them with itself, and no reader at run time asks for them. The emit seam is
+`EditionContext.Error` and `EditionContext.Warning` over an arm and the site's values (and the `Report` factories of the bound error nodes
+over the same pair): the arm renders the message, and a site supplies names and values only. A count of values other than the template's
+throws. `gen_diagnostics.py` judges the shape of an arm (each hole a value or a citation, each edition's rule in the slot that edition
+prints), and `rule_chains.py` and `edition_cite_sites.py` judge its slots with the calls that cite by edition.
+The emit sites move by a rewriter, by file set (kb/Work PB7040 to PB7042). An arm is written into its diagnostic's own row file, so two slices
+touch a common file only where they report one diagnostic. The last step (PB7043) deletes the string-taking overloads, after which
+no emit call outside the rows can carry a citation, and generates `IsoSection` as the union of the arms' citations.
 
 **(3) `WiseOwl.Cobol.Runtime.CobolIntrinsics`** (its partials: `Dec`, `Exact`, `Float`, `NumvalLocale`,
 `RealArgs`, `Select`, `Text`, `TwoPi`; `Intrinsics/` under the root namespace); its members are emitted text

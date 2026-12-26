@@ -1,0 +1,22 @@
+{
+  "name": "FunctionArgumentConformance",
+  "code": "COBOL2470",
+  "id": "function-argument-conformance",
+  "severity": "error",
+  "title": [
+    "An argument of a function-identifier that names a function prototype or a function pointer does not ",
+    "conform to its corresponding formal parameter. ISO §2023:8.4.3.2.3 syntax rule 13: \"If ",
+    "function-prototype-name-1 or function-pointer-name-1 is specified, the rules for conformance specified ",
+    "in 14.8.2, Parameters and 14.8.3, Returning items, apply.\" BY REFERENCE, §2023:14.8.2.3.2 rule 2 (\"a ",
+    "function\" is one of the activated elements it lists) requires the same ALIGN, BLANK WHEN ZERO, DYNAMIC ",
+    "LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses and the object-reference rules; BY CONTENT or BY ",
+    "VALUE, §2023:14.8.2.3.3 applies the COMPUTE / SET / MOVE rules."
+  ],
+  "citation": "ISO §2023:8.4.3.2.3 SR13 · §2023:14.8.2",
+  "no1985Reason": "No1985Function",
+  "doc": [
+    "The function-identifier twin of COBOL1688: the SAME §2023:14.8.2 argument",
+    "conformance rules, imported by a different syntax rule, asked of the same shared routine",
+    "(<c>ParameterConformance.CheckArgument</c>)."
+  ]
+}

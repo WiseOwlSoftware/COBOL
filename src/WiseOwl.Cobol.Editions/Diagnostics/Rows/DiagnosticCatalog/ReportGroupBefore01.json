@@ -1,0 +1,28 @@
+{
+  "name": "ReportGroupBefore01",
+  "code": "COBOL2772",
+  "id": "report-group-before-01",
+  "severity": "error",
+  "title": [
+    "A report group entry appears before any 01-level entry. \"The first entry that follows a report ",
+    "description entry shall be a level 1 entry.\" (§2023:13.15.3 SR4); §2023:13.18.33.4 GR1 says the same of the first ",
+    "entry in each report group."
+  ],
+  "citation": "ISO §2023:13.15.3 SR4 / §2023:13.18.33.4 GR1",
+  "rule1985": "§1985:XIII.3.9.3 SR4a",
+  "doc": [
+    "COBOL2772 — a report group description entry stands before any level-1 entry of its RD.",
+    "It has its own code because the shared not-implemented code reads an illegal-source refusal as a staged feature."
+  ],
+  "comment": [
+    "⛔ `ReportMultipleOnFile` (`report-multiple-on-file`) LIVED HERE AND IS GONE: a file description",
+    "entry may name several reports (§2023:13.18.46.2 `REPORTS ARE report-name-1 …`; GR1 \"more than one report may be",
+    "written to the file\"); each report has its own engine over the one file connector.",
+    "⛔ `ReportPageCounterReceiving` LIVED HERE AND IS GONE. PAGE-COUNTER as a receiving",
+    "operand is ISO §2023:8.4.3.15.3 SR1's plain reading — the descriptor's own text said \"legal\" — and it is now",
+    "implemented as a receiving-capable place (`Model.ReportPageCounterPlace`), so there is nothing left to",
+    "stage. The id is retired, never reallocated.",
+    "",
+    "COBOL0899 — Report Writer, semantic validation (genuine errors on the shared code)"
+  ]
+}

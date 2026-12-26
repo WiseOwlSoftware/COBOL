@@ -1,0 +1,18 @@
+{
+  "name": "UsageEndiannessPhraseScope",
+  "code": "COBOL1716",
+  "id": "usage-endianness-phrase-scope",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point ",
+    "usages — FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34. ",
+    "§2023:13.18.60.4 general rule 19 scopes its meaning the same way: c) \"For the standard binary ",
+    "floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is ",
+    "specified, 11.9.8, FLOAT-BINARY clause, specifies which of these phrases is implied.\" and d) its ",
+    "standard-decimal twin. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/",
+    "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and WiseOwl COBOL ",
+    "pins them big-endian (Annex A.1 item 48)."
+  ],
+  "citation": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR19c-d",
+  "rule1985": "§1985:VI.5.14.2"
+}

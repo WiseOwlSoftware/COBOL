@@ -1,0 +1,22 @@
+{
+  "name": "InspectLiteralSize",
+  "code": "COBOL0846",
+  "id": "inspect-literal-size",
+  "severity": "error",
+  "title": [
+    "An INSPECT literal is of the wrong size: §2023:14.9.22.3 SR7 \"When the CHARACTERS phrase is specified, literal-3 ",
+    "shall be one character in length\", and SR9 \"When both literal-4 and literal-5 are specified they shall be the ",
+    "same size except when literal-5 is a figurative constant.\" At --std 85 the size rules are syntax rules over the ",
+    "data items too, so a mis-sized identifier is refused here as well: §1985:VI.6.18.3 SR7 \"The size of literal-3 or ",
+    "the data item referenced by identifier-5 must be equal to the size of literal-1 or the data item referenced by ",
+    "identifier-3.\", SR8 and SR9 (from 2002 a mis-sized identifier is the run-time EC-RANGE-INSPECT-SIZE instead)."
+  ],
+  "citation": "ISO §2023:14.9.22.3 SR7, SR9; §1985:VI.6.18.3 SR7, SR8, SR9",
+  "doc": "COBOL0846 — inspect literal size.",
+  "comment": [
+    "⛔ COBOL5996 (`char-function-argument-not-integer`) LIVED HERE AND IS GONE, and this comment stands where it did",
+    "so it is not re-added. It refused a national argument of FUNCTION CHAR, which the intrinsic argument-class",
+    "screen already refuses under §2023:15.15.3 AR1 as COBOL1627, so one argument drew two codes (kb/Work PB7390,",
+    "PB4480 item 1). The id is retired, never reallocated."
+  ]
+}
