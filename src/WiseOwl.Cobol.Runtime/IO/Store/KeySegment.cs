@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>One contiguous byte window of an indexed file's record key, in the record's character image. A record
 /// key is a SEQUENCE of these, and its value is their images concatenated in order: ISO §2023:12.4.5.12.4 GR2 and

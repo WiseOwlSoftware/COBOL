@@ -2490,7 +2490,8 @@ today.
 
 **2.2.1.14 Where the engine lives.** The page layer and the ledger over `IPageMedium`, with the
 crash matrix: `src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`, `MetaPage`, `PageHeader`, `PagePointer`,
-`Ledger`, `HandlePageMedium` — and the simulator and its cases under `tests/WiseOwl.Cobol.Tests.Unit/Store/`. The B+ tree over it:
+`Ledger`, `HandlePageMedium`, with the values its meta page records (`FixedFileAttributes`, `KeySegment`); it uses the host
+adapter `IO/Host/` and no type of `IO/` itself — and the simulator and its cases under `tests/WiseOwl.Cobol.Tests.Unit/Store/`. The B+ tree over it:
 `BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNodeCodec`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
 set the FREE tree, and its model, shape and crash cases beside the page layer's. RELATIVE on the engine (its connector, its tests, the
 relative halves of DOC-A.1-107 and of DOC-A.1-75, and the coherence

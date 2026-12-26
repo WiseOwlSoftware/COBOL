@@ -4,6 +4,7 @@ using System.Text;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
+using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
