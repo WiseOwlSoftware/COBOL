@@ -1369,7 +1369,7 @@ public closed record BoundStatement
     /// falls back into that statement and never writes a <c>goto</c> (which a lambda cannot hold): the statement
     /// emitter opens <c>DispatchState.OperandEvaluation</c> around it, and the ONE landing
     /// (<c>DispatchState.ResumeLandingNode</c>) unwinds to the carrying statement's <see cref="BoundActivationSite"/>.
-    /// Set at exactly two places — <c>OperandEvaluationWindow.DrainPending</c> and <c>OoBinder.OoWrapPropertyOps</c> — never by a
+    /// Set at exactly two places — <c>OperandEvaluationWindow.DrainPending</c> and <c>PropertyAccessBinder.OoWrapPropertyOps</c> — never by a
     /// construction site remembering to.</summary>
     public bool OperandEvaluation { get; init; }
 
@@ -2851,7 +2851,7 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement
 /// (<paramref name="Receiver"/>):
 /// <list type="bullet">
 ///   <item>an OBJECT PROPERTY: Open is identifier-3's evaluation, <paramref name="Fetch"/> the §2023:8.4.3.9.4 GR1 GET (when the
-///     statement also READS the property), Close is the GR2 SET (<c>OoBinder.OoWrapPropertyOps</c>). GR3 gives the GET to the "sending
+///     statement also READS the property), Close is the GR2 SET (<c>PropertyAccessBinder.OoWrapPropertyOps</c>). GR3 gives the GET to the "sending
 ///     operations" of a property used both ways, so Fetch runs after Open for an operation that reads the property and not for one that only
 ///     stores it: the setting operation of a PERFORM VARYING level, whose augmenting operation reads it (§2023:14.9.28.4 GR12, GR13);</item>
 ///   <item>a data item whose IDENTIFICATION evaluates something — a subscript or reference modifier lowered to a §2023:15.4
@@ -2908,7 +2908,7 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
 /// <para>The per-receiver steps ride <paramref name="Brackets"/>, not the arithmetic or MOVE node, because they are
 /// ACTIVATIONS: <c>EcBinder</c> stamps and queries them through this node exactly as through a
 /// <see cref="BoundSequence"/> step, and the emitters that loop over a statement's receivers
-/// (<c>ReceiverBracketEmitter.Receive</c>) place them. Created by <c>OoBinder.OoWrapPropertyOps</c> for the
+/// (<c>ReceiverBracketEmitter.Receive</c>) place them. Created by <c>PropertyAccessBinder.OoWrapPropertyOps</c> for the
 /// properties a binder CLAIMED as receivers of such a statement (<c>ProcedureBindState.ClaimInterleavedReceiver</c>), and by
 /// <c>StatementBinder.BindStatement</c> for the data-item receivers whose identification the statement performs at their
 /// store (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>); the

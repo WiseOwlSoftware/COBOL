@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.13.3-8",
  "rule-digest": "b6d21f348dd2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/GobackBinder.cs#BindGoback; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/GobackBinder.cs#BindGoback",
  "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-function-result; conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-GR-14_8_13_3-8",
- "notes": "§2014:14.9.13.3 GR8. Arms: the function ends and returns to the activating statement; the RETURNING value is the result."
+ "notes": "§2014:14.9.13.3 GR8. Arms: the function ends and returns to the activating statement; the RETURNING value is the result. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindGoback (kb/Work PB2325 split the class into one binder per question; the member moved to the file the row cites now)"
 }

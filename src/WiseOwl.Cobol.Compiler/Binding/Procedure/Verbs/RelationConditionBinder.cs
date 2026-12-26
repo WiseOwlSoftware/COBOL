@@ -298,8 +298,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // too, so the sole form must be short-circuited here for the same reason as the function.
                 // An object-view and SELF ride the same reduction: §2023:8.8.4.2.15, "An operand of class
                 // object may be compared with another operand of class object" — `IF O = SELF`, `IF U AS C = D`.
-                SoleOperandForm.OoIdentifier o => host.Oo.OoIdentifierOperand(o.Identifier),
-                SoleOperandForm.PredefinedObject p => host.Oo.OoIdentifierOperand(p.Identifier),
+                SoleOperandForm.OoIdentifier o => host.OoIdentifier.OoIdentifierOperand(o.Identifier),
+                SoleOperandForm.PredefinedObject p => host.OoIdentifier.OoIdentifierOperand(p.Identifier),
                 // A sole numeric LITERAL stays a literal operand — against an alphanumeric/group operand it
                 // participates as its WRITTEN character form, leading zeros intact (ISO §2023:8.8.4.2.1), which a
                 // computed wrapper would lose.

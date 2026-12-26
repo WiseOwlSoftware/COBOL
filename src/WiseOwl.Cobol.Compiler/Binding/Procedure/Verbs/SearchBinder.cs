@@ -92,7 +92,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         // stores only when it is evaluated, and the scan bound is read before that: the subscripts' own evaluation runs
         // first, in the order a per-evaluation window drains it - the property GETs, then the pre-ops.
         if (written is null && fromWhens is not null)
-            prelude = host.Window.OperandSteps([.. host.Oo.OoReplayPropertyGets(fromWhens.PropertyOps), .. fromWhens.PreOps]);
+            prelude = host.Window.OperandSteps([.. host.PropertyAccess.OoReplayPropertyGets(fromWhens.PropertyOps), .. fromWhens.PreOps]);
         path = PlaceBuilder.BuildTablePath(table, enclosing);
         if (path is null)
         {

@@ -5,5 +5,5 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticExpressionBinder.cs#BindExprCore",
  "test-ref": "conformance:cases/8.3.5-Separators/pb4278-hyphen-inside-a-word; conformance:cases/8.8-Expressions/arithmetic_expression_forms_2023; conformance:cases/8.7-Operators/pb2017_arithmetic_operator_spacing",
  "editions": "85,2002,2014,2023",
- "notes": "§2023:8.7.1 Table 2: unary - is multiplication by -1. retired-witness: conformance:cases/_unassigned/pb2017_arithmetic_operator_spacing (the test moved to cases/8.7-Operators and is cited there)"
+ "notes": "§2023:8.7.1 Table 2: unary - is multiplication by -1. retired-witness: conformance:cases/_unassigned/pb2017_arithmetic_operator_spacing (the test moved to cases/8.7-Operators and is cited there) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindExprCore (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

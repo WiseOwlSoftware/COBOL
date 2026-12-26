@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.22.2-7",
  "rule-digest": "01cee4790bf1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindInvoke",
  "test-ref": "conformance:cases/14.9.23-INVOKE/pb1136-invoke-identifier-2-typed-receiver; conformance:cases/14.9.23-INVOKE/pb1136-invoke-class-name-identifier-2; conformance:cases/8.3.3.5-National-literals/pb1136_invoke_selector_forms",
- "notes": "§2014:14.9.22.2 SR7. Arms: a typed identifier-1 with identifier-2 refused; class-name-1 with identifier-2 refused; a universal receiver with identifier-2 runs (selector_forms output, header needs 2014)."
+ "notes": "§2014:14.9.22.2 SR7. Arms: a typed identifier-1 with identifier-2 refused; class-name-1 with identifier-2 refused; a universal receiver with identifier-2 runs (selector_forms output, header needs 2014). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

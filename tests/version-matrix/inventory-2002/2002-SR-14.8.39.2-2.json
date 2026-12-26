@@ -4,7 +4,7 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand",
  "test-ref": "conformance:cases/14.9.43-STRING/pb1180-string-all-figurative-sender",
- "notes": "§2002:14.8.39.2 SR2 \"Literal-1 or literal-2 shall not be a figurative constant that begins with the word ALL.\" Observed at 2002: ALL literals as sender, ALL SPACE and as delimiter are refused COBOL1757; plain figurative constants compile. Link right: SR-14.9.43.3-2 has the same words and effect.",
+ "notes": "§2002:14.8.39.2 SR2 \"Literal-1 or literal-2 shall not be a figurative constant that begins with the word ALL.\" Observed at 2002: ALL literals as sender, ALL SPACE and as delimiter are refused COBOL1757; plain figurative constants compile. Link right: SR-14.9.43.3-2 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

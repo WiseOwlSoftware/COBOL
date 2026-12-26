@@ -172,7 +172,7 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 /// object reference crossed into a formal of a different object-reference description — each one a diagnostic on
 /// the CALL side and a silent run on the function side. The rule lives here so the two activations cannot drift
 /// again; both lanes ask it. INVOKE's third lane is
-/// <c>OoBinder</c>'s, which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>),
+/// <c>InvocationArgumentVerdicts</c>', which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>),
 /// and it asks this type for everything its statement words like CALL's: the storage-section rule and the keyword-less
 /// mode test built on it (<see cref="ScreenSection"/>, <see cref="MeetsByReferenceRules"/> — §2023:14.9.23.3 SR9/SR11 and
 /// §2023:14.9.23.4 GR6a, CALL's §2023:14.9.4.3 SR3/SR7 and §2023:14.9.4.4 GR9a), the bit-alignment proof (SR12, CALL's SR6/SR8)
@@ -283,7 +283,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// (<see cref="ContentConformanceReason"/>) is EDITION-BLIND and asks only the flat refusals (SPACE, ZERO, boolean
     /// characters, Table 16), so the rows are asked here, after it passed, through the ONE body every asker of the MOVE
     /// rules shares (<see cref="FigurativeAssociation.GateSr5"/>); CALL AS NESTED, a user-defined function (both through
-    /// <see cref="CheckArgument"/>) and INVOKE (<c>OoBinder.OoBindInvocationArg</c>) are one rule over four activated
+    /// <see cref="CheckArgument"/>) and INVOKE (<c>InvocationArgumentBinder.Bind</c>) are one rule over four activated
     /// elements (§2023:14.8.2.3.3 rule 2) and call this one method.
     /// <para>A NUMERIC formal is rule 2 a)'s COMPUTE, which takes no figurative but ZERO whatever the edition, so the
     /// relation has refused the pair and no row is asked; a group formal is §2023:14.8.2.2 SR2's conversion-free group move,

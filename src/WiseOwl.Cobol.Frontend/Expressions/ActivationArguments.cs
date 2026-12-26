@@ -36,7 +36,7 @@ public static class ActivationArguments
     /// <para>The parse node an operand lands in is not its meaning: <c>arithmeticExpression</c> subsumes a
     /// <c>dataReference</c> and every numeric literal, so a sole one of either is recovered from it.</para>
     /// <para>It is written once: a second copy in <c>CallBinder.Gr8Classify</c> or an inline block in
-    /// <c>OoBinder.OoBindInvocationArg</c> would let CALL and INVOKE disagree on whether a sole numeric literal folds. Pure: it reads
+    /// <c>InvocationArgumentBinder.Bind</c> would let CALL and INVOKE disagree on whether a sole numeric literal folds. Pure: it reads
     /// parse contexts, resolves nothing and reports nothing. It has NO bound-tree twin, and must not regain one:
     /// the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression would take
     /// <c>(3)</c> for the literal 3. Each lane binds the <see cref="ArgumentOperand.SoleNumericLiteral"/> this answers as the

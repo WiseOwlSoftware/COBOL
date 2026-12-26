@@ -287,7 +287,7 @@ internal sealed class VersionConformancePass
             // BoundInvoke` was BOTH under- and over-inclusive: under, because an INVOKE whose target does not
             // resolve returns before the node exists (measured — `INVOKE NOSUCHO "M1"` at --std 85 named
             // COBOL0823 and no edition); over, because BoundInvoke is ALSO the bound form of a PROPERTY
-            // get/set re-write and of NEW / SELF-NEW (OoBinder), none of which is "the INVOKE statement".)
+            // get/set re-write and of NEW / SELF-NEW (PropertyAccessBinder, MethodActivationBinder), none of which is "the INVOKE statement".)
             case BoundMove mv:
                 GateMove(mv); break;
             // INITIALIZE REPLACING's hypothetical MOVE (§2023:14.9.20.3 SR4 → §2023:14.9.25.3 SR5).
@@ -3565,7 +3565,7 @@ internal sealed class VersionConformancePass
             // every statement position is bound by rule and the funnel has nothing to add.
             // A DECLARATION still keeps the funnel: the walk stops at the enclosing statement, and a data
             // description entry has none — which is what must reject `01 EXCEPTION-OBJECT PIC X.`
-            if (Binding.Procedure.Verbs.OoBinder.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
+            if (Binding.Procedure.Verbs.PredefinedObjectRules.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);

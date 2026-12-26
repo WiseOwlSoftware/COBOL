@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#GroupKindsOf; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericOperandKind",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_7-4; conformance:cases/8.5.2.5-Boolean-category/pb1400_group_usage_operand_class; conformance:cases/8.5.2.5-Boolean-category/pb522_group_usage_travels_with_the_description",
- "notes": "§2014:8.5.2.8 GR3. Explicit GROUP-USAGE NATIONAL group moves as PIC N(m) (2002-GR-8_5_2_7-4) and the implicitly described subordinate group likewise (pb1400 'GNS-MOVE=OK'); an alphanumeric group would give other content."
+ "notes": "§2014:8.5.2.8 GR3. Explicit GROUP-USAGE NATIONAL group moves as PIC N(m) (2002-GR-8_5_2_7-4) and the implicitly described subordinate group likewise (pb1400 'GNS-MOVE=OK'); an alphanumeric group would give other content. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericOperandKind (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

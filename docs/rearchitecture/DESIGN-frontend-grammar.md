@@ -2907,7 +2907,7 @@ lowercase with Annex C. Three pieces, each in one place:
   spelling where the declaring token carried one); `Name` stays the comparison spelling every lookup, qualification and key reads.
   A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
   is source text too, so it is written in the same spelling when it is formed (`ExternalizedNames.FormInEdition`,
-  `OoBinder.OoMethodNameOf`); a name held in a data item is formed by the same function, which the
+  `InvokeOperandRules.OoMethodNameOf`); a name held in a data item is formed by the same function, which the
   emitted program calls with the compiled program's edition (`ExternalizedNames.FormInEdition`, a `RuntimeRefs` member the CALL and
   `ADDRESS OF PROGRAM` lowerings name),
   because the run time compares every name by the 2023 table and carries no edition of its own. A C# identifier derived from a word keeps its extended letters, escaping only those C# cannot hold

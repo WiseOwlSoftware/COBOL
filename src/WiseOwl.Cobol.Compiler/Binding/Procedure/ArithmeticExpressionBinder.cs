@@ -266,7 +266,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
         {
             Core.FunctionCallContext fc => host.Intrinsic.BindIntrinsic(fc),
             Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext
-                => host.Oo.OoBindOoIdentifier(id),
+                => host.OoIdentifier.OoBindOoIdentifier(id),
             _ => throw new InvalidOperationException(
                 $"BindIdentifierOperand serves ISO §2023:8.4.3.1.2 Formats 1, 4, 5 and 6 only, not {id.GetType().Name}"),
         };

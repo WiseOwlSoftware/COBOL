@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticReceiverBinder.cs#ScreenResultant",
  "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1_subtract_giving_resultant_categories; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr4-giving-alphanumeric",
- "notes": "§2014:14.9.40.2 SR4. Arms: numeric and numeric-edited identifier-3: the two result lines of resultant_categories; any other category refused: giving-alphanumeric (COBOL1675)."
+ "notes": "§2014:14.9.40.2 SR4. Arms: numeric and numeric-edited identifier-3: the two result lines of resultant_categories; any other category refused: giving-alphanumeric (COBOL1675). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

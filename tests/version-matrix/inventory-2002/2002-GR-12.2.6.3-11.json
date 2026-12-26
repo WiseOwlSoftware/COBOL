@@ -2,9 +2,9 @@
  "rule-id": "2002-GR-12.2.6.3-11",
  "rule-digest": "7e3ba5f1487b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#SymbolicOperand; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#SymbolicOperand",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in_2002; conformance:cases/12.3.7-SPECIAL-NAMES/pb110-symbolic-locale-alphabet; conformance:cases/12.3.7-SPECIAL-NAMES/pb110-symbolic-sr16",
- "notes": "§2002:12.2.6.3 GR11: \"When the SYMBOLIC CHARACTERS clause is specified\". Observed at --std 2002: symbolic characters give the ordinal characters, native and IN an alphabet; the legal clause runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-11). retired-witness: conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in (pb110_symbolic_and_class_in runs only at 2023; its 2002 twin pb110_symbolic_and_class_in_2002 (accepted at 2002, the same rules) is the row's own-edition witness (kb/Work PB7511))",
+ "notes": "§2002:12.2.6.3 GR11: \"When the SYMBOLIC CHARACTERS clause is specified\". Observed at --std 2002: symbolic characters give the ordinal characters, native and IN an alphabet; the legal clause runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-11). retired-witness: conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in (pb110_symbolic_and_class_in runs only at 2023; its 2002 twin pb110_symbolic_and_class_in_2002 (accepted at 2002, the same rules) is the row's own-edition witness (kb/Work PB7511)) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

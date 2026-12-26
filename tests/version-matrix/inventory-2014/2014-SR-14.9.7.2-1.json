@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticReceiverBinder.cs#ScreenResultant",
  "test-ref": "conformance:cases/14.9.8-COMPUTE/float_edited; conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/g2cmp02_group_receiver; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/g2cmp03_alphanumeric_receiver",
- "notes": "Arms: numeric receiver accepted - rounded_modes; numeric-edited accepted - float_edited; group refused - g2cmp02; alphanumeric refused - g2cmp03 (COBOL1675 cites §2014:14.9.7.2 SR1). Index, national, alphanumeric-edited and pointer receivers are refused too (probe). g2cmp02_group_receiver (refuse-at 2002); g2cmp03_alphanumeric_receiver (refuse-at 2002)."
+ "notes": "Arms: numeric receiver accepted - rounded_modes; numeric-edited accepted - float_edited; group refused - g2cmp02; alphanumeric refused - g2cmp03 (COBOL1675 cites §2014:14.9.7.2 SR1). Index, national, alphanumeric-edited and pointer receivers are refused too (probe). g2cmp02_group_receiver (refuse-at 2002); g2cmp03_alphanumeric_receiver (refuse-at 2002). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

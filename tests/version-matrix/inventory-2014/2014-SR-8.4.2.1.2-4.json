@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.1.2-4",
  "rule-digest": "d0cfb6e559ac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModOf; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadRefMod; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModPart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModSpec",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModOf; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadRefMod; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModPart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModSpec; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1407_address_of_reference_modified; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-4; conformance:cases/8.4.3.1-Identifier/pb1407-ref-mod-leftmost-position-omitted",
- "notes": "§2014:8.4.2.1.2 SR4: identifier-1 with a reference modifier per §2014:8.4.2.3 (LIT=CDE, VAR=DEF, OMIT=EFG with length omitted); leftmost-position omitted refused (COBOL2876)."
+ "notes": "§2014:8.4.2.1.2 SR4: identifier-1 with a reference modifier per §2014:8.4.2.3 (LIT=CDE, VAR=DEF, OMIT=EFG with length omitted); leftmost-position omitted refused (COBOL2876). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

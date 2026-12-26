@@ -27,7 +27,7 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBinder host)
         // CallEmitter.EmitGoback as EC-FLOW-GLOBAL-GOBACK; this screen must not try to approximate it.
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Goback)) return BoundRejected.Reported(ctx.Edition);
         var p = DecodeGobackPhrases(g);
-        if (host.InMethod) return host.Oo.OoBindMethodGoback(p);   // §2023:14.9.18.4 GR4 — a METHOD return, never an activation return (D8)
+        if (host.InMethod) return host.MethodReturn.OoBindMethodGoback(p);   // §2023:14.9.18.4 GR4 — a METHOD return, never an activation return (D8)
         // goback-bare-2002 / goback-returning-2002: the VersionConformancePass owns both edition gates
         // (Exec Step E folded the bare-GOBACK 0880; the RETURNING 0900 subsumption lives in its parse arm).
         BoundOperand? source = null;
@@ -68,7 +68,7 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ <b>THE ONE DECODE of every phrase §2023:14.9.18.2's general format gives GOBACK</b>, run BEFORE the
     /// program/method fork so no arm can be reached without it.
     /// <para>WHY IT IS A DECODE AND NOT TWO BINDERS. A fork that hands the whole
-    /// <c>GobackStatementContext</c> to <c>OoBinder.OoBindMethodGoback</c> would RE-DECIDE which phrases
+    /// <c>GobackStatementContext</c> to <c>MethodReturnBinder.OoBindMethodGoback</c> would RE-DECIDE which phrases
     /// exist — and read only <c>dataReference()</c> and <c>raisingPhrase()</c>. The 2023 status phrase would
     /// therefore be discarded in silence on the method arm: §2023:14.9.18.3 SR6/SR7/SR8 would never run there, and neither would
     /// the COBOL-2023 introduction gate (<c>GOBACK WITH ERROR STATUS ""</c> inside a method would compile
@@ -99,11 +99,11 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The phrases of ONE <c>gobackStatement</c>, decoded once by <see cref="DecodeGobackPhrases"/> and
     /// consumed by both arms of the §2023:14.9.18.4 GR2/GR4 fork — the activation return (<see cref="BindGoback"/>)
-    /// and the method return (<c>OoBinder.OoBindMethodGoback</c>).</summary>
+    /// and the method return (<c>MethodReturnBinder.OoBindMethodGoback</c>).</summary>
     /// <param name="Returning">RETURNING/GIVING identifier-1 (§2023:14.9.18.4 GR2's activation result) — the only
     /// direct <c>dataReference</c> child of the rule; the RAISING tail nests its own.</param>
     /// <param name="Raising">The RAISING phrase (§2023:14.9.18.3 SR2–SR5), unbound: the program arm binds it through
-    /// <c>RaisingBinder.EcBindRaising</c> and the method arm through <c>OoBinder.OoBindMethodRaising</c>.</param>
+    /// <c>RaisingBinder.EcBindRaising</c> and the method arm through <c>MethodReturnBinder.OoBindMethodRaising</c>.</param>
     /// <param name="Status">The 2023 status phrase, ALREADY SCREENED by §2023:14.9.18.3 SR6/SR7/SR8 (the shared
     /// <c>TerminationStatusBinder.BindTerminationStatus</c>), or null when the phrase is absent.</param>
     internal readonly record struct GobackPhrases(

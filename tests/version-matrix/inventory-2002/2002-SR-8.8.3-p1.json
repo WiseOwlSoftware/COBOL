@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#ConcatOperand",
  "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_3-p1",
- "notes": "§2002:8.8.3 p1: a concatenation expression is two operands joined by the concatenation operator; §2002:8.8.3.3 GR2 gives its value. The case VALUE \"AB\" & \"CD\" displays ABCD at --std 2002 (MATCH). The grammar admits the form as an alternative of the nonnumeric literal (CobolExpressions.g4) and ConcatFolder.Fold folds it to the equivalent literal."
+ "notes": "§2002:8.8.3 p1: a concatenation expression is two operands joined by the concatenation operator; §2002:8.8.3.3 GR2 gives its value. The case VALUE \"AB\" & \"CD\" displays ABCD at --std 2002 (MATCH). The grammar admits the form as an alternative of the nonnumeric literal (CobolExpressions.g4) and ConcatFolder.Fold folds it to the equivalent literal. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ConcatOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

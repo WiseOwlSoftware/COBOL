@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// operand, so nothing can write through it. The pre-op runs where every identifier's activation runs — at its place
 /// in the statement, before the statement's own action (the <c>PendingPreOps</c> hoist, §2023:8.4.3.1.4 GR1's order).</para>
 /// </summary>
-internal sealed partial class OoBinder
+internal sealed class ObjectViewBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>Bind one object-view and return the expression that READS it — a <see cref="BoundNumRef"/> over the
     /// view's temporary. Each AS phrase applies to the identifier on its left (§2023:8.4.3.1.4 GR1c), so a repeated phrase
@@ -38,7 +38,7 @@ internal sealed partial class OoBinder
         var beforeSubject = host.Window.Mark;
         var term = ov.objectReferenceTerm();
         string written = WrittenSource.Of(term);
-        if (term.selfAndSuper() is { } viewSelf && UnreservedPredefinedObjectRefusal(viewSelf) is { } unreserved)
+        if (term.selfAndSuper() is { } viewSelf && host.PredefinedObject.UnreservedPredefinedObjectRefusal(viewSelf) is { } unreserved)
             return unreserved;
 
         // §2023:8.4.3.5.3 SR1: "Identifier-1 shall be of class object; the predefined object references SUPER and NULL shall
@@ -57,15 +57,15 @@ internal sealed partial class OoBinder
             {
                 // The shared §2023:8.4.3.8.3 SR1 refusal reports, at the SELF word; the expression channel carries it on.
                 using var atWord = ctx.Edition.At(term);
-                _ = RefusePredefinedObjectOutsideMethod($"the object-view '{WrittenSource.Of(ov)}': SELF");
+                _ = host.PredefinedObject.RefusePredefinedObjectOutsideMethod($"the object-view '{WrittenSource.Of(ov)}': SELF");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of SELF outside a method");
             }
         }
-        else if (OoBindComputedTerm(term) is { } computed)
+        else if (host.OoIdentifier.OoBindComputedTerm(term) is { } computed)
         {
             // A function-identifier (§2023:8.4.3.1.2 Format 1) is an identifier-1 of class object exactly when the item it
             // references is an object reference (§2023:8.4.3.2.1) — asked of its temporary, named as written.
-            if ((source = OoObjectReferenceTemporary(computed, term, DiagnosticCatalog.ObjectViewSubject.Code,
+            if ((source = host.OoIdentifier.OoObjectReferenceTemporary(computed, term, DiagnosticCatalog.ObjectViewSubject.Code,
                     "identifier-1 of an object-view shall be of class object (ISO §2023:8.4.3.5.3 SR1)")) is null)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of a non-object identifier-1");
         }
@@ -119,7 +119,7 @@ internal sealed partial class OoBinder
             _ = RefuseViewSubject(written, "identifier-1 is not of class object (it is not an object reference)");
             return null;
         }
-        ctx.Data.Procedure.PendingPreOps.AddRange(OoDrainPropertyGets(subjectProperties));   // a subscript's property, before the view
+        ctx.Data.Procedure.PendingPreOps.AddRange(host.PropertyAccess.OoDrainPropertyGets(subjectProperties));   // a subscript's property, before the view
         return OoApplyViewPhrases(subject, written, ov) is BoundNumRef { Place: var viewed } ? viewed : null;
     }
 

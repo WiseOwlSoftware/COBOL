@@ -562,7 +562,7 @@ unaryExpression
 // object may be compared with another operand of class object", and an argument or a SET sender may be one. They
 // were reachable only through `objectReference` (INVOKE / SET / RAISE), so `IF O = SELF` and `USING D AS C` were
 // parse errors. Their position rules are the BINDER's, asked of the bound identifier: §2023:8.4.3.8.3 SR1 (a method
-// only), SR3 (SUPER only as an invocation's or a property's object) and §2023:8.4.3.5.3 SR1 (OoBinder.OoBindOoIdentifier).
+// only), SR3 (SUPER only as an invocation's or a property's object) and §2023:8.4.3.5.3 SR1 (OoIdentifierBinder.OoBindOoIdentifier).
 // ⛔ `dataReference` PRECEDES THE VIEW (kb/Work PB1425, Format 7): `P OF U AS C` reads both as a view of `P OF U` and
 // as the property P of `U AS C`, and §2023:8.4.3.1.4 GR1 applies c) the view before d) OF, so the data reference (whose
 // `propertyObject` suffix carries the view) wins the tie; a qualified DATA name `A OF G AS C` is re-read as the view of
@@ -1354,7 +1354,7 @@ nonReceivableIdentifier
 // `K OF SUPER` is ALSO §2023:8.4.3.1.2 Format 7 — the property K of SUPER (§2023:8.4.3.8.3 SR3) — and only the declared names
 // tell the two apart, so the grammar has ONE spelling for both: `dataReference` with the `propertyObject` suffix, and
 // the resolver decides by symbol (ReferenceResolver.QualifiedSuperClass: a class-name is the qualified SUPER, anything
-// else the property). Its one legal home is the invocation receiver (OoBinder.OoBindByReceiver); everywhere else
+// else the property). Its one legal home is the invocation receiver (InvokeBinder.OoBindByReceiver); everywhere else
 // §2023:8.4.3.8.3 SR3 refuses it (COBOL2900), exactly as it refuses a bare SUPER.
 //
 // ⛔ AN OBJECT-REFERENCE POSITION TAKES EVERY IDENTIFIER FORMAT THAT CAN YIELD AN OBJECT REFERENCE (kb/Work PB1425,
@@ -1380,7 +1380,7 @@ objectReference
 // invokes M on the view — which is exactly where the atom sits: it is what an inline invocation's segments apply to.
 // The view's own identifier-1 is a TERM (the four formats GR1 a) applies first), and the phrase REPEATS because a view
 // is itself an identifier (§2023:8.4.3.1.3 SR1), the inline segment's precedent. NULL and SUPER are terms although §2023:8.4.3.5.3
-// SR1 forbids them as identifier-1: the P3 superset parse, so OoBinder.OoBindObjectView refuses them by that rule.
+// SR1 forbids them as identifier-1: the P3 superset parse, so ObjectViewBinder.OoBindObjectView refuses them by that rule.
 // The TERM is the first alternative (kb/Work PB1425, Format 7): `P OF U AS C` reads both as a view of `P OF U` and as
 // the property P of `U AS C`, and §2023:8.4.3.1.4 GR1 applies c) the view before d) OF, so the data reference — which
 // reads it as the property of the view — wins the tie; when the chain is a qualified DATA name instead (`A OF G AS

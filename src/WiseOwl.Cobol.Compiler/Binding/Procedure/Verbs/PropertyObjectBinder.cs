@@ -23,7 +23,7 @@ using Core = CobolParserCore;
 /// the method" (§2023:8.4.3.8.4 GR1). A view or a function is bound by its own binder to the temporary it references, which
 /// is then an ordinary instance receiver.</para>
 /// </summary>
-internal sealed partial class OoBinder
+internal sealed class PropertyObjectBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>Bind <paramref name="po"/>'s object as a property receiver (see the class summary); null having reported,
     /// or — under a resolver <paramref name="probe"/> — null whenever the answer would need a side effect (a function's
@@ -34,7 +34,7 @@ internal sealed partial class OoBinder
         if (po.SELF() is not null || po.SUPER() is not null)
         {
             bool isSuper = po.SUPER() is not null;
-            if (OoPredefinedSearchRoot(isSuper, (po.SELF() ?? po.SUPER()).Symbol, superQualifier, "the object-property object",
+            if (host.PredefinedObject.OoPredefinedSearchRoot(isSuper, (po.SELF() ?? po.SUPER()).Symbol, superQualifier, "the object-property object",
                     report: !probe) is not { } root)
                 return null;
             // SUPER over a formal superclass: the accessor is the actual's, each expansion's question.
@@ -61,13 +61,13 @@ internal sealed partial class OoBinder
             return po.objectView() is { } pv ? DescribedByView(pv)
                 : po.functionCall() is { } fc ? DescribedByFunction(host.Intrinsic.SignatureOf(fc)) : null;
 
-        BoundExpr bound = po.objectView() is { } ov ? OoBindObjectView(ov) : host.Intrinsic.BindIntrinsic(ObjectPropertyResolver.WithoutResultRefMods(po).functionCall()!);
+        BoundExpr bound = po.objectView() is { } ov ? host.ObjectView.OoBindObjectView(ov) : host.Intrinsic.BindIntrinsic(ObjectPropertyResolver.WithoutResultRefMods(po).functionCall()!);
         return ComputedPropertyObject(bound, po);
 
         // A probe's reading of a view: the roster its LAST phrase describes, looked up without a diagnostic (the ONE reading
         // the invocation probe asks too).
         PropertyReceiver? DescribedByView(Core.ObjectViewContext view) =>
-            ViewTarget(view) is { } target ? new(InvokeForm.Instance, null, target.Class, target.Interface, target.Factory) : null;
+            host.InvokedMethods.ViewTarget(view) is { } target ? new(InvokeForm.Instance, null, target.Class, target.Interface, target.Factory) : null;
     }
 
     /// <summary>The property object that is a function-identifier written without the word FUNCTION (<c>P OF OBJF</c>, ISO §2023:8.4.3.2.3 SR2),
@@ -84,7 +84,7 @@ internal sealed partial class OoBinder
 
     /// <summary>The receiver a computed property object is: the temporary it references, which shall be an object reference.</summary>
     private PropertyReceiver? ComputedPropertyObject(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written) =>
-        OoObjectReferenceTemporary(bound, written, DiagnosticCatalog.PropertyObject.Code,
+        host.OoIdentifier.OoObjectReferenceTemporary(bound, written, DiagnosticCatalog.PropertyObject.Code,
                 "identifier-1 of an object property shall be an object reference (ISO §2023:8.4.3.9.3 SR2)") is { } temp
             ? new(InvokeForm.Instance, temp, null, null, false)
             : null;

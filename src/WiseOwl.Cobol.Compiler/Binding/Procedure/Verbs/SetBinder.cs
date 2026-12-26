@@ -175,7 +175,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
             // Format 5, and the residual: NULL is a sender of no other format, so a receiving list that selects
             // Format 1/14/16 here is refused by SR8 inside — the diagnostic that names what the statement was
             // trying to be.
-            _ => host.Oo.OoBindSetObjectRef(recvs, null, senderNull: true, senderSelf: false, senderSuper: false),
+            _ => host.SetObjectReference.OoBindSetObjectRef(recvs, null, senderNull: true, senderSelf: false, senderSuper: false),
         };
     }
 
@@ -229,7 +229,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
             case SetFormat pointer when SetPointerBinder.Binds(pointer):
                 return Pointer.BindTo(pointer, recvs, sender, toNull: null, amount);
             case SetFormat.F5:
-                return host.Oo.OoBindSetObjectRef(recvs, sender, senderNull: false, senderSelf: sender.IsSelf,
+                return host.SetObjectReference.OoBindSetObjectRef(recvs, sender, senderNull: false, senderSelf: sender.IsSelf,
                     senderSuper: sender.IsSuper, senderText);
             case SetFormat.F1:
                 break;

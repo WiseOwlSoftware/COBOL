@@ -418,7 +418,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// <summary>⛔ DOES IDENTIFYING THIS RECEIVER EVALUATE ANYTHING WHEN ITS ACCESSORS OPEN? A claimed
     /// object-property receiver (<see cref="ProcedureBindState.ClaimInterleavedReceiver"/>) has its bracket opened just before its store
     /// (<c>ReceiverBracketEmitter.Receive</c>): identifier-3's <see cref="OoPendingPropertyOp.Prelude"/>, its evaluation
-    /// into the identified-object temporary, and the GET of a part store (<c>OoBinder.OoWrapPropertyOps</c>, which builds
+    /// into the identified-object temporary, and the GET of a part store (<c>PropertyAccessBinder.OoWrapPropertyOps</c>, which builds
     /// those steps from the same three members). True when any of them evaluates something at run time, so a statement
     /// whose rules evaluate its sending operand first (§2023:14.9.25.4 GR1) knows the bracket would overtake it. A receiver
     /// that is no claimed property opens nothing.</summary>

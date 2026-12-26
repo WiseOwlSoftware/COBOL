@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.9.2-5",
  "rule-digest": "15e2de6df6fc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#ScreenPropertyMethodHeader; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundStores.cs#StoreKindOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoWrapPropertyOps; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#ScreenPropertyMethodHeader; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundStores.cs#StoreKindOf; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PropertyAccessBinder.cs#OoWrapPropertyOps",
  "test-ref": "conformance:cases/8.4.3.9-Object-property/SR-8_4_3_9_3-5; conformance:cases/8.4.3.9-Object-property/pb1275_property_set_formats; conformance:cases/8.4.3.9-Object-property/pb1448_group_valued_property",
- "notes": "§2014:8.4.2.9.2 SR5. Description of the returning item: SR-8_4_3_9_3-5 moves a PIC 9(3) property to X(5) and prints [042  ]; another description changes that line. Valid where such an item sends: pb1275 2=SAME and 3=SAME (object reference and pointer senders), pb1448 (group)."
+ "notes": "§2014:8.4.2.9.2 SR5. Description of the returning item: SR-8_4_3_9_3-5 moves a PIC 9(3) property to X(5) and prints [042  ]; another description changes that line. Valid where such an item sends: pb1275 2=SAME and 3=SAME (object reference and pointer senders), pb1448 (group). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoWrapPropertyOps (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

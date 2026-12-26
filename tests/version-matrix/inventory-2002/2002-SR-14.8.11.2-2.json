@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticReceiverBinder.cs#ScreenResultant",
  "test-ref": "conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/g2div04_cd_operand_categories",
- "notes": "§2002:14.8.11.2 SR2 admits numeric or numeric-edited identifier-3/identifier-4: numeric-edited GIVING/REMAINDER and CD integers TL/DC as receivers give the derived D3-D5, and alphanumeric CD fields as GIVING/REMAINDER are refused (g2div08-09); the --std 2002 runs matched."
+ "notes": "§2002:14.8.11.2 SR2 admits numeric or numeric-edited identifier-3/identifier-4: numeric-edited GIVING/REMAINDER and CD integers TL/DC as receivers give the derived D3-D5, and alphanumeric CD fields as GIVING/REMAINDER are refused (g2div08-09); the --std 2002 runs matched. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

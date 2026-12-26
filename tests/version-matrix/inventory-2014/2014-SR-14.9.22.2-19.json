@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.22.2-19",
  "rule-digest": "e01e5b042606",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitUniversalInvoke",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitUniversalInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UniversalInvokeBinder.cs#OoBindUniversalInvoke",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1021_address_identifier_operands; conformance:cases/8.4.3.7-NULL-object-reference/pb1137_invoke_argument_forms",
- "notes": "§2014:14.9.22.2 SR19. One arm: an address-identifier is sending, so it is accepted (a receiving reading would refuse it) and nothing is stored back; typed receiver (pb1021), universal receiver (pb1137 ADDR OK line)."
+ "notes": "§2014:14.9.22.2 SR19. One arm: an address-identifier is sending, so it is accepted (a receiving reading would refuse it) and nothing is stored back; typed receiver (pb1021), universal receiver (pb1137 ADDR OK line). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

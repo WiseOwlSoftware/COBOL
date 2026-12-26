@@ -722,7 +722,7 @@ public enum DialectBehavior
     /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
     /// typed receiver). An OVERRIDE is related to its
     /// method the same way: by its method resolution signature (§2014:11.7.2 SR3, §2023:11.7.3 SR3) or by name (§2002:11.6.2 SR3). The consumers
-    /// are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch), <c>OoBinder.ByReferenceArgumentVerdict</c> (the typed lane) and
+    /// are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch), <c>InvocationArgumentVerdicts.ByReferenceArgumentVerdict</c> (the typed lane) and
     /// <c>OverrideResolver.DescribeSignatures</c> / <c>CheckSignatures</c>.</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING

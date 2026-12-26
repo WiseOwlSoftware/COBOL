@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-8.4.2.6.2-1",
  "rule-digest": "946343b58122",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#IsExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ExceptionObjectReceiving",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#IsExceptionObjectRegister; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ExceptionObjectReceiving; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetObjectReferenceBinder.cs#OoBindSetObjectRef",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb922_exception_object_reference; conformance:cases/8.4.3.6-EXCEPTION-OBJECT/pb922-exception-object-receiving",
- "notes": "§2002:8.4.2.6.2 SR1: \"EXCEPTION-OBJECT shall not be specified as a receiving operand\". Observed at --std 2002: refused with COBOL2196 as SET receiver and as RETURNING. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.6.3-1).",
+ "notes": "§2002:8.4.2.6.2 SR1: \"EXCEPTION-OBJECT shall not be specified as a receiving operand\". Observed at --std 2002: refused with COBOL2196 as SET receiver and as RETURNING. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.6.3-1). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving (kb/Work PB2303 and PB2322 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef (kb/Work PB2303 and PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

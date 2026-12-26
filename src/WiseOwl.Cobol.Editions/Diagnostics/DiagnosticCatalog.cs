@@ -8691,7 +8691,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2777 — `object-class-name-1 OF SUPER` names a class that is not the one the containing class
     /// definition's INHERITS clause specifies (§2023:8.4.3.8.3 SR4). Bound in
-    /// <c>OoBinder.OoBindByReceiver</c>, the one receiver dispatch of the INVOKE statement and the inline invocation.</summary>
+    /// <c>InvokeBinder.OoBindByReceiver</c>, the one receiver dispatch of the INVOKE statement and the inline invocation.</summary>
     public static readonly DiagnosticDescriptor SuperQualifierNotInherited = new(
         "COBOL2777", "super-qualifier-not-inherited", DiagnosticSeverity.Error,
         "The qualified predefined object reference `object-class-name-1 OF SUPER` names a class that the INHERITS "

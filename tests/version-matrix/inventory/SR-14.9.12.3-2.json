@@ -5,7 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticReceiverBinder.cs#ScreenResultant",
  "test-ref": "conformance:cases/14.9.2-ADD/pb128_resultant_categories",
  "editions": "85,2002,2014,2023",
- "notes": "LANDED (kb/Work PB128): DIVIDE's GIVING and REMAINDER positions admit numeric-edited per SR2 - the golden pins the ADMIT side (an edited REMAINDER receives the edited image), and the in-place INTO receivers screen numeric-only per SR1. identifier-4 was also REROUTED through ResolveReceiving (it bypassed every chokepoint screen via a direct resolve).",
+ "notes": "LANDED (kb/Work PB128): DIVIDE's GIVING and REMAINDER positions admit numeric-edited per SR2 - the golden pins the ADMIT side (an edited REMAINDER receives the edited image), and the in-place INTO receivers screen numeric-only per SR1. identifier-4 was also REROUTED through ResolveReceiving (it bypassed every chokepoint screen via a direct resolve). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"
