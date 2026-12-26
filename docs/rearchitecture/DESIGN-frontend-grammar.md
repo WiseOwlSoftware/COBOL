@@ -2962,7 +2962,7 @@ lowercase with Annex C. Three pieces, each in one place:
   writes, the basic ones raised — and never in its fold, which lowercases an upper-case extended letter: the
   `>>COBOL-WORDS` fresh word (literal-2/5/6) is kept in that spelling (`CobolWordsDirectiveProcessor.Spelled`; the map's sets,
   SR5's set and the §2023:8.9 / §2023:8.10 tables compare it through their fold comparers), and the §2023:8.9 funnel
-  (`VersionConformancePass.FlagReservedUserWord`) looks the word up by its fold and names its spelling, so `RESERVE "café"`
+  (`CobolWordGate.FlagReservedUserWord`) looks the word up by its fold and names its spelling, so `RESERVE "café"`
   then `01 CAFÉ` reads `'CAFÉ' is a reserved word`, never `'CAFé'`.
 - **The encoding of the grammar itself** — ANTLR reads a `.g4` in the JVM's default charset (UTF-8 on
   Java 18+ and on Linux, Cp1252 on Windows CI's JVM), so `Invoke-Antlr4CSharp.ps1` passes `-encoding UTF-8` and every

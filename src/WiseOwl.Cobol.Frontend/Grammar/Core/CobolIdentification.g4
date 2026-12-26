@@ -219,7 +219,7 @@ defaultRoundedClause
 // "A KEYWORD SLOT MAY NOT BORROW cobolWord"), whose every occurrence the §2023:8.9 funnel screens as a name.
 // Some keywords cannot take a lexer token (LOCALE must stay a bare word inside `LOWER-CASE(x LOCALE …)`, which
 // IntrinsicBinder reads by text; the LC_ categories and CLASSIFICATION are §2023:8.10 context-sensitive), so they ride
-// this rule instead: IDENTIFIER, never `cobolWord`, so the funnel (`VersionConformancePass.VisitCobolWord`) does
+// this rule instead: IDENTIFIER, never `cobolWord`, so the funnel (`CobolWordGate.CheckCobolWord`) does
 // not meet it BY CONSTRUCTION — no per-slot exemption list exists to forget the next slot. The recognizing
 // predicate stays where it always was: at the enclosing clause's left edge (localeClauseAhead,
 // classificationAhead, …) for a slot that is ONLY the keyword, or at the left edge of the brace alternative

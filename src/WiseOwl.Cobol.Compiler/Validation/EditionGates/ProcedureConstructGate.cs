@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Validation.EditionGates;
 
 /// <summary>The edition gate of <c>CobolProcedure.g4</c>: the PROCEDURE DIVISION, its sections and header phrases, and the
 /// statements CobolProcedure.g4 defines.</summary>
-internal sealed class ProcedureConstructGate(ConformanceWalk walk, RemainingConstructGate words, DebuggingModeUnits debuggingModes) : ConstructGate(walk)
+internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate words, DebuggingModeUnits debuggingModes) : ConstructGate(walk)
 {
     /// <inheritdoc/>
     public override void Register(ConstructGateMap map)

@@ -36,7 +36,7 @@ edition reads; the owner-disposition SYNC-on-group site).
 ## VersionConformancePass — the SOLE edition gate
 Runs as the manifest's named terminal pass (`Requires StorageComputed`, `Produces EditionConformanceChecked`), so the
 Bind result already carries every edition diagnostic. **Two arms:**
-- **Parse-tree arm** (`ParseArm`) fires every *syntactic* introduction/removal/phrase/literal gate + the §2023:8.9
+- **Parse-tree arm** (`ConformanceWalk`) fires every *syntactic* introduction/removal/phrase/literal gate + the §2023:8.9
   reserved-word funnel on the construct's **recognition** — because a below-edition construct that *also* fails to bind
   keeps its parse node but drops its bound node (a bound-arm intro gate would silently drop the `0900`).
 - **Bound-tree arm** (`GateStatement`/`GateMove`/`GateData`) fires only genuinely *semantic* gates whose identity is a

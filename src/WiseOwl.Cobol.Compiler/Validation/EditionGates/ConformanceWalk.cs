@@ -42,7 +42,7 @@ internal sealed class ConformanceWalk : CursorFollowingVisitor
         ClientWrittenTokens clientWritten, DebuggingModeUnits debuggingModes) : base(sink)
     {
         Edition = edition;
-        var words = new RemainingConstructGate(this, reservedWords, cobolWords, clientWritten);
+        var words = new CobolWordGate(this, reservedWords, cobolWords, clientWritten);
         Gates =
         [
             new IdentificationConstructGate(this), new EnvironmentConstructGate(this, cobolWords),

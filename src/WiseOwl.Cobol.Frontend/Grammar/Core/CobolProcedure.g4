@@ -152,7 +152,7 @@ paragraphName
 // the SORT / MERGE procedures) alike, and §2023:8.3.2.1 SR1 "Reserved words shall not be used as user-defined words or
 // system-names" holds in both. The `reservedGatedWord` alternative keeps a reservation-gated word parseable HERE,
 // in the one rule every procedure-name slot shares, so the slot itself answers for the word (kb/Work PB4206):
-// - where §2023:8.9 RESERVES it, the match stands and VersionConformancePass.VisitReservedGatedWord answers the
+// - where §2023:8.9 RESERVES it, the match stands and CobolWordGate.CheckReservedGatedWord answers the
 //   targeted COBOL0901. Without the alternative a REFERENCE could not match the word, and where something else
 //   reads it — RECEIVE, SEND and VALIDATE begin statements — the parse took that reading instead: `PERFORM
 //   RECEIVE.` became an inline PERFORM whose RECEIVE statement refused the period, and `GO TO SEND.` a target-less

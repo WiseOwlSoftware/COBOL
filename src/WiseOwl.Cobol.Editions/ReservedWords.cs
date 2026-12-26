@@ -217,7 +217,7 @@ public sealed class ReservedWordSet
            is not DiagnosticSeverity.Error;
 
     /// <summary>⛔ THE ONE §2023:8.9 user-word-violation SENTENCE. TWO stages report it and they must
-    /// say the same thing: the bound-tree funnel (<c>VersionConformancePass.FlagReservedUserWord</c>), and the
+    /// say the same thing: the bound-tree funnel (<c>CobolWordGate.FlagReservedUserWord</c>), and the
     /// PARSER's error listener for the occurrences the reservation gate makes unparseable — a REFERENCE to the
     /// word, where no name-slot alternative can match and a raw COBOL0001 would never name §2023:8.9. It lives here,
     /// in the assembly both stages already reference, so the wording, the code and the clause have one
