@@ -74,8 +74,8 @@ internal static class GroupMove
         {
             GroupMoveArm.Leaves => Leaves(tree, target, sender, senderFirst),
             GroupMoveArm.AlignedLeaves => AlignedLeaves(tree, route.Pairs!),
-            GroupMoveArm.Image => PlaceIdentification.SenderFirst(b, senderFirst, sender, target, GroupImage(tree, chars, sender, target.Item.ImageWidth), StringType,
-                value => tree.Places.WriteGroupImage(target, value))!,
+            GroupMoveArm.Image => PlaceIdentification.SenderFirst(b, senderFirst, sender, target, GroupImage(tree, chars, sender, target.Item.ByteWidth), StringType,
+                value => tree.Places.WriteGroupImage(target, value, fromFile: true))!,
             GroupMoveArm.Island => EmitText.LoudStmt(b, IslandReason(target.Item)),
             GroupMoveArm.VariableLength => VariableLength(ctx, tree, target, sender, senderFirst),
             _ => throw new InvalidOperationException($"GroupMoveRoute arm {route.Arm} has no store"),
@@ -191,7 +191,8 @@ internal static class GroupMove
 
     // ── the sending image ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The image a group receiver of <paramref name="width"/> character positions takes (<see cref="BuildGroup"/>'s image arm): a figurative constant's
+    /// <summary>The image a group receiver of <paramref name="width"/> bytes, one character each (a pointer leaf's token positions among them), takes
+    /// (<see cref="BuildGroup"/>'s image arm): a figurative constant's
     /// fill of the whole width, an <c>ALL literal</c> repeated to it (§2023:8.3.3.6.4 GR2), any other sender's image fitted to it by the alphanumeric store.</summary>
     private static EmitExpr GroupImage(TreeEmission tree, OperandCharacters chars, BoundOperand sender, int width)
     {

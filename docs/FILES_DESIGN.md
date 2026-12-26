@@ -1981,8 +1981,14 @@ not two. Diagnostics: COBOL1994 (admissibility), COBOL1995 (the strong-receiver 
   predicate. Two booleans that can never disagree would have been two chances to make them.
 - **The SAME-TYPE half of SR2/SR3 is deliberately NOT checked here.** Each rule's second sentence — *"shall be a
   strongly-typed group item of the same type as identifier-1"* — is the same predicate over the same pair that
-  §2023:14.9.25.3 SR2 applies to this move's SENDER, which *is* the record area; `CheckStrongMove` reports it as
-  COBOL1533 naming the phrase (D23), and a second copy here would be one rule in two places. What that screen
+  §2023:14.9.25.3 SR2 applies to this move's SENDER, which *is* the record area; `MoveTable16.Validity` refuses it and
+  `MoveBinder` reports it as COBOL1533 naming the phrase (D23), and a second copy here would be one rule in two places.
+  READ's sentence begins *"This record area, if specified"*, so an FD with no record description entry meets SR2: its
+  implied record (`DataItem.IsImpliedRecord`, the fact `FileModel.WrittenRecords` reads too) is a sender that SR2 of MOVE
+  does not reach, and it fills the strongly-typed group as GR6's alphanumeric group item. A pointer or message-tag leaf decodes the token the
+  file carried (`PlaceTree.WriteGroupImage`, `fromFile`); a group with an object reference is refused, because no characters
+  identify an object (docs/conformance DOC-A.1-214). RETURN says *"exactly one"*, and
+  an SD without a record description entry is refused (COBOL1837). What that screen
   **cannot** express is the COUNT, because it inspects only `FileModel.AreaRecord`: a file whose LARGEST record
   happened to be a strongly-typed group of the right type passed everything, with a second record area no
   diagnostic could see. The count is therefore exactly what COBOL1995 owns — the division is by what each
@@ -2019,7 +2025,7 @@ not two. Diagnostics: COBOL1994 (admissibility), COBOL1995 (the strong-receiver 
   rather than any group item, and category *national* — cannot be DECLARED below the edition that introduces them
   (TYPE/TYPEDEF and USAGE NATIONAL at COBOL-2002, DYNAMIC LENGTH at COBOL-2014), so one predicate is
   per-edition-correct by construction rather than by a predicate that could drift. §2023:13.4.5.3 SR3's record-less FD
-  is likewise unobservable: D18 materializes the implied record area from 2002, and at 85 the record-less FD is refused (COBOL1837). The positive golden
+  needs no arm of its own in the count: D18 materializes the implied record area from 2002, and at 85 the record-less FD is refused (COBOL1837). The positive golden
   `pb337_into_receiver_admissible` ships in all four edition legs; the strong-receiver negatives list 2002 and up,
   the admissibility negatives all four.
 - **The over-reject guard is the point of the positive golden.** Arm a) admits a receiver arm b) would refuse — a
