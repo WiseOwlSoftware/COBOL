@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// The Tier-C mixed-usage-group image boundary (rearchitecture PHASE-11 Step C) — the loud-failure lock. A GROUP
 /// with a non-image-capable leaf has no whole-group image, so the verbs that need one stage LOUD by name
 /// (DESIGN §1.4, §4.2). The ~12 emit guards go through the ONE
-/// <c>TierCIsland.Reason</c> source, and these facts are "a lock to flip against". Every leaf kind with a whole-group
+/// <c>ImagelessGroup.Reason</c> source, and these facts are "a lock to flip against". Every leaf kind with a whole-group
 /// image is a working pin: the COMP-5/BINARY-CHAR..DOUBLE arms, the floats, and the INDEX leaf (the 8-byte
 /// occurrence-number image; <c>DisplayIndexGroup_RendersVerbatimBytes</c> pins THAT working behavior below). The
 /// island's remaining boundaries are the VARIABLE-LENGTH group (the primary lock fixture) and a POINTER/OBJECT-CLASS

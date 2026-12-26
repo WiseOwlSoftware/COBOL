@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// alone (<see cref="ParameterRecord.FillOf"/>).</summary>
 internal enum RecordFill
 {
-    /// <summary>"otherwise, a MOVE statement": an elementary formal, or a bit or national group ("treated as an elementary item", §2023:14.9.25.4 GR4), of a category that is not
+    /// <summary>"otherwise, a MOVE statement": an elementary formal, or a bit or national group ("Bit group items and national group items are treated as elementary items in the MOVE statement", §2023:14.9.25.4 GR4), of a category that is not
     /// numeric.</summary>
     Move,
 

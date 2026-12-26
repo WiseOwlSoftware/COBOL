@@ -119,7 +119,7 @@ internal sealed partial class CallEmitter
         // ⛔ Only a group with NO boundary image at all (a pointer or object-class leaf, a variable-length shape outside the current-extent gate) is loud: §2023:14.8.2.2
         // admits a variable-length group across the boundary "subject to compatibility as described in 8.5.1.12", checked at bind.
         if (HasNoBoundaryImage(p))
-            return NewArg(a.Mode, Cell(Text, LoudText(TierCIsland.Reason(p.Item, "CALL USING group"))));
+            return NewArg(a.Mode, Cell(Text, LoudText(ImagelessGroup.Reason(p.Item, "CALL USING group"))));
         // ⛔ FORWARDING A FORMAL PARAMETER AS AN ARGUMENT — §2023:8.8.4.8.4 GR1c and §2023:14.9.4.4 GR12, for every passing mode and every residency: omission is
         // TRANSITIVE through any number of forwardings, and GR12 exempts this reference form ("except as an argument"), so the forward must not read the formal either.
         // WholeFormal recognizes the case structurally, so a SUBITEM or subscripted reference keeps the ordinary build and still raises inside an omitted formal.
