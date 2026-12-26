@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: pb7956_same_type_through_any_declaration
       *> rules: [GR-8.5.3.1-p5, GR-8.8.4.2.12-p1, 2002-GR-8.5.3-p5,
-      *>    2014-GR-8.5.3-p5]
+      *>    2014-GR-8.5.3-p5, 2002-SR-13.16.55.2-6,
+      *>    2014-SR-13.18.57.2-6, SR-13.18.57.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7956. "Two typed items are of the same type when: the
       *> items are described with TYPE clauses that reference equivalent
@@ -17,6 +17,10 @@
       *> relation between two need one type (2023 14.9.25.3 SR2,
       *> 8.8.4.2.3 SR1); a compiler that takes the nearest TYPE clause
       *> alone refuses legs 1, 2, 3, 5 and 8.
+      *> GB is two levels below the type declaration OUT-T, which has
+      *> the STRONG phrase, so its strong type is allowed (2023
+      *> 13.18.57.3 SR6: "be subordinate to a type declaration that
+      *> includes the STRONG phrase").
       *> OUT-T: GA and GB are at byte 0, 4 bytes long; IG too; GC is of
       *> type IN-T at byte 4.
       *> 1  GA to GB: subordinate items of OUT-T, one position.
