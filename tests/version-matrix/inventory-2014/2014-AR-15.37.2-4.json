@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.37.2-4",
  "rule-digest": "6cee713ffae2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#EmitFormatted",
  "test-ref": "conformance:cases/15.37@2014-FORMATTED-TIME-function/2014-AR-15_37_2-4; conformance:cases/_unassigned/pb58-formatted-time-offset-fraction; conformance:cases/15.41-FORMATTED-TIME-function/AR-15_41_3-4",
  "notes": "§2014:15.37.2 AR4. Arms: integer representation required (pb58-formatted-time-offset-fraction); offsets of magnitude 1439 accepted (AR-15_41_3-4, the placed case for +1439); +1440 and -1440 raise EC-ARGUMENT-FUNCTION (the placed case)."
 }

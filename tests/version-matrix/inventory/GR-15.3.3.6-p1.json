@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3.3.6-p1",
  "rule-digest": "3c1bcbe452ea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#Tokenize",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization",
  "editions": "2014,2023",
  "notes": "§2023:15.3.3.6. OMIT-OFF=010000+0000 (basic), T-OFF=01:00:00+01:00 (extended)."

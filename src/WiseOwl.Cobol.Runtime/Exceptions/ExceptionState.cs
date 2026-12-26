@@ -1008,7 +1008,7 @@ public sealed class ExceptionEngine
 /// value for the SAME determination, and the three LOCALE functions answered a zero-length value where
 /// row DOC-A.1-90's own words give spaces — both silent, both in a user's program. The two members
 /// below exist so a site that has ALREADY raised (a <c>bool</c> screening predicate whose callers substitute
-/// differently by return type — <c>CobolDate.SecondsOutOfStandardForm</c>, <c>CobolDate.OffsetOutOfRange</c>)
+/// differently by return type — <c>NumericTimeForm.SecondsOutOfStandardForm</c>, <c>CobolDate.OffsetOutOfRange</c>)
 /// still reads the class rather than writing a literal.</para>
 /// </summary>
 public static class ArgumentSubstitute

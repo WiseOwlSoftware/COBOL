@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.2.4.1-p2",
  "rule-digest": "d3ed59f6360f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.ZoneOfWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Tokenize; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.ZoneOfWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat.Tokenize; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#DateTimeFormatter.EmitFormatted",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.40.3-Argument-rules/l1_fdt_offset_omitted_is_zero",
  "notes": "§2014:15.3.1.2.4.1. Arms: six-character +hh:mm - T-OFF=01:00:00+01:00 and OFF-E-OMIT=1995-02-15T12:34:56+00:00 would change."
 }

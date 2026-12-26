@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Concurrent;
 using System.Globalization;
 
 namespace WiseOwl.Cobol.Runtime;
@@ -274,233 +273,9 @@ public static class CobolDate
     [GeneratedCodeCallable]
     public static long SecondsPastMidnight() => RunUnit.Current.Clock.Now().TimeOfDay.Ticks;
 
-    // ── The §2023:15.3 date/time FORMAT ENGINE (COBOL-2014 FORMATTED-*/INTEGER-OF-FORMATTED-DATE/etc.) ────────────────
-    // One tokenizer feeds the emitter (FORMATTED-*) and the analyzer (INTEGER-OF-FORMATTED-DATE /
-    // SECONDS-FROM-FORMATTED-TIME / TEST-FORMATTED-DATETIME) — ONE parse of a format string (singular pattern).
-
-    private enum Fld { Year, Month, DayOfMonth, DayOfYear, Week, WeekDay, Hour, Minute, Second,
-                       Fraction, OffSign, OffHour, OffMinute }
-
-    /// <summary>A format segment: a data-bearing/phantom SEPARATOR (Sep + InData) or a numeric FIELD (Field + Width).</summary>
-    private readonly record struct Seg(bool IsField, Fld Field, int Width, char Sep, bool InData);
-
-    /// <summary>⛔ A §2023:15.3 FORMAT, PARSED ONCE. Rule 1 of every function that takes one (§2023:15.38.3,
-    /// §2023:15.39.3, §2023:15.40.3, §2023:15.41.3, §2023:15.48.3, §2023:15.79.3, §2023:15.92.3) makes argument-1 a literal, so its
-    /// segments and the facts the emitter and the analyzer read off them are a pure function of a compile-time constant: they are
-    /// computed by <see cref="Tokenize"/> on the first call that names the literal and read from <see cref="Formats"/> after it.
-    /// <see cref="ImageLength"/> is the formatted value's exact length, so <see cref="EmitFormatted"/> writes one buffer.</summary>
-    private sealed class DateTimeFormat(Seg[] segments)
-    {
-        public Seg[] Segments { get; } = segments;
-        public bool IsUtc { get; } = segments.Any(s => !s.IsField && s.Sep == 'Z');
-        public bool HasDate { get; } = segments.Any(s => s.IsField && s.Field == Fld.Year);
-        public bool HasTime { get; } = segments.Any(s => s.IsField && s.Field == Fld.Hour);
-        public bool HasWeek { get; } = segments.Any(s => s.IsField && s.Field == Fld.Week);
-        public bool HasDayOfYear { get; } = segments.Any(s => s.IsField && s.Field == Fld.DayOfYear);
-        public bool HasDayOfMonth { get; } = segments.Any(s => s.IsField && s.Field == Fld.DayOfMonth);
-        public int FractionDigits { get; } = segments.FirstOrDefault(s => s.IsField && s.Field == Fld.Fraction).Width;
-        public int ImageLength { get; } = segments.Sum(s => s.IsField ? s.Width : s.InData ? 1 : 0);
-    }
-
-    /// <summary>The parsed formats, keyed by the format literal (null for a string that is no legal format). Bounded: argument-1
-    /// is a literal, so a run unit names finitely many; past <see cref="MaxCachedFormats"/> a format is parsed per call.</summary>
-    private static readonly ConcurrentDictionary<string, DateTimeFormat?> Formats = new(StringComparer.Ordinal);
-
-    private const int MaxCachedFormats = 1024;
-
-    /// <summary>The parsed form of <paramref name="format"/>, or null when it is not a legal §2023:15.3 format.</summary>
-    private static DateTimeFormat? FormatOf(string format) =>
-        Formats.TryGetValue(format, out var parsed) ? parsed
-        : Formats.Count < MaxCachedFormats ? Formats.GetOrAdd(format, Tokenize)
-        : Tokenize(format);
-
-    /// <summary>Tokenize a §2023:15.3 format string. The fractional-second decimal separator is whichever of
-    /// <c>.</c> / <c>,</c> literally appears in the format — §2023:15.3.3.2 makes it ',' under DECIMAL-POINT IS COMMA,
-    /// but since the separator sits in the format string itself no external mode is needed (the same char is
-    /// expected in / emitted to the data). Extended (a colon/hyphen appears) ⇒ the decimal separator appears in the
-    /// data; basic ⇒ it is a phantom (in the format, absent from the data). Returns null when the string is not a
-    /// legal format (unknown char / bad field width). Called through <see cref="FormatOf"/>, once per format literal.</summary>
-    private static DateTimeFormat? Tokenize(string fmt)
-    {
-        bool extended = fmt.IndexOf(':') >= 0 || fmt.IndexOf('-') >= 0;
-        var segs = new List<Seg>();
-        bool weekMode = false, afterOffSign = false, sawSecond = false;
-        int i = 0;
-        int Run(char c) { int n = 0; while (i < fmt.Length && fmt[i] == c) { i++; n++; } return n; }
-        while (i < fmt.Length)
-        {
-            char c = fmt[i];
-            switch (c)
-            {
-                case 'Y': if (Run('Y') != 4) return null; segs.Add(new(true, Fld.Year, 4, '\0', false)); break;
-                case 'M': if (Run('M') != 2) return null; segs.Add(new(true, Fld.Month, 2, '\0', false)); break;
-                case 'D':
-                {
-                    int n = Run('D');
-                    Fld f = weekMode ? Fld.WeekDay : n == 3 ? Fld.DayOfYear : Fld.DayOfMonth;
-                    if ((f == Fld.DayOfMonth && n != 2) || (f == Fld.DayOfYear && n != 3) || (f == Fld.WeekDay && n != 1))
-                        return null;
-                    segs.Add(new(true, f, weekMode ? 1 : n, '\0', false));
-                    break;
-                }
-                case 'W': i++; weekMode = true; segs.Add(new(false, default, 0, 'W', true)); break;   // §2023:15.3.1.6 — W in data
-                case 'w': if (Run('w') != 2) return null; segs.Add(new(true, Fld.Week, 2, '\0', false)); break;
-                case 'T': i++; segs.Add(new(false, default, 0, 'T', true)); break;                     // §2023:15.3.3.7 — T in data
-                case 'Z': i++; segs.Add(new(false, default, 0, 'Z', true)); break;                     // §2023:15.3.3.5 — UTC marker
-                case 'h': if (Run('h') != 2) return null;
-                          segs.Add(new(true, afterOffSign ? Fld.OffHour : Fld.Hour, 2, '\0', false)); break;
-                case 'm': if (Run('m') != 2) return null;
-                          segs.Add(new(true, afterOffSign ? Fld.OffMinute : Fld.Minute, 2, '\0', false)); break;
-                case 's':
-                {
-                    int n = Run('s');
-                    if (!sawSecond)
-                    {
-                        if (n != 2) return null;                                  // the integer seconds field is exactly 'ss'
-                        sawSecond = true;
-                        segs.Add(new(true, Fld.Second, 2, '\0', false));
-                    }
-                    else segs.Add(new(true, Fld.Fraction, n, '\0', false));       // an 's' run after the decimal separator = the fraction (§2023:15.3.3.2)
-                    break;
-                }
-                case '+': i++; afterOffSign = true; segs.Add(new(true, Fld.OffSign, 1, '\0', true)); break; // §2023:15.3.3.6.1
-                case '-': i++; segs.Add(new(false, default, 0, '-', true)); break;                     // extended date hyphen
-                case ':': i++; segs.Add(new(false, default, 0, ':', true)); break;                     // extended time colon
-                default:
-                    if (c is '.' or ',') { i++; segs.Add(new(false, default, 0, c, extended)); break; }   // §2023:15.3.3.2 basic ⇒ phantom
-                    return null;
-            }
-        }
-        return new DateTimeFormat([.. segs]);
-    }
-
     /// <summary>The fractional-second digit count of a format (0 if none) — the SECONDS-FROM-FORMATTED-TIME /
     /// FORMATTED-TIME result scale.</summary>
-    public static int FormatFractionDigits(string format) => FormatOf(format)?.FractionDigits ?? 0;
-
-    private static bool LongIsoYear(int y) => ISOWeek.GetWeeksInYear(y) == 53;   // §2023:15.3.1.7 — a "long" ISO year has 53 weeks
-
-    /// <summary>⛔ A SECONDS ARGUMENT WITH A TRAILING-P PICTURE HAS A NEGATIVE SCALE (PictureAnalyzer:
-    /// scale = -trailingP): <c>PIC 9(3)PP</c> holding 36000 is the unscaled 360 at scale -2. Every body below that
-    /// splits the value with a power of ten reads it as whole seconds first - <c>Pow10.AsWide(-2)</c> would answer 1
-    /// and FORMATTED-TIME would render 00:06:00 for ten o'clock. Called AFTER the §2023:7.3.17.4 screen, so the value is a
-    /// standard numeric time form (below 86 401 seconds) and the multiplication cannot leave the carrier.</summary>
-    internal static void WholeSecondsAtScale(ref Int128 secUnscaled, ref int secScale)
-    {
-        if (secScale >= 0) return;
-        secUnscaled *= Pow10.AsWide(-secScale);
-        secScale = 0;
-    }
-
-    /// <summary>Emit a formatted value from integer date form + seconds-past-midnight (unscaled/scale) + a UTC
-    /// offset in minutes (§2023:15.38–15.41). An OMITTED offset arrives as 0: §2023:15.40.3 AR7 / §2023:15.41.3 AR6 evaluate the
-    /// function "as though 0 were specified", so the omitted and the written 0 are one value on one path
-    /// (a separate "has offset" flag would skip the UTC adjustment for the omitted form only, and the two
-    /// forms would disagree on the leap second). A date-only / time-only format ignores the components it does not
-    /// reference. An ill-formed format sets EC-ARGUMENT-FUNCTION and yields the §2023:15.3 default "".</summary>
-    private static string EmitFormatted(string format, long integerDate, Int128 secUnscaled, int secScale,
-                                        long offsetMinutes, bool leapSecond = false)
-    {
-        if (FormatOf(format) is not { } parsed)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                $"'{format}' is not a valid ISO 1989 date/time format (§2023:15.3; CONFORMANCE.md row DOC-A.1-90)");
-        bool isUtc = parsed.IsUtc, hasDate = parsed.HasDate, hasTime = parsed.HasTime;
-
-        // ⛔ The seconds value arrives as Int128 unscaled + scale (kb/Work R24 — the former `long` parameter
-        // silently WRAPPED a wide-PICTURE argument's unscaled form, fabricating an in-range time from a legal
-        // value). A scale beyond 18 is first reduced EXACTLY (truncation — a format's fraction field is at most
-        // 18 's' wide, CONFORMANCE.md item 202, so nothing renderable is lost): that bounds the decimal split's
-        // divisor at 10^18 (a long) and the post-validation value at < 86,400 × 10^18 ≈ 8.6e22, inside
-        // decimal's 28-digit significand, so the split below is exact.
-        WholeSecondsAtScale(ref secUnscaled, ref secScale);
-        if (secScale > 18)
-        {
-            secUnscaled = CobolNum.Rescale(secUnscaled, secScale, 18, CobolRounding.Truncation);
-            secScale = 18;
-        }
-        decimal secs = (decimal)secUnscaled / (decimal)(long)Pow10.AsWide(secScale);
-        // ⛔ THE LEAP SECOND IS SECOND 60 OF ITS MINUTE, NEVER A SECOND OF THE NEXT DAY. Under
-        // >>LEAP-SECOND ON a value in [86 400, 86 401) is the day's leap second (§2023:7.3.17.4 GR4), the time 23:59:60
-        // (§2023:15.3.3.3: the seconds subfield is below 61). It is set aside as the second it extends, 23:59:59 plus its
-        // fraction, BEFORE the §2023:15.40.4 RV2 / §2023:15.41.4 RV2 UTC adjustment, so the modular day roll below never reads
-        // it as 00:00 of the next day; the adjusted minute (an offset is whole minutes, so its second is still 59)
-        // shows it as second 60 again.
-        bool leap = leapSecond && secs >= 86400m;
-        if (leap) secs -= 1m;
-        long day = integerDate;
-        if (hasTime && isUtc)                                           // §2023:15.40/41 r2 — a UTC format displays local − offset
-        {
-            secs -= offsetMinutes * 60m;
-            while (secs < 0) { secs += 86400m; day--; }
-            while (secs >= 86400m) { secs -= 86400m; day++; }
-            // §2023:15.40.4 RV2's adjustment can carry the DATE across the integer-date-form range: argument-2 was
-            // validated 1..3,067,671 (§2023:15.5.2) BEFORE the roll, and the rolled day is what the date fields
-            // render (kb/Work R25 — 3,067,671 with a westward offset threw a raw ArgumentOutOfRangeException
-            // out of the epoch arithmetic below, and day 0 emitted year 1600, violating §2023:15.3.1.3 "greater than
-            // 1600"). A rolled date outside the form is EC-ARGUMENT-FUNCTION and the §2023:15.3 default, exactly
-            // as an out-of-range argument-2 is; a TIME-ONLY format never reads the day, so it rolls freely.
-            if (hasDate && !IntegerDateForm.Contains(day))
-                return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                    $"the UTC adjustment (§2023:15.40.4 RV2) moves the date to integer date form {day}, outside "
-                    + "1..3,067,671 (§2023:15.5.2) — the year would leave the §2023:15.3.1.3 range 1601..9999");
-        }
-
-        int yy = 0, mo = 0, dm = 0, doy = 0, isoY = 0, isoW = 0, isoD = 0;
-        if (hasDate)
-        {
-            DateTime dt = IntegerDateForm.ToDate(day);
-            yy = dt.Year; mo = dt.Month; dm = dt.Day; doy = dt.DayOfYear;
-            isoY = ISOWeek.GetYear(dt); isoW = ISOWeek.GetWeekOfYear(dt);
-            isoD = ((int)dt.DayOfWeek + 6) % 7 + 1;                    // Mon=1..Sun=7 (§2023:15.3.1.7)
-        }
-        long tot = (long)Math.Floor(secs);
-        var (hh, mi, ss) = TimeOfDay(tot, leapSecond: false);
-        if (leap) ss = 60;
-        decimal frac = secs - tot;
-        long offMag = Math.Abs(offsetMinutes);
-        int oh = (int)(offMag / 60), om = (int)(offMag % 60);
-        char osign = offsetMinutes >= 0 ? '+' : '-';                   // §2023:15.3.3.6.1 — '+' = local at/ahead of UTC
-        bool week = parsed.HasWeek;
-
-        // One buffer of the image's exact length; each field is its value's digits, zero-filled to the field's width.
-        var values = new FieldValues(week ? isoY : yy, mo, dm, doy, isoW, isoD, hh, mi, ss, frac, osign, oh, om);
-        return string.Create(parsed.ImageLength, (parsed.Segments, values), static (image, state) =>
-        {
-            var (segments, v) = state;
-            int at = 0;
-            foreach (var s in segments)
-            {
-                if (!s.IsField) { if (s.InData) image[at++] = s.Sep; continue; }
-                if (s.Field == Fld.OffSign) { image[at++] = v.OffSign; continue; }
-                long field = s.Field switch
-                {
-                    Fld.Year => v.Year, Fld.Month => v.Month, Fld.DayOfMonth => v.DayOfMonth, Fld.DayOfYear => v.DayOfYear,
-                    Fld.Week => v.Week, Fld.WeekDay => v.WeekDay, Fld.Hour => v.Hour, Fld.Minute => v.Minute, Fld.Second => v.Second,
-                    Fld.Fraction => (long)(v.Fraction * (decimal)(long)Pow10.AsWide(s.Width)),
-                    Fld.OffHour => v.OffHour, Fld.OffMinute => v.OffMinute,
-                    _ => throw new System.Diagnostics.UnreachableException($"no value for the format field {s.Field}"),
-                };
-                WriteDigits(image.Slice(at, s.Width), field);
-                at += s.Width;
-            }
-        });
-    }
-
-    /// <summary>The subfield values one formatted image is written from (<see cref="EmitFormatted"/>); <see cref="Year"/> is the ISO
-    /// week-based year when the format has a week field (§2023:15.3.1.7).</summary>
-    private readonly record struct FieldValues(int Year, int Month, int DayOfMonth, int DayOfYear, int Week, int WeekDay,
-        int Hour, int Minute, int Second, decimal Fraction, char OffSign, int OffHour, int OffMinute);
-
-    /// <summary>The non-negative <paramref name="value"/> as exactly <c>digits.Length</c> decimal digits, zero-filled on the left. Every
-    /// caller's value fits its field (the subfield ranges of §2023:15.3.1 and §2023:15.3.3, and a fraction below 10^width).</summary>
-    private static void WriteDigits(Span<char> digits, long value)
-    {
-        for (int i = digits.Length - 1; i >= 0; i--)
-        {
-            digits[i] = (char)('0' + (int)(value % 10));
-            value /= 10;
-        }
-    }
+    public static int FormatFractionDigits(string format) => DateTimeFormat.Of(format)?.FractionDigits ?? 0;
 
     /// <summary>FORMATTED-DATE (§2023:15.39): the integer date a2 rendered per the date format a1. An integer date
     /// outside 1..3,067,671 → the §2023:15.3 default ("").</summary>
@@ -510,7 +285,7 @@ public static class CobolDate
         if (!IntegerDateForm.Contains(integerDate))
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"FORMATTED-DATE argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; CONFORMANCE.md row DOC-A.1-90)");
-        return EmitFormatted(format, integerDate, 0, 0, 0);
+        return DateTimeFormatter.EmitFormatted(format, integerDate, 0, 0, 0);
     }
 
     /// <summary>FORMATTED-TIME (§2023:15.41): seconds past midnight (a2, unscaled/scale) per the time format a1; a UTC
@@ -519,34 +294,13 @@ public static class CobolDate
     [GeneratedCodeCallable]
     public static string FormattedTime(string format, Int128 secUnscaled, int secScale, long offsetMinutes,
                                        bool leapSecond = false)
-        => SecondsOutOfStandardForm("FORMATTED-TIME", "argument-2", secUnscaled, secScale, leapSecond)
+        => NumericTimeForm.SecondsOutOfStandardForm("FORMATTED-TIME", "argument-2", secUnscaled, secScale, leapSecond)
            || OffsetOutOfRange("FORMATTED-TIME", "argument-3", offsetMinutes, "§2023:15.41.3 AR4")
             // The predicate raised; this arm owes only the substituted result, and it READS the class rather
             // than spelling a literal (CONFORMANCE.md row DOC-A.1-90's zero-length class — the row names
             // FORMATTED-TIME in it).
             ? Exceptions.ArgumentSubstitute.ZeroLength
-            : EmitFormatted(format, 1, secUnscaled, secScale, offsetMinutes, leapSecond);
-
-    /// <summary>The same screen for another function's argument-1 (LOCALE-TIME-FROM-SECONDS, §2023:15.54.3 AR1 — "a numeric
-    /// value in standard numeric time form"): ONE rule, one place.</summary>
-    internal static bool SecondsOutOfStandardFormFor(string fn, Int128 secUnscaled, int secScale, bool leapSecond)
-        => SecondsOutOfStandardForm(fn, "argument-1", secUnscaled, secScale, leapSecond);
-
-    /// <summary>⛔ THE ONE reading of a WHOLE number of seconds past midnight as hours, minutes and seconds — shared by
-    /// every function that shows a standard numeric time form (FORMATTED-TIME, FORMATTED-DATETIME, and
-    /// LOCALE-TIME-FROM-SECONDS): under <c>&gt;&gt;LEAP-SECOND ON</c> (§2023:7.3.17.4 GR4) a value in
-    /// [86 400, 86 401) is the day's leap second and IS the time 23:59:60 (§2023:15.3.3.3 — the seconds subfield may be
-    /// 60); OFF never admits such a value (<see cref="SecondsOutOfStandardForm(string, string, CobolDec, bool)"/>
-    /// has already refused it). LOCALE-TIME-FROM-SECONDS read 86 400 as <c>24:00:00</c> — a time the day does not
-    /// have — where §2023:15.54.4 RV2 returns "a character-string containing hours, minutes, and seconds of the time specified by argument-1",
-    /// which for the leap second are 23, 59 and 60, exactly what FORMATTED-TIME presents for the same value.
-    /// <para>FORMATTED-TIME and FORMATTED-DATETIME may shift the time by a UTC offset first (§2023:15.40.4 RV2 / §2023:15.41.4
-    /// r2), so <see cref="EmitFormatted"/> sets the leap second aside before the shift, reads the shifted second it
-    /// extends here, and shows that minute's second as 60.</para></summary>
-    internal static (int Hours, int Minutes, int Seconds) TimeOfDay(long wholeSeconds, bool leapSecond) =>
-        leapSecond && wholeSeconds >= 86400
-            ? (23, 59, 60 + (int)(wholeSeconds - 86400))
-            : ((int)(wholeSeconds / 3600), (int)(wholeSeconds % 3600 / 60), (int)(wholeSeconds % 60));
+            : DateTimeFormatter.EmitFormatted(format, 1, secUnscaled, secScale, offsetMinutes, leapSecond);
 
     /// <summary>⛔ THE MEMBERSHIP-PRESERVING LANDING of a binary64 seconds argument, scale 9 — the
     /// FORMATTED-CURRENT-DATE nanosecond convention. §2023:7.3.17.4 GR4/GR5 make a standard numeric time form "greater
@@ -583,39 +337,6 @@ public static class CobolDate
     private static readonly CobolDec SaturatingSeconds = new(1, 19);
     private static readonly CobolDec NegativeSaturatingSeconds = new(-1, 19);
 
-    /// <summary>The (unscaled, scale) form of the screen — the exact carrier's spelling of the SAME value, lifted
-    /// through <see cref="CobolDec.From"/> (exact for every fixed-point operand, §2023:8.8.1.5.2 GR1) so that both
-    /// carriers ask ONE comparison and cannot drift in their answer or their message
-    /// (one rule written into two bodies is corrected in only one).</summary>
-    private static bool SecondsOutOfStandardForm(string fn, string argName, Int128 secUnscaled, int secScale, bool leapSecond)
-        => SecondsOutOfStandardForm(fn, argName, CobolDec.From(secUnscaled, secScale), leapSecond);
-
-    /// <summary>§2023:15.41.3 AR3 / §2023:15.40.3 AR4: the seconds argument "shall be a value in STANDARD NUMERIC TIME FORM".
-    /// The §2023:7.3.17 LEAP-SECOND directive defines that range — GR5 (OFF, the implied default): "greater than or
-    /// equal to zero and less than 86,400"; GR4 (ON): "less than 86,401" — the compilation group's directive state
-    /// arrives as <paramref name="leapSecond"/>. The bound is tied to the directive rather than to the number of seconds in a day, which is why
-    /// it is cited here rather than written as a bare 86400.
-    /// <para>Without this screen a seconds argument of, say, 100000 would produce <c>hh = 27</c> — a fabricated
-    /// time with no exception condition, the same failure mode as the offset bound below.</para>
-    /// <para>⛔ The comparison is exact and is asked on the DECIMAL carrier:
-    /// <c>CobolDec.Compare</c> aligns at either operand's own exponent, so neither side is rescaled. It does not
-    /// scale the BOUND up — <c>86 400 × 10^secScale</c> — which is exact only while that product fits
-    /// <see cref="Int128"/> and would WRAP past secScale 33; scaling the VALUE down instead would truncate and
-    /// silently admit a fractional overshoot.</para></summary>
-    private static bool SecondsOutOfStandardForm(string fn, string argName, CobolDec sec, bool leapSecond)
-    {
-        // §2023:7.3.17.4 GR5 (OFF): [0, 86 400); GR4 (ON): [0, 86 401) — the leap second at the end of the day.
-        int bound = leapSecond ? 86401 : 86400;
-        // CobolDec.Compare aligns exactly at either operand's exponent, so no bound is scaled UP into the
-        // carrier's headroom (the former `bound * 10^secScale` wrapped past secScale 33) and no value is scaled
-        // DOWN, which would have truncated a fractional overshoot into range.
-        if (sec.Sig >= 0 && CobolDec.Compare(sec, CobolDec.From(bound, 0)) < 0) return false;
-        Exceptions.ExceptionState.ArgumentError(
-            $"{fn} {argName} is not in standard numeric time form: the value shall be >= 0 and < {bound:N0} "
-            + $"(ISO {(leapSecond ? "§2023:7.3.17.4 GR4, LEAP-SECOND ON" : "§2023:7.3.17.4 GR5, LEAP-SECOND OFF")})");
-        return true;
-    }
-
     /// <summary>§2023:15.40.3 AR5 / §2023:15.41.3 AR4: "If argument-4 [argument-3] is specified, the magnitude of the value
     /// shall be less than or equal to 1439." The NOTE explains the bound — 1439 minutes is 23 hours 59 minutes,
     /// one minute short of a day.
@@ -643,9 +364,9 @@ public static class CobolDate
                 $"FORMATTED-DATETIME argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; CONFORMANCE.md row DOC-A.1-90)");
         // Both predicates have already raised; these arms owe only the substituted result, and they READ row
         // DOC-A.1-90's zero-length class rather than spelling a literal.
-        if (SecondsOutOfStandardForm("FORMATTED-DATETIME", "argument-3", secUnscaled, secScale, leapSecond)) return Exceptions.ArgumentSubstitute.ZeroLength;
+        if (NumericTimeForm.SecondsOutOfStandardForm("FORMATTED-DATETIME", "argument-3", secUnscaled, secScale, leapSecond)) return Exceptions.ArgumentSubstitute.ZeroLength;
         if (OffsetOutOfRange("FORMATTED-DATETIME", "argument-4", offsetMinutes, "§2023:15.40.3 AR5")) return Exceptions.ArgumentSubstitute.ZeroLength;
-        return EmitFormatted(format, integerDate, secUnscaled, secScale, offsetMinutes, leapSecond);
+        return DateTimeFormatter.EmitFormatted(format, integerDate, secUnscaled, secScale, offsetMinutes, leapSecond);
     }
 
     /// <summary>FORMATTED-CURRENT-DATE (§2023:15.38): the current system date/time formatted per the combined format a1
@@ -662,145 +383,7 @@ public static class CobolDate
         long id = IntegerDateForm.Of(now.Date);
         long unscaled = now.TimeOfDay.Ticks * 100;                    // seconds past local midnight at 9 fraction digits (tick = 100 ns)
         long offMin = (long)now.Offset.TotalMinutes;
-        return EmitFormatted(format, id, unscaled, 9, offMin);
-    }
-
-    /// <summary>Walk <paramref name="data"/> against <paramref name="format"/>, validating every §2023:15.3 separator
-    /// and range. Returns 0 when fully valid, else the 1-based position of the first character at which an error can
-    /// be determined (§2023:15.92.4 — per-digit range narrowing: "20051314"/YYYYMMDD ⇒ 6, "15990316" ⇒ 2). On success
-    /// fills the integer date form + seconds×10^f + fraction digit count.</summary>
-    /// <remarks><para>⚠ TWO DETERMINATIONS LIVE ON THIS METHOD and both are written down at
-    /// <c>docs/CONFORMANCE.md</c> §3 <b>D-TFD1</b> / <b>D-TFD2</b> rather than left as behaviour.</para>
-    /// <list type="bullet">
-    /// <item><b>argument-2 SHORTER than the format.</b> Each <c>pos >= data.Length</c> exit answers
-    /// <c>data.Length + 1</c> — one position past the last, the position AT WHICH the error was detected.
-    /// §2023:15.92.4 RV1 says "the ordinal character position at which the first error in argument-2 was detected",
-    /// not "the position of the character in error" (which is how §2023:15.93.4 RV1b words the other case), and
-    /// §2023:15.93.4 RV1c gives the standard's own answer for an argument that is valid but INCOMPLETE:
-    /// <c>(FUNCTION LENGTH (argument-1) + 1)</c>. D-TFD1 adopts it so the two TEST- functions answer the same
-    /// shape the same way.</item>
-    /// <item><b>The §2023:15.92.4 NOTE's lowercase format.</b> The NOTE writes
-    /// <c>FUNCTION TEST-FORMATTED-DATETIME ("yyyymmdd", A-DATE)</c>, which this implementation REJECTS at bind
-    /// time: <see cref="Tokenize"/> and <c>DateTimeFormatGrammar</c> are case-sensitive because §2023:15.3.1.2 is
-    /// normative about case ("four uppercase 'Y' characters") and a NOTE is not. D-TFD2 records that the NOTE's
-    /// own program does not compile here and that every fixture spells the format in uppercase.</item>
-    /// </list></remarks>
-    /// <param name="dateRepresentable">False when the data is VALID per the format but the date it denotes has no
-    /// integer date form (§2023:15.5.2's 3,067,671 ceiling — see <see cref="IntegerDateForm.Max"/>). Distinct from the return
-    /// value on purpose: only the caller that must PRODUCE an integer date form cares, so TEST-FORMATTED-DATETIME
-    /// still answers 0 (§2023:15.92.4 — it reports "the ordinal character position at which the first error … was
-    /// detected", and no CHARACTER of "9999W526" is in error; the identical '6' in "2009W526" is valid) and
-    /// SECONDS-FROM-FORMATTED-TIME still returns its seconds.</param>
-    private static int Analyze(string format, string data, out long integerDate, out Int128 secondsScaled,
-                               out int fracDigits, out bool dateRepresentable, bool leapSecond = false)
-    {
-        integerDate = 0; secondsScaled = 0; fracDigits = 0; dateRepresentable = true;
-        if (FormatOf(format) is not { } parsed) return 1;
-
-        int pos = 0;
-        int yy = 0, mo = 0, dm = 0, doy = 0, wk = 0, wd = 0, hh = 0, mi = 0, ss = 0;
-        long frac = 0; bool offZero = false;
-
-        foreach (var s in parsed.Segments)
-        {
-            if (!s.IsField)
-            {
-                if (!s.InData) continue;                              // phantom separator (basic decimal) — no data char
-                if (pos >= data.Length || data[pos] != s.Sep) return pos + 1;
-                pos++; continue;
-            }
-            if (s.Field == Fld.OffSign)
-            {
-                if (pos >= data.Length) return pos + 1;
-                char c = data[pos];
-                if (c is not ('+' or '-')) { if (c == '0') offZero = true; else return pos + 1; }
-                pos++; continue;
-            }
-            (int lo, int hi) = s.Field switch
-            {
-                Fld.Year       => (IntegerDateForm.FirstYear, IntegerDateForm.LastYear),   // §2023:15.3.1.3 (> 1600)
-                Fld.Month      => (1, 12),
-                Fld.DayOfMonth => (1, IntegerDateForm.DaysInMonth(IntegerDateForm.ClampYear(yy), Math.Clamp(mo, 1, 12))),
-                Fld.DayOfYear  => (1, IntegerDateForm.DaysInYear(IntegerDateForm.ClampYear(yy))),
-                Fld.Week       => (1, LongIsoYear(IntegerDateForm.ClampYear(yy)) ? 53 : 52),
-                Fld.WeekDay    => (1, 7),
-                Fld.Hour       => (0, 23),                            // §2023:15.3.3.3 — "a value from 00 to 23 inclusive"
-                // ⛔ TWO CLAUSES MEET ON THIS ONE ARM AND ONLY ONE WAS EVER CITED. §2023:15.3.3.3
-                // governs the COMMON TIME format by its own words, so it answers for Fld.Minute alone; the
-                // OFFSET subfields are §2023:15.3.3.6.2's — "The offset-minutes subfield of the data associated with
-                // a basic or extended offset time format shall contain a value from 00 to 59 inclusive". The
-                // bounds coincide, which is exactly why a shared arm could carry an unverified justification
-                // for months; both clauses are named here so the next reader checks the right one.
-                Fld.Minute or Fld.OffMinute => (0, 59),               // §2023:15.3.3.3 (minute) / §2023:15.3.3.6.2 (offset-minutes)
-                Fld.Second     => (0, leapSecond ? 60 : 59),          // §2023:15.3.3.3 — "less than 61 when the LEAP-SECOND directive with the ON phrase is in effect"
-                Fld.OffHour    => (0, 23),                            // §2023:15.3.3.6.2 — "offset-hours … a value from 00 to 23 inclusive"
-                _              => (0, int.MaxValue),                  // Fraction — digits only
-            };
-            if (offZero && s.Field is Fld.OffHour or Fld.OffMinute) hi = 0;   // §2023:15.3.3.6.1 — zero sign ⇒ zero magnitude
-
-            // ⛔ WIDE accumulator: the seconds FRACTION subfield may carry up to 18 digits
-            // (docs/CONFORMANCE.md item 202), and a 32-bit local would wrap modulo 2^32 before the widening
-            // assignment — SECONDS-FROM-FORMATTED-TIME at ten fractional digits would be wrong by exactly that wrap.
-            long val = 0;
-            for (int k = 0; k < s.Width; k++)
-            {
-                if (pos >= data.Length) return pos + 1;              // ran out of data
-                char c = data[pos];
-                if (c is < '0' or > '9') return pos + 1;             // non-digit
-                val = val * 10 + (c - '0');
-                if (s.Field != Fld.Fraction)                         // per-digit range narrowing (§2023:15.92.4)
-                {
-                    long mn = val, mx = val;
-                    for (int r = 0; r < s.Width - 1 - k; r++) { mn *= 10; mx = mx * 10 + 9; }
-                    if (mx < lo || mn > hi) return pos + 1;          // provably out of range at THIS digit
-                }
-                pos++;
-            }
-            switch (s.Field)
-            {
-                // The non-Fraction subfields are per-digit range-narrowed to ≤ 4 digits above — the (int)
-                // casts are lossless; only Fraction (up to 18 digits, item 202) needs the wide carrier.
-                case Fld.Year: yy = (int)val; break;      case Fld.Month: mo = (int)val; break;
-                case Fld.DayOfMonth: dm = (int)val; break; case Fld.DayOfYear: doy = (int)val; break;
-                case Fld.Week: wk = (int)val; break;      case Fld.WeekDay: wd = (int)val; break;
-                case Fld.Hour: hh = (int)val; break;      case Fld.Minute: mi = (int)val; break;
-                case Fld.Second: ss = (int)val; break;
-                case Fld.Fraction: frac = val; fracDigits = s.Width; break;
-            }
-        }
-        if (pos != data.Length) return pos + 1;                       // trailing data — the first extra char is the error
-
-        bool hasWeek = parsed.HasWeek, hasOrd = parsed.HasDayOfYear, hasCal = parsed.HasDayOfMonth;
-        if (hasCal) integerDate = IntegerDateForm.Of(new DateTime(yy, mo, dm));
-        else if (hasOrd) integerDate = IntegerDateForm.Of(new DateTime(yy, 1, 1).AddDays(doy - 1));
-        // ⛔ THE WEEK DATE IS COMPUTED IN INTEGER ARITHMETIC, NOT VIA ISOWeek.ToDateTime.
-        // `ISOWeek.ToDateTime(9999, 52, Saturday)` is 10000-01-01 and THROWS
-        // ArgumentOutOfRangeException — a raw CLR fault escaping from three intrinsics, where §2023:15.3 AR14 permits
-        // only EC-ARGUMENT-FUNCTION or the implementor-defined result. The input is VALID (every §2023:15.3.1.7 subfield
-        // rule is met), so the fault cannot be prevented by tightening the range table; the arithmetic must simply
-        // not overflow. Week 1 is the week containing Jan 4 (§2023:15.3.1.7: "The first week of a given year is the week
-        // that includes January 4"), so its Monday is Jan 4 minus its ISO weekday-1 — always well inside range —
-        // and every later day is that Monday plus a plain integer day count.
-        else if (hasWeek)
-        {
-            var jan4 = new DateTime(yy, 1, 4);
-            int isoDow = ((int)jan4.DayOfWeek + 6) % 7;                  // Monday = 0 … Sunday = 6
-            long week1Monday = IntegerDateForm.Of(jan4) - isoDow;        // integer date form of week 1's Monday
-            integerDate = week1Monday + ((long)wk - 1) * 7 + (wd - 1);
-        }
-
-        // §2023:15.5.2 — a value in integer date form "shall be greater than zero and shall be less than or equal to
-        // … 3,067,671". A date whose subfields are each permissible can still have NO integer date form; the caller
-        // that must produce one raises EC-ARGUMENT-FUNCTION (§2023:15.3 AR14, "an incorrect value for that argument
-        // OR FOR THE RETURNED VALUE"), while the callers that only validate the FORMAT are unaffected.
-        // ⚠ Applied to EVERY path, not just the week one: the calendar and ordinal paths are bounded today only
-        // because the range table correlates day-with-month and day-of-year-with-year (measured — "99990231" and
-        // "9999366" are both rejected at the right character). This keeps that a property of ONE check rather than
-        // of three separate range expressions that must each stay right.
-        dateRepresentable = IntegerDateForm.Contains(integerDate) || (!hasCal && !hasOrd && !hasWeek);
-
-        secondsScaled = (Int128)((long)hh * 3600 + mi * 60 + ss) * Pow10.AsWide(fracDigits) + frac;  // §2023:15.79.4 - Int128: 86 400 x 10^18 is 8.6E+22, past long
-        return 0;
+        return DateTimeFormatter.EmitFormatted(format, id, unscaled, 9, offMin);
     }
 
     /// <summary>INTEGER-OF-FORMATTED-DATE (§2023:15.48): a2 analyzed per a1 → integer date form (a combined format's
@@ -808,7 +391,7 @@ public static class CobolDate
     [GeneratedCodeCallable]
     public static long IntegerOfFormattedDate(string format, string data, bool leapSecond = false)
     {
-        int e = Analyze(format, data, out long id, out _, out _, out bool representable, leapSecond);
+        int e = DateTimeParser.Analyze(format, data, out long id, out _, out _, out bool representable, leapSecond);
         if (e != 0)
             return Exceptions.ExceptionState.ArgumentError($"INTEGER-OF-FORMATTED-DATE: '{data}' is not valid per '{format}' (§2023:15.48.3)");
         // §2023:15.48.4 RV1 makes the returned value "the integer date form equivalent" — and past §2023:15.5.2's 3,067,671
@@ -831,7 +414,7 @@ public static class CobolDate
         // `dateRepresentable` is deliberately ignored: the seconds come from the TIME subfields, which §2023:15.79.4
         // computes without reference to the date, so a combined format whose DATE lands past 9999-12-31 still has
         // a well-defined result here.
-        int e = Analyze(format, data, out _, out Int128 secs, out int f, out _, leapSecond);
+        int e = DateTimeParser.Analyze(format, data, out _, out Int128 secs, out int f, out _, leapSecond);
         if (e != 0)
             return Exceptions.ExceptionState.ArgumentError($"SECONDS-FROM-FORMATTED-TIME: '{data}' invalid per '{format}' (§2023:15.79.3)");
         return scale == f ? secs : scale > f ? secs * Pow10.AsWide(scale - f) : secs / Pow10.AsWide(f - scale);
@@ -845,7 +428,7 @@ public static class CobolDate
     /// value is in error, so there is no position to report and the answer is 0.</para>
     [GeneratedCodeCallable]
     public static long TestFormattedDatetime(string format, string data, bool leapSecond = false)
-        => Analyze(format, data, out _, out _, out _, out _, leapSecond);
+        => DateTimeParser.Analyze(format, data, out _, out _, out _, out _, leapSecond);
 
     /// <summary>COMBINED-DATETIME (§2023:15.17.4 RV1) on the EXACT carrier: <c>a1 + a2/100000</c> as an exact scaled
     /// value at scale (a2.scale + 5) — the arm an all-fixed-point argument list takes, where the EAE's division
@@ -858,7 +441,7 @@ public static class CobolDate
     {
         if (CombinedDatetimeOutOfRange(integerDate, CobolDec.From(secUnscaled, secScale), leapSecond)) return 0;
         // The result is read at scale max(secScale, 0) + 5: a trailing-P argument (negative scale) is whole seconds first.
-        WholeSecondsAtScale(ref secUnscaled, ref secScale);
+        NumericTimeForm.WholeSecondsAtScale(ref secUnscaled, ref secScale);
         // The integer date is at least 1 here (the screen above), so a scale past Pow10's 10^38 table already puts the product beyond the
         // carrier; the product and sum go through the file-level checked primitives so a step past Int128 is the
         // §2023:14.7.5 size error (EC-SIZE-OVERFLOW) and never a modular wrap.
@@ -947,6 +530,6 @@ public static class CobolDate
                 $"COMBINED-DATETIME argument-1 {integerDate} outside 1..3,067,671 (§2023:15.17.3 AR1 / §2023:15.5.2)");
             return true;
         }
-        return SecondsOutOfStandardForm("COMBINED-DATETIME", "argument-2", seconds, leapSecond);
+        return NumericTimeForm.SecondsOutOfStandardForm("COMBINED-DATETIME", "argument-2", seconds, leapSecond);
     }
 }

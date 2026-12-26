@@ -95,5 +95,5 @@ public sealed class CobolDateSecondsLandingTests
     [InlineData(86399L, true, 23, 59, 59)]
     [InlineData(86400L, true, 23, 59, 60)]
     public void TimeOfDay_ReadsTheLeapSecondAs235960(long whole, bool leap, int hh, int mm, int ss) =>
-        Assert.Equal((hh, mm, ss), CobolDate.TimeOfDay(whole, leap));
+        Assert.Equal((hh, mm, ss), NumericTimeForm.TimeOfDay(whole, leap));
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.44.2-5",
  "rule-digest": "4be4ee52121d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfFormattedDate; src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Describe",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#Tokenize; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfFormattedDate; src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Describe",
  "test-ref": "conformance:cases/15.44@2014-INTEGER-OF-FORMATTED-DATE-function/2014-AR-15_44_2-5",
  "notes": "§2014:15.44.2 AR5. Basic and extended combined formats: an invalid date, hour, minute, second, separator or missing zone designator each reports EC-ARGUMENT-FUNCTION; the valid values do not."
 }

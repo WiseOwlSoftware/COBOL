@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.2.4.1-p5",
  "rule-digest": "d314a7beb232",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#DateTimeFormatter.EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#DateTimeParser.Analyze",
  "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_fdt_offset_omitted_is_zero; conformance:cases/15.3.1.2.4@2014-Offset-time-formats/2014-GR-15_3_1_2_4_1-3; conformance:cases/15.3.3.7-Combined-date-and-time-formats/l1_fdt_rules_2014",
  "notes": "§2014:15.3.1.2.4.1. Arms: zero offset in a receiving field gets '+', basic - OFF-B-OMIT=19950215T123456+0000; extended - OFF-E-OMIT=...+00:00; a sending field may carry '0' with a zero offset - ZERO-SIGN-0000=0000."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.74.2-5",
  "rule-digest": "20c508bfef99",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#LongIsoYear; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsFromFormattedTime",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#LongIsoYear; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsFromFormattedTime",
  "test-ref": "conformance:cases/15.74@2014-SECONDS-FROM-FORMATTED-TIME-function/2014-AR-15_74_2-5",
  "notes": "§2014:15.74.2 AR5. The date part and the time part of a combined value are both validated, in basic and extended forms, reported by EC-ARGUMENT-FUNCTION."
 }
