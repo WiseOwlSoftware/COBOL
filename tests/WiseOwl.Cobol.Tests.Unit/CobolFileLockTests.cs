@@ -124,12 +124,12 @@ public sealed class CobolFileLockTests : IDisposable
     {
         // A conflict that never clears: n TIMES exhausts to the conflict status (51), FOREVER bails to 52.
         Assert.Equal(FileStatusCode.RecordLocked,
-            FileRegistry.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Times, 3));
+            RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Times, 3));
         Assert.Equal(FileStatusCode.Deadlock,
-            FileRegistry.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Forever, 0));
+            RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Forever, 0));
         // A conflict that clears on the 2nd attempt: TIMES stops as soon as it succeeds.
         int calls = 0;
-        Assert.Equal(FileStatusCode.Success, FileRegistry.RetryLoop(
+        Assert.Equal(FileStatusCode.Success, RetryDiscipline.RetryLoop(
             () => { calls++; return RetryAttempt.InRunUnit(calls >= 2 ? FileStatusCode.Success : FileStatusCode.RecordLocked); },
             FileRetryKind.Times, 5));
         Assert.Equal(2, calls);
@@ -193,7 +193,7 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.FileNotFound, FileStatusCode.FileNotFound)]
     public void RetryLoop_LandsTheConflictsOwnStatus_ByClass(
         FileRetryKind kind, int amount, string conflict, string expected) =>
-        Assert.Equal(expected, FileRegistry.RetryLoop(() => RetryAttempt.InRunUnit(conflict), kind, amount));
+        Assert.Equal(expected, RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(conflict), kind, amount));
 
     /// <summary>§2023:14.7.9.3 GR4 again, on the axis the status cannot witness: a NON-conflict status must not be
     /// RE-ATTEMPTED either, and GR4a's zero/negative screen must make no attempt beyond the first.</summary>
@@ -215,14 +215,14 @@ public sealed class CobolFileLockTests : IDisposable
         FileRetryKind kind, int amount, string conflict, int expectedCalls)
     {
         int calls = 0;
-        FileRegistry.RetryLoop(() => { calls++; return RetryAttempt.InRunUnit(conflict); }, kind, amount);
+        RetryDiscipline.RetryLoop(() => { calls++; return RetryAttempt.InRunUnit(conflict); }, kind, amount);
         Assert.Equal(expectedCalls, calls);
     }
 
     /// <summary>§2023:14.7.9.3 GR3 against a holder OUTSIDE the run unit: <i>"If the FOREVER phrase is
     /// specified, the mass storage control system shall attempt to gain access to a locked resource until the
     /// input-output operation has been completed"</i>. Such a holder can release while the statement waits, so
-    /// FOREVER keeps attempting — pausing <see cref="FileRegistry.RetryInterval"/> before each re-attempt (A.1 item
+    /// FOREVER keeps attempting — pausing <see cref="RetryDiscipline.RetryInterval"/> before each re-attempt (A.1 item
     /// 165) — and lands the attempt that completed. The loop does not stop after one re-attempt on the premise that no
     /// releaser exists. The pause is observed, never slept, so the test times nothing.</summary>
     [Theory]
@@ -231,15 +231,15 @@ public sealed class CobolFileLockTests : IDisposable
     public void RetryForever_AgainstAHolderOutsideTheRunUnit_WaitsUntilTheOperationCompletes(string conflict)
     {
         int calls = 0, pauses = 0;
-        FileRegistry.PauseObserver.Value = interval => { Assert.Equal(FileRegistry.RetryInterval, interval); pauses++; };
+        RetryDiscipline.PauseObserver.Value = interval => { Assert.Equal(RetryDiscipline.RetryInterval, interval); pauses++; };
         try
         {
-            string status = FileRegistry.RetryLoop(
+            string status = RetryDiscipline.RetryLoop(
                 () => ++calls <= 25 ? RetryAttempt.OutsideRunUnit(conflict) : RetryAttempt.InRunUnit(FileStatusCode.Success),
                 FileRetryKind.Forever, 0);
             Assert.Equal(FileStatusCode.Success, status);
         }
-        finally { FileRegistry.PauseObserver.Value = null; }
+        finally { RetryDiscipline.PauseObserver.Value = null; }
         Assert.Equal(26, calls);    // the 25 refused attempts and the one that completed
         Assert.Equal(25, pauses);   // one interval before each re-attempt
     }
@@ -252,16 +252,16 @@ public sealed class CobolFileLockTests : IDisposable
     public void RetryAgainstAnOutsideHolder_PausesBeforeEachReattempt_AndOnlyThen()
     {
         int pauses = 0;
-        FileRegistry.PauseObserver.Value = _ => pauses++;
+        RetryDiscipline.PauseObserver.Value = _ => pauses++;
         try
         {
-            Assert.Equal(FileStatusCode.FileSharingConflict, FileRegistry.RetryLoop(
+            Assert.Equal(FileStatusCode.FileSharingConflict, RetryDiscipline.RetryLoop(
                 () => RetryAttempt.OutsideRunUnit(FileStatusCode.FileSharingConflict), FileRetryKind.Times, 3));
             Assert.Equal(3, pauses);
 
             pauses = 0;
             int calls = 0;
-            Assert.Equal(FileStatusCode.DeleteFileSharing, FileRegistry.RetryLoop(
+            Assert.Equal(FileStatusCode.DeleteFileSharing, RetryDiscipline.RetryLoop(
                 () => ++calls == 1 ? RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing)
                                    : RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing),
                 FileRetryKind.Forever, 0));
@@ -269,11 +269,11 @@ public sealed class CobolFileLockTests : IDisposable
             Assert.Equal(1, pauses);
 
             pauses = 0;
-            FileRegistry.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Times, 3);
-            FileRegistry.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Forever, 0);
+            RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Times, 3);
+            RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Forever, 0);
             Assert.Equal(0, pauses);
         }
-        finally { FileRegistry.PauseObserver.Value = null; }
+        finally { RetryDiscipline.PauseObserver.Value = null; }
     }
 
     /// <summary>⛔ THE §2023:14.9.30.4 GR9 DRIFT TEST — the READ's OWN binding to §2023:14.7.9, on BOTH read formats.
@@ -636,7 +636,7 @@ public sealed class CobolFileLockTests : IDisposable
     /// <c>SortEmitter.EmitImplicitOpen</c> renders.
     /// <para>The CONTROL arm is a plain <c>OpenOutput</c>, which an implicit open must not render: it leaves the
     /// connector's sharing mode at §2023:9.1.15's undetermined implementor default, under which
-    /// <see cref="FileRegistry.Conflicts"/> finds a Table 19 <i>Normal open</i> candidate and lets the second
+    /// <see cref="Table19.Conflicts"/> finds a Table 19 <i>Normal open</i> candidate and lets the second
     /// connector in.</para></summary>
     [Fact]
     public void SortGivingImplicitOpen_TakesNoOther_AndLocksOutEveryOtherConnector_GR15a()
@@ -754,7 +754,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.Close("VB");
         CobolFile.OpenIO("VA", host, assignDynamic: false, page: null);
         // VB has no SELECT clause, but its OPEN carries SHARING WITH ALL OTHER: with neither, a clause-less OPEN I-O
-        // is SHARING WITH NO OTHER (FileRegistry.ImplementorDefaultSharing) and Table 19 would refuse
+        // is SHARING WITH NO OTHER (SharingPolicy.ImplementorDefaultSharing) and Table 19 would refuse
         // it beside VA. The phrase gives VB a sharing mode and leaves its record locking the implementor default.
         CobolFile.OpenShared("VB", FileOpenMode.IO, hasSharingOverride: true, FileSharing.AllOther,
             FileRetryKind.None, 0, tape: OpenTapePhrase.None, host, assignDynamic: false, page: null);

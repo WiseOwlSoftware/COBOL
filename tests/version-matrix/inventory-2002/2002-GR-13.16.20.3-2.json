@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.20.3-2",
  "rule-digest": "6b3376d4f754",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ExternalAreaName; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ExternalAreaName; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#Register",
  "test-ref": "conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-GR-13_16_20_3-2; conformance:cases/9.1.5-Sharing-file-connectors/oo_external_file_shared; conformance:cases/13.18.22-EXTERNAL/pb7694_external_file_strong_record",
  "notes": "§2002:13.16.20.3 GR2: a) 'the file connector associated with this file description entry is an external file connector'; b) 'the data contained in all record description entries subordinate to that file description entry is external'. For b), in 2002-GR-13_16_20_3-2 the subprogram sees SHARED in its own EXT-REC, and main sees ALTERD; MATCH at --std 2002. For a), in oo_external_file_shared (accept 2002, MATCH) the object WRITEs through the connector the program OPENed, without opening it itself; R2=OBJWROTE12 shows one connector. ExternalAreaName places every describer's records in one run-unit cell. Register keeps the existing run-unit connector for an external file. The record of an external file may be strongly typed at 2002: SR4 bars the EXTERNAL clause for a strongly-typed group item and the record writes none; its data and connector are shared like any other (kb/Work PB7694)."
 }

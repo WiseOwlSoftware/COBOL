@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <para><paramref name="Lock"/> is bracket 2, the retention phrase (WITH LOCK / WITH NO LOCK), or None; it is combined at run time with
 /// the file's declared LOCK MODE (AUTOMATIC auto-locks on any READ). <paramref name="Retry"/> is the RETRY phrase of bracket 1
 /// (§2023:14.7.9), carried to the runtime unchanged: the node holds the FORM and its arithmetic expression and never a status, because
-/// §2023:14.9.30.4 GR9 delegates both halves of the answer to the one place that executes §2023:14.7.9.3, <c>FileRegistry.RetryLoop</c>.
+/// §2023:14.9.30.4 GR9 delegates both halves of the answer to the one place that executes §2023:14.7.9.3, <c>RetryDiscipline.RetryLoop</c>.
 /// <paramref name="AdvancingOnLock"/> is ADVANCING ON LOCK (GR22, Format 1 only, SR6): skip-scan locked records.
 /// <paramref name="IgnoringLock"/> is IGNORING LOCK (GR12), bracket 1, INDEPENDENT of <paramref name="Lock"/>, so
 /// <c>IGNORING LOCK WITH NO LOCK</c> sets both.</para></summary>

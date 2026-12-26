@@ -107,19 +107,19 @@ public abstract class KeyedStorePerformanceWitnessTests
         public void Register(FileRegistry reg, string name)
         {
             if (Shape == Shape.Relative)
-                reg.RegisterRelative(name, Host, RecordBytes, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterRelative(name, Host, RecordBytes, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                     relativeKeyDigits: 8, varyMin: -1, varyMax: -1);
             else
             {
-                reg.RegisterIndexed(name, Host, RecordBytes, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed(name, Host, RecordBytes, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                     primeKey: [new(0, 8)], varyMin: -1, varyMax: -1);
                 if (Shape == Shape.IndexedTwoAlternates)
                 {
-                    reg.AddAlternateKey(name, [new(8, 8)], duplicates: true);
-                    reg.AddAlternateKey(name, [new(16, 8)], duplicates: false);
+                    reg.Registration.AddAlternateKey(name, [new(8, 8)], duplicates: true);
+                    reg.Registration.AddAlternateKey(name, [new(16, 8)], duplicates: false);
                 }
             }
-            reg.RegisterSharing(name, Sharing, FileLockMode.Manual, multiple: false);
+            reg.Sharing.RegisterSharing(name, Sharing, FileLockMode.Manual, multiple: false);
         }
 
         /// <summary>A new run unit with one connector on the file, opened in <paramref name="mode"/> over its own view of
@@ -128,7 +128,7 @@ public abstract class KeyedStorePerformanceWitnessTests
         {
             var reg = new FileRegistry();
             Register(reg, name);
-            if (commit) reg.RegisterCommitControl(name);
+            if (commit) reg.Transactions.RegisterCommitControl(name);
             PageArrayMedium.View? view = null;
             PageMediumObserver.Value = _ => view = Pages.Open();
             try { reg.OpenStatic(name, mode); }
@@ -784,7 +784,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         Assert.Equal(0, cost.PagesWritten);
 
         var pauses = new List<TimeSpan>();
-        FileRegistry.PauseObserver.Value = pauses.Add;
+        RetryDiscipline.PauseObserver.Value = pauses.Add;
         try
         {
             // RETRY 3 TIMES: three more attempts after the first, each the same bounded statement, then '51'.
@@ -797,7 +797,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
 
             // The lock is released during the second wait: the next attempt reads the record.
             pauses.Clear();
-            FileRegistry.PauseObserver.Value = t =>
+            RetryDiscipline.PauseObserver.Value = t =>
             {
                 pauses.Add(t);
                 if (pauses.Count == 2) a.Unlock("A", records: true);
@@ -815,14 +815,14 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
             Assert.Equal("30", Write(b, "B", cell, cell.Keys[N]));
             bView.RefuseWrite = null;
             pauses.Clear();
-            FileRegistry.PauseObserver.Value = pauses.Add;
+            RetryDiscipline.PauseObserver.Value = pauses.Add;
             before = store.Counters;
             Assert.Equal("30", Read(b, "B", cell, n, out _, retry: FileRetryKind.Times, retryAmount: 3));
             Assert.Equal("30", Delete(b, "B", cell, n, retry: FileRetryKind.Times, retryAmount: 3));
             Assert.Empty(pauses);
             Assert.Equal(new IoCounters(0, 0, 0), Since(store, before));
         }
-        finally { FileRegistry.PauseObserver.Value = null; }
+        finally { RetryDiscipline.PauseObserver.Value = null; }
         b.Close("B");
         a.Close("A");
         Assert.Equal("00", a.Status("A"));

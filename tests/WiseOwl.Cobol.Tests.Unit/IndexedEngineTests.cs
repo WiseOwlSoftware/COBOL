@@ -573,14 +573,14 @@ public sealed class IndexedEngineTests
     public void The_keycheck_opt_out_drives_the_files_trees_by_key_number()
     {
         string host = Tmp("keycheck");
-        string? saved = Environment.GetEnvironmentVariable(FileRegistry.KeyCheckVariable);
+        string? saved = Environment.GetEnvironmentVariable(FileRegistration.KeyCheckVariable);
         try
         {
             Seed(host, FileOrg.Indexed, ["AAAA", "BBBB"], alternateKey: true);   // prime 1-4, one alternate WITH DUPLICATES 5-8
-            Environment.SetEnvironmentVariable(FileRegistry.KeyCheckVariable, "OFF");
+            Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, "OFF");
             var wide = new FileRegistry();
             Register(wide, "W", host, FileOrg.Indexed, sharing: null, alternateKey: true);
-            wide.AddAlternateKey("W", [new(2, 2)], duplicates: true);   // a second alternate the file has no tree for
+            wide.Registration.AddAlternateKey("W", [new(2, 2)], duplicates: true);   // a second alternate the file has no tree for
             wide.OpenStatic("W", FileOpenMode.IO);
             Assert.Equal("00", wide.Status("W"));
             Assert.Equal("23", ReadKey(wide, "W", 1, Rec(1, "AAAA"), out _));
@@ -589,7 +589,7 @@ public sealed class IndexedEngineTests
             wide.Close("W");
 
             var narrow = new FileRegistry();
-            narrow.RegisterIndexed("N", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+            narrow.Registration.RegisterIndexed("N", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);   // no alternate key: the file's tree is not its
             narrow.OpenStatic("N", FileOpenMode.IO);
             Assert.Equal("00", narrow.Status("N"));
@@ -597,14 +597,14 @@ public sealed class IndexedEngineTests
             Assert.Equal("00", narrow.DeleteShared("N", Rec(1, "    "), FileRetryKind.None, 0));
             narrow.Close("N");
 
-            Environment.SetEnvironmentVariable(FileRegistry.KeyCheckVariable, saved);
+            Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, saved);
             var (byPrime, byAlternate) = Records(host);
             Assert.Equal(["0002BBBB", "0003AAAA", "0004AAAA"], byPrime);
             Assert.Equal(["0003AAAA", "0002BBBB"], byAlternate);   // 1's entry passed over; 4 has none
         }
         finally
         {
-            Environment.SetEnvironmentVariable(FileRegistry.KeyCheckVariable, saved);
+            Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, saved);
             TryDelete(host);
         }
     }

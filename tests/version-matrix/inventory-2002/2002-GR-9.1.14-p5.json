@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.14-p5",
  "rule-digest": "83c2c0e50284",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Cell",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Cell",
  "test-ref": "conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration",
  "notes": "§2002:9.1.14 p5 with §2002:14.8.26.3 GR2 Table 20: an OPEN is refused (61, §2002:9.1.12.8 GR1) unless its (sharing, open mode) is allowed by every open connector and its sharing mode permits theirs. pb321 (accept [2002], MATCH at --std 2002) shows OUTPUT vs ALL OTHER/input (61), NO OTHER both ways, ALL OTHER pair normal, READ ONLY input vs ALL OTHER input normal, READ ONLY request vs ALL OTHER/output existing (61). Extra evidence, not placed: generated draft E:/Temp/claude/s/863822338700/scratchpad/inv2002r5/waves/w1/drafts/w1s02/2002-GR-9.1.14-p5.cob enumerates all 144 Table 20 cells with expected statuses typed from the 2002 table: MATCH at --std 2002. Code: Table19.Cell encodes the same 7 request rows by 5 columns. The audit's WRONG note on the placed case 2002-GR-9_1_14-p5 is right that it is a single-connector program and does not witness."
 }

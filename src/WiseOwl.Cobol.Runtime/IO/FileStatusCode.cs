@@ -71,7 +71,7 @@ internal static class FileStatusCode
     /// §2023:14.9.27.4 GR10's comparison, which asks each organization what ITS OWN FORMAT records
     /// (<c>FileConnector.FixedAttributeConflict</c> — the Annex A.1 item 129 validated set, stated as that rule)
     /// and compares it through <see cref="FixedFileAttributes.Conflicts"/>. DELETE FILE's own §2023:14.9.10.4
-    /// GR18 leg is separately (and emptily) defined at <c>FileRegistry.ValidateFixedFileAttributes</c>.</summary>
+    /// GR18 leg is separately (and emptily) defined at <c>DeleteFileStatement.ValidateFixedFileAttributes</c>.</summary>
     public const string FixedAttributeConflict = "39";
     /// <summary>41 — a logic error, §2023:9.1.13.7 GR1: an OPEN or a DELETE FILE attempted for a file connector in an
     /// open mode (§2023:14.9.10.4 GR13 for DELETE FILE).</summary>
@@ -151,7 +151,7 @@ internal static class FileStatusCode
     /// <para>⛔ This is a RECORD-conflict value only. A FILE SHARING conflict lands on its own §2023:9.1.13.9 status
     /// ('61' OPEN / '62' DELETE FILE) — that clause defines no deadlock value, and answering '52' there raises
     /// EC-I-O-RECORD-OPERATION instead of EC-I-O-FILE-SHARING (§2023:9.1.13.1). See
-    /// <c>FileRegistry.ExhaustionStatus</c>, the ONE place the landing is decided.</para></summary>
+    /// <c>RetryDiscipline.ExhaustionStatus</c>, the ONE place the landing is decided.</para></summary>
     public const string Deadlock = "52";
     /// <summary>53 — a READ, WRITE or REWRITE that requests a record lock was refused because the run unit holds the
     /// maximum number of locks (§2023:9.1.13.8 GR3; §2023:12.4.5.9.4 GR7).</summary>

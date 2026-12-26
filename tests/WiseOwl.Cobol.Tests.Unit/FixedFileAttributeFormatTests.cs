@@ -29,11 +29,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class FixedFileAttributeFormatTests : IDisposable
 {
     private readonly string _dir = ScratchDirectory.Create("WiseOwlCobol_FFA_");
-    private readonly string? _keyCheckWas = Environment.GetEnvironmentVariable(FileRegistry.KeyCheckVariable);
+    private readonly string? _keyCheckWas = Environment.GetEnvironmentVariable(FileRegistration.KeyCheckVariable);
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable(FileRegistry.KeyCheckVariable, _keyCheckWas);
+        Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, _keyCheckWas);
         CobolFile.Init();   // the next test's registry must not inherit this one's key-check answer
         ScratchDirectory.Remove(_dir);
     }
@@ -449,7 +449,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         string host = Host("ffa-ix-keycheck.dat");
         MakeIndexedFile(host);
 
-        Environment.SetEnvironmentVariable(FileRegistry.KeyCheckVariable, "OFF");
+        Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, "OFF");
         CobolFile.Init();
         CobolFile.RegisterIndexed("RD", host, 20, false, 0, primeKey: [new(0, 6)]);
         CobolFile.OpenInput("RD", host, assignDynamic: false, page: null);
@@ -480,8 +480,8 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     [InlineData("YES", true)]
     public void TheKeyCheckVariablesVocabulary(string? value, bool expected)
     {
-        Environment.SetEnvironmentVariable(FileRegistry.KeyCheckVariable, value);
-        Assert.Equal(expected, new FileRegistry().KeyCheck);
+        Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, value);
+        Assert.Equal(expected, new FileRegistry().Registration.KeyCheck);
     }
 
     /// <summary>A value outside the vocabulary stops the run, naming the variable: it does not leave the
@@ -493,7 +493,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     [InlineData("2")]
     public void AnUnreadableKeyCheckValue_StopsTheRun_NamingTheVariable(string value)
     {
-        var e = Assert.Throws<CobolImplementorFatalException>(() => FileRegistry.ReadKeyCheck(value));
+        var e = Assert.Throws<CobolImplementorFatalException>(() => FileRegistration.ReadKeyCheck(value));
         Assert.Equal($"WISEOWL_COBOL_KEYCHECK='{value}' is not ON, 1, TRUE or YES (on) or OFF, 0, FALSE or NO (off); unset it to leave it on",
             e.Message);
     }
@@ -502,12 +502,12 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     public void TheKeyCheckVariableIsRegisteredInTheRuntimeConfig()
     {
         // RuntimeConfig is the ONE answer to "which environment variables does a WiseOwl COBOL program honor".
-        var entry = RuntimeConfig.Find(FileRegistry.KeyCheckVariable);
+        var entry = RuntimeConfig.Find(FileRegistration.KeyCheckVariable);
         Assert.NotNull(entry);
         Assert.Equal("files", entry!.Subsystem);
         // ⛔ WISEOWL_COBOL_, never COBOL_: SwitchStore.Prefix is COBOL_, so a COBOL_-named variable would be
         // swallowed by the §2023:12.3.7 external-switch FAMILY entry instead of getting its own.
-        Assert.StartsWith("WISEOWL_COBOL_", FileRegistry.KeyCheckVariable, StringComparison.Ordinal);
+        Assert.StartsWith("WISEOWL_COBOL_", FileRegistration.KeyCheckVariable, StringComparison.Ordinal);
         Assert.False(entry.IsPattern);
     }
 

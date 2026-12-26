@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.3-28",
  "rule-digest": "5024404d1eca",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-28; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.MapLockMode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.Unlock",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-28; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.MapLockMode; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#Unlock",
  "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2rd-format-arms; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-10; conformance:cases/14.9.6-CLOSE/file_sharing_seq",
  "notes": "§2002:B.3 item 28 (checked): the entry claims LOCK MODE and the record locking phrases. The cases MATCH at 2002. Two depend on a record lock being held: file_sharing_seq (WRITE WITH LOCK, WRC=00, then READD4=51 through another connector) and the REWRITE case (LOCKA=00, then REWB=51); g2rd-format-arms writes the phrases of READ. A probe of WRITE/READ/REWRITE/DELETE with RETRY and WITH [NO] LOCK plus UNLOCK under LOCK ON MULTIPLE RECORDS compiled and returned 00 throughout (drafts/w4s10/locks.cob). retired-witness: conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_random_lock_phrase_manual (one connector writes and reads back, so a compiler that took no lock would pass it; it stays a witness of the phrase's place and legality on 2002-SR-14.8.47.2-21 and 2014-FMT-14.9.47.1)"
 }

@@ -236,7 +236,7 @@ public sealed class RecordFormat
     /// <summary>Whether each statement names the entry it translates by (<see cref="ByStatementOperand"/>).</summary>
     internal bool ByStatement => _operandPlans is not null;
 
-    /// <summary>Take the operand plans another program registered for the same connector (<see cref="FileRegistry.RegisterRecordFormat"/>): a plan of a key
+    /// <summary>Take the operand plans another program registered for the same connector (<see cref="FileRegistration.RegisterRecordFormat"/>): a plan of a key
     /// already held is replaced by the registered one, which describes the same items.</summary>
     internal void AdoptOperandPlans(RecordFormat registered)
     {

@@ -21,7 +21,7 @@ public sealed class RollbackOpenStateTests
     {
         var reg = new FileRegistry();
         Register(reg, "F", host, org, FileSharing.AllOther);
-        reg.RegisterCommitControl("F");
+        reg.Transactions.RegisterCommitControl("F");
         return reg;
     }
 
@@ -88,7 +88,7 @@ public sealed class RollbackOpenStateTests
             Seed(second, org, ["BBBB"]);
             var a = Covered(first, org);
             Register(a, "G", second, org, FileSharing.AllOther);
-            a.RegisterCommitControl("G");
+            a.Transactions.RegisterCommitControl("G");
             Open(a, "F", FileOpenMode.Input);
             Open(a, "G", FileOpenMode.Input);
             Assert.Null(a.Transactions.Commit());
@@ -169,7 +169,7 @@ public sealed class RollbackOpenStateTests
             Seed(host, org, ["AAAA", "BBBB"]);
             var a = new FileRegistry();
             Register(a, "F", host, org, FileSharing.AllOther, access: KeyedAccess.Sequential);
-            a.RegisterCommitControl("F");
+            a.Transactions.RegisterCommitControl("F");
             Open(a, "F", FileOpenMode.IO);
             Assert.Equal("00", ReadNext(a, "F", out _));
             Assert.Null(a.Transactions.Commit());
@@ -196,8 +196,8 @@ public sealed class RollbackOpenStateTests
     {
         string host = Tmp("pb7903-optional");
         var a = new FileRegistry();
-        a.Register("F", host, recordWidth: 8, lineSequential: false, optional: true, varyMin: -1, varyMax: -1);
-        a.RegisterCommitControl("F");
+        a.Registration.Register("F", host, recordWidth: 8, lineSequential: false, optional: true, varyMin: -1, varyMax: -1);
+        a.Transactions.RegisterCommitControl("F");
         a.Open("F", FileOpenMode.Input, assign: "", assignDynamic: false, page: null);
         Assert.Equal("05", a.Status("F"));
         Assert.Null(a.Transactions.Commit());

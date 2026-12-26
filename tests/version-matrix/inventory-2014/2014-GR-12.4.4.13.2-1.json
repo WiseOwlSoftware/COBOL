@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.13.2-1",
  "rule-digest": "6496e82bc134",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReserve; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InputOutputAreas",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#RegisterReserve; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InputOutputAreas",
  "test-ref": "unit:ReserveAreaFileSizeTests.SequentialWriter_ReleasesRecordsAsItsAreasFill; conformance:cases/12.4.5.14-RESERVE/pb643-reserve-beyond-limit; conformance:cases/12.4.5.14-RESERVE/pb643_reserve_areas_visibility",
  "notes": "§2014:12.4.4.13.2 GR1 \"If the RESERVE clause is specified, the number of\". A host program sees integer-1: an exclusive sequential writer of 100 records of 64 bytes has 4,096 bytes in its file before CLOSE with no clause or RESERVE 1 and none with RESERVE 2 AREAS, 6,400 after CLOSE (ReserveAreaFileSizeTests); a COBOL program cannot observe it; the operand is read (pb643-reserve-beyond-limit) and the clause changes no record (pb643_reserve_areas_visibility). DOC-A.1-164's sentence \"no program can tell the difference\" holds for COBOL programs only (DEFECTS.md item 92)."
 }

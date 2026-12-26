@@ -73,7 +73,7 @@ public sealed class SharedReadCoherenceDriftTests
     /// <summary>The shapes in which a SIBLING connector is open on the same physical file at the same time as the
     /// reader. Only a connector that declared SHARING WITH ALL OTHER can be: a connector with
     /// no SHARING clause is SHARING WITH READ ONLY when it opens INPUT and SHARING WITH NO OTHER in every other
-    /// mode (<c>FileRegistry.ImplementorDefaultSharing</c>), and Table 19 refuses a rewriting or appending
+    /// mode (<c>SharingPolicy.ImplementorDefaultSharing</c>), and Table 19 refuses a rewriting or appending
     /// sibling next to either — so the clause-less spellings are measured only where no sibling exists
     /// (<see cref="Shapes"/>).</summary>
     public static TheoryData<SharedExtendOpenDriftTests.Framing, ReaderSpelling> SiblingShapes()
@@ -100,10 +100,10 @@ public sealed class SharedReadCoherenceDriftTests
         switch (spelling)
         {
             case ReaderSpelling.AllOtherClause:
-                reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+                reg.Sharing.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
                 break;
             case ReaderSpelling.LockModeOnly:
-                reg.RegisterSharing(name, null, FileLockMode.Manual, multiple: false);
+                reg.Sharing.RegisterSharing(name, null, FileLockMode.Manual, multiple: false);
                 break;
             case ReaderSpelling.NoClause:
                 break;   // the point of this arm: nothing is registered at all
@@ -112,7 +112,7 @@ public sealed class SharedReadCoherenceDriftTests
 
     private static void RegisterSequential(FileRegistry reg, string name, string host,
         SharedExtendOpenDriftTests.Framing framing) =>
-        reg.Register(name, host, recordWidth: 4,
+        reg.Registration.Register(name, host, recordWidth: 4,
             lineSequential: framing == SharedExtendOpenDriftTests.Framing.LineSequential,
             optional: false,
             varyMin: framing == SharedExtendOpenDriftTests.Framing.VaryingRecordSequential ? 4 : -1,
@@ -375,9 +375,9 @@ public sealed class SharedReadCoherenceDriftTests
             void RegisterKeyed(string name)
             {
                 if (indexed)
-                    reg.RegisterIndexed(name, host, 8, optional: false, accessMode: 0, primeKey: [new(0, 4)], -1, -1);
+                    reg.Registration.RegisterIndexed(name, host, 8, optional: false, accessMode: 0, primeKey: [new(0, 4)], -1, -1);
                 else
-                    reg.RegisterRelative(name, host, 4, optional: false, accessMode: 0, relativeKeyDigits: 4,
+                    reg.Registration.RegisterRelative(name, host, 4, optional: false, accessMode: 0, relativeKeyDigits: 4,
                         -1, -1);
             }
             string Image(int i, string val) => indexed ? $"K{i:000}{val}" : val;

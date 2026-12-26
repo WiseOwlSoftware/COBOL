@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-24",
  "rule-digest": "f8375773ee14",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-24; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Category; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-24; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#Execute; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Category; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms; conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close; conformance:cases/14.9.6-CLOSE/pb235_close_unit_locks; conformance:cases/14.8.26@2002-OPEN-STATEMENT/pb5210_close_lock_locks_file_connector",
  "notes": "§2014:A.1 item 24. The cases match at 2014; another category or closing operation changes the statuses and record areas printed, and pb5210 shows that CLOSE WITH LOCK locks the file connector."
 }

@@ -52,12 +52,12 @@ public sealed class SharedExtendWriteDriftTests
     private static void Share(FileRegistry reg, string name, SharedExtendOpenDriftTests.Spelling spelling)
     {
         Assert.Equal(SharedExtendOpenDriftTests.Spelling.AllOtherClause, spelling);   // the only spelling two writers can share
-        reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        reg.Sharing.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
     }
 
     private static void RegisterSequential(FileRegistry reg, string name, string host,
         SharedExtendOpenDriftTests.Framing framing) =>
-        reg.Register(name, host, recordWidth: 4,
+        reg.Registration.Register(name, host, recordWidth: 4,
             lineSequential: framing == SharedExtendOpenDriftTests.Framing.LineSequential,
             optional: false,
             varyMin: framing == SharedExtendOpenDriftTests.Framing.VaryingRecordSequential ? 3 : -1,
@@ -244,14 +244,14 @@ public sealed class SharedExtendWriteDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.RegisterRelative("S", host, 4, optional: false, accessMode: 0, relativeKeyDigits: 4, -1, -1);
+            reg.Registration.RegisterRelative("S", host, 4, optional: false, accessMode: 0, relativeKeyDigits: 4, -1, -1);
             reg.OpenStatic("S", FileOpenMode.Output);
             Assert.Equal(FileStatusCode.Success, Write(reg, "S", "SEED"));
             reg.Close("S");
 
-            reg.RegisterRelative("A", host, 4, false, 0, 4, -1, -1);
-            reg.RegisterRelative("B", host, 4, false, 0, 4, -1, -1);
-            reg.RegisterRelative("O", host, 4, false, 0, 4, -1, -1);   // the observer; never opened
+            reg.Registration.RegisterRelative("A", host, 4, false, 0, 4, -1, -1);
+            reg.Registration.RegisterRelative("B", host, 4, false, 0, 4, -1, -1);
+            reg.Registration.RegisterRelative("O", host, 4, false, 0, 4, -1, -1);   // the observer; never opened
             Share(reg, "A", spelling);
             Share(reg, "B", spelling);
             Share(reg, "O", spelling);
@@ -268,7 +268,7 @@ public sealed class SharedExtendWriteDriftTests
             reg.Close("B");
 
             var back = new FileRegistry();
-            back.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
+            back.Registration.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             var got = new List<string>();
             while (back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string rec) == FileStatusCode.Success) got.Add(rec);
@@ -290,7 +290,7 @@ public sealed class SharedExtendWriteDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.RegisterRelative("D", host, 4, optional: false, accessMode: (int)KeyedAccess.Dynamic, relativeKeyDigits: 4, -1, -1);
+            reg.Registration.RegisterRelative("D", host, 4, optional: false, accessMode: (int)KeyedAccess.Dynamic, relativeKeyDigits: 4, -1, -1);
             reg.OpenStatic("D", FileOpenMode.Output);
             foreach (long rrn in new long[] { 3, 1, 7 })
             {
@@ -307,7 +307,7 @@ public sealed class SharedExtendWriteDriftTests
             Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", "", FileRetryKind.None, 0));          // a non-maximum: the highest stays 3
             reg.Close("D");
 
-            reg.RegisterRelative("E", host, 4, false, 0, 4, -1, -1);
+            reg.Registration.RegisterRelative("E", host, 4, false, 0, 4, -1, -1);
             reg.OpenStatic("E", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, Write(reg, "E", "XTND"));
             Assert.Equal(4, reg.RelativeSlot("E"));   // re-derived after the DELETE of 7, never left at 7
@@ -332,13 +332,13 @@ public sealed class SharedExtendWriteDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.RegisterIndexed("S", host, 7, optional: false, accessMode: 0, primeKey: [new(0, 4)], -1, -1);
+            reg.Registration.RegisterIndexed("S", host, 7, optional: false, accessMode: 0, primeKey: [new(0, 4)], -1, -1);
             reg.OpenStatic("S", FileOpenMode.Output);
             Assert.Equal(FileStatusCode.Success, Write(reg, "S", "K002SSS"));
             reg.Close("S");
 
-            reg.RegisterIndexed("A", host, 7, false, 0, [new(0, 4)], -1, -1);
-            reg.RegisterIndexed("B", host, 7, false, 0, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterIndexed("A", host, 7, false, 0, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterIndexed("B", host, 7, false, 0, [new(0, 4)], -1, -1);
             Share(reg, "A", spelling);
             Share(reg, "B", spelling);
             reg.OpenStatic("A", FileOpenMode.Extend);
@@ -349,7 +349,7 @@ public sealed class SharedExtendWriteDriftTests
             reg.Close("B");
 
             var back = new FileRegistry();
-            back.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
+            back.Registration.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             var got = new List<string>();
             while (back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string rec) == FileStatusCode.Success) got.Add(rec);

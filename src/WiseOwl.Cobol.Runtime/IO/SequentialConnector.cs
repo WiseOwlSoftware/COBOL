@@ -145,14 +145,14 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     }
 
     /// <summary>Does the OPEN statement about to run on this connector carry the REVERSED phrase? Set by the
-    /// registry's ONE open dispatch (<c>FileRegistry.OpenCore</c>) before EVERY open of a sequential connector,
+    /// registry's ONE open dispatch (<c>OpenStatement.Execute</c>) before EVERY open of a sequential connector,
     /// so it always describes the current statement and can never leak into the next one.</summary>
     internal bool ReversedRequested { private get; set; }
 
     /// <summary>The record count <see cref="PositionReversed"/> positions from, MEASURED INSIDE THE OPEN BODY
     /// (<see cref="OpenCore"/>'s INPUT arm) and only for a REVERSED open. ⛔ Measured after the
     /// OPEN had returned, from <see cref="PositionReversed"/> itself, it would be the one read of the physical file left
-    /// outside <c>FileConnector.Open</c>'s try, against <c>FileRegistry.SharedOpenAttempt</c>'s rule that
+    /// outside <c>FileConnector.Open</c>'s try, against <c>OpenStatement.Attempt</c>'s rule that
     /// nothing after a successful open may touch it, so a host failure while counting would escape
     /// the run unit instead of becoming the OPEN's '30'. An absent OPTIONAL
     /// file counts none — THE ONE PRESENCE ANSWER PER OPEN, never a second probe.</summary>
@@ -503,7 +503,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// measurement POINT for the shared case: <i>"the added records follow the records present in the physical
     /// file when it was opened"</i>).
     /// <para>⛔ IT IS MEASURED BEFORE THIS OPEN'S OWN WRITER EXISTS, and that ordering is a requirement,
-    /// not an optimization. Measured from <c>FileRegistry.SharedOpenAttempt</c> AFTER
+    /// not an optimization. Measured from <c>OpenStatement.Attempt</c> AFTER
     /// <c>FileConnector.Open</c> returned, it would take a SECOND handle on a path this connector already held for
     /// WRITE: the line-sequential arm's <c>File.ReadLines</c> and the varying arm's three-argument
     /// <c>FileStream</c> both request <see cref="FileShare.Read"/>, which does not admit the outstanding Write
@@ -702,7 +702,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// length of any record. Every rule that compares the file's bytes with a record length asks this first —
     /// <see cref="NoticeIfLayoutDisagrees"/> is the one such rule today — so the next one cannot treat a
     /// line width as a record length either. Fixed at registration by the emitter's one record-less arm
-    /// (<see cref="FileRegistry.RegisterReport"/>); never re-derived from the file's bytes.</summary>
+    /// (<see cref="FileRegistration.RegisterReport"/>); never re-derived from the file's bytes.</summary>
     private readonly bool _recordDescribed;
 
     /// <summary>⛔ THE LINE SEQUENTIAL LINE DELIMITER — Annex A.1 item 114, <c>docs/CONFORMANCE.md</c>
@@ -742,7 +742,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     private const string RecordPrintLineEnd = "\n";
 
     /// <summary>Does the file description this connector was last opened under carry a LINAGE clause? Told by
-    /// the registry at every OPEN (<see cref="FileRegistry"/>'s OpenCore) from the executing element's LINAGE
+    /// every OPEN (<see cref="OpenStatement"/>) from the executing element's LINAGE
     /// operands — the same <c>page</c> argument that carries the operand values — because a LINAGE clause is a
     /// property of the file description and an EXTERNAL file is described by every element that declares it.</summary>
     internal bool HasLinageClause { private get; set; }
@@ -994,7 +994,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             }
             // ISO §2023:13.18.34.4 GR6b 1 reads the operand values "at the COMPLETION of an OPEN statement with the
             // OUTPUT phrase", so the page model is established by the registry's OPEN dispatch once this body has
-            // succeeded (FileRegistry.SharedOpenAttempt → BeginLinagePage) — with the page the EXECUTING element's
+            // succeeded (OpenStatement.Attempt → BeginLinagePage) — with the page the EXECUTING element's
             // LINAGE clause evaluates to, which is why it cannot be read from connector state here.
             TakePageSnapshot();
             return FileStatusCode.Success;
@@ -1449,7 +1449,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (RecordHold is not { } hold) return enter(out releaseStep);
         string? refused = null;
         IDisposable? kept = null;
-        string status = FileRegistry.RetryLoop(() =>
+        string status = RetryDiscipline.RetryLoop(() =>
         {
             if ((refused = enter(out var step)) is not null) return RetryAttempt.InRunUnit(FileStatusCode.Success);   // its RETRY is spent
             bool taken = false;

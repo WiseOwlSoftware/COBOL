@@ -25,7 +25,7 @@ public sealed class ReportHeldLineTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("held");
-        reg.Register("P", host, 20, lineSequential: true, optional: false, -1, -1);
+        reg.Registration.Register("P", host, 20, lineSequential: true, optional: false, -1, -1);
         try
         {
             reg.OpenStatic("P", FileOpenMode.Output);
