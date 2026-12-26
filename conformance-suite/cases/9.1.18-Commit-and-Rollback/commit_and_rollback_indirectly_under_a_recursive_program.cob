@@ -14,12 +14,21 @@
       *> did not call it. The declarative displays the name of each
       *> condition and goes on after the statement. The main program
       *> then calls CRIMID itself: no recursive element is active, and
-      *> no condition is raised.
+      *> no condition is raised. The clause of the main program is
+      *> active throughout: without one, the two statements would have
+      *> "the same effect as a CONTINUE statement" (§2023:14.9.7.4 GR1).
       *> Fails if only the program that directly called the one with the
       *> statement is asked: the HANDLED lines are then missing.
        >>TURN EC-FLOW-COMMIT EC-FLOW-ROLLBACK CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CRIMAIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       I-O-CONTROL.
+           APPLY COMMIT ON W.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC X VALUE "I".
        PROCEDURE DIVISION.
        MAIN-P.
            CALL "CRIREC"
