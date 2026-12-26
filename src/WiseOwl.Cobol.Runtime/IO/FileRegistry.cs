@@ -29,19 +29,9 @@ public sealed class FileRegistry
     // GC-deferred close.
     private readonly System.Collections.Concurrent.ConcurrentQueue<string> _pendingObjectClose = new();
 
-    /// <summary>A connector's declared sharing posture (from its SELECT's SHARING / LOCK MODE clauses).
-    /// <see cref="Sharing"/> is NULL when the connector carries a LOCK MODE clause but no SHARING clause — a LOCK
-    /// MODE clause is not a sharing specification, so such a connector's sharing mode is the same undetermined
-    /// implementor default a clause-less connector has (<see cref="ImplementorDefaultSharing"/>).
-    /// <para>⛔ It holds NO host path, because a copy taken at RegisterSharing time would be stale: every
-    /// physical-file-table lookup below would read that copy, which is right only while the host path could
-    /// not change. ISO §2023:12.4.5.3 GR3 makes it change at every OPEN (dynamic file assignment, §2023:9.1.21), so the
-    /// connector's own <see cref="FileConnector.HostPath"/> is the ONE answer.</para></summary>
-    private readonly record struct ConnectorShare(FileSharing? Sharing, FileLockMode LockMode, bool Multiple);
-
     /// <summary>The per-connector declared sharing/lock metadata, from the SELECT's SHARING and LOCK MODE clauses
-    /// (an absent entry reads as <see cref="ImplementorDefaultShare"/>). Presence is NOT record-locking
-    /// participation: that is <see cref="RecordLocksSetUnder"/>, which asks for a LOCK MODE clause.</summary>
+    /// (an absent entry reads as <see cref="ConnectorShare.ImplementorDefault"/>). Presence is NOT record-locking
+    /// participation: that is <see cref="ConnectorShare.RecordLocksSetUnder"/>, which asks for a LOCK MODE clause.</summary>
     private readonly Dictionary<string, ConnectorShare> _connectorShares = new(CobolNames.Comparer);
 
     /// <summary>The physical-file sharing/record-lock registry (§2023:9.1.15/§2023:9.1.16).</summary>
@@ -413,7 +403,7 @@ public sealed class FileRegistry
     /// so it is LOUD, never a silently-invented status. The old fail-open miss arms reported the SUCCESSFUL
     /// '00' to the FILE STATUS item for a statement whose own local held '30' — one statement, two channels,
     /// opposite answers.</summary>
-    private FileConnector Require(string name) =>
+    internal FileConnector Require(string name) =>
         _files.TryGetValue(name, out var c) ? c
         : throw new InvalidOperationException(
             $"file connector '{name}' was never registered — a compiler defect, not a program error (kb/Work PB140)");
@@ -1169,34 +1159,14 @@ public sealed class FileRegistry
         !DialectBehaviors.IsActive(DialectBehavior.FileSharingFacility, edition) ? FileSharing.AllOther
         : mode == FileOpenMode.Input ? FileSharing.ReadOnly : FileSharing.NoOther;
 
-    /// <summary>⛔ THE §2023:12.4.5.9.4 GR1b.2 IMPLEMENTOR DEFAULT — the record-locking posture of a file
-    /// connector whose file control entry writes NEITHER a LOCK MODE clause NOR a SHARING clause and whose OPEN
-    /// carried no SHARING phrase. The standard hands the choice to the implementor in as many words —
-    /// <i>"the type of record locking for that opening of a shared file associated with that file connector is
-    /// defined by the implementor … or specify that the default is no record locking"</i> — and this
-    /// compiler's determination is the third option it names: <see cref="FileLockMode.None"/>, so such a
-    /// connector SETS no record lock even when an I-O statement writes an explicit LOCK phrase.
-    /// <para>⛔ IT SAYS NOTHING ABOUT WHETHER THE CONNECTOR *SEES* OTHER CONNECTORS' LOCKS, and that asymmetry
-    /// is the standard's own. §2023:9.1.16 states the visibility rule with no qualification at all:
-    /// <i>"While locked by a given file connector, a record is not accessible to another file connector in the
-    /// same or a different run unit, except by the execution of a READ statement with the IGNORING LOCK
-    /// phrase."</i> §2023:12.4.5.9.4 GR1 a) and b) 1. are careful to say only that no record locks are <b>set</b>,
-    /// and GR2 — <i>"If the processor does not support record locking, record locks have no effect for the
-    /// associated file connector"</i> — is the clause that would disable the CHECK, which does not apply here.
-    /// So this default is the value of <see cref="ConnectorShare"/> a clause-less connector is governed under,
-    /// NOT a licence to skip the governance: it is why every governed verb below reads
-    /// <see cref="ShareOf"/> instead of returning early on a miss.</para></summary>
-    private static readonly ConnectorShare ImplementorDefaultShare =
-        new(Sharing: null, FileLockMode.None, Multiple: false);
-
     /// <summary>⛔ THE ONE READER of the opt-in posture map, and therefore the ONE place a connector that never
     /// opted in is given the §2023:12.4.5.9.4 GR1b.2 default rather than a different code path. Every governed
     /// record verb starts here. It is not a <c>TryGetValue</c> whose MISS returns the ungoverned body, which would
     /// let a connector with no LOCK MODE clause read, rewrite and DELETE a record another
     /// connector held locked, answering '00' where §2023:9.1.16 makes the record inaccessible — the same
     /// opt-in-overlay shape OPEN avoids, one layer down.</summary>
-    private ConnectorShare ShareOf(string name) =>
-        _connectorShares.TryGetValue(name, out var meta) ? meta : ImplementorDefaultShare;
+    internal ConnectorShare ShareOf(string name) =>
+        _connectorShares.TryGetValue(name, out var meta) ? meta : ConnectorShare.ImplementorDefault;
 
     /// <summary>Register a SELECTed file's declared SHARING / LOCK MODE (emitted right after registration, only
     /// for a file that carries either clause). <paramref name="sharing"/> is null for a file with a LOCK MODE
@@ -1247,7 +1217,7 @@ public sealed class FileRegistry
 
     /// <summary>The file control entry's own record-locking posture of each connector put under commit control
     /// (<see cref="RegisterCommitControl"/>), which <see cref="ReleaseCommitControl"/> puts back; null when the entry
-    /// declared none (<see cref="ImplementorDefaultShare"/>).</summary>
+    /// declared none (<see cref="ConnectorShare.ImplementorDefault"/>).</summary>
     private readonly Dictionary<string, ConnectorShare?> _shareBeforeCommitControl = new(CobolNames.Comparer);
 
     /// <summary>⛔ TAKE A FILE CONNECTOR OUT OF COMMIT CONTROL — the inverse of <see cref="RegisterCommitControl"/>, run when
@@ -1516,7 +1486,7 @@ public sealed class FileRegistry
     /// <para>⛔ A SHARING OR RETRY PHRASE REGISTERS NO RECORD-LOCKING POSTURE. Whether the opened
     /// connector is a record-locking participant is derived at <see cref="SharedOpenAttempt"/> from the posture the
     /// file control entry registered and the sharing mode THIS open is arbitrated under
-    /// (<see cref="RecordLocksSetUnder"/>); an OPEN phrase can change the mode but cannot write a LOCK MODE clause, and
+    /// (<see cref="ConnectorShare.RecordLocksSetUnder"/>); an OPEN phrase can change the mode but cannot write a LOCK MODE clause, and
     /// §2023:12.4.5.9.4 GR1b.1 says that with a SHARING phrase and no LOCK MODE clause <i>"no record locks are set"</i>.
     /// The phrase registers no lock-less posture on the spot, which would make the connector a participant (and so
     /// pay the whole-file record count of a sequential <c>OPEN EXTEND</c>) for the life of the run unit.</para>
@@ -1561,7 +1531,7 @@ public sealed class FileRegistry
         }
         // SharedOpenAttempt sets the connector status on the terminal attempt, and RetryLoop lands an exhausted
         // retry on the CONFLICT'S OWN status (§2023:14.7.9.3 closing paragraph → §2023:9.1.13.9 GR1 = '61'), so there is
-        // nothing left to override afterwards — no `if (status == Deadlock) SetStatusOf(…)` line is needed
+        // nothing left to override afterwards — no `if (status == Deadlock) SetStatus(…)` line is needed
         // to re-assert a '52', which RetryLoop never manufactures.
         _ = RetryLoop(() => SharedOpenAttempt(name, mode, sharingOverride, page), retryKind, retryAmount);
         // ⛔ THE ONE TAPE-PHRASE EFFECT SITE, one arm per §2023:14.9.27.2 alternative and never a second copy.
@@ -1635,7 +1605,7 @@ public sealed class FileRegistry
         // under the implementor default sharing is on exactly as much as a SHARING WITH ALL OTHER pair. The second argument is
         // the RECORD-LOCKING posture, and only the §2023:9.1.16 questions read it through `SharedPhysical`.
         Transactions.Reclaim(name, c);
-        c.AssociatePhysical(st, name, RecordLocksSetUnder(posture, sharing));
+        c.AssociatePhysical(st, name, posture.RecordLocksSetUnder(sharing));
         // ⛔ AND THE §2023:9.1.15 FILE LOCK, BEFORE THE HANDLE THAT CARRIES IT EXISTS. The share mode of
         // a host handle is fixed when the handle is created, so the posture of THIS connector's sharing mode is
         // handed down here, ahead of c.Open. It is the posture of the mode alone: Table 19 has just admitted this
@@ -1737,362 +1707,8 @@ public sealed class FileRegistry
             ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
             : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
 
-    /// <summary>⛔ THE ONE §2023:12.4.5.9.4 GR6 SITE — <i>"Execution of any I-O statement except START releases any
-    /// previously locked record in that file for that file connector"</i> — for all four governed record verbs.
-    /// The rule is tied to EXECUTION, not to success: §2023:14.9.30.4 GR11a restates it for READ without any
-    /// success qualifier, and the standard qualifies deliberately elsewhere in the very same rule (GR11 b) "at
-    /// the completion of the successful execution", GR11 c)/d) "a successfully accessed record"). It is written
-    /// once, and not on the success side of its caller's guard, which would let an at-end or
-    /// otherwise failing READ keep a lock the standard has already released.
-    /// <para>GR7's multiple record locking releases nothing here — <i>"a file connector is permitted to have
-    /// more than one record of a file locked"</i>. <paramref name="except"/> is the mutating verbs' target,
-    /// whose own lock their statement rules release at COMPLETION instead (§2023:14.9.35.4 GR12a.1),
-    /// §2023:14.9.10.4 GR7a.1).</para></summary>
-    private static void ReleasePriorRecordLocks(ConnectorShare meta, PhysicalFileTable.State st, string name,
-        string? except = null)
-    {
-        if (meta.Multiple) return;                                              // §2023:12.4.5.9.4 GR7
-        st.Locks.ReleaseAll(name, except);
-    }
-
-    /// <summary>⛔ WHETHER A GOVERNED STATEMENT ASKS NO §2023:9.1.16 LOCK QUESTION BEFORE ITS VERB: no record of the physical file
-    /// is locked, or the connector's PERMANENT ERROR is in effect. §2023:9.1.13.1 keeps that condition <i>"in effect for all
-    /// subsequent input-output operations on the file"</i>, and docs/CONFORMANCE.md DOC-A.1-105 makes it outrank every other
-    /// status the statement would have taken — a '51' for a record another connector holds among them — and says the
-    /// statement <i>"does not touch the physical file"</i>: so no peek reads the record's identity from the file, no
-    /// conflict check answers '51' or waits out a RETRY, and the verb replays the condition through its own precondition
-    /// (<see cref="FileConnector.PermanentErrorReplay"/>). The READ peeks ask it here; the
-    /// REWRITE and DELETE bodies reach it through <see cref="MutationTarget"/>, so the permanent-error half of the rule is
-    /// written once, in <see cref="PermanentErrorOutranksLocks"/>.
-    /// <para>A READ that SETS a lock (<paramref name="readSetsLock"/>) asks the question even of a file that holds none: its
-    /// grant is itself a conflict test, taken before the retrieval (<see cref="GrantReadLockBeforeRetrieval"/>),
-    /// and another run unit can lock the record after "no record is locked" was answered.</para></summary>
-    private static bool NoLockQuestion(PhysicalFileTable.State st, FileConnector c, bool readSetsLock) =>
-        PermanentErrorOutranksLocks(c) || (!readSetsLock && NoRecordIsLocked(st, c));
-
-    /// <summary>⛔ THE ONE WRITING OF "A PERMANENT ERROR IN EFFECT ASKS NO §2023:9.1.16 LOCK QUESTION": the
-    /// condition <i>"remains in effect for all subsequent input-output operations on the file"</i> (§2023:9.1.13.1) and
-    /// docs/CONFORMANCE.md DOC-A.1-105 makes it outrank the '51' a locked record would answer. Every governed verb's
-    /// lock question — the READ peeks (<see cref="NoLockQuestion"/>) and the REWRITE / DELETE target
-    /// (<see cref="MutationTarget"/>) — begins here, before any lock table or host presence byte is consulted.</summary>
-    private static bool PermanentErrorOutranksLocks(FileConnector c) => c.PermanentErrorInEffect is not null;
-
-    /// <summary>⛔ THE LOCK IDENTITY OF THE RECORD A GOVERNED REWRITE OR DELETE TARGETS, taken in the one place either body
-    /// takes it (§2023:14.9.35.4 GR11 "the record identified for rewriting", §2023:14.9.10.4 GR6 "the record identified for
-    /// deletion"): "" when no §2023:9.1.16 question can have a non-trivial answer (<see cref="RecordLocksGovern"/>,
-    /// which keeps the key- or ordinal-string allocation off the plain path) and while the connector's
-    /// permanent error is in effect (<see cref="PermanentErrorOutranksLocks"/>: not even the host's presence byte is
-    /// asked, and the verb then replays the condition through its own open-mode precondition,
-    /// <see cref="FileConnector.MutationTargetRecordId"/>'s guard). A non-empty target therefore already means "no
-    /// permanent error in effect", which the conflict check needs and does not re-test.</summary>
-    private static string MutationTarget(ConnectorShare meta, PhysicalFileTable.State st, string name, FileConnector c,
-        string image, RecordExtents? extents) =>
-        !PermanentErrorOutranksLocks(c) && RecordLocksGovern(meta, st, name, c) ? c.MutationTargetRecordId(image, extents) : "";
-
-    /// <summary>No record of this physical file is locked by ANY connector, so §2023:14.9.30.4 GR9's conflict
-    /// condition — <i>"the record identified for access is locked by another file connector"</i> — cannot exist
-    /// however the read is going to select its record. The governed reads then skip the pre-read peek entirely:
-    /// it is a second run of the organization's GR21/GR32 selection, and on a walk whose selection is already
-    /// linear in the position that doubles the cost of every read on a sharing-active file for an answer that
-    /// is fixed.
-    /// <para>It does NOT skip the §2023:12.4.5.9.4 GR7 ceiling, which the caller still tests after the retrieval:
-    /// the RUN-UNIT limit counts locks on OTHER physical files, so an empty table here does not settle it. That
-    /// is sound because GR7's denial is not the record operation conflict condition, so §2023:14.9.30.4 GR10a never
-    /// governed it — GR18 does, and the caller applies GR18 by invalidating the position the retrieval
-    /// advanced.</para></summary>
-    /// <para>Nor while a transaction may hold a record of the file IN THE FILE (a keyed store's HOLDINGS tree is not
-    /// empty, DESIGN-runtime-library.md 2.2.1.10): those locks are pages, not region bytes, and the READ asks them through
-    /// its peek (<see cref="HoldingsConflict"/>).</para>
-    private static bool NoRecordIsLocked(PhysicalFileTable.State st, FileConnector c) =>
-        st.Locks.Count == 0 && !AnotherRunUnitMayLock(c) && !c.HoldingsMayExist;
-
-    /// <summary>⛔ Does a file connector of ANOTHER run unit hold a lock on a record of this connector's physical
-    /// file? Only possible when this connector publishes and tests record locks across run units
-    /// (<c>RecordLocks</c>) and its own sharing mode admits another connector at all — under
-    /// <c>SHARING WITH NO OTHER</c> nobody else is there (§2023:9.1.15 GR1, "exclusive access"), and §2023:12.4.5.9.4 GR3 makes
-    /// the LOCK MODE clause of no effect — and then the host's presence byte answers it in one question. When it
-    /// does, the hot-path shortcuts below that read "this run unit's table is empty" as "no record is locked" no
-    /// longer hold, and the governed verbs ask the host about the record itself.</summary>
-    private static bool AnotherRunUnitMayLock(FileConnector c) =>
-        c.HostSharing != FileSharing.NoOther && RecordLockTable.AnotherRunUnitHoldsLocks(c);
-
-    /// <summary>⛔ THE HOT-PATH GATE of §2023:9.1.16 governance: is there ANY record-lock question for this
-    /// statement to answer? Only two things can make one — some connector holds a lock on this physical file
-    /// (so a conflict, a GR21 e)-style release or a self re-access is possible), or THIS connector may acquire
-    /// one (<see cref="LocksEffective"/>). When neither holds, every governed action below is provably a no-op:
-    /// the conflict check finds an empty table, the releases release nothing, and the acquisition arms are shut
-    /// by <see cref="LocksEffective"/>.
-    /// <para>It exists because governance became UNCONDITIONAL: every connector now consults
-    /// the physical file's lock table, so the overwhelmingly common case — a program whose files nobody shares
-    /// — has to cost a <c>Count</c> test and nothing more. In particular it keeps
-    /// <c>FileConnector.MutationTargetRecordId</c> and <c>LastReadRecordId</c> off the plain REWRITE / DELETE /
-    /// READ paths, which on the keyed organizations allocate a key or an ordinal string per statement.</para></summary>
-    private static bool RecordLocksGovern(ConnectorShare meta, PhysicalFileTable.State st, string name, FileConnector c) =>
-        !NoRecordIsLocked(st, c) || LocksEffective(meta, st, name);
-
-    /// <summary>⛔ THE ONE RECORD-OPERATION-CONFLICT CHECK, for every verb that states it and every
-    /// organization: is the record identified by the statement locked by ANOTHER file connector? The three
-    /// statements word one rule identically — §2023:14.9.30.4 GR9 "the record identified for access", §2023:14.9.35.4 GR11
-    /// "the record identified for rewriting", §2023:14.9.10.4 GR6 "the record identified for deletion" — each
-    /// continuing "the result of the operation depends on the presence or absence of the RETRY phrase" and each
-    /// ending in the record operation conflict condition (§2023:9.1.13.8). (WRITE states none: §2023:9.1.13.8 GR1 is an
-    /// attempt to ACCESS a record, the §2023:14.9.51.4 general rules define no such leg, and GR33/GR42 say the
-    /// invalid-key checks ignore record locks.)
-    /// <para>GR9 gives the answer in two delegated halves — "If the RETRY phrase is specified, additional
-    /// attempts may be made to read the record as specified in the rules in 14.7.9" and "The I-O status is set
-    /// in accordance with the rules for the RETRY phrase" — so BOTH go to <see cref="RetryLoop"/>, and this
-    /// method contributes only the conflict predicate and the status assignment. ⛔ It must never name a status
-    /// per retry form: in one run unit the holder cannot release mid-loop, so every form exhausts, but WHICH
-    /// status they exhaust to differs by form and by conflict class and is <see cref="ExhaustionStatus"/>'s to
-    /// decide. Returns the conflict status — already stored on the connector — or null when the operation may
-    /// proceed. IGNORING LOCK short-circuits it, and only READ has that phrase: §2023:14.9.30.4 GR12 makes "the
-    /// requested record … available, even if it is locked".</para>
-    /// <para>⛔ EVERY CALLER ASKS IT BEFORE COMMITTING ANYTHING — that is what makes the three
-    /// statements' "unchanged" rules (§2023:14.9.30.4 GR10 a)/d), §2023:14.9.35.4 GR14, §2023:14.9.10.4 GR6b) true by
-    /// construction rather than by repair.</para></summary>
-    private string? ConflictOnLockedRecord(string name, PhysicalFileTable.State st, string recId,
-        bool ignoringLock, FileRetryKind retryKind, long retryAmount)
-    {
-        if (ignoringLock) return null;                                       // §2023:14.9.30.4 GR12
-        var c = Require(name);
-        if (st.Locks.HolderOf(name, recId, c) == RecordLockHolder.None) return null;
-        // WHO holds it decides what a RETRY may wait for: a connector of this run unit cannot give
-        // the lock back while this statement waits, a connector of another run unit can — and the
-        // wait lets go of the store's statement mutex, or that run unit could never execute the statement that
-        // releases it.
-        string conflict = RetryLoop(
-            () => st.Locks.HolderOf(name, recId, c) switch
-            {
-                RecordLockHolder.None => RetryAttempt.InRunUnit(FileStatusCode.Success),
-                RecordLockHolder.ThisRunUnit => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked),
-                _ => RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked),
-            },
-            retryKind, retryAmount, waiter: c);
-        if (conflict == FileStatusCode.Success) return null;
-        SetStatusOf(name, conflict);   // the status assignment drops the '43' gate; every
-        // caller decides BEFORE committing, so GR10 a)/d) hold with no action at all
-        return conflict;
-    }
-
-    /// <summary>⛔ THE HOLDINGS HALF OF A READ'S LOCK TEST (DESIGN-runtime-library.md 2.2.1.10, "The lock TEST, for every
-    /// writer and every reader not IGNORING LOCK"): a record a transaction changed is held IN THE FILE, not
-    /// in the region, and a READ that does not ignore locks meets it with '51' while its owner lives (§2023:9.1.16: <i>"The
-    /// implementor may specify circumstances other than a locked logical record that result in the return of a locked
-    /// record status."</i>; DOC-A.1-152) — its RETRY phrase applying — and, through a writable handle, rolls a dead owner back at
-    /// the test (<paramref name="reevaluate"/>: the record to read is named again). IGNORING LOCK tests nothing (§2023:14.9.30.4 GR12:
-    /// it ignores a LIVE owner's lock); a dead owner's change is not in the file for it either, because the statement's ENTRY
-    /// settled every dead owner before any test ran (<c>KeyedConnector.Enter</c>; §2023:9.1.18.5). Returns the conflict
-    /// status — already stored on the connector — or null. A SEQUENTIAL file's transactions hold their records in their journals
-    /// instead (<see cref="JournalConflict"/>).</summary>
-    private string? HoldingsConflict(string name, FileConnector c, string recId, bool ignoringLock, out bool reevaluate)
-    {
-        reevaluate = false;
-        if (ignoringLock || c is not KeyedConnector keyed || keyed.ReadHoldingsGate(recId, out reevaluate) is not { } held)
-            return null;
-        SetStatusOf(name, held);   // as ConflictOnLockedRecord: the status assignment drops the '43' gate
-        return held;
-    }
-
-    /// <summary>⛔ THE JOURNAL HALF OF A SEQUENTIAL READ'S LOCK TEST (DESIGN-runtime-library.md 2.2.2.3, 2.2.2.8):
-    /// a record another live transaction on the file rewrote or appended is held in its JOURNAL, not in the region, so the
-    /// record-lock tables (and the peek they gate) do not see it; a READ that does not ignore locks, through a connector whose
-    /// file lock admits another run unit's writer, meets it with '51' (§2023:9.1.13.8 GR1); §2023:9.1.16's implementor-specified
-    /// circumstance, DOC-A.1-152) and settles a dead owner's transaction first (<see cref="SequentialConnector.ReadHoldingsGate"/>).
-    /// A READ that tests no lock (<paramref name="testsLocks"/> false: IGNORING LOCK, §2023:14.9.30.4 GR12; ADVANCING ON LOCK, GR22)
-    /// still settles the dead owners, since a rollback owed by §2023:9.1.18.5 is not a lock it may ignore
-    /// (<see cref="SequentialConnector.ReadHoldingsGate"/>). A connector whose permanent error is in effect
-    /// asks no lock question (§2023:9.1.13.1). Returns the conflict status — stored on the connector — or null.</summary>
-    private string? JournalConflict(string name, FileConnector c, bool previous, bool testsLocks)
-    {
-        if (c is not SequentialConnector sequential || PermanentErrorOutranksLocks(c)
-            || sequential.ReadHoldingsGate(previous, testsLocks) is not { } held)
-            return null;
-        SetStatusOf(name, held);   // as ConflictOnLockedRecord: the status assignment drops the '43' gate
-        return held;
-    }
-
-    /// <summary>⛔ ENTER A GOVERNED STATEMENT, the one preamble of the five governed entries: the connector's
-    /// store statement (<see cref="FileConnector.BeginStatement"/>: one step to every other run unit), then the
-    /// statement's RETRY phrase, handed to the connector for the statement's length (<see cref="FileConnector.StatementRetry"/>:
-    /// the holdings test applies it, 2.2.1.10) and cleared by the disposal.</summary>
-    private GovernedScope EnterGoverned(string name, FileRetryKind kind, long amount)
-    {
-        var c = Require(name);   // unregistered = compiler defect, never an invented '30'
-        var statement = c.BeginStatement();   // one step to every other run unit
-        c.StatementRetry = (kind, amount);
-        return new GovernedScope(c, statement);
-    }
-
-    /// <summary>The governed statement <see cref="EnterGoverned"/> opened: disposing it clears the RETRY phrase and the operand entry the statement named
-    /// (<see cref="NameOperandEntry"/>), then leaves the connector's store statement (the order the two nested scopes it replaced kept).</summary>
-    private readonly struct GovernedScope(FileConnector c, StoreStatement statement) : IDisposable
-    {
-        public void Dispose()
-        {
-            c.StatementRetry = default;
-            c.NamedOperandEntry = null;
-            c.NamedOperandOutsideCount = 0;
-            statement.Dispose();
-        }
-    }
-
-    /// <summary>ISO §2023:14.9.30.4 GR11 c)/d) — does this READ set a record lock on the record it makes available?
-    /// GR11 c): under automatic locking every READ does; GR11 d): under manual locking only a READ carrying the
-    /// LOCK phrase does.
-    /// <para>⛔ RETENTION IS DECIDED BY THE RETENTION BRACKET ALONE. IGNORING LOCK says nothing
-    /// about whether THIS connector keeps a lock — it is §2023:14.9.30.4 GR12, "the requested record is made
-    /// available, even if it is locked", which the caller applies by skipping the conflict check. It is not
-    /// a fourth member of this switch mapping to "never lock", which would agree with GR11 d) only because
-    /// §2023:14.9.30.3 SR4 bars IGNORING LOCK under automatic locking; it would also make the legal
-    /// <c>IGNORING LOCK WITH NO LOCK</c> unable to reach GR11 b)'s release.</para></summary>
-    private static bool ReadSetsRecordLock(ConnectorShare meta, FileRecordLock phrase) => phrase switch
-    {
-        FileRecordLock.WithNoLock => false,
-        FileRecordLock.WithLock => true,
-        _ => meta.LockMode == FileLockMode.Automatic,   // no phrase: AUTOMATIC auto-locks (§2023:12.4.5.9.4 GR4), MANUAL does not (GR5)
-    };
-
-    /// <summary>The §2023:12.4.5.9.4 GR7 record-lock CEILING, tested against the record a READ has IDENTIFIED but not
-    /// yet made available — <i>"Any I-O statement that attempts to obtain a record lock that would exceed either
-    /// limit is unsuccessful and receives an I-O status that indicates that condition"</i> ('53'/'54',
-    /// §2023:9.1.13.8 items 3/4). Returns the denial status — already stored on the connector — or null.
-    /// <para>⛔ IT IS A PRE-FLIGHT, NOT A POST-READ REPAIR, and the same shape
-    /// <see cref="WriteShared"/> and <see cref="RewriteShared"/> already use. A '53'/'54' READ is unsuccessful
-    /// but it is NOT the record operation conflict condition GR9 defines — that one is "the record identified
-    /// for access is locked by ANOTHER file connector", where these two are this connector's own lock COUNT —
-    /// so §2023:14.9.30.4 GR10a does not exempt it and GR18 applies in full: the file position indicator is set to
-    /// indicate that no valid record position has been established. Denying AFTER the physical step left a
-    /// successfully-advanced position behind a failure status, and the next sequential READ silently skipped the
-    /// record the denial had already consumed.</para>
-    /// <para>A record this connector ALREADY holds is exempt: re-locking it changes no count (a conflict with
-    /// another connector was refused before this point), exactly as the REWRITE arm reasons.</para>
-    /// <para>The ceiling itself is <see cref="RecordLockCeiling"/>'s, with the statement's RETRY phrase.</para></summary>
-    private string? PreflightReadLock(ConnectorShare meta, PhysicalFileTable.State st, string name,
-        string recId, FileRecordLock phrase, FileRetryKind retryKind, long retryAmount)
-    {
-        if (recId.Length == 0 || !ReadSetsRecordLock(meta, phrase) || !LocksEffective(meta, st, name)) return null;
-        if (st.Locks.IsHeld(recId)) return null;
-        string pf = RecordLockCeiling(st, name, retryKind, retryAmount);
-        if (pf == FileStatusCode.Success) return null;
-        SetStatusOf(name, pf);   // the status assignment drops the '43' gate
-        return pf;
-    }
-
-    /// <summary>The §2023:14.9.30.4 GR11 b)/c)/d) actions on the record a READ has just made available, shared by
-    /// both governed formats: GR11 c)/d) set the lock (its ceiling already pre-flighted); GR11 b) — under
-    /// multiple record locking, WITH NO LOCK releases a lock this connector already held on the record accessed,
-    /// "at the completion of the successful execution of the READ statement".
-    /// <para>GR11 a)'s release is NOT here: it is tied to EXECUTION, so it fires at the top of the statement —
-    /// see <see cref="ReleasePriorRecordLocks"/>.</para>
-    /// <para>⛔ A REFUSED GRANT IS THE READ'S STATUS, NEVER DROPPED. A READ that answers success holds the
-    /// lock it was required to set (§2023:14.9.30.4 GR11c, "the record lock associated with a successfully accessed record is
-    /// set"; §2023:9.1.16). Where a peek named the record, <see cref="GrantReadLockBeforeRetrieval"/> already holds it, so this
-    /// grant is the idempotent self re-lock. Where none did (§2023:14.9.30.4 GR22's skip-scan, which tests after the
-    /// retrieval by its own model) the grant is the conflict test, and a refusal is returned for that caller to treat as a
-    /// locked record. Returns that status, stored on the connector, or null when the READ holds what it set.</para></summary>
-    private string? ApplyPostReadLockActions(ConnectorShare meta, PhysicalFileTable.State st, string name,
-        FileConnector c, string recId, FileRecordLock phrase)
-    {
-        // What this READ found — so an unsuccessful verdict reached AFTER these actions (ReadExceedsRecordMaximum) restores it.
-        // (GrantReadLockBeforeRetrieval took it first when a peek named the record, before its own grant.)
-        c.RecordLockHeldBeforeRead ??= st.Locks.HeldBy(name, recId);
-        if (ReadSetsRecordLock(meta, phrase) && LocksEffective(meta, st, name))
-        {
-            string granted = st.Locks.Acquire(name, recId, c);           // GR11 c)/d)
-            if (granted != FileStatusCode.Success)
-            {
-                SetStatusOf(name, granted);   // the status assignment drops the '43' gate
-                return granted;
-            }
-        }
-        else if (meta.Multiple && phrase == FileRecordLock.WithNoLock)
-            st.Locks.Release(name, recId);   // GR11 b)
-        return null;
-    }
-
-    /// <summary>Whether this connector SETS record locks: §2023:12.4.5.9.4 GR1 a) and b) 1. — with no LOCK MODE clause a
-    /// SHARING clause/phrase means NO record locks are set (and the implementor default here is likewise none);
-    /// GR3 — a connector open in the sharing-with-no-other mode has exclusive access, so its LOCK MODE has no
-    /// effect. With no clause at all the posture is <see cref="ImplementorDefaultShare"/>, whose
-    /// <see cref="FileLockMode.None"/> takes the GR1 a)/b) 1. arm for the same reason.
-    /// <para>⛔ IT GOVERNS ACQUISITION ONLY. Conflict CHECKS against locks OTHER connectors hold are never
-    /// disabled — §2023:9.1.16 makes a locked record inaccessible to another file connector with no qualification
-    /// on that connector's own lock mode, and §2023:12.4.5.9.4 GR1 a)/b) 1. are worded to say only that no locks are
-    /// <b>set</b>. The governed verbs therefore never return to the ungoverned body when the connector is not in the
-    /// posture map: that would leave this check unreached.</para>
-    /// <para>⚠ DETERMINATION. §2023:14.9.30.4 GR9, §2023:14.9.35.4 GR11 and §2023:14.9.10.4 GR6 each open <i>"If record
-    /// locking is enabled for the … file connector"</i>, and §2023:14.9.30.4 GR7 sends that question to §2023:12.4.5.9.
-    /// READ AS A PROPERTY OF THE ENVIRONMENT — the processor supports record locking (§2023:12.4.5.9.4 GR2) and the
-    /// physical file is not open in the sharing-with-no-other mode (GR3) — not as "this connector's own clause
-    /// causes it to acquire locks". The rejected reading makes §2023:9.1.16's unqualified sentence false for any
-    /// program that simply omits LOCK MODE, i.e. record locking would be unenforceable against exactly the
-    /// programs it exists to constrain, and it would give GR1 a)'s narrow "no record locks are set" a scope its
-    /// words do not have.</para></summary>
-    private static bool LocksEffective(ConnectorShare meta, PhysicalFileTable.State st, string name)
-    {
-        // A connector that is not open has no sharing mode in effect — §2023:9.1.15, "The sharing mode specifies the
-        // types of operations that may be performed on the shared physical file through other file connectors
-        // throughout the duration of this OPEN" — so it sets no record lock: its statement fails on its own
-        // open-mode rule ('47'/'48'/'49') before any lock is reached.
-        if (!st.Open.TryGetValue(name, out var open)) return false;
-        return RecordLocksSetUnder(meta, open.Sharing);
-    }
-
-    /// <summary>⛔ THE ONE RULE FOR WHEN A CONNECTOR SETS RECORD LOCKS, asked per statement by
-    /// <see cref="LocksEffective"/> and per OPEN by <see cref="SharedOpenAttempt"/> (which hands the answer to
-    /// <see cref="FileConnector.AssociatePhysical"/> as the connector's record-locking participation — the §2023:9.1.16
-    /// lock identity a sequential <c>OPEN EXTEND</c> numbers its releases by), so the two cannot disagree. §2023:12.4.5.9.4
-    /// GR1: with no LOCK MODE clause <i>"no record locks are set"</i> — whether the file control entry has a SHARING
-    /// clause (a), or the OPEN has a SHARING phrase (b 1.), or neither (b 2., the implementor default, which here is
-    /// <see cref="FileLockMode.None"/>); GR3: <i>"If a physical file is open in the sharing with no other mode, the
-    /// LOCK MODE clause has no effect."</i> A SHARING or RETRY phrase therefore never makes a connector a
-    /// participant; only a LOCK MODE clause under a sharing mode other than NO OTHER does.</summary>
-    private static bool RecordLocksSetUnder(ConnectorShare meta, FileSharing openSharing) =>
-        meta.LockMode != FileLockMode.None && openSharing != FileSharing.NoOther;   // GR1 a)/b) 1., GR3
-
-    /// <summary>⛔ THE GRANT IS THE CONFLICT TEST, TAKEN BEFORE THE RETRIEVAL. A READ that sets a
-    /// lock on the record a peek named takes that lock HERE, before the position moves, and a refusal is the record operation
-    /// conflict condition of §2023:14.9.30.4 GR9 like any other, so its RETRY phrase applies (§2023:14.9.30.4 GR9,
-    /// <i>"If the RETRY phrase is specified, additional attempts may be made to read the record"</i>; the attempts are
-    /// §2023:14.7.9.3's). The retrieval not having run, §2023:14.9.30.4 GR10a's <i>"The file position indicator is
-    /// unchanged"</i> holds by construction. <see cref="ConflictOnLockedRecord"/> before it is a test
-    /// and this a test-and-set: on a connector with no store statement (a sequential file, <see cref="FileConnector.BeginStatement"/>)
-    /// another run unit can take the record between the two, and the host's refusal is the one answer that cannot be stale.
-    /// Granting after the retrieval instead made the same '51' keep the position or lose it, and honor RETRY or not, by
-    /// timing alone. Records what the READ found in <see cref="FileConnector.RecordLockHeldBeforeRead"/> first, so an
-    /// unsuccessful retrieval (<see cref="ReleaseUnusedReadLockGrant"/>) or a later '34' (<see cref="ReadExceedsRecordMaximum"/>)
-    /// puts the lock back as it was. Returns the conflict status, stored on the connector, or null.</summary>
-    private string? GrantReadLockBeforeRetrieval(ConnectorShare meta, PhysicalFileTable.State st, string name,
-        FileConnector c, string peek, FileRecordLock phrase, FileRetryKind retryKind, long retryAmount)
-    {
-        if (!ReadSetsRecordLock(meta, phrase) || !LocksEffective(meta, st, name)) return null;
-        c.RecordLockHeldBeforeRead = st.Locks.HeldBy(name, peek);
-        string granted = RetryLoop(() =>
-            {
-                ReadLockWindow?.Invoke(name);   // the test seam at each attempt
-                string status = st.Locks.Acquire(name, peek, c);
-                // A '51' this run unit's table does not explain is the host's: another run unit holds the record.
-                return status == FileStatusCode.RecordLocked && !st.Locks.IsHeld(peek)
-                    ? RetryAttempt.OutsideRunUnit(status) : RetryAttempt.InRunUnit(status);
-            },
-            retryKind, retryAmount, waiter: c);
-        if (granted == FileStatusCode.Success) return null;
-        c.RecordLockHeldBeforeRead = null;   // this READ ran no lock action after all
-        SetStatusOf(name, granted);   // the status assignment drops the '43' gate
-        return granted;
-    }
-
-    /// <summary>Give back a lock <see cref="GrantReadLockBeforeRetrieval"/> took for a record the retrieval then did not make
-    /// available (an unsuccessful READ acquires no lock: GR11 speaks of the successfully accessed record), unless this
-    /// connector already held it when the READ began.</summary>
-    private static void ReleaseUnusedReadLockGrant(PhysicalFileTable.State st, string name, FileConnector c, string peek)
-    {
-        if (c.RecordLockHeldBeforeRead == false) st.Locks.Release(name, peek);
-        c.RecordLockHeldBeforeRead = null;
-    }
-
     /// <summary>⛔ TEST SEAM: run, with the connector's name, before each attempt of a governed READ's
-    /// record-lock grant (<see cref="GrantReadLockBeforeRetrieval"/>; and before the post-retrieval grant of GR22's skip-scan)
+    /// record-lock grant (<c>GovernedStatement.GrantReadLockBeforeRetrieval</c>; and before the post-retrieval grant of GR22's skip-scan)
     /// — the instants another run unit's statement can take or give back the record on a connector with no store statement.
     /// A case uses it to run that statement at the exact point, as <c>FaultHostMedium.BeforeOperation</c> does for the
     /// medium. Null in every program: the cost is one null test per attempt.</summary>
@@ -2123,133 +1739,8 @@ public sealed class FileRegistry
     public string ReadShared(string name, bool previous, FileRecordLock phrase, bool advancingOnLock,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image)
     {
-        using var statement = EnterGoverned(name, retryKind, retryAmount);
-        return GovernedRead(name, ReadRetrieval.Sequential(previous), phrase, advancingOnLock, ignoringLock, retryKind,
-            retryAmount, out image);
-    }
-
-    /// <summary>⛔ THE ONE GOVERNED READ: the record-lock protocol of <see cref="ReadShared"/> (Format 1) and
-    /// <see cref="ReadKeyedShared"/> (Format 2), written once, inside the statement <see cref="EnterGoverned"/> opened. The two
-    /// formats differ only in how the record identified for access is named before the read
-    /// (<see cref="ReadRetrieval.PeekRecordId"/>) and how it is retrieved (<see cref="ReadRetrieval.Retrieve"/>); the order of the lock legs is
-    /// §2023:14.9.30.4 GR9/GR10/GR11 and §2023:12.4.5.9.4 GR6/GR7 for both, so a lock rule fixed here holds for both formats
-    /// (the two formats share one body, so a fix lands once). <paramref name="advancingOnLock"/> is false for
-    /// Format 2, whose general format has no ADVANCING phrase (§2023:14.9.30.2; §2023:14.9.30.3 SR6).</summary>
-    private string GovernedRead(string name, in ReadRetrieval read, FileRecordLock phrase, bool advancingOnLock,
-        bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image)
-    {
-        image = "";
-        var c = Require(name);   // unregistered = compiler defect, never an invented '30'
-        c.RecordLockHeldBeforeRead = null;   // this READ has run no lock action yet (ApplyPostReadLockActions sets it)
-        var meta = ShareOf(name);             // §2023:12.4.5.9.4 GR1b.2 for a clause-less connector — never an early exit
-        var st = PhysicalOf(c);   // the file the connector's last OPEN arbitrated (§2023:12.4.5.3 GR3 associates at the OPEN)
-        // §2023:14.9.30.4 GR11a / §2023:12.4.5.9.4 GR6 — released by the EXECUTION of the statement, so before anything
-        // can make it unsuccessful, exactly as the three mutating verbs do it.
-        ReleasePriorRecordLocks(meta, st, name);
-        bool setsLock = ReadSetsRecordLock(meta, phrase) && LocksEffective(meta, st, name);
-        while (true)
-        {
-            // The pre-read legs. ADVANCING ON LOCK takes neither peek nor conflict check: GR22 rules the
-            // conflict condition out and its skip-scan below is post-read on every organization. Nor does a READ on a
-            // connector whose permanent error is in effect (NoLockQuestion).
-            string peek = advancingOnLock || NoLockQuestion(st, c, setsLock) ? "" : read.PeekRecordId(c);
-            // A sequential file's transaction journal (2.2.2.6) answers for a record it holds; it is null for a keyed file.
-            if (JournalConflict(name, c, read.Previous, testsLocks: !advancingOnLock && !ignoringLock) is { } journaled)
-            {
-                image = "";
-                return journaled;    // GR10 — nothing has moved
-            }
-            if (peek.Length > 0)
-            {
-                if (ConflictOnLockedRecord(name, st, peek, ignoringLock, retryKind, retryAmount) is { } pre)
-                {
-                    image = "";
-                    return pre;      // GR10 — nothing has moved, so a),c),d) hold by construction
-                }
-                if (HoldingsConflict(name, c, peek, ignoringLock, out bool reevaluate) is { } held)
-                {
-                    image = "";
-                    return held;     // GR10 — nothing has moved
-                }
-                if (reevaluate) continue;   // a dead holder was rolled back: the record to read is named again
-                if (PreflightReadLock(meta, st, name, peek, phrase, retryKind, retryAmount) is { } predenied)
-                {
-                    image = "";
-                    c.ApplyUnsuccessfulReadPosition();   // §2023:12.4.5.9.4 GR7 unsuccessful → §2023:14.9.30.4 GR18
-                    return predenied;
-                }
-                if (GrantReadLockBeforeRetrieval(meta, st, name, c, peek, phrase, retryKind, retryAmount) is { } taken)
-                {
-                    image = "";
-                    return taken;    // GR9/GR10 — a record operation conflict; nothing has moved
-                }
-            }
-            string status;
-            try { status = read.Retrieve(c, out image); }
-            catch when (peek.Length > 0 && c.RecordLockHeldBeforeRead is not null)
-            {
-                ReleaseUnusedReadLockGrant(st, name, c, peek);   // a condition of the program's SELECT WHEN text ended the READ: no record is made available
-                throw;
-            }
-            string recId = status.Length > 0 && status[0] == '0' ? c.LastReadRecordId : "";
-            if (peek.Length > 0 && recId != peek && c.RecordLockHeldBeforeRead is not null)
-                ReleaseUnusedReadLockGrant(st, name, c, peek);           // the granted record was not made available
-            if (status.Length == 0 || status[0] != '0') return status;   // at end (GR24), invalid key (§2023:9.1.14), a mode failure
-            if (!RecordLocksGovern(meta, st, name, c)) return status;   // no lock on the file and none to set
-            if (recId.Length == 0) return status;                        // no record identity to govern
-            // ⛔ §2023:14.9.30.4 GR22 — THE ONE ADVANCING ON LOCK SKIP-SCAN, reached by all three organizations. The
-            // locked record HAS been read, so the file position indicator has advanced, which is exactly what
-            // "as if the locked record were read" requires; the same READ statement then runs again.
-            if (advancingOnLock && !ignoringLock
-                && st.Locks.HolderOf(name, recId, c) != RecordLockHolder.None) continue;
-            // The ceiling is tested at the earliest point the target record is known: BEFORE the read where the
-            // peek ran (this call is then a no-op), and here on the two paths that take no peek — GR22's
-            // skip-scan, whose record is settled only now, and a physical file holding no locks at all, where
-            // only the RUN-UNIT limit could still deny. Either way it is the same ONE rule, and GR18's
-            // invalidation is then the only way a position the retrieval advanced can stop naming a record this
-            // unsuccessful READ never made available.
-            if (peek.Length == 0 && PreflightReadLock(meta, st, name, recId, phrase, retryKind, retryAmount) is { } denied)
-            {
-                image = "";   // a 53/54 lock denial is an unsuccessful READ (§2023:12.4.5.9.4 GR7) — no record available
-                c.ApplyUnsuccessfulReadPosition();
-                return denied;
-            }
-            if (peek.Length == 0) ReadLockWindow?.Invoke(name);   // the test seam before the skip-scan's grant
-            if (ApplyPostReadLockActions(meta, st, name, c, recId, phrase) is { } refused)   // GR11 b)/c)/d)
-            {
-                // Only a grant no peek preceded can be refused here. GR22's skip-scan meets another run unit's lock taken
-                // after its test exactly as it meets one taken before it: "as if the locked record were read and then the
-                // same READ statement were executed".
-                if (advancingOnLock && refused == FileStatusCode.RecordLocked) continue;
-                image = "";   // a refused grant makes no record available
-                c.ApplyUnsuccessfulReadPosition();
-                return refused;
-            }
-            return status;
-        }
-    }
-
-    /// <summary>What a governed READ's format contributes to <see cref="GovernedRead"/>: Format 1's direction
-    /// phrase (§2023:14.9.30.2), or Format 2's key of reference (<paramref name="KeyIndex"/>, sliced from
-    /// <paramref name="KeyedRecordImage"/>, §2023:14.9.30.4 GR30–GR32; a relative file's staged key, GR29).</summary>
-    private readonly record struct ReadRetrieval(bool Random, bool Previous, int KeyIndex, string KeyedRecordImage,
-        RecordExtents? AreaExtents)
-    {
-        public static ReadRetrieval Sequential(bool previous) => new(false, previous, 0, "", null);
-
-        public static ReadRetrieval ByKey(int keyIndex, string keyedRecordImage, RecordExtents? areaExtents) =>
-            new(true, false, keyIndex, keyedRecordImage, areaExtents);
-
-        /// <summary>The lock identity (§2023:9.1.16) of the record this READ would make available, named before the read
-        /// commits anything (<see cref="FileConnector.PeekSequentialRecordId"/>, <see cref="FileConnector.PeekRandomReadRecordId"/>).</summary>
-        public string PeekRecordId(FileConnector c) => Random
-            ? c.PeekRandomReadRecordId(KeyIndex, KeyedRecordImage, AreaExtents)
-            : c.PeekSequentialRecordId(Previous);
-
-        /// <summary>Retrieve the record: Format 2's random read, or Format 1's step. Returns the I-O status.</summary>
-        public string Retrieve(FileConnector c, out string image) => Random
-            ? c.ReadRandomOperation(KeyIndex, KeyedRecordImage, out image, AreaExtents)
-            : c.ReadStep(Previous, out image);
+        using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
+        return statement.Read(ReadRetrieval.Sequential(previous), phrase, advancingOnLock, ignoringLock, out image);
     }
 
     /// <summary>⛔ THE ONE GOVERNED FORMAT-2 (random-access) READ — relative and indexed organization
@@ -2264,9 +1755,9 @@ public sealed class FileRegistry
     public string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image, RecordExtents? areaExtents = null)
     {
-        using var statement = EnterGoverned(name, retryKind, retryAmount);
-        return GovernedRead(name, ReadRetrieval.ByKey(keyIndex, keyedRecordImage, areaExtents), phrase, advancingOnLock: false,
-            ignoringLock, retryKind, retryAmount, out image);
+        using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
+        return statement.Read(ReadRetrieval.ByKey(keyIndex, keyedRecordImage, areaExtents), phrase, advancingOnLock: false,
+            ignoringLock, out image);
     }
 
     /// <summary>Governed WRITE for a sharing-active connector, any organization (§2023:14.9.51.4 GR10/GR11 + §2023:14.7.9).
@@ -2275,68 +1766,16 @@ public sealed class FileRegistry
     /// locks; GR16's RETRY governs implementor "resources … locked by another run unit", which cannot arise
     /// in-process, so no WRITE RETRY ever waits on one. The one conflict a WRITE WITH LOCK CAN meet is the
     /// §2023:12.4.5.9.4 GR7 lock ceiling ('53'/'54', §2023:9.1.13.8 items 3/4), a record operation conflict condition that
-    /// §2023:14.7.9.3 GR4 engages on, so the statement's RETRY phrase rides to <see cref="RecordLockCeiling"/> and the
+    /// §2023:14.7.9.3 GR4 engages on, so the statement's RETRY phrase rides to <c>GovernedStatement.LockCeilingRefusal</c> and the
     /// ceiling is judged by <see cref="RetryLoop"/> like every other conflict. Returns the I-O
     /// status.</summary>
     public string WriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
         RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
     {
-        using var statement = EnterGoverned(name, retryKind, retryAmount);
-        return WriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, page, advance, extents, nationalRecord, namedEntry, implicitRecord);
+        using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
+        return statement.Write(image, length, phrase, page, advance, extents, nationalRecord, namedEntry, implicitRecord);
     }
-
-    /// <summary>The body of <see cref="WriteShared"/>, inside its connector's store statement.</summary>
-    private string WriteSharedInStatement(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance,
-        RecordExtents? extents, bool nationalRecord, int namedEntry, bool implicitRecord)
-    {
-        var c = Require(name);   // unregistered = compiler defect, never an invented '30'
-        var meta = ShareOf(name);             // §2023:12.4.5.9.4 GR1b.2 for a clause-less connector — never an early exit
-        var st = PhysicalOf(c);   // the file the connector's last OPEN arbitrated (§2023:12.4.5.3 GR3 associates at the OPEN)
-        ReleasePriorRecordLocks(meta, st, name);   // §2023:14.9.51.4 GR10 / §2023:12.4.5.9.4 GR6
-        // GR11. Under commit control the WRITE's implied lock (2.2.1.10) is the transaction's HOLDING of the
-        // record, written into the file by the WRITE itself, never a region byte that dies with the handle.
-        bool wantLock = phrase == FileRecordLock.WithLock && LocksEffective(meta, st, name)
-            && c is not KeyedConnector { CommitControlled: true };
-        // A file of FIXED-length records carries a variable-length record in its fixed form (D-FRA (vi)).
-        var (medium, mediumExtents) = c.Area.FixedForm(image, extents);
-        // ⛔ §2023:12.4.5.9.4 GR7's ceiling ('54' / '53') is the LAST check of a statement that requests a new lock, and the
-        // statement still fails BEFORE the write (§2023:14.9.51.4 GR15): the organization asks the gate once its own rules
-        // have passed, immediately before it changes the file (FileConnector.CommitGate). It is not
-        // asked here, ahead of the organization: a record that breaks GR14's size rule would answer '54' where
-        // DOC-A.1-104 (2) gives '44'. A permanent error in effect (§2023:9.1.13.1) is replayed by the
-        // organization before the gate is reached, so no lock is pre-flighted for that WRITE either.
-        string status;
-        if (wantLock) c.CommitGate = () => LockCeilingRefusal(st, name, retryKind, retryAmount);
-        c.NamedRecordEntry = namedEntry;
-        c.ImplicitRecord = implicitRecord ? image : null;   // measured as the program sent it, ahead of the fixed form
-        try { status = c.WriteOperation(medium, length, page, advance, mediumExtents, nationalRecord); }
-        finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; c.ImplicitRecord = null; }
-        if (wantLock && status.Length > 0 && status[0] == '0' && c.LastWrittenRecordId is { Length: > 0 } recId)
-            st.Locks.Acquire(name, recId, c);   // GR11 — the just-released record's lock is set
-        return status;
-    }
-
-    /// <summary>The <see cref="FileConnector.CommitGate"/> of a statement that requests a NEW record lock: §2023:12.4.5.9.4
-    /// GR7's '54' (this connector holds its maximum) or '53' (this run unit does), else null. Acquires nothing — the
-    /// lock is set only when the statement has succeeded.</summary>
-    private string? LockCeilingRefusal(PhysicalFileTable.State st, string name, FileRetryKind retryKind, long retryAmount) =>
-        RecordLockCeiling(st, name, retryKind, retryAmount) is var refusal && refusal != FileStatusCode.Success ? refusal : null;
-
-    /// <summary>⛔ THE ONE JUDGMENT OF THE §2023:12.4.5.9.4 GR7 RECORD-LOCK CEILING for a statement that requests a new
-    /// lock — READ, WRITE and REWRITE alike: <see cref="RecordLockTable.Preflight"/>
-    /// answers whether one more lock would exceed a limit, and <see cref="RetryLoop"/> lands it. '53' and '54' are
-    /// record operation conflict conditions on the standard's own definition (§2023:9.1.13.8 items 3/4, "Record
-    /// operation conflict condition with unsuccessful completion"), and §2023:14.7.9.3 GR4 engages on any such
-    /// condition, so the statement's RETRY phrase is applied to them here and not decided at three call sites.
-    /// The attempt is <see cref="RetryAttempt.InRunUnit"/>: the count is this connector's and this run unit's own,
-    /// which no re-attempt inside the executing statement can lower, so every form exhausts to the ceiling's own
-    /// status (<see cref="ExhaustionStatus"/> turns only a '51' under FOREVER into the deadlock '52') — the loop
-    /// is the rule's one home, not a way to a different answer. The connector goes with its name: the commit posture's
-    /// exemption from the ceiling is <see cref="RecordLockTable.Preflight"/>'s, stated once.</summary>
-    private string RecordLockCeiling(PhysicalFileTable.State st, string name, FileRetryKind retryKind, long retryAmount) =>
-        RetryLoop(() => RetryAttempt.InRunUnit(st.Locks.Preflight(name, Require(name))), retryKind, retryAmount);
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12 + §2023:14.7.9):
     /// the pre-operation conflict check against the record identified for rewriting (locked by another connector
@@ -2346,50 +1785,8 @@ public sealed class FileRegistry
         FileRetryKind retryKind, long retryAmount, RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
         bool implicitRecord = false)
     {
-        using var statement = EnterGoverned(name, retryKind, retryAmount);
-        return RewriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, extents, nationalRecord, namedEntry, implicitRecord);
-    }
-
-    /// <summary>The body of <see cref="RewriteShared"/>, inside its connector's store statement.</summary>
-    private string RewriteSharedInStatement(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, RecordExtents? extents, bool nationalRecord, int namedEntry, bool implicitRecord)
-    {
-        var c = Require(name);   // unregistered = compiler defect, never an invented '30'
-        var meta = ShareOf(name);             // §2023:12.4.5.9.4 GR1b.2 for a clause-less connector — never an early exit
-        var st = PhysicalOf(c);   // the file the connector's last OPEN arbitrated (§2023:12.4.5.3 GR3 associates at the OPEN)
-        // The record identity costs an allocation on the keyed organizations, so it is taken only when some
-        // §2023:9.1.16 question can have a non-trivial answer; with no lock on the file and none to set, every arm
-        // below is a no-op whatever the target is.
-        string target = MutationTarget(meta, st, name, c, image, extents);
-        ReleasePriorRecordLocks(meta, st, name, target);   // §2023:14.9.35.4 GR12a.2 — released at the beginning
-        if (target.Length > 0)
-        {
-            // §2023:14.9.35.4 GR11 — the ONE conflict check; GR14 then keeps the record, the record area and the file
-            // position indicator untouched, which holds because nothing has been committed yet.
-            if (ConflictOnLockedRecord(name, st, target, ignoringLock: false, retryKind, retryAmount) is { } conflict)
-                return conflict;
-        }
-        var (medium, mediumExtents) = c.Area.FixedForm(image, extents);   // D-FRA (vi), as WriteShared
-        // §2023:12.4.5.9.4 GR7's ceiling, the last check of the statement and still before the update (§2023:14.9.35.4 GR14), asked
-        // by the organization through the commit gate exactly as WriteShared does. Post-conflict-check
-        // any surviving lock on the target is this connector's own — re-lock is idempotent per §2023:9.1.16 (a locked record "may be re-accessed
-        // by the same file connector that holds the lock"), so only a genuinely NEW lock is gated.
-        string status;
-        if (target.Length > 0 && phrase == FileRecordLock.WithLock && LocksEffective(meta, st, name)
-            && !st.Locks.IsHeld(target))
-            c.CommitGate = () => LockCeilingRefusal(st, name, retryKind, retryAmount);
-        c.NamedRecordEntry = namedEntry;
-        c.ImplicitRecord = implicitRecord ? image : null;   // measured as the program sent it, ahead of the fixed form
-        try { status = c.RewriteOperation(medium, length, mediumExtents, nationalRecord); }
-        finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; c.ImplicitRecord = null; }
-        if (status.Length > 0 && status[0] == '0' && target.Length > 0)
-        {
-            if (phrase == FileRecordLock.WithLock && LocksEffective(meta, st, name))
-                st.Locks.Acquire(name, target, c);                   // GR12c — set at completion
-            else if (!meta.Multiple || phrase == FileRecordLock.WithNoLock)
-                st.Locks.Release(name, target);           // GR12a1 (single) / GR12b (multiple + NO LOCK)
-        }
-        return status;
+        using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
+        return statement.Rewrite(image, length, phrase, extents, nationalRecord, namedEntry, implicitRecord);
     }
 
     /// <summary>Governed DELETE RECORD for a sharing-active connector (§2023:14.9.10.4 GR6/GR7 + §2023:14.7.9): the
@@ -2397,7 +1794,7 @@ public sealed class FileRegistry
     /// RETRY re-checks, else 51 with the record NOT removed — GR6a-c), then the GR7 releases: a self-lock on
     /// another record at the beginning (GR7a2, single), the deleted record's lock at completion (GR7a1/GR7b).
     /// Returns the I-O status. Unlike its WRITE/REWRITE siblings this body consults no
-    /// <see cref="LocksEffective"/> — DELIBERATE, not an omission: the
+    /// <c>GovernedStatement.LocksEffective</c> — DELIBERATE, not an omission: the
     /// siblings gate their lock ACQUISITIONS on it, and DELETE acquires none; GR7's releases are conditioned
     /// on "record locks are in effect", but a connector for which locks are not effective HOLDS none, so the
     /// unconditional releases are correct by vacuity. The conflict CHECK is never disabled (§2023:9.1.16 — a locked
@@ -2405,31 +1802,8 @@ public sealed class FileRegistry
     public string DeleteShared(string name, string keyedRecordImage, FileRetryKind retryKind, long retryAmount,
         RecordExtents? areaExtents = null)
     {
-        using var statement = EnterGoverned(name, retryKind, retryAmount);
-        return DeleteSharedInStatement(name, keyedRecordImage, retryKind, retryAmount, areaExtents);
-    }
-
-    /// <summary>The body of <see cref="DeleteShared"/>, inside its connector's store statement.</summary>
-    private string DeleteSharedInStatement(string name, string keyedRecordImage, FileRetryKind retryKind, long retryAmount,
-        RecordExtents? areaExtents)
-    {
-        var c = Require(name);   // unregistered = compiler defect, never an invented '30'
-        var meta = ShareOf(name);             // §2023:12.4.5.9.4 GR1b.2 for a clause-less connector — never an early exit
-        var st = PhysicalOf(c);   // the file the connector's last OPEN arbitrated (§2023:12.4.5.3 GR3 associates at the OPEN)
-        // The record identity is taken only when a §2023:9.1.16 question can have a non-trivial answer.
-        string target = MutationTarget(meta, st, name, c, keyedRecordImage, areaExtents);
-        ReleasePriorRecordLocks(meta, st, name, target);   // §2023:14.9.10.4 GR7a.2 — released at the beginning
-        if (target.Length > 0
-            // §2023:14.9.10.4 GR6 — the ONE conflict check; GR6 b)/c) then leave the record present and the record
-            // area unaffected, which holds because nothing has been committed yet.
-            && ConflictOnLockedRecord(name, st, target, ignoringLock: false, retryKind, retryAmount) is { } conflict)
-            return conflict;
-        string status = c.DeleteOperation(keyedRecordImage, areaExtents);
-        // GR7a1/GR7b — the deleted record's lock releases at completion, "if record locks are in effect and the file is
-        // not subject to an active APPLY COMMIT clause": under one, the lock stays until COMMIT or ROLLBACK (2.2.1.10).
-        if (status.Length > 0 && status[0] == '0' && target.Length > 0 && c is not KeyedConnector { CommitControlled: true })
-            st.Locks.Release(name, target);
-        return status;
+        using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
+        return statement.Delete(keyedRecordImage, areaExtents);
     }
 
     /// <summary>UNLOCK file [RECORD[S]] (§2023:14.9.47.4 GR1): release every record lock this connector holds and set
@@ -2581,15 +1955,13 @@ public sealed class FileRegistry
     /// replaced outside the run unit — a path lookup would hand it the new file's state, and the old file's record locks (what a
     /// CLOSE under commit control keeps among them) would be invisible to it. A connector never opened through this registry has
     /// no association, and the state is the one its path names now (<see cref="PhysicalFileTable.For"/>).</summary>
-    private PhysicalFileTable.State PhysicalOf(FileConnector c) =>
+    internal PhysicalFileTable.State PhysicalOf(FileConnector c) =>
         c.Physical ?? _physical.For(c.HostPath, HostFile.IdentityAt(c.HostPath));
 
     /// <summary><see cref="PhysicalOf(FileConnector)"/> of the connector registered as <paramref name="name"/>; for a name that
     /// is none, the key stands for its own bucket (<see cref="HostPathOf"/>).</summary>
     private PhysicalFileTable.State PhysicalOf(string name) =>
         _files.TryGetValue(name, out var c) ? PhysicalOf(c) : _physical.For(name, null);
-
-    private void SetStatusOf(string name, string status) => Require(name).SetStatus(status);
 
     /// <summary>Deregister a connector's open entry on CLOSE and release its record locks (§2023:9.1.15's <i>"The file
     /// lock is removed by an explicit or implicit CLOSE statement executed for that file connector"</i> /

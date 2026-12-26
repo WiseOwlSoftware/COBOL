@@ -199,7 +199,7 @@ public abstract class FileConnector
 
     /// <summary>⛔ THE LAST CHECK OF A WRITE OR REWRITE, ASKED BY THE ORGANIZATION ITSELF. The
     /// registry sets it for the statement when the statement requests a NEW record lock
-    /// (<c>FileRegistry.WriteSharedInStatement</c> / <c>RewriteSharedInStatement</c>); it answers the failing status —
+    /// (<c>GovernedStatement.Write</c> / <c>RewriteSharedInStatement</c>); it answers the failing status —
     /// §2023:12.4.5.9.4 GR7's '54' / '53', <i>"Any I-O statement that attempts to obtain a record lock that would exceed
     /// either limit is unsuccessful"</i> — or null. The lock is the statement's effect on success (§2023:14.9.51.4 GR11, the
     /// WRITE's: the record lock <i>"is set when the execution of the WRITE statement is successful"</i>; §2023:14.9.35.4 GR12
@@ -370,7 +370,7 @@ public abstract class FileConnector
 
     /// <summary>The §2023:9.1.16 RECORD-LOCKING view of <see cref="Physical"/> — non-null only for a connector whose
     /// current OPEN can SET record locks: a LOCK MODE clause under a sharing mode other than NO OTHER
-    /// (<c>FileRegistry.RecordLocksSetUnder</c>, §2023:12.4.5.9.4 GR1 and GR3). A SHARING clause alone, a SHARING or RETRY
+    /// (<c>ConnectorShare.RecordLocksSetUnder</c>, §2023:12.4.5.9.4 GR1 and GR3). A SHARING clause alone, a SHARING or RETRY
     /// phrase on the OPEN and the NO OTHER mode confer none. It is
     /// what the release-ordinal mint a shared <c>OPEN EXTEND</c> numbers its appended records from reads,
     /// and the gate is the record-locking one because the ordinal IS the lock identity:
@@ -392,7 +392,7 @@ public abstract class FileConnector
     /// answer).</summary>
     /// <param name="physical">The physical file's shared state — every connector gets it.</param>
     /// <param name="lockOwner">The connector's registry name, which the physical file's record-lock table holds its locks under (<see cref="LockOwner"/>).</param>
-    /// <param name="locksRecords">Whether this open's connector SETS record locks (<c>FileRegistry.RecordLocksSetUnder</c>: a LOCK MODE clause under a mode other than NO OTHER). A registered SHARING posture alone is NOT participation.</param>
+    /// <param name="locksRecords">Whether this open's connector SETS record locks (<c>ConnectorShare.RecordLocksSetUnder</c>: a LOCK MODE clause under a mode other than NO OTHER). A registered SHARING posture alone is NOT participation.</param>
     internal void AssociatePhysical(PhysicalFileTable.State physical, string lockOwner, bool locksRecords)
     {
         Physical = physical;

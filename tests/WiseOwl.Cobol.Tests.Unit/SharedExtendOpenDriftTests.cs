@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SharedExtendOpenDriftTests
 {
     /// <summary>How a connector comes to be opened under §2023:9.1.15 sharing. The first two carry a LOCK MODE clause,
-    /// so they are record-locking participants (<c>FileRegistry.RecordLocksSetUnder</c>, which is what
+    /// so they are record-locking participants (<c>ConnectorShare.RecordLocksSetUnder</c>, which is what
     /// <c>FileConnector.SharedPhysical</c> — the gate the EXTEND write-base seeding reads — is derived from); the
     /// third has none, sets no record locks (§2023:12.4.5.9.4 GR1b.1) and is a non-participant
     /// (<c>RecordLockingParticipationDriftTests</c>), so only its OPEN and append are asserted.

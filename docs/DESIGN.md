@@ -1976,7 +1976,7 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
                RunUnit.Current.Files), FileStatusCode.cs, HostFile.cs, HostFaultClassifier.cs, WindowsFileSizeLimit.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
                AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
                PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs,
-               Sharing/RecordLockTable.cs
+               Sharing/RecordLockTable.cs, Sharing/GovernedStatement.cs
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/
                Files/Clock, ambient AsyncLocal), ProgramTable.cs (+ ProgramRegistry.cs static shim),
                ExternalTable.cs (+ ExternalStore.cs shim), ModuleStack.cs (+ CobolModule.cs shim),
