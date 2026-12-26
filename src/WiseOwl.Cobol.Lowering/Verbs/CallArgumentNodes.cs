@@ -91,24 +91,21 @@ internal sealed partial class CallEmitter
         // §2023:14.9.4.4 GR11: the omitted argument crosses as the NULL carrier — CobolArgAdapt.Present answers false, the formal's adapters hand out the GR12 checked-raise
         // carrier, and a forwarded omitted formal stays omitted (GR1c) because IsNull rides the carrier itself.
         if (a.Omitted) return NewArg(CobolPassMode.Reference, b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)));
-        // §2023:14.9.4.2 Format 2's boolean-expression-1 — FIRST, because a boolean value is string-carried like an alphanumeric one and the arms below read a place or an
-        // operand this argument does not have. A known formal's record is filled by GR9's MOVE through the one boolean-argument record the INVOKE lane uses; with no formal
-        // known the value crosses as itself at the length §2023:8.8.2 rule 10 gives it (GR9's first regime).
-        if (a.ContentBool is { } cb)
-            return NewArg(a.Mode, Cell(Text, a.Formal is { } bf
-                ? BooleanArgumentRecord(b, cb, bf)
-                : BooleanRenderer.Node(cb, num)));
+        if (a.Place is { } p) return PlaceArg(a, p);
+        // The record of a known formal that a MOVE fills (ParameterRecord): "a program for which there is a program-specifier", a NESTED CALL and a function (§2023:14.2.3 GR9).
+        var sender = ArgumentSender.Of(a);
+        if (ContentFormal(a) is { } formal && (record.Moved(sender, formal) ?? record.GroupMoveSender(sender, formal, "CALL argument")) is { } characters)
+            return MovedArg(Cell(Text, characters));
+        // §2023:14.9.4.2 Format 2's boolean-expression-1 with no formal known crosses as itself at the length §2023:8.8.2 rule 10 gives it (GR9's first regime).
+        if (a.ContentBool is { } cb) return NewArg(a.Mode, Cell(Text, BooleanRenderer.Node(cb, num)));
         // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE: §2023:14.9.4.3 SR4 makes it a SENDING operand even BY REFERENCE and SR5 withholds the
         // receiving role, so the carrier is a cell holding "the unique data item of class pointer" §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create (Annex D.6.5.6.4: "it will
         // never be updated even when passed by reference"). The mode still rides the wire for the activated element's adapters.
-        if (a.Address is { Data: { } da }) return NewArg(a.Mode, Cell(Pointer, AsPointer(ptr.AddressOf(da))));
-        if (a.Address is { Program: { } pa }) return NewArg(a.Mode, Cell(RuntimeRefs.Types.ProgramPointer, ptr.ProgramAddress(pa, callArgument: true)));
-        if (a.Address is { Function: { } fa })
+        if (a.Address is { } address)
         {
-            var located = ptr.FunctionAddress(fa, callArgument: true);
-            return NewArg(a.Mode, Cell(RuntimeRefs.Types.FunctionPointer, a.IsSetFunctionPointer ? ptr.SentFunctionPointer(fa.Restriction, a.Formal, located) : located));
+            var value = record.SetAddress(sender, a.Formal, ptr.AddressOperand(address, callArgument: true));
+            return NewArg(a.Mode, address.Data is null ? Cell(value.Type, value) : Cell(Pointer, AsPointer(value)));
         }
-        if (a.Place is { } p) return PlaceArg(a, p);
         return ValueArg(a, ref approximateReal);
     }
 
@@ -142,31 +139,31 @@ internal sealed partial class CallEmitter
             // incoming carrier: rebuilding it unconditionally made an omitted group formal arrive at the next activation as PRESENT.
             return NewArg(CobolPassMode.Reference, Forwarded(probe, RefCarrier(p)), profile, atoms, ArgumentAreaNode(p));
         }
-        // §2023:14.2.3 GR9's MOVE leg: the record of a known non-numeric formal's description, filled by the MOVE, read through the same omitted-formal guard as the
-        // snapshot below (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12).
-        if (MovedFormal(a) is { } record)
-            return MovedArg(Forwarded(probe, Cell(Text, records.RecordValue(new BoundFieldOperand(p), record))));
-        // ⛔ …and a KNOWN GROUP FORMAL's is GR4's non-elementary MOVE: "no conversion of data from one form of internal representation to another", so a USAGE BIT or
-        // USAGE NATIONAL elementary argument crosses as its STORAGE image, the one codec a MOVE to the group uses (StorageImage.GroupMoveSender).
-        if (GroupFormal(a) is not null && StorageImage.CarrierDiffersFromStorage(p))
-            return NewArg(a.Mode, Forwarded(probe, Cell(Text, GroupMoveSender(new BoundFieldOperand(p)))), profile, atoms);
+        // The record of a known formal that a MOVE fills (ParameterRecord), read through the same omitted-formal guard as the snapshot below (§2023:8.8.4.8.4 GR1c,
+        // §2023:14.9.4.4 GR12): an elementary formal's whole record has no numeric description of the argument's, a group formal's sending image keeps it.
+        var sender = ArgumentSender.Of(a);
+        if (ContentFormal(a) is { } formal)
+        {
+            if (record.Moved(sender, formal) is { } moved) return MovedArg(Forwarded(probe, Cell(Text, moved)));
+            if (record.GroupMoveSender(sender, formal, "CALL argument") is { } image) return NewArg(a.Mode, Forwarded(probe, Cell(Text, image)), profile, atoms);
+        }
         // ⛔ …and an argument GR9/GR10's COMPUTE sends is a SENDING operand, so its content is checked where it is read (§2023:14.6.13.2 GR2, GR3).
-        if (ComputeSender(a, p) is { } sender)
-            return NewArg(a.Mode, Forwarded(probe, sender), profile, atoms);
+        if (ComputeSender(a, p) is { } computed)
+            return NewArg(a.Mode, Forwarded(probe, computed), profile, atoms);
         // BY CONTENT — "a record … allocated by the activating element" (GR9) — and BY VALUE with an identifier argument (a function's BY VALUE formal, §2023:8.4.3.2.4 GR5c):
         // both are value snapshots at activation initiation. ⛔ The snapshot READS the operand, so a forwarded formal's read is guarded (GR12), which also carries the
         // omission on (GR1c). ⛔ A GROUP WHOSE VALUES RIDE MANAGED SLOTS crosses BY CONTENT as its detached record (ContentRecord), which the formal of the same type is laid
         // over; its carrier is read only by a formal that cannot be, so it is a VIEW, read when (if ever) it is asked for.
         var contentRecord = ContentRecordArea(a, p);
         EmitExpr snapshot = contentRecord is not null
-            ? ReadOnlyTextView(ContentImage(p))
+            ? CarrierView.ReadOnly(b, Text, ContentImage(p))
             : ActivationCrossing.Of(p) switch
             {
                 CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupContentImage(p, "CALL argument")),
                 CallCrossing.Text => Cell(Text, WholeContent(p, ContentImage(p))),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
-                _ => Cell(p.Item.ElementTreeType(), a.IsSetFunctionPointer ? ptr.SentFunctionPointer(p.Item.RestrictedPrototype, a.Formal, CarrierRead(p)) : CarrierRead(p)),
+                _ => Cell(p.Item.ElementTreeType(), record.SetAddress(sender, a.Formal, CarrierRead(p))),
             };
         var argument = NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
         // an OCCURS DEPENDING group's length by content is its current one (§2023:14.8.2.2), which the image of packed occurrences does not tell
@@ -177,13 +174,13 @@ internal sealed partial class CallEmitter
 
     /// <summary>⛔ THE CARRIER OF A NUMERIC ITEM THAT §2023:14.2.3 GR9 OR GR10 SENDS IN "a COMPUTE statement without the ROUNDED phrase", READ AS THAT STATEMENT'S SENDING OPERAND
     /// (§2023:14.6.13.2): the image of a fixed-point item, whose incompatible content is GR2's EC-DATA-INCOMPATIBLE, and the value of a standard floating-point one, whose NaN or
-    /// infinity is GR3's EC-DATA-NOT-FINITE. The formal is numeric where this site knows it (<see cref="NumericLandingPic"/>), and BY VALUE on every lane, because
+    /// infinity is GR3's EC-DATA-NOT-FINITE. The formal is numeric where this site knows it (<see cref="RecordFill.Compute"/>), and BY VALUE on every lane, because
     /// §2023:14.9.4.3 SR22 admits no other argument of class numeric there. Null for every other argument: one that is not numeric, one that is moved or set, a native fixed-point
     /// item (it holds no incompatible content), and a BY CONTENT argument whose formal this site does not know, which is read by <see cref="WithMoveSending"/>.</summary>
     private EmitExpr? ComputeSender(BoundCallArg a, Place p)
     {
         if (p.DescribedItem is not { Pic: { IsClassNumeric: true } pic } item) return null;
-        if (a.Formal is { } formal ? NumericLandingPic(formal) is null : a.Mode is not CobolPassMode.Value) return null;
+        if (a.Formal is { } formal ? ParameterRecord.FillOf(formal) is not RecordFill.Compute : a.Mode is not CobolPassMode.Value) return null;
         if (!pic.IsFloat)
             return IsImageCarriedNumeric(p)
                 ? Cell(Text, B.Call(RuntimeRefs.CobolNum.SendingImage, null, Tree.Places.Read(p), Tree.Places.Profile(item)))
@@ -193,25 +190,19 @@ internal sealed partial class CallEmitter
         return Cell(value.Type, value);
     }
 
-    /// <summary>The <c>CobolArg</c> of an argument that is no data item (<see cref="ArgCarrier"/>): a literal, a figurative constant, an arithmetic expression, a function
-    /// value or NULL.</summary>
+    /// <summary>The formal parameter whose allocated record this argument's value fills (§2023:14.2.3 GR9's second regime), when the activating element knows it: a BY CONTENT
+    /// argument's, or null. BY VALUE has no MOVE (GR10 names only the COMPUTE and the SET).</summary>
+    private static DataItem? ContentFormal(BoundCallArg a) => !a.Omitted && a.Mode is CobolPassMode.Content ? a.Formal : null;
+
+    /// <summary>The <c>CobolArg</c> of an argument that is no data item (<see cref="ArgCarrier"/>) and whose record no MOVE fills: a literal, a figurative constant, an arithmetic
+    /// expression, a function value or NULL.</summary>
     private EmitExpr ValueArg(BoundCallArg a, ref bool approximateReal)
     {
         var b = B;
         switch (a.Value)
         {
-            // §2023:14.2.3 GR9's MOVE leg for every operand shape a MOVE can send, into the record of a known non-numeric formal's description: `12.5` into PIC ZZ9.99 is
-            // edited and `-5` into PIC X(4) loses its sign (§2023:14.9.25.4 GR6), a literal into a JUSTIFIED formal is right-justified.
-            case { } sent when sent is not BoundPredefinedNull && MovedFormal(a) is { } record:
-                return MovedArg(Cell(Text, records.RecordValue(sent, record)));
-            // ⛔ A national literal (usage national, §2023:8.3.3.5.4 GR3a) into a KNOWN GROUP formal is GR4's unconverted move, so it crosses as its storage image; into any other
-            // formal it crosses as its characters.
             case BoundStringLiteral s:
-                return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(s) : b.Constant(Text, s.Value)));
-            // ⛔ ONE NUMERIC-ARGUMENT FUNNEL, except into a known formal of another category: a GROUP formal is §2023:14.9.25.4 GR4's non-elementary move, so the literal crosses as a
-            // MOVE of it to the group stores it (docs/CONFORMANCE.md D-B4).
-            case BoundNumericLiteral n when a.Formal is { IsGroup: true }:
-                return NewArg(a.Mode, Cell(Text, GroupMoveSender(n)));
+                return NewArg(a.Mode, Cell(Text, b.Constant(Text, s.Value)));
             // The greatest or lowest value of a floating-point item (BoundNumLiteral.Carrier) is that binary value, not the decimal its text shows, so it crosses as the
             // function's value it is.
             case BoundNumericLiteral { Carrier: { } carrier } extreme:
@@ -219,21 +210,18 @@ internal sealed partial class CallEmitter
             case BoundNumericLiteral n:
                 return NumericLiteralArg(a.Mode, n.Text);
             // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL: §2023:15.4 puts the returned value in "a temporary elementary data item" of the
-            // function's category, so it crosses exactly as a nonnumeric literal of that category does — and into a KNOWN GROUP formal as GR4's unconverted move.
+            // function's category, so it crosses exactly as a nonnumeric literal of that category does.
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } sc:
-                return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(sc) : new OperandCharacters(num).AsString(sc)));
-            // ⛔ A NUMERIC FUNCTION'S VALUE, OR A COUNTER REGISTER'S, INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: the digits of its value through the one group-move sender.
-            case BoundComputedOperand sent when (sent.IsNumericFunctionValue || sent.CounterRegisterValue) && GroupFormal(a) is not null:
-                return NewArg(a.Mode, Cell(Text, GroupMoveSender(sent)));
+                return NewArg(a.Mode, Cell(Text, new OperandCharacters(num).AsString(sc)));
             case BoundComputedOperand expr:
                 return ComputedArg(a, expr, ref approximateReal);
             // ⛔ NULL IS AN IDENTIFIER, NOT A FILL (§2023:8.4.3.1.2 Format 8, §2023:8.4.3.10.3 SR1a): it crosses in its OWN mode as the storage-free NULL carrier whose value the
             // formal's own slot adapter supplies (§2023:14.8.2.3.3 hands it to a pointer or object-reference formal by a SET).
             case BoundPredefinedNull:
                 return NewArg(a.Mode, b.Load(b.FieldAt(null, RuntimeRefs.PredefinedNullArgument.Instance)));
-            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD through the ONE fill the INVOKE lane shares (FigurativeArgument).
+            // A figurative constant or ALL literal is one occurrence of its characters (ParameterRecord.Fill, §2023:8.3.3.6.4 GR2).
             case BoundAllLiteral or BoundFigurative:
-                return NewArg(CobolPassMode.Content, Cell(Text, FigurativeArgument(a.Value, a.Formal)));
+                return NewArg(CobolPassMode.Content, Cell(Text, record.Fill(a.Value, a.Formal)));
             default:
                 return NewArg(CobolPassMode.Content, Cell(Text, LoudText("CALL USING argument form")));
         }
@@ -254,9 +242,8 @@ internal sealed partial class CallEmitter
     private EmitExpr ComputedArg(BoundCallArg a, BoundComputedOperand expr, ref bool approximateReal)
     {
         var b = B;
-        ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value
-                              && a.Formal is { IsGroup: false, Pic: { IsClassNumeric: true } formalPic }
-            ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(ctx, formalPic, phrase: false))
+        ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } formal && ParameterRecord.FillOf(formal) is RecordFill.Compute
+            ? record.ComputeResultant(formal.Pic!)
             : ReceiverContext.None;
         NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless, keepWide: rcv.Receiverless));
         // An exact value whose own scale the Int128 cell holds crosses with every digit; any other as the 34-digit SDIDI value.
@@ -333,28 +320,12 @@ internal sealed partial class CallEmitter
     private EmitExpr ValueProfile(int digits, int scale, bool signed) =>
         NumProfileTree.Of(new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: signed), ctx.SignEncoding);
 
-    /// <summary>The <c>CobolArg</c> of GR9's moved record (<see cref="MovedFormal"/>): <paramref name="carrier"/>, a cell holding the record's characters, BY CONTENT and with no
+    /// <summary>The <c>CobolArg</c> of a record a MOVE fills (<see cref="ParameterRecord"/>): <paramref name="carrier"/>, a cell holding its characters, BY CONTENT and with no
     /// numeric description — the record is of the formal's non-numeric description, which the activated element's own text adapter reads (GR11).</summary>
     private EmitExpr MovedArg(EmitExpr carrier) => NewArg(CobolPassMode.Content, carrier);
 
     /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the Move family's text).</summary>
     private EmitExpr GroupMoveSender(BoundOperand sender) => StorageImage.GroupMoveSender(Tree, new OperandCharacters(num), sender, "CALL argument");
-
-    /// <summary>The ONE value of a figurative-constant / ALL-literal argument: the fill at the record's width (§2023:8.3.3.6.4 GR2), in the formal's own category for HIGH-/LOW-VALUE.</summary>
-    internal EmitExpr FigurativeArgument(BoundOperand fill, DataItem? formal)
-    {
-        var b = B;
-        int? width = FigurativeFillWidth(formal);
-        return fill switch
-        {
-            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule LongText.Repeated states.
-            BoundAllLiteral all => width is { } w ? LongText.Repeated(b, all.Literal, w) : b.Constant(Text, all.Literal),
-            BoundFigurative fig => b.New(RuntimeRefs.String.New_Char_Int32,
-                b.Constant(new PrimitiveType(Primitive.Char), formal is null ? MoveClassifier.FillFor(fig, PicCategory.Alphanumeric) : MoveClassifier.FillFor(fig, formal)),
-                b.Constant(Int, width ?? 1)),
-            _ => throw new ArgumentException($"{fill.GetType().Name} is not a figurative constant or ALL literal", nameof(fill)),
-        };
-    }
 
     // ── The forward of a formal ────────────────────────────────────────────────────────────────
 
@@ -454,14 +425,6 @@ internal sealed partial class CallEmitter
             ? B.Call(RuntimeRefs.CobolArgAdapt.ContentRecord, null, area, B.Constant(Int, p.Item.ByteWidth), B.Constant(Int, CellComponents.PerOccurrence(p.Item)))
             : null;
 
-    /// <summary><c>ManagedPointer&lt;string&gt;.OverField(() =&gt; read, static _ =&gt; { })</c>: a view of <paramref name="read"/> that stores nothing.</summary>
-    private EmitExpr ReadOnlyTextView(EmitExpr read)
-    {
-        var b = B;
-        var ignored = b.Stamp(new ParameterDecl("_", Text, Nullability.Oblivious, null));
-        return b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(Text), null, Getter(Text, read), b.Lambda(null, [ignored], b.Block(), Setter(Text), isStatic: true));
-    }
-
     // ── The description ────────────────────────────────────────────────────────────────────────
 
     /// <summary>⛔ THE DESCRIPTION a place's storage carries across the activation boundary, as the <c>CobolArg</c>'s profile and atoms: an elementary NUMERIC item's whole
@@ -496,12 +459,12 @@ internal sealed partial class CallEmitter
     }
 
     /// <summary>⛔ THE ACTIVATING ELEMENT'S §2023:14.2.3 GR9/GR10 COMPUTE — wrapped around EVERY argument carrier shape, which is why it is a wrapper and not a branch. Only BY
-    /// CONTENT / BY VALUE into a known NUMERIC formal (<see cref="NumericLandingPic"/>: a USAGE INDEX formal is "of class index", GR9's SET leg). The landing is INSIDE the
+    /// CONTENT / BY VALUE into a known NUMERIC formal (<see cref="RecordFill.Compute"/>). The landing is INSIDE the
     /// argument expression, so its EC-SIZE-TRUNCATION raise (§2023:14.7.5 rule 4) happens while the arguments are built — before the activation, GR3g's ordering — under the
     /// activating element's checking state, chosen at compile time (<c>EcState.SizeTruncationChecking</c>). The carrier is the PICTURE's (<c>PicInfo.Carrier</c>): the
     /// allocated record is a data item of the formal's description.</summary>
     private EmitExpr LandedForFormal(BoundCallArg a, EmitExpr built) =>
-        !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } f && NumericLandingPic(f) is { } fp
+        !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } f && ParameterRecord.FillOf(f) is RecordFill.Compute && f.Pic is { } fp
             ? B.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.LandForFormal, [CarrierTypes.Of(fp.Carrier)]), null,
                 built, NumProfileTree.Of(fp, ctx.SignEncoding), B.Constant(Int, fp.Scale), B.Constant(Bool, ecState.SizeTruncationChecking),
                 B.Constant(Bool, FloatUnderflow.IsSizeError(ctx, fp, phrase: false)))
@@ -529,8 +492,8 @@ internal sealed partial class CallEmitter
         {
             BoundStringLiteral or BoundNumericLiteral => ElementarySending(a.Value),
             // A figurative constant has no usage of its own: its characters are what it sends (no image).
-            BoundFigurative f => NewSending(FigurativeArgument(f, null), null, fill: true, value: f.Kind == 'Z' ? (ToWide(b.Constant(Int, 0)), 0) : null),
-            BoundAllLiteral all => NewSending(FigurativeArgument(all, null), null, fill: true),
+            BoundFigurative f => NewSending(record.Fill(f, null), null, fill: true, value: f.Kind == 'Z' ? (ToWide(b.Constant(Int, 0)), 0) : null),
+            BoundAllLiteral all => NewSending(record.Fill(all, null), null, fill: true),
             _ => null,
         };
         return sending is null ? built : b.CloneWith(built, b.PropertyInit(RuntimeRefs.CobolArg.Sending, sending));
@@ -636,18 +599,10 @@ internal sealed partial class CallEmitter
         }
     }
 
-    /// <summary><c>ManagedPointer&lt;T&gt;.OverField(() =&gt; read, __v =&gt; { write(__v); })</c>, both lambdas of the activation's closure environment
-    /// (<see cref="Selected"/>).</summary>
-    private EmitExpr OverField(Place p, EmitType carrier, EmitExpr read, Func<EmitExpr, EmitStmt> write)
-    {
-        var b = B;
-        // an object reference's carrier is held as possibly null (StorageTypes.ElementTreeType): the parameter states it by its annotation, the type argument by its type
-        var (parameterType, nullability) = carrier is NullableType { Inner: var inner and not PrimitiveType } ? (inner, Nullability.Nullable) : (carrier, Nullability.Oblivious);
-        var value = b.Stamp(new ParameterDecl("__v", parameterType, nullability, null));
-        var store = b.Lambda(null, [value], b.Block(write(b.Load(b.ParamAt(0, "__v", parameterType)))), Setter(carrier), isStatic: false);
-        return Selected(p, carrier, b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(carrier, read), store),
+    /// <summary>The one view over the argument's storage (<see cref="CarrierView.Over"/>), <paramref name="write"/> its store (<see cref="Selected"/>).</summary>
+    private EmitExpr OverField(Place p, EmitType carrier, EmitExpr read, Func<EmitExpr, EmitStmt> write) =>
+        Selected(p, carrier, CarrierView.Over(B, carrier, read, write(CarrierView.Parameters(B, carrier).Written)),
             p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null);
-    }
 
     /// <summary>The carrier <paramref name="view"/> of the BY REFERENCE argument <paramref name="p"/>, a CALL's or an INVOKE's: the view itself, and where a subscript can
     /// select no occurrence (<see cref="PlaceTree.SelectionOf"/>) <c>CobolArgAdapt.Selected</c>, which then gives the formal parameter an area of its own that holds the empty value
@@ -679,12 +634,6 @@ internal sealed partial class CallEmitter
             : p.Item.OperandPic is { Category: PicCategory.Numeric or PicCategory.Boolean } ? 0
             : p.Item.IsAsIfElementary ? p.Item.AsIfPic!.Length
             : p.Item.Pic is { } pic ? p.Item.ByteWidth / Math.Max(1, pic.BytesPerPosition) : 0);
-
-    /// <summary><c>() =&gt; value</c>, a <c>Func&lt;T&gt;</c> of the activation's closure environment.</summary>
-    private Lambda Getter(EmitType carrier, EmitExpr value) =>
-        B.Lambda(null, [], B.Block(B.Return(value)), new GenericInstance(RuntimeRefs.Types.Func_1, [carrier]), isStatic: false);
-
-    private static EmitType Setter(EmitType carrier) => new GenericInstance(RuntimeRefs.Types.Action_1, [carrier]);
 
     // ── The boundary image ─────────────────────────────────────────────────────────────────────
 
@@ -738,33 +687,5 @@ internal sealed partial class CallEmitter
         if (IsImageCarriedNumeric(p))
             return tree.Places.Write(p, b.Call(RuntimeRefs.CobolString.Store, null, value, b.Constant(Int, p.Item.ImageWidth), b.Constant(Bool, false), b.Constant(new PrimitiveType(Primitive.Char), ' ')));
         return tree.Places.Write(p, value);
-    }
-
-    /// <summary>⛔ THE RECORD OF A KNOWN FORMAL FILLED FROM A BOOLEAN VALUE — the C# string
-    /// expression a BY CONTENT boolean-expression-1 or boolean literal-2 (<paramref name="value"/>) crosses as into
-    /// <paramref name="formal"/>, for the CALL and function lanes (<see cref="ArgCarrierText"/>) and the INVOKE lane alike.
-    /// <para>⛔ ANY LENGTH IS TESTED FIRST, AND THE ORDER IS THE WHOLE POINT. §2023:13.18.2.3 SR1 admits the picture symbol '1'
-    /// as well as 'N' and 'X', so a category-BOOLEAN formal can carry ANY LENGTH — and §2023:13.18.2.4 GR1b then makes n "the
-    /// length of the corresponding argument", not the one symbol its PICTURE spells (measured: `01 AL PIC 1 ANY LENGTH`
-    /// received B"1000" as B"1" while the category test came first). Otherwise §2023:14.8.2.3.3 rule 2d makes the crossing a MOVE
-    /// with the argument as its sending operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, of the
-    /// length §2023:8.8.2 GR10 gives the expression) and the record is the MOVE's own (<see cref="MovedRecordBuilder.RecordValue"/>): the one receiving
-    /// store of every category — a BOOLEAN receiver pads and truncates in boolean ZEROS (§2023:14.6.8.6), an ALPHANUMERIC or
-    /// NATIONAL one in spaces with the boolean characters moved as-is (§2023:14.9.25.4 GR6a — "If the sending item is of class
-    /// boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one EDITS them (GR6 —
-    /// `B"10"` into PIC XBX is "1 0"), and a JUSTIFIED one right-justifies — and a plain GROUP formal takes the characters
-    /// as §2023:14.9.25.4 GR4's group move does, an alphanumeric copy to the group's image width, space-filled.
-    /// There is no second store of a boolean beside the MOVE's (a hand-written one would skip the editing).
-    /// A NUMERIC formal never reaches here: §2023:14.8.2.3.3 rule 2 a) refuses a boolean sender at bind (COBOL0828).</para></summary>
-    internal EmitExpr BooleanArgumentRecord(EmitBuilder b, BoundBoolExpr value, DataItem formal)
-    {
-        var sender = new BoundBoolOperand(value);
-        if (formal.IsAnyLength) return new OperandCharacters(num).AsString(sender);
-        if (formal.IsPlainGroup)
-            return AlphanumericMove.Fit(b, new OperandCharacters(num).AsString(sender), BoundaryImageWidth(formal), justified: false);
-        return IsMovedFormal(formal)
-            ? records.RecordValue(sender, formal)
-            : throw new InvalidOperationException(
-                $"CallEmitter.BooleanArgumentRecord: a BY CONTENT boolean argument reached formal '{formal.CobolName}', which no MOVE fills (bind refuses it)");
     }
 }
