@@ -462,7 +462,7 @@ public sealed class CobolBigExactFormTests
     {
         CobolExact f = CobolExact.FromBinary64(0.1), half = CobolExact.From(5, 1);
         Assert.True(f.TryBinary64(out double d) && d == 0.1);
-        CobolExact selected = CobolIntrinsics.MaxExact(f, CobolExact.From(5, 2));
+        CobolExact selected = SelectionFunctions.MaxExact(f, CobolExact.From(5, 2));
         Assert.True(selected.TryBinary64(out _));
         Assert.True(CobolExact.Negate(selected).TryBinary64(out double negated) && negated == -0.1);
         Assert.True(selected.WithPrecision(0).TryBinary64(out _));

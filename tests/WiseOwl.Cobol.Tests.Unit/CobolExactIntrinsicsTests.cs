@@ -71,19 +71,19 @@ public sealed class CobolExactIntrinsicsTests
     public void TheSelections_OrderExactly_AndTakeTheLeftmostTie()
     {
         // §2023:15.71.4 RV2 / §2023:15.72.4 RV2: the simple-condition order; 3): the leftmost of equal values.
-        Assert.Equal(2, CobolIntrinsics.OrdMaxExact(Wide(P - 1), Wide(P), Sdidi("20", -1)));
-        Assert.Equal(2, CobolIntrinsics.OrdMinExact(Wide(P), Wide(P - 1), Sdidi("1", 50)));
-        Assert.Equal(1, CobolIntrinsics.OrdMaxExact(Fixed(2), Sdidi("20", -1)));
-        Assert.Equal(2, CobolIntrinsics.OrdMinExact(Fixed(3), Sdidi("-1", 6000), Sdidi("1", -6000)));
+        Assert.Equal(2, SelectionFunctions.OrdMaxExact(Wide(P - 1), Wide(P), Sdidi("20", -1)));
+        Assert.Equal(2, SelectionFunctions.OrdMinExact(Wide(P), Wide(P - 1), Sdidi("1", 50)));
+        Assert.Equal(1, SelectionFunctions.OrdMaxExact(Fixed(2), Sdidi("20", -1)));
+        Assert.Equal(2, SelectionFunctions.OrdMinExact(Fixed(3), Sdidi("-1", 6000), Sdidi("1", -6000)));
         // MAX's content (§2023:15.59.4 RV1) is the selected argument ITSELF, every digit of it: an SDIDI as itself, a wide
         // value of 39 digits whole - its 34-digit rounding is a consumer's lowering (Image), never the selection's value.
-        Assert.Equal(0, CobolExact.Compare(Sdidi("1", 50), CobolIntrinsics.MaxExact(Wide(P), Sdidi("1", 50))));
-        Assert.Equal(0, CobolExact.Compare(Wide(P), CobolIntrinsics.MaxExact(Wide(P), Sdidi("20", -1))));
-        Assert.Equal(0, CobolExact.Compare(Wide(P + 98999), CobolIntrinsics.MaxExact(Wide(P + 98999), Fixed(1))));      // P + 98999 ends …0000|99998
-        Assert.Equal(D("9989999999999999980020000000000001") with { Exp = 5 }, CobolIntrinsics.MaxExact(Wide(P + 98999), Fixed(1)).Image);
+        Assert.Equal(0, CobolExact.Compare(Sdidi("1", 50), SelectionFunctions.MaxExact(Wide(P), Sdidi("1", 50))));
+        Assert.Equal(0, CobolExact.Compare(Wide(P), SelectionFunctions.MaxExact(Wide(P), Sdidi("20", -1))));
+        Assert.Equal(0, CobolExact.Compare(Wide(P + 98999), SelectionFunctions.MaxExact(Wide(P + 98999), Fixed(1))));      // P + 98999 ends …0000|99998
+        Assert.Equal(D("9989999999999999980020000000000001") with { Exp = 5 }, SelectionFunctions.MaxExact(Wide(P + 98999), Fixed(1)).Image);
         // A 38-digit wide value is the native Dec lane's exact operand, unrounded.
         BigInteger d38 = BigInteger.Pow(10, 38) - 1;
-        Assert.Equal(0, CobolExact.Compare(Wide(d38), CobolIntrinsics.MinExact(Wide(d38), Sdidi("1", 50))));
+        Assert.Equal(0, CobolExact.Compare(Wide(d38), SelectionFunctions.MinExact(Wide(d38), Sdidi("1", 50))));
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public sealed class CobolExactIntrinsicsTests
         CobolExact rate = CobolExact.From(1, 70);
         Assert.Equal(0, CobolDec.Compare(D("5"), FinancialFunctions.PresentValueExact(Away, rate, Fixed(2), Fixed(3)).Image));
         // The ordering never needs the fallback.
-        Assert.Equal(2, CobolIntrinsics.OrdMinExact(Fixed(1), tiny, Fixed(3)));
+        Assert.Equal(2, SelectionFunctions.OrdMinExact(Fixed(1), tiny, Fixed(3)));
     }
 
     /// <summary>⛔ The numbers VARIANCE and PRESENT-VALUE form on the way to their value are WORKING values: VARIANCE

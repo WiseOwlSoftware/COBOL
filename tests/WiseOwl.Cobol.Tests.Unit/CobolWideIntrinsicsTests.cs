@@ -92,11 +92,11 @@ public sealed class CobolWideIntrinsicsTests
     public void TheSelectionsAndStatistics_OrderEveryDigit()
     {
         CobolWide low = W(Product39), high = W(Product39 + 1), other = W(Big18 * Big18 * 998);
-        Assert.Equal(Product39 + 1, Of(CobolIntrinsics.MaxWide(low, high)));
-        Assert.Equal(Product39, Of(CobolIntrinsics.MinWide(high, low)));
-        Assert.Equal(2, CobolIntrinsics.OrdMaxWide(low, high));
-        Assert.Equal(1, CobolIntrinsics.OrdMaxWide(high, high));      // the leftmost of equal values
-        Assert.Equal(2, CobolIntrinsics.OrdMinWide(high, low));
+        Assert.Equal(Product39 + 1, Of(SelectionFunctions.MaxWide(low, high)));
+        Assert.Equal(Product39, Of(SelectionFunctions.MinWide(high, low)));
+        Assert.Equal(2, SelectionFunctions.OrdMaxWide(low, high));
+        Assert.Equal(1, SelectionFunctions.OrdMaxWide(high, high));      // the leftmost of equal values
+        Assert.Equal(2, SelectionFunctions.OrdMinWide(high, low));
         Assert.Equal(Product39 * 2 + 1, Of(StatisticalFunctions.SumWide(low, high)));
         Assert.Equal(Product39 - Big18 * Big18 * 998, Of(StatisticalFunctions.RangeWide(low, other)));
         Assert.Equal((Product39 + Big18 * Big18 * 998) * 5, Of(StatisticalFunctions.MedianWide(low, other)));   // the mean, one place further

@@ -114,18 +114,18 @@ public static class StatisticalFunctions
     }
 
     /// <summary>The greatest of scale-ALIGNED values: RANGE's and MIDRANGE's operand (§2023:15.76.4 RV1, §2023:15.62.4 RV1). FUNCTION MAX
-    /// itself is a selection that compares each argument at its own scale (<see cref="CobolIntrinsics.MaxAt"/>).</summary>
-    private static Int128 MaxScaled(ReadOnlySpan<Int128> xs) => xs[CobolIntrinsics.ExtremeIndex(new CobolIntrinsics.ValueOrder<Int128>(xs), true, "MAX")];
+    /// itself is a selection that compares each argument at its own scale (<see cref="SelectionFunctions.MaxAt"/>).</summary>
+    private static Int128 MaxScaled(ReadOnlySpan<Int128> xs) => xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ValueOrder<Int128>(xs), true, "MAX")];
 
-    /// <summary>The least of scale-ALIGNED values: RANGE's and MIDRANGE's operand. FUNCTION MIN itself is <see cref="CobolIntrinsics.MinAt"/>.</summary>
-    private static Int128 MinScaled(ReadOnlySpan<Int128> xs) => xs[CobolIntrinsics.ExtremeIndex(new CobolIntrinsics.ValueOrder<Int128>(xs), false, "MIN")];
+    /// <summary>The least of scale-ALIGNED values: RANGE's and MIDRANGE's operand. FUNCTION MIN itself is <see cref="SelectionFunctions.MinAt"/>.</summary>
+    private static Int128 MinScaled(ReadOnlySpan<Int128> xs) => xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ValueOrder<Int128>(xs), false, "MIN")];
 
     /// <summary>§2023:15.76 RANGE — MAX minus MIN.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RangeReal(params ReadOnlySpan<double> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
-        return ListInRange(CobolIntrinsics.MaxReal(xs) - CobolIntrinsics.MinReal(xs), xs, nonzero: false, "RANGE");
+        return ListInRange(SelectionFunctions.MaxReal(xs) - SelectionFunctions.MinReal(xs), xs, nonzero: false, "RANGE");
     }
 
     /// <summary>§2023:15.76 RANGE — MAX − MIN (§2023:15.76.4 RV1), exact-aligned subtraction.</summary>
@@ -133,7 +133,7 @@ public static class StatisticalFunctions
     public static CobolDec RangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
-        return ar.Sub(CobolIntrinsics.MaxDec(xs), CobolIntrinsics.MinDec(xs));
+        return ar.Sub(SelectionFunctions.MaxDec(xs), SelectionFunctions.MinDec(xs));
     }
 
     /// <summary>RANGE (§2023:15.76.4): <c>FUNCTION MAX − FUNCTION MIN</c>, at the two values' common scale, rounded once; the binary64
@@ -148,7 +148,7 @@ public static class StatisticalFunctions
     private static CobolExact Range(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
         if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(RangeReal(doubles), floatContent);
-        CobolExact max = xs[CobolIntrinsics.ExtremeIndex(new CobolIntrinsics.ExactOrder(xs), true, "RANGE")], min = xs[CobolIntrinsics.ExtremeIndex(new CobolIntrinsics.ExactOrder(xs), false, "RANGE")];
+        CobolExact max = xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), true, "RANGE")], min = xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), false, "RANGE")];
         CobolExact difference = CobolExact.Sub(max, min);
         return sdidi is { } mode ? CobolExact.FromDec(difference.ToDecRounded(mode)) : difference;
     }
@@ -158,7 +158,7 @@ public static class StatisticalFunctions
     public static CobolWide RangeWide(params ReadOnlySpan<CobolWide> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
-        return CobolWide.Sub(CobolIntrinsics.MaxWide(xs), CobolIntrinsics.MinWide(xs));
+        return CobolWide.Sub(SelectionFunctions.MaxWide(xs), SelectionFunctions.MinWide(xs));
     }
 
     // ── MEAN (ISO §2023:15.60) ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -223,7 +223,7 @@ public static class StatisticalFunctions
     public static double MidrangeReal(params ReadOnlySpan<double> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
-        return HalfSumInRange(CobolIntrinsics.MaxReal(xs), CobolIntrinsics.MinReal(xs), xs, "MIDRANGE");
+        return HalfSumInRange(SelectionFunctions.MaxReal(xs), SelectionFunctions.MinReal(xs), xs, "MIDRANGE");
     }
 
     /// <summary>§2023:15.62 MIDRANGE — (MAX + MIN) / 2 (§2023:15.62.4 RV1).</summary>
@@ -231,7 +231,7 @@ public static class StatisticalFunctions
     public static CobolDec MidrangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
-        return ar.Div(ar.Add(CobolIntrinsics.MaxDec(xs), CobolIntrinsics.MinDec(xs)), CobolDec.From(2, 0));
+        return ar.Div(ar.Add(SelectionFunctions.MaxDec(xs), SelectionFunctions.MinDec(xs)), CobolDec.From(2, 0));
     }
 
     /// <summary>MIDRANGE (§2023:15.62.4): <c>(FUNCTION MAX + FUNCTION MIN) / 2</c>, rounded once; the binary64 mean of the two when an
@@ -246,7 +246,7 @@ public static class StatisticalFunctions
     private static CobolExact Midrange(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
         if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(MidrangeReal(doubles), floatContent);
-        CobolExact mean = HalfSum(xs[CobolIntrinsics.ExtremeIndex(new CobolIntrinsics.ExactOrder(xs), true, "MIDRANGE")], xs[CobolIntrinsics.ExtremeIndex(new CobolIntrinsics.ExactOrder(xs), false, "MIDRANGE")]);
+        CobolExact mean = HalfSum(xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), true, "MIDRANGE")], xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), false, "MIDRANGE")]);
         return sdidi is { } mode ? CobolExact.FromDec(mean.ToDecRounded(mode)) : mean;
     }
 
@@ -260,7 +260,7 @@ public static class StatisticalFunctions
     public static CobolWide MidrangeWide(params ReadOnlySpan<CobolWide> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
-        return CobolWide.Mul(CobolWide.Add(CobolIntrinsics.MaxWide(xs), CobolIntrinsics.MinWide(xs)), CobolWide.From(5));
+        return CobolWide.Mul(CobolWide.Add(SelectionFunctions.MaxWide(xs), SelectionFunctions.MinWide(xs)), CobolWide.From(5));
     }
 
     // ── MEDIAN (ISO §2023:15.61) ──────────────────────────────────────────────────────────────────────────────────────────────

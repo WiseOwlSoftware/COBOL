@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.55.3-3",
  "rule-digest": "3dbb65e90802",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.MaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#CobolIntrinsics.ExtremeIndex; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#SelectionFunctions.MaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#SelectionFunctions.ExtremeIndex; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory",
  "test-ref": "conformance:cases/15.55@2014-MAX-function/2014-RV-15_55_3-3; conformance:cases/15.47@2002-MAX-function/2002-RV-15_47_3-3",
  "notes": "§2014:15.55.3 RV3. Arms: alphanumeric arguments of different sizes, 2002-RV-15_47_3-3; national arguments, the longer selected (L1, L2) and the shorter selected (L3), the placed case."
 }

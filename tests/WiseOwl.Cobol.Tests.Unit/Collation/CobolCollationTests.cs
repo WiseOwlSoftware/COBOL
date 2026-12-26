@@ -105,8 +105,8 @@ public sealed class CobolCollationTests
         // The intrinsic bodies read the carrier.
         Assert.Equal(Loc.Weight('Q') + 1L, CobolIntrinsics.Ord("Q", Loc));
         Assert.Equal("Q", CobolIntrinsics.Char(Loc.Weight('Q') + 1, Loc));
-        Assert.Equal("Zebra", CobolIntrinsics.MaxString(Loc, "Zebra", "apple", "zebra"));
-        Assert.Equal("apple", CobolIntrinsics.MinString(Loc, "Zebra", "apple", "zebra"));
+        Assert.Equal("Zebra", SelectionFunctions.MaxString(Loc, "Zebra", "apple", "zebra"));
+        Assert.Equal("apple", SelectionFunctions.MinString(Loc, "Zebra", "apple", "zebra"));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public sealed class CobolCollationTests
         Assert.True(n.Compare("C", "A") < 0);
         Assert.Equal(0, n.Compare("C", "C  "));
         Assert.Equal('C', n.LowValue);
-        Assert.Equal("CBA", CobolIntrinsics.MinString(n, "ABC", "CBA"));
+        Assert.Equal("CBA", SelectionFunctions.MinString(n, "ABC", "CBA"));
     }
 
     /// <summary>The overload set stays COLLAPSED (DESIGN-locale-facility §4.4.1's drift test): the comparison entries

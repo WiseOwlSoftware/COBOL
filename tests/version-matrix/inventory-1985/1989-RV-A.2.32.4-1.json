@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.32.4-1",
  "rule-digest": "9b4b44748de9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#OrdMaxReal; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMaxReal; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument",
  "test-ref": "conformance:cases/A.2.32@1985-ORD-MAX-FUNCTION/g85_f37_05",
  "notes": "§1989:A.2.32.4 RV1 \"The returned value is the ordinal number that corresponds to the position of the ...\" numeric, alphanumeric with ties of different size, two-dimension (ALL), program collating sequence: leftmost greatest. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

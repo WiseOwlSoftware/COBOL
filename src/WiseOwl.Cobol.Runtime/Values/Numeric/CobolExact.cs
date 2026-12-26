@@ -713,7 +713,7 @@ public readonly struct CobolExact
     /// pair with the SDIDI value written on the wide form at its own exponent — or, when its integer is past the 256-bit range, on the
     /// arbitrary-precision form (a wide value at a negative scale can be larger still) — and any pair with an arbitrary-precision value on that
     /// form (<see cref="CobolBig.Compare"/>). The ordering every selection over mixed carriers
-    /// takes (<c>CobolIntrinsics.OrdMaxExact</c> and its siblings, and <see cref="FunctionValueField"/>'s temporaries).</summary>
+    /// takes (<c>SelectionFunctions.OrdMaxExact</c> and its siblings, and <see cref="FunctionValueField"/>'s temporaries).</summary>
     [GeneratedCodeCallable]
     public static int Compare(CobolExact a, CobolExact b)
     {

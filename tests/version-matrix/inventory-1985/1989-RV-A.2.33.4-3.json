@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.33.4-3",
  "rule-digest": "e6b4f0dd4ed8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMinString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#OrdMinAt; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AlignedArgs; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMinString; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMinAt; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AlignedArgs; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#ExtremeIndex; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode",
  "test-ref": "conformance:cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_bf40_06",
  "notes": "§1989:A.2.33.4 RV3 \"If more than one argument-1 has the same least value, the number returned corresponds ...\" numeric, 1.0 against 1, alphanumeric, (ALL), program collating sequence: leftmost least. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
