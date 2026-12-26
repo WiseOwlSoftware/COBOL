@@ -342,7 +342,7 @@ copy itself.
 **BY CONTENT and BY VALUE the two object references may have different descriptions.** §2023:14.8.2.3.3 p2 (§2014:14.8.1.2.2 p2,
 §2002:14.7.1.2.2 p2) conforms them *“as if a SET statement were performed in the activating runtime element with the argument as the
 sending operand”*, so a subclass, an implementing class or interface, or any object reference (for a universal formal) is a legal
-sender. `Slot<T>` and `SlotValue<T>` then fill a record of the FORMAL's type through `CobolArgAdapt.SetReference<T>`, which decides
+sender. `Slot<T>` and `SlotValue<T>` then fill a record of the FORMAL's type through `ReferenceArgumentAdapter.SetReference<T>`, which decides
 from the two descriptions (`ManagedPointer.ObjectReferenceType`) and never from the object, as `StoreReturn<T>` does for the
 returning item. Cases: `conformance-suite/cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7940_object_reference_content_and_value`
 and the refusals beside it.
@@ -366,7 +366,7 @@ function activation, or a method invocation”*, its category decided by *“the
 formal's. So it crosses in its written mode (BY CONTENT, or BY VALUE: §2023:14.9.4.3 SR22 admits identifier-4 of class
 pointer or object, and SR23's numeric-literal rule is not about it) as ONE storage-free carrier,
 `PredefinedNullArgument.Instance`, and the formal's `Slot<T>` / `SlotValue<T>` supplies a fresh cell holding the null
-of its own carrier (`CobolArgAdapt.PredefinedNull<T>`: `ManagedPointer.Null`, a default `ProgramPointer` /
+of its own carrier (`ReferenceArgumentAdapter.PredefinedNull<T>`: `ManagedPointer.Null`, a default `ProgramPointer` /
 `FunctionPointer`, a null reference — §2023:8.4.3.10.4 GR1–GR3, §2023:8.4.3.7.4 GR1). The carrier is the same whether or not
 the activating element knows the formal, which it does not under §2023:12.3.8.4 GR10c; every non-slot adapter refuses it
 as EC-PROGRAM-ARG-MISMATCH. At bind, `ParameterConformance.ContentConformanceReason` gives NULL the §2023:14.8.2.3.3 verdict
@@ -381,7 +381,7 @@ the BY REFERENCE rule; BY CONTENT, §2023:14.8.2.3.3 rule 1 asks only that *“t
 length as the corresponding argument”* when the program is called with no program-specifier and no NESTED phrase,
 and §2023:14.2.3 GR9 moves the argument *“to this allocated record without conversion”*. So a `USAGE POINTER` (or
 PROGRAM-POINTER / FUNCTION-POINTER) argument BY CONTENT into a `PIC X(8)` or 8-byte binary formal is conforming,
-and the formal holds the pointer's 8 storage positions. `CobolArgAdapt.WithPointerContent` — asked first by
+and the formal holds the pointer's 8 storage positions. `ReferenceArgumentAdapter.WithPointerContent` — asked first by
 `Text` (non-group formal) and `Num` — replaces a class-pointer carrier of a BY CONTENT argument with a DETACHED
 string cell holding `PointerImage.OfCarrier(…)` (DOC-A.1-216), after which the ordinary storage-image arms adopt
 it. BY REFERENCE and BY VALUE (GR10 fills the formal's own description by COMPUTE/SET) stay EC-PROGRAM-ARG-MISMATCH,
@@ -408,7 +408,7 @@ character image and a computed float BY VALUE argument was narrowed to `(Int128)
 the fraction: §2023:14.2.3 GR10 makes a BY VALUE crossing "a COMPUTE statement without the ROUNDED phrase" *into the
 formal's description*, so the quantization belongs at the RECEIVER, at the formal's own scale — a caller-side
 cast performs it at scale 0 (`01 F FLOAT-LONG VALUE 1.5` reached a `PIC S9(3)V99` formal as `001.00`). The
-carrier is therefore the lane's own: `CobolArgAdapt.ReadRealCell`/`WriteRealCell` are the callee half, and
+carrier is therefore the lane's own: `NumericCell.ReadReal`/`WriteReal` are the callee half, and
 `Num`/`NumValue` quantize through `CobolFloat.ToScaledUnchecked(v, formalScale, Truncation)` — the un-ROUNDED
 COMPUTE, once, where the scale is known. A float reaching a CHARACTER formal through GR9's first branch (no
 program-specifier, no NESTED phrase — §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1 ask only for the same length there) sees
@@ -532,7 +532,7 @@ still before the transfer and still inside the CALL statement's try/catch, under
 above was guarded on the fixed-point description: a `PIC 9(3)V99` 12.5 BY CONTENT to a `FLOAT-LONG` formal of a
 NESTED activation crossed with no landing and the callee's `Num` then landed it through the float formal's
 description — which has ZERO digit positions, so the capacity reduction stored 0. The float lane is
-`CobolArgAdapt.LandFloat`, the float twin of `LandScalar`, and it lands through **`FloatResultant`** — THE one
+`NumericLanding.LandFloat`, the float twin of `LandScalar`, and it lands through **`FloatResultant`** — THE one
 transfer of an arithmetic value into a float resultant identifier, not a second float store:
 implied TRUNCATION (§2023:14.7.4.3 GR10 — the representable value nearer to zero, so `0.1` into a FLOAT-SHORT formal
 is the binary32 just BELOW 0.1), a fixed-point or integer sender converted EXACTLY in one rounding (never through
@@ -576,8 +576,19 @@ because GR3's same-usage exemption names a MOVE statement only. On CALL and a fu
 `NumericRenderer`, and `FloatContent` takes the `SendingRef`. A BY REFERENCE argument sends nothing (GR8) and is not checked. Cases:
 `conformance-suite/cases/14.6.13.2-Incompatible-data/pb7941_invalid_numeric_argument` and `pb7942_not_finite_argument`.
 
-**THE ONE NUMERIC LANDING — `CobolArgAdapt.Land`.** Every numeric arm of the callee-side adapter
-reaches its receiving side through a single private helper, because §2023:14.2.3 GR9 and GR10 describe the *same*
+**The runtime half of the boundary: one adapter per class of formal.** `CobolArgAdapt` holds the entries compiled code
+calls, and each hands the crossing to the type that owns its class: `NumericArgumentAdapter` (a native numeric cell: `Num`,
+`NumValue`), `CharacterArgumentAdapter` (a character carrier: `Text`, `TextValue`, `DynText`), `GroupArgumentAdapter` (a
+variable-length group: `VarGroup`, `VarGroupValue`), `ReferenceArgumentAdapter` (class pointer or object: `Slot`,
+`SlotValue`) and `AreaArgumentAdapter` (a formal laid over an area: `Area`, `Unbound`, `Selected`). `ArgumentAdoption` holds
+what they answer alike (the omitted carrier, the refusal of an unreadable argument), `NumericCell` the native cells and
+their images, `NumericLanding` the COMPUTE of GR9 and GR10, `ArgumentSending` the sending operand of GR9's MOVE, and
+`ReturningDelivery` the RETURNING item. The compiler selects the adapter: how a formal crosses is a fact of its description
+(`ActivationCrossing.Of`), so the emitted call names its entry and the runtime dispatches on nothing. The entries' names and
+signatures are part of the call ABI (`RuntimeAbiPinDriftTests` hashes the emitted calls).
+
+**THE ONE NUMERIC LANDING — `NumericLanding.Land`.** Every numeric arm of the callee-side adapter
+reaches its receiving side through a single helper, because §2023:14.2.3 GR9 and GR10 describe the *same*
 conversion — "if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase" into a record
 of the FORMAL's description — and GR11 ("references to data-name-1 … are resolved in accordance with their
 description in the linkage section") makes the GR8 aliasing view owe the identical value on every access. The
@@ -598,7 +609,7 @@ landing has two halves, and each was independently missing somewhere before the 
 the shared helper exists to make unrepeatable, witnessed by the golden
 `conformance:cases/14.2-Procedure-division-structure/pb288_call_argument_scale_landing`, whose rows assert that the two arms and the equivalent inline
 MOVE/COMPUTE all print the same characters. The write-back half of the GR8 view takes the same store-semantics
-widening; its receiving *capacity* stays the caller's own carrier discipline (`WriteNumericCell`), because
+widening; its receiving *capacity* stays the caller's own carrier discipline (`NumericCell.WriteUnscaled`), because
 the write-back lands in the caller's cell, whose own type is the capacity that applies there.
 
 **THE CARRIED DESCRIPTION IS A WHOLE `NumProfile`.** `CobolArg` is `(Mode, Carrier, NumProfile?
@@ -639,7 +650,7 @@ description, encoded under the OWNER-qualified profile).
 **A supplied argument the formal cannot read.** No adapter's type switch ends in the
 §2023:14.9.4.4 GR12 OMITTED carrier, whose read answers `default` — a supplied argument read as ZERO, silently, indistinguishable from an omitted one. It is not omitted:
 a carrier outside the formal's crossing form is a §2023:14.8.2 conformance violation, and §2023:14.9.4.4 GR3d answers it
-"the program call is not successful" with EC-PROGRAM-ARG-MISMATCH. `CobolArgAdapt.Unreadable<T>` raises exactly
+"the program call is not successful" with EC-PROGRAM-ARG-MISMATCH. `ArgumentAdoption.Unreadable<T>` raises exactly
 that through the same `CobolCallException` the GR3d count check and `StoreReturn`'s `Undeliverable` use, marked
 `RaisedAtAdoption`: adoption runs inside `ICobolProgram.Call` but before any of the element's statements, so the
 activation boundary (`ProgramTable.CallProgram`) CONSUMES the mark instead of setting `ControlTransferred` — the

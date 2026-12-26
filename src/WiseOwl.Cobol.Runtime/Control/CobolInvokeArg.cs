@@ -171,7 +171,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
             Value = UniversalGroupCarrier.Deliver(result, Description, sending);
             return;
         }
-        var sent = CobolArgAdapt.ResultSending(result, sending, profile, deEdit);
+        var sent = ArgumentSending.ResultSending(result, sending, profile, deEdit);
         Value = Moved is { } move ? move(sent) : sent.Sending!.Value.Characters;
     }
 

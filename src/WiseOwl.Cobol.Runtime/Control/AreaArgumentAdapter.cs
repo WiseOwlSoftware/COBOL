@@ -1,0 +1,125 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Exceptions;
+
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>The argument adapter of a formal whose description is laid over an AREA of storage: the area it shares with its argument
+/// (ISO §2023:14.2.3 GR8), or the fresh one it holds.</summary>
+internal static class AreaArgumentAdapter
+{
+    /// <summary>⛔ THE STORAGE OF A FORMAL WHOSE DESCRIPTION IS AN AREA — a group formal, a formal
+    /// another LINKAGE entry REDEFINES, a formal whose ADDRESS OF is taken: the data pointer its description is laid
+    /// over, exactly as a BASED item's is (the emitter declares the formal's carrier as that item's implicit
+    /// data-address pointer, so every reference windows the cell this returns at its offset).
+    /// <para>ISO §2023:14.2.3 GR8 — "If the argument is passed by reference, the activated runtime element operates as if
+    /// the formal parameter occupies the same storage area as the argument". When the argument is supplied BY
+    /// REFERENCE with an <see cref="CobolArg.Area"/> that can hold the formal's <paramref name="areaWidth"/>
+    /// positions, the answer IS that area: no copy is made, so a second formal passed the same argument, the
+    /// activating element's own references while this one is active, and an EXTERNAL record also passed all see
+    /// every store at once. §2023:14.8.2.3.2 rule 1 gives a conforming pair "the same length", and a differently
+    /// structured group of that length describes the same positions (its own description laid over them).</para>
+    /// <para>Every other argument — BY CONTENT (§2023:14.2.3 GR9's record "allocated by the activating runtime element"),
+    /// a BY VALUE formal (GR10's record allocated in the activated one), or a BY REFERENCE argument whose storage is
+    /// not a cell — gets a FRESH cell of <paramref name="areaWidth"/> positions, which the activated element fills
+    /// from the argument's carrier (and, BY REFERENCE, stores back at return); <see cref="Aliased"/> tells the two
+    /// apart. An omitted argument (GR11) gets a fresh cell whose pointer answers <see cref="ManagedPointer.IsNull"/>
+    /// true, so the omitted-argument condition (§2023:8.8.4.8.4 GR1) reads the same carrier every other formal's does
+    /// while an unchecked reference still has storage to read (the documented GR12 leniency).</para>
+    /// <para>A VARIABLE-LENGTH group formal states its §2023:8.5.1.12 atoms as <paramref name="formalShape"/>
+    /// and the seeded fresh cell its description starts from as <paramref name="fresh"/> (its dynamic-capacity tables
+    /// already present, §2023:8.5.1.9.1); every other formal passes null for both.</para></summary>
+    internal static CellPointer Area(CobolArg[] args, int i, int areaWidth, bool byValueFormal, GroupAtom[]? formalShape,
+                                   Func<StorageCell>? fresh) =>
+        ArgumentAdoption.Present(args, i)
+            // A BY CONTENT argument states an area only when the activating element allocated its record as one
+            // (ContentRecord: a group whose values ride managed slots), and that record IS GR9's.
+            ? Area(args[i].Mode is CobolPassMode.Reference or CobolPassMode.Content && !byValueFormal ? args[i].Area : null,
+                present: true, areaWidth, formalShape, fresh)
+            : Area(null, present: false, areaWidth, formalShape, fresh);
+
+    /// <summary>The ONE area decision behind <see cref="Area(CobolArg[], int, int, bool, GroupAtom[], Func{StorageCell})"/>,
+    /// for the program ABI and the METHOD ABI alike (a method formal crosses as its carrier, its
+    /// <paramref name="sharedArea"/> and its omitted flag): <paramref name="sharedArea"/> — the argument's own area,
+    /// supplied only BY REFERENCE to a BY REFERENCE formal — when it can hold <paramref name="areaWidth"/> positions in a
+    /// live cell, within its <see cref="CellPointer.Extent"/> when it states one (a run-time-length slice),
+    /// and the formal's description can be laid over it, else a FRESH cell, which answers
+    /// <see cref="ManagedPointer.IsNull"/> when the argument is not <paramref name="present"/> (§2023:14.9.4.4 GR11 /
+    /// §2023:14.9.23.4 GR9).
+    /// <para>⛔ A VARIABLE-LENGTH GROUP IS LAID OVER ONLY ITS OWN STORAGE. Its components are slots of the
+    /// cell, not character positions, so a description lies over an area holding components exactly when both have the
+    /// same storage, or the formal describes a prefix of it (<see cref="GroupCompatibility.LaysOver"/>): then each of the formal's components IS the argument's,
+    /// displaced by the area's <see cref="CellPointer.DynBase"/>. A compatible pair of another shape (§2023:8.5.1.12 — a
+    /// fixed-capacity table opposite a dynamic-capacity one, a fixed-length group opposite a variable-length one) takes a
+    /// fresh cell filled through the reshaping carrier and, BY REFERENCE, stored back at return.</para></summary>
+    internal static CellPointer Area(CellPointer? sharedArea, bool present, int areaWidth, GroupAtom[]? formalShape,
+                                   Func<StorageCell>? fresh)
+    {
+        if (!present)
+            return new CellPointer(FreshArea(areaWidth, fresh), 0) { OmittedArgument = true, Shape = formalShape };
+        if (sharedArea is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Length - areaWidth
+            && (a.Extent is not { } extent || areaWidth <= extent)
+            && (a.Shape is { } shape ? formalShape is not null && GroupCompatibility.LaysOver(formalShape, shape) : formalShape is null))
+            return a;
+        return new CellPointer(FreshArea(areaWidth, fresh), 0) { Shape = formalShape };
+    }
+
+    /// <summary>A fresh area of <paramref name="areaWidth"/> positions: the formal's own seeded cell when it states one,
+    /// else a space-filled cell.</summary>
+    private static StorageCell FreshArea(int areaWidth, Func<StorageCell>? fresh) =>
+        fresh?.Invoke() ?? new StorageCell(new string(' ', areaWidth));
+
+    /// <summary>The storage area a CARRIER-RESIDENT formal occupies when argument <paramref name="i"/> is supplied BY
+    /// REFERENCE from a cell — its <see cref="CobolArg.Area"/>, else null. ISO §2023:14.2.3 GR8 makes the
+    /// formal occupy "the same storage area as the argument", so when the activated element passes the formal on BY
+    /// REFERENCE this is the area the next argument states, and an area formal of the next activation is laid over
+    /// the same positions instead of holding a copy.</summary>
+    internal static CellPointer? ArgumentArea(CobolArg[] args, int i) =>
+        ArgumentAdoption.Present(args, i) && args[i] is { Mode: CobolPassMode.Reference, Area: { } a } ? a : null;
+
+    /// <summary>True when <paramref name="area"/> — the formal's storage <see cref="Area"/> answered — IS argument
+    /// <paramref name="i"/>'s own storage (§2023:14.2.3 GR8 realized by identity), so there is nothing to fill at entry and
+    /// nothing to store back at return.</summary>
+    internal static bool Aliased(CobolArg[] args, int i, ManagedPointer area) =>
+        i < args.Length && ReferenceEquals(args[i].Area, area);
+
+    /// <summary>⛔ AN AREA FORMAL THE MAIN-PROGRAM ENTRY FINDS UNBOUND (docs/CONFORMANCE.md DOC-A.1-116).
+    /// ISO §2023:13.7.4 GR3 and GR5 leave to the implementor whether a non-COBOL activator's access to the formals is
+    /// guaranteed and what a linkage item's initial value is. <see cref="ICobolProgram.Activate"/> supplies no argument,
+    /// so a formal whose data-address pointer is still the never-set <see cref="ManagedPointer.Null"/> takes a fresh
+    /// area from <paramref name="fresh"/> — its description's category-default image, the initial state an elementary
+    /// formal's cell is declared with — and keeps it for the instance. A pointer an earlier
+    /// <see cref="ICobolProgram.Call"/> set is returned unchanged, whether it lies over that call's argument or is an
+    /// omitted argument's fresh area: the formal still refers to what that activation bound.</summary>
+    internal static ManagedPointer Unbound(ManagedPointer carrier, int areaWidth, GroupAtom[]? formalShape,
+                                        Func<StorageCell> fresh) =>
+        ReferenceEquals(carrier, ManagedPointer.Null) ? Area(null, present: true, areaWidth, formalShape, fresh) : carrier;
+
+    /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (ISO §2023:14.2.3 GR9 — "as if
+    /// the record in the linkage section were allocated by the activating runtime element … and as if this record does
+    /// not occupy the same storage area as the argument"): a detached copy of the <paramref name="width"/> positions of
+    /// <paramref name="area"/>, its references included (<see cref="StorageCell.CopyArea"/>), and — for a variable-length
+    /// group — its <paramref name="components"/> components from the area's
+    /// <see cref="CellPointer.DynBase"/>, which the record holds from ordinal zero and states the area's
+    /// <see cref="CellPointer.Shape"/> for, so the formal of the same type is laid over it. Null when there is no live
+    /// area to copy (an omitted formal forwarded on), so the formal takes a fresh one.</summary>
+    internal static CellPointer? ContentRecord(CellPointer? area, int width, int components) =>
+        area is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Length - width
+            ? new CellPointer(a.Cell.CopyArea(a.Offset, width, a.DynBase, components), 0) { Shape = a.Shape }
+            : null;
+
+    /// <summary>The carrier of a BY REFERENCE argument that stands at <paramref name="position"/>: <paramref name="view"/>, its
+    /// storage, or a cell of its own when the position is below zero, that is, when a subscript selected no occurrence
+    /// (docs/conformance D-FATAL-UNCHECKED). Such an argument has no storage to share, so the formal parameter is an area no item of the
+    /// activating element names, and it holds the empty value; that is so whether the formal is held in this carrier or as an area
+    /// (<see cref="Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>). With checking on the view stands as it is: the
+    /// activated element's first use of it sets the condition.</summary>
+    internal static ManagedPointer<T> Selected<T>(long position, ManagedPointer<T> view) =>
+        OwnArea(position) ? ManagedPointer<T>.Cell(view.Value) : view;
+
+    /// <summary><see cref="Selected{T}"/> for an argument that crosses as <paramref name="width"/> characters: the empty value is spaces.</summary>
+    internal static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
+        OwnArea(position) ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
+
+    private static bool OwnArea(long position) => position < 0 && !ExceptionState.IsChecked(CheckedCondition.BoundSubscript);
+}
