@@ -79,10 +79,10 @@ public sealed class Pow10RangeTests
     [InlineData(-31)]
     public void FromDouble_AtATrailingPScale_RoundsOnceAtThatScale(int scale)
     {
-        Assert.Equal(Int128.Zero, CobolIntrinsics.FromDouble(Math.Acos(0.5), scale, CobolRounding.Truncation));
-        Assert.Equal(Int128.Zero, CobolIntrinsics.FromDouble(Math.Acos(-1.0), scale, CobolRounding.NearestAwayFromZero));
-        Assert.Equal(Int128.One, CobolIntrinsics.FromDouble(Math.Acos(-1.0), scale, CobolRounding.AwayFromZero));
-        Assert.Equal(Int128.NegativeOne, CobolIntrinsics.FromDouble(Math.Asin(-1.0), scale, CobolRounding.TowardLesser));
-        Assert.Equal(Int128.Zero, CobolIntrinsics.FromDouble(Math.Asin(-1.0), scale, CobolRounding.TowardGreater));
+        Assert.Equal(Int128.Zero, NumericResults.FromDouble(Math.Acos(0.5), scale, CobolRounding.Truncation));
+        Assert.Equal(Int128.Zero, NumericResults.FromDouble(Math.Acos(-1.0), scale, CobolRounding.NearestAwayFromZero));
+        Assert.Equal(Int128.One, NumericResults.FromDouble(Math.Acos(-1.0), scale, CobolRounding.AwayFromZero));
+        Assert.Equal(Int128.NegativeOne, NumericResults.FromDouble(Math.Asin(-1.0), scale, CobolRounding.TowardLesser));
+        Assert.Equal(Int128.Zero, NumericResults.FromDouble(Math.Asin(-1.0), scale, CobolRounding.TowardGreater));
     }
 }

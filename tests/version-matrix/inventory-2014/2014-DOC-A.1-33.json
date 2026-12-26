@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-33",
  "rule-digest": "fc954f17ba0d",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-33; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#UpperCase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-33; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#UpperCase; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#LowerCase",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/15.78@2002-UPPER-CASE-FUNCTION/g2upr01-no-correspondence-unchanged; conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/g2lwr01-no-correspondence-unchanged",
  "notes": "§2014:A.1 item 33. The PLAIN line of pb64t5 changes if the mapping without a locale followed the locale; g2upr01 and g2lwr01 show that a letter without a correspondence is unchanged."
 }

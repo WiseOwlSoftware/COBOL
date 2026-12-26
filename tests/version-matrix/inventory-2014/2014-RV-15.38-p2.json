@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.38-p2",
  "rule-digest": "abd06ed5822c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/g2-fraction-part-standard-arithmetic; conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/2002-RV-15_32_3-1",
  "notes": "§2014:15.38 p2. Arms: a numeric value with decimals: 2002-RV-15_32_3-1 (+0.5 and -0.5); not integer: g2-fraction-part-standard-arithmetic (the line EXPR=+0.500000 becomes +0.000000 when FRACTION-PART is typed integer, since §2014:15.2 gives an integer function no decimals)."
 }

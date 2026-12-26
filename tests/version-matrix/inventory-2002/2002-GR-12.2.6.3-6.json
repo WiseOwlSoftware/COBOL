@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.2.6.3-6",
  "rule-digest": "0caaa152f1b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/Model/CollatingTable.cs#CollatingTable.Repertoire; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#LiteralPhraseOperand",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet; src/WiseOwl.Cobol.Model/Binding/Model/CollatingTable.cs#CollatingTable.Repertoire; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#LiteralPhraseOperand",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide",
  "notes": "§2002:12.2.6.3 GR6: \"The implementor shall define the order of characters within the native alphanumeric coded character set and the native national coded character set, associating each character with an ordinal position within the character set\". Observed at --std 2002: ordinals 1, 49 and 66 are X\"00\", 0 and A in both sets, as DOC-A.1-31 documents. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-6).",
  "next": {

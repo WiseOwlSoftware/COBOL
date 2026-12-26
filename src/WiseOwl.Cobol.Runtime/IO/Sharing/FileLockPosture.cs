@@ -39,7 +39,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// widening, with the handle rebuild it needed, was deleted.)</para>
 /// <para>⛔ THE IMPLEMENTOR DEFAULT IS NOT DECIDED HERE. §2023:9.1.15: <i>"If no specification is made in either
 /// location, the implementor defines the sharing mode in which the file is opened"</i>. This compiler's
-/// determination is a function of the open mode (<see cref="FileRegistry.ImplementorDefaultSharing"/>,
+/// determination is a function of the open mode (<see cref="SharingPolicy.ImplementorDefaultSharing"/>,
 /// Annex A.1 items 77 and 131), and it always names one of §2023:9.1.15's three modes, so a clause-less
 /// connector reaches this class as READ ONLY (INPUT) or NO OTHER (every other mode) and the file lock it
 /// establishes against other run units is the one that mode's rule gives — no separate posture for "undetermined"

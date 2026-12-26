@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.3.6.3-6",
  "rule-digest": "0caaa152f1b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/Model/CollatingTable.cs#CollatingTable.Repertoire",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet; src/WiseOwl.Cobol.Model/Binding/Model/CollatingTable.cs#CollatingTable.Repertoire",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide",
  "notes": "§2014:12.3.6.3 GR6: the ORD, CHAR and CHAR-NATIONAL lines change if native ordinals differed from the documented association."
 }

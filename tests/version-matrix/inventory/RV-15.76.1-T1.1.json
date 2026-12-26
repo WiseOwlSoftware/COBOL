@@ -2,7 +2,7 @@
  "rule-id": "RV-15.76.1-T1.1",
  "rule-digest": "85615a66065c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType",
  "test-ref": "conformance:cases/15.76-RANGE-function/rv_argument_dependent_integer_types; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.76.1. RANGE of integer arguments is an integer function and stands as an argument of MOD (§2023:8.4.3.2.3 SR11).",

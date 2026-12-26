@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.74.3-1",
  "rule-digest": "d712329b8190",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/15.74@2014-SECONDS-FROM-FORMATTED-TIME-function/2014-RV-15_74_3-1; conformance:cases/15.79-SECONDS-FROM-FORMATTED-TIME-function/FMT-15_79_2; conformance:cases/15.3.1.2.1@2014-Common-time-formats/2014-GR-15_3_1_2_1_2-p4; conformance:cases/15.79-SECONDS-FROM-FORMATTED-TIME-function/pb4522_seconds_from_formatted_time_fraction; conformance:cases/15.41-FORMATTED-TIME-function/pb4523_basic_time_with_fraction",
  "notes": "§2014:15.74.3 RV1. Arms: extended time formats and fractions (FMT-15_79_2, 2014-GR-15_3_1_2_1_2-p4); combined, offset, Z and basic fractional formats (the placed case)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.40.3-1",
  "rule-digest": "f3d2adaf887b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Floor; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#FloorDec",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Floor; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#FloorDec",
  "test-ref": "conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85; conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes; conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4622_float_item_function_value_exact; conformance:cases/15.44-INTEGER/pb5575-integer-argument-rounded-2014; conformance:cases/_unassigned/pb2630_integer_family_beyond_int128",
  "notes": "§2014:15.40.3 RV1. Arms: negative non-integer, I-M15=-02 would be -01 if truncated; positive, I-P15=+01; zero, I-ZRO; negative integer, I-M10=-01 would be -02; magnitude below 1, I-M05=-01; argument-1 rounded as 2014 standard arithmetic requires, pb5575-integer-argument-rounded-2014 INTEGER 1; values beyond 128-bit range, pb2630."
 }

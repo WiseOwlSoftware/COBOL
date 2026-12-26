@@ -59,7 +59,7 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E+1234 ", 0)]  // the figure's trailing [space-string] after n
     [InlineData(" -  .5  ", 0)]
     public void Native_PositionLegs(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalF(text));
 
     [Theory]
     // r1b.6 under standard-decimal (digitCap 34, capacityExponent 6144): magnitude past the SDIDI's +6144 adjusted exponent →
@@ -74,7 +74,7 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E-9999", 0)]      // underflow is NOT "exceeds the capacity" (r1b.6 is overflow only)
     [InlineData(".001E+6148", 7)]   // msd exp -3+6148 = 6145 → overflow; the exponent's first digit is at 7
     public void StandardDecimal_CapacityLeg(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, digitCap: 34, capacityExponent: 6144));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalF(text, digitCap: 34, capacityExponent: 6144));
 
     [Theory]
     // r1b.6 under 2014 standard arithmetic (capacityExponent 999): the item reaches 10**1000 - 10**968
@@ -84,7 +84,7 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E+1000", 4)]
     [InlineData("1E-1234", 0)]
     public void Standard2014_CapacityLeg(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, capacityExponent: 999));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalF(text, capacityExponent: 999));
 
     [Theory]
     // 2002: "n is one, two, or three digits representing the exponent" (§2002:15.56.2 AR1), and "the character in
@@ -95,7 +95,7 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E-0002", 7)]
     [InlineData(" 2E + 1000 ", 10)]
     public void ThreeExponentDigits_2002(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
 
     [Theory]
     // 2002 has no AR5: §2002:15.56.2 AR1's figure admits spaces around n and not inside it, so a space ends n and the
@@ -105,7 +105,7 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E+12 ", 0)]
     [InlineData("1E+ 12", 0)]
     public void ExponentSpace_2002(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
 
     [Theory]
     // A space after a decimal point no digit precedes (kb/Work PB7654). At 2002 the figure's ". digit" alternative puts the
@@ -118,7 +118,7 @@ public sealed class TestNumvalFPositionTests
     [InlineData(". E+1", 2)]
     [InlineData(" .5 ", 0)]
     public void LonePointSpace_2002(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
 
     [Theory]
     // From 2014 AR5 ignores the same space, an embedded space before the first digit (§2014:15.64.2 AR5): " . 5" conforms,
@@ -128,11 +128,11 @@ public sealed class TestNumvalFPositionTests
     [InlineData("+ . 5E+1", 0)]
     [InlineData("1. 5", 4)]
     public void LonePointSpace_From2014(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalF(text));
 
     [Fact]
     public void Native_HasNoCapacityLeg() =>
         // r1b.6 names only standard-decimal and standard-binary; native (cap 31) reports 0 — conforming —
         // and the native value path's own saturation/approximation disposes of the magnitude.
-        Assert.Equal(0L, CobolIntrinsics.TestNumvalF("1E+9999"));
+        Assert.Equal(0L, NumvalFunctions.TestNumvalF("1E+9999"));
 }

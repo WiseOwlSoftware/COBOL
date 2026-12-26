@@ -238,8 +238,8 @@ public sealed class FloatResultantTests
         Assert.Equal(0.0, CobolFloat.OperandChecked(tiny, range));
         Assert.Equal(0.0, CobolFloat.OperandChecked(new CobolDec(1, -400), range));
         Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolFloat.OperandChecked(huge, range)));
-        Assert.Equal(2.0, CobolIntrinsics.SumWhole(two, tiny).ToDouble());
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.SumWhole(two, huge)));
+        Assert.Equal(2.0, StatisticalFunctions.SumWhole(two, tiny).ToDouble());
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => StatisticalFunctions.SumWhole(two, huge)));
 
         Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolFloat.Multiply(2.0, tiny, range)));
         Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolFloat.Divide(tiny, 2.0, range)));
@@ -287,15 +287,15 @@ public sealed class FloatResultantTests
     [Fact]
     public void ListBodies_FormTheirExpressionInTheIntermediate()
     {
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.SumReal(1e308, 1e308)));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.MeanReal(1e308, 1e308)));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.RangeReal(1e308, -1e308)));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.MidrangeReal(1.5e308, 1.5e308)));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.MedianReal(1.5e308, 1.5e308)));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.Variance(1e200, -1e200)));
-        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolIntrinsics.Variance(1e-200, 2e-200)));
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.PresentValue(0.5, 1e308, 1e308)));
-        Assert.Equal(double.PositiveInfinity, CobolIntrinsics.SumReal(double.PositiveInfinity, 1));
-        Assert.Equal(0.0, CobolIntrinsics.Variance(1e-200, 1e-200));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => StatisticalFunctions.SumReal(1e308, 1e308)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => StatisticalFunctions.MeanReal(1e308, 1e308)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => StatisticalFunctions.RangeReal(1e308, -1e308)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => StatisticalFunctions.MidrangeReal(1.5e308, 1.5e308)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => StatisticalFunctions.MedianReal(1.5e308, 1.5e308)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => StatisticalFunctions.Variance(1e200, -1e200)));
+        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => StatisticalFunctions.Variance(1e-200, 2e-200)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => FinancialFunctions.PresentValue(0.5, 1e308, 1e308)));
+        Assert.Equal(double.PositiveInfinity, StatisticalFunctions.SumReal(double.PositiveInfinity, 1));
+        Assert.Equal(0.0, StatisticalFunctions.Variance(1e-200, 1e-200));
     }
 }

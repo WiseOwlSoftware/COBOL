@@ -133,16 +133,16 @@ public sealed class StandardIntermediateDataItemTests
         var three = new CobolDec(3, 0);
         var at2002 = DecArithmetic.Standard(CobolRounding.Truncation, integerArgumentRounding: null);
         var at2014 = DecArithmetic.Standard(CobolRounding.Truncation, CobolRounding.NearestAwayFromZero);
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(-1, 0), CobolIntrinsics.ModDec(at2002, a, three)));
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(-7, 0), CobolIntrinsics.ModDec(at2014, a, three)));
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(-1, 0), CobolIntrinsics.RemDec(at2002, a, three)));
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(-7, 0), CobolIntrinsics.RemDec(at2014, a, three)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(-1, 0), NumericFunctions.ModDec(at2002, a, three)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(-7, 0), NumericFunctions.ModDec(at2014, a, three)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(-1, 0), NumericFunctions.RemDec(at2002, a, three)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(-7, 0), NumericFunctions.RemDec(at2014, a, three)));
         // INTEGER-PART of the 32 nines (1 / 3 * 3 in the 32-digit model): 0 at 2002, 1 at 2014; of its negation 0 and -1.
         var nines = Digits("99999999999999999999999999999999", -32);
         var negNines = Digits("99999999999999999999999999999999", -32, negative: true);
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(0, 0), CobolIntrinsics.TruncDec(at2002, nines)));
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(1, 0), CobolIntrinsics.TruncDec(at2014, nines)));
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(-1, 0), CobolIntrinsics.TruncDec(at2014, negNines)));
-        Assert.Equal(0, CobolDec.Compare(new CobolDec(0, 0), CobolIntrinsics.TruncDec(at2002, negNines)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(0, 0), NumericFunctions.TruncDec(at2002, nines)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(1, 0), NumericFunctions.TruncDec(at2014, nines)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(-1, 0), NumericFunctions.TruncDec(at2014, negNines)));
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(0, 0), NumericFunctions.TruncDec(at2002, negNines)));
     }
 }

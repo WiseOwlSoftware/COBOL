@@ -38,18 +38,18 @@ public sealed class FileRemovedMeanwhileTests
         switch (org)
         {
             case FileOrg.Sequential:
-                reg.Register("F", host, recordWidth: 8, lineSequential: false, optional: optional, varyMin: -1, varyMax: -1);
+                reg.Registration.Register("F", host, recordWidth: 8, lineSequential: false, optional: optional, varyMin: -1, varyMax: -1);
                 break;
             case FileOrg.Relative:
-                reg.RegisterRelative("F", host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterRelative("F", host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
                     relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
                 break;
             default:
-                reg.RegisterIndexed("F", host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed("F", host, recordWidth: 8, optional: optional, accessMode: (int)KeyedAccess.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
                 break;
         }
-        if (covered) reg.RegisterCommitControl("F");
+        if (covered) reg.Transactions.RegisterCommitControl("F");
     }
 
     /// <summary>A file of one record, made by an earlier run unit and closed.</summary>

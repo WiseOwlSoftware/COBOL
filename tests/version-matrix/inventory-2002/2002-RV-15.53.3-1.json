@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.53.3-1",
  "rule-digest": "a210acd92b14",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#Repertoire",
  "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/15.2-Types-of-functions/national_intrinsics; conformance:cases/15.2-Types-of-functions/suite14_display_of_national_of",
  "notes": "§2002:15.53.3 RV1: \"A character string is returned with each alphanumeric character in argument-1 converted to its corresponding national coded character set representation\". Observed at --std 2002: one character is returned for each, every native character corresponds (one 65,536 character set, DOC-A.1-31), so no substitution arises there; the test-ref shows the substitution cases. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.66.4-1).",
  "next": {

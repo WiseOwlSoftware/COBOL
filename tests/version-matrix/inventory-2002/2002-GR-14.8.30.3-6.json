@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.30.3-6",
  "rule-digest": "db70c872f22b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#TransfersPastRecord; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#TransfersPastRecord; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd",
  "notes": "§2002:14.8.30.3 GR6 \"If the number of bytes to be released to the sort operation is greater than the ...\" Observed at 2002: records no longer than the record description were released whole; the rule leaves only the excess bytes undefined, which the suite test covers. Link right: GR-14.9.32.4-6 has the same words and effect.",
  "next": {

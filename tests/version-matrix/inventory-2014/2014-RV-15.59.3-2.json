@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.59.3-2",
  "rule-digest": "e0022846c128",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#MinAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#MinAt; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#ExtremeIndex",
  "test-ref": "conformance:cases/15.51@2002-MIN-FUNCTION/2002-RV-15_51_3-2; conformance:cases/14.9.25-MOVE/pb8560_max_min_content_sign",
  "notes": "§2014:15.59.3 RV2. Arm: equal alphanumeric values return the leftmost (in 2002-RV-15_51_3-2 the lines [B  ] and [B] would swap). pb5575 line MN is no witness: either choice prints the same."
 }

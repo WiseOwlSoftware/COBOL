@@ -28,16 +28,16 @@ public sealed class CobolDecPowDevelopmentTests
 {
     private const CobolRounding Mode = CobolRounding.NearestAwayFromZero;
 
-    /// <summary>⛔ THE DRIFT GUARD. A binary64 transcendental anywhere in <c>CobolDec</c> is a step of the
+    /// <summary>⛔ THE DRIFT GUARD. A binary64 transcendental anywhere in <c>DecPower</c>, or in the <c>CobolDec</c> operations it is written with, is a step of the
     /// development that is not an SDIDI operation — which is exactly what r2e's two shalls forbid, and exactly
     /// what the file contained.
     /// <para>⛔ WHAT IT PROVES, AND WHAT IT DOES NOT. It proves ONE thing: none of the
-    /// spellings below appears in <c>CobolDec.cs</c>'s non-comment text. It is NOT equivalent to "no binary64
+    /// spellings below appears in the non-comment text of <c>DecPower.cs</c> and <c>CobolDec.cs</c>. It is NOT equivalent to "no binary64
     /// is reachable from <c>Pow</c>" — reachability is a property of the CALL GRAPH and no substring scan can
     /// decide it, and a comment must not claim that equivalence outright. Two premises it does not
     /// enforce: that a binary64 step would be spelled one of these ways (`Math.Log2(` slips through
     /// `Math.Log10(`+`Math.Log(`; `using M = System.Math;` slips through all of them), and that the
-    /// development lives entirely in this one file — <c>CobolIntrinsics.RealArgs.cs</c> already contains
+    /// development lives entirely in these two files — <c>CobolPower.cs</c> already contains
     /// <c>CobolDec.FromApproximation(Math.Pow(…))</c>, legitimately, as the §2023:8.8.1.3 NATIVE arm, in a file this scan
     /// does not read. What the scan IS is a tripwire on the shapes that actually shipped and were deleted,
     /// widened to the near-miss spellings; the reachability audit is the sweep recorded in kb/Work PB167, and
@@ -45,15 +45,15 @@ public sealed class CobolDecPowDevelopmentTests
     /// 1.0618366495807028 where <see cref="PastLoopBoundEscape_KeepsTheNegativeBasesParitySign"/> needs
     /// 1.061836649543504…, whichever file it sits in.</para>
     /// <para>⛔ <c>ToDouble</c>/<c>FromBinary64</c>/<c>FromApproximation</c> ARE DELIBERATELY NOT BANNED. Both are <c>CobolDec</c>'s own
-    /// §2023:8.8.1.5.1 conversion API, defined in this file by necessity and called from six sites outside it;
+    /// §2023:8.8.1.5.1 conversion API, defined in <c>CobolDec.cs</c> by necessity;
     /// banning their spelling would ban the type's public surface, not a development step.</para>
-    /// <para>Whole-line comments are stripped first — the file's forensic remarks NAME the calls they
+    /// <para>Whole-line comments are stripped first — the files' forensic remarks NAME the calls they
     /// replaced, and a guard that cannot tell code from prose would force the history out of the
     /// file.</para></summary>
     [Fact]
     public void NoBinary64TranscendentalIsSpelledInTheR2eDevelopmentFile()
     {
-        string[] lines = File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Runtime", "Values", "Numeric", "CobolDec.cs"));
+        string[] lines = [.. new[] { "DecPower.cs", "CobolDec.cs" }.SelectMany(f => File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Runtime", "Values", "Numeric", f)))];
         string src = string.Join('\n', lines.Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         foreach (string banned in new[]
                  {
@@ -65,11 +65,11 @@ public sealed class CobolDecPowDevelopmentTests
                      "double.Pow(", "double.Log(", "double.Log10(", "double.Exp(", "double.Sqrt(",
                  })
             Assert.False(src.Contains(banned, StringComparison.Ordinal),
-                $"CobolDec.cs spells {banned} — the §2023:8.8.1.5.4 r2e development must stay in SDIDI form "
+                $"DecPower.cs or CobolDec.cs spells {banned} — the §2023:8.8.1.5.4 r2e development must stay in SDIDI form "
                 + "(operands in SDIDI form; every add/sub/mul/div an ISO/IEC 60559:2020 decimal operation)");
-        // The one premise that CAN be made mechanical: the type is not partial, so "this file" is the whole
-        // type — the scan's scope is the development's scope for anything declared on CobolDec itself.
-        Assert.DoesNotContain("partial", string.Join('\n', lines.Where(l => l.Contains("struct CobolDec", StringComparison.Ordinal))),
+        // The one premise that CAN be made mechanical: neither type is partial, so its file is the whole
+        // type — the scan's scope is the development's scope for anything declared on either.
+        Assert.DoesNotContain("partial", string.Join('\n', lines.Where(l => l.Contains("struct CobolDec", StringComparison.Ordinal) || l.Contains("class DecPower", StringComparison.Ordinal))),
             StringComparison.Ordinal);
     }
 

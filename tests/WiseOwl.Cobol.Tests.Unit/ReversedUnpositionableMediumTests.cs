@@ -38,7 +38,7 @@ public sealed class ReversedUnpositionableMediumTests
         {
             File.WriteAllBytes(host, "REC1REC2REC3"u8.ToArray());
             var reg = new FileRegistry { Medium = new FaultHostMedium { NonSeekableReads = !positionable } };
-            reg.Register("F", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 1985);
+            reg.Registration.Register("F", host, recordWidth: 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 1985);
             reg.OpenTapeStatic("F", FileOpenMode.Input, reversed ? OpenTapePhrase.Reversed : OpenTapePhrase.None);
             Assert.Equal("00", reg.Status("F"));
             var records = ReadAll(reg, out string end);

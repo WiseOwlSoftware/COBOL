@@ -6,7 +6,7 @@ last_updated: 2026-07-23
 related_files:
   - docs/CONTROL_FLOW_DESIGN.md
   - src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs
-  - src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs
+  - src/WiseOwl.Cobol.Model/Binding/Bound/BoundTree.cs
   - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs
 tags:
   - wiseowl-cobol

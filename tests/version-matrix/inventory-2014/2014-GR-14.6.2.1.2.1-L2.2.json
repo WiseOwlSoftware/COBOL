@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.2.1.2.1-L2.2",
  "rule-digest": "ae9bc07201b1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#__filesRegistered; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#CloseFiles",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#Register; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#__filesRegistered; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#CloseFiles",
  "test-ref": "conformance:cases/14.6.2.1.2@2014-Initial-and-last-used-states-of/2014-GR-14_6_2_1_2_1-L2_2; conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-L2_2; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_file_section; conformance:cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested",
  "notes": "§2014:14.6.2.1.2.1, second list item 2. A program's connector not open at first activation: 2002-GR-14_5_2_1_2_1-L2_2; again after CANCEL or an INITIAL container: pb1133_recursive_container_file_section, l1c15_initial_container_resets_nested. A function's connector: the draft (CLOSE 42, then OPEN 00). A method has no file section (§2014:13.4.2 SR1)."
 }

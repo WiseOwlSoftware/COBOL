@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.9.2-p3",
  "rule-digest": "1baa0f8e1e1a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk; src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#VariableLengthCompatibility.PairCharWidths",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk; src/WiseOwl.Cobol.Model/Binding/Model/VariableLengthCompatibility.cs#VariableLengthCompatibility.PairCharWidths",
  "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/l1c20_move_dyn_table_superfluous; conformance:cases/14.2-Procedure-division-structure/pb965_vlg_into_fixed_boundary; conformance:cases/_unassigned/pb2496_vlg_dynamic_element_tables; conformance:cases/_unassigned/pb2691_vlg_bit_member_shapes",
  "notes": "§2014:8.5.1.9.2 p3. A fixed or occurs-depending table counts as its capacity: R2 of l1c20_move_dyn_table_superfluous and pb965. The dynamic table takes the length of the corresponding table: pb2496 S1/S2 and pb2691 G1/G2, where a dynamic-length item follows a dynamic table paired with OCCURS 2."
 }

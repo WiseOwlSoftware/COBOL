@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.19.3-1",
  "rule-digest": "dcb1cdbca63f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DateOfInteger",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.DateOfInteger",
  "test-ref": "conformance:cases/15.22.4-Returned-value-rules/l1_date_of_integer_standard_form",
  "notes": "§2014:15.19.3 RV1, run at 2014: both end points, the three leap branches and a mid date; a wrong epoch or calendar changes them."
 }

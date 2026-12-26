@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2.2-4",
  "rule-digest": "8de7617f17ef",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#FunctionResultLength",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#FunctionResultLength",
  "test-ref": "conformance:cases/8.5.2.3-Alphanumeric-category/pb1398_length_of_function_result",
  "notes": "§2014:8.5.2.2 GR4. An alphanumeric function (UPPER-CASE of an X item) is one byte per character: 'AN-L 000000003', 'AN-B 000000003'; classed national it would give 6 bytes."
 }

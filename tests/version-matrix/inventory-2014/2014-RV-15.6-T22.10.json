@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.10",
  "rule-digest": "3c2e5b977bec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CombinedDatetime",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.CombinedDatetime",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/8.4.3.2-Function-identifier/pb1420-combined-datetime-numeric-function-date; conformance:cases/15.6-Summary-of-functions/suite14-combined-datetime-alphanumeric-time; conformance:cases/15.6-Summary-of-functions/suite14-combined-datetime-is-no-integer-function",
  "notes": "§2014:15.6 Table 22. Arms: combined value - CDT= 153569.45296; integer argument-1 - pb1420 (a numeric function as the date refused); numeric argument-2 - suite14-combined-datetime-alphanumeric-time, suite14-combined-datetime-is-no-integer-function; numeric type - suite14-combined-datetime-alphanumeric-time, suite14-combined-datetime-is-no-integer-function."
 }

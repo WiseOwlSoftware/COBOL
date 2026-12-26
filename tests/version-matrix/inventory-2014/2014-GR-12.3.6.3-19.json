@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.3.6.3-19",
  "rule-digest": "2ca7985ddd04",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolDynStructure.cs#Frame; src/WiseOwl.Cobol.Runtime/Values/CobolContiguousLayout.cs#MediumImage; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#StructureOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolDynStructure.cs#Frame; src/WiseOwl.Cobol.Runtime/Values/CobolContiguousLayout.cs#MediumImage; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#StructureOf",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image; conformance:cases/12.3.7-SPECIAL-NAMES/pb3441_dynamic_length_structure_national_member",
  "notes": "§2014:12.3.6.3 GR19. Arms: one alphanumeric zero character follows alphanumeric data (record_image CODES line loses the 000 after AB if broken); a national delimiter is one national position of zero bits (pb3441 line 000 065 000 000 changes)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.57",
  "rule-digest": "395c5e37e222",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.59.3-Argument-rules/pb5833-all-refmod-alphanumeric-max-min; conformance:cases/15.2-Types-of-functions/pb124_index_function; conformance:cases/15.59.4-Returned-value-rules/max_min_leftmost_tie; conformance:cases/15.59.4-Returned-value-rules/pb65_selection_alignment; conformance:cases/15.6-Argument-types/RV-15_6-T21_57",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Alphabetic, alphanumeric, index, integer and numeric lists; the value is the least argument. Probe only, conforms: national argument list (Nat1) (drafts/new-11/RV-15.6-T21.57.cob)."

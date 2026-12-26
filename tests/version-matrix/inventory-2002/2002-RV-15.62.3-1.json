@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.62.3-1",
  "rule-digest": "6284cbd577f8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/RandomSequence.cs#Restart; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.cs#FromDouble",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/RandomSequence.cs#Restart; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb636_random_total_seed; conformance:cases/15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing",
  "notes": "§2002:15.62.3 RV1: \"The returned value is greater than or equal to zero and less than one\". Observed at --std 2002: equal seeds repeat, the next reference differs, all values lie in [0,1). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.75.4-1).",
  "next": {

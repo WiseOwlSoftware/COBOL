@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.13.1",
  "rule-digest": "cd149818d83b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
  "test-ref": "conformance:cases/15.13@2014-BYTE-LENGTH-function/2014-FMT-15_13_1; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.14-BYTE-LENGTH-function/RV-15_14_4-3; conformance:cases/15.13@2014-BYTE-LENGTH-function/2014-FMT-15_13_1-2",
  "notes": "§2014:15.13.1 general format. Arms by suite case: pb61_length_byte_length_rule_branches [any, PHYSICAL]. Further cases kept: RV-15_14_4-3. Arms by placed program: 15.13.1-two-arguments-refused (refused, COBOL1504) [a second argument that is not PHYSICAL]; 15.13.1-no-argument-refused (refused, COBOL1504) [no argument]."
 }

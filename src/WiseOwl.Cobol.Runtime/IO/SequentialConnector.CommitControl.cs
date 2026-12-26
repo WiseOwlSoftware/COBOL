@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// is removed, and a creation opens it. The capture reads F through it and the restore writes F through it.</para>
 /// <para><b>The changes (2.2.2.2).</b> A WRITE appends (<see cref="JournalAppend"/>, R3), a REWRITE overwrites in place
 /// (<see cref="JournalImage"/>, R2), an OPEN OUTPUT of an existing file truncates and a DELETE FILE removes it (both CAPTURE,
-/// R4: <see cref="BeginCoveredOpen"/>, <c>FileRegistry.DeleteFile</c>), and a creation begins a transaction with no file at its
+/// R4: <see cref="BeginCoveredOpen"/>, <c>DeleteFileStatement.Execute</c>), and a creation begins a transaction with no file at its
 /// start (START <c>A</c>).</para>
 /// </summary>
 internal sealed partial class SequentialConnector : IJournalData
@@ -411,7 +411,7 @@ internal sealed partial class SequentialConnector : IJournalData
     {
         int? runUnitsOwn = Transactions.Of(HostPath)?.Id;
         IDisposable? keep = null;
-        string status = FileRegistry.RetryLoop(() =>
+        string status = RetryDiscipline.RetryLoop(() =>
         {
             var mutex = use switch
             {

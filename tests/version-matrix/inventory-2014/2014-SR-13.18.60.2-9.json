@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.60.2-9",
  "rule-digest": "b0ab1fa644f0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#SenderClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#ReceiverClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/MoveTable16.cs#SenderClassRefusal; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/MoveTable16.cs#ReceiverClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs",
  "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-9; conformance:cases/13.18.60-USAGE/pointer_data; conformance:cases/13.18.60-USAGE/SR-13_18_60_3-9; conformance:cases/13.18.60-USAGE/pb423-move-pointer-sender; conformance:cases/13.18.60-USAGE/pb423-move-pointer-receiver; conformance:cases/13.18.60-USAGE/l1-display-pointer-operand",
  "notes": "§2014:13.18.60.2 SR9. The other permitted positions, ALLOCATE and FREE, and refusals elsewhere: pointer_data, SR-13_18_60_3-9 and the refusal cases. An inline method invocation argument list: the placed program (CHK, M). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

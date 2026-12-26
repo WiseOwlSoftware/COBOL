@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.20.3-1",
  "rule-digest": "5d1eecfbd9a0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayToYyyydddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayToYyyydddAt",
  "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-RV-15_20_3-1-2",
  "notes": "§2002:15.20.3 RV1 with §2002:15.3.1 (the equivalent-expression value binds under ARITHMETIC IS STANDARD): DAY-TO-YYYYDDD(10004 20 2002) = 2010004, (95005 -10 2013) = 1995005, and DAY-TO-YYYYDDD(23001 20 2002) equals the written equivalent expression. The existing case is in native arithmetic."
 }

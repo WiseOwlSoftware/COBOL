@@ -35,7 +35,7 @@ public sealed class CobolDateIntegerDateRangeTests
     public void TheSpecsStatedCeiling_IsWhatTheEpochArithmeticProduces()
     {
         Assert.Equal(MaxIntegerDate, (new DateTime(9999, 12, 31) - Epoch).Days + 1);
-        Assert.Equal(MaxIntegerDate, CobolDate.IntegerOfFormattedDate("YYYYMMDD", "99991231"));
+        Assert.Equal(MaxIntegerDate, DateTimeFunctions.IntegerOfFormattedDate("YYYYMMDD", "99991231"));
     }
 
     /// <summary>The two-day window, named exactly. W52-5 is the last representable week date; 6 and 7 are not.
@@ -49,14 +49,14 @@ public sealed class CobolDateIntegerDateRangeTests
     [InlineData("9999W526", 0L)]               // = 10000-01-01 — no integer date form
     [InlineData("9999W527", 0L)]               // = 10000-01-02 — no integer date form
     public void TheWeek52Boundary_IsTwoDaysWide(string data, long expected)
-        => Assert.Equal(expected, CobolDate.IntegerOfFormattedDate("YYYYWwwD", data));
+        => Assert.Equal(expected, DateTimeFunctions.IntegerOfFormattedDate("YYYYWwwD", data));
 
     /// <summary>The extended format reaches the same arithmetic — a second FORMAT, not a second defect.</summary>
     [Fact]
     public void TheExtendedWeekFormat_BehavesIdentically()
     {
-        Assert.Equal(MaxIntegerDate, CobolDate.IntegerOfFormattedDate("YYYY-Www-D", "9999-W52-5"));
-        Assert.Equal(0L, CobolDate.IntegerOfFormattedDate("YYYY-Www-D", "9999-W52-6"));
+        Assert.Equal(MaxIntegerDate, DateTimeFunctions.IntegerOfFormattedDate("YYYY-Www-D", "9999-W52-5"));
+        Assert.Equal(0L, DateTimeFunctions.IntegerOfFormattedDate("YYYY-Www-D", "9999-W52-6"));
     }
 
     /// <summary>⛔ THE OTHER TWO INTRINSICS MUST NOT FOLLOW. They share the analyzer, so the crash reached them —
@@ -66,11 +66,11 @@ public sealed class CobolDateIntegerDateRangeTests
     [Fact]
     public void ValidityAndSeconds_AreUnaffectedByAnUnrepresentableDate()
     {
-        Assert.Equal(0L, CobolDate.TestFormattedDatetime("YYYYWwwD", "9999W526"));
-        Assert.Equal(0L, CobolDate.TestFormattedDatetime("YYYYWwwD", "9999W527"));
-        Assert.Equal(0L, CobolDate.TestFormattedDatetime("YYYY-Www-D", "9999-W52-7"));
-        Assert.Equal(0L, CobolDate.TestFormattedDatetime("YYYYWwwDThhmmss", "9999W527T101112"));
-        Assert.Equal((Int128)36672, CobolDate.SecondsFromFormattedTime("YYYYWwwDThhmmss", "9999W527T101112", 0));
+        Assert.Equal(0L, DateTimeFunctions.TestFormattedDatetime("YYYYWwwD", "9999W526"));
+        Assert.Equal(0L, DateTimeFunctions.TestFormattedDatetime("YYYYWwwD", "9999W527"));
+        Assert.Equal(0L, DateTimeFunctions.TestFormattedDatetime("YYYY-Www-D", "9999-W52-7"));
+        Assert.Equal(0L, DateTimeFunctions.TestFormattedDatetime("YYYYWwwDThhmmss", "9999W527T101112"));
+        Assert.Equal((Int128)36672, DateTimeFunctions.SecondsFromFormattedTime("YYYYWwwDThhmmss", "9999W527T101112", 0));
     }
 
     /// <summary>…and TEST still reports the right POSITION for genuinely invalid data, so the new arm did not
@@ -82,7 +82,7 @@ public sealed class CobolDateIntegerDateRangeTests
     [InlineData("YYYYMMDD", "99990231", 7L)]
     [InlineData("YYYYDDD", "9999366", 7L)]
     public void GenuinelyInvalidData_StillReportsItsErrorPosition(string format, string data, long expected)
-        => Assert.Equal(expected, CobolDate.TestFormattedDatetime(format, data));
+        => Assert.Equal(expected, DateTimeFunctions.TestFormattedDatetime(format, data));
 
     /// <summary>⛔ THE EQUIVALENCE PROOF FOR REPLACING <c>ISOWeek.ToDateTime</c> WITH INTEGER ARITHMETIC. The fix
     /// swapped a library call for a hand-derived computation (week 1 is the week containing Jan 4, §2023:15.3.1.7), and
@@ -101,7 +101,7 @@ public sealed class CobolDateIntegerDateRangeTests
                 for (int d = 1; d <= 7; d++)
                 {
                     string data = string.Create(CultureInfo.InvariantCulture, $"{y:D4}W{w:D2}{d}");
-                    long actual = CobolDate.IntegerOfFormattedDate("YYYYWwwD", data);
+                    long actual = DateTimeFunctions.IntegerOfFormattedDate("YYYYWwwD", data);
                     DateTime expected;
                     try { expected = ISOWeek.ToDateTime(y, w, d == 7 ? DayOfWeek.Sunday : (DayOfWeek)d); }
                     catch (ArgumentOutOfRangeException) { Assert.Equal(0L, actual); beyond++; continue; }
@@ -127,7 +127,7 @@ public sealed class CobolDateIntegerDateRangeTests
             for (int d = 1; d <= 7; d++)
             {
                 string data = string.Create(CultureInfo.InvariantCulture, $"{y:D4}W{w:D2}{d}");
-                long actual = CobolDate.IntegerOfFormattedDate("YYYYWwwD", data);
+                long actual = DateTimeFunctions.IntegerOfFormattedDate("YYYYWwwD", data);
                 DateTime expected;
                 try { expected = ISOWeek.ToDateTime(y, w, d == 7 ? DayOfWeek.Sunday : (DayOfWeek)d); }
                 catch (ArgumentOutOfRangeException) { Assert.Equal(0L, actual); continue; }

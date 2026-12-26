@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// NUMVAL-F's binary64 projection (<c>CobolIntrinsics.NumvalFDouble</c>, the ACCEPT device transfer into a binary64
+/// NUMVAL-F's binary64 projection (<c>NumvalFunctions.NumvalFDouble</c>, the ACCEPT device transfer into a binary64
 /// receiver): ONE correctly-rounded conversion of the scan's canonical <c>[-]digits E exp</c>, the same
 /// <c>NvfScan</c> and reject projection as the SDIDI twin <c>NumvalFDec</c> that FUNCTION NUMVAL-F returns in every
 /// arithmetic mode and channel.
@@ -22,15 +22,15 @@ public sealed class NumvalFDoubleTests
     [InlineData(" - 35E+0 ", -35d)]             // §2023:15.69.3 AR5's legal spaces
     [InlineData("12345678901234567890E-20", 0.12345678901234567890)]   // 20 digits ⇒ the nearest binary64
     public void NumvalFDouble_IsTheNearestBinary64(string text, double expected) =>
-        Assert.Equal(expected, CobolIntrinsics.NumvalFDouble(text));
+        Assert.Equal(expected, NumvalFunctions.NumvalFDouble(text));
 
     [Fact]
     public void NumvalFDouble_CommaMode_And_Rejects()
     {
-        Assert.Equal(1.5, CobolIntrinsics.NumvalFDouble("1,5", commaMode: true));    // §2023:15.69.3 AR4
-        Assert.Equal(0d, CobolIntrinsics.NumvalFDouble("1 2"));                        // r5's except-clause — the shared reject, checking off
-        Assert.Equal(0d, CobolIntrinsics.NumvalFDouble("0E+9999"));                    // zero significand
-        Assert.True(double.IsPositiveInfinity(CobolIntrinsics.NumvalFDouble("1E+9999")));   // past binary64 is +Infinity
+        Assert.Equal(1.5, NumvalFunctions.NumvalFDouble("1,5", commaMode: true));    // §2023:15.69.3 AR4
+        Assert.Equal(0d, NumvalFunctions.NumvalFDouble("1 2"));                        // r5's except-clause — the shared reject, checking off
+        Assert.Equal(0d, NumvalFunctions.NumvalFDouble("0E+9999"));                    // zero significand
+        Assert.True(double.IsPositiveInfinity(NumvalFunctions.NumvalFDouble("1E+9999")));   // past binary64 is +Infinity
     }
 
     /// <summary>The conversion is <c>CobolFloat.ScaledToDouble</c>, whose exact-operand path (a
@@ -52,7 +52,7 @@ public sealed class NumvalFDoubleTests
                 {
                     string text = $"{(trial % 2 == 0 ? "" : "-")}{significand}E{(exponent < 0 ? "-" : "+")}{Math.Abs(exponent)}";
                     double expected = double.Parse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture);
-                    Assert.True(BitConverter.DoubleToInt64Bits(expected) == BitConverter.DoubleToInt64Bits(CobolIntrinsics.NumvalFDouble(text)), text);
+                    Assert.True(BitConverter.DoubleToInt64Bits(expected) == BitConverter.DoubleToInt64Bits(NumvalFunctions.NumvalFDouble(text)), text);
                     examined++;
                 }
             }
@@ -70,6 +70,6 @@ public sealed class NumvalFDoubleTests
     [InlineData("1234.5")]
     [InlineData("-2.5E+1")]
     public void NumvalFDouble_CarriesTheDecimalIdentity_OfTheSdidiValue(string text) =>
-        Assert.Equal(CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, text).ToUnscaled(9, CobolRounding.Truncation),
-            CobolDec.FromApproximation(CobolIntrinsics.NumvalFDouble(text)).ToUnscaled(9, CobolRounding.Truncation));
+        Assert.Equal(NumvalFunctions.NumvalFDec(CobolRounding.NearestAwayFromZero, text).ToUnscaled(9, CobolRounding.Truncation),
+            CobolDec.FromApproximation(NumvalFunctions.NumvalFDouble(text)).ToUnscaled(9, CobolRounding.Truncation));
 }

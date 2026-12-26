@@ -7,7 +7,7 @@ order: 12
 > that value shall be in SDIDI form. All additions, subtractions, multiplications and divisions performed in the
 > development of the result shall be performed in accordance with the corresponding rules in ISO/IEC 60559:2020."
 > **WiseOwl COBOL's equivalent expression is `exp(operand-2 × ln operand-1)`, developed entirely on SDIDI operands —
-> no binary64 anywhere in it** (`CobolDec.PowCore` / `Ln` / `LnReduced` / `Exponential`: the ln decomposition
+> no binary64 anywhere in it** (`DecPower.PowCore` / `Ln` / `LnReduced` / `Exponential`: the ln decomposition
 > splits the decimal exponent, then takes the atanh series over one of TWO argument reductions — three exact
 > square roots to m^(1/8) away from 1, and ln(1+δ) over δ = m − 1 directly inside |m − 1| ≤ ¼, where the roots
 > would cancel the difference away; the exp reduction takes out `n × ln 10` so the `10^n` factor is an EXACT

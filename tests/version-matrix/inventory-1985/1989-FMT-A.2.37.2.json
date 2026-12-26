@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.37.2",
  "rule-digest": "302542f52e4f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/A.2.37@1985-REM-FUNCTION/g85_f39_02",
  "notes": "§1989:A.2.37.2 \"FUNCTION REM ( argument-1 argument-2 )\" Written as printed it compiles and runs; 30 further illegal forms with REM (no list, \"()\", too many or too few arguments, wrong operands) are refused and 10 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

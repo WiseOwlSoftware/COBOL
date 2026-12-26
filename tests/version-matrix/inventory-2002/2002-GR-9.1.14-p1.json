@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.14-p1",
  "rule-digest": "7ced54d60664",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p1; conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration",
  "notes": "§2002:9.1.14 p1: the sharing mode specifies the operations permitted through other file connectors for the duration of this OPEN. The audit's WEAK note does not describe the placed case: 2002-GR-9_1_14-p1 declares two connectors (SFILE, TFILE) on one file, opens SFILE OUTPUT SHARING WITH NO OTHER and expects TFILE's OPEN INPUT to be denied (DENIED, MATCH at --std 2002); it would print ALLOWED if the sharing mode were ignored. pb321 S1-S8 add the other modes. Code: SharedOpenAttempt consults the connector's mode via Table19.Conflicts."
 }

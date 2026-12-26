@@ -18,7 +18,7 @@ public sealed class BinaryUsageDataTests
     [Fact]
     public void BinaryCapacity_SignedWraps_UnsignedWidens_EndToEnd()
     {
-        // COMPUTE routes the product through CobolNum.Store with the receiver's BinaryCapacity NumProfile. The
+        // COMPUTE routes the product through FixedPointStore.Store with the receiver's BinaryCapacity NumProfile. The
         // same value 200 (= 100 * 2) is stored into a SIGNED BINARY-CHAR (range −128..127 — 200 wraps to
         // 200 − 256 = −56) and an UNSIGNED BINARY-CHAR (range 0..255 — 200 is in range). Implied DISPLAY
         // width 3 (§2023:13.18.60.4 GR12): −56 renders "-056", 200 renders "200".

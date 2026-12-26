@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.4.1-p1",
  "rule-digest": "e1803373d6c2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-15.4.1-p1",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-15.4.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says that some returned-value rules contain an equivalent arithmetic expression; the value it requires is items 1 and 2, p3 and p5 of the same clause and the function's own rule (§2014:15.4.1 p1)."
 }

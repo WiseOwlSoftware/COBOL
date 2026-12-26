@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.4-3",
  "rule-digest": "16ca5033d3bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.GroupKindsOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName; src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory.GroupKindsOf",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_4-3",
  "notes": "§2002:8.5.2.4 GR3: a GROUP-USAGE BIT group is boolean. Case passes at 2002: the group compares equal to an 8-position boolean literal and MOVE B\"11110000\" TO G splits across the bit subordinates."
 }

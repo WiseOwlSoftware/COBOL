@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.61",
  "rule-digest": "e64be0126f1d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#SignOf; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignOf; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_61",
  "notes": "§2002:15.5 Table 22 row 61 + §2002:15.66 (+1, 0 or -1 by sign). Case passes: SIGN of -5, 0, 7 gives -1, +0, +1. My probe: SIGN, ORD, ORD-MAX, ORD-MIN accepted as table subscripts (integer type)."
 }

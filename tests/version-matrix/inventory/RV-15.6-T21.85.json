@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.85",
  "rule-digest": "045a11812f0d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.91-TEST-DAY-YYYYDDD-function/RV-15_91_4-1; conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/integer_functions_in_integer_positions; conformance:cases/15.6-Summary-of-functions/rv_test_day_alphanumeric_argument_refused",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value: lines A 1, B 2, C 2, D 0, E 0. Probe only, conforms: Int type in an integer position (drafts/same-21/RV-15.6-T21.85.cob); alphanumeric argument refused (drafts/same-21/RV-15.6-T21.85-refuse.cob). The type Int: integer_functions_in_integer_positions puts the function where an integer operand is required (§2023:8.4.3.2.3 SR11)."

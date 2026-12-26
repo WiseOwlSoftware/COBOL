@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.1.1.15-p1",
  "rule-digest": "8f8ede3763db",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/MethodRoster.cs#MethodRoster",
  "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_15-p1",
  "notes": "§2002:8.3.1.1.1.15 p1: \"A method-name identifies a method.\" INVOKE of SAY-TWO, SAY-ONE, SAY-TWO prints METHOD TWO, METHOD ONE, METHOD TWO (run at 2002, match); a name identifying the wrong method changes the lines."
 }

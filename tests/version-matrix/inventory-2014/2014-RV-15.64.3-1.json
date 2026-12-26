@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.64.3-1",
  "rule-digest": "682976f36569",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFDec",
  "test-ref": "conformance:cases/15.69.3-Argument-rules/numvalf_decimal_comma_and_spaces; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan",
  "notes": "§2014:15.64.3 RV1. Arm: leading, trailing and embedded spaces do not change the value (S1=15, LG=-35)."
 }

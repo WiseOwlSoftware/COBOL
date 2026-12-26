@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-69",
  "rule-digest": "8db28512975a",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-69; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-69; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1c11_sharing_every_device_shareable",
  "notes": "§2014:A.1 item 69. A device that refused concurrent access would change the second OPEN status of the case."
 }

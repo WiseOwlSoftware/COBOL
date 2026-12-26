@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-8.8.4.1.7.1",
  "rule-digest": "d80c117be6d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonExpression; src/WiseOwl.Cobol.Compiler/Binding/Model/OmittedProbe.cs#OmittedProbe; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ExpressionConstructGate.cs#CheckComparisonExpression",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonExpression; src/WiseOwl.Cobol.Model/Binding/Model/OmittedProbe.cs#OmittedProbe; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ExpressionConstructGate.cs#CheckComparisonExpression",
  "test-ref": "conformance:cases/8.8.4.1.7@2014-Omitted-argument-condition/2014-FMT-8_8_4_1_7_1; conformance:cases/8.8.4.1.7@2002-OMITTED-ARGUMENT-CONDITION/2002-FMT-8_8_4_1_7_1; conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args; conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted",
  "notes": "§2014:8.8.4.1.7.1 data-name-1 IS [NOT] OMITTED. IS OMITTED and IS NOT OMITTED: 2002-FMT-8_8_4_1_7_1, pb133_omitted_args, pb757_invoke_omitted; OMITTED and NOT OMITTED without IS (Y1, N2): the draft. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitComparisonExpression (the member moved, DESIGN-architecture-review section 8.3)"
 }

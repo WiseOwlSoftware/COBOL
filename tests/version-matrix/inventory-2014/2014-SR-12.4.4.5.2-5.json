@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.5.2-5",
  "rule-digest": "fe888dabfa10",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
  "test-ref": "conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-SR-12_4_4_5_2-5; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/SR-12_4_5_6_3-5; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1025-alternate-key-beyond-minimum",
  "notes": "§2014:12.4.4.5.2 SR5 \"If the indexed file contains variable-length records, each data-name-1\". Each data-name-2 lies within the minimum record size of a variable-length file: an operand beyond it refused (placed, COBOL0863); within it accepted (SR-12_4_5_6_3-5)."
 }

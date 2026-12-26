@@ -65,8 +65,9 @@ and Compiler can reference (root cause of defect #3 above).
 | **`WiseOwl.Cobol.Editions`** *(NEW)* | *(nothing — leaf)* | The construct/reserved-word catalogue + edition-severity policy + `EditionInfo` value + diagnostic-code registry. Referenced by BOTH Frontend and Compiler. |
 | **`WiseOwl.Cobol.Frontend`** | Editions | Preprocessor + ANTLR lexer/parser + parse tree + frontend diagnostics. |
 | **`WiseOwl.Cobol.Runtime`** | *(nothing)* | Typed-native runtime kernel emitted programs bind against. |
-| **`WiseOwl.Cobol.Compiler`** | Editions, Frontend, Runtime (compile-time ref for the emitted-API contract only) | Binder + Bind pipeline + the back-end contract (`Backend/`: `CodeGenBackend`, `AssemblyPackager`, `OutputFileProtocol`) + driver. No Roslyn, no back end (kb/Work PB6832). |
-| **`WiseOwl.Cobol.Backend.CSharp`** *(built, kb/Work PB6832)* | Compiler (internals by `InternalsVisibleTo`), Microsoft.CodeAnalysis | The C# back end: every emitter (the `Backend.CSharp/` tree of §2.3 below), `RoslynBackend` and the Roslyn compile. |
+| **`WiseOwl.Cobol.Model`** | Editions, Frontend, Runtime | What the binder hands to a back end: the model (`Binding/Model/`), the bound tree (`Binding/Bound/`) and the back-end contract (`Backend/`: `CodeGenBackend`, `AssemblyPackager`, `OutputFileProtocol`). No Roslyn. |
+| **`WiseOwl.Cobol.Compiler`** | Model, Editions, Frontend, Runtime (compile-time ref for the emitted-API contract only) | Binder + Bind pipeline + driver. No Roslyn, no back end (kb/Work PB6832). |
+| **`WiseOwl.Cobol.Backend.CSharp`** *(built, kb/Work PB6832)* | Model, Lowering (internals by `InternalsVisibleTo`), Microsoft.CodeAnalysis | The C# back end: every emitter (the `Backend.CSharp/` tree of §2.3 below), `RoslynBackend` and the Roslyn compile. |
 | **`WiseOwl.Cobol.Cli`** | Compiler, Backend.CSharp | Thin System.CommandLine shell and the host that composes a back end (`Backends.Create`). |
 
 The two CIL back ends (`Backend.Cil`, `Backend.Cil.Srm`, `Backend.Cil.Cecil`) are designed in `DESIGN-backend-abstraction.md`
@@ -77,11 +78,11 @@ Frontend and Compiler can share ONE `ConstructRegistry` + `EditionSeverityPolicy
 the parse-layer metadata copy and the two preprocessor severity copies in one move. `WiseOwl.Cobol.Editions` holds pure data
 + policy, no ANTLR, no Roslyn — it is genuinely leaf.
 
-> Deferred (not now): a separate `WiseOwl.Cobol.BoundTree` assembly. The bound tree stays inside `WiseOwl.Cobol.Compiler`. Its
-> consumers outside the compiler are the lowering (`WiseOwl.Cobol.Lowering`, which turns it into the emit tree) and the three back
-> ends (`WiseOwl.Cobol.Backend.CSharp`, `.Backend.Cil` with its Cecil and SRM writers; DESIGN-backend-abstraction §3), each in its
-> own assembly; the lowering and the back ends that read the tree reach it through `InternalsVisibleTo` until a public surface is
-> designed (kb/Work PB4273, PB6832).
+> The bound tree is in `WiseOwl.Cobol.Model`, not in the compiler. Its consumers outside the compiler are the lowering
+> (`WiseOwl.Cobol.Lowering`, which turns it into the emit tree) and the three back ends (`WiseOwl.Cobol.Backend.CSharp`,
+> `.Backend.Cil` with its Cecil and SRM writers; DESIGN-backend-abstraction §3), each in its own assembly; none of them
+> references the compiler. The lowering and the back ends that read the tree reach it through `InternalsVisibleTo` until a
+> public surface is designed (kb/Work PB6832).
 
 ### 2.2 Namespace policy — complete the rename NOW (do not wait for G8)
 
@@ -102,6 +103,7 @@ alias noise from every file. Namespace roots:
 | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` (generated parser: `WiseOwl.Cobol.Frontend.Parsing`) |
 | `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (already partially so) |
 | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` with sub-namespaces per folder (below) |
+| `WiseOwl.Cobol.Model` | `WiseOwl.Cobol.Compiler` too: its folders are `Binding/Model`, `Binding/Bound` and `Backend` |
 | `WiseOwl.Cobol.Cli` | `WiseOwl.Cobol.Cli` |
 
 The ANTLR package name is single-sourced in the MSBuild property
@@ -198,7 +200,7 @@ WiseOwl.Cobol.Compiler/
 │    │                                            GroupValueSlicer, ValueInitializer)
 │    └─ Tree/                                    (the emit tree, EmitBuilder, the checker)
 │
-├─ Backend/                                  WiseOwl.Cobol.Compiler.Backend  (the contract; stays in the compiler)
+├─ Backend/                                  WiseOwl.Cobol.Compiler.Backend  (the contract; in the assembly `WiseOwl.Cobol.Model`)
 │    ├─ CodeGenBackend.cs                        (CodeGenBackend, BackendId, BackendOptions, BackendArtifact)
 │    ├─ AssemblyPackager.cs                      (runtimeconfig + runtime-dll deploy, shared by every back end)
 │    └─ OutputFileProtocol.cs

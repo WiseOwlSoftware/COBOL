@@ -2,7 +2,7 @@
  "rule-id": "GR-15.4.1-p1",
  "rule-digest": "e1803373d6c2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.36.4-Returned-value-rule/l1_factorial_eae_branches; conformance:cases/15.4.1-Numeric-and-integer-functions/pb125_factorial_standard_decimal",
  "editions": "85,2002,2014,2023",
  "notes": "The paragraph defines an equivalent arithmetic expression and its presentation; RV-15.4.1-1 (§2023:15.4.1 RV1, \"the returned value shall equal the value of the equivalent arithmetic expression\") and each function's returned-value row carry the effect."

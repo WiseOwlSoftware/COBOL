@@ -2,8 +2,8 @@
 
   <!--
     WiseOwl.Cobol.Lowering — the compiler's lowering (kb/Work PB6838, PB6839; docs/rearchitecture/DESIGN-backend-abstraction.md): it lowers
-    the bound compilation ONCE into the emit module every back end prints (docs/rearchitecture/DESIGN-emit-tree.md). It references the compiler and the runtime and NO code-generation package: Microsoft.CodeAnalysis belongs to
-    Backend.CSharp alone (ArchitectureEdgesDriftTests).
+    the bound compilation ONCE into the emit module every back end prints (docs/rearchitecture/DESIGN-emit-tree.md). It references the model (WiseOwl.Cobol.Model) and the runtime, not the compiler, and NO
+    code-generation package: Microsoft.CodeAnalysis belongs to Backend.CSharp alone.
     RootNamespace is the project name and every namespace is it plus the folder path, as in every src project.
   -->
   <PropertyGroup>
@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <!-- The bound tree and the back-end contract. -->
-    <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Model\WiseOwl.Cobol.Model.csproj" />
   </ItemGroup>
 
   <ItemGroup>

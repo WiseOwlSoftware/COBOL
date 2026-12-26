@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.2.5.3-3",
  "rule-digest": "494f39435471",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb3962_figurative_zero_before_a_signed_literal; conformance:cases/8.4.3.2-Function-identifier/pb7962_function_argument_zero",
  "notes": "§2002:8.3.1.2.5.3 GR3: \"The zero format represents the numeric value '0', one or more of the boolean character '0', or one or more of the character '0' in the computer's runtime coded character set, depending on context\". Observed at --std 2002: literals with doubled quotation symbols and the figurative constants give the derived lengths and contents. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-4).",
  "next": {

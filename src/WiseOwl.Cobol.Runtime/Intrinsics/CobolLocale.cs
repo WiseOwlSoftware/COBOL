@@ -136,9 +136,9 @@ public static class CobolLocale
     {
         // The predicate has already raised EC-ARGUMENT-FUNCTION (§2023:15.54.3 AR1 through §2023:7.3.17.4); this arm owes only
         // the substituted result, and it reads the CLASS rather than spelling a literal (see LocaleSubstitutePositions).
-        if (CobolDate.SecondsOutOfStandardFormFor("LOCALE-TIME-FROM-SECONDS", secUnscaled, secScale, leapSecond))
+        if (NumericTimeForm.SecondsOutOfStandardFormFor("LOCALE-TIME-FROM-SECONDS", secUnscaled, secScale, leapSecond))
             return ArgumentSubstitute.Spaces(LocaleSubstitutePositions);
-        CobolDate.WholeSecondsAtScale(ref secUnscaled, ref secScale);   // a trailing-P argument has a negative scale
+        NumericTimeForm.WholeSecondsAtScale(ref secUnscaled, ref secScale);   // a trailing-P argument has a negative scale
         Int128 pow = Pow10.AsWide(secScale);
         long whole = (long)(secUnscaled / pow);
         Int128 frac = secUnscaled % pow;
@@ -146,7 +146,7 @@ public static class CobolLocale
         // argument-1" (§2023:15.3.3.3: the seconds subfield is up to 60 under LEAP-SECOND ON): the ONE reading of a
         // whole-seconds value as a time of day, which under LEAP-SECOND ON makes 86 400 the leap second 23:59:60
         // (not 24:00:00, a time the day does not have, which en-US renders "12:00:00 AM").
-        var (hh, mm, ss) = CobolDate.TimeOfDay(whole, leapSecond);
+        var (hh, mm, ss) = NumericTimeForm.TimeOfDay(whole, leapSecond);
         string? fraction = secScale > 0 ? frac.ToString().PadLeft(secScale, '0') : null;
         var facts = Facts(localeTag, LocaleCategory.Time, "LOCALE-TIME-FROM-SECONDS");
         return TimeFacts.Of(facts).FormatTime(hh, mm, ss, fraction);
@@ -169,12 +169,12 @@ public static class CobolLocale
     /// <summary>UPPER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.97.4 RV3 — a locale in effect for character
     /// classification; §2023:12.3.6.4 GR7a): <paramref name="facts"/> null is the coded character set's correspondence —
     /// the implementor's (r4), <see cref="string.ToUpperInvariant"/> — exactly what the function without any locale
-    /// did before T5. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="CobolIntrinsics.UpperCase(string)"/>).</summary>
+    /// did before T5. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="TextFunctions.UpperCase(string)"/>).</summary>
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION UPPER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.97.4 RV3 / §2023:12.3.6.4 GR7a");
-        if (string.IsNullOrEmpty(s)) return CobolIntrinsics.CaseArgumentZeroLength("UPPER-CASE", "§1989:A.2.44.3 AR1", "§2023:15.97.3 AR1");
+        if (string.IsNullOrEmpty(s)) return TextFunctions.CaseArgumentZeroLength("UPPER-CASE", "§1989:A.2.44.3 AR1", "§2023:15.97.3 AR1");
         return facts is null || !facts.HasCultureData ? s.ToUpperInvariant() : facts.TextInfo.ToUpper(s);
     }
 
@@ -184,7 +184,7 @@ public static class CobolLocale
     public static string LowerCase(string? s, LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION LOWER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.57.4 RV3 / §2023:12.3.6.4 GR7a");
-        return string.IsNullOrEmpty(s) ? CobolIntrinsics.CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : FoldLowerCore(s, facts);
+        return string.IsNullOrEmpty(s) ? TextFunctions.CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : FoldLowerCore(s, facts);
     }
 
     /// <summary>The LOWER-CASE correspondence (§2023:15.57.4 RV3 / r4) as a FOLD: the ANYCASE matchers of FIND-STRING and

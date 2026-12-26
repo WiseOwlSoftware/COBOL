@@ -2,7 +2,7 @@
  "rule-id": "RV-15.98.1-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.98.4-Returned-value-rules/pb4111_variance_family_exact_native; conformance:cases/15.98-VARIANCE-function/variance_in_integer_position_refused",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.98.1: the function is of type numeric: a non-integer value (pb4111), and refused COBOL1627 where an integer is required (variance_in_integer_position_refused). retired-witness: conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/integer_functions_in_integer_positions (integer_functions_in_integer_positions never calls the function of this rule)",

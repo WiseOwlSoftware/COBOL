@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.46.3-3",
  "rule-digest": "d7db5e4003c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Model/Binding/Model/ItemLength.cs#Positions",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.50.4-Returned-value-rules/v59_length_agrees",
  "notes": "§2014:15.46.3 RV3. One arm: the CARR widths, GG=7 and GH=13 would change if a national child counted one position per character or a carrier counted 1."
 }

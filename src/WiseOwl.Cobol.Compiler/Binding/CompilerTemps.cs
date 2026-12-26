@@ -56,7 +56,6 @@ internal sealed class CompilerTemps(DataBinder data)
             var count = new DataItem { Level = 1, CobolName = "__COUNT", ClrName = "__count", Pic = PicInfo.BinaryItem(Usage.BinaryDouble, signed: true) };
             spec.Depending = Create(count, "__RESCNT-", "__rescnt", tag);
             spec.DependingOccurrence = ClauseOccurrence.None;   // one scalar, whatever occurrence the activated element's data-name-1 is
-            spec.DependingWritten = null;
             spec.CountArrivesWithResult = true;
         }
         return temp;

@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.6.4-p3",
  "rule-digest": "4656862e4c90",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#PhysicalWidth",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.5.1.6.4. Defines 'synchronized'; the effect is carried by the SYNCHRONIZED clause rules (§2023:13.18.55.4) and GR-8.5.1.6.4-p5."

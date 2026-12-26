@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.62.2-1",
  "rule-digest": "75b671b55523",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalDec; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.NumvalDec; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.67-NUMVAL/numval_argument_formats; conformance:cases/15.67.3-Argument-rules/pb658-numval-numeric-edited-argument; conformance:cases/15.67.3-Argument-rules/pb658_numval_category_positions; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.67.3-Argument-rules/numval_national_and_mixed_case_signs",
  "notes": "Misparsing a format or admitting another class changes a value line or compiles a refusal. Arms: leading sign, trailing CR, leading point: numval_argument_formats; numeric-edited refused: pb658; national item and literal, mixed-case CR/DB, trailing plus, malformed positions: probe only."
 }

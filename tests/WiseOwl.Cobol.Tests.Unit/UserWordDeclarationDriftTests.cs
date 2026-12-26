@@ -160,7 +160,7 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     private static List<(string Name, string Text)> CompilerSources() =>
-        [.. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler")), .. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Lowering"))];
+        [.. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Model")), .. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler")), .. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Lowering"))];
 
     private static List<(string Name, string Text)> CompilerSources(string root) =>
         [.. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)

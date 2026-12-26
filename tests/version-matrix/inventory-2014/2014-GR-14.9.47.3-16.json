@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.47.3-16",
  "rule-digest": "10a6754eb0e7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#RetryLoop",
  "test-ref": "unit:RunUnitProcessBoundaryTests.AWriteRetry_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts",
  "notes": "§2014:14.9.47.3 GR16. A WRITE that meets another run unit's locked record waits under its RETRY phrase and is status 51 when the lock outlasts it."
 }

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE FLOAT→FIXED QUANTIZER TAKES THE STATEMENT'S ROUNDING DECISION, AND TAKES IT ONCE.
 /// <para>
-/// The arithmetic channel's quantizer (<c>CobolIntrinsics.FromDouble</c>) hard-coded
+/// The arithmetic channel's quantizer (<c>NumericResults.FromDouble</c>) hard-coded
 /// <see cref="CobolRounding.NearestAwayFromZero"/> at a working scale while the MOVE channel
 /// (<c>CobolFloat.ToScaledUnchecked</c>) had always taken the receiver's mode at the receiver's scale, so ONE
 /// returned value landed TWO ways in ONE receiver — <c>MOVE FUNCTION SQRT(3) TO S</c> gave 1.732050807 into

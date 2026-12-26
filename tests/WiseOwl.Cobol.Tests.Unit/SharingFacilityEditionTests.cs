@@ -128,16 +128,16 @@ public sealed class SharingFacilityEditionTests
     }
 
     /// <summary>The default mode of a COBOL-85 connector is the one that restricts nobody, for every open mode
-    /// (<see cref="FileRegistry.ImplementorDefaultSharing"/>), and the edition decides it at no other place: the same call
+    /// (<see cref="SharingPolicy.ImplementorDefaultSharing"/>), and the edition decides it at no other place: the same call
     /// at 2002 answers READ ONLY for INPUT and NO OTHER for the rest (DOC-A.1-77).</summary>
     [Fact]
     public void TheImplementorDefaultIsAFunctionOfTheEdition()
     {
         foreach (var mode in Enum.GetValues<FileOpenMode>())
         {
-            Assert.Equal(FileSharing.AllOther, FileRegistry.ImplementorDefaultSharing(mode, Cobol85));
+            Assert.Equal(FileSharing.AllOther, SharingPolicy.ImplementorDefaultSharing(mode, Cobol85));
             Assert.Equal(mode == FileOpenMode.Input ? FileSharing.ReadOnly : FileSharing.NoOther,
-                         FileRegistry.ImplementorDefaultSharing(mode, 2002));
+                         SharingPolicy.ImplementorDefaultSharing(mode, 2002));
         }
     }
 

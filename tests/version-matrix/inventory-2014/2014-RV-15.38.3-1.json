@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.38.3-1",
  "rule-digest": "eab8a07ba532",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#FractionPart; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#FractionPartReal; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNum; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#FractionPart; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#FractionPartReal; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNum; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore",
  "test-ref": "conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/2002-RV-15_32_3-1; conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/g2-fraction-part-standard-arithmetic; conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4622_float_item_function_value_exact",
  "notes": "§2014:15.38.3 RV1. Positive and negative fractions keep the sign (+0.5 and -0.5; F-M25=-0.25 would change); EQ=Y shows equality with argument minus INTEGER-PART."
 }

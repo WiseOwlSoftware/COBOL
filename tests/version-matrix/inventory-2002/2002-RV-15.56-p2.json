@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.56-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalFDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.NumvalFDec",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_56-p2",
  "notes": "§2002:15.56 p2 (checked) is the NUMVAL-F clause. Case passes at 2002: NUMVAL-F(\"2.5E+01\")+1 in COMPUTE gives 26, the numeric type used in arithmetic."
 }

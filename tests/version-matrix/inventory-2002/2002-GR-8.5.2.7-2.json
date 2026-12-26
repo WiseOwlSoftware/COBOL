@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.7-2",
  "rule-digest": "1387e2c64cee",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#DataBinder.Sr9ImpliedFor; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#DataBinder.Sr9ImpliedFor; src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_7-2",
  "notes": "§2002:8.5.2.7 GR2: VALUE N\"AB\" without PICTURE is national. Case passes at 2002: LENGTH is 2 positions and MOVE N\"XYZ\" truncates to N\"XY\", which only holds for a 2-position national item."
 }

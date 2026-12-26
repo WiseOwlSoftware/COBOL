@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
 /// ⛔ THE NODE LEAVES THE INITIAL-STATE COMPOSERS SHARE (kb/Work PB6882, decision 8): the expressions <see cref="ValueInitializer"/>, <see cref="ImageInitializer"/> and <see cref="GroupValueSlicer"/> state a seed with,
-/// each built with <see cref="EmitBuilder"/> and the runtime's <c>RuntimeRefs</c>. A literal is a <see cref="Constant"/>, never text; the runtime call a seed makes (<c>CobolNum.FormatImage</c>, <c>CobolBits.Pack</c>,
+/// each built with <see cref="EmitBuilder"/> and the runtime's <c>RuntimeRefs</c>. A literal is a <see cref="Constant"/>, never text; the runtime call a seed makes (<c>NumericImage.FormatImage</c>, <c>CobolBits.Pack</c>,
 /// <c>NationalImage.Bytes</c>) is stated once here, so the lanes (the record-struct field, the character image, the bit carrier) cannot spell it differently.
 /// </summary>
 internal static class SeedNodes
@@ -114,21 +114,21 @@ internal static class SeedNodes
         _ => throw new InvalidOperationException($"a {carrier.Kind} carrier has no numeric zero"),
     };
 
-    /// <summary><c>CobolNum.FormatImage(number, profile)</c>: the item's number in its pinned byte form. The overload is the one C# picks for the number's own type: a non-negative <c>long</c> binds <c>ulong</c> (an implicit
+    /// <summary><c>NumericImage.FormatImage(number, profile)</c>: the item's number in its pinned byte form. The overload is the one C# picks for the number's own type: a non-negative <c>long</c> binds <c>ulong</c> (an implicit
     /// constant conversion), a negative one <c>Int128</c>.</summary>
     public static EmitExpr FormatImage(EmitContext ctx, EmitBuilder b, EmitExpr number, DataItem item)
     {
         if (number is Constant { Value: long l })
             number = l >= 0 ? b.Constant(ULongType, (ulong)l) : ToInt128(b, number);
-        var method = EmitTypeText.Is(number.Type, Primitive.UInt64) ? RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile
-            : EmitTypeText.Is(number.Type, Primitive.UInt128) ? RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile
-            : RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
+        var method = EmitTypeText.Is(number.Type, Primitive.UInt64) ? RuntimeRefs.NumericImage.FormatImage_UInt64_RefNumProfile
+            : EmitTypeText.Is(number.Type, Primitive.UInt128) ? RuntimeRefs.NumericImage.FormatImage_UInt128_RefNumProfile
+            : RuntimeRefs.NumericImage.FormatImage_Int128_RefNumProfile;
         return b.Call(method, null, number, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
     }
 
-    /// <summary>The image of a sign holder whose VALUE is written <c>-0</c>: <c>CobolNum.FormatImageSendersSign(0, true, profile)</c>, the store of the same literal by MOVE.</summary>
+    /// <summary>The image of a sign holder whose VALUE is written <c>-0</c>: <c>NumericImage.FormatImageSendersSign(0, true, profile)</c>, the store of the same literal by MOVE.</summary>
     public static EmitExpr NegativeZeroImage(EmitContext ctx, EmitBuilder b, DataItem item) =>
-        b.Call(RuntimeRefs.CobolNum.FormatImageSendersSign, null, ToInt128(b, b.Constant(LongType, 0L)), b.Constant(BoolType, true),
+        b.Call(RuntimeRefs.NumericImage.FormatImageSendersSign, null, ToInt128(b, b.Constant(LongType, 0L)), b.Constant(BoolType, true),
             ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
 
     /// <summary>A COMP-1 / COMP-2 item's numeric VALUE literal as a constant of its carrier: a <c>float</c> for a short item, rounded from the decimal text itself and not through a <c>double</c>, else a <c>double</c>.</summary>
@@ -140,14 +140,14 @@ internal static class SeedNodes
             : b.Constant(DoubleType, double.Parse(digits, NumberStyles.Float, CultureInfo.InvariantCulture));
     }
 
-    /// <summary>The FLOAT encode lane: <c>CobolNum.FormatImageSingle((float)(value), profile)</c> for a binary32 item, else <c>FormatImageFloat(value, profile)</c>; <paramref name="value"/> is the item's
+    /// <summary>The FLOAT encode lane: <c>NumericImage.FormatImageSingle((float)(value), profile)</c> for a binary32 item, else <c>FormatImageFloat(value, profile)</c>; <paramref name="value"/> is the item's
     /// own <see cref="FloatLiteral"/>.</summary>
     public static EmitExpr FormatImageFloat(EmitContext ctx, EmitBuilder b, EmitExpr value, DataItem item, bool single) =>
-        b.Call(single ? RuntimeRefs.CobolNum.FormatImageSingle : RuntimeRefs.CobolNum.FormatImageFloat, null, value, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
+        b.Call(single ? RuntimeRefs.NumericImage.FormatImageSingle : RuntimeRefs.NumericImage.FormatImageFloat, null, value, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
 
-    /// <summary>The value a float item's native carrier takes from its image: <c>CobolNum.ParseImageSingle</c> (binary32) or <c>ParseImageFloat</c>.</summary>
+    /// <summary>The value a float item's native carrier takes from its image: <c>NumericImage.ParseImageSingle</c> (binary32) or <c>ParseImageFloat</c>.</summary>
     public static EmitExpr ParseImageFloat(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item, bool single) =>
-        b.Call(single ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
+        b.Call(single ? RuntimeRefs.NumericImage.ParseImageSingle : RuntimeRefs.NumericImage.ParseImageFloat, null, image, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
 
     /// <summary><c>CobolString.Store(value, width)</c>: the alphanumeric MOVE-rules store, padded with <paramref name="pad"/>.</summary>
     public static EmitExpr StrStore(EmitBuilder b, EmitExpr value, int width, char pad = ' ') =>

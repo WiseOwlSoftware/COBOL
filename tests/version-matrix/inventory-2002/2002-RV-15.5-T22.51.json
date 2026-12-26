@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.51",
  "rule-digest": "9d562bd3bfda",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDouble",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFDouble",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_51",
  "notes": "§2002:15.5 Table 22 row 51 + §2002:15.56 (value represented by the floating-point numeric string). Case passes: NUMVAL-F(\"1.5E+02\")=150. My probe: NUMVAL-F(N\" -1.5E+2 \")=-150. Code agrees."
 }

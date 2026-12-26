@@ -23,9 +23,9 @@ public sealed class WholeRecordWriterTests
 
     private static void Register(FileRegistry reg, string name, string host, Shape shape, FileSharing? sharing = null)
     {
-        reg.Register(name, host, shape == Shape.Fixed ? 700 : Widest, lineSequential: shape == Shape.Line, optional: false,
+        reg.Registration.Register(name, host, shape == Shape.Fixed ? 700 : Widest, lineSequential: shape == Shape.Line, optional: false,
             varyMin: shape == Shape.Varying ? 1 : -1, varyMax: shape == Shape.Varying ? Widest : -1, edition: 2023);
-        if (sharing is { } s) reg.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
+        if (sharing is { } s) reg.Sharing.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
     }
 
     private static string Open(FileRegistry reg, string name, FileOpenMode mode)
@@ -360,7 +360,7 @@ public sealed class WholeRecordWriterTests
             File.WriteAllText(host, "ONE\nTWO", Encoding.Latin1);
             var reg = new FileRegistry();
             Register(reg, "W", host, Shape.Line);
-            reg.RegisterCommitControl("W");
+            reg.Transactions.RegisterCommitControl("W");
             Assert.Equal("00", Open(reg, "W", FileOpenMode.Extend));
             Assert.Null(reg.Transactions.Commit());
             Assert.Equal("00", Write(reg, "W", "THREE", Shape.Line));

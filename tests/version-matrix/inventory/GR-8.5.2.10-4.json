@@ -2,8 +2,8 @@
  "rule-id": "GR-8.5.2.10-4",
  "rule-digest": "5bfe74aea790",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#FunctionResultLength",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#FunctionResultLength",
  "test-ref": "conformance:cases/8.5.2.3-Alphanumeric-category/pb1398_length_of_function_result; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-4",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1398 landed (wave 1004 D). A national function result is the data item of category national with an implicit usage national (cite.py --check 8.5.2.10 'an item is referred to as a national' OK; 15.2 item 3), admitted by 15.50.3 r1 / 15.14.3 r1 through 8.4.3.2.1. LENGTH counts national positions (15.50.4 r2): NATIONAL-OF(X) over a 3-character item is 3; BYTE-LENGTH is 2 bytes per national position (D-N1), 6 (CobolIntrinsics.ByteLengthNational)."
+ "notes": "kb/Work PB1398 landed (wave 1004 D). A national function result is the data item of category national with an implicit usage national (cite.py --check 8.5.2.10 'an item is referred to as a national' OK; 15.2 item 3), admitted by 15.50.3 r1 / 15.14.3 r1 through 8.4.3.2.1. LENGTH counts national positions (15.50.4 r2): NATIONAL-OF(X) over a 3-character item is 3; BYTE-LENGTH is 2 bytes per national position (D-N1), 6 (TextFunctions.ByteLengthNational)."
 }

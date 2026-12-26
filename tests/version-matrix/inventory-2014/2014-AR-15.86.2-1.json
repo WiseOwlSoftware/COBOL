@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.86.2-1",
  "rule-digest": "27c3311d6105",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.86@2014-TEST-NUMVAL-function/2014-AR-15_86_2-1; conformance:cases/15.75@2002-TEST-NUMVAL-FUNCTION/g2-testnumval-argument-classes; conformance:cases/15.93.3-Argument-rule/pb58-testnumval-num",
  "notes": "§2014:15.86.2 AR1. Arms: alphanumeric and national literals and items and a numeric-edited item accepted (g2-testnumval-argument-classes); numeric refused (pb58-testnumval-num); alphabetic refused (the placed case)."
 }

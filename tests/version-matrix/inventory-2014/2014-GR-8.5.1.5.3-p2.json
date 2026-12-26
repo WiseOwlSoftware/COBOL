@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.3-p2",
  "rule-digest": "86ef827bc9de",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p2; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
  "notes": "Packing C after a bit of another level would print 1 instead of 2 (p2); a bit item after a display item starts a byte (l1 RUN2=4)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-14",
  "rule-digest": "c6a2b0685300",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#TypeCoPermitted; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeEntryRule; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenReferenceComposition",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Cst/DataClauseKinds.cs#TypeCoPermitted; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeEntryRule; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenReferenceComposition",
  "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-14; conformance:cases/13.16-Data-description/pb513_type_entry_composition; conformance:cases/_unassigned/external_constant_record_weak_type; conformance:cases/13.16-Data-description/pb1650_property_typed; conformance:cases/13.16-Data-description/pb4602-type-aligned-one-refusal; conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-14-2",
  "notes": "§2014:13.16.2 SR14. Clauses allowed with TYPE: BASED, GLOBAL, OCCURS, TYPEDEF, VALUE (pb513_type_entry_composition), EXTERNAL and CONSTANT RECORD (external_constant_record_weak_type), PROPERTY (pb1650_property_typed), CLASS, DEFAULT, DESTINATION, INVALID, VARYING and VALIDATE-STATUS (first placed program), PRESENT WHEN (second); another clause is refused (pb4602-type-aligned-one-refusal)."
 }

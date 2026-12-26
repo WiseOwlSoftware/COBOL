@@ -145,7 +145,7 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
         // a data item's content is the runtime guard's): at least one non-space character; none of the digits
         // 0-9 or the characters * + - , . ; no CR/DB pair in any case. The characters are named OUTRIGHT —
         // the comma/period ban does not flex with DECIMAL-POINT IS COMMA. ONE copy of the rule, the runtime's
-        // (CobolIntrinsics.CurrencyStringViolatesContentRules), asked here of the literal and there of a data item.
+        // (NumvalFunctions.CurrencyStringViolatesContentRules), asked here of the literal and there of a data item.
         // ⛔ A 2002 RULE: the 1989 module asks of argument-2 only its class (§1989:A.2.30.3 AR4) and makes
         // cs "the string of one or more characters specified by argument-2" (AR1), so below 2002 neither screen runs and
         // a currency string such as "Fr." or "CRC" is scanned as written.
@@ -165,7 +165,7 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
         {
             using var _ = ctx.Edition.On(operands.ElementAtOrDefault(1));
             if (contentRules && operands.Count == 2 && operands[1] is BoundStringLiteral { NoValue: false } curLit
-                && CobolIntrinsics.CurrencyStringViolatesContentRules(curLit.Value))
+                && NumvalFunctions.CurrencyStringViolatesContentRules(curLit.Value))
                 ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.FunctionArgument2ContainAtLeast, sig.Name, NumvalCRule(sig, "AR2"));
             if (operands.Count == 1 && !localeWritten)
             {

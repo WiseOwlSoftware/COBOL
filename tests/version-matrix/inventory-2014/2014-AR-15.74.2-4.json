@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.74.2-4",
  "rule-digest": "dfd7d8d08249",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/15.74@2014-SECONDS-FROM-FORMATTED-TIME-function/2014-AR-15_74_2-4; conformance:cases/7.3.17-LEAP-SECOND/pb1378_leap_second_between_units; conformance:cases/15.74@2014-SECONDS-FROM-FORMATTED-TIME-function/2014-AR-15_74_2-5",
  "notes": "§2014:15.74.2 AR4. Arms: conforming time contents give a value (the VALID lines of the placed case; second 60 under LEAP-SECOND, pb1378_leap_second_between_units); hour 24, minute 60, second 60 with leap seconds off, wrong separators, basic data against an extended format and a missing Z raise (the placed case; 2014-AR-15_74_2-5 shows the same function with a combined format)."
 }

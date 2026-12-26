@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.3-p1",
  "rule-digest": "d867c2d89ab5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p1-2; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
  "notes": "Arms: bit group after bit group, bit group after item, item after bit group (p1-2, three lines of 1); item after item (l1 ADJ3=2)."
 }

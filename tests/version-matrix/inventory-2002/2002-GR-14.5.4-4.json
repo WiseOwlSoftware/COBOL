@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.4-4",
  "rule-digest": "4e598b8c3d07",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
  "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p1; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p2",
  "notes": "§2002:14.5.4 GR4 'subscript evaluation' is the fourth step, after function evaluation and before reference modification (§2002:14.5.4 p1). 2002-GR-14_5_4-p1 (MATCH at 2002): ELEM(FUNCTION NEXTV)(FUNCTION NEXTV:1) prints B only if the subscript's function is evaluated in full first (=1) and the reference modifier's after it (=2); the reverse order prints F. 2002-GR-14_5_4-p2 (MATCH): STRING INTO B(I) WITH POINTER I fills only B(1) because the subscript is evaluated once, at the start (§2002:14.5.4 p2). Freeze hoists subscripts before the reference modifier's positions. The row had no citing case; these two cases reach the step."
 }

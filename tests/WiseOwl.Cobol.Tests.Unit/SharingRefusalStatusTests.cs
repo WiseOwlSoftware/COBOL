@@ -201,11 +201,11 @@ public sealed class SharingRefusalStatusTests
     {
         var handle = new FileStream(host, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         var refused = new ManualResetEventSlim();
-        FileRegistry.PauseObserver.Value = interval => { refused.Set(); Thread.Sleep(interval); };
+        RetryDiscipline.PauseObserver.Value = interval => { refused.Set(); Thread.Sleep(interval); };
         var release = Task.Run(() => { refused.Wait(); handle.Dispose(); });
         return new Released(() =>
         {
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             refused.Set();
             release.Wait();
             refused.Dispose();

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.39-T1.3",
  "rule-digest": "3e8c733d0d6e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_33-T1_3; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_33-T1_3-refuse",
  "notes": "§2014:15.39 T1 row 3: a national numeric-edited argument gives a numeric function: COMPUTE ... + 0.01 accepted (not national), FACTORIAL of it refused COBOL1627 (not integer); both run at 2014."
 }

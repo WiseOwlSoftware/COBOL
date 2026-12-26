@@ -84,10 +84,10 @@ public sealed class CobolDecRoundingTests
             Digits = 5, FractionDigits = 0, Signed = false, SignKind = NumericSign.TrailingOverpunch,
             Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned, StorageLength = 5,
         };
-        Assert.False(CobolNum.TryStore(new CobolDec(1, 100), pic95, CobolRounding.Truncation, out Int128 stored));
+        Assert.False(FixedPointStore.TryStore(new CobolDec(1, 100), pic95, CobolRounding.Truncation, out Int128 stored));
         Assert.Equal((Int128)0, stored);                                                   // the caller leaves the receiver alone
-        Assert.False(CobolNum.TryStore(new CobolDec(1, 30), pic95, CobolRounding.Truncation, out _));   // the control that always worked
-        Assert.True(CobolNum.TryStore(new CobolDec(1, 4), pic95, CobolRounding.Truncation, out stored));
+        Assert.False(FixedPointStore.TryStore(new CobolDec(1, 30), pic95, CobolRounding.Truncation, out _));   // the control that always worked
+        Assert.True(FixedPointStore.TryStore(new CobolDec(1, 4), pic95, CobolRounding.Truncation, out stored));
         Assert.Equal((Int128)10000, stored);
     }
 

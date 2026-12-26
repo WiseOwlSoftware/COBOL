@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.29.3-1",
  "rule-digest": "6f065a4d8877",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#AsIfPic; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#OperandPic; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#AsIfPic; src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#OperandPic; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#ExtentBits",
  "test-ref": "conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/g2-gu-bit-group-ws-and-cd; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/2002-GR-13_16_27_3-1; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p1-2; conformance:cases/_unassigned/pb3158_aligned_in_mid_byte_bit_group; conformance:cases/_unassigned/pb1572_bit_group_redefines_offsets; conformance:cases/13.18.63-VALUE/pb207_bit_group_value",
  "notes": "§2014:13.18.29.3 GR1. a) class boolean and b) PICTURE 1(m) (g2-gu-bit-group-ws-and-cd, 2002-GR-13_16_27_3-1); c) allocation, a nested bit group at a non-byte position (pb3158_aligned_in_mid_byte_bit_group, pb1572_bit_group_redefines_offsets, pb207_bit_group_value, 2002-GR-8_5_1_5_5-p1-2)."
 }

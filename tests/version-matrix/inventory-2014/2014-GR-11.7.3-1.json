@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.7.3-1",
  "rule-digest": "2965d0d14286",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#GetAccessorName; src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#SetAccessorName; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/NamingConvention.cs#GetAccessorName; src/WiseOwl.Cobol.Model/Binding/Model/NamingConvention.cs#SetAccessorName; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
  "test-ref": "conformance:cases/14.9.23-INVOKE/pb4893-interface-externalized-method-name; conformance:cases/11.7-METHOD-ID/GR-11_7_4-4; conformance:cases/11.7-METHOD-ID/oo_property_methods",
  "notes": "§2014:11.7.3 GR1. Arms: a) PROPERTY: the name is implementor-defined, so only access through the property can show it: oo_property_methods. b) method-name-1: GR-11_7_4-4. b) literal-1 externalizes: pb4893-interface-externalized-method-name (INVOKE \"PB4893GETY\" of a method declared PB4893GETX; the three 0042 lines go)."
 }

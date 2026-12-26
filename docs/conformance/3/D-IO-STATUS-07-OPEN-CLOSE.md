@@ -2,7 +2,7 @@
   TEXT, THE SAME BEHAVIOUR AT EVERY EDITION**. *2023:* the '07' setters are exactly the three
   phrases item 6 names on the two statements it names, all reaching `FileStatusCode.PhraseOnNonReelMedium` on a
   non-reel/unit medium: `CLOSE … REEL/UNIT [FOR REMOVAL]` and `CLOSE … WITH NO REWIND` through
-  `FileRegistry.CloseCell` (the Table 14 cell body `CloseByFormat` dispatches to), and `OPEN … WITH NO REWIND` through `FileRegistry.NoRewindPhraseEffect`. No
+  `CloseStatement.CloseCell` (the Table 14 cell body `CloseStatement.Execute` dispatches to), and `OPEN … WITH NO REWIND` through `OpenStatement.NoRewindPhraseEffect`. No
   READ/WRITE/START/REWRITE/DELETE path sets it, on any organization, and an unsuccessful OPEN or CLOSE keeps the
   status that made it unsuccessful ('35', '41', '42', '61': `NoRewindPhraseEffect` and `CloseCell` test the first
   digit). The constant is read in those two methods only,

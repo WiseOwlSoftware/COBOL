@@ -73,7 +73,7 @@ public static partial class DiagnosticArms
             "{0} and is not a numeric operand: {1}");
 
         public static readonly DiagnosticArm ConstantNameSubstitutesLiteralCategoryNot = new(DiagnosticCatalog.ArithmeticOperandNotNumeric,
-            "constant-name '{0}' substitutes a literal of category {1} and is not a numeric operand (ISO {cite0} / {cite1})",
+            "constant-name '{0}' substitutes a literal of category {1} and is not a numeric operand ({rule0} / {cite1})",
             new ArmCitation("§1985:VI.6.2.1", "§2023:8.8.1.1", "§2002:8.8.1", "§2014:8.8.1"),
             new ArmCitation("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
 

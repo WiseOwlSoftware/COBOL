@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.6.3-3",
  "rule-digest": "1c89ddabfd1e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/A.2.6@1985-ANNUITY-FUNCTION/g85_f33_06",
  "notes": "§1989:A.2.6.3 AR3 \"Argument-2 must be a positive integer.\" 27 illegal argument lists refused (alphanumeric, alphabetic, edited, group, SPACE, condition-name, index operands, non-integer items, literals and numeric functions), 7 legal accepted. A value out of range at run time terminates the run unit with this rule named (D-85-ARGUMENT-BREACH). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

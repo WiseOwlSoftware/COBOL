@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.3.2-3",
  "rule-digest": "a3c51ed97ca2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/ClassConditionModel.cs#Violates; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/ClassConditionModel.cs#Alternatives",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/ClassConditionModel.cs#Violates; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/ClassConditionModel.cs#Alternatives",
  "test-ref": "conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-3; conformance:cases/8.8.4.4-Simple-class-condition/pb590-boolean-class-usage-bit; conformance:cases/8.8.4.4-Simple-class-condition/pb1401-numeric-function-alphabet-name; conformance:cases/8.8.4.4-Simple-class-condition/SR-8_8_4_4_3-3; conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-3-legal; conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-3-2",
  "notes": "§2014:8.8.4.1.3.2 SR3. Display items and alphanumeric functions admitted: SR-8_8_4_4_3-3; usage national items and a national function for the alphabet-name, ALPHABETIC, -LOWER, -UPPER, class-name and BOOLEAN phrases: the placed national program. Refused: BOOLEAN on usage bit (pb590), a numeric function with an alphabet-name (pb1401), an alphabet-name on a binary item and IS BOOLEAN over a boolean function (the two placed refusals, COBOL2202). retired-witness: conformance:cases/_unassigned/pb1401-numeric-function-alphabet-name (the test is moved to the clause of its rule)"
 }

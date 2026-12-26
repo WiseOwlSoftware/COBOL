@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.4.3-1",
  "rule-digest": "b8690ffc5909",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsInFileSectionRecord; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#IsInFileSectionRecord; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom",
  "test-ref": "conformance:cases/13.3@2002-FILE-SECTION/2002-GR-13_3_3-1; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-file-table-initialize; conformance:cases/13.4-File-section/pb1241_file_section_dynamic_length_value_ignored",
  "notes": "§2014:13.4.3 GR1. A VALUE clause in the file section takes effect only through INITIALIZE: table format applied by INITIALIZE (2002-GR-13_3_3-1, g2-value-file-table-initialize); data-item format ignored until INITIALIZE, and a dynamic-length item starting at length zero (pb1241_file_section_dynamic_length_value_ignored)."
 }

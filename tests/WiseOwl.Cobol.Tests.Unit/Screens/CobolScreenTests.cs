@@ -98,8 +98,8 @@ public sealed class CobolScreenTests
 
         private bool Consistent(int item, string text) => _layout[item].Category switch
         {
-            Numeric => CobolIntrinsics.TestNumval(text) == 0,
-            NumericEdited => CobolIntrinsics.TestNumvalC(text, "$") == 0,
+            Numeric => NumvalFunctions.TestNumval(text) == 0,
+            NumericEdited => NumvalFunctions.TestNumvalC(text, "$") == 0,
             _ => true,
         };
     }

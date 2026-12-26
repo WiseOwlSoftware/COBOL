@@ -2,7 +2,7 @@
  "rule-id": "AR-15.12.3-3",
  "rule-digest": "2c275c0a4fa5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#BaseConvert",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#BaseConvert",
  "test-ref": "conformance-test:IntrinsicFunctionDifferentialTests.BaseConvert_ReExpressesInTargetBase_2023; conformance:cases/A.1-Implementor-defined-language-element-list/l1_returned_value_length_limit",
  "editions": "2023",
  "notes": "The implementor maximum is documented as A.1 item 93 (docs/conformance): 1,073,741,791 character positions, and a returned value past it sets EC-ARGUMENT-FUNCTION (§2023:15.4). BaseConvert enforces it on the re-expressed value; the input side is bounded by the same determination and by the item bound. l1_returned_value_length_limit returns 8,191 and 8,192 digits, so no smaller limit applies; the raise at the maximum is not run by a suite case, whose value would take a gigabyte.",

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.2.1.2.1-3",
  "rule-digest": "3fec00e63cc4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#AnchorOf; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Model/Binding/Model/StorageTierSlice.cs#AnchorOf; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade; conformance:cases/11.10-PROGRAM-ID/pb1133_recursive_container_static_ws; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_file_section",
  "notes": "§2002:14.5.2.1.2.1 GR3: the same requirement as GR-14.6.2.3.2-3, whose verdict holds here: the code location is where the compiler meets it, and the cases test-ref names show it at 2002 (lineage-reads-2002/x-35.json). Word for word the 2023 item; the 1985 item restated ('called' becomes 'activated', which for a program is a call). The 1985 record is KEPT to GR-14.6.2.3.2-3. The item is one of three cases of 'Static data is placed in the initial state', the same three in 2002 and 2023. The tests match at --std 2002. Cited: §2002:14.5.2.1.2.1 GR3. retired-witness: src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset (EmitStaticReset is now RecordStructEmitter.StaticReset (kb/Work PB7884))"
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.5-p1",
  "rule-digest": "9aaa9b7e23bd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrespondingBinder; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrespondingBinder; src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory",
  "test-ref": "conformance:cases/14.9.2-ADD/pb392_corresponding_group_kinds; conformance:cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_rule4_categories; conformance:cases/14.9.25-MOVE/pb391_corresponding_rule2_sr9_varlen; conformance:cases/_unassigned/dyn_corr; conformance:cases/14.9.2-ADD/pb392-subtract-corresponding-bit-group; conformance:cases/14.7.6-CORRESPONDING/pb8042_corresponding_dynamic_table",
  "notes": "§2014:14.7.5 p1. Each kind would be refused if the operand set lost it. Arms: alphanumeric and national group, bit group under MOVE (group_kinds); strongly typed group (pb391 categories, MP2); variable-length group (sr9_varlen, dyn_corr). ADD and SUBTRACT refuse a bit group by their own syntax rule 6, not by this definition."
 }

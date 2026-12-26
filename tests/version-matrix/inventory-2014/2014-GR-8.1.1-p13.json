@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.1.1-p13",
  "rule-digest": "035ecceb4382",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FigurativeConstants.FillChar",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FigurativeConstants.FillChar",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national; conformance:cases/8.1.2-Computer-s-coded-character-set/suite14_national_editing_characters",
  "notes": "§2014:8.1.1 p13. National SPACE, QUOTE, ZERO, fill, B, 0, C, R are pinned by the national case's ORD lines; national D, -, +, asterisk, slant, comma, period and suppressed space each have one value: suite14_national_editing_characters. A national picture with $ is refused at 2014 by the CURRENCY SIGN rule."
 }

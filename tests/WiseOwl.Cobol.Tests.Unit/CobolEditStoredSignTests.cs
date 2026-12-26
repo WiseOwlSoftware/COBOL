@@ -38,7 +38,7 @@ public sealed class CobolEditStoredSignTests
     [InlineData("--9.99", -1, 2, " -0.01")]
     [InlineData("-99", -101, 0, "-01")]
     public void Format_SignIsTheStoredValues(string picture, long value, int scale, string expected) =>
-        Assert.Equal(expected, CobolEdit.Format(value, scale, picture));
+        Assert.Equal(expected, CobolEdit.Format(value, scale, new EditMask(picture, null)));
 
     // ISO §2023:13.18.40.5 7) b) and 6) b): "the value of the data to be stored" is zero when the digits the picture HOLDS
     // are all zero, so a value whose high-order digits truncate to zero is all asterisks (the point kept) or all
@@ -53,7 +53,7 @@ public sealed class CobolEditStoredSignTests
     [InlineData("ZZZ.ZZ", 10005, 1, "   .50")]
     [InlineData("***.**", 0, 0, "***.**")]
     public void Format_AllSuppressedPicture_TestsTheStoredDigits(string picture, long value, int scale, string expected) =>
-        Assert.Equal(expected, CobolEdit.Format(value, scale, picture));
+        Assert.Equal(expected, CobolEdit.Format(value, scale, new EditMask(picture, null)));
 
     // ISO §2023:14.9.25.4 GR6d 1: de-editing "establishes the operand's numeric value, which may be signed" — the sign a
     // floating string landed (Table 9: '-' for a negative value of either string, '+' only for a positive or zero '+' string), read
@@ -67,7 +67,7 @@ public sealed class CobolEditStoredSignTests
     [InlineData("----9.99", " 1234.50", 123450)]
     [InlineData("----9.99", "   -5.25", -525)]
     public void DeEdit_FloatingSignString_ReadsTheLandedSign(string mask, string image, long expected) =>
-        Assert.Equal((Int128)expected, CobolEdit.DeEdit(image, mask));
+        Assert.Equal((Int128)expected, CobolEdit.DeEdit(image, new EditMask(mask, null)));
 
     // §2023:13.18.40.5 GR6: a PICTURE EDITING character-1 used as a simple insertion symbol EMBEDDED in a floating
     // string is part of the string, so the landed sign can sit on it (PIC --T--9 holding -555 is "  -555"). The
@@ -92,8 +92,8 @@ public sealed class CobolEditStoredSignTests
         // A literal that is itself '-' is the landed sign while no digit of the string
         // precedes it, and the literal once one does (rule 6 a: spaces and the sign before the first nonzero digit).
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('T', literal, literal, SimpleInsertion: true, Floating: false)];
-        string image = CobolEdit.Format(value, 0, mask, edits: rules);
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        string image = CobolEdit.Format(value, 0, new EditMask(mask, rules));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     // §2023:13.18.40.5 GR6 makes only the simple insertion symbols embedded in a floating string, or immediately right
@@ -116,8 +116,8 @@ public sealed class CobolEditStoredSignTests
     public void DeEdit_Character1OutsideTheFloatingString_ShowsItsLiteralAndIsNotTheSign(string mask, long value)
     {
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('T', "-", "-", SimpleInsertion: true, Floating: false)];
-        string image = CobolEdit.Format(value, 0, mask, edits: rules);
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        string image = CobolEdit.Format(value, 0, new EditMask(mask, rules));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     // The upper bound of the floating-string extent: a character-1 PAST the string's last symbol,
@@ -134,8 +134,8 @@ public sealed class CobolEditStoredSignTests
         string mask, long value, int scale, string image)
     {
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('T', "-", "-", SimpleInsertion: true, Floating: false)];
-        Assert.Equal(image, CobolEdit.Format(value, scale, mask, edits: rules));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        Assert.Equal(image, CobolEdit.Format(value, scale, new EditMask(mask, rules)));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     // §2023:13.18.40.5 GR6: the extended editing sign control symbols are floating insertion symbols too, and the
@@ -170,8 +170,8 @@ public sealed class CobolEditStoredSignTests
             new CobolEdit.EditRule('L', negative, positive, SimpleInsertion: false, Floating: true),
             new CobolEdit.EditRule('T', insertion, insertion, SimpleInsertion: true, Floating: false),
         ];
-        Assert.Equal(image, CobolEdit.Format(value, 0, "LLTLL9", edits: rules));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, "LLTLL9", edits: rules));
+        Assert.Equal(image, CobolEdit.Format(value, 0, new EditMask("LLTLL9", rules)));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask("LLTLL9", rules)));
     }
 
     // SR12c: a BLANK landing wider than one position (the default for the unspecified side of "((") is a run of
@@ -192,8 +192,8 @@ public sealed class CobolEditStoredSignTests
             new CobolEdit.EditRule('L', "((", "  ", SimpleInsertion: false, Floating: true),
             new CobolEdit.EditRule('T', ":", ":", SimpleInsertion: true, Floating: false),
         ];
-        Assert.Equal(image, CobolEdit.Format(value, 0, mask, edits: rules));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        Assert.Equal(image, CobolEdit.Format(value, 0, new EditMask(mask, rules)));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     // §2023:13.18.40.5 GR6a) lands the floating currency symbol's STRING (GR14 'cs': the first occurrence adds the
@@ -207,8 +207,8 @@ public sealed class CobolEditStoredSignTests
     [InlineData("$$,$$9", 5, "    USD5")]
     public void DeEdit_CurrencyStringLandedOnEmbeddedInsertionSymbol_RoundTrips(string mask, long value, string image)
     {
-        Assert.Equal(image, CobolEdit.Format(value, 0, mask, currencyString: "USD"));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, currencyString: "USD"));
+        Assert.Equal(image, CobolEdit.Format(value, 0, new EditMask(mask, null, currencyString: "USD")));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, null, currencyString: "USD")));
     }
 
     // SR12c: with only POSITIVE specified the negative text is spaces. A blank is no evidence at a position of the
@@ -226,8 +226,8 @@ public sealed class CobolEditStoredSignTests
         string mask, long value, string image)
     {
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('L', " ", "+", SimpleInsertion: false, Floating: mask.StartsWith("LL"))];
-        Assert.Equal(image, CobolEdit.Format(value, 0, mask, edits: rules));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        Assert.Equal(image, CobolEdit.Format(value, 0, new EditMask(mask, rules)));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     // A literal may BEGIN with a space (SR9 and SR12 limit only kind and width): the landed text " -" is two
@@ -260,8 +260,8 @@ public sealed class CobolEditStoredSignTests
             new CobolEdit.EditRule('L', negative, positive, SimpleInsertion: false, Floating: true),
             new CobolEdit.EditRule('T', ":", ":", SimpleInsertion: true, Floating: false),
         ];
-        Assert.Equal(image, CobolEdit.Format(value, 0, mask, edits: rules));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        Assert.Equal(image, CobolEdit.Format(value, 0, new EditMask(mask, rules)));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     // A BLANK landing wider than one position, with suppressed Z positions after the floating string (§2023:13.18.40.3
@@ -279,8 +279,8 @@ public sealed class CobolEditStoredSignTests
         string mask, long value, string image)
     {
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('L', "((", "  ", SimpleInsertion: false, Floating: true)];
-        Assert.Equal(image, CobolEdit.Format(value, 0, mask, edits: rules));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        Assert.Equal(image, CobolEdit.Format(value, 0, new EditMask(mask, rules)));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     // §2023:13.18.40.5 GR6a: "a single occurrence of the replacement character(s) is (are) placed into the
@@ -310,8 +310,8 @@ public sealed class CobolEditStoredSignTests
         string mask, string literal, long value, string image)
     {
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('T', literal, literal, SimpleInsertion: true, Floating: false)];
-        Assert.Equal(image, CobolEdit.Format(value, 0, mask, edits: rules));
-        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
+        Assert.Equal(image, CobolEdit.Format(value, 0, new EditMask(mask, rules)));
+        Assert.Equal((Int128)value, CobolEdit.DeEdit(image, new EditMask(mask, rules)));
     }
 
     [Fact]
@@ -319,9 +319,9 @@ public sealed class CobolEditStoredSignTests
     {
         // Table 8 for a PICTURE EDITING character-1: FOR NEGATIVE "DEBIT " (positive side defaults to spaces, SR12c).
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('L', "DEBIT ", "      ", SimpleInsertion: false, Floating: false)];
-        Assert.Equal("      00", CobolEdit.Format(-100, 0, "L99", edits: rules));
-        Assert.Equal("      00", CobolEdit.Format(-1, 3, "L99", edits: rules));
-        Assert.Equal("DEBIT 01", CobolEdit.Format(-1, 0, "L99", edits: rules));
+        Assert.Equal("      00", CobolEdit.Format(-100, 0, new EditMask("L99", rules)));
+        Assert.Equal("      00", CobolEdit.Format(-1, 3, new EditMask("L99", rules)));
+        Assert.Equal("DEBIT 01", CobolEdit.Format(-1, 0, new EditMask("L99", rules)));
     }
 
     [Fact]
@@ -329,8 +329,8 @@ public sealed class CobolEditStoredSignTests
     {
         // Table 9: the floating literal lands once (GR14 'es': literal plus one character per repetition).
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('L', "DEBIT ", "      ", SimpleInsertion: false, Floating: true)];
-        Assert.Equal("        0", CobolEdit.Format(-1, 3, "LLL9", edits: rules));
-        Assert.Equal("  DEBIT 1", CobolEdit.Format(-1, 0, "LLL9", edits: rules));
+        Assert.Equal("        0", CobolEdit.Format(-1, 3, new EditMask("LLL9", rules)));
+        Assert.Equal("  DEBIT 1", CobolEdit.Format(-1, 0, new EditMask("LLL9", rules)));
     }
 
     [Fact]

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.1.5-T14.72",
  "rule-digest": "ce8230fd932e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Compiler/Binding/Model/OmittedFormalGuard.cs#OmittedFormalGuard; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#OmittedArgumentBinder",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Model/Binding/Model/OmittedFormalGuard.cs#OmittedFormalGuard; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#OmittedArgumentBinder",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_61-2; conformance:cases/14.9.4-CALL/pb8182_address_of_omitted_parameter; conformance:wiseowl/cases/14.9.4-CALL/pb8182_address_of_omitted_as_argument",
  "notes": "§2014:14.6.12.1.5, the row of the omitted-argument condition. An omitted argument referenced: 2002-GR-14_5_12_1_5-T14_61-2 raises it and ends as fatal. The address of an omitted parameter: pb8182_address_of_omitted_parameter and pb8182_address_of_omitted_as_argument print their lines."
 }

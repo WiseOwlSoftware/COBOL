@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_80-p1-2",
- "notes": "§2002:15.80 p1: WHEN-COMPILED returns the date and time of compilation. The case waits until the CURRENT-DATE seconds change, then WHEN-COMPILED(1:14) < CURRENT-DATE(1:14) holds and COMPILED BEFORE NOW prints; a run-time clock would not be earlier. The cited cases would pass with a run-time value. Code: ProgramEmitter fixes the value at compile time through CobolDate.Format21."
+ "notes": "§2002:15.80 p1: WHEN-COMPILED returns the date and time of compilation. The case waits until the CURRENT-DATE seconds change, then WHEN-COMPILED(1:14) < CURRENT-DATE(1:14) holds and COMPILED BEFORE NOW prints; a run-time clock would not be earlier. The cited cases would pass with a run-time value. Code: ProgramEmitter fixes the value at compile time through DateTimeFunctions.Format21."
 }

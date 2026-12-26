@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// every one of the 35 printed cells is transcribed, the arbitration is TOTAL over all 144
 /// (sharing, mode)² connector pairs, and the two prose readings of the same rule agree with the table.
 ///
-/// <para>⛔ WHAT THE OLD SHAPE LET THROUGH. <c>FileRegistry.Conflicts</c> was a four-test predicate chain whose
+/// <para>⛔ WHAT THE OLD SHAPE LET THROUGH. <c>Table19.Conflicts</c> was a four-test predicate chain whose
 /// final <c>return false;</c> carried the comment <c>// (e) ALL OTHER</c> — the letter of a §2023:9.1.13.9 sub-case
 /// that had NO implementation — and the theory guarding it had SIX rows against 35 cells, with no row whose
 /// incoming mode was OUTPUT. Five combinations were wrong and every one of them let an incoming OPEN OUTPUT
@@ -178,7 +178,7 @@ public sealed class OpenTable19Tests
     /// <summary>⛔ THE IMPLEMENTOR DEFAULT (Annex A.1 items 77 and 131). A connector that writes
     /// neither a SHARING clause nor an OPEN SHARING phrase is given one of §2023:9.1.15's own modes by its open mode:
     /// INPUT establishes SHARING WITH READ ONLY and OUTPUT, I-O and EXTEND establish SHARING WITH NO OTHER
-    /// (<see cref="FileRegistry.ImplementorDefaultSharing"/>). Two facts follow and both are asserted, because
+    /// (<see cref="SharingPolicy.ImplementorDefaultSharing"/>). Two facts follow and both are asserted, because
     /// they are what <c>docs/CONFORMANCE.md</c> DOC-A.1-131 promises a user:
     /// <list type="number">
     /// <item>Two clause-less connectors on one physical file can be open together only when both are INPUT.</item>
@@ -190,18 +190,18 @@ public sealed class OpenTable19Tests
     {
         foreach (var mode in Enum.GetValues<FileOpenMode>())
             Assert.Equal(mode == FileOpenMode.Input ? FileSharing.ReadOnly : FileSharing.NoOther,
-                         FileRegistry.ImplementorDefaultSharing(mode, 2023));
+                         SharingPolicy.ImplementorDefaultSharing(mode, 2023));
 
         foreach (var exM in Enum.GetValues<FileOpenMode>())
             foreach (var incM in Enum.GetValues<FileOpenMode>())
                 Assert.Equal(!(exM == FileOpenMode.Input && incM == FileOpenMode.Input),
-                    Table19.Conflicts((FileRegistry.ImplementorDefaultSharing(incM, 2023), incM),
-                                      (FileRegistry.ImplementorDefaultSharing(exM, 2023), exM)));
+                    Table19.Conflicts((SharingPolicy.ImplementorDefaultSharing(incM, 2023), incM),
+                                      (SharingPolicy.ImplementorDefaultSharing(exM, 2023), exM)));
 
         foreach (var (otherS, otherM) in EveryConnectorState())
             foreach (var mode in Enum.GetValues<FileOpenMode>().Where(m => m != FileOpenMode.Input))
             {
-                var dflt = (FileRegistry.ImplementorDefaultSharing(mode, 2023), mode);
+                var dflt = (SharingPolicy.ImplementorDefaultSharing(mode, 2023), mode);
                 Assert.True(Table19.Conflicts(dflt, (otherS, otherM)));   // refused by every existing connector
                 Assert.True(Table19.Conflicts((otherS, otherM), dflt));   // and refuses every incoming one
             }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.78",
  "rule-digest": "b4da42c70c9c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.84-SQRT-function/RV-15_84_4-1; conformance:cases/_unassigned/r01-constant-name-wrong-class-argument; conformance:cases/8.4.3.2-Function-identifier/pb1420-random-numeric-function-seed",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value: line 1.99999 (a fraction, Num type). Probe only, conforms: alphanumeric argument refused COBOL1627 (drafts/same-21/RV-15.6-T21.78-refuse.cob)."

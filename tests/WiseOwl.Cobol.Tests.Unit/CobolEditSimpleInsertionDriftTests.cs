@@ -46,7 +46,7 @@ public class CobolEditSimpleInsertionDriftTests
         // Rule 3: "Simple insertion editing results in the insertion character occupying the same character
         // position in the edited item as the associated symbol occupies in character-string-1." No suppression
         // string is present, so the symbol is nothing but its insertion.
-        string image = CobolEdit.Format(1245, 0, $"99{symbol}99", edits: editing ? IsForm : null);
+        string image = CobolEdit.Format(1245, 0, new EditMask($"99{symbol}99", editing ? IsForm : null));
         Assert.Equal($"12{inserted}45", image);
     }
 
@@ -58,10 +58,10 @@ public class CobolEditSimpleInsertionDriftTests
         // Rule 7: the symbol embedded in the 'Z' string is part of the string, and rule 7 a) puts the replacement
         // character "into any character position immediately preceding … the first nonzero numeric character in
         // the item" — every position left of the '1' of 12, the embedded insertion included.
-        Assert.Equal("   12", CobolEdit.Format(12, 0, $"ZZ{symbol}ZZ", edits: editing ? IsForm : null));
+        Assert.Equal("   12", CobolEdit.Format(12, 0, new EditMask($"ZZ{symbol}ZZ", editing ? IsForm : null)));
         // The '*' twin replaces with the asterisk instead ("if the symbol '*' is used, the replacement character
         // is the character asterisk").
-        Assert.Equal("***12", CobolEdit.Format(12, 0, $"**{symbol}**", edits: editing ? IsForm : null));
+        Assert.Equal("***12", CobolEdit.Format(12, 0, new EditMask($"**{symbol}**", editing ? IsForm : null)));
     }
 
     [Theory]
@@ -73,11 +73,11 @@ public class CobolEditSimpleInsertionDriftTests
         // replacement character(s) … immediately preceding … the first nonzero numeric character in the item" —
         // index 4 for the value 5 — and "Any character positions preceding this (these) insertion character(s)
         // will contain the space character".
-        Assert.Equal("    +5", CobolEdit.Format(5, 0, $"++{symbol}++9", edits: editing ? IsForm : null));
-        Assert.Equal("    -5", CobolEdit.Format(-5, 0, $"++{symbol}++9", edits: editing ? IsForm : null));
+        Assert.Equal("    +5", CobolEdit.Format(5, 0, new EditMask($"++{symbol}++9", editing ? IsForm : null)));
+        Assert.Equal("    -5", CobolEdit.Format(-5, 0, new EditMask($"++{symbol}++9", editing ? IsForm : null)));
         // 123 stops the walk one position earlier: the sign lands ON the embedded insertion position.
-        Assert.Equal("  +123", CobolEdit.Format(123, 0, $"++{symbol}++9", edits: editing ? IsForm : null));
-        Assert.Equal("  $123", CobolEdit.Format(123, 0, $"$${symbol}$$9", edits: editing ? IsForm : null));
+        Assert.Equal("  +123", CobolEdit.Format(123, 0, new EditMask($"++{symbol}++9", editing ? IsForm : null)));
+        Assert.Equal("  $123", CobolEdit.Format(123, 0, new EditMask($"$${symbol}$$9", editing ? IsForm : null)));
     }
 
     [Theory]
@@ -86,7 +86,7 @@ public class CobolEditSimpleInsertionDriftTests
     {
         // §2023:13.18.40.5 Table 7 gives category alphanumeric-edited SIMPLE INSERTION, and §2023:13.18.40.4 GR7 admits
         // character-1 as one of its constituents — the same set, so the same inserted character.
-        string image = CobolEdit.FormatSimpleInsertion("ABCD", $"XX{symbol}XX", editing ? IsForm : null);
+        string image = CobolEdit.FormatSimpleInsertion("ABCD", new EditMask($"XX{symbol}XX", editing ? IsForm : null));
         Assert.Equal($"AB{inserted}CD", image);
     }
 
@@ -99,9 +99,9 @@ public class CobolEditSimpleInsertionDriftTests
     [MemberData(nameof(Symbols))]
     public void NationalEdited_RendersIdenticallyToAlphanumericEdited(char symbol, char inserted, bool editing)
     {
-        string national = CobolEdit.FormatSimpleInsertion("ABCD", $"NN{symbol}NN", editing ? IsForm : null);
+        string national = CobolEdit.FormatSimpleInsertion("ABCD", new EditMask($"NN{symbol}NN", editing ? IsForm : null));
         Assert.Equal($"AB{inserted}CD", national);
-        Assert.Equal(CobolEdit.FormatSimpleInsertion("ABCD", $"XX{symbol}XX", editing ? IsForm : null), national);
+        Assert.Equal(CobolEdit.FormatSimpleInsertion("ABCD", new EditMask($"XX{symbol}XX", editing ? IsForm : null)), national);
     }
 
     /// <summary>⛔ THE EDITED-CATEGORY SET IS ONE SET — ISO §2023:13.18.40.4 GR7 (alphanumeric-edited) and GR10
@@ -152,10 +152,10 @@ public class CobolEditSimpleInsertionDriftTests
         // 'B 0 /' and ',' before a 'Z' (both columns carry an 'x' against the left-of-point 'Z *' row), and
         // §2023:13.18.40.4 GR15 confirms the render from the VALIDATE side: "the character zero if the symbol '0' is
         // neither part of floating insertion editing nor of zero suppression with replacement editing".
-        Assert.Equal("0  1", CobolEdit.Format(1, 0, "0ZZ9"));
-        Assert.Equal(",  1", CobolEdit.Format(1, 0, ",ZZ9"));
-        Assert.Equal("/  1", CobolEdit.Format(1, 0, "/ZZ9"));
-        Assert.Equal("   1", CobolEdit.Format(1, 0, "BZZ9"));   // 'B' inserts a space either way
+        Assert.Equal("0  1", CobolEdit.Format(1, 0, new EditMask("0ZZ9", null)));
+        Assert.Equal(",  1", CobolEdit.Format(1, 0, new EditMask(",ZZ9", null)));
+        Assert.Equal("/  1", CobolEdit.Format(1, 0, new EditMask("/ZZ9", null)));
+        Assert.Equal("   1", CobolEdit.Format(1, 0, new EditMask("BZZ9", null)));   // 'B' inserts a space either way
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public class CobolEditSimpleInsertionDriftTests
         // is not readable off the rendered characters: this phrase renders ':' for either sign, exactly like the
         // IS form, and only the FORM separates them.
         CobolEdit.EditRule[] forForm = [new('U', ":", ":", SimpleInsertion: false, Floating: false)];
-        Assert.Equal(" :5", CobolEdit.Format(5, 0, "ZU9", edits: forForm));
-        Assert.Equal("  5", CobolEdit.Format(5, 0, "ZT9", edits: IsForm));
+        Assert.Equal(" :5", CobolEdit.Format(5, 0, new EditMask("ZU9", forForm)));
+        Assert.Equal("  5", CobolEdit.Format(5, 0, new EditMask("ZT9", IsForm)));
     }
 }

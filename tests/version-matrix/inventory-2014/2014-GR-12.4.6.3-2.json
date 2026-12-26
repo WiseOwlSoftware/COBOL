@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.6.3-2",
  "rule-digest": "18ddaecf7578",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#LinkRecordAreas",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#LinkRecordAreas",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close; conformance:cases/12.4.6.4-SAME/SR-12_4_6_4_3-2; conformance:cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85; conformance:cases/12.4.6.4-SAME/pb6074_same_record_area_redefines_in_second_record",
  "notes": "§2014:12.4.6.3 GR2. Arms: all open together and most recently read input record (pb235 READ-A/READ-B lines); output-mode record visible through the other file (SR-12_4_6_4_3-2 HELLO); leftmost-byte alignment with unequal lengths (pb7031 'FB AREA SHAR'); area available while any connector open (pb235 CLOSE-A). The one-SAME-AREA-file limit binds the program."
 }

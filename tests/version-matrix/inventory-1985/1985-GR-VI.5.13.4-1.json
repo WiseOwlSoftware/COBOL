@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.13.4-1",
  "rule-digest": "548a1b563a4f",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#IsSynchronizedBit",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02",
  "notes": "§1985:VI.5.13.4 GR1: \"This clause specifies that the subject data item is to be aligned in the computer such that no other data item occupies any of the ...\" Observed at --std 85: no slack: every character position is a natural boundary (DOC-A.1-195), the group is 17 characters. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.55.4-2).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.10",
  "rule-digest": "a80a93e15257",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Cos",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Cos",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_10",
  "notes": "§2002:15.15.3 RV1 (checked): cosine of argument-1 in radians. COS(0)=1.000, COS(PI)=-1.000, COS(PI/3)=0.500 into a signed edited item; passes at 2002; any wrong function (sin, degrees) changes the lines."
 }

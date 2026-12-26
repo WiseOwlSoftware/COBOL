@@ -5,7 +5,7 @@
   code; a **non-numeric** operand — a display/national data item per §2023:14.9.42.3 SR2, **or a non-numeric
   literal-1**, which SR3's conditional ("if literal-1 *is* numeric …") and SR4 (which bars only a zero-length
   literal) together admit — is interpreted numerically: its digit characters decode as an unsigned integer, a
-  non-digit position contributing no digit (`CobolNum.FromAlphanumeric`, the same §2023:14.6.13.2 deterministic decode
+  non-digit position contributing no digit (`NumericText.FromAlphanumeric`, the same §2023:14.6.13.2 deterministic decode
   an alphanumeric operand takes in any numeric context). ⚠ **A consequence worth stating: an all-non-digit
   literal maps to 0**, so `STOP RUN WITH ERROR STATUS "ABEND"` exits 0 — indistinguishable at the process level
   from NORMAL termination. That follows from this determination rather than from the ERROR/NORMAL indication,

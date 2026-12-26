@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.19.3-2",
  "rule-digest": "11fca55694bb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeCategoryName; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#InitializeCategory; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Qualify; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#RefModInitializeCategory; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#InitializeItemCategory; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#InitializeCategoryOf",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeCategoryName; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#InitializeCategory; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Qualify; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#RefModInitializeCategory; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#InitializeItemCategory; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#InitializeCategoryOf",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb415_initialize_category_set; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_replacing_set_form",
  "notes": "§2002:14.8.19.3 GR2 \"The keywords in category-name correspond to a category of data as specified in 8.5.2, Class and ...\" Observed at 2002: each category word touched only items of that category, alphabetic, edited, national, national-edited and boolean apart; ALL TO VALUE took every one. Link right: GR-14.9.20.4-2 has the same words and effect.",
  "next": {

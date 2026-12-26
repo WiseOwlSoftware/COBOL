@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.9-p3",
  "rule-digest": "02f47ab7ba6a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageOverlap.cs#StorageOverlap",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StorageOverlap.cs#StorageOverlap",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.9-p3",
  "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.6.9-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row leaves the result of overlapping reference-modified operands undefined, so any result satisfies it; the defined overlap of items with the same description is item 2 of the same clause (§2014:14.6.9 p3)."
 }

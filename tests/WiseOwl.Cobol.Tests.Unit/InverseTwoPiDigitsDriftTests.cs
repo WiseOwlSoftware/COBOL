@@ -7,13 +7,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ <c>CobolIntrinsics.InverseTwoPiDigits</c> is the ONE wide datum behind SIN / COS / TAN of an exact argument:
+/// ⛔ <c>QuarterTurnReduction.InverseTwoPiDigits</c> is the ONE wide datum behind SIN / COS / TAN of an exact argument:
 /// the runtime reduces to a quadrant and residue on the Int128 fixed point by reading
 /// limbs of this digit string (DESIGN §1.2 invariant 2 keeps <c>BigInteger</c> out of the runtime), so a
 /// wrong digit is a wrong sine for every argument whose reduction reads it. The constant is re-derived here
 /// independently — 1/(2π) by Machin's formula over a <c>BigInteger</c> fixed point, a test-only type — and its
 /// length is pinned to the SDIDI's range (ISO §2023:8.8.1.5.2: the largest magnitude is 9.999…E+6144, so a significand
-/// digit sits at 10^6144 at most and the reduction reads <c>CobolIntrinsics.ReductionPlaces</c> places past it).
+/// digit sits at 10^6144 at most and the reduction reads <c>QuarterTurnReduction.ReductionPlaces</c> places past it).
 /// </summary>
 public sealed class InverseTwoPiDigitsDriftTests
 {
@@ -22,15 +22,15 @@ public sealed class InverseTwoPiDigitsDriftTests
     [Fact]
     public void TheDigitString_CoversEveryPlaceAnSdidiDigitCanOccupy()
     {
-        string d = CobolIntrinsics.InverseTwoPiDigits;
-        Assert.True(d.Length >= TopPlace + CobolIntrinsics.ReductionPlaces, $"{d.Length} digits cannot serve a reduction at 10^{TopPlace}");
+        string d = QuarterTurnReduction.InverseTwoPiDigits;
+        Assert.True(d.Length >= TopPlace + QuarterTurnReduction.ReductionPlaces, $"{d.Length} digits cannot serve a reduction at 10^{TopPlace}");
         Assert.All(d, c => Assert.InRange(c, '0', '9'));
     }
 
     [Fact]
     public void TheDigitString_IsOneOverTwoPi()
     {
-        string d = CobolIntrinsics.InverseTwoPiDigits;
+        string d = QuarterTurnReduction.InverseTwoPiDigits;
         const int guard = 20;
         BigInteger unit = BigInteger.Pow(10, d.Length + guard);
         BigInteger pi = 16 * ArcTanInverse(5, unit) - 4 * ArcTanInverse(239, unit);   // π · 10^(n+guard)

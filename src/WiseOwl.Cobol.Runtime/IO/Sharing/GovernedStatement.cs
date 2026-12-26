@@ -28,7 +28,7 @@ internal readonly struct GovernedStatement : IDisposable
         StoreStatement statement)
     {
         (_registry, _name, _connector, _retryKind, _retryAmount, _statement) = (registry, name, connector, retryKind, retryAmount, statement);
-        _share = registry.ShareOf(name);
+        _share = registry.Sharing.ShareOf(name);
         _file = registry.PhysicalOf(connector);
     }
 
@@ -223,6 +223,53 @@ internal readonly struct GovernedStatement : IDisposable
         if (target.Length > 0 && Succeeded(status) && c is not KeyedConnector { CommitControlled: true })
             _file.Locks.Release(_name, target);
         return status;
+    }
+
+    // ── The statements that only end record locks ───────────────────────────────────────────────────────────
+
+    /// <summary>⛔ A READ whose record has just landed in the record area and whose OCCURS DEPENDING ON item then
+    /// makes it too long is unsuccessful with '34' (§2023:9.1.13.6 item 4 b): <i>"A READ statement is unsuccessfully
+    /// executed because the records are variable in length because of an OCCURS DEPENDING ON clause in the record
+    /// in the associated record description entry and the associated DEPENDING ON item contains a value that makes
+    /// the number of bytes in the record exceed the value specified or implied by the file description
+    /// entry"</i>. The connector cannot see the record's layout — the generated READ evaluates the
+    /// predicate where the record description is known and reports the outcome here, so the ONE I-O status
+    /// assignment path assigns it (and, the connector being open, starts the permanent error of §2023:9.1.13.1).
+    /// It is an unsuccessful READ, so §2023:14.9.30.4 GR18's "no valid record position" applies.
+    /// Returns the status.</summary>
+    public static string ReadExceedsRecordMaximum(FileRegistry registry, string name)
+    {
+        var c = registry.Require(name);
+        // The governed READ already ran its record-lock actions (GR11 b)/c)/d) — they speak of the SUCCESSFUL execution)
+        // before the verdict was known; an unsuccessful READ acquires none (the pre-flight denials above say the same),
+        // so the record's lock goes back to what this READ FOUND — released when the READ took it, KEPT when an earlier
+        // READ WITH LOCK took it under multiple record locking (§2023:14.9.30.4 GR11b)/GR9: another connector's READ of it
+        // must still answer '51'), and re-taken when GR11 b)'s NO LOCK release had given it up.
+        if (c.RecordLockHeldBeforeRead is { } held && c.LastReadRecordId is { Length: > 0 } lockedId)
+        {
+            var st = registry.PhysicalOf(c);
+            if (held) st.Locks.Acquire(name, lockedId, c);
+            else st.Locks.Release(name, lockedId);
+        }
+        c.ApplyUnsuccessfulReadPosition();
+        c.SetStatus(FileStatusCode.PermanentBoundary);
+        return FileStatusCode.PermanentBoundary;
+    }
+
+    /// <summary>UNLOCK file [RECORD[S]] (§2023:14.9.47.4 GR1): release every record lock this connector holds and set
+    /// status 00; UNLOCK of a file not open is status 42 (§2023:9.1.13.7 GR2). §2023:14.9.47.4 GR3 makes the I-O status
+    /// update UNCONDITIONAL, so an unregistered name is a compiler defect and goes through <see cref="FileRegistry.Require"/>
+    /// like every other entry — the old <c>TryGetValue</c>-and-return set no status and raised nothing, a clean
+    /// exit 0 for a statement that did nothing.</summary>
+    public static void Unlock(FileRegistry registry, string name)
+    {
+        var c = registry.Require(name);
+        if (c.Modes.Transition(FileOperation.Unlock) is { } notOpen) { c.SetStatus(notOpen); return; }
+        // §2023:9.1.13.1 — a permanent error in effect makes UNLOCK unsuccessful too, with the status that began it;
+        // it releases nothing, like every statement the condition holds.
+        if (c.PermanentErrorInEffect is { } stuck) { c.SetStatus(stuck); return; }
+        registry.PhysicalOf(c).Locks.ReleaseAll(name);
+        c.SetStatus(FileStatusCode.Success);
     }
 
     /// <summary>⛔ THE HOLD OF A WRITE, REWRITE OR DELETE ON THE RECORD IT CHANGES (<see cref="FileConnector.RecordHold"/>): taken by the
@@ -446,10 +493,10 @@ internal readonly struct GovernedStatement : IDisposable
     /// invalid-key checks ignore record locks.)
     /// <para>GR9 gives the answer in two delegated halves — "If the RETRY phrase is specified, additional
     /// attempts may be made to read the record as specified in the rules in 14.7.9" and "The I-O status is set
-    /// in accordance with the rules for the RETRY phrase" — so BOTH go to <see cref="FileRegistry.RetryLoop"/>, and this
+    /// in accordance with the rules for the RETRY phrase" — so BOTH go to <see cref="RetryDiscipline.RetryLoop"/>, and this
     /// method contributes only the conflict predicate and the status assignment. ⛔ It must never name a status
     /// per retry form: in one run unit the holder cannot release mid-loop, so every form exhausts, but WHICH
-    /// status they exhaust to differs by form and by conflict class and is <c>FileRegistry.ExhaustionStatus</c>'s to
+    /// status they exhaust to differs by form and by conflict class and is <c>RetryDiscipline.ExhaustionStatus</c>'s to
     /// decide. Returns the conflict status — already stored on the connector — or null when the operation may
     /// proceed. IGNORING LOCK short-circuits it, and only READ has that phrase: §2023:14.9.30.4 GR12 makes "the
     /// requested record … available, even if it is locked".</para>
@@ -471,7 +518,7 @@ internal readonly struct GovernedStatement : IDisposable
     private string ConflictAfterRetries(string recId)
     {
         var statement = this;
-        return FileRegistry.RetryLoop(
+        return RetryDiscipline.RetryLoop(
             () => statement.HolderOf(recId) switch
             {
                 RecordLockHolder.None => RetryAttempt.InRunUnit(FileStatusCode.Success),
@@ -543,13 +590,13 @@ internal readonly struct GovernedStatement : IDisposable
 
     /// <summary>⛔ THE ONE JUDGMENT OF THE §2023:12.4.5.9.4 GR7 RECORD-LOCK CEILING for a statement that requests a new
     /// lock — READ, WRITE and REWRITE alike: <see cref="RecordLockTable.Preflight"/>
-    /// answers whether one more lock would exceed a limit, and <see cref="FileRegistry.RetryLoop"/> lands it. '53' and '54' are
+    /// answers whether one more lock would exceed a limit, and <see cref="RetryDiscipline.RetryLoop"/> lands it. '53' and '54' are
     /// record operation conflict conditions on the standard's own definition (§2023:9.1.13.8 items 3/4, "Record
     /// operation conflict condition with unsuccessful completion"), and §2023:14.7.9.3 GR4 engages on any such
     /// condition, so the statement's RETRY phrase is applied to them here and not decided at three call sites.
     /// The attempt is <see cref="RetryAttempt.InRunUnit"/>: the count is this connector's and this run unit's own,
     /// which no re-attempt inside the executing statement can lower, so every form exhausts to the ceiling's own
-    /// status (<c>FileRegistry.ExhaustionStatus</c> turns only a '51' under FOREVER into the deadlock '52') — the loop
+    /// status (<c>RetryDiscipline.ExhaustionStatus</c> turns only a '51' under FOREVER into the deadlock '52') — the loop
     /// is the rule's one home, not a way to a different answer. The connector goes with its name: the commit posture's
     /// exemption from the ceiling is <see cref="RecordLockTable.Preflight"/>'s, stated once.
     /// <para>Returns the refusal, or null when the lock may be set; it acquires nothing. It is the
@@ -558,7 +605,7 @@ internal readonly struct GovernedStatement : IDisposable
     private string? LockCeilingRefusal()
     {
         var statement = this;
-        string status = FileRegistry.RetryLoop(
+        string status = RetryDiscipline.RetryLoop(
             () => RetryAttempt.InRunUnit(statement._file.Locks.Preflight(statement._name, statement._connector)), _retryKind, _retryAmount);
         return status == FileStatusCode.Success ? null : status;
     }
@@ -573,7 +620,7 @@ internal readonly struct GovernedStatement : IDisposable
     /// another run unit can take the record between the two, and the host's refusal is the one answer that cannot be stale.
     /// Granting after the retrieval instead made the same '51' keep the position or lose it, and honor RETRY or not, by
     /// timing alone. Records what the READ found in <see cref="FileConnector.RecordLockHeldBeforeRead"/> first, so an
-    /// unsuccessful retrieval (<see cref="ReleaseUnusedReadLockGrant"/>) or a later '34' (<see cref="FileRegistry.ReadExceedsRecordMaximum"/>)
+    /// unsuccessful retrieval (<see cref="ReleaseUnusedReadLockGrant"/>) or a later '34' (<see cref="GovernedStatement.ReadExceedsRecordMaximum"/>)
     /// puts the lock back as it was. Returns the conflict status, stored on the connector, or null.</summary>
     private string? GrantReadLockBeforeRetrieval(string peek, bool setsLock)
     {
@@ -589,7 +636,7 @@ internal readonly struct GovernedStatement : IDisposable
     private string GrantAfterRetries(string peek)
     {
         var statement = this;
-        return FileRegistry.RetryLoop(() => statement.GrantAttempt(peek), _retryKind, _retryAmount, waiter: _connector);
+        return RetryDiscipline.RetryLoop(() => statement.GrantAttempt(peek), _retryKind, _retryAmount, waiter: _connector);
     }
 
     /// <summary>One attempt to take the lock on <paramref name="recId"/>, with who refuses it.</summary>

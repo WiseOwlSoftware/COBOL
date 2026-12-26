@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-120",
  "rule-digest": "804f1ea8a351",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-120; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ShareOf; src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs#FileSharingFacility; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-120; src/WiseOwl.Cobol.Runtime/IO/Sharing/SharingPolicy.cs#ImplementorDefaultSharing; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/Sharing/SharingPolicy.cs#ShareOf; src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs#FileSharingFacility; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb322_default_sharing_by_open_mode; conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock; conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file",
  "notes": "§2014:A.1 item 120. The status 61 lines of pb322 change under another default."
 }

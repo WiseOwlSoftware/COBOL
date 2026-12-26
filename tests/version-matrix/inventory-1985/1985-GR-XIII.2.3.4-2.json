@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.2.3.4-2",
  "rule-digest": "ed605827b234",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ScreenReportFileReference; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#CheckOpenModeForFile",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Execute; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ScreenReportFileReference; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#CheckOpenModeForFile",
  "test-ref": "conformance:cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04",
  "notes": "§1985:XIII.2.3.4 GR2 \"The OPTIONAL phrase applies only to a report file opened in the ...\". Observed at 85: OPEN EXTEND of an absent file: 05 with OPTIONAL and the file is created, 35 without. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-12.4.5.3-2, SR-13.18.46.3-3).",
  "next": {

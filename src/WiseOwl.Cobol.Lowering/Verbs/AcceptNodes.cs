@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE ACCEPT STATEMENT AS EMIT-TREE NODES (the plan's P3; DESIGN-emit-tree.md section 4). Format 1 (§2023:14.9.1.4 GR1 to GR5) is one store of the device's characters,
 /// <c>AcceptSource.Device(size)</c> (<c>DeviceBoolean</c> for a boolean receiver), "the same size as the receiving data item" (GR3, GR4:
 /// <see cref="ReceivingStore.CharacterPositions(EmitBuilder, PlaceTree, Place)"/>), aligned left and not by the MOVE rules; a fixed-point numeric receiver takes GR1's
-/// implementor-defined conversion in the form the compilation selected (<c>--numeric-display</c>: <c>AcceptSource.DeviceNumeric</c> under <c>decimal</c>, <c>CobolNum.ParseDisplay</c>
+/// implementor-defined conversion in the form the compilation selected (<c>--numeric-display</c>: <c>AcceptSource.DeviceNumeric</c> under <c>decimal</c>, <c>ZonedImage.ParseDisplay</c>
 /// of the device's digits under <c>digits</c>), a floating-point one <c>AcceptSource.DeviceFloat</c>. Format 2 (GR6 to GR12) is the clock reading stored into the statement's
 /// conceptual item (<see cref="BoundAccept.Conceptual"/>, an unsigned integer of usage display), the one step ACCEPT owns; GR6's transfer "according to the rules for the MOVE
 /// statement" is the bound MOVE the MOVE emitter writes after it.
@@ -86,7 +86,7 @@ internal static class AcceptNodes
                 // its own form, the image of a receiver that holds one.
                 var converted = form is NumericDisplayForm.Decimal
                     ? b.Call(RuntimeRefs.AcceptSource.DeviceNumeric, null, profile, size, b.Constant(Bool, comma))
-                    : b.Call(RuntimeRefs.CobolNum.ParseDisplay, null, b.Call(RuntimeRefs.AcceptSource.Device, null, size), profile);
+                    : b.Call(RuntimeRefs.ZonedImage.ParseDisplay, null, b.Call(RuntimeRefs.AcceptSource.Device, null, size), profile);
                 return places.WriteCarrier(target, NumValue.Narrowed(b, converted, carrier));
             }
             case { Category: PicCategory.Numeric } fpic:

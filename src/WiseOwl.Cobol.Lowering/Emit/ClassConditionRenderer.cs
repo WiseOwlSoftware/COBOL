@@ -24,7 +24,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// whose storage is a CHARACTER window (a REDEFINES view, or a whole-group-aliased StoreAsImage leaf) can hold
     /// arbitrary characters and tests its image at run time — sign-aware for a signed zoned item (§2023:8.8.4.4.4 GR3n.1)a,
     /// NC174A CLASS-TEST-GF-8/10: S9(18) REDEFINES X(18) holding letters is NOT numeric).
-    /// <para>⛔ A WINDOWED numeric leaf tests through <c>CobolNum.IsNumericImage</c> over its RAW WINDOW — the ONE
+    /// <para>⛔ A WINDOWED numeric leaf tests through <c>NumericImage.IsNumericImage</c> over its RAW WINDOW — the ONE
     /// §2023:8.8.4.4.4 GR3 n)1 predicate, which §2023:14.6.13.2 GR2's checked sending read also calls, because the standard
     /// defines rule 2's test BY REFERENCE to this one ("would evaluate to false in a numeric class condition").
     /// Writing that rule twice is how the two answers drift, so it is written once.</para>

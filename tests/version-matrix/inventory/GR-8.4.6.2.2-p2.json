@@ -2,7 +2,7 @@
  "rule-id": "GR-8.4.6.2.2-p2",
  "rule-digest": "316e4ac835ce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.IsGlobalName; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.IsGlobalName; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep",
  "test-ref": "conformance:cases/13.10-Constant/pb7498_constant_length_of_container_local_refused; conformance:cases/13.18.58-TYPEDEF/pb1303-local-typedef-not-inherited; conformance:wiseowl/cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_2-p2",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.4.6.2.2 p2. A non-global data-name is local (the contained program prints OUTER, not MID). constant-name and type-name: drafts. condition-, file-, record-, report-name are refused in a contained program (probed); screen-name needs the SCREEN SECTION, refused COBOL1560. add 2023 to 2002-GR-8_4_5_1_1-p2 (run at 2023: passes)."

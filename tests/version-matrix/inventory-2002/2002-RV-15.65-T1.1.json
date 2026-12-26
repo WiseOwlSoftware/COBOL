@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.65-T1.1",
  "rule-digest": "df9d289e3a05",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_65-T1_1-2",
  "notes": "§2002:15.65 Table 1 row 1: REVERSE of an alphabetic argument is an alphanumeric function. Table 17 (§2002:14.8.24.2) bars a MOVE of an alphabetic sender to a numeric receiver but allows an alphanumeric one, so MOVE FUNCTION REVERSE(WS-A) TO WS-N compiles only if the function is alphanumeric (MOVE of the alphabetic item itself is refused COBOL0819). The cited case only DISPLAYs. Code: IntrinsicResultType.Resolve."
 }

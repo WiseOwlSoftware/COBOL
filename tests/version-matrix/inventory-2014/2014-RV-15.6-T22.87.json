@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.87",
  "rule-digest": "2c469780085f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyy",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_87; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_76-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_81-p2-2; conformance:cases/15.100.3-Arguments-rule/pb58-yeartoyyyy-frac",
  "notes": "§2014:15.6 Table 22 row. Arms: value (T22_76-legal 2004, 1960, 2045, 1946); integer result (15_81-p2-2); argument-1 integer (T22_76); argument-2 integer (pb58-yeartoyyyy-frac); argument-3 integer (the placed refusal)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.2.4-3",
  "rule-digest": "975a933dc786",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#CheckCodeSetReportItems; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#WrittenRecords",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#CheckCodeSetReportItems; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#WrittenRecords",
  "test-ref": "conformance:cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-XIII_3_2_4-3; conformance:cases/VII.3.4@1985-CODE-SET-CLAUSE/pb5202-report-code-set-signed-item-refused",
  "notes": "CONFORMS since kb/Work PB5202. §1985:XIII.3.2.4 GR3 gives every clause of a report file's description entry except REPORT its Sequential I-O presentation. The held adjudication (kb/Work PB4996 set 5) found every other clause bound with its sequential rules and only SR1's item screen of the CODE-SET clause missing, because CheckCodeSetRecordItemsPass.Run walked FileModel.WrittenRecords, which a report file has none of (§1985:XIII.3.2.3 SR4). Run now also screens the printable items of the reports the file's REPORT clause names at --std 85 (CheckCodeSetReportItems): a signed report item without SIGN IS SEPARATE is refused COBOL1672.",
  "next": {

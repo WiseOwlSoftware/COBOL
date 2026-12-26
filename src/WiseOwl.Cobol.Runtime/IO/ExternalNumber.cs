@@ -155,7 +155,7 @@ internal static class ExternalNumber
     /// <summary>A binary item has one representation of each value, so its text is its value's.</summary>
     private static string BinaryText(string image, in NumProfile item)
     {
-        UInt128 bits = CobolNum.ParseImageU128(image, item);   // the value, sign-extended to 128 bits
+        UInt128 bits = NumericImage.ParseImageU128(image, item);   // the value, sign-extended to 128 bits
         bool negative = item.Signed && (Int128)bits < 0;
         string digits = (negative ? UInt128.Zero - bits : bits).ToString(CultureInfo.InvariantCulture).PadLeft(BinaryDigits(item), '0');
         return item.Signed ? (negative ? "-" : "+") + digits : digits;
@@ -169,7 +169,7 @@ internal static class ExternalNumber
             throw new FormatException("an external digit is not 0 - 9");
         UInt128 limit = LargestMagnitude(item);
         if (magnitude > (item.Signed && !negative ? limit - 1 : limit) || (negative && magnitude == 0)) throw new FormatException("the external digits are no value of the item");
-        return item.Signed ? CobolNum.FormatImage(unchecked((Int128)(negative ? UInt128.Zero - magnitude : magnitude)), item) : CobolNum.FormatImage(magnitude, item);
+        return item.Signed ? NumericImage.FormatImage(unchecked((Int128)(negative ? UInt128.Zero - magnitude : magnitude)), item) : NumericImage.FormatImage(magnitude, item);
     }
 
     // ── FLOATING-POINT ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -193,7 +193,7 @@ internal static class ExternalNumber
     /// hexadecimal, <c>+NaN(8000000000000)</c>, which holds the quiet bit and the payload. The bits are asked, never the decoded value: a widening to binary64 quiets a signaling NaN.</summary>
     public static string FloatTextOf(string image, in NumProfile item)
     {
-        ulong bits = CobolNum.ImageFloatBits(image, item);
+        ulong bits = NumericImage.ImageFloatBits(image, item);
         ulong exponent = ExponentField(item);
         int fractionBits = FractionBits(item);
         if ((bits & exponent) == exponent)
@@ -203,7 +203,7 @@ internal static class ExternalNumber
             string content = fraction == 0 ? InfinityText : NaNText + fraction.ToString("X" + HexDigitsOf(fractionBits), CultureInfo.InvariantCulture) + ")";
             return (sign + content).PadRight(FloatWidth(item));
         }
-        double value = CobolNum.ParseImageFloat(image, item);
+        double value = NumericImage.ParseImageFloat(image, item);
         string body = item.ByteForm is NumericByteForm.Ieee32
             ? Math.Abs((float)value).ToString("E8", CultureInfo.InvariantCulture)
             : Math.Abs(value).ToString("E16", CultureInfo.InvariantCulture);
@@ -221,11 +221,11 @@ internal static class ExternalNumber
         {
             ulong bits = ExponentField(item) | NonFiniteFraction(text.AsSpan(1).TrimEnd(' '), item);
             if (text[0] == '-') bits |= SignBit(item);
-            return single ? CobolNum.FormatImageSingle(BitConverter.UInt32BitsToSingle((uint)bits), item) : CobolNum.FormatImageFloat(BitConverter.UInt64BitsToDouble(bits), item);
+            return single ? NumericImage.FormatImageSingle(BitConverter.UInt32BitsToSingle((uint)bits), item) : NumericImage.FormatImageFloat(BitConverter.UInt64BitsToDouble(bits), item);
         }
         double value = single ? float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) : double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
         if (!double.IsFinite(value)) throw new FormatException("the external text exceeds the floating-point item");
-        return single ? CobolNum.FormatImageSingle((float)value, item) : CobolNum.FormatImageFloat(value, item);
+        return single ? NumericImage.FormatImageSingle((float)value, item) : NumericImage.FormatImageFloat(value, item);
     }
 
     /// <summary>The fraction field that <c>Infinity</c> or <c>NaN(hexadecimal digits)</c> states: zero for an infinity, any other value for a not-a-number.</summary>

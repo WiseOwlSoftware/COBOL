@@ -57,7 +57,7 @@ public sealed class InspectFunctionOnceDriftTests
             01 C1 PIC 9(4) VALUE 0.
             01 C2 PIC 9(4) VALUE 0.
             """, """INSPECT FUNCTION CURRENT-DATE TALLYING C1 FOR ALL "0" C2 FOR ALL C1""");
-        Assert.Equal(1, Count(cs, @"CobolDate\.CurrentDate\("));
+        Assert.Equal(1, Count(cs, @"DateTimeFunctions\.CurrentDate\("));
         Assert.Equal(2, Count(cs, @"CobolInspect\.Tally\("));
     }
 
@@ -70,8 +70,8 @@ public sealed class InspectFunctionOnceDriftTests
                05 QP PIC X VALUE "X".
             01 S PIC X(3) VALUE "B1X".
             """, """INSPECT S TALLYING QT FOR ALL "B" QT FOR ALL FUNCTION UPPER-CASE(Q)""");
-        Assert.Equal(1, Count(cs, @"CobolIntrinsics\.UpperCase\("));
-        Assert.Matches(@"\b__insOp\d+_0 = CobolIntrinsics\.UpperCase\(", cs);
+        Assert.Equal(1, Count(cs, @"TextFunctions\.UpperCase\("));
+        Assert.Matches(@"\b__insOp\d+_0 = TextFunctions\.UpperCase\(", cs);
         Assert.Equal(1, Count(cs, @"CobolInspect\.Tally\("));
     }
 }
