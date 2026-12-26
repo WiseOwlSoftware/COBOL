@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.22.3-2",
  "rule-digest": "6b3376d4f754",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ExternalAreaName; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ExternalAreaName; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#Register",
  "test-ref": "conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-GR-13_16_20_3-2; conformance:cases/9.1.5-Sharing-file-connectors/oo_external_file_shared",
  "notes": "§2014:13.18.22.3 GR2. Arms: a) one external file connector (oo_external_file_shared: the object writes through the connector the program opened); b) the record data is shared (2002-GR-13_16_20_3-2 prints SHARED in the subprogram and ALTERD in the caller)."
 }

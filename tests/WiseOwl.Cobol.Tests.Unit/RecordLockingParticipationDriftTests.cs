@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// GR3: <i>"If a physical file is open in the sharing with no other mode, the LOCK MODE clause has no effect"</i>.
 /// <para><c>FileConnector.SharedPhysical</c> is the participation fact: the §2023:9.1.16 lock identity the release-ordinal
 /// mint of a sequential <c>OPEN EXTEND</c> numbers (a whole-file count of the records already there) and the
-/// read-write host access a locking writer needs. <c>FileRegistry.OpenCore</c> does not make ANY SHARING or RETRY
-/// phrase a participant by registering a lock-less posture on the spot, and <c>SharedOpenAttempt</c> does not read the mere
+/// read-write host access a locking writer needs. <c>OpenStatement.Execute</c> does not make ANY SHARING or RETRY
+/// phrase a participant by registering a lock-less posture on the spot, and <c>OpenStatement.Attempt</c> does not read the mere
 /// presence of a registered posture: a SELECT with a SHARING clause alone and an OPEN carrying a SHARING or RETRY
 /// phrase would pay the count and ask for the access for locks the standard says are never set. Participation is
 /// derived at each OPEN from the ONE predicate <c>ConnectorShare.RecordLocksSetUnder</c>, which is also what
@@ -32,7 +32,7 @@ public sealed class RecordLockingParticipationDriftTests
 
     private static void RegisterSequential(FileRegistry reg, string name, string host,
         SharedExtendOpenDriftTests.Framing framing, bool optional = false) =>
-        reg.Register(name, host, recordWidth: 4,
+        reg.Registration.Register(name, host, recordWidth: 4,
             lineSequential: framing == SharedExtendOpenDriftTests.Framing.LineSequential, optional: optional,
             varyMin: framing == SharedExtendOpenDriftTests.Framing.VaryingRecordSequential ? 3 : -1,
             varyMax: framing == SharedExtendOpenDriftTests.Framing.VaryingRecordSequential ? 8 : -1);
@@ -91,7 +91,7 @@ public sealed class RecordLockingParticipationDriftTests
         new("ReadOnlyClauseOverriddenByNoOtherPhrase", FileSharing.ReadOnly, FileLockMode.Manual, FileSharing.NoOther, FileRetryKind.None, false, 0),
         // GR3: the physical file is open in the sharing with no other mode — the LOCK MODE clause has no effect.
         new("LockModeNoOtherClause", FileSharing.NoOther, FileLockMode.Manual, null, FileRetryKind.None, false, 0),
-        // …including when NO OTHER is only the implementor default of the mode (EXTEND — FileRegistry.ImplementorDefaultSharing).
+        // …including when NO OTHER is only the implementor default of the mode (EXTEND — SharingPolicy.ImplementorDefaultSharing).
         new("LockModeOnlyClauseExtendDefaultNoOther", null, FileLockMode.Manual, null, FileRetryKind.None, false, 0),
     ];
 
@@ -109,7 +109,7 @@ public sealed class RecordLockingParticipationDriftTests
     private static string OpenAs(FileRegistry reg, string name, Case c, FileOpenMode mode)
     {
         if (c.ClauseSharing is not null || c.ClauseLock is not null)
-            reg.RegisterSharing(name, c.ClauseSharing, c.ClauseLock ?? FileLockMode.None, multiple: false);
+            reg.Sharing.RegisterSharing(name, c.ClauseSharing, c.ClauseLock ?? FileLockMode.None, multiple: false);
         Open(reg, name, mode, c.PhraseSharing, c.Retry, c.Retry == FileRetryKind.None ? 0 : 3);
         return reg.Status(name);
     }
@@ -161,7 +161,7 @@ public sealed class RecordLockingParticipationDriftTests
                 var reg = new FileRegistry();
                 RegisterSequential(reg, "W", host, framing);
                 RegisterSequential(reg, "O", host, framing);   // the sibling that OBSERVES locks
-                reg.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+                reg.Sharing.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
                 Assert.Equal("00", OpenAs(reg, "W", c, FileOpenMode.Extend));
                 Assert.Equal("00", reg.WriteShared("W", "CCCC", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
                 Assert.Equal(c.Participates, reg.IsLockedByOther("O", "3"));
@@ -190,7 +190,7 @@ public sealed class RecordLockingParticipationDriftTests
                 var reg = new FileRegistry();
                 RegisterSequential(reg, "W", host, framing);
                 RegisterSequential(reg, "O", host, framing);
-                reg.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+                reg.Sharing.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
                 Assert.Equal("00", OpenAs(reg, "W", c, FileOpenMode.Extend));
                 Assert.Equal("00", reg.WriteShared("W", "CCCC", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
                 reg.OpenStatic("O", FileOpenMode.Input);
@@ -277,7 +277,7 @@ public sealed class RecordLockingParticipationDriftTests
             Seed(host, framing);
             var reg = new FileRegistry();
             RegisterSequential(reg, "F", host, framing);
-            reg.RegisterSharing("F", FileSharing.ReadOnly, FileLockMode.Manual, multiple: false);
+            reg.Sharing.RegisterSharing("F", FileSharing.ReadOnly, FileLockMode.Manual, multiple: false);
             Open(reg, "F", FileOpenMode.Extend);
             Assert.NotNull(Connector(reg, "F").SharedPhysical);
             reg.Close("F");

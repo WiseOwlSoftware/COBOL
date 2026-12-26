@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.26.3-10",
  "rule-digest": "743a07d2d53a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Category; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.NoRewindPhraseEffect",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Category; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#NoRewindPhraseEffect",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.26.3-10",
  "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-14.8.26.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only 'If the storage medium for the physical file permits rewinding'; no supported medium does, which is why OPEN WITH NO REWIND is ignored with status 07 (§2002:14.8.26.3 GR9). Positioning at the beginning on OPEN INPUT and I-O is carried by 2002-GR-14.8.26.3-12. Cite §2002:14.8.26.3 GR10."
 }

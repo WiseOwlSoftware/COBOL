@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.12.8-1",
  "rule-digest": "f64fd809705f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open",
  "test-ref": "conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_8-1-2; conformance:cases/9.1.15-Sharing-mode/pb771_keyed_file_lock_2002",
  "notes": "§2014:9.1.12.8 GR1: each refused OPEN would read 00 if the table were not applied. a) INPUT against a sharing-with-no-other holder (pb771 L2-A=61, L4-B=61); b) S3-NO=61; c) C-IO and C-EXT 61; d) D-RO-VS-IO and D-RO-VS-EXT 61; e) S1-A2=61 (the S lines pb321, the C and D lines 2002-GR-9_1_12_8-1-2)."
 }

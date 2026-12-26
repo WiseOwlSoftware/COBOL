@@ -278,7 +278,7 @@ BoundRewrite      --[ REWRITE §2023:14.9.35, last-read ]------------>  registry
 BoundKeyedRewrite --[ keyed REWRITE §2023:14.9.35.4 GR18–25 ]--------->  registry.RewriteKeyed         (Relative/IndexedConnector.Rewrite)
 BoundKeyedStart   --[ START §2023:14.9.41, FIRST/LAST 2002+ ]------->  StartRelative/StartIndexed/StartFirstLast
 BoundKeyedDelete  --[ DELETE §2023:14.9.10 F1, '43'/'23' ]---------->  registry.DeleteRecord         (connector.Delete)
-BoundKeyedDeleteFile --[ DELETE FILE §2023:14.9.10 F2 (2023) ]------>  registry.DeleteFile           (FileRegistry.DeleteFile)
+BoundKeyedDeleteFile --[ DELETE FILE §2023:14.9.10 F2 (2023) ]------>  registry.DeleteFile           (DeleteFileStatement.Execute)
 BoundUnlock       --[ UNLOCK §2023:14.9.47, else '42' ]------------>  registry unlock                (FileConnector locks)
 ```
 

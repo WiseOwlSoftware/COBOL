@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.4.3.4-21",
  "rule-digest": "9a370bece073",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; docs/CONFORMANCE.md#DOC-A.1-130; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Cell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteFile; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; docs/CONFORMANCE.md#DOC-A.1-130; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Cell; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Execute; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/DeleteFileStatement.cs#Execute; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
  "test-ref": "conformance:cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_02",
  "notes": "§1985:VII.4.3.4 GR21: absent optional file, I-O and EXTEND: 05 and an empty file created, opened later with 00. The code location is that of the linked rule (GR-14.9.27.4-17, GR-14.9.27.4-18, GR-14.9.27.4-4, GR-9.1.13.2-4).",
  "next": {

@@ -162,11 +162,11 @@ public static class RuntimeConfig
             "dumb = a terminal without color: a screen's colors are left out; any other value or unset = color",
             typeof(Screens.TerminalSettings), "Screens/TerminalSettings.cs"),
 
-        // ── file I-O (IO/FileRegistry.cs — the §2023:14.9.27.4 GR10 / A.1 item 129 key-check opt-out) ──
-        new(FileRegistry.KeyCheckVariable, "files",
+        // ── file I-O (IO/FileRegistration.cs — the §2023:14.9.27.4 GR10 / A.1 item 129 key-check opt-out) ──
+        new(FileRegistration.KeyCheckVariable, "files",
             "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/CONFORMANCE.md DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
             "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run (kb/Work PB5918); read once per run unit, at the first keyed file's registration",
-            typeof(FileRegistry), "IO/FileRegistry.cs"),
+            typeof(FileRegistration), "IO/FileRegistration.cs"),
 
         // ── the I-O status trace (IO/IoStatusTrace.cs — what a run unit does after a critical I-O status) ──
         new(IoStatusTrace.Variable, "files",

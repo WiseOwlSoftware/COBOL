@@ -33,7 +33,7 @@ internal sealed class PhysicalFileTable
         /// conflict inputs. EVERY successful OPEN is here, not only the connectors that wrote a SHARING or LOCK
         /// MODE clause (§2023:9.1.15's gate is written over the physical file); a connector with
         /// neither clause nor phrase is recorded under the implementor default of its open mode
-        /// (<see cref="FileRegistry.ImplementorDefaultSharing"/>).</summary>
+        /// (<see cref="SharingPolicy.ImplementorDefaultSharing"/>).</summary>
         public readonly Dictionary<string, (FileSharing Sharing, FileOpenMode Mode)> Open =
             new(CobolNames.Comparer);
 
@@ -88,7 +88,7 @@ internal sealed class PhysicalFileTable
         /// <summary>⛔ A COBOL-85 CLOSE WITH LOCK HAS LOCKED THIS PHYSICAL FILE: §1985:IX.4.2.4 GR2 <i>"The file is
         /// locked and cannot be opened again during this execution of this run unit."</i>, and §1985:II.2 makes "file" the physical
         /// file whatever file-name the program uses, so every OPEN of it through any connector answers 38 (§1985:IX.1.3.4). Set by
-        /// <c>FileRegistry.CloseWithLock</c> and read by <c>FileRegistry.ClosedWithLock</c>; the run unit's <see cref="Clear"/>
+        /// <c>CloseStatement.ExecuteWithLock</c> and read by <c>CloseStatement.LockPreventsOpen</c>; the run unit's <see cref="Clear"/>
         /// ends it. From COBOL-2002 the file connector is locked instead (§2014:14.9.26.3 GR24), and this stays false.</summary>
         public bool ClosedWithLock;
     }
@@ -120,7 +120,7 @@ internal sealed class PhysicalFileTable
 
     /// <summary>Record that <paramref name="st"/> stands for the physical file of <paramref name="identity"/> (null: the host
     /// cannot tell) unless it already knows its file, and make it findable by it. A connector's open handle tells it once the
-    /// OPEN has made the file (<c>FileRegistry.SharedOpenAttempt</c>), which an OPEN OUTPUT of an absent path creates.
+    /// OPEN has made the file (<c>OpenStatement.Attempt</c>), which an OPEN OUTPUT of an absent path creates.
     /// <para>⛔ A FILE'S NUMBER CAN OUTLIVE THE FILE (<see cref="PhysicalFileIdentity"/>): a host
     /// that gives the number of a removed file to the next one made (Linux ext4 does, at once) hands this state's file the number
     /// another state still claims. A state no connector has open (<see cref="State.Open"/>) holds no handle on its file, so

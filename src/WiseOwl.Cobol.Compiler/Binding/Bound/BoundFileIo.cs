@@ -59,7 +59,7 @@ public enum BoundRecordLock { None, WithLock, WithNoLock }
 /// GR1's count is a bounded loop over the connector registry, GR2's timeout period is clamped to this
 /// implementation's maximum meaningful value of ZERO (Annex A.1 item 166) so it makes no further attempt, and
 /// GR3's unbounded wait is the ONE form whose failure this implementation reports as the §2023:9.1.13.8 GR2
-/// deadlock. Which of them is which is decided in exactly one place, <c>FileRegistry.RetryLoop</c>
+/// deadlock. Which of them is which is decided in exactly one place, <c>RetryDiscipline.RetryLoop</c>
 /// (docs/FILES_DESIGN.md "D8"); nothing upstream may restate the outcome, because a comment that does
 /// is what drifted when the SECONDS/FOREVER arms were split. GR4 a) — "the result of the
 /// evaluation of arithmetic-expression-1 or arithmetic-expression-2 is negative or zero" — is screened there

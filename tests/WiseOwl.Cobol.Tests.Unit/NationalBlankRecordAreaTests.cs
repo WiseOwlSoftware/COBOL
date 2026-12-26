@@ -29,8 +29,8 @@ public sealed class NationalBlankRecordAreaTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("pb1880nb");
-        reg.RegisterRelative("X", host, 8, false, Dynamic, 4, -1, -1);
-        if (national) reg.RegisterNationalArea("X");
+        reg.Registration.RegisterRelative("X", host, 8, false, Dynamic, 4, -1, -1);
+        if (national) reg.Registration.RegisterNationalArea("X");
         reg.OpenStatic("X", FileOpenMode.Output);
         reg.SetRelativeKey("X", 1);
         Assert.Equal("00", reg.WriteShared("X", "ABCDEFGH", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
@@ -43,8 +43,8 @@ public sealed class NationalBlankRecordAreaTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("pb1880nb");
-        reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
-        if (national) reg.RegisterNationalArea("S");
+        reg.Registration.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
+        if (national) reg.Registration.RegisterNationalArea("S");
         reg.OpenStatic("S", FileOpenMode.Output);
         reg.Write("S", "ABCDEFGH", -1, null);
         Assert.Equal("00", reg.Status("S"));
@@ -107,8 +107,8 @@ public sealed class NationalBlankRecordAreaTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("pb1880nb");
-        reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
-        if (national) reg.RegisterNationalArea("S");
+        reg.Registration.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
+        if (national) reg.Registration.RegisterNationalArea("S");
         Assert.Equal("47", reg.ReadShared("S", false, FileRecordLock.None, false, false, FileRetryKind.None, 0, out string image));   // §2023:14.9.30.4 GR2
         Assert.Equal(expected, image);
     }

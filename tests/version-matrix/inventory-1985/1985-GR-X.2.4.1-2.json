@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-X.2.4.1-2",
  "rule-digest": "8c5f21f4f01e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#__filesRegistered; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#CloseFiles",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#Register; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#__filesRegistered; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#CloseFiles",
  "test-ref": "conformance:cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_bf06_02",
  "notes": "§1985:X.2.4.1 GR2: \"Files with internal file connectors associated with the program are not in the open mode.\" Observed at --std 85: after CANCEL and in an INITIAL program the internal file could be opened anew (status 00, first record). The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.2.3.2-L2.3).",
  "next": {

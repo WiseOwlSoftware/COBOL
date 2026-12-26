@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// measures the file's existing record count from a SECOND handle on the same path (<c>File.ReadLines</c> for the
 /// line-sequential framing, a three-argument <c>FileStream</c> for the varying one, both requesting
 /// <see cref="FileShare.Read"/>, which does not admit the Write access the connector already holds) is refused by the
-/// host; because the measurement runs from <c>FileRegistry.SharedOpenAttempt</c> — AFTER
+/// host; because the measurement runs from <c>OpenStatement.Attempt</c> — AFTER
 /// <c>FileConnector.Open</c> has returned, outside its try — the refusal leaves the run unit as an unhandled
 /// <c>IOException</c> whose message names "another process" that is the program itself. The fixed-width
 /// framing measures <c>FileInfo.Length</c>, takes no handle, and passes: one dispatch, three arms, one of them
@@ -72,10 +72,10 @@ public sealed class SharedExtendOpenDriftTests
         switch (spelling)
         {
             case Spelling.AllOtherClause:
-                reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+                reg.Sharing.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
                 break;
             case Spelling.LockModeAndAllOtherPhrase:
-                reg.RegisterSharing(name, null, FileLockMode.Manual, false);
+                reg.Sharing.RegisterSharing(name, null, FileLockMode.Manual, false);
                 reg.OpenShared(name, mode, hasSharingOverride: true, FileSharing.AllOther,
                     FileRetryKind.None, 0, tape: OpenTapePhrase.None, reg.HostPathOf(name), assignDynamic: false, page: null);
                 return reg.Status(name);
@@ -130,7 +130,7 @@ public sealed class SharedExtendOpenDriftTests
     }
 
     private static void RegisterSequential(FileRegistry reg, string name, string host, Framing framing) =>
-        reg.Register(name, host, recordWidth: 4, lineSequential: framing == Framing.LineSequential,
+        reg.Registration.Register(name, host, recordWidth: 4, lineSequential: framing == Framing.LineSequential,
             optional: false,
             varyMin: framing == Framing.VaryingRecordSequential ? 3 : -1,
             varyMax: framing == Framing.VaryingRecordSequential ? 8 : -1);
@@ -197,7 +197,7 @@ public sealed class SharedExtendOpenDriftTests
             var reg = new FileRegistry();
             RegisterSequential(reg, "W", host, framing);
             RegisterSequential(reg, "O", host, framing);   // the sibling that OBSERVES the lock; never opened
-            reg.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reg.Sharing.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
 
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "W", spelling, FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success,
@@ -235,7 +235,7 @@ public sealed class SharedExtendOpenDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.RegisterRelative("F", host, 4, optional: false, accessMode: 0, relativeKeyDigits: 4, -1, -1);
+            reg.Registration.RegisterRelative("F", host, 4, optional: false, accessMode: 0, relativeKeyDigits: 4, -1, -1);
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success,
                 reg.WriteShared("F", "AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
@@ -247,7 +247,7 @@ public sealed class SharedExtendOpenDriftTests
             reg.Close("F");
 
             var back = new FileRegistry();
-            back.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
+            back.Registration.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string a));
             Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string b));
@@ -267,7 +267,7 @@ public sealed class SharedExtendOpenDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.RegisterIndexed("F", host, 7, optional: false, accessMode: 0, primeKey: [new(0, 4)], -1, -1);
+            reg.Registration.RegisterIndexed("F", host, 7, optional: false, accessMode: 0, primeKey: [new(0, 4)], -1, -1);
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success,
                 reg.WriteShared("F", "K002AAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
@@ -281,7 +281,7 @@ public sealed class SharedExtendOpenDriftTests
             reg.Close("F");
 
             var back = new FileRegistry();
-            back.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
+            back.Registration.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
             Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string a));
             Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string b));
@@ -304,16 +304,16 @@ public sealed class SharedExtendOpenDriftTests
         try
         {
             var reg = new FileRegistry();
-            reg.Register("P", host, 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+            reg.Registration.Register("P", host, 4, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
             reg.OpenStatic("P", FileOpenMode.Output);
             Assert.Equal(FileStatusCode.Success, reg.Status("P"));
             reg.Close("P");
 
             // The clause arrives, then the very next OPEN must already carry the posture: a shared EXTEND seeds
             // its base, so a WITH LOCK write locks ordinal 1 over the empty file this connector just created.
-            reg.RegisterSharing("P", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
-            reg.Register("Q", host, 4, false, false, -1, -1);
-            reg.RegisterSharing("Q", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reg.Sharing.RegisterSharing("P", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reg.Registration.Register("Q", host, 4, false, false, -1, -1);
+            reg.Sharing.RegisterSharing("Q", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
             reg.OpenStatic("P", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, reg.Status("P"));
             Assert.Equal(FileStatusCode.Success,

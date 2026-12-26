@@ -73,7 +73,7 @@ public enum DialectBehavior
     /// no file lock is taken against other run units, and a host
     /// refusal by a process outside the run unit answers '30'. From 2002, '41' is keyed to the file connector
     /// (§2002:9.1.12.6, §2023:9.1.13.7 GR1) and the facility's Table 19 answers the same OPEN ('00' or '61'). The edge is
-    /// DERIVED (docs/VERSION_CHANGE_REFERENCE.md Table 7 row 7.39). Consumers: <c>FileRegistry.SharedOpenAttempt</c> (the
+    /// DERIVED (docs/VERSION_CHANGE_REFERENCE.md Table 7 row 7.39). Consumers: <c>OpenStatement.Attempt</c> (the
     /// refusal, the arbitration and the default mode) and <c>FileConnector.Open</c> (the cross-run-unit file lock and the
     /// host refusal's status), both through <c>FileConnector.SharingFacilityInEffect</c>.</summary>
     FileSharingFacility = 2,
@@ -248,8 +248,8 @@ public enum DialectBehavior
     /// lock", and the 1985 conventions say "The terms file referenced by file-name and file mean the physical file regardless of the
     /// file-name used in the COBOL program" (§1985:II.2), so at <c>--std 85</c> the PHYSICAL FILE is locked and every OPEN of it
     /// through any file-name answers '38' (VCR row 7.70). Both editions are QUOTED. COBOL-2023 removed the phrase
-    /// (§2023:E.2, COBOL0902), so the 2023 edition never reaches the rule. The consumers are <c>FileRegistry.CloseWithLock</c> and
-    /// <c>FileRegistry.ClosedWithLock</c>.</summary>
+    /// (§2023:E.2, COBOL0902), so the 2023 edition never reaches the rule. The consumers are <c>CloseStatement.ExecuteWithLock</c> and
+    /// <c>CloseStatement.LockPreventsOpen</c>.</summary>
     CloseWithLockLocksFileConnector = 19,
     /// <summary>ISO/IEC 1989:2023 §2023:14.7.5 — a size error condition in a statement with no ON SIZE ERROR phrase is a fatal
     /// exception condition, "and processing proceeds as specified in 14.6.13.1.3, Fatal exception conditions"; the 2002 text
@@ -325,7 +325,7 @@ public enum DialectBehavior
     /// leaves the file open, with a broken page. §1985:VII.3.7.4 GR2 says only "The value must be greater than zero"; the implementor's status
     /// for the violation, '90', is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessfully executed statement), and §1985:VII.4.3.4 GR1 makes only a
     /// successful OPEN put the file in an open mode. So at <c>--std 85</c> the OPEN is refused, the file is not open, and a WRITE answers
-    /// '48', a CLOSE '42' (VCR row 7.84). Both editions are QUOTED. The consumer is <c>FileRegistry.SharedOpenAttempt</c>.</summary>
+    /// '48', a CLOSE '42' (VCR row 7.84). Both editions are QUOTED. The consumer is <c>OpenStatement.Attempt</c>.</summary>
     LinageViolatingOpenLeavesFileOpen = 28,
     /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
     /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other

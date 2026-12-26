@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.8.2-4",
  "rule-digest": "19e22664f719",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#IsConflict; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#RetryLoop; src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#IsConflict; src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#ExhaustionStatus",
  "test-ref": "conformance:cases/14.9.30-READ/pb346_read_retry_record_conflict_2014; conformance:cases/14.9.10-DELETE/pb142_retry_open_sharing; conformance:cases/14.6.8@2002-RETRY-phrase/2002-GR-14_6_8_2-4",
  "notes": "§2014:14.7.8.2 GR4. Retrying after a zero or negative value, or a wrong status on exhaustion, would change the 51/52/61 lines. Arms: no phrase, 0, negative TIMES and SECONDS, exhaustion: pb346 (record) and pb142 (sharing). Success on a later attempt needs a second run unit that releases the file while the first one retries: no single program of the suite can show it, and how a second run unit is started is implementor-defined. It was probed with two processes (without RETRY 61, with RETRY FOREVER 00 after the holder releases)."
 }

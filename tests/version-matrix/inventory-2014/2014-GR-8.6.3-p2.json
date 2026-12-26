@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.6.3-p2",
  "rule-digest": "c712abbeb4eb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.Register",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#Register",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p2; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p1; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p5; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial; conformance:cases/13.6-Local-storage-section/w67q_pb1132_ls_activation_reseed",
  "notes": "§2014:8.6.3 p2. Initial state from the VALUE clause and the section (p1, p5: the counts would start elsewhere); a file connector not open (p2 prints 42); without a VALUE, from the description: dynamic-length item of length zero and dynamic table at minimum capacity (pb154 SHOW CAP=1 LEN=0), based entry unassociated (pb154 ADDR=NULL; w67q LB NULL on each activation). Screen item attribute: screen handling is not claimed and is refused (docs/CONFORMANCE.md A.4.2), so no program reaches it."
 }

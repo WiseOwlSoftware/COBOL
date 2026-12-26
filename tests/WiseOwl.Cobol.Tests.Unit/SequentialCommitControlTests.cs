@@ -48,9 +48,9 @@ public abstract class SequentialCommitControlHarness
         {
             _medium = medium as FaultHostMedium;
             Reg = medium is null ? new FileRegistry() : new FileRegistry { Medium = medium };
-            Reg.Register(N, host, recordWidth: 2, lineSequential: line, optional: optional, varyMin: -1, varyMax: -1);
-            if (sharing is { } s) Reg.RegisterSharing(N, s, LockModeRequiredBy(s), multiple: false);
-            if (covered) Reg.RegisterCommitControl(N);
+            Reg.Registration.Register(N, host, recordWidth: 2, lineSequential: line, optional: optional, varyMin: -1, varyMax: -1);
+            if (sharing is { } s) Reg.Sharing.RegisterSharing(N, s, LockModeRequiredBy(s), multiple: false);
+            if (covered) Reg.Transactions.RegisterCommitControl(N);
         }
 
         internal string Open(FileOpenMode mode)
@@ -749,16 +749,16 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             var a = new Unit(f, covered: true, sharing: FileSharing.AllOther);
             var b = new Unit(f, covered: false, sharing: FileSharing.AllOther);
             var attempt = MeetJournalHolding(statement, a, b);
-            FileRegistry.PauseObserver.Value = _ => pauses++;
+            RetryDiscipline.PauseObserver.Value = _ => pauses++;
             Assert.Equal("51", attempt(FileRetryKind.None, 0));               // GR4 a): no RETRY phrase, no wait
             Assert.Equal(0, pauses);
             Assert.Equal("51", attempt(FileRetryKind.Times, 2));              // GR1: two attempts after the failure, then '51'
             Assert.Equal(2, pauses);
             pauses = 0;
-            FileRegistry.PauseObserver.Value = _ => { if (++pauses == 3) OkCommit(a); };
+            RetryDiscipline.PauseObserver.Value = _ => { if (++pauses == 3) OkCommit(a); };
             Assert.Equal("00", attempt(FileRetryKind.Forever, 0));            // GR3: until the holder's COMMIT releases it
             Assert.Equal(3, pauses);
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             b.Reg.CloseAll();
             a.Reg.CloseAll();
             Assert.Equal(statement == "WRITE" ? "C1C2X3B3" : "C1C2X3", File.ReadAllText(f, Encoding.Latin1));
@@ -766,7 +766,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         }
         finally
         {
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             ScratchDirectory.Remove(dir);
         }
     }
@@ -786,15 +786,15 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             File.WriteAllText(f, "C1C2", Encoding.Latin1);
             foreach (string name in new[] { "F", "G" })
             {
-                reg.Register(name, f, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-                reg.RegisterSharing(name, FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
+                reg.Registration.Register(name, f, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+                reg.Sharing.RegisterSharing(name, FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
             }
-            reg.RegisterCommitControl("F");
+            reg.Transactions.RegisterCommitControl("F");
             reg.OpenStatic("F", FileOpenMode.Extend);
             Ok(reg.WriteShared("F", "X3", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.OpenStatic("G", FileOpenMode.Extend);
             Ok(reg.Status("G"));
-            FileRegistry.PauseObserver.Value = _ => pauses++;
+            RetryDiscipline.PauseObserver.Value = _ => pauses++;
             Assert.Equal("51", reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.Times, 3, page: null));
             Assert.Equal("52", reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.Forever, 0, page: null));
             Assert.Equal(0, pauses);
@@ -806,7 +806,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         }
         finally
         {
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             reg.CloseAll();
             ScratchDirectory.Remove(dir);
         }
@@ -833,17 +833,17 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         try
         {
             File.WriteAllText(f, "C1", Encoding.Latin1);
-            reg.Register("F", f, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-            reg.RegisterSharing("F", kept, LockModeRequiredBy(kept), multiple: false);
-            reg.RegisterCommitControl("F");
-            reg.Register("H", f, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-            reg.RegisterSharing("H", FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
+            reg.Registration.Register("F", f, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+            reg.Sharing.RegisterSharing("F", kept, LockModeRequiredBy(kept), multiple: false);
+            reg.Transactions.RegisterCommitControl("F");
+            reg.Registration.Register("H", f, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+            reg.Sharing.RegisterSharing("H", FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
             reg.OpenStatic("F", replaced ? FileOpenMode.Output : FileOpenMode.Extend);
             Ok(reg.Status("F"));
             Ok(reg.WriteShared("F", "X2", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
             Ok(reg.Status("F"));
-            FileRegistry.PauseObserver.Value = _ =>
+            RetryDiscipline.PauseObserver.Value = _ =>
             {
                 if (++pauses > 3) throw new InvalidOperationException("the RETRY waits for a holder of its own run unit");
             };
@@ -862,7 +862,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         }
         finally
         {
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             reg.CloseAll();
             ScratchDirectory.Remove(dir);
         }
@@ -1176,7 +1176,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(u.Close());
             refuse = true;
             Assert.NotNull(u.Reg.Transactions.Rollback());
-            u.Reg.ReleaseCommitControl(Unit.N);
+            u.Reg.Transactions.ReleaseCommitControl(Unit.N);
             Assert.NotNull(u.Reg.Transactions.Rollback());
             Assert.Contains("aux f.dat", medium.Log);   // the second rollback reached F through a handle opened for it
             Assert.Equal(0, medium.LiveAuxiliaryHandles);

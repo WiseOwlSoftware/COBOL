@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// at the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been
 /// executed. This includes the setting of all file and record locks on those files."</i> Whether the file is open, in which mode and
 /// with which sharing is that state: §2023:9.1.15 releases the file lock of a file opened since, and a file closed since is open again.
-/// Taken when the connector comes under commit control (<c>FileRegistry.RegisterCommitControl</c>) and at every COMMIT.
+/// Taken when the connector comes under commit control (<c>TransactionCoordinator.RegisterCommitControl</c>) and at every COMMIT.
 /// </summary>
 /// <param name="ClosedWithLock">A CLOSE WITH LOCK had locked the connector (§2023:14.9.6.4 GR3, symbol d).</param>
 /// <param name="Open">The OPEN that stood, or null when the file was not open.</param>
