@@ -83,7 +83,7 @@ public readonly struct Occurrence
     {
         long position = CobolNum.PositionOf(unscaled, scale);
         return position is long.MaxValue or long.MinValue
-            ? new Occurrence(position, CobolNum.IntegerValueText(unscaled, scale))
+            ? new Occurrence(position, NumericText.IntegerValueText(unscaled, scale))
             : new Occurrence(position);
     }
 
@@ -104,7 +104,7 @@ public readonly struct Occurrence
     {
         long position = CobolNum.PositionOf(unscaled, scale);
         return position == long.MaxValue
-            ? new Occurrence(position, CobolNum.IntegerValueText(unscaled, scale))
+            ? new Occurrence(position, NumericText.IntegerValueText(unscaled, scale))
             : new Occurrence(position);
     }
 }

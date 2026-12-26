@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.12.4-4",
  "rule-digest": "aa06bb4640fc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#FormatDisplaySigned; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#SignKindFor; docs/CONFORMANCE.md#DOC-A.1-177; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ProfileValues; src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedImage.cs#FormatDisplaySigned; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#SignKindFor; docs/CONFORMANCE.md#DOC-A.1-177; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ProfileValues; src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs#Of",
  "test-ref": "conformance:cases/13.18.52-SIGN/pb803_sign_default_representation_85",
  "notes": "§1985:VI.5.12.4 GR4: \"A numeric data description entry whose PICTURE contains the character 'S', but to which no optional SIGN clause applies, has an operational ...\" Observed at --std 85: an item without the clause has the image of SIGN TRAILING, as DOC-A.1-177 says. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.52.4-4, DOC-A.1-177).",
  "next": {

@@ -306,7 +306,7 @@ file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
   leave a TODO" escape) so the whole-group→storage-form ordering watermark actually holds.
 - **R6 — Doc-drift + G8 flip under-scopes direct compile-time runtime calls** *(→ PHASE-08, PHASE-15).* `CobolNum`'s
   class doc wrongly describes a native-`long` engine with an "Int128 escape hatch" that does not exist (computation is
-  Int128-uniform; `long` is storage-only) — correct it and name the `CobolNum.Store` funnel as the unifying invariant.
+  Int128-uniform; `long` is storage-only) — correct it and name the `FixedPointStore.Store` funnel as the unifying invariant.
   The G8 namespace flip is scoped to emitted `using`s, but the compiler makes **direct** compile-time calls into the
   runtime (`CobolEdit.Format`/`MaskScale` for constant-VALUE folding) that the flip must also cover.
 

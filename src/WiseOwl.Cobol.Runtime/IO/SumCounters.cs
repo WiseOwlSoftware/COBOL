@@ -104,11 +104,11 @@ internal sealed class SumCounters(CobolReport report)
         /// the ADD statement"): its value, or — when a store left characters that are not a numeric image — their
         /// decode through the ONE checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
         /// content of a numeric sending item … would evaluate to false in a numeric class condition").</summary>
-        private Int128 Current() => Image is null ? Value : CobolNum.ParseImageSending(Image, ImageProfile);
+        private Int128 Current() => Image is null ? Value : NumericImage.ParseImageSending(Image, ImageProfile);
 
         /// <summary>The counter's character image under its GR1 <paramref name="profile"/>: the characters a store left
         /// (<see cref="Image"/>), else its value's DISPLAY image.</summary>
-        public string ImageOf(in NumProfile profile) => Image ?? CobolNum.FormatImage(Value, profile);
+        public string ImageOf(in NumProfile profile) => Image ?? NumericImage.FormatImage(Value, profile);
 
         /// <summary>A procedure-division store of the counter's character image (GR12): a valid numeric image becomes the
         /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they ARE the value's
@@ -116,8 +116,8 @@ internal sealed class SumCounters(CobolReport report)
         /// back character for character (§2023:8.4.3.3.4 GR5; train 1045 review).</summary>
         public void Store(string image, in NumProfile profile)
         {
-            Value = CobolNum.ParseImage(image, profile);
-            Image = image == CobolNum.FormatImage(Value, profile) ? null : image;
+            Value = NumericImage.ParseImage(image, profile);
+            Image = image == NumericImage.FormatImage(Value, profile) ? null : image;
             ImageProfile = profile;
         }
 
@@ -269,7 +269,7 @@ internal sealed class SumCounters(CobolReport report)
     internal string Image(int baseId, ReadOnlySpan<int> extents, ReadOnlySpan<Occurrence> subscripts, in NumProfile profile) =>
         SumOccurrence(baseId, extents, subscripts) is int id and >= 0
             ? _sums[id].ImageOf(profile)
-            : CobolNum.FormatImage(Int128.Zero, profile);
+            : NumericImage.FormatImage(Int128.Zero, profile);
 
     /// <summary>A procedure-division store into counter <paramref name="id"/> (GR12; <see cref="SumEntry.Store"/>).</summary>
     internal void SetImage(int id, string image, in NumProfile profile) => _sums[id].Store(image, profile);

@@ -93,27 +93,27 @@ public sealed class AlgebraicFoldContainerAgreementTests
 
         // The HIGHEST bound is accepted…
         if (highest <= (BigInteger)Int128.MaxValue)
-            Assert.True(CobolNum.TryStore((Int128)highest, 0, prof, CobolRounding.Truncation, out _));
+            Assert.True(FixedPointStore.TryStore((Int128)highest, 0, prof, CobolRounding.Truncation, out _));
         else
-            Assert.True(CobolNum.TryStoreU((UInt128)highest, 0, prof, CobolRounding.Truncation, out _));
+            Assert.True(FixedPointStore.TryStoreU((UInt128)highest, 0, prof, CobolRounding.Truncation, out _));
 
         // …and one past it is rejected, wherever a carrier can express that value (2^128 exceeds every
         // carrier — there the container IS the UInt128 domain, and the bits round-trip below is the pin).
         BigInteger past = highest + 1;
         if (past <= (BigInteger)Int128.MaxValue)
-            Assert.False(CobolNum.TryStore((Int128)past, 0, prof, CobolRounding.Truncation, out _));
+            Assert.False(FixedPointStore.TryStore((Int128)past, 0, prof, CobolRounding.Truncation, out _));
         else if (past <= (BigInteger)UInt128.MaxValue)
-            Assert.False(CobolNum.TryStoreU((UInt128)past, 0, prof, CobolRounding.Truncation, out _));
+            Assert.False(FixedPointStore.TryStoreU((UInt128)past, 0, prof, CobolRounding.Truncation, out _));
 
         // The LOWEST bound is accepted and one below is rejected (Int128 expresses both for every tier:
         // the deepest signed bound is −2^127 = Int128.MinValue, and an unsigned item's −1 is just −1).
-        Assert.True(CobolNum.TryStore((Int128)lowest, 0, prof, CobolRounding.Truncation, out _));
+        Assert.True(FixedPointStore.TryStore((Int128)lowest, 0, prof, CobolRounding.Truncation, out _));
         if (lowest - 1 >= (BigInteger)Int128.MinValue)
         {
             // ⚠ An UNSIGNED receiver's TryStore applies the §2023:14.9.25.4 GR6d.2.b magnitude rule, so −1 stores
             // as 1 (in range): the "one below zero rejects" leg exists only for a SIGNED container.
             if (signed)
-                Assert.False(CobolNum.TryStore((Int128)(lowest - 1), 0, prof, CobolRounding.Truncation, out _));
+                Assert.False(FixedPointStore.TryStore((Int128)(lowest - 1), 0, prof, CobolRounding.Truncation, out _));
         }
     }
 
@@ -125,15 +125,15 @@ public sealed class AlgebraicFoldContainerAgreementTests
         var prof = Prof(Usage.Comp5, 19, signed: false);
 
         // The container max round-trips: 2^128−1 arrives as UInt128, lands as bits −1, reinterprets back.
-        Int128 bits = CobolNum.StoreU(UInt128.MaxValue, 0, prof);
+        Int128 bits = FixedPointStore.StoreU(UInt128.MaxValue, 0, prof);
         Assert.Equal(UInt128.MaxValue, unchecked((UInt128)bits));
 
         // An Int128-lane store of MinValue is the magnitude 2^127 (GR6d2b), whose bits are MinValue itself.
-        Assert.Equal((UInt128)1 << 127, unchecked((UInt128)CobolNum.Store(Int128.MinValue, 0, prof)));
+        Assert.Equal((UInt128)1 << 127, unchecked((UInt128)FixedPointStore.Store(Int128.MinValue, 0, prof)));
 
         // Ordinary magnitudes are themselves (the F74 regression pin — modulus-1 stored 0 for everything).
-        Assert.Equal((Int128)5, CobolNum.Store((Int128)5, 0, prof));
-        Assert.Equal((Int128)5, CobolNum.Store((Int128)(-5), 0, prof));
+        Assert.Equal((Int128)5, FixedPointStore.Store((Int128)5, 0, prof));
+        Assert.Equal((Int128)5, FixedPointStore.Store((Int128)(-5), 0, prof));
     }
 
     [Fact]
@@ -142,12 +142,12 @@ public sealed class AlgebraicFoldContainerAgreementTests
         var prof = Prof(Usage.Comp5, 19, signed: true);
         // The F74 regression pins: the signed 16-byte range read as EMPTY (half = 0), so every checked store
         // failed and every unchecked store collapsed to 0.
-        Assert.Equal((Int128)5, CobolNum.Store((Int128)5, 0, prof));
-        Assert.True(CobolNum.TryStore((Int128)0, 0, prof, CobolRounding.Truncation, out _));
-        Assert.True(CobolNum.TryStore(Int128.MaxValue, 0, prof, CobolRounding.Truncation, out _));
-        Assert.True(CobolNum.TryStore(Int128.MinValue, 0, prof, CobolRounding.Truncation, out _));
+        Assert.Equal((Int128)5, FixedPointStore.Store((Int128)5, 0, prof));
+        Assert.True(FixedPointStore.TryStore((Int128)0, 0, prof, CobolRounding.Truncation, out _));
+        Assert.True(FixedPointStore.TryStore(Int128.MaxValue, 0, prof, CobolRounding.Truncation, out _));
+        Assert.True(FixedPointStore.TryStore(Int128.MinValue, 0, prof, CobolRounding.Truncation, out _));
         // One past the signed max IS expressible in UInt128 — the boundary rejects it.
-        Assert.False(CobolNum.TryStoreU((UInt128)1 << 127, 0, prof, CobolRounding.Truncation, out _));
+        Assert.False(FixedPointStore.TryStoreU((UInt128)1 << 127, 0, prof, CobolRounding.Truncation, out _));
     }
 
     // ── 4. The Widen funnel and the unsigned relation lane ─────────────────────────────────────────────────

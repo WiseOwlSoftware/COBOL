@@ -29,9 +29,9 @@
 
 ## Summary
 
-DESIGN FOR THE WiseOwl COBOL (greenfield COBOL→idiomatic-C#/Roslyn) target. The subsystem has TWO graded spines plus several smaller surfaces; everything is designed to fit the backend-neutral bound-tree pipeline (SSOT §1.1: ANTLR parse tree → binder → ONE bound tree → `CodeGenBackend`, three back ends, each its own assembly (DESIGN-backend-abstraction §3); the lowering builds ONE structured emit tree every back end prints (kb/Work PB6838); Roslyn C#-source is the primary backend, the Cecil/CIL back ends lower structure to branches privately — NO shared branch-level IR). The binder resolves every FUNCTION call to a structured `BoundIntrinsicCall` (the resolved `IntrinsicSig` + typed bound arguments — never a pre-rendered C# fragment); backends only RENDER it, routing through the singular `CobolNum.Store(value,scale,profile)` and `CobolString.Store(value,width)` paths and the native substrate (fixed-point = `long` holding the UNSCALED value; float = `double`; alphanumeric = UTF-16 `string`; bool = `bool`; no byte[], no software `decimal`/`BigInteger` by default).
+DESIGN FOR THE WiseOwl COBOL (greenfield COBOL→idiomatic-C#/Roslyn) target. The subsystem has TWO graded spines plus several smaller surfaces; everything is designed to fit the backend-neutral bound-tree pipeline (SSOT §1.1: ANTLR parse tree → binder → ONE bound tree → `CodeGenBackend`, three back ends, each its own assembly (DESIGN-backend-abstraction §3); the lowering builds ONE structured emit tree every back end prints (kb/Work PB6838); Roslyn C#-source is the primary backend, the Cecil/CIL back ends lower structure to branches privately — NO shared branch-level IR). The binder resolves every FUNCTION call to a structured `BoundIntrinsicCall` (the resolved `IntrinsicSig` + typed bound arguments — never a pre-rendered C# fragment); backends only RENDER it, routing through the singular `FixedPointStore.Store(value,scale,profile)` and `CobolString.Store(value,width)` paths and the native substrate (fixed-point = `long` holding the UNSCALED value; float = `double`; alphanumeric = UTF-16 `string`; bool = `bool`; no byte[], no software `decimal`/`BigInteger` by default).
 
-SPINE 1 — INTRINSIC CATALOG (the graded deliverable). Reject porting the legacy `decimal`-typed signatures. Instead build ONE declarative table `IntrinsicCatalog`: name → {ISO §2023:15.2 function-type, result category, arity model (fixed N / optional trailing / variadic), per-arg category, binding = compile-time-fold | runtime-method}. §2023:15.2 gives exactly six types — alphanumeric / boolean / national / numeric / INTEGER / index — and THAT classification IS the return-type column, mapped to the native substrate: integer-function→`long` (`Int128` past 18 digits, e.g. FACTORIAL); floating-point math (SQRT, SIN/COS/TAN/ASIN/ACOS/ATAN, LOG/LOG10/EXP/EXP10, PI, STANDARD-DEVIATION, VARIANCE, ANNUITY, PRESENT-VALUE, RANDOM)→`double`; exact numeric (SUM, MEAN, MEDIAN, MIDRANGE, RANGE, MAX/MIN-numeric, MOD, REM, INTEGER, INTEGER-PART, FRACTION-PART, ABS, SIGN, NUMVAL, NUMVAL-C, NUMVAL-F)→`NumX` (unscaled `long`+scale) so it flows straight into `CobolNum.Store` with the receiver's ROUNDED; alphanumeric/national (UPPER-CASE, LOWER-CASE, REVERSE, TRIM, CONCAT [§2023:15.18, 2023 — CONCATENATE is NOT an ISO function at any edition and is intentionally absent, PHASE-11 Step 7], SUBSTITUTE, CHAR, CHAR-NATIONAL, NATIONAL-OF, DISPLAY-OF, the date-string functions)→`string`; boolean→`bool` (BOOLEAN-OF-INTEGER on the D-B1 '0'/'1' substrate, PHASE-11 Step 2). Runtime home = `WiseOwl.Cobol.Runtime.CobolIntrinsics` (numeric/string/financial/conversion families) + `WiseOwl.Cobol.Runtime.CobolDate` (date/time). Mine the legacy `IntrinsicFunctions.cs` for BEHAVIOR only (NaN/out-of-domain→EC-ARGUMENT-FUNCTION default result; ORD-MAX/ORD-MIN tie = first; date algorithms; NUMVAL parsing), not for types. The catalog is consulted in the BINDER at the function-call operand cell (`IntrinsicBinder`, the `BindPrimary` hook) and at the DISPLAY/MOVE-source/condition-operand binding paths — it is the single source of result-category truth, replacing the legacy ad-hoc `AlphanumericFunctions` HashSet + special-cases. MAX/MIN are category-polymorphic (resolve by arg category at the call site); `table(ALL)` expansion and variadic `params` port from legacy; FUNCTION LENGTH folds at compile time from PIC metadata.
+SPINE 1 — INTRINSIC CATALOG (the graded deliverable). Reject porting the legacy `decimal`-typed signatures. Instead build ONE declarative table `IntrinsicCatalog`: name → {ISO §2023:15.2 function-type, result category, arity model (fixed N / optional trailing / variadic), per-arg category, binding = compile-time-fold | runtime-method}. §2023:15.2 gives exactly six types — alphanumeric / boolean / national / numeric / INTEGER / index — and THAT classification IS the return-type column, mapped to the native substrate: integer-function→`long` (`Int128` past 18 digits, e.g. FACTORIAL); floating-point math (SQRT, SIN/COS/TAN/ASIN/ACOS/ATAN, LOG/LOG10/EXP/EXP10, PI, STANDARD-DEVIATION, VARIANCE, ANNUITY, PRESENT-VALUE, RANDOM)→`double`; exact numeric (SUM, MEAN, MEDIAN, MIDRANGE, RANGE, MAX/MIN-numeric, MOD, REM, INTEGER, INTEGER-PART, FRACTION-PART, ABS, SIGN, NUMVAL, NUMVAL-C, NUMVAL-F)→`NumX` (unscaled `long`+scale) so it flows straight into `FixedPointStore.Store` with the receiver's ROUNDED; alphanumeric/national (UPPER-CASE, LOWER-CASE, REVERSE, TRIM, CONCAT [§2023:15.18, 2023 — CONCATENATE is NOT an ISO function at any edition and is intentionally absent, PHASE-11 Step 7], SUBSTITUTE, CHAR, CHAR-NATIONAL, NATIONAL-OF, DISPLAY-OF, the date-string functions)→`string`; boolean→`bool` (BOOLEAN-OF-INTEGER on the D-B1 '0'/'1' substrate, PHASE-11 Step 2). Runtime home = `WiseOwl.Cobol.Runtime.CobolIntrinsics` (numeric/string/financial/conversion families) + `WiseOwl.Cobol.Runtime.CobolDate` (date/time). Mine the legacy `IntrinsicFunctions.cs` for BEHAVIOR only (NaN/out-of-domain→EC-ARGUMENT-FUNCTION default result; ORD-MAX/ORD-MIN tie = first; date algorithms; NUMVAL parsing), not for types. The catalog is consulted in the BINDER at the function-call operand cell (`IntrinsicBinder`, the `BindPrimary` hook) and at the DISPLAY/MOVE-source/condition-operand binding paths — it is the single source of result-category truth, replacing the legacy ad-hoc `AlphanumericFunctions` HashSet + special-cases. MAX/MIN are category-polymorphic (resolve by arg category at the call site); `table(ALL)` expansion and variadic `params` port from legacy; FUNCTION LENGTH folds at compile time from PIC metadata.
 
 SPINE 2 — SPECIAL-REGISTER REGISTRY (the other graded deliverable). Model every special register as a SYNTHESIZED `DataItem` (with a NumProfile-or-string type, a storage class, read-only/compile-time-fold flags, and a D8 edition-availability window from `docs/VERSION_CHANGE_REFERENCE.md`) registered in `the symbol table's data-name table`, so a register read/store reuses the EXACT SAME `CobolNum`/`CobolString` paths as any data item — zero special-case in the verb emitters. RETURN-CODE/TALLY/SORT-RETURN→static `long`; WHEN-COMPILED→compile-time constant string (timestamp captured at compile, injectable for determinism); LENGTH OF/BYTE-LENGTH→folded `long` byte-size from PIC+USAGE; ADDRESS OF→`ManagedPointer`; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER and XML-*/JSON-* register NAMES are reserved by the registry but attach to their (scope-flagged) subsystems.
 
@@ -41,7 +41,7 @@ SMALLER SURFACES (one approach each, dependency named): figurative constants mod
 
 ### D1. Do NOT port the legacy decimal-typed intrinsic signatures; type every intrinsic by its ISO §2023:15.2 declared function-type mapped to the native substrate (integer→long/Int128, floating-point math→double, exact numeric→NumX, alphanumeric/national→string, boolean→bool).
 
-**Rationale.** The owner-locked model bans the software decimal substrate; §2023:15.2 is the spec-authoritative classification and it maps cleanly onto the four native types WiseOwl.Cobol already speaks. Exact-numeric→NumX lets intrinsic results flow through the SINGLE CobolNum.Store(value,scale,profile) path with the receiver's ROUNDED, matching the singular-pattern doctrine.
+**Rationale.** The owner-locked model bans the software decimal substrate; §2023:15.2 is the spec-authoritative classification and it maps cleanly onto the four native types WiseOwl.Cobol already speaks. Exact-numeric→NumX lets intrinsic results flow through the SINGLE FixedPointStore.Store(value,scale,profile) path with the receiver's ROUNDED, matching the singular-pattern doctrine.
 
 **Rejected alternatives.** (a) Reuse legacy decimal bodies as-is — reintroduces banned software-decimal, less spec-faithful, and forces a decimal↔long boundary at every call site. (b) Make every intrinsic return double — loses base-10 exactness for SUM/MOD/INTEGER-PART and breaks ROUNDED determinism.
 
@@ -100,12 +100,12 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 RETURN-TYPE DISCIPLINE (§2023:15.2) — the spine, with examples:
 
   COBOL: COMPUTE R = FUNCTION SQRT(N)            [N is PIC 9(4), R is PIC 9(4)V99]
-  C#:    R = CobolNum.Store((long)(System.Math.Sqrt((double)N) * 100m_pow), 2, _P_R);
+  C#:    R = FixedPointStore.Store((long)(System.Math.Sqrt((double)N) * 100m_pow), 2, _P_R);
          // SQRT is a floating-point function → double; result re-scaled into R's NumX at scale 2, stored via the
-         // singular CobolNum.Store path. (The emitter wraps the double result back to NumX at the receiver scale.)
+         // singular FixedPointStore.Store path. (The emitter wraps the double result back to NumX at the receiver scale.)
 
   COBOL: COMPUTE T = FUNCTION SUM(A B C)         [exact numeric function → NumX]
-  C#:    T = CobolNum.Store(CobolIntrinsics.SumScaled(new[]{(A,0),(B,0),(C,0)}), 0, _P_T);
+  C#:    T = FixedPointStore.Store(CobolIntrinsics.SumScaled(new[]{(A,0),(B,0),(C,0)}), 0, _P_T);
          // SUM is an EXACT numeric function: arguments flow as (unscaledLong, scale) pairs; result is NumX → Store.
          // NOT decimal. Scale alignment uses the same Align/Combine machinery the arithmetic verbs already use.
 
@@ -113,7 +113,7 @@ RETURN-TYPE DISCIPLINE (§2023:15.2) — the spine, with examples:
   C#:    OUT = CobolString.Store(CobolIntrinsics.UpperCase(NM), 10);
 
   COBOL: COMPUTE F = FUNCTION FACTORIAL(20)      [integer function, overflows long]
-  C#:    F = CobolNum.Store((long)CobolIntrinsics.FactorialI128(20), 0, _P_F);
+  C#:    F = FixedPointStore.Store((long)CobolIntrinsics.FactorialI128(20), 0, _P_F);
          // integer functions → long; FACTORIAL past 20 computes in Int128, past 33 on the exact form (CobolExact).
 
 THE CATALOG (declarative, in WiseOwl.Cobol.Compiler.Binding):
@@ -174,7 +174,7 @@ FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Com
 
   enum Fig { None, Zero, Space, HighValue, LowValue, Quote, Null, AllLiteral }
   // MOVE ZERO TO X → CobolString.Store(new string('0', width), width)  [alphanumeric receiver]
-  // MOVE ZERO TO N → CobolNum.Store(0L, 0, _P_N)                        [numeric receiver]
+  // MOVE ZERO TO N → FixedPointStore.Store(0L, 0, _P_N)                        [numeric receiver]
   // MOVE SPACES TO X → CobolString.Store(new string(' ', width), width)
   // MOVE HIGH-VALUES TO X → CobolString.Store(new string('ÿ', width), width)   [alphanumeric]
   // MOVE LOW-VALUES  TO X → CobolString.Store(new string('\0', width), width)
@@ -216,7 +216,7 @@ The table is refused when it is built if a recipe's bodies are not the columns t
 
 ### Intrinsic return type vs the native scaled-long substrate: SUM/INTEGER-PART must stay exact base-10, SQRT/trig are inherently floating, FACTORIAL overflows long.
 
-Three-way split by §2023:15.2 type: exact-numeric intrinsics return NumX (unscaled long + scale) and route through CobolNum.Store with the receiver's scale+ROUNDED; floating-point-math intrinsics compute in double then the emitter rescales the double result back into the receiver's NumX scale; integer intrinsics return long, escalating to Int128 and then, where the arguments' descriptions do not keep the value on it (`IntrinsicCarrierFacts.ValueMayLeaveCarrier`: INTEGER-OF-BOOLEAN of more than 127 positions, FACTORIAL past 33), to the exact `CobolExact`.
+Three-way split by §2023:15.2 type: exact-numeric intrinsics return NumX (unscaled long + scale) and route through FixedPointStore.Store with the receiver's scale+ROUNDED; floating-point-math intrinsics compute in double then the emitter rescales the double result back into the receiver's NumX scale; integer intrinsics return long, escalating to Int128 and then, where the arguments' descriptions do not keep the value on it (`IntrinsicCarrierFacts.ValueMayLeaveCarrier`: INTEGER-OF-BOOLEAN of more than 127 positions, FACTORIAL past 33), to the exact `CobolExact`.
 
 ### HIGH-VALUE/LOW-VALUE/custom ALPHABET on a UTF-16 string substrate — the spec defines them by collating-sequence ordinal, but there is no byte image.
 
@@ -426,7 +426,7 @@ the renderer's first `Length` / `ByteLength` arm reads `FunctionValueField.Lengt
 (`FunctionDeviceText.IsNumericFunctionResult` is the one predicate the binder and the renderer share), so the size follows
 the function's `DeviceForm` row and its value exactly as the DISPLAY text does — the bytes of a copied argument (ABS, MAX, MIN, odd MEDIAN,
 single MEAN), 8 and 7 for DATE-OF-INTEGER and DAY-OF-INTEGER, otherwise the 4-byte, 8-byte or DISPLAY item the value describes
-(`CobolNum.ReturnedValueProfile`), 8 for a binary64; the call is evaluated at run time and the next function needs no edit
+(`DeviceNumber.ReturnedValueProfile`), 8 for a binary64; the call is evaluated at run time and the next function needs no edit
 (DOC-A.1-92; the nominal S9(30) / S9(21)V9(9) `AlgebraicRanges.FunctionValuePic` now serves IN-ARITHMETIC-RANGE alone);
 a statement that holds the value for later reads keeps it
 in no item (`BoundHeldValue`); an index result is the index carrier, 8. A result the binder FOLDED to a literal (`FUNCTION
@@ -635,11 +635,11 @@ selects. Golden `pb65_selection_mixed_carriers`.
 ### A numeric function's returned value is a temporary item, and DISPLAY shows it by that item's description (DOC-A.1-92).
 
 §2023:15.4 puts a function's returned value in "a temporary elementary data item"; DISPLAY shows a numeric data item by its
-description (DOC-A.1-56, `CobolNum.DisplayDecimal`); §2023:15.4.1 leaves the description to the implementor under native
+description (DOC-A.1-56, `DeviceNumber.DisplayDecimal`); §2023:15.4.1 leaves the description to the implementor under native
 arithmetic and §2023:14.9.11.4 GR1 leaves the device conversion to the implementor, so CLAUDE.md rule 1's precedence adopts
 GnuCOBOL 3.2.0's. **One catalog column** (`IntrinsicSig.DeviceForm`, `FunctionDeviceForm`) says which of GnuCOBOL's shapes a
 function's temporary has, and its DEFAULT is the shape of every function nobody has special-cased, so a function added tomorrow
-needs no edit: `Value` (the description `cob_alloc_field` derives from the value alone — `CobolNum.ReturnedValueProfile`),
+needs no edit: `Value` (the description `cob_alloc_field` derives from the value alone — `DeviceNumber.ReturnedValueProfile`),
 `Argument` (ABS, MAX, MIN, MEDIAN, MEAN of one argument: a COPY of the argument whose content is returned), `FixedDigits`
 (DATE-OF-INTEGER's eight and DAY-OF-INTEGER's seven digits) and `Literal` (LENGTH / BYTE-LENGTH, the two calls GnuCOBOL folds
 too). The rows that say otherwise agree with the renderer's cases, the binder's fold and DOC-A.1-92.
@@ -650,7 +650,7 @@ form (a numeric item has two channels the same way: §2023:14.9.25.4 GR6 fixes w
 selecting function, ONE `FunctionValueField` per argument — the value and its description, each argument read once, a nested
 function handing its caller the temporary it made (`ABS(INTEGER(X))` copies INTEGER's SIGNED item) — and the runtime picks
 (`FunctionValueField.Max` / `Min` / `Median`, the leftmost of equal values winning as in §2023:15.59.4 RV2 / §2023:15.63.4 RV2). Every other
-function's text is `CobolNum.DeviceFunctionText` of its value: a scaled integer and an SDIDI reach the same rule. A binary64
+function's text is `DeviceNumber.DeviceFunctionText` of its value: a scaled integer and an SDIDI reach the same rule. A binary64
 result keeps the shortest round-trip image (`CobolFloat.Display`), as a floating-point item does. The value path
 reads the call at `ReceiverContext.None`, so the text never depends on a receiver.
 
@@ -696,7 +696,7 @@ fixed, two-level, partly subscripted, OCCURS DEPENDING, text, nested and nested-
 item's own length from the compiler (`ItemLength.Positions` and `DataItem.ByteWidth`, the one reading `LENGTH(field)` and `BYTE-LENGTH(field)`
 use; a packed argument's bytes, a binary one's, a SIGN SEPARATE one's extra position, and for a USAGE NATIONAL argument positions that are half
 the bytes), never re-derived from the `NumProfile`, which does not say a national position is two bytes. `OfLiteral` the literal's digits plus a sign position when one was written, `OfDigits` the fixed 8 or 7, `OfValue` the 4-byte or 8-byte
-binary item or the DISPLAY digits `CobolNum.ReturnedValueProfile` derives (its `storageBytes` out value, because the profile's `Digits` is the
+binary item or the DISPLAY digits `DeviceNumber.ReturnedValueProfile` derives (its `storageBytes` out value, because the profile's `Digits` is the
 position count DISPLAY pads to, 9 or 20), `OfFloat` 8. The binder sends the argument of a numeric or integer function to the runtime
 (`LengthBinder.FunctionResultLength`) and the renderer's first arm reads the field (`FunctionDeviceText.Field`: `Length` for LENGTH, `ByteLength` for BYTE-LENGTH), before any float-lane
 routing: a LENGTH of `SQRT(...)` is the 8 bytes of a binary64, never the lane's concern. GnuCOBOL's 38- to 96-digit temporary for a binary64
@@ -1253,10 +1253,10 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
 - **The value it returns is wide and is settled like a nested product.** The result is a `NumX.Wide` where it can be as wide as an
   argument, so `NumericRenderer` settles it at its public entry: rounded once into a fixed-point resultant, compared exactly by a
   relation, kept by an enclosing function's intake. DISPLAY shows every digit (`FunctionDeviceText` renders the call with
-  `keepWide`; `CobolNum.DeviceFunctionText(CobolWide, …)` and `FunctionValueField.OfWide`, whose MAX, MIN and MEDIAN refine the
+  `keepWide`; `DeviceNumber.DeviceFunctionText(CobolWide, …)` and `FunctionValueField.OfWide`, whose MAX, MIN and MEDIAN refine the
   34-digit images' order by the exact values), and a MOVE transfers it at the receiver's scale
   (`NumericRenderer.TransferWide`), so its high-order truncation keeps the value's own low-order digits (§2023:14.6.8.2 GR4; the
-  string-image channel (a MOVE to an alphanumeric item, STRING) sends every digit (`OperandText`, `CobolNum.FormatWideFunctionText`).
+  string-image channel (a MOVE to an alphanumeric item, STRING) sends every digit (`OperandText`, `NumericText.FormatWideFunctionText`).
 - **MEAN divides the exact wide sum once**: `MeanWide` sums the aligned arguments on `CobolWide` and
   `CobolWide.QuotientDec` rounds the exact quotient to the SDIDI's 34 digits ONCE (the true remainder is the sticky bit, the
   intermediate rounding mode applies, an exact quotient keeps the preferred exponent), where the image divided afterwards rounded

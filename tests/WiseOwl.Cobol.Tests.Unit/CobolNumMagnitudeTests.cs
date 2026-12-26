@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "further from zero than permitted for the associated resultant data item" — are both about the absolute
 /// value, and the signed 16-byte minimum, −2^127, has one: 2^127, which an unsigned 16-byte container holds.
 /// <c>Int128.Abs</c> throws on it, and the throw surfaced as a FALSE size error on the statement lane and as a raw
-/// <see cref="OverflowException"/> on <see cref="CobolNum.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>.</summary>
+/// <see cref="OverflowException"/> on <see cref="FixedPointStore.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>.</summary>
 public sealed class CobolNumMagnitudeTests
 {
     private static NumProfile Bin(int bytes, bool signed) => new()
@@ -39,9 +39,9 @@ public sealed class CobolNumMagnitudeTests
     [Fact]
     public void TryStore_Unsigned16Byte_AcceptsTheMagnitudeOfMinValue()
     {
-        Assert.True(CobolNum.TryStore(Int128.MinValue, 0, Bin(16, signed: false), CobolRounding.Truncation, out Int128 stored));
+        Assert.True(FixedPointStore.TryStore(Int128.MinValue, 0, Bin(16, signed: false), CobolRounding.Truncation, out Int128 stored));
         Assert.Equal(Int128.MinValue, stored);
-        Assert.Equal(Int128.MinValue, CobolNum.Store(Int128.MinValue, 0, Bin(16, signed: false)));
+        Assert.Equal(Int128.MinValue, FixedPointStore.Store(Int128.MinValue, 0, Bin(16, signed: false)));
     }
 
     /// <summary>A narrower unsigned container does not: 2^127 is past it, which is the size error the throw
@@ -50,8 +50,8 @@ public sealed class CobolNumMagnitudeTests
     [Fact]
     public void Unsigned8Byte_RejectsMinValueByRangeAndWrapsItToZero()
     {
-        Assert.False(CobolNum.TryStore(Int128.MinValue, 0, Bin(8, signed: false), CobolRounding.Truncation, out _));
-        Assert.Equal(Int128.Zero, CobolNum.Store(Int128.MinValue, 0, Bin(8, signed: false)));
+        Assert.False(FixedPointStore.TryStore(Int128.MinValue, 0, Bin(8, signed: false), CobolRounding.Truncation, out _));
+        Assert.Equal(Int128.Zero, FixedPointStore.Store(Int128.MinValue, 0, Bin(8, signed: false)));
     }
 
     /// <summary>The raising lane (CALL / INVOKE argument crossings under EC-SIZE checking) raised a raw
@@ -59,9 +59,9 @@ public sealed class CobolNumMagnitudeTests
     [Fact]
     public void StoreOrRaise_OfMinValue_IsASizeErrorNotAnOverflowException()
     {
-        Assert.Throws<CobolSizeError>(() => CobolNum.StoreOrRaise(Int128.MinValue, 0, Bin(8, signed: false)));
-        Assert.Equal(Int128.MinValue, CobolNum.StoreOrRaise(Int128.MinValue, 0, Bin(16, signed: false)));
-        Assert.Equal(Int128.MinValue, CobolNum.StoreOrRaise(Int128.MinValue, 0, Bin(16, signed: true)));
+        Assert.Throws<CobolSizeError>(() => FixedPointStore.StoreOrRaise(Int128.MinValue, 0, Bin(8, signed: false)));
+        Assert.Equal(Int128.MinValue, FixedPointStore.StoreOrRaise(Int128.MinValue, 0, Bin(16, signed: false)));
+        Assert.Equal(Int128.MinValue, FixedPointStore.StoreOrRaise(Int128.MinValue, 0, Bin(16, signed: true)));
     }
 
     /// <summary>The widening store-cap form keeps the decimal low-order digits of MinValue (a 39-digit

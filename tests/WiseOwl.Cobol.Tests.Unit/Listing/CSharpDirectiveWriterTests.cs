@@ -19,7 +19,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
     /// <summary>The shapes the writer reads without a parse (<see cref="LexicalLine"/>): each is the parser's answer, point
     /// and droppable locals alike. A shape the reading answers differently from Roslyn would place a point the build never keeps.</summary>
     [Theory]
-    [InlineData("    B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));")]
+    [InlineData("    B = (long)(FixedPointStore.Store(A, 0, _P_1, CobolRounding.Truncation));")]
     [InlineData("Foo(a, b);")]
     [InlineData("    X.Y[3] = Z == W;  ")]
     [InlineData("s = \"a;b\";")]                         // a string holding a semicolon

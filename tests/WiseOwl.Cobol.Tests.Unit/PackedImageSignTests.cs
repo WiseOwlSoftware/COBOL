@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The PACKED-DECIMAL image of a value and of a zero with a sign (<c>CobolNum.FormatImage</c>, <c>FormatImageSendersSign</c>,
+/// The PACKED-DECIMAL image of a value and of a zero with a sign (<c>NumericImage.FormatImage</c>, <c>FormatImageSendersSign</c>,
 /// <c>ParseImage</c>, <c>ImageIsNegative</c>). The expected bytes are written out here from the documented representation (DOC-A.1-215,
 /// §2023:13.18.60.4 GR11): two digits a byte, most significant first, padded on the left with a zero nibble, and a trailing sign
 /// nibble, C positive and D negative. The lengths cross the 64-bit and the 128-bit arithmetic of the encoder and the decoder.
@@ -41,10 +41,10 @@ public sealed class PackedImageSignTests
         string digits = Digits[..length];
         var item = Packed(length);
         Int128 value = Int128.Parse(digits, CultureInfo.InvariantCulture);
-        Assert.Equal(Bytes(digits, 'C'), CobolNum.FormatImage(value, item));
-        Assert.Equal(Bytes(digits, 'D'), CobolNum.FormatImage(-value, item));
-        Assert.Equal(value, CobolNum.ParseImage(Bytes(digits, 'C'), item));
-        Assert.Equal(-value, CobolNum.ParseImage(Bytes(digits, 'D'), item));
+        Assert.Equal(Bytes(digits, 'C'), NumericImage.FormatImage(value, item));
+        Assert.Equal(Bytes(digits, 'D'), NumericImage.FormatImage(-value, item));
+        Assert.Equal(value, NumericImage.ParseImage(Bytes(digits, 'C'), item));
+        Assert.Equal(-value, NumericImage.ParseImage(Bytes(digits, 'D'), item));
     }
 
     /// <summary>The picture holds the low digits only (§2023:14.6.8.2 GR4: "zero fill or truncation on either end").</summary>
@@ -53,7 +53,7 @@ public sealed class PackedImageSignTests
     {
         string digits = Digits[..length];
         Int128 longer = Int128.Parse("1" + digits, CultureInfo.InvariantCulture);
-        Assert.Equal(Bytes(digits, 'D'), CobolNum.FormatImage(-longer, Packed(length)));
+        Assert.Equal(Bytes(digits, 'D'), NumericImage.FormatImage(-longer, Packed(length)));
     }
 
     /// <summary>"The sign of the numeric value shall be represented in the receiving operand" (§2023:14.9.25.4 GR6d.2.a): a zero
@@ -63,12 +63,12 @@ public sealed class PackedImageSignTests
     {
         var item = Packed(length);
         string zeros = new('0', length);
-        Assert.Equal(Bytes(zeros, 'D'), CobolNum.FormatImageSendersSign((Int128)0, true, item));
-        Assert.Equal(Bytes(zeros, 'C'), CobolNum.FormatImageSendersSign((Int128)0, false, item));
-        Assert.Equal(Bytes(zeros, 'C'), CobolNum.FormatImage((Int128)0, item));
-        Assert.True(CobolNum.ImageIsNegative(Bytes(zeros, 'D'), item));
-        Assert.False(CobolNum.ImageIsNegative(Bytes(zeros, 'C'), item));
-        Assert.Equal((Int128)0, CobolNum.ParseImage(Bytes(zeros, 'D'), item));
+        Assert.Equal(Bytes(zeros, 'D'), NumericImage.FormatImageSendersSign((Int128)0, true, item));
+        Assert.Equal(Bytes(zeros, 'C'), NumericImage.FormatImageSendersSign((Int128)0, false, item));
+        Assert.Equal(Bytes(zeros, 'C'), NumericImage.FormatImage((Int128)0, item));
+        Assert.True(ZonedImage.ImageIsNegative(Bytes(zeros, 'D'), item));
+        Assert.False(ZonedImage.ImageIsNegative(Bytes(zeros, 'C'), item));
+        Assert.Equal((Int128)0, NumericImage.ParseImage(Bytes(zeros, 'D'), item));
     }
 
     /// <summary>A floating-point item's zero has the sign ISO/IEC 60559 represents, and the store places the sender's.</summary>
@@ -80,8 +80,8 @@ public sealed class PackedImageSignTests
         Assert.Equal(-1.5, CobolFloat.SendersSign(-1.5, true));
         Assert.True(float.IsNegative(CobolFloat.SendersSignSingle(0f, true)));
         Assert.False(float.IsNegative(CobolFloat.SendersSignSingle(0f, false)));
-        Assert.True(CobolNum.IsNegativeContent(-0.0));
-        Assert.False(CobolNum.IsNegativeContent(0.0));
-        Assert.True(CobolNum.IsNegativeContent(-2.0));
+        Assert.True(NumericImage.IsNegativeContent(-0.0));
+        Assert.False(NumericImage.IsNegativeContent(0.0));
+        Assert.True(NumericImage.IsNegativeContent(-2.0));
     }
 }

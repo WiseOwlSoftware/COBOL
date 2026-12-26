@@ -379,7 +379,7 @@ public sealed class StopGobackExitCodeTests
     /// broken — the COBOL1628 shape.</para>
     /// <para>The VALUES are docs/CONFORMANCE.md item 192's published GR5 determination, implemented rather than
     /// invented: "the integer value of literal-1 / identifier-1 (truncated toward zero) becomes the exit code; a
-    /// non-integer display/national operand is interpreted numerically" — i.e. <c>CobolNum.FromAlphanumeric</c>,
+    /// non-integer display/national operand is interpreted numerically" — i.e. <c>NumericText.FromAlphanumeric</c>,
     /// where a non-digit position contributes no digit. ⚠ "ABEND" therefore maps to 0, which is
     /// INDISTINGUISHABLE from NORMAL termination; that is the published mapping, and whether to refine it (an
     /// ERROR status with a non-numeric literal yielding 1) is an owner question, not a
@@ -467,7 +467,7 @@ public sealed class StopGobackExitCodeTests
     /// and (b) where a syntax rule prohibits it, which none of SR2/SR3/SR4 does. §2023:8.3.3.6.4 GR3 NOTE 2 names the
     /// STOP statement BY NAME and gives the figurative a length of ONE character there (GR3 b); GR3 c gives
     /// <c>ALL literal-1</c> the length of literal-1. Those characters then take docs/CONFORMANCE.md item 192's
-    /// published GR5 mapping — <c>CobolNum.FromAlphanumeric</c>, a non-digit position contributing no digit — the
+    /// published GR5 mapping — <c>NumericText.FromAlphanumeric</c>, a non-digit position contributing no digit — the
     /// SAME decode <c>STATUS "ABEND"</c> already used. Adding a sixth COBOL1704 arm instead would reject
     /// legal source, one literal form later.</para>
     /// <para>Every expected value below is DERIVED from that published determination before the run: a bare

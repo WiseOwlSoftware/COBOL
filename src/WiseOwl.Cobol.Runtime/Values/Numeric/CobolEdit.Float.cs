@@ -102,7 +102,7 @@ public static partial class CobolEdit
     /// <summary>The unsigned-wide lane of <see cref="FormatFloatStore(Int128, int, string, CobolRounding, bool, bool, EditRule[])"/>
     /// (kb/Work R10's <see cref="UInt128"/> carrier, a 16-byte unsigned COMP-5 item's full container value), through
     /// <see cref="UnsignedWideSignificand"/>. ⛔ Distinctly named, never an overload: an <c>int</c> constant converts
-    /// implicitly to both wide types (<c>CobolNum.StoreUOrRaise</c>).</summary>
+    /// implicitly to both wide types (<c>FixedPointStore.StoreUOrRaise</c>).</summary>
     [GeneratedCodeCallable]
     public static string FormatFloatStoreU(UInt128 value, int valueScale, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
     {

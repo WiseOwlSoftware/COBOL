@@ -395,7 +395,7 @@ public static class UsageFamilies
 /// <remarks>
 /// <para><b>Numeric profile.</b> <see cref="Digits"/> is the count of <c>9</c> positions, <see cref="Scale"/> the
 /// number of them after the implied decimal point (<c>V</c>), <see cref="Signed"/> whether an <c>S</c> is present.
-/// These drive every <c>CobolNum</c> operation (PIC truncation / ROUNDED / SIZE ERROR).</para>
+/// These drive every <c>FixedPointStore</c> operation (PIC truncation / ROUNDED / SIZE ERROR).</para>
 /// <para>Slice scope: <c>X/A/9/S/V</c> with <c>(n)</c> repetition, and the common usages. Editing symbols and
 /// <c>P</c> scaling are recognized into <see cref="PicCategory.NumericEdited"/> / profile but full formatting is a
 /// later slice.</para>
@@ -827,7 +827,7 @@ public sealed record PicInfo(
     /// USAGE INDEX item (see <see cref="IsClassNumericFixedPoint"/> for the trap). The population §2023:14.2.3 GR9's
     /// numeric alternative and §2023:14.8.2.3.3 2) a) speak of — "if the formal parameter is numeric, a COMPUTE statement
     /// without the ROUNDED phrase" — which has NO floating-point exemption: a FLOAT-SHORT or FLOAT-LONG formal is such a
-    /// receiver, landed by <c>FloatResultant</c> rather than <c>CobolNum.Store</c>.</summary>
+    /// receiver, landed by <c>FloatResultant</c> rather than <c>FixedPointStore.Store</c>.</summary>
     public bool IsClassNumeric => Category is PicCategory.Numeric && Usage is not Usage.Index;
 
     /// <summary>True for an UNSIGNED BinaryCapacity item whose 16-byte container range [0, 2^128) exceeds every

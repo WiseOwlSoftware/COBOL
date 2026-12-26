@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE DECIMAL DEVICE FORM OF A NUMERIC ITEM (owner decision PB3467; ISO §2023:14.9.11.4 GR1, Annex A.1 item
 /// 56 — docs/CONFORMANCE.md DOC-A.1-56). Every expected string is the form the owner chose, GnuCOBOL 3.2.0's
 /// default configuration, as its <c>cobc -x -std=default</c> printed it for the same declaration (the survey is in the
-/// DOC-A.1-56 determination), never read back from <c>CobolNum.DisplayDecimal</c>. One composition serves the native
+/// DOC-A.1-56 determination), never read back from <c>DeviceNumber.DisplayDecimal</c>. One composition serves the native
 /// carriers and the character image, so each row is asserted on both.
 /// </summary>
 public sealed class NumericDisplayDecimalTests
@@ -35,10 +35,10 @@ public sealed class NumericDisplayDecimalTests
     /// <summary>The native carrier of a value and the character image the same item would store, asserted equal.</summary>
     private static void Shows(string expected, Int128 unscaled, NumProfile p, bool comma = false)
     {
-        Assert.Equal(expected, CobolNum.DisplayDecimal(unscaled, p, comma));
+        Assert.Equal(expected, DeviceNumber.DisplayDecimal(unscaled, p, comma));
         // A BINARY-CAPACITY item is never carried as a digit image of its PICTURE (a window decodes to the native value).
         if (p.Truncation != NumericTruncation.BinaryCapacity)
-            Assert.Equal(expected, CobolNum.DisplayDecimal(CobolNum.FormatDisplay(unscaled, p), p, comma));
+            Assert.Equal(expected, DeviceNumber.DisplayDecimal(ZonedImage.FormatDisplay(unscaled, p), p, comma));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class NumericDisplayDecimalTests
         Shows("-00000000005000000000", -5000000000L, Binary(18, 0, true, NumericTruncation.BinaryCapacity, 8));   // BINARY-DOUBLE
         Shows("+0300.0", 3000, Binary(3, 1, true, NumericTruncation.BinaryCapacity, 2));           // PIC S9(2)V9 COMP-5 = 300
         Assert.Equal("18446744073709551615",
-            CobolNum.DisplayDecimalU(18446744073709551615UL, Binary(18, 0, false, NumericTruncation.BinaryCapacity, 8), false));
+            DeviceNumber.DisplayDecimalU(18446744073709551615UL, Binary(18, 0, false, NumericTruncation.BinaryCapacity, 8), false));
     }
 
     /// <summary>Content a group MOVE deposits in a numeric item's image is carried through as stored (§2023:14.6.13.2: undefined,
@@ -124,20 +124,20 @@ public sealed class NumericDisplayDecimalTests
     public void An_image_carries_its_digit_positions_as_stored_and_decodes_only_the_sign()
     {
         NumProfile unsigned = Zoned(5, 2);
-        Assert.Equal("AB1,CD", CobolNum.DisplayDecimal("AB1CD", unsigned, true));
-        Assert.Equal("  1.  ", CobolNum.DisplayDecimal("  1  ", unsigned, false));
+        Assert.Equal("AB1,CD", DeviceNumber.DisplayDecimal("AB1CD", unsigned, true));
+        Assert.Equal("  1.  ", DeviceNumber.DisplayDecimal("  1  ", unsigned, false));
         // Overpunched signs: IBM '}' is a negative zero, '{' a positive zero; SIGN LEADING reads the first position.
-        Assert.Equal("-0123.0", CobolNum.DisplayDecimal("0123}", Zoned(5, 1, true), false));
-        Assert.Equal("+0123.0", CobolNum.DisplayDecimal("0123{", Zoned(5, 1, true), false));
-        Assert.Equal("-0123.5", CobolNum.DisplayDecimal("}1235", Zoned(5, 1, true, NumericSign.LeadingOverpunch), false));
-        Assert.Equal("-0123.5", CobolNum.DisplayDecimal("-01235", Zoned(5, 1, true, NumericSign.LeadingSeparate), false));
-        Assert.Equal("0123.5-", CobolNum.DisplayDecimal("01235-", Zoned(5, 1, true, NumericSign.TrailingSeparate), false));
-        Assert.Equal("-123.45", CobolNum.DisplayDecimal("-12345", Binary(5, 2, true, NumericTruncation.DigitCount, 4), false));
-        Assert.Equal("+123.45", CobolNum.DisplayDecimal("12345", Binary(5, 2, true, NumericTruncation.DigitCount, 4), false));
+        Assert.Equal("-0123.0", DeviceNumber.DisplayDecimal("0123}", Zoned(5, 1, true), false));
+        Assert.Equal("+0123.0", DeviceNumber.DisplayDecimal("0123{", Zoned(5, 1, true), false));
+        Assert.Equal("-0123.5", DeviceNumber.DisplayDecimal("}1235", Zoned(5, 1, true, NumericSign.LeadingOverpunch), false));
+        Assert.Equal("-0123.5", DeviceNumber.DisplayDecimal("-01235", Zoned(5, 1, true, NumericSign.LeadingSeparate), false));
+        Assert.Equal("0123.5-", DeviceNumber.DisplayDecimal("01235-", Zoned(5, 1, true, NumericSign.TrailingSeparate), false));
+        Assert.Equal("-123.45", DeviceNumber.DisplayDecimal("-12345", Binary(5, 2, true, NumericTruncation.DigitCount, 4), false));
+        Assert.Equal("+123.45", DeviceNumber.DisplayDecimal("12345", Binary(5, 2, true, NumericTruncation.DigitCount, 4), false));
         // The ASCII convention: a negative digit is digit + 0x40, a positive one is the digit.
         NumProfile ascii = Zoned(4, 0, true) with { SignEncoding = SignEncoding.Ascii };
-        Assert.Equal("-1234", CobolNum.DisplayDecimal("123t", ascii, false));
-        Assert.Equal("+1234", CobolNum.DisplayDecimal("1234", ascii, false));
+        Assert.Equal("-1234", DeviceNumber.DisplayDecimal("123t", ascii, false));
+        Assert.Equal("+1234", DeviceNumber.DisplayDecimal("1234", ascii, false));
     }
 
     // ── ACCEPT reads the form back (ISO §2023:14.9.1.4 GR1; DOC-A.1-1) ─────────────────────────────────────
@@ -147,7 +147,7 @@ public sealed class NumericDisplayDecimalTests
     // window (its digit count plus a SIGN SEPARATE position), whatever its usage: ParseDeviceDecimal is handed that window.
 
     private static void Reads(Int128 unscaled, string text, NumProfile p, bool comma = false) =>
-        Assert.Equal(unscaled, CobolNum.ParseDeviceDecimal(text, p, comma));
+        Assert.Equal(unscaled, DeviceNumber.ParseDeviceDecimal(text, p, comma));
 
     [Fact]
     public void Accept_reads_the_decimal_point_and_the_leading_sign()
@@ -294,6 +294,6 @@ public sealed class NumericDisplayDecimalTests
         ];
         foreach (var (p, v) in rows)
             foreach (bool comma in new[] { false, true })
-                Assert.Equal(v, CobolNum.ParseDeviceDecimal(CobolNum.DisplayDecimal(v, p, comma), p, comma));
+                Assert.Equal(v, DeviceNumber.ParseDeviceDecimal(DeviceNumber.DisplayDecimal(v, p, comma), p, comma));
     }
 }

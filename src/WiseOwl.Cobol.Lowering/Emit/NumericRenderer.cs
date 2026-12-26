@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// are unscaled longs carrying their scale, the renderer aligns scales for ±, adds them for ×, and computes a
 /// quotient at the RECEIVER's working scale (<see cref="ReceiverContext.Scale"/> — P7 Step 3: the receiver
 /// travels by parameter into every public entry, never mutable context state) for ÷. The receiver's store
-/// (truncation / capacity) is applied later by <c>CobolNum.Store</c>.
+/// (truncation / capacity) is applied later by <c>FixedPointStore.Store</c>.
 /// </summary>
 internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) : IBoundExprVisitor<NumX>, IBoundOperandVisitor<NumX>
 {
@@ -873,7 +873,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// (<see cref="ReadOf"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
     /// 60559 widening QUIETS a signaling NaN; a transfer §2023:14.9.25.4 GR6c makes "without change" must not take
     /// it. A windowed (image-stored) item decodes through the one windowed reader, <see cref="WindowedNode"/>, as a
-    /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>CobolNum.ParseImageSingle</c>). The
+    /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>NumericImage.ParseImageSingle</c>). The
     /// §2023:14.6.13.2 GR3 read check is decided by the ONE reader of that rule's exemption list,
     /// <see cref="SendingRefRules.FloatChecked"/>, exactly as on the arithmetic read.</summary>
     internal static EmitExpr FloatCarrier(PlaceTree places, Place p, SendingRef sending)
@@ -1038,7 +1038,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // in 11.9.11" — and a 16-byte unsigned container value in [2^127, 2^128) is 39 digits, rounded to the SDIDI's 34
         // (DecOperand → CobolDec.FromUnsigned, as a relation's operand already was). Narrowing it here first
         // made `COMPUTE Q = W + 0` over W = 2^128 - 1 a size error although the sum, and the receiver, hold it; and the
-        // result lands through CobolNum.TryStore(CobolDec)'s unsigned arm (CobolDec.ToUnscaledMagnitude).
+        // result lands through FixedPointStore.TryStore(CobolDec)'s unsigned arm (CobolDec.ToUnscaledMagnitude).
         a = DeU(a);
         b = DeU(b);
         // D16 (NATIVE arithmetic): any expression with ≥1 float operand evaluates ENTIRELY in IEEE binary64 (a
@@ -1819,7 +1819,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// boolean identifier-1 (usage display or national, §2023:14.9.42.3 SR2), whose characters are '0' and '1' (kb/Work PB8137),
     /// is interpreted through its CHARACTERS — docs/CONFORMANCE.md item 192's published determination, "its
     /// digit characters decode as an unsigned integer, a non-digit position contributing no digit"
-    /// (<c>CobolNum.FromAlphanumeric</c>), the same decode <see cref="ReadOf"/> gives an alphanumeric or
+    /// (<c>NumericText.FromAlphanumeric</c>), the same decode <see cref="ReadOf"/> gives an alphanumeric or
     /// national identifier-1.
     /// <para>⛔ ONE ARM FOR EVERY NON-NUMERIC LITERAL SHAPE, THROUGH THE ONE CHARACTER-IMAGE READER.
     /// <see cref="AsNum"/> alone is not enough: its figurative / ALL-literal / boolean arms are
@@ -2044,10 +2044,10 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     internal bool ConvertsIntoSdidi(NumShape s) => s.Real && StandardDecimal;
 
     /// <summary>The EXPRESSION-POSITION store of a rendered intermediate into a fixed-point receiver —
-    /// <see cref="StoreNode"/>'s arguments through <c>CobolNum.Store</c> (<c>StoreU</c> on the unsigned-wide lane, by name)
+    /// <see cref="StoreNode"/>'s arguments through <c>FixedPointStore.Store</c> (<c>StoreU</c> on the unsigned-wide lane, by name)
     /// with <paramref name="mode"/> (MOVE truncation by default, §2023:14.6.8.2). Returns the receiver's stored
     /// unscaled integer expression.
-    /// <para><paramref name="raiseOnSizeError"/> selects the RAISING kernel (<c>CobolNum.StoreOrRaise</c>) for
+    /// <para><paramref name="raiseOnSizeError"/> selects the RAISING kernel (<c>FixedPointStore.StoreOrRaise</c>) for
     /// the one caller shape that has neither an ON SIZE ERROR phrase nor an arithmetic statement to latch a
     /// flag in, yet whose statement HAS EC-SIZE checking enabled: the §2023:14.2.3 GR9/GR10 argument crossing of an
     /// INVOKE, where "if the formal parameter is numeric" the transfer IS "a COMPUTE statement without the

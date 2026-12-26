@@ -108,12 +108,12 @@ public sealed class IeeeSpecialsTests
                 FloatLittleEndian = little,
             };
             string image = single
-                ? CobolNum.FormatImageSingle(CobolFloat.FromBinary32Bits((uint)literal), profile)
-                : CobolNum.FormatImageFloat(CobolFloat.FromBinary64Bits(literal), profile);
-            Assert.Equal(expected, CobolNum.ImageFloatBits(image, profile));
+                ? NumericImage.FormatImageSingle(CobolFloat.FromBinary32Bits((uint)literal), profile)
+                : NumericImage.FormatImageFloat(CobolFloat.FromBinary64Bits(literal), profile);
+            Assert.Equal(expected, NumericImage.ImageFloatBits(image, profile));
             ulong back = single
-                ? BitConverter.SingleToUInt32Bits(CobolNum.StoreImage(image, profile, 0f))
-                : BitConverter.DoubleToUInt64Bits(CobolNum.StoreImage(image, profile, 0d));
+                ? BitConverter.SingleToUInt32Bits(NumericImage.StoreImage(image, profile, 0f))
+                : BitConverter.DoubleToUInt64Bits(NumericImage.StoreImage(image, profile, 0d));
             Assert.Equal(expected, back);
         }
     }

@@ -80,7 +80,7 @@ internal static class GroupValueLeaves
             if (item.Pic is not { IsCharacterFormNumeric: true } pic || found.Contains(item)) return;
             var profile = pic.Profile(signEncoding);
             string characters = slice.Text;
-            if (!string.Equals(CobolNum.FormatDisplay(CobolNum.ParseDisplay(characters, profile), profile), characters, StringComparison.Ordinal))
+            if (!string.Equals(ZonedImage.FormatDisplay(ZonedImage.ParseDisplay(characters, profile), profile), characters, StringComparison.Ordinal))
                 found.Add(item);
         }
     }

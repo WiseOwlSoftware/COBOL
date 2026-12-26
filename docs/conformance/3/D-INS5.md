@@ -12,6 +12,6 @@
   **Measured, GnuCOBOL 3.2**: a letter stays (`12Z`, `Z23`) and CONVERTING gives `ABC`, as here; for a negative item it sets bit 6 of the character,
   so `*` becomes `j` and a space becomes `` ` ``. **IBM Enterprise COBOL**'s zoned sign is the zone half
   of the byte, so a sign laid over the replacement would make another character of it (not measured). Either way changes the character the
-  statement was told to put there, and neither is followed. Code sites: `CobolNum.InspectedDigits` and `CobolNum.RetainSign`; pinned by
+  statement was told to put there, and neither is followed. Code sites: `ZonedImage.InspectedDigits` and `ZonedImage.RetainSign`; pinned by
   `conformance:wiseowl/cases/14.9.22-INSPECT/pb8184_inspect_overpunched_sign`, beside
   `conformance:cases/14.9.22-INSPECT/pb8184_inspect_signed_separate_characters` for what the text decides.

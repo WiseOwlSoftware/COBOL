@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE ONE TRANSFER OF AN ARITHMETIC VALUE INTO A FLOATING-POINT RESULTANT IDENTIFIER — the
-/// float arm of the arithmetic store, the twin of the fixed-point arm's <c>CobolNum.TryStore</c>/<c>Store</c>.
+/// float arm of the arithmetic store, the twin of the fixed-point arm's <c>FixedPointStore.TryStore</c>/<c>Store</c>.
 /// <para>§2023:14.7.4.3 rules 3–10 speak of "the resultant identifier" with no floating-point exemption, and a binary32
 /// or binary64 resultant cannot represent most values exactly: 0.1 is not a FLOAT-SHORT value, and 16777217 is not
 /// either. So every mode applies here exactly as it does at a decimal scale — rule 10 "If the TRUNCATION phrase is
@@ -126,7 +126,7 @@ public static class FloatResultant
 
     // ── The RAISING forms: the third caller shape — an EXPRESSION with no SIZE ERROR phrase to offer and no
     //    arithmetic statement to hang a flag on, compiled when EC-SIZE-TRUNCATION checking is enabled at the
-    //    activating statement (§2023:14.7.5 case 3 + no-phrase rule 4; the float twin of CobolNum.StoreOrRaise). Its live
+    //    activating statement (§2023:14.7.5 case 3 + no-phrase rule 4; the float twin of FixedPointStore.StoreOrRaise). Its live
     //    callers are the §2023:14.2.3 GR9/GR10 argument crossings — "a COMPUTE statement without the ROUNDED phrase" into
     //    a floating-point formal — on the CALL lane (CobolArgAdapt.LandForFormal) and the INVOKE lane.
     //   ──

@@ -349,7 +349,7 @@ public static class CobolFloat
     /// <summary>The CHECKED landing of a binary64 into a fixed-point receiver: the final transfer of an
     /// arithmetic statement under ON SIZE ERROR / EC-SIZE checking (D16). The value is rounded per
     /// <paramref name="mode"/> at <paramref name="scale"/> fraction digits as an UNSCALED <see cref="Int128"/> and
-    /// then flows through the existing <c>CobolNum.TryStore</c>/<c>StoreOrRaise</c> funnel (whose rescale is
+    /// then flows through the existing <c>FixedPointStore.TryStore</c>/<c>StoreOrRaise</c> funnel (whose rescale is
     /// identity, since we land AT the receiver scale — no double-rounding), which applies the digit capacity +
     /// SIZE ERROR check. NaN → 0 (implementor-defined; the resulting 0 is in range and exact, so the store commits
     /// it silently — NO SIZE ERROR / EC-SIZE is raised for a NaN source).
@@ -357,7 +357,7 @@ public static class CobolFloat
     /// <see cref="CobolSizeError"/> EC-SIZE-TRUNCATION (§2023:14.7.5 case 3 with no-phrase rule 4); it is NEVER a saturated
     /// sentinel. A sentinel handed to the store (<c>Int128.MaxValue</c>, "so the
     /// capacity check fires") would work only for a receiver whose capacity is SMALLER than the carrier. A 16-byte
-    /// COMP-5 receiver's capacity IS the carrier (<c>CobolNum.InBinaryRange</c>: every <see cref="Int128"/> is in
+    /// COMP-5 receiver's capacity IS the carrier (<c>FixedPointStore.InBinaryRange</c>: every <see cref="Int128"/> is in
     /// range), so the sentinel would pass as a legal value: <c>COMPUTE R = FUNCTION VARIANCE(A, 1) ON SIZE ERROR</c>
     /// into <c>PIC S9(19) COMP-5</c> would store 2^127 - 1 and take NOT ON SIZE ERROR, where the same statement into a
     /// <c>PIC S9(18)</c> takes ON SIZE ERROR. A sentinel is an IN-BAND signal about a value that is gone;

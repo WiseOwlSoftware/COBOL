@@ -87,7 +87,7 @@ present in a **target-independent** form, and no fact presupposes C#.
 ### 1.2 What a bound node MUST NEVER contain
 
 - **C# fragment strings** — no `Read()`/`Write(rhs)` returning C#, no `"{Path} = {rhs};"`, no C# statement blocks.
-- **.NET / runtime type names as text** — no `"CobolString.SpliceInto(...)"`, `"CobolNum.FormatDisplay(...)"` or
+- **.NET / runtime type names as text** — no `"CobolString.SpliceInto(...)"`, `"ZonedImage.FormatDisplay(...)"` or
   `"{TablePath}.Capacity"`. The lowering names a runtime member through the generated catalogue (`RuntimeRefs`, §2.3);
   no node spells one.
 - **C#-only spellings of a name, and C# text built from names** — a node may carry an allocated CLR name (§1.1), but
@@ -250,7 +250,7 @@ or looks a member up by name:
   reference assemblies, so a line naming a member no reference defines, or naming one in another spelling, is a build error.
   The Lowering reads the same file into `RuntimeRefs`, so the tree and the IL emitter name one list.
   Each entry is `MemberEntry(Signature, Parameters)` or `TypeEntry(Signature)`: the **canonical signature text** and the
-  parameters' names and defaults. `RuntimeMembers.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding`,
+  parameters' names and defaults. `RuntimeMembers.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding`,
   `RuntimeMembers.Types.Int128` and `RuntimeMembers.AllMembers` are generated names; a runtime member that is renamed or
   re-shaped stops the build of `Backend.Cil`. **A name is a function of its member's own signature, never of its place among
   its overloads:** an overloaded member adds its parameter types' simple names (and its return type's, when overloads share

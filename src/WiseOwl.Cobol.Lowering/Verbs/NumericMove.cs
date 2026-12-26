@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ THE MOVE OF A FIXED-POINT NUMERIC VALUE TO AN ELEMENTARY NUMERIC RECEIVER WITH A NATIVE CARRIER, AS EMIT-TREE NODES (kb/Work PB6872; the plan's P1a; DESIGN-emit-tree.md
-/// section 4). The statement is one assignment of <c>CobolNum.Store(unscaled, scale, profile, Truncation)</c>: a numeric sender's value (§2023:14.9.25.4 GR6d.2) aligned by
+/// section 4). The statement is one assignment of <c>FixedPointStore.Store(unscaled, scale, profile, Truncation)</c>: a numeric sender's value (§2023:14.9.25.4 GR6d.2) aligned by
 /// decimal point with zero fill or truncation on either end, as GR6d's closing paragraph sends to 14.6.8 (§2023:14.6.8.2 GR4), narrowed to the receiver's carrier
 /// (<see cref="NumValue.NarrowedCarrier"/>), built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every member, with no hole and no text of its
 /// own. It is <c>ElementaryMoveConverter.Convert</c>'s numeric arm for these operands, as nodes.
@@ -39,11 +39,11 @@ internal static class NumericMove
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
-    private static readonly MethodRef Store = RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding;
-    private static readonly MethodRef DigitMagnitude = RuntimeRefs.CobolNum.DigitMagnitude_String;
-    private static readonly MethodRef StoreUnsigned = RuntimeRefs.CobolNum.StoreU;
+    private static readonly MethodRef Store = RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding;
+    private static readonly MethodRef DigitMagnitude = RuntimeRefs.NumericText.DigitMagnitude_String;
+    private static readonly MethodRef StoreUnsigned = RuntimeRefs.FixedPointStore.StoreU;
     private static readonly PrimitiveType Text = new(Primitive.String);
-    private static readonly MethodRef FromAlphanumericSending = RuntimeRefs.CobolNum.FromAlphanumericSending;
+    private static readonly MethodRef FromAlphanumericSending = RuntimeRefs.NumericText.FromAlphanumericSending;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly MethodRef EditFormat = RuntimeRefs.CobolEdit.Format;
 
@@ -52,7 +52,7 @@ internal static class NumericMove
 
     private static readonly PrimitiveType Double = new(Primitive.Double);
 
-    private static readonly MethodRef StoreDecimal = RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding;
+    private static readonly MethodRef StoreDecimal = RuntimeRefs.FixedPointStore.Store_CobolDec_RefNumProfile_CobolRounding;
 
     /// <summary>The fill of an alphanumeric figurative constant or an <c>ALL literal</c> holding a non-digit into an elementary numeric receiver (<see cref="MoveKind.FigurativeToNumericImage"/>,
     /// the pre-2023 construct §2023:14.9.25.3 SR5 removed, permitted through 2014 by Annex E.2 item 1): the fill characters repeated to the receiver's width
@@ -152,9 +152,9 @@ internal static class NumericMove
 
     /// <summary>⛔ A PACKED-DECIMAL ITEM MOVED TO ONE OF ITS OWN DESCRIPTION IS A COPY OF ITS BYTES (§2014:14.9.24.3 GR6c, §2023:14.9.25.4 GR6c: "the data in the sending operand is
     /// transferred to the receiving data item without change"; <see cref="SendersSignStore.IsPackedCopy"/>), so a negative zero and a sign nibble another system wrote arrive as they
-    /// are. The read is the checked sending read of §2023:14.6.13.2 GR2 (<c>CobolNum.SendingImage</c>).</summary>
+    /// are. The read is the checked sending read of §2023:14.6.13.2 GR2 (<c>NumericImage.SendingImage</c>).</summary>
     public static EmitExpr PackedCopy(EmitBuilder b, PlaceTree places, Place from) =>
-        b.Call(RuntimeRefs.CobolNum.SendingImage, null, places.Read(from), places.Profile(from.Item));
+        b.Call(RuntimeRefs.NumericImage.SendingImage, null, places.Read(from), places.Profile(from.Item));
 
     /// <summary>The carrier a fixed-point receiver stored as its character image narrows its store to before encoding it (a leaf of a group the program uses as a
     /// whole, kb/Work PB6890): <see cref="NumValue.NarrowedCarrier"/>'s, as for a native receiver (<see cref="NarrowingCarrier"/>). Null for any other receiver,
@@ -168,18 +168,18 @@ internal static class NumericMove
 
     /// <summary>⛔ THE SIGN IS THE SENDING OPERAND'S (§2023:14.9.25.4 GR6d.2.a; §1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
     /// operand is placed in the receiving item"; <c>SendersSignStore.KeepsSendersSign</c>), <c>ElementaryMoveConverter.Convert</c>'s sign holder arm as nodes (kb/Work
-    /// PB7244): the narrowed store encoded by <c>CobolNum.FormatImageSendersSign</c>, which writes a zero result with the sender's sign. The sign is read before the store
+    /// PB7244): the narrowed store encoded by <c>NumericImage.FormatImageSendersSign</c>, which writes a zero result with the sender's sign. The sign is read before the store
     /// truncates, from the ONE read of the sender (§1985:VI.6.19.4 GR2: an operand "is evaluated only once"), captured by a var pattern, <c>(sender is var __sgN ? store :
     /// default!)</c>, which both the store and the sign test read: a negative literal is negative with no capture; an image-carried sign holder's captured image is
-    /// decoded by the windowed reader (<see cref="NumValue.Decoded"/>) and its sign is the one its characters or its sign nibble carry (<c>CobolNum.ImageIsNegative</c>, a negative zero's included);
-    /// every other sender's captured value is tested by <c>CobolNum.IsNegative</c> of its carrier. Null, and the text kept, for a sender <see cref="Sent"/> has no
+    /// decoded by the windowed reader (<see cref="NumValue.Decoded"/>) and its sign is the one its characters or its sign nibble carry (<c>ZonedImage.ImageIsNegative</c>, a negative zero's included);
+    /// every other sender's captured value is tested by <c>NumericImage.IsNegative</c> of its carrier. Null, and the text kept, for a sender <see cref="Sent"/> has no
     /// node value for.</summary>
     private static EmitExpr? SendersSignStored(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target, EmitExpr profile, PrimitiveType carrier)
     {
         EmitExpr Store(NumValue value, EmitExpr negative)
         {
             var narrowed = Stored(b, value, profile, carrier);
-            return b.Call(RuntimeRefs.CobolNum.FormatImageSendersSign, null, NumValue.Widened(b, narrowed) ?? narrowed, negative, profile);
+            return b.Call(RuntimeRefs.NumericImage.FormatImageSendersSign, null, NumValue.Widened(b, narrowed) ?? narrowed, negative, profile);
         }
         EmitExpr Captured(EmitExpr read, PrimitiveType type, Func<EmitExpr, EmitExpr> store)
         {
@@ -197,20 +197,20 @@ internal static class NumericMove
                 if (NumValue.ResultCarrier(image, held) is { } result)   // reading a function's result changes nothing, so its value and its sign are read one after the other
                     return Store(NumValue.Decoded(b, image, held, senderProfile, SendingRef.MoveToNumeric), b.Call(RuntimeRefs.FunctionResult.IsNegative, null, result, senderProfile));
                 return Captured(image, Text, h =>
-                    Store(NumValue.Decoded(b, h, held, senderProfile, SendingRef.MoveToNumeric), b.Call(RuntimeRefs.CobolNum.ImageIsNegative, null, h, senderProfile)));
+                    Store(NumValue.Decoded(b, h, held, senderProfile, SendingRef.MoveToNumeric), b.Call(RuntimeRefs.ZonedImage.ImageIsNegative, null, h, senderProfile)));
             default:
                 if (Sent(ctx, b, places, sender, target) is not { } sent || IsNegativeOf(sent.Unscaled.Type) is not { } isNegative) return null;
                 return Captured(sent.Unscaled, (PrimitiveType)sent.Unscaled.Type, h => Store(sent with { Unscaled = h }, b.Call(isNegative, null, h)));
         }
     }
 
-    /// <summary>The <c>CobolNum.IsNegative</c> overload of a sending value's integer carrier; null for any other type.</summary>
+    /// <summary>The <c>NumericImage.IsNegative</c> overload of a sending value's integer carrier; null for any other type.</summary>
     private static MethodRef? IsNegativeOf(EmitType type) => type switch
     {
-        PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.IsNegative_Int64,
-        PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.IsNegative_Int128,
-        PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.IsNegative_UInt64,
-        PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.IsNegative_UInt128,
+        PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.NumericImage.IsNegative_Int64,
+        PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.NumericImage.IsNegative_Int128,
+        PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.NumericImage.IsNegative_UInt64,
+        PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.NumericImage.IsNegative_UInt128,
         _ => null,
     };
 
@@ -318,7 +318,7 @@ internal static class NumericMove
     /// <summary>The fixed-point value an edited receiver edits: <see cref="FixedPointSender"/>'s, a fill that sends a number (<c>ElementaryMoveConverter.AllLiteralNumber</c>'s
     /// digits, §2023:14.9.25.4 GR6d.3.b, which the text asks first), or an alphanumeric or national literal or item read as an unsigned integer (§2023:14.9.25.4 GR5: the
     /// characters of an elementary alphanumeric sender "are treated as an unsigned integer" and edited; <c>ElementaryMoveConverter.CharacterStore</c>'s numeric-edited arm,
-    /// <c>CobolNum.FromAlphanumericSending</c> at scale 0). Null for every other sender.</summary>
+    /// <c>NumericText.FromAlphanumericSending</c> at scale 0). Null for every other sender.</summary>
     private static NumValue? EditedSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
         FixedPointSender(ctx, b, places, sender, target)
         ?? (ElementaryMoveConverter.FillNumber(ctx, sender, target) is not null
@@ -620,7 +620,7 @@ internal static class NumericMove
     }
 
     /// <summary>An alphanumeric or national sender's characters "treated as if it were an unsigned integer of category numeric" over its rightmost 31 positions, checked for
-    /// a MOVE's sending operand (§2023:14.9.25.4 GR6d.3, GR6d.1's EC-DATA-INCOMPATIBLE): <c>CobolNum.FromAlphanumericSending</c> at scale 0, <c>NumericRenderer.AlnumNum</c>'s
+    /// a MOVE's sending operand (§2023:14.9.25.4 GR6d.3, GR6d.1's EC-DATA-INCOMPATIBLE): <c>NumericText.FromAlphanumericSending</c> at scale 0, <c>NumericRenderer.AlnumNum</c>'s
     /// value under <c>SendingRef.MoveToNumeric</c>, as nodes.</summary>
     private static NumValue AsUnsignedInteger(EmitBuilder b, EmitExpr characters) =>
         new(b.Call(FromAlphanumericSending, null, characters), 0);
@@ -669,7 +669,7 @@ internal static class NumericMove
         return NumValue.DeEditedFloat(b, image, item);
     }
 
-    /// <summary>A standard decimal value stored into a native fixed-point receiver, <c>NumericRenderer.StoreNode</c>'s SDIDI arm of a MOVE as nodes: <c>CobolNum.Store(value,
+    /// <summary>A standard decimal value stored into a native fixed-point receiver, <c>NumericRenderer.StoreNode</c>'s SDIDI arm of a MOVE as nodes: <c>FixedPointStore.Store(value,
     /// profile, Truncation)</c>, the value aligned at the receiver's scale with truncation (§2023:14.6.8.2 GR4), narrowed as <see cref="Stored"/> narrows.</summary>
     private static EmitExpr DecimalStored(EmitBuilder b, EmitExpr value, EmitExpr profile, PrimitiveType carrier) =>
         NumValue.Narrowed(b, b.Call(StoreDecimal, null, value, profile, b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation)), carrier);
@@ -697,15 +697,15 @@ internal static class NumericMove
     }
 
     /// <summary>⛔ THE STORE OF A SCALED VALUE INTO A NATIVE FIXED-POINT RECEIVER (<c>NumericRenderer.StoreNode</c> narrowed by <c>NumValue.Narrowed</c>, as nodes),
-    /// the MOVE's: <c>CobolNum.Store</c> aligns the sender's unscaled value at the receiver's
-    /// scale, truncating on either end (§2023:14.6.8.2 GR4), and keeps the receiver's digits; an unsigned 16-byte sender's <c>UInt128</c> enters <c>CobolNum.StoreU</c>, the
+    /// the MOVE's: <c>FixedPointStore.Store</c> aligns the sender's unscaled value at the receiver's
+    /// scale, truncating on either end (§2023:14.6.8.2 GR4), and keeps the receiver's digits; an unsigned 16-byte sender's <c>UInt128</c> enters <c>FixedPointStore.StoreU</c>, the
     /// unsigned-wide lane's store. A <c>long</c> or <c>ulong</c> carrier takes the result through <c>Int128</c>'s explicit narrowing, exact since the stored value fits the
     /// receiver's digits; a <c>UInt128</c> carrier through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation of the container's bits the text writes
     /// as <c>unchecked((UInt128)(…))</c>: the compilation checks no overflow, so the cast calls that same operator (<c>HostEntryEmitter.Unsigned16</c> states it so).
     /// A sender's <c>long</c> or <c>ulong</c> enters the <c>Int128</c> parameter through <c>Int128</c>'s implicit widening, written explicit as an argument (B2).</summary>
     internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier) => NumValue.Narrowed(b, Truncated(b, value, profile), carrier);
 
-    /// <summary>The <c>Int128</c> <c>CobolNum.Store</c> (or <c>StoreU</c> for an unsigned 16-byte value) returns, the value aligned at the receiver's scale with truncation
+    /// <summary>The <c>Int128</c> <c>FixedPointStore.Store</c> (or <c>StoreU</c> for an unsigned 16-byte value) returns, the value aligned at the receiver's scale with truncation
     /// (§2023:14.6.8.2 GR4).</summary>
     private static EmitExpr Truncated(EmitBuilder b, NumValue value, EmitExpr profile)
     {

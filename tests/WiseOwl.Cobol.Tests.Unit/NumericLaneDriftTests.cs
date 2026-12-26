@@ -88,13 +88,13 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     ];
 
     /// <summary>The lane of the root operation of a store's rendered expression: the carrier of the outermost value the store
-    /// lands (<c>CobolNum.Store(&lt;value&gt;, ...)</c>): an SDIDI operation, a binary64 landing, a wide or exact operation, or an
+    /// lands (<c>FixedPointStore.Store(&lt;value&gt;, ...)</c>): an SDIDI operation, a binary64 landing, a wide or exact operation, or an
     /// Int128 sum.</summary>
     private static NumericLane RenderedLane(string store)
     {
-        const string Store = "CobolNum.Store(";
+        const string Store = "FixedPointStore.Store(";
         int at = store.IndexOf(Store, StringComparison.Ordinal);
-        Assert.True(at >= 0, "the rendered store lands no value through CobolNum.Store: " + store);
+        Assert.True(at >= 0, "the rendered store lands no value through FixedPointStore.Store: " + store);
         string value = store[(at + Store.Length)..].TrimStart('(');
         var lanes = new (string Prefix, NumericLane Lane)[]
         {

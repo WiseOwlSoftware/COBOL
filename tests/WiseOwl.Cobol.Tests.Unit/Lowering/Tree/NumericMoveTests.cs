@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <summary>
 /// ⛔ THE FIXED-POINT NUMERIC MOVE INTO A NATIVE CARRIER IS EMIT-TREE NODES (kb/Work PB6872). Each MOVE of the class is one statement node of family
 /// <see cref="EmitFamily.Move"/>, and prints as the receiver's store of a numeric sender (§2023:14.9.25.4 GR6d.2), aligned by
-/// decimal point (§2023:14.6.8.2 GR4): <c>CobolNum.Store</c> of the sender's unscaled value at its scale through the receiver's profile, narrowed to the receiver's
+/// decimal point (§2023:14.6.8.2 GR4): <c>FixedPointStore.Store</c> of the sender's unscaled value at its scale through the receiver's profile, narrowed to the receiver's
 /// carrier. Every
 /// numeric MOVE outside the class keeps the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is
 /// unchanged by the conversion (<c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
@@ -102,7 +102,7 @@ public sealed class NumericMoveTests
     /// its mask (GR6, §2023:14.6.8.2 GR5); a floating-point sender of another usage gives its value (GR6d.2), checked for a standard floating-point usage (§2023:14.6.13.2 GR3),
     /// landed at a fixed-point or edited receiver's scale with truncation (§2023:14.6.8.2 GR4) and stored into a floating-point receiver as it is, a binary32 one checked
     /// (GR6d.4.a); a numeric-edited sender gives the value de-editing establishes (GR6d.1); an unsigned 16-byte binary item's <c>UInt128</c> is stored through
-    /// <c>CobolNum.StoreU</c>, landed at an edited receiver's scale through <c>CobolNum.RescaleStoreCapU</c>, converted to binary64 by its explicit operator or to binary32
+    /// <c>FixedPointStore.StoreU</c>, landed at an edited receiver's scale through <c>CobolNum.RescaleStoreCapU</c>, converted to binary64 by its explicit operator or to binary32
     /// through <c>CobolNum.Widen</c>, and a receiver of that kind takes the store's <c>Int128</c> through <c>Int128</c>'s explicit operator to <c>UInt128</c> (kb/Work PB6886);
     /// a floating-point literal is its exact decimal value (§2023:8.3.3.3.3 GR5), the fixed-point value it writes;
     /// two run-time identifications keep GR1's order through a local.</summary>
@@ -112,38 +112,38 @@ public sealed class NumericMoveTests
         var (_, printed) = Lower();
         string[] expected =
         [
-            "B = (long)(CobolNum.Store((Int128)(A), 2, _P_",
-            "A = (long)(CobolNum.Store((Int128)(123456L), 3, _P_",
-            "W = CobolNum.Store((Int128)(A), 2, _P_",
-            "A = (long)(CobolNum.Store(W, 4, _P_",
-            "B = (long)(CobolNum.Store((Int128)(0L), 0, _P_",
-            "C = (long)(CobolNum.Store((Int128)(5555L), 0, _P_",
-            "long __sending = (long)(CobolNum.Store((Int128)(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
-            "W = CobolNum.Store(Int128.Parse(\"12345678901234567890\"), 0, _P_",   // a member of a primitive is declared by the primitive (kb/Work PB6906)
-            "U = (ulong)(CobolNum.Store((Int128)(A), 2, _P_",
-            "B = (long)(CobolNum.Store((Int128)(U), 0, _P_",
-            "B = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(X), 0, _P_",
+            "B = (long)(FixedPointStore.Store((Int128)(A), 2, _P_",
+            "A = (long)(FixedPointStore.Store((Int128)(123456L), 3, _P_",
+            "W = FixedPointStore.Store((Int128)(A), 2, _P_",
+            "A = (long)(FixedPointStore.Store(W, 4, _P_",
+            "B = (long)(FixedPointStore.Store((Int128)(0L), 0, _P_",
+            "C = (long)(FixedPointStore.Store((Int128)(5555L), 0, _P_",
+            "long __sending = (long)(FixedPointStore.Store((Int128)(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
+            "W = FixedPointStore.Store(Int128.Parse(\"12345678901234567890\"), 0, _P_",   // a member of a primitive is declared by the primitive (kb/Work PB6906)
+            "U = (ulong)(FixedPointStore.Store((Int128)(A), 2, _P_",
+            "B = (long)(FixedPointStore.Store((Int128)(U), 0, _P_",
+            "B = (long)(FixedPointStore.Store(NumericText.FromAlphanumericSending(X), 0, _P_",
             "F2 = F;",
             "E = CobolEdit.Format((Int128)(A), 2, \"ZZ9.99\");",
             "F = (double)(CobolFloat.ScaledToDouble((Int128)(A), 2));",
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(A), 2));",
             "F = (double)((double)(B));",
             "F = (double)((double)(WI));",   // an Int128 integer through Int128's explicit operator to double
-            "B = (long)(CobolNum.Store(CobolFloat.ToScaledUnchecked((double)(F), 0, CobolRounding.Truncation), 0, _P_",
-            "A = (long)(CobolNum.Store(CobolFloat.ToScaledUnchecked(CobolFloat.Sending((double)(BF)), 2, CobolRounding.Truncation), 2, _P_",
+            "B = (long)(FixedPointStore.Store(CobolFloat.ToScaledUnchecked((double)(F), 0, CobolRounding.Truncation), 0, _P_",
+            "A = (long)(FixedPointStore.Store(CobolFloat.ToScaledUnchecked(CobolFloat.Sending((double)(BF)), 2, CobolRounding.Truncation), 2, _P_",
             "E = CobolEdit.Format(CobolFloat.ToScaledUnchecked((double)(F), 2, CobolRounding.Truncation), 2, \"ZZ9.99\");",
             "F = (double)((double)(S1));",
             "S1 = CobolFloat.StoreSingleChecked((double)(F));",
-            "A = (long)(CobolNum.Store(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2, _P_",
+            "A = (long)(FixedPointStore.Store(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2, _P_",
             "E = CobolEdit.Format(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2, \"ZZ9.99\");",
             "F = (double)(CobolFloat.ScaledToDouble(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2));",
-            "U16 = (UInt128)(CobolNum.Store((Int128)(A), 2, _P_",
-            "B = (long)(CobolNum.StoreU(U16, 0, _P_",
-            "W = CobolNum.StoreU(U16, 0, _P_",
+            "U16 = (UInt128)(FixedPointStore.Store((Int128)(A), 2, _P_",
+            "B = (long)(FixedPointStore.StoreU(U16, 0, _P_",
+            "W = FixedPointStore.StoreU(U16, 0, _P_",
             "E = CobolEdit.Format(CobolNum.RescaleStoreCapU(U16, 0, 2, CobolRounding.Truncation), 2, \"ZZ9.99\");",
             "F = (double)((double)(U16));",
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.Widen(U16), 0));",
-            "B = (long)(CobolNum.Store((Int128)(150L), 0, _P_",   // a floating-point literal's exact value
+            "B = (long)(FixedPointStore.Store((Int128)(150L), 0, _P_",   // a floating-point literal's exact value
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -184,7 +184,7 @@ public sealed class NumericMoveTests
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         var move = Assert.Single(moves);
         // the container's static profile, named by its class rooted at the module's namespace inside the contained one (a member of the nested type could hide the class's name, kb/Work PB6902)
-        Assert.Contains($"GN = (long)(CobolNum.Store((Int128)(LN), 0, global::{module.Declaration.Namespace}._PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
+        Assert.Contains($"GN = (long)(FixedPointStore.Store((Int128)(LN), 0, global::{module.Declaration.Namespace}._PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
     private const string DecimalSource = """
@@ -218,7 +218,7 @@ public sealed class NumericMoveTests
     /// <summary>⛔ A sender whose value is a standard decimal item is its exact value (kb/Work PB6886): a floating-point edited sender de-edited (§2023:14.9.25.4 GR6d.1,
     /// <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA and BLANK WHEN ZERO as constants) and a floating-point literal (§2023:8.3.3.3.3 GR5,
     /// <c>CobolDec.FromParsed</c> of its significand and power of ten, one past 18 digits parsed as an <c>Int128</c>). A fixed-point receiver stores it through
-    /// <c>CobolNum.Store</c>'s decimal overload, a mask-edited one edits it landed at its scale with truncation (§2023:14.6.8.2 GR4), and a floating-point one takes it
+    /// <c>FixedPointStore.Store</c>'s decimal overload, a mask-edited one edits it landed at its scale with truncation (§2023:14.6.8.2 GR4), and a floating-point one takes it
     /// whole through <c>CobolFloat.StoreChecked</c> (§2023:14.9.25.4 GR6d.4.a). Each is a Move statement node.</summary>
     [Fact]
     public void ADecimalSender_IsItsExactValue_AsMoveStatementNodes()
@@ -230,12 +230,12 @@ public sealed class NumericMoveTests
         Assert.Equal(7, moves.Count);
         string[] expected =
         [
-            "A = (long)(CobolNum.Store(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), _P_",
+            "A = (long)(FixedPointStore.Store(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), _P_",
             "E = CobolEdit.Format(CobolEdit.DeEditFloat(FZ, \"+9,99E+99\", true, null, true).ToUnscaled(2, CobolRounding.Truncation), 2, \"ZZZ9,99-\", false, '$', true);",
             "F2 = (double)(CobolFloat.StoreChecked(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), false));",
             "F1 = (float)(CobolFloat.StoreChecked(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), true));",
             "E = CobolEdit.Format((Int128)(-25L), 2, \"ZZZ9,99-\", false, '$', true);",
-            "W = CobolNum.Store(Int128.Parse(\"12345678901234567890125\"), 1, _P_",
+            "W = FixedPointStore.Store(Int128.Parse(\"12345678901234567890125\"), 1, _P_",
             "F1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(3250L), 0));",
         ];
         foreach (string line in expected)
@@ -343,10 +343,10 @@ public sealed class NumericMoveTests
         string[] expected =
         [
             $"""PE = CobolEdit.Format((Int128)(A), 2, "L999.99F", false, '$', false, {Pe});""",
-            $"""R = (long)(CobolNum.Store(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {Pe}), 2, _P_""",
+            $"""R = (long)(FixedPointStore.Store(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {Pe}), 2, _P_""",
             $$"""PG = CobolEdit.Format(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {{Pe}}), 2, "9G9G9", false, '$', false, new CobolEdit.EditRule[] { new CobolEdit.EditRule('G', ":", ":", true, false) });""",
             $"""FX = CobolEdit.FormatFloatStore((Int128)(A), 2, "9T99E+99", CobolRounding.Truncation, false, false, {Fx});""",
-            $"""R = (long)(CobolNum.Store(CobolEdit.DeEditFloat(FX, "9T99E+99", false, {Fx}), _P_""",
+            $"""R = (long)(FixedPointStore.Store(CobolEdit.DeEditFloat(FX, "9T99E+99", false, {Fx}), _P_""",
             """FE = CobolEdit.FormatFloatStore((Int128)(A), 2, "+9.999E+99", CobolRounding.Truncation);""",
             """FE = CobolEdit.FormatFloatStore((Int128)(1500L), 0, "+9.999E+99", CobolRounding.Truncation);""",
             """FE = CobolEdit.FormatFloatStore((double)(F2), "+9.999E+99", CobolRounding.Truncation);""",
@@ -358,9 +358,9 @@ public sealed class NumericMoveTests
             """L1 = CobolLocaleEdit.Format(CobolFloat.ToScaledUnchecked((double)(F2), 2, CobolRounding.Truncation), 2, "+99999.99", null, 20);""",
             """L1 = CobolLocaleEdit.Format((Int128)(15L), 0, "+99999.99", null, 20);""",
             """L2 = CobolLocaleEdit.Format(CobolLocaleEdit.DeEdit(L1, "+99999.99", null), 2, "+99999.99", null, 20);""",
-            """ME = CobolEdit.Format(CobolNum.FromAlphanumericSending(X3), 0, "ZZZ9.99-");""",
-            """FE = CobolEdit.FormatFloatStore(CobolNum.FromAlphanumericSending("42"), 0, "+9.999E+99", CobolRounding.Truncation);""",
-            """L1 = CobolLocaleEdit.Format(CobolNum.FromAlphanumericSending(X3), 0, "+99999.99", null, 20);""",
+            """ME = CobolEdit.Format(NumericText.FromAlphanumericSending(X3), 0, "ZZZ9.99-");""",
+            """FE = CobolEdit.FormatFloatStore(NumericText.FromAlphanumericSending("42"), 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """L1 = CobolLocaleEdit.Format(NumericText.FromAlphanumericSending(X3), 0, "+99999.99", null, 20);""",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -386,7 +386,7 @@ public sealed class NumericMoveTests
 
     /// <summary>⛔ A fill into a numeric-edited receiver is a Move statement node (kb/Work PB6886): a fill whose characters are digits sends the number
     /// <c>ElementaryMoveConverter.FillNumber</c> gives (§2023:14.9.25.4 GR6d.3.b), edited by the receiver's form, a <c>long</c> or past 18 digits
-    /// <c>CobolNum.DigitMagnitude</c>; any other figurative constant or <c>ALL literal</c> fills every character position unedited (§2023:8.3.3.6.4 GR2), the fill character read in the
+    /// <c>NumericText.DigitMagnitude</c>; any other figurative constant or <c>ALL literal</c> fills every character position unedited (§2023:8.3.3.6.4 GR2), the fill character read in the
     /// receiver's context (§2023:14.9.25.4 GR7).</summary>
     [Fact]
     public void AFillIntoAnEditedReceiver_IsAMoveStatementNode()
@@ -399,7 +399,7 @@ public sealed class NumericMoveTests
         string[] expected =
         [
             """ME = CobolEdit.Format((Int128)(555555L), 0, "ZZZ9.99-");""",
-            """BIG = CobolEdit.Format(CobolNum.DigitMagnitude("777777777777777777777"), 0, "ZZZZZZZZZZZZZZZZZZZZ9");""",
+            """BIG = CobolEdit.Format(NumericText.DigitMagnitude("777777777777777777777"), 0, "ZZZZZZZZZZZZZZZZZZZZ9");""",
             """FE = CobolEdit.FormatFloatStore((Int128)(5555L), 0, "+9.999E+99", CobolRounding.Truncation);""",
             "ME = new string('\\uffff', 8);",
             """FE = "XXXXXXXXXX";""",
@@ -435,7 +435,7 @@ public sealed class NumericMoveTests
         """;
 
     /// <summary>⛔ A fixed-point sender stored as its character image (a leaf under a group the program uses as a whole, §2023:14.9.25.4 GR4) is its image decoded through its
-    /// own profile, the checked sending read §2023:14.6.13.2 GR2 asks of a MOVE (<c>CobolNum.ParseImageSending</c>, an unsigned 16-byte item's
+    /// own profile, the checked sending read §2023:14.6.13.2 GR2 asks of a MOVE (<c>NumericImage.ParseImageSending</c>, an unsigned 16-byte item's
     /// <c>ParseImageU128Sending</c>), and every receiver of the class takes it as it takes a native sender's value: the store, the edit and both floating-point
     /// conversions are Move statement nodes (kb/Work PB6886).</summary>
     [Fact]
@@ -447,11 +447,11 @@ public sealed class NumericMoveTests
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         string[] expected =
         [
-            "R1 = (long)(CobolNum.Store(CobolNum.ParseImageSending(G.N1, _P_",
-            "R2 = (UInt128)(CobolNum.StoreU(CobolNum.ParseImageU128Sending(G.NU, _P_",
-            "R3 = CobolEdit.Format(CobolNum.ParseImageSending(G.N2, _P_",
-            "CobolFloat.SendersSign((double)(CobolFloat.ScaledToDouble(CobolNum.ParseImageSending(",   // R4: an image can hold a negative zero, whose sign the item takes (GR6d.2.a)
-            "R5 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.ParseImageSending(G.N1, _P_",
+            "R1 = (long)(FixedPointStore.Store(NumericImage.ParseImageSending(G.N1, _P_",
+            "R2 = (UInt128)(FixedPointStore.StoreU(NumericImage.ParseImageU128Sending(G.NU, _P_",
+            "R3 = CobolEdit.Format(NumericImage.ParseImageSending(G.N2, _P_",
+            "CobolFloat.SendersSign((double)(CobolFloat.ScaledToDouble(NumericImage.ParseImageSending(",   // R4: an image can hold a negative zero, whose sign the item takes (GR6d.2.a)
+            "R5 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(NumericImage.ParseImageSending(G.N1, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -481,7 +481,7 @@ public sealed class NumericMoveTests
         """;
 
     /// <summary>⛔ A fixed-point receiver stored as its character image (a leaf under a group the program uses as a whole, §2023:14.9.25.4 GR4) takes the store a native receiver
-    /// of its picture takes (§2023:14.9.25.4 GR6b), narrowed to the same carrier and encoded through its own profile (<c>CobolNum.FormatImage</c>, a <c>long</c> through the
+    /// of its picture takes (§2023:14.9.25.4 GR6b), narrowed to the same carrier and encoded through its own profile (<c>NumericImage.FormatImage</c>, a <c>long</c> through the
     /// <c>Int128</c> overload, an <c>Int128</c> or <c>UInt128</c> its own), as a Move statement node (kb/Work PB6886).</summary>
     [Fact]
     public void AnImageStoredReceiver_IsItsEncodedStore_AsMoveStatementNodes()
@@ -493,10 +493,10 @@ public sealed class NumericMoveTests
         Assert.Equal(5, moves.Count);
         string[] expected =
         [
-            "G.N1 = CobolNum.FormatImage((Int128)((long)(CobolNum.Store((Int128)(A), 2, _P_",
-            "G.NU = CobolNum.FormatImage((UInt128)(CobolNum.StoreU(U, 0, _P_",
-            "G.NW = CobolNum.FormatImage(CobolNum.Store(D, 0, _P_",
-            "G.N1 = CobolNum.FormatImage((Int128)((long)(CobolNum.Store((Int128)(15L), 1, _P_",
+            "G.N1 = NumericImage.FormatImage((Int128)((long)(FixedPointStore.Store((Int128)(A), 2, _P_",
+            "G.NU = NumericImage.FormatImage((UInt128)(FixedPointStore.StoreU(U, 0, _P_",
+            "G.NW = NumericImage.FormatImage(FixedPointStore.Store(D, 0, _P_",
+            "G.N1 = NumericImage.FormatImage((Int128)((long)(FixedPointStore.Store((Int128)(15L), 1, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

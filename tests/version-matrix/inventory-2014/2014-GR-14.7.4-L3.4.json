@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.4-L3.4",
  "rule-digest": "da32ce432872",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#TryStore; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FixedPointStore.cs#TryStore; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
  "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name",
  "notes": "§2014:14.7.4 GRL3.4. pb4092 steps 2 and 11: the RAISED EC-SIZE-TRUNCATION line and C=007 would change. Passed at 2014."
 }

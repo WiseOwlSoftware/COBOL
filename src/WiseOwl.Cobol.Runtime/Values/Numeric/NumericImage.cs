@@ -25,7 +25,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// as it is in storage (§2023:13.18.40.4: V occupies no position).
 /// </para>
 /// </summary>
-public static partial class CobolNum
+[GeneratedCodeCallable]
+public static class NumericImage
 {
     /// <summary>Encode a fixed-point value as the bytes it occupies in a record, per the item's
     /// <see cref="NumProfile.ByteForm"/>. The result is EXACTLY the item's image width: its
@@ -34,7 +35,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static string FormatImage(Int128 unscaled, in NumProfile item) => item.ByteForm switch
     {
-        NumericByteForm.Zoned => FormatDisplay(unscaled, item),
+        NumericByteForm.Zoned => ZonedImage.FormatDisplay(unscaled, item),
         NumericByteForm.Binary => FormatBinaryImage(unscaled, item),
         NumericByteForm.Packed or NumericByteForm.PackedNoSign => FormatPackedImage(unscaled, item),
         _ => throw NoByteImage(item),
@@ -67,7 +68,7 @@ public static partial class CobolNum
         unscaled != 0 || !senderNegative || !item.Signed ? FormatImage(unscaled, item)
         : item.ByteForm switch
         {
-            NumericByteForm.Zoned => FormatDisplaySigned(Int128.Zero, true, item),
+            NumericByteForm.Zoned => ZonedImage.FormatDisplaySigned(Int128.Zero, true, item),
             NumericByteForm.Packed => FormatPackedImage(Int128.Zero, true, item),
             _ => FormatImage(unscaled, item),
         };
@@ -113,7 +114,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static bool IsNegativeContent(double value) => value < 0 || (value == 0 && double.IsNegative(value));
 
-    /// <summary>Storage-shape bridge (the <see cref="FormatDisplay(string, in NumProfile)"/> pattern): a field whose
+    /// <summary>Storage-shape bridge (the <see cref="ZonedImage.FormatDisplay(string, in NumProfile)"/> pattern): a field whose
     /// backing the whole-group analysis already turned into its character IMAGE is in image form — pass it
     /// through. Lets the compiler emit ONE expression whose field storage is decided later.</summary>
     [GeneratedCodeCallable]
@@ -122,7 +123,7 @@ public static partial class CobolNum
     /// <summary>Store a (possibly spliced) record image back into a numeric field — the write half of an image
     /// view over a numeric item (reference modification, a RENAMES span leaf). The <paramref name="current"/>
     /// dummy selects the conversion for the field's ACTUAL storage, the same overload bridge
-    /// <see cref="StoreDisplay(string, in NumProfile, long)"/> is: a native field decodes, an image-stored field
+    /// <see cref="ZonedImage.StoreDisplay(string, in NumProfile, long)"/> is: a native field decodes, an image-stored field
     /// keeps the image.</summary>
     [GeneratedCodeCallable]
     public static long StoreImage(string image, in NumProfile item, long current) => (long)ParseImage(image, item);
@@ -272,7 +273,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 ParseImage(string image, in NumProfile item) => item.ByteForm switch
     {
-        NumericByteForm.Zoned => ParseDisplay(image, item),
+        NumericByteForm.Zoned => ZonedImage.ParseDisplay(image, item),
         NumericByteForm.Binary => ParseBinaryImage(image, item),
         NumericByteForm.Packed or NumericByteForm.PackedNoSign => ParsePackedImage(image, item),
         _ => throw NoByteImage(item),
@@ -361,7 +362,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static string DeSignImage(string image, in NumProfile item, int digits)
     {
-        if (IsNumericImage(image, item)) return FormatUnsignedDisplay(ParseImage(image, item), digits);
+        if (IsNumericImage(image, item)) return ZonedImage.FormatUnsignedDisplay(ParseImage(image, item), digits);
         var layout = new ZonedLayout(item.SignKind);   // only a separate sign character is dropped as it stands
         return layout.AlwaysSeparate && image.Length > 0 ? image.Remove(layout.SignIndex(image.Length), 1) : image;
     }
@@ -397,7 +398,7 @@ public static partial class CobolNum
     /// <item>BINARY — GR3 n)1.c's second half. Every two's-complement byte pattern IS a valid representation, so
     /// the only test left is the range one: "if a PICTURE clause is specified, the numeric value is within the
     /// range of values implied by the PICTURE clause". That range is the item's own capacity discipline
-    /// (<see cref="NumProfile.Truncation"/> — the SAME discipline, the one <see cref="Fits"/> every store's checked
+    /// (<see cref="NumProfile.Truncation"/> — the SAME discipline, the one <see cref="FixedPointStore.Fits"/> every store's checked
     /// commit asks, never a second opinion): 10^Digits for <see cref="NumericTruncation.DigitCount"/>/<see cref="NumericTruncation.PackedDecimal"/>,
     /// and for <see cref="NumericTruncation.BinaryCapacity"/> the CONTAINER range — a COMP-5 / BINARY-* item's
     /// value range is its storage, so testing it against a picture would condemn values the item legitimately
@@ -413,7 +414,7 @@ public static partial class CobolNum
         NumericByteForm.Zoned => IsNumericZonedImage(image, item),
         NumericByteForm.Packed or NumericByteForm.PackedNoSign => IsNumericPackedImage(image, item),
         NumericByteForm.Binary => image is not null && image.Length >= Width(item)
-                                  && Fits(ParseBinaryImage(image, item), item),
+                                  && FixedPointStore.Fits(ParseBinaryImage(image, item), item),
         // Ieee32/Ieee64 (rule 3's subject) and None (a construction bug the codec's own guard catches) are not
         // this rule's question — never claim incompatibility we have not tested for.
         _ => true,
@@ -422,7 +423,7 @@ public static partial class CobolNum
     /// <summary>§2023:8.8.4.4.4 GR3n.1a over a ZONED image — the class condition's own predicates, picked by the
     /// item's <see cref="NumProfile.SignKind"/> so the "in agreement with the data description" half is the
     /// item's declared sign presentation and not a guess. <see cref="NumericSign.BinaryMinus"/> on a zoned item
-    /// is the leading-<c>-</c>-only form <see cref="ParseDisplay"/> decodes, so it is tested as written: an
+    /// is the leading-<c>-</c>-only form <see cref="ZonedImage.ParseDisplay"/> decodes, so it is tested as written: an
     /// optional leading minus over an otherwise all-digit run.</summary>
     private static bool IsNumericZonedImage(string? image, in NumProfile item)
     {
@@ -454,12 +455,12 @@ public static partial class CobolNum
     }
 
     /// <summary>GR3 n)1.c's range half over a packed image: "the numeric value is within the range of values implied by the PICTURE clause". The
-    /// magnitude is the item's capacity discipline (<see cref="Fits"/>). A PICTURE with no S implies no negative value (§2023:13.18.40.4 GR14d: the
+    /// magnitude is the item's capacity discipline (<see cref="FixedPointStore.Fits"/>). A PICTURE with no S implies no negative value (§2023:13.18.40.4 GR14d: the
     /// symbol 'S' "indicates the presence ... of an operational sign"), and the packed form is the one representation in which an unsigned item can
     /// still carry a negative sign (its sign half-byte, D before a nonzero value), so it is out of range there. A binary image has no sign of its own:
     /// an unsigned one decodes as its magnitude. A store keeps the magnitude in an unsigned receiver (§2023:14.9.25.4 GR6d.2.b), which is why
-    /// <see cref="Fits"/> itself asks only the magnitude.</summary>
-    private static bool InPackedPictureRange(Int128 value, in NumProfile item) => Fits(value, item) && (item.Signed || value >= 0);
+    /// <see cref="FixedPointStore.Fits"/> itself asks only the magnitude.</summary>
+    private static bool InPackedPictureRange(Int128 value, in NumProfile item) => FixedPointStore.Fits(value, item) && (item.Signed || value >= 0);
 
     /// <summary>An item with no byte representation (<see cref="NumericByteForm.None"/> — no shipping
     /// numeric usage since the R40 INDEX pin; the guard for an unstated future usage) reached a byte boundary. That is a
@@ -548,7 +549,7 @@ public static partial class CobolNum
         bool hasSignNibble = item.ByteForm is NumericByteForm.Packed;
         bool negative = item.Signed && negativeValue;
         Int128 mag = unscaled < 0 ? -unscaled : unscaled;
-        if (item.Digits > 0 && mag >= Pow10Wide(item.Digits)) mag %= Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
+        if (item.Digits > 0 && mag >= CobolNum.Pow10Wide(item.Digits)) mag %= CobolNum.Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
         int sign = !hasSignNibble ? -1 : item.Signed ? (negative ? SignNegative : SignPositive) : SignUnsigned;
 
         // 64-bit arithmetic is the processor's own, and 128-bit arithmetic a call for each digit.
@@ -622,7 +623,7 @@ public static partial class CobolNum
 
     /// <summary>The sign of a PACKED-DECIMAL image from its last byte, the IBM sign-nibble reading every packed producer agrees on: 0xB and
     /// 0xD are negative, everything else (0xA, 0xC, 0xE, 0xF, and a digit written by a careless producer) is positive.</summary>
-    private static bool PackedSignIsNegative(char last) => (StorageByte.ImageByte(last) & 0x0F) is 0x0B or 0x0D;
+    internal static bool PackedSignIsNegative(char last) => (StorageByte.ImageByte(last) & 0x0F) is 0x0B or 0x0D;
 
     /// <summary>The pinned byte width a binary/packed form lays out. Zero would mean the profile claims a byte
     /// form without a width — a construction bug (<c>NumericByteFormDriftTests</c> pins the pairing), so it

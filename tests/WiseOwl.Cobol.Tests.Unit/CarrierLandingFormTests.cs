@@ -190,14 +190,14 @@ public sealed class CarrierLandingFormTests
     public void Store_PastTheCarrier_KeepsTheLowOrderDigits()
     {
         Int128 v = Int128.Parse("1000000000000000000000000000000");
-        Assert.Equal(Int128.Zero, CobolNum.Store(v, 0, Pic(18, 9)));
+        Assert.Equal(Int128.Zero, FixedPointStore.Store(v, 0, Pic(18, 9)));
         // 123456789012345678 × 10^2 = 12345678901234567800; PIC S9(4)V99's low-order 6 digits are 567800.
-        Assert.Equal((Int128)567800, CobolNum.Store(Int128.Parse("123456789012345678"), 0, Pic(6, 2)));
+        Assert.Equal((Int128)567800, FixedPointStore.Store(Int128.Parse("123456789012345678"), 0, Pic(6, 2)));
         // A BinaryCapacity receiver's low-order digits are the CONTAINER's residue: 10^39 mod 2^64.
         Assert.Equal((Int128)6873995514006732800,
-            CobolNum.Store(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8)));
+            FixedPointStore.Store(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8)));
         // In-carrier stores are untouched by the split.
-        Assert.Equal((Int128)123456000000, CobolNum.Store(123456, 3, Pic(18, 9)));
+        Assert.Equal((Int128)123456000000, FixedPointStore.Store(123456, 3, Pic(18, 9)));
     }
 
     /// <summary>⛔ THE CHECKED ARM'S DISCRIMINATOR. ceil(2^128 / 10^9) aligned at scale 9 WRAPS to 231788544 —
@@ -209,13 +209,13 @@ public sealed class CarrierLandingFormTests
     {
         Int128 v = Int128.Parse("340282366920938463463374607432");
         Assert.Equal((Int128)231788544, unchecked(v * 1_000_000_000));           // the wrap this guard must not see
-        Assert.False(CobolNum.TryStore(v, 0, Pic(18, 9), CobolRounding.Truncation, out Int128 stored));
+        Assert.False(FixedPointStore.TryStore(v, 0, Pic(18, 9), CobolRounding.Truncation, out Int128 stored));
         Assert.Equal(Int128.Zero, stored);
-        Assert.False(CobolNum.TryStore(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8),
+        Assert.False(FixedPointStore.TryStore(v, 0, Pic(18, 9, truncation: NumericTruncation.BinaryCapacity, storage: 8),
             CobolRounding.Truncation, out _));
-        Assert.False(CobolNum.TryStore(Int128.Parse("1000000000000000000000000000000"), 0, Pic(18, 9),
+        Assert.False(FixedPointStore.TryStore(Int128.Parse("1000000000000000000000000000000"), 0, Pic(18, 9),
             CobolRounding.Truncation, out _));                                   // the control that always worked
-        Assert.True(CobolNum.TryStore(123456, 3, Pic(18, 9), CobolRounding.Truncation, out stored));
+        Assert.True(FixedPointStore.TryStore(123456, 3, Pic(18, 9), CobolRounding.Truncation, out stored));
         Assert.Equal((Int128)123456000000, stored);                              // an in-capacity store still stores
     }
 
@@ -235,7 +235,7 @@ public sealed class CarrierLandingFormTests
         // The three siblings answer the same question, so MinValue never reaches an Int128.Abs.
         Assert.Equal(Int128.Zero, CobolNum.RescaleStoreCap(Int128.MinValue, 0, 9, CobolRounding.Truncation) % 1_000_000_000);
         Assert.Throws<CobolSizeError>(() => CobolNum.RescaleEscape(Int128.MinValue, 0, 9, CobolRounding.Truncation));
-        Assert.False(CobolNum.TryStore(Int128.MinValue, 0, Pic(18, 9), CobolRounding.Truncation, out _));
+        Assert.False(FixedPointStore.TryStore(Int128.MinValue, 0, Pic(18, 9), CobolRounding.Truncation, out _));
     }
 
     /// <summary>The EDITED receiver is the same store with an edit applied, so its two landings must agree with

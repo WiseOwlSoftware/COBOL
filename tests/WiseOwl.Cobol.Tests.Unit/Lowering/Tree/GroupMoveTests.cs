@@ -105,7 +105,7 @@ public sealed class GroupMoveTests
             "G2.FromImage(\"ABABAB\");",
             "G1.FromImage(CobolString.Store(\"HELLO\", 6));",
             "G1.FromImage(CobolString.Store(X, 6));",
-            "G1.FromImage(CobolString.Store(CobolNum.FormatImage((Int128)(M), _P_",
+            "G1.FromImage(CobolString.Store(NumericImage.FormatImage((Int128)(M), _P_",
             "G1.FromImage(CobolString.Store(\"123\", 6));",
             "X = CobolString.Store(G1.AsImage(), 5);",
             "J = CobolString.Store(G1.AsImage(), 9, true);",
@@ -257,7 +257,7 @@ public sealed class GroupMoveTests
         string dump = EmitTreeDump.Dump(region);
         string printed = CSharpPrinter.Print(module);
         int begin = printed.IndexOf("ExceptionState.DataIncompatibleDeferBegin();", StringComparison.Ordinal);
-        int pair = printed.IndexOf("__corr0t.A = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(__corr0s.A), 0, _P_", StringComparison.Ordinal);
+        int pair = printed.IndexOf("__corr0t.A = (long)(FixedPointStore.Store(NumericText.FromAlphanumericSending(__corr0s.A), 0, _P_", StringComparison.Ordinal);
         int end = printed.IndexOf(" = global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleDeferEnd();", StringComparison.Ordinal);
         int raise = printed.IndexOf("ExceptionState.RaiseIfEnabled(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataIncompatible, __corrInc", StringComparison.Ordinal);
         Assert.True(begin >= 0 && pair > begin && end > pair && raise > end, "the region begins, the pairs run, the finally leaves it, then the latched detail is raised");
@@ -304,7 +304,7 @@ public sealed class GroupMoveTests
             "R = CobolString.Store(ZG.AsImage().Substring(0, CobolTable.OdoExtentChars(",
             "R = CobolString.Store(D, 4);",
             "Q = new string(' ', 4);",
-            "Q = CobolNum.FormatImage((Int128)((long)(CobolNum.Store(CobolNum.FromAlphanumericSending(D), 0, _P_",
+            "Q = NumericImage.FormatImage((Int128)((long)(FixedPointStore.Store(NumericText.FromAlphanumericSending(D), 0, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -362,9 +362,9 @@ public sealed class GroupMoveTests
         Assert.Equal(3, moves.Count);
         string[] expected =
         [
-            "G.FromImage(CobolString.Store(CobolNum.FormatImageFloat(F2, _P_",
-            "G.FromImage(CobolString.Store(CobolNum.FormatImageSingle((float)(F1), _P_",
-            "G.FromImage(CobolString.Store(CobolNum.FormatImage(UW, _P_",
+            "G.FromImage(CobolString.Store(NumericImage.FormatImageFloat(F2, _P_",
+            "G.FromImage(CobolString.Store(NumericImage.FormatImageSingle((float)(F1), _P_",
+            "G.FromImage(CobolString.Store(NumericImage.FormatImage(UW, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

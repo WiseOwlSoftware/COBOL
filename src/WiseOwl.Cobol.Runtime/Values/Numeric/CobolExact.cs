@@ -104,8 +104,8 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact FromContent(string image, int scale, in NumProfile item)
     {
-        Int128 value = CobolNum.ParseImageSending(image, item);
-        return value == 0 && CobolNum.ImageIsNegative(image, item) ? NegativeZero(scale) : From(value, scale);
+        Int128 value = NumericImage.ParseImageSending(image, item);
+        return value == 0 && ZonedImage.ImageIsNegative(image, item) ? NegativeZero(scale) : From(value, scale);
     }
 
     /// <summary>A zero whose sign is negative: the content of a literal written <c>-0</c>, or of an item that holds one.</summary>
@@ -772,7 +772,7 @@ public readonly struct CobolExact
     internal CobolExact FractionPartBig() => Of(AsBig().FractionPart(), _precision);
 
     /// <summary>The digits of the unscaled magnitude, whichever form holds the value (no sign, no scale): what a temporary that shows every
-    /// digit of an exact value writes out (<c>CobolNum.ReturnedValueProfile</c>). Text, so the raw arbitrary-precision type
+    /// digit of an exact value writes out (<c>DeviceNumber.ReturnedValueProfile</c>). Text, so the raw arbitrary-precision type
     /// stays inside <see cref="CobolBig"/>.</summary>
     internal string MagnitudeDigits() =>
         _isBig ? _big.MagnitudeDigits() : _sdidi ? DecUnscaled.UAbs(_dec.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture) : _wide.MagnitudeDigits();

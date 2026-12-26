@@ -6,9 +6,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The two value-level decodes of a character image (numeric design D25): <see cref="CobolNum.FromAlphanumeric"/>
+/// The two value-level decodes of a character image (numeric design D25): <see cref="NumericText.FromAlphanumeric"/>
 /// carries ISO §2023:14.9.25.4 GR6d 3's size rule for an ALPHANUMERIC SENDING OPERAND — "the rightmost 31 character
-/// positions" — and <see cref="CobolNum.DigitMagnitude"/> carries no size rule at all, for a caller whose image
+/// positions" — and <see cref="NumericText.DigitMagnitude"/> carries no size rule at all, for a caller whose image
 /// size its own data description already fixes. The boundary is tested HERE rather than only through COBOL
 /// programs because it is an arithmetic property of the window (31 vs 32 characters, and CHARACTER positions vs
 /// DIGIT characters) that a program-level golden can only reach one value at a time.
@@ -25,19 +25,19 @@ public sealed class CobolNumAlphanumericSenderTests
     public void FromAlphanumeric_OverThirtyOneCharacters_KeepsOnlyTheRightmostThirtyOne()
     {
         // The rightmost 31 characters of Digits40 are "0123456789012345678901234567890".
-        Assert.Equal(Int128.Parse("123456789012345678901234567890"), CobolNum.FromAlphanumeric(Digits40));
+        Assert.Equal(Int128.Parse("123456789012345678901234567890"), NumericText.FromAlphanumeric(Digits40));
         // …and the decode never reaches the carrier again: 31 digits is at most 10^31 - 1.
-        Assert.True(CobolNum.FromAlphanumeric(new string('9', 40)) < Int128.MaxValue);
-        Assert.Equal(Int128.Parse(new string('9', 31)), CobolNum.FromAlphanumeric(new string('9', 40)));
+        Assert.True(NumericText.FromAlphanumeric(new string('9', 40)) < Int128.MaxValue);
+        Assert.Equal(Int128.Parse(new string('9', 31)), NumericText.FromAlphanumeric(new string('9', 40)));
     }
 
     [Fact]
     public void FromAlphanumeric_AtExactlyThirtyOneCharacters_IsNotWindowed()
     {
         string at31 = Digits40[..31];
-        Assert.Equal(Int128.Parse(at31), CobolNum.FromAlphanumeric(at31));
+        Assert.Equal(Int128.Parse(at31), NumericText.FromAlphanumeric(at31));
         // 32 characters: the leading one is dropped, and it is the ONE character that distinguishes the two.
-        Assert.Equal(Int128.Parse(Digits40[1..32]), CobolNum.FromAlphanumeric(Digits40[..32]));
+        Assert.Equal(Int128.Parse(Digits40[1..32]), NumericText.FromAlphanumeric(Digits40[..32]));
     }
 
     // ⛔ CHARACTER POSITIONS, NOT DIGIT CHARACTERS. §2023:14.6.13.2 lets a non-digit position contribute no digit, but
@@ -47,18 +47,18 @@ public sealed class CobolNumAlphanumericSenderTests
     public void FromAlphanumeric_CountsCharacterPositions_NotDigitCharacters()
     {
         Assert.Equal(Int128.Parse("456789012345678901234567890"),
-            CobolNum.FromAlphanumeric("12X456789012345678901234567890ABCD"));
+            NumericText.FromAlphanumeric("12X456789012345678901234567890ABCD"));
         Assert.Equal(Int128.Parse("12456789012345678901234567890"),
-            CobolNum.FromAlphanumeric("12456789012345678901234567890"));
+            NumericText.FromAlphanumeric("12456789012345678901234567890"));
     }
 
     [Fact]
     public void FromAlphanumeric_KeepsTheDeterministicDecodeOfIncompatibleContent()
     {
-        Assert.Equal(Int128.Zero, CobolNum.FromAlphanumeric(""));
-        Assert.Equal(Int128.Zero, CobolNum.FromAlphanumeric("Q"));
-        Assert.Equal(Int128.Zero, CobolNum.FromAlphanumeric("   "));
-        Assert.Equal((Int128)1234, CobolNum.FromAlphanumeric("1A2B3C4D"));
+        Assert.Equal(Int128.Zero, NumericText.FromAlphanumeric(""));
+        Assert.Equal(Int128.Zero, NumericText.FromAlphanumeric("Q"));
+        Assert.Equal(Int128.Zero, NumericText.FromAlphanumeric("   "));
+        Assert.Equal((Int128)1234, NumericText.FromAlphanumeric("1A2B3C4D"));
     }
 
     // The rule-free decode: the same digit scan with no window, for an image whose size its own PICTURE fixes.
@@ -68,11 +68,11 @@ public sealed class CobolNumAlphanumericSenderTests
     public void DigitMagnitude_AppliesNoSizeRule()
     {
         string digits35 = Digits40[..35];
-        Assert.Equal(Int128.Parse(digits35), CobolNum.DigitMagnitude(digits35));
-        Assert.NotEqual(CobolNum.DigitMagnitude(digits35), CobolNum.FromAlphanumeric(digits35));
+        Assert.Equal(Int128.Parse(digits35), NumericText.DigitMagnitude(digits35));
+        Assert.NotEqual(NumericText.DigitMagnitude(digits35), NumericText.FromAlphanumeric(digits35));
         Assert.Equal(Int128.Parse("1111111111111111111111111111111"),
-            CobolNum.DigitMagnitude("1111111111111111111111111111111+"));   // 31 digits + a separate sign
-        Assert.Equal(Int128.Zero, CobolNum.DigitMagnitude(""));
+            NumericText.DigitMagnitude("1111111111111111111111111111111+"));   // 31 digits + a separate sign
+        Assert.Equal(Int128.Zero, NumericText.DigitMagnitude(""));
     }
 
     // The two agree wherever the size rule cannot fire — the property that makes the split safe for every caller
@@ -84,9 +84,9 @@ public sealed class CobolNumAlphanumericSenderTests
     [InlineData("1234567890123456789012345678901")]
     [InlineData("12X45")]
     public void TheTwoDecodesAgreeAtOrBelowTheCap(string image)
-        => Assert.Equal(CobolNum.DigitMagnitude(image), CobolNum.FromAlphanumeric(image));
+        => Assert.Equal(NumericText.DigitMagnitude(image), NumericText.FromAlphanumeric(image));
 
     [Fact]
     public void TheCapIsTheStandardsThirtyOne()
-        => Assert.Equal(31, CobolNum.MaxSendingCharacterPositions);
+        => Assert.Equal(31, NumericText.MaxSendingCharacterPositions);
 }
