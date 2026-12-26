@@ -239,7 +239,7 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-87 conformance-suite test(s) name a rule of this entry in their header:
+85 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
@@ -284,8 +284,6 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-partial-match-at-the-end-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-second-pseudo-text-1-without-a-text-word`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-second-pseudo-text-1-without-a-text-word-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-with-two-libraries-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-with-two-libraries-85-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/e85-copy-debugging-line-before-the-delimiter`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/e85-copy-replacing-comparison-starts-again`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01`
