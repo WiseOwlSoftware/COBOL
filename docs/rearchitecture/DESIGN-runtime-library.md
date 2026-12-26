@@ -3485,7 +3485,7 @@ clause: the cost of the feature is one null test per terminal.
 ### 2.3 Values — the value library (numeric + text + tables), role-grouped
 ```
 Values/                         namespace WiseOwl.Cobol.Runtime.Values
-  Numeric/  CobolNum, FixedPointStore, NumericImage, ZonedImage, NumericText, DeviceNumber, CobolDec, CobolFloat, CobolEdit, CobolRounding, CobolSizeError, NumProfile, Pow10, DecUnscaled, DecPower
+  Numeric/  CobolNum, FixedPointStore, NumericImage, ZonedImage, NumericText, DeviceNumber, CobolDec, CobolFloat, CobolEdit, FloatEdit, CobolRounding, CobolSizeError, NumProfile, Pow10, DecUnscaled, DecPower
   Text/     CobolString, CobolBool, CobolClass
   Tables/   CobolTable, CobolDynTable
 ```

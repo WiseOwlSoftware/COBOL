@@ -118,7 +118,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    EDITED item (numeric-edited, alphanumeric-edited, national-edited) is tested by `BoundPictureConformance`, the content being one its
    PICTURE admits (§2023:13.18.40.4 GR15: each position "will be checked to contain" what its symbol places there). For a numeric-edited
    picture that is the content being a possible result of editing, the round trip the de-editing MOVE makes under EC-DATA-INCOMPATIBLE
-   checking (§2023:14.6.13.2 GR4), so one predicate answers both (`CobolEdit.ConformsToPicture`, `FloatConformsToPicture`; the format-2
+   checking (§2023:14.6.13.2 GR4), so one predicate answers both (`CobolEdit.ConformsToPicture`, `FloatEdit.FloatConformsToPicture`; the format-2
    twin `CobolLocaleEdit.ConformsToPicture` reads the locale current at the check, GR19); a suppression, floating or sign position is
    right only where editing puts it, which no position-by-position test sees. An alphanumeric-edited or national-edited picture has only
    simple insertion (§2023:13.18.40.5 GR2, Table 7), so its test is positional (`CobolEdit.SimpleInsertionConforms`: insertion characters,

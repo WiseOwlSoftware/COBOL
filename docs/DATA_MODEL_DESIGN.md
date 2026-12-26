@@ -1231,11 +1231,11 @@ standard-decimal intermediate OR a floating-point numeric-edited item's de-edite
 flag, `IsFloatEdited` — the sole discriminator (`Scale`/`DigitPositions` are 0 for the form; `EditMask` keeps the
 full string); the parsed shape is NOT a second compile-time model — every reader that needs the significand's
 digits / scale / sign or the exponent's width (the VALUE checks in `DataBinder`, `IntrinsicBinder`'s algebraic
-fold, the runtime itself) parses `EditMask` through the ONE runtime parser `CobolEdit.FloatMask.Parse`. (5) the
+fold, the runtime itself) parses `EditMask` through the ONE runtime parser `FloatEdit.FloatMask.Parse`. (5) the
 form dispatch lives in the choke points — `NumericMove.Edited` / `NumericMove.TryEdited` / `NumericMove.EditedFloat` / `NumericMove.TryEditedFloat`
 (the emitter's edited STORE entries: MOVE, ACCEPT, DISPLAY, STRING, the arithmetic resultant, VALUE) and the edited
-READ (`NumericRenderer.FieldNum`) — never at the call sites. (6) the runtime (`CobolEdit.Float.cs`) gains the
-parsed-mask value type `CobolEdit.FloatMask` (parsed per call from the picture literal the generated code already
+READ (`NumericRenderer.FieldNum`) — never at the call sites. (6) the runtime (`FloatEdit.cs`) gains the
+parsed-mask value type `FloatEdit.FloatMask` (parsed per call from the picture literal the generated code already
 carries — no per-item static field; the parse is a few dozen characters and the image store dominates) and the
 entry points `FormatFloatStore(value, picture, mode, …)` (an Int128+scale, a `CobolDec` or a `double` sender — the
 UNCHECKED store; the caller names the landing: a MOVE passes TRUNCATION, the no-phrase arithmetic store the

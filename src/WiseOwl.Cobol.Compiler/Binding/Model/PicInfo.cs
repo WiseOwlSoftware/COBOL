@@ -586,7 +586,7 @@ public sealed record PicInfo(
     /// significand with its own power of ten (the exact <c>CobolDec</c> lane), it has no fixed <see cref="Scale"/>
     /// (0 here) and no <see cref="DigitPositions"/> (0), and every edited store / read dispatches on THIS flag inside
     /// the runtime entry helpers (<c>CobolEdit.Format</c> / <c>TryFormat</c> / <c>NumericRenderer.FieldNum</c>)
-    /// — never at a call site. The mask's structure is <c>CobolEdit.FloatMask.Parse(EditMask, commaMode)</c>, the ONE
+    /// — never at a call site. The mask's structure is <c>FloatEdit.FloatMask.Parse(EditMask, commaMode)</c>, the ONE
     /// parser (the analyzer validated the form; consumers read it through the runtime type).</summary>
     public bool IsFloatEdited { get; init; }
 
@@ -607,12 +607,12 @@ public sealed record PicInfo(
         : this is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
         : null;
 
-    /// <summary>The digit positions of a FLOATING-POINT numeric-edited item's significand (<c>CobolEdit.FloatMask.SigDigits</c>,
+    /// <summary>The digit positions of a FLOATING-POINT numeric-edited item's significand (<c>FloatEdit.FloatMask.SigDigits</c>,
     /// §2023:13.18.40.3 SR15); 0 for every other item. The compile-time reader of the ONE mask parser, so a final-transfer
     /// quotient can ask whether the receiver is coarse enough for a 34-digit round-to-odd quotient.</summary>
     public int FloatSignificandDigits() =>
         IsFloatEdited && EditMask is { } mask
-            ? WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(mask, DecimalPointIsComma).SigDigits : 0;
+            ? WiseOwl.Cobol.Runtime.FloatEdit.FloatMask.Parse(mask, DecimalPointIsComma).SigDigits : 0;
 
     /// <summary>PICTURE format 2 — the LOCALE phrase (ISO §2023:13.18.40.2): the item is fixed-point
     /// numeric-edited (§2023:13.18.40.4 GR16) whose length is the SIZE phrase's integer-1 (GR17 — <see cref="Length"/>
@@ -905,7 +905,7 @@ public sealed record PicInfo(
     /// (<c>+</c>, <c>-</c>, <c>CR</c>, <c>DB</c>, §2023:13.18.40.5) or an extended editing sign control symbol, a character-1 of a FOR
     /// phrase (§2023:13.18.40.3 SR12), and a format-2 (LOCALE) item, which has no mask, by the
     /// picture's <c>+</c> (<see cref="Signed"/>, §2023:13.18.40.4 GR18). A floating-point numeric-edited item's sign is its
-    /// significand's, which <c>CobolEdit.FloatMask.SigSign</c> reads (its exponent <c>+</c> is not the value's sign).</summary>
+    /// significand's, which <c>FloatEdit.FloatMask.SigSign</c> reads (its exponent <c>+</c> is not the value's sign).</summary>
     public bool HoldsSign =>
         this is { Category: PicCategory.NumericEdited, EditMask: { } mask, LocaleEdit: null }
             ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")

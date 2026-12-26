@@ -621,7 +621,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// any other), and the reduction then keeps that many digits plus two: round-to-odd at 34 digits serves the
     /// receiver's one rounding only while the receiver is at least two digits coarser, so a significand of 33 to 36 digits took
     /// <c>Div</c> at the program's mode, a 34-digit rounding the receiver rounded again. The wider quotient is a <see cref="CobolDec"/>
-    /// of up to 38 digits that only the receiver's store reads (<c>CobolEdit.FormatFloatStore</c>), never another SDIDI operation.</para></summary>
+    /// of up to 38 digits that only the receiver's store reads (<c>FloatEdit.FormatFloatStore</c>), never another SDIDI operation.</para></summary>
     [GeneratedCodeCallable]
     public static CobolDec DivFinal(CobolDec a, CobolDec b, CobolRounding mode, int floatSignificandDigits = 0) =>
         mode == CobolRounding.Prohibited || floatSignificandDigits <= 32 || a.IsNonFinite || b.IsNonFinite

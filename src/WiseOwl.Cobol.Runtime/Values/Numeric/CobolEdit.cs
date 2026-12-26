@@ -130,7 +130,7 @@ public static partial class CobolEdit
     /// character space will be inserted", '0' "the character zero", '/' "the character slant", ',' "the character
     /// comma"). The mask given here is the DOT-CANONICAL one <see cref="Format"/> works on, so the grouping
     /// separator is ','.</summary>
-    private static bool TrySimpleInsertion(char maskChar, EditRule[]? edits, out char inserted)
+    internal static bool TrySimpleInsertion(char maskChar, EditRule[]? edits, out char inserted)
     {
         char u = char.ToUpperInvariant(maskChar);
         if (edits is not null)
@@ -149,7 +149,7 @@ public static partial class CobolEdit
     }
 
     /// <summary>The EditRule whose character-1 is <paramref name="maskChar"/>, or null.</summary>
-    private static EditRule? RuleFor(char maskChar, EditRule[]? edits)
+    internal static EditRule? RuleFor(char maskChar, EditRule[]? edits)
     {
         if (edits is null) return null;
         char u = char.ToUpperInvariant(maskChar);
@@ -160,7 +160,7 @@ public static partial class CobolEdit
 
     /// <summary>Swap <c>.</c>↔<c>,</c> — the §2023:13.18.40.3 SR13 role exchange, applied to a mask entering the
     /// dot-canonical core and to the rendered output leaving it (the swap is its own inverse).</summary>
-    private static string SwapSeparators(string s)
+    internal static string SwapSeparators(string s)
     {
         var a = s.ToCharArray();
         for (int i = 0; i < a.Length; i++)

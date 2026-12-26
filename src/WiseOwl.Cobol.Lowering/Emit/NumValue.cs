@@ -208,12 +208,12 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic), b.Constant(Text, pic.CurrencyString), b.Constant(Flag, item.BlankWhenZero));
     }
 
-    /// <summary>⛔ THE DE-EDITING OF A FLOATING-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS EXACT VALUE (§2023:14.9.25.4 GR6d.1): <c>CobolEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
+    /// <summary>⛔ THE DE-EDITING OF A FLOATING-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS EXACT VALUE (§2023:14.9.25.4 GR6d.1): <c>FloatEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
     /// item's mask, DECIMAL-POINT IS COMMA, PICTURE EDITING rules and BLANK WHEN ZERO; its picture holds no currency symbol (§2023:13.18.40.6 Table 10).</summary>
     public static EmitExpr DeEditedFloat(EmitBuilder b, EmitExpr image, DataItem item)
     {
         var pic = item.Pic!;
-        return b.Call(RuntimeRefs.CobolEdit.DeEditFloat, null, image, b.Constant(Text, pic.EditMask!), b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
+        return b.Call(RuntimeRefs.FloatEdit.DeEditFloat, null, image, b.Constant(Text, pic.EditMask!), b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
             b.Constant(Flag, item.BlankWhenZero));
     }
 

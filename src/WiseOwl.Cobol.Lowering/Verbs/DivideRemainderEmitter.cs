@@ -290,13 +290,13 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     }
 
     /// <summary>The subsidiary quotient for a FLOATING-POINT numeric-edited identifier-3 (ISO §2023:14.9.12.4 GR6c): the quotient
-    /// as the item holds it under truncation, <c>CobolEdit.TruncateToFloatShape</c> - its significand's digits at the
+    /// as the item holds it under truncation, <c>FloatEdit.TruncateToFloatShape</c> - its significand's digits at the
     /// quotient's own exponent (§2023:13.18.40.4 GR13b, §2023:14.6.8.4 GR1), the normalization its store performs. An SDIDI value
     /// (<c>CobolDec</c>, exact), whatever carrier the quotient arrived on, so the back-multiply keeps every digit.</summary>
     private ImmutableArray<EmitStmt> FloatEditedSubsidiary(NumX truncated, PicInfo pic, out NumX subsidiary)
     {
         var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
-        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.CobolEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), Str(pic.EditMask!), Flag(pic.DecimalPointIsComma), NumericMove.EditRules(B, pic)));
+        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.FloatEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), Str(pic.EditMask!), Flag(pic.DecimalPointIsComma), NumericMove.EditRules(B, pic)));
         subsidiary = new NumX(Load(sq), 0, Dec: true);
         return [declaration];
     }

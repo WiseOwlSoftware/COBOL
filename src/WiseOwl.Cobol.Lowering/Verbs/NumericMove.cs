@@ -276,7 +276,7 @@ internal static class NumericMove
         NumValue.IsUnsignedWide(unscaled) ? b.Call(RuntimeRefs.CobolNum.Widen, null, unscaled) : NumValue.Widened(b, unscaled);
 
     /// <summary>A numeric-edited receiver held in its own string field (the three edited forms: the fixed-point mask's <c>CobolEdit.Format</c>, the
-    /// floating-point mask's <c>CobolEdit.FormatFloatStore</c> and the LOCALE picture's <c>CobolLocaleEdit.Format</c>), PICTURE EDITING rules included.</summary>
+    /// floating-point mask's <c>FloatEdit.FormatFloatStore</c> and the LOCALE picture's <c>CobolLocaleEdit.Format</c>), PICTURE EDITING rules included.</summary>
     private static bool IsEditedReceiver(Place target) =>
         target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsGroup: false, StoreAsImage: false, IsDynamicLength: false, IsAnyLength: false, Pic: { Category: PicCategory.NumericEdited } pic }
@@ -308,7 +308,7 @@ internal static class NumericMove
         if (target.Pic!.IsFloatEdited)
             return EditedSender(ctx, b, places, sender, target) is { } value ? FloatEdited(b, FloatEditedEntry.Of(b, value), target)
                 : FloatSent(b, places, sender, target) is { } real ? FloatEdited(b, FloatEditedEntry.Of(b, real), target)
-                : DecimalSent(b, places, sender) is { } exact ? FloatEdited(b, new FloatEditedEntry(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [exact]), target)
+                : DecimalSent(b, places, sender) is { } exact ? FloatEdited(b, new FloatEditedEntry(RuntimeRefs.FloatEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [exact]), target)
                 : null;
         return (EditedSender(ctx, b, places, sender, target) ?? Landed(b, places, sender, target) ?? DecimalLanded(b, places, sender, target)) is { } landed
             ? Edited(b, landed, target)
@@ -327,22 +327,22 @@ internal static class NumericMove
                 ? Sent(ctx, b, places, sender, target)
                 : null);
 
-    /// <summary>The overload of <c>CobolEdit.FormatFloatStore</c> a sender's carrier takes and its leading value arguments, as nodes: a
+    /// <summary>The overload of <c>FloatEdit.FormatFloatStore</c> a sender's carrier takes and its leading value arguments, as nodes: a
     /// fixed-point value its unscaled <c>Int128</c> and scale (an unsigned 16-byte one its <c>UInt128</c> through <c>FormatFloatStoreU</c>), a binary64 value itself.</summary>
     private readonly record struct FloatEditedEntry(MethodRef Store, EmitExpr[] Leading)
     {
         public static FloatEditedEntry Of(EmitBuilder b, NumValue value) =>
             NumValue.IsUnsignedWide(value.Unscaled)
-                ? new(RuntimeRefs.CobolEdit.FormatFloatStoreU, [value.Unscaled, b.Constant(Int, value.Scale)])
-                : new(RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+                ? new(RuntimeRefs.FloatEdit.FormatFloatStoreU, [value.Unscaled, b.Constant(Int, value.Scale)])
+                : new(RuntimeRefs.FloatEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
                     [NumValue.Widened(b, value.Unscaled) ?? value.Unscaled, b.Constant(Int, value.Scale)]);
 
         public static FloatEditedEntry Of(EmitBuilder b, EmitExpr real) =>
-            new(RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray, [real]);
+            new(RuntimeRefs.FloatEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray, [real]);
     }
 
     /// <summary>⛔ THE FLOATING-POINT EDIT OF A MOVE (§2023:14.6.8.4: the receiver takes the sender's value as a floating-point numeric-edited item, its significand's
-    /// dropped digits truncated, GR2): <c>CobolEdit.FormatFloatStore</c> of the sender's exact form (<see cref="FloatEditedEntry"/>) with the receiver's mask, TRUNCATION,
+    /// dropped digits truncated, GR2): <c>FloatEdit.FormatFloatStore</c> of the sender's exact form (<see cref="FloatEditedEntry"/>) with the receiver's mask, TRUNCATION,
     /// BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and its PICTURE EDITING rules (<see cref="EditRules"/>), as typed
     /// arguments. A floating-point edited picture holds no currency symbol (§2023:13.18.40.6 Table 10: no
     /// currency column precedes E), so the form has no currency string.</summary>
@@ -425,7 +425,7 @@ internal static class NumericMove
         return b.Conditional(tryFormat(b.OutDeclaration(image)), b.Load(b.LocalAt(image)), b.ThrowExpr(error, Text));
     }
 
-    /// <summary>⛔ THE EDIT OF A VALUE INTO A FLOATING-POINT NUMERIC-EDITED RECEIVER (D21): <c>CobolEdit.FormatFloatStore</c> over the value's exact form
+    /// <summary>⛔ THE EDIT OF A VALUE INTO A FLOATING-POINT NUMERIC-EDITED RECEIVER (D21): <c>FloatEdit.FormatFloatStore</c> over the value's exact form
     /// (<see cref="FloatEditEntry"/>), its significand's dropped digits rounded by <paramref name="mode"/>: truncation for a MOVE (§2023:14.6.8.4 GR2), the receiver's
     /// §2023:14.7.4.3 mode for an arithmetic store and the report's rounded implicit COMPUTE, where an inexact PROHIBITED raises <c>CobolSizeError.ProhibitedInexact</c>
     /// (rule 7) for the caller's keep to catch.</summary>
@@ -435,7 +435,7 @@ internal static class NumericMove
         return b.Call(store, null, [.. leading, b.Constant(Text, target.OperandPic!.EditMask!), RoundingMode(b, mode), .. FloatEditTail(b, target)]);
     }
 
-    /// <summary>The capacity-checked twin of <see cref="EditedFloat"/> (<c>CobolEdit.TryFormatFloat</c>, §2023:14.7.5 cases 3 and 4 and §2023:14.7.4.3 GR7's
+    /// <summary>The capacity-checked twin of <see cref="EditedFloat"/> (<c>FloatEdit.TryFormatFloat</c>, §2023:14.7.5 cases 3 and 4 and §2023:14.7.4.3 GR7's
     /// PROHIBITED-inexact), into <paramref name="image"/>, an <c>out</c> argument. <paramref name="underflowIsSizeError"/> is <see cref="FloatUnderflow"/>'s answer for the
     /// statement.</summary>
     internal static EmitExpr TryEditedFloat(EmitBuilder b, NumX value, DataItem target, CobolRounding mode, bool underflowIsSizeError, EmitExpr image)
@@ -446,7 +446,7 @@ internal static class NumericMove
     }
 
     /// <summary>⛔ §2014:14.7.3.2 GR11a BEFORE THE STORE OF AN ARITHMETIC RESULT into a floating-point numeric-edited resultant: under standard-decimal arithmetic a value
-    /// the ROUNDED phrase takes past the SDIDI's largest raises EC-SIZE-OVERFLOW (<c>CobolEdit.RoundWithinSdidi</c>), so the resultant is unchanged. Only an item whose
+    /// the ROUNDED phrase takes past the SDIDI's largest raises EC-SIZE-OVERFLOW (<c>FloatEdit.RoundWithinSdidi</c>), so the resultant is unchanged. Only an item whose
     /// exponent has four digits could hold it, a TRUNCATION never leaves the range, and the rule is COBOL-2014's
     /// (<see cref="DialectBehavior.RoundedResultMayExceedSdidi"/>), so every other store reads the value as it is.</summary>
     internal static NumX RoundedWithinIntermediate(EmitContext ctx, NumX value, PicInfo pic, CobolRounding mode)
@@ -454,10 +454,10 @@ internal static class NumericMove
         if (!value.Dec || mode is CobolRounding.Truncation or CobolRounding.Prohibited
             || ctx.CurrentOptions.Arithmetic != ArithmeticMode.StandardDecimal
             || DialectBehaviors.IsActive(DialectBehavior.RoundedResultMayExceedSdidi, ctx.Data.DialectLevel)
-            || CobolEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma).ExpDigits < 4)
+            || FloatEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma).ExpDigits < 4)
             return value;
         var b = ctx.NodeBuilder;
-        return value with { Node = b.Call(RuntimeRefs.CobolEdit.RoundWithinSdidi, null, value.Node, b.Constant(Text, pic.EditMask!), RoundingMode(b, mode),
+        return value with { Node = b.Call(RuntimeRefs.FloatEdit.RoundWithinSdidi, null, value.Node, b.Constant(Text, pic.EditMask!), RoundingMode(b, mode),
             b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic)) };
     }
 
@@ -474,19 +474,19 @@ internal static class NumericMove
     /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromNativeApproximation</c>); only a
     /// floating-point DATA ITEM is read by its exact binary value.</summary>
     private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Exact
-        ? (RuntimeRefs.CobolEdit.FormatFloatStoreExact,
-            RuntimeRefs.CobolEdit.TryFormatFloatExact, [value.Node])
+        ? (RuntimeRefs.FloatEdit.FormatFloatStoreExact,
+            RuntimeRefs.FloatEdit.TryFormatFloatExact, [value.Node])
         : value.Carrier switch
     {
-        NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, value.Node)]),
-        NumXCarrier.Binary64 => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
-        NumXCarrier.Sdidi => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
-        NumXCarrier.UnsignedWide => (RuntimeRefs.CobolEdit.FormatFloatStoreU, RuntimeRefs.CobolEdit.TryFormatFloatU, [value.Node, b.Constant(Int, value.Scale)]),
-        _ => (RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_Int128_Int32_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray,
+        NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.FloatEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.FloatEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, value.Node)]),
+        NumXCarrier.Binary64 => (RuntimeRefs.FloatEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.FloatEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
+        NumXCarrier.Sdidi => (RuntimeRefs.FloatEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.FloatEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
+        NumXCarrier.UnsignedWide => (RuntimeRefs.FloatEdit.FormatFloatStoreU, RuntimeRefs.FloatEdit.TryFormatFloatU, [value.Node, b.Constant(Int, value.Scale)]),
+        _ => (RuntimeRefs.FloatEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.FloatEdit.TryFormatFloat_Int128_Int32_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray,
             [NumValue.Widened(b, value.Node) ?? throw new InvalidOperationException("a floating-point edited resultant of a value no Int128 holds"), b.Constant(Int, value.Scale)]),
     };
 
@@ -657,7 +657,7 @@ internal static class NumericMove
     }
 
     /// <summary>⛔ A SENDER WHOSE VALUE IS A STANDARD DECIMAL ITEM (<c>CobolDec</c>), as nodes: a floating-point edited item held in its own string
-    /// is the exact value de-editing establishes (§2023:14.9.25.4 GR6d.1), <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14),
+    /// is the exact value de-editing establishes (§2023:14.9.25.4 GR6d.1), <c>FloatEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14),
     /// PICTURE EDITING rules (<see cref="EditRules"/>) and BLANK WHEN ZERO as typed constants, <c>NumericRenderer.FieldNum</c>'s floating-point edited arm; its picture holds
     /// no currency symbol (§2023:13.18.40.6 Table 10: no currency column precedes E), so it has no currency string. Null for every other sender and for a read that is
     /// no string.</summary>

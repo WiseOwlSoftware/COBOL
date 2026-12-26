@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.8.3-1",
  "rule-digest": "a527317d860c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#FormatFloatCore; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#FormatFloatStore; src/WiseOwl.Cobol.Lowering/Roslyn/ReceiverContext.cs#FloatLanding",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs#FormatFloatCore; src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs#FormatFloatStore; src/WiseOwl.Cobol.Lowering/Roslyn/ReceiverContext.cs#FloatLanding",
  "test-ref": "conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb3829_float_edited_small_magnitude; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb1606_fixed_sender_float_edited_formal; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb2638_float_edited_rounded_store",
  "notes": "§2014:14.6.8.3 rule 1. One arm: a nonzero value is normalised so the leading significand digit is not zero, by COMPUTE (pb3829 +1.234E-12; pb2638 9 [+1.00E+01]) and by MOVE / BY CONTENT (pb1606 +3.0000000000000000E-01); an unnormalised store prints leading zeros. MATCH at 2014."
 }
