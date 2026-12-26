@@ -39,7 +39,8 @@ internal sealed class LinkImplicitRecordAreasPass : IBindPass
     /// <inheritdoc/>
     public void Run(DataBinder binder)
     {
-        binder.FileControl.LinkRecordAreas();
+        binder.FileSection.LinkRecordAreas();
+        binder.IoControl.LinkSameRecordAreas();
         binder.Communication.LinkRecordAreas();
     }
 }

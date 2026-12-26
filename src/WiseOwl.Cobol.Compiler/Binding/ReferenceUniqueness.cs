@@ -104,7 +104,7 @@ internal sealed class ReferenceUniqueness(DataBinder data)
     /// zero at every later edition, where the pair is refused at declaration, COBOL2692) is nonunique (§1985:IV.4.3.8.1 SRL2.1). Every
     /// reader of a switch condition-name reports through here once it has identified the switch: <c>SetAlterBinder.SwitchCondOf</c> (IF,
     /// PERFORM UNTIL, EVALUATE, SET's diagnostic; once per reference) and the I-O-CONTROL RERUN clause's condition-name-1
-    /// (<c>FileControlBinder.ResolveRerunConditions</c>). An error at the current diagnostic position, a warning under --permissive.</summary>
+    /// (<c>IoControlBinder.ResolveRerunConditions</c>). An error at the current diagnostic position, a warning under --permissive.</summary>
     internal void ReportSwitchConditionRivalry(string written, int rivals)
     {
         string others = $"{rivals} data item{(rivals == 1 ? "" : "s")}";

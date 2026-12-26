@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.4.10.3-1",
  "rule-digest": "5866a8201ae7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PaddingClauseBinder.cs#PaddingClauseBinder",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-12.3.4.10.3-1",
- "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.10.3-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:12.3.4.10.3 GR1 says how padding characters fill and are bypassed in blocks. GR2 withdraws all of it where the clause is not applicable to the device, and §2002:B.3 item 9 leaves that to the processor. The implementation forms no blocks on any file, so no program can reach a state in which a padding character is written, recognized or bypassed."
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.10.3-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:12.3.4.10.3 GR1 says how padding characters fill and are bypassed in blocks. GR2 withdraws all of it where the clause is not applicable to the device, and §2002:B.3 item 9 leaves that to the processor. The implementation forms no blocks on any file, so no program can reach a state in which a padding character is written, recognized or bypassed. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

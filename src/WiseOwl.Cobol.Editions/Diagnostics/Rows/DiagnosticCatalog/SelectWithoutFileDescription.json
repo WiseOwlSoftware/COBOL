@@ -14,7 +14,7 @@
   "doc": [
     "COBOL2635 — a SELECT clause names a file-name that has no file description entry and no sort-merge",
     "file description entry in the file section (ISO §2023:12.4.5.2 SR3). Such a file would compile clean and",
-    "its first OPEN would abort the run unit as a \"compiler defect\". Reported by <c>FileControlBinder.BindFileSection</c> at",
+    "its first OPEN would abort the run unit as a \"compiler defect\". Reported by <c>FileSectionBinder.BindFileSection</c> at",
     "the file control entry."
   ]
 }

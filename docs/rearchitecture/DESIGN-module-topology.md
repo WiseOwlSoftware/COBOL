@@ -139,7 +139,7 @@ WiseOwl.Cobol.Compiler/
 │    ├─ DataDivision/
 │    │    ├─ DataBinder.cs                       (THIN orchestrator over the feature binders below)
 │    │    ├─ EntryTreeBuilder.cs                 (BindEntries/BindEntry level-stack builder + clause decode)
-│    │    ├─ FileControlBinder.cs                (FILE-CONTROL/SELECT + FD/SD + I-O-CONTROL + ResolveFiles)
+│    │    ├─ FileControlBinder.cs                (FILE-CONTROL/SELECT; FileSectionBinder: FD/SD; IoControlBinder, ApplyCommitBinder: I-O-CONTROL; FileResolver: ResolveFiles)
 │    │    ├─ SpecialNamesBinder.cs               (switches/alphabets/classes/currency/decimal-point — ENV concern)
 │    │    ├─ ReportSectionBinder.cs              (RD/report groups)
 │    │    ├─ LinkageBinder.cs / PointerBinder.cs
@@ -391,7 +391,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 12 | S/M | (`DataBinder.Linkage.cs`, done) | `Binding/LinkageBinder.cs` (the folder move waits for the namespace-layout wave) | |
 | 13 | S/M | `DataBinder.Ptr.cs` | `Binding/DataDivision/PointerBinder.cs` | |
 | 14 | S/M | `DataBinder.Oo.cs` | `Oo/OoMethodDataBinder.cs` | One OO home |
-| 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder*.cs` (FILE-CONTROL and I-O-CONTROL landed; flat in `Binding/`; `ResolveFiles` and the FD/SD binding still in DataBinder) | Extract file concern |
+| 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder.cs`, `FileSectionBinder.cs`, `ObsoleteFdClauseBinder.cs`, `PaddingClauseBinder.cs`, `FileCollatingResolver.cs`, `FileResolver.cs`, `IoControlBinder.cs`, `ApplyCommitBinder.cs` (landed; flat in `Binding/`) | Extract file concern |
 | 16 | C | (ResolveRedefines/Classify/Tier logic) | `Binding/DataDivision/Passes/ResolveRedefinesPass.cs` + `ClassifyRedefinesPass.cs` | Named passes |
 | 17 | C | (ExpandTypes/CloneItem) | `Binding/DataDivision/TypedefExpander.cs` | |
 | 18 | C | (implicit BindResolve order) | `Pipeline/PassManifest.cs` + `IPass.cs` | Explicit DAG-asserted ordering |

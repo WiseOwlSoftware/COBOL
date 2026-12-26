@@ -32,7 +32,7 @@
     "the SAME OCCURS ban in the same words, which is why they share one code: a rule set with one member written",
     "down is where the missing members hide.",
     "<para>⛔ THE KEY-CLAUSE ARM IS ONE TABLE, <c>FileControlKeyRules</c>, run from",
-    "<c>FileControlBinder.ResolveFiles</c> over EVERY declared file. It does not run from <c>KeyedIoBinder</c> on the",
+    "<c>FileResolver.ResolveFiles</c> over EVERY declared file. It does not run from <c>KeyedIoBinder</c> on the",
     "first keyed VERB naming the file, so these entry rules are not silent for a file the program only OPENed and",
     "CLOSEd. Two citations to keep straight: the required-clause rule is",
     "§2023:12.4.5.2 SR10, not §2023:12.4.5.13 (which has no syntax rules at all — they live in §2023:12.4.5.13.3), and the",

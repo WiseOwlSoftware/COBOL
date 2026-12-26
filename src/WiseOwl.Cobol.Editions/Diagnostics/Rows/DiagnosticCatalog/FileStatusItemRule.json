@@ -18,6 +18,6 @@
     "None was screened: an OCCURS item compiled and died at OPEN, a PIC 99 item crashed the C#",
     "backend, a BASED item died EC-DATA-PTR-NULL at OPEN, and a one-, three-character, national, FD-record,",
     "dynamic-length or variable-length item ran with a truncated, padded or wrong-category status. The site names",
-    "the rule it caught; <c>FileControlBinder.ScreenFileStatusItem</c> is the one screen."
+    "the rule it caught; <c>FileResolver.ScreenFileStatusItem</c> is the one screen."
   ]
 }

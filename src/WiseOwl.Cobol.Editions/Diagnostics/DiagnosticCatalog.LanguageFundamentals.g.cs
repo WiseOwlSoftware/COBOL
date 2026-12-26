@@ -1656,13 +1656,13 @@ public static partial class DiagnosticCatalog
     /// <summary>COBOL4250 — a SECOND declaration, in one source element, of a name that cannot be qualified:
     /// an alphabet-name, a class-name, a locale-name, an ordering-name, a dynamic-length-structure-name, a
     /// mnemonic-name, a switch's condition-name, a cd-name or a report-name, and a file-name's SECOND file description entry or sort-merge file
-    /// description entry (reported by <c>FileControlBinder.DescriptionRepeated</c>, the SELECT half being
+    /// description entry (reported by <c>FileSectionBinder.DescriptionRepeated</c>, the SELECT half being
     /// COBOL2634). §2023:8.4.2.1: "In order to use a resource, a statement shall contain a
     /// reference that uniquely identifies that resource" — and none of these has a qualifier to identify one of two.
     /// Every name but a file-name is decided at the ONE declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>,
     /// <c>UserWordKinds.DeclaredUnqualifiable</c>), so every declaring clause, and the next one added, is covered; a
     /// file-name's description entries are not declarations through it and are decided by
-    /// <c>FileControlBinder.DescriptionRepeated</c>. The first declaration in source stands.</summary>
+    /// <c>FileSectionBinder.DescriptionRepeated</c>. The first declaration in source stands.</summary>
     public static readonly DiagnosticDescriptor SpecialNameDeclaredTwice = new(
         "COBOL4250", "special-name-declared-twice", DiagnosticSeverity.Error,
         "A name that cannot be qualified — an alphabet-name, class-name, locale-name, ordering-name, "

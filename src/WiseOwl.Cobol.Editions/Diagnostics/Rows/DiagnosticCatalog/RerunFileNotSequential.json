@@ -13,6 +13,6 @@
   "citation": "X3.23-1985 RERUN clause syntax rules 1 and 2 (§1985:VII.2.12.3)",
   "comment": [
     "The RERUN clause's syntax rules were never checked, so `RERUN ON REL-FILE EVERY END OF REEL OF F`",
-    "compiled clean at --std 85. Emitted by FileControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is."
+    "compiled clean at --std 85. Emitted by IoControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is."
   ]
 }

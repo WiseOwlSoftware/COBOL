@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.2.3.4-2",
  "rule-digest": "5861547494fb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindCodeSetClause",
  "test-ref": "conformance:cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_07",
  "notes": "§1985:IX.2.3.4 GR2: records written and read in the native set, and CODE-SET refused for an indexed file. The code location is that of the linked rule (GR-13.18.13.4-7).",
  "next": {

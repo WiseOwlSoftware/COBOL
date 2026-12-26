@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:13.4.5.3 SR3 lets you write with NO record description entries. §2023:14.9.30.4 GR6 says what that area is: a READ
 /// INTO on such a file "proceeds as though there were one record description entry describing an alphanumeric
 /// group item of the maximum size established by the RECORD clause", and
-/// <c>FileControlBinder.MaterializeImpliedRecord</c> makes that entry real at bind time
+/// <c>FileSectionBinder.MaterializeImpliedRecord</c> makes that entry real at bind time
 /// (<c>FILES_DESIGN</c> D17).
 /// <para>The area record is never null for such an FD; a null <see cref="FileModel.AreaRecord"/> would leave FIVE
 /// consumers each carrying their own null arm — registration on the sequential emitter (which served REPORT files

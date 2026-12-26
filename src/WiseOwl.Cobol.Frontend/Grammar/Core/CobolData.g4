@@ -99,7 +99,7 @@ fileDescriptionClause
 
 // FORMAT clause (§2023:13.18.24.2, printed general format p403 — RENDERED, not read off the OCR; ISO/IEC 1989:2002 §13.16.22).
 //
-// Annex A.4.8 item 1), CLAIMED (kb/Work PB5578): the clause is bound (FileControlBinder.BindFormatClause), its syntax rules are
+// Annex A.4.8 item 1), CLAIMED (kb/Work PB5578): the clause is bound (FileSectionBinder.BindFormatClause), its syntax rules are
 // ResolveRecordFormatPass's (COBOL7342) and its introduction gate is VersionConformancePass.VisitFormatClause (COBOL0900 at COBOL-85).
 //
 // SHAPE: `FORMAT { | BIT | CHARACTER | NUMERIC | } DATA`. The three alternatives are enclosed in CHOICE
@@ -172,7 +172,7 @@ labelRecordsClause
 
 // DATA RECORDS clause — §1985:VII.3.5.2: DATA {RECORD IS | RECORDS ARE} {data-name-1} …, documentation only (GR1, GR2);
 // an obsolete COBOL-85 element, deleted from COBOL-2002 (COBOL0873). §1985:VII.3.5.3 SR1, each data-name-1 the name of
-// an 01 record description of the entry, is FileControlBinder.ScreenDataRecords (COBOL6849, kb/Work PB5070).
+// an 01 record description of the entry, is ObsoleteFdClauseBinder.ScreenDataRecords (COBOL6849, kb/Work PB5070).
 dataRecordsClause
     : DATA (RECORD IS? | RECORDS ARE?) refCobolWord1=cobolWord+
     ;
@@ -182,7 +182,7 @@ dataRecordsClause
 // EVERY operand (the braces, §1985:IV.2.1.4), so `VALUE OF "F1DATA"` is not the clause (kb/Work PB5070: a word-eater
 // `(cobolWord | literal | IS)+` took it). Labels are not processed, so implementor-name-1 names a label field this
 // implementation does not check (any word is admitted: docs/CONFORMANCE.md 3.7); data-name-1's syntax rules
-// (§1985:VII.3.9.3 SR1, SR2) are FileControlBinder.CaptureValueOf and ResolveValueOfDataNames (COBOL6849).
+// (§1985:VII.3.9.3 SR1, SR2) are ObsoleteFdClauseBinder.CaptureValueOf and ResolveValueOfDataNames (COBOL6849).
 valueOfClause
     : VALUE OF nnValueOfEntry1=valueOfEntry+
     ;

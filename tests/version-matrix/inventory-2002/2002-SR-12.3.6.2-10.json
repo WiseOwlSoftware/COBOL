@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.3.6.2-10",
  "rule-digest": "d9d7bd4ef302",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.3.6@2002-SAME-clause/2002-SR-12_3_6_2-10; conformance:cases/12.4.6.4-SAME/pb1087-same-file-area-partly-in-sort-area",
  "notes": "§2002:12.3.6.2 SR10: \"If a file-name that represents a file other than a sort or merge file is specified in a file-area format SAME clause and in one or more sort-merge-area format SAME clauses, all of the file-names specified in that file-area format\". Observed at --std 2002: legal and illegal SAME clauses: the violations are refused with COBOL2738 naming this rule, the legal clauses run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-10).",
  "next": {

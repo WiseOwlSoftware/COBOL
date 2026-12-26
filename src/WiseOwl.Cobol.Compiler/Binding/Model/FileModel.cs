@@ -82,7 +82,7 @@ public sealed class AlternateKeyClause
     public RecordKeySource? Source { get; init; }
 
     /// <summary>The SUPPRESS WHEN phrase's literal-1 as the literal position read it (ISO §2023:12.4.5.6.2) — set by
-    /// <c>FileControlBinder.ResolveFiles</c>, because a constant-name operand (§2023:13.10.3 SR2) is declared in the DATA
+    /// <c>FileResolver.ResolveFiles</c>, because a constant-name operand (§2023:13.10.3 SR2) is declared in the DATA
     /// DIVISION, after the file control entry. Null when the clause has no SUPPRESS WHEN phrase, or when its
     /// operand is no literal at all (already reported by the literal-position screen).</summary>
     public SuppressWhenOperand? SuppressWhen { get; set; }
@@ -90,13 +90,13 @@ public sealed class AlternateKeyClause
     /// <summary>Where data-name-1 is written — the cursor §2023:12.4.5.6.3's post-build screens report at.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
 
-    /// <summary>What data-name-1 resolved to (set by <c>FileControlBinder.ResolveFiles</c>); null when the name
+    /// <summary>What data-name-1 resolved to (set by <c>FileResolver.ResolveFiles</c>); null when the name
     /// references nothing describable — itself a §2023:12.4.5.6.3 SR2 violation — and always null for the SOURCE form,
     /// whose operands resolve on <see cref="Source"/>.</summary>
     public DataItem? Item { get; set; }
 
     /// <summary>Whether data-name-1 was REFUSED and reported while it was resolved (an ambiguity, a report item, a written shape or
-    /// a subscript the rules refuse), so the key screen's rows say nothing more about it (<c>FileControlKeyScreen.Screen</c>). Set by <c>FileControlBinder.ResolveFiles</c>.</summary>
+    /// a subscript the rules refuse), so the key screen's rows say nothing more about it (<c>FileControlKeyScreen.Screen</c>). Set by <c>FileResolver.ResolveFiles</c>.</summary>
     public bool Refused { get; set; }
 
     /// <summary>Whether the clause was refused: data-name-1 (<see cref="Refused"/>) or a data-name-2 of its SOURCE phrase, so the
@@ -282,21 +282,24 @@ public sealed class FileModel
     /// advance whichever of the file's WRITE statements runs first.</summary>
     public bool WrittenWithAdvancing { get; set; }
 
-    /// <summary>The COBOL file-name (the SELECT / FD name), until the binder qualifies it into the run-unit registry key
-    /// (<see cref="FileConnectorKey"/>) once name resolution is finished.</summary>
-    public required string CobolName { get; set; }
+    /// <summary>The COBOL file-name, EXACTLY as spelled in the SELECT clause (or in the FD or SD when no SELECT names it), never qualified and
+    /// never case-folded: FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N return "the file-name exactly as specified in the
+    /// SELECT clause" (ISO §2023:15.28.4 RV1c/r2b, §2023:15.29.4 RV1c/r2b), so the connector is registered with THIS name, and
+    /// under <see cref="ConnectorKey"/>, from which the runtime never recovers a display name.</summary>
+    public required string CobolName { get; init; }
 
-    /// <summary>The file-name EXACTLY as spelled in the SELECT clause (or the FD/SD when no SELECT names it) —
-    /// never qualified, never case-folded: FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N return "the file-name exactly
-    /// as specified in the SELECT clause" (ISO §2023:15.28.4 RV1c/r2b, §2023:15.29.4 RV1c/r2b), so the connector
-    /// is registered with THIS name and the runtime never recovers a display name from the registry KEY (whose
-    /// bands — <c>PROG::</c>, <c>::EXT::</c> + the uppercased external name, <c>Class::INST::</c> + a per-object
-    /// <c>#N</c> — are an emit-side namespace).</summary>
-    public string SelectName { get; init; } = "";
-
-    /// <summary><see cref="SelectName"/> as the declaring token wrote it, which a listing prints (<see cref="SelectName"/> is the lexer's
+    /// <summary><see cref="CobolName"/> as the declaring token wrote it, which a listing prints (<see cref="CobolName"/> is the lexer's
     /// edition spelling, the one comparer's key); null when the word is written as it is spelled.</summary>
     public string? WrittenName { get; init; }
+
+    /// <summary>The key the run unit registers this file's connector under. The binder states it once, when the group is bound
+    /// (<see cref="FileConnectorKey.Of"/>): a reader before that has no key to read, and a file has one owner, so a second
+    /// statement is a binder's fault.</summary>
+    public FileConnectorKey ConnectorKey
+    {
+        get => field ?? throw new InvalidOperationException($"the connector key of file '{CobolName}' is read before the group is bound");
+        set => field = field is null ? value : throw new InvalidOperationException($"the connector key of file '{CobolName}' is stated twice");
+    }
 
     /// <summary>The name a diagnostic prints for this file: <see cref="WrittenName"/>, else <see cref="CobolName"/>.</summary>
     public string DisplayName => WrittenName ?? CobolName;
@@ -497,7 +500,7 @@ public sealed class FileModel
     /// <summary>True for a file description entry of a sequential, relative or indexed file (the "FORMATS 1 AND 2"
     /// heading SR3 is written under) that specifies NO record description entries — the antecedent of ISO §2023:13.4.5.3 SR3, "When no record description
     /// entries are specified:". Asked of <see cref="WrittenRecords"/>, so it holds whether or not
-    /// <c>FileControlBinder.MaterializeImpliedRecord</c> could synthesize the implied record (an entry with no RECORD
+    /// <c>FileSectionBinder.MaterializeImpliedRecord</c> could synthesize the implied record (an entry with no RECORD
     /// maximum, COBOL1836, or an indexed one, COBOL1837, has none, and still has no record description
     /// entries). A REPORT file (Format 3, SR8) and a sort-merge file description entry (§2023:13.4.6) are not SR3's
     /// subject, and a SELECT no entry describes has nothing to ask (COBOL2635).</summary>
@@ -507,7 +510,7 @@ public sealed class FileModel
     /// file description entry requires record description entries (§1985:VII.3.2.3 SR3, §1985:VIII.3.2.3 SR3,
     /// §1985:IX.3.2.3 SR3), and for an indexed file at every later edition (§2023:13.4.5.3 SR7). §2023:13.4.5.3 SR3's verb
     /// rules for a record-less entry (the READ INTO rule, COBOL3983) speak of an entry SR3 permits; over a refused one they
-    /// would be a cascade of the one error. Set by <c>FileControlBinder.MaterializeImpliedRecord</c>, which reports it.</summary>
+    /// would be a cascade of the one error. Set by <c>FileSectionBinder.MaterializeImpliedRecord</c>, which reports it.</summary>
     public bool RecordLessEntryRefused { get; set; }
 
     /// <summary>The source position of the file control entry itself — the cursor the entry's own syntax rules
@@ -732,13 +735,13 @@ public sealed class FileModel
     public bool KindUndecided { get; set; }
 
     /// <summary>True once an FD or SD was matched to this SELECT. A SELECT that never gets one is ISO §2023:12.4.5.2 SR3's
-    /// error, reported by <c>FileControlBinder.ScreenSelectsHaveDescriptions</c>.</summary>
+    /// error, reported by <c>FileSectionBinder.ScreenSelectsHaveDescriptions</c>.</summary>
     public bool HasFd { get; set; }
 
     /// <summary>True for an <c>FD … IS EXTERNAL</c> file (ISO §2023:13.18.22.4 GR4a/GR4b): the file connector is an
     /// EXTERNAL file connector — ONE per run unit, shared by every program describing it — and the record data
     /// is external (one record area per run unit). The connector keys the run-unit registry by
-    /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="FileConnectorKey"/>), and the record
+    /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="ConnectorKey"/>), and the record
     /// area re-bases onto a run-unit <c>ExternalStore</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
     /// items stay per-program (§2023:13.18.22 is about the connector and record data, not the status item).</summary>
     public bool IsExternal { get; set; }
@@ -756,13 +759,6 @@ public sealed class FileModel
     /// registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4). Built by <c>FileEntryIdentity.Of</c> at the end of the
     /// bind (<c>BackendAnswers</c>), over the finished entry; null for a file that is not EXTERNAL.</summary>
     public string? SelectFingerprint { get; set; }
-
-    /// <summary>For a per-object instance or factory file (M2-OO-1i; §2023:9.3.9): the name of the emitted object field holding this
-    /// connector's per-object minted key (<c>__fkey_&lt;name&gt;</c>). One connector per object instance
-    /// (ISO §2023:9.3.1; its implicit CLOSE when the object is deleted is §2023:9.1.4), so the runtime key is minted per object rather than a
-    /// static literal. Null for every program / EXTERNAL / SD file, whose connector key IS the static
-    /// qualified <see cref="CobolName"/>; <c>EmitText.FileKeyExpr</c> selects between the two.</summary>
-    public string? InstanceKeyField { get; set; }
 
     /// <summary>True when this file is described by an SD (sort-merge file description, ISO §2023:13.4.6): it has no
     /// host storage — only SORT/MERGE/RELEASE/RETURN may reference it (SR3/SR4); its runtime store is the
@@ -826,7 +822,7 @@ public sealed class FileModel
     public bool RecordClauseRefused { get; set; }
 
     /// <summary>The source position of the RECORD clause, where §2023:13.18.43.3's syntax rules report — they are
-    /// screened post-build (<see cref="RecordClauseRules"/>, run from <c>FileControlBinder.ResolveFiles</c>), because a
+    /// screened post-build (<see cref="RecordClauseRules"/>, run from <c>FileResolver.ResolveFiles</c>), because a
     /// record description's byte count is a §2023:13.18.43.4 GR8 quantity over a forest that is not complete while
     /// the file description entry is being read. Unset when the entry writes no RECORD clause, in which case
     /// there is nothing for these rules to speak about.</summary>
@@ -857,7 +853,7 @@ public sealed class FileModel
     /// phrase selects is <see cref="RecordDelimiterNames"/>' one table: BINARY-SEQUENTIAL the length
     /// prefix every record sequential file already has, LINE-SEQUENTIAL the line sequential file
     /// (<see cref="LineSequentialByDelimiter"/>); STANDARD-1 is declined (COBOL1778). Its readers: the binder that
-    /// applies it, the §2023:12.4.5.11.3 SR1 screen (<c>FileControlBinder.ScreenRecordDelimiter</c>), the format marker of
+    /// applies it, the §2023:12.4.5.11.3 SR1 screen (<c>FileResolver.ScreenRecordDelimiter</c>), the format marker of
     /// <c>FileControlKeyRules</c>, and the external file connector's identity, whose item c) is this written arm, null
     /// agreeing with every arm (<c>FileEntryIdentity.Segments</c>, <c>ExternalFileDescriptor.RecordDelimitersAgree</c>).</summary>
     public string? RecordDelimiter { get; set; }
@@ -905,7 +901,7 @@ public sealed class FileModel
     /// <summary>Whether an I-O-CONTROL APPLY COMMIT clause (ISO §2023:12.4.6.3) names this file — the STATIC,
     /// source-level property the standard calls "subject to an APPLY COMMIT clause", as distinct from
     /// §2023:12.4.6.3.4 GR5's runtime notion of a clause being <i>active</i>. Set by
-    /// <c>FileControlBinder.BindIoControl</c>, which runs after the file control entries are bound (the clause is in a
+    /// <c>IoControlBinder.BindIoControl</c>, which runs after the file control entries are bound (the clause is in a
     /// different paragraph, so this fact is NOT knowable while a SELECT is being bound).
     /// <para>⛔ It is also THE FACT THAT THE FILE IS UNDER COMMIT CONTROL AT RUN TIME, for every organization §2023:9.1.18.2
     /// admits: §2023:14.6.13.1.3 GR8's emission (<c>SequentialIoEmitter.Item8Applies</c>), its
@@ -917,7 +913,7 @@ public sealed class FileModel
     /// <summary>The LINAGE clause's logical-page model (ISO §2023:13.18.34), or null when the FD has no LINAGE clause.
     /// Its presence generates the file's LINAGE-COUNTER register (§2023:8.4.3.14 / §2023:13.18.34.4 GR7a) and enables the
     /// WRITE END-OF-PAGE phrases (§2023:14.9.51.3 SR19). Data-name operands resolve post-build in
-    /// <c>FileControlBinder.ResolveFiles</c> (the <see cref="VaryingDependingItem"/> pattern).</summary>
+    /// <c>FileResolver.ResolveFiles</c> (the <see cref="VaryingDependingItem"/> pattern).</summary>
     public LinageInfo? Linage { get; set; }
 
     /// <summary>⛔ THE ONE RULE OF WHETHER A FILE CAN BE OPENED EXTEND, as the causes that say it cannot: only a file
@@ -1174,18 +1170,18 @@ public sealed class FileModel
 
     /// <summary>Every I-O-CONTROL SAME clause that names this file, in source order — the ONE model of the clause's
     /// membership (§2023:12.4.6.2 Formats 1-3: SAME AREA, SAME RECORD AREA, SAME SORT AREA, SAME SORT-MERGE AREA), recorded
-    /// by <c>FileControlBinder.BindIoControl</c> for every format. It keeps all four formats, not the RECORD AREA format alone,
+    /// by <c>IoControlBinder.BindIoControl</c> for every format. It keeps all four formats, not the RECORD AREA format alone,
     /// so the SORT/MERGE rules that read the other three have something
     /// to look at (§2023:14.9.40.3 SR10, §2023:14.9.24.3 SR11).</summary>
     public List<SameClause> SameClauses { get; } = [];
 
     /// <summary>Every X3.23-1985 MULTIPLE FILE TAPE clause that names this file, in source order — the ONE model of "this
-    /// file resides on a multiple file reel" (§1985:VII.2.11.3 GR1), recorded by <c>FileControlBinder.ScreenMultipleFileClause</c>
+    /// file resides on a multiple file reel" (§1985:VII.2.11.3 GR1), recorded by <c>IoControlBinder.ScreenMultipleFileClause</c>
     /// at every edition the clause compiles (it is deleted from 2002, COBOL0902). Empty for a file no clause names.</summary>
     public List<MultipleFileReel> MultipleFileReels { get; } = [];
 
     /// <summary>This file's X3.23-1985 RERUN clause of the integer-1 RECORDS form (§1985:VII.2.12.4 GR2d): the device
-    /// implementor-name-1 names and integer-1, recorded by <c>FileControlBinder.ScreenRerunClauses</c> for a clause whose
+    /// implementor-name-1 names and integer-1, recorded by <c>IoControlBinder.ScreenRerunClauses</c> for a clause whose
     /// syntax rules held and whose integer-1 is nonzero. At most one per file, by §1985:VII.2.12.3 SR4 a.
     /// Null for a file no such clause names. The code generator registers it on the file's connector, which writes the
     /// rerun information.</summary>
@@ -1349,7 +1345,7 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     /// completely defined in the record description entry" (§1985:VII.3.8.4 GR14).
     /// <see cref="FileModel.VaryMin"/>/<see cref="FileModel.VaryMax"/> then answer the record descriptions' own range,
     /// the one answer an unstated integer already gets (GR9/GR10), so the connector needs no second arm.
-    /// Decided ONCE, by <c>FileControlBinder.BindRecordClause</c>.</summary>
+    /// Decided ONCE, by <c>FileSectionBinder.BindRecordClause</c>.</summary>
     public bool BoundsEnforced { get; init; } = true;
 
     /// <summary>The source position of the DEPENDING ON data-name — where its post-build resolution reports.
@@ -1427,7 +1423,7 @@ public sealed record LinageOperand(int? Literal, WrittenDataName? DataName)
     /// <summary>The occurrence the subscripts written on the data-name select, outermost table level first: COBOL-2002 admits any
     /// subscript form (<see cref="Binding.SubscriptedClauseOperand.Linage"/>), evaluated each time the runtime reads the operand,
     /// which is only at the GR6b points (§2002:13.16.32.3 GR6b). <see cref="ClauseOccurrence.None"/> when none is written.
-    /// Set post-build by <c>FileControlBinder.ResolveLinage</c>.</summary>
+    /// Set post-build by <c>FileResolver.ResolveLinage</c>.</summary>
     public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>Whether the integer was refused where it is written, so <see cref="Literal"/> is a recovery value no rule judges.</summary>
@@ -1452,7 +1448,7 @@ public sealed class CollatingKeyOperand
     public IReadOnlyList<int> Subscripts { get; init; } = [];
 
     /// <summary>The record key the operand names — data-name-1's, or a SOURCE-form key by its record-key-name —
-    /// set post-build by <c>FileControlBinder.ResolveFileCollating</c>; null when it names no key of the file
+    /// set post-build by <c>FileCollatingResolver.ResolveFileCollating</c>; null when it names no key of the file
     /// (§2023:12.4.5.7.3 SR4/SR5, reported there) or was refused at capture.</summary>
     public RecordKey? Key { get; set; }
 }

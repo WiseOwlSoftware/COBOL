@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.3-9",
  "rule-digest": "4438f9e4ff7d",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-9; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder.CapturePadding",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-9; src/WiseOwl.Cobol.Compiler/Binding/PaddingClauseBinder.cs#PaddingClauseBinder.CapturePadding",
  "test-ref": "conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2pad01_padding_operands_and_null_facility",
- "notes": "§2002:B.3 item 9 with §2002:12.3.4.10.3 GR2 (checked). Entry: Claimed (inert), no device uses padding. g2pad01 MATCH at 2002: a record made wholly of the padding character (F1 [****] under PADDING \"*\") is written and read back, which recognition of padding (GR1) would ignore; the clause compiles with obsolete warning COBOL0903."
+ "notes": "§2002:B.3 item 9 with §2002:12.3.4.10.3 GR2 (checked). Entry: Claimed (inert), no device uses padding. g2pad01 MATCH at 2002: a record made wholly of the padding character (F1 [****] under PADDING \"*\") is written and read back, which recognition of padding (GR1) would ignore; the clause compiles with obsolete warning COBOL0903. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder.CapturePadding (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

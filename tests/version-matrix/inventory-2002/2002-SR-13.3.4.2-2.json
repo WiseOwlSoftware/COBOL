@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.3.4.2-2",
  "rule-digest": "ed6f09471ea5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.5-File-description/l1_fd_clauses_any_order; conformance:cases/13.3.4@2002-File-description-entry/2002-SR-13_3_4_2-2",
  "notes": "§2002:13.3.4.2 SR2: \"The clauses that follow file-name-1 may appear in any order.\" Observed: 2 legal form(s) accepted (fdord, fdord2), 1 illegal form(s) refused (fddup; COBOL2423).",
  "next": {

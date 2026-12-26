@@ -14,7 +14,7 @@
     "COBOL2636 — a file description entry or a sort-merge file description entry names a file-name that",
     "no file control entry specifies (ISO §2023:13.4.5.3 SR1 for an FD, §2023:13.4.6.3 SR1 for an SD).",
     "The binder must not synthesize a file with an empty",
-    "assignment, or the program would compile and even run I-O against it. Reported by <c>FileControlBinder.BindFileSection</c>",
+    "assignment, or the program would compile and even run I-O against it. Reported by <c>FileSectionBinder.BindFileSection</c>",
     "at the entry."
   ]
 }

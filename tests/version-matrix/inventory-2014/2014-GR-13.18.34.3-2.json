@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.34.3-2",
  "rule-digest": "56d8fe8559b5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands",
  "notes": "Page size from integer-1 (pb686: four lines fit, N4 overflows) and from data-name-1 (pb489: PG-SZ OF R-GRP = 2 gives B@=11; another value moves it) (§2014:13.18.34.3 GR2)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.2-7",
  "rule-digest": "985a8205f5c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveAssignUsing; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumeric",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveAssignUsing; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumeric",
  "test-ref": "conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-7; conformance:cases/12.4.5-File-control/pb746_assign_using_2002; conformance:cases/12.4.5-File-control/pb324-assign-using-not-alphanumeric; conformance:cases/12.4.5-File-control/pb850-assign-using-alphanumeric-edited; conformance:cases/12.4.5-File-control/pb324-assign-using-in-own-record; conformance:cases/12.4.5-File-control/pb5871-assign-using-alphabetic-refused; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-7-2; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-7-3",
  "notes": "§2014:12.4.4.2 SR7 \"Data-name-1 shall reference an alphanumeric data item and shall\". data-name-1 accepted as a group item and as a record item of another file (placed); refused when it is a national item (placed, COBOL1810) or the file's own level-01 record (placed, COBOL1811)."
 }

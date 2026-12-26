@@ -61,7 +61,7 @@ internal static class UseTierEmitter
                     foreach (var f in decls[i].Files)
                         // An OBJECT/FACTORY file's key is its per-instance field, not a constant, so its label is a case guard (a METHOD's USE ON an object
                         // file; C# CS9135 otherwise). A program file's literal key keeps its constant label.
-                        sections.Add(b.StringSection([f.InstanceKeyField is null ? b.Case(f.CobolName) : b.GuardCase(Equal(b, file(), FileKey(b, f, self)))], Selected(i)));
+                        sections.Add(b.StringSection([!f.ConnectorKey.IsPerObject ? b.Case(f.ConnectorKey.Text) : b.GuardCase(Equal(b, file(), FileKey(b, f, self)))], Selected(i)));
             tiers.Add(b.StringSwitch(file(), sections.ToImmutable()));
         }
         if (!decls.Any(d => Qualifies(d) && d.ModeIndex is not null)) return tiers.ToImmutable();
@@ -70,7 +70,7 @@ internal static class UseTierEmitter
         // in another USE statement specifying the same condition"), and that non-GLOBAL declarative is not selectable from a
         // contained program (§1985:X.5.5.4 GR1b), so the outward walk finds no declarative of this container for the file.
         var excepted = globalOnly
-            ? decls.Where(d => !d.Global).SelectMany(d => d.Files).DistinctBy(f => f.InstanceKeyField is { } key ? "this." + key : "=" + f.CobolName)
+            ? decls.Where(d => !d.Global).SelectMany(d => d.Files).DistinctBy(f => NamingConvention.InstanceFileKeyName(f) is { } key ? "this." + key : "=" + f.ConnectorKey.Text)
                 .Select(f => (EmitExpr)b.Call(RuntimeRefs.String.op_Inequality, null, file(), FileKey(b, f, self))).ToList()
             : [];
         // the caller's precondition, then each exception, left to right as `(when) && __f != K1 && __f != K2` reads
@@ -103,10 +103,10 @@ internal static class UseTierEmitter
             b.Try(b.Block(body), [], b.Block(b.Do(b.Call(RuntimeRefs.UseSelection.End, b.AddressOf(b.LocalAt(scope)))))));
     }
 
-    /// <summary>File <paramref name="f"/>'s connector key as a node, the twin of <c>EmitText.FileKeyExpr</c>: the qualified-name literal of a program, EXTERNAL or SD file,
+    /// <summary>File <paramref name="f"/>'s connector key as a node, read off <see cref="FileModel.ConnectorKey"/>: the qualified-name literal of a program, EXTERNAL or SD file,
     /// or the minted-key field of an object's file (<c>this.__fkey_X</c>, ISO §2023:9.3.1), read through <paramref name="self"/>, the unit's own type.</summary>
     public static EmitExpr FileKey(EmitBuilder b, FileModel f, ModuleType? self) =>
-        f.InstanceKeyField is not { } field ? b.Constant(Str, f.CobolName)
+        NamingConvention.InstanceFileKeyName(f) is not { } field ? b.Constant(Str, f.ConnectorKey.Text)
         : b.Load(b.FieldAt(b.Load(b.ThisAt(self ?? throw new InvalidOperationException($"the key of the object file '{f.CobolName}' is read where no unit type is open"))),
             new FieldRef(self, field, Str, false)));
 

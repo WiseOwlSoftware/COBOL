@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// The APPLY COMMIT antecedent family: the syntax rules of the clauses and statements whose
 /// antecedent is "a file subject to an APPLY COMMIT clause" are enforced in their own right (COBOL2974,
-/// <c>FileControlBinder.ScreenApplyCommitSubject</c>) in BOTH lanes.
+/// <c>ApplyCommitBinder.ScreenApplyCommitSubject</c>) in BOTH lanes.
 /// </summary>
 /// <remarks>
 /// <para>⛔ WHY THIS EXISTS. If the APPLY COMMIT clause were declined (Annex A.4.3 item 2),

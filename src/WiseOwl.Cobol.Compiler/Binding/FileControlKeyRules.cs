@@ -11,7 +11,7 @@ using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// ⛔ THE ONE TABLE OF THE FILE CONTROL ENTRY'S KEY SYNTAX RULES (ISO/IEC 1989:2023 §2023:12.4.5), screened by
-/// <see cref="FileControlKeyScreen"/> from <c>FileControlBinder.ResolveFiles</c> over EVERY declared file once the data forest is indexed.
+/// <see cref="FileControlKeyScreen"/> from <c>FileResolver.ResolveFiles</c> over EVERY declared file once the data forest is indexed.
 /// <para>WHY IT EXISTS. These rules are not enforced by <c>KeyedIoBinder.KeyedValidateFile</c>, which runs on the
 /// FIRST KEYED VERB that names the file: an entry whose RECORD KEY and ALTERNATE RECORD KEY both sit under an
 /// OCCURS clause would then compile with zero diagnostics when the procedure division only OPENs and CLOSEs the
@@ -67,7 +67,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// RECORD KEY after them.</para>
 /// <para>ALSO NOT HERE, and the one place §2023:12.4.5.2 SR8 is written down twice: the COLLATING SEQUENCE clause is a
 /// Format-1 clause too, and a file-level one on a non-indexed file is refused by
-/// <c>FileControlBinder.ResolveFileCollating</c> (COBOL1582) — because that test is ALSO the guard that stops the
+/// <c>FileCollatingResolver.ResolveFileCollating</c> (COBOL1582) — because that test is ALSO the guard that stops the
 /// rest of that method, and splitting a guard from its report would leave the resolution running on an entry it
 /// has already refused. Its citation was §2023:12.4.5.7.1, the clause's descriptive General paragraph; it is SR8 and
 /// now says so. The traceability row `SR-12.4.5.2-8` names both sites.</para>
@@ -101,7 +101,7 @@ internal static class FileControlKeyRules
             (f, op) => op.Name is not null && !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} shall reference a data item within a record description entry associated with "
-                + $"'{f.SelectName}' (ISO §2023:12.4.5.12.3 SR2)"),
+                + $"'{f.CobolName}' (ISO §2023:12.4.5.12.3 SR2)"),
 
         // SR2's OTHER obligation. The sentence joins a CATEGORY and a LOCATION with "within", and a rule read as
         // one predicate gets one screen: the location half above alone would let a `PIC 9(5)` prime key build
@@ -188,7 +188,7 @@ internal static class FileControlKeyRules
             (f, op) => !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} shall be defined within a record description entry associated with "
-                + $"'{f.SelectName}' (ISO §2023:12.4.5.6.3 SR2)"),
+                + $"'{f.CobolName}' (ISO §2023:12.4.5.6.3 SR2)"),
 
         new("SR-12.4.5.6.3-2", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR2",
             "shall be defined as a data item of category alphanumeric or national",
@@ -255,7 +255,7 @@ internal static class FileControlKeyRules
         // SR7 — the SUPPRESS WHEN literal-1. ONE numbered rule, THREE obligations, three rows with
         // one rule-id: the operand's KIND, its CATEGORY against data-name-1's, and an ALL literal's length. Nothing
         // screened any of them, so SUPPRESS WHEN 5 / B"1" / ALL "AB" and a national literal on an alphanumeric key
-        // compiled clean. The operand is read ONCE (FileControlBinder.ReadSuppressWhen, the literal-position chokepoint),
+        // compiled clean. The operand is read ONCE (FileResolver.ReadSuppressWhen, the literal-position chokepoint),
         // so a constant-name, a symbolic-character and a concatenation expression arrive here as the literal they
         // stand for. A keyword figurative has no category of its own (§2023:8.3.3.6.4 GR1 — it takes the context's), so
         // the category row asks only a literal.
@@ -513,7 +513,7 @@ internal static class FileControlKeyRules
             (f, op) => op.Name is not null && !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} must reference a data item within a record description entry associated with "
-                + $"'{f.SelectName}' (ANSI §1985:IX.2.7.3 SR2)")
+                + $"'{f.CobolName}' (ANSI §1985:IX.2.7.3 SR2)")
         { Supersedes = "SR-12.4.5.12.3-2" },
         new("1985-SR-IX.2.7.3-2", "IX.2.7.3", "ANSI §1985:IX.2.7.3 SR2",
             "must reference a data item of the category alphanumeric",
@@ -530,7 +530,7 @@ internal static class FileControlKeyRules
             (f, op) => !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} must be defined within a record description entry associated with "
-                + $"'{f.SelectName}' (ANSI §1985:IX.2.5.3 SR2)")
+                + $"'{f.CobolName}' (ANSI §1985:IX.2.5.3 SR2)")
         { Supersedes = "SR-12.4.5.6.3-2" },
         new("1985-SR-IX.2.5.3-2", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR2",
             "must be defined as a data item of the category alphanumeric",

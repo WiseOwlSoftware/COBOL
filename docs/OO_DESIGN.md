@@ -60,7 +60,7 @@ tag (`__formal_` for a method formal's `ref` parameter, `__addr_`, `__fkey_`, `_
 `__X` member enters a family and no site derives an untagged `"__" + word` — the shape that turned a formal named
 N into the paragraph-count constant `__N`). The file-connector key bands (`::EXT::`, `::INST::`, `::FACT::`, `::SORT::`) are declared
 once, in the runtime (`Runtime.IO.FileRegistryKey`, which `FileRegistry` reads back), and one rule keys every owner's files
-(`Binding/Model/FileConnectorKey.Qualify`): an INST or FACT host file is minted per OBJECT, so a subclass's factory has its own connector
+(`Binding/Model/FileConnectorKey.Of`): an INST or FACT host file is minted per OBJECT, so a subclass's factory has its own connector
 (§2023:9.3.9), under the class's run-unit root `OoClassSymbol.RunUnitKey` (`ProgramTable.ClassPath` of the EXTERNALIZED name). Statement binding is the P7 collaborator `Binding/Procedure/Verbs/OoBinder.cs`; emission is the P7
 collaborator `Lowering/Verbs/OoEmitter.cs`. The former ambient flags are gone: `ActiveMethodScope` push/pops
 via `BinderContext.EnterMethodScope`; the class-unit and owner-class facts (`OoDataBinder.IsClassUnit`, `OoDataBinder.OwnerClassName`) are read from the `init`-only `DataBinder.OoRole`;

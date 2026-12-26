@@ -125,7 +125,7 @@ changes.
 
 Eight readers ask both fields because neither is the usage of an item: `d.Pic?.Usage ?? d.OwnUsage` and its variants
 in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `ResolveRedefinesPass`,
-`ItemCategory` (twice), `FileKeyMatching`, `SymbolTableFinish` and `FileControlBinder.ObsoleteFdClauses`.
+`ItemCategory` (twice), `FileKeyMatching`, `SymbolTableFinish` and `ObsoleteFdClauseBinder`.
 
 ### 3.3 Who writes and who reads each inherited attribute
 

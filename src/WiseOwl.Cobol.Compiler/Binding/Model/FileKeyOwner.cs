@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The source element a declared file's description belongs to, as the bands its connector key takes
-/// (<see cref="FileConnectorKey.Qualify"/>): one closed set of three owners, each its data.</summary>
+/// (<see cref="FileConnectorKey.Of"/>): one closed set of three owners, each its data.</summary>
 public sealed class FileKeyOwner
 {
     /// <summary>A program or function's DATA DIVISION: the key is the program's own, a file connector being internal to its

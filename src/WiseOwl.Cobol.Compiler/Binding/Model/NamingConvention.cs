@@ -207,8 +207,10 @@ public static class NamingConvention
     /// keyword and carries no <c>@</c> (<see cref="CsNames.CSharpReservedKeywords"/>).</summary>
     public static string AddressCarrierName(string rootClrName) => AddressCarrierPrefix + rootClrName;
 
-    /// <summary>A method-scope file's instance connector-key field name.</summary>
-    public static string InstanceFileKeyName(string fileName) => InstanceFileKeyPrefix + DataItem.Sanitize(fileName);
+    /// <summary>The name of the emitted object field that holds an object's own key of <paramref name="file"/>'s connector
+    /// (<see cref="FileConnectorKey.IsPerObject"/>); null for a file whose key is the same for the whole run unit.</summary>
+    public static string? InstanceFileKeyName(FileModel file) =>
+        file.ConnectorKey.IsPerObject ? InstanceFileKeyPrefix + DataItem.Sanitize(file.CobolName) : null;
 
     /// <summary>An OCCURS DYNAMIC table's CAPACITY register name (keyed on the table's own C# name).</summary>
     public static string CapacityRegisterName(string tableClrName) => CapacityRegisterPrefix + tableClrName;

@@ -186,7 +186,7 @@ public enum DialectBehavior
     /// unsuccessful"; its I-O status 44 item c names the fixed-or-variable-length format of the RECORD clause), whereas
     /// §1985:VII.1.3.5 names only "the RECORD IS VARYING clause", with Format 3's size "completely defined in the
     /// record description entry" (§1985:VII.3.8.4 GR14). So at <c>--std 85</c> a Format 3 range only documents the record
-    /// sizes and no WRITE is refused for it. The consumer is <c>FileControlBinder.BindRecordClause</c>.</summary>
+    /// sizes and no WRITE is refused for it. The consumer is <c>FileSectionBinder.BindRecordClause</c>.</summary>
     RecordContainsRangeBindsRecordSize = 13,
 
     /// <summary>ISO/IEC 1989:2023 §2023:14.9.51.4 GR29b — a random or dynamic WRITE of a relative file whose key item holds
@@ -518,7 +518,7 @@ public enum DialectBehavior
     /// <summary>§2002:13.16.10.2 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1"
     /// (§2023:13.18.10.3 SR1 the same). The 1985 BLOCK CONTAINS clause has no syntax rules (§1985:VII.3.3) and says only
     /// that the two integers "refer to the minimum and maximum size of the physical record, respectively" (§1985:VII.3.3.3
-    /// GR4), so at <c>--std 85</c> equal bounds translate. The consumer is <c>FileControlBinder</c>'s
+    /// GR4), so at <c>--std 85</c> equal bounds translate. The consumer is <c>FileSectionBinder</c>'s
     /// BLOCK CONTAINS binding.</summary>
     BlockContainsRangeOrdered = 52,
     /// <summary>§2002:8.8.4.1.1 — "A relation condition shall contain at least one reference to an operand that is not a

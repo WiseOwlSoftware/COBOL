@@ -14,7 +14,7 @@ public static partial class DiagnosticCatalog
     /// the SAME OCCURS ban in the same words, which is why they share one code: a rule set with one member written
     /// down is where the missing members hide.
     /// <para>⛔ THE KEY-CLAUSE ARM IS ONE TABLE, <c>FileControlKeyRules</c>, run from
-    /// <c>FileControlBinder.ResolveFiles</c> over EVERY declared file. It does not run from <c>KeyedIoBinder</c> on the
+    /// <c>FileResolver.ResolveFiles</c> over EVERY declared file. It does not run from <c>KeyedIoBinder</c> on the
     /// first keyed VERB naming the file, so these entry rules are not silent for a file the program only OPENed and
     /// CLOSEd. Two citations to keep straight: the required-clause rule is
     /// §2023:12.4.5.2 SR10, not §2023:12.4.5.13 (which has no syntax rules at all — they live in §2023:12.4.5.13.3), and the
@@ -448,7 +448,7 @@ public static partial class DiagnosticCatalog
     /// None was screened: an OCCURS item compiled and died at OPEN, a PIC 99 item crashed the C#
     /// backend, a BASED item died EC-DATA-PTR-NULL at OPEN, and a one-, three-character, national, FD-record,
     /// dynamic-length or variable-length item ran with a truncated, padded or wrong-category status. The site names
-    /// the rule it caught; <c>FileControlBinder.ScreenFileStatusItem</c> is the one screen.</summary>
+    /// the rule it caught; <c>FileResolver.ScreenFileStatusItem</c> is the one screen.</summary>
     public static readonly DiagnosticDescriptor FileStatusItemRule = new(
         "COBOL2455", "file-status-item-rule", DiagnosticSeverity.Error,
         "The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it "
@@ -483,7 +483,7 @@ public static partial class DiagnosticCatalog
 
     /// <summary>COBOL2635 — a SELECT clause names a file-name that has no file description entry and no sort-merge
     /// file description entry in the file section (ISO §2023:12.4.5.2 SR3). Such a file would compile clean and
-    /// its first OPEN would abort the run unit as a "compiler defect". Reported by <c>FileControlBinder.BindFileSection</c> at
+    /// its first OPEN would abort the run unit as a "compiler defect". Reported by <c>FileSectionBinder.BindFileSection</c> at
     /// the file control entry.</summary>
     public static readonly DiagnosticDescriptor SelectWithoutFileDescription = new(
         "COBOL2635", "select-without-file-description", DiagnosticSeverity.Error,
@@ -596,7 +596,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:12.3.8.4 GR6/GR9/GR10/GR11 / §2023:12.3.8.3 SR6/SR9/SR10/SR14",
         No1985Rule: No1985Repository);
 
-    // The APPLY COMMIT clause's OWN syntax rules — FileControlBinder.BindApplyCommitClause is the one report
+    // The APPLY COMMIT clause's OWN syntax rules — ApplyCommitBinder.BindApplyCommitClause is the one report
     // (OoEnvironmentRules reports SR6 for the factory and instance definitions, whose I-O-CONTROL no program binder reads).
     public static readonly DiagnosticDescriptor ApplyCommitClauseRule = new(
         "COBOL4709", "apply-commit-clause-rule", DiagnosticSeverity.Error,
@@ -755,7 +755,7 @@ public static partial class DiagnosticCatalog
     /// <summary>COBOL6848 — the operand of a PADDING CHARACTER clause breaks the clause's syntax rules:
     /// literal-1 that is not one alphanumeric character (§1985:VII.2.7.3 SR1, §2002:12.3.4.10.2 SR1), or data-name-1 that is
     /// not a one-character alphanumeric item of the working-storage, local-storage or linkage section (§1985:VII.2.7.3 SR3,
-    /// §2002:12.3.4.10.2 SR3). Emitted by <c>FileControlBinder.CapturePadding</c>; the clause exists at COBOL-85 and COBOL-2002.</summary>
+    /// §2002:12.3.4.10.2 SR3). Emitted by <c>PaddingClauseBinder.CapturePadding</c>; the clause exists at COBOL-85 and COBOL-2002.</summary>
     public static readonly DiagnosticDescriptor PaddingCharacterOperand = new(
         "COBOL6848", "padding-character-operand", DiagnosticSeverity.Error,
         "The operand of the PADDING CHARACTER clause is not one character. §1985:VII.2.7.3 SR1: \"Literal-1 must be a "

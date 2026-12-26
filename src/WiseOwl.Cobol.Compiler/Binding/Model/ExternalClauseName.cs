@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// specified, is the name of the file connector or record that is externalized to the operating environment. If literal-1 is
 /// not specified, the externalized name of the file connector or record is the name specified in the file description entry
 /// or the data-name format of the entry-name clause, respectively." Both hosts of the one EXTERNAL clause ask it: the file
-/// description entry's binder (<c>FileControlBinder.BindFileSection</c>) and the record (<see cref="DataItem.ExternalizedRecordName"/>).
+/// description entry's binder (<c>FileSectionBinder.BindFileSection</c>) and the record (<see cref="DataItem.ExternalizedRecordName"/>).
 /// It lives in the model layer because the record asks it, and the model depends on no binder.</summary>
 internal static class ExternalClauseName
 {
