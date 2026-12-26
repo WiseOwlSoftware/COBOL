@@ -323,7 +323,7 @@ internal sealed class VersionConformancePass
                             $"RD '{report.DisplayName}' printable item '{field.PrintItem.DisplayName}'");
             // SUM counters (§2023:13.18.54) analyze their PICTURE for the counter scale (GR1) in a distinct Analyze call off
             // both the forest and the printable-item walk (ReportOperandBinder.BindSumClause), so an external-float /
-            // national-edited SUM-counter picture carries its 0900 here on ReportSumModel.SkeletonGate. Fires once per SUM ENTRY (ReportSumFamily,
+            // national-edited SUM-counter picture carries its 0900 here on ReportSumFamily.SkeletonGate. Fires once per SUM ENTRY (ReportSumFamily,
             // the PICTURE is the entry's, whatever its occurrences), so a NON-printable SUM gets its
             // one 0900, and a printable SUM (also a print item, gated above) gets both.
             foreach (var family in report.SumFamilies)

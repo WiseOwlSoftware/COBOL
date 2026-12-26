@@ -1280,8 +1280,7 @@ incompatible content → EC-DATA-INCOMPATIBLE); HIGHEST/LOWEST-ALGEBRAIC per mod
 Table 10 rendered from PDF pages 489–490 to confirm the OCR'd row E); the 2002 introduction gate keys on
 `IsFloatEdited` through the ONE `PicInfo.ConstructId` (the forest, report printables and the
 report SUM-counter Analyze alike — that ONE function also keys national-edited off the
-category-national picture's own `EditMask`, and `PicInfo.SkeletonGate`, which existed only to carry the recovered
-national-edited identity forward, is gone); the
+category-national picture's own `EditMask`); the
 EC-DATA-INCOMPATIBLE flag / fatal ambient gate; COBOL1659 (§2023:13.18.63.3 SR6's literal-FORM rule, BOTH
 directions, decided once in `ValueLiteralScreen.ValidateValueCategory`, which every item VALUE reaches through the ONE
 screen `ValueLiteralScreen.ScreenValueLiteral` — format 1's `RawValue` and format 2's per-occurrence literals alike — and

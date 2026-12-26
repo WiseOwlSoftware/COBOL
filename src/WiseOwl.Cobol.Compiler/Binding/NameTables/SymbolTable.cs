@@ -448,16 +448,14 @@ public sealed class SymbolTable
         return new(NameClass.SumCounter, counters, default);
     }
 
-    // <summary>
     // The §2023:8.4.2.2 candidate sets of a written data-name, private to the table.
     // The qualification walk (§2023:8.4.2.2.3 SR4), the one candidate set of a spelling in a
     // scope, the set within one record or region, and the data description entry clause's implicit qualification (§2023:8.4.2.2.1 SR5)
     // are the table's, and a caller hands it the written words: the
-    // procedure division a <see cref="WrittenQualifiedName"/>, a data division clause the <see cref="WrittenDataName"/> its model keeps.
+    // procedure division a WrittenQualifiedName, a data division clause the WrittenDataName its model keeps.
     // The questions that answer no symbol (whether a spelling is declared, how many declarations the qualifiers reach, whether a
-    // candidate's chain carries the written qualifiers) take the words as text: a <c>bool</c> or a count names nothing a caller could
+    // candidate's chain carries the written qualifiers) take the words as text: a bool or a count names nothing a caller could
     // use as an operand.
-    // </summary>
 
     /// <summary>The written data-name's candidate set in <paramref name="scope"/> (the procedure division's
     /// <see cref="IdentifyDataName(WrittenQualifiedName, bool)"/> asks it in the active scope; the storage-claim scan in the scope of
@@ -870,21 +868,19 @@ public sealed class SymbolTable
                && DataNameCandidates(written.Name, written.QualifierWords, scope).Count != 0;
     }
 
-    // <summary>
     // COBOL-85's fourth disjoint set: condition-names, data-names and record-names are one set of names.
     // §1985:IV.4.2.2.1.1 groups the user-defined words of a source program into disjoint sets, the fourth "condition-names, data-names,
     // and record-names", and "all user-defined words within a given disjoint set must be unique, except as specified in the rules for
     // uniqueness of reference"; §1985:IV.4.3.8.1 SRL2.1: "For each nonunique user-defined name that is explicitly referenced, uniqueness
     // must be established through a sequence of qualifiers which precludes any ambiguity of reference." So at COBOL-85 a level-88
-    // <c>X</c> and a data item <c>X</c> of one source program may both be declared (<see cref="UserWordKinds.MayBeOneWord"/>), and a
-    // reference to <c>X</c> is unique only when its qualifiers reach one of them, counted over both classes. From COBOL-2002 the two are
+    // X and a data item X of one source program may both be declared (UserWordKinds.MayBeOneWord), and a
+    // reference to X is unique only when its qualifiers reach one of them, counted over both classes. From COBOL-2002 the two are
     // different types of user-defined word that one source element shall not share (§2023:8.3.2.2, COBOL2692), so no pair of one tier
     // exists to count and these questions answer nothing.
-    // <para>The data-name lookup counts the condition-names (<see cref="ConditionNamesRivalingData"/>, in <see cref="DataNameCandidates"/>)
-    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>; <see cref="DataItemsRivalingSwitch"/>, asked by <c>SetAlterBinder.SwitchCondOf</c> and <c>IoControlBinder.ResolveRerunConditions</c>, for a switch's),
+    // The data-name lookup counts the condition-names (ConditionNamesRivalingData, in DataNameCandidates)
+    // and the condition-name lookup the data items (DataItemsRivalingCondition, asked by ConditionBinder.ConditionOf; DataItemsRivalingSwitch, asked by SetAlterBinder.SwitchCondOf and IoControlBinder.ResolveRerunConditions, for a switch's),
     // each in the tier its own survivors stand in: across tiers the nearer declaration is the referenced one (§1985:X.1.3.8.2 GR3a), which
-    // <see cref="NearestDeclaringData"/> and <see cref="NearestDeclaringConditions"/> already decide.</para>
-    // </summary>
+    // NearestDeclaringData and NearestDeclaringConditions already decide.
 
     /// <summary>Whether the edition puts condition-names in the data-names' disjoint set (COBOL-85 only).</summary>
     private bool ConditionNamesShareTheDataNameSet => _data.Edition.Edition.ConditionNamesShareTheDataNameSet;
@@ -964,9 +960,9 @@ public sealed class SymbolTable
             RecordData(target, written, report: true);
     }
 
-    // <summary>The names the procedure division header and the LINKAGE SECTION's entry rules ask of an element's linkage records,
-    // before the bind's name tables are complete: the header runs inside the data division's bind (<c>LinkageBinder.CallBindLinkage</c>,
-    // <c>OoDataBinder.BindMethodData</c>), so each answer reads the records it is handed, by the table's one name equality.</summary>
+    // The names the procedure division header and the LINKAGE SECTION's entry rules ask of an element's linkage records,
+    // before the bind's name tables are complete: the header runs inside the data division's bind (LinkageBinder.CallBindLinkage,
+    // OoDataBinder.BindMethodData), so each answer reads the records it is handed, by the table's one name equality.
 
     /// <summary>The level-01 or level-77 LINKAGE SECTION record among <paramref name="linkageRoots"/> that a procedure division
     /// header's USING operand or RETURNING item <paramref name="written"/> names (§2023:14.2.2 SR1: each shall be such an entry);

@@ -577,7 +577,7 @@ public sealed record PicInfo(
 
     /// <summary>The 2002-introduction gate this PICTURE's shape carries, or null when the shape is version-invariant: the
     /// one answer every Analyze site asks (the forest and report printable items, <c>VersionConformancePass.GateDataItem</c>,
-    /// and the report SUM counter's scale picture, <c>ReportSumModel.SkeletonGate</c>, whose PicInfo is otherwise
+    /// and the report SUM counter's scale picture, <c>ReportSumFamily.SkeletonGate</c>, whose PicInfo is otherwise
     /// discarded). The floating-point numeric-edited form (symbol E) keys on
     /// <see cref="IsFloatEdited"/>; NATIONAL-EDITED (§2023:8.5.2.11, §2023:13.18.40.4 GR10) on the
     /// category-national picture's edit mask, which is what the category is in this model (the same
