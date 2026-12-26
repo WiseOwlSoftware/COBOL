@@ -182,7 +182,7 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.7-Operators/arithmetic_operators_with_spaces_control`
 - `conformance-suite/cases/8.7-Operators/binary-operator-no-space-before`
@@ -242,4 +242,5 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/unary-operator-after-an-argument-without-parenthesis`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/unary-operator-after-an-argument-without-parenthesis-control`
+- `conformance-suite/wiseowl/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb9768_power_range_is_the_value_85`
 <!-- /generated:proven-by -->

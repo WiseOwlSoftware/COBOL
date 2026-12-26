@@ -1282,7 +1282,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   arbitrary-precision form (`CobolBig`), and MAX, MIN and an odd MEDIAN return the selected argument's content
   whole (`CobolExact`), a float item's content as its exact binary expansion. The numbers VARIANCE and PRESENT-VALUE
   form on the way (n² times the variance, the value times `(1 + rate)^n`) are WORKING values (`CobolExact.Working`, `CobolBig.Working`):
-  bounded by the working size alone, not by the 10^6145 of a program's value, so an in-range result is never an
+  they have no range, not the 10^6145 of a program's value, so an in-range result is never an
   EC-SIZE-OVERFLOW of its own numerator; the result is range-checked where it lands. Under `ARITHMETIC IS STANDARD-DECIMAL` the
   SDIDI is the value and nothing here applies.
 
