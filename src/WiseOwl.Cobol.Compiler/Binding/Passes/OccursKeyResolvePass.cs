@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -48,7 +49,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
         foreach (var table in binder.ClauseResolutionForest())
         {
             if (table.OccursSpec is not { Keys.Count: > 0 } spec) continue;
-            using var _ = binder.Edition.At(table);
+            using var _ = binder.Edition.At(table, DataClauseKind.Occurs);
             string subject = table.DisplayName;
             spec.ResolvedKeys.Clear();
             spec.NamedKeys.Clear();

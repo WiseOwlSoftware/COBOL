@@ -100,7 +100,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     {
         if (senderIsSelfSuper)
         {
-            using var atWord = ctx.Edition.At(sender?.Predefined);   // the refusal is about the SELF / SUPER word
+            using var atWord = ctx.Edition.At(sender?.Written);   // the refusal is about the SELF / SUPER word
             // ⛔ NAME THE RECEIVERS AND THE WORD THE PROGRAM WROTE. The statement reads
             // `SET … TO SELF/SUPER`, and the diagnostic renderer transliterates U+2026 to ASCII, so the user
             // would be shown `SET . TO SELF/SUPER` — neither the receivers they wrote nor the sender they wrote.
@@ -116,6 +116,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         bool unresolved = false;
         foreach (var t in targetRefs)
         {
+            using var atReceiver = ctx.Edition.At(t);
             if (SetIndexNameOperand(t, "receiving operand", "data-pointer", DataPointerSetRule())) return BoundRejected.Reported(ctx.Edition);
             if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
             {
@@ -140,6 +141,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // A rejection, not BoundUnsupported, is returned here: the caller's re-route declines for exactly
             // this shape, so an unsupported result would be unreachable and the statement would fall into the
             // Format-1 arithmetic store instead.
+            using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -177,7 +179,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             for (int i = 0; i < targets.Count; i++)
             {
                 if (!host.PointerStore.ScreenPointerReceiverRestriction(targets[i], WrittenSource.Of(written[i]),
-                        senderRestriction, sender.Text, addressSender: false))
+                        senderRestriction, sender.Text, addressSender: false, writtenSender: sender.Written))
                     return BoundRejected.Reported(ctx.Edition);
             }
         }
@@ -213,6 +215,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                 $"SET {written} TO {senderText}: a message-tag SET names exactly one receiving data-name-4 "
                 + "(ISO §2023:14.9.39.2 Format 17 prints no repetition of the receiving operand)");
         var t = receivers[0];
+        using var atReceiver = ctx.Edition.At(t);
         if (SetIndexNameOperand(t, "receiving operand", "message-tag", "ISO §2023:14.9.39 Format 17, §2023:14.9.39.3 SR35")) return BoundRejected.Reported(ctx.Edition);
         if (host.Expr.ResolveReceiving(t) is not { } target) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
         if (target.Item.Pic?.Category is not PicCategory.MessageTag)
@@ -222,6 +225,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         Place? source = null;
         if (!toNull)
         {
+            using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET {written} TO {senderText}: data-name-5 shall be a message-tag data item — the sender of a "
@@ -269,7 +273,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     {
         if (senderIsSelfSuper)
         {
-            using var atWord = ctx.Edition.At(sender?.Predefined);   // the refusal is about the SELF / SUPER word
+            using var atWord = ctx.Edition.At(sender?.Written);   // the refusal is about the SELF / SUPER word
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                 $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText ?? "SELF/SUPER"}: SELF and SUPER "
                 + $"are object references, not {format.Plural} "
@@ -282,6 +286,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         bool unresolved = false;
         foreach (var t in targetRefs)
         {
+            using var atReceiver = ctx.Edition.At(t);
             if (SetIndexNameOperand(t, "receiving operand", format.Kind, rules)) return BoundRejected.Reported(ctx.Edition);
             if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
             {
@@ -299,6 +304,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         Place? source = null;
         if (!toNull)
         {
+            using var atSender = ctx.Edition.At(sender?.Written);
             if (sender is not { IsIdentifierOperand: true })   // SR20 / SR21 over a literal / expression sender
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,

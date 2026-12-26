@@ -52,6 +52,13 @@ internal sealed class UserWordDeclarations(DataBinder data)
         return true;
     }
 
+    /// <summary>The same for a word that has a context of its own: the rules of the word stand at the word (kb/Work PB9225).</summary>
+    internal bool DeclareUserWord(Antlr4.Runtime.ParserRuleContext word, UserWordKind kind)
+    {
+        using var atWord = data.Edition.At(word);
+        return DeclareUserWord(word.GetText(), kind);
+    }
+
     /// <summary>Record one <c>FUNCTION … INTRINSIC</c> specifier's members in the REPOSITORY membership
     /// <see cref="RepositoryIntrinsicSpecifier"/> reads: <c>ALL</c> (§2023:12.3.8.3 SR13) or each listed name (SR12) by
     /// its CANONICAL name (an EQUATE / SUBSTITUTE synonym names its intrinsic), so every spelling of the function is
@@ -81,7 +88,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
         foreach (var re in repository)
             if (re.FUNCTION() is not null && re.INTRINSIC() is not null) AddRepositoryIntrinsics(re);
         foreach (var f in formals)
-            using (data.Edition.At(f)) DeclareUserWord(f.GetText(), UserWordKind.ParameterName);
+            DeclareUserWord(f, UserWordKind.ParameterName);
     }
 
     /// <summary>⛔ §1985:IV.4.2.2.1.1: a COPY statement's text-name and library-name are user-defined words, each of a disjoint set of

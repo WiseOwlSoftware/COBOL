@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -22,4 +23,10 @@ internal static class DiagnosticCursorAt
     /// <summary>Position at a bound data item's declaring entry (<see cref="Model.DataItem.DeclaredAt"/>) — the
     /// post-build model passes' form.</summary>
     public static DiagnosticCursorScope At(this IDiagnosticSink sink, Model.DataItem item) => sink.At(item.DeclaredAt);
+
+    /// <summary>Position at the clause of kind <paramref name="clause"/> that the entry of <paramref name="item"/> writes, for a rule of that
+    /// clause (kb/Work PB9225); at the entry when it writes none, as for a clause a type declaration supplied. A copy's entry is that of
+    /// the item it copies, as its <see cref="Model.DataItem.DeclaredAt"/> is.</summary>
+    public static DiagnosticCursorScope At(this IDiagnosticSink sink, Model.DataItem item, DataClauseKind clause) =>
+        sink.At(item.WrittenDescription?.At(clause) is { IsSet: true } at ? at : item.DeclaredAt);
 }

@@ -41,8 +41,7 @@ public static class FlagDirectiveProcessor
             if (FlagDirectiveLine.OfWord(line.Parsed.Word) is not { } directive) continue;
 
             string operand = line.Parsed.Operand;
-            int at = line.Column;
-            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive
+            var position = line.PositionIn(lineMap, sourcePath);
 
             // The directive-WORD edition gate already fired at the ONE directive-recognition point
             // (CompilerDirectiveCatalog, from the flag-14-directive-2023 and flag-02-directive-2014 rows'
@@ -51,10 +50,10 @@ public static class FlagDirectiveProcessor
             // COBOL0903 obsolete WARNING at 2023 — §2023:7.3.14.1 NOTE / §2023:4.2.13: obsolete elements are still
             // SUPPORTED and merely flagged, never rejected/removed). This stage collects the options.
 
-            if (FlagDirectiveLine.TryParse(directive, operand, out var options, out bool on, out string? error))
+            if (FlagDirectiveLine.TryParse(directive, operand, out var options, out bool on, out string? error, out int errorWord))
                 events.Add(FlagDirectiveLine.Row(directive), line.Line, new FlagEvent(line.Line, directive, on, options));
             else
-                ReportMalformed(directive, error, edition, diagnostics, loc);
+                ReportMalformed(directive, error, edition, diagnostics, errorWord < 0 ? position.At : position.OperandWord(errorWord));
 
             lines.Consume(line);   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
         }
@@ -65,12 +64,12 @@ public static class FlagDirectiveProcessor
     /// asks of a directive line in an OMITTED conditional-compilation branch ("syntactically correct in the initial source
     /// text and library text"): the same parse and the same COBOL1622 the compiled directive gets,
     /// and nothing applied. <paramref name="word"/> is the directive word (<c>FLAG-02</c> / <c>FLAG-14</c>).</summary>
-    internal static void CheckOperand(string word, string operand, EditionInfo edition, DiagnosticBag diagnostics, SourceLocation loc)
+    internal static void CheckOperand(string word, string operand, EditionInfo edition, DiagnosticBag diagnostics, DirectivePosition position)
     {
         var directive = FlagDirectiveLine.OfWord(word)
             ?? throw new ArgumentException($"'{word}' is not a migration-flagging directive word", nameof(word));
-        if (!FlagDirectiveLine.TryParse(directive, operand, out _, out _, out string? error))
-            ReportMalformed(directive, error, edition, diagnostics, loc);
+        if (!FlagDirectiveLine.TryParse(directive, operand, out _, out _, out string? error, out int errorWord))
+            ReportMalformed(directive, error, edition, diagnostics, errorWord < 0 ? position.At : position.OperandWord(errorWord));
     }
 
     /// <summary>The ONE COBOL1622 sentence — the compiled directive and its omitted twin say the same thing.</summary>

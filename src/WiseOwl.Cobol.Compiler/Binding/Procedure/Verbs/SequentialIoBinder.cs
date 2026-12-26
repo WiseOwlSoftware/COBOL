@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -55,6 +56,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             }
             foreach (var spec in clause.openFileSpec())
             {
+                using var atFile = ctx.Edition.At(spec.dataReference());
                 // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
                 if (!ctx.Validation.ResolveFile(spec.dataReference(), "OPEN", out var file, admitsReportFile: true)) return BoundRejected.Reported(ctx.Edition);
                 // §2023:14.9.27.3 SR8: OPEN … SHARING WITH ALL OTHER (clause or phrase) requires a LOCK MODE clause,
@@ -110,6 +112,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         var closes = new List<(FileModel, BoundCloseKind)>();
         foreach (var phrase in c.closeFilePhrase())
         {
+            using var atFile = ctx.Edition.At(phrase.fileName());
             string name = phrase.fileName().GetText();
             // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
             if (!ctx.Validation.ResolveFile(phrase.fileName(), "CLOSE", out var file, admitsReportFile: true)) return BoundRejected.Reported(ctx.Edition);
@@ -211,6 +214,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
     public BoundStatement BindWrite(Core.WriteStatementContext w)
     {
+        using var atFile = ctx.Edition.At((ParserRuleContext?)w.fileName() ?? w.recordName());
         if (ResolveWriteRecord(w, out var file, out var record, out var bindFrom) is { } refused) return refused;
         // §2023:14.9.51.3 SR12's REPORT half (its sort-merge half is UnsupportedOrg's).
         if (!ctx.Validation.ScreenReportFileReference(file, "WRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12 — \"The file description "
@@ -304,6 +308,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
     public BoundStatement BindRead(Core.ReadStatementContext r)
     {
+        using var atFile = ctx.Edition.At(r.fileName());
         // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
         if (!ctx.Validation.ResolveFile(r.fileName(), "READ", out var file)) return BoundRejected.Reported(ctx.Edition);
         // §2023:13.4.5.3 SR3c is a rule of the FILE DESCRIPTION ENTRY, so it is asked BEFORE the organization reroute
@@ -390,6 +395,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
     public BoundStatement BindRewrite(Core.RewriteStatementContext rw)
     {
+        using var atFile = ctx.Edition.At((ParserRuleContext?)rw.fileName() ?? rw.recordName());
         if (ResolveRewriteRecord(rw, out var file, out var record, out var bindFrom) is { } refused) return refused;
         // §2023:14.9.35.3 SR11's REPORT half, asked of the record's file (the FILE format asks it in ResolveFile).
         if (!ctx.Validation.ScreenReportFileReference(file, "REWRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11 — \"File-name-1 shall "
@@ -443,6 +449,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     /// entries reports it where it is written (<see cref="Passes.ResolveRecordFormatPass"/>).</summary>
     private void ScreenFormatFromOperand(FileModel file, BoundOperand? from, string verb)
     {
+        using var atSender = ctx.Edition.On(from);
         if (file.Format is null || from is not BoundFieldOperand { Place.Item: { } item } || file.HoldsRecord(item.Root)) return;
         int level = ctx.Edition.DialectLevel;
         if (item.Renames is not null)
@@ -552,6 +559,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (wba.PAGE() is not null) return new BoundAdvancing(before, true, null);
         if (MnemonicOperand(wba) is (var m, var name, var system))
         {
+            using var atMnemonic = ctx.Edition.At(m);
             // A mnemonic-name is a WORD (§2023:8.3.2.2.16), so it takes no subscript, reference modification or
             // qualifier. The grammar cannot refuse one in THIS slot (it is identifier-2's
             // dataReference too), so this arm does, with the one message the parse layer gives the other three.

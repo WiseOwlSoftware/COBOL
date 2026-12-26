@@ -11,6 +11,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 
+/// <summary>A file a USING or GIVING phrase names, and where: a rule about it stands on its name (<see cref="WrittenPositions"/>).</summary>
+internal readonly record struct NamedFile(FileModel File, Core.DataReferenceContext Written);
+
 /// <summary>The phrases and SD facts SORT (§2023:14.9.40, Format 1) and MERGE (§2023:14.9.24) share, bound once for both
 /// verbs (docs/rearchitecture/DESIGN-architecture-review.md §8.3): the declarative placement leg, the
 /// file KEY phrase (through <see cref="SortKeyAdmission"/>, the one key-admissibility predicate), COLLATING SEQUENCE,
@@ -129,6 +132,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // identifier: §2023:8.4.3.3.3's NOTE forbids the reference-modifier and §2023:14.9.40.3 SR6b the subscript. The one
             // data-name-n screen refuses both BEFORE the resolver, which would otherwise hand back the base item
             // with the modifier dropped and key the file on the whole field.
+            using var atKey = ctx.Edition.At(dref);
             if (!ctx.Data.ScreenDataNameShape(dref, "SORT/MERGE key", rules == SortKeyRules.Merge
                     ? DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry that either contains an "
@@ -256,6 +260,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         AlphabetDef? nat = pcs.National;
         if (natWord is not null)
         {
+            using var atNational = ctx.Edition.At(natWord);
             var natAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(natWord);
             if (SpecialNamesBinder.CollatingAlphabetFault(ctx.Edition.Edition, natAlphabet, national: true) is { } natFault)
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
@@ -267,6 +272,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         // Alphabet-name-1 (alphabetic/alphanumeric keys, GR5a); a FOR NATIONAL-only phrase leaves the
         // alphanumeric keys on the program collating sequence (GR5b per class).
         if (alnumWord is null) return (pcs with { National = nat }, null);
+        using var atAlphabet = ctx.Edition.At(alnumWord);
         var alnumAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(alnumWord);
         if (alnumAlphabet.Alphanumeric is not { } alnumDef)
         {
@@ -314,7 +320,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// §2023:14.9.24.3 SR9, "described in a file description entry that is not for a report file" (this
     /// method does not look the name up privately and ask only the sort-merge half). A failure there is REPORTED
     /// and answers false; so does every other refusal here, each reported once.</remarks>
-    internal bool SortMapIoFiles(Core.DataReferenceListContext? list, List<FileModel> files, bool merge, bool giving)
+    internal bool SortMapIoFiles(Core.DataReferenceListContext? list, List<NamedFile> files, bool merge, bool giving)
     {
         string verb = merge ? "MERGE USING/GIVING" : "SORT USING/GIVING";
         string reportRule2023 = merge
@@ -329,6 +335,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         string reportRule = ctx.Edition.Edition.Cite("", reportRule2023, y2002: reportRule2002, y2014: reportRule2014);
         foreach (var dref in list?.dataReference() ?? [])
         {
+            using var atFile = ctx.Edition.At(dref);
             if (!ctx.Validation.ResolveFile(dref, verb, out var f, statementRule: reportRule))
                 return false;
             if (f.IsSortMerge)
@@ -352,7 +359,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                         "§2023:12.4.5.5.2 SR1" + (giving ? ")" : merge ? "; §2023:14.9.24.3 SR13)" : "; §2023:14.9.40.3 SR12)"),
                         y2002: "§2002:12.3.4.4.2 SR1" + (giving ? ")" : merge ? "; §2002:14.8.23.2 SR13)" : "; §2002:14.8.36.2 SR12)"),
                         y2014: "§2014:12.4.4.4.2 SR1" + (giving ? ")" : merge ? "; §2014:14.9.23.2 SR13)" : "; §2014:14.9.36.2 SR12)"))));
-            files.Add(f);
+            files.Add(new(f, dref));
         }
         return true;
     }
@@ -365,12 +372,13 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// reach an indexed file in the sort's order, so only an ascending first key on the prime key's bytes writes them
     /// in the prime key's order — without this screen, lifting the keyed-file refusal would turn an over-rejection into
     /// an under-rejection. Returns false when a violation was REPORTED.</summary>
-    internal bool ScreenIndexedGivingKey(IReadOnlyList<BoundSortMergeKey> keys, IReadOnlyList<FileModel> givingFiles, bool merge)
+    internal bool ScreenIndexedGivingKey(IReadOnlyList<BoundSortMergeKey> keys, IReadOnlyList<NamedFile> givingFiles, bool merge)
     {
         if (keys.Count == 0) return true;
         var first = keys[0];
-        foreach (var g in givingFiles)
+        foreach (var (g, written) in givingFiles)
         {
+            using var atFile = ctx.Edition.At(written);
             if (g.Organization != FileOrganization.Indexed || g.PrimeKey is not { } prime) continue;
             // ONE decision over the first key's direction and the prime key's window, the window computed once; the
             // conforming arm is an explicit continue, so no arm leaves the reason unset.
@@ -428,12 +436,13 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// Both reduce to ONE comparison of two <see cref="FileModel.RecordSizeRange"/>s — the bounding file's variable-length
     /// form bounds both ends, its fixed-length form only the upper one. A file with no record description has no size to
     /// compare (its own entry is refused where it is described). Returns false when a violation was REPORTED.</summary>
-    internal bool ScreenTransferRecordSizes(FileModel sd, IReadOnlyList<FileModel> usingFiles, IReadOnlyList<FileModel> givingFiles,
+    internal bool ScreenTransferRecordSizes(FileModel sd, IReadOnlyList<NamedFile> usingFiles, IReadOnlyList<NamedFile> givingFiles,
         bool merge)
     {
         string verb = merge ? "MERGE" : "SORT";
-        foreach (var (other, giving) in usingFiles.Select(f => (f, false)).Concat(givingFiles.Select(f => (f, true))))
+        foreach (var ((other, written), giving) in usingFiles.Select(f => (f, false)).Concat(givingFiles.Select(f => (f, true))))
         {
+            using var atFile = ctx.Edition.At(written);
             // A file with a FORMAT clause and no record description entry formats the entry of a READ INTO or WRITE FROM operand (§2002:13.16.22.3 GR2c). The
             // transfer's implicit READ has no INTO phrase and its implicit WRITE no FROM phrase (§2023:14.9.40.4 GR12b, GR15b: "as if a READ statement with the NEXT
             // phrase, the IGNORING LOCK phrase, and the AT END phrase" and "as if a WRITE statement without any optional phrases"; MERGE's §2023:14.9.24.4 GR7b, GR12b),
@@ -478,6 +487,11 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         return true;
     }
 
+    /// <summary>Where the statement names <paramref name="file"/> in its USING or GIVING phrase: the second of two files that may not stand together is the
+    /// one a rule about the pair stands on (<see cref="WrittenPositions"/>).</summary>
+    private static Core.DataReferenceContext WrittenOf(FileModel file, IReadOnlyList<NamedFile> usingFiles, IReadOnlyList<NamedFile> givingFiles) =>
+        usingFiles.Concat(givingFiles).First(f => ReferenceEquals(f.File, file)).Written;
+
     /// <summary>⛔ THE SAME-CLAUSE RULES OF THE SORT AND MERGE STATEMENTS, ONE SCREEN, over the I-O-CONTROL
     /// membership <see cref="FileModel.SameClauses"/> records for every SAME format. §2023:14.9.40.3 SR10: "No pair of
     /// file-names in the same SORT statement may be specified in the same SAME SORT AREA or SAME SORT-MERGE AREA
@@ -491,11 +505,12 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// sort or sort-merge area clause is SAME [RECORD] AREA (§1985:VII.2.13.2), so two GIVING files in one SAME RECORD AREA clause are
     /// refused below 2002; §2023:14.9.40.3 SR10 narrows the sentence to the SAME AREA clause. MERGE's sentence is the same words at every
     /// edition (§1985:XI.4.1.3 SR8), so its GIVING files may share a record area.</para></summary>
-    internal bool ScreenSameClauses(FileModel sd, IReadOnlyList<FileModel> usingFiles, IReadOnlyList<FileModel> givingFiles,
+    internal bool ScreenSameClauses(FileModel sd, IReadOnlyList<NamedFile> usingFiles, IReadOnlyList<NamedFile> givingFiles,
         bool merge)
     {
         var statement = new List<FileModel> { sd };
-        statement.AddRange(usingFiles.Concat(givingFiles).Where(f => !ReferenceEquals(f, sd)).Distinct().ToList());
+        statement.AddRange(usingFiles.Concat(givingFiles).Select(f => f.File).Where(f => !ReferenceEquals(f, sd)).Distinct().ToList());
+        var giving = givingFiles.Select(f => f.File).ToHashSet();
         string verb = merge ? "MERGE" : "SORT";
         string rule = merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR8", "ISO §2023:14.9.24.3 SR11", y2002: "ISO §2002:14.8.23.2 SR11", y2014: "ISO §2014:14.9.23.2 SR11") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR9", "ISO §2023:14.9.40.3 SR10", y2002: "ISO §2002:14.8.36.2 SR10", y2014: "ISO §2014:14.9.36.2 SR10");
         foreach (var clause in statement.SelectMany(f => f.SameClauses).Distinct())
@@ -508,11 +523,11 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                     $"no pair of file-names in the {verb} statement may be specified in the same {clause.Written} clause",
                 SameClauseKind.Area when merge =>
                     "no pair of file-names in the MERGE statement may be specified in the same SAME AREA clause",
-                SameClauseKind.Area when named.Count(givingFiles.Contains) > 1 =>
+                SameClauseKind.Area when named.Count(giving.Contains) > 1 =>
                     "file-names associated with the GIVING phrase shall not be specified in the same SAME AREA clause",
-                SameClauseKind.RecordArea when !merge && !ctx.Edition.Edition.SortGivingFilesMayShareRecordArea && named.Count(givingFiles.Contains) > 1 =>
+                SameClauseKind.RecordArea when !merge && !ctx.Edition.Edition.SortGivingFilesMayShareRecordArea && named.Count(giving.Contains) > 1 =>
                     "file-names associated with the GIVING phrase may not be specified in the same SAME clause",
-                SameClauseKind.RecordArea when merge && named.Any(f => !givingFiles.Contains(f)) =>
+                SameClauseKind.RecordArea when merge && named.Any(f => !giving.Contains(f)) =>
                     "the only file-names in a MERGE statement that may be specified in the same SAME RECORD AREA clause "
                     + "are those associated with the GIVING phrase",
                 _ => null,
@@ -520,6 +535,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             if (why is null) continue;
             // the one arm whose rule is the 1985 text's alone: the 2023 sentence does not bar a record area
             string cited = clause.Kind == SameClauseKind.RecordArea && !merge ? "§1985:XI.4.4.3 SR9" : rule;
+            using var atSecond = ctx.Edition.At(WrittenOf(named[1], usingFiles, givingFiles));
             ctx.Validation.RejectStatementOperand($"{verb} files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} "
                 + $"are named in one SAME clause: {why} ({cited})");
             return false;
@@ -531,13 +547,14 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// file reel." The files that reside on one reel are those one MULTIPLE FILE TAPE clause names (§1985:VII.2.11.3 GR1),
     /// recorded as <see cref="FileModel.MultipleFileReels"/>. MERGE's alone: SORT's USING files may share
     /// a reel (§1985:XI.4.4.3 SR7). Returns false when a violation was REPORTED.</summary>
-    internal bool ScreenMultipleFileReels(FileModel sd, IReadOnlyList<FileModel> usingFiles, IReadOnlyList<FileModel> givingFiles)
+    internal bool ScreenMultipleFileReels(FileModel sd, IReadOnlyList<NamedFile> usingFiles, IReadOnlyList<NamedFile> givingFiles)
     {
-        var statement = usingFiles.Concat(givingFiles).Prepend(sd).Distinct().ToList();
+        var statement = usingFiles.Concat(givingFiles).Select(f => f.File).Prepend(sd).Distinct().ToList();
         foreach (var reel in statement.SelectMany(f => f.MultipleFileReels).Distinct())
         {
             var named = statement.Where(reel.Members.Contains).ToList();
             if (named.Count < 2) continue;
+            using var atSecond = ctx.Edition.At(WrittenOf(named[1], usingFiles, givingFiles));
             ctx.Edition.Error(DiagnosticCatalog.MergeFilesOnOneReel,
                 $"MERGE files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} are named in one MULTIPLE FILE TAPE "
                 + "clause and so reside on the same multiple file reel: \"No two files specified in any one MERGE statement "

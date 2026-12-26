@@ -279,6 +279,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     internal void ScreenLinkageReference(Core.DataReferenceContext dref, DataItem item)
     {
         if (data.Linkage.UnreferenceableLinkageRecord(item) is not { } record || !refs.ReportOnce(dref)) return;
+        using var atReference = data.Edition.At(dref);
         ReportUnreferenceableLinkage(WrittenSource.Of(dref), record);
     }
 
@@ -310,6 +311,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// occurrences (<see cref="Bound.BoundSearch.DependItem"/>), and the counts of <see cref="ScreenImplicitLinkageCounts"/>.</summary>
     internal void ScreenImplicitLinkageObjects(Core.DataReferenceContext dref, IEnumerable<Place> objects)
     {
+        using var atReference = data.Edition.At(dref);
         if (!data.Linkage.HasUnreferenceableLinkage) return;
         foreach (var depending in objects)
         {
@@ -516,6 +518,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     {
         if (data.Linkage.UnreferenceableLinkageRecord(decl.Table) is not { } record
             || !refs.ReportOnce(writtenAt, ReferenceReportRule.LinkageLeg)) return;
+        using var atName = data.Edition.At(WrittenStart(writtenAt));
         ReportUnreferenceableLinkage(DataBinder.WrittenQualified(name, qualifiers), record);
     }
 
@@ -527,6 +530,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     {
         if (data.Linkage.UnreferenceableLinkageRecord(pointer) is not { } record
             || !refs.ReportOnce(written, ReferenceReportRule.LinkageLeg)) return;
+        using var atName = data.Edition.At(written);
         ReportUnreferenceableLinkage(written.Text, record);
     }
 }

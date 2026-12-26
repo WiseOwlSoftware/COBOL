@@ -62,6 +62,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// [NOT] = selection-object"); a condition-2 or partial-expression-1 carries its own NOT inside its parse.</summary>
     private BoundCondition BindSelectionObject(EvaluateSubjectBinder.SubjectSlot subject, Core.EvaluateWhenItemContext item)
     {
+        using var atObject = ctx.Edition.At(item);
         // ONE selection-object per position (§2023:14.9.13.2 general format — objects repeat only through ALSO, which is
         // this method's CALLER; §2023:14.9.13.3 SR2 fixes the count against the subjects). The grammar enforces the arity,
         // so there is no list to fold here.
@@ -280,6 +281,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// phrases sharing one imperative-statement are separate sets and are screened separately.</para></summary>
     private void ScreenObjectCount(Core.EvaluateWhenPhraseContext phrase, int objects, int subjects)
     {
+        using var atPhrase = ctx.Edition.At(phrase);
         if (objects == subjects) return;
         ctx.Edition.Error(DiagnosticCatalog.EvaluateSelectionObjectCount,
             $"the WHEN phrase '{WrittenSource.Of(phrase)}' writes {objects} selection "
@@ -321,6 +323,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         bool excluded = false;
         for (int end = 0; end < 2; end++)
         {
+            using var atEnd = ctx.Edition.At(range.valueOperand(end));
             if ((end == 0 ? loClass : hiClass) is not { } c) continue;
             if (c is not (CobolClass.Boolean or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)) continue;
             excluded = true;
@@ -371,6 +374,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // and report screens that ask the same question.
         for (int end = 0; end < 2; end++)
         {
+            using var atEnd = ctx.Edition.At(range.valueOperand(end));
             if ((end == 0 ? lo : hi) is not BoundFieldOperand { Place.Item: { IsGroup: true } item }) continue;
             if (!DataItem.HasVariableLengthSubordinate(item)) continue;
             ok = false;

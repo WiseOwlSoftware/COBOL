@@ -302,11 +302,12 @@ public static class FlagDirectiveLine
     /// (an unknown option word, a word written twice, <c>ALL</c> combined with options, or an ON/OFF that is not the
     /// last word).</summary>
     public static bool TryParse(FlagDirective directive, string operand,
-        out IReadOnlyList<FlagOption> options, out bool on, out string? error)
+        out IReadOnlyList<FlagOption> options, out bool on, out string? error, out int errorWord)
     {
         options = [];
         on = true;   // §2023:5.2.6.3: ON is the un-underlined alternative of its braces, hence the default; §2023:7.3.15.4 GR2: "explicitly or implicitly specified"
         error = null;
+        errorWord = -1;   // the word of the operand the error is about; none for one about the operand as a whole
 
         var tokens = operand.SplitSpaces();
 
@@ -322,6 +323,7 @@ public static class FlagDirectiveLine
         if (directive == FlagDirective.FlagNativeArithmetic)
         {
             if (end == 0) return true;
+            errorWord = 0;
             error = $"'{tokens[0]}' is not admissible: >>{DirectiveWord(directive)} takes only ON or OFF";
             return false;
         }
@@ -334,29 +336,34 @@ public static class FlagDirectiveLine
             string w = CobolKeywords.Spelling(tokens[i]);   // the directive's words are keywords: the basic letters alone, never the host's case mapping
             if (w == "ALL")
             {
-                if (allWritten) { error = Repeated(tokens[i]); return false; }
+                if (allWritten) return Refused(i, Repeated(tokens[i]), out error, out errorWord);
                 allWritten = true;
             }
             else if (w is "ON" or "OFF")
             {
-                error = $"'{tokens[i]}' may be written only once, as the last word of the directive";
-                return false;
+                return Refused(i, $"'{tokens[i]}' may be written only once, as the last word of the directive", out error, out errorWord);
             }
             else if (FlagOptions.TryOption(directive, w) is { } opt)
             {
-                if (picked.Contains(opt)) { error = Repeated(tokens[i]); return false; }
+                if (picked.Contains(opt)) return Refused(i, Repeated(tokens[i]), out error, out errorWord);
                 picked.Add(opt);
             }
             else
             {
-                error = $"'{tokens[i]}' is not a valid option of >>{DirectiveWord(directive)}";
-                return false;
+                return Refused(i, $"'{tokens[i]}' is not a valid option of >>{DirectiveWord(directive)}", out error, out errorWord);
             }
         }
 
         if (allWritten && picked.Count > 0) { error = "ALL may not be combined with individual options"; return false; }
         options = allWritten || picked.Count == 0 ? [] : picked;   // empty ⇒ ALL fan-out at fold time
         return true;
+
+        static bool Refused(int word, string why, out string error, out int errorWord)
+        {
+            error = why;
+            errorWord = word;
+            return false;
+        }
     }
 
     /// <summary>§2023:5.2.6.4: within choice indicators enclosed by braces "any single alternative shall be specified only

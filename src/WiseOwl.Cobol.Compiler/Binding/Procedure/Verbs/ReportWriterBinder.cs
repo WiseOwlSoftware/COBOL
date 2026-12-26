@@ -500,6 +500,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         var members = new List<BoundStatement>();
         foreach (var rn in names)
         {
+            using var atReport = ctx.Edition.At(rn);
             if (ctx.Data.Symbols.IdentifyReport(rn, report: true) is not { } r)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{verb.Word} '{rn.GetText()}': report-name-1 shall be defined by a report "
                     + $"description entry in the report section ({verb.DefinedIn(ctx.Edition.Edition)})"
@@ -531,6 +532,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     {
         if (RejectInBeforeReporting("GENERATE") is { } refused) return refused;
         var operand = stmt.reportGroupReference();
+        using var atOperand = ctx.Edition.At(operand);
         var (name, qualifier) = ReportGroupResolution.Parts(operand);
         // The report-name form (SR2, summary reporting) has NO qualifier — §2023:8.4.2.2 gives a report-name no
         // qualifier at all — so a qualified operand can only be the data-name form and skips this arm. Its one word is the

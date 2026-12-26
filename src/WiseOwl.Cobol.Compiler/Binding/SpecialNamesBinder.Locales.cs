@@ -74,7 +74,7 @@ public sealed partial class SpecialNamesBinder
     {
         var words = loc.cobolWord();                  // [0] = locale-name-1, [1] = external-locale-name-1 (word branch); LOCALE is the formatWord
         string name = words[0].GetText();
-        _host.Words.DeclareUserWord(name, UserWordKind.LocaleName);   // §2023:8.3.2.2 — the one declaration funnel
+        _host.Words.DeclareUserWord(words[0], UserWordKind.LocaleName);   // §2023:8.3.2.2 — the one declaration funnel
         string external;
         // literal-4 is written as a literal, or as a constant-name standing for one (§2023:13.10.3 SR2). The
         // word branch is ALSO external-locale-name-1, a system-name: ⚠ DETERMINATION — a word this unit declares as a
@@ -103,6 +103,7 @@ public sealed partial class SpecialNamesBinder
     /// <param name="name">The name as the diagnostic prints it.</param>
     internal LocaleSymbol? ResolveLocaleName(Antlr4.Runtime.ParserRuleContext written, string name, string site, string rule)
     {
+        using var atName = Edition.At(written);
         if (_host.Symbols.Identify(written, NameClasses.Locale, report: true)?.Symbol is { } sym) return sym;
         var (count, names) = _host.Symbols.Configuration.LocaleNames;
         Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"{site}: '{name}' is not a locale-name declared by a SPECIAL-NAMES LOCALE clause ({rule})"
