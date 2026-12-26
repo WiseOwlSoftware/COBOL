@@ -128,7 +128,8 @@ D-EXTERNALIZED-KINDS (`docs/conformance/3/D-EXTERNALIZED-KINDS.md`).
 
 **The EXTERNAL half of the data-name uniqueness rule** (COBOL7282) is a rule about names across source elements,
 so it lives with the group's other run-unit rules and not in the per-element GLOBAL screen (`DataBinder.ScreenGlobalNameUniqueness`,
-COBOL6862): `ExternalRecordNameRules.Check`, at the end of the group bind beside `ExternalFileConnectorRules.Check`. §2023:8.4.2.1:
+COBOL6862): `ExternalRecordNameRules.Check`, at the end of the group bind beside `ExternalFileConnectorRules.Check`, over the one
+population the external rules share (`ExternalDescribers`: every program, function, and class object and factory half). §2023:8.4.2.1:
 *"The same name shall not be used both as the name of an external record and as the name of any other external data item described in
 the run unit."* What it refuses is an external record's name reused for an item subordinate to an external record or for another
 external record (a record is a data item), in the same source element or another. Two descriptions of ONE external record share a name
@@ -371,7 +372,7 @@ the activating element knows the formal, which it does not under §2023:12.3.8.4
 as EC-PROGRAM-ARG-MISMATCH. At bind, `ParameterConformance.ContentConformanceReason` gives NULL the §2023:14.8.2.3.3 verdict
 of an identifier of class pointer — the SET paragraph for a pointer / object-reference formal, and a refusal for every
 other formal, whose MOVE or COMPUTE admits no pointer or object operand (§2023:14.9.25.3 SR1). The INVOKE lane is typed, so
-it renders the formal's own `PicInfo.DefaultInitializer` (`BoundInvokeArg.PredefinedNull`). The CALL and
+it renders the formal's own `PicInfo.InitialState` (`BoundInvokeArg.PredefinedNull`). The CALL and
 function lanes do not cross NULL as a one-character LOW-VALUE fill, which a pointer formal would refuse at run time and a PIC X
 formal accept.
 

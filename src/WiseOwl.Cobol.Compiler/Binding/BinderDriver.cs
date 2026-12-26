@@ -305,17 +305,15 @@ internal sealed class BinderDriver
             foreach (var cd in unit.Data.Communication.Declared)
                 cd.Key = unit.RegistryKey + "::" + cd.Name;
 
-        // The run unit's rules for an EXTERNAL file connector's file control entries, at every edition: their agreement
-        // and the externality of the items their clauses name (ExternalFileConnectorRules).
-        ExternalFileConnectorRules.Check(units, classes, edition);
-        ExternalFileConnectorRules.ShareAdvancing(units, classes);   // the connector's print-file fact is the group's, not each describer's
-        // The external RECORD rules, over every source element of the group: the external half of the data-name uniqueness rule
-        // and the agreement of one external record's descriptions.
-        ExternalRecordNameRules.Element[] externalRecordDescribers = [.. units.Select(u => new ExternalRecordNameRules.Element(u, u.Data, session.Binders.Of(u).Data.Symbols)),
-            .. classes.SelectMany(c => new[] { new ExternalRecordNameRules.Element(null, c.Data, session.Binders.ObjectOf(c).Data.Symbols),
-                new ExternalRecordNameRules.Element(null, c.FactoryData, session.Binders.FactoryOf(c).Data.Symbols) })];
-        ExternalRecordNameRules.Check(externalRecordDescribers, edition);
-        ExternalRecordDescriptionRules.Check(externalRecordDescribers, edition);
+        // The run unit's rules for its external file connectors and external records, each asked of every source element of the group (ExternalDescribers): the
+        // agreement of a connector's entries and the externality of the items their clauses name, the external half of the data-name uniqueness rule, and the
+        // agreement of one external record's descriptions.
+        var externalDescribers = new ExternalDescribers(units, classes, u => session.Binders.Of(u).Data.Symbols,
+            (c, factory) => (factory ? session.Binders.FactoryOf(c) : session.Binders.ObjectOf(c)).Data.Symbols);
+        ExternalFileConnectorRules.Check(externalDescribers, edition);
+        ExternalFileConnectorRules.ShareAdvancing(externalDescribers);   // the connector's print-file fact is the group's, not each describer's
+        ExternalRecordNameRules.Check(externalDescribers, edition);
+        ExternalRecordDescriptionRules.Check(externalDescribers, edition);
         edition.WithdrawReportsBehindAGate(ctx.Texts);   // every report of the group is made: a gate's message stands alone
         // An OBJECT or FACTORY file connector is scoped to its class, not a program unit, so the program loop above never sees it.
         foreach (var cls in classes) QualifyClassFiles(cls);

@@ -397,7 +397,7 @@ internal sealed partial class OoEmitter
             return a.IsSetFunctionPointer ? U.Ptr.SentFunctionPointer(ao.Function!.Restriction, a.Formal, U.Ptr.AddressOperand(ao)) : U.Ptr.AddressOperand(ao);
         // The predefined NULL (§2023:8.4.3.7 / §2023:8.4.3.10) — BY CONTENT, the FORMAL's own null, the value INITIALIZE's implicit SET TO NULL stores.
         if (a.PredefinedNull)
-            return a.Formal.Pic is { Category: PicCategory.ObjectReference } ? b.Constant(crossing, null) : SeedNodes.DefaultOf(b, a.Formal.Pic!, a.Formal.Carrier);
+            return a.Formal.Pic is { Category: PicCategory.ObjectReference } ? b.Constant(crossing, null) : SeedNodes.DefaultOf(b, a.Formal.Pic!.InitialState);
         // SELF (§2023:8.4.3.8) — the object the containing method runs on, the SET F5 rendering.
         if (a.SelfObject) return ReferenceAs(b, b.Load(b.ThisAt(tree.Self)), crossing, cast: false);
         if (a.IsSetFunctionPointer) return U.Ptr.SentFunctionPointer(a.Source!.Item.RestrictedPrototype, a.Formal, places.Read(a.Source!));   // §2023:14.2.3 GR9: a SET, which screens the address

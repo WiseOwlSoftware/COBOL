@@ -179,8 +179,8 @@ public sealed record OccurrenceSpan(
 
 /// <summary>An implicit <c>SET</c> … <c>TO NULL</c> (ISO §2023:14.9.20.4 GR4/GR6c): a data-pointer, program-pointer, or
 /// object-reference receiver is initialized to its predefined NULL value. This is a SET, NOT a MOVE — it does not
-/// route through the <see cref="InitializeStore"/> conversion/editing path; the emitter renders the item's
-/// <c>DefaultInitializer</c> (the predefined-NULL idiom) directly into the place.</summary>
+/// route through the <see cref="InitializeStore"/> conversion/editing path; the lowering stores the item's
+/// <see cref="PicInfo.InitialState"/> (the null of its class) directly into the place.</summary>
 public sealed record InitializeSetNull(Place Target) : InitializeAction
 {
     /// <inheritdoc/>
