@@ -105,6 +105,7 @@ internal sealed class ScreenEntry
     /// <summary>The identifier operands of LINE, COLUMN and the color clauses, in the order of their operand indexes in the record.</summary>
     public List<(Core.DataReferenceContext Reference, ParserRuleContext Clause)> Operands { get; } = [];
 
-    /// <summary>The OCCURS integers of the entry's hierarchy, outermost first.</summary>
-    public IReadOnlyList<int> Dimensions { get; init; } = [];
+    /// <summary>The OCCURS integers of the entry's hierarchy, outermost first; null for one whose OCCURS clause is refused, so its number of
+    /// occurrences is not known.</summary>
+    public IReadOnlyList<int?> Dimensions { get; init; } = [];
 }

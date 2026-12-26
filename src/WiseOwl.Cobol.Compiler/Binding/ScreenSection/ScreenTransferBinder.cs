@@ -303,10 +303,15 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         bool depending = false;
         for (var p = named; p is not null; p = p.Parent)
             if (p.IsTable) { dimensions.Insert(0, p.Occurs); depending |= p.OccursSpec?.Depending is not null || p.Occurs is null; }
-        if (depending || dimensions.Count != entry.Dimensions.Count || !dimensions.Select(d => d ?? 0).SequenceEqual(entry.Dimensions))
+        // A dimension of the screen item whose OCCURS clause is refused has no number of occurrences to compare: the operand is held to
+        // the number of dimensions and to the others.
+        if (depending || dimensions.Count != entry.Dimensions.Count
+            || dimensions.Zip(entry.Dimensions).Any(pair => pair.Second is { } ofScreenItem && pair.First != ofScreenItem))
         {
+            string ofItem = entry.Dimensions.All(d => d is not null) ? $"{string.Join(" by ", entry.Dimensions)} occurrences"
+                : entry.Dimensions.Count == 1 ? "one dimension" : $"{entry.Dimensions.Count} dimensions";
             Edition.Error(DiagnosticCatalog.ScreenOccursOperandTable, $"{where}: the screen item is in a table of "
-                + $"{string.Join(" by ", entry.Dimensions)} occurrences, and '{WrittenSource.Of(reference)}' of the {clause} clause is "
+                + $"{ofItem}, and '{WrittenSource.Of(reference)}' of the {clause} clause is "
                 + (depending ? "in a table of a variable number of occurrences" : dimensions.Count == 0 ? "in no table" : $"in a table of {string.Join(" by ", dimensions)} occurrences")
                 + $"; the two shall have the same number of dimensions and of occurrences in each ({tableRule})");
             return null;
