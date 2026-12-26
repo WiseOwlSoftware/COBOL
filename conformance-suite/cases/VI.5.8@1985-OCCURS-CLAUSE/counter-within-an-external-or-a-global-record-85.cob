@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: counter-within-an-external-or-a-global-record-85
-      *> rules: [1985-SR-VI.5.8.3-8, 1985-SR-VI.5.8.3-9]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.5.8.3-8, 1985-SR-VI.5.8.3-9,
+      *>    2002-SR-13.16.36.2-17, 2014-SR-13.18.38.2-18,
+      *>    SR-13.18.38.3-18, 2002-SR-13.16.36.2-19,
+      *>    2014-SR-13.18.38.2-21, SR-13.18.38.3-21]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.3 SR8: the data-name-1 of a table in an external

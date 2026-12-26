@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: common_time_value_bounds
-      *> rules: [GR-15.3.3.3-p2]
+      *> rules: [GR-15.3.3.3-p2, GR-7.3.17.4-7, 2014-GR-7.3.15.3-7]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
