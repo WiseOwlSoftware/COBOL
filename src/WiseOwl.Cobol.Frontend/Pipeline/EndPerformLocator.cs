@@ -23,23 +23,27 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// the one in force, each physical line that the two formats read differently is read in the saved one, by the areas that format gives
 /// the line and by nothing else of it (<see cref="ReadInTheOtherFormat"/>). A line that closes the PERFORM so is its phrase. A line that
 /// both formats read alike needs no second reading: the tokens of the pass hold its END-PERFORM.</para>
-/// <para><b>A line with two readings.</b> The format in force may read the word as a remark (a comment, text past margin R, text of a
-/// literal, a word of a COPY statement), and then the line is a whole line of the handler too. The remark is the first reading: the lines
-/// are passed over, and the fact that there were some is told (<see cref="Found.HasRemark"/>). The phrase is the second, for a source that has
-/// no legal text in the first: then the phrase is the last such line before the first line the pass refused, or before the end of a
-/// sentence that leaves a PERFORM without its END-PERFORM, for what follows the phrase is text of the other format.</para>
-/// <para>The text after the line found was read in the wrong format and nothing of it is used: the next pass reads it. A phrase that
-/// a REPLACING phrase or a REPLACE statement writes is found only when the format in force reads the text it replaces.</para>
+/// <para><b>A word that a replacing action writes.</b> The phrase is what the source says after text manipulation (§2023:7.2.1), so the
+/// line is asked as the REPLACING phrase and the REPLACE statements in force there leave it (<see cref="ReplacementsInForce"/>), with as
+/// much of the lines after it as one of their operands can compare.</para>
+/// <para><b>A line with two readings.</b> The format in force may read the word as one of another statement or as a remark (a comment,
+/// text past margin R, text of a literal, a word of a COPY statement), and then the line is a whole line of the handler too. It is read so,
+/// and the other reading, with the line as the phrase, is kept (<see cref="Found.Others"/>) for a source that has no legal text in this
+/// one. Only the text after the line can show that, and only while the statements the line stands in are open: a sentence that ends
+/// whole settles the lines before its period, unless a directive or an error between them leaves a trace beyond it.</para>
+/// <para>The text after the line found was read in the wrong format and nothing of it is used: the next pass reads it.</para>
 /// </summary>
 internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retypes, MappedText processed,
-    IReadOnlyDictionary<int, ReferenceFormatMap> formats, Func<int, int> inclusionAt, EditionInfo edition,
-    DiagnosticBag diagnostics, bool remarksArePhrases)
+    ConditionalCompilationResult manipulated, EditionInfo edition, DiagnosticBag diagnostics, IReadOnlyList<IToken> offenders)
 {
     /// <summary>The implicit ops, in boundary order (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>), of the exception-checking
     /// PERFORMs closed by the first phrase misread, or by the end of the text when none is.</summary>
     /// <param name="Misread">Whether a phrase was misread.</param>
-    /// <param name="HasRemark">Whether a line that the format in force reads as a remark is a phrase in the other format.</param>
-    public readonly record struct Found(IReadOnlyList<DirectiveStackOp> Ops, bool Misread, bool HasRemark);
+    /// <param name="Others">The other readings of the text: for each line with two readings that the text before the first failure left
+    /// open, in text order, the ops through it as the phrase.</param>
+    /// <param name="Failed">Whether the text went wrong after such a line and before the phrase misread.</param>
+    public readonly record struct Found(IReadOnlyList<DirectiveStackOp> Ops, bool Misread, IReadOnlyList<IReadOnlyList<DirectiveStackOp>> Others,
+        bool Failed);
 
     /// <summary>An implicit op and the index of the token it stands before.</summary>
     private readonly record struct PlacedOp(int At, DirectiveStackOp Op);
@@ -47,8 +51,11 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
     private readonly OpenStatements _statements = new();
     private readonly List<PlacedOp> _ops = [];
     private int _next;                  // the token to follow
-    private List<PlacedOp>? _remark;    // the ops through the phrase of the sentence that was read as a remark
-    private bool _hasRemark;
+    private readonly List<List<PlacedOp>> _others = [];   // the ops of each other reading; the last is the POP of its line
+    private bool _failed;
+    private readonly HashSet<IToken> _offenders = [.. offenders];
+    private (ReferenceFormatMap? Map, int First, int Last, bool GoesOn)[]? _physicalLines;
+    private int[]? _unsettling;
 
     /// <summary>The physical lines, by file, that the pass reported an error at.</summary>
     private readonly HashSet<SourceOrigin> _refusedLines = [.. diagnostics.Diagnostics
@@ -60,14 +67,15 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
     /// <summary>Read the tokens of the pass.</summary>
     public Found Read()
     {
-        bool misread = formats.Values.Any(f => f.DirectiveLines.Count > 0)   // else each text is in one format throughout
+        bool misread = manipulated.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0)   // else each text is in one format throughout
             ? ReadLines() : FollowTo(int.MaxValue, 0);
-        return new([.. (misread ? _remark ?? _ops : _ops).OrderBy(o => o.At).Select(o => o.Op)], misread, _hasRemark);
+        return new(InOrder(_ops), misread, [.. _others.Select(InOrder)], _failed);
     }
+
+    private static IReadOnlyList<DirectiveStackOp> InOrder(List<PlacedOp> ops) => [.. ops.OrderBy(o => o.At).Select(o => o.Op)];
 
     private bool ReadLines()
     {
-        (ReferenceFormatMap? Map, int First, int Last, bool GoesOn)[]? physicalLines = null;
         for (int r = 1; r <= processed.Lines.Length; r++)
         {
             var line = processed.Lines[r - 1];
@@ -75,7 +83,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
             // it gave are those of the wrong format.
             if (HasHandler && !line.Omitted)
             {
-                var (map, first, last, goesOn) = (physicalLines ??= PhysicalLines())[r - 1];
+                var (map, first, last, goesOn) = PhysicalLines()[r - 1];
                 if (!goesOn && first <= last && IsPhrase(map!, first, r)) return true;
             }
             int joinedAt = int.MaxValue;
@@ -84,7 +92,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
             if (FollowTo(r, joinedAt)) return true;
             if (HasHandler && !line.Omitted)
             {
-                var (map, first, last, goesOn) = (physicalLines ??= PhysicalLines())[r - 1];
+                var (map, first, last, goesOn) = PhysicalLines()[r - 1];
                 for (int joined = goesOn ? first : first + 1; joined <= last; joined++)
                 {
                     foreach (var span in line.Spans)
@@ -106,7 +114,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
 
     /// <summary>Whether 1-based <paramref name="physical"/> line of <paramref name="map"/>'s text, which resultant line <paramref name="r"/>
     /// stands for, is the phrase of an open PERFORM that saved the format that is not in force there. One that the format in force
-    /// reads as a remark is kept as such.</summary>
+    /// reads as a whole line too is none in this reading.</summary>
     private bool IsPhrase(ReferenceFormatMap map, int physical, int r)
     {
         if (physical > map.PhysicalText.Count) return false;
@@ -114,71 +122,81 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
         if (!_statements.Holders.Any(h => h.Imperative1End > 0 && FixedAt(h.Imperative1End) == !inForce)) return false;
         string line = map.PhysicalText[physical - 1];
         var areas = new FixedFormLine(line);
-        if (line.AsSpan(0, areas.ProgramTextAreaIndex).IsWhiteSpace() && areas.BeyondMarginR.IsWhiteSpace()) return false;
+        int inclusion = manipulated.InclusionAt(r);
+        var origin = processed.Lines[r - 1].Origin with { Line = physical };
+        int longest = manipulated.Replacements.LongestOperand(inclusion, r, origin);
+        if (longest <= 1 && line.AsSpan(0, areas.ProgramTextAreaIndex).IsWhiteSpace() && areas.BeyondMarginR.IsWhiteSpace()) return false;
 
-        if (ReadInTheOtherFormat(line, areas, inForce) is not { } phrase) return false;
+        // The line in the other format, and of the lines after it as much as an operand of a replacing action can compare with it.
+        var (texts, origins) = (new List<string>(), new List<LineOrigin>());
+        for (int l = physical, words = 0; l <= map.PhysicalText.Count && (l == physical || words < longest); l++)
+        {
+            var (read, start) = ProgramTextOf(map.PhysicalText[l - 1], !inForce);
+            if (l == physical && read.Length == 0) return false;
+            texts.Add(read);
+            origins.Add(new LineOrigin(new SourceOrigin("", l), start));
+            if (longest > 1) words += TextWordScanner.MatchWords(read, directiveLines: true).Count;
+        }
+        var written = new MappedText(string.Join('\n', texts), [.. origins]);
+        if (longest > 0) written = manipulated.Replacements.After(written, inclusion, r, origin);
+        if (ReadInTheOtherFormat(written, physical, inForce) is not { } phrase) return false;
         var (closed, at) = phrase;
         var pop = new PlacedOp(_next, new DirectiveStackOp(r, DirectiveStackKind.Pop, null) { PhysicalLine = physical });
-        var phrases = PhrasesOf(line, areas, inForce);
-        bool isText = phrases.Contains(at) ? AreRead(r, physical, phrases.Count) : !IsRemark(line, areas, inForce, at);
-        if (!isText && !IsRefused(r, physical))
+        if (BeginsAWord(line, inForce, at) || IsRemark(line, areas, inForce, at))
         {
-            _hasRemark = true;
-            if (remarksArePhrases) _remark = [.. _ops, PushOf(closed), pop];
+            if (!_failed) _others.Add([.. _ops, PushOf(closed), pop]);
             return false;
         }
-        _remark = null;
         _ops.AddRange([PushOf(closed), pop]);
         return true;
     }
 
-    /// <summary>Read <paramref name="line"/> in the format that is not in force, after the statements open: the first exception-checking
-    /// PERFORM that an END-PERFORM of the line closes, when that is one that saved this format, and the index of the word in the
-    /// line.</summary>
-    private (OpenStatements.Holder Closed, int At)? ReadInTheOtherFormat(string line, FixedFormLine areas, bool inForce)
+    /// <summary>Follow <paramref name="text"/>, the text of physical line <paramref name="physical"/> on in the format that is not in
+    /// force, after the statements open: the first exception-checking PERFORM that an END-PERFORM of the line closes, when that is one
+    /// that saved this format, and where in the line the word, or the text a replacing action writes it for, begins.</summary>
+    private (OpenStatements.Holder Closed, int At)? ReadInTheOtherFormat(MappedText text, int physical, bool inForce)
     {
         LinesReadAgain++;
-        var (read, start) = TokensOf(line, areas, !inForce);
+        var read = TokensOf(text.Text);
         if (!read.Any(t => t.Type == CobolLexer.END_PERFORM)) return null;
         var statements = new OpenStatements(_statements);
         for (int i = 0; i < read.Count; i++)
+        {
+            var at = text.Lines[read[i].Line - 1].PointAt(read[i].Column);
+            if (at.Origin.Line != physical) return null;
             if (statements.Follow(read, i) is { Imperative1End: > 0 } closed && _statements.Holders.Contains(closed))
-                return FixedAt(closed.Imperative1End) == !inForce ? (closed, start + read[i].StartIndex) : null;
+                return FixedAt(closed.Imperative1End) == !inForce ? (closed, at.SourceColumn) : null;
+        }
         return null;
     }
 
-    /// <summary>Whether the pass's tokens of resultant line <paramref name="r"/> hold all <paramref name="count"/> END-PERFORMs of physical
-    /// line <paramref name="physical"/>, and a COPY or a REPLACE statement none.</summary>
-    private bool AreRead(int r, int physical, int count)
-    {
-        for (int i = _next; i < tokens.Count && tokens[i].Line <= r; i++)
-            if (tokens[i].Type == CobolLexer.END_PERFORM && processed.Lines[r - 1].PointAt(tokens[i].Column).Origin.Line == physical) count--;
-        return count <= 0;
-    }
-
-    /// <summary>The tokens of <paramref name="line"/> read alone in the given form, before an inline comment, and the index in the line
-    /// its text begins at. A compiler directive has none, nor a fixed-form line with another indicator than a space: neither begins
-    /// a phrase.</summary>
-    private (List<IToken> Tokens, int Start) TokensOf(string line, FixedFormLine areas, bool fixedForm)
+    /// <summary>The program text of <paramref name="line"/> in the given form, before an inline comment, and the index in the line it begins
+    /// at. A compiler directive has none, nor a fixed-form line with another indicator than a space: neither begins a phrase.</summary>
+    private static (string Text, int Start) ProgramTextOf(string line, bool fixedForm)
     {
         int start = 0;
         if (fixedForm)
         {
-            if (!areas.HasProgramText || areas.Indicator.Value != ' ') return ([], 0);
+            var areas = new FixedFormLine(line);
+            if (!areas.HasProgramText || areas.Indicator.Value != ' ') return ("", 0);
             (line, start) = (areas.ProgramText, areas.ProgramTextIndex);
         }
-        if (IsDirective(line)) return ([], 0);
-        var lexer = CobolTokenStream.Lexer(line[..CobolSourceText.InlineCommentAt(line)], retypes, edition, new SyntaxErrorFlag());
-        var read = new List<IToken>();
-        for (var t = lexer.NextToken(); t.Type != TokenConstants.EOF; t = lexer.NextToken()) read.Add(t);
-        return (read, start);
+        return IsDirective(line) ? ("", 0) : (line[..CobolSourceText.InlineCommentAt(line)], start);
     }
 
-    /// <summary>Where the END-PERFORMs of <paramref name="line"/> begin, read alone in the given form.</summary>
-    private List<int> PhrasesOf(string line, FixedFormLine areas, bool fixedForm)
+    private List<IToken> TokensOf(string text)
     {
-        var (read, start) = TokensOf(line, areas, fixedForm);
-        return [.. read.Where(t => t.Type == CobolLexer.END_PERFORM).Select(t => start + t.StartIndex)];
+        var lexer = CobolTokenStream.Lexer(text, retypes, edition, new SyntaxErrorFlag());
+        var read = new List<IToken>();
+        for (var t = lexer.NextToken(); t.Type != TokenConstants.EOF; t = lexer.NextToken()) read.Add(t);
+        return read;
+    }
+
+    /// <summary>Whether a word begins at <paramref name="at"/> of <paramref name="line"/>, read alone in the given form.</summary>
+    private bool BeginsAWord(string line, bool fixedForm, int at)
+    {
+        var (text, start) = ProgramTextOf(line, fixedForm);
+        return TokensOf(text).Any(t => start + t.StartIndex == at);
     }
 
     private static bool IsDirective(string text) =>
@@ -207,7 +225,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
     }
 
     /// <summary>Follow the tokens before column <paramref name="column"/> of resultant line <paramref name="r"/>; true when one is a phrase
-    /// that was read in another format than its PERFORM saved, or shows that a remark was one, at which it stops.</summary>
+    /// that was read in another format than its PERFORM saved, at which it stops.</summary>
     private bool FollowTo(int r, int column)
     {
         for (; _next < tokens.Count && (tokens[_next].Line < r || tokens[_next].Line == r && tokens[_next].Column < column); _next++)
@@ -217,32 +235,48 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
             {
                 int at = processed.Lines[t.Line - 1].PointAt(t.Column).Origin.Line;
                 bool misread = FixedAt(closed.Imperative1End) is { } saved
-                    && formats.TryGetValue(inclusionAt(t.Line), out var map) && map.IsFixedAt(at) != saved;
+                    && manipulated.InclusionFormats.TryGetValue(manipulated.InclusionAt(t.Line), out var map) && map.IsFixedAt(at) != saved;
                 var pop = new DirectiveStackOp(t.Line, DirectiveStackKind.Pop, null);
                 _ops.AddRange([PushOf(closed), new PlacedOp(_next, misread ? pop with { PhysicalLine = at } : pop)]);
-                if (misread)
-                {
-                    _remark = null;
-                    return true;
-                }
+                if (misread) return true;
             }
-            if (_remark is null) continue;
-            if (_statements.Unmatched || IsRefused(t.Line, processed.Lines[t.Line - 1].PointAt(t.Column).Origin.Line)) return true;
-            if (t.Type == CobolLexer.DOT) _remark = null;   // the sentence is whole as it was read
+            if (_others.Count == 0 || _failed) continue;
+            if (_statements.Unmatched || IsOffending(t)) _failed = true;
+            else if (t.Type == CobolLexer.DOT) _others.RemoveAll(o => Unsettling[t.Line] == Unsettling[o[^1].Op.Line - 1]);
         }
         return false;
     }
 
-    /// <summary>Whether the pass reported an error at physical line <paramref name="physical"/>, which resultant line <paramref name="r"/> stands
-    /// for.</summary>
-    private bool IsRefused(int r, int physical) => _refusedLines.Contains(processed.Lines[r - 1].Origin with { Line = physical });
+    /// <summary>Whether the parse failed at <paramref name="t"/>, the last token followed. That a PERFORM has no END-PERFORM is reported at
+    /// its first word, and known where <see cref="OpenStatements.Unmatched"/> says it.</summary>
+    private bool IsOffending(IToken t) => _offenders.Contains(t) && !_statements.OpensPerform;
+
+    /// <summary>For each 1-based resultant line, how many physical lines through it hold a directive the format answers to or an error:
+    /// what a sentence that ends whole does not settle, because its effect may show after the sentence.</summary>
+    private int[] Unsettling
+    {
+        get
+        {
+            if (_unsettling is not null) return _unsettling;
+            _unsettling = new int[processed.Lines.Length + 1];
+            for (int r = 1; r < _unsettling.Length; r++)
+            {
+                var (map, first, last, _) = PhysicalLines()[r - 1];
+                _unsettling[r] = _unsettling[r - 1];
+                for (int physical = first; physical <= last; physical++)
+                    if (map!.HoldsDirectiveAt(physical) || _refusedLines.Contains(processed.Lines[r - 1].Origin with { Line = physical }))
+                        _unsettling[r]++;
+            }
+            return _unsettling;
+        }
+    }
 
     private static PlacedOp PushOf(OpenStatements.Holder p) =>
         new(p.HandlerAt, new DirectiveStackOp(p.Imperative1End, DirectiveStackKind.Push, null));
 
     /// <summary>Whether the text that resultant line <paramref name="r"/> stands for was read in fixed form; null when it has no map.</summary>
     private bool? FixedAt(int r) =>
-        formats.TryGetValue(inclusionAt(r), out var map) ? map.IsFixedAt(processed.Lines[r - 1].Origin.Line) : null;
+        manipulated.InclusionFormats.TryGetValue(manipulated.InclusionAt(r), out var map) ? map.IsFixedAt(processed.Lines[r - 1].Origin.Line) : null;
 
     /// <summary>The physical lines each resultant line stands for, first to last, and the map of their text: its own, and those up to
     /// the next resultant line of the same text (or the text's end), which were joined to it: a continuation, or a COPY
@@ -250,12 +284,13 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
     /// those joined to it. None: last before first.</summary>
     private (ReferenceFormatMap? Map, int First, int Last, bool GoesOn)[] PhysicalLines()
     {
+        if (_physicalLines is not null) return _physicalLines;
         var lines = new (ReferenceFormatMap? Map, int First, int Last, bool GoesOn)[processed.Lines.Length];
         var following = new Dictionary<int, int>();   // the resultant line after it of each text, a 1-based one
         for (int r = lines.Length; r >= 1; r--)
         {
-            int inclusion = inclusionAt(r), physical = processed.Lines[r - 1].Origin.Line;
-            if (!formats.TryGetValue(inclusion, out var map)) { lines[r - 1] = (null, 1, 0, false); continue; }
+            int inclusion = manipulated.InclusionAt(r), physical = processed.Lines[r - 1].Origin.Line;
+            if (!manipulated.InclusionFormats.TryGetValue(inclusion, out var map)) { lines[r - 1] = (null, 1, 0, false); continue; }
             lines[r - 1] = (map, physical, map.PhysicalText.Count, false);
             if (following.TryGetValue(inclusion, out int after))
             {
@@ -265,6 +300,6 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
             }
             following[inclusion] = r;
         }
-        return lines;
+        return _physicalLines = lines;
     }
 }

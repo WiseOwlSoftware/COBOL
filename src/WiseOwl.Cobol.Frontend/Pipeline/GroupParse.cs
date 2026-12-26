@@ -24,10 +24,12 @@ internal sealed class GroupParse(FrontendOptions options)
     /// prediction first, falling back to full LL on failure) inside the §2023:8.9 gate loop. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
     /// exponential-prediction ambiguity. Returns the tree the parser built and whether it is the program's (no syntax
     /// error was reported); the tree of a parse that reported errors is the parser's RECOVERED one, for the
-    /// source listing and never an answer to hand on. <c>Tokens</c> is the stream the parse read, for <see cref="EndPerformLocator"/>.
+    /// source listing and never an answer to hand on. <c>Tokens</c> is the stream the parse read, and <c>Offenders</c> its tokens the parse's
+    /// errors stand at, for <see cref="EndPerformLocator"/>.
     /// </summary>
     internal (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
-        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens) LexAndParse(
+        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens,
+        IReadOnlyList<IToken> Offenders) LexAndParse(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, DiagnosticBag diagnostics, FixedFormAreas areas,
         ReferenceFormatDiagnostics gates)
     {
@@ -63,7 +65,8 @@ internal sealed class GroupParse(FrontendOptions options)
     /// <summary>One lex + parse of <paramref name="text"/> with <paramref name="retypes"/> priming the lexer (see
     /// <see cref="LexAndParse"/>), reporting into <paramref name="diagnostics"/>.</summary>
     private (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
-        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens) LexAndParseOnce(
+        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens,
+        IReadOnlyList<IToken> Offenders) LexAndParseOnce(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, TokenRetypes retypes, EditionInfo edition,
         bool priorErrors, DiagnosticBag diagnostics, FixedFormAreas areas, ReferenceFormatDiagnostics gates)
     {
@@ -146,8 +149,8 @@ internal sealed class GroupParse(FrontendOptions options)
         // ⛔ THE TOKEN-LEVEL §2023:8.9 GATE: the ONE loop both front ends share —
         // ReservationGateRewriter.ParseToFixpoint re-parses until no newly declared free gated word remains.
         int parseStart = diagnostics.Diagnostics.Count;   // the parse's own reports start here (the cause below is placed among them)
-        var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
-            bag => new CobolErrorListener(bag, sourcePath, areas.LineMap, areas, edition)).Tree;
+        var (tree, offenders) = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
+            bag => new CobolErrorListener(bag, sourcePath, areas.LineMap, areas, edition));
         // The units whose mode the rewriter decided on this stream: the binder asks the tree, never the clause.
         tree.DebuggingModeUnits = reading.DebuggingModeUnits;
 
@@ -229,7 +232,7 @@ internal sealed class GroupParse(FrontendOptions options)
             : SourceTextClassifier.Classify(tokens.GetTokens(), tree, commentStarts, text, edition.Year,
                 ReservedWordSet.Compose(cobolWordsMap));
         return (tree, parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any, sourceDebuggingLines, reading.CommentLines, textClasses,
-            otherReadings, tokens.GetTokens());
+            otherReadings, tokens.GetTokens(), offenders);
     }
 
     /// <summary>The syntax rules decided from the token stream and its text, before any parse: a literal its line ends inside
