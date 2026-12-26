@@ -88,7 +88,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     };
 
     private static NotSupportedException Unbuilt(EmitNode node) =>
-        new($"the C# printer prints no {node.GetType.Name} yet: the family package that first builds one adds its arm");
+        new($"the C# printer prints no {node.GetType().Name} yet: the family package that first builds one adds its arm");
 
     // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -496,7 +496,7 @@ internal static class ConstantText
             ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
             double d => DoubleText(d),
             float f => SingleText(f),
-            _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType.Name} constant yet"),
+            _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType().Name} constant yet"),
         };
     }
 }

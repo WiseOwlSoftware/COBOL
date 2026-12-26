@@ -18,7 +18,7 @@
   ],
   "doc": [
     "A class condition naming alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER,",
-    "BOOLEAN or class-name-1 was written over an operand whose usage is neither display nor national. ISO",
+    "BOOLEAN or class-name-1 is written over an operand whose usage is neither display nor national. ISO",
     "§2023:8.8.4.4.3 SR3 states exactly that list, and NUMERIC is absent from it because §2023:8.8.4.4.3 SR8 gives the",
     "NUMERIC phrase the same rule with a category escape (\"or whose category is numeric\")."
   ],

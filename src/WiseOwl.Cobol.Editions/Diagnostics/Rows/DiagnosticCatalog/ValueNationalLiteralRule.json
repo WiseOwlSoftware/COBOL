@@ -15,7 +15,7 @@
     "numeric or nonnumeric and whose categories are alphabetic, alphanumeric, numeric and the two edited ones ",
     "(§1985:VI.5.9.4 GR1), so no 1985 rule says what a national literal may seed."
   ],
-  "doc": "COBOL0898 — value national literal rule.",
+  "doc": "COBOL0898: the VALUE literal of a national item, or a national literal on another item, breaks §2023:13.18.63.3 SR5.",
   "arms": [
     {
       "name": "ValueNationalDataItemNationalLiteral",

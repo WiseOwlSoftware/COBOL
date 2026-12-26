@@ -11,8 +11,8 @@
   "citation": "ISO §2023:8.3.2.1",
   "rule1985": "§1985:IV.4.2.2.1",
   "comment": [
-    "The §2023:8.3.2.1 word-length ceiling — ONE rule (CobolWordRule), reported from the tree-walk funnel",
-    "(CobolWordGate.CheckCobolWord) AND the directive stages (>>TURN operands, >>DEFINE names),",
-    "which never reach the tree walk (kb/Work R05's sweep)."
+    "The §2023:8.3.2.1 word-length ceiling is one rule (CobolWordRule), reported from the tree-walk funnel",
+    "(CobolWordGate.CheckCobolWord) and from the directive stages (>>TURN operands, >>DEFINE names),",
+    "which never reach the tree walk."
   ]
 }

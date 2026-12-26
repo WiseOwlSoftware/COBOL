@@ -11,8 +11,10 @@
     "alphanumeric-edited strings, and §2023:13.18.40.3 SR2 limits the string to the allowable picture symbols."
   ],
   "rule1985": "§1985:VI.5.9.3 SR2 / §1985:VI.5.9.4 GR3 / §1985:VI.5.9.4 GR4 / §1985:VI.5.9.4 GR5",
-  "doc": "COBOL0808 — picture string invalid.",
-  "comment": "One descriptor per rule: intrinsic functions, boolean expressions, TYPE, PICTURE EDITING, VALUE",
+  "doc": [
+    "COBOL0808: a PICTURE character-string is not one the standard defines, because it holds a symbol that is not ",
+    "allowable or its symbols define no category of item (§2023:13.18.40.3 SR2, §2023:13.18.40.4)."
+  ],
   "arms": [
     {
       "name": "NotAllowablePictureSymbol",

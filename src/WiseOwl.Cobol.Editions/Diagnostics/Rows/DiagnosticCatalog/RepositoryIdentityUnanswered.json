@@ -12,7 +12,7 @@
   ],
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL5971 — REPO-11: a repository entry's description names a class or interface identity that nothing in",
+    "COBOL5971: a repository entry's description names a class or interface identity that nothing in",
     "the compilation group answers."
   ],
   "arms": [

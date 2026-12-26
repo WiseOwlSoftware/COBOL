@@ -17,8 +17,8 @@
   "citation": "ISO §2023:14.9.32.3 SR2 / §2023:14.9.51.3 SR4 / §2023:14.9.35.3 SR9",
   "rule1985": "§1985:VII.4.7.3 SR1 / §1985:VIII.4.9.3 SR1 / §1985:IX.4.9.3 SR1 / §1985:VII.4.5.3 SR1 / §1985:VIII.4.6.3 SR1 / §1985:IX.4.6.3 SR1 / §1985:XI.4.2.3 SR3",
   "doc": [
-    "COBOL1914 — the FUNCTION-IDENTIFIER class restriction the <c>… FROM</c> phrase of RELEASE,",
-    "WRITE and REWRITE each state for themselves. ONE descriptor because it is one rule with",
+    "COBOL1914: the function-identifier class restriction the <c>… FROM</c> phrase of RELEASE,",
+    "WRITE and REWRITE each state for themselves. It is one descriptor because it is one rule with",
     "a per-verb admitted SET, and the site names the verb, the clause and the category it saw."
   ],
   "arms": [

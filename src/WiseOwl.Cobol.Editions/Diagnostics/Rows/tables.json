@@ -30,7 +30,8 @@
         "<summary>",
         "The front end's own diagnostic descriptors: the generic parse error (COBOL0001), the parser's syntax hints (COBOL0100 to COBOL0313, chosen in",
         "<c>CobolErrorStrategy</c>), the parse-layer twins of <c>DiagnosticCatalog</c> descriptors (each takes its code from the catalog's, so the two",
-        "cannot drift) and the errors of COPY (COBOL3620 to COBOL3622). Every other diagnostic is a <c>DiagnosticCatalog</c> descriptor.",
+        "cannot drift), the errors of COPY (COBOL3620 to COBOL3622) and the compiler-limit error (COBOL9743). Every other diagnostic is a",
+        "<c>DiagnosticCatalog</c> descriptor.",
         "</summary>"
       ]
     },
@@ -43,7 +44,7 @@
     {
       "name": "NotImplemented",
       "code": "COBOL0899",
-      "doc": "The shared emitted code for the \"recognized but not implemented\" bucket (kept byte-stable)."
+      "doc": "The code shared by the \"recognized but not implemented\" diagnostics."
     },
     {
       "name": "StrongType",
@@ -56,17 +57,17 @@
       "name": "RecognizedNotImplemented",
       "key": "recognized-not-implemented",
       "doc": [
-        "The <c>--suppress</c> family grouping every LEGAL-but-deferred-feature diagnostic (the honest",
-        "half of the old 0899 catch-all) so it can be muted as a group during development."
+        "The <c>--suppress</c> family grouping every diagnostic of a legal but not yet implemented feature,",
+        "so they can be muted as a group."
       ]
     },
     {
       "name": "DeclinedOptionalElement",
       "key": "declined-optional-element",
       "doc": [
-        "The <c>--suppress</c> family grouping every refusal of an Annex A.4 OPTIONAL element whose",
+        "The <c>--suppress</c> family grouping every refusal of an Annex A.4 optional element whose",
         "support this implementation does not claim (§2023:4.2.7 / A.4.1). One key, because a migrating program that",
-        "wants to see past ONE declined module almost always wants to see past all of them; the per-module",
+        "wants to see past one declined module almost always wants to see past all of them; the per-module",
         "identity stays in the message, which names the module and its A.4 item."
       ]
     },
@@ -261,7 +262,7 @@
         "clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, ",
         "float-long, float-extended, index, message-tag, object reference, pointer, function-pointer, or program-pointer."
       ],
-      "doc": "The PICTURE-less usages' rule, shared by the three picture-less usage families below."
+      "doc": "The PICTURE-less usages' rule, shared by the three diagnostics of a PICTURE clause on such a usage."
     }
   ],
   "retired": [
@@ -317,10 +318,7 @@
         "It was",
         ">>REF-MOD-ZERO-LENGTH's own copy of \"a directive's operand shall be one its general format admits\"",
         "(ISO §2023:7.3.3 SR6), one of six such codes; the rule is DATA on the directive's",
-        "construct catalogue row and gives the whole family ONE producer, COBOL1911. (It had itself been",
-        "renumbered from a bare-literal \"COBOL1573\" that collided with ExternalFileStatusConsistency above —",
-        "the P13 plan-vs-spec review finding C1, DEVLOG 907 — because the frontend emit bypassed this catalog;",
-        "the central producer ends that class of collision for every directive at once.) The COBOL0875 and",
+        "construct catalogue row and gives the whole family one producer, COBOL1911. The COBOL0875 and",
         "COBOL1518 precedents apply: a retired code stays retired."
       ]
     },
@@ -424,7 +422,7 @@
       "id": "message-tag-usage-unsupported",
       "reason": [
         "USAGE MESSAGE-TAG is a bound",
-        "category (the asynchronous messaging facility, DESIGN-message-control.md S1)."
+        "category (the asynchronous messaging facility)."
       ]
     },
     {
@@ -433,8 +431,7 @@
       "reason": [
         "It refused the",
         "SOURCE phrase of the RECORD KEY / ALTERNATE RECORD KEY clause (Annex A.3 item 40) at every edition while a",
-        "record key was one contiguous byte window. kb/Work PB1099 Q1 (owner rule R65: a processor-dependent",
-        "element is declined only where the processor truly lacks the capability) PROVIDES it: a record key is a",
+        "record key was one contiguous byte window. The phrase is implemented: a record key is a",
         "list of byte windows end to end (FileModel's RecordKey, the runtime KeySegment), §2023:12.4.5.12.4 GR2 /",
         "§2023:12.4.5.6.4 GR2's concatenation. The COBOL1518 precedent applies: a retired code stays retired."
       ]

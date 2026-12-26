@@ -12,7 +12,7 @@
   "citation": "ISO/IEC 1989:2002 A.2.5.2; A.2.6.2",
   "rule1985": "§1985:IV.4.3.8.3.3 SR3 / §1985:VI.5.9.4 GR8 / §1985:XIV.3.2.3 SR4 / §1985:XIV.3.3.3 SR4 / §1985:XIV.3.6.3 SR2 / §1985:XIV.3.6.3 SR3 / §1985:XIV.3.6.3 SR4 / §1985:XIV.3.6.3 SR6",
   "doc": [
-    "COBOL6171 — an operand of RECEIVE, SEND, ENABLE or DISABLE is not of the class or category its syntax rule",
+    "COBOL6171: an operand of RECEIVE, SEND, ENABLE or DISABLE is not of the class or category its syntax rule",
     "requires."
   ],
   "arms": [

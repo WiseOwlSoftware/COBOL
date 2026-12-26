@@ -9,7 +9,7 @@
     "\""
   ],
   "no1985Reason": "No1985Float",
-  "doc": "COBOL1521 — PICTURE beside a floating-point usage.",
+  "doc": "COBOL1521: PICTURE beside a floating-point usage.",
   "arms": [
     {
       "name": "PictureMayNotSpecifiedFloatingPoint",

@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "pointer-operand-shape",
       "severity": "error",
-      "title": "A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET statement's pointer formats (ISO §2023:14.9.39), the ADDRESS OF / LENGTH OF special registers (§2023:8.4.3.11, §2023:8.4.3.13), the pointer and message-tag relation conditions (§2023:8.8.4.2.16, §2023:8.8.4.2.14), the ALLOCATE statement's RETURNING operand (§2023:14.9.3), or the target-type restriction a RESTRICTED data-pointer (Annex D.9.2.2) puts on all of them. The site names the rule it caught.",
+      "title": "A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET statement's pointer formats (ISO §2023:14.9.39), the data-address and program-address identifiers, ADDRESS OF (§2023:8.4.3.11, §2023:8.4.3.13), the pointer and message-tag relation conditions (§2023:8.8.4.2.16, §2023:8.8.4.2.14), the ALLOCATE statement's RETURNING operand (§2023:14.9.3), or the target-type restriction a RESTRICTED data-pointer (Annex D.9.2.2) puts on all of them. The site names the rule it caught.",
       "rule": "ISO §2023:8.4.3.11.3 SR1 / §2023:8.4.2.3 / §2023:8.4.3.11 / §2023:14.9.3.3 SR1, SR2 / §2023:14.9.39.2 Format 7, Format 9, Format 10, Format 17 / §2023:14.9.39.3 SR1, SR17, SR18, SR21, SR23, SR35 / §2023:8.4.3.12.4 GR1 / §2023:8.4.3.13.3 SR2 / §2023:8.3.2.2 / §2023:14.9.39 Format 7 / §2023:14.9.15.3 / §2023:8.4.3.10.3 / §2023:8.4.3.13 / §2023:8.8.4.2 / §2023:14.9.3 / Annex D.9.2.2",
       "rule1985": "§1985:VI.6.23.2 / §1985:VI.6.23.3 SR2"
     }

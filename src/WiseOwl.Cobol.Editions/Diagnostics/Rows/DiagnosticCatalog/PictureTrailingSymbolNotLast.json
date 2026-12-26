@@ -8,10 +8,10 @@
   "rule1985": "§1985:VI.5.9.5 GR5 / §1985:IV.4.2.1 SR2",
   "doc": [
     "A PICTURE character-string whose LAST symbol is ',' or '.' is not followed immediately by the",
-    "separator period — §2023:13.18.40.3 SR7: \"If the symbol ',' or the symbol '.' is the last symbol of",
+    "separator period. §2023:13.18.40.3 SR7: \"If the symbol ',' or the symbol '.' is the last symbol of",
     "character-string-1, the PICTURE clause shall be the last clause of the data description entry and shall",
     "be followed immediately (without an intervening separator space) by the separator period.\" Reached when a",
-    "separator comma or semicolon (§2023:8.3.5 SR2) follows such a string — <c>PIC 999,, USAGE DISPLAY.</c>,",
-    "<c>PIC 999., VALUE ZERO.</c> — the one shape the PICMODE lexer cannot fold into the separator period."
+    "separator comma or semicolon (§2023:8.3.5 SR2) follows such a string, as in <c>PIC 999,, USAGE DISPLAY.</c>,",
+    "<c>PIC 999., VALUE ZERO.</c>: the one shape the PICMODE lexer cannot fold into the separator period."
   ]
 }

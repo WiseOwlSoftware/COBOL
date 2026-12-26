@@ -13,8 +13,8 @@
   "citation": "ISO §2023:6.3.5 p6",
   "rule1985": "§1985:IV.7.2.2",
   "doc": [
-    "COBOL2688 — a fixed-form continuation line that completes a multiple-character separator or",
+    "COBOL2688: a fixed-form continuation line that completes a multiple-character separator or",
     "invocation operator (<c>==</c>, <c>::</c>, an opening delimiter such as <c>X\"</c>) begun at the end of the line it continues. The",
-    "floating INDICATORS <c>*&gt;</c> and <c>&gt;&gt;</c> keep <see cref=\"FloatingIndicatorSplit\"/>."
+    "floating indicators <c>*&gt;</c> and <c>&gt;&gt;</c> keep <see cref=\"FloatingIndicatorSplit\"/>."
   ]
 }

@@ -12,9 +12,9 @@
   "no1985Reason": "NoScreenSectionIn1985",
   "doc": "COBOL9772: GLOBAL on an entry that is not a level-1 entry with a screen-name.",
   "comment": [
-    "The diagnostics of the screen description entry (ISO §2023:13.17) and its clauses, COBOL9771 to COBOL9810 and COBOL9820: one per",
-    "syntax rule, reported by ScreenSectionBinder and ScreenTransferBinder with the rule of the edition in force, and the warnings of",
-    ""
+    "The diagnostics of the screen description entry (ISO §2023:13.17) and its clauses are COBOL9772 to COBOL9796 and",
+    "COBOL9811 to COBOL9820: the errors one per syntax rule, reported by the screen binders with the rule of the edition in force, and",
+    "the warnings COBOL9795 and COBOL9796."
   ],
   "arms": [
     {

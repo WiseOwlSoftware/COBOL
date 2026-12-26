@@ -8,7 +8,9 @@
     "EDITING phrase is specified in one PICTURE clause, no two instances of character-1 shall be the same character.\""
   ],
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1592 — picture editing character repeated.",
+  "doc": [
+    "COBOL1592: two EDITING phrases of one PICTURE clause specify the same character-1 (§2023:13.18.40.3 SR11)."
+  ],
   "arms": [
     {
       "name": "PictureEditingCharacter1SpecifiedMore",

@@ -13,7 +13,7 @@
   ],
   "no1985Reason": "No1985Externalized",
   "doc": [
-    "§2023:11.9.7 — an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an",
+    "§2023:11.9.7: an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an",
     "entry-convention-name-1, of which this implementation defines none (§2023:11.9.7.4 GR3; Annex A.1 item 64,",
     "docs/conformance/7). Were the clause parsed and read by nothing but the edition gate, any",
     "convention name would compile clean and the program would be silently activated with the COBOL convention."

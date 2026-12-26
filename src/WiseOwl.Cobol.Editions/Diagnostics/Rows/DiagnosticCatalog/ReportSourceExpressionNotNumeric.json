@@ -18,17 +18,16 @@
     "item, begin in COBOL-2002, so there is no 1985 rule to cite."
   ],
   "doc": [
-    "COBOL2141 — an expression-valued SOURCE operand (or an operand carrying the ROUNDED phrase)",
+    "COBOL2141: an expression-valued SOURCE operand (or an operand carrying the ROUNDED phrase)",
     "on an entry that defines neither a numeric nor a numeric-edited item (ISO §2023:13.18.53.3 SR3). SR5 folds the",
     "ROUNDED case in: \"If identifier-1 is specified with the ROUNDED phrase, it is considered to be an",
     "arithmetic-expression\", so the rule screens both spellings through one site."
   ],
   "comment": [
-    "COBOL2141–2145 — the REPORT SECTION value clauses' EXPRESSION operand, its ROUNDED phrase, and the",
-    "SUM counter's name. §2023:13.18.53.2 and §2023:13.18.54.2 both print",
-    "`arithmetic-expression-1` as an operand form and both close with `[ rounded-phrase ]`; neither had a",
-    "grammar surface, so §2023:13.18.53.3 SR3/SR5/SR7, §2023:13.18.54.3 SR3/SR6 and the §2023:13.18.53.4 GR2 implicit",
-    "COMPUTE had no reachable population at all."
+    "COBOL2141 to COBOL2145: the REPORT SECTION value clauses' expression operand, its ROUNDED phrase, and the ",
+    "SUM counter's name. §2023:13.18.53.2 and §2023:13.18.54.2 both print ",
+    "`arithmetic-expression-1` as an operand form and both close with `[ rounded-phrase ]`; the rules are ",
+    "§2023:13.18.53.3 SR3/SR5/SR7, §2023:13.18.54.3 SR3/SR6 and the implicit COMPUTE of §2023:13.18.53.4 GR2."
   ],
   "arms": [
     {

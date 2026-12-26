@@ -14,7 +14,7 @@
     "has no INVOKE and its CALL names a program, not a method), so there is no 1985 rule to cite; the statement begins in ",
     "COBOL-2002."
   ],
-  "doc": "COBOL0823 — the method name or target of an INVOKE.",
+  "doc": "COBOL0823: the method name or target of an INVOKE.",
   "arms": [
     {
       "name": "Literal1MethodNameClassAlphanumeric",

@@ -9,5 +9,5 @@
   ],
   "citation": "ISO §2023:14.9.50.3 SR2",
   "no1985Reason": "No1985Validate",
-  "doc": "COBOL4778 — §2023:14.9.50.3 SR2: a VALIDATE operand of class index, message-tag, object or pointer."
+  "doc": "COBOL4778:§2023:14.9.50.3 SR2: a VALIDATE operand of class index, message-tag, object or pointer."
 }

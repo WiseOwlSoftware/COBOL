@@ -35,11 +35,11 @@ public sealed class EditionCiteSlotAnalyzerTests
     public void AnEditionsCitation_ThatEditionNeverPrints_IsRefused() =>
         Assert.Equal([
             "4: This Cite call cites a §2002 rule that --std 2002 never prints: at COBOL-2002 Cite chooses its later argument; pass the "
-                + "§2002 text as y2002 (kb/Work PB5922, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+                + "§2002 text as y2002",
             "5: This Cite call cites a §2014 rule that --std 2014 never prints: at COBOL-2014 Cite chooses its y2014 argument; pass the "
-                + "§2014 text as y2014 (kb/Work PB5922, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+                + "§2014 text as y2014",
             "6: This Cite call cites a §2002 rule that --std 2002 never prints: at COBOL-2002 Cite chooses its later argument; pass the "
-                + "§2002 text as y2002 (kb/Work PB5922, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)",
+                + "§2002 text as y2002",
         ], Analyze("""
                 string A(EditionInfo e) => e.Cite("§2002:14.1.2 SR2", "§2023:14.2.2 SR2", y2014: "§2014:14.2.2 SR2");
                 string B(EditionInfo e) => e.Cite("§1985:X.1", "§2023:9.1", y2002: "§2014:9.1", y2014: "§2023:9.1");

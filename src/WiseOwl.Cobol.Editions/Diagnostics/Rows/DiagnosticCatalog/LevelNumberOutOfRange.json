@@ -23,11 +23,11 @@
   "citation": "ISO §2023:13.18.33.3 / §2023:8.3.2.2.13",
   "rule1985": "§1985:III.2 / §1985:VI.5.7.3 SR2 / §1985:VI.5.7.3 SR3 / §1985:XIII.3.14.3 SR2",
   "comment": [
-    "⛔ THE LEVEL-NUMBER SETS. §2023:13.18.33.3 states FOUR sets, one per DATA DIVISION section, and",
-    "they are NOT the same set: 77 is legal in working-storage/local-storage/linkage (SR5) and illegal in a",
-    "record area (SR2), and the report (SR4) and screen (SR6) arms admit no special level at all. ONE code for",
-    "the family — the shape COBOL1720 already uses — because it is one rule (\"a level-number",
-    "outside the set its section permits\") over four sections; the MESSAGE names the section, its permitted set",
+    "The level-number sets. §2023:13.18.33.3 states four sets, one per DATA DIVISION section, and",
+    "they are not the same set: 77 is legal in working-storage/local-storage/linkage (SR5) and illegal in a",
+    "record area (SR2), and the report (SR4) and screen (SR6) arms admit no special level at all. It is one code for",
+    "the family (the shape COBOL1720 also uses) because it is one rule (\"a level-number",
+    "outside the set its section permits\") over four sections; the message names the section, its permitted set",
     "and its syntax-rule number, so the four arms stay distinguishable without four codes. Not edition-gated",
     "(the sets are identical in 1985/2002/2014/2023) and not dialect-gated (a level ISO never defined is not a",
     "ConstructAvailability.Removed construct, so --permissive has no arm for it)."

@@ -14,22 +14,10 @@
   "citation": "ISO §2023:14.9.42.3 SR2/SR3/SR4",
   "no1985Rule": "The STATUS phrase of STOP RUN and GOBACK is not in COBOL-85, whose STOP statement is STOP RUN or the obsolete STOP literal-1 (§1985:VI.6.24) with no status operand (construct rows stop-run-status-2002, goback-status-2023, goback-bare-2002); the integer rule of STOP literal-1 itself, \"If literal-1 is numeric, then it must be an unsigned integer\" (§1985:VI.6.24.3 SR3), is COBOL6817's.",
   "comment": [
-    "⛔ NO `BitGroupLevelValue` DESCRIPTOR ANY MORE (landed). A group-level VALUE on a group",
-    "with a USAGE BIT descendant was staged loud here as recognized-not-implemented, on the ground that",
-    "§2023:13.18.63.4 GR5 had no area to deposit into. It has one, in the OTHER UNIT: §2023:13.18.29.4 GR1b makes a bit",
-    "group an as-if `PICTURE 1(m)` item, so its area is m BOOLEAN POSITIONS from the §2023:8.5.1.6.3 walk, and",
-    "GroupArea.Of composes it for both initializer lanes. The other half of the refused population",
-    "— an ALPHANUMERIC group with a USAGE BIT subordinate — was never a compiler gap either: it violates",
-    "§2023:13.18.63.3 SR14 and is reported as GroupValueSubordinate (COBOL1702) now that this descriptor no",
-    "longer sits in front of that rule. Do not reintroduce the name.",
-    "⛔ THE TERMINATION-STATUS PHRASE HAS ITS OWN SYNTAX RULES, and none of them existed. The",
-    "operand was bound through the ARITHMETIC funnel, so §2023:8.8.1.1 — a rule that does not govern this position —",
-    "rejected the two shapes the position's own rules explicitly admit: measured on 02c72682, both",
-    "`STOP RUN WITH ERROR STATUS \"ABEND\"` (SR3's conditional presupposes the non-numeric literal; SR4 bars only",
-    "a zero-length one) and `STOP RUN WITH ERROR STATUS WS-CODE` with `WS-CODE PIC X(3)` (SR2 admits a data item",
-    "\"with usage display\") drew COBOL0844. Meanwhile the position's ACTUAL rules went unenforced in both",
-    "directions: `STATUS \"\"`, `STATUS 1.5` and `STATUS <index-name>` all compiled clean. This code carries the",
-    "rules; the §2023:8.8.1.1 screen does not reach the site."
+    "The termination-status phrase has its own syntax rules, and this code carries them: the arithmetic-operand screen",
+    "(§2023:8.8.1.1) does not govern this position. `STOP RUN WITH ERROR STATUS \"ABEND\"` is legal (SR3 allows a non-numeric",
+    "literal; SR4 bars only a zero-length one), and so is `STOP RUN WITH ERROR STATUS WS-CODE` with `WS-CODE PIC X(3)`",
+    "(SR2 admits a data item \"with usage display\"). `STATUS \"\"`, `STATUS 1.5` and `STATUS <index-name>` are refused."
   ],
   "arms": [
     {

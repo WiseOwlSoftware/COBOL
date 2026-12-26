@@ -14,7 +14,7 @@
   ],
   "rule1985": "§1985:XIII.3.19.3 SR2",
   "doc": [
-    "COBOL2046 — an <c>UPON</c> operand that is not the name of a detail, or is qualified by",
+    "COBOL2046: an <c>UPON</c> operand that is not the name of a detail, or is qualified by",
     "something other than a single report-name (§2023:13.18.54.3 SR7)."
   ],
   "arms": [

@@ -9,10 +9,8 @@
     "§2023:8.4.3.4.3 SR4: \"The data item referenced in the RETURNING phrase of the invoked method's",
     "procedure division header shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS",
     "phrase.\" Both would leave GR1 b)'s \"same description, class, and category\" temporary undescribable at",
-    "the point of reference — an ANY LENGTH item has no length until activation, and an ACTIVE-CLASS",
-    "reference has no class until the runtime class of the receiver is known.",
-    "<para>Both arms have a negative golden (<c>pb428-inline-invocation-returning-active-class</c>;",
-    "<c>pb1167-inline-invocation-returning-any-length</c>).</para>"
+    "the point of reference: an ANY LENGTH item has no length until activation, and an ACTIVE-CLASS",
+    "reference has no class until the runtime class of the receiver is known."
   ],
   "arms": [
     {

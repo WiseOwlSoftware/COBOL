@@ -8,7 +8,7 @@
     "category of the subject of the entry is boolean, the THROUGH phrase shall not be specified.\""
   ],
   "no1985Reason": "No1985Boolean",
-  "doc": "COBOL5983 — boolean condition name through.",
+  "doc": "COBOL5983: a condition-name of a boolean conditional variable specifies THROUGH (§2023:13.18.63.3 SR29).",
   "arms": [
     {
       "name": "ThroughMayNotSpecifiedWhenConditional",

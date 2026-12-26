@@ -12,11 +12,11 @@
   ],
   "citation": "ISO §2023:7.3.10.4 GR6; §2023:7.2.2.2; §2023:7.2.1",
   "no1985Reason": "No1985Directive",
-  "doc": "COBOL6085 — a syntax error stands at, or right after, a synonym of COPY or REPLACE.",
+  "doc": "COBOL6085: a syntax error stands at, or right after, a synonym of COPY or REPLACE.",
   "comment": [
     "`>>COBOL-WORDS EQUATE \"COPY\" WITH \"CPY\"` then `CPY BOOK.` is no COPY statement, and the syntax error it",
-    "drew said \"A period may be missing\" of a sentence that has its period. The error stands (the source is not legal);",
-    "this NOTE beside it names the user's own directive and the rule. Emitted by the front end's CobolErrorListener, the",
+    "draws can mislead (\"A period may be missing\" of a sentence that has its period). The error stands (the source is",
+    "not legal); this note beside it names the user's own directive and the rule. Emitted by the front end's CobolErrorListener, the",
     "twin of COBOL5926 for a synonym of a word that begins a compiler directing statement."
   ]
 }

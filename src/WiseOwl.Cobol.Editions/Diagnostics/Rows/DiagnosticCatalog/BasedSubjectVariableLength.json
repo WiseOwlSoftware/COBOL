@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Pointer",
   "doc": [
-    "COBOL2560 — the subject of a BASED entry is a dynamic-length elementary item or a variable-length",
+    "COBOL2560: the subject of a BASED entry is a dynamic-length elementary item or a variable-length",
     "group. The twin of COBOL1797 (SR1, class object); the shape is asked through",
     "<c>VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup</c>, the one screen of that pair, and",
     "never through the BASED cell's carriage gates. <c>CheckUsageDeclarationsPass</c> is the one site."

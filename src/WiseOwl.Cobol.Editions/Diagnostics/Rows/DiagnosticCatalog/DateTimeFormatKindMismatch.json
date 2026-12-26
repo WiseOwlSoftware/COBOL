@@ -15,11 +15,11 @@
   "citation": "ISO §2023:15.3.1.1 / §2023:15.3.2 / §2023:15.3.3.7 / §2023:15.39.3 r2 / §2023:15.40.3 r2 / §2023:15.41.3 r2 / §2023:15.48.3 / §2023:15.79.3",
   "no1985Reason": "No1985LaterIntrinsic",
   "comment": [
-    "1631 — a FORMATTED-*/INTEGER-OF-FORMATTED-DATE/… format argument that is not one of the §2023:15.3.1–§2023:15.3.3",
-    "formats, or is the wrong KIND for the function. Without this, the format would be validated",
-    "character-wise only, so any string assembled from legal subfields would be accepted and the function",
-    "would FABRICATE a value — `FORMATTED-DATE(\"hhmmss\" …)` would return \"000000\". Edition-invariant in substance; the",
-    "functions themselves are 2014+ (§2023:15.39–§2023:15.41), so it is unreachable below that."
+    "1631: a FORMATTED-*/INTEGER-OF-FORMATTED-DATE/… format argument that is not one of the formats of",
+    "§2023:15.3.1 to §2023:15.3.3, or is the wrong kind for the function. Without this, the format would be",
+    "validated character-wise only, so any string assembled from legal subfields would be accepted and the function",
+    "would fabricate a value: `FORMATTED-DATE(\"hhmmss\" …)` would return \"000000\". Edition-invariant in substance;",
+    "the functions themselves are 2014+ (§2023:15.39 to §2023:15.41), so it is unreachable below that."
   ],
   "arms": [
     {

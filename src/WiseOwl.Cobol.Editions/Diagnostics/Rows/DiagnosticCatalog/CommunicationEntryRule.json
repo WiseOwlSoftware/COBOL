@@ -10,8 +10,8 @@
   ],
   "rule1985": "§1985:XIV.2.2.2 / §1985:XIV.2.2.3 SR2 / §1985:XIV.2.2.3 SR4 / §1985:XIV.2.2.3 SR5 / §1985:XIV.2.2.3 SR6 / §1985:XIV.2.2.3 SR8 / §1985:XIV.2.2.3 SR9 / §1985:XIV.2.2.3 SR10 / §1985:XIV.2.2.3 SR14 / §1985:XIV.2.2.3 SR15 / §1985:XIV.2.2.4 GR2k / §1985:XIV.2.2.4 GR24",
   "doc": [
-    "COBOL6169 — a communication description entry breaks a rule of ISO/IEC 1989:2002 A.1.1 or A.1.2.2 (one code,",
-    "each site quoting its own rule, the COBOL1720 precedent)."
+    "COBOL6169: a communication description entry breaks a rule of ISO/IEC 1989:2002 A.1.1 or A.1.2.2 (one code,",
+    "each site quoting its own rule)."
   ],
   "comment": "The communication facility (ISO/IEC 1989:2002 Annex A).",
   "arms": [

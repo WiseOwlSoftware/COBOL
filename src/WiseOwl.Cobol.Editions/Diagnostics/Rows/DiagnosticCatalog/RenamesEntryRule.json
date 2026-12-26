@@ -12,7 +12,7 @@
   ],
   "rule1985": "§1985:VI.5.11.3 SR2 / §1985:VI.5.11.3 SR3 / §1985:VI.5.11.3 SR4 / §1985:VI.5.11.3 SR8",
   "doc": [
-    "COBOL2740 — a RENAMES entry violates one of its entry-level syntax rules: it does not",
+    "COBOL2740: a RENAMES entry violates one of its entry-level syntax rules: it does not ",
     "immediately follow the last entry of its record (§2023:13.18.45.3 SR2), an operand is subject to an OCCURS clause",
     "(SR3), is a level-1 or level-77 entry (SR5) or lies within a CONSTANT RECORD (SR6), or data-name-3 begins before",
     "data-name-2 or does not end after it (SR11). SR4 (the operands name items of this record) is COBOL1655, SR8",

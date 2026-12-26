@@ -9,7 +9,7 @@
     "\"If a RETURNING phrase is specified, the result of the activated method is placed into identifier-4.\""
   ],
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0826 — an INVOKE of a method of the standard class BASE.",
+  "doc": "COBOL0826: an INVOKE of a method of the standard class BASE.",
   "arms": [
     {
       "name": "MethodStandardClassBaseTakesNo",

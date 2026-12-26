@@ -19,11 +19,11 @@
     "in the encoding its mark names; the rule is an implementor's recorded choice (the conformance statement, section 7)."
   ],
   "doc": [
-    "COBOL5434 — a source or library text file whose byte-order mark names an encoding its content is not",
+    "COBOL5434: a source or library text file whose byte-order mark names an encoding its content is not",
     "well-formed in (docs/conformance/7, Annex A.1 items 25 and 26). The mark states the encoding, so",
     "there is no other reading to fall back to: invalid UTF-8 after <c>EF BB BF</c>, a lone surrogate or a truncated",
     "code unit in UTF-16, a UTF-32 unit that is no Unicode scalar value. The message names the file, the encoding and",
-    "the offset of the first byte that is not well-formed. Before this descriptor <c>File.ReadAllText</c> replaced the",
-    "bytes with U+FFFD and said nothing, so a literal's value changed without a diagnostic."
+    "the offset of the first byte that is not well-formed. No byte is replaced by U+FFFD, which would change a",
+    "literal's value without a diagnostic."
   ]
 }

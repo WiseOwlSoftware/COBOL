@@ -8,7 +8,7 @@
     "not be specified for a file with sequential organization.\""
   ],
   "rule1985": "§1985:VII.1.2",
-  "doc": "COBOL0865 — DELETE RECORD on a sequential file.",
+  "doc": "COBOL0865: DELETE RECORD on a file of sequential organization (§2023:14.9.10.3 SR1).",
   "arms": [
     {
       "name": "DeleteRecordNotSpecifiedSequentialOrganization",

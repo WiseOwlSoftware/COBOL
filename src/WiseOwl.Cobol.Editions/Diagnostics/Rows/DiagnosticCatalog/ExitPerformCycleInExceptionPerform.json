@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1604 — §2023:14.9.14.3 SR8, second sentence: EXIT PERFORM CYCLE within an exception-checking",
+    "COBOL1604: §2023:14.9.14.3 SR8, second sentence: EXIT PERFORM CYCLE within an exception-checking",
     "PERFORM (an exception-checking PERFORM is not a loop, so there is no cycle to take)."
   ],
   "arms": [

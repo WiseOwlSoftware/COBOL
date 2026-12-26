@@ -12,7 +12,7 @@
   "citation": "ISO §2023:6.3.5 p5",
   "no1985Reason": "No1985National",
   "doc": [
-    "COBOL2685 — a national literal continued by the fixed continuation indicator.",
+    "COBOL2685: a national literal continued by the fixed continuation indicator.",
     "§2023:6.3.5 p5: \"National literals may be continued only with a floating literal continuation indicator.\""
   ]
 }

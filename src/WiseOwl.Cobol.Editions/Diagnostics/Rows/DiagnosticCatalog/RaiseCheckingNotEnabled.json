@@ -17,14 +17,14 @@
   "citation": "§2023:14.9.29.4 GR1",
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL3803 — a <c>RAISE EXCEPTION</c> of a NONFATAL exception-name whose checking is not enabled at",
+    "COBOL3803: a <c>RAISE EXCEPTION</c> of a nonfatal exception-name whose checking is not enabled at",
     "that statement, so the statement raises nothing. A quality-of-implementation advisory, never a",
     "refusal: the source is conforming and does exactly what the standard says, but the outcome is",
-    "one a reader of the source does not expect — the standard's own Annex D.2.5 sample program writes eleven such",
+    "one a reader of the source does not expect: the standard's own Annex D.2.5 sample program writes eleven such",
     "RAISEs and no TURN directive. \"Provably\" is exact here: checking is lexical (§2023:7.3.25.4 GR6; an exception-checking",
     "PERFORM's WHEN phrase is an implicit TURN over imperative-statement-1, §2023:14.9.28.4 GR14), so the enablement the",
-    "binder folds at the statement is the one the generated code obeys — the advisory and",
-    "<c>RaiseStatementEmitter.EmitRaise</c>'s nothing-emitted arm read the SAME <c>BoundRaise.Enabled</c>. A FATAL name with",
+    "binder folds at the statement is the one the generated code obeys: the advisory and",
+    "<c>RaiseStatementEmitter.EmitRaise</c>'s nothing-emitted arm read the same <c>BoundRaise.Enabled</c>. A fatal name with",
     "checking off is not advised: it terminates the run unit (the §2023:14.6.13.1.3 GR8 implementor arm),",
     "which no reader misses."
   ],

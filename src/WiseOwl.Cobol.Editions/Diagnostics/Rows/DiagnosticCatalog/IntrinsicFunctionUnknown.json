@@ -9,7 +9,7 @@
     "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead."
   ],
   "rule1985": "§1989:A.2.4",
-  "doc": "COBOL1501 — intrinsic function unknown.",
+  "doc": "COBOL1501: intrinsic function unknown.",
   "arms": [
     {
       "name": "FunctionNotIntrinsicFunctionIec1989",

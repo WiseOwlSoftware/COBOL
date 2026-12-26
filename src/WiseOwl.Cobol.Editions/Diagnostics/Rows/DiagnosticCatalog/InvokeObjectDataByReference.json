@@ -11,8 +11,7 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL4269 — factory or instance object data passed BY REFERENCE in an INVOKE. It was",
-    "COBOL0828 on the typed lane and COBOL0866 on the universal one; one code now names the rule on every",
+    "COBOL4269: factory or instance object data passed BY REFERENCE in an INVOKE. It is one code for every",
     "receiver."
   ],
   "arms": [

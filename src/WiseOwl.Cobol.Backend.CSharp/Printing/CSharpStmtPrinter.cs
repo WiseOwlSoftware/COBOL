@@ -68,7 +68,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
             + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
                 + (c.Filter is { } f ? $" when ({expressions.Print(f)})" : "") + " " + OneLine(c.Body, expressions)))
             + (t.Finally is { } final ? " finally " + OneLine(final, expressions) : ""),
-        _ => throw new NotSupportedException($"a {statement.GetType.Name} is more than one line and cannot stand in a lambda's one-line body"),
+        _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand in a lambda's one-line body"),
     };
 
     private void Statement(EmitStmt statement)

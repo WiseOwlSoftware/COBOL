@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticCatalog
 {
-    /// <summary>COBOL0821 — a CLASS-ID's INHERITS names no class the definition may reference (§2023:11.3.3 SR2, an
+    /// <summary>COBOL0821: a CLASS-ID's INHERITS names no class the definition may reference (§2023:11.3.3 SR2, an
     /// instance of §2023:8.4.6.4's scope rule): reported by the <c>OoNameResolution.Resolve</c> funnel,
     /// whose message says whether the class is defined in the group but undeclared, or defined nowhere.</summary>
     public static readonly DiagnosticDescriptor InheritedClassNotInScope = new(
@@ -16,15 +16,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.3.3 SR2 / §2023:8.4.6.4",
         No1985Rule: No1985Oo);
 
-    // ⛔ `OverrideNamedLikeItsClass` (`override-named-like-its-class`, COBOL4213) LIVED HERE AND IS GONE;
-    // this comment stands so it is not re-added. It refused, as an "implementation
-    // restriction", a class that overrides an inherited method spelled like the class — legal COBOL (the method-name
-    // and the object-class-name sit in different source elements, §2023:8.3.2.2 / §2023:10.5) — because the override kept the
-    // base member's C# name, which C# forbids a type to declare (CS0542). OverrideResolver.NameMethodSlots now names every
-    // method slot (an override chain with the interface prototypes it implements) away from every type that declares
-    // a member of it. The id is retired, never reallocated.
-    /// <summary>COBOL0829 — an overriding method's procedure division header does not conform to the overridden
-    /// method's, or that of a prototype to the one its interface inherits under the name (§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through
+    /// <summary>COBOL0829: an overriding method's procedure division header does not conform to the overridden
+    /// method's, or that of a prototype to the one its interface inherits under the name
+    /// (§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through
     /// <c>OoConformance.MethodConformanceMismatches</c>). The message names each mismatch.</summary>
     public static readonly DiagnosticDescriptor OverrideSignatureMismatch = new(
         "COBOL0829", "override-signature-mismatch", DiagnosticSeverity.Error,
@@ -35,7 +29,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:9.3.8.2.3",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0837 — a method redefines an inherited method without OVERRIDE (§2023:11.7.3 SR4a). Reported
+    /// <summary>COBOL0837: a method redefines an inherited method without OVERRIDE (§2023:11.7.3 SR4a). Reported
     /// through <c>EditionContext.Removed</c>: an error, a warning under <c>--permissive</c> (the documented migration
     /// leniency, which infers the override).</summary>
     public static readonly DiagnosticDescriptor RedefinitionWithoutOverride = new(
@@ -46,7 +40,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.7.3 SR4 a)",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0838 — a METHOD-ID specifies OVERRIDE but no superclass defines a method of its name
+    /// <summary>COBOL0838: a METHOD-ID specifies OVERRIDE but no superclass defines a method for it to override: none of its
+    /// method-name, or, from COBOL-2014, where methods resolve by signature, none with the same method resolution signature
     /// (§2023:11.7.3 SR3, first sentence).</summary>
     public static readonly DiagnosticDescriptor OverrideWithoutInheritedMethod = new(
         "COBOL0838", "override-without-inherited-method", DiagnosticSeverity.Error,
@@ -55,7 +50,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.7.3 SR3 / §2023:9.3.5.3",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0839 — a method overrides a superclass method defined with the FINAL clause (§2023:11.7.3 SR3,
+    /// <summary>COBOL0839: a method overrides a superclass method defined with the FINAL clause (§2023:11.7.3 SR3,
     /// second sentence; §2023:11.7.4 GR3). A FINAL superclass is §2023:11.3.3 SR5, <see cref="InheritsClauseRule"/>.</summary>
     public static readonly DiagnosticDescriptor FinalMethodOverridden = new(
         "COBOL0839", "final-method-overridden", DiagnosticSeverity.Error,
@@ -64,10 +59,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.7.3 SR3 / §2023:11.7.4 GR3",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0840 — an INTERFACE-ID's INHERITS, or a FACTORY or OBJECT paragraph's IMPLEMENTS, names no
-    /// interface the definition may reference (§2023:11.6.3 SR2, §2023:11.4.3 SR1, §2023:11.8.3 SR1 — instances of §2023:8.4.6.4's scope
-    /// rule): reported by the <c>OoNameResolution.Resolve</c> funnel. Seven unrelated rules are not reported under this code;
-    /// each has a descriptor of its own.</summary>
+    /// <summary>COBOL0840: an INTERFACE-ID's INHERITS, or a FACTORY or OBJECT paragraph's IMPLEMENTS, names no
+    /// interface the definition may reference (§2023:11.6.3 SR2, §2023:11.4.3 SR1, §2023:11.8.3 SR1, instances of §2023:8.4.6.4's scope
+    /// rule): reported by the <c>OoNameResolution.Resolve</c> funnel.</summary>
     public static readonly DiagnosticDescriptor InterfaceNameNotInScope = new(
         "COBOL0840", "interface-name-not-in-scope", DiagnosticSeverity.Error,
         "An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FACTORY or OBJECT paragraph, "
@@ -77,7 +71,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.6.3 SR2 / §2023:11.4.3 SR1 / §2023:11.8.3 SR1 / §2023:8.4.6.4",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0886 — program initial recursive exclusive.</summary>
+    /// <summary>COBOL0886: a PROGRAM-ID paragraph specifies both INITIAL and RECURSIVE, which the §2023:11.10.2 general format
+    /// prints as alternatives.</summary>
     public static readonly DiagnosticDescriptor ProgramInitialRecursiveExclusive = new(
         "COBOL0886", "program-initial-recursive-exclusive", DiagnosticSeverity.Error,
         "A PROGRAM-ID paragraph specifies both INITIAL and RECURSIVE. The §2023:11.10.2 general format prints them as the "
@@ -85,7 +80,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.10.2",
         No1985Rule: No1985Recursive);
 
-    /// <summary>COBOL0887 — common program not contained.</summary>
+    /// <summary>COBOL0887: the COMMON clause is specified for a program not contained within another (§2023:11.10.3 SR4).</summary>
     public static readonly DiagnosticDescriptor CommonProgramNotContained = new(
         "COBOL0887", "common-program-not-contained", DiagnosticSeverity.Error,
         "The COMMON clause is specified for a program that is not contained within another program. §2023:11.10.3 SR4: \"The "
@@ -93,7 +88,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.10.3 SR4",
         Rule1985: "§1985:X.3.1.3 SR3");
 
-    /// <summary>COBOL1505 — user function prototype unresolved.</summary>
+    /// <summary>COBOL1505: a REPOSITORY function with no earlier definition or prototype in the compilation group (§2023:12.3.8.4 GR11).</summary>
     public static readonly DiagnosticDescriptor UserFunctionPrototypeUnresolved = new(
         "COBOL1505", "user-function-prototype-unresolved", DiagnosticSeverity.Error,
         "A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a "
@@ -105,12 +100,10 @@ public static partial class DiagnosticCatalog
         + "X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite "
         + "(the facility begins in COBOL-2002).");
 
-    // The OPTIONS INITIALIZE clause's ONE syntax rule. ⛔ "hexadecimal-alphanumeric literal" is a
-    // DEFINED TERM, not loose wording for "alphanumeric or hex": §2023:8.3.3.2.2 gives the alphanumeric literal exactly
-    // two formats — format 1 `"…"` / `'…'` and format 2 `X"…"` / `X'…'` — and "hexadecimal-alphanumeric" names
-    // format 2. So `INITIALIZE ALL TO "Z"` is NOT a conforming spelling; `X"5A"` is. Measured on 41bf3492, the
-    // decoder took `raw[0]` for ANY shape, so `INITIALIZE ALL TO "AB"` silently became 'A' — a fill character the
-    // program never asked for, from a literal the standard does not admit.
+    // The OPTIONS INITIALIZE clause's one syntax rule. "hexadecimal-alphanumeric literal" is a
+    // defined term, not loose wording for "alphanumeric or hex": §2023:8.3.3.2.2 gives the alphanumeric literal exactly
+    // two formats, format 1 `"…"` / `'…'` and format 2 `X"…"` / `X'…'`, and "hexadecimal-alphanumeric" names
+    // format 2. So `INITIALIZE ALL TO "Z"` is not a conforming spelling; `X"5A"` is.
     public static readonly DiagnosticDescriptor OptionsInitializeFillLiteral = new(
         "COBOL1727", "options-initialize-fill-literal", DiagnosticSeverity.Error,
         "ISO §2023:11.9.10.3 syntax rule 1: \"Literal-1 shall specify a one-byte hexadecimal-alphanumeric literal.\" "
@@ -120,7 +113,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.9.10.3 SR1 / §2023:13.10.3 SR2 / §2023:8.3.3.2.2 / §2023:8.3.3.2.3 SR5 / §2023:11.9.10.2",
         No1985Rule: No1985Options);
 
-    /// <summary>COBOL1795 — §2023:11.10.3 syntax rule 2, the PROGRAM-ID Format-1 placement rule. A contained
+    /// <summary>COBOL1795: §2023:11.10.3 syntax rule 2, the PROGRAM-ID Format-1 placement rule. A contained
     /// program is not externalized at all (§2023:8.3.2.2 2) externalizes <q>program-names of outermost programs</q>), so
     /// the phrase that names its externalized form is illegal there.</summary>
     public static readonly DiagnosticDescriptor ExternalizedNameContained = new(
@@ -132,9 +125,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.10.3 SR2",
         No1985Rule: No1985Externalized);
 
-    /// <summary>§2023:11.9.7 — an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an
+    /// <summary>§2023:11.9.7: an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an
     /// entry-convention-name-1, of which this implementation defines none (§2023:11.9.7.4 GR3; Annex A.1 item 64,
-    /// docs/CONFORMANCE.md §7). Were the clause parsed and read by nothing but the edition gate, any
+    /// docs/conformance/7). Were the clause parsed and read by nothing but the edition gate, any
     /// convention name would compile clean and the program would be silently activated with the COBOL convention.</summary>
     public static readonly DiagnosticDescriptor EntryConventionViolation = new(
         "COBOL2385", "entry-convention-violation", DiagnosticSeverity.Error,
@@ -147,7 +140,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.9.7.3 SR1 / §2023:11.9.7.4 GR3",
         No1985Rule: No1985Externalized);
 
-    /// <summary>COBOL2755 — a PROGRAM-ID attribute that §2023:11.10.3 SR5 or SR6 forbids by the CONTAINER chain: an
+    /// <summary>COBOL2755: a PROGRAM-ID attribute that §2023:11.10.3 SR5 or SR6 forbids by the container chain: an
     /// INITIAL clause under a recursive program, or a RECURSIVE clause under an initial program.</summary>
     public static readonly DiagnosticDescriptor ProgramAttributeContainment = new(
         "COBOL2755", "program-attribute-containment", DiagnosticSeverity.Error,
@@ -159,10 +152,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.10.3 SR5, SR6",
         No1985Rule: "Both arms need a recursive program (the RECURSIVE attribute, a 2002 addition refused at 85 by construct gate program-id-recursive-2002, COBOL0885); the 1985 PROGRAM-ID paragraph prints only the COMMON and INITIAL attributes and its syntax rules state no containment restriction on INITIAL (§1985:X.3.1.3).");
 
-    /// <summary>COBOL2761 — an interface's method PROTOTYPE redeclares one it inherits. ISO §2023:11.7.3
+    /// <summary>COBOL2761: an interface's method prototype redeclares one it inherits. ISO §2023:11.7.3
     /// SR4 b): "if this method definition is contained in an interface definition, no inherited method prototype shall
     /// have the same method resolution signature as the method prototype declared by this method definition"; COBOL-2002 compares the
-    /// names (§2002:11.6.2 SR4 b)). SR2 forbids OVERRIDE in a prototype, so there is no legal spelling of a redeclaration. A prototype of another
+    /// names (§2002:11.6.2 SR4 b)). SR2 forbids OVERRIDE in a prototype, so there is no legal spelling of a redeclaration.
+    /// A prototype of another
     /// signature is legal from COBOL-2014 on when it conforms (COBOL0829). The interface twin of the class arm's SR4 a) (COBOL0837).</summary>
     public static readonly DiagnosticDescriptor InterfacePrototypeRedeclaresInherited = new(
         "COBOL2761", "interface-prototype-redeclares-inherited", DiagnosticSeverity.Error,
@@ -171,10 +165,10 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.7.3 SR4b",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL2762 — an interface inherits one method-name from several interfaces whose prototypes do not
+    /// <summary>COBOL2762: an interface inherits one method-name from several interfaces whose prototypes do not
     /// all conform to one another. ISO §2023:11.6.3 SR5: "the method prototype in each inherited interface
     /// shall be such that this interface conforms to all inherited interfaces"; §2023:9.3.10: "The inheriting interface
-    /// shall always conform to each of the inherited interfaces". Raised on the INHERITING interface.</summary>
+    /// shall always conform to each of the inherited interfaces". Raised on the inheriting interface.</summary>
     public static readonly DiagnosticDescriptor InterfaceInheritedPrototypesConflict = new(
         "COBOL2762", "interface-inherited-prototypes-conflict", DiagnosticSeverity.Error,
         "A method-name inherited from more than one interface has prototypes that do not all conform to one another, so "
@@ -182,12 +176,12 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.6.3 SR5 / §2023:9.3.10",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL2790 — a GET or SET PROPERTY method (an explicit METHOD-ID, or an interface's prototype) breaks
+    /// <summary>COBOL2790: a GET or SET PROPERTY method (an explicit METHOD-ID, or an interface's prototype) breaks
     /// one of §2023:11.7.3's property-method syntax rules: SR5, an explicit accessor for a data-name of the
-    /// containing object's working storage that carries a PROPERTY clause (ANY PROPERTY clause, WITH NO GET / WITH NO SET
-    /// included — asked by <c>OoDataBinder.BindPropertyClauses</c>); SR6 / SR7, the accessor's BOUND procedure division
-    /// header — the number of USING parameters, the RETURNING phrase, and an ACTIVE-CLASS formal or returning item
-    /// (asked by <c>OoDataBinder.BindMethodData</c>, the first point where the header is resolved). The site names the
+    /// containing object's working storage that carries a PROPERTY clause (any PROPERTY clause, WITH NO GET / WITH NO SET
+    /// included; asked by <c>OoDataBinder.BindPropertyClauses</c>); SR6 / SR7, the accessor's bound procedure division
+    /// header: the number of USING parameters, the RETURNING phrase, and, from COBOL-2014, an ACTIVE-CLASS formal or
+    /// returning item (asked by <c>OoDataBinder.BindMethodData</c>, the first point where the header is resolved). The site names the
     /// rule it caught.</summary>
     public static readonly DiagnosticDescriptor PropertyMethodRule = new(
         "COBOL2790", "property-method-rule", DiagnosticSeverity.Error,
@@ -200,18 +194,15 @@ public static partial class DiagnosticCatalog
         + " / §2023:11.7.3 SR6, SR7",
         No1985Rule: No1985Oo);
 
-    // The OO definition rules of the class table
-    // ONE descriptor per rule, never a code shared by unrelated rules: a shared code hides which rule fired: COBOL0840 carried eight rules
-    // (a duplicate interface, a class named like an interface, OVERRIDE/FINAL in a prototype, a duplicate prototype, an
-    // unresolved INHERITS or IMPLEMENTS interface, the interface INHERITS cycle and a repeated interface-name), 0820
-    // four, 0839 two, and 0849 both the A.4.10 decline and GOBACK/EXIT's §2023:14.9.18.3 SR4 — and none had a descriptor.
-    /// <summary>COBOL2791 — an INHERITS clause breaks one of its syntax rules on the inherited name:
+    // The OO definition rules of the class table, one descriptor per rule: a code shared by unrelated rules hides
+    // which rule fired.
+    /// <summary>COBOL2791: an INHERITS clause breaks one of its syntax rules on the inherited name:
     /// of a CLASS-ID paragraph, §2023:11.3.3 SR3 (the class names itself), SR4 (object-class-name-2
-    /// inherits from the class being defined, directly or indirectly — a cycle), SR5 (object-class-name-2 is FINAL) or
+    /// inherits from the class being defined, directly or indirectly, which is a cycle), SR5 (object-class-name-2 is FINAL) or
     /// SR7 (a class name written twice); of an INTERFACE-ID paragraph, §2023:11.6.3 SR3 (a cycle) or SR6 (an interface-name
-    /// written twice). ONE rule shape for both paragraphs, keyed on the WRITTEN name (docs/CONFORMANCE.md D-INH1).
-    /// Asked of EVERY definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,
-    /// by <c>OoClassTableBuilder.Build</c>. SR6 (two DIFFERENT inherited methods of one name, one of them FINAL) and §2002:11.2.2 SR7
+    /// written twice). It is one rule shape for both paragraphs, keyed on the written name (docs/conformance D-INH1).
+    /// Asked of every definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,
+    /// by <c>OoClassTableBuilder.Build</c>. SR6 (two different inherited methods of one name, one of them FINAL) and §2002:11.2.2 SR7
     /// (two inherited methods of one name whose prototypes no single method conforms to, and no method of that name in the
     /// class) are the rules of a class with several superclasses, asked by <c>OverrideResolver</c>. The site
     /// names the rule it caught.</summary>
@@ -229,8 +220,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.6.3 SR3, SR6 / §2023:11.3.3 SR3, SR4, SR5, SR6, SR7 / §2023:11.3.4 GR3 / §2002:11.2.2 SR7",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL4212 — a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)
-    /// or the FINAL clause (§2023:11.7.3 SR8). Split off COBOL0840.</summary>
+    /// <summary>COBOL4212: a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)
+    /// or the FINAL clause (§2023:11.7.3 SR8).</summary>
     public static readonly DiagnosticDescriptor MethodPrototypeOverrideOrFinal = new(
         "COBOL4212", "method-prototype-override-or-final", DiagnosticSeverity.Error,
         "A method prototype breaks a syntax rule of the METHOD-ID paragraph: SR2 — the OVERRIDE phrase shall not be "

@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1611 — §2023:14.9.29.3 SR4: a RAISE in imperative-statement-2 to -5 of an exception-checking",
+    "COBOL1611: §2023:14.9.29.3 SR4: a RAISE in imperative-statement-2 to -5 of an exception-checking",
     "PERFORM (it is legal only in imperative-statement-1)."
   ],
   "arms": [

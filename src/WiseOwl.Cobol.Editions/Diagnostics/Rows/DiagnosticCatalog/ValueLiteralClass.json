@@ -18,12 +18,11 @@
   "comment": [
     "§2023:13.18.63.3 SR2 (\"If the category of the subject of the entry is numeric, all literals in the VALUE",
     "clause shall be numeric\") and SR4 (\"If the item is of category alphabetic, alphanumeric, or alphanumeric-edited",
-    "literals in the VALUE clause shall be alphanumeric literals\") were unenforced — `PIC 9 VALUE \"abc\"` reached the",
-    "C# backend (CS0103), `PIC 99 VALUE \"7\"` and `PIC X(2) VALUE 12` compiled silently. Error strict at every",
-    "edition; under --permissive the REPRESENTABLE vendor leniency (a digits-only alphanumeric literal on a numeric",
-    "item is that number; a numeric literal on an alphanumeric item is its digits, left-justified; a character",
-    "figurative on a numeric item is ZERO — a native numeric holds no character fill) is a warning. The national /",
-    "boolean halves of the same family (SR5 / SR10) are the pre-catalog COBOL0898 band."
+    "literals in the VALUE clause shall be alphanumeric literals\"). `PIC 9 VALUE \"abc\"`, `PIC 99 VALUE \"7\"` and",
+    "`PIC X(2) VALUE 12` are errors at every edition. Under --permissive the representable vendor leniency is a warning: a",
+    "digits-only alphanumeric literal on a numeric item is that number, a numeric literal on an alphanumeric item is its",
+    "digits, left-justified, and a character figurative constant on a numeric item is ZERO (a native numeric item holds no",
+    "character fill). The national and boolean rules of the same family are COBOL0898 (SR5) and COBOL5982 (SR10)."
   ],
   "arms": [
     {

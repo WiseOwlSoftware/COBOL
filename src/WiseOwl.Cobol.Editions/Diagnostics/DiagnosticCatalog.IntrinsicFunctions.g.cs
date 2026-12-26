@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticCatalog
 {
-    /// <summary>COBOL0819 — move shape invalid.</summary>
+    /// <summary>COBOL0819: move shape invalid.</summary>
     public static readonly DiagnosticDescriptor MoveShapeInvalid = new(
         "COBOL0819", "move-shape-invalid", DiagnosticSeverity.Error,
         "A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: \"For all "
@@ -16,7 +16,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:14.9.25.3 SR10 / Table 16",
         Rule1985: "§1985:VI.6.19.4 GR3a / §1985:VI.6.19.4 GR3b / §1985:VI.6.19.4 GR3c / §1989:A.2.3 / §1985:IV.4.3.8.4.4 GR5");
 
-    /// <summary>COBOL1501 — intrinsic function unknown.</summary>
+    /// <summary>COBOL1501: intrinsic function unknown.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionUnknown = new(
         "COBOL1501", "intrinsic-function-unknown", DiagnosticSeverity.Error,
         "FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC "
@@ -25,7 +25,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:15.6 / §2023:8.3.2.6 / §2023:8.11",
         Rule1985: "§1989:A.2.4");
 
-    /// <summary>COBOL1502 — intrinsic function not yet introduced.</summary>
+    /// <summary>COBOL1502: intrinsic function not yet introduced.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionNotYetIntroduced = new(
         "COBOL1502", "intrinsic-function-not-yet-introduced", DiagnosticSeverity.Error,
         "An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the "
@@ -35,7 +35,7 @@ public static partial class DiagnosticCatalog
         + " / §15; Annex E",
         No1985Rule: No1985LaterIntrinsic);
 
-    /// <summary>COBOL1515 — module name nested outside nested program.</summary>
+    /// <summary>COBOL1515: module name nested outside nested program.</summary>
     public static readonly DiagnosticDescriptor ModuleNameNestedOutsideNestedProgram = new(
         "COBOL1515", "module-name-nested-outside-nested-program", DiagnosticSeverity.Error,
         "FUNCTION MODULE-NAME specifies NESTED outside a nested program. §2023:15.65.3 rule 1: \"The NESTED keyword shall be "
@@ -43,7 +43,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:15.65.3 rule 1",
         No1985Rule: No1985LaterIntrinsic);
 
-    /// <summary>COBOL1516 — intrinsic argument data item rule.</summary>
+    /// <summary>COBOL1516: intrinsic argument data item rule.</summary>
     public static readonly DiagnosticDescriptor IntrinsicArgumentDataItemRule = new(
         "COBOL1516", "intrinsic-argument-data-item-rule", DiagnosticSeverity.Error,
         "The argument of HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC or SMALLEST-ALGEBRAIC is not the data item its argument rule 1 "
@@ -55,7 +55,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:15.43.3; §2023:15.58.3; §2023:15.83.3",
         No1985Rule: "It is reported only for the HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC and SMALLEST-ALGEBRAIC functions, which are not in the 1989 intrinsic function module (its list of functions, §1989:A.2.4, which \"summarizes the functions that are available\", has none of them), so the COBOL1502 function-introduction gate refuses them at 85 first.");
 
-    /// <summary>COBOL1517 — formatted date format not literal.</summary>
+    /// <summary>COBOL1517: formatted date format not literal.</summary>
     public static readonly DiagnosticDescriptor FormattedDateFormatNotLiteral = new(
         "COBOL1517", "formatted-date-format-not-literal", DiagnosticSeverity.Error,
         "The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE, "
@@ -64,7 +64,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:15.38.3 AR1 / §2023:15.39.3 AR1 / §2023:15.40.3 AR1 / §2023:15.41.3 AR1 / §2023:15.48.3 AR1 / §2023:15.79.3 AR1 / §2023:15.92.3 AR1",
         No1985Rule: No1985LaterIntrinsic);
 
-    /// <summary>COBOL1546 — national conversion argument rule.</summary>
+    /// <summary>COBOL1546: national conversion argument rule.</summary>
     public static readonly DiagnosticDescriptor NationalConversionArgumentRule = new(
         "COBOL1546", "national-conversion-argument-rule", DiagnosticSeverity.Error,
         "An argument of FUNCTION NATIONAL-OF or DISPLAY-OF breaks its argument rules. §2023:15.66.3 rule 1: \"Argument-1 shall "
@@ -80,13 +80,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:15.28.3 rule 1 / §2023:15.29.3",
         No1985Rule: No1985Exception);
 
-    // 1627 — the ISO §2023:15.3 intrinsic ARGUMENT-CLASS screen (fix-queue PB1). IntrinsicCatalog declared an
-    // ArgKinds class code on all 79 rows and IntrinsicSig.ArgKind had ZERO callers, so no §15 argument rule was
-    // enforced from the table built for it: FUNCTION REVERSE(<PIC 9(4)>) and FUNCTION ABS(<PIC X(4)>) both
-    // compiled clean and produced garbage. Edition-invariant — §2023:15.3's argument types are unchanged across
-    // 85/2002/2014/2023 — so this is NOT edition-gated and needs no introduction axis. The --permissive leniency
-    // mirrors DA6/COBOL0844, which settled the sibling §2023:8.8.1.1 question for ARITHMETIC operands; one
-    // mechanism for one question.
+    // 1627: the ISO §2023:15.3 intrinsic argument-class screen. It is edition-invariant (§2023:15.3's argument types are
+    // the same in 85/2002/2014/2023), so it is not edition-gated. The --permissive leniency is the one COBOL0844 has for
+    // arithmetic operands (§2023:8.8.1.1).
     public static readonly DiagnosticDescriptor IntrinsicArgumentClass = new(
         "COBOL1627", "intrinsic-argument-class", DiagnosticSeverity.Error,
         "An intrinsic-function argument is not of the class its argument rule requires. ISO §2023:15.3 defines the "
@@ -101,11 +97,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:15.3 / §2023:8.5.2.1 Table 2 / §2023:4.2.2 para 3 (which leaves the determination to the implementor) / §2023:15 (the argument rules of each function)",
         Rule1985: "§1989:A.2");
 
-    // 1631 — a FORMATTED-*/INTEGER-OF-FORMATTED-DATE/… format argument that is not one of the §2023:15.3.1–§2023:15.3.3
-    // formats, or is the wrong KIND for the function. Without this, the format would be validated
-    // character-wise only, so any string assembled from legal subfields would be accepted and the function
-    // would FABRICATE a value — `FORMATTED-DATE("hhmmss" …)` would return "000000". Edition-invariant in substance; the
-    // functions themselves are 2014+ (§2023:15.39–§2023:15.41), so it is unreachable below that.
+    // 1631: a FORMATTED-*/INTEGER-OF-FORMATTED-DATE/… format argument that is not one of the formats of
+    // §2023:15.3.1 to §2023:15.3.3, or is the wrong kind for the function. Without this, the format would be
+    // validated character-wise only, so any string assembled from legal subfields would be accepted and the function
+    // would fabricate a value: `FORMATTED-DATE("hhmmss" …)` would return "000000". Edition-invariant in substance;
+    // the functions themselves are 2014+ (§2023:15.39 to §2023:15.41), so it is unreachable below that.
     public static readonly DiagnosticDescriptor DateTimeFormatKindMismatch = new(
         "COBOL1631", "date-time-format-kind", DiagnosticSeverity.Error,
         "A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the "
@@ -118,9 +114,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:15.3.1.1 / §2023:15.3.2 / §2023:15.3.3.7 / §2023:15.39.3 r2 / §2023:15.40.3 r2 / §2023:15.41.3 r2 / §2023:15.48.3 / §2023:15.79.3",
         No1985Rule: No1985LaterIntrinsic);
 
-    // The VALUE half. Decidable at BIND time and therefore a diagnostic rather than a run-time check:
-    // §2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a LITERAL, so the format's zone is known at compile time, and the
-    // offset argument's PRESENCE is syntactic. Before this the argument was accepted and silently DISCARDED.
+    // Decidable at bind time and therefore a diagnostic rather than a run-time check:
+    // §2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a literal, so the format's zone is known at compile time,
+    // and the offset argument's presence is syntactic.
     public static readonly DiagnosticDescriptor DateTimeOffsetArgumentNotPermitted = new(
         "COBOL1633", "datetime-offset-argument-not-permitted", DiagnosticSeverity.Error,
         "An offset-from-UTC argument is supplied for a format whose time portion is a LOCAL time — it carries no "

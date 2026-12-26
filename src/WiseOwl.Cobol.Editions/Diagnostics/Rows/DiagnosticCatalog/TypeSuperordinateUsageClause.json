@@ -10,7 +10,7 @@
   ],
   "citation": "ISO §2023:13.18.57.3 SR5",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL1538 — type superordinate usage clause.",
+  "doc": "COBOL1538: a group above a TYPE entry has a GROUP-USAGE, SIGN or USAGE clause (§2023:13.18.57.3 SR5).",
   "arms": [
     {
       "name": "GroupItemEntrySubordinateNotContain",

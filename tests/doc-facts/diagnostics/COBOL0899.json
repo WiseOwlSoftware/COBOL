@@ -23,7 +23,7 @@
       "source": "catalog",
       "id": "national-data",
       "severity": "error",
-      "title": "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent, such as USAGE FUNCTION-POINTER or MESSAGE-TAG. This is recognized but not yet implemented. Every national item is carried in a record: a national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE key.",
+      "title": "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent. This is recognized but not yet implemented. Every national item is carried in a record: a national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE key.",
       "rule": "ISO §2023:8.5 / §2023:13.18.60",
       "no1985Rule": "National data (USAGE NATIONAL, national literals, the national character set and its conversions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.",
       "suppressKey": "recognized-not-implemented"

@@ -13,7 +13,7 @@
   "citation": "ISO §2023:8.13; Annex A.1 item 67",
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL5967 — REPO-7: a repository entry of another schema version, runtime major version or call ABI",
+    "COBOL5967: a repository entry of another schema version, runtime major version or call ABI",
     "."
   ],
   "arms": [

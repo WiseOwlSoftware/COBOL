@@ -2,7 +2,7 @@
   "name": "ObsoleteFlag",
   "code": "COBOL0903",
   "doc": [
-    "Obsolete/archaic-element flag (ISO §2023:4.2.12 archaic / §2023:4.2.13 obsolete). Warning, always —",
+    "Obsolete/archaic-element flag (ISO §2023:4.2.12 archaic / §2023:4.2.13 obsolete). Always a warning:",
     "the element is still conforming in the targeted edition."
   ]
 }

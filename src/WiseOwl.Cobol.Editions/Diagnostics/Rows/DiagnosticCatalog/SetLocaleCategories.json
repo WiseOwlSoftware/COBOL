@@ -13,11 +13,8 @@
   ],
   "no1985Reason": "No1985Locale",
   "comment": [
-    "⛔ `LocaleNameDuplicate` (COBOL1665, `locale-name-duplicate`) LIVED HERE AND IS GONE, and this",
-    "comment stands where it did so it is not re-added. It refused a second LOCALE clause of one locale-name; the",
-    "ALPHABET, CLASS and switch condition-name registries dropped the same shape silently, and the DYNAMIC LENGTH",
-    "STRUCTURE clause kept a private refusal. All of them are now ONE rule at the declaration funnel,",
-    "SpecialNameDeclaredTwice (COBOL4250). The id is retired, never reallocated."
+    "COBOL1665 (`locale-name-duplicate`) is retired and never reallocated: a second declaration of one locale-name is",
+    "SpecialNameDeclaredTwice (COBOL4250)."
   ],
   "arms": [
     {

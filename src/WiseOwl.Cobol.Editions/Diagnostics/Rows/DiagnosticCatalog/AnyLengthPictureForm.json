@@ -9,7 +9,7 @@
     "specified in that PICTURE clause shall be one instance of the picture symbol 'N', 'X', or '1'.\""
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL5977 — any length picture form.",
+  "doc": "COBOL5977: an ANY LENGTH item has no PICTURE, or one that is not a single N, X or 1 (§2023:13.18.2.3 SR1).",
   "arms": [
     {
       "name": "AnyLengthClauseRequiresPictureWhose",

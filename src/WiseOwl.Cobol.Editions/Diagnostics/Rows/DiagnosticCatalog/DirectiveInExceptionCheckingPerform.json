@@ -8,10 +8,10 @@
   "no1985Reason": "No1985Exception",
   "doc": [
     "A <c>&gt;&gt;TURN</c>, <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> directive is written lexically",
-    "within an exception-checking (Format-3) PERFORM statement — §2023:7.3.25.3 SR5, §2023:7.3.22.3 SR4 and §2023:7.3.20.3",
+    "within an exception-checking (Format-3) PERFORM statement: §2023:7.3.25.3 SR5, §2023:7.3.22.3 SR4 and §2023:7.3.20.3",
     "SR4, three syntax rules of one shape.",
-    "<para>A SUPPRESSIBLE WARNING and not an error, by owner decision D20, which also fixes the",
-    "ban as FLAT — the whole statement, imperative-statement-1 included: §2023:4.2.2 requires for a violation of the",
+    "<para>A suppressible warning and not an error, and the ban covers the whole statement,",
+    "imperative-statement-1 included: §2023:4.2.2 requires for a violation of the",
     "syntax rules only \"a warning mechanism that optionally may be invoked by the user at compile time\", and",
     "§2023:14.9.28.4 GR14's semantics are implemented for the accepted case, so the program compiles and runs. The",
     "warning is worth its weight because GR14 brackets the statement in an implicit PUSH ALL + TURN OFF ALL …",

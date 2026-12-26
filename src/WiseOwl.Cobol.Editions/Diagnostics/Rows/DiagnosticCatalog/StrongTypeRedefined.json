@@ -9,7 +9,7 @@
     "the entry shall not be implicitly or explicitly redefined in whole or in part.\""
   ],
   "no1985Reason": "No1985Type",
-  "doc": "COBOL5991 — strong type redefined.",
+  "doc": "COBOL5991: a strongly-typed item redefined explicitly or implicitly (§2023:13.18.57.3 SR4).",
   "arms": [
     {
       "name": "StronglyTypedItemNotImplicitlyExplicitly",

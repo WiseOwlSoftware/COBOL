@@ -19,7 +19,7 @@
     "COBOL-2002)."
   ],
   "doc": [
-    "COBOL2049 — §2023:14.9.39.3 SR7: <c>SET condition-name TO FALSE</c> over a condition-name whose",
+    "COBOL2049: §2023:14.9.39.3 SR7: <c>SET condition-name TO FALSE</c> over a condition-name whose",
     "VALUE clause writes no <c>WHEN SET TO FALSE</c> phrase."
   ],
   "arms": [

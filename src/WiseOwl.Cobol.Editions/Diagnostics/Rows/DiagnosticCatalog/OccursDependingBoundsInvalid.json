@@ -8,7 +8,7 @@
     "\"Integer-1 shall be greater than or equal to zero and integer-2 shall be greater than integer-1.\""
   ],
   "rule1985": "§1985:VI.5.8.3 SR5",
-  "doc": "COBOL0850 — occurs depending bounds invalid.",
+  "doc": "COBOL0850: occurs depending bounds invalid.",
   "comment": "One descriptor per rule: OCCURS, REDEFINES, ANY LENGTH, VALUE, TYPE, SPECIAL-NAMES collating, file locking",
   "arms": [
     {

@@ -15,11 +15,11 @@
   "citation": "§2023:14.9.38.3 SR4 / §2023:5.2.1",
   "no1985Rule": "The 1985 SEND is the communication module's statement on a cd-name (§1985:XIV.3.6.3 SR1: \"Cd-name-1 must reference an output CD or input-output CD\"; formats in §1985:XIV.3.6.2), which has no RETURNING or RAISING phrase; the 2023 asynchronous-messaging SEND is refused at 85 by the gate async-messaging-2023 (COBOL0900, VersionConformancePass on recognition).",
   "doc": [
-    "COBOL5488 — a SEND statement that writes phrases only its two DIFFERENT general formats print.",
+    "COBOL5488: a SEND statement that writes phrases that only its two different general formats print.",
     "§2023:14.9.38.2 prints Format 1 (to-message-server) as <c>SEND TO { literal-1 |",
     "message-server-name-1 } FROM identifier-1 RETURNING data-name-1</c> and Format 2 (message-server-response) as",
     "<c>SEND TO data-name-2 FROM identifier-1 [ RAISING … ]</c>: RETURNING is Format 1's and RAISING is Format 2's,",
-    "literal-1 is a Format 1 operand and a message-tag data-name-2 a Format 2 one. A statement is written in ONE",
+    "literal-1 is a Format 1 operand and a message-tag data-name-2 a Format 2 one. A statement is written in one",
     "format (§2023:5.2.1), so one that carries a phrase of each is in neither. The grammar keeps the two tails optional",
     "in one rule (a parse error could not name the format), so the binder classifies the statement and names the",
     "two phrases that disagree."

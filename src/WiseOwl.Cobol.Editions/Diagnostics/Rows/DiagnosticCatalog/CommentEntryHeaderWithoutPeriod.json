@@ -10,7 +10,7 @@
   ],
   "citation": "§1985:III; §1985:IV.2.1.6",
   "doc": [
-    "COBOL7166 — the header of a COBOL-85 comment-entry paragraph with no separator period after its word.",
+    "COBOL7166: the header of a COBOL-85 comment-entry paragraph with no separator period after its word.",
     "The fixed-form logical conversion writes the header and its terminating periods itself, so the period the",
     "source omitted is never asked of the parser."
   ]

@@ -14,7 +14,7 @@
   ],
   "citation": "ISO §2023:14.9.39.3 SR1-SR4",
   "rule1985": "§1985:VI.6.23.3 SR2 / §1985:VI.6.23.4 GR3b / §1985:VI.6.23.4 GR3c",
-  "doc": "A SET Format-1 (index-assignment) operand violates §2023:14.9.39.3 SR1–SR4.",
+  "doc": "COBOL2326: a SET Format-1 (index-assignment) operand violates §2023:14.9.39.3 SR1 to SR4.",
   "arms": [
     {
       "name": "SenderNeitherIdentifier2Identifier2",

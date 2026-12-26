@@ -13,11 +13,9 @@
   ],
   "rule1985": "§1985:VI.5.8.3 SR13",
   "comment": [
-    "A SYNTAX RULE violation that would otherwise compile clean and abort at RUN TIME",
-    "(\"computed expression in a string context\") — DISPLAY IX, MOVE IX TO an alphanumeric, STRING IX — or,",
-    "worse, silently compute (MOVE IX TO a numeric item), against the SAME judgment the W2 review already",
-    "landed for class-index DATA ITEMS (COBOL0809 rejects a MOVE of one at every edition). §2023:13.18.38.3 SR7",
-    "is a closed LIST, so the diagnostic names it and the legal spelling."
+    "A syntax rule violation: an index-name written where an identifier is needed, for example DISPLAY IX or",
+    "MOVE IX TO a numeric item. It is the same judgment as for class-index data items (COBOL0809 rejects a MOVE",
+    "of one at every edition). §2023:13.18.38.3 SR7 is a closed list, so the diagnostic names it and the legal spelling."
   ],
   "arms": [
     {

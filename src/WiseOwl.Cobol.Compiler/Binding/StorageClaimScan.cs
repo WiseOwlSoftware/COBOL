@@ -133,7 +133,7 @@ internal sealed class StorageClaimScan
         if (!_byRoot.TryGetValue(root, out var scan)) _byRoot[root] = scan = TreeScan.Walk(root);
         if (!scan.Spans.TryGetValue(region, out span))
             throw new InvalidOperationException(
-                $"StorageClaimScan was asked about a {region.GetType.Name}; only a data division, a procedure division or a contained program is a region");
+                $"StorageClaimScan was asked about a {region.GetType().Name}; only a data division, a procedure division or a contained program is a region");
         return scan;
     }
 

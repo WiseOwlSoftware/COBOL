@@ -11,12 +11,11 @@
   ],
   "rule1985": "§1985:I.1.7",
   "doc": [
-    "COBOL2427 — an <c>integer-n</c> the compiler binds into its model (a table size, a record or",
+    "COBOL2427: an <c>integer-n</c> the compiler binds into its model (a table size, a record or",
     "block size, a LINAGE or PAGE line count, a report LINE or COLUMN, an ordinal) exceeds 2,147,483,647, this",
-    "implementation's limit. Screened once, pre-bind, by <c>Validation/IntegerOperandPass</c> for EVERY",
-    "<c>integerLiteral</c> except the statement counts carried to run time at full value (PERFORM TIMES,",
-    "WRITE ADVANCING). Before it, the report writer's and LINAGE's <c>int.Parse</c> took the compiler down with",
-    "an unhandled <c>OverflowException</c>."
+    "implementation's limit. Screened once, pre-bind, by <c>Validation/IntegerOperandPass</c> for every",
+    "<c>integerLiteral</c> except those in the positions carried at full value (PERFORM TIMES,",
+    "WRITE ADVANCING, the DYNAMIC LENGTH clause)."
   ],
   "arms": [
     {

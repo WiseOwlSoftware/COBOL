@@ -12,7 +12,7 @@
   ],
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL5972 — REPO-12: the previous build of the output carries another schema, runtime major or call ABI, so",
+    "COBOL5972: the previous build of the output carries another schema, runtime major or call ABI, so",
     "<c>--repository-check</c> does not compare against it."
   ],
   "arms": [

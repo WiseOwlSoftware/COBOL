@@ -10,7 +10,10 @@
   ],
   "citation": "ISO §2023:13.18.40.3 SR12 b)",
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1596 — picture editing for symbols.",
+  "doc": [
+    "COBOL1596: a PICTURE character-string with a FOR (extended editing sign control) EDITING phrase holds a symbol ",
+    "that form does not admit (§2023:13.18.40.3 SR12 b)."
+  ],
   "arms": [
     {
       "name": "ExtendedEditingSignControlEditingPhrase",

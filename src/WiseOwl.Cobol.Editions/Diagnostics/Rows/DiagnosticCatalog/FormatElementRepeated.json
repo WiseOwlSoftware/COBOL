@@ -14,7 +14,7 @@
   "citation": "ISO §2023:5.2.6.2 · §2023:5.2.7",
   "rule1985": "§1985:IV.2.1.4 / §1985:IV.2.1.5 / §1985:IV.2.1",
   "doc": [
-    "COBOL2423 — a general-format element that is written in its own bracket WITHOUT an ellipsis",
+    "COBOL2423: a general-format element that is written in its own bracket without an ellipsis",
     "is written more than once (§2023:5.2.6.2 / §2023:5.2.7). The report description entry's clauses (§2023:13.14.2) and the",
     "PAGE clause's phrases (§2023:13.18.39.2) may be written in any order (§2023:13.14.3 SR2, §2023:13.18.39.3 SR4), but an",
     "order licence is not a repetition licence."

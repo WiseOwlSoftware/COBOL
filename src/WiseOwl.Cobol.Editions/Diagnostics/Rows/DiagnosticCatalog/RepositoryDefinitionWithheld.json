@@ -15,10 +15,10 @@
   "citation": "§2002:9.3.9 / §2023:8.13",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL9437 — under <c>--repository-definitions on</c>, a class that is not FINAL is published WITHOUT its definition, because a",
+    "COBOL9437: under <c>--repository-definitions on</c>, a class that is not FINAL is published without its definition, because a",
     "compiler directive written inside the definition changes the state part of it is compiled under (<c>&gt;&gt;TURN</c>,",
     "<c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c>, <c>&gt;&gt;DEFINE</c>, or a <c>&gt;&gt;POP</c> of one of",
-    "them). A carried definition states ONE compile state, taken at its first line, and its text holds no",
+    "them). A carried definition states one compile state, taken at its first line, and its text holds no",
     "directive line, so a module compiled later that copies the class would compile the part after the directive under the wrong state;",
     "the class is published as one compiled with <c>--repository-definitions off</c> is."
   ],

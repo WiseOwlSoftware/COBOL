@@ -16,15 +16,14 @@
   ],
   "no1985Reason": "No1985PictureEditing",
   "doc": [
-    "COBOL1984 — the two EDITING phrases of a two-extended-symbol PICTURE are not for the string's",
+    "COBOL1984: the two EDITING phrases of a two-extended-symbol PICTURE are not for the string's",
     "leftmost and rightmost symbols, in that order (ISO §2023:13.18.40.3 SR25, second sentence)."
   ],
   "comment": [
-    "COBOL1984–1985 — the EXTENDED editing sign control symbols as a SET (ISO §2023:13.18.40.3 SR24 and SR25,",
-    "each SECOND sentence). Both rules are stated over the WHOLE list of EDITING phrases, so",
-    "neither is askable while validating one phrase, and neither was asked: `PIC 9L9F9G` with three FOR",
-    "phrases bound clean, and the phrase order the standard fixes was never compared to the symbol order.",
-    "Sentence 1 of each rule needs no code — Table 10 carries it (COBOL1935)."
+    "COBOL1984 and COBOL1985 judge the extended editing sign control symbols as a set (ISO §2023:13.18.40.3 SR25 and ",
+    "SR24, each second sentence). Both rules are stated over the whole list of EDITING phrases, so neither can be asked ",
+    "while validating one phrase. The first sentence of each rule needs no code of its own: the precedence table ",
+    "(Table 10, COBOL1935) carries it."
   ],
   "arms": [
     {

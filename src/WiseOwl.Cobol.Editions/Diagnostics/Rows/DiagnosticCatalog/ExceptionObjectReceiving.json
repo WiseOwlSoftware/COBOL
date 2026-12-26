@@ -10,16 +10,13 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "EXCEPTION-OBJECT was written as a receiving operand. §2023:8.4.3.6.3 SR1 states the rule for EVERY",
-    "receiving operand in the language — \"EXCEPTION-OBJECT shall not be specified as a receiving operand\" —",
+    "EXCEPTION-OBJECT is written as a receiving operand. §2023:8.4.3.6.3 SR1 states the rule for every",
+    "receiving operand in the language (\"EXCEPTION-OBJECT shall not be specified as a receiving operand\"),",
     "and §2023:8.4.3.6.4 GR1 gives the reason: the predefined object reference denotes \"the current exception",
     "object\", which the run unit sets when an exception is raised.",
-    "<para>⛔ IT EXISTS BECAUSE THE ARM WAS MISSING, NOT BECAUSE THE OUTCOME WAS (the",
-    "<c>LinageCounterReceiving</c> shape one dispatch later). Only SET asked the question; the general",
-    "receiving chokepoint did not, and neither did the resolver, so <c>MOVE U TO EXCEPTION-OBJECT</c> drew",
-    "COBOL1639 (\"is not defined … Check the spelling, or declare the item\") beside COBOL0901 (\"is a",
-    "reserved word … cannot be used as a user-defined word\") — two diagnostics that contradict each other,",
-    "and neither of them the rule that was broken.</para>"
+    "<para>It is asked of every receiving position, not only of SET, so that <c>MOVE U TO EXCEPTION-OBJECT</c>",
+    "names the rule that is broken rather than reporting an undefined name (COBOL1639) or a reserved word used as",
+    "a user-defined word (COBOL0901).</para>"
   ],
   "arms": [
     {

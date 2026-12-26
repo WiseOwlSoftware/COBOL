@@ -9,10 +9,11 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2761 — an interface's method PROTOTYPE redeclares one it inherits. ISO §2023:11.7.3",
+    "COBOL2761: an interface's method prototype redeclares one it inherits. ISO §2023:11.7.3",
     "SR4 b): \"if this method definition is contained in an interface definition, no inherited method prototype shall",
     "have the same method resolution signature as the method prototype declared by this method definition\"; COBOL-2002 compares the",
-    "names (§2002:11.6.2 SR4 b)). SR2 forbids OVERRIDE in a prototype, so there is no legal spelling of a redeclaration. A prototype of another",
+    "names (§2002:11.6.2 SR4 b)). SR2 forbids OVERRIDE in a prototype, so there is no legal spelling of a redeclaration.",
+    "A prototype of another",
     "signature is legal from COBOL-2014 on when it conforms (COBOL0829). The interface twin of the class arm's SR4 a) (COBOL0837)."
   ],
   "arms": [

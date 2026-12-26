@@ -125,7 +125,7 @@ internal static class OdoDependence
         },
         (Role.NoObject, _) => place,
         var (role, _) => throw new InvalidOperationException(
-            $"OdoDependence: {place.GetType.Name} is rostered as {role} but no arm of Rebind takes it."),
+            $"OdoDependence: {place.GetType().Name} is rostered as {role} but no arm of Rebind takes it."),
     };
 
     private static Role RoleOf(Place place) =>

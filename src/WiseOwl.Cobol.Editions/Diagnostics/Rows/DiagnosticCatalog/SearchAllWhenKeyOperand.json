@@ -19,7 +19,7 @@
   "citation": "ISO §2023:14.9.37.3 SR8, SR9, SR11, SR12",
   "rule1985": "§1985:VI.6.22.3 SR4 / §1985:VI.5.8.4 GR4",
   "doc": [
-    "COBOL1965 — the KEY side of a Format-2 WHEN comparison: data-name-1 / data-name-2 or a",
+    "COBOL1965: the KEY side of a Format-2 WHEN comparison: data-name-1 / data-name-2 or a",
     "condition-name, and the subscript it is written with (§2023:14.9.37.3 SR8, SR9, SR11, and SR12's data-name",
     "arm)."
   ],

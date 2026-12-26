@@ -15,9 +15,9 @@
     "begins in COBOL-2002."
   ],
   "doc": [
-    "COBOL2710 — a COLUMN clause operand larger than the page width. ISO §2023:13.18.14.3 SR6: \"Neither",
+    "COBOL2710: a COLUMN clause operand larger than the page width. ISO §2023:13.18.14.3 SR6: \"Neither",
     "integer-1 nor integer-2 shall exceed the page width.\" The page width is the PAGE clause's integer-2, or 999",
-    "when it is omitted (§2023:13.18.39.4 GR5). The run-time twin for a printed item whose FINAL column passes the",
+    "when it is omitted (§2023:13.18.39.4 GR5). The run-time twin for a printed item whose final column passes the ",
     "width is EC-REPORT-PAGE-WIDTH (§2023:13.18.14.4 GR5)."
   ],
   "arms": [

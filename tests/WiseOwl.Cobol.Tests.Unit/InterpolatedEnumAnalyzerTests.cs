@@ -37,7 +37,7 @@ public sealed class InterpolatedEnumAnalyzerTests
     }
 
     private static string Message(int line) =>
-        $"{line}: This diagnostic message splices a value of the enum 'Kind', which prints the member's C# name; splice its COBOL words (kb/Work PB7470)";
+        $"{line}: This diagnostic message splices a value of the enum 'Kind', which prints the member's C# name; splice its COBOL words";
 
     /// <summary>A hole, a concatenation operand, the enum's own ToString(), a nullable enum, a conditional arm, and a local built
     /// by its initializer and a compound assignment: each in the message of a descriptor-coded report or of a reporter that

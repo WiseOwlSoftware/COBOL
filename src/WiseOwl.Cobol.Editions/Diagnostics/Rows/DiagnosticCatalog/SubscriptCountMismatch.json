@@ -18,7 +18,7 @@
   ],
   "rule1985": "§1985:IV.4.3.8.2.3 SR2",
   "doc": [
-    "COBOL2097 — §2023:8.4.2.3.3 SR3: the reference writes a number of subscripts other than the number",
+    "COBOL2097: §2023:8.4.2.3.3 SR3: the reference writes a number of subscripts other than the number",
     "of OCCURS clauses in the description of the table element being referenced."
   ],
   "arms": [

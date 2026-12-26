@@ -12,7 +12,7 @@
     "A function-identifier names a function-pointer but writes no argument-list parentheses.",
     "ISO §2023:8.4.3.2.3 SR5: <i>\"If function-pointer-name-1 is specified, the parentheses shall be",
     "specified.\"</i> A prototype or intrinsic reference may omit an empty list; a function-pointer reference may",
-    "not, because the bare name is the reference to the POINTER itself (what SET and a pointer comparison",
+    "not, because the bare name is the reference to the pointer itself (what SET and a pointer comparison",
     "read)."
   ],
   "arms": [

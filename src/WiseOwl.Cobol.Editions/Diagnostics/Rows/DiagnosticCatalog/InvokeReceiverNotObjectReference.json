@@ -8,7 +8,7 @@
     "object reference.\""
   ],
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0824 — the receiver of an INVOKE is not an object reference.",
+  "doc": "COBOL0824: the receiver of an INVOKE is not an object reference.",
   "arms": [
     {
       "name": "Identifier1ObjectReferenceUsageObject",

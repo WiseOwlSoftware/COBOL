@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1614 — §2023:14.9.20.3 SR2: an INITIALIZE naming more than one identifier-1 in",
+    "COBOL1614: §2023:14.9.20.3 SR2: an INITIALIZE naming more than one identifier-1 in",
     "imperative-statement-1 of an exception-checking PERFORM."
   ],
   "arms": [

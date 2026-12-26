@@ -10,7 +10,7 @@
     "clause shall be specified in the file control entry for file-name-1.\""
   ],
   "no1985Reason": "No1985Locking",
-  "doc": "COBOL5994 — open sharing all requires lock mode.",
+  "doc": "COBOL5994: open sharing all requires lock mode.",
   "arms": [
     {
       "name": "OpenFileSharingAllOtherRequires",

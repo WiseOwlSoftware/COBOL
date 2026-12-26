@@ -17,13 +17,9 @@
   "citation": "ISO §2023:15.3 / §2023:8.5.2.1 Table 2 / §2023:4.2.2 para 3 (which leaves the determination to the implementor) / §2023:15 (the argument rules of each function)",
   "rule1985": "§1989:A.2",
   "comment": [
-    "1627 — the ISO §2023:15.3 intrinsic ARGUMENT-CLASS screen (fix-queue PB1). IntrinsicCatalog declared an",
-    "ArgKinds class code on all 79 rows and IntrinsicSig.ArgKind had ZERO callers, so no §15 argument rule was",
-    "enforced from the table built for it: FUNCTION REVERSE(<PIC 9(4)>) and FUNCTION ABS(<PIC X(4)>) both",
-    "compiled clean and produced garbage. Edition-invariant — §2023:15.3's argument types are unchanged across",
-    "85/2002/2014/2023 — so this is NOT edition-gated and needs no introduction axis. The --permissive leniency",
-    "mirrors DA6/COBOL0844, which settled the sibling §2023:8.8.1.1 question for ARITHMETIC operands; one",
-    "mechanism for one question."
+    "1627: the ISO §2023:15.3 intrinsic argument-class screen. It is edition-invariant (§2023:15.3's argument types are",
+    "the same in 85/2002/2014/2023), so it is not edition-gated. The --permissive leniency is the one COBOL0844 has for",
+    "arithmetic operands (§2023:8.8.1.1)."
   ],
   "arms": [
     {

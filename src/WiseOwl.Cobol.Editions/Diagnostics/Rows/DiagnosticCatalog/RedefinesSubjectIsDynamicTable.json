@@ -11,7 +11,10 @@
     "entry.\""
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1525 — redefines subject is dynamic table.",
+  "doc": [
+    "COBOL1525: the subject of a REDEFINES clause is itself a dynamic-capacity table, which has no fixed area for the ",
+    "storage association of §2023:13.18.44.4 GR1."
+  ],
   "arms": [
     {
       "name": "CapacityMayVaryDuringExecutionNo",

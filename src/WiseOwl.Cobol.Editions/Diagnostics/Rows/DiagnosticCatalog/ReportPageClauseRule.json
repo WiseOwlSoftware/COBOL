@@ -11,7 +11,7 @@
   ],
   "rule1985": "§1985:XIII.3.8.3 SR2 / §1985:XIII.3.8.3 SR4 / §1985:XIII.3.8.3 SR5 / §1985:XIII.3.8.3 SR6 / §1985:XIII.3.8.3 SR7",
   "doc": [
-    "COBOL2744 — a PAGE clause whose integers break §2023:13.18.39.3 SR5 or SR6: integer-1 (the page limit)",
+    "COBOL2744: a PAGE clause whose integers break §2023:13.18.39.3 SR5 or SR6: integer-1 (the page limit)",
     "over 9999, or the HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL and FOOTING integers and the page",
     "limit not in ascending order (equality allowed) where they are specified. The \"greater than zero\" half of SR6",
     "is COBOL2386; the phrases-need-a-limit rule is COBOL2709."

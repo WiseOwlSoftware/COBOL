@@ -1,4 +1,4 @@
-# THE BASE-LIBRARY MEMBERS A LOWERED MODULE NAMES (kb/Work PB6850, PB6872; DESIGN-emit-tree.md section 4, "The runtime catalogue"): the one manifest.
+# The base-library members a lowered module names: the one manifest.
 # One canonical signature a line, the grammar of WiseOwl.Cobol.Compiler.SourceGen's CatalogSignature (and of WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader,
 # its reader); `type ` names a type. A line is the member's canonical text exactly, a value type's declaring type marked `~` as every other value type is
 # (ECMA-335 II.23.2.12): the generator refuses any other spelling and names the canonical one.
@@ -19,9 +19,9 @@ static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int12
 static ~[System.Runtime]System.Int128::Parse(string)~[System.Runtime]System.Int128
 static ~[System.Runtime]System.UInt128::op_Explicit(~[System.Runtime]System.UInt128)r8
 #
-# DISPLAY (Verbs/DisplayNodes.cs, kb/Work PB6892): the standard display device is Console.Write or WriteLine of the operands' concatenated characters, and a
+# DISPLAY (Verbs/DisplayNodes.cs): the standard display device is Console.Write or WriteLine of the operands' concatenated characters, and a
 # mnemonic bound to SYSERR writes the standard-error stream, Console.Error's TextWriter (§2023:14.9.11.3 SR2; with no UPON phrase the standard display device, §2023:14.9.11.4 GR8).
-# STOP literal (Verbs/TerminationNodes.cs, kb/Work PB6893): the X3.23-1985 operator message is one line written to the standard error stream
+# STOP literal (Verbs/TerminationNodes.cs): the X3.23-1985 operator message is one line written to the standard error stream
 # (the text's global::System.Console.Error.WriteLine(literal)), Console.Error's TextWriter::WriteLine below.
 static [System.Console]System.Console::get_Error()[System.Runtime]System.IO.TextWriter
 static [System.Console]System.Console::Write(string)void
@@ -29,18 +29,18 @@ static [System.Console]System.Console::WriteLine(string)void
 instance [System.Runtime]System.IO.TextWriter::Write(string)void
 instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void
 #
-# The program shell's dispatcher (kb/Work PB6906): the I-O hook's status class test reads the status's length and its first character (Verbs/IoStatusClass.cs), and
+# The program shell's dispatcher: the I-O hook's status class test reads the status's length and its first character (Verbs/IoStatusClass.cs), and
 # the USE re-entrancy diagnostic names the declarative's number (DispatchEmitter.RunUseBody), as the text's `"…" + __id + "…"` did.
 instance [System.Runtime]System.String::get_Chars(i4)char
 instance [System.Runtime]System.String::get_Length()i4
 instance ~[System.Runtime]System.Int32::ToString()string
 #
-# The USE selection tiers (UseTierEmitter, kb/Work PB6908): an object's file key is a field, so its case is a guard comparing the file name to it, and the
+# The USE selection tiers (UseTierEmitter): an object's file key is a field, so its case is a guard comparing the file name to it, and the
 # open-mode tier's outward walk excepts the files a non-GLOBAL USE names; string's == and != are the operator methods C# binds.
 static [System.Runtime]System.String::op_Equality(string,string)bool
 static [System.Runtime]System.String::op_Inequality(string,string)bool
 #
-# The host entry and its published records (HostEntryEmitter, PublishedRecordEmitter; kb/Work PB6912): a record's image is composed in a char buffer
+# The host entry and its published records (HostEntryEmitter, PublishedRecordEmitter): a record's image is composed in a char buffer
 # (new string(' ', n), ToCharArray, a member's characters copied into a span of it, new string(buffer)) and read back by Substring; a table's text
 # occurrences are filled with "" (Array.Fill); a dynamic-capacity table's occurrences are concatenated in a StringBuilder; a description's fresh cell is its factory's Invoke, a cell table's occurrences a Span read by index; an
 # unsigned 16-byte item's bits cross as UInt128 (Int128's explicit operator); the entry's two-ref alias test is Unsafe.AreSame, an OPTIONAL value
@@ -62,7 +62,7 @@ static [System.Runtime]System.Array::Fill`1(!!0[],!!0)void
 static [System.Runtime]System.Array::Empty`1()!!0[]
 instance [System.Runtime]System.Func`1::Invoke()!0
 instance ~[System.Runtime]System.Span`1::get_Item(i4)!0&
-# The independent segment table (DispatchEmitter.DispatchBody, kb/Work PB6907): AlterSwitchEmitter's ReadOnlySpan<byte> property, read by its indexer on the
+# The independent segment table (DispatchEmitter.DispatchBody): AlterSwitchEmitter's ReadOnlySpan<byte> property, read by its indexer on the
 # address of the temporary that holds its value (ValuePlace).
 instance ~[System.Runtime]System.ReadOnlySpan`1::get_Item(i4)!0& modreq([System.Runtime]System.Runtime.InteropServices.InAttribute)
 instance ~[System.Runtime]System.Span`1::get_Length()i4
@@ -71,10 +71,10 @@ static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int12
 static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AreSame`1(!!0&,!!0&)bool
 instance ~[System.Runtime]System.Nullable`1::GetValueOrDefault()!0
 instance ~[System.Runtime]System.Nullable`1::get_HasValue()bool
-# The §2023:14.6.9.2 element moves after a GR9 group move (MoveEmitter.EmitElementMoves, kb/Work PB6894): the loop runs to the smaller of the two tables' current
+# The §2023:14.6.9.2 element moves after a GR9 group move (MoveEmitter.EmitElementMoves): the loop runs to the smaller of the two tables' current
 # occurrence counts.
 static [System.Runtime]System.Math::Min(i8,i8)i8
-# A reference-modified slice's storage area (ReceivingStore.SliceStorageArea, PlaceTree.SlicePositions; kb/Work PB6878): the slice's positions are floored at zero, and an
+# A reference-modified slice's storage area (ReceivingStore.SliceStorageArea, PlaceTree.SlicePositions): the slice's positions are floored at zero, and an
 # omitted length's positions to the end too (PlaceTree.SliceLength's two Math.Max).
 static [System.Runtime]System.Math::Max(i4,i4)i4
 static [System.Runtime]System.Math::Max(i8,i8)i8
@@ -89,12 +89,12 @@ static ~[System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UIn
 # A precision argument the runtime takes as int? (CobolExact.From, FromWide, FromDec) is the nullable's constructor of the value (Emit/NumNodes.cs).
 instance ~[System.Runtime]System.Nullable`1::.ctor(!0)void
 #
-# The record structs' image members (DataDivision/GroupImageCodec.cs, BitImageCodec.cs; kb/Work PB7251): a table's occurrences are one string concatenated, and each is
+# The record structs' image members (DataDivision/GroupImageCodec.cs, BitImageCodec.cs): a table's occurrences are one string concatenated, and each is
 # converted element by element (a nested struct's image, a numeric leaf's bytes, a pointer's token) by a static lambda.
 static [System.Runtime]System.String::Concat(string[])string
 static [System.Runtime]System.Array::ConvertAll`2(!!0[],[System.Runtime]System.Converter`2<!!0,!!1>)!!1[]
 #
-# The record struct's leaf vector (DataDivision/LeafVectorMembers.cs; kb/Work PB1116): a fixed table is copied by Array.Clone.
+# The record struct's leaf vector (DataDivision/LeafVectorMembers.cs): a fixed table is copied by Array.Clone.
 instance [System.Runtime]System.Array::Clone()object
 #
 # The conditions (Emit/ConditionNodes.cs; the Conditions and ConditionNames families): a scaled comparison beside an Int128 is Int128's operator method over both sides widened,
@@ -120,14 +120,14 @@ static ~[System.Runtime]System.ReadOnlySpan`1::op_Implicit(!0[])~[System.Runtime
 # handed to a params ReadOnlySpan<T> body through Span<T>'s implicit conversion (AsSpan is the SORT entry below).
 static ~[System.Runtime]System.Span`1::op_Implicit(~[System.Runtime]System.Span`1<!0>)~[System.Runtime]System.ReadOnlySpan`1<!0>
 #
-# The arithmetic statements (Verbs/ArithmeticEmitter*.cs, kb/Work PB6872): the unsigned subsidiary quotient of DIVIDE ... REMAINDER is Int128.Abs, and the size error
+# The arithmetic statements (Verbs/ArithmeticEmitter*.cs): the unsigned subsidiary quotient of DIVIDE ... REMAINDER is Int128.Abs, and the size error
 # catch of a statement that checks a store's Int128 range names OverflowException (the C# the text wrote as global::System.OverflowException).
 static ~[System.Runtime]System.Int128::Abs(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
 instance [System.Runtime]System.OverflowException::.ctor()void
 #
 # The CALL and CANCEL statements (Verbs/CallEmitter.cs): the fatal default of an EC-PROGRAM catch arm reports the CobolCallException's message (ISO §2023:14.6.13.1.3).
 instance [System.Runtime]System.Exception::get_Message()string
-# typeof (TypeOf.cs, kb/Work PB7251 wave D): the OO class halves name each other's System.Type (the universal dispatch's class relation, §2023:9.3.6 match rule 3 d) 4./5.);
+# typeof (TypeOf.cs): the OO class halves name each other's System.Type (the universal dispatch's class relation, §2023:9.3.6 match rule 3 d) 4./5.);
 # a TypeOf node's type is System.Type, and the IL printers print it as ldtoken then Type.GetTypeFromHandle.
 static [System.Runtime]System.Type::GetTypeFromHandle(~[System.Runtime]System.RuntimeTypeHandle)[System.Runtime]System.Type
 # VALIDATE (Verbs/ValidateEmitter.cs, §2023:14.9.50.4 GR5, GR7c): the indicators of an element a VALIDATE-STATUS clause names are a dictionary keyed by its occurrence numbers
@@ -181,7 +181,7 @@ instance [System.Runtime]System.Func`5::.ctor(object,i)void
 #
 # The types and members the IL printers name for the shapes the C# compiler builds from the same tree (a lambda's delegate, a span over constant data, a
 # module's and a member's attributes, a record struct's synthesized members: IEquatable`1, EqualityComparer`1, StringBuilder, Printing/IlRecordStructMembers.cs),
-# and those the oracle population's assemblies reference (the D3 census, kb/Work PB6850).
+# and those the oracle population's assemblies reference.
 type [System.Runtime]System.Object
 type [System.Runtime]System.IEquatable`1
 type [System.Runtime]System.Text.StringBuilder

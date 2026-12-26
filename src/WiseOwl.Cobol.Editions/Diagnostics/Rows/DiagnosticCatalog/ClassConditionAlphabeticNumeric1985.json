@@ -11,7 +11,7 @@
     "of the alphanumeric class (§1985:IV.4.3.3) and may be tested."
   ],
   "doc": [
-    "COBOL6916 — at COBOL-85, the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 class condition over",
+    "COBOL6916: at COBOL-85, the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 class condition over",
     "an item described as numeric. The 1985 arm of COBOL6000's rule: 1985 bars a numeric item only, a numeric",
     "edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>",
     "through <c>ClassConditionModel</c>'s 1985 rules."

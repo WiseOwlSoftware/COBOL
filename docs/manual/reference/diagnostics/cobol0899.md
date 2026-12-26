@@ -39,7 +39,7 @@ The records of one file description (ISO [§2023:13.18.33.4 GR3](../../../standa
 - **Rule:** ISO [§2023:8.5](../../../standard/2023/clause-8-5/#8-5) / [§2023:13.18.60](../../../standard/2023/clause-13-18-60/#13-18-60)
 - **At `--std 85`:** National data (USAGE NATIONAL, national literals, the national character set and its conversions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
-A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an item of a usage ([§2023:13.18.60](../../../standard/2023/clause-13-18-60/#13-18-60)) that WiseOwl COBOL does not yet represent, such as USAGE FUNCTION-POINTER or MESSAGE-TAG. This is recognized but not yet implemented. Every national item is carried in a record: a national position is laid out as its two UTF-16BE bytes ([§2023:13.18.60.4 GR8](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr8)), in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE key.
+A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an item of a usage ([§2023:13.18.60](../../../standard/2023/clause-13-18-60/#13-18-60)) that WiseOwl COBOL does not yet represent. This is recognized but not yet implemented. Every national item is carried in a record: a national position is laid out as its two UTF-16BE bytes ([§2023:13.18.60.4 GR8](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr8)), in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE key.
 
 ### `receiving-reference-shape-not-implemented`
 

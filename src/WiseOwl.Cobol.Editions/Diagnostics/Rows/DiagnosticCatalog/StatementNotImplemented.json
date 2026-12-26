@@ -14,20 +14,20 @@
   "citation": "WiseOwl COBOL implementation limit (no ISO rule)",
   "suppressKey": "UnimplementedStatement",
   "doc": [
-    "COBOL1756 — the DEFERRAL announcing itself. A statement the grammar accepted but this",
-    "compiler binds to <c>BoundUnsupported</c> is staged to a loud run-time refusal (DESIGN §1.4);",
-    "without this diagnostic that staging is invisible at compile time, so a program carrying an unimplemented",
+    "COBOL1756: the warning that a statement is not implemented. A statement the grammar accepts but this",
+    "compiler binds to <c>BoundUnsupported</c> compiles to a run-time refusal;",
+    "without this diagnostic nothing shows that at compile time, so a program carrying an unimplemented",
     "statement on an unexecuted path looks identical to one that compiles cleanly. The",
-    "<see cref=\"DiagnosticSeverity.Warning\"/> severity is the point: the deferral is the COMPILER's gap and not",
-    "the source's error, so it must not fail a compile that the standard gives a meaning — it must only stop",
-    "being silent. Reported ONCE per statement from the single <c>StatementBinder.BindStatement</c> funnel,",
+    "<see cref=\"DiagnosticSeverity.Warning\"/> severity is deliberate: the gap is the compiler's and not",
+    "the source's error, so it does not fail a compile that the standard gives a meaning; it only makes the gap",
+    "visible. Reported once per statement from the single <c>StatementBinder.BindStatement</c> funnel,",
     "which already positions the diagnostic cursor, so no construction site can forget it and",
     "every future one inherits it."
   ],
   "arms": [
     {
       "name": "NotImplementedReachingStatementAbortsRun",
-      "template": "{0} — not implemented; reaching this statement aborts the run unit (DESIGN §1.4)",
+      "template": "{0} — not implemented; reaching this statement aborts the run unit",
       "citations": []
     }
   ]

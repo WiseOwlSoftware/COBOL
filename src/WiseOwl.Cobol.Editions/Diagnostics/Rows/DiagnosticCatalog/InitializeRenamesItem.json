@@ -8,7 +8,7 @@
     "\"The data description entry for the data item referenced by identifier-1 shall not contain a RENAMES clause.\""
   ],
   "rule1985": "§1985:VI.6.17.3 SR6",
-  "doc": "COBOL0835 — initialize renames item.",
+  "doc": "COBOL0835: initialize renames item.",
   "arms": [
     {
       "name": "InitializeDataDescriptionEntryIdentifier1",

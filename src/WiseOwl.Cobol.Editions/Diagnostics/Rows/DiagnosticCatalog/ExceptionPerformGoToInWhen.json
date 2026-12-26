@@ -9,7 +9,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1608 — §2023:14.9.17.3 SR3: a GO TO anywhere in a WHEN phrase (WHEN, WHEN OTHER, WHEN COMMON) of an",
+    "COBOL1608: §2023:14.9.17.3 SR3: a GO TO anywhere in a WHEN phrase (WHEN, WHEN OTHER, WHEN COMMON) of an",
     "exception-checking PERFORM."
   ],
   "arms": [

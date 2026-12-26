@@ -11,7 +11,7 @@
   "citation": "ISO §2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL5970 — REPO-10: a <c>--repository</c> directory or <c>--reference</c> file that does not exist or cannot",
+    "COBOL5970: a <c>--repository</c> directory or <c>--reference</c> file that does not exist or cannot",
     "be listed."
   ],
   "arms": [

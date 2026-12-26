@@ -253,7 +253,7 @@ public static class HostLanding
         {
             failure ??= new FormatException($"'{member}' is a table of {minimum} to {maximum} entries, and its DEPENDING ON "
                 + $"item '{dependingName}' holds {value}, outside those bounds (ISO §2023:13.18.38.4 GR7), so it was not decoded "
-                + "and its.NET variable is unchanged.");
+                + "and its .NET variable is unchanged.");
             return false;
         }
         occurrences = (int)value;
@@ -324,7 +324,7 @@ public static class HostLanding
         value = default;
         failure ??= new FormatException($"'{name}' holds {NumericText.PlainValue(unscaled, scale)}, which is 2^127 units or "
             + "more: an unsigned 16-byte binary item with fraction or P positions crosses to .NET only below 2^127 units "
-            + "(ISO §2023:14.2.3 GR13), so its.NET variable is unchanged.");
+            + "(ISO §2023:14.2.3 GR13), so its .NET variable is unchanged.");
         return false;
     }
 
@@ -348,7 +348,7 @@ public static class HostLanding
         unscaled = 0;
         failure ??= new FormatException($"'{name}' holds {(image is null ? "no content" : Quote(image))}, which is not a "
             + "valid representation of its numeric description (the class test NUMERIC, ISO §2023:8.8.4.4.4 GR3n, is false), "
-            + "so it was not decoded and its.NET variable is unchanged.");
+            + "so it was not decoded and its .NET variable is unchanged.");
         return false;
     }
 

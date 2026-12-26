@@ -15,7 +15,7 @@
   "citation": "ISO §2023:14.9.17.3 SR2",
   "rule1985": "§1985:VI.6.15.3 SR4",
   "doc": [
-    "COBOL2967 — §2023:14.9.17.3 SR2: a Format 1 GO TO followed by an imperative statement in its",
-    "consecutive sequence of imperative statements (a following CONDITIONAL statement ends that sequence)."
+    "COBOL2967: §2023:14.9.17.3 SR2: a Format 1 GO TO followed by an imperative statement in its",
+    "consecutive sequence of imperative statements (a following conditional statement ends that sequence)."
   ]
 }

@@ -359,7 +359,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
               + "— ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12; docs/conformance DOC-A.1-57"
             : $"{role}, '{g.CobolName ?? g.ClrName}', is a fixed-length group whose record image this "
               + "implementation cannot lay out in character positions (a USAGE BIT leaf, or a leaf with no "
-              + "character image) — ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12.3; DESIGN §4.2";
+              + "character image) — ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12.3";
 
     /// <summary>The positionally-paired leaves of two groups whose flattened layouts are identical: each pair
     /// shares usage, byte order, digit count, scale, sign (its placement included) and storage shape, and neither group involves OCCURS, REDEFINES,

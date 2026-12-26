@@ -14,10 +14,9 @@
   ],
   "no1985Reason": "No1985Repository",
   "comment": [
-    "§2023:8.3.2.1 SR5 — an intrinsic-function-name \"identified in a function-specifier in the REPOSITORY paragraph\"",
-    "shall not be used as a user-defined word (FMT-15.43.2 / FMT-15.58.2): under `REPOSITORY. FUNCTION",
-    "HIGHEST-ALGEBRAIC INTRINSIC.` a table named HIGHEST-ALGEBRAIC compiled clean and `HIGHEST-ALGEBRAIC(A1)`",
-    "silently read the table element where §2023:15.43.4 requires +999."
+    "§2023:8.3.2.1 SR5: an intrinsic-function-name \"identified in a function-specifier in the REPOSITORY paragraph\" ",
+    "shall not be used as a user-defined word. Otherwise, under `REPOSITORY. FUNCTION HIGHEST-ALGEBRAIC INTRINSIC.`, ",
+    "`HIGHEST-ALGEBRAIC(A1)` could not mean both the function reference and an element of a table of that name."
   ],
   "arms": [
     {

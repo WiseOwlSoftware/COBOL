@@ -10,7 +10,7 @@
   "citation": "ISO §2002:7.2.11",
   "no1985Reason": "No1985Directive",
   "doc": [
-    "COBOL7390 — a construct is flagged by an active <c>&gt;&gt;FLAG-85</c> option (§2002:7.2.11.3 GR1: \"The",
+    "COBOL7390: a construct is flagged by an active <c>&gt;&gt;FLAG-85</c> option (§2002:7.2.11.3 GR1: \"The",
     "implementor shall provide a warning mechanism that flags the incompatibilities potentially affecting existing",
     "programs for the selected option\"); a Warning, never a failure."
   ]

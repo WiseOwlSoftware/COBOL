@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:13.18.63.3 SR10",
   "no1985Reason": "No1985Boolean",
-  "doc": "COBOL5982 — value boolean literal rule.",
+  "doc": "COBOL5982: the VALUE literal of a boolean item, or a boolean literal on another item, breaks §2023:13.18.63.3 SR10.",
   "arms": [
     {
       "name": "ValueBooleanDataItemBooleanLiteral",

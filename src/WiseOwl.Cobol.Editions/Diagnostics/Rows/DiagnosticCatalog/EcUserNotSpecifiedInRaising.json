@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:14.9.18.3 SR2 / §2023:14.9.14.3 SR3",
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0717 — ec user not specified in raising.",
+  "doc": "COBOL0717: a level-3 EC-USER exception-name is not specified in the RAISING phrase of the header (§2023:14.9.18.3 SR2).",
   "arms": [
     {
       "name": "EcUserExceptionNameSpecifiedRaising",

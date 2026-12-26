@@ -6,10 +6,8 @@
   "title": "LINE-COUNTER shall not be referenced as a receiving operand.",
   "rule1985": "§1985:XIII.3.5.6 SR2",
   "comment": [
-    "⛔ ITS OWN CODE, NOT THE 0899 BAND. §2023:8.4.3.15.3 SR3 is a RULE the program broke, and a",
-    "rule-rejection wearing the \"recognized but not implemented\" code tells the reader their legal program is",
-    "unsupported by this compiler when in fact their program is illegal by the standard — indistinguishable,",
-    "to a reader and to a selector, from the PAGE-COUNTER defect this note actually fixed."
+    "It has its own code, not COBOL0899's: §2023:8.4.3.15.3 SR3 is a rule the program broke, not a recognized but ",
+    "unimplemented feature."
   ],
   "arms": [
     {

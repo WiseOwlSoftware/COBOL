@@ -21,10 +21,10 @@
   "citation": "ISO §2023:13.18.40.3 SR12-SR29",
   "rule1985": "§1985:VI.5.4.3 SR1 / §1985:VI.5.9.3 SR7 / §1985:VI.5.9.4 GR7 / §1985:VI.5.9.4 GR8 / §1985:VI.5.9.5 GR3 / §1985:VI.5.9.5 GR5 / §1985:VI.5.9.5 GR6 / §1985:VI.5.9.5 GR7 / §1985:VI.5.9.6",
   "comment": [
-    "Data-model design D24. The COMPOSITION of a Format-1 PICTURE character-string, which",
-    "ISO §2023:13.18.40.3 SR2 states in two halves: the symbols shall be picture symbols (MEMBERSHIP — COBOL0808)",
-    "and they shall form \"an allowable COMBINATION\", whose allowable combinations \"are specified in 13.18.40.6,",
-    "Precedence rules\". The two codes split that the way a reader does: a named syntax rule versus the table."
+    "The composition of a Format-1 PICTURE character-string, which ISO §2023:13.18.40.3 SR2 states in two halves: ",
+    "the symbols shall be picture symbols (membership, COBOL0808) and they shall form \"an allowable COMBINATION\", ",
+    "whose allowable combinations \"are specified in 13.18.40.6, Precedence rules\". The combination half is split ",
+    "between two codes: COBOL1934 reports a broken named syntax rule, COBOL1935 a breach of the precedence table."
   ],
   "arms": [
     {

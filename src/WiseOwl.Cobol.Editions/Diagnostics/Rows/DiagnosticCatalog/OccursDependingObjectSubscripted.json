@@ -8,7 +8,7 @@
     "\"Data-name-1 and data-name-2 shall not be subscripted.\""
   ],
   "rule1985": "§1985:III.2 / §1985:VI.5.8.3 SR2",
-  "doc": "COBOL0853 — occurs depending object subscripted.",
+  "doc": "COBOL0853: occurs depending object subscripted.",
   "arms": [
     {
       "name": "DataName1NotSubscripted",

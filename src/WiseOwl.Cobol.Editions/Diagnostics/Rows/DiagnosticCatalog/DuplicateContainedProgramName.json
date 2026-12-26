@@ -13,7 +13,7 @@
     "Two programs contained directly or indirectly within one outermost program share a",
     "program-name. ISO §2023:8.4.6.3: <i>\"The names assigned to programs that are contained",
     "directly or indirectly within the same outermost program shall be unique within that outermost",
-    "program.\"</i> The scope is the OUTERMOST PROGRAM, not the compilation group — two different outermost",
+    "program.\"</i> The scope is the outermost program, not the compilation group: two different outermost",
     "programs may each contain a program of the same name, and §2023:8.4.6.3 rules 1 and 2 are what keep the two",
     "apart at every reference."
   ],

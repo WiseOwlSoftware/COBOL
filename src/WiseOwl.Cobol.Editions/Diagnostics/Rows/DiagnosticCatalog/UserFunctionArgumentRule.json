@@ -9,7 +9,7 @@
   ],
   "citation": "ISO §2023:14.8.2.1",
   "no1985Reason": "No1985Function",
-  "doc": "COBOL1506 — user function argument rule.",
+  "doc": "COBOL1506: a user-defined function activation with the wrong number of arguments (§2023:14.8.2.1).",
   "arms": [
     {
       "name": "Function",

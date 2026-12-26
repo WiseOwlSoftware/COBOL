@@ -12,7 +12,7 @@
   ],
   "citation": "§2023:14.9.49.3 SR7, SR8, SR9",
   "rule1985": "§1985:II.2.2.2.1.1 / §1985:II.2.2.2.1.2 / §1985:IX.4.8.3 SR3 / §1985:VII.4.6.3 SR3 / §1985:VII.4.6.3 SR6 / §1985:VIII.4.8.3 SR3 / §1985:XIII.4.9.3 SR2",
-  "doc": "COBOL0897 — declarative use rule.",
+  "doc": "COBOL0897: a declarative section's USE statement breaks a rule of §2023:14.9.49.3.",
   "arms": [
     {
       "name": "FirstSentenceConsistSingleUseStatement",

@@ -12,16 +12,14 @@
   "citation": "ISO §2023:13.18.38.3 SR31",
   "no1985Reason": "No1985Dynamic",
   "doc": [
-    "COBOL2125 — §2023:13.18.38.3 SR31: a subscript is written on a dynamic-capacity table's CAPACITY",
+    "COBOL2125: §2023:13.18.38.3 SR31: a subscript is written on a dynamic-capacity table's CAPACITY",
     "register."
   ],
   "comment": [
-    "COBOL2125 / COBOL2126 / COBOL2127 — REFERENCES TO AN OCCURS DYNAMIC CAPACITY REGISTER.",
-    "The register is NOT in ByName (it is a view over the table's capacity, never storage),",
-    "so a reference the resolver's capacity hook refused was not falling back to a slower path — it was the",
-    "END of resolution, and the general resolver then said COBOL1639 \"'…' is not defined — no declaration",
-    "in this source element gives the name '…'\", which is false about a name §2023:13.18.38.3 SR30 declares. Every",
-    "ill-formed reference form now names the rule it actually breaks."
+    "COBOL2125 / COBOL2126 / COBOL2127: references to an OCCURS DYNAMIC CAPACITY register.",
+    "The register is not in ByName (it is a view over the table's capacity, never storage), so the resolver's",
+    "capacity screen is the end of resolution for it. Each ill-formed reference form names the rule it breaks",
+    "there, because COBOL1639 (\"is not defined\") would be false about a name §2023:13.18.38.3 SR30 declares."
   ],
   "arms": [
     {

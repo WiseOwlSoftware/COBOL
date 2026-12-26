@@ -13,12 +13,12 @@
   "citation": "§2023:13.16.3 SR5/SR13/SR16",
   "no1985Reason": "No1985Pointer",
   "doc": [
-    "COBOL2510 — a TYPE or SAME AS clause COMPOSES a BASED clause into an entry that may not carry one.",
+    "COBOL2510: a TYPE or SAME AS clause composes a BASED clause into an entry that may not carry one.",
     "§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1 make the clause's effect \"as though the data description",
     "identified by type-name-1 [data-name-1] had been coded in place\", and neither GR-1 excludes BASED (§2023:13.18.58.4",
     "GR3: \"All other data description clauses … are assumed by data defined using the type-name\"), so the",
     "composed entry answers to the BASED placement rules exactly as a written one does. The written arms keep",
-    "their own codes; this one names the composition so the user sees WHERE the BASED clause came from.",
+    "their own codes; this one names the composition so the user sees where the BASED clause came from.",
     "<c>TypeExpansion.ScreenComposedBased</c> is the one site."
   ],
   "arms": [

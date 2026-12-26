@@ -13,7 +13,7 @@
   ],
   "citation": "§2023:12.3.7.3 SR18 / §2023:12.3.7.2 / §2023:7.3.10.4",
   "rule1985": "§1985:VI.4.5.3 SR12 / §1985:VI.4.5.4 GR11",
-  "doc": "COBOL0892 — currency sign clause form.",
+  "doc": "COBOL0892: the CURRENCY SIGN clause is malformed (§2023:12.3.7.3 SR18, SR26).",
   "arms": [
     {
       "name": "CurrencySignPicture",

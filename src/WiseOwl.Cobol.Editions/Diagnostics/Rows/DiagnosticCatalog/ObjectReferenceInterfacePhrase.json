@@ -14,10 +14,10 @@
   "citation": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR22c",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL1925 — the FACTORY OF or ONLY phrase written on the interface-name-1 alternative of the",
-    "USAGE OBJECT REFERENCE general format (ISO §2023:13.18.60.2). The printed format stacks THREE",
-    "alternatives in one bracket pair — <c>interface-name-1</c>, <c>[FACTORY OF] ACTIVE-CLASS</c> and",
-    "<c>[FACTORY OF] object-class-name-1 [ONLY]</c> — and only the third carries FACTORY and ONLY together.",
+    "COBOL1925: the FACTORY OF or ONLY phrase written on the interface-name-1 alternative of the",
+    "USAGE OBJECT REFERENCE general format (ISO §2023:13.18.60.2). The printed format stacks three",
+    "alternatives in one bracket pair: <c>interface-name-1</c>, <c>[FACTORY OF] ACTIVE-CLASS</c> and",
+    "<c>[FACTORY OF] object-class-name-1 [ONLY]</c>, and only the third carries FACTORY and ONLY together.",
     "The grammar cannot separate an interface-name from an object-class-name (both are one user-defined word),",
     "so it parses the superset and the binder makes this rejection once the name resolves."
   ],

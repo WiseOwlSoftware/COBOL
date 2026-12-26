@@ -11,8 +11,8 @@
   "citation": "ISO §2023:13.18.53.3 SR6",
   "rule1985": "§1985:XIII.3.18.2",
   "doc": [
-    "COBOL2013 — the SOURCE clause twin of COBOL2012 (ISO §2023:13.18.53.3 SR6). The multi-operand",
-    "SOURCE clause has its own grammar surface (`SOURCES ARE A B C` is conforming source, not a raw parse",
+    "COBOL2013: the SOURCE clause twin of COBOL2012 (ISO §2023:13.18.53.3 SR6). The multi-operand",
+    "SOURCE clause has its own grammar rule (`SOURCES ARE A B C` is conforming source, not a raw parse",
     "error), so this rule has something to screen."
   ],
   "arms": [

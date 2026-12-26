@@ -12,7 +12,7 @@
   "citation": "§2023:8.8.1.2 GR1",
   "rule1985": "§1985:VI.6.3.1.2",
   "doc": [
-    "COBOL3318 — a class condition whose subject is an arithmetic expression, not identifier-1:",
+    "COBOL3318: a class condition whose subject is an arithmetic expression, not identifier-1:",
     "<c>IF (N) IS NUMERIC</c>, <c>EVALUATE (N) WHEN IS NUMERIC</c>. A parenthesized",
     "operand binds as the arithmetic expression it is (§2023:8.8.1.2 GR1), so it would reach the class test as a computed",
     "value and answer from the decoded number, not from the item's characters. Reported by",

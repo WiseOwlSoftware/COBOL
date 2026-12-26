@@ -12,10 +12,9 @@
   ],
   "no1985Reason": "No1985Type",
   "comment": [
-    "COBOL1555/1556/1557 — the SAME AS clause, one code per rule family (§2023:13.18.49 / §2023:13.16.3;",
-    "P10 Step 16). 1555 = the SUBJECT-entry rules (what the SAME AS entry itself may look like);",
-    "1556 = the REFERENCED-entry rules (what data-name-1 may be); 1557 = the cycle rules.",
-    "1550/1551/1552 are unallocated holes (the PHASE-12 earmark expired unused); 1553/1554 taken; 1558 = EXTERNAL type declarations."
+    "COBOL1555, 1556 and 1557 are the SAME AS clause, one code per rule family (§2023:13.18.49 / §2023:13.16.3):",
+    "1555 is the subject-entry rules (what the SAME AS entry itself may look like), 1556 the referenced-entry rules",
+    "(what data-name-1 may be), and 1557 the cycle rules."
   ],
   "arms": [
     {

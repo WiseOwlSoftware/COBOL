@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:8.4.3.2.3; §2023:15 (the general format of each function)",
   "rule1985": "§1985:IV.4.3.8.3.3 SR1 / §1989:A.2.19.1 / §1989:A.2.30.2",
-  "doc": "COBOL1504 — intrinsic function form invalid.",
+  "doc": "COBOL1504: intrinsic function form invalid.",
   "arms": [
     {
       "name": "FunctionConvertTakesArgument1Source",

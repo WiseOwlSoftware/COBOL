@@ -18,7 +18,7 @@
   "citation": "ISO §2023:14.9.39.3 SR30 / SR34 / §2023:8.5.1.10.1 / §2023:13.18.38.4 GR16, GR17",
   "no1985Rule": "Both sites belong to SET formats that 1985 lacks: the CAPACITY register of an OCCURS DYNAMIC table (occurs-dynamic-2014) and SET SIZE OF a dynamic-length item (set-dyn-length-size-2023). The 1985 SET statement has four formats (index-names, UP/DOWN BY, switches, condition-names TO TRUE, §1985:VI.6.23.2) and no capacity or size amount.",
   "doc": [
-    "COBOL2113 — §2023:14.9.39.3 SR30 / SR34: a SET amount written as a LITERAL (integer-1 of Format 14,",
+    "COBOL2113: §2023:14.9.39.3 SR30 / SR34: a SET amount written as a literal (integer-1 of Format 14,",
     "integer-2 of Format 16) is outside the bound its own syntax rule states."
   ],
   "arms": [

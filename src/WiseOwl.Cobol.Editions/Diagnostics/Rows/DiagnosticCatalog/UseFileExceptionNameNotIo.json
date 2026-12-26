@@ -8,7 +8,7 @@
     "\"Exception-name-2 shall be an exception-name beginning with 'EC-I-O'.\""
   ],
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0715 — use file exception name not io.",
+  "doc": "COBOL0715: a USE FILE phrase with an exception-name that does not begin with EC-I-O (§2023:14.9.49.3 SR13).",
   "arms": [
     {
       "name": "FileMaySpecifiedOnlyExceptionName",

@@ -8,7 +8,7 @@
     "(subscript) phrase (§2023:13.18.63.2)."
   ],
   "rule1985": "§1985:VI.5.15.5 GR2",
-  "doc": "COBOL1585 — value format 1 single literal.",
+  "doc": "COBOL1585: a Format 1 VALUE clause lists more than one literal (§2023:13.18.63.2).",
   "arms": [
     {
       "name": "DataItemValueClauseFormat1",

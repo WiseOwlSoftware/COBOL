@@ -10,8 +10,8 @@
     "items whose data description indicates the presence of operational sign(s).\""
   ],
   "doc": [
-    "COBOL6917 — at COBOL-85, the NUMERIC class condition over an item described as alphabetic or a group of signed",
-    "items; ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>."
+    "COBOL6917: at COBOL-85, the NUMERIC class condition over an item described as alphabetic or a group of signed",
+    "items; ISO/IEC 1989:2002 has neither bar. Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>."
   ],
   "arms": [
     {

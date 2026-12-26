@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:15.19.2; §2023:15.19.3 rules 1, 3-9",
   "no1985Reason": "No1985LaterIntrinsic",
-  "doc": "COBOL1514 — convert function rule.",
+  "doc": "COBOL1514: FUNCTION CONVERT breaks one of its argument rules (§2023:15.19.3).",
   "arms": [
     {
       "name": "Argument1NamesTypeDeclarationTable",

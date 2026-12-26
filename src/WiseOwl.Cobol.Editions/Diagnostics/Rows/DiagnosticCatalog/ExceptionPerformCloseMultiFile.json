@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1612 — §2023:14.9.6.3 SR3: a CLOSE naming more than one file-name in imperative-statement-1 of an",
+    "COBOL1612: §2023:14.9.6.3 SR3: a CLOSE naming more than one file-name in imperative-statement-1 of an",
     "exception-checking PERFORM."
   ],
   "arms": [

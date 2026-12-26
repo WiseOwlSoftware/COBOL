@@ -13,7 +13,7 @@
   ],
   "rule1985": "§1985:X.5.1",
   "doc": [
-    "COBOL2648 — a procedure division header's formal parameter or RETURNING item breaks §2023:14.2.2 SR1 /",
+    "COBOL2648: a procedure division header's formal parameter or RETURNING item breaks §2023:14.2.2 SR1 /",
     "SR5 / SR6 or the §2023:14.2.1 using-phrase format. <c>ProcedureHeaderScreen</c> is its only reporter,",
     "called by the program / function arm and the method arm alike."
   ],

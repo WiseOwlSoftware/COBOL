@@ -14,7 +14,7 @@
   ],
   "no1985Reason": "No1985Boolean",
   "comment": [
-    "The first syntax rule of §2023:8.8.4.12.3, decided on the relation's CATEGORY where the abbreviation",
+    "The first syntax rule of §2023:8.8.4.12.3, decided on the relation's category where the abbreviation",
     "carry is seeded (it holds wherever the relation is bound, not only where the boolean-operator parse path happens to bind it)."
   ],
   "arms": [

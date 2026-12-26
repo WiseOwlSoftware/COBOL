@@ -7,26 +7,23 @@
   "citation": "ISO §2023:14.9.17.2 / §2023:5.2.2 / §2023:5.2.6.2 / §2023:5.2.6.3",
   "rule1985": "§1985:VI.6.15.2 / §1985:IV.2.1.4 / §1985:IV.2.1.2",
   "doc": [
-    "A GO TO statement was written in a shape §2023:14.9.17.2 prints no format for — more than one",
+    "A GO TO statement was written in a shape §2023:14.9.17.2 prints no format for: more than one",
     "procedure-name with no DEPENDING phrase, or a DEPENDING phrase with no procedure-name. Format 1 prints",
-    "one UNBRACKETED procedure-name and no DEPENDING (§2023:5.2.6.2 gives the omission licence to bracketed",
+    "one unbracketed procedure-name and no DEPENDING (§2023:5.2.6.2 gives the omission licence to bracketed",
     "portions only); Format 2 prints <c>{ procedure-name-1 } … DEPENDING ON identifier-1</c>, whose brace",
     "group requires one alternative to be explicitly specified (§2023:5.2.6.3) and whose DEPENDING is underlined",
     "and therefore required (§2023:5.2.2)."
   ],
   "comment": [
-    "COBOL2172 / COBOL2173 — A WRITTEN SHAPE NO GENERAL FORMAT PRINTS",
-    "Both are PARSE-layer diagnostics, and the stage is the point. Each names a shape the grammar would",
-    "admit as the UNION of a clause's general formats, and each would be answered downstream instead: the GO TO",
-    "complement would fall into a bind arm that silently discards operands or emits a loud stage, and the MOVE",
-    "one would emit a program that dies at run time saying a COBOL feature \"is not yet implemented\" — about",
-    "source §2023:14.9.25.2 has no format for. The grammar rules carry one alternative per printed format, so",
-    "the violation arrives as a syntax error and CobolErrorStrategy re-codes it with the format's own words.",
-    "⛔ WHY ERRORS RATHER THAN THE §2023:4.2.2 WARNING: the COBOL1970 / COBOL2117-2120 reading — §2023:4.2.2's",
-    "first paragraph fixes what may be ACCEPTED (\"An implementation shall accept the syntax and provide the",
+    "COBOL2172 / COBOL2173: a written shape that no general format prints.",
+    "Both are parse-layer diagnostics. Each names a shape that is a mixture of a statement's general formats",
+    "(GO TO, MOVE). The grammar rules carry one alternative per printed format, so the violation arrives as a",
+    "syntax error and ParseErrorDiagnoses re-codes it with the format's own words.",
+    "They are errors and not the §2023:4.2.2 warning because §2023:4.2.2's",
+    "first paragraph fixes what may be accepted (\"An implementation shall accept the syntax and provide the",
     "functionality for all standard language elements required by this Working Draft International Standard",
     "and the optional or processor-dependent language elements for which support is claimed\"), and a",
-    "construct no general format prints is neither. Refused at every edition: neither clause's formats",
+    "construct no general format prints is neither. They are refused at every edition: neither statement's formats",
     "changed shape across 1985/2002/2014/2023."
   ]
 }

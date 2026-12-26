@@ -11,7 +11,7 @@
   "citation": "ISO §2023:7.2.3.2",
   "no1985Rule": "The LEADING and TRAILING phrases of COPY REPLACING are not in ANSI X3.23-1985, whose REPLACING phrase replaces whole text words only (§1985:XII.2.2).",
   "doc": [
-    "COBOL9680 — partial-word-2 of a COPY REPLACING LEADING or TRAILING phrase written as a word, an identifier or a literal",
+    "COBOL9680: partial-word-2 of a COPY REPLACING LEADING or TRAILING phrase written as a word, an identifier or a literal",
     "(<c>ReplacingOperandReader</c>)."
   ]
 }

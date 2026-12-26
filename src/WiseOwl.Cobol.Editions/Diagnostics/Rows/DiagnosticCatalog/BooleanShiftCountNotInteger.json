@@ -12,7 +12,7 @@
   ],
   "no1985Reason": "No1985Boolean",
   "comment": [
-    "The INTEGER half of §2023:8.8.2 SR5 for a boolean shift count. Its SHAPE half (Table 4's single",
+    "The integer half of §2023:8.8.2 SR5 for a boolean shift count. Its shape half (Table 4's single",
     "identifier or literal) is COBOL1719's, so this code fires only on a well-formed count that is not an integer."
   ],
   "arms": [

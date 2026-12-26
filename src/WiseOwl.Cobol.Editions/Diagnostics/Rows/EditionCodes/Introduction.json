@@ -2,7 +2,7 @@
   "name": "Introduction",
   "code": "COBOL0900",
   "doc": [
-    "Construct requires COBOL-YYYY — introduction gating, validator-visible. Error on both axes",
+    "Construct requires COBOL-YYYY: introduction gating, visible to the validator. An error in both strict and permissive modes",
     "(there is nothing to run: the targeted edition has no semantics for the construct)."
   ]
 }

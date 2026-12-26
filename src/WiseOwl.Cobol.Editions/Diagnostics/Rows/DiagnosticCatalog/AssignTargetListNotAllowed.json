@@ -13,9 +13,9 @@
   "citation": "Annex A.1 item 71",
   "rule1985": "§1985:VII.2.3.3 SR3",
   "doc": [
-    "COBOL2256 — an ASSIGN clause whose TO-phrase list is not one this implementation allows (ISO",
-    "§2023:12.4.5.2 SR5, determination DOC-A.1-71). The general format admits the list; the grammar parses",
-    "it, and a second operand is not answered with COBOL0308."
+    "COBOL2256: an ASSIGN clause whose TO-phrase list is not one this implementation allows (ISO",
+    "§2023:12.4.5.2 SR5, determination DOC-A.1-71). The general format admits the list and the grammar parses",
+    "it, so a second operand is answered by this code and not by COBOL0308."
   ],
   "arms": [
     {

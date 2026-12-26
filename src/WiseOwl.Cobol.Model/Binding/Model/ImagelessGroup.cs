@@ -14,7 +14,7 @@ internal static class ImagelessGroup
     /// <summary>Append the one explanation to an operation-specific
     /// <paramref name="lead"/> (e.g. <c>"STRING INTO group 'REC' with a COMP/binary leaf"</c>).</summary>
     public static string Reason(string lead) =>
-        $"{lead} — the Tier-C byte island (no whole-group character image), deferred; DESIGN §4.2";
+        $"{lead} — the Tier-C byte island (no whole-group character image), deferred";
 
     /// <summary>The uniform lead for the common shape (<paramref name="context"/> verb + the group name +
     /// its offending-leaf <paramref name="leafKind"/>), then the canonical tail. <paramref name="leafKind"/>

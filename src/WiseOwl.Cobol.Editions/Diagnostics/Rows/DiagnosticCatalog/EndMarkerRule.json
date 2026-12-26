@@ -14,11 +14,11 @@
   "citation": "§2023:10.7.3 SR2, SR7, SR8, SR9",
   "rule1985": "§1985:X.2.5.4 GR1 / §1985:VI.2.3.3 GR2 / §1985:X.2.5.3 SR3 / §1985:X.2.5.3 SR2",
   "doc": [
-    "COBOL2793 — an end marker breaks one of §2023:10.7.3's syntax rules: SR1 (a program",
+    "COBOL2793: an end marker breaks one of §2023:10.7.3's syntax rules: SR1 (a program",
     "definition that contains or precedes another source unit has no END PROGRAM), SR2 / SR4 / SR6 / SR7 / SR8 / SR9",
     "(the marker's name is not the name its definition's ID paragraph declared), SR3 (the END PROGRAM markers of",
     "nested programs are out of order) or SR5 (an END METHOD name differs from the METHOD-ID's, or names a GET/SET",
-    "PROPERTY method at all). Asked of EVERY source unit by the one pre-bind walk,",
+    "PROPERTY method at all). Asked of every source unit by the one pre-bind walk,",
     "<c>Validation.EndMarkerPass</c>. The site names the rule it caught."
   ],
   "arms": [

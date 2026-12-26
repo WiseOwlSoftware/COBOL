@@ -72,7 +72,7 @@ internal sealed class StoreTable
         {
             if (e.Store is not T live)
                 throw new InvalidOperationException(
-                    $"physical file '{host}' is open under two different organizations ({e.Store.GetType.Name} vs {typeof(T).Name}) — a compiler/registration defect");
+                    $"physical file '{host}' is open under two different organizations ({e.Store.GetType().Name} vs {typeof(T).Name}) — a compiler/registration defect");
             e.Attached++;
             e.Identity ??= identity;
             return live;
