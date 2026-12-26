@@ -872,13 +872,19 @@ copy of it can only be a paraphrase, because a declaration cannot see the statem
 draws exactly ONE diagnostic (a substring-matching `.err` is blind to a duplicate, which is how the second copy
 survived), and the APPLY COMMIT exemption over a RELATIVE file.
 
-**SR8's antecedent family is enforced in its own right.** The same fact, `SubjectToApplyCommit`,
-is the antecedent of six syntax rules of CLAIMED clauses and statements: §2023:12.4.5.9.3 SR1 (LOCK MODE), §2023:12.4.6.4.3
+**The lock mode in effect is one property.** `FileModel.EffectiveLockMode` is the implicit AUTOMATIC WITH LOCK ON MULTIPLE
+RECORDS of §2023:9.1.16 for a file that an APPLY COMMIT clause names, and the LOCK MODE clause for any other. A rule about how
+the file's records are locked asks it: the lock phrases of READ, REWRITE and WRITE
+(`FileLockBinder.ScreenLockPhraseAgainstAutomatic`) and OPEN's SR8 above. A rule about the clause itself reads `LockMode`, and so does
+the agreement of an external file's entries (`FileEntryIdentity`, §2023:12.4.5.3 GR1 m): the implicit mode ends when the APPLY COMMIT
+clause is deactivated, and an element without the clause may then describe the connector (§2023:12.4.6.3.4 GR2). The run time gives the connector the same mode
+when the clause is activated (`SharingPolicy.PutUnderCommitControl`), and START, DELETE and the other statements ask that.
+
+**The rules of a file subject to an APPLY COMMIT clause.** The same fact, `SubjectToApplyCommit`,
+is the antecedent of these syntax rules: §2023:12.4.5.9.3 SR1 (LOCK MODE), §2023:12.4.6.4.3
 SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 (OPEN's sharing phrase), §2023:14.9.30.3 SR5 and
-§2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases) and §2023:14.9.47.3 SR2 (UNLOCK). They were recorded CONFORMS
-"witnessed by the refusal of the antecedent", but that refusal (COBOL1709, which does not exist; the clause is
-accepted for every organization) was accepted inert under `--permissive`, so there every forbidden
-shape compiled clean. They now report through ONE helper,
+§2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases), §2023:14.9.51.3 SR22 (WRITE's, whose antecedent is automatic locking) and
+§2023:14.9.47.3 SR2 (UNLOCK). They report through ONE helper,
 `ApplyCommitBinder.ScreenApplyCommitSubject` (COBOL2974), each caller quoting its own rule: the LOCK MODE arm as the
 APPLY COMMIT clause records the fact (the file control entries are bound first), SR11 after the whole I-O-CONTROL
 paragraph (an APPLY COMMIT clause may follow the SAME clause), SR7 in `BindOpen` beside SR8, the lock phrases in

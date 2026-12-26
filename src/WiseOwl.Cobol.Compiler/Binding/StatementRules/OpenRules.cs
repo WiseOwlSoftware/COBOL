@@ -21,7 +21,8 @@ internal sealed class OpenRules(EditionContext edition)
     /// subject to an APPLY COMMIT clause is EXEMPT, and the exemption is load-bearing rather than decorative
     /// because §2023:12.4.5.9.3 SR1 forbids writing a LOCK MODE clause "for a file that is the subject of an APPLY
     /// COMMIT clause" — without the exemption the two rules would make such a file unwritable; the clause is accepted
-    /// for every organization §2023:9.1.18.2 admits. (2) The two disjuncts collapse to ONE test on the EFFECTIVE sharing mode, which is what the
+    /// for every organization §2023:9.1.18.2 admits. The rule's NOTE gives the reason, and it is the test here: "Files subject to an
+    /// APPLY COMMIT clause already have an implicit LOCK mode clause" (<see cref="FileModel.EffectiveLockMode"/>). (2) The two disjuncts collapse to ONE test on the EFFECTIVE sharing mode, which is what the
     /// caller passes: <c>sharing ?? file.Sharing</c> is the ALL phrase when the OPEN group wrote one and the
     /// file control entry's clause when it did not (§2023:14.9.27.4 GR23), which is exactly "[ALL on the OPEN]" OR
     /// "[phrase omitted AND the SELECT says ALL]". A phrase that is present and is NOT ALL satisfies neither
@@ -29,8 +30,7 @@ internal sealed class OpenRules(EditionContext edition)
     /// <para>Pure: returns false when the rule is violated so a call site reads as a screen.</para></summary>
     public bool CheckOpenSharingAllOther(FileModel file, FileSharing? effectiveSharing)
     {
-        if (file.SubjectToApplyCommit) return true;   // SR8's leading conjunct — cf. §2023:12.4.5.9.3 SR1
-        if (!(effectiveSharing is FileSharing.AllOther && file.LockMode is null)) return true;
+        if (!(effectiveSharing is FileSharing.AllOther && file.EffectiveLockMode is null)) return true;
         edition.Error(DiagnosticArms.OpenSharingAllRequiresLockMode.OpenFileSharingAllOtherRequires, file.DisplayName);
         return false;
     }

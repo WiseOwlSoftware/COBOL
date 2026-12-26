@@ -42,7 +42,10 @@ internal static class FileEntryIdentity
     /// can make differ: a) OPTIONAL, b) the ASSIGN operands, c) the RECORD DELIMITER phrase, d) RESERVE integer-1,
     /// e) organization, f) access mode, g) the COLLATING SEQUENCE clauses, j) the prime key's description and relative
     /// location, k) each alternate key's description, relative location, DUPLICATES and SUPPRESS WHEN phrase (and so
-    /// their number), l) sharing mode, m) lock mode. h) RELATIVE KEY and i) FILE STATUS are external-item
+    /// their number), l) sharing mode, m) lock mode, as the entry writes it: the implicit
+    /// lock mode of a file subject to an APPLY COMMIT clause ends when the clause is deactivated (§2023:14.9.7.4 GR3), so it is no part of
+    /// what the entry specifies, and an element without the clause may then describe the connector (§2023:12.4.6.3.4 GR2 speaks of the
+    /// clauses "in effect"). h) RELATIVE KEY and i) FILE STATUS are external-item
     /// references (<see cref="RelativeKeyRef"/>, <see cref="FileStatusRef"/>), which the descriptor carries beside it, because §2023:14.8.4.2 has a rule for their items too. The split-key
     /// <c>SOURCE IS</c> operands of j)/k) ("each data-name-6" / "each data-name-3") enter as the record-key-name
     /// followed by each operand's own entry in order (kb/Work PB1099). Every segment is built from the bound <see cref="FileModel"/> measured c), d), g), j)'s and k)'s descriptions and locations, and k)'s SUPPRESS WHEN missing from it,
