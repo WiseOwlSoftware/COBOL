@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.60.2-1",
  "rule-digest": "fd91f04989b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatus; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#StatusSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Bind",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatus; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#StatusSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Bind",
  "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-1; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-move; conformance:cases/13.18.62-VALIDATE-STATUS/pb7920-validate-status-function; conformance-test:SendingIdentifierPositionTests.EveryPosition_JudgesAnIdentifierByWhatItReferences_InEveryFormat",
  "notes": "§2002:13.16.60.2 SR1 'shall be valid as a sending operand for a MOVE statement specifying the subject of the entry as the receiving operand'. ScreenStatus screens each literal-1/identifier-1 through host.Move.ScreenImplicitMove against the subject. Legal leg: 2002-SR-13_16_60_2-1 ('E' to PIC X, numeric literal 7 to PIC 9) passes at --std 2002 (STAT=E, NUM= 7). Refusal leg: pb5577-validate-status-move (sidecar refuse-at includes 2002) refused at --std 2002, rc 65, COBOL0819 citing §2002:13.16.60.2 SR1 and §2002:14.8.24.2 SR8 (noninteger numeric to alphanumeric). PB5577 defect fixed on the pinned build."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.64.2-1",
  "rule-digest": "8d958fb2ffd4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScope.cs#DeclareCounters",
  "test-ref": "conformance:cases/13.18.64-VARYING/pb5577-validate-varying-no-occurs; conformance:cases/13.18.64-VARYING/report-varying-no-repetition; conformance:cases/13.18.64-VARYING/pb5577-validate-varying; conformance:cases/8.4.2.2-Qualification/pb1306_varying_scope; conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.16.62@2002-VARYING-clause/2002-SR-13_16_62_2-3; conformance:cases/13.18.64-VARYING/pb4550_report_varying_after_source",
  "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: refused without OCCURS (VALIDATE entry, COBOL9097) and without multiple LINE/COLUMN (report entry, COBOL1559); accepted with OCCURS (both legs), multiple LINE (pb565) and multiple COLUMN (2002-SR-13_16_62_2-3)."
 }

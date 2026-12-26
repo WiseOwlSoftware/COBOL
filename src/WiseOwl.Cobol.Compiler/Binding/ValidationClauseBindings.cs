@@ -59,7 +59,7 @@ internal readonly record struct ValidateStatusOperandRule(DataItem Target, Editi
 /// the declaring one may still VALIDATE the record, which is a global name there (§2023:13.18.27.4 GR2), and stage two then moves through
 /// the container's clauses (§2002:14.8.46.3 GR6b) and evaluates the container's conditions: PRESENT WHEN (stage selection, §2002:13.16.39.3 GR5),
 /// the WHEN phrase of a content-validation entry (stage three, §2002:13.16.61.3 GR22) and INVALID (stage four, §2002:13.16.29.3 GR3). So the
-/// declaring element binds each GLOBAL entry's operands and conditions in its own scope, once (<c>ValidateBinder.ScreenClauses</c>), and every
+/// declaring element binds each GLOBAL entry's operands and conditions in its own scope, once (<c>ValidationClauseScreen.ScreenClauses</c>), and every
 /// contained program's VALIDATE moves through those bound operands and evaluates those bound conditions; it never resolves the clause's words
 /// again in its own scope. The roots those operands and conditions reach are bridged and placed in every contained program
 /// (<see cref="DataForests.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are, and so are the temporaries the screen made for the
@@ -80,7 +80,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     internal bool TryBound(DataItem item, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ClauseOperands? operands) =>
         _bound.TryGetValue(item, out operands);
 
-    /// <summary>Record the operands of a GLOBAL entry's clauses as the declaring element bound them (<c>ValidateBinder.ScreenClauses</c>
+    /// <summary>Record the operands of a GLOBAL entry's clauses as the declaring element bound them (<c>ValidationClauseScreen.ScreenClauses</c>
     /// only).</summary>
     internal void Record(DataItem item, ClauseOperands operands) => _bound.Add(item, operands);
 
@@ -91,7 +91,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// evaluates read and write (<c>InheritStep.BridgeScreenTemps</c>).</summary>
     internal IReadOnlyList<DataItem> ScreenTemps => _screenTemps;
 
-    /// <summary>Record the temporaries the screen made (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    /// <summary>Record the temporaries the screen made (<c>ValidationClauseScreen.ScreenClauses</c> only).</summary>
     internal void RecordScreenTemps(IEnumerable<DataItem> temps) => _screenTemps.AddRange(temps);
 
     private readonly Dictionary<(DataItem Item, Antlr4.Runtime.ParserRuleContext Condition), BoundCondition> _conditions = [];
@@ -106,18 +106,18 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     internal bool TryCondition(DataItem item, Antlr4.Runtime.ParserRuleContext condition, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BoundCondition? bound) =>
         _conditions.TryGetValue((item, condition), out bound);
 
-    /// <summary>Record a GLOBAL entry's condition as the declaring element bound it (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    /// <summary>Record a GLOBAL entry's condition as the declaring element bound it (<c>ValidationClauseScreen.ScreenClauses</c> only).</summary>
     internal void RecordCondition(DataItem item, Antlr4.Runtime.ParserRuleContext condition, BoundCondition bound) => _conditions.Add((item, condition), bound);
 
     private readonly Dictionary<DataItem, BoundCondition> _classTests = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The class test <paramref name="item"/>'s CLASS clause makes (§2002:13.16.11.3 GR3: "as described in 8.8.4.1.3, Class
     /// condition"), bound once by the declaring element's screen in its own scope over the entry's subject; each VALIDATE statement, in this
-    /// element or a program it contains, asks it of the element it checks (<c>ValidateBinder.ContentChecks</c>). Null when the entry wrote no
+    /// element or a program it contains, asks it of the element it checks (<c>ValidateChecks.ContentChecks</c>). Null when the entry wrote no
     /// CLASS clause or the screen refused it.</summary>
     internal BoundCondition? ClassTestOf(DataItem item) => _classTests.GetValueOrDefault(item);
 
-    /// <summary>Record the class test of <paramref name="item"/>'s CLASS clause (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    /// <summary>Record the class test of <paramref name="item"/>'s CLASS clause (<c>ValidationClauseScreen.ScreenClauses</c> only).</summary>
     internal void RecordClassTest(DataItem item, BoundCondition test) => _classTests.Add(item, test);
 
     private readonly Dictionary<DataItem, IReadOnlyList<ValidateVaryingModel>> _counters = new(ReferenceEqualityComparer.Instance);
@@ -127,7 +127,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// (<c>ValidateBinder.ExpandMembers</c>), and a clause of the entry or of a subordinate entry names them (SR2). Empty when the entry wrote none.</summary>
     internal IReadOnlyList<ValidateVaryingModel> CountersOf(DataItem item) => _counters.GetValueOrDefault(item) ?? [];
 
-    /// <summary>Record the counters of <paramref name="item"/>'s VARYING clause (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    /// <summary>Record the counters of <paramref name="item"/>'s VARYING clause (<c>ValidationClauseScreen.ScreenClauses</c> only).</summary>
     internal void RecordCounters(DataItem item, IReadOnlyList<ValidateVaryingModel> counters) => _counters.Add(item, counters);
 
     /// <summary>Every entry of this source element that wrote a clause of the validation group, in data-division order: a contained program's VALIDATE
@@ -141,7 +141,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// when the entry wrote none or the screen refused them.</summary>
     internal IReadOnlyList<ValidateStatusFacts> StatusOf(DataItem item) => _status.GetValueOrDefault(item) ?? [];
 
-    /// <summary>Record the VALIDATE-STATUS clauses of <paramref name="item"/>'s entry (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    /// <summary>Record the VALIDATE-STATUS clauses of <paramref name="item"/>'s entry (<c>ValidationClauseScreen.ScreenClauses</c> only).</summary>
     internal void RecordStatus(DataItem item, IReadOnlyList<ValidateStatusFacts> status) => _status.Add(item, status);
 
     private readonly List<ValidateStatusOperandRule> _operandRules = [];
@@ -150,7 +150,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// answer (<c>ValidateStatusOperandRule</c>).</summary>
     internal IReadOnlyList<ValidateStatusOperandRule> OperandRules => _operandRules;
 
-    /// <summary>Record one identifier-2 for §2023:13.18.62.3 SR4 (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    /// <summary>Record one identifier-2 for §2023:13.18.62.3 SR4 (<c>ValidationClauseScreen.ScreenClauses</c> only).</summary>
     internal void RecordOperandRule(ValidateStatusOperandRule rule) => _operandRules.Add(rule);
 
     private readonly HashSet<DataItem> _validated = new(ReferenceEqualityComparer.Instance);
