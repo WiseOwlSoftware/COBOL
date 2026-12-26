@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-13.16.51.2-3",
  "rule-digest": "1807a2fe9c2b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportSourceExpressionNotNumeric; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportSourceClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportSourceExpressionNotNumeric; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ReportWriterConstructGate.cs#CheckReportSourceClause",
  "test-ref": "conformance:cases/13.18.53-SOURCE/pb852-source-expression-not-numeric; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/2002-SR-13_16_51_2-3",
- "notes": "§2002:13.16.51.2 SR3: \"If arithmetic-expression-1 or the ROUNDED phrase is specified, the entry shall define either a numeric data ...\" Observed: 9 legal form(s) accepted (src0, src1, src2, src3, src6, src7, src8, src9), 4 illegal form(s) refused (srcexpx, srcrndx, srcexpn, srcexpnat; COBOL2141). retired-witness: conformance:cases/13.18.53-SOURCE/pb852_report_source_expression (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:13.16.51.2 SR3: \"If arithmetic-expression-1 or the ROUNDED phrase is specified, the entry shall define either a numeric data ...\" Observed: 9 legal form(s) accepted (src0, src1, src2, src3, src6, src7, src8, src9), 4 illegal form(s) refused (srcexpx, srcrndx, srcexpn, srcexpnat; COBOL2141). retired-witness: conformance:cases/13.18.53-SOURCE/pb852_report_source_expression (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportSourceClause (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

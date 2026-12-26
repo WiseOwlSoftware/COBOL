@@ -95,7 +95,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>⛔ §1985:IV.4.3.8.2.3 SR5's DESCRIPTION HALF: "Data-name-2 may be qualified and must be a
-    /// numeric elementary item representing an integer." The parse arm (<c>VersionConformancePass.ParseArm.VisitSubscriptPart</c>)
+    /// numeric elementary item representing an integer." The parse arm (<c>ExpressionConstructGate.CheckSubscriptPart</c>)
     /// asks the SHAPE of a 1985 subscript; whether the data-name of <c>data-name-2 [{+|-} integer-2]</c> is an integer is a
     /// question of its description, so it is asked here, where the item is known. A numeric item with a digit position
     /// right of the decimal point (<c>PIC 9V9</c>) is no 1985 integer (§1985:III.2, Integer (2)), and the subscript it

@@ -438,7 +438,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         // record-name-1 as the receiver) and SR4 (no zero-length literal-1) are applied HERE, at bind time,
         // together with the storage facts StorageFormPass consumes.
         // The literal-1 arm's edition edge (post-1985) is the one FROM-phrase gate WRITE and REWRITE share,
-        // VersionConformancePass.ParseArm.VisitRecordFromPhrase (construct from-literal-2002).
+        // IoConstructGate.CheckRecordFromPhrase (construct from-literal-2002).
         BoundMove? from = rel.recordFromPhrase() is { } rf
             ? host.Move.BindFromPhrase(FromPhraseRules.Release, file, record, rf.sendingOperand())
             : null;

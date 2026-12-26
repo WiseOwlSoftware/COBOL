@@ -121,7 +121,7 @@ public static class PictureAnalyzer
         // render rules. char1Set lets the SR2 whitelist admit the declared editing characters (else char-1
         // letters like 'L'/'T'/'G' would trip COBOL0808); char1Extended is the FOR-phrase subset, which
         // §2023:13.18.40.5 GR6 makes FLOATING insertion symbols. The introduction gate below 2023 is fired by
-        // VersionConformancePass.ParseArm.VisitPictureClause.
+        // DataConstructGate.CheckPictureClause.
         // An extended character-1's EditRule.Floating is rule 6's adjacency test, which needs the whole string and the
         // full character-1 sets: it is read from the composition's PictureShape below (ResolveFloating), never here.
         var editRules = EditingPhraseAnalyzer.ValidateEditing(editing, expanded, acquiredUsage ?? usage, edition, where, cs, decimalPointIsComma,

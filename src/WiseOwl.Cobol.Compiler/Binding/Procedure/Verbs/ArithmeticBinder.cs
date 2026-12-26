@@ -262,7 +262,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
     public BoundStatement BindCompute(Core.ComputeStatementContext compute)
     {
         // COMPUTE Format 2 — boolean-compute (ISO §2023:14.9.8). The .g4 alternative is predicate-free; the
-        // 2002 introduction gate lives in VersionConformancePass.VisitComputeStatement (GateBooleanOperators).
+        // 2002 introduction gate lives in ProcedureConstructGate.CheckComputeStatement (GateBooleanOperators).
         if (compute.booleanExpression() is { } boolExpr) return BindComputeBoolean(compute, boolExpr);
         if (compute.arithmeticExpression() is not { } expr)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "COMPUTE with no expression after '=': both COMPUTE formats print an "

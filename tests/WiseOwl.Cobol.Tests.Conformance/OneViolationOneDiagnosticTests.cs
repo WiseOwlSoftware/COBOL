@@ -368,15 +368,6 @@ public sealed partial class OneViolationOneDiagnosticTests
     // and reports nothing (no per-reference cascade, no COBOL2362 internal net). Every program references the refused
     // name more than once, in a sending and a receiving position, so a per-reference report cannot hide.
 
-    /// <summary>Every error of compiling <paramref name="source"/> is <paramref name="code"/> (a declined facility reports
-    /// one per construct kind it holds, all under one code).</summary>
-    private static void AssertAll(string source, int edition, string code)
-    {
-        var codes = ErrorCodes(source, edition);
-        Assert.NotEmpty(codes);
-        Assert.All(codes, c => Assert.Equal(code, c));
-    }
-
     /// <summary>§2023:13.18.44.3 SR14: "Data-name-2 shall not be of class object, message-tag, or pointer". Two REDEFINES
     /// entries of a pointer break it once each (COBOL1697 twice); the references to the views and to a view's subordinates
     /// add nothing.</summary>

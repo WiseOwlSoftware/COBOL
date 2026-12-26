@@ -1107,7 +1107,7 @@ incorrect location in the syntax diagram for the sequential format of the WRITE 
 `writeStatement` therefore parses `retryLockPhrases` in either place — `retryLockPhrases conditionalPhrases |
 conditionalPhrases retryLockPhrases?` — so a WRITE still writes the pair once and in one place, and splitting it
 around the phrases is a syntax error at every edition. Which place was written is asked once, from the written
-order, by `VersionConformancePass.ParseArm.GateRetryLockPlace`: after an END-OF-PAGE phrase is
+order, by `IoConstructGate.CheckRetryLockPlace`: after an END-OF-PAGE phrase is
 `write-lock-phrases-after-end-of-page-2002` (COBOL0902 from 2014), before one is
 `write-lock-phrases-before-end-of-page-2014` (COBOL0900 at 2002), and after INVALID KEY phrases is no edition's
 format (COBOL2987, §2023:5.2.1). The binders read the pair through `retryLockPhrases()` and never ask its place.
@@ -1891,7 +1891,7 @@ the programmer actually wrote (`the implicit MOVE of RELEASE … FROM to SRT-REC
   `FromPhraseRules.WriteFile` and `FromPhraseRules.RewriteFile`, asked by `MoveBinder.BindFilePhraseRecord`. Diagnostics: COBOL1914, COBOL1915.
 - **The phrase is ONE grammar rule, and its edition edge is ONE gate**. §2023:14.9.51.2, §2023:14.9.35.2
   and §2023:14.9.32.2 print the same `FROM { identifier-1 | literal-1 }`, so the three statements share
-  `recordFromPhrase : FROM sendingOperand`, and `VersionConformancePass.ParseArm.VisitRecordFromPhrase` refuses
+  `recordFromPhrase : FROM sendingOperand`, and `IoConstructGate.CheckRecordFromPhrase` refuses
   literal-1 (a figurative constant included) below COBOL-2002 (construct `from-literal-2002`, COBOL0871;
   VERSION_CHANGE_REFERENCE row 7.34 quotes the 1985 and 2002 texts for the edge). The gate is one rule, not three copies with the gate
   on RELEASE's alone, where WRITE and REWRITE would take a literal at `--std 85`. The per-verb rules above stay rows of
@@ -2707,7 +2707,7 @@ Port the proven per-connector last-read-unsuccessful, past-end, prev-op-was-succ
 otherwise, the read is a random read and the rules for format 2 apply" — makes the direction phrase and the
 FORMAT one fact, so ONE enum carries it: `ReadKind { Next, Previous, Random }`, on `BoundRead` and
 `BoundKeyedRead` alike; each emitter reads its own node's member, and every READ phrase is a member its emitter reads. The 2002 edition gate fires on the printed phrase, ONE parse arm
-(`VersionConformancePass.VisitReadDirection`), so no bound-node interface carries the direction
+(`IoConstructGate.CheckReadDirection`), so no bound-node interface carries the direction
 (a bound-node interface for it would have no consumer).
 
 `SequentialConnector.Read(previous, out image)` implements GR21's "When the file is a sequential file" block
@@ -2961,7 +2961,7 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
   not-yet-introduced diagnostic under `--std` 85/2002/2014; its statuses 05/37/39/41/62 from DELETE FILE exist only
   at 2023. (Format-1 record DELETE is 85.)
 - **READ PREVIOUS is not COBOL-85** (a 2002 introduction — §2002:F.2 item 109): rejected at 85 on
-  EVERY organization (the gate is one parse arm, `VisitReadDirection`, in the VersionConformancePass).
+  EVERY organization (the gate is one parse arm, `IoConstructGate.CheckReadDirection`, in the VersionConformancePass).
   FLAG-14 flags every READ PREVIOUS (row 108).
   ⚠ **After an OPEN, READ PREVIOUS changes at 2023 on INDEXED (VCR row 29: at end) and, the other way, on RELATIVE (row 7.123: a record where 2002 and 2014 can be at end); SEQUENTIAL is unchanged.** Annex E.2 item 22
   ("READ PREVIOUS statement following an OPEN statement. Ensure that an at end condition occurs.") is INFORMATIVE; the
@@ -3037,7 +3037,7 @@ on that one emitter, so a fourth selector cannot acquire a per-edition guard by 
 `__RunGlobalUse` is the same at 85, 2002, 2014 and 2023.
 - **ORGANIZATION LINE SEQUENTIAL is a COBOL-2023 INTRODUCTION** (§2023:12.4.5.10.3 GR2), so it is rejected at 85,
   2002 AND 2014 — `constructs/` row `file-organization-line-sequential-2023`, gated on the clause's
-  RECOGNITION by `VersionConformancePass.ParseArm.VisitOrganizationClause` (COBOL0900). **The edition IS
+  RECOGNITION by `IoConstructGate.CheckOrganizationClause` (COBOL0900). **The edition IS
   derivable from the 2023 spec after all** ("not derivable — derive it from
   the 2002 standard" reading): the **Foreword's** list of the main changes this third edition makes over
   ISO/IEC 1989:2014 names “Line Sequential file organization” outright. Annex E happens to carry no item for

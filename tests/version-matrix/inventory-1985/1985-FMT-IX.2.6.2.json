@@ -2,9 +2,9 @@
  "rule-id": "1985-FMT-IX.2.6.2",
  "rule-digest": "3bfce5bc8853",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationType; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOrganizationClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationType; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckOrganizationClause",
  "test-ref": "conformance:cases/12.4.5.10-ORGANIZATION/pb706-record-sequential-below-2023; conformance:cases/12.4.5.10-ORGANIZATION/pb688-line-sequential-below-2023; conformance:wiseowl/cases/12.4.5.10-ORGANIZATION/pb1098_organization_permanence_85",
- "notes": "§1985:IX.2.6.2 General format: ORGANIZATION IS INDEXED with and without the optional words accepted; the 2023 RECORD SEQUENTIAL and LINE SEQUENTIAL forms refused (COBOL0900). The code location is that of the linked rule (FMT-12.4.5.10.2, GR-12.4.5.10.3-5).",
+ "notes": "§1985:IX.2.6.2 General format: ORGANIZATION IS INDEXED with and without the optional words accepted; the 2023 RECORD SEQUENTIAL and LINE SEQUENTIAL forms refused (COBOL0900). The code location is that of the linked rule (FMT-12.4.5.10.2, GR-12.4.5.10.3-5). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOrganizationClause (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

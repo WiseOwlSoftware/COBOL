@@ -18,7 +18,7 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
     /// <summary>ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band). The SR2/SR3/SR4 PLACEMENT rules
     /// (linkage-only, elementary, unit kind, formal/RETURNING reference) need unit-level facts and live in the post-bind
     /// sweep: ProcedureHeaderBinder.SweepAnyLength, asked when the header is bound and again of the composed forest.
-    /// Below COBOL-2002 the clause is no clause of the edition: its gate (ParseArm) is the one report, none of its rules
+    /// Below COBOL-2002 the clause is no clause of the edition: its gate (ConformanceWalk) is the one report, none of its rules
     /// is asked, and the entry binds as ordinary storage (the gate first and alone; kb/Work PB7430).</summary>
     internal void ApplyAnyLength(DataItem item, EntryClauses clauses)
     {
@@ -65,7 +65,7 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
     }
 
     /// <summary>DYNAMIC LENGTH declaration-shape validation (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014), and the item's maximum size.
-    /// Below COBOL-2014 the clause is its gate's alone (VersionConformancePass ParseArm.VisitDynamicLengthClause), as ANY LENGTH's is
+    /// Below COBOL-2014 the clause is its gate's alone (DataConstructGate.CheckDynamicLengthClause), as ANY LENGTH's is
     /// (kb/Work PB7430).</summary>
     internal void ApplyDynamicLength(DataItem item, EntryClauses clauses)
     {

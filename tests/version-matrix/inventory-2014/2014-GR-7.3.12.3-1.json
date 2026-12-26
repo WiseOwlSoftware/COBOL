@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.12.3-1",
  "rule-digest": "58ccd860de7b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagConformancePass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/Flag85Rules.cs#Flag85Rules",
  "test-ref": "conformance:cases/7.2.11@2002-FLAG-85/2002-GR-7_2_11_3-1-numval",
- "notes": "§2014:7.3.12.3 GR1. 2002-GR-7_2_11_3-1-numval loses its COBOL7390 warning if the mechanism broke (probed at --std 2014: warns on the NUMVAL line). The per-option conditions are GR4's rows."
+ "notes": "§2014:7.3.12.3 GR1. 2002-GR-7_2_11_3-1-numval loses its COBOL7390 warning if the mechanism broke (probed at --std 2014: warns on the NUMVAL line). The per-option conditions are GR4's rows. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagConformancePass (the member moved, DESIGN-architecture-review section 8.3)"
 }

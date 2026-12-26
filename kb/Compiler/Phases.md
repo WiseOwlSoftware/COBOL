@@ -70,7 +70,7 @@ The parser yields a pure syntactic **CST** (`CompilationUnitContext`). The `Cst/
 ## Version-conformance mechanism
 The *implemented* state (supersedes an earlier "grammar construct-id annotation" design): a **two-arm post-bind walk**
 that recovers construct identity *itself* (no `.Syntax` back-reference on bound nodes). Arm 1 (bound-tree) keys
-genuinely-semantic gates on resolved node type/attribute; Arm 2 (`ParseArm`, over the raw tree) re-recognizes
+genuinely-semantic gates on resolved node type/attribute; Arm 2 (`ConformanceWalk`, over the raw tree) re-recognizes
 syntactic introduction/removal/phrase gates + the §2023:8.9 reserved-word funnel — because an introduction gate must fire
 on *recognition* even when the construct also fails to bind. Version *numbers* stay single-sourced in
 `constructs.json`. Only two forward-detect predicates survive in the grammar (`retryPhraseAhead()`, `boolExprAhead()`).

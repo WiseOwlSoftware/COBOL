@@ -287,7 +287,7 @@ public static partial class DiagnosticCatalog
         No1985Rule: No1985Arguments);
 
     // The §2023:8.3.2.1 word-length ceiling — ONE rule (CobolWordRule), reported from the tree-walk funnel
-    // (VersionConformancePass.VisitCobolWord) AND the directive stages (>>TURN operands, >>DEFINE names),
+    // (CobolWordGate.CheckCobolWord) AND the directive stages (>>TURN operands, >>DEFINE names),
     // which never reach the tree walk (kb/Work R05's sweep).
     public static readonly DiagnosticDescriptor WordLengthExceeded = new(
         "COBOL1567", "word-length-exceeded", DiagnosticSeverity.Error,

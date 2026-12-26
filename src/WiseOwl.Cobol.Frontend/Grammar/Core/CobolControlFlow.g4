@@ -167,18 +167,18 @@ performUntilTarget
 // bind narrow: the project's standing posture for a general-format shape violation.
 performVarying
     // §1985:VI.6.21.2 underlines BY; the version pass refuses its omission at --std 85 (perform-varying-by-omitted-2002):
-    // audit:required-word BY decided-by VersionConformancePass.VisitPerformVarying at 1985
+    // audit:required-word BY decided-by ControlFlowConstructGate.CheckPerformVarying at 1985
     : (WITH? TEST (BEFORE | AFTER))?
       VARYING receivingIdentifier FROM valueOperand
-      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (ParseArm gate)
+      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (parse-arm gate)
       UNTIL performUntilTarget    // EXIT is the superset spelling §2023:14.9.28.3 SR8 refuses at bind
       performVaryingAfter*
     ;
 
 performVaryingAfter
-    // audit:required-word BY decided-by VersionConformancePass.VisitPerformVaryingAfter at 1985
+    // audit:required-word BY decided-by ControlFlowConstructGate.CheckPerformVaryingAfter at 1985
     : AFTER receivingIdentifier FROM valueOperand
-      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (ParseArm gate)
+      (BY valueOperand)?    // §2023:14.9.28.4 GR12: an omitted BY augments by 1; a post-85 form, VCR row 7.42 (parse-arm gate)
       UNTIL performUntilTarget    // EXIT is the superset spelling §2023:14.9.28.3 SR8 refuses at bind
     ;
 
@@ -198,7 +198,7 @@ performVaryingAfter
 // The ELSE arm is the same rule: the bracket encloses `ELSE statement-2` as a UNIT, so writing ELSE obliges
 // statement-2. Pinned by RequiredImperativeStatementDriftTests (no `statementBlock*` may reappear in any .g4).
 // The two formats are ONE rule, so `END_IF?` also parses `IF X = 1 NEXT SENTENCE END-IF`, which neither format prints (and
-// which §1985:VI.6.16.3 SR3 forbids): VersionConformancePass.VisitIfStatement refuses it at every edition (COBOL7486).
+// which §1985:VI.6.16.3 SR3 forbids): ControlFlowConstructGate.CheckIfStatement refuses it at every edition (COBOL7486).
 ifStatement
     : IF condition THEN?
       statementBlock
@@ -484,7 +484,7 @@ useStatement
     // — the qualified spelling and the ambiguity rule are then the same code (kb/Work PB365).
     // §1985:VII.4.6.2 underlines AFTER and PROCEDURE in Format 1; the version pass refuses each omission at --std 85
     // (use-without-after-2002, use-without-procedure-2002; kb/Work PB4919):
-    // audit:required-word AFTER PROCEDURE decided-by VersionConformancePass.VisitUseStatement at 1985
+    // audit:required-word AFTER PROCEDURE decided-by ControlFlowConstructGate.CheckUseStatement at 1985
     : USE GLOBAL? BEFORE REPORTING refReportGroupReference1=reportGroupReference
     // Format 3 (exception-name, EC model 2002+ — binder-gated): USE [AFTER] {EXCEPTION CONDITION | EC}
     // {exception-name-1 | exception-name-2 {FILE file-name-2}…}… (ISO §2023:14.9.49.2; SR12: EC ≡ EXCEPTION

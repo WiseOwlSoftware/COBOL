@@ -21,7 +21,7 @@ options {
 // ==========================================
 
 procedureDivision
-    : PROCEDURE DIVISION usingClause? (returningClause)? (raisingClause)? DOT   // returningClause + raisingClause introduction-gated post-bind by VersionConformancePass ParseArm.VisitReturning/RaisingClause (rearch 14g.4, InMethodDefinition-guarded — program-unit PDs only; this rule is SHARED with method PDs)
+    : PROCEDURE DIVISION usingClause? (returningClause)? (raisingClause)? DOT   // returningClause + raisingClause introduction-gated post-bind by ProcedureConstructGate.CheckReturningClause / ProcedureConstructGate.CheckRaisingClause (rearch 14g.4, InMethodDefinition-guarded — program-unit PDs only; this rule is SHARED with method PDs)
       (declarativePart | sentence)*   // §2023:14.3: the DECLARATIVES portion begins the division; one written after a sentence parses
                          // here too, and ProcedureFormatPass refuses it by name (kb/Work PB5987)
                          // sentence: §2023:14.4.3: the paragraph-name-OMITTED paragraph — "one or more successive sentences
@@ -61,7 +61,7 @@ usingClause
 // ("both phrases are transitive across the parameters that follow them") is threaded by the binder
 // (LinkageBinder.CallBindLinkage), never encoded structurally. BY VALUE and BY REFERENCE are COBOL-2002
 // introductions (the 1985 header is `USING {data-name-1} ...`, §1985:X.5.1) — gated post-bind by VersionConformancePass
-// ParseArm.VisitUsingByValue (pd-header-by-value-2002) and VisitUsingByReference (pd-header-by-reference-2002, PB5901).
+// ProcedureConstructGate.CheckUsingByValue (pd-header-by-value-2002) and VisitUsingByReference (pd-header-by-reference-2002, PB5901).
 usingParameter
     : usingByReference
     | usingByValue
@@ -152,7 +152,7 @@ paragraphName
 // the SORT / MERGE procedures) alike, and §2023:8.3.2.1 SR1 "Reserved words shall not be used as user-defined words or
 // system-names" holds in both. The `reservedGatedWord` alternative keeps a reservation-gated word parseable HERE,
 // in the one rule every procedure-name slot shares, so the slot itself answers for the word (kb/Work PB4206):
-// - where §2023:8.9 RESERVES it, the match stands and VersionConformancePass.VisitReservedGatedWord answers the
+// - where §2023:8.9 RESERVES it, the match stands and CobolWordGate.CheckReservedGatedWord answers the
 //   targeted COBOL0901. Without the alternative a REFERENCE could not match the word, and where something else
 //   reads it — RECEIVE, SEND and VALIDATE begin statements — the parse took that reading instead: `PERFORM
 //   RECEIVE.` became an inline PERFORM whose RECEIVE statement refused the period, and `GO TO SEND.` a target-less
@@ -571,7 +571,7 @@ divideRemainderPhrase
 
 computeStatement
     : COMPUTE computeStore+ EQUALS arithmeticExpression conditionalPhrases END_COMPUTE?          // F1 (§2023:14.9.8)
-    | COMPUTE computeStore+ EQUALS booleanExpression conditionalPhrases END_COMPUTE?  // F2 boolean-compute (§2023:14.9.8 Format 2); superset-parsed (F1 arithmetic is tried first; only a genuine boolean RHS falls here), introduction-gated in VersionConformancePass.VisitComputeStatement → GateBooleanOperators (kb/Work PB157 corrected the stale BindBoolExpr claim here)
+    | COMPUTE computeStore+ EQUALS booleanExpression conditionalPhrases END_COMPUTE?  // F2 boolean-compute (§2023:14.9.8 Format 2); superset-parsed (F1 arithmetic is tried first; only a genuine boolean RHS falls here), introduction-gated in ProcedureConstructGate.CheckComputeStatement → GateBooleanOperators (kb/Work PB157 corrected the stale BindBoolExpr claim here)
     ;
 
 computeStore
@@ -1014,7 +1014,7 @@ setToSender
 setBooleanStatement
     // §1985:VI.6.23.2 prints Format 4 with no outer ellipsis; the version pass refuses a second phrase at --std 85
     // (set-condition-repeated-2002; kb/Work PB4919):
-    // audit:repeated-word TRUE decided-by VersionConformancePass.VisitSetBooleanStatement at 1985
+    // audit:repeated-word TRUE decided-by ProcedureConstructGate.CheckSetBooleanStatement at 1985
     : SET setConditionPhrase+
     ;
 

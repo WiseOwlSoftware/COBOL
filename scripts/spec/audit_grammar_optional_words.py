@@ -647,7 +647,7 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
 #: underlines USE's AFTER and the 2002 format does not, so the grammar writes `AFTER?` for 2002 on and the version
 #: pass refuses the omission at --std 85: the candidate exists in the 1985 run alone, and a marker every run read
 #: would be dead in the 2023 one. Such a marker names its editions after the member,
-#:     // audit:required-word AFTER PROCEDURE decided-by VersionConformancePass.VisitUseStatement at 1985
+#:     // audit:required-word AFTER PROCEDURE decided-by ControlFlowConstructGate.CheckUseStatement at 1985
 #: decides that edition's candidates alone, and is found dead by a full run of that edition.
 DECIDED_BY = re.compile(r"audit:(?P<kind>optional-word|required-word|repeated-word)"
                         r"(?P<words>(?:\s+[A-Z][A-Z0-9-]*)+)\s+"
@@ -979,7 +979,7 @@ def self_test() -> int:
           decisions({"valueClause": marked}))
     gated = grammar_source.Rule(
         "useStatement", "parser", pathlib.Path("Fixture.g4"), 1, 3, "useStatement : USE AFTER? PROCEDURE? ;",
-        ("    // audit:required-word AFTER PROCEDURE decided-by VersionConformancePass.VisitUseStatement at 1985",
+        ("    // audit:required-word AFTER PROCEDURE decided-by ControlFlowConstructGate.CheckUseStatement at 1985",
          "useStatement : USE AFTER? PROCEDURE? ;"), ())
     scoped = decisions({"useStatement": gated})
     check("PB4929: a marker scoped `at 1985` decides that edition's candidates, and no other edition's",

@@ -38,7 +38,7 @@ internal sealed record SpecifiedImplementorName(string Name, ImplementorNamePosi
 /// a given system-name may belong to one and only one of them" (§1985:IV.4.2.2.1.2), so a question that asks "is this word
 /// an implementor-name of this implementation" must see every name the implementation specifies, at every position. The
 /// names were in four tables, one per clause, and the one question asked of them (the 1985 computer-name gate,
-/// <c>VersionConformancePass.GateComputerName</c>) read two, so <c>SOURCE-COMPUTER. DISK.</c> compiled at COBOL-85.
+/// <c>EnvironmentConstructGate.CheckComputerName</c>) read two, so <c>SOURCE-COMPUTER. DISK.</c> compiled at COBOL-85.
 /// <para><b>Each clause's table stays the ONE definition of its names and of what each means</b>, and the registry holds no
 /// spelling of its own: it is assembled from those tables, one source per <see cref="ImplementorNamePosition"/> —
 /// <see cref="ImplementorNames"/> (device-, feature- and switch-names), <see cref="ImplementorCodeNames"/> (the ALPHABET

@@ -218,7 +218,7 @@ public sealed partial class SpecialNamesBinder
     private void AlphabetBind(Core.AlphabetClauseContext alpha)
     {
         // ALPHABET … FOR ALPHANUMERIC/NATIONAL — the FOR phrase edition gate is now VersionConformancePass
-        // ParseArm.VisitAlphabetClause (14g.4, recognition), as is the UCS-4/UTF-8/UTF-16 phrase gate
+        // EnvironmentConstructGate.CheckAlphabetClause (14g.4, recognition), as is the UCS-4/UTF-8/UTF-16 phrase gate
         // (alphabet-national-2002). The ISO position for the FOR phrase is between the name and IS
         // (§2023:12.3.7.2); a FOR phrase after the definition is refused by name in ClosedFormatPass
         // and read here only to recover.

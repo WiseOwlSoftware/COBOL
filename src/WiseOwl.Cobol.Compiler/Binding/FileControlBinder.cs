@@ -158,7 +158,7 @@ public sealed class FileControlBinder
         else if (clause.alternateKeyClause() is { } alternate) BindAlternateKeyClause(file, alternate);
         else if (clause.relativeKeyClause() is { } relative) BindRelativeKeyClause(file, relative);
         // The SHARING (§2023:12.4.5.15) and LOCK MODE (§2023:12.4.5.9) edition gates are VersionConformancePass's
-        // (ParseArm.VisitSharingClause, VisitLockModeClause), which fire on the clause's presence.
+        // (IoConstructGate.CheckSharingClause, VisitLockModeClause), which fire on the clause's presence.
         else if (clause.sharingClause() is { } sharing) file.Sharing = MapSharing(sharing.sharingMode());
         else if (clause.lockModeClause() is { } lockMode) file.LockMode = MapLockMode(lockMode);
         else if (clause.fileCollatingSequenceClause() is { } collating) _host.FileCollating.CaptureFileCollating(file, collating);   // §2023:12.4.5.7
@@ -456,7 +456,7 @@ public sealed class FileControlBinder
     /// optional and so is the absent-clause case: §2023:12.4.5.10.3 GR6 — "When the ORGANIZATION clause is not
     /// specified, sequential organization with the RECORD SEQUENTIAL phrase is implied" — is the null arm.
     /// <para>THE ONE RECOGNITION SITE for line sequential, which is a COBOL-2023 introduction;
-    /// its edition gate is <c>VersionConformancePass.ParseArm.VisitOrganizationClause</c>, never here — this
+    /// its edition gate is <c>IoConstructGate.CheckOrganizationClause</c>, never here — this
     /// binder is edition-agnostic.</para></summary>
     private static FileOrganization MapOrganization(Core.OrganizationClauseContext org)
     {
