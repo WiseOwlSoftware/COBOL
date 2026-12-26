@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: record_varying_bytes_of_a_national_record_legal
       *> rules: [2002-SR-13.16.41.2-3, 2014-SR-13.18.43.2-3,
-      *>    SR-13.18.43.3-4]
+      *>    SR-13.18.43.3-4, 2002-GR-13.16.41.3-1,
+      *>    2014-GR-13.18.43.3-1, GR-13.18.43.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,15 +1,21 @@
       *>--- conformance-case
       *> id: 2014-GR-11_10_3-4
-      *> rules: [2014-GR-11.10.3-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-11.10.3-4, 2002-GR-11.9.3-4, GR-11.10.4-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:11.10.3 GR4 (PROGRAM-ID paragraph). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:11.10.4 GR4 (§2014:11.10.3 GR4, §2002:11.9.3 GR4 the
+      *> same): "The RECURSIVE clause specifies that the program and any
+      *> programs contained within it are recursive. The program may be
+      *> called while it is active and may call itself."
+      *> S19RTOP has the clause; S19RLEA stands two levels below it, in
+      *> S19RMID, and neither of the two has a clause. S19RLEA calls
+      *> itself while it is active: the CALL finds it and the second
+      *> activation shows LEAF AGAIN, its N being in the
+      *> working-storage that both activations share.
+      *> Fails if the attribute reaches only the programs directly
+      *> contained in S19RTOP: the CALL then takes its ON EXCEPTION
+      *> phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19RTOP IS RECURSIVE.
        PROCEDURE DIVISION.

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: suite14-set-active-class-to-class
       *> rules: [2002-SR-14.8.35.2-14, 2014-SR-14.9.35.2-14,
-      *>    SR-14.9.39.3-14]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-14.9.39.3-14, 2002-GR-13.16.58.3-14,
+      *>    2014-GR-13.18.60.3-21, GR-13.18.60.4-22]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the class of
+      *>    each reference is in its description"}
       *> control: suite14_set_active_class_control
       *> source-format: fixed
       *>---
