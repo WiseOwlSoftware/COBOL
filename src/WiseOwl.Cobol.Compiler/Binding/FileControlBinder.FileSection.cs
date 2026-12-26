@@ -444,6 +444,7 @@ public sealed partial class FileControlBinder
             DeclaredAt = Edition.Cursor,
             CobolName = null,   // implied, so unnamed and unreferenceable — never RegisterName'd
             ClrName = CsNames.Allocate($"_impliedRecord{DataItem.Sanitize(fdName)}", rootNames),
+            IsImpliedRecord = true,   // real storage, but no record description entry: WrittenRecords leaves it out
         };
         record.Uid = _host.TakeUid();
         record.RootSection = EntrySection.File;   // §2023:14.9.30.4 GR6's implied record is a FILE SECTION record
@@ -464,7 +465,6 @@ public sealed partial class FileControlBinder
         _host.Symbols.DataNames.EnterDataItem(record);
         _host.Symbols.DataNames.EnterDataItem(area);
         file.AddRecord(record);
-        file.ImpliedRecord = record;   // real storage, but no record description entry: WrittenRecords leaves it out
     }
 
     /// <summary>Bind a RECORD clause's variable-length forms into <see cref="FileModel.Varying"/> (ISO §2023:13.18.43:

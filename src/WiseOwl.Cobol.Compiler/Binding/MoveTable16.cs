@@ -425,10 +425,23 @@ public static class MoveTable16
     /// strong record accepts only a same-type whole-record source; a strong-type SENDER to a non-strong receiver
     /// is admitted by Table 16), and it is now asked by every asker of the chain: a CORRESPONDING
     /// pair whose receiver is a strongly-typed group (§2023:14.7.6 GR2 needs only ONE side elementary) was admitted
-    /// because the pairing filter never asked SR2.</summary>
+    /// because the pairing filter never asked SR2.
+    /// <para>The record implied for an FD with no record description entry (<see cref="DataItem.IsImpliedRecord"/>) is a
+    /// sender the rule does not reach. Only the INTO phrase of a READ moves it, and READ states the rule for its own
+    /// record area: "there shall be at most one record area", which, "if specified, shall be a strongly-typed group item of
+    /// the same type as identifier-1" (§2023:14.9.30.3 SR2, §2002:14.8.29.2 SR3, §2014:14.9.29.2 SR2). With none specified
+    /// there is no type to compare, and the record moves as an alphanumeric group item (§2023:14.9.30.4 GR6). A group with an
+    /// object reference is refused all the same, for its own reason: no characters of a record identify an object
+    /// (docs/conformance DOC-A.1-214).</para></summary>
     private static string? StrongGroupRefusal(DataItem? sender, DataItem? receiver, EditionInfo edition) =>
-        receiver is not null && StrongTypeModel.IsStrongGroup(receiver)
-        && (sender is null || !StrongTypeModel.SameType(sender, receiver, edition))
+        receiver is null || !StrongTypeModel.IsStrongGroup(receiver) ? null
+        : sender is { IsImpliedRecord: true }
+            ? ItemCategory.HoldsObjectReference(receiver)
+                ? "the group has an item of usage object reference, and no characters of the record of a file without a record "
+                    + "description entry identify an object: the storage of an object reference is implementor-defined (ISO "
+                    + edition.CiteFrom2002("§2002:13.16.58.3 GR14a", "§2023:13.18.60.4 GR22a", y2014: "§2014:13.18.60.3 GR21a") + ")"
+                : null
+        : sender is null || !StrongTypeModel.SameType(sender, receiver, edition)
             ? "the sending operand shall be a group item of the same type (ISO "
                 + edition.CiteFrom2002("§2002:14.8.24.2 SR2", "§2023:14.9.25.3 SR2", y2014: "§2014:14.9.24.2 SR2") + " / "
                 + edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + ")"

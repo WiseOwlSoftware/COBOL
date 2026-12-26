@@ -1588,7 +1588,8 @@ internal sealed class StatementValidation(DataBinder data)
     /// copy here is one rule in two places, this repository's most reproducible defect. The COUNT obligation is
     /// checked here because nothing else can express it: with several record areas the MOVE screen inspects only
     /// <c>FileModel.AreaRecord</c>, so a file whose LARGEST record happens to be the right type passed
-    /// everything (probe 5).</para>
+    /// everything (probe 5). READ's sentence says "if specified", so an FD with no record description entry meets the
+    /// rule, and the MOVE screen leaves its implied record (<c>DataItem.IsImpliedRecord</c>) out.</para>
     ///
     /// <para><b>No edition gate, and none is needed</b> (feedback_four_editions_one_compiler — the question was
     /// asked, not skipped). The admissibility rule is an all-editions rule, present since COBOL-85. The two
@@ -1596,7 +1597,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// than any group item, and category <i>national</i> — cannot be DECLARED below the edition that introduced
     /// them (TYPEDEF/TYPE and USAGE NATIONAL are COBOL-2002, DYNAMIC LENGTH is COBOL-2014), so one predicate is
     /// per-edition-correct by construction rather than by a gate that could drift. §2023:13.4.5.3 SR3's record-less FD
-    /// is likewise unobservable: the binder materializes the implied record area (FILES design D18), so arm a)
+    /// needs no arm of its own in the count: the binder materializes the implied record area (FILES design D18), so arm a)
     /// answers the same at every edition.</para>
     /// </summary>
     /// <param name="file">The file whose record area is the phrase's sender.</param>
