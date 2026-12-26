@@ -406,7 +406,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             ReportUnidentified(reference, written);
             return null;
         }
-        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(reference.Node, item);   // as ReferenceResolver.Identify records it
+        if (refs.Site is not null && reference.Whole is { } whole) data.State.ResolvedOperands.RecordItem(whole, item);   // as ReferenceResolver.Identify records it
         ScreenLinkageReference(reference, item);
         return item;
     }

@@ -314,7 +314,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // universal one through the dynamic path, exactly as a data-name receiver of the same description.
         Place? computedReceiver = null;
         if (OoBindComputedObjectReference(target) is { } computed
-            && (computedReceiver = OoObjectReferenceTemporary(computed, target, DiagnosticCatalog.InvokeReceiverNotObjectReference.Code,
+            && (computedReceiver = OoObjectReferenceTemporary(computed, target, WrittenSource.Of(target), DiagnosticCatalog.InvokeReceiverNotObjectReference.Code,
                 "identifier-1 shall be an object reference (ISO §2023:14.9.23.3 SR1)")) is null)
             return BoundRejected.Reported(ctx.Edition);
         // The plain term — null for an inline invocation or an object-view, both of which are computed above.
@@ -433,14 +433,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// against the compiler's temporary, whose name the program never wrote. An intrinsic function has no item and
     /// never an object result (§15), so it is refused by the same rule. A bound error was already reported by the
     /// identifier's own binder.</summary>
-    internal Place? OoObjectReferenceTemporary(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written,
+    internal Place? OoObjectReferenceTemporary(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written, string text,
                                                string code, string rule)
     {
         using var atReference = ctx.Edition.At(written);
         if (bound is BoundExprError) return null;
         if (IntrinsicBinder.TemporaryItemOf(bound) is { Item.Pic.Category: PicCategory.ObjectReference } temp)
             return temp;
-        ctx.Edition.Error(code, $"'{WrittenSource.Of(written)}': {rule}");
+        ctx.Edition.Error(code, $"'{text}': {rule}");
         return null;
     }
 

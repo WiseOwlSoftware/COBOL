@@ -65,7 +65,7 @@ internal sealed partial class OoBinder
         {
             // A function-identifier (§2023:8.4.3.1.2 Format 1) is an identifier-1 of class object exactly when the item it
             // references is an object reference (§2023:8.4.3.2.1) — asked of its temporary, named as written.
-            if ((source = OoObjectReferenceTemporary(computed, term, DiagnosticCatalog.ObjectViewSubject.Code,
+            if ((source = OoObjectReferenceTemporary(computed, term, WrittenSource.Of(term), DiagnosticCatalog.ObjectViewSubject.Code,
                     "identifier-1 of an object-view shall be of class object (ISO §2023:8.4.3.5.3 SR1)")) is null)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of a non-object identifier-1");
         }
@@ -111,9 +111,9 @@ internal sealed partial class OoBinder
     /// §2023:8.4.3.5.3 SR1 asks identifier-1's class here as it does for every other subject. <paramref name="subjectWritten"/>
     /// is identifier-1 as written, which a refusal names; <paramref name="subjectProperties"/> is the property-op mark from before it was resolved. Null having
     /// reported.</summary>
-    internal Place? OoApplyObjectView(Place subject, Core.ObjectViewContext ov, Core.DataReferenceContext subjectWritten, int subjectProperties)
+    internal Place? OoApplyObjectView(Place subject, Core.ObjectViewContext ov, WrittenReference subjectWritten, int subjectProperties)
     {
-        string written = WrittenSource.Of(subjectWritten);
+        string written = subjectWritten.Text;
         if (subject.Item.Pic is not { Category: PicCategory.ObjectReference })
         {
             _ = RefuseViewSubject(written, "identifier-1 is not of class object (it is not an object reference)");

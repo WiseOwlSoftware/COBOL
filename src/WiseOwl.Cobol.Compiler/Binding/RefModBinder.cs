@@ -71,7 +71,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(reference);   // the report was made; only the ledger entry is taken
             return null;
         }
-        if (!ScreenRefModLiterals(reference.Node, FixedPositionCount(described), spec, reference.Node.Start.Line))
+        if (!ScreenRefModLiterals(reference.Node, FixedPositionCount(described), spec, reference.Node.Start.Line, reference.Text))
         {
             refusal = RefResolution.Refused(reference.Text);
             return null;

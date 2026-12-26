@@ -425,7 +425,7 @@ public sealed class SymbolTable
         bool report, ReportModel? within)
     {
         if (Reports.SumCountersReached(written, within) is not { } counters) return null;
-        Entries.Record(ElementEntries.OneEntry(counters, default), written.Node, report);
+        Entries.Record(ElementEntries.OneEntry(counters, default), written, report);
         return new(NameClass.SumCounter, counters, default);
     }
 

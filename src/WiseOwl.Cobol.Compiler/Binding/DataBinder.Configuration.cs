@@ -240,7 +240,7 @@ public sealed partial class DataBinder
 
     /// <summary>The references <see cref="ConstantOfIdentifierPosition"/> has already reported — one report per source node
     /// however many binders resolve the node.</summary>
-    private readonly HashSet<Core.DataReferenceContext> _sharedSpellingReported = [];
+    private readonly HashSet<Antlr4.Runtime.ParserRuleContext> _sharedSpellingReported = [];
 
     /// <summary>⛔ THE ONE CONSTANT-NAME READING OF A WORD AT A SPECIAL-NAMES LITERAL POSITION: literal-1
     /// … literal-9 of §2023:12.3.7.2. ISO §2023:13.10.3 SR2 — "Except in a compiler directive, constant-name-1 may be used anywhere

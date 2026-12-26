@@ -61,8 +61,8 @@ internal sealed partial class OoBinder
             return po.objectView() is { } pv ? DescribedByView(pv)
                 : po.functionCall() is { } fc ? DescribedByFunction(host.Intrinsic.SignatureOf(fc)) : null;
 
-        BoundExpr bound = po.objectView() is { } ov ? OoBindObjectView(ov) : host.Intrinsic.BindIntrinsic(ObjectPropertyResolver.WithoutResultRefMods(po).functionCall()!);
-        return ComputedPropertyObject(bound, po);
+        BoundExpr bound = po.objectView() is { } ov ? OoBindObjectView(ov) : host.Intrinsic.BindIntrinsic(po.functionCall(), resultModified: ObjectPropertyResolver.ResultRefModsOf(po).Length == 0);
+        return ComputedPropertyObject(bound, po, WrittenSource.Of(po));
 
         // A probe's reading of a view: the roster its LAST phrase describes, looked up without a diagnostic (the ONE reading
         // the invocation probe asks too).
@@ -73,18 +73,18 @@ internal sealed partial class OoBinder
     /// <summary>The property object that is a function-identifier written without the word FUNCTION (<c>P OF OBJF</c>, ISO §2023:8.4.3.2.3 SR2),
     /// which parses as a word of the reference's chain: true when <paramref name="written"/> is one, with <paramref name="receiver"/> as
     /// <see cref="OoBindPropertyObject"/> answers it for the form with the word.</summary>
-    internal bool OoTryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver)
+    internal bool OoTryBindPropertyFunction(WrittenReference written, bool probe, out PropertyReceiver? receiver)
     {
         receiver = null;
         if (!host.Intrinsic.IsKeywordOmittedFunction(written)) return false;
-        receiver = probe ? DescribedByFunction(host.Intrinsic.SignatureOf(written.cobolWord().Start))
-            : host.Intrinsic.KeywordOmittedFunction(written) is { } bound ? ComputedPropertyObject(bound, written) : null;
+        receiver = probe ? DescribedByFunction(host.Intrinsic.SignatureOf(written.Head!.Start))
+            : host.Intrinsic.KeywordOmittedFunction(written) is { } bound ? ComputedPropertyObject(bound, written.Node, written.Text) : null;
         return true;
     }
 
     /// <summary>The receiver a computed property object is: the temporary it references, which shall be an object reference.</summary>
-    private PropertyReceiver? ComputedPropertyObject(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written) =>
-        OoObjectReferenceTemporary(bound, written, DiagnosticCatalog.PropertyObject.Code,
+    private PropertyReceiver? ComputedPropertyObject(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written, string text) =>
+        OoObjectReferenceTemporary(bound, written, text, DiagnosticCatalog.PropertyObject.Code,
                 "identifier-1 of an object property shall be an object reference (ISO §2023:8.4.3.9.3 SR2)") is { } temp
             ? new(InvokeForm.Instance, temp, null, null, false)
             : null;
