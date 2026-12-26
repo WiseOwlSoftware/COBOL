@@ -50,11 +50,6 @@
       "edition": "2002",
       "witness": "2002-FMT-12_2_6_1"
     },
-    "COBOL0306": {
-      "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
-      "edition": "2023",
-      "witness": "pb4438-stray-end-if-directly-after-a-recovered-end-if"
-    },
     "COBOL0307": {
       "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
       "edition": "2014",

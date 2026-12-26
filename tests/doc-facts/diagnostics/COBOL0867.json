@@ -6,7 +6,7 @@
       "id": "object-reference-assignment-not-conforming",
       "severity": "error",
       "title": "An object-reference assignment, SET ... TO SELF or comparison pairs a sender and a receiver whose object-reference descriptions do not conform: the receiver's class or interface is not the sender's or one it inherits.",
-      "rule": "ISO §2023:14.9.39.3 (SET Format 17); §2023:8.5.2.2",
+      "rule": "ISO §2023:14.9.39.3 (SET Format 17); §2023:8.5.2.2; §2023:8.4.3.8.3 SR1",
       "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
     }
   ]

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `picture-float-edited`
-- **Rule:** ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) / [§2023:13.18.40.4 GR13](../../../standard/2023/clause-13-18-40/#13-18-40-4-gr13) b / [§2023:13.18.40.6](../../../standard/2023/clause-13-18-40/#13-18-40-6)
+- **Rule:** ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) / [§2023:13.18.40.4 GR13](../../../standard/2023/clause-13-18-40/#13-18-40-4-gr13) b / [§2023:13.18.40.5 Table 7](../../../standard/2023/clause-13-18-40/#13-18-40-5) / [§2023:13.18.40.6](../../../standard/2023/clause-13-18-40/#13-18-40-6)
 - **At `--std 85`:** Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 A floating-point numeric-edited PICTURE (a significand and an exponent separated by the symbol E) violates its form: E and the decimal point may appear only once (ISO [§2023:13.18.40.3 SR12](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) b); the exponent shall be +9, +99, +999 or +9999 ([§2023:13.18.40.4 GR13](../../../standard/2023/clause-13-18-40/#13-18-40-4-gr13) b); the significand admits only 9, B, 0, /, comma, the point and one leading + or − ([§2023:13.18.40.6 Table 10](../../../standard/2023/clause-13-18-40/#13-18-40-6) row E — no floating insertion, no zero suppression, no S/V/P/CR/DB/currency, no EDITING character); the significand carries 1 to 36 digit positions ([§2023:13.18.40.3 SR15](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr15)).

@@ -22,7 +22,7 @@
       "id": "strong-move-mismatch",
       "severity": "error",
       "title": "MOVE to/from a strongly-typed group requires a group of the same type.",
-      "rule": "ISO §2023:14.9.25.3 SR2",
+      "rule": "ISO §2023:14.9.25.3 SR2 / §2023:13.18.60.4 GR22",
       "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

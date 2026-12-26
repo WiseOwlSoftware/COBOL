@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `text-manipulation-statement-syntax`
-- **Rule:** ISO [§2023:7.2.3.2](../../../standard/2023/clause-7/#7-2-3-2) / [§2023:7.2.4.2](../../../standard/2023/clause-7/#7-2-4-2) / [§2023:7.2.3.4 GR6](../../../standard/2023/clause-7/#7-2-3-4-gr6)
+- **Rule:** ISO [§2023:7.2.3.2](../../../standard/2023/clause-7/#7-2-3-2) / [§2023:7.2.4.2](../../../standard/2023/clause-7/#7-2-4-2) / [§2023:7.2.4.3 SR2](../../../standard/2023/clause-7/#7-2-4-3-sr2) / [§2023:7.2.3.4 GR6](../../../standard/2023/clause-7/#7-2-3-4-gr6)
 - **At `--std 85`:** [§1985:XII.2.2](../../../standard/1985/section-xii/#xii-2-2) / [§1985:XII.3.2](../../../standard/1985/section-xii/#xii-3-2) / [§1985:XII.3.3 SR1](../../../standard/1985/section-xii/#xii-3-3-sr1)
 
 A COPY or REPLACE statement does not follow its general format: a word is out of place, a phrase is incomplete (REPLACING with no operands, an operand with no BY, an unterminated ==pseudo-text==), or the statement has no terminating separator period.

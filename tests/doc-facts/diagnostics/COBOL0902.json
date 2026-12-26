@@ -6,7 +6,8 @@
       "id": "edition-removed-construct",
       "severity": "error",
       "title": "A construct removed by the targeted edition is used (error strict / warning permissive).",
-      "rule": "ISO ann. E.2"
+      "rule": "ISO ann. §2023:E.2; §2023:6, §2023:8, §2023:12, §2023:13 and §2023:14 (the clause of each removed construct)",
+      "no1985Rule": "a construct is removed by a later edition than 1985, the first this compiler targets; §1985:I.1.5.2.3 is on the obsolete elements it keeps"
     }
   ]
 }

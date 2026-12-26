@@ -44,8 +44,8 @@ public sealed partial class FrontendDiagnosticDescriptorTests
     /// <c>CobolErrorStrategy</c> does not type by hand.</summary>
     [Fact]
     public void ScopeTerminatorHint_ComposesFromItsTemplate()
-        => Assert.Equal("END-IF appears without a matching IF statement.",
-            DiagnosticDescriptors.COBOL0306.Format("END-IF", "IF"));
+        => Assert.Equal("END-IF appears without a matching IF statement. The reason.",
+            DiagnosticDescriptors.COBOL0306.Format("END-IF", "IF", "The reason."));
 
     /// <summary>A template with no placeholder is its own message.</summary>
     [Fact]

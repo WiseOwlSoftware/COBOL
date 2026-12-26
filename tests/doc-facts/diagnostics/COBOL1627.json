@@ -6,7 +6,7 @@
       "id": "intrinsic-argument-class",
       "severity": "error",
       "title": "An intrinsic-function argument is not of the class its argument rule requires. ISO §2023:15.3 defines the argument types: type 10 Numeric admits \"an arithmetic expression or a numeric data item\", type 6 Integer admits an integer-valued arithmetic expression or an integer data item, and types 1/2/9 admit the alphabetic/alphanumeric/national family (a strongly-typed group item counting as alphanumeric). The MAX/MIN/ORD-MAX/ORD-MIN family instead carries a NEGATIVE rule — §2023:15.71.3 r1 and siblings exclude class boolean, message-tag, object and pointer. CLASS, not category: §2023:8.5.2.1 Table 2 puts NUMERIC-EDITED under class ALPHANUMERIC when its usage is display, so PIC ZZ9.99 is not a legal numeric argument however numeric it looks. An operand whose class is not statically decidable is never rejected. --permissive downgrades this to a warning and proceeds with the existing coercion.",
-      "rule": "ISO §2023:15.3 / §2023:8.5.2.1 Table 2 / §2023:4.2.2 para 3 (which leaves the determination to the implementor)",
+      "rule": "ISO §2023:15.3 / §2023:8.5.2.1 Table 2 / §2023:4.2.2 para 3 (which leaves the determination to the implementor) / §2023:15 (the argument rules of each function)",
       "rule1985": "§1989:A.2"
     }
   ]

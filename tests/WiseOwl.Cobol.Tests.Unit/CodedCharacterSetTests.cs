@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
 using CobolClass = WiseOwl.Cobol.Runtime.CobolClass;
 
@@ -16,7 +17,7 @@ public sealed class CodedCharacterSetTests
     /// <summary>§2023:13.18.13.4 GR6's medium classification: an identity set SMALLER than the one-byte
     /// record channel — STANDARD-1 / STANDARD-2 (GR7 c) and the ASCII code-name — carries its identity table so
     /// the connector can refuse what the set lacks; the whole-channel identity sets carry nothing; EBCDIC carries
-    /// its 256-entry page; a literal-phrase alphabet and UTF-8 / UCS-4 stay the A.3 item 27 non-support.</summary>
+    /// its 256-entry page; UCS-4 and UTF-8 name the conversion of national records; a literal-phrase alphabet stays the A.3 item 27 non-support.</summary>
     [Fact]
     public void Medium_CarriesACorrespondence_ExactlyWhenTheSetIsNotTheWholeChannelIdentity()
     {
@@ -42,8 +43,13 @@ public sealed class CodedCharacterSetTests
         var ebcdic = new CodedCharacterSet("EBCDIC", National: false, ImplementorCodeNames.Ebcdic.Table, ImplementorCodeNames.Ebcdic);
         Assert.Equal(CodeSetMedium.Translated, ebcdic.Medium);
         Assert.Equal(256, ebcdic.MediumCorrespondence!.Length);
-        Assert.Equal(CodeSetMedium.NotProvided, new CodedCharacterSet("UTF-8", National: true, null).Medium);
-        Assert.Null(new CodedCharacterSet("UTF-8", National: true, null).MediumCorrespondence);
+        foreach (var (name, code) in new[] { ("UCS-4", NationalMediumCode.Ucs4), ("UTF-8", NationalMediumCode.Utf8) })
+        {
+            var national = new CodedCharacterSet(name, National: true, null);
+            Assert.Equal(CodeSetMedium.National, national.Medium);
+            Assert.Equal(code, national.NationalMedium);
+            Assert.Null(national.MediumCorrespondence);
+        }
     }
 
     /// <summary>The extent of each identity collating sequence (kb/Work PB7655): STANDARD-1 / STANDARD-2 collate "by the

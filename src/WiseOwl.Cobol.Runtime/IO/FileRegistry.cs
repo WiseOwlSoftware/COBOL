@@ -1470,6 +1470,13 @@ public sealed class FileRegistry
         if (_files.TryGetValue(name, out var c)) c.CodeSet = new CodeSetConversion(toNative);
     }
 
+    /// <summary>Declare the national alphabet of the file's §2023:13.18.13 CODE-SET clause where it is not the native UTF-16
+    /// (<see cref="NationalCodeSetConversion"/>).</summary>
+    public void RegisterNationalCodeSet(string name, NationalMediumCode code)
+    {
+        if (_files.TryGetValue(name, out var c)) c.NationalCodeSet = new NationalCodeSetConversion(code);
+    }
+
     /// <summary>Declare the file's record format (§2023:13.18.24 FORMAT clause; §2023:13.18.51 SELECT WHEN clause): the
     /// translation of each record between the record area and the medium, item by item over the selected record description
     /// entry. A file with a record format carries its CODE-SET alphabet in it (<see cref="RecordFormat"/>), never in

@@ -13,7 +13,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0001](cobol0001/) | error | A syntax error the parser reports. |
 | [COBOL0100](cobol0100/) | error | {0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase… |
 | [COBOL0305](cobol0305/) | error | Unexpected token in SPECIAL-NAMES. |
-| [COBOL0306](cobol0306/) | error | {0} appears without a matching {1} statement. |
+| [COBOL0306](cobol0306/) | error | {0} appears without a matching {1} statement. {2} |
 | [COBOL0307](cobol0307/) | error | A period may be missing at the end of the previous sentence. |
 | [COBOL0310](cobol0310/) | error | The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}). |
 | [COBOL0312](cobol0312/) | error | Unexpected token in FILE-CONTROL paragraph. |
