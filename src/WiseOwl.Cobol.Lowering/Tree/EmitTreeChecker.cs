@@ -149,7 +149,7 @@ public static class EmitTreeChecker
 
     private static void DeclaredConstant(Constant constant, DeclaredTypes types, List<EmitTreeFinding> findings, string where)
     {
-        if (EmitBodyChecker.ConstantProblem(constant, types) is { } problem) findings.Add(new(constant.Origin, null, where, problem));
+        if (EmitTypeRules.ConstantProblem(constant, types) is { } problem) findings.Add(new(constant.Origin, null, where, problem));
     }
 
     private static void Declare(TypeDecl type, string? outer, Dictionary<string, TypeDecl> into, List<EmitTreeFinding> findings)
