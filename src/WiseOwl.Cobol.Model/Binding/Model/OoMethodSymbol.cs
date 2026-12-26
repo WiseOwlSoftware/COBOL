@@ -43,6 +43,10 @@ public sealed record OoMethodSymbol
     public string ExternalizedName { get => _externalizedName ?? Name; init => _externalizedName = value; }
     private readonly string? _externalizedName;
 
+    /// <summary>The method's name as a message prints it where the name, not the METHOD-ID paragraph, is meant: the literal of an AS phrase
+    /// that gives another name than the word, else the word as written.</summary>
+    public string InvokedName => new ExternalizedMethodName(Name) == RosterKey ? DisplayName : ExternalizedName;
+
     /// <summary><see cref="ExternalizedName"/> as the roster key every class and interface roster is keyed by
     /// (<see cref="ExternalizedMethodName"/>).</summary>
     public ExternalizedMethodName RosterKey => new(ExternalizedName);

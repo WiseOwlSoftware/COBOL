@@ -211,14 +211,14 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                 // A visible name of the wrong kind is a fault of the kind, never of the scope.
                 string? declaredAs = DeclaredAsOtherThan(q, DeclarationKind.FileName);
                 if (declaredAs is not null)
-                    data.Edition.Error(DiagnosticArms.FileKeyClauseRule.DeclaredOnlyFileNameFileWhose, q.GetText(), q.GetText(),
+                    data.Edition.Error(DiagnosticArms.FileKeyClauseRule.DeclaredOnlyFileNameFileWhose, WrittenSource.Of(q), WrittenSource.Of(q),
                         declaredAs, EditionInfo.Designated(LinageCounterRule));
                 else
-                    data.Edition.Error(DiagnosticArms.FileKeyClauseRule.NamesNoFileProgramCanReference, q.GetText(), q.GetText());
+                    data.Edition.Error(DiagnosticArms.FileKeyClauseRule.NamesNoFileProgramCanReference, WrittenSource.Of(q), WrittenSource.Of(q));
             }
             // A LINAGE clause of the file that was refused where the file is described is the one report of it.
             else if (!(named.LinageWritten && data.Edition.NoteCauseReportedAtEntry(named)))
-                data.Edition.Error(DiagnosticArms.FileKeyClauseRule.QualifierNameFileWhoseFileDescription, q.GetText(), named.DisplayName,
+                data.Edition.Error(DiagnosticArms.FileKeyClauseRule.QualifierNameFileWhoseFileDescription, WrittenSource.Of(q), named.DisplayName,
                     EditionInfo.Designated(LinageCounterRule));
             return null;
         }
@@ -286,8 +286,18 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// resolves only when the program has exactly one report. Null (with the diagnostic already raised) when
     /// the qualifier names no report, when no report description entry exists, or when an unqualified reference
     /// is ambiguous. Written once so a program cannot be told the qualification rule on one side of a statement
-    /// and a different one on the other.</summary>
+    /// and a different one on the other.
+    /// <para>A reference modifier is refused here for the same reason: the counters are binary integers
+    /// (<see cref="PicInfo.ReportCounterItem"/>), and §2023:8.4.3.3.3 SR1 admits a numeric item of usage display or national only.</para></summary>
     internal ReportModel? ReportOf(Core.DataReferenceContext dref)
+    {
+        var report = CounterReportOf(dref);
+        if (report is null || dref.refModPart().Length == 0) return report;
+        refs.RefMods.RefuseReportCounter(dref);
+        return null;
+    }
+
+    private ReportModel? CounterReportOf(Core.DataReferenceContext dref)
     {
         string reg = dref.PAGE_COUNTER() is not null ? "PAGE-COUNTER" : "LINE-COUNTER";
         if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: counter of/in report-name
@@ -300,14 +310,14 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // the name is not a reference to it).
             if (DeclaredAsOtherThan(q, DeclarationKind.ReportName) is { } declaredAs)
             {
-                data.Edition.Error(DiagnosticArms.ReportCounterQualification.DeclaredOnlyReportNameCanQualify, reg, q.GetText(),
-                    q.GetText(), declaredAs, EditionInfo.Designated(CounterQualificationRule(reg)));
+                data.Edition.Error(DiagnosticArms.ReportCounterQualification.DeclaredOnlyReportNameCanQualify, reg, WrittenSource.Of(q),
+                    WrittenSource.Of(q), declaredAs, EditionInfo.Designated(CounterQualificationRule(reg)));
                 return null;
             }
             // The qualifier names no report this program can see: a report-name declared in another program is referenced here
             // only when it is global, its report description entry specifying the GLOBAL clause, so the fault is the name's
             // scope and not a qualifier that fails to name a report description entry (LinageFileOf makes the same check for a file).
-            data.Edition.Error(DiagnosticArms.ReportCounterQualification.NamesNoReportProgramCanReference, reg, q.GetText(), q.GetText(),
+            data.Edition.Error(DiagnosticArms.ReportCounterQualification.NamesNoReportProgramCanReference, reg, WrittenSource.Of(q), WrittenSource.Of(q),
                 EditionInfo.Designated(CounterQualificationRule(reg)));
             return null;
         }

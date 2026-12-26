@@ -1092,9 +1092,11 @@ dataReference
     : LINAGE_COUNTER counterQualifier?
     // LINE-COUNTER / PAGE-COUNTER special registers (ISO §2023:8.4.3.15/§13.x): read-only counters the Report
     // Writer Control System maintains per report, optionally qualified by report-name. Listed before the
-    // generic data-name alternative so the distinct tokens are recognized as registers, not data names.
-    | LINE_COUNTER counterQualifier?
-    | PAGE_COUNTER counterQualifier?
+    // generic data-name alternative so the distinct tokens are recognized as registers, not data names. The reference
+    // modifier is a superset parse: the two are binary integers, which §2023:8.4.3.3.3 SR1 does not admit, and
+    // CounterResolver.ReportOf refuses it by that rule (COBOL1647).
+    | LINE_COUNTER counterQualifier? refModPart*
+    | PAGE_COUNTER counterQualifier? refModPart*
     | refCobolWord1=cobolWord dataReferenceSuffix*
     ;
 

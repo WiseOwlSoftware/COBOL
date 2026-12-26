@@ -272,7 +272,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         reentered.CycleReported = true;
         int from = _constantsInProgress.LastIndexOf(reentered);
         var cycle = _constantsInProgress.Skip(Math.Max(from, 0)).ToList();
-        string path = string.Join(" → ", cycle.Append(reentered).Select(c => c.NameCtx?.GetText() ?? "?"));
+        string path = string.Join(" → ", cycle.Append(reentered).Select(c => WrittenSource.Of(c.NameCtx, "?")));
         string name = reentered.NameCtx?.GetText() ?? "?";
         using var _ = owner.Edition.At(reentered.Entry);
         owner.Edition.Error(cycle.Any(c => c.IsLengthPhrase)

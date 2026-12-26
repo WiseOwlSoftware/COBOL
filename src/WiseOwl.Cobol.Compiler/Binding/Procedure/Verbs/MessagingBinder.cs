@@ -111,7 +111,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
                 // Format 2's RAISING EXCEPTION exception-name-1 (§2023:14.9.38.2) is a written exception-name, so it resolves through the one funnel every written
                 // name takes. §2023:14.9.38.3 has no level-3 rule, so no level-3 site is passed (a level-1 or level-2 name binds).
                 using var atName = ctx.Edition.At(exceptionName);
-                if (EcNameResolution.TryResolve(ctx.Edition, exceptionName.GetText(), $"SEND RAISING EXCEPTION '{exceptionName.GetText()}'", out var info))
+                if (EcNameResolution.TryResolve(ctx.Edition, exceptionName.GetText(), $"SEND RAISING EXCEPTION '{WrittenSource.Of(exceptionName)}'", out var info))
                     raising = info;
                 else refusal ??= BoundRejected.Reported(ctx.Edition);
             }
@@ -133,7 +133,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
             }
             BoundOperand? serverLiteral = null;
             bool literalWritten = s.literal() is not null || toAlias is not null;
-            if (s.literal() is { } literal) serverLiteral = ScreenServerLiteral(host.Literal.LiteralOperand(literal), literal, literal.GetText(), ref refusal);
+            if (s.literal() is { } literal) serverLiteral = ScreenServerLiteral(host.Literal.LiteralOperand(literal), literal, WrittenSource.Of(literal), ref refusal);
             else if (toAlias is not null) serverLiteral = ScreenServerLiteral(host.Literal.AliasOperand(toAlias), to!, toAlias.Word, ref refusal);
             var (onException, notOnException) = BindExceptionPhrases(s.conditionalPhrases());
             if (ScreenSendRequiredPhrases(s, format, literalWritten)) refusal ??= BoundRejected.Reported(ctx.Edition);

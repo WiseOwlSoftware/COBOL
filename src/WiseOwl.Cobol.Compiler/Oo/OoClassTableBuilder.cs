@@ -353,7 +353,7 @@ internal static class OoClassTableBuilder
                 sym.AddSuperclass(baseSym);
                 linkedAt.TryAdd((sym, baseSym), k + 1);
                 if (baseSym.IsFinal)
-                    edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromDeclaredFinal2Not, sym.DisplayName, written[k].GetText(),
+                    edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromDeclaredFinal2Not, sym.DisplayName, WrittenSource.Of(written[k]),
                         edition.Edition.ObjectClassName);
             }
         }
@@ -405,7 +405,7 @@ internal static class OoClassTableBuilder
                 return null;
             string later = $", so '{sym.DisplayName}' would inherit from itself; {edition.Edition.ObjectClassName}-2 shall not be the name of the class declared "
                 + $"by this class definition ({edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR3", "§2023:11.3.3 SR3", y2014: "§2014:11.3.2 SR3")})";
-            return DiagnosticArms.InheritsClauseRule.InheritsFromClassExpands.With(skeleton.Name, named.GetText(), later);
+            return DiagnosticArms.InheritsClauseRule.InheritsFromClassExpands.With(skeleton.Name, WrittenSource.Of(named), later);
         }
 
         // The emitted bases and the carried classes: each class of several superclasses derives its emitted
@@ -618,7 +618,7 @@ internal static class OoClassTableBuilder
         {
             if (!repeated[k]) continue;
             using var _ = edition.At(inherits[k]);
-            edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnceGiven, name, inherits[k].GetText());
+            edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnceGiven, name, WrittenSource.Of(inherits[k]));
         }
     }
     /// <summary>The class a class of several superclasses derives its emitted halves from.

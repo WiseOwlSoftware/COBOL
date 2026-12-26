@@ -144,7 +144,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
                 if (operand is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && LengthBinder.IsVariableLengthGroup(g))
                     Report(DiagnosticArms.IntrinsicArgumentClass.FunctionArgumentVariableLengthGroupAdmits.With(sig.Name,
-                        schema?.NumberOf(i) ?? i + 1, g.DisplayName, IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3"),
+                        schema?.NumberOf(i) ?? (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), g.DisplayName, IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3"),
                         IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7"),
                         IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6")));
             }
@@ -216,7 +216,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
         // argument-2 is numeric, it shall be usage display or national and shall be an unsigned integer", the
         // StaticUsageOf axis (the same shared reader the BASECONVERT/CONVERT screens ride), which a class kind
         // structurally cannot carry. Static shapes only; a runtime-shaped operand (a group, a figurative) fails open.
-        if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(written, (where, operand) =>
+        if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(schema, written, (where, operand) =>
         {
             if (!written.Exists(w => refusedPositions.Contains(w.Position) && ReferenceEquals(w.Operand, operand)))
                 Emit(where, OperandClass.HasCharacters(operand));
@@ -243,7 +243,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// item, and a signed or fractional numeric literal, are rejected. Each violation is reported with its operand, so
     /// the --permissive coercion is offered only for an operand that has characters (<see cref="OperandClass.HasCharacters"/>: a pointer, object or
     /// index argument stays an error whose text does not advertise --permissive).</summary>
-    private void CheckConcatArgs(IReadOnlyList<(BoundOperand Operand, int Position)> args, Action<DiagnosticMessage, BoundOperand> report)
+    private void CheckConcatArgs(ArgSchema schema, IReadOnlyList<(BoundOperand Operand, int Position)> args, Action<DiagnosticMessage, BoundOperand> report)
     {
         bool anyNational = args.Any(a => OperandUsage.StaticUsageOf(a.Operand) is Usage.National);
         foreach (var (a, i) in args)
@@ -256,7 +256,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             if (IntegerArgumentRules.NumericFunctionResult(a) is not null)
             {
                 if (IntegerArgumentRules.UnsignedIntegerViolation(a, ctx.Edition.Edition) is { } fnWhy)
-                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentRequiresNumericArgument.With(i + 1, fnWhy,
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentRequiresNumericArgument.With(schema.NumberOf(i), fnWhy,
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                 continue;
             }
@@ -275,7 +275,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             {
                 if (nUsage is not (Usage.Display or Usage.National))
                 {
-                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemUsage.With(i + 1, UsageFamilies.UsageWord(nUsage),
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemUsage.With(schema.NumberOf(i), UsageFamilies.UsageWord(nUsage),
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
@@ -283,7 +283,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
                 // integer, so this is the one question NumericLanes.IsIntegerByValue asks of a fixed-point description's scale.
                 if (nSigned || !NumericLanes.IsIntegerByValue(NumericLane.Scaled, nScale))
                 {
-                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemRequires.With(i + 1,
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemRequires.With(schema.NumberOf(i),
                         nSigned ? "signed" : "non-integer", IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
@@ -293,7 +293,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             {
                 if (!NumericLiteral.IsUnsignedForm(nl.Text) || !NumericLiteral.IsIntegerLiteralForm(nl.Text))
                 {
-                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericLiteralRequires.With(i + 1, nl.Text,
+                    report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericLiteralRequires.With(schema.NumberOf(i), nl.Text,
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
@@ -304,10 +304,10 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             // r2: the usage family.
             if ((a is BoundNumericLiteral ? Usage.Display : OperandUsage.StaticUsageOf(a)) is not { } u) continue;   // fail open
             if (u is not (Usage.Display or Usage.National))
-                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageRequiresEvery.With(i + 1, UsageFamilies.UsageWord(u),
+                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageRequiresEvery.With(schema.NumberOf(i), UsageFamilies.UsageWord(u),
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2")), a);
             else if (anyNational && u is Usage.Display)
-                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageDisplayWhile.With(i + 1,
+                report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageDisplayWhile.With(schema.NumberOf(i),
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2")), a);
         }
     }

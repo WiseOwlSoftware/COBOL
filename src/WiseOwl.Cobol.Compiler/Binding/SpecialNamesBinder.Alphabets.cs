@@ -169,10 +169,11 @@ public sealed partial class SpecialNamesBinder
     /// §2023:12.3.7.4 GR7 Table 6; used by the class condition's alphabet-name-1, SYMBOLIC CHARACTERS … IN,
     /// CLASS … IN, CODE-SET): the set of the named alphabet of either class, with the two refusals every site
     /// shares, a LOCALE alphabet defines a collating sequence only (Table 6's blank row → COBOL1669, citing
-    /// <paramref name="rule"/>), and an undeclared name is COBOL0898 naming the site. Null on either refusal.
+    /// <paramref name="localeRule"/>, the site's own rule), and an undeclared name identifies no resource (§2023:8.4.2.1 → COBOL5985),
+    /// the same rule at every site. Null on either refusal.
     /// <paramref name="written"/> is the reference, identified through the symbol table, whose element's §2023:8.3.2.2 census
     /// records the use.</summary>
-    internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string rule)
+    internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string localeRule)
     {
         string alphabetName = WrittenSource.Of(written);
         using var atName = Edition.At(written);
@@ -180,14 +181,14 @@ public sealed partial class SpecialNamesBinder
         var n = a is null ? _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol : null;
         if (a is null && n is null)
         {
-            Edition.Error(DiagnosticArms.AlphabetNameNotDeclared.NotAlphabetNameDeclaredSpecialNames, site, alphabetName, rule);
+            Edition.Error(DiagnosticArms.AlphabetNameNotDeclared.NotAlphabetNameDeclaredSpecialNames, site, alphabetName);
             return null;
         }
         var set = (a ?? n)!.CodedSet;   // a LOCALE alphabet has a null CodedSet, never fall to the OTHER class
         if (set is null)
         {
             Edition.Error(DiagnosticArms.LocaleAlphabetNotACharacterSet.AlphabetAssociatedLocaleAlphabetLocaleDefines, site, alphabetName,
-                rule);
+                localeRule);
             return null;
         }
         return set;
@@ -351,7 +352,7 @@ public sealed partial class SpecialNamesBinder
             return CodeNameOutcome.NotACodeName;
         if (ImplementorCodeNames.Find(cw.GetText(), national) is { } hit) { row = hit; return CodeNameOutcome.Bound; }
         Edition.Error(DiagnosticArms.AlphabetCodeNameUnsupported.NotSupportedCodeNameNamesImplementation, name,
-            national ? " FOR NATIONAL" : "", cw.GetText(), national ? "code-name-2" : "code-name-1",
+            national ? " FOR NATIONAL" : "", WrittenSource.Of(cw), national ? "code-name-2" : "code-name-1",
             ImplementorCodeNames.Spellings(national),
             national ? "national coded character set keywords are NATIVE, UCS-4, UTF-8, and UTF-16" : "alphanumeric coded character set keywords are NATIVE, STANDARD-1, and STANDARD-2");
         return CodeNameOutcome.Refused;
@@ -422,7 +423,7 @@ public sealed partial class SpecialNamesBinder
                 // and leave them at the GR7 k3 unspecified positions with no diagnostic. There is no merged reading
                 // to recover to (k5 and k6 place operands by incompatible rules) so the entry contributes nothing.
                 Edition.Error(DiagnosticArms.AlphabetThroughWithAlso.EntrySpecifiesBothThroughPhraseAlso, what,
-                    entry.GetChild(0).GetText());
+                    WrittenSource.Of(entry.GetChild(0)));
                 continue;
             }
             var operands = AlphabetOperands(entry, rules);

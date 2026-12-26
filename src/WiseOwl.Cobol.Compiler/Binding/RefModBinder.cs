@@ -207,15 +207,25 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             { Category: PicCategory.Numeric, Usage: Usage.Display or Usage.National, IsFloat: false } =>
                 underStrong ? "a numeric item subordinate to a strongly-typed group item" : null,
             { Category: PicCategory.Numeric } p =>
-                $"a numeric item of USAGE {UsageFamilies.UsageWord(p.Usage)} (SR1 admits usage "
-                + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only") + ")",
+                $"a numeric item of USAGE {UsageFamilies.UsageWord(p.Usage)} ({AdmittedUsages(edition)})",
             { Category: PicCategory.ObjectReference } => "an object reference",
             { Category: PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer } => "a pointer",
             { } p => $"an item of category {ItemCategory.CategoryName(p)}",
         };
     }
 
-    /// <summary>The one compile-time range screen of a reference modification: the bind-time half of
+    /// <summary>What §2023:8.4.3.3.3 SR1 admits of the numeric items, as a refusal says it.</summary>
+    private static string AdmittedUsages(EditionInfo edition) => "SR1 admits usage "
+        + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only");
+
+    /// <summary>Refuse the reference modification of LINE-COUNTER or PAGE-COUNTER. §2023:8.4.3.3.3 SR1 admits a numeric item of usage
+    /// display or national, and the counters are unsigned binary integers (<see cref="PicInfo.ReportCounterItem"/>): the standard gives
+    /// them no usage, so the message says what they are and names no USAGE clause the program could look for.</summary>
+    internal void RefuseReportCounter(Core.DataReferenceContext counter) =>
+        data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, WrittenSource.Of(counter),
+            $"a report counter, which is a binary integer ({AdmittedUsages(data.Edition.Edition)}),");
+
+    /// <summary>⛔ one compile-time range screen of a reference modification: the bind-time half of
     /// <c>CobolString.RefModOutOfRange</c>, written for literal positions. ISO §2023:8.4.3.3.4
     /// 5) b): leftmost-position is a position of the item, 1 through its size; 5) c): a specified length is a positive
     /// nonzero integer (zero only under REF-MOD-ZERO-LENGTH, §2023:7.3.23) and "The sum of leftmost-position and length

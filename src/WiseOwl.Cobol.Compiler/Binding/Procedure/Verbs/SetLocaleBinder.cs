@@ -72,7 +72,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
                 if (duplicate)
                 {
                     return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleCategories.CategorySpecifiedMoreThanOnceEach,
-                        string.Join(' ', words.Skip(1).Take(i).Select(x => x.GetText())), w);
+                        string.Join(' ', words.Skip(1).Take(i).Select(WrittenSource.Of)), w);
                 }
                 categories |= cat;
             }
@@ -81,7 +81,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
         // The grammar split the keywords from the names (setLocaleSource): USER-DEFAULT / SYSTEM-DEFAULT
         // arrive as a formatWord, identifier-10 / locale-name-1 as the sendingIdentifier.
         var source = sl.setLocaleSource();
-        string first = setsUserDefault ? "SET LOCALE USER-DEFAULT" : $"SET LOCALE {string.Join(' ', words.Skip(1).Select(x => x.GetText()))}";
+        string first = setsUserDefault ? "SET LOCALE USER-DEFAULT" : $"SET LOCALE {string.Join(' ', words.Skip(1).Select(WrittenSource.Of))}";
         if (source.formatWord() is { } keyword)
         {
             string kw = keyword.GetText();

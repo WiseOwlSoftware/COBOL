@@ -256,7 +256,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                         : written?.RIGHT() is not null ? ReportColumnAlignment.Right : ReportColumnAlignment.Left;
                     if (written is not null && cc.reportColumnOperand().Any(o => o.reportRelativeSign() is not null))
                         Edition.Error(DiagnosticArms.ReportColumnAlignmentNotAbsolute.ColumnClauseWritesRelativePlusOperand,
-                            model.DisplayName, entryName ?? "FILLER", written.GetText().ToUpperInvariant());
+                            model.DisplayName, entryName ?? "FILLER", WrittenSource.Of(written).ToUpperInvariant());
                     foreach (var op in cc.reportColumnOperand())
                     {
                         bool relative = op.reportRelativeSign() is not null;

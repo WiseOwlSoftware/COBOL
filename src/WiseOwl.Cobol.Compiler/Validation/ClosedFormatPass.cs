@@ -279,14 +279,14 @@ internal sealed class ClosedFormatPass(EditionContext edition, Func<ParserRuleCo
     {
         string clause = ctx.Parent switch
         {
-            CobolParserCore.AlphabetClauseContext a => $"ALPHABET {a.cobolWord().GetText()}",
-            CobolParserCore.ClassDefinitionClauseContext c => $"CLASS {c.cobolWord(0).GetText()}",
+            CobolParserCore.AlphabetClauseContext a => $"ALPHABET {WrittenSource.Of(a.cobolWord())}",
+            CobolParserCore.ClassDefinitionClauseContext c => $"CLASS {WrittenSource.Of(c.cobolWord(0))}",
             _ => "SYMBOLIC CHARACTERS",
         };
         string where = ctx.Parent is CobolParserCore.SymbolicCharactersClauseContext
             ? "before the first symbolic-character-1" : "between the name and IS";
         var phrase = ctx.specialNamesForPhrase();
-        string words = string.Join(" ", Enumerable.Range(0, phrase.ChildCount).Select(i => phrase.GetChild(i).GetText()));
+        string words = WrittenSource.Of(phrase);
         _edition.Error(DiagnosticArms.SpecialNamesForPhraseMisplaced.PhraseFollowsClauseDefinitionPhraseBelongs, clause, words, where);
         return false;
     }

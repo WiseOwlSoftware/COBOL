@@ -2436,6 +2436,14 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:8.13", "§2023:8.13", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.AlphabetNameNotDeclared"/>.</summary>
+    public static class AlphabetNameNotDeclared
+    {
+        public static readonly DiagnosticArm NotAlphabetNameDeclaredSpecialNames = new(DiagnosticCatalog.AlphabetNameNotDeclared,
+            "{0}: '{1}' is not an alphabet-name declared by a SPECIAL-NAMES ALPHABET clause ({cite0})",
+            new ArmCitation("§1985:III.2; §1985:VI.4.5.4 GR4", "§2023:8.4.2.1; §2023:12.3.7", "§2002:8.4.1; §2002:12.2.6", "§2014:8.4.1; §2014:12.3.6"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.BooleanRelationForm"/>.</summary>
     public static class BooleanRelationForm
     {

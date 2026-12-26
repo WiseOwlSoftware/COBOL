@@ -166,21 +166,21 @@ internal static class ConcatFolder
             {
                 var folded = report is null ? Walk(ce, env, report: null) : Fold(ce, report, env);
                 if (ce.concatOperand().All(op => IsZeroLengthOperand(op, env)))
-                    ReportZeroLength(Spelling(fig), report);
+                    ReportZeroLength(WrittenSource.Of(fig), report);
                 return folded;
             }
             if (al.ALL() is not null)
             {
-                ReportFigurative($"'{Spelling(fig)}': literal-1 is itself a figurative constant", report);
+                ReportFigurative($"'{WrittenSource.Of(fig)}': literal-1 is itself a figurative constant", report);
                 return new Folded(PicCategory.Alphanumeric, " ");
             }
             if (al.numericLiteral() is { } number)
             {
-                ReportNumeric($"'{Spelling(fig)}': literal-1 {number.GetText()} is a numeric literal", report);
+                ReportNumeric($"'{WrittenSource.Of(fig)}': literal-1 {WrittenSource.Of(number)} is a numeric literal", report);
                 return new Folded(PicCategory.Alphanumeric, number.GetText());
             }
             var literal1 = QuotedLiteral.Of(al.quotedLiteral());
-            if (CobolLiteral.IsZeroLength(literal1.Written)) ReportZeroLength(Spelling(fig), report);
+            if (CobolLiteral.IsZeroLength(literal1.Written)) ReportZeroLength(WrittenSource.Of(fig), report);
             return Folded.Of(literal1);
         }
         if (fig.ALL() is null || fig.cobolWord() is not { } written || env.Constant(written) is not { } k) return null;
@@ -191,7 +191,7 @@ internal static class ConcatFolder
                 + $"({report?.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})", report);
             return new Folded(PicCategory.Alphanumeric, k.Text);
         }
-        if (CobolLiteral.IsZeroLength(k.RawText)) ReportZeroLength(Spelling(fig), report);
+        if (CobolLiteral.IsZeroLength(k.RawText)) ReportZeroLength(WrittenSource.Of(fig), report);
         return new Folded(k.Category, k.Text);
     }
 
@@ -200,33 +200,6 @@ internal static class ConcatFolder
 
     private static void ReportFigurative(string what, EditionContext? report) =>
         report?.Error(DiagnosticArms.AllLiteralClass.Literal1AllFigurativeNeitherFigurative, what);
-
-    /// <summary>The one spelling of a figurative constant in a diagnostic: <c>ALL "AB"</c>, <c>ALL "A" &amp; K</c>,
-    /// <c>ALL K</c>. ANTLR's <c>GetText()</c> joins a rule's tokens with no separator (a message built from it would read
-    /// <c>ALL"AB"</c>), so the separator the source carries is restored here, once, for every message naming the
-    /// figurative.</summary>
-    public static string Spelling(Core.FigurativeConstantContext fig)
-    {
-        if (fig.ALL() is null) return fig.GetText();
-        string literal1 = fig.allLiteral()?.concatenationExpression() is { } ce
-            ? string.Join(" & ", ce.concatOperand().Select(op => op.GetText()))
-            : fig.allLiteral() is { } al && al.ALL() is not null
-                ? "ALL " + (al.figurativeConstant() is { } inner ? Spelling(inner) : al.GetChild(1).GetText())
-            : fig.GetChild(1).GetText();
-        return "ALL " + literal1;
-    }
-
-    /// <summary>The same spelling for a whole literal operand in a diagnostic: a figurative constant by
-    /// <see cref="Spelling(Core.FigurativeConstantContext)"/>, a concatenation expression with its <c>&amp;</c> separated,
-    /// anything else as written. Printing <c>lit.GetText()</c> would give <c>ALLZERO</c> and <c>"$"&amp;SYM-A</c>.</summary>
-    public static string Spelling(Core.LiteralContext lit) =>
-        lit.nonNumericLiteral() is { } nn ? Spelling(nn) : lit.GetText();
-
-    /// <summary><see cref="Spelling(Core.LiteralContext)"/> for a nonnumeric literal operand.</summary>
-    public static string Spelling(Core.NonNumericLiteralContext nn) =>
-        nn.figurativeConstant() is { } fig ? Spelling(fig)
-        : nn.concatenationExpression() is { } ce ? string.Join(" & ", ce.concatOperand().Select(op => op.GetText()))
-        : nn.GetText();
 
     /// <summary>Whether a concatenation operand is a zero-length literal, asked structurally (contiguous delimiters,
     /// <see cref="CobolLiteral.IsZeroLength"/>), never as "decodes to nothing": a malformed hexadecimal literal decodes
@@ -301,7 +274,7 @@ internal static class ConcatFolder
         bool Refused, string Described, bool NationalOnly = false)
     {
         public static Term Literal(PicCategory cls, string value, string described) => new(cls, value, null, false, described);
-        public static Term Figurative(Core.FigurativeConstantContext fig) => new(null, "", fig, false, $"figurative constant '{Spelling(fig)}'");
+        public static Term Figurative(Core.FigurativeConstantContext fig) => new(null, "", fig, false, $"figurative constant '{WrittenSource.Of(fig)}'");
         public static Term Symbolic(string value, bool national, string word) =>
             new(null, value, null, false, $"{(national ? "national " : "")}symbolic-character '{word}'", national);
         public static Term Refusal(string written) => new(null, "", null, true, written);
@@ -353,7 +326,7 @@ internal static class ConcatFolder
         // A numeric literal is a literal of class numeric (§2023:8.3.3.3), and SR1 admits alphanumeric, boolean and national.
         if (op.numericLiteral() is { } number)
         {
-            report?.Error(DiagnosticArms.ConcatClassMismatch.NumericLiteralConcatenationExpressionOperandClass, number.GetText());
+            report?.Error(DiagnosticArms.ConcatClassMismatch.NumericLiteralConcatenationExpressionOperandClass, WrittenSource.Of(number));
             return Term.Refusal(number.GetText());
         }
         if (op.quotedLiteral() is { } q)
@@ -370,7 +343,7 @@ internal static class ConcatFolder
             // §2023:8.8.3.2 SR1 second sentence: neither operand shall be a figurative constant that begins with the
             // word ALL (any ALL form, ALL "lit" / ALL X"…" / ALL B"…" / ALL SPACE / ALL symbolic-character …).
             if (fig.ALL() is null) return Term.Figurative(fig);
-            report?.Error(DiagnosticArms.ConcatAllFigurative.FigurativeConstantBeginningAllNotConcatenation, Spelling(fig));
+            report?.Error(DiagnosticArms.ConcatAllFigurative.FigurativeConstantBeginningAllNotConcatenation, WrittenSource.Of(fig));
             return Term.Refusal(fig.GetText());
         }
         // The predefined NULL is an identifier (§2023:8.4.3.1.2 Format 8), neither a literal nor a figurative constant, so

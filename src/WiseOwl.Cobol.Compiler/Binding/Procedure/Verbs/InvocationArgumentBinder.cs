@@ -137,7 +137,7 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             // which is identifier-5 rather than literal-2 (§2023:8.4.3.1.3 SR7) and whose class §2023:14.9.23.3 SR15 admits.
             if (arg.Literal is { } byValueLit && !CallOperandScreens.ByValueLiteralAdmitted(byValueLit))
             {
-                host.InvokeOperand.ReportByValueLiteral($"{verb} \"{methodName}\"", ConcatFolder.Spelling(byValueLit));
+                host.InvokeOperand.ReportByValueLiteral($"{verb} \"{methodName}\"", WrittenSource.Of(byValueLit));
                 return false;
             }
             if (arg.ByValueWritten && !_byValue)

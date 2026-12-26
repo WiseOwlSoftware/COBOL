@@ -27,9 +27,9 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     /// SR4 (COBOL2777), SR5, or SUPER in a class that inherits nothing,
     /// reported unless <paramref name="report"/> is false (a resolver probe, which never diagnoses).
     /// <paramref name="position"/> names the construct for the message ("INVOKE", "the object-property reference …").
-    /// <paramref name="word"/> is the SELF or SUPER token the program wrote, where every refusal here is positioned: the
-    /// unreserved word, SR1, SR4 and a root class's SUPER (the qualifier of <c>object-class-name-1 OF SUPER</c> is a
-    /// different word, and a bare SELF or SUPER has none).
+    /// <paramref name="word"/> is the SELF or SUPER token the program wrote, where the refusals of that word are
+    /// positioned: the unreserved word, SR1, SR5 and a root class's SUPER. SR4 is a rule of object-class-name-1, so its refusal
+    /// is positioned at <paramref name="qualifier"/>.
     /// <para>A null <c>SearchRoot</c> is SUPER (or <c>parameter-name OF SUPER</c>) in a parameterized definition bound
     /// as itself whose INHERITS clause names a parameter-name (<see cref="OoClassSymbol.FormalBaseName"/>): the search
     /// starts in each expansion's actual, so the caller defers what it selects.</para></summary>
@@ -38,7 +38,7 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     {
         string written = qualifier is not null ? $"{WrittenSource.Of(qualifier)} OF SUPER" : isSuper ? "SUPER" : "SELF";
         if (RefuseUnreservedPredefinedObject(word, isSuper, report)) return null;
-        using var at = ctx.Edition.At(word);   // every refusal below is about the SELF / SUPER word too
+        using var at = ctx.Edition.At(word);   // the refusals below are about the SELF / SUPER word, except SR4's
         if (!host.InMethod || host.OoCurrentClass is not { } cur)
         {
             if (report) _ = RefusePredefinedObjectOutsideMethod($"{position} {written}");
@@ -50,6 +50,7 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
             // §2023:8.4.3.8.3 SR4: "Object-class-name-1 shall be the name of a class specified in the INHERITS clause of the
             // containing class definition"; GR4: "the search for the method shall include only those methods defined
             // for object-class-name-1".
+            using var atQualifier = ctx.Edition.At(qualifier);
             var lookup = host.OoClasses?.Names.Lookup(qualifier, qualifier, OoNameWant.Class) ?? default;
             // The formal superclass named as object-class-name-1: SR4 holds (it is the class the INHERITS clause names).
             if (lookup.IsFormal && ObjectClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);

@@ -348,11 +348,11 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         var initial = section.communicationDescriptionEntry().Where(e => e.cdMode().INITIAL_() is not null).ToList();
         foreach (var second in initial.Skip(1))
             using (Edition.At(second))
-                Edition.Error(DiagnosticArms.CommunicationEntryRule.WithinSingleProgramInitialClauseMay, second.cdName().GetText(),
-                    initial[0].cdName().GetText());
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.WithinSingleProgramInitialClauseMay, WrittenSource.Of(second.cdName()),
+                    WrittenSource.Of(initial[0].cdName()));
         if (initial.Count > 0 && program.procedureDivision()?.usingClause() is { } usingPhrase)
             using (Edition.At(usingPhrase))
-                Edition.Error(DiagnosticArms.CommunicationEntryRule.InitialClauseNotUsedProgramSpecifies, initial[0].cdName().GetText());
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.InitialClauseNotUsedProgramSpecifies, WrittenSource.Of(initial[0].cdName()));
     }
 
     /// <summary>The rules that need the entries' sizes and VALUE clauses, asked once the forest is complete: A.1.2.2 SR5 and SR14, a record of an input or input-output

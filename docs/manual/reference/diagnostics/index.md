@@ -718,7 +718,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5982](cobol5982/) | error | The VALUE of a boolean item is not a boolean literal, the literal exceeds the item's size, or a boolean literal seeds… |
 | [COBOL5983](cobol5983/) | error | A condition-name entry whose conditional variable is boolean specifies THROUGH. |
 | [COBOL5984](cobol5984/) | error | The VALUE literal of a numeric-edited item is of the wrong class. |
-| [COBOL5985](cobol5985/) | error | An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause. |
+| [COBOL5985](cobol5985/) | error | An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause… |
 | [COBOL5986](cobol5986/) | error | A coded character set is named in the wrong branch of the ALPHABET clause: the national coded character sets only after… |
 | [COBOL5987](cobol5987/) | error | An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national literal. |
 | [COBOL5988](cobol5988/) | error | An operand of a SPECIAL-NAMES clause is a symbolic-character figurative constant or a zero-length literal. |

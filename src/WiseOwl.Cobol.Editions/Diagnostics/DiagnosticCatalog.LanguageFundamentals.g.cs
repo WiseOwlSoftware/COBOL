@@ -1930,6 +1930,15 @@ public static partial class DiagnosticCatalog
         + " / §2023:12.3.8.4 GR6",
         No1985Rule: No1985Repository);
 
+    /// <summary>COBOL5985: an alphabet-name is referenced but no SPECIAL-NAMES ALPHABET clause declares it (§2023:12.3.7.4 GR7).</summary>
+    public static readonly DiagnosticDescriptor AlphabetNameNotDeclared = new(
+        "COBOL5985", "alphabet-name-not-declared", DiagnosticSeverity.Error,
+        "An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET "
+        + "clause, so the reference identifies no resource (§2023:8.4.2.1). Declare the alphabet-name in an ALPHABET clause (§2023:12.3.7), or "
+        + "correct its spelling.",
+        "ISO §2023:8.4.2.1 / §2023:12.3.7",
+        Rule1985: "§1985:III.2 / §1985:VI.4.5.4 GR4");
+
     /// <summary>COBOL5995: a relation over boolean operands has a form the general format does not define (§2023:8.8.4.2.3).</summary>
     public static readonly DiagnosticDescriptor BooleanRelationForm = new(
         "COBOL5995", "boolean-relation-form", DiagnosticSeverity.Error,

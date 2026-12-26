@@ -585,7 +585,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 ? DiagnosticArms.ScreenColorRange.ClauseWritesInteger1ValueRange
                 : DiagnosticArms.ScreenColorRange.ClauseWritesInteger1ValueRange0, where,
                 foreground ? "FOREGROUND-COLOR" : "BACKGROUND-COLOR",
-                constant ? $"{WrittenSource.Of(reference!)}, the integer {value}" : integer?.GetText());
+                constant ? $"{WrittenSource.Of(reference!)}, the integer {value}" : integer is null ? null : WrittenSource.Of(integer));
         }
         return new ScreenOperand(kind, value, -1);
     }

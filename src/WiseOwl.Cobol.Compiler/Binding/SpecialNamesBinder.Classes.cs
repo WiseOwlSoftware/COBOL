@@ -125,7 +125,7 @@ public sealed partial class SpecialNamesBinder
             int distinct = set.Distinct().Count();
             if (distinct > inSet.OrdinalCount)
                 Edition.Error(DiagnosticArms.ClassClauseViolation.CharactersSpecifiedMoreThanCharactersCharacter, rules.What,
-                    cd.cobolWord(1).GetText(), distinct, inSet.OrdinalCount, inSet.Phrase, rules.DesignatedCitation(Edition.Edition, '5'));
+                    WrittenSource.Of(cd.cobolWord(1)), distinct, inSet.OrdinalCount, inSet.Phrase, rules.DesignatedCitation(Edition.Edition, '5'));
         }
         _host.Symbols.Configuration.Declare(cd.cobolWord(0).Start, new UserClassDef(set, national));
     }
@@ -154,14 +154,14 @@ public sealed partial class SpecialNamesBinder
         CodedCharacterSet? inSet = null;
         if (sc.cobolWord() is { } inWord && inWord is not null)
         {
-            inSet = CodedCharacterSetOf(inWord, $"SYMBOLIC CHARACTERS IN {inWord.GetText()}",
+            inSet = CodedCharacterSetOf(inWord, $"SYMBOLIC CHARACTERS IN {WrittenSource.Of(inWord)}",
                 Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR16 g", "§2023:12.3.7.3 SR16 g", "§2014:12.3.6.2 SR16 g")
                 + " — alphabet-name-3 shall not reference an alphabet specified with the LOCALE phrase");
             if (inSet is null) return;
             if (inSet.National != national)
             {
                 Edition.Error(DiagnosticArms.SymbolicCharactersViolation.AlphabetName3ReferenceAlphabetDefines,
-                    national ? " FOR NATIONAL" : "", inWord.GetText(), national ? "a NATIONAL" : "an ALPHANUMERIC",
+                    national ? " FOR NATIONAL" : "", WrittenSource.Of(inWord), national ? "a NATIONAL" : "an ALPHANUMERIC",
                     inSet.National ? "FOR NATIONAL" : "alphanumeric", national ? "f1" : "e1");
                 return;
             }

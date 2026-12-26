@@ -24,12 +24,12 @@ A file-name is specified more than once in the WHEN phrases of one exception-che
 ## Cause and fix
 
 <!-- hand:cause -->
-An exception-checking PERFORM names the same file in two WHEN phrases, and at least one of them names the file without
-an exception-name (`WHEN EXCEPTION file-name`). [§2023:14.9.28.3 SR14](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr14): "If
+An exception-checking PERFORM names the same file more than once, in one WHEN phrase or in several, and at least one of
+the instances has no exception-name (`WHEN EXCEPTION file-name`). [§2023:14.9.28.3 SR14](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr14): "If
 file-name-1 or file-name-2 is specified in a WHEN phrase, it shall not be specified more than once in any of the WHEN
 phrases within the scope of a format 3 PERFORM statement unless all such instances are specified in conjunction with
 an exception-name." Without an exception-name, `WHEN EXCEPTION file-name` covers every I-O exception of the file, so
-a second phrase for the same file overlaps it.
+a second instance of the same file overlaps it.
 
 To fix it, pair every instance of the file with an exception-name (`WHEN EC-I-O-AT-END FILE IN-FILE`, then
 `WHEN EC-I-O FILE IN-FILE` for the other I-O exceptions), or name the file once.

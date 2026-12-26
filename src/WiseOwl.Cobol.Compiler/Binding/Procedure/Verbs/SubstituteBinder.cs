@@ -87,10 +87,10 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
         // follows the last (§2023:15.87.2). With a run-time number of elements the keyword alone can be asked here.
         if (pending != 0 || next is { } given && (given < 3 || (given & 1) == 0)) return Malformed();
         if (flat)
-            return tail.PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(operands))
+            return tail.PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(sig.Schema!, operands))
                 with { SubstituteModes = partFlags, SubstituteFlat = true };
         // §2023:15.87.1's result-type table follows argument-1, and the tail resolves it.
-        return tail.PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(operands)) with { SubstituteModes = modes };
+        return tail.PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(sig.Schema!, operands)) with { SubstituteModes = modes };
     }
 
     /// <summary>§2023:15.87.3 AR3 ("Neither argument-1 nor argument-2 shall be of zero length") for every pair's
@@ -104,7 +104,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
     /// element counts are static, so the walk advances a slot counter by each operand's static element count and
     /// stops at the first operand whose count is a run-time fact (an OCCURS DEPENDING or DYNAMIC ALL level);
     /// everything before it keeps its compile-time answer, which is strictly more than "all or nothing".</remarks>
-    private void CheckSubstituteZeroLengthArgument2(IReadOnlyList<BoundOperand> operands)
+    private void CheckSubstituteZeroLengthArgument2(ArgSchema schema, IReadOnlyList<BoundOperand> operands)
     {
         long slot = 0;                                  // 0 = argument-1, 1 = pair 1's argument-2, 2 = pair 1's argument-3, …
         foreach (var operand in operands)
@@ -116,7 +116,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
             long firstArg2Slot = (slot & 1) == 1 ? slot : (c >= 2 ? slot + 1 : 0);
             slot += c;
             if (firstArg2Slot != 0 && OperandWidth.KnownWidth(operand) is 0)
-                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.FunctionSubstituteArgument2PairZero, (firstArg2Slot + 1) / 2,
+                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.FunctionSubstituteArgument2Zero, schema.NumberOf((int)firstArg2Slot),
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.3 AR3"));
         }
     }

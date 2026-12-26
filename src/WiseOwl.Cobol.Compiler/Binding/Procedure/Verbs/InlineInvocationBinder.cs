@@ -133,7 +133,7 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
         // any other data item.
         if (imi.refModPart() is { Length: > 0 } refMods)
         {
-            if (ctx.Refs.RefMods.RefModOf(place, refMods, imi, imi.GetText()) is not { } modified)
+            if (ctx.Refs.RefMods.RefModOf(place, refMods, imi, WrittenSource.Of(imi)) is not { } modified)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "reference-modified inline method invocation");
             place = modified;
         }

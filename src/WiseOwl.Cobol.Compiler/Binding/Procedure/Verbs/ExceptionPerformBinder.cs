@@ -183,7 +183,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         // Alt 2: WHEN { exception-name-1 | exception-name-2 FILE file-name-2… }…, each operand resolved by the one resolver the
         // USE statement's Format 3 shares (§2023:14.9.28.4 GR17).
         foreach (var item in w.performWhenEcList()!.exceptionSelectionOperand())
-            ExceptionSelectionOperands.Resolve(ctx, item, $"WHEN '{item.cobolWord().GetText()}'",
+            ExceptionSelectionOperands.Resolve(ctx, item, $"WHEN '{WrittenSource.Of(item.cobolWord())}'",
                 refuseFilePairing: (operand, info) =>
                 {
                     // SR16 (COBOL1601): if file-name-2 is specified, exception-name-2 shall begin 'EC-I-O'.
@@ -226,7 +226,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
             if (FirstOffender(g, inst => inst.Count <= 1 || inst.All(c => c.Ec is not null)) is { } offender)
             {
                 using var at = ctx.Edition.At(offender.At);
-                ctx.Edition.Error(DiagnosticArms.ExceptionPerformFileNameRepeated.FileNameSpecifiedMoreThanOne,
+                ctx.Edition.Error(DiagnosticArms.ExceptionPerformFileNameRepeated.FileNameSpecifiedMoreThanOnce,
                     CobolNames.UpperFold(g.Key.CobolName));
             }
 
