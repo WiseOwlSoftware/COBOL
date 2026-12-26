@@ -94,6 +94,13 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         /// over what <see cref="TryPeek"/> steps over.</summary>
         public bool TryPeekAfter(in TextWord word, out TextWord next) => PeekFrom(word.End, out next);
 
+        /// <summary>The text-word of any kind after <paramref name="word"/>, not consumed.</summary>
+        public bool TryReadAfter(in TextWord word, out TextWord next)
+        {
+            int p = word.End;
+            return TextWordScanner.TryNext(Text, ref p, out next, edition.HasCompilerDirectives);
+        }
+
         private bool PeekFrom(int p, out TextWord word)
         {
             while (TextWordScanner.TryNext(Text, ref p, out word, edition.HasCompilerDirectives))
