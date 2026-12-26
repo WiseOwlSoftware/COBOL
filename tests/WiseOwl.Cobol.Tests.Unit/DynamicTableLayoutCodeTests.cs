@@ -38,7 +38,7 @@ public sealed class DynamicTableLayoutCodeTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("; ", r.Errors));
-            return File.ReadAllText(r.GeneratedCsPath!);
+            return File.ReadAllText(r.GeneratedSourcePath!);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

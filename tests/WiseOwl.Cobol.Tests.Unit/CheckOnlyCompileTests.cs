@@ -109,7 +109,7 @@ public sealed class CheckOnlyCompileTests
             // The DELETE FILE introduction gate reports through the edition band (COBOL09xx).
             Assert.Contains(r.Errors, e => e.Contains("COBOL09"));
             // And nothing was emitted on the error path either.
-            Assert.Null(r.GeneratedCsPath);
+            Assert.Null(r.GeneratedSourcePath);
             Assert.Empty(Directory.GetFiles(dir, "*.g.cs"));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -141,9 +141,9 @@ public sealed class CheckOnlyCompileTests
             string src = WriteTemp(dir, "CHKLOUD", BindsCleanEmitsLoud);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("\n", r.Errors));
-            // No emit artifacts: the CheckOnly path returns before EmitBound (GeneratedCsPath stays null and no
+            // No emit artifacts: the CheckOnly path returns before EmitBound (GeneratedSourcePath stays null and no
             // .g.cs/.dll is written) — the observable "EmitBound is not invoked" contract.
-            Assert.Null(r.GeneratedCsPath);
+            Assert.Null(r.GeneratedSourcePath);
             Assert.Empty(Directory.GetFiles(dir, "*.g.cs"));
             Assert.Empty(Directory.GetFiles(dir, "*.dll"));
         }

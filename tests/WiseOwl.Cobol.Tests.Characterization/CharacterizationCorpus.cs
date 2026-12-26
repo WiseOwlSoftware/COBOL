@@ -81,7 +81,7 @@ public static class CompilerProbe
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 sourcePath, EditionInfo.Of(edition), dll, CheckOnly: !emit, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());   // the corpus is fixed form
             var diags = r.Errors.Concat(r.Warnings).ToList();   // errors then warnings; the snapshot sorts for stability
-            string? cs = emit && r.GeneratedCsPath is { } p && File.Exists(p) ? File.ReadAllText(p) : null;
+            string? cs = emit && r.GeneratedSourcePath is { } p && File.Exists(p) ? File.ReadAllText(p) : null;
             return new ProbeResult(r.Success, diags, cs);
         }
         finally { ScratchDirectory.Remove(dir); }

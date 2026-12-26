@@ -311,7 +311,7 @@ public static class ArchOracle
             diagnostics.Append("reads-compilation-time\n");
 
         // A driver that names a .g.cs it did not write is a capture failure, never "no C#": the read throws.
-        string? csharp = r.GeneratedCsPath is { } path ? File.ReadAllText(path) : null;
+        string? csharp = r.GeneratedSourcePath is { } path ? File.ReadAllText(path) : null;
         // ISO §2023:15.99.3 RV2: WHEN-COMPILED's "returned value is the date and time of compilation" — the one output a
         // correct compiler changes run to run. Masked only in a compilation that recorded reading the clock ('s input record).
         if (csharp is not null && r.Inputs.ReadsCompilationTime)

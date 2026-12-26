@@ -600,7 +600,7 @@ internal static class CompiledProgramCache
             }
 
             var entry = new Entry(FormatVersion, result.Status.ToString(), [.. result.Errors], [.. result.Warnings],
-                result.GeneratedCsPath is { } cs ? Path.GetFileName(cs) : null, files,
+                result.GeneratedSourcePath is { } cs ? Path.GetFileName(cs) : null, files,
                 [.. result.Inputs.FilesRead.Distinct(StringComparer.OrdinalIgnoreCase)
                     .Select(p => new ReadInput(p, Sha256Hex(CompilationInputs.ReadShared(p))))],
                 [.. result.Inputs.Probes.Distinct()],

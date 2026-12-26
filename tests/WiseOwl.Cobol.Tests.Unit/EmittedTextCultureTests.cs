@@ -75,7 +75,7 @@ public sealed class EmittedTextCultureTests : WiseOwlCobolTestBase
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
-            return File.ReadAllText(result.GeneratedCsPath!).Replace(dir, "<dir>", StringComparison.Ordinal);
+            return File.ReadAllText(result.GeneratedSourcePath!).Replace(dir, "<dir>", StringComparison.Ordinal);
         }
         finally { CultureInfo.CurrentCulture = host; }
     }

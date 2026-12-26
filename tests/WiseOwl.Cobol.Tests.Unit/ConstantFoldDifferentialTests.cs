@@ -314,6 +314,6 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
         if (!result.Success) return new Outcome(false, false, "", "", -1, $"{result.Status}: {string.Join("\n", result.Errors)}", "");
         var psi = new System.Diagnostics.ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = dir };
         var obs = ProcessObserver.ObserveOrThrow(psi, runDirectory: dir);
-        return new Outcome(true, obs.ExitCode == 0, obs.Stdout.Replace("\r\n", "\n"), obs.Stderr, obs.ExitCode, obs.Stderr.Trim(), result.GeneratedCsPath ?? "");
+        return new Outcome(true, obs.ExitCode == 0, obs.Stdout.Replace("\r\n", "\n"), obs.Stderr, obs.ExitCode, obs.Stderr.Trim(), result.GeneratedSourcePath ?? "");
     }
 }

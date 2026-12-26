@@ -189,12 +189,12 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         File.WriteAllText(srcPath, admitted);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "pb5889admitted.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
-        Assert.True(compiled.Success && compiled.GeneratedCsPath is not null,
+        Assert.True(compiled.Success && compiled.GeneratedSourcePath is not null,
             "the admitted shapes did not compile:\n  " + string.Join("\n  ", compiled.Errors));
         string[] cobol = admitted.Split('\n');
         var result = new HashSet<string>(StringComparer.Ordinal);
         int current = 0;
-        foreach (string cs in File.ReadAllLines(compiled.GeneratedCsPath!))
+        foreach (string cs in File.ReadAllLines(compiled.GeneratedSourcePath!))
         {
             var m = Regex.Match(cs, @"^\s*#line \((\d+),");
             if (m.Success) current = int.Parse(m.Groups[1].Value);

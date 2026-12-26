@@ -147,7 +147,7 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         var r = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2002), Path.Combine(TempDir, "io.dll"), SourceFormat: TestSourceFormat.Inline),
             new RoslynBackend());
         Assert.True(r.Success, string.Join("\n", r.Errors));
-        string cs = File.ReadAllText(r.GeneratedCsPath!).Replace("\r\n", "\n");
+        string cs = File.ReadAllText(r.GeneratedSourcePath!).Replace("\r\n", "\n");
         int head = cs.IndexOf(" int __IoCheckEc(", StringComparison.Ordinal);
         Assert.True(head >= 0, "the program has an EC-I-O name enabled and a file, so the generator emits the I-O bridge __IoCheckEc");
         int next = cs.IndexOf("\n    }\n", head, StringComparison.Ordinal);

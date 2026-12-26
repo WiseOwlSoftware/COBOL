@@ -127,9 +127,9 @@ public sealed class ConditionNameSubjectClassDriftTests
             File.WriteAllText(src, Program(decls, tests));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, $"{klass}: " + string.Join("\n", r.Errors));
-            Assert.NotNull(r.GeneratedCsPath);
+            Assert.NotNull(r.GeneratedSourcePath);
 
-            var compares = CompareCalls(File.ReadAllText(r.GeneratedCsPath!));
+            var compares = CompareCalls(File.ReadAllText(r.GeneratedSourcePath!));
             // Exactly two comparisons reach the emitted body: the group leg then the elementary leg. A different
             // count means the source stopped exercising the pairing — fail loudly rather than compare nothing.
             Assert.Equal(2, compares.Count);

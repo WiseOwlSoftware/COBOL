@@ -176,7 +176,7 @@ public static class CompilerDriver
     /// <summary>The result of a compilation.</summary>
     /// <param name="Status">The phase reached / the failure category.</param>
     /// <param name="OutputDll">The output assembly path (set once an output location is known).</param>
-    /// <param name="GeneratedCsPath">The emitted <c>.g.cs</c> path (set once C# is generated).</param>
+    /// <param name="GeneratedSourcePath">The source text the back end generated (the C# back end's <c>.g.cs</c>); null when it wrote none.</param>
     /// <param name="Errors">Human-readable diagnostics for a non-success outcome.</param>
     /// <param name="Warnings">Non-failing edition diagnostics (obsolete/archaic 0903 flags; removed constructs
     /// under <see cref="Editions.EditionInfo.Permissive"/> of <see cref="Options.Edition"/>). Present on EVERY outcome, success included — the CLI prints them
@@ -184,7 +184,7 @@ public static class CompilerDriver
     public sealed record Result(
         Outcome Status,
         string OutputDll,
-        string? GeneratedCsPath,
+        string? GeneratedSourcePath,
         IReadOnlyList<string> Errors,
         IReadOnlyList<string> Warnings)
     {
@@ -460,7 +460,7 @@ public static class CompilerDriver
             expansion = ExpansionAssemblies.Write(bound.Expansions, options, edition, backend);
             string[] warnings = [.. feWarnings, .. edition.Warnings, .. expansion.Warnings];
             if (expansion.Errors.Count > 0)
-                return new Result(expansion.Failure, outputDll, expansion.GeneratedCsPath, expansion.Errors, warnings)
+                return new Result(expansion.Failure, outputDll, expansion.GeneratedSourcePath, expansion.Errors, warnings)
                     { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = expansion.Files, Diagnostics = Reported(expansion.Diagnostics) };
             // The generated text is the same on every host whatever its culture (InvariantCultureScope).
             BackendArtifact artifact;

@@ -166,8 +166,8 @@ public sealed class UseTierEditionInvarianceDriftTests
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "usetier.dll"), SourceFormat: TestSourceFormat.Inline), BackendId.CSharp);
             Assert.True(r.Success, $"--std {edition}: " + string.Join("\n", r.Errors));
-            Assert.NotNull(r.GeneratedCsPath);
-            return File.ReadAllText(r.GeneratedCsPath!);
+            Assert.NotNull(r.GeneratedSourcePath);
+            return File.ReadAllText(r.GeneratedSourcePath!);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

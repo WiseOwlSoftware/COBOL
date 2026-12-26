@@ -1306,7 +1306,7 @@ public sealed class ExternalRepositoryExpansionTests
         Assert.Equal(errors[0], Assert.Single(records).ToString());
     }
     [Fact]   // the CLI names the generated C# only when there is a file to open.
-    public void TheBackendFailureHeadline_NamesTheGeneratedCSharp_OnlyWhenItExists()
+    public void TheBackendFailureHeadline_NamesTheGeneratedSource_OnlyWhenItExists()
     {
         Assert.Equal("error: backend compilation failed:", Program.BackendFailureHeadline(null));
         Assert.Equal("error: backend compilation failed:", Program.BackendFailureHeadline(""));
@@ -1315,7 +1315,7 @@ public sealed class ExternalRepositoryExpansionTests
         {
             string cs = Path.Combine(dir, "X.g.cs");
             File.WriteAllText(cs, "// generated");
-            Assert.Equal($"error: backend compilation failed (generated C# at {cs}):", Program.BackendFailureHeadline(cs));
+            Assert.Equal($"error: backend compilation failed (generated source at {cs}):", Program.BackendFailureHeadline(cs));
         });
     }
 }

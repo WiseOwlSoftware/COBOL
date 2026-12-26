@@ -65,8 +65,8 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
             CompilationInputs.CompileClock = () => clock;
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), SourceFormat: format), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
-            Assert.NotNull(result.GeneratedCsPath);
-            return File.ReadAllText(result.GeneratedCsPath!);
+            Assert.NotNull(result.GeneratedSourcePath);
+            return File.ReadAllText(result.GeneratedSourcePath!);
         }
         finally
         {
