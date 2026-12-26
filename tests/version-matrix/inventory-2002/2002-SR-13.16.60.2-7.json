@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.60.2-7",
  "rule-digest": "1b3ea20d6766",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenStatusTarget",
  "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-global; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-7",
  "notes": "§2002:13.16.60.2 SR7 'If identifier-2 references a global name, the subject of the entry shall be global.' ScreenStatusTarget refuses a global identifier-2 with a non-global subject. pb5577-validate-status-global (refuse-at includes 2002) refused at --std 2002 with COBOL9097 citing §2002:13.16.60.2 SR7; control 2002-SR-13_16_60_2-7 (both records GLOBAL) passes (E)."
 }

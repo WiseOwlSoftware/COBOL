@@ -177,13 +177,13 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     }
 
     /// <summary>GR4 d's two questions of the USE declaratives a statement of the current element can select, asked of the Format-1 ones
-    /// (<see cref="BoundDeclarative.ModeIndex"/> is the <see cref="FileOpenMode"/> ordinal; null for a file-name-targeted or
+    /// (<see cref="BoundDeclarative.Mode"/>, null for a file-name-targeted or
     /// Format-3/4 declarative, which GR4 d does not consider): whether ANY is an open-mode declarative (USE … ON
     /// INPUT/OUTPUT/I-O/EXTEND — the INVALID-KEY rule), and whether an INPUT or I-O one is (the AT-END rule).</summary>
-    private bool HasModeDeclarative => _flags.Procedure?.Declaratives.Any(d => d.ModeIndex is not null) == true;
+    private bool HasModeDeclarative => _flags.Procedure?.Declaratives.Any(d => d.Mode is not null) == true;
 
     private bool HasReadModeDeclarative => _flags.Procedure?.Declaratives.Any(
-        d => d.ModeIndex == (int)FileOpenMode.Input || d.ModeIndex == (int)FileOpenMode.IO) == true;
+        d => d.Mode is FileOpenMode.Input or FileOpenMode.IO) == true;
 
     // ── FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b) — record that the current source element calls a function
     //    (a FUNCTION activation, a keyword-omitted function-identifier §2023:8.4.3.2.3 SR2) or invokes a method (INVOKE,

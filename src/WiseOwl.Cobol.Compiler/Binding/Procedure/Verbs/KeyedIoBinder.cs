@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -164,7 +165,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         // The two INDEPENDENT lock brackets of §2023:14.9.30.2: bracket 2 (retention) binds first,
         // because SR3 tests bracket 1's IGNORING LOCK against it. Same shape as SequentialIoBinder.BindRead —
         // both READ arms, so the split cannot be half-applied (feedback_two_arm_dispatch).
-        BoundRecordLock retention = ReadPhrases.BindRetention(r, file);
+        FileRecordLock retention = ReadPhrases.BindRetention(r, file);
         // COBOL-85: AT END or INVALID KEY is mandatory where no applicable USE procedure takes the exception.
         ctx.ExceptionPhrases.Require(file, InvalidKeyVerb.Read, r.conditionalPhrases());
         return new BoundKeyedRead(file, kind, keyIndex, into, atEnd, notAtEnd, invalid)
@@ -180,7 +181,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
     /// LOCK]). The print-control phrases (ADVANCING / END-OF-PAGE) apply to sequential print files only and fail
     /// loud here.</summary>
     public BoundStatement BindWrite(Core.WriteStatementContext w, FileModel file, Place record,
-        BoundRecordLock lock_, RetrySpec? retry, Func<BoundMove?> bindFrom)
+        FileRecordLock lock_, RetrySpec? retry, Func<BoundMove?> bindFrom)
     {
         // COBOL-85 has one WRITE format per I-O module, and the relative (§1985:VIII.4.9.2) and indexed (§1985:IX.4.9.2)
         // ones print "WRITE record-name-1 [FROM identifier-1]" and the INVALID KEY phrases, no print-control phrase; 2002
@@ -202,7 +203,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
     /// specified for a relative-organization file in SEQUENTIAL access mode (its rewrite has no key condition —
     /// only '43'/'49' logic errors, which route to exception processing).</summary>
     public BoundStatement BindRewrite(Core.RewriteStatementContext rw, FileModel file, Place record,
-        BoundRecordLock lock_, RetrySpec? retry, Func<BoundMove?> bindFrom)
+        FileRecordLock lock_, RetrySpec? retry, Func<BoundMove?> bindFrom)
     {
         // §2023:14.9.35.3 SR2, arm (b) — "… or a file with relative organization and sequential access mode". Arm (a),
         // sequential ORGANIZATION, never reaches here and is screened at SequentialIoBinder.BindRewrite; the rule has two

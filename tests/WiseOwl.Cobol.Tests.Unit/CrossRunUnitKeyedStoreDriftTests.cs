@@ -248,7 +248,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         {
             void Indexed(FileRegistry reg, string name, FileSharing? sharing)
             {
-                reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed(name, host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
                 reg.Registration.AddAlternateKey(name, key: [new(4, 1)], duplicates: true);
                 if (sharing is { } s) reg.Sharing.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
@@ -315,7 +315,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         {
             void Indexed(FileRegistry reg)
             {
-                reg.Registration.RegisterIndexed("F", host, recordWidth: 6, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                reg.Registration.RegisterIndexed("F", host, recordWidth: 6, optional: false, accessMode: FileAccessMode.Dynamic,
                     primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
                 reg.Registration.AddAlternateKey("F", key: [new(4, 1)], duplicates: true);
                 reg.Registration.AddAlternateKey("F", key: [new(5, 1)], duplicates: true);

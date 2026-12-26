@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -35,7 +36,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         var opens = new List<BoundStatement>();
         foreach (var clause in o.openClause())
         {
-            BoundOpenMode mode = OpenModeOperand.Of(clause.openMode());
+            FileOpenMode mode = OpenModeOperand.Of(clause.openMode());
             // ⛔ THE PHRASES ARE SCOPED TO THIS GROUP, WHICH IS WHY THEY ARE DECLARED INSIDE THIS LOOP.
             // §2023:14.9.27.2's general format nests [sharing-phrase] and [retry-phrase] INSIDE the outer repeated
             // group, beside the open mode and the file-names they govern; the outer group carries the trailing
@@ -47,7 +48,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             // rejected legal source at SR8.
             // The 2002 EDITION gate is elsewhere: the post-bind VersionConformancePass (Step 14c) recognizes
             // the SHARING phrase on the parse tree; the binder just records it.
-            SharingMode? sharing = clause.sharingPhrase() is { } sp && sp.sharingMode() is { } sm
+            FileSharing? sharing = clause.sharingPhrase() is { } sp && sp.sharingMode() is { } sm
                 ? FileControlBinder.MapSharing(sm)   // ONE mapper for both writers of the `sharingMode` production
                 : null;
             // What evaluates the RETRY phrase's expression is each separate OPEN's own (GR20), so it is taken off the statement's queues here and
@@ -88,10 +89,10 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
                 // The 2002 EDITION gate for REVERSED stays where every removal gate lives, the post-bind
                 // VersionConformancePass (`open-reversed-removed-2002`, COBOL0902); NO REWIND survives into
                 // 2023 ungated. This binder is edition-agnostic and binds the phrase the source wrote.
-                BoundOpenTapePhrase tape =
-                    spec.REWIND() is not null ? BoundOpenTapePhrase.NoRewind
-                    : spec.REVERSED() is not null ? BoundOpenTapePhrase.Reversed
-                    : BoundOpenTapePhrase.None;
+                OpenTapePhrase tape =
+                    spec.REWIND() is not null ? OpenTapePhrase.NoRewind
+                    : spec.REVERSED() is not null ? OpenTapePhrase.Reversed
+                    : OpenTapePhrase.None;
                 // The phrase's own syntax rules — ONE table-driven screen for both alternatives (§2023:14.9.27.3
                 // SR5 + SR6 for NO REWIND; the COBOL-85 general format's INPUT/record-sequential restrictions
                 // for REVERSED). A screen, not a branch: a violation is REPORTED and the statement still binds
@@ -101,7 +102,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
                 // storage medium" answerable — the CLOSE twin of SR5 (§2023:14.9.6.3 SR1) plays exactly this role
                 // for Table 14's N/A cells — and what keeps REVERSED off the LINE SEQUENTIAL medium that has
                 // no backward walk (§2023:14.9.30.3 SR7).
-                if (!_openRules.CheckOpenTapePhrase(file, mode, tape)) tape = BoundOpenTapePhrase.None;
+                if (!_openRules.CheckOpenTapePhrase(file, mode, tape)) tape = OpenTapePhrase.None;
                 opens.Add(host.Statements.ImplicitStatement(() => new BoundOpen([new BoundOpenFile(file, mode, sharing, retry, tape, UnsupportedOrg(file, "OPEN"))]), retrySteps)!);
             }
         }
@@ -234,7 +235,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         // The WRITE lock/RETRY phrases (§2023:14.9.51 Format 1/2 — [retry-phrase] [WITH LOCK | WITH NO LOCK]) bind
         // for EVERY organization; the emitter routes a lock-relevant statement through the governed runtime entry.
         // The pair is ONE retryLockPhrases element in whichever place the edition prints it.
-        BoundRecordLock wlock = fileLock.CheckRecordLockPhrase(file, w.retryLockPhrases()?.recordLockPhrase(), "WRITE");   // §2023:14.9.51 SR22 → COBOL1512
+        FileRecordLock wlock = fileLock.CheckRecordLockPhrase(file, w.retryLockPhrases()?.recordLockPhrase(), "WRITE");   // §2023:14.9.51 SR22 → COBOL1512
         RetrySpec? wretry = fileLock.BindVerbRetry(w.retryLockPhrases()?.retryPhrase());                                    // §2023:14.7.9 / §2023:14.9.51.4 GR16
         if (!file.IsSequential) return keyedIo.BindWrite(w, file, record, wlock, wretry, bindFrom);   // relative/indexed WRITE (ISO 14.9.51 GR29-42)
 
@@ -329,7 +330,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         // The two INDEPENDENT lock brackets of §2023:14.9.30.2, bound in the order the rules read them: bracket 2
         // (retention) first, because SR3 tests bracket 1's IGNORING LOCK against it.
         var contention = r.readLockContentionPhrase();
-        BoundRecordLock retention = readPhrases.BindRetention(r, file);   // §2023:14.9.30 SR4 → COBOL1512
+        FileRecordLock retention = readPhrases.BindRetention(r, file);   // §2023:14.9.30 SR4 → COBOL1512
 
         // ── The three phrases this arm MUST NOT PARSE AND DROP ──────────────────────────────
         // §2023:14.9.30.4 GR19 is the rule that decides a READ's format: "An implicit or explicit NEXT phrase or a
@@ -412,7 +413,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             return BoundRejected.Reported(ctx.Edition);
         if (!ctx.FileOperands.ScreenImplicitLinkageFileOperands(file, "REWRITE", rw))
             return BoundRejected.Reported(ctx.Edition);
-        BoundRecordLock rlock = fileLock.CheckRecordLockPhrase(file, rw.retryLockPhrases()?.recordLockPhrase(), "REWRITE");   // §2023:14.9.35 SR4 → COBOL1512
+        FileRecordLock rlock = fileLock.CheckRecordLockPhrase(file, rw.retryLockPhrases()?.recordLockPhrase(), "REWRITE");   // §2023:14.9.35 SR4 → COBOL1512
         RetrySpec? rretry = fileLock.BindVerbRetry(rw.retryLockPhrases()?.retryPhrase());                                      // §2023:14.7.9 / §2023:14.9.35.4 GR11
         if (!file.IsSequential) return keyedIo.BindRewrite(rw, file, record, rlock, rretry, bindFrom);   // relative/indexed REWRITE (ISO 14.9.35 GR18-25)
         // §2023:14.9.35.3 SR2, arm (a) — "Neither the INVALID KEY phrase nor the NOT INVALID KEY phrase shall be

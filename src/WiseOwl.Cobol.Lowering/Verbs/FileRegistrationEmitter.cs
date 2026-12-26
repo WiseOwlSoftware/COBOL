@@ -468,17 +468,11 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// the emitter, for one file shape only, while a clause-less file's default stays undecided.</para></summary>
     private ImmutableArray<EmitStmt> SharingRegistration(EmitBuilder b, FileModel file)
     {
-        if (file.Sharing == SharingMode.None && file.LockMode is null) return [];
+        if (file.Sharing is null && file.LockMode is null) return [];
         var register = RuntimeRefs.CobolFile.RegisterSharing;
-        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15. Every named mode goes through the ONE mapping, FileOperands.Sharing.
-        EmitExpr sharing = file.Sharing == SharingMode.None ? b.Default(register.ParameterTypes[1])
-            : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.FileSharing), b.Constant(RuntimeRefs.Types.FileSharing, (int)FileOperands.Sharing(file.Sharing)));
-        var lockMode = (file.LockMode?.Kind ?? LockKind.None) switch
-        {
-            LockKind.Manual => FileLockMode.Manual,
-            LockKind.Automatic => FileLockMode.Automatic,
-            _ => FileLockMode.None,
-        };
-        return [b.Do(b.Call(register, null, Key(b, file), sharing, b.Constant(register.ParameterTypes[2], (int)lockMode), b.Constant(Flag, file.LockMode?.Multiple ?? false)))];
+        EmitExpr sharing = file.Sharing is not { } mode ? b.Default(register.ParameterTypes[1])
+            : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.FileSharing), b.Constant(RuntimeRefs.Types.FileSharing, (int)mode));
+        return [b.Do(b.Call(register, null, Key(b, file), sharing, FileOperands.EnumArg(b, register, 2, file.LockMode?.Kind ?? FileLockMode.None),
+            b.Constant(Flag, file.LockMode?.Multiple ?? false)))];
     }
 }

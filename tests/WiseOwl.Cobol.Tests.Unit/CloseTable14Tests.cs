@@ -130,8 +130,8 @@ public sealed class CloseTable14Tests
             Assert.Equal(FileStatusCode.FileNotOpen, reg.Status("S"));
 
             // (d) Non-sequential: every phrase cell is N/A.
-            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, 0, 4, -1, -1);
-            reg.Registration.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, 0, [new(0, 4)], -1, -1);
+            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, FileAccessMode.Sequential, 4, -1, -1);
+            reg.Registration.RegisterIndexed("I", Path.Combine(dir, "i.dat"), 8, false, FileAccessMode.Sequential, [new(0, 4)], -1, -1);
             Assert.Throws<InvalidOperationException>(() => reg.CloseReelUnit("R"));
             Assert.Throws<InvalidOperationException>(() => reg.CloseReelUnitForRemoval("R"));
             Assert.Throws<InvalidOperationException>(() => reg.CloseNoRewind("I"));
@@ -175,7 +175,7 @@ public sealed class CloseTable14Tests
 
             // (d) Non-sequential: §2023:14.9.27.3 SR5 rejects the phrase at bind time (COBOL1802), so the runtime
             // arm behind it is loud — the OPEN twin of the CLOSE N/A cells asserted above.
-            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, 0, 4, -1, -1);
+            reg.Registration.RegisterRelative("R", Path.Combine(dir, "r.dat"), 8, false, FileAccessMode.Sequential, 4, -1, -1);
             Assert.Throws<InvalidOperationException>(() => reg.OpenNoRewindStatic("R", FileOpenMode.Input));
         }
         finally { ScratchDirectory.Remove(dir); }

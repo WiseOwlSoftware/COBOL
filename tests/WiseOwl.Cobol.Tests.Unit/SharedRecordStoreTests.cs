@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class SharedRecordStoreTests
 {
-    private const int Random = 1;   // KeyedAccess.Random
+    private const FileAccessMode Random = FileAccessMode.Random;
 
     /// <summary>Two RANDOM-access relative connectors over one host, records 1..n preloaded through A.</summary>
     private static (FileRegistry reg, string host) TwoConnectors(params string[] records)

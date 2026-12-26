@@ -46,7 +46,6 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // reaches emission carries a record area — §2023:14.9.30.4 GR6's implied description when none was written.
         var key = UseTierEmitter.FileKey(b, file, ctx.Tree?.Self);
         var assign = b.Constant(Str, file.AssignTarget);
-        var access = b.Constant(Int, (int)file.AccessMode);   // FileAccessMode ordinals mirror the runtime KeyedAccess enum
         var optional = b.Constant(Flag, file.Optional);
         // A variable-length file registers its record-size bounds (ISO §2023:13.18.43.4 GR9/GR10) for the GR14/§2023:14.9.35
         // GR20 '44' boundary checks; the keyed frames already carry per-record lengths.
@@ -56,7 +55,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         if (file.Organization == FileOrganization.Relative)
         {
             var relative = RuntimeRefs.CobolFile.RegisterRelative;
-            list.Add(b.Do(b.Call(relative, null, key, assign, b.Constant(Int, file.RecordWidth), optional, access, b.Constant(Int, file.RelativeKeyItem?.Pic?.Digits ?? 0),
+            list.Add(b.Do(b.Call(relative, null, key, assign, b.Constant(Int, file.RecordWidth), optional, FileOperands.EnumArg(b, relative, 4, file.AccessMode), b.Constant(Int, file.RelativeKeyItem?.Pic?.Digits ?? 0),
                 Bound(relative, 6, file.VaryMin), Bound(relative, 7, file.VaryMax), b.Constant(Str, file.CobolName), b.Constant(Int, ctx.Data.DialectLevel))));
             list.AddRange(seqIo.Registration.AreaRegistrations(b, file));   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
             return list.ToImmutable();
@@ -67,7 +66,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             return list.ToImmutable();
         }
         var indexed = RuntimeRefs.CobolFile.RegisterIndexed;
-        list.Add(b.Do(b.Call(indexed, null, key, assign, b.Constant(Int, file.RecordWidth), optional, access, KeySegments(b, primeWindows),
+        list.Add(b.Do(b.Call(indexed, null, key, assign, b.Constant(Int, file.RecordWidth), optional, FileOperands.EnumArg(b, indexed, 4, file.AccessMode), KeySegments(b, primeWindows),
             Bound(indexed, 6, file.VaryMin), Bound(indexed, 7, file.VaryMax), FileRegistrationEmitter.Or(b, indexed, 8, Collation(b, file.PrimeKeyCollation)),
             FileRegistrationEmitter.Or(b, indexed, 9, NationalSequence(b, file.PrimeKeyCollation)),
             b.Constant(Str, file.CobolName), b.Constant(Int, ctx.Data.DialectLevel))));
@@ -288,7 +287,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 var read = RuntimeRefs.CobolFile.ReadShared;
                 var types = read.Definition.ParameterTypes;
                 body.Add(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
-                    FileOperands.EnumArg(b, read, 2, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
+                    FileOperands.EnumArg(b, read, 2, rd.Locks.Lock), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
                     FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(img), EmitRefKind.Out)))));
                 break;
             }
@@ -306,7 +305,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 var read = RuntimeRefs.CobolFile.ReadKeyedShared;
                 var types = read.Definition.ParameterTypes;
                 body.Add(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], ConnectorKeyIndex(file, rd.KeyIndex)), keyImage,
-                    FileOperands.EnumArg(b, read, 3, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[4], rd.Locks.IgnoringLock),
+                    FileOperands.EnumArg(b, read, 3, rd.Locks.Lock), b.Constant(types[4], rd.Locks.IgnoringLock),
                     FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(img), EmitRefKind.Out),
                     keyExtents ?? b.Constant(types[8], null)))));
                 break;
@@ -422,7 +421,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // A keyed WRITE has no ADVANCING phrase, so the call leaves `advance` out: a record with an extent table passes `areaExtents` after the omitted argument, by name
         // (OmittedArgument), and one without leaves both to their defaults.
         body.Add(b.LocalDecl(st, b.Call(write, null, key, wimg, lenArg,
-            FileOperands.EnumArg(b, write, 3, FileOperands.Lock(wr.Lock)), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
+            FileOperands.EnumArg(b, write, 3, wr.Lock), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents ?? b.Omitted(write, 8),
             b.Omitted(write, 9), b.Omitted(write, 10), ReleasedRecordEmitter.ImplicitRecordArg(b, write, 11, file, wr.Record))));
         body.AddRange(seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg));
@@ -472,7 +471,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var types = rewrite.Definition.ParameterTypes;
         var extents = seqIo.Released.SentExtents(rw.Record);
         body.Add(b.LocalDecl(st, b.Call(rewrite, null, key, rimg, lenArg,
-            FileOperands.EnumArg(b, rewrite, 3, FileOperands.Lock(rw.Lock)), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
+            FileOperands.EnumArg(b, rewrite, 3, rw.Lock), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
             extents ?? b.Constant(types[6], null), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen),
             ReleasedRecordEmitter.ImplicitRecordArg(b, rewrite, 9, file, rw.Record))));
         body.AddRange(seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg));

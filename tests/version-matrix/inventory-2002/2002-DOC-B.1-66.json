@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-66",
  "rule-digest": "5fe6e441ac45",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-66; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#FormatTest",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-66; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#FormatTest",
  "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-usage-format; conformance:cases/14.9.50-VALIDATE/pb5577-validate-edited-format",
  "notes": "§2002:13.16.38.3 GR14 and §2002:13.16.58.3 GR3 (format validation of usages other than display or national). The three cases pass at --std 2002 and report which items are invalid on format per the documented per-usage tests."
 }

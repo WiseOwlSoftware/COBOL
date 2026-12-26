@@ -63,7 +63,7 @@ internal sealed class RelativeConnector : KeyedConnector
     /// <inheritdoc/>  (sequential access targets the last-read slot, §2023:14.9.35.4 GR5 / §2023:14.9.10.4 GR2;
     /// random/dynamic the slot named by the RELATIVE KEY item, §2023:14.9.35.4 GR21 / §2023:14.9.10.4 GR4 — the
     /// ACCESS MODE alone selects the target, see <see cref="KeyedConnector"/>)
-    protected override string MutationTargetRecordIdCore(string recordImage, RecordExtents? recordExtents) => Access == KeyedAccess.Sequential
+    protected override string MutationTargetRecordIdCore(string recordImage, RecordExtents? recordExtents) => Access == FileAccessMode.Sequential
         ? SequentialMutationTarget
         : _pendingKey > 0 ? Identity(_pendingKey) : "";
 
@@ -74,7 +74,7 @@ internal sealed class RelativeConnector : KeyedConnector
     // was written (§2023:13.18.43.4 GR13) and reports it on READ (GR15); WRITE/REWRITE outside the VaryMin/VaryMax bounds is
     // the GR14/§2023:14.9.35.4 GR20 '44'.
 
-    public RelativeConnector(string hostPath, int recordWidth, KeyedAccess access, int relativeKeyDigits,
+    public RelativeConnector(string hostPath, int recordWidth, FileAccessMode access, int relativeKeyDigits,
         int varyMin = -1, int varyMax = -1)
         : base(hostPath, recordWidth, access, varyMin, varyMax)
     {
@@ -347,7 +347,7 @@ internal sealed class RelativeConnector : KeyedConnector
         // ⛔ The open mode is NOT a disjunct here: a random- or dynamic-access connector open
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a REACHABLE runtime state, and Table 20
         // leaves its WRITE cell blank — item 8 b) below is what it must answer, not GR29 a)'s append.
-        bool sequentialRelease = Access == KeyedAccess.Sequential;
+        bool sequentialRelease = Access == FileAccessMode.Sequential;
         // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
         if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
@@ -426,7 +426,7 @@ internal sealed class RelativeConnector : KeyedConnector
         // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104): GR3's '49' and GR5's '43', then GR20's size '44'
         // and the content's '91', and only then the record the statement replaces — GR21's '23' for random/dynamic access.
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
-        bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR5 vs. GR21 — the ACCESS MODE alone
+        bool sequential = Access == FileAccessMode.Sequential;   // §2023:14.9.35.4 GR5 vs. GR21 — the ACCESS MODE alone
         if (ImplicitRecord is null) image = Area.WithAreaTail(image, length, extents);   // the record area past the program's storage
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
@@ -451,7 +451,7 @@ internal sealed class RelativeConnector : KeyedConnector
     public string Delete()
     {
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR1, '43' GR2
-        bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.10.4 GR2 vs. GR4 — the ACCESS MODE alone
+        bool sequential = Access == FileAccessMode.Sequential;   // §2023:14.9.10.4 GR2 vs. GR4 — the ACCESS MODE alone
         // GR4's invalid key for random/dynamic access; for sequential access GR2's "the record that was accessed by
         // that READ statement", which another connector may have deleted since — '23', not a success over nothing
         // (the indexed organization's answer, DOC-A.1-104 (4)).

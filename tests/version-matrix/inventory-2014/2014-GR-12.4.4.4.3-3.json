@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.4.3-3",
  "rule-digest": "109b123a8096",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/FileAccessMode.cs#FileAccessMode",
  "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic; conformance:cases/12.4.5.5-General/GR-12_4_5_5_3-3; conformance:cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07",
  "notes": "§2014:12.4.4.4.3 GR3 \"If the access mode is random: a) For a\". a) the relative key selects the record (l1c12_access_mode_random_dynamic, GR-12_4_5_5_3-3: key 9 reads R9, 3 gives 23); b) the prime record key (same cases) and an alternate record key (g85_bf21_07 line RND ALT2 B02)."
 }

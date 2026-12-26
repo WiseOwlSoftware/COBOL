@@ -258,7 +258,7 @@ public sealed class RelativeEngineTests
             Assert.Equal("23", FileHarness.Read(a, "A", FileOrg.Relative, 1, out _));      // §2023:9.1.13.5 3 a): B deleted it
             Assert.Equal("23", FileHarness.Delete(a, "A", FileOrg.Relative, 1));
             var c = new FileRegistry();                       // an INPUT OPEN beside two writers
-            FileHarness.Register(c, "C", host, FileOrg.Relative, FileSharing.AllOther, access: KeyedAccess.Sequential);
+            FileHarness.Register(c, "C", host, FileOrg.Relative, FileSharing.AllOther, access: FileAccessMode.Sequential);
             c.OpenStatic("C", FileOpenMode.Input);
             var seen = new List<string>();
             while (FileHarness.ReadNext(c, "C", out string next) == "00")
@@ -295,7 +295,7 @@ public sealed class RelativeEngineTests
             writer.OpenStatic("W", FileOpenMode.IO);
             Assert.Equal("00", writer.Status("W"));
             var reader = new FileRegistry();
-            FileHarness.Register(reader, "R", host, FileOrg.Relative, FileSharing.AllOther, access: KeyedAccess.Dynamic);
+            FileHarness.Register(reader, "R", host, FileOrg.Relative, FileSharing.AllOther, access: FileAccessMode.Dynamic);
             reader.OpenStatic("R", FileOpenMode.Input);
             Assert.Equal("00", reader.Status("R"));
             var writes = Task.Run(() =>
@@ -344,7 +344,7 @@ public sealed class RelativeEngineTests
             for (int n = 1; n < 800; n += 2) Assert.Equal("00", FileHarness.Write(seed, "S", FileOrg.Relative, n, "ODD "));
             seed.Close("S");
             var reader = new FileRegistry();
-            FileHarness.Register(reader, "R", host, FileOrg.Relative, FileSharing.AllOther, access: KeyedAccess.Sequential);
+            FileHarness.Register(reader, "R", host, FileOrg.Relative, FileSharing.AllOther, access: FileAccessMode.Sequential);
             reader.OpenStatic("R", FileOpenMode.Input);
             var writer = new FileRegistry();
             FileHarness.Register(writer, "W", host, FileOrg.Relative, FileSharing.AllOther);
@@ -379,7 +379,7 @@ public sealed class RelativeEngineTests
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             var ebcdic = new CodeSetConversion(Encoding.GetEncoding(37).GetChars([.. Enumerable.Range(0, 256).Select(b => (byte)b)]));
             var extents = new WiseOwl.Cobol.Runtime.RecordExtents([0, 3], [3, 2]);
-            var w = new RelativeConnector(host, 10, KeyedAccess.Random, 10, varyMin: 1, varyMax: 10) { CodeSet = ebcdic };
+            var w = new RelativeConnector(host, 10, FileAccessMode.Random, 10, varyMin: 1, varyMax: 10) { CodeSet = ebcdic };
             Assert.Equal("00", w.Open(FileOpenMode.Output));
             (long Key, string Image, WiseOwl.Cobol.Runtime.RecordExtents? Extents)[] records =
                 [(2, "AB", null), (9, "ABCDEFGHIJ", null), (2_000_000_000, "KLMNO", extents)];
@@ -394,7 +394,7 @@ public sealed class RelativeEngineTests
             Assert.True(Contains(file, [0xC1, 0xC2, 0xC3, 0xC4]), "the payload is in the CODE-SET (CCSID 37 'ABCD')");
             Assert.False(Contains(file, "ABCDEFGHIJ"u8.ToArray()), "no native image of the record reaches the medium");
 
-            var r = new RelativeConnector(host, 10, KeyedAccess.Random, 10, varyMin: 1, varyMax: 10) { CodeSet = ebcdic };
+            var r = new RelativeConnector(host, 10, FileAccessMode.Random, 10, varyMin: 1, varyMax: 10) { CodeSet = ebcdic };
             Assert.Equal("00", r.Open(FileOpenMode.Input));
             foreach (var (key, image, ext) in records)
             {
@@ -426,7 +426,7 @@ public sealed class RelativeEngineTests
         string host = FileHarness.Tmp("recsize");
         try
         {
-            var w = new RelativeConnector(host, 80, KeyedAccess.Random, 4);
+            var w = new RelativeConnector(host, 80, FileAccessMode.Random, 4);
             Assert.Equal("00", w.Open(FileOpenMode.Output));
             for (int key = 1; key <= 100; key++)
             {
@@ -461,7 +461,7 @@ public sealed class RelativeEngineTests
         {
             File.WriteAllBytes(host, WholeStoreFile.Bytes('R', 5, "0001AAAA"));
             byte[] before = File.ReadAllBytes(host);
-            var c = new RelativeConnector(host, 8, KeyedAccess.Random, 4);
+            var c = new RelativeConnector(host, 8, FileAccessMode.Random, 4);
             Assert.Equal("39", c.Open(FileOpenMode.IO));
             Assert.Equal(before, File.ReadAllBytes(host));
         }
@@ -478,7 +478,7 @@ public sealed class RelativeEngineTests
         string host = FileHarness.Tmp("keys");
         try
         {
-            var c = new RelativeConnector(host, 8, KeyedAccess.Random, 4);
+            var c = new RelativeConnector(host, 8, FileAccessMode.Random, 4);
             Assert.Equal("00", c.Open(FileOpenMode.Output));
             c.SetPendingKey(4);
             Assert.Equal("00", c.Write("0004DDDD"));
@@ -492,7 +492,7 @@ public sealed class RelativeEngineTests
             Assert.Equal("00", c.Close());
 
             // Tear the record's leaf (the only tree page): the first page past the three meta pages that the tree uses.
-            var t = new RelativeConnector(host, 8, KeyedAccess.Random, 4);
+            var t = new RelativeConnector(host, 8, FileAccessMode.Random, 4);
             byte[] file = File.ReadAllBytes(host);
             int leaf = Enumerable.Range(3, file.Length / PageHeader.PageSize - 3)
                 .Single(p => file[p * PageHeader.PageSize] == (byte)PageKind.Leaf
@@ -763,7 +763,7 @@ public sealed class RelativeEngineTests
             PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ => { xWrites++; return null; });
             try
             {
-                FileHarness.Register(x, "XI", host, FileOrg.Relative, FileSharing.AllOther, access: KeyedAccess.Random);
+                FileHarness.Register(x, "XI", host, FileOrg.Relative, FileSharing.AllOther, access: FileAccessMode.Random);
                 x.OpenStatic("XI", FileOpenMode.Input);
                 Assert.Equal("00", x.Status("XI"));
                 FileHarness.Register(x, "XO", host, FileOrg.Relative, FileSharing.AllOther);

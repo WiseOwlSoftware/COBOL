@@ -29,12 +29,12 @@ public sealed class FileHarnessExtendDeclarationTests
 
     /// <summary>EXTEND is sequential access's and no other mode forces it: the declaration an OPEN of each mode can make.</summary>
     [Theory]
-    [InlineData(FileOpenMode.Input, nameof(KeyedAccess.Dynamic))]
-    [InlineData(FileOpenMode.Output, nameof(KeyedAccess.Dynamic))]
-    [InlineData(FileOpenMode.IO, nameof(KeyedAccess.Dynamic))]
-    [InlineData(FileOpenMode.Extend, nameof(KeyedAccess.Sequential))]
+    [InlineData(FileOpenMode.Input, nameof(FileAccessMode.Dynamic))]
+    [InlineData(FileOpenMode.Output, nameof(FileAccessMode.Dynamic))]
+    [InlineData(FileOpenMode.IO, nameof(FileAccessMode.Dynamic))]
+    [InlineData(FileOpenMode.Extend, nameof(FileAccessMode.Sequential))]
     public void TheAccessAnOpenModeCanDeclare_IsSequentialForExtendOnly(FileOpenMode mode, string expected) =>
-        Assert.Equal(Enum.Parse<KeyedAccess>(expected), FileHarness.AccessFor(mode));
+        Assert.Equal(Enum.Parse<FileAccessMode>(expected), FileHarness.AccessFor(mode));
 
     /// <summary>The declaration <see cref="FileHarness.AccessFor"/> gives opens in its own mode, in every organization:
     /// the success-family status of the OPEN (§2023:14.9.27.4 GR4 with Table 18, an available file not currently open; none of Table 19's refusals applies to a lone connector).</summary>
@@ -59,10 +59,10 @@ public sealed class FileHarnessExtendDeclarationTests
     /// test that made it, in each organization that has an access mode to disagree with — and a SEQUENTIAL file, whose
     /// access mode is always sequential, opens.</summary>
     [Theory]
-    [InlineData(FileOrg.Relative, nameof(KeyedAccess.Dynamic))]
-    [InlineData(FileOrg.Relative, nameof(KeyedAccess.Random))]
-    [InlineData(FileOrg.Indexed, nameof(KeyedAccess.Dynamic))]
-    [InlineData(FileOrg.Indexed, nameof(KeyedAccess.Random))]
+    [InlineData(FileOrg.Relative, nameof(FileAccessMode.Dynamic))]
+    [InlineData(FileOrg.Relative, nameof(FileAccessMode.Random))]
+    [InlineData(FileOrg.Indexed, nameof(FileAccessMode.Dynamic))]
+    [InlineData(FileOrg.Indexed, nameof(FileAccessMode.Random))]
     public void OpenExtend_OverANonSequentialDeclaration_FailsTheTest(FileOrg org, string declared)
     {
         string host = FileHarness.Tmp($"refuse-{org}-{declared}");
@@ -70,7 +70,7 @@ public sealed class FileHarnessExtendDeclarationTests
         {
             FileHarness.Seed(host, org, ["SEED"]);
             var reg = new FileRegistry();
-            FileHarness.Register(reg, "F", host, org, sharing: null, access: Enum.Parse<KeyedAccess>(declared));
+            FileHarness.Register(reg, "F", host, org, sharing: null, access: Enum.Parse<FileAccessMode>(declared));
             var failure = Assert.Throws<FailException>(() => FileHarness.Open(reg, "F", FileOpenMode.Extend));
             Assert.Contains("§2023:14.9.27.3 SR2", failure.Message);
         }

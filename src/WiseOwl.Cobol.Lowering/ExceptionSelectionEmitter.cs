@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -49,10 +50,10 @@ internal static class ExceptionSelectionEmitter
         _ => throw new InvalidOperationException($"a {s.Tier} selector has no exception-name test (§2023:14.9.49.4 GR3)"),
     };
 
-    /// <summary>The bit mask of <c>FileOpenMode</c> ordinals <see cref="OpenModeTest"/> takes.</summary>
-    public static int DeclaredModes(IEnumerable<int> modeIndexes) => modeIndexes.Aggregate(0, (mask, mi) => mask | 1 << mi);
+    /// <summary>The set of open modes <see cref="OpenModeTest"/> takes, as the bit mask <c>CobolFile.UseModeOf</c> reads.</summary>
+    public static int DeclaredModes(IEnumerable<FileOpenMode> modes) => modes.Aggregate(0, (mask, mode) => mask | 1 << (int)mode);
 
-    /// <summary>The test of a WHEN phrase's GR3 b) open-mode tier for the <c>FileOpenMode</c> ordinal <paramref name="modeIndex"/>, among the PERFORM's open-mode phrases
+    /// <summary>The test of a WHEN phrase's GR3 b) open-mode tier for <paramref name="mode"/>, among the PERFORM's open-mode phrases
     /// <paramref name="declaredModes"/>: an EC-I-O condition of a file whose selected mode is that mode. The ONE open mode the tier selects on for the file key is the mode the file
     /// IS open in when one is declared for it, else the mode the executing OPEN or CLOSE is scoped to (<c>CobolFile.UseModeOf</c>, <c>OpenModeMachine.UseModeView</c>). A file is in a
     /// mode's scope when it is "open in the input mode or in the process of being opened in the input mode" (§2023:14.9.49.4 GR6, b) to e) alike), so an OPEN refused '41' on a file open
@@ -60,11 +61,11 @@ internal static class ExceptionSelectionEmitter
     /// selectors of the tier use this one selection, the USE Format-1 switch (<see cref="UseTierEmitter"/>) and a Format-3 PERFORM's WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND arms,
     /// because §2023:14.9.28.4 GR17 makes the WHEN match the USE rule (a WHEN arm that tested the attempted OR the opened mode would run the first-written phrase). The file key is
     /// null for a non-I-O condition or a file-less EC-I-O RAISE.</summary>
-    public static EmitExpr OpenModeTest(EmitBuilder b, int modeIndex, int declaredModes, Func<EmitExpr> ec, Func<EmitExpr> file)
+    public static EmitExpr OpenModeTest(EmitBuilder b, FileOpenMode mode, int declaredModes, Func<EmitExpr> ec, Func<EmitExpr> file)
     {
         var @int = new PrimitiveType(Primitive.Int32);
         return b.Logical(LogicalOp.AndAlso, b.Call(RuntimeRefs.ExceptionCatalog.IsIoName, null, ec()), b.IsNull(file(), negated: true),
-            b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.CobolFile.UseModeOf, null, file(), b.Constant(@int, declaredModes)), b.Constant(@int, modeIndex)));
+            b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.CobolFile.UseModeOf, null, file(), b.Constant(@int, declaredModes)), b.Constant(@int, (int)mode)));
     }
 
     /// <summary>The generated-source banner of a tier in <c>__EcDispatch</c>.</summary>

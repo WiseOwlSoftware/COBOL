@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime.IO;
 using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 
 namespace WiseOwl.Cobol.Compiler.Binding;

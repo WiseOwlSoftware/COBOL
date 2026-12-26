@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.11.2-1",
  "rule-digest": "3eed1e1e9af9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#IsCharacterClass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#IsCharacterClass",
  "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-SR-13_16_11_2-1; conformance:cases/13.18.11-CLASS/pb7605-class-numeric-edited-subject; conformance:cases/13.18.11-CLASS/pb5577-class-numeric-subject",
  "notes": "§2014:13.18.11.2 SR1. Arms: alphabetic (PIC A(3)) and alphanumeric subjects accepted (2002-SR-13_16_11_2-1); national class accepted (NE3 of pb7605, national numeric-edited); class numeric refused (pb5577-class-numeric-subject, COBOL9446)."
 }

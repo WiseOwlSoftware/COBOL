@@ -149,11 +149,11 @@ internal sealed class ProcedureRangeRules
     {
         if (range.Count == 0) return false;
         if (prog.Declaratives?.FirstOrDefault(d => d.Contains(pc)) is not { ReportGroup: null } use
-            || (use.Files.Count == 0 && use.ModeIndex is null))
+            || (use.Files.Count == 0 && use.Mode is null))
             return true;
         bool Triggers(BoundStatement s) =>
             s is BoundCallProgram
-            || UseTriggeringFiles(s).Any(f => use.ModeIndex is not null || use.Files.Contains(f, ReferenceEqualityComparer.Instance))
+            || UseTriggeringFiles(s).Any(f => use.Mode is not null || use.Files.Contains(f, ReferenceEqualityComparer.Instance))
             || s.StatementChildren().Any(Triggers);
         return range.Keys.Any(rangePc => prog.Paragraphs[rangePc].Statements.Any(Triggers));
     }

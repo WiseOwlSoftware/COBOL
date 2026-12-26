@@ -11,6 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// The exception-checking (Format-3) PERFORM binder (ISO §2023:14.9.28 Format 3, COBOL-2023). Produces a
@@ -43,12 +44,12 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
 
         // Resolve each WHEN's operands (mode / exception-name / file) → the descriptor header, the GR14 overlay
         // enables, and the SR14/SR15 operand census.
-        var headers = new List<(int? Mode, List<BoundExceptionSelector> Ops)>();
+        var headers = new List<(FileOpenMode? Mode, List<BoundExceptionSelector> Ops)>();
         var overlay = new List<(string Ec, FileModel? File)>();
         var census = new List<WhenOperandSite>();
         foreach (var w in whenPhrases)
             headers.Add(ResolveWhenOperands(w, overlay, census));
-        int modes = headers.Aggregate(0, (mask, header) => header.Mode is { } mode ? mask | 1 << mode : mask);
+        int modes = headers.Aggregate(0, (mask, header) => header.Mode is { } mode ? mask | 1 << (int)mode : mask);
 
         CheckSr14Sr15(census);
 
@@ -154,7 +155,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
     /// §2023:14.6.13.1 catalog at ANY level (the USE §2023:14.9.49.4 GR3a-3g tiers select by level — NOT the RAISE level-3-only rule),
     /// enforce SR16 (a FILE-paired name shall begin EC-I-O), and the per-name edition window. Contributes GR14
     /// overlay enables and the SR14/SR15 census.</summary>
-    private (int? Mode, List<BoundExceptionSelector> Ops) ResolveWhenOperands(
+    private (FileOpenMode? Mode, List<BoundExceptionSelector> Ops) ResolveWhenOperands(
         Core.PerformWhenPhraseContext w, List<(string, FileModel?)> overlay, List<WhenOperandSite> census)
     {
         var ops = new List<BoundExceptionSelector>();
@@ -162,14 +163,13 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         // Alt 1: WHEN EXCEPTION { INPUT | OUTPUT | I-O | EXTEND | file-name-1… }
         if (w.performWhenModeList() is { } ml)
         {
-            int? mode = OpenModeOperand.ExceptionModeIndex(ml.openMode());
-            if (mode is not null)
+            if (ml.openMode() is { } mode)
             {
                 // The match is made where §2023:14.9.28.4 GR17 puts it, at the raise site, through the USE tiers ("The rules for
                 // determining a match are specified in General rules 3a to 3g of the USE statement"): ExceptionPerformEmitter emits
                 // this form as the GR3b arm whose test is ExceptionSelectionEmitter.OpenModeTest. The phrase enables EC-I-O for the
                 // files in its mode alone (TurnState.WithImplicitEnable), so it adds no name to the overlay.
-                return (mode, ops);
+                return (OpenModeOperand.Of(mode), ops);
             }
             foreach (var fn in ml.fileName())
                 if (ResolveWhenFile(fn) is { } f)

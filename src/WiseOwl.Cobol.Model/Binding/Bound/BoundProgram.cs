@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -66,8 +67,8 @@ public sealed record BoundMethod(string CobolName, string ClrName, int EntryPc, 
 
 /// <summary>One USE declarative section (ISO §2023:14.9.49): the pc <paramref name="Range"/> its use procedure spans
 /// and its trigger scope. Format 1 (AFTER STANDARD ERROR/EXCEPTION): file-scoped (GR3a/GR5,
-/// <paramref name="Files"/> non-empty) or open-mode-scoped (GR3b/GR6b–e, <paramref name="ModeIndex"/> = the
-/// runtime <c>FileOpenMode</c> ordinal). Format 2 (BEFORE REPORTING): <paramref name="ReportGroup"/> names the
+/// <paramref name="Files"/> non-empty) or open-mode-scoped (GR3b/GR6b–e, <paramref name="Mode"/>, null
+/// for every other scope). Format 2 (BEFORE REPORTING): <paramref name="ReportGroup"/> names the
 /// report group the procedure runs just before (GR8 — wired into the report engine's per-group hook at emission).
 /// <paramref name="Global"/> is parsed and recorded; cross-program dispatch (GR4) is the post-CALL wave.
 /// <para>⛔ <b>THE RANGE IS THE SECTION — there is no second, shape-derived "handler end"</b>.
@@ -82,7 +83,7 @@ public sealed record BoundDeclarative(
     string SectionName,
     PcRange Range,
     IReadOnlyList<FileModel> Files,
-    int? ModeIndex,
+    FileOpenMode? Mode,
     bool Global,
     ReportGroupModel? ReportGroup = null,
     IReadOnlyList<BoundExceptionSelector>? EcEntries = null,
@@ -98,7 +99,7 @@ public sealed record BoundDeclarative(
 }
 // EcEntries: the Format-3 scope (ISO §2023:14.9.49.2 — USE AFTER {EXCEPTION CONDITION | EC} {ec-name [FILE f]…}…):
 // each entry is one (exception-name, optional file) selector carrying its GR3 tier (BoundExceptionSelector, the shape a
-// Format-3 PERFORM WHEN operand shares), consumed by the generated __EcDispatch selector's GR3c–g tiers. Null for Format 1/2 declaratives; an F3 declarative has empty Files / null ModeIndex,
+// Format-3 PERFORM WHEN operand shares), consumed by the generated __EcDispatch selector's GR3c–g tiers. Null for Format 1/2 declaratives; an F3 declarative has empty Files / null Mode,
 // so the F1 __IoCheck switches naturally exclude it.
 // Eo: Format 4's ONE operand (USE AFTER {EXCEPTION OBJECT | EO} {object-class-name-1 | interface-name-1},
 // §2023:14.9.49.2 — the EC-OO wave). See BoundEoOperand: the two alternatives are ONE discriminated value, never
