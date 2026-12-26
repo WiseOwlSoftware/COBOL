@@ -42,6 +42,40 @@ public sealed class WordCharacterScreenTests
             STOP RUN.
         """;
 
+    /// <summary>A hyphen that ends a word is refused once, whatever stands before the word: the sign of a VALUE literal, a
+    /// binary operator or a unary one, each of which the tree reads as an operator and so as no character of the word. The
+    /// parse dies at the token after the hyphen and leaves the report to the screen, so a word the screen missed would be a
+    /// refusal that says nothing.</summary>
+    [Theory]
+    [InlineData("VALUE -5-", "DISPLAY S")]
+    [InlineData("VALUE +5-", "DISPLAY S")]
+    [InlineData("VALUE - 5-", "DISPLAY S")]
+    [InlineData("VALUE 1", "MOVE -5- TO S")]
+    [InlineData("VALUE 1", "COMPUTE S = -5-")]
+    [InlineData("VALUE 1", "COMPUTE S = S - S-")]
+    [InlineData("VALUE 1", "COMPUTE S = 5-3-")]
+    [InlineData("VALUE 1", "IF S = -5- DISPLAY S")]
+    public void AWordThatEndsInAHyphen_IsRefusedOnce_AfterAnOperatorToo(string value, string statement)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB9458T.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 S PIC S9 {value}.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                {statement}.
+                STOP RUN.
+            """;
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+        {
+            var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
+            Assert.False(ok);
+            Assert.Contains("COBOL2773", Assert.Single(errors));
+        }
+    }
+
     /// <summary>§2023:8.3.2.1 governs a COBOL WORD; the text of a comment-entry is not one. <c>AUTHOR. JOSÉ € MY_NAME</c> is
     /// legal COBOL-85 (the paragraph itself is deleted by 2002, which the construct gate for it says).</summary>
     [Theory]
