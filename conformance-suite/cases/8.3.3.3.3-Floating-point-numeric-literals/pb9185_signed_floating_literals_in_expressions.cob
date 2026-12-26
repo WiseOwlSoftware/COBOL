@@ -10,9 +10,6 @@
 *> literal after it.
 *> The rule is about a significand whose digits are all zero. That of 5 and of 6 has a zero in front and another digit, so
 *> its minus sign (5) and that of its exponent (6) are legal.
-*> §2023:8.3.3.3.3 GR5 (§2002:8.3.1.2.2.2 GR5): the value is "the algebraic product of the value of its significand and
-*> the quantity derived by raising ten to the power of the exponent", so a negative significand gives a negative value (3
-*> to 5). A compiler that loses the sign prints 15.0, 30.0 and 5.0.
 *>   1  - 0.0E0 = 0        2  +0.0E0 = 0        3  -1.5E1 = -15        4  2 * -1.5E1 = -30
 *>   5  -0.5E1 = -5        6  05.0E-1 = 0.5
 IDENTIFICATION DIVISION.

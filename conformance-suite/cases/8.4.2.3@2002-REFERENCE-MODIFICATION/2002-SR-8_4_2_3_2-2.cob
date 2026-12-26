@@ -5,15 +5,11 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:8.4.2.3.2 SR2: a function-identifier that is reference
-      *> modified references an alphanumeric or national function.
-      *> §2023:8.4.3.1.4 GR1 (§2014:8.4.2.1.3 GR1, §2002:8.4.2.1.3 GR1):
-      *> "a function-identifier with arguments applies the function-name
-      *> on the left to a list of arguments", and after it "a reference
-      *> modifier applies to the identifier on the left". The value of
-      *> REVERSE is jihgfedcba, so (1:4) of it is jihg and (7:) is dcba.
-      *> Fails if the modifier is applied to the argument first: (1:4)
-      *> prints dcba then and (7:) prints jihg.
+      *> §2002:8.4.2.3.2 SR2 (Reference-modification). An output test:
+      *> the program must translate and run at 2002 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REFMODF.
        DATA DIVISION.

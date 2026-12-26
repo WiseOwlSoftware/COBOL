@@ -5,15 +5,14 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:8.5.4 GR5, §2014:8.5.4 GR6 and §2023:8.5.4 GR6 name, as
-      *> a zero-length item, "An intrinsic function that returns a zero-length
+      *> §2002:8.5.4 GR5 and §2014:8.5.4 GR6 name, as a zero-length
+      *> item, "An intrinsic function that returns a zero-length
       *> value." (The item exists when its length at execution time is
       *> zero.) ZL-GRP is a national group with no occurrence of its
       *> table. DISPLAY-OF returns an alphanumeric character for each
       *> national one of its argument, and the length of its value
       *> "depends on the number of characters contained in argument-1"
-      *> (§2002:15.21.3 RV4, §2014:15.23.3 RV4, §2023:15.26.4 RV4), so
-      *> here it is zero.
+      *> (§2002:15.21.3 RV4, §2014:15.23.3 RV4), so here it is zero.
       *> The argument rules of DISPLAY-OF ask for class national and
       *> for no least length. LENGTH of the value is 0, and
       *> STRING puts nothing between the A and the B.
