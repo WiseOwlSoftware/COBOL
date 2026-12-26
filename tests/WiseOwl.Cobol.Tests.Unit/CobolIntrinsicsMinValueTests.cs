@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE INT128.MINVALUE MAGNITUDE SITES OF THE EXACT INTRINSIC FAMILY.
 /// <para>A signed 16-byte binary item legally holds −2^127 (DOC-A.1-208), and <c>-Int128.MinValue</c> wraps to
 /// itself, so any "absolute value" written as a negated ternary returns a NEGATIVE number for it. The
-/// <c>CobolNum</c>, edit and float-conversion sites are total over <see cref="CobolDec.UAbs"/>; this class pins
+/// <c>CobolNum</c>, edit and float-conversion sites are total over <see cref="DecUnscaled.UAbs"/>; this class pins
 /// the intrinsic sites beside them (the native power of the Int128.MinValue base is NativeIntegerPowerExactTests): FUNCTION ABS (whose result 2^127 is past the carrier: the size error), the
 /// saturation test of the NUMVAL-F shift, and the quotient of a divisor of <see cref="Int128.MinValue"/> on the SDIDI
 /// arm of <see cref="CobolNum.Divide"/> — plus the unsigned-wide twins of the unary arms (an unsigned 16-byte operand

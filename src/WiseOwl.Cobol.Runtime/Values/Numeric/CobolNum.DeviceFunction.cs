@@ -93,7 +93,7 @@ public static partial class CobolNum
     /// the digit POSITIONS DISPLAY pads to (9 or 20 for a binary item).</param>
     internal static NumProfile ReturnedValueProfile(CobolDec value, out string digits, out int storageBytes)
     {
-        string magnitude = CobolDec.UAbs(value.Sig).ToString(CultureInfo.InvariantCulture);
+        string magnitude = DecUnscaled.UAbs(value.Sig).ToString(CultureInfo.InvariantCulture);
         if (value.Sig != 0 && value.Exp > 0) magnitude += new string('0', value.Exp);   // an integer value written with a positive exponent
         return ReturnedValueProfile(value.Sig < 0, magnitude, value.Sig != 0 && value.Exp < 0 ? -value.Exp : 0, out digits, out storageBytes);
     }

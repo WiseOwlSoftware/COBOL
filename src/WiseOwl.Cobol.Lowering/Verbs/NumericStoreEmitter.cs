@@ -78,7 +78,7 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         // EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition exists, and the content of the
         // resultant identifier is unchanged": every landing an arm below writes asks it in its own rounding decision,
         // checked or not — a Try form answers false, any other raises CobolSizeError.ProhibitedInexact before a value
-        // exists to store (RoundingRule over CobolNum.RoundDiv, CobolDec.RoundFromRemainder, FloatResultant, CobolEdit's floating
+        // exists to store (RoundingRule over CobolNum.RoundDiv, DecUnscaled.RoundFromRemainder, FloatResultant, CobolEdit's floating
         // store). GuardedStore keeps the receiver of an unchecked statement unchanged (KeepsOnProhibitedInexact). The value is read ONCE.
         //
         // A numeric-edited receiver stores the EDITED image of the result (ISO §2023:14.7.7 — arithmetic results store

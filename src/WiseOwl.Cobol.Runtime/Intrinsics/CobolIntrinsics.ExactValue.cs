@@ -314,7 +314,7 @@ public static partial class CobolIntrinsics
     /// <para>⛔ NATIVE ARITHMETIC APPROXIMATES THE EXPRESSION'S VALUE (§2023:15.4.1); standard-decimal arithmetic equals the expression as its
     /// intermediates evaluate it, which is <see cref="AnnuityDec"/>. The two part where an intermediate loses the value: 1 + 1.0E-38 is 1 in 34 digits,
     /// a zero divisor there, and 1.05 ** 1000000 is past decimal128, a size error there. The native divisor forms neither
-    /// (<see cref="CobolDec.AnnuityDivisor"/>).</para></summary>
+    /// (<see cref="DecPower.AnnuityDivisor"/>).</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact AnnuityExact(CobolRounding mode, CobolExact rate, CobolDec periods)
     {
@@ -323,7 +323,7 @@ public static partial class CobolIntrinsics
             CobolDec r = rate.Image;
             return CobolExact.FromDec(r.Sig <= 0 || periods.Sig <= 0 || periods.IsNonFinite
                 ? AnnuityDec(DecArithmetic.Sdidi(mode), r, periods)      // the domain raise, and rule 1a's 1 / periods
-                : CobolDec.Div(r, CobolDec.AnnuityDivisor(r, periods, mode), mode));
+                : CobolDec.Div(r, DecPower.AnnuityDivisor(r, periods, mode), mode));
         }
         double n = periods.ToDouble();
         return binaryRate < 0 || periods.Sig <= 0 || periods.IsNonFinite

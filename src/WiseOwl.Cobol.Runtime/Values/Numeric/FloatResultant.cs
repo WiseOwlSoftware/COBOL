@@ -69,13 +69,13 @@ public static class FloatResultant
     /// <summary>The unchecked landing of an exact scaled value <c>unscaled × 10^(−scale)</c>.</summary>
     [GeneratedCodeCallable]
     public static double FromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single) =>
-        Unchecked(LandExact(unscaled < 0, CobolDec.UAbs(unscaled), scale, mode, single, out Outcome o), o, mode);
+        Unchecked(LandExact(unscaled < 0, DecUnscaled.UAbs(unscaled), scale, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
     public static bool TryFromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
-        landed = LandExact(unscaled < 0, CobolDec.UAbs(unscaled), scale, mode, single, out Outcome o);
+        landed = LandExact(unscaled < 0, DecUnscaled.UAbs(unscaled), scale, mode, single, out Outcome o);
         return Admits(o, mode, underflowIsSizeError);
     }
 
@@ -97,14 +97,14 @@ public static class FloatResultant
     /// digits, so its magnitude always fits the carrier).</summary>
     [GeneratedCodeCallable]
     public static double FromDec(CobolDec v, CobolRounding mode, bool single) => v.IsNonFinite ? v.ToDouble() :
-        Unchecked(LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
+        Unchecked(LandExact(v.Sig < 0, DecUnscaled.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
     public static bool TryFromDec(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         if (v.IsNonFinite) { landed = v.ToDouble(); return true; }   // no size error: the item holds the NaN or the infinity
-        landed = LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
+        landed = LandExact(v.Sig < 0, DecUnscaled.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
         return Admits(o, mode, underflowIsSizeError);
     }
 

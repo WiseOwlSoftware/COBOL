@@ -28,7 +28,7 @@ public static partial class CobolNum
     /// else <c>.</c>.</param>
     [GeneratedCodeCallable]
     public static string DisplayDecimal(Int128 unscaled, in NumProfile receiver, bool commaMode) =>
-        Compose(unscaled < 0, CobolDec.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), receiver, commaMode);
+        Compose(unscaled < 0, DecUnscaled.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), receiver, commaMode);
 
     /// <summary>The unsigned-wide twin (a 16-byte unsigned COMP-5's UInt128 carrier), distinctly named for the reason
     /// <see cref="FormatDisplayU"/> is: an int constant converts to both <c>Int128</c> and <c>UInt128</c>.</summary>

@@ -775,7 +775,7 @@ public readonly struct CobolExact
     /// digit of an exact value writes out (<c>CobolNum.ReturnedValueProfile</c>). Text, so the raw arbitrary-precision type
     /// stays inside <see cref="CobolBig"/>.</summary>
     internal string MagnitudeDigits() =>
-        _isBig ? _big.MagnitudeDigits() : _sdidi ? CobolDec.UAbs(_dec.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture) : _wide.MagnitudeDigits();
+        _isBig ? _big.MagnitudeDigits() : _sdidi ? DecUnscaled.UAbs(_dec.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture) : _wide.MagnitudeDigits();
 
     /// <summary>Is this an SDIDI (<see cref="Image"/> is the value itself)?</summary>
     internal bool IsDec => _sdidi;

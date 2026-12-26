@@ -130,7 +130,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// refused as an inexact one is, from the store's capacity test (<c>CobolNum.ExactOnly</c>, the value past the carrier's
     /// <see cref="BeyondCarrier"/> and <see cref="AlignmentTruncation"/>, and a numeric-edited image's Try format). Every final
     /// transfer that rounds raises it from its rounding decision — the scaled carrier's
-    /// <c>RoundingRule</c> over <c>CobolNum.RoundDiv</c>, the SDIDI's <c>CobolDec.RoundFromRemainder</c>, a floating-point resultant's
+    /// <c>RoundingRule</c> over <c>CobolNum.RoundDiv</c>, the SDIDI's <c>DecUnscaled.RoundFromRemainder</c>, a floating-point resultant's
     /// <see cref="FloatResultant"/> and a floating-point edited one's <c>CobolEdit</c> store — whether or not checking is
     /// enabled, because the rule does not depend on it: PROHIBITED is never a rounding direction, and no landing stores
     /// a value it cut (a Try form answers false instead).</summary>
