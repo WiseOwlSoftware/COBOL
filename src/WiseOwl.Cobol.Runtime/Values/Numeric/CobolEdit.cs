@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// — a dead-flag bug, fixed here per spec).
 /// </summary>
 [GeneratedCodeCallable]
-public static partial class CobolEdit
+public static class CobolEdit
 {
     /// <summary>One resolved PICTURE EDITING phrase (ISO §2023:13.18.40.5): the user editing <paramref name="Char1"/>
     /// renders as <paramref name="Neg"/> when the value is negative and <paramref name="Pos"/> otherwise
@@ -169,29 +169,22 @@ public static partial class CobolEdit
     }
 
     /// <summary>Format <paramref name="value"/> (unscaled, with <paramref name="valueScale"/> fraction digits)
-    /// into <paramref name="picture"/> — the EXPANDED edited picture (repeats unrolled, uppercased, the implied
-    /// decimal point <c>V</c> retained; <c>V</c> occupies no output position).</summary>
+    /// into the picture <paramref name="mask"/> holds.</summary>
     [GeneratedCodeCallable]
-    public static string Format(Int128 value, int valueScale, string picture, bool blankWhenZero = false,
-        char currency = '$', bool commaMode = false, EditRule[]? edits = null, string? currencyString = null)
+    public static string Format(Int128 value, int valueScale, EditMask mask)
     {
-        // DECIMAL-POINT IS COMMA: canonicalize the mask (dot = decimal), render, swap the rendered separators
+        // DECIMAL-POINT IS COMMA: render under the dot-canonical mask, then swap the rendered separators
         // back (GR14b). ⛔ The swap is applied to the LOGICAL image and only at the positions whose SYMBOL is a
         // separator, never to the physical one: a currency string or an editing literal may itself hold a '.'
         // or a ',' (§2023:12.3.7.3 SR23 lets literal-7 be any length; SR9 lets a literal be 50 characters), and
         // §2023:13.18.40.3 SR13 exchanges the roles of the two SYMBOLS, not the characters of a literal.
-        string mask = commaMode ? SwapSeparators(picture) : picture;
-        // The output pattern: V marks the implied point but holds no character position (ISO §2023:13.18.40.3).
-        string pattern = mask.Replace("V", "").Replace("P", "");   // V and P hold no output position (§2023:13.18.40.3)
-        // The currency STRING replaces the canonical '$' the mask carries whenever it is not that single
-        // character — a one-character '#' (§2023:12.3.7.4 GR13) as much as a multi-character "USD" (§2023:12.3.7.3 SR23).
-        bool wideCurrency = currencyString is not null && currencyString != currency.ToString();
-        var (logical, placedBy, negative) = Render(value, valueScale, mask, pattern, blankWhenZero, currency, edits, wideCurrency);
-        if (commaMode)
+        string pattern = mask.Pattern;
+        var (logical, placedBy, negative) = Render(value, valueScale, mask);
+        if (mask.CommaMode)
             for (int i = 0; i < pattern.Length; i++)
                 if (pattern[i] is '.' or ',')
                     logical[i] = logical[i] switch { '.' => ',', ',' => '.', _ => logical[i] };
-        return Materialize(pattern, logical, placedBy, edits, currency, currencyString, negative);
+        return Materialize(mask, logical, placedBy, negative);
     }
 
     /// <summary>⭐ THE LOGICAL RENDER — one character per picture SYMBOL, which is the image every editing rule
@@ -203,9 +196,10 @@ public static partial class CobolEdit
     /// <c>Negative</c> is THE sign every editing path reads (the fixed <c>+ - CR DB</c>, the floating <c>+ -</c>,
     /// the extended editing sign control symbols and <see cref="Materialize"/>), decided ONCE from the value the
     /// receiver ends up holding (see the comment where it is computed).</summary>
-    private static (char[] Logical, char[]? PlacedBy, bool Negative) Render(Int128 value, int valueScale, string picture,
-        string pattern, bool blankWhenZero, char currency, EditRule[]? edits, bool wideCurrency)
+    private static (char[] Logical, char[]? PlacedBy, bool Negative) Render(Int128 value, int valueScale, EditMask mask)
     {
+        string pattern = mask.Pattern;
+        EditRule[]? edits = mask.Edits;
         // ⛔ THE VARIABLE-WIDTH MARKER. `placedBy[i]` names (upper-cased; '\0' for none) the symbol whose whole
         // STRING — the currency string, or literal-1/literal-2/literal-3 — is rendered at position i, as opposed
         // to a digit, a space or a replacement character there. It is the ONE fact Materialize cannot re-derive,
@@ -214,13 +208,13 @@ public static partial class CobolEdit
         // (rule 6: "part of the string"), whose own character is then NOT the one that lands: the symbol must
         // travel with the position, or Materialize writes the embedded symbol's string where the floating
         // symbol's belongs.
-        char[]? placedBy = wideCurrency || HasWideLiteral(edits) ? new char[pattern.Length] : null;
+        char[]? placedBy = mask.WideCurrency || mask.WideLiteral ? new char[pattern.Length] : null;
 
         // Pre-scan (on the full picture): fixed vs floating sign/currency — ONE occurrence is a fixed-insertion
         // character; TWO OR MORE form a floating string whose members are also digit positions (§2023:13.18.40.4).
         // The currency symbol is the program's CURRENCY SIGN PICTURE SYMBOL (ISO §2023:12.3.7.4 GR13; '$' per SR25).
-        // ⛔ The digit-position count is MaskFacts' — the ONE derivation Format, TryFormat, MaskCapacity,
-        // MaskScale and DeEdit all read — never a loop of this method's own.
+        // ⛔ The digit-position count is the mask's (EditMask) — the ONE derivation Format, TryFormat
+        // and DeEdit all read — never a loop of this method's own.
         // ⛔ §2023:13.18.40.5 GR6, first sentence: "The currency symbol, the extended editing sign control
         // symbols, if specified, and the fixed editing sign control symbols '+' and '-' are used as the floating
         // insertion symbols" — character-1 under a FOR phrase is one of them, and rule 6's fourth paragraph
@@ -228,15 +222,13 @@ public static partial class CobolEdit
         // the item") is what makes its repetitions digit positions, the floating string reserving ONE position
         // for the symbol itself. The rule that decided FLOATING was asked at bind, where the character-string
         // is in hand, and travels on EditRule.Floating.
-        var facts = MaskFacts.Of(pattern, edits, currency);
-        char currencyChar = facts.CurrencyChar;
-        int plusCount = facts.Plus, minusCount = facts.Minus, currencyCount = facts.Currency;
-        bool isFixedPlus = facts.FixedPlus, isFixedMinus = facts.FixedMinus, isFixedCurrency = facts.FixedCurrency;
-        bool floatingChar1 = facts.FloatingChar1;
-        int effectiveDigitCount = facts.Capacity;
+        const char currencyChar = EditMask.CurrencySymbol;
+        int plusCount = mask.Plus, minusCount = mask.Minus, currencyCount = mask.Currency;
+        bool isFixedPlus = mask.FixedPlus, isFixedMinus = mask.FixedMinus, isFixedCurrency = mask.FixedCurrency;
+        int effectiveDigitCount = mask.Capacity;
 
         // The decimal point position (V, P, or the '.' insertion) and the mask's fraction scale.
-        var point = facts.PointOf(picture);
+        var point = mask.Point;
         int fracDigits = point.Scale;
 
         // Align the operand to the mask's scale (truncation — §2023:14.9.25 GR: excess fraction digits truncate) and
@@ -275,7 +267,7 @@ public static partial class CobolEdit
         // guard on the raw (value, valueScale) pair blanked for COMPUTE and not for MOVE on identical items
         // (MOVE 0.4 TO PIC ZZZ9 BLANK WHEN ZERO rendered '   0'). It is the same "value being
         // stored" that rule 7 b)'s all-suppressed test below already reads.
-        if (blankWhenZero && digits.AsSpan().IndexOfAnyExcept('0') < 0)
+        if (mask.BlankWhenZero && digits.AsSpan().IndexOfAnyExcept('0') < 0)
             return (Filled(' ', pattern.Length), placedBy, false);
 
         // Pass 1 — right-to-left: fill digit positions, place insertion and fixed characters.
@@ -368,7 +360,7 @@ public static partial class CobolEdit
         // test was missing altogether, so a leading ',' was eaten and an embedded '0' or '/' survived).
         bool suppressing = true;
         bool inString = false;   // a Z / * / floating member has been seen — only then is an insertion "part of the string"
-        bool asteriskFill = pattern.Contains('*');
+        bool asteriskFill = mask.CheckProtects;
         bool allIntegerSuppressed = true;
         // ⛔ THE DECIMAL POINT ENDS THE WALK, IMPLIED OR WRITTEN. Rules 6 a) and 7 a) both stop at "the decimal
         // point position", and 6 b) / 7 b) read a nonzero value as if the string "were defined only to the left of
@@ -433,7 +425,7 @@ public static partial class CobolEdit
         // never the pre-truncation `scaled`: 1000 into PIC ***.** stores 00.00 (the high-order digits truncate,
         // §2023:14.6.8.2 GR5 and is all asterisks, decimal point kept.
         bool fullFieldBlanked = false;
-        if (allIntegerSuppressed && digits.AsSpan().IndexOfAnyExcept('0') < 0 && !pattern.Contains('9'))
+        if (allIntegerSuppressed && digits.AsSpan().IndexOfAnyExcept('0') < 0 && !mask.HoldsNine)
         {
             fullFieldBlanked = true;
             for (int i = 0; i < output.Length; i++)
@@ -462,12 +454,12 @@ public static partial class CobolEdit
         if (currencyCount > 1)
         {
             int pos = FindFloatingPlacement(pattern, output, currencyChar, edits, point.At);
-            if (pos >= 0) { output[pos] = currencyChar; if (placedBy is not null) placedBy[pos] = char.ToUpperInvariant(currencyChar); }
+            if (pos >= 0) { output[pos] = currencyChar; if (placedBy is not null) placedBy[pos] = currencyChar; }
         }
         // A FLOATING extended editing sign control symbol lands by the SAME rule 6 a) walk — Table 9 selects
         // literal-2 on a negative value and literal-3 otherwise, the unspecified side being SR12c's spaces.
         // Its other occurrences stay the digits pass 1 wrote.
-        if (floatingChar1 && edits is not null)
+        if (mask.FloatingChar1 && edits is not null)
             foreach (var e in edits)
             {
                 if (!e.Floating) continue;
@@ -495,20 +487,18 @@ public static partial class CobolEdit
     /// numeric-edited SENDER moved to a numeric receiver, the COBOL-85 de-editing move): every digit POSITION of
     /// the mask contributes its image digit (a suppressed/replaced position — space, <c>*</c>, a floating symbol's
     /// landing spot — contributes zero), yielding the unscaled value at the mask's fraction scale
-    /// (<see cref="MaskScale"/>); the value is negative when the image carries the mask's negative sign
+    /// (<see cref="EditMask.Scale"/>); the value is negative when the image carries the mask's negative sign
     /// (<c>-</c> anywhere a sign can land, or a non-blank CR/DB). Under EC-DATA-INCOMPATIBLE checking (ISO
     /// §2023:14.6.13.2 GR4: content "not a possible result for any editing operation in that data item" → the
     /// exception, the result undefined) the image is verified to be an editing result — <see cref="Format"/> of the
-    /// de-edited value at the mask's scale (with the item's BLANK WHEN ZERO, <paramref name="blankWhenZero"/>) must
+    /// de-edited value at the mask's scale (with the item's BLANK WHEN ZERO) must
     /// reproduce it: Format IS the one editor, so the round trip is the exact test (the
     /// floating-point form's <c>DeEditFloat</c> runs the same round trip through <c>FormatFloatCore</c>); the fatal exception is raised
     /// before any receiver is written. With checking off the digit positions are read as before.</summary>
     [GeneratedCodeCallable]
-    public static Int128 DeEdit(string image, string picture, char currency = '$', bool commaMode = false,
-        EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false)
+    public static Int128 DeEdit(string image, EditMask mask)
     {
-        Int128 value = DeEditCore(image, picture, currency, commaMode, edits, currencyString, blankWhenZero,
-            verify: ExceptionState.IsChecked(CheckedCondition.DataIncompatible), out string? incompatible);
+        Int128 value = DeEditCore(image, mask, verify: ExceptionState.IsChecked(CheckedCondition.DataIncompatible), out string? incompatible);
         if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
@@ -518,28 +508,25 @@ public static partial class CobolEdit
     /// result of editing into the picture, the test <see cref="DeEdit"/> makes under EC-DATA-INCOMPATIBLE checking (§2023:14.6.13.2 GR4), raising
     /// nothing.</summary>
     [GeneratedCodeCallable]
-    public static bool ConformsToPicture(string image, string picture, char currency = '$', bool commaMode = false,
-        EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false)
+    public static bool ConformsToPicture(string image, EditMask mask)
     {
-        DeEditCore(image, picture, currency, commaMode, edits, currencyString, blankWhenZero, verify: true, out string? incompatible);
+        DeEditCore(image, mask, verify: true, out string? incompatible);
         return incompatible is null;
     }
 
     /// <summary>The de-editing walk of <see cref="DeEdit"/>; with <paramref name="verify"/>, <paramref name="incompatible"/> names a content that is
     /// not a possible editing result (null otherwise), and nothing is raised here.</summary>
-    private static Int128 DeEditCore(string image, string picture, char currency, bool commaMode, EditRule[]? edits, string? currencyString,
-        bool blankWhenZero, bool verify, out string? incompatible)
+    private static Int128 DeEditCore(string image, EditMask mask, bool verify, out string? incompatible)
     {
         incompatible = null;
         string physical = image;
-        string rawPicture = picture;
-        if (commaMode) picture = SwapSeparators(picture);   // canonicalize (§2023:13.18.40.3 SR13) — digit POSITIONS are unchanged
-        string pattern = picture.Replace("V", "").Replace("P", "");   // V and P hold no output position (§2023:13.18.40.3)
-        var facts = MaskFacts.Of(pattern, edits, currency);
-        char currencyChar = facts.CurrencyChar;
-        bool fixedCs = facts.FixedCurrency;
+        string pattern = mask.Pattern;
+        EditRule[]? edits = mask.Edits;
+        string? currencyString = mask.CurrencyString;
+        const char currencyChar = EditMask.CurrencySymbol;
+        bool fixedCs = mask.FixedCurrency;
         int csWidth = currencyString is { Length: > 1 } ? currencyString.Length : 1;
-        var point = facts.PointOf(picture);   // a floating string lands left of it, so a landing is read back only there
+        var point = mask.Point;   // a floating string lands left of it, so a landing is read back only there
 
         Int128 value = 0;
         bool negative = false;
@@ -558,8 +545,8 @@ public static partial class CobolEdit
         bool digitSeen = false;
         // The extent of the mask's floating '+'/'-' string: only a character-1 INSIDE it (embedded, or immediately
         // right of its last symbol) can hold the landed sign; one left of it always shows its literal.
-        var (signStart, signEnd) = facts.Plus + facts.Minus > 1 && edits is not null
-            ? FloatingZone(pattern, facts.Plus > 0 ? '+' : '-', edits, point.At)
+        var (signStart, signEnd) = mask.Plus + mask.Minus > 1 && edits is not null
+            ? FloatingZone(pattern, mask.Plus > 0 ? '+' : '-', edits, point.At)
             : (-1, -1);
         // The floating strings whose whole landed text (a currency string, an extended sign control literal) can
         // stand on a simple insertion symbol embedded in them, and the sign of a floating extended
@@ -639,8 +626,8 @@ public static partial class CobolEdit
             }
             phys++;
             // The currency symbol and every FLOATING character-1 were answered above, so the digit positions
-            // left are 9/Z/* and a floating '+'/'-' — MaskFacts' own predicate, not a copy of it.
-            if (facts.IsDigitPosition(pattern[i]))
+            // left are 9/Z/* and a floating '+'/'-' — the mask's own predicate, not a copy of it.
+            if (mask.IsDigitPosition(pattern[i]))
             {
                 value = value * 10 + (c is >= '0' and <= '9' ? c - '0' : 0);
                 if (c is >= '0' and <= '9') digitSeen = true;
@@ -664,10 +651,9 @@ public static partial class CobolEdit
             // Re-edit through the PUBLIC entry with the ORIGINAL mask and flag: the comma swap belongs to the
             // logical image (a currency string or an editing literal may itself hold a separator), so it is
             // Format's to apply, never a swap over the physical result.
-            string expected = Format(result, point.Scale, rawPicture,
-                blankWhenZero, currency, commaMode, edits, currencyString);
+            string expected = Format(result, point.Scale, mask);
             if (expected != physical)
-                incompatible = $"the content '{physical}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO §2023:14.6.13.2 GR4)";
+                incompatible = $"the content '{physical}' is not a possible result of editing into {mask.Canonical} (a de-editing MOVE, ISO §2023:14.6.13.2 GR4)";
         }
         return result;
     }
@@ -678,18 +664,16 @@ public static partial class CobolEdit
     /// store). MOVE keeps the unchecked <see cref="Format"/> — high-order truncation IS the defined MOVE behavior
     /// (§2023:14.9.25).</summary>
     [GeneratedCodeCallable]
-    public static bool TryFormat(Int128 value, int valueScale, string picture, out string image,
-        bool blankWhenZero = false, char currency = '$', bool commaMode = false, EditRule[]? edits = null,
-        string? currencyString = null)
+    public static bool TryFormat(Int128 value, int valueScale, EditMask mask, out string image)
     {
-        var (capacity, fracDigits) = MaskCapacity(picture, edits, currency, commaMode);
+        int fracDigits = mask.Scale;
         // ⛔ The capacity test may never look at a WRAPPED alignment: a widening the Int128
         // carrier cannot form is further from zero than any mask can show (§2023:14.7.5 case 3), and the wrap can
         // land back inside `capacity` — a guard that silently passes exactly the magnitudes it exists to catch.
         if (!CobolNum.WideningFits(value, fracDigits - valueScale)) { image = string.Empty; return false; }
         Int128 scaled = CobolNum.Rescale(value, valueScale, fracDigits, CobolRounding.Truncation);
-        if (DecUnscaled.UAbs(scaled) >= (UInt128)CobolNum.Pow10Wide(capacity)) { image = string.Empty; return false; }
-        image = Format(value, valueScale, picture, blankWhenZero, currency, commaMode, edits, currencyString);
+        if (DecUnscaled.UAbs(scaled) >= (UInt128)CobolNum.Pow10Wide(mask.Capacity)) { image = string.Empty; return false; }
+        image = Format(value, valueScale, mask);
         return true;
     }
 
@@ -725,12 +709,14 @@ public static partial class CobolEdit
     /// currency string had alone, generalized so the EDITING literal of §2023:13.18.40.3 SR9 — up to
     /// 50 characters, and Annex D.24's own examples — renders by the same mechanism.</para>
     /// </summary>
-    private static string Materialize(string pattern, char[] logical, char[]? placedBy, EditRule[]? edits,
-        char currency, string? currencyString, bool negative)
+    private static string Materialize(EditMask mask, char[] logical, char[]? placedBy, bool negative)
     {
         if (placedBy is null) return new string(logical);
-        char currencyChar = char.ToUpperInvariant(currency);
-        bool wideCurrency = currencyString is not null && currencyString != currency.ToString();
+        string pattern = mask.Pattern;
+        EditRule[]? edits = mask.Edits;
+        string? currencyString = mask.CurrencyString;
+        const char currencyChar = EditMask.CurrencySymbol;
+        bool wideCurrency = mask.WideCurrency;
         // One pre-pass over the mask: each wide symbol's FIRST occurrence, and whether any position rendered
         // its string — the two facts the per-position decision needs, so the walk stays linear. The landing
         // position is read from placedBy, not from the mask: a floating string can land on a simple insertion
@@ -801,46 +787,11 @@ public static partial class CobolEdit
         => text.Length > 0 && at + text.Length <= image.Length
            && string.CompareOrdinal(image, at, text, 0, text.Length) == 0;
 
-    /// <summary>Is any EDITING literal wider than the one character position the logical image gives it
-    /// (§2023:13.18.40.4 GR14 'es')? The whole variable-width path is skipped when none is.</summary>
-    private static bool HasWideLiteral(EditRule[]? edits)
-    {
-        if (edits is null) return false;
-        foreach (var e in edits) if (e.Width > 1) return true;
-        return false;
-    }
-
     private static char[] Filled(char c, int n)
     {
         var a = new char[n];
         Array.Fill(a, c);
         return a;
-    }
-
-    /// <summary>The mask's total digit-position capacity (9/Z/* plus floating-string members, less the ONE
-    /// position the floating symbol itself occupies) and its fraction scale — the §2023:14.7.5 size-error bound. Both
-    /// come from <see cref="MaskFacts"/>, the same facts <see cref="Format"/> renders from, so the bound and the
-    /// image cannot disagree. <paramref name="edits"/> is required: a FLOATING extended editing
-    /// sign control symbol is a digit position (§2023:13.18.40.5 GR6) only when the rules are in hand, and a
-    /// caller with no PICTURE EDITING phrase says so with <c>null</c>. Public so the compiler can reuse the ONE
-    /// canonical edited digit-position count for the HIGHEST/LOWEST-ALGEBRAIC PICTURE fold (§2023:15.43/§2023:15.58;
-    /// singular-pattern).</summary>
-    public static (int Capacity, int FracDigits) MaskCapacity(string picture, EditRule[]? edits, char currency = '$',
-        bool commaMode = false)
-    {
-        if (commaMode) picture = SwapSeparators(picture);   // canonicalize (§2023:13.18.40.3 SR13)
-        var facts = MaskFacts.Of(picture, edits, currency);
-        return (facts.Capacity, facts.PointOf(picture).Scale);
-    }
-
-    /// <summary>The mask's fraction scale — the digit positions right of the point (<c>MaskFacts.PointOf</c>). Public so
-    /// the compiler can fold the working scale of an edited RECEIVER at emit time (a quotient/ROUNDED result must
-    /// be computed and rounded AT this scale before editing, ISO §2023:14.7.4/§2023:14.7.7). <paramref name="edits"/> is
-    /// required for the reason <see cref="MaskCapacity"/>'s is.</summary>
-    public static int MaskScale(string picture, EditRule[]? edits, char currency = '$', bool commaMode = false)
-    {
-        if (commaMode) picture = SwapSeparators(picture);   // canonicalize (§2023:13.18.40.3 SR13) — the comma IS the decimal position
-        return MaskFacts.Of(picture, edits, currency).PointOf(picture).Scale;
     }
 
     /// <summary>⭐ THE EDITED CHARACTER CATEGORIES' formatter — ISO §2023:13.18.40.5 <b>Table 7</b> gives category
@@ -855,7 +806,7 @@ public static partial class CobolEdit
     /// character-1 (GR7 + Table 10's 'A X' row) and the national-edited mask only N B 0 / and character-1 (GR10 +
     /// the 'N' row), so "not an insertion symbol" IS "a data position" in both, while a symbol list has to name
     /// 'N' in a second arm — the shape that left <c>PIC NNBNN</c> with no renderer at all.</para>
-    /// <para>⛔ <paramref name="edits"/> is the same <c>EditRule[]</c> channel the numeric-edited path takes, and
+    /// <para>⛔ The rules of <paramref name="mask"/> are the same <c>EditRule[]</c> channel the numeric-edited path takes, and
     /// it is not optional in practice: GR7 and GR10 both name character-1 as a constituent, so
     /// <c>PIC XXTXX EDITING T IS ":"</c> renders <c>AB:CD</c> and <c>PIC NNTNN EDITING T IS N":"</c> renders
     /// <c>AB:CD</c> in national characters, never the mask LETTER (this arm of the dispatch had no
@@ -869,10 +820,12 @@ public static partial class CobolEdit
     /// D-N1 model one national position IS one UTF-16 <c>char</c>, so the space / zero / slant an edit inserts
     /// are the very characters this method writes.</para></summary>
     [GeneratedCodeCallable]
-    public static string FormatSimpleInsertion(string source, string picture, EditRule[]? edits = null)
+    public static string FormatSimpleInsertion(string source, EditMask mask)
     {
+        string picture = mask.Picture;
+        EditRule[]? edits = mask.Edits;
         // The common case — every symbol one character position wide — writes straight into a char[].
-        if (!HasWideLiteral(edits))
+        if (!mask.WideLiteral)
         {
             var output = new char[picture.Length];
             int n = 0;
@@ -903,11 +856,11 @@ public static partial class CobolEdit
     /// position a digit, and the content is the picture's size; 'X' and 'N' positions admit any character. Neither category has suppression or
     /// floating insertion (§2023:13.18.40.5 GR2, Table 7), so no position depends on another.</summary>
     [GeneratedCodeCallable]
-    public static bool SimpleInsertionConforms(string image, string picture, EditRule[]? edits = null,
-        Globalization.LocaleFacts? classification = null)
+    public static bool SimpleInsertionConforms(string image, EditMask mask, Globalization.LocaleFacts? classification = null)
     {
+        EditRule[]? edits = mask.Edits;
         int phys = 0;
-        foreach (char symbol in picture)
+        foreach (char symbol in mask.Picture)
         {
             if (RuleFor(symbol, edits) is { SimpleInsertion: true } rule)
             {

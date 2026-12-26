@@ -42,7 +42,7 @@ internal static class LiteralTruncation
         var capacity = characters with
         {
             Digits = digits, Scale = scale,
-            SignificantDigits = pic.IsFloatEdited ? FloatEdit.FloatMask.Parse(pic.EditMask ?? "", pic.DecimalPointIsComma).SigDigits : LiteralCapacity.Unlimited,
+            SignificantDigits = pic.IsFloatEdited ? new FloatEdit.FloatMask(pic.EditMask ?? "", commaMode: pic.DecimalPointIsComma).SigDigits : LiteralCapacity.Unlimited,
         };
         return pic is { Category: PicCategory.Numeric, Truncation: NumericTruncation.BinaryCapacity } && AlgebraicRanges.Of(pic) is { } band
             ? capacity with { Least = Unscaled(band.FarthestNegative ?? band.Zero, scale), Greatest = Unscaled(band.Farthest, scale) } : capacity;

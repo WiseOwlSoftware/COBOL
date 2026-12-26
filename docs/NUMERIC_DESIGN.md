@@ -341,7 +341,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 
 The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInsertionSymbol` for rule 6's adjacency walk (it adds rule 6 b's decimal point), so the compile-time floating-string detector and the runtime editor cannot disagree about what a string contains. Goldens `conformance:cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85 and conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2002 and conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2014 and conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2023`, `conformance:cases/13.18.40-PICTURE/pb490_editing_simple_insertion` and `conformance:cases/12.3.7-SPECIAL-NAMES/pb490_simple_insertion_comma_mode` hold the rendered bytes.
 
-**The ALPHANUMERIC-EDITED arm takes the same `EditRule[]` channel.** §2023:13.18.40.4 GR7 admits character-1 as an alphanumeric-edited constituent ("at least one symbol 'A' or one symbol 'X', and at least one instance of character-1 or one of the symbols from the set 'B', '0', '/'"), so `PIC XXTXX EDITING T IS ":"` renders `AB:CD`. The rules reach it because the one character-edited store, `ElementaryMoveConverter.CharacterStore`, passes `CobolEdit.FormatSimpleInsertion` the mask and the item's `PicInfo.EditingRules` (`NumericMove.EditRules`, the one rules argument the numeric edits pass too) together, so the mask LETTER never reaches the edited image.
+**The ALPHANUMERIC-EDITED arm takes the same `EditRule[]` channel.** §2023:13.18.40.4 GR7 admits character-1 as an alphanumeric-edited constituent ("at least one symbol 'A' or one symbol 'X', and at least one instance of character-1 or one of the symbols from the set 'B', '0', '/'"), so `PIC XXTXX EDITING T IS ":"` renders `AB:CD`. The rules reach it because the one character-edited store, `ElementaryMoveConverter.CharacterStore`, passes `CobolEdit.FormatSimpleInsertion` the item's `EditMask`, which holds the picture and `PicInfo.EditingRules` together (`EditMaskTable`, the one mask argument the numeric edits pass too), so the mask LETTER never reaches the edited image.
 
 ### D5. NumProfile carries TWO ORTHOGONAL SIGN AXES — `SignKind` (the enum `NumericSign`: LeadingOverpunch / TrailingOverpunch[default] / LeadingSeparate / TrailingSeparate / BinaryMinus), which is the sign's POSITION, and `SignEncoding` (the enum `SignEncoding`: Ibm[default] / Ascii), which is the CHARACTER SET a fused sign uses. ⛔ Both tables of both conventions live in ONE place, `ZonedSign` — never in the encoder, and never a second time in the class condition. The convention is selected by the compile option `--sign-encoding` (kb/Work PB803, owner decision) and is a property of the COMPILED PROGRAM.
 
@@ -537,9 +537,9 @@ through `EmitText.UnscaledLit` rather than this rendering (BY CONTENT: a raw Ros
 (BY VALUE: the fraction digits truncated away).
 
 **Float-integration edge cases.** The Real integration covers these paths: a float source/result into a
-NUMERIC-EDITED receiver (MOVE + COMPUTE) lands via `ToScaled` at the MASK scale (`CobolEdit.MaskScale` — which, like
-`MaskCapacity`, takes the item's `EditRule[]` as a REQUIRED argument: the render, the size-error bound, the scale and
-the de-edit all read ONE `CobolEdit.MaskFacts` derivation of which mask symbols are digit positions, so a floating
+NUMERIC-EDITED receiver (MOVE + COMPUTE) lands via `ToScaled` at the MASK scale (`EditMask.Scale`; an `EditMask`
+takes the item's `EditRule[]` as a REQUIRED argument: the render, the size-error bound, the scale and
+the de-edit all read its ONE derivation of which mask symbols are digit positions, so a floating
 extended editing sign control symbol — §2023:13.18.40.5 GR6 — cannot be a digit in one and an insertion in another;
 — NOT
 `pic.Scale`, which is 0 for an edited item); every ROUNDED mode — NEAREST-TOWARD-ZERO included, where
@@ -848,7 +848,7 @@ Console.WriteLine(ZonedImage.FormatDisplaySigned(R, P_R));   // → "015}"  ({/}
 ```
 NUMERIC-EDITED MOVE `MOVE AMT TO E` (E = ZZ,ZZ9.99-):
 ```csharp
-E = CobolEdit.Format(CobolInt.FromStorage(AMT, P_AMT.FractionScale), P_E.EditPattern, _env);
+E = CobolEdit.Format((Int128)(AMT), 2, __EditMasks.M0);   // static readonly EditMask M0 = new EditMask("…", null)
 ```
 IS NUMERIC on a DISPLAY field (the only nontrivial class test — magnitude+sign image are validated against PIC):
 ```csharp

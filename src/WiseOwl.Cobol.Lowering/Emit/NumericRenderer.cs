@@ -745,7 +745,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (edited is { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: not null })
                 return new(new(0, Dec: true), () =>
                 {
-                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEditedFloat(K.B, PlaceValue(p), p.Item);
+                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEditedFloat(ctx, K.B, PlaceValue(p), p.Item);
                 });
             // A format-2 (LOCALE) sender DE-EDITS through CobolLocaleEdit under the locale current NOW
             // (§2023:13.18.40.5 GR11; §2023:14.6.13.2 GR4 — impossible content is EC-DATA-INCOMPATIBLE); the scale is the
@@ -755,7 +755,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (edited.LocaleEdit is not null || edited is { Category: PicCategory.NumericEdited, EditMask: not null })
                 return new(new(NumValue.DeEditedScale(edited)), () =>
                 {
-                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(K.B, PlaceValue(p), p.Item);
+                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(ctx, K.B, PlaceValue(p), p.Item);
                 });
         }
         // A reference-modified result is ALPHANUMERIC (ISO §2023:8.4.3.3.4 GR6) — in a numeric context it decodes as an

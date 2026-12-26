@@ -192,38 +192,30 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
 
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
-    private const int DeEditCurrencyParameter = 2;
 
     /// <summary>⛔ THE DE-EDITING OF A FIXED-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS VALUE AT THE MASK'S SCALE (§2023:14.9.25.4 GR6d.1; the runtime holds the §2023:14.6.13.2 GR4
-    /// test): <c>CobolEdit.DeEdit</c> with the item's mask, DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14), PICTURE EDITING rules, currency string and BLANK WHEN ZERO as typed
-    /// constants, or <c>CobolLocaleEdit.DeEdit</c> under a LOCALE picture's locale (§2023:13.18.40.5 GR11). The MOVE's sender (<c>NumericMove</c>) and the arithmetic operand
+    /// test): <c>CobolEdit.DeEdit</c> with the item's mask (<see cref="EditMaskTable"/>), or <c>CobolLocaleEdit.DeEdit</c> under a LOCALE picture's locale (§2023:13.18.40.5 GR11). The MOVE's sender (<c>NumericMove</c>) and the arithmetic operand
     /// (<see cref="NumericRenderer.FieldNum"/>) take it here; the scale is the picture's (<see cref="PicInfo.ReceiverScale"/>, a locale picture's own).</summary>
-    public static EmitExpr DeEdited(EmitBuilder b, EmitExpr image, DataItem item)
+    public static EmitExpr DeEdited(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item)
     {
         var pic = item.Pic!;
         if (pic.LocaleEdit is { } locale)
             return b.Call(RuntimeRefs.CobolLocaleEdit.DeEdit, null, image, b.Constant(Text, locale.Picture), b.Constant(Text, locale.Locale.Tag), b.Constant(Flag, item.BlankWhenZero));
-        var deEdit = RuntimeRefs.CobolEdit.DeEdit;
-        return b.Call(deEdit, null, image, b.Constant(Text, pic.EditMask!), b.Constant(deEdit.ParameterTypes[DeEditCurrencyParameter], deEdit.Defaults.Single(d => d.Position == DeEditCurrencyParameter).Value),
-            b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic), b.Constant(Text, pic.CurrencyString), b.Constant(Flag, item.BlankWhenZero));
+        return b.Call(RuntimeRefs.CobolEdit.DeEdit, null, image, ctx.Masks.Of(b, item));
     }
 
     /// <summary>⛔ THE DE-EDITING OF A FLOATING-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS EXACT VALUE (§2023:14.9.25.4 GR6d.1): <c>FloatEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
-    /// item's mask, DECIMAL-POINT IS COMMA, PICTURE EDITING rules and BLANK WHEN ZERO; its picture holds no currency symbol (§2023:13.18.40.6 Table 10).</summary>
-    public static EmitExpr DeEditedFloat(EmitBuilder b, EmitExpr image, DataItem item)
-    {
-        var pic = item.Pic!;
-        return b.Call(RuntimeRefs.FloatEdit.DeEditFloat, null, image, b.Constant(Text, pic.EditMask!), b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
-            b.Constant(Flag, item.BlankWhenZero));
-    }
+    /// item's mask.</summary>
+    public static EmitExpr DeEditedFloat(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item) =>
+        b.Call(RuntimeRefs.FloatEdit.DeEditFloat, null, image, ctx.Masks.Of(b, item));
 
     /// <summary>The de-editing of any numeric-edited item's image to its exact value, a <c>CobolDec</c>: <see cref="DeEditedFloat"/>'s, or <see cref="DeEdited"/>'s at the
     /// picture's scale.</summary>
-    public static EmitExpr DeEditedExact(EmitBuilder b, EmitExpr image, DataItem item)
+    public static EmitExpr DeEditedExact(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item)
     {
         var pic = item.Pic!;
-        return pic.IsFloatEdited ? DeEditedFloat(b, image, item)
-            : b.Call(RuntimeRefs.CobolDec.From, null, DeEdited(b, image, item), b.Constant(new PrimitiveType(Primitive.Int32), DeEditedScale(pic)));
+        return pic.IsFloatEdited ? DeEditedFloat(ctx, b, image, item)
+            : b.Call(RuntimeRefs.CobolDec.From, null, DeEdited(ctx, b, image, item), b.Constant(new PrimitiveType(Primitive.Int32), DeEditedScale(pic)));
     }
 
     /// <summary>The scale of <see cref="DeEdited"/>'s value: a LOCALE picture's own, a mask's <see cref="PicInfo.ReceiverScale"/>.</summary>

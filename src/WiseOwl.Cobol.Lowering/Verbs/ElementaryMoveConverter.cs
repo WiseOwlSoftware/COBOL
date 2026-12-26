@@ -156,7 +156,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (target.IsDynamicLength) return ReceivingStore.DynamicCharacters(b, target, chars);
         var pic = target.OperandPic!;
         if (pic.IsCharacterEdited)
-            return b.Call(RuntimeRefs.CobolEdit.FormatSimpleInsertion, null, chars, b.Constant(Text, pic.EditMask!), NumericMove.EditRules(b, pic));
+            return b.Call(RuntimeRefs.CobolEdit.FormatSimpleInsertion, null, chars, ctx.Masks.Of(b, target));
         switch (pic.Category)
         {
             case PicCategory.NumericEdited:
@@ -334,17 +334,17 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         {
             var wide = NumericMove.RoundedWithinIntermediate(ctx, NumericRenderer.ExactWhole(e), pic, rounding);
             return raiseOnSizeError
-                ? RaisingImage(target, image => NumericMove.TryEditedFloat(b, wide, target, rounding, FloatUnderflow.IsSizeError(ctx, pic, phrase: false), image))
-                : NumericMove.EditedFloat(b, wide, target, rounding);
+                ? RaisingImage(target, image => NumericMove.TryEditedFloat(ctx, b, wide, target, rounding, FloatUnderflow.IsSizeError(ctx, pic, phrase: false), image))
+                : NumericMove.EditedFloat(ctx, b, wide, target, rounding);
         }
         int ems = pic.ReceiverScale();
         e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError, unsignedWide: false, lowOrderBits: 0);
         bool nativeScaled = e.Carrier == NumXCarrier.Scaled && (rounding == CobolRounding.Truncation || e.Scale <= ems);
         var value = nativeScaled ? new NumValue(e.Node, e.Scale) : new NumValue(NumericRenderer.EditedLandingNode(e, ems, rounding, checkedLanding: raiseOnSizeError), ems);
         return raiseOnSizeError
-            ? RaisingImage(target, image => NumericMove.TryEdited(b, value, target, image))
-            : rounding == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(b, ctx.Names, value, target)
-            : NumericMove.Edited(b, value, target);
+            ? RaisingImage(target, image => NumericMove.TryEdited(ctx, b, value, target, image))
+            : rounding == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(ctx, b, value, target)
+            : NumericMove.Edited(ctx, b, value, target);
     }
 
     /// <summary>The raising image of an edited receiver (<see cref="Convert"/>'s <c>raiseOnSizeError</c>): the arm's Try format into a fresh image local, whose false

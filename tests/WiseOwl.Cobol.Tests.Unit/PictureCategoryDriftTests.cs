@@ -243,8 +243,7 @@ public sealed class PictureCategoryDriftTests
                         else if (forForm && picture.Count(c => c == 'L') >= 2) fixedRepeated++;
                         foreach (int value in new[] { -5, 5 })
                         {
-                            string image = WiseOwl.Cobol.Runtime.CobolEdit.Format(value, 0, pic.EditMask, commaMode: dpc,
-                                edits: [.. rules]);
+                            string image = WiseOwl.Cobol.Runtime.CobolEdit.Format(value, 0, new WiseOwl.Cobol.Runtime.EditMask(pic.EditMask, [.. rules], commaMode: dpc));
                             if (image.Length != pic.Length)
                                 wrong.Add($"PIC {picture} {(forForm ? "FOR" : "IS")} width {width}{(dpc ? " DPC" : "")} "
                                     + $"value {value}: size {pic.Length}, image \"{image}\" is {image.Length}");
@@ -276,8 +275,7 @@ public sealed class PictureCategoryDriftTests
         Assert.Empty(diags);
         Assert.Equal(size, pic.Length);
         Assert.Equal(digits, pic.DigitPositions);
-        Assert.Equal(size, WiseOwl.Cobol.Runtime.CobolEdit.Format(-5, 0, pic.EditMask!, commaMode: false,
-            edits: [.. pic.EditingRules!]).Length);
+        Assert.Equal(size, WiseOwl.Cobol.Runtime.CobolEdit.Format(-5, 0, new WiseOwl.Cobol.Runtime.EditMask(pic.EditMask!, [.. pic.EditingRules!])).Length);
     }
 
     /// <summary>The same picture with the roles of comma and period interchanged.</summary>

@@ -23,7 +23,7 @@ public sealed class CobolEditCurrencyStringTests
     [InlineData("-$$$9", -12, 0, "USD", "- USD12")]                  // a fixed sign before a floating string
     [InlineData("$$,$$9.99", 123450, 2, "#", "#1,234.50")]          // a one-character string other than '$' (bare CURRENCY SIGN "#")
     public void Format_ExpandsTheCurrencyString(string mask, long value, int scale, string cur, string expected) =>
-        Assert.Equal(expected, CobolEdit.Format(value, scale, mask, currencyString: cur));
+        Assert.Equal(expected, CobolEdit.Format(value, scale, new EditMask(mask, null, currencyString: cur)));
 
     [Theory]
     [InlineData("$9.99", "USD5.25", "USD", 525)]
@@ -34,20 +34,20 @@ public sealed class CobolEditCurrencyStringTests
     [InlineData("-$$$9", "- USD12", "USD", -12)]
     [InlineData("$$,$$9.99", "#1,234.50", "#", 123450)]
     public void DeEdit_CollapsesTheCurrencyString(string mask, string image, string cur, long expected) =>
-        Assert.Equal((Int128)expected, CobolEdit.DeEdit(image, mask, currencyString: cur));
+        Assert.Equal((Int128)expected, CobolEdit.DeEdit(image, new EditMask(mask, null, currencyString: cur)));
 
     [Fact]
     public void Format_DefaultDollar_IsUnchanged()
     {
-        Assert.Equal(" $1.50", CobolEdit.Format(150, 2, "$$9.99"));
-        Assert.Equal(" $1.50", CobolEdit.Format(150, 2, "$$9.99", currencyString: "$"));
+        Assert.Equal(" $1.50", CobolEdit.Format(150, 2, new EditMask("$$9.99", null)));
+        Assert.Equal(" $1.50", CobolEdit.Format(150, 2, new EditMask("$$9.99", null, currencyString: "$")));
     }
 
     [Fact]
     public void Format_CommaMode_ExpandsAfterTheSeparatorSwap() =>
-        Assert.Equal(" USD1.234,50", CobolEdit.Format(123450, 2, "$$$.$$9,99", commaMode: true, currencyString: "USD"));
+        Assert.Equal(" USD1.234,50", CobolEdit.Format(123450, 2, new EditMask("$$$.$$9,99", null, commaMode: true, currencyString: "USD")));
 
     [Fact]
     public void TryFormat_CapacityIsTheLogicalMasks() =>
-        Assert.False(CobolEdit.TryFormat(12345, 0, "$$$9", out _, currencyString: "USD"));   // 3 digit positions
+        Assert.False(CobolEdit.TryFormat(12345, 0, new EditMask("$$$9", null, currencyString: "USD"), out _));   // 3 digit positions
 }
