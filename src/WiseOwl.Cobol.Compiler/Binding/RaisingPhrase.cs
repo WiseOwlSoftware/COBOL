@@ -43,9 +43,9 @@ internal static class RaisingPhrase
             var word = t.cobolWord();
             string up = CobolNames.UpperFold(word.GetText());
             bool factory = t.FACTORY() is not null;
-            // Every report below names THIS element, so it is positioned at it — a method prototype's header has no
+            // Every report below is about THIS element's name, so it stands on that word, not on FACTORY OF — a method prototype's header has no
             // enclosing position of its own, and its refusals printed with none.
-            using var atTarget = edition.At(t);
+            using var atTarget = edition.At(word);
 
             // exception-name-1 (SR7). Direct TryGet, not the EcNameResolution funnel: an unresolved word here may
             // legally be a class-name or an interface-name (SR8/SR9), so the funnel's unknown-name error does
