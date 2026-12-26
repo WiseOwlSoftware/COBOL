@@ -390,7 +390,7 @@ dataDescriptionClause
     | dynamicLengthClause
     | groupUsageClause   // COBOL-2002 §2023:13.18.29 (kb/Work PB79); superset parse, introduction-gated by DataConstructGate.CheckGroupUsageClause
     | selectWhenClause   // ISO §2023:13.18.51 / §2002:13.16.49 — Annex A.4.8 item 2), claimed (kb/Work PB5578); introduction-gated by DataConstructGate.CheckSelectWhenClause, screened by ResolveRecordFormatPass (COBOL7343)
-    | validationClause   // ISO §2023:13.16.2 validation-clauses — Annex A.4.14, the VALIDATE facility (kb/Work PB5577); superset parse, introduction-gated by VersionConformancePass ParseArm.VisitValidationClause (COBOL0900 below 2002, kb/Work PB5007); the rule and its rationale are in Grammar/Core/CobolValidation.g4
+    | validationClause   // ISO §2023:13.16.2 validation-clauses — Annex A.4.14, the VALIDATE facility (kb/Work PB5577); superset parse, introduction-gated by ValidationConstructGate.CheckValidationClause (COBOL0900 below 2002, kb/Work PB5007); the rule and its rationale are in Grammar/Core/CobolValidation.g4
     | unrecognizedDataClause   // ⛔ LAST — the error production above; refused BY NAME by ClosedFormatPass (COBOL1941)
     ;
 
@@ -880,7 +880,7 @@ valueClause
       // a tail of the condition-name arm because formats 3 and 5 share their literal/THRU list; the printed
       // format-5 figure differs only in dropping the IS/ARE connective before the list, which this arm's
       // `(IS|ARE)?` already tolerates as a superset. UNGATED, the union grammar (kb/Work PB5007, replacing the
-      // {is2002()}? construct gate PB2291 recorded): below 2002 VersionConformancePass ParseArm.VisitValidateValidPhrase
+      // {is2002()}? construct gate PB2291 recorded): below 2002 ValidationConstructGate.CheckValidateValidPhrase
       // names the edition (COBOL0900). VALID is a user-defined word at COBOL-85 (§2023:8.9), and that word status
       // is the token-level reservation gate's (Parsing/ReservationGateRewriter.cs): a program that declares VALID
       // (a symbolic-character, §2023:8.3.3.6.3 SR1, may stand as a VALUE operand) has every occurrence retyped to a

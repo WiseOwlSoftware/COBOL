@@ -1,6 +1,6 @@
 {
  "id": "report-control-synonym-spellings-2002",
- "description": "The CONTROL clause's crossed spellings CONTROL ARE and CONTROLS IS (kb/Work PB7608). ISO/IEC 1989:2002 13.16.15.2 SR1 (§2023:13.18.16.3 SR1): \"CONTROL and CONTROLS are synonyms\", and §2002:5.2.1 (§2023:5.3.2) lets synonymous words \"be written interchangeably\", so either word stands in either alternative of the {CONTROL IS | CONTROLS ARE} brace. §1985:XIII.3.7.2 prints the same brace and §1985:XIII.3.7.3 gives no synonym rule, so at COBOL-85 the brace is closed. Gated in ONE place, VersionConformancePass.ParseArm.VisitReportControlClause, once per written clause.",
+ "description": "The CONTROL clause's crossed spellings CONTROL ARE and CONTROLS IS (kb/Work PB7608). ISO/IEC 1989:2002 13.16.15.2 SR1 (§2023:13.18.16.3 SR1): \"CONTROL and CONTROLS are synonyms\", and §2002:5.2.1 (§2023:5.3.2) lets synonymous words \"be written interchangeably\", so either word stands in either alternative of the {CONTROL IS | CONTROLS ARE} brace. §1985:XIII.3.7.2 prints the same brace and §1985:XIII.3.7.3 gives no synonym rule, so at COBOL-85 the brace is closed. Gated in ONE place, ReportWriterConstructGate.CheckReportControlClause, once per written clause.",
  "display": "the CONTROL ARE / CONTROLS IS spelling of the CONTROL clause (report description)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.16.3 SR1 with §2023:5.3.2; §1985:XIII.3.7.2 prints {CONTROL IS | CONTROLS ARE} with no synonym rule",
