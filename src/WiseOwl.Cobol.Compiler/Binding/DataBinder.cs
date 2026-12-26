@@ -2902,7 +2902,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         // Parse the usage keyword ONCE per entry — ParseUsage carries the W2 loud-guard gates (the 2002+
         // skeleton usages error, ISO §2023:13.18.60), and a re-parse would duplicate their diagnostics.
-        Usage entryUsage = PictureAnalyzer.ParseUsage(usageText, Edition, entryWhere);
+        Usage entryUsage = UsageKeywords.ParseUsage(usageText, Edition, entryWhere);
         // A usage the edition in force lacks (a 2002 usage at COBOL-85, a 2014 one at 2002): its introduction gate is the
         // entry's one report, so the rules written about the usage — §2023:13.16.3 SR8 and SR10, the TO phrases of
         // §2023:13.18.60.2 — are not asked of it, and the entry binds as a refused description (kb/Work PB7430).
@@ -3363,8 +3363,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // instance of the picture symbol 'N', 'X', or '1' — a repetition factor of 1 in any spelling (`X(01)`,
             // a constant-name) is still one instance (§2023:13.18.40.3 SR6). Checked on the WRITTEN character-string —
             // category+length cannot distinguish 'A' — by the ONE predicate DYNAMIC LENGTH SR1 also asks
-            // (PictureAnalyzer.IsSingleInstance).
-            if (!PictureAnalyzer.IsSingleInstance(pictureText, "NX1"))
+            // (PictureCharacterString.IsSingleInstance).
+            if (!PictureCharacterString.IsSingleInstance(pictureText, "NX1"))
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthPictureForm, $"{entryWhere}: the ANY LENGTH clause requires a PICTURE whose "
                     + "character-string is exactly one instance of the picture symbol 'N', 'X', or '1' "
@@ -3407,10 +3407,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // §2023:13.18.19.3 SR1: a PICTURE clause shall be specified and its character-string shall be exactly ONE
             // instance of the picture symbol 'N' or 'X'. A count of 1 in ANY spelling is still one instance —
             // `X`, `X(1)`, `X(01)`, `N(001)` all denote one position — asked of the ONE predicate ANY LENGTH SR1
-            // also asks (PictureAnalyzer.IsSingleInstance). Unlike ANY LENGTH (§2023:13.18.2.3 SR1),
+            // also asks (PictureCharacterString.IsSingleInstance). Unlike ANY LENGTH (§2023:13.18.2.3 SR1),
             // the boolean symbol '1' is NOT permitted, so a dynamic-length item is alphanumeric or national only ("The
             // picture symbol determines the class", §2023:13.18.19.4 GR1).
-            if (!PictureAnalyzer.IsSingleInstance(pictureText, "NX"))
+            if (!PictureCharacterString.IsSingleInstance(pictureText, "NX"))
             {
                 Edition.Error(DiagnosticCatalog.DynamicLengthPictureForm, $"{entryWhere}: the DYNAMIC LENGTH clause requires a PICTURE whose "
                     + "character-string is exactly one instance of the picture symbol 'N' or 'X' "
@@ -3555,7 +3555,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         if (firstUsage is null || extraUsages is null) return firstUsage;
         return extraUsages.Prepend(firstUsage).FirstOrDefault(u =>
-                PictureAnalyzer.UsageOfKeyword(UsageKeyword(u)) is { } usage && DataDescriptionGates.UsageRefused(usage, Edition))
+                UsageKeywords.UsageOfKeyword(UsageKeyword(u)) is { } usage && DataDescriptionGates.UsageRefused(usage, Edition))
             ?? extraUsages[^1];
     }
 
@@ -4563,7 +4563,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// instance. (<c>PicInfo.PointerItem</c> is a factory, not a singleton, since a
     /// restricted data-pointer carries its <c>TO type-name</c> — so the dedup hazard does not need that example to be
     /// real, but the clone-sharing one is.) The result is exactly the set of items the binder's per-entry
-    /// <c>PictureAnalyzer.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
+    /// <c>UsageKeywords.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
     ///
     /// <para>⛔ This is the WRITTEN-ENTRY forest and its exclusion of the clones is part of its contract — do not
     /// widen it. A pass whose subject is a property of the COMPOSED entry rather than of the written clause list

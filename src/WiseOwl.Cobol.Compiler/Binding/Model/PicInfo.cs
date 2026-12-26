@@ -114,7 +114,7 @@ public enum Usage
     ObjectReference,
 
     // ── The post-'85 §2023:13.18.60 usage inventory — every member is LIVE (each keyword's ConstructRegistry
-    // introduction gate fires COBOL0900 below its edition, silent at/above; PictureAnalyzer.ParseUsage maps
+    // introduction gate fires COBOL0900 below its edition, silent at/above; UsageKeywords.ParseUsage maps
     // the full grammar inventory explicitly). The former W2 usage-skeleton scaffolding — the sentinel shapes,
     // IsUnimplementedSkeleton, and the throw guards on the storage-mapping switches — is DELETED (P5.11c):
     // nothing had constructed a skeleton usage since the 14g.1 introduction-gate migration. ──
@@ -219,7 +219,7 @@ public static class UsageFamilies
 
     /// <summary>⛔ THE USAGES THIS IMPLEMENTATION DOES NOT PROVIDE: FLOAT-BINARY-128 (Annex A.3 item 17) and the standard decimal
     /// floating-point usages (item 19), processor-dependent elements whose formats §2023:13.18.60.4 GR16 to GR18 pin and .NET has no type
-    /// for. <c>PictureAnalyzer.ParseUsage</c> refuses each where it is written (COBOL1564), and an item of one binds as a refused description
+    /// for. <c>UsageKeywords.ParseUsage</c> refuses each where it is written (COBOL1564), and an item of one binds as a refused description
     /// (<c>DataDescriptionGates.RefuseIfUnavailable</c>), so nothing that reads the item reports again.</summary>
     public static bool IsNotProvided(Usage u) => u is Usage.FloatBinary128 || IsStandardDecimalFloat(u);
 

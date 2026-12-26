@@ -506,11 +506,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // The screen asks what the PICTURE character-string describes, and BLANK WHEN ZERO made a numeric one numeric-edited when the entry was
         // bound, with usage display assumed.
         bool promoted = pic.IsBlankWhenZeroPromotion();
-        if (PictureAnalyzer.ScreenUsageAgainstPicture(promoted ? PicCategory.Numeric : pic.Category, effective, explicitUsage: true,
+        if (UsagePictureScreen.ScreenUsageAgainstPicture(promoted ? PicCategory.Numeric : pic.Category, effective, explicitUsage: true,
                 item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass) is not { } screened)
         {
             // The inherited usage was refused against the item's PICTURE: the item binds as a recovery profile, as the
-            // written-clause path binds it (PictureAnalyzer.ScreenUsageAgainstPicture; kb/Work PB7360).
+            // written-clause path binds it (UsagePictureScreen.ScreenUsageAgainstPicture; kb/Work PB7360).
             item.Pic = PicInfo.Recovery(pic.Length);
             return;
         }

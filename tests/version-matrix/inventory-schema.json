@@ -300,7 +300,7 @@
     },
 "float-formats-not-provided": {
       "verdict": "DOCUMENTED-NON-SUPPORT",
-      "decision": "kb/Work R43 (owner, 2026-09-24) over docs/CONFORMANCE.md §2 Annex A.3 rows 13 (FLOAT-DECIMAL clause, Not claimed), 17 (FLOAT-BINARY-128 — binary128 not provided), 19 (FLOAT-DECIMAL-16/-34, Not claimed) and 20-21 (the encoding phrase, N/A with item 19). Licence: §4.2.6. The usages are refused by name (COBOL1564, PictureAnalyzer.ParseUsage) and the OPTIONS FLOAT-DECIMAL clause draws the §4.2.6 warning COBOL2424 (OptionsBinder.DeclineFloatDecimal).",
+      "decision": "kb/Work R43 (owner, 2026-09-24) over docs/CONFORMANCE.md §2 Annex A.3 rows 13 (FLOAT-DECIMAL clause, Not claimed), 17 (FLOAT-BINARY-128 — binary128 not provided), 19 (FLOAT-DECIMAL-16/-34, Not claimed) and 20-21 (the encoding phrase, N/A with item 19). Licence: §4.2.6. The usages are refused by name (COBOL1564, UsageKeywords.ParseUsage) and the OPTIONS FLOAT-DECIMAL clause draws the §4.2.6 warning COBOL2424 (OptionsBinder.DeclineFloatDecimal).",
       "$selector": [
         "A rule is SOLELY conditioned on the unprovided floating-point formats when its content is FLOAT-BINARY-128",
         "or the standard DECIMAL floating-point usages (FLOAT-DECIMAL-16/-34), their encoding phrase, or the OPTIONS",

@@ -775,7 +775,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   `PicInfo.Recovery(int)` factory — a plain value shared by the analyzer's inline recovery paths, the 0881
   elementary arm, every refused USAGE × PICTURE pair (`ScreenUsageAgainstPicture` returns null and its callers, the
   inherited-usage one included, bind the recovery profile) and a digit-position count SR14 refuses
-  (`ScreenPictureDigitCapacity`). `ParseUsage` lives in `PictureAnalyzer` too, its constant-false `out bool skeleton`
+  (`ScreenPictureDigitCapacity`). `ParseUsage` lives in `UsageKeywords`, its constant-false `out bool skeleton`
   overload deleted.)*
   **A recovery profile is never read as a description** (kb/Work PB7360): its category is a storage placeholder, so the
   §2023:8.5.2.1 category readers ask `PicInfo.AnalyzedCategory` (null for it), the VALUE screen
@@ -913,7 +913,7 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    a disjoint three-member usage set, and every usage in neither fell through in SILENCE.
 2. **the leaf's representation** — `ApplyEffectiveUsage`, which is also the ONE site the §2023:13.18.49.4 GR3 SAME-AS
    ancestor transform calls (it carried its own copy of the same three-member list).
-3. **the screens** — `PictureAnalyzer.ScreenUsageAgainstPicture` (§2023:13.18.60.3 SR3 / SR5 / SR12 / SR20), extracted
+3. **the screens** — `UsagePictureScreen.ScreenUsageAgainstPicture` (§2023:13.18.60.3 SR3 / SR5 / SR12 / SR20), extracted
    from `Analyze` so the written-clause path and the inherited path run the SAME code, plus §2023:13.16.3 SR8's
    prohibition over the ONE set `UsageFamilies.IsPictureless` and §2023:13.18.60.3 SR2's equality check
    (`COBOL1927`, against the nearest enclosing WRITTEN clause). SR2's "usage" is a `UsageSpecification`: the

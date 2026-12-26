@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.5-T12.1",
  "rule-digest": "807e1d6a90bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_1-2",
  "notes": "§2014:13.18.40.5 Table 12 row 9: no blank cell. 9 after 9, cs, '.', '+', Z all accepted (A, B, C, D, E); refusing any one fails the compile."
 }

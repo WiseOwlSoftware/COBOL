@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.40.3-4",
  "rule-digest": "aa502bd1d2a6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#CharacterPositions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureCharacterString.cs#CharacterPositions",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2pic01_cd_record_picture-ws; conformance:cases/13.18.40-PICTURE/pb535_picture_category_size_85",
  "notes": "Arms: character positions and boolean positions counted (LEN line B1 3); P, V and S not counted (9(3)PP and 9V99 group images, S1 3)."
 }
