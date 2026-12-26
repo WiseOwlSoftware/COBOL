@@ -4536,7 +4536,7 @@ public static class DiagnosticCatalog
     //    BAND and each site composes the rule it caught. Converting the sites changes no emitted byte:
     //    `Error(DiagnosticDescriptor, string)` forwards to `Error(descriptor.Code, string)`.
 
-    // The diagnostics of the screen description entry (ISO §2023:13.17) and its clauses, COBOL9771 to COBOL9810: one per syntax
+    // The diagnostics of the screen description entry (ISO §2023:13.17) and its clauses, COBOL9771 to COBOL9810 and COBOL9820: one per syntax
     // rule, reported by ScreenSectionBinder and ScreenTransferBinder with the rule of the edition in force, and the warnings of
     // docs/rearchitecture/DESIGN-screen-facility.md section 2.13. They stand in this file because the catalog's registry reads
     // every field of the class when the class is initialized, and the fields of one file are initialized in the order written.
@@ -4712,6 +4712,14 @@ public static class DiagnosticCatalog
         + "position, so such a value appears as asterisks. No value is lost. A numeric-edited PICTURE, the SIGN SEPARATE clause or "
         + "more integer positions give every value a place.",
         "ISO §2023:14.9.1.4 GR14 / §2023:14.9.1.4 GR22", DiagnosticSeverity.Warning);
+
+    /// <summary>COBOL9820: an entry with content and no PICTURE clause, written or implied.</summary>
+    public static readonly DiagnosticDescriptor ScreenPictureOmitted = ScreenRule("COBOL9820", "screen-picture-omitted",
+        "An elementary screen description entry has a FROM, TO or USING clause, or a VALUE clause with a numeric or a zero-length "
+        + "literal, and no PICTURE clause, so the item has no size and no category. ISO §2023:13.17.3 SR10: \"The PICTURE clause may "
+        + "be omitted when an alphanumeric, boolean, or national literal that is not a zero-length literal is specified in the VALUE "
+        + "clause.\" A BLANK, ERASE or BELL clause in the same entry does not replace the PICTURE clause.",
+        "ISO §2023:13.17.3 SR10");
 
     /// <summary>COBOL0869 — the POINTER / ADDRESS OPERAND band: what may be written where a pointer,
     /// an address or an object reference is expected, and what a restricted data-pointer narrows that to.
