@@ -204,8 +204,8 @@ The layers, bottom up:
 | 4 | `frontend.parse` | `WiseOwl.Cobol.Frontend.Parsing` (the generated parser's too, through `AntlrNamespace`), `WiseOwl.Cobol.Frontend.Cst`, `WiseOwl.Cobol.Frontend.Expressions` | the compilation stage's syntax: lexer, parser, parse tree, compile-time expressions (§2023:7.1) |
 | 5 | `frontend.preprocessor` | `WiseOwl.Cobol.Frontend.Preprocessor` | the text manipulation stage (§2023:7.1) |
 | 6 | `frontend.pipeline` | `WiseOwl.Cobol.Frontend.Pipeline` | the front-end orchestrator (`FrontendDriver`) |
-| 7 | `compiler.model` | `WiseOwl.Cobol.Compiler.Binding.Model` | the compile-time facts: items, places, files, options, the bound unit, `DataBindResult` and `PlaceBuilder` |
-| 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound`, `.Bound.Reports`, `.Bound.Rules`, `.Bound.Screens` | the bound tree (the nine `[BoundNode]` roots and their leaves); the report and screen descriptions, whose operands are bound nodes (`ReportModel`, `ReportScope`, `ScreenModel`, `ScreenScope`); and the rules asked of a bound operand by the binders and the lowering alike (class, usage, MOVE Table 16, the intrinsic catalogue and its result and argument rules, the collating selection). `BoundOperandWalk` walks the types of `.Bound` itself, so a type that is no part of the tree is in a namespace below it |
+| 7 | `compiler.model` | `WiseOwl.Cobol.Compiler.Binding.Model` | the compile-time facts: items, places, files, options and `PlaceBuilder` |
+| 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound`, `.Bound.Reports`, `.Bound.Rules`, `.Bound.Screens` | the bound tree (the nine `[BoundNode]` roots and their leaves); the report and screen descriptions, whose operands are bound nodes (`ReportModel`, `ReportScope`, `ScreenModel`, `ScreenScope`); what the binders hand to a back end (`BoundCompilation`, `BoundUnit`, `OoClassUnit`, `DataBindResult`); and the rules asked of a bound operand by the binders and the lowering alike (class, usage, MOVE Table 16, the intrinsic catalogue and its result and argument rules, the collating selection). `BoundOperandWalk` walks the types of `.Bound` itself, so a type that is no part of the tree is in a namespace below it |
 | 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.DataDescription`, `.Binding.NameTables`, `.Binding.Passes`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.ReportSection`, `.Binding.Repository`, `.Binding.ScreenSection`, `.Binding.StatementRules`, `WiseOwl.Cobol.Compiler.Oo`, `WiseOwl.Cobol.Compiler.Symbols` | data and procedure binding (§2023:10.3's source units; §13, §14); the symbol table and its name tables (`Binding/NameTables/`, the ownership unit of the name rules) and the finished symbol table the listing reads (`Compiler.Symbols`) |
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation`, `.Validation.EditionGates` | the pre-bind syntax screens (`ValidationSchedule.Screen`, over the raw tree before the group is bound), the post-bind passes and the one edition gate (`VersionConformancePass`) |
 | 10a | `listing` | `WiseOwl.Cobol.Listing`, `.Html`, `.Json`, `.Text` (the assembly `WiseOwl.Cobol.Listing`, which references no other project) | the listing document and its writers (`DESIGN-listing.md`) |
@@ -283,19 +283,20 @@ edge inside a layer is always allowed; every product namespace is placed in exac
     ["compiler.model", "frontend.common"], ["compiler.model", "editions"], ["compiler.model", "runtime"],
     ["compiler.bound", "compiler.model"], ["compiler.bound", "frontend.common"], ["compiler.bound", "editions"], ["compiler.bound", "runtime"],
     ["compiler.binding", "compiler.bound"], ["compiler.binding", "compiler.model"], ["compiler.binding", "frontend.preprocessor"], ["compiler.binding", "frontend.parse"], ["compiler.binding", "frontend.diagnostics"], ["compiler.binding", "frontend.common"], ["compiler.binding", "editions"], ["compiler.binding", "runtime"],
-    ["compiler.validation", "compiler.binding"], ["compiler.validation", "compiler.bound"], ["compiler.validation", "compiler.model"], ["compiler.validation", "frontend.preprocessor"], ["compiler.validation", "frontend.parse"], ["compiler.validation", "frontend.common"], ["compiler.validation", "editions"], ["compiler.validation", "runtime"],
+    ["compiler.validation", "compiler.binding"], ["compiler.validation", "compiler.bound"], ["compiler.validation", "compiler.model"], ["compiler.validation", "frontend.preprocessor"], ["compiler.validation", "frontend.parse"], ["compiler.validation", "frontend.diagnostics"], ["compiler.validation", "frontend.common"], ["compiler.validation", "editions"], ["compiler.validation", "runtime"],
     ["compiler.listing", "listing"], ["compiler.listing", "compiler.binding"], ["compiler.listing", "frontend.pipeline"], ["compiler.listing", "frontend.preprocessor"], ["compiler.listing", "frontend.diagnostics"], ["compiler.listing", "frontend.common"], ["compiler.listing", "editions"],
-    ["compiler.backend", "compiler.model"], ["compiler.backend", "frontend.diagnostics"], ["compiler.backend", "frontend.common"], ["compiler.backend", "editions"], ["compiler.backend", "runtime"],
+    ["compiler.backend", "compiler.bound"], ["compiler.backend", "compiler.model"], ["compiler.backend", "frontend.diagnostics"], ["compiler.backend", "frontend.common"], ["compiler.backend", "editions"], ["compiler.backend", "runtime"],
     ["lowering", "compiler.backend"], ["lowering", "compiler.bound"], ["lowering", "compiler.model"], ["lowering", "frontend.diagnostics"], ["lowering", "frontend.common"], ["lowering", "editions"], ["lowering", "runtime"],
     ["backend.csharp", "lowering"], ["backend.csharp", "compiler.backend"], ["backend.csharp", "compiler.bound"], ["backend.csharp", "compiler.model"], ["backend.csharp", "frontend.diagnostics"], ["backend.csharp", "frontend.common"], ["backend.csharp", "editions"],
     ["backend.cil", "lowering"], ["backend.cil", "compiler.backend"], ["backend.cil", "compiler.bound"], ["backend.cil", "compiler.model"], ["backend.cil", "frontend.diagnostics"], ["backend.cil", "frontend.common"], ["backend.cil", "editions"],
     ["backend.cil.srm", "backend.cil"], ["backend.cil.srm", "compiler.backend"],
     ["backend.cil.cecil", "backend.cil"], ["backend.cil.cecil", "compiler.backend"],
-    ["compiler.pipeline", "compiler.backend"], ["compiler.pipeline", "compiler.listing"], ["compiler.pipeline", "listing"], ["compiler.pipeline", "compiler.validation"], ["compiler.pipeline", "compiler.binding"], ["compiler.pipeline", "compiler.model"], ["compiler.pipeline", "frontend.pipeline"], ["compiler.pipeline", "frontend.preprocessor"], ["compiler.pipeline", "frontend.parse"], ["compiler.pipeline", "frontend.diagnostics"], ["compiler.pipeline", "frontend.common"], ["compiler.pipeline", "editions"], ["compiler.pipeline", "runtime"],
+    ["compiler.pipeline", "compiler.backend"], ["compiler.pipeline", "compiler.listing"], ["compiler.pipeline", "listing"], ["compiler.pipeline", "compiler.validation"], ["compiler.pipeline", "compiler.binding"], ["compiler.pipeline", "compiler.bound"], ["compiler.pipeline", "compiler.model"], ["compiler.pipeline", "frontend.pipeline"], ["compiler.pipeline", "frontend.preprocessor"], ["compiler.pipeline", "frontend.parse"], ["compiler.pipeline", "frontend.diagnostics"], ["compiler.pipeline", "frontend.common"], ["compiler.pipeline", "editions"], ["compiler.pipeline", "runtime"],
     ["cli", "compiler.pipeline"], ["cli", "backend.cil.cecil"], ["cli", "backend.cil.srm"], ["cli", "backend.csharp"], ["cli", "lowering"], ["cli", "compiler.backend"], ["cli", "listing"], ["cli", "compiler.model"], ["cli", "frontend.preprocessor"], ["cli", "frontend.diagnostics"], ["cli", "editions"], ["cli", "runtime"]
   ],
   "tolerated": [
-    { "from": "compiler.model", "to": "compiler.bound", "sites": "BoundUnit and OoClassUnit hold the bound tree, DataBindResult the report and screen descriptions", "removedBy": "PB2400" }
+    { "from": "compiler.model", "to": "frontend.parse", "sites": "PaddingCharacterSpec, LinageOperand, OccursSpec and WrittenSameAsClause hold a parse context; DataItem and the Written* clauses name the enum DataClauseKind, SectionDataItem the enum SpecialRegister", "removedBy": "PB4273" },
+    { "from": "lowering", "to": "compiler.pipeline", "sites": "BodyDivision and Closures run on DeepStack", "removedBy": "PB4273" }
   ]
 }
 ```
@@ -314,8 +315,8 @@ or resolver instance, a validation pass, a preprocessor type) is cut by an Extra
 move's `blocked_by`. A move that would add a pair the list neither allows nor tolerates is ordered after the Extract
 that removes the cause, so no step adds a tolerated pair and none is left at the end. The closure rule applies to every
 note that moves a member across a layer; `StatementBinder` is in `Binding/Procedure/` with the procedure binders (PB2347), so
-no `compiler.bound → frontend.*` row remains; and `BoundUnit`, `OoClassUnit` and `BoundCompilation` move to
-`compiler.bound` last (PB2400).
+no `compiler.bound → frontend.*` row remains; and `BoundUnit`, `OoClassUnit`, `BoundCompilation` and
+`DataBindResult`, which hold bound nodes, are in `compiler.bound`, so no `compiler.model → compiler.bound` row remains.
 
 **Cycles dissolved by placement.** `WiseOwl.Cobol.Compiler.Oo ↔ WiseOwl.Cobol.Compiler.Binding` is one layer, and the
 generated parser and `CobolParserCoreBase` share `WiseOwl.Cobol.Frontend.Parsing`, for the reasons given above. The
@@ -775,7 +776,7 @@ binders read the value slices (frozen, but for the two late doors of `ForestSlic
 shapes, all through `BindSession`; after the group
 tail (StorageComputed), when every slice is frozen and every fact set complete, the output is `DataBindResult`, the
 immutable record that replaces `DataBinder` on `BoundUnit.Data`, `BoundCompilation.InterfaceData` and
-`EmitContext.Data` (§8.1's largest refusal). *As built:* `DataBindResult` (`Binding/Model/DataBindResult.cs`) is
+`EmitContext.Data` (§8.1's largest refusal). *As built:* `DataBindResult` (`Binding/Bound/DataBindResult.cs`) is
 made once per element by `DataBinder.Result`, called by `ElementBinders.Freeze` after the group tail and the validation
 passes (it refuses a binder whose watermark is not the tail's terminal phase, `EditionConformanceChecked`); it carries the
 frozen `ForestSlice`, `FileSlice` and `StorageTierSlice` (moved to compiler.model, `Binding/Model/`, with them), the

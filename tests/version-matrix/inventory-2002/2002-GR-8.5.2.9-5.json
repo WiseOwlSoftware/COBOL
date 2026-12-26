@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.9-5",
  "rule-digest": "cdb0224076b3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#AlgebraicRanges.IsCounterRegister; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.ReportCounterItem",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges.IsCounterRegister; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.ReportCounterItem",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-5",
  "notes": "§2002:8.5.2.9 GR5: a PAGE-COUNTER is category numeric. Case passes at 2002: COMPUTE W = PAGE-COUNTER + 41 gives 42 (PAGE-COUNTER is 1 after INITIATE, §2002:8.4.2.14.3 GR2) and MOVE PAGE-COUNTER TO ED gives 1; a non-numeric register would be refused as an arithmetic operand. Code describes each register as a numeric data item."
 }

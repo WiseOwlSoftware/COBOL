@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.69.1",
  "rule-digest": "767f66108353",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb1_intrinsic_formats; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.69.1. FUNCTION PRESENT-VALUE, the printed format. Suite cases run at 2014: argument-2 once and repeated: PRESENT-VALUE(1.0 100) and (1.0 100 100) lines change [pb1_intrinsic_formats]. The unit test's PRESENT-VALUE row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for one argument fewer than the format requires; the format repeats its last argument, so there is no upper bound."
 }

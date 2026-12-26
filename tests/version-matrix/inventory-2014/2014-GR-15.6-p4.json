@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.6-p4",
  "rule-digest": "0d45ad942d61",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-15.6-p4",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-15.6-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence explains the notation of the arguments column; that an integer expression is a numeric argument is §2014:15.3 AR9, and the type of a function that follows its arguments is the function's own rule (§2014:15.6 p4)."
 }

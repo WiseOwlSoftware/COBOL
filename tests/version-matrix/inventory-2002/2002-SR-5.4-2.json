@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-5.4-2",
  "rule-digest": "b3a44d1c0e2d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsIntegerDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandPositions; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#IsIntegerLiteralForm; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindBoolShiftSuffix",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsIntegerDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandPositions; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#IsIntegerLiteralForm; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindBoolShiftSuffix",
  "test-ref": "conformance:cases/5.5-Integer-operands/pb86-perform-times-non-integer-item; conformance:cases/5.5-Integer-operands/pb169-status-non-integer-numeric-literal",
  "notes": "Own verdict from the read lineage-reads-2002/x-01.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-5.5-2, witnessed at 2002 by the cases test-ref names. The read: 1985's definition of Integer, (1) a literal and (2) a data item with no fraction positions and (3) an integer function (item 3 is not a catalog row), is the same constraint; 2002's 'fixed-point' excludes only floating-point items and literals, new in 2002. The cross-reference changed number only (8.3.1.2.2.1 to 8.3.3.3.2, both 'Fixed-point numeric literals'). Cited: §2002:5.4 SR2."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.8.4.1.1.6.1-1",
  "rule-digest": "2a73d7b1a3e8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#FigurativeRelational",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#FigurativeRelational",
  "test-ref": "conformance:cases/8.8.4.2.7-Comparison-of-alphanumeric-operands/pb297_figurative_sizing_categories",
  "notes": "Own verdict from the read lineage-reads-2002/x-20.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.8.4.2.7-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 equal-size rule restated ('characters' becomes 'alphanumeric characters', 'size' becomes 'length'). 'Two zero-length operands are equal' makes explicit what 1985 already implies for its zero-length groups (1985 VI.6.3.1.2, Amendment 2). The 1985 twin is KEPT to GR-8.8.4.2.7-1, the word-identical 2023 rule, whose tests match at --std 2002. In 2002 this arm applies when the sequence is not locale-based (8.8.4.1.1.6 p2, read separately), which is every case a 1985 program can write. Cited: §2002:8.8.4.1.1.6.1 GR1. retired-witness: src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderFigurativeRelational (RenderFigurativeRelational is now ConditionRenderer.FigurativeRelational (kb/Work PB7884))"
 }

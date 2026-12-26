@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.77-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_77-p2-2",
  "notes": "§2002:15.77 p2: TEST-NUMVAL-F returns an integer function. FACTORIAL(TEST-NUMVAL-F(\"1.5x\")) is accepted and gives 24 (the first invalid position is 4); FACTORIAL(NUMVAL-F(\"4\")) is refused COBOL1627 as the contrast. The cited case exercises TEST-DAY-YYYYDDD. Code: the catalog row types TEST-NUMVAL-F Integer."
 }

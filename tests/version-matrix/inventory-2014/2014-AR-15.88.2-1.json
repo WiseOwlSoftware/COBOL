@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.88.2-1",
  "rule-digest": "27c3311d6105",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Admissible",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#Admissible",
  "test-ref": "conformance:cases/15.95.3-Argument-rule/l1_test_numval_f_class_screen; conformance:cases/15.95.3-Argument-rule/l1-test-numval-f-alphabetic-item; conformance:cases/15.95.3-Argument-rule/l1-test-numval-f-numeric-item",
  "notes": "Accept: literal and item arms of both classes (l1_test_numval_f_class_screen). Refuse: alphabetic item and numeric item."
 }

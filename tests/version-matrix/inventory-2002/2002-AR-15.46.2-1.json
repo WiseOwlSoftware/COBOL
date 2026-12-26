@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.46.2-1",
  "rule-digest": "5bc5b9d347f6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.46@2002-LOWEST-ALGEBRAIC-function/2002-AR-15_46_2-1; conformance:cases/15.58.3-Argument-rules/l1-lowest-algebraic-argument-1-shape",
  "notes": "§2002:15.46.2 AR1: numeric or numeric-edited data item, not an integer or numeric function. 2002-AR-15_46_2-1 passes at 2002 (numeric items accepted). l1-lowest-algebraic-argument-1-shape (refuse-at 2002) gives 4 COBOL1516 at 2002 (alphanumeric item, LENGTH, ABS, user function); my single-violation probes la-ar-AN/LEN/ABS.cob each refused at 2002 with COBOL1516 citing §2002:15.46.2 AR1. The refuter's COBOL1660 refusal of PIC -9.99E+999 at 2002 did NOT reproduce at the pinned build (la-bigexp*.cob: MOVE, COMPUTE, IF, division all accepted, -9.99E+999). CD implicit data-name reach not re-probed."
 }

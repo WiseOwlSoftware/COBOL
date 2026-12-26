@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-166",
  "rule-digest": "0d95083d41a3",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-166; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#OrdinalCount",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-166; src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#OrdinalCount",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c30_literal_alphabet_unspecified_ordinals",
  "notes": "§2014:A.1 item 166. The case MATCHes at 2014; another numbering scheme changes the ordinals it prints."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.19.1",
  "rule-digest": "fa0e023d444e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.19@2002-DAY-OF-INTEGER-FUNCTION/2002-FMT-15_19_1-legal; conformance:cases/15.19@2002-DAY-OF-INTEGER-FUNCTION/2002-FMT-15_19_1",
  "notes": "§2002:15.19.1 format FUNCTION DAY-OF-INTEGER ( argument-1 ): one argument. Legal control MATCHes at --std 2002 (1601001, 1601365, 1602001); refusal case (1 366) refused COBOL1504 at 2002, sidecar refuse-at [2002]. Catalog row Fixed 1..1."
 }

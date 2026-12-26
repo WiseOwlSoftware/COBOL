@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2-T3.1",
  "rule-digest": "af80a2c9a140",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#ReplacingPhraseBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Table16Operand.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#ReplacingPhraseBinder",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-T3_1",
  "notes": "§2002:8.5.2 Table 3 row 1 with 8.5.2.1 (an item described as alphabetic by PICTURE is of category alphabetic; the name of a class or category refers to the category). INITIALIZE ... REPLACING ALPHABETIC DATA BY \"ZZZ\" replaces the PIC A(3) item (prints [ZZZ], passes at --std 2002); a compiler that did not give PIC A the alphabetic category would leave ABC. The row is an identity mapping, so the witness is the category determination."
 }

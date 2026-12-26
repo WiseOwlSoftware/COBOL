@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.39-T1.1",
  "rule-digest": "3847e45debd8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_33-T1_1; conformance:cases/8.4.3.2-Function-identifier/pb7653-folded-numeric-function-integer-arg; conformance:cases/14.9.25-MOVE/pb6377-move-folded-numeric-function-to-alphanumeric",
  "notes": "§2014:15.39 T1 row 1 (alphanumeric argument, a numeric-edited display item, gives a numeric function): COMPUTE HIGHEST-ALGEBRAIC(E)+1 accepted; MOD(HIGHEST-ALGEBRAIC(E) 7) refused COBOL1627 (not integer); MOVE to PIC X refused COBOL0819 (not alphanumeric). All run at 2014."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-2",
  "rule-digest": "bbc9afa11d3f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars",
  "notes": "§1985:IV.4.2.2.2.3 GR2: \"[ALL] SPACE, [ALL] SPACES Represents one or more of the character space from the computer's character set.\" Observed at --std 85: SPACES gives one space in DISPLAY and STRING and fills or compares by size otherwise. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-5).",
  "next": {

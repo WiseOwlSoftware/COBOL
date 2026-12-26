@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.41-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_41-p2-legal-2",
  "notes": "§2002:15.41 p2: LOCALE-DATE returns an alphanumeric function (one byte per character, §2002:15.1 GR1). The case compares LENGTH with BYTE-LENGTH of FUNCTION LOCALE-DATE(\"20021231\") and prints ALPHANUMERIC; a national result would make BYTE-LENGTH twice LENGTH. The cited legal case calls only CURRENT-DATE. Code: the catalog row types it Alphanumeric."
 }

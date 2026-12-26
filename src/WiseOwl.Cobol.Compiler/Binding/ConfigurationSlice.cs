@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
@@ -152,7 +153,7 @@ public sealed class ConfigurationSlice
 
     /// <summary>The two items as places of this unit, made once, when its first ACCEPT screen statement binds
     /// (<c>ScreenStatementBinder</c>), and null until then; each place is null when its clause is not written.</summary>
-    public WiseOwl.Cobol.Compiler.Binding.Model.ScreenSpecialNames? Screen { get; internal set; }
+    public WiseOwl.Cobol.Compiler.Binding.Bound.ScreenSpecialNames? Screen { get; internal set; }
 
     /// <summary>True when the unit is in WITH DEBUGGING MODE (the X3.23-1985 compile-time debug switch; its own SOURCE-COMPUTER
     /// clause or a containing unit's, §2023:12.3.5.4 GR1). Seeded by <see cref="ConfigurationStep.Produce"/> from the one decision,

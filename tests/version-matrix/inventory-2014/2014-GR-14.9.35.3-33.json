@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.35.3-33",
  "rule-digest": "a620265173e4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IeeeSpecials.cs#IeeeSpecials.Bits; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/IeeeSpecials.cs#IeeeSpecials.Bits; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
  "test-ref": "conformance:cases/14.9.39-SET/GR-14_9_39_4-33; conformance:cases/14.9.39-SET/pb452_set_content_float",
  "notes": "§2014:14.9.35.3 GR33. Infinity with positive default and SIGN: GR-14_9_39_4-33 POSITIVE/GREATER/NEGATIVE/LESS lines change."
 }

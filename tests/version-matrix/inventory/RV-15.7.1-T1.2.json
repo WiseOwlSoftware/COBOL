@@ -2,7 +2,7 @@
  "rule-id": "RV-15.7.1-T1.2",
  "rule-digest": "16962f8bd332",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb40-numeric-function-in-integer-position; conformance:cases/15.7-ABS/AR-15_7_3-1",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.7.1 table, Numeric to Numeric. ABS of a PIC 9V9 item as a CHAR argument is refused COBOL1627; AR-15_7_3-1 keeps the fraction of 3.5.",

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.23-p2",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_23-p2",
  "notes": "§2002:15.23 p2: the type of EXCEPTION-FILE is alphanumeric. The case (accept 2002, PASSES) MOVEs FUNCTION EXCEPTION-FILE to a PIC X(31) item (prints [00 then spaces]) and compares it with the alphanumeric literal \"00\" (COMPARE OK); a national-typed function would be refused as a MOVE source into an alphanumeric receiver (the Table 16 guard, DOC-A.1-33). Catalog row is IntrinsicType.Alphanumeric."
 }

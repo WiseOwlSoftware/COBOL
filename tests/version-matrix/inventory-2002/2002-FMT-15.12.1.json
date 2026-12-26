@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.12.1",
  "rule-digest": "52e33f9aa94b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.12@2002-BYTE-LENGTH-FUNCTION/2002-FMT-15_12_1-legal; conformance:cases/15.12@2002-BYTE-LENGTH-FUNCTION/2002-FMT-15_12_1",
  "notes": "§2002:15.12.1 format FUNCTION BYTE-LENGTH ( argument-1 ): one argument, no PHYSICAL phrase. Legal case passes at 2002; refusal case BYTE-LENGTH (WS-A, WS-B) is refused at 2002 with COBOL1504 (sidecar refuse-at [2002]). Extra probe: BYTE-LENGTH (A5 PHYSICAL) at 2002 is refused (COBOL0900, a 2014 phrase), as the 2002 format requires; no case holds that line (optional draft 2002-FMT-15.12.1-physical.cob)."
 }

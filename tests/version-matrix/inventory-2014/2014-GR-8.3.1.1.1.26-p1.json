@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.1.1.26-p1",
  "rule-digest": "274856da540a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenScope.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindSection",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenNames.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindSection",
  "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_26-p1",
  "notes": "A screen-name is the name of a screen description entry and is resolved, with its qualifiers, among the entries of the screen section. The program 2002-GR-8_3_1_1_1_26-p1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

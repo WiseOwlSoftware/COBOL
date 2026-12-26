@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.11.4-2",
  "rule-digest": "00882fa9e09a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportColumnAlignmentNotAbsolute; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportColumnAlignmentNotAbsolute; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
  "test-ref": "conformance:cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_f30_01",
  "notes": "§1985:XIII.3.11.4 GR2 \"Integer-1 specifies the column number of the leftmost character position of the ...\". Observed at 85: nine items start at the columns written. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.14.4-6, SR-13.18.14.3-9).",
  "next": {

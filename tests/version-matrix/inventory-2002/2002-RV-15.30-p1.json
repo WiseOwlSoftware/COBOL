@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.30-p1",
  "rule-digest": "0deace8c2a93",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_30-p1",
  "notes": "§2002:15.30 p1: EXP10 returns an approximation of 10 raised to the argument. The case's ROUNDED results EXP10(3)=1000, EXP10(0)=1, EXP10(-2)=0.01 pass at 2002. The renderer computes 10 ** argument (DecPow), the §2002:15.30.3 RV1 expression."
 }

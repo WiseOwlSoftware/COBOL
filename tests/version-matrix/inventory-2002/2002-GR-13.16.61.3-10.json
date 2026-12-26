@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.61.3-10",
  "rule-digest": "880f301798bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CollatingSelection.ThroughRangeClass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#CollatingSelection.ThroughRangeClass",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.16.61.3-10",
  "notes": "CONFORMS on the informative derivation DRV-2002-GR-13.16.61.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence only says where the range rules are described, and the NOTE after it remarks on when a range can be known at compile time. Neither requires anything; the range is required by 2002-GR-14.6.7-1 and 2002-GR-14.6.7-2 (§2002:14.6.7 GR1)."
 }

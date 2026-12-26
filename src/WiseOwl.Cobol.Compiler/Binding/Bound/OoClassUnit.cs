@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 
-namespace WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>One CLASS-ID unit of the compilation group (the ClassUnit counterpart of <see cref="BoundUnit"/>):
 /// its pass-1 symbol, its OBJECT-paragraph data model, and its bound method bodies.

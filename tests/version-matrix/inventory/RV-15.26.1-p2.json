@@ -2,7 +2,7 @@
  "rule-id": "RV-15.26.1-p2",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.26-DISPLAY-OF-function/FMT-15_26_2",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.26.1 p2: MOVE FUNCTION DISPLAY-OF(WS-N) TO a PIC X item; a national-typed function is refused there (§2023:14.9.25.3 SR10).",

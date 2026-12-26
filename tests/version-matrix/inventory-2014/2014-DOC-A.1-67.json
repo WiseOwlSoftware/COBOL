@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-67",
  "rule-digest": "c0f3a91ce03e",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-67; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-67; src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars; conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_code_values",
  "notes": "§2014:A.1 item 67. Another code unit for SPACE, ZERO or QUOTE changes the ORD lines of the code-values case."
 }

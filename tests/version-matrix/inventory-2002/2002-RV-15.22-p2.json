@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.22-p2",
  "rule-digest": "abd06ed5822c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_22-p2",
  "notes": "§2002:15.22 p2: the type of E is numeric. The case (accept 2002, PASSES) uses FUNCTION E as an arithmetic operand (COMPUTE X = FUNCTION E * 1000 -> 2718) and in numeric comparisons (E > 2.7 AND E < 2.8); a compiler typing E alphanumeric would refuse the arithmetic (an alphanumeric function is COBOL0844 at 2002, see the DISPLAY-OF probe). Catalog row E is IntrinsicType.Numeric, arity 0."
 }

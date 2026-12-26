@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.14-p2",
  "rule-digest": "8addd57813fd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_14-p2",
  "notes": "§2002:15.14 p2 (checked): type national. Case passes at 2002: FUNCTION DISPLAY-OF(FUNCTION CHAR-NATIONAL(66)) is accepted only because the argument is national (probe: DISPLAY-OF(FUNCTION CHAR(66)) is refused COBOL1546, argument-1 shall be national). Catalog row CHAR-NATIONAL is IntrinsicType.National. A stronger draft (BYTE-LENGTH 2, comparison to N\"A\") is drafts/w3s06/2002-RV-15.14-p2.cob, MATCH."
 }

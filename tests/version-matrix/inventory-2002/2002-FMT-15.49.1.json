@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.49.1",
  "rule-digest": "490671734bf1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Tables",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Tables",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_48-p2",
  "notes": "§2002:15.49.1 FUNCTION MEDIAN ( { argument-1 } ... ). The case cited for the row (2002-RV-15_49-p2) uses MIDRANGE, not MEDIAN, so it does not witness this format. 2002-RV-15_48-p2 does: COMPUTE R2 = FUNCTION MEDIAN(1 5 9) * 2 prints 10 and matches at 2002; my ctl draft with MEDIAN(1 2 3 4) and MEDIAN(5 1 3) also runs. The catalog row is variadic with minimum 1."
 }

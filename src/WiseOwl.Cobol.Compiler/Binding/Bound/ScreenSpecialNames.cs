@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The bound statements of screen handling (docs/rearchitecture/DESIGN-screen-facility.md section 3.3): ACCEPT format 3
 // (ISO §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39). Each names a screen record and one of its
@@ -17,7 +19,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// unsigned integer item of usage display or a group of two (§2023:12.3.7.3 SR29). An ACCEPT screen statement reads it to place
 /// the cursor (§2023:14.9.1.4 GR18) and stores the cursor's position in it when the statement terminates (GR23); null when the
 /// clause is not written.</param>
-[OperandModel]
 public sealed record ScreenSpecialNames(Place? CrtStatus, Place? Cursor)
 {
     /// <summary>Neither clause is written.</summary>

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.14.2-9",
  "rule-digest": "d3a2686e0a4e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#ReportColumnSpec",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec",
  "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-9; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-9-legal; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-GR-13_16_14_3-1",
  "notes": "§2002:13.16.14.2 SR9: 'If LEFT, CENTER, or RIGHT is specified, all the operands shall be absolute. If any of the operands is absolute and neither LEFT, CENTER, nor RIGHT is specified, LEFT is assumed.' First sentence: 2002-SR-13_16_14_2-9 (COLUMN RIGHT PLUS 2; sidecar refuse-at 2002) is refused at 2002 with COBOL2711. The -legal case (LEFT 3, RIGHT 10, CENTER 16, absolute) passes at 2002. Second sentence: 2002-GR-13_16_14_3-1 passes at 2002 with '[HELLO END]'. Its COLUMN 7 PIC X(3) holds 'END' in columns 7-9 only under LEFT; RIGHT would place it at 5-7. BindReportEntry defaults the alignment to Left and refuses a relative operand with an alignment word. ReportColumnSpec places Left/Right/Center per §2002:13.16.14.3 GR6. Note: the COBOL2711 text cites §2023:13.18.14.3 SR9 at --std 2002."
 }

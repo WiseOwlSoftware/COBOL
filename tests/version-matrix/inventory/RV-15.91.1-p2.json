@@ -2,7 +2,7 @@
  "rule-id": "RV-15.91.1-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/integer_functions_in_integer_positions",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.91.1 p2: the function is of type integer, accepted where only an integer argument is allowed (integer_functions_in_integer_positions; §2023:8.4.3.2.3 SR11 bars a numeric function there).",

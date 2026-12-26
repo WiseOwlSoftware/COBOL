@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.1",
  "rule-digest": "d1ba710b129d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.7-ABS/AR-15_7_3-1",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Int1 and Num1 accepted; the value and its integer or numeric type follow the argument (42, 7, 3.5)."

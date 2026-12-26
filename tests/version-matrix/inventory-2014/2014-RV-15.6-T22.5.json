@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.5",
  "rule-digest": "952c7fefeee9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics",
  "test-ref": "conformance:cases/15.11-ATAN-function/AR-15_11_3-1",
  "notes": "§2014:15.6 Table 22. Arms: arctangent value - AR-15_11_3-1 output lines; non-numeric argument refused - probe only (r-atan-x.cob); numeric type - probe only (u-atan.cob)."
 }

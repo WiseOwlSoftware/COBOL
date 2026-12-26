@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.19-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Uniform",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Uniform",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_19-p2",
  "notes": "§2002:15.19 p2 'The type of this function is integer.' Observable through §2002:15.2 type 5 (integer argument): the case uses DAY-OF-INTEGER(6) as the argument of MOD, INTEGER-OF-DAY and (inside MOD) FACTORIAL and MATCHes at 2002; a numeric-typed function in that position is refused (probe FUNCTION MOD(FUNCTION SQRT(4) 3) -> COBOL1627 at 2002, drafts/w3s07/ctl-numeric-as-integer-arg.cob). Catalog row is IntrinsicType.Integer."
 }

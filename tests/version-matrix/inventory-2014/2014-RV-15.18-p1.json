@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.18-p1",
  "rule-digest": "cad6a8212c00",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CurrentDate; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Format21; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CurrentDate; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Format21; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_16-p1; conformance:cases/15.16@2002-CURRENT-DATE-function/2002-RV-15_16_2-1; conformance:cases/14.9.1@2014-ACCEPT-statement/2014-GR-14_9_1_3-6; conformance-test:CurrentDateOffsetPinTests.CurrentDateAt2014_ReportsTheTrueOffset",
  "notes": "§2014:15.18 p1. Arms: 21 characters (15_16-p1 LENGTH 21); date and time of the system (2014-GR-14_9_1_3-6 equates the date with ACCEPT FROM DATE and brackets the time); the local time differential factor the system provides (CurrentDateAt2014_ReportsTheTrueOffset pins the clock at four offsets and compares all 21 characters, compiling at 2014; read, not run here; 15_16_2-1 checks the form of positions 17-21)."
 }

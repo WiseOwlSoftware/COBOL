@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.51-T1.5",
  "rule-digest": "c115a81bfb33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#ClassOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#ClassOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_5-2; conformance:cases/15.59-MAX-function/pb7915_max_min_national_numeric_edited; conformance:cases/15.63-MIN-function/pb7915-min-national-numeric-edited-to-alphanumeric; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
  "notes": "§2002:15.51 Table 1 row 5: arguments of class national give a national function. UniformArgumentType projects the class the one reader IntrinsicArgumentRules.ClassOf gives the first argument that has one, so a numeric-edited item of usage national (Table 2: class national) decides as a national item, literal or function does (kb/Work PB7915). pb7915_max_min_national_numeric_edited: DISPLAY-OF, which takes class national alone, accepts MIN of two PIC Z9 USAGE NATIONAL items and of an edited and a national item; a MOVE of the function to PIC X is refused COBOL0819. The unit table binds every ordered pair of argument kinds."
 }

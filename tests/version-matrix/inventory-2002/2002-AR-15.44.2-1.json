@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.44.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Verified; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15.56.3-Argument-rules/l1-log10-class-numeric; conformance:cases/15.49.3-Argument-rule/pb19_argument_class_batch5",
  "notes": "§2002:15.44.2 AR1 'Argument-1 shall be of class numeric.' l1-log10-class-numeric (sidecar refuse-at includes 2002, COBOL1627) refuses LOG10 of a PIC X(3) and of a PIC ZZ9.99 (numeric-edited, class alphanumeric by Table 3); at --std 2002 each message cites §2002:15.44.2 AR1. pb19_argument_class_batch5 (accept 2002) accepts LOG10(1000). A PIC 9 USAGE NATIONAL argument is category numeric by §2002:8.5.2.9 GR1, so the §2002:8.5.2.7 GR3 conflict recorded in PB5625 does not touch this row."
 }
