@@ -54,7 +54,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
                 if (e is null) continue;
                 if (declared is null) return null;   // its binding was refused where the entry is declared (reported there)
                 BoundExpr x = declared;
-                if (declared is BoundUdfEvaluatedExpr)
+                if (declared is BoundPerEvaluationExpr)
                 {
                     // A function the expression activates is carried by each statement's own evaluation: bound again here, in the scope of the
                     // element that declares the entry. A contained program validating its container's GLOBAL record is not in that scope, and
@@ -402,7 +402,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         if (BindWhen(presentWhen.condition(), item, container, operand, activations, $"the PRESENT WHEN clause of '{item.DisplayName}'") is not { } present) return false;
         var body = new List<ValidateStep>();
         if (!ExpandMarked(cur, body, operand, key, classes)) return false;
-        steps.Add(new ValidatePresent(activations.Count == 0 ? present : new BoundUdfEvaluated(activations, present), body));
+        steps.Add(new ValidatePresent(activations.Count == 0 ? present : new BoundPerEvaluation(activations, present), body));
         return true;
     }
 
@@ -922,7 +922,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
             conditions.Add(bound);
         }
         BoundCondition any = conditions.Count == 1 ? conditions[0] : new BoundLogical(LogicalOperator.Or, conditions);
-        relation = activations.Count == 0 ? any : new BoundUdfEvaluated(activations, any);
+        relation = activations.Count == 0 ? any : new BoundPerEvaluation(activations, any);
         return true;
     }
 
@@ -988,9 +988,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
                 return null;
             }
             // The functions it activates run at each evaluation (§2023:8.4.3.2.4 GR1), as a statement of the container runs them.
-            if (carried is BoundUdfEvaluated staged)
+            if (carried is BoundPerEvaluation staged)
             {
-                taken = [.. staged.Activations];
+                taken = [.. staged.Steps];
                 bound = staged.Inner;
             }
             else bound = carried;
@@ -1007,7 +1007,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
             // its selection, filled ahead of the activation.
             taken = host.Window.DrainPerEvaluation(mark);
         }
-        BoundCondition asked = taken is null ? bound : new BoundUdfEvaluated(taken, bound);
+        BoundCondition asked = taken is null ? bound : new BoundPerEvaluation(taken, bound);
         if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand), out var unreached) is not { } read)
         {
             UnbuiltDefault(operand, phrase, unreached);
@@ -1016,8 +1016,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         if (taken is null) return read;
         operand.State.Activates = true;
         // The activations as rewritten: each preceded by the selections its arguments read.
-        var evaluated = (BoundUdfEvaluated)read;
-        activations.AddRange(evaluated.Activations);
+        var evaluated = (BoundPerEvaluation)read;
+        activations.AddRange(evaluated.Steps);
         return evaluated.Inner;
     }
 

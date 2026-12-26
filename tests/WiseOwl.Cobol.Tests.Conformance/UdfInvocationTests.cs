@@ -156,7 +156,7 @@ public sealed class UdfInvocationTests
 
     /// <summary>Per-evaluation activation (P10 Step 10 — §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): a function
     /// reference in a conditionally- or repeatedly-evaluated CONDITION window now BINDS — the activations
-    /// attach to the condition (<c>BoundUdfEvaluated</c>) and run once per evaluation of that window.
+    /// attach to the condition (<c>BoundPerEvaluation</c>) and run once per evaluation of that window.
     /// Legs: PERFORM UNTIL (per iteration, §2023:14.9.28.4 GR6), PERFORM VARYING UNTIL (GR13), an EVALUATE
     /// selection OBJECT (per WHEN consideration, §2023:14.9.13.4 GR4), and a non-first AND/OR operand
     /// (§2023:8.8.4.13 GR1 short-circuit). Runtime cardinality is proven by the udf_per_eval golden.</summary>
@@ -182,7 +182,7 @@ public sealed class UdfInvocationTests
     /// implementation does not yet realize", i.e. a capability limit and not a rule. A green test pinning a
     /// loud stage reads as a DECISION that the refusal is correct; the EVALUATE selection
     /// subject is outside that list for the same reason (the Fact below). The operands ride
-    /// <c>BoundUdfEvaluatedExpr</c>, the expression twin of the carrier the conditions already used, and the
+    /// <c>BoundPerEvaluationExpr</c>, the expression twin of the carrier the conditions already used, and the
     /// RUN-TIME cardinality proof — one activation per setting/augmenting operation — is the
     /// <c>pb437_varying_operand_windows</c> golden.</para></summary>
     [Theory]

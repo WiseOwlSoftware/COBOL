@@ -407,7 +407,7 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
     /// condition-1), in the scope the screen entered, so its faults are reported once, here: each statement of this element binds it again
     /// (<see cref="ValidateBinder.BindWhen"/>), for the functions it activates at each evaluation. A GLOBAL entry's condition is recorded as bound here for the
     /// programs this element contains (<see cref="ValidationClauseBindings.TryCondition"/>), which evaluate the container's condition and never
-    /// resolve its words in their own scope, with the activations it stages (a <see cref="BoundUdfEvaluated"/>), which those programs run at each
+    /// resolve its words in their own scope, with the activations it stages (a <see cref="BoundPerEvaluation"/>), which those programs run at each
     /// evaluation as this element's statements do.</summary>
     private void ScreenCondition(Core.ConditionContext condition, DataItem item)
     {
@@ -417,7 +417,7 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
         var bound = host.Cond.BindCondition(condition);   // reported by the condition binder
         var taken = host.Window.DrainPerEvaluation(mark);
         if (ctx.Edition.ErrorsRecorded == errors && IsBoundForContained(item))
-            ctx.Data.State.ValidationBindings.RecordCondition(item, condition, taken is null ? bound : new BoundUdfEvaluated(taken, bound));
+            ctx.Data.State.ValidationBindings.RecordCondition(item, condition, taken is null ? bound : new BoundPerEvaluation(taken, bound));
     }
 
     /// <summary>The first data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/> that is not a

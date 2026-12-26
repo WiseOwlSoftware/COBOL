@@ -37,7 +37,7 @@ internal static class OdoDependence
         Decoration,
 
         /// <summary>A storage leaf addressed by an <see cref="AccessPath"/> whose table steps may carry the GR7 bound
-        /// test (<see cref="FixedTableSegment.Odo"/>).</summary>
+        /// test (<see cref="FixedTableSegment.Odo"/>): an <see cref="IAccessPathPlace"/>.</summary>
         AccessPath,
 
         /// <summary>A leaf whose identification reads no occurs-depending object.</summary>
@@ -116,13 +116,7 @@ internal static class OdoDependence
     {
         (Role.GroupExtent, OdoGroupPlace o) => o with { Inner = Rebind(o.Inner, extent, bound), Depending = extent(o.Depending) },
         (Role.Decoration, PlaceDecorator d) => d with { Inner = Rebind(d.Inner, extent, bound) },
-        (Role.AccessPath, MemberPlace m) => m with { Path = RebindPath(m.Path, bound) },
-        (Role.AccessPath, DynTablePlace t) => t with { Path = RebindPath(t.Path, bound) },
-        (Role.AccessPath, RedefViewPlace v) => v with
-        {
-            Backing = RebindPath(v.Backing, bound),
-            Cell = v.Cell is { } cell ? RebindPath(cell, bound) : null,
-        },
+        (Role.AccessPath, IAccessPathPlace p) => p.WithPaths(path => RebindPath(path, bound)),
         (Role.NoObject, _) => place,
         var (role, _) => throw new InvalidOperationException(
             $"OdoDependence: {place.GetType().Name} is rostered as {role} but no arm of Rebind takes it."),

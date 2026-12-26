@@ -266,7 +266,7 @@ The critique's duplication findings each resolve to a **single owning file** in 
 |---|---|---|
 | Literal decode/encode | `Lowering/Emit/CsLiteralCodec.cs` | 3 `DecodeCobolString` copies + hard-coded `'"'` delimiter tests |
 | Figurative fill | `Lowering/Emit/FigurativeConstants.cs` | `FigurativeFill`/`FillCharFor`/`FigurativeFillChar`/`FigFill` |
-| Record offset/width/key geometry | `Model/RecordLayout.cs` | `SortPhysicalWidth`/`KeyedAreaOffset`/… (Sort vs KeyedIo dup) |
+| Record offset/width/key geometry | `Model/RecordLayout.cs` | the duplicate geometry of the SORT and keyed-file emitters |
 | Phrase-pair (ON/NOT-ON) | `Binding/Procedure/PhraseBlocks.cs` | ~8 inline copies |
 | Tree root walk | `DataItem.Root` (+ scoped variant on `ScopeResolver`) | 4 `RootOf` copies |
 | Storage-form decision | `Model/StorageForm.cs` + `StorageFormPass` | `MarkStoreAsImage` + 7 `StoreAsImage` write sites |

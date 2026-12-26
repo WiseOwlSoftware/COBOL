@@ -278,7 +278,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         // §2023:8.5.1.12 walk (ActivationClauses.VariableLengthViolation) asked at all three Format-2 / INVOKE
         // boundaries, with the crossing carried by CobolVarGroup, so this gate stays
         // exactly as narrow as SR12's own sentence.
-        if (!isReturning && !formatTwo && item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
+        if (!isReturning && !formatTwo && VariableLengthCompatibility.IsVariableLength(item))
             ctx.Edition.Error(DiagnosticArms.CallVariableLengthGroup.CallUsingArgumentReferencesVariableLength, name,
                 CallSyntaxRules.Rule(ctx.Edition.Edition, 12));
 

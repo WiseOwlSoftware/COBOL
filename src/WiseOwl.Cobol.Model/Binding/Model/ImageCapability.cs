@@ -178,7 +178,7 @@ public static class ImageCapability
         public bool CurrentExtentMessageImageCapable => item.HoldsOnlyMessageTagSlots && item.CurrentExtentTransferImageCapable;
 
         private bool ComposesCurrentExtent(bool transfer) =>
-            item.IsGroup && RecordTree.HasVariableLengthSubordinate(item)
+            VariableLengthCompatibility.IsVariableLength(item)
             && item.StorageChildren.Where(c => c.IsGroup || c.IsElementary)
                 .All(c => CurrentExtentComposes(c, transfer));
 

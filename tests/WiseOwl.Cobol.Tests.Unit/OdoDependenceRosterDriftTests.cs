@@ -38,7 +38,8 @@ public sealed class OdoDependenceRosterDriftTests
     }
 
     /// <summary>The role must match the shape: a decoration is a <see cref="PlaceDecorator"/> (its inner is walked), a
-    /// leaf is not (nothing beneath it would be walked), and only <see cref="OdoGroupPlace"/> carries a group extent.</summary>
+    /// leaf is not (nothing beneath it would be walked), a leaf addressed by access paths rewrites them through
+    /// <see cref="IAccessPathPlace"/>, and only <see cref="OdoGroupPlace"/> carries a group extent.</summary>
     [Fact]
     public void EveryRoleMatchesItsKind()
     {
@@ -50,7 +51,8 @@ public sealed class OdoDependenceRosterDriftTests
             {
                 OdoDependence.Role.GroupExtent => type == typeof(OdoGroupPlace),
                 OdoDependence.Role.Decoration => decorator && type != typeof(OdoGroupPlace),
-                OdoDependence.Role.AccessPath or OdoDependence.Role.NoObject => !decorator,
+                OdoDependence.Role.AccessPath => typeof(IAccessPathPlace).IsAssignableFrom(type),
+                OdoDependence.Role.NoObject => !decorator && !typeof(IAccessPathPlace).IsAssignableFrom(type),
                 _ => false,
             };
             if (!fits) wrong.Add($"{type.Name} is rostered as {role}");

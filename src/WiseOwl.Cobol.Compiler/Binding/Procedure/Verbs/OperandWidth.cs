@@ -83,7 +83,7 @@ internal static class OperandWidth
             _ => null,
         },
         BoundFieldOperand { Place.Item: { IsDynamicLength: true } dynamic } => dynamic.DynMaxSize,
-        BoundFieldOperand { Place.Item: { IsGroup: true } group } when !RecordTree.HasVariableLengthSubordinate(group) => group.ImageWidth,   // an OCCURS DEPENDING table at its most occurrences
+        BoundFieldOperand { Place.Item: { IsGroup: true } group } when !VariableLengthCompatibility.IsVariableLength(group) => group.ImageWidth,   // an OCCURS DEPENDING table at its most occurrences
         _ => null,
     };
 

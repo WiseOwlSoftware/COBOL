@@ -30,9 +30,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>A message cites the rule of the edition compiled at: <see cref="Cite"/> takes the edition and
 /// a <see cref="EcRaiseRule"/>, never an ordinal of one edition. COBOL-2002 (§2002:14.8.13.2, 14.8.17.2, 14.8.28.2) and COBOL-2014
 /// (§2014:14.9.13.2, 14.9.17.2, 14.9.28.2) number these rules as COBOL-2023 does, in clauses of their own; the one exception is
-/// GOBACK at COBOL-2002, whose clause states only the GLOBAL-declarative rule (§2002:14.8.17.2 SR1) and whose GR1 has it operate
-/// "as if executing an EXIT PROGRAM statement with the RAISING phrase" (§2002:14.8.17.3 GR1), so its RAISING phrase answers to
-/// EXIT's rules there. COBOL-85 has none of these statements but EXIT PROGRAM, and no RAISING phrase: its construct gates refuse
+/// GOBACK at COBOL-2002, whose clause states only the GLOBAL-declarative rule (§2002:14.8.17.2 SR1) and whose general rules have it
+/// operate "as if executing an EXIT PROGRAM statement with the RAISING phrase, if any, that is specified in the GOBACK statement"
+/// (§2002:14.8.17.3 GR1; GR3 and GR4 say it of EXIT FUNCTION and EXIT METHOD), so its RAISING phrase answers to
+/// EXIT's rules there (determination D-2002-GOBACK-RAISING). COBOL-85 has none of these statements but EXIT PROGRAM, and no RAISING phrase: its construct gates refuse
 /// them, and a message that also speaks cites the rule of COBOL-2002, which introduced them
 /// (<see cref="EditionInfo.CiteRuleFrom2002"/>). <c>EcRaiseSiteDriftTests</c> re-derives the 2002 and 2014 ordinals from those
 /// editions' texts too.</para>
@@ -56,20 +57,27 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// RAISING phrase asks it too.</param>
 /// <param name="GlobalDeclarativeRule1985">COBOL-85's own GLOBAL-declarative rule, for the one statement of these that edition
 /// has (EXIT PROGRAM, §1985:X.5.4.3 SR2), or null.</param>
-/// <param name="RaisingRulesAreExitProgramsAt2002">True for GOBACK: at COBOL-2002 its RAISING phrase answers to EXIT PROGRAM's
-/// rules (§2002:14.8.17.3 GR1), its own clause stating none.</param>
+/// <param name="OperatesAsExit2002">For GOBACK, the general rule of §2002:14.8.17.3 that has it operate as the EXIT statement of the
+/// source element it is in: at COBOL-2002 its RAISING phrase answers to EXIT's rules through it, its own clause stating none. Null for
+/// the other statements.</param>
 internal readonly record struct EcRaiseSite(string Verb, string Clause, string Clause2002, string Clause2014, int Level3Rule,
                                             int ObjectRule, int LastRule, int GlobalDeclarativeRule = 0,
-                                            string? GlobalDeclarativeRule1985 = null, bool RaisingRulesAreExitProgramsAt2002 = false)
+                                            string? GlobalDeclarativeRule1985 = null, string? OperatesAsExit2002 = null)
 {
     /// <summary>RAISE (ISO §2023:14.9.29.3). It has no RAISING phrase and therefore no EC-USER/LAST rules, and it does
     /// not return from the source element, so §2023:14.9.29.3 states no GLOBAL-declarative prohibition either.</summary>
     public static readonly EcRaiseSite Raise = new("RAISE", "14.9.29.3", "14.8.28.2", "14.9.28.2", Level3Rule: 1, ObjectRule: 2,
                                                    LastRule: 0);
 
-    /// <summary>GOBACK RAISING (ISO §2023:14.9.18.3), including the method-context GOBACK.</summary>
+    /// <summary>GOBACK RAISING (ISO §2023:14.9.18.3) in a program.</summary>
     public static readonly EcRaiseSite Goback = new("GOBACK", "14.9.18.3", "14.8.17.2", "14.9.17.2", Level3Rule: 2, ObjectRule: 4,
-                                                    LastRule: 5, GlobalDeclarativeRule: 1, RaisingRulesAreExitProgramsAt2002: true);
+                                                    LastRule: 5, GlobalDeclarativeRule: 1, OperatesAsExit2002: "GR1");
+
+    /// <summary>GOBACK RAISING in a function, which operates as an EXIT FUNCTION statement at COBOL-2002 (§2002:14.8.17.3 GR3).</summary>
+    public static readonly EcRaiseSite GobackInFunction = Goback with { OperatesAsExit2002 = "GR3" };
+
+    /// <summary>GOBACK RAISING in a method, which operates as an EXIT METHOD statement at COBOL-2002 (§2002:14.8.17.3 GR4).</summary>
+    public static readonly EcRaiseSite GobackInMethod = Goback with { OperatesAsExit2002 = "GR4" };
 
     /// <summary>An EXIT statement's RAISING phrase (ISO §2023:14.9.14.3): EXIT PROGRAM, EXIT FUNCTION, EXIT METHOD.
     /// One clause, one set of ordinals: the format differs, the syntax rules do not.</summary>
@@ -81,9 +89,11 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
     /// RAISING" for the phrase forms.</summary>
     public string Context => this == Raise ? Verb : $"{Verb} RAISING";
 
+    private bool IsGoback => OperatesAsExit2002 is not null;
+
     /// <summary>The behaviour that says from which edition an ACTIVE-CLASS identifier-1 of this statement must agree with the header's
     /// RAISING phrase on the FACTORY phrase: EXIT's rule has the condition from COBOL-2014, GOBACK's from COBOL-2023.</summary>
-    public DialectBehavior ActiveClassFactoryAgreement => this == Goback
+    public DialectBehavior ActiveClassFactoryAgreement => IsGoback
         ? DialectBehavior.ActiveClassGobackRaisingAgreesOnFactory : DialectBehavior.ActiveClassRaisingAgreesOnFactory;
 
     /// <summary>Whether an ACTIVE-CLASS identifier-1 of this statement needs its own class in the header's RAISING phrase, so that a superclass
@@ -91,7 +101,7 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
     /// data description entry of identifier-1 as in the RAISING phrase" (§2014:14.9.13.2 SR5c), without the "or one of the superclasses" of its
     /// own a), of COBOL-2002 and COBOL-2023, and of GOBACK.</summary>
     [EditionDerived]
-    public bool ActiveClassNeedsItsOwnClass(EditionInfo edition) => this != Goback && ExactActiveClass.IsInForceAt(edition.Year);
+    public bool ActiveClassNeedsItsOwnClass(EditionInfo edition) => !IsGoback && ExactActiveClass.IsInForceAt(edition.Year);
 
     private static readonly EditionWindow ExactActiveClass = new(2014, RemovedIn: 2023);
 
@@ -114,8 +124,8 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
     {
         int ordinal = Ordinal(rule);
         if (ordinal == 0) throw new ArgumentOutOfRangeException(nameof(rule), rule, $"{Verb} has no {rule} rule");
-        string y2002 = RaisingRulesAreExitProgramsAt2002 && rule != EcRaiseRule.GlobalDeclarative
-            ? $"§2002:{ExitProgram.Clause2002} SR{ExitProgram.Ordinal(rule)}{sub}, by §2002:14.8.17.3 GR1"
+        string y2002 = OperatesAsExit2002 is { } asExit && rule != EcRaiseRule.GlobalDeclarative
+            ? $"§2002:{ExitProgram.Clause2002} SR{ExitProgram.Ordinal(rule)}{sub}, by §2002:14.8.17.3 {asExit}"
             : $"§2002:{Clause2002} SR{ordinal}{sub}";
         string y2014 = $"§2014:{Clause2014} SR{ordinal}{sub}";
         string later = $"§2023:{Clause} SR{ordinal}{sub}";

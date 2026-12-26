@@ -2075,7 +2075,7 @@ standard applies it. A SINGLE scaled operand IS the result, so it needs no detou
 ⛔ **THE CORRECTNESS TRAP — DO NOT HOIST OUT OF A REPEATEDLY-EVALUATED CONDITION.** §2023:8.8.4.13 GR2 evaluates a
 function "if and when the conditions containing them are evaluated", so a subscript inside a PERFORM UNTIL /
 SEARCH WHEN / EVALUATE object must not be lifted to a statement pre-op. `UdfBinder` already solves this
-(`OperandEvaluationWindow.AttachPerEvaluation` / `BoundUdfEvaluated`) — **follow that precedent exactly.** (The loud residue stage it
+(`OperandEvaluationWindow.AttachPerEvaluation` / `BoundPerEvaluation`) — **follow that precedent exactly.** (The loud residue stage it
 would carry for windows it did not reach, COBOL1509, does not exist: an EVALUATE
 condition subject and a partial-expression object's subject splice — now bind the subject once.)
 

@@ -248,7 +248,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
             if (StrongTypeModel.IsStrongGroup(item))
                 data.Edition.Error(DiagnosticArms.GroupUsageRule.GroupUsageClauseMaySpecifiedOnlyIf, item.DisplayName);
             using (data.Edition.Muted(answered))
-                if (RecordTree.HasVariableLengthSubordinate(item))
+                if (VariableLengthCompatibility.IsVariableLength(item))
                     data.Edition.Error(DiagnosticArms.GroupUsageRule.GroupUsageClauseMaySpecifiedOnlyIfSubject, item.DisplayName);
             foreach (var c in item.Children)
             {

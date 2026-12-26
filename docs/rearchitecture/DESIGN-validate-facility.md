@@ -154,7 +154,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    contained program is checked by the condition the container's screen bound in its own scope (`ValidationClauseScreen.ScreenCondition`,
    `ValidationClauseBindings.TryCondition`; section 6, S2's contained-program paragraph), with the counters and defaults the contained
    program's statement establishes. A condition that activates a function or a method is recorded with its activations (a
-   `BoundUdfEvaluated`), which the contained program's statement runs at each evaluation (§2023:8.4.3.2.4 GR1), through the temporaries the
+   `BoundPerEvaluation`), which the contained program's statement runs at each evaluation (§2023:8.4.3.2.4 GR1), through the temporaries the
    screen made, bridged into the contained program (`ValidationClauseBindings.ScreenTemps`, `InheritStep.BridgeScreenTemps`;
    `conformance:cases/13.18.31-INVALID/pb7235-invalid-contained-function`).
 4a. **The default value a reference reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
@@ -167,7 +167,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    otherwise. Any other reference reads the content: the INITIALIZE value of an alphanumeric or national item, or of a group of alphanumeric
    display items, that contains all spaces is all spaces, and an item that is not an element of the operand has no default. Each such
    reference reads its own temporary of the item's description (`ValidateBinder.SelectionOf`), and each simple condition `c` making references
-   `r1 … rn` becomes the evaluation `select(r1) … select(rn); c[ri := read(ri)]` (a `BoundUdfEvaluated`, its steps stamped as operand
+   `r1 … rn` becomes the evaluation `select(r1) … select(rn); c[ri := read(ri)]` (a `BoundPerEvaluation`, its steps stamped as operand
    evaluations), where `select(r)` is `IF established(r) MOVE default TO read(r) ELSE MOVE r TO read(r)`: both moves copy exactly, since the
    content is moved only where it is valid on format. The circumstances are evaluated when the simple condition is, so an AND or OR that does
    not reach it evaluates none, and the condition grows by one selection per reference, never by a copy of `c` per combination of circumstances (2^n copies).

@@ -38,9 +38,12 @@ internal static class IntrinsicResultType
     /// numeric. Null means no type is known, and the reference is a refused operand. Otherwise the type every admitted
     /// argument list agrees on: the row's own for a function that has one type, argument-1's where argument-1 is of an admitted category, and
     /// Integer where the table's rows are Integer and Numeric (each rule that tells the two apart admits an integer).</summary>
-    public static IntrinsicType? KnownWithRefusedArguments(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic) => sig.Result switch
+    public static IntrinsicType? KnownWithRefusedArguments(BoundIntrinsicCall call) => KnownWithRefusedArguments(call, call.Sig, call.Args, call.Arithmetic);
+
+    private static IntrinsicType? KnownWithRefusedArguments(BoundIntrinsicCall call, IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic) => sig.Result switch
     {
-        IntrinsicResultRule.Fixed or IntrinsicResultRule.FollowsDestinationFormat => Resolve(sig, args, arithmetic),
+        IntrinsicResultRule.Fixed => sig.Type,
+        IntrinsicResultRule.FollowsDestinationFormat => call.ResultType,   // the format words, which no argument is, gave it
         IntrinsicResultRule.IntegerFollowsArgument1 or IntrinsicResultRule.IntegerFollowsAllArguments => IntrinsicType.Integer,
         IntrinsicResultRule.FollowsArgument1 when args.Count > 0 && OperandClass.OperandCategory(args[0]) is PicCategory.Alphanumeric or PicCategory.National =>
             Resolve(sig, args, arithmetic),
@@ -48,7 +51,7 @@ internal static class IntrinsicResultType
         IntrinsicResultRule.FollowsUniformArguments when UniformClass(args) is Table2Class.Alphabetic or Table2Class.Alphanumeric or Table2Class.Index
             or Table2Class.National or Table2Class.Numeric => Resolve(sig, args, arithmetic),
         IntrinsicResultRule.FollowsArgument1 or IntrinsicResultRule.FollowsUniformArguments or IntrinsicResultRule.FollowsConcatArguments => null,
-        var rule => throw new ArgumentOutOfRangeException(nameof(sig), rule, "a result rule with no reading for refused arguments"),
+        var rule => throw new ArgumentOutOfRangeException(nameof(call), rule, "a result rule with no reading for refused arguments"),
     };
 
     /// <summary>The §2023:8.5.2.1 Table 2 class every argument is of, or null where two differ or one has none.</summary>
@@ -125,11 +128,10 @@ internal static class IntrinsicResultType
         IntrinsicResultRule.FollowsConcatArguments =>
             HasNationalArgument(args) ? IntrinsicType.National : IntrinsicType.Alphanumeric,
 
-        // CONVERT's destination format is not an operand: it is a keyword phrase, so there is nothing here for a
-        // generic reader to inspect. `BindConvert` resolves §2023:15.19.1 itself (`dst == 3 ? National : Alphanumeric`)
-        // and passes the answer to the node it builds. The arm is written out rather than left to fall through,
-        // so the rule is visibly ACCOUNTED FOR at the one place rules are read.
-        IntrinsicResultRule.FollowsDestinationFormat => sig.Type,
+        // CONVERT's destination format is not an operand: it is a keyword phrase, so no argument answers §2023:15.19.1. The binder that
+        // reads the format words sets the call's type (`BoundIntrinsicCall.ResultType`), and a call bound without it is refused here.
+        IntrinsicResultRule.FollowsDestinationFormat =>
+            throw new InvalidOperationException($"the type of FUNCTION {sig.Name} is its destination format's, which its arguments do not give"),
 
         IntrinsicResultRule.Fixed => sig.Type,
 

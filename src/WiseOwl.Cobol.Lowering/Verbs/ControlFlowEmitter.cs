@@ -475,14 +475,14 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// operation (into <paramref name="before"/>), ISO §2023:14.9.28.4 GR12: "Item identification for identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4
     /// is done each time the content of the data item referenced by the identifier or the index referenced by the index-name is used in a setting or augmenting operation", and
     /// §2023:8.4.3.2.4 GR1/GR6a makes a function-identifier's value "determined when the function is referenced at runtime".
-    /// <para>The activations are statements, not an immediately-invoked lambda. The condition twin (<c>ConditionRenderer.Visit(BoundUdfEvaluated)</c>) must render an immediately-invoked <c>Func&lt;bool&gt;</c> because a condition sits
+    /// <para>The activations are statements, not an immediately-invoked lambda. The condition twin (<c>ConditionRenderer.Visit(BoundPerEvaluation)</c>) must render an immediately-invoked <c>Func&lt;bool&gt;</c> because a condition sits
     /// in a C# loop header where no statement can precede it per iteration; every site that calls this method is a statement position, so the activations are emitted directly. Both go
     /// through the one statement emitter, and in both a condition an activation propagates leaves through the PERFORM's <c>BoundActivationSite</c>. Each of the three call sites emits the
     /// activations exactly once per operation, because each renders the operand exactly once.</para></summary>
     private NumX RenderPerEvaluation(BoundExpr e, List<EmitStmt> before)
     {
-        if (e is not BoundUdfEvaluatedExpr w) return num.RenderOperandLike(e);
-        foreach (var activation in w.Activations) before.AddRange(statements.EmitStatement(activation).Statements);
+        if (e is not BoundPerEvaluationExpr w) return num.RenderOperandLike(e);
+        foreach (var activation in w.Steps) before.AddRange(statements.EmitStatement(activation).Statements);
         return num.RenderOperandLike(w.Inner);
     }
 

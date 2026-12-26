@@ -95,10 +95,9 @@ public static class HostSurface
     private static HostType FixedPoint(PicInfo pic)
     {
         bool capacity = pic.Truncation == NumericTruncation.BinaryCapacity;
-        // The digits the unscaled value can have: a capacity item's container (UnscaledDigitBound), every other item its
-        // PICTURE's 9 positions, "The symbol 'P' is not counted in the size of the item" (ISO §2023:13.18.40.4 GR14), so its P
-        // positions scale the value and are counted by Scale, never twice (UnscaledDigitBound counts them, an upper bound
-        // for its own use, which at worst gives a capacity item with P positions the wider of two exact types).
+        // The digits the unscaled value can have: a capacity item's container, every other item its PICTURE's 9 positions.
+        // "The symbol 'P' is not counted in the size of the item" (ISO §2023:13.18.40.4 GR14): P positions scale the value and
+        // are counted by Scale.
         int unscaledDigits = capacity ? pic.UnscaledDigitBound : pic.Digits;
         if (pic.Scale <= 0)
         {

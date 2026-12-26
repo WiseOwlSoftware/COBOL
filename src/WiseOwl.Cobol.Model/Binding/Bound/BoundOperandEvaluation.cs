@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>The statement an operand activation belongs to, the lowest-level statement whose
 /// operands carry a function reference, an inline method invocation or an object-property accessor, wherever in
 /// that statement the activation sits: hoisted before it (a <see cref="BoundSequence"/> step), or evaluated
-/// per-evaluation inside one of its conditions or operands (<see cref="BoundUdfEvaluated"/> /
-/// <see cref="BoundUdfEvaluatedExpr"/>).
+/// per-evaluation inside one of its conditions or operands (<see cref="BoundPerEvaluation"/> /
+/// <see cref="BoundPerEvaluationExpr"/>).
 /// <para>It is the landing of the transfer ISO §2023:14.9.33.4 GR2 a) 2. and 3. prescribe for a condition that such an
 /// activation propagates (§2023:14.9.18.4 GR1b): "for an inline invocation or a function invocation, it is the
 /// statement in which the inline invocation or function invocation was specified", and "the lowest level

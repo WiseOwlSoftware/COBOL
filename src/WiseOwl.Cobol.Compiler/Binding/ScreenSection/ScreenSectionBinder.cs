@@ -489,7 +489,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     {
         using var at = Edition.At(clause);
         var (usage, keyword) = host.ScreenUsageOf(clause, where);
-        if (usage is Usage.Display or Usage.National) return usage;
+        if (UsageFamilies.IsDisplayOrNational(usage)) return usage;
         Edition.Error(DiagnosticArms.ScreenUsage.UsageScreenDescriptionEntryOnlyDisplay, where, keyword);
         return Usage.Display;
     }

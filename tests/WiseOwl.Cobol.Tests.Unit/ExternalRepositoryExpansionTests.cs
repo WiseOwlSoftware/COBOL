@@ -1246,6 +1246,21 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
+    [Fact]   // the AS literal of the actual's own specifier (§2023:12.3.8.4 GR2) goes into the expansion with the actual, and is screened where it is written.
+    public void AnIllegalExternalizedNameOfAnActual_IsReportedWhereItIsWritten_NotInTheExpansion()
+    {
+        WithDirectory("expansion-client-actual-as", dir =>
+        {
+            Assert.True(Compile(dir, "LIBX", Box + "\n" + Hold(), level: 2023).Success);
+            string source = GroupClient("HOLD-BOX").Replace("    CLASS LBOX\n", "    CLASS LBOX AS X\"ABC\"\n", StringComparison.Ordinal);
+            Assert.Contains("CLASS LBOX AS", source, StringComparison.Ordinal);
+            var r = Compile(dir, "CLIENTG", source, level: 2023);
+            Assert.False(r.Success);
+            Assert.True(r.Diagnostics.Errors().Count(e => e.Code == "COBOL1635") == 1, Codes(r));
+            Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("[in the expansion", StringComparison.Ordinal));
+        });
+    }
+
     [Fact]   // a skeleton written in the group is the user's own text, reported where it is written, wherever its expansion is placed.
     public void ASkeletonWrittenInTheGroup_IsReportedWhereItIsWritten_WhetherItsExpansionIsWrittenApartOrImported()
     {

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
@@ -81,5 +82,20 @@ public sealed class NativeExactPowerAndPositionBoundTests
         Assert.False(new PositionGroup(small).ExceedsLongArithmetic);
         Assert.False(new PositionConstant(long.MinValue).ExceedsLongArithmetic);
         Assert.False(new PositionLocal(new StatementLocal(StatementLocalRole.InitializeOccurrence, 0)).ExceedsLongArithmetic);
+    }
+
+    // PIC 9(9)P(9) holds at most 999999999 * 10^9, below 2^63; PIC 9(9)P(10) holds up to 999999999 * 10^10, above it.
+    // "The symbol 'P' is not counted in the size of the item" (§2023:13.18.40.4 GR14): it scales the nine stored digits once.
+    [Theory]
+    [InlineData("9(9)P(9)", false)]
+    [InlineData("9(9)P(10)", true)]
+    public void TrailingPItem_ExceedsLongExactlyWhereItsValueDoes(string picture, bool exceeds)
+    {
+        var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(2023), "data item 'I'",
+            currencies: new Dictionary<char, CurrencyDefinition>(), decimalPointIsComma: false);
+        Assert.False(pic.IsRecovery);
+        var item = new DataItem { Level = 1, CobolName = "I", ClrName = "I", Pic = pic, PictureText = picture };
+        var read = new PositionItemRead(new AccessPath([TestSegments.RootField(item.ClrName, StorageType.OfField(item))]), item, PositionReadForm.Subscript);
+        Assert.Equal(exceeds, new PositionBinary(read, PositionOperator.Add, new PositionConstant(1)).ExceedsLongArithmetic);
     }
 }

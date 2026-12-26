@@ -224,6 +224,14 @@ public closed record PlaceDecorator(Place Inner) : Place
     public override bool OwnsStorageCell => Inner.OwnsStorageCell;
 }
 
+/// <summary>A storage leaf addressed by access paths: the one place its paths are rewritten, so a walk that replaces what a path
+/// reads (<see cref="OdoDependence"/>) needs no arm per kind.</summary>
+public interface IAccessPathPlace
+{
+    /// <summary>The place with each of its access paths replaced by <paramref name="rewrite"/>'s answer.</summary>
+    Place WithPaths(Func<AccessPath, AccessPath> rewrite);
+}
+
 /// <summary>
 /// A direct member-access place: a static field or a (possibly nested, possibly subscripted) member of a
 /// <c>record struct</c>, e.g. <c>WS_N</c>, <c>WS_REC.WS_NAME</c>, <c>CobolTable.At(TBL.ROWS, i).VAL</c>. The access
@@ -232,8 +240,11 @@ public closed record PlaceDecorator(Place Inner) : Place
 /// so its read and write render the same path (a subscripted OCCURS DYNAMIC element is the sibling
 /// <see cref="DynTablePlace"/>, whose accessor is direction-specific).
 /// </summary>
-public sealed record MemberPlace(AccessPath Path, DataItem MemberItem) : Place
+public sealed record MemberPlace(AccessPath Path, DataItem MemberItem) : Place, IAccessPathPlace
 {
+    /// <inheritdoc/>
+    public Place WithPaths(Func<AccessPath, AccessPath> rewrite) => this with { Path = rewrite(Path) };
+
     /// <inheritdoc/>
     public override PicInfo? Pic => MemberItem.Pic;
 
@@ -250,8 +261,11 @@ public sealed record MemberPlace(AccessPath Path, DataItem MemberItem) : Place
 /// structural path. Rendered by <c>Lowering.Roslyn.PlaceTree</c>. It is a distinct subtype, not folded into
 /// <see cref="MemberPlace"/>, because consumers (<c>UsageCollectionPass</c>, <c>NumericMove</c>) discriminate it by type.
 /// </summary>
-public sealed record DynTablePlace(AccessPath Path, DataItem ElementItem) : Place
+public sealed record DynTablePlace(AccessPath Path, DataItem ElementItem) : Place, IAccessPathPlace
 {
+    /// <inheritdoc/>
+    public Place WithPaths(Func<AccessPath, AccessPath> rewrite) => this with { Path = rewrite(Path) };
+
     /// <inheritdoc/>
     public override PicInfo? Pic => ElementItem.Pic;
 
@@ -285,8 +299,12 @@ public sealed record DynTablePlace(AccessPath Path, DataItem ElementItem) : Plac
 /// <see cref="PositionOffset"/> <c>ClassOffset + Σ (idx − 1) × stride</c> for a view inside an OCCURS, ISO §2023:13.18.44).
 /// Rendered by <c>Lowering.Roslyn.PlaceTree</c>.
 /// </summary>
-public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Width, DataItem ViewItem) : Place
+public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Width, DataItem ViewItem) : Place, IAccessPathPlace
 {
+    /// <inheritdoc/>
+    public Place WithPaths(Func<AccessPath, AccessPath> rewrite) =>
+        this with { Backing = rewrite(Backing), Cell = Cell is { } cell ? rewrite(cell) : null };
+
     /// <summary>A cell window over a dynamic-capacity table is one occurrence, the element at offset zero of its element
     /// cell (<c>ReferenceResolver</c>; the table has no window of its own), so its capability is the element shape's,
     /// exactly the <see cref="DynTablePlace"/> law, so that a group MOVE into one occurrence of a cell-backed table
@@ -1125,11 +1143,10 @@ public enum DebugRegisterMember { Item, Line, Name, Sub1, Sub2, Sub3, Contents }
 /// <summary>
 /// The X3.23-1985 <c>DEBUG-ITEM</c> special register (and its members DEBUG-LINE / DEBUG-NAME / DEBUG-SUB-1/2/3 /
 /// DEBUG-CONTENTS): the '85 debug module, deleted 2002 and absent ISO 2023, so modeled only at <c>--std 85</c>. It is implicitly described (no DATA DIVISION entry) and referenced only inside debugging
-/// declaratives, so it is a view, never its own storage: reading is the read-only program-instance
+/// declaratives, so it is a view, never its own storage: a read and a write go to the program-instance
 /// <c>__dbgItem</c> member selected by <paramref name="Member"/> (<see cref="WiseOwl.Cobol.Runtime.DebugItem"/>), which
 /// the injected debug trigger populates, the C# is built by <c>Lowering.Roslyn.PlaceTree</c>, not stored here
-/// (backend-neutral, like <see cref="CapacityRegisterPlace"/>). A COBOL program never assigns to a DEBUG-* register
-/// (the runtime sets it), so <c>PlaceTree.Write</c> of this place is an internal-error backstop.
+/// (backend-neutral, like <see cref="CapacityRegisterPlace"/>).
 /// <see cref="RegisterItem"/> carries the member's <see cref="PicInfo"/> (its fixed width) so
 /// MOVE / DISPLAY interpret it as an X-item, except DEBUG-SUB-n: general rule 10 makes those <c>PICTURE S9999 SIGN IS LEADING SEPARATE</c>, a
 /// numeric item carried as its character image (<c>ImplicitRegisters.DebugSubRegisters</c>).
@@ -1162,8 +1179,7 @@ public sealed record DebugRegisterPlace(DataItem RegisterItem, DebugRegisterMemb
 /// here (backend-neutral, the <see cref="CapacityRegisterPlace"/> precedent).</para>
 /// <para>read-only by rule. §2023:8.4.3.6.3 SR1, "EXCEPTION-OBJECT shall not be specified as a receiving operand",
 /// is screened at the one receiving chokepoint (<c>ReceivingOperandBinder.ResolveReceiving</c>) and at SET's own
-/// receiver list, so <c>PlaceTree.Write</c> of this place is an internal-error backstop, exactly as it is
-/// for <see cref="DebugRegisterPlace"/>.</para>
+/// receiver list, so <c>PlaceTree.Write</c> of this place is an internal-error backstop.</para>
 /// <see cref="RegisterItem"/> carries SR2's implicit description, a UNIVERSAL object reference
 /// (<c>ObjectRefDescriptor.Universal</c>), so every class/category screen reads it like any other
 /// object-reference item.

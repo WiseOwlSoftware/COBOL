@@ -661,7 +661,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// consumer, does. Rendering the inner expression here instead would silently drop the activations and read
     /// an uninitialized result temporary; a site that legitimately wants this window must call the consumer.
     /// </summary>
-    public NumX Visit(BoundUdfEvaluatedExpr n) => LoudNum("a PERFORM VARYING per-evaluation operand window rendered outside its setting/augmenting operation "
+    public NumX Visit(BoundPerEvaluationExpr n) => LoudNum("a PERFORM VARYING per-evaluation operand window rendered outside its setting/augmenting operation "
         + "(ISO §2023:14.9.28.4 GR12) — the activations must be emitted at the operation");
 
     // ── IBoundOperandVisitor<NumX> ───────────────────────────────────────────────────────────────────────────

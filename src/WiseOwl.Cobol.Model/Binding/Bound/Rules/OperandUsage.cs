@@ -97,7 +97,7 @@ internal static class OperandUsage
         category = default;
         if (FunctionIdentifierCategory(op) is not { } result) return false;
         category = result;
-        return IntrinsicSig.ImplicitUsageOf(result) is not (Usage.Display or Usage.National);
+        return IntrinsicSig.ImplicitUsageOf(result) is not { } usage || !UsageFamilies.IsDisplayOrNational(usage);
     }
 
     /// <summary>The words that say why a function-identifier of <paramref name="category"/> is not usage display or

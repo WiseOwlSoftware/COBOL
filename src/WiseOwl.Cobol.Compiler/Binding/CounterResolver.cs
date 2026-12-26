@@ -263,7 +263,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// (<see cref="Declarations.NearestDeclaration"/>, as declared, so a class added to the set is covered with no arm here) and then
     /// the procedure-names, which are a disjoint set of their own (§1985:IV.4.2.2.1.1).</summary>
     private string? DeclaredAsOtherThan(Core.CobolWordContext q, DeclarationKind qualifyingKind) =>
-        data.Symbols.Declared.NearestDeclaration(q.GetText(), []) is { } fact
+        data.Symbols.Declared.NearestDeclaration(q.GetText(), [], data.ActiveScope) is { } fact
             ? fact.Kind == qualifyingKind ? null : fact.ClassPhrase(data.Edition.Edition)
             : data.Symbols.DeclaresProcedureName(q.GetText()) ? "a procedure-name (a paragraph-name or section-name)" : null;
 
