@@ -539,7 +539,7 @@ public sealed class OoClassSymbol
     /// presents them to a typed invocation: for each, the methods of the name it asks, in the order §2023:9.3.6
     /// inspects them (<see cref="MethodRoster.Candidates"/>). Any other name is answered by the dispatch below it, the inherited class's.
     /// Written once every body has bound, by <c>OoClassTable.ResolveSuperCalls</c>, which makes each method reachable from this class's
-    /// own type; <c>OoClassTable.UniversalAnswer</c> says which names those are. The searches of the unqualified SUPERs of this class and its superclasses whose answers in an object of this class
+    /// own type; <c>UniversalAnswers</c> says which names those are. The searches of the unqualified SUPERs of this class and its superclasses whose answers in an object of this class
     /// no one CLR member leads to are among them, each under a key of its own (<see cref="MethodSearchByName.Key"/>).</summary>
     public IReadOnlyList<MethodSearchByName> UniversalSearches => _universalSearches;
     private readonly List<MethodSearchByName> _universalSearches = [];

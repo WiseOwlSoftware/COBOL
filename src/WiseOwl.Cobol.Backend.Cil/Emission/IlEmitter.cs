@@ -391,7 +391,7 @@ internal static class IlEmitter
         /// instance method of the name and signature, abstract or default-implemented (ECMA-334 clause 18.6.5, interface mapping; <see cref="IlReferences.InterfaceDeclares"/>).
         /// Such a member takes a virtual slot, or the CLR maps the interface's slot to its default implementation instead (ECMA-335 II.12.2).</summary>
         private bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
-            type.Interfaces.Any(face => refs.InterfaceDeclares(face, name, parameters, returns));
+            refs.InterfaceDeclares(type.Interfaces, name, parameters, returns);
 
         /// <summary>Each parameter's custom attributes, on its Param row (ECMA-335 II.22.33).</summary>
         private void ParameterAttributes(IlMethodDef method, ImmutableArray<ParameterDecl> parameters)
