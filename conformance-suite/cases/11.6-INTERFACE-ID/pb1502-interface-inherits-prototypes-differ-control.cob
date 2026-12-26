@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1502-interface-inherits-prototypes-differ-control
-*> rules: [2002-SR-11.5.2-5, 2014-SR-11.6.2-5, SR-11.6.3-5]
+*> rules: [2002-SR-11.5.2-5, 2014-SR-11.6.2-5, SR-11.6.3-5,
+*>    2014-SR-8.4.5.4-p3, SR-8.4.6.5-p3]
 *> accept: {from: 2002}
 *> requires: [A.4.10]
 *> source-format: free

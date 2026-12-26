@@ -1,5 +1,7 @@
 {"rule-digest": "a000b20e8139d824",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "flag-14-only-selected-option", "text": "flags the incompatibilities for the selected option: one that belongs to an option not selected draws no flag while other options are on", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "flag_14_off_for_other_options_control", "test-digest": "0dde8b6e39dd2a3b", "shows": ["flag-14-only-selected-option"], "how": "read", "reader": "opus"},
   {"test": "suite23_flag_14_on_to_the_end_of_the_group", "test-digest": "487889672d4eca4f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

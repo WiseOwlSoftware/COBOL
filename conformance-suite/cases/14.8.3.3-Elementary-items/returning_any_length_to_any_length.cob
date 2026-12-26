@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: returning_any_length_to_any_length
       *> rules: [2002-SR-14.7.2.2-L3.4, 2014-SR-14.8.2.2-L3.4,
-      *>    GR-14.8.3.3-L3.4]
+      *>    GR-14.8.3.3-L3.4, GR-14.8.3.3-L3.5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

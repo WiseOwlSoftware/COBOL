@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: rollback_releases_all_locks_since_the_start
-*> rules: [GR-9.1.16-p8]
+*> rules: [GR-9.1.16-p8, GR-9.1.18.4-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-32, A.3-35, A.4.3, A.4.7]
 *> source-format: free

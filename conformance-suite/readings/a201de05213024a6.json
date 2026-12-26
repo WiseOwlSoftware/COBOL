@@ -2,8 +2,10 @@
  "parts": [
   {"id": "order", "text": "the characters of data-name-1 are numbered from 1 at the left", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "so are the characters of a function", "observable": "yes", "restricts": "no"},
-  {"id": "sign", "text": "a separate sign has a position in the item", "observable": "yes", "restricts": "no"}],
+  {"id": "sign", "text": "a separate sign has a position in the item", "observable": "yes", "restricts": "no"},
+  {"id": "ordinals-function-without-arguments", "text": "function-name-1 'and its arguments, if any': the characters of a function that has no arguments are numbered", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_3_8_4_4-4", "test-digest": "b22965dc8f2b300f", "shows": ["order", "function"], "how": "read", "reader": "opus"},
   {"test": "g85_bf12_01", "test-digest": "caf4bf1c79d563b1", "shows": ["sign"], "how": "read", "reader": "opus"},
-  {"test": "pb297_figurative_refmod_relation", "test-digest": "77d013913ad668f1", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "pb297_figurative_refmod_relation", "test-digest": "77d013913ad668f1", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_reference_modifier_forms_85", "test-digest": "241249804fb317a2", "shows": ["ordinals-function-without-arguments"], "how": "read", "reader": "opus"}]}

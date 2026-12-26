@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: function_argument_that_may_not_receive_is_by_content
-      *> rules: [GR-8.4.3.2.4-5, 2014-GR-8.4.2.2.3-5]
-      *> accept: {from: 2014}
+      *> rules: [GR-8.4.3.2.4-5, 2014-GR-8.4.2.2.3-5,
+      *>    2002-GR-8.4.2.2.3-4]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

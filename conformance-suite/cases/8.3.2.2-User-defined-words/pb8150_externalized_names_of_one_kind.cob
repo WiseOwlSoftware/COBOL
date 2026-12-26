@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb8150_externalized_names_of_one_kind
-*> rules: [GR-8.3.2.2-L2.2, GR-8.3.2.2-L2.1, 2014-GR-8.3.1.1.1-p10, GR-8.3.2.2-p10, 2002-GR-8.3.1.1.1-p10]
+*> rules: [GR-8.3.2.2-L2.2, GR-8.3.2.2-L2.1, 2014-GR-8.3.1.1.1-p10, GR-8.3.2.2-p10, 2002-GR-8.3.1.1.1-p10,
+*>    2002-GR-8.3.1.1.1-L2.1, 2014-GR-8.3.1.1.1-L2.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

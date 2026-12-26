@@ -270,7 +270,7 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+64 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits`
@@ -281,6 +281,7 @@ NO OVERFLOW
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed`
 - `conformance-suite/cases/14.9.48-UNSTRING/pb979_unstring_receiver_size`
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
+- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x41`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-FMT-VI_6_27_2`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-10`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-18`
@@ -318,6 +319,7 @@ NO OVERFLOW
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-alphanumeric-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-group-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-noninteger-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-noninteger-85-control`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-too-small-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-with-p-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-receiver-computational-85`

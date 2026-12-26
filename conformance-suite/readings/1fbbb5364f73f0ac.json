@@ -1,8 +1,9 @@
 {"rule-digest": "1fbbb5364f73f0ac",
  "parts": [
   {"id": "position", "text": "the position is that of the first or last record", "observable": "yes", "restricts": "no"},
-  {"id": "empty", "text": "no record: the invalid key condition and the START unsuccessful", "observable": "yes", "restricts": "no"}],
+  {"id": "empty", "text": "no record: the invalid key condition and the START unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "start-first-not-first-written", "text": "FIRST: the first existing record is the one with the lowest relative record number, though another was written first", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_37_3-11", "test-digest": "20ed0fc6880dd7f2", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_37_3-11", "test-digest": "20ed0fc6880dd7f2", "shows": ["position", "empty", "start-first-not-first-written"], "how": "read", "reader": "opus"},
   {"test": "l1_start_first_last_relative", "test-digest": "3b2b1275cc400b19", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "49ed518ced4457aa",
  "parts": [
   {"id": "integers", "text": "integer-1, integer-3 and integer-4 give the sections, and integer-2 the footing area", "observable": "yes", "restricts": "no"},
-  {"id": "all-pages", "text": "they hold for all pages of the file", "observable": "yes", "restricts": "no"}],
+  {"id": "all-pages", "text": "they hold for all pages of the file", "observable": "yes", "restricts": "no"},
+  {"id": "linage-integers-third-page", "text": "integer-1, integer-3 and integer-4 are used for all logical pages, the pages after the first too", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "linage-integers-on-every-page-85", "test-digest": "f1c64244b6500c73", "shows": ["linage-integers-third-page"], "how": "read", "reader": "opus"},
   {"test": "w85_pb489_linage_qualified_operands", "test-digest": "5fa9073b80ddbd7f", "shows": ["integers", "all-pages"], "how": "read", "reader": "sonnet"}]}

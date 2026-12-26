@@ -3,10 +3,12 @@
   {"id": "national", "text": "a national hexadecimal literal needs PICTURE SYMBOL", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric hexadecimal literal needs PICTURE SYMBOL", "observable": "yes", "restricts": "yes"},
   {"id": "symbol-accepted", "text": "a hexadecimal literal-7 with PICTURE SYMBOL is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "currency-plain-literal-without-symbol", "text": "literal-7 is not in hexadecimal format, so the PICTURE SYMBOL phrase may be absent", "observable": "yes", "restricts": "no"}],
+  {"id": "currency-plain-literal-without-symbol", "text": "literal-7 is not in hexadecimal format, so the PICTURE SYMBOL phrase may be absent", "observable": "yes", "restricts": "no"},
+  {"id": "currency-national-hexadecimal-with-symbol", "text": "literal-7 is a national literal in hexadecimal format and the PICTURE SYMBOL phrase is present", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_3_7_3-19", "test-digest": "bd1cdbfa9eaeb2a1", "shows": ["symbol-accepted"], "how": "read", "reader": "opus"},
   {"test": "currency-sign-alone-control", "test-digest": "9cc2c053f3017d22", "shows": ["currency-plain-literal-without-symbol"], "how": "read", "reader": "opus"},
+  {"test": "currency_national_hexadecimal_with_symbol", "test-digest": "45a20bb97e14e63b", "shows": ["currency-national-hexadecimal-with-symbol"], "how": "read", "reader": "opus"},
   {"test": "pb791-currency-hexadecimal-literal-7-without-picture-symbol", "test-digest": "00c1d37632abcfcf", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-national-hexadecimal-alone", "test-digest": "197bdc971a8c5a85", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": [], "how": "read", "reader": "opus"}]}

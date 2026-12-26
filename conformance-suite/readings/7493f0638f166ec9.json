@@ -1,5 +1,7 @@
 {"rule-digest": "7493f0638f166ec9",
  "parts": [
-  {"id": "rule", "text": "control goes to the declarative section and comes back", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "control goes to the declarative section and comes back", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-by-non-io-statement", "text": "'any COBOL statement' that results in the execution of a declarative section: one that is not an input-output statement (GENERATE, with USE BEFORE REPORTING)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_4_2-3", "test-digest": "497941aaa7cbc2ee", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_4_2-3", "test-digest": "497941aaa7cbc2ee", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["declarative-by-non-io-statement"], "how": "read", "reader": "opus"}]}

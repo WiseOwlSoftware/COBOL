@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-147 conformance-suite test(s) name a rule of this entry in their header:
+149 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once`
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
@@ -429,6 +429,7 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_signed_and_edited_operands`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_subscript_in_the_item`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_tallying_replacing_transitive_phrases`
+- `conformance-suite/cases/14.9.22-INSPECT/pb1125_inspect_printed_format_shapes`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb3233_inspect_figurative_pattern_size`
@@ -495,6 +496,7 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_operands_described_usage_display_85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb4305-inspect-converting-to-all-at-85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb4305-inspect-converting-to-all-at-85-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5119_format3_odo_forms_1985`

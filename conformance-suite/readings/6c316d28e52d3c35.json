@@ -2,7 +2,9 @@
  "parts": [
   {"id": "clause", "text": "a) with a SHARING clause no lock is set", "observable": "yes", "restricts": "no"},
   {"id": "open", "text": "b 1) with a SHARING phrase of OPEN no lock is set", "observable": "yes", "restricts": "no"},
-  {"id": "default", "text": "b 2) otherwise", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.9.4 GR1", "quote": "the type of record locking for that opening of a shared file associated with that file connector is defined by the implementor"}],
+  {"id": "default", "text": "b 2) otherwise", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.9.4 GR1", "quote": "the type of record locking for that opening of a shared file associated with that file connector is defined by the implementor"},
+  {"id": "no-lock-mode-rewrite-with-lock", "text": "LOCK MODE omitted, SHARING clause (a) or OPEN SHARING phrase (b1): an I-O statement other than READ sets no record lock", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_9_4-1", "test-digest": "a61c843633b9dd20", "shows": ["clause"], "how": "read", "reader": "opus"},
-  {"test": "l1_lock_mode_omitted_sets_no_lock", "test-digest": "b91af8fc54a54804", "shows": ["clause", "open"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_lock_mode_omitted_sets_no_lock", "test-digest": "b91af8fc54a54804", "shows": ["clause", "open"], "how": "read", "reader": "opus"},
+  {"test": "lock_mode_omitted_write_and_rewrite_with_lock", "test-digest": "887182bb0a4004c7", "shows": ["no-lock-mode-rewrite-with-lock"], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,10 @@
   {"id": "inside", "text": "a value from integer-1 to integer-2 minus 1 is the number of occurrences", "observable": "yes", "restricts": "no"},
   {"id": "outside", "text": "another value gives integer-2 occurrences", "observable": "yes", "restricts": "no"},
   {"id": "fit", "text": "the same number counts in the page fit test", "observable": "yes", "restricts": "no"},
-  {"id": "when", "text": "data-name-1 is evaluated just before the first LINE clause: a value that a USE BEFORE REPORTING procedure stores counts", "observable": "yes", "restricts": "no"}],
+  {"id": "when", "text": "data-name-1 is evaluated just before the first LINE clause: a value that a USE BEFORE REPORTING procedure stores counts", "observable": "yes", "restricts": "no"},
+  {"id": "report-depending-below-integer-1", "text": "the value of data-name-1 is not in the range integer-1 to (integer-2 - 1) because it is less than an integer-1 other than 1; and equality at that integer-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_36_3-13", "test-digest": "eff1edcbb68001a5", "shows": ["inside", "when"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_36_3-13", "test-digest": "7c9c06b7297cd663", "shows": ["inside", "when", "report-depending-below-integer-1"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_36_3-13-2", "test-digest": "82e7ea850af32066", "shows": ["inside", "outside", "fit"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_38_3-13", "test-digest": "8520f70474c3c54d", "shows": ["inside", "when"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_38_4-13", "test-digest": "a74a1c38ba94b168", "shows": ["inside"], "how": "read", "reader": "opus"}]}

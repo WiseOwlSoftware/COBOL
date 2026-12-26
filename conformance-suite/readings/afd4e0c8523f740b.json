@@ -2,9 +2,10 @@
  "parts": [
   {"id": "position", "text": "no valid record position after an unsuccessful START", "observable": "yes", "restricts": "no"},
   {"id": "key-of-reference", "text": "for an indexed file the key of reference is undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.41.4", "quote": "For indexed files, the key of reference is undefined."},
-  {"id": "indexed-file-after-unsuccessful-start", "text": "an indexed file: after an unsuccessful START the next READ is 46", "observable": "yes", "restricts": "no"}],
+  {"id": "indexed-file-after-unsuccessful-start", "text": "an indexed file: after an unsuccessful START the next READ is 46", "observable": "yes", "restricts": "no"},
+  {"id": "failed-start-sequential-file", "text": "ALL FILES: following the unsuccessful execution of a START statement on a sequential file, no valid record position is established", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_37_3-7", "test-digest": "654a1ac76f6a7cf2", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["indexed-file-after-unsuccessful-start"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["failed-start-sequential-file"], "how": "read", "reader": "opus"},
   {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"}]}

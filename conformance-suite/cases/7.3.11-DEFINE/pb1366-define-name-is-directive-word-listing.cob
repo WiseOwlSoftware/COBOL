@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1366-define-name-is-directive-word-listing
-      *> rules: [SR-7.3.11.3-1, 2014-SR-7.3.9.2-1, 2014-SR-7.3.7.3.2-1]
+      *> rules: [SR-7.3.11.3-1, 2014-SR-7.3.9.2-1, 2014-SR-7.3.7.3.2-1,
+      *>    2014-SR-8.12-p1, SR-8.12-p1]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: define_directive_with_a_user_word
       *> source-format: fixed

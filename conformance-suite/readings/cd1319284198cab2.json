@@ -16,7 +16,10 @@
   {"id": "locale-same", "text": "different locale-names of the same external identification match", "observable": "yes", "restricts": "no"},
   {"id": "clause-added", "text": "a clause that only the item of interface-1 has (JUSTIFIED) does not conform", "observable": "yes", "restricts": "yes"},
   {"id": "locale-without-locale-name-both", "text": "LOCALE without a locale-name in both returning items is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "same-decimal-point-rule-both", "text": "the same decimal-point rule in both source elements is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "same-decimal-point-rule-both", "text": "the same decimal-point rule in both source elements is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "returning-comma-clause-in-neither", "text": "comma picture symbols match when the DECIMAL-POINT IS COMMA clause is in effect for neither interface", "observable": "yes", "restricts": "no"},
+  {"id": "returning-locale-name-class-alone", "text": "only the PICTURE in interface-1 (the class) has a locale-name in its LOCALE phrase; that in interface-2 has the LOCALE phrase without one", "observable": "yes", "restricts": "yes"},
+  {"id": "returning-locale-phrase-one-side", "text": "locale specifications match only if both specify the LOCALE phrase: one PICTURE clause has the phrase and the other has not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-6", "test-digest": "0e9dc20f5b410315", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_5_2-6-10", "test-digest": "77d78d7d45970a41", "shows": ["justified"], "how": "read", "reader": "opus"},
@@ -54,6 +57,8 @@
   {"test": "implements-returning-item-locale-differs-control", "test-digest": "9883e61574872e0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-locale-name-absent", "test-digest": "9d8b5be887f5d11f", "shows": ["locale-none"], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-locale-name-absent-control", "test-digest": "5eb03b8ca805af0c", "shows": ["locale-without-locale-name-both"], "how": "read", "reader": "opus"},
+  {"test": "implements-returning-item-locale-name-of-the-class-alone", "test-digest": "9f5a00c18e1728ef", "shows": ["returning-locale-name-class-alone"], "how": "read", "reader": "opus"},
+  {"test": "implements-returning-item-locale-phrase-of-the-interface-alone", "test-digest": "bf4273514f979e2b", "shows": ["returning-locale-phrase-one-side"], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-locale-size-differs", "test-digest": "5efcd63ea0f11319", "shows": ["locale-size"], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-locale-size-differs-control", "test-digest": "7fedb82ad06dac6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-period-differs", "test-digest": "3e0f6796ce95a4a3", "shows": ["period"], "how": "read", "reader": "opus"},
@@ -64,6 +69,7 @@
   {"test": "implements-returning-item-sign-differs-control", "test-digest": "5727f7677e2fc09f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-usage-differs", "test-digest": "572714fc2c783521", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "implements-returning-item-usage-differs-control", "test-digest": "aed65b32adba77ae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements_comma_symbols_without_the_clause", "test-digest": "4d79c3d7218d8758", "shows": ["returning-comma-clause-in-neither"], "how": "read", "reader": "opus"},
   {"test": "implements_currency_symbol_differs", "test-digest": "53647706c80d6611", "shows": ["currency-same"], "how": "read", "reader": "opus"},
   {"test": "implements_locale_name_differs", "test-digest": "a53747b2c71cdf43", "shows": ["locale-same"], "how": "read", "reader": "opus"},
   {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-same"], "how": "read", "reader": "opus"}]}

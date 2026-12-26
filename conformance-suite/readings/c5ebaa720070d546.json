@@ -3,8 +3,10 @@
   {"id": "status", "text": "the phrases are ignored and the status is updated", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "another exception runs the USE procedure", "observable": "yes", "restricts": "no"},
   {"id": "available", "text": "the record is available, INTO is done and control goes to the end or to the NOT phrase", "observable": "yes", "restricts": "no"},
-  {"id": "branch", "text": "an explicit transfer of control in the NOT phrase is followed", "observable": "yes", "restricts": "no"}],
+  {"id": "branch", "text": "an explicit transfer of control in the NOT phrase is followed", "observable": "yes", "restricts": "no"},
+  {"id": "idx-random-read-47-ignores-invalid", "text": "neither an at end nor an invalid key condition occurs, another exception condition exists, and the READ has the INVALID KEY phrase: the phrase is ignored and the USE procedure is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["use", "available"], "how": "read", "reader": "sonnet"},
   {"test": "e85-not-phrase-branches-away", "test-digest": "801f406c347fc543", "shows": ["available", "branch"], "how": "read", "reader": "opus"},
-  {"test": "e85-read-updates-status", "test-digest": "11ff4598c63396b8", "shows": ["status"], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-read-updates-status", "test-digest": "11ff4598c63396b8", "shows": ["status"], "how": "read", "reader": "sonnet"},
+  {"test": "idx-random-read-47-ignores-invalid-key-85", "test-digest": "7dbc9c4d5df3f146", "shows": ["idx-random-read-47-ignores-invalid"], "how": "read", "reader": "opus"}]}

@@ -3,10 +3,12 @@
   {"id": "between-clauses", "text": "only between clauses in divisions other than the procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "between-statements", "text": "only between statements in the procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "clauses-ok", "text": "between clauses it is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "flag-85-between-environment-clauses", "text": "between clauses in divisions other than the procedure division: a second division", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_11_2-1-inside-statement", "test-digest": "492af6668abf0826", "shows": ["between-statements"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_2_11_2-1-inside-statement-control", "test-digest": "a3b562d09bc4b32e", "shows": ["statements-ok"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_standard_1_control", "test-digest": "1a68bb0b9e13cda5", "shows": ["flag-85-between-environment-clauses"], "how": "read", "reader": "opus"},
   {"test": "g2002-flag85-inside-a-clause", "test-digest": "89b2df03b0a5d47a", "shows": ["between-clauses"], "how": "read", "reader": "opus"},
   {"test": "g2002-flag85-inside-a-clause-control", "test-digest": "a47d5555e6ffde32", "shows": ["clauses-ok"], "how": "read", "reader": "opus"},
   {"test": "g2002-flag85-inside-a-statement", "test-digest": "9b9ceb37c0ec6841", "shows": ["between-statements"], "how": "read", "reader": "opus"},

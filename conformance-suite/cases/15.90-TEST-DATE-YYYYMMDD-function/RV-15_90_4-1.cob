@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: RV-15_90_4-1
       *> rules: [RV-15.90.4-1, RV-15.6-T21.84, 2014-RV-15.6-T22.77,
-      *>    2014-RV-15.83.3-1]
-      *> accept: {from: 2014}
+      *>    2014-RV-15.83.3-1, 2002-RV-15.73.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.90.4 RV1 (TEST-DATE-YYYYMMDD function). An output

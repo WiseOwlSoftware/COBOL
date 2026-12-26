@@ -4,8 +4,10 @@
   {"id": "difference", "text": "the sum is subtracted from the operand after FROM", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "standard arithmetic: the arithmetic expression whose result is the standard intermediate data item", "observable": "yes", "restricts": "no"},
   {"id": "standard-decimal", "text": "the same with STANDARD-DECIMAL arithmetic", "observable": "yes", "restricts": "no"},
-  {"id": "standard-binary", "text": "the same with STANDARD-BINARY arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+  {"id": "standard-binary", "text": "the same with STANDARD-BINARY arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."},
+  {"id": "standard-final-subtraction", "text": "standard-decimal arithmetic: the result of the subtraction is that of the expression (identifier-2 - initial-evaluation)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_40_3-1", "test-digest": "bf86e75bbaa8924e", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["sum", "difference"], "how": "read", "reader": "opus"},
-  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "subtract_corresponding_rounds_the_intermediate", "test-digest": "335b43069e1bbda3", "shows": ["standard-final-subtraction"], "how": "read", "reader": "opus"}]}

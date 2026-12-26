@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: locale_picture_groups_of_two_locales
-*> rules: [2002-GR-13.16.38.4-12, 2014-GR-13.18.40.4-12, GR-13.18.40.5-12]
+*> rules: [2002-GR-13.16.38.4-12, 2014-GR-13.18.40.4-12, GR-13.18.40.5-12,
+*>    2002-AR-15.55.2-6, 2014-AR-15.63.2-6, AR-15.68.3-5]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free

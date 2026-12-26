@@ -7,7 +7,8 @@
   {"id": "sign", "text": "SIGN may not be so used", "observable": "yes", "restricts": "yes"},
   {"id": "sum", "text": "SUM may not be so used", "observable": "yes", "restricts": "yes"},
   {"id": "specifier", "text": "a name in a function-specifier of the REPOSITORY paragraph may not be so used", "observable": "yes", "restricts": "yes"},
-  {"id": "name-identified-function-specifier-function", "text": "A name identified by the function-specifier FUNCTION ALL INTRINSIC may not be a user-defined word.", "observable": "yes", "restricts": "yes"}],
+  {"id": "name-identified-function-specifier-function", "text": "A name identified by the function-specifier FUNCTION ALL INTRINSIC may not be a user-defined word.", "observable": "yes", "restricts": "yes"},
+  {"id": "function-name-as-file-name", "text": "Intrinsic-function-names may be used as user-defined words: a kind other than a data-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_3_1_1-5", "test-digest": "d8dae4273abed03b", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5-2", "test-digest": "30f31652d3460381", "shows": ["random"], "how": "read", "reader": "opus"},
@@ -18,4 +19,5 @@
   {"test": "function-name-of-a-function-specifier-as-data-name-control", "test-digest": "722e0c314608f0a9", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "function_name_as_a_text_name", "test-digest": "15d20297e3b5046d", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"},
   {"test": "g2rep02-all-intrinsic-2002-name-as-user-word", "test-digest": "ee3227cbeb912f47", "shows": ["name-identified-function-specifier-function"], "how": "read", "reader": "opus"},
-  {"test": "pb65_repository_r5_intrinsic_names", "test-digest": "85a48cda49df3a50", "shows": ["user-word"], "how": "read", "reader": "opus"}]}
+  {"test": "pb65_repository_r5_intrinsic_names", "test-digest": "85a48cda49df3a50", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb7870_select_when_same_position_usage_size", "test-digest": "a7a0685af404f143", "shows": ["function-name-as-file-name"], "how": "read", "reader": "opus"}]}

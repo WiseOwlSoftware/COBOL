@@ -1,8 +1,9 @@
 {"rule-digest": "a02ac314bf36d2b4",
  "parts": [
   {"id": "object-reference", "text": "NULL is implicitly described as class object and category object reference", "observable": "yes", "restricts": "no"},
-  {"id": "not-universal", "text": "and is not a universal object reference: every rule that excludes a universal reference names NULL beside it", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.4.3", "quote": "neither the predefined object reference NULL nor a universal object reference shall be specified"}],
+  {"id": "not-universal", "text": "and is not a universal object reference: every rule that excludes a universal reference names NULL beside it", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.4.3", "quote": "neither the predefined object reference NULL nor a universal object reference shall be specified"},
+  {"id": "null-is-not-universal", "text": "NULL is not a universal object reference", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-8_4_3_7_3-2", "test-digest": "b00733463b782a1f", "shows": ["object-reference"], "how": "read", "reader": "opus"},
-  {"test": "pb1136_invoke_null_receiver", "test-digest": "611ed52a9985ccdf", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb1136_invoke_null_receiver", "test-digest": "611ed52a9985ccdf", "shows": ["object-reference", "null-is-not-universal"], "how": "read", "reader": "opus"},
   {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": ["object-reference"], "how": "read", "reader": "opus"}]}

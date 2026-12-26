@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: retry_times_and_seconds_2023
-*> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2]
+*> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2, FMT-14.9.30.2]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4115_inspect_function_evaluated_once
-      *> rules: [GR-14.9.22.4-6, GR-8.4.3.2.4-1]
+      *> rules: [GR-14.9.22.4-6, GR-8.4.3.2.4-1, 2002-GR-14.8.21.3-5,
+      *>    2014-GR-14.9.21.3-6]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

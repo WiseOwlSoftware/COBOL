@@ -2,6 +2,8 @@
  "parts": [
   {"id": "both", "text": "a class describes a factory object and instance objects", "observable": "yes", "restricts": "no"},
   {"id": "one-factory", "text": "one factory object of a class in a run unit", "observable": "yes", "restricts": "no"},
-  {"id": "instances", "text": "any number of instances", "observable": "yes", "restricts": "no"}],
+  {"id": "instances", "text": "any number of instances", "observable": "yes", "restricts": "no"},
+  {"id": "one-factory-object-two-programs", "text": "at most one runtime instance of a factory object for a given class in a given run unit: two programs of the run unit reference the factory object of one class", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_3_1-p2", "test-digest": "2b33856dfa7328c9", "shows": ["both", "one-factory", "instances"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_3_1-p2", "test-digest": "2b33856dfa7328c9", "shows": ["both", "one-factory", "instances"], "how": "read", "reader": "opus"},
+  {"test": "pb7958_expansion_is_its_externalized_name", "test-digest": "722b779d5067421c", "shows": ["one-factory-object-two-programs"], "how": "read", "reader": "opus"}]}

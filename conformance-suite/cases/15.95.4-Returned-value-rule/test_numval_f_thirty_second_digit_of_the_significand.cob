@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: test_numval_f_thirty_second_digit_of_the_significand
-*> rules: [RV-15.95.4-1, 2014-RV-15.88.3-1]
-*> accept: {from: 2014}
+*> rules: [RV-15.95.4-1, 2014-RV-15.88.3-1, 2002-RV-15.77.3-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> TEST-NUMVAL-F under native arithmetic (§2023:15.95.4 RV1b item 2,

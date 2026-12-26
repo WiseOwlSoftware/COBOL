@@ -3,7 +3,9 @@
   {"id": "after", "text": "the modifier is evaluated after the subscripts", "observable": "yes", "restricts": "no"},
   {"id": "all", "text": "with an ALL subscript it applies to each element", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "without subscripts it is evaluated when they would be", "observable": "yes", "restricts": "no"},
-  {"id": "function", "text": "for a function it is evaluated after the function", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "for a function it is evaluated after the function", "observable": "yes", "restricts": "no"},
+  {"id": "function-before-its-reference-modifier", "text": "c. the reference modification of a function reference is evaluated immediately after the evaluation of the function", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "function-evaluated-before-its-reference-modifier-85", "test-digest": "23fc2ba803e1846e", "shows": ["function-before-its-reference-modifier"], "how": "read", "reader": "opus"},
   {"test": "pb6230_initialize_receiver_identified_at_store_85", "test-digest": "e436d00c86c1336c", "shows": ["after", "none"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_function_reference", "test-digest": "a91e5abeb07f887b", "shows": ["after", "all", "none", "function"], "how": "read", "reader": "opus"}]}

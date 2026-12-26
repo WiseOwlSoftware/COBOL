@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: picture_numeric_edited_compositions
       *> rules: [2014-GR-13.18.40.3-12, GR-13.18.40.4-13,
-      *>    2002-GR-13.16.38.3-12]
+      *>    2002-GR-13.16.38.3-12, 2002-GR-14.5.8-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -2,9 +2,11 @@
  "parts": [
   {"id": "runtime", "text": "the class of the object at run time, not that of the object reference, decides which method runs", "observable": "yes", "restricts": "no"},
   {"id": "inline", "text": "an inline method invocation executes the method", "observable": "yes", "restricts": "no"},
-  {"id": "property", "text": "a reference to an object property executes the method", "observable": "yes", "restricts": "no"}],
+  {"id": "property", "text": "a reference to an object property executes the method", "observable": "yes", "restricts": "no"},
+  {"id": "set-property-runtime-class", "text": "a reference to an object property as a receiving item: the set method bound is that of the class of the object, not of the reference", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_5-p1", "test-digest": "d93a4a50a66bd071", "shows": ["runtime"], "how": "read", "reader": "opus"},
+  {"test": "FMT-11_7_2-property-override-final", "test-digest": "ae5d8d9e4e487e41", "shows": ["set-property-runtime-class"], "how": "read", "reader": "opus"},
   {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["runtime"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_42_3-4", "test-digest": "3f18f3016881201a", "shows": ["property"], "how": "read", "reader": "opus"},
   {"test": "invocation_forms_bind_runtime_class", "test-digest": "fe8fbc3ea941ea5c", "shows": ["runtime", "inline", "property"], "how": "read", "reader": "opus"},

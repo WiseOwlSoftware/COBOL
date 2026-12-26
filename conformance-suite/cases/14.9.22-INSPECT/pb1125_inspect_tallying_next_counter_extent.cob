@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1125_inspect_tallying_next_counter_extent
-*> rules: [GR-14.9.22.4-10, FMT-14.9.22.2, 2014-GR-14.9.21.3-10]
+*> rules: [GR-14.9.22.4-10, FMT-14.9.22.2, 2014-GR-14.9.21.3-10,
+*>    2002-GR-14.8.21.3-11]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

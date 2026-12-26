@@ -1,8 +1,10 @@
 {"rule-digest": "1d2eb5cf76764715",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "lines-places-as-line-2002", "text": "LINES is a synonym of LINE: the clause written LINES places its lines", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c16_report_lines_synonym", "test-digest": "edd7eea0328057da", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "multiple_line_clause_and_page_fit", "test-digest": "fab022e95bf7cc55", "shows": ["lines-places-as-line-2002"], "how": "read", "reader": "opus"},
   {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

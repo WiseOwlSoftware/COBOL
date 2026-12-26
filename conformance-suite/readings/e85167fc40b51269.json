@@ -1,7 +1,9 @@
 {"rule-digest": "e85167fc40b51269",
  "parts": [
   {"id": "default", "text": "without library-name-1 and literal-2 a default library is used", "observable": "yes", "restricts": "no"},
-  {"id": "locating", "text": "the rules for locating the text", "observable": "implementor", "restricts": "no", "clause": "§2014:7.2.2.3", "quote": "The implementor shall define the rules for locating the library text"}],
+  {"id": "locating", "text": "the rules for locating the text", "observable": "implementor", "restricts": "no", "clause": "§2014:7.2.2.3", "quote": "The implementor shall define the rules for locating the library text"},
+  {"id": "copy-literal-2-not-default-library", "text": "literal-2 is specified, so the default COBOL library is not used", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_2_3-3", "test-digest": "1ff9b57b8ab2ef99", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": ["copy-literal-2-not-default-library"], "how": "read", "reader": "opus"},
   {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["default"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

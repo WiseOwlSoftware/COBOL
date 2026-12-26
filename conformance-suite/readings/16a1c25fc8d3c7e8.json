@@ -3,7 +3,9 @@
   {"id": "anum", "text": "an alphanumeric format argument-1 is accepted and the result is alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "nat", "text": "a national format argument-1 is accepted and the result is national", "observable": "yes", "restricts": "no"},
   {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the formatted date equivalent of the integer date", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the formatted date equivalent of the integer date", "observable": "yes", "restricts": "no"},
+  {"id": "formatted-date-second-format", "text": "in the format specified in argument-1: a format other than YYYYMMDD", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["formatted-date-second-format"], "how": "read", "reader": "opus"},
   {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": ["anum", "int", "value"], "how": "read", "reader": "sonnet"},
   {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["nat", "int", "value"], "how": "read", "reader": "sonnet"}]}

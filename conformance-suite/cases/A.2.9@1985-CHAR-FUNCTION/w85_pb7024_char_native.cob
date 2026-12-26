@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb7024_char_native
-      *> rules: [1989-GR-A.2.9.1-p1]
+      *> rules: [1989-GR-A.2.9.1-p1, 1989-GR-A.2.31.1-p1]
       *> accept: [85, 2002, 2014]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

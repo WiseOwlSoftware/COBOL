@@ -2,7 +2,8 @@
       *> id: pb7028_reference_modifier_forms_85
       *> rules: [1985-FMT-IV.4.3.8.4.2, 1985-SR-IV.4.3.8.4.3-1,
       *>    1985-SR-IV.4.3.8.4.3-2, 1985-SR-IV.4.3.8.4.3-5,
-      *>    1985-SR-IV.4.3.8.3.3-2]
+      *>    1985-SR-IV.4.3.8.3.3-2, 1985-GR-IV.4.3.8.4.4-1,
+      *>    1985-GR-IV.4.3.8.4.4-4]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

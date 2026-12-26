@@ -3,8 +3,10 @@
   {"id": "lead-trail", "text": "leading and trailing spaces are ignored", "observable": "yes", "restricts": "no"},
   {"id": "outside", "text": "embedded spaces outside the digits are ignored", "observable": "yes", "restricts": "no"},
   {"id": "inside", "text": "an embedded space between the first digit and the last digit before E is not ignored", "observable": "yes", "restricts": "no"},
-  {"id": "before-e", "text": "an embedded space between the last digit of the significand and E is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "before-e", "text": "an embedded space between the last digit of the significand and E is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "numval-f-space-inside-significand-e", "text": "embedded spaces are ignored except between the first numeric digit and the last digit that precedes a letter 'E': the exception where an E is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["numval-f-space-inside-significand-e"], "how": "read", "reader": "opus"},
   {"test": "numval_f_native_approximation", "test-digest": "2fa86156b6055f10", "shows": ["lead-trail", "outside", "before-e"], "how": "read", "reader": "opus"},
   {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["lead-trail", "outside"], "how": "read", "reader": "opus"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["lead-trail", "outside"], "how": "read", "reader": "opus"},

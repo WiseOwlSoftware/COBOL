@@ -3,11 +3,12 @@
   {"id": "named", "text": "an ordering-name of the ORDER TABLE clause is accepted", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "without ordering-name-1 the default ISO/IEC 14651 table is used", "observable": "yes", "restricts": "no"},
   {"id": "refuse", "text": "a name not associated with a table in ORDER TABLE is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "comparison-by-the-named-table", "text": "Ordering-name-1 identifies the ordering table to be used for the comparison", "observable": "yes", "restricts": "no"}],
+  {"id": "comparison-by-the-named-table", "text": "Ordering-name-1 identifies the ordering table to be used for the comparison", "observable": "yes", "restricts": "no"},
+  {"id": "default-table-beside-order-table", "text": "ordering-name-1 not specified, in a program whose ORDER TABLE clause names another table: the default table is used", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_85_3-5", "test-digest": "b8bc9a8b5f0dee51", "shows": ["default"], "how": "read", "reader": "sonnet"},
   {"test": "character_arguments_of_the_compare_functions", "test-digest": "16fc429ed456ffb2", "shows": ["named"], "how": "read", "reader": "opus"},
   {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["named", "default"], "how": "read", "reader": "sonnet"},
   {"test": "standard-compare-alphabet-as-ordering-name", "test-digest": "9c8dcafc06da4ccf", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "standard_compare_by_each_named_table", "test-digest": "49ac693fe649b961", "shows": ["named", "default", "comparison-by-the-named-table"], "how": "read", "reader": "opus"},
+  {"test": "standard_compare_by_each_named_table", "test-digest": "d47301703f7d2778", "shows": ["named", "default", "comparison-by-the-named-table", "default-table-beside-order-table"], "how": "read", "reader": "opus"},
   {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["named"], "how": "read", "reader": "sonnet"}]}

@@ -19,7 +19,8 @@
   {"id": "category-national", "text": "The operands shall be of the same category: an alphanumeric and a national literal", "observable": "yes", "restricts": "yes"},
   {"id": "operators-national", "text": "the operators of equality alone also between national literals", "observable": "yes", "restricts": "yes"},
   {"id": "no-literal", "text": "both operands are literals: a word that stands for no literal is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "boolean-condition-length", "text": "a boolean condition as specified in the clause on boolean conditions: one longer than one position is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "boolean-condition-length", "text": "a boolean condition as specified in the clause on boolean conditions: one longer than one position is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-condition-of-an-expression", "text": "b) a boolean condition in which all operands are boolean literals: a boolean expression with an operator and no relational operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "cce-abbreviated-relation", "test-digest": "b201812defcddc91", "shows": ["abbreviated"], "how": "read", "reader": "opus"},
   {"test": "cce-alphanumeric-and-national-literal", "test-digest": "7ce6d135997be15a", "shows": ["category-national"], "how": "read", "reader": "opus"},
@@ -38,4 +39,5 @@
   {"test": "constant_condition_unequal_operator", "test-digest": "004f6edfb2dde47c", "shows": ["literals", "equal-sign", "unequal"], "how": "read", "reader": "opus"},
   {"test": "g2cce01_nonnumeric_relation", "test-digest": "c20ebafb6017e93a", "shows": ["literals", "is-equal-to", "is-not-equal-to", "equal-sign", "not-equal-sign"], "how": "read", "reader": "opus"},
   {"test": "g2cce01_permitted_forms", "test-digest": "f85684eb6013bf6d", "shows": ["literals", "arithmetic", "boolean-terms", "is-not-equal-to", "equal-sign", "boolean-condition", "defined", "complex"], "how": "read", "reader": "opus"},
-  {"test": "g2cce08_boolean_condition_length_refused", "test-digest": "8c016faaf2795d95", "shows": ["boolean-condition-length"], "how": "read", "reader": "opus"}]}
+  {"test": "g2cce08_boolean_condition_length_refused", "test-digest": "8c016faaf2795d95", "shows": ["boolean-condition-length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_cce_boolean_condition", "test-digest": "ba3cd066ffd99439", "shows": ["boolean-condition-of-an-expression"], "how": "read", "reader": "opus"}]}

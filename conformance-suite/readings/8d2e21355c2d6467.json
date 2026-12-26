@@ -1,7 +1,9 @@
 {"rule-digest": "8d2e21355c2d6467",
  "parts": [
   {"id": "edited", "text": "a numeric literal for a numeric-edited item is edited", "observable": "yes", "restricts": "no"},
-  {"id": "not-edited", "text": "editing characters of an alphanumeric-edited or national-edited item do not cause editing of the initial value", "observable": "yes", "restricts": "no"}],
+  {"id": "not-edited", "text": "editing characters of an alphanumeric-edited or national-edited item do not cause editing of the initial value", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-edited-alphanumeric-literal-unedited", "text": "the item is numeric-edited and the literal is not numeric: the editing characters are not used in editing of the initial value", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "property_get_of_a_numeric_edited_item", "test-digest": "cdbd614a871688ab", "shows": ["numeric-edited-alphanumeric-literal-unedited"], "how": "read", "reader": "opus"},
   {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": ["not-edited"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "value_numeric_edited", "test-digest": "b6ca9b1fa87d7d13", "shows": ["edited"], "how": "read", "reader": "opus"}]}

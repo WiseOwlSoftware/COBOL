@@ -6,9 +6,11 @@
   {"id": "range", "text": "THROUGH and THRU between identifiers or literals", "observable": "yes", "restricts": "no"},
   {"id": "range-expression", "text": "THROUGH between arithmetic expressions", "observable": "yes", "restricts": "no"},
   {"id": "when", "text": "several WHEN phrases before one statement, WHEN OTHER, END-EVALUATE", "observable": "yes", "restricts": "no"},
-  {"id": "optional-word-not-before-selection", "text": "the optional word NOT before a selection object, written and left out", "observable": "yes", "restricts": "no"}],
+  {"id": "optional-word-not-before-selection", "text": "the optional word NOT before a selection object, written and left out", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate-true-false-each-place", "text": "the words TRUE and FALSE as the selection object right after WHEN, and FALSE as the selection subject after ALSO", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate-also-expression-range", "text": "after ALSO, a range whose ends are arithmetic-expression-3 and arithmetic-expression-4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["subjects", "objects", "range", "when"], "how": "read", "reader": "opus"},
   {"test": "pb2722_evaluate_object_not_ownership", "test-digest": "d993b872fc59a162", "shows": ["optional-word-not-before-selection"], "how": "read", "reader": "opus"},
   {"test": "pb7030_evaluate_through_thru_85", "test-digest": "a92e3b5a701f9a9b", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-literal-subject-and-expression-range", "test-digest": "c79bc25c38e17f3f", "shows": ["subject-literal", "range-expression"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-evaluate-literal-subject-and-expression-range", "test-digest": "be7cba561b426515", "shows": ["subject-literal", "range-expression", "evaluate-also-expression-range"], "how": "read", "reader": "opus"}]}

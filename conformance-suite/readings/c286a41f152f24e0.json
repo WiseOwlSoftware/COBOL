@@ -1,6 +1,9 @@
 {"rule-digest": "c286a41f152f24e0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "other-several-lines-format1-2002", "text": "all lines of text-2 associated with the WHEN OTHER phrase (format 1), text-2 of more than one line", "observable": "yes", "restricts": "no"},
+  {"id": "other-several-lines-format1-2023", "text": "all lines of text-2 associated with the WHEN OTHER phrase (format 1), text-2 of more than one line", "observable": "yes", "restricts": "no"},
+  {"id": "other-several-lines-format2", "text": "all lines of text-2 associated with the WHEN OTHER phrase (format 2), text-2 of more than one line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_10_3-5", "test-digest": "47a0437cfbb47dce", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-GR-7_2_10_3-9", "test-digest": "857700e558221b90", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
@@ -10,6 +13,7 @@
   {"test": "SR-7_3_13_3-16", "test-digest": "75018e3567fe9a8f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2ev20_arith_operand_formation", "test-digest": "43a28203d1377122", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2ev21_cce_formation_truth", "test-digest": "d701627831b81ceb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c07_evaldir_fmt1_other_nomatch", "test-digest": "e5275ab81eee7668", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "gl2m2_evaldir_directives_in_text", "test-digest": "05486300197e7f9f", "shows": ["other-several-lines-format2"], "how": "read", "reader": "opus"},
+  {"test": "l1c07_evaldir_fmt1_other_nomatch", "test-digest": "e5275ab81eee7668", "shows": ["rule", "other-several-lines-format1-2002", "other-several-lines-format1-2023"], "how": "read", "reader": "opus"},
   {"test": "pb7902_copy_replacing_selected_lines_2002", "test-digest": "f5b69ae174c56e60", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7902_copy_replacing_unselected_when", "test-digest": "9b9cc449ecdee4dd", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

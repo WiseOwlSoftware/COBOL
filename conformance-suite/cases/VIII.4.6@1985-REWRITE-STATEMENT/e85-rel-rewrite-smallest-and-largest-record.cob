@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-rel-rewrite-smallest-and-largest-record
-      *> rules: [1985-GR-VIII.4.6.4-12]
+      *> rules: [1985-GR-VIII.4.6.4-12, 1985-GR-VII.3.8.4-10]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed

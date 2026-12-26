@@ -6,8 +6,10 @@
   {"id": "b-high", "text": "b) a month above 12 gives 2: MOD 1300, and not 1299", "observable": "yes", "restricts": "no"},
   {"id": "c-low", "text": "c) a day less than 1 gives 3", "observable": "yes", "restricts": "no"},
   {"id": "c-high", "text": "c) a day after the last of the month of the year gives 3, the last does not", "observable": "yes", "restricts": "no"},
-  {"id": "d", "text": "d) otherwise 0", "observable": "yes", "restricts": "no"}],
+  {"id": "d", "text": "d) otherwise 0", "observable": "yes", "restricts": "no"},
+  {"id": "february-29-of-century-year", "text": "c) the number of days in the month of the year determined by argument-1: February of a century year that is no leap year has 28 days", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-RV-15_83_3-1", "test-digest": "b86a1e2ff6e1d920", "shows": ["a-low", "a-high", "b-low", "b-high", "c-low", "c-high", "d"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_90_4-1", "test-digest": "3e7b9e31d6df8300", "shows": ["february-29-of-century-year"], "how": "read", "reader": "opus"},
   {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["c-high", "d"], "how": "read", "reader": "opus"},
   {"test": "pb254_total_integer_arguments", "test-digest": "2650cc31d909451a", "shows": ["a-high"], "how": "read", "reader": "opus"}]}

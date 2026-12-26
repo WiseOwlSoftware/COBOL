@@ -3,10 +3,12 @@
   {"id": "declared", "text": "prototypes that conflict and no method of its own in the class: refused", "observable": "yes", "restricts": "yes"},
   {"id": "resolved", "text": "prototypes that conflict and a method of its own in the class: accepted", "observable": "yes", "restricts": "no"},
   {"id": "no-conflict", "text": "the same prototype from each superclass needs no method", "observable": "yes", "restricts": "no"},
-  {"id": "conforms-to-each", "text": "a method of the class that conforms to the method of the first superclass and not to that of the second is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "conforms-to-each", "text": "a method of the class that conforms to the method of the first superclass and not to that of the second is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "differing-prototypes-that-conform", "text": "a method-name is inherited from two classes with prototypes that differ, but a method with the interface of one of them conforms to all: no method has to be declared", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-11_2_2-7", "test-digest": "91fa7ff952977b3c", "shows": ["resolved"], "how": "read", "reader": "opus"},
   {"test": "2002-override-conforms-to-the-first-superclass-only", "test-digest": "b48d3113188aedf5", "shows": ["conforms-to-each"], "how": "read", "reader": "opus"},
   {"test": "pb5580-inherited-prototypes-conflict", "test-digest": "fb2e7b4e8ab86ca7", "shows": ["declared"], "how": "read", "reader": "opus"},
   {"test": "pb5580-inherited-prototypes-conflict-control", "test-digest": "ae251da80442a18c", "shows": ["no-conflict"], "how": "read", "reader": "opus"},
-  {"test": "pb7483_sr7_override_through_each_superclass", "test-digest": "ccbe157e8ec106cf", "shows": ["resolved"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7483_sr7_override_through_each_superclass", "test-digest": "ccbe157e8ec106cf", "shows": ["resolved"], "how": "read", "reader": "opus"},
+  {"test": "pb7817_returning_kind_two_superclasses", "test-digest": "7c3a5dd27a195f90", "shows": ["differing-prototypes-that-conform"], "how": "read", "reader": "opus"}]}

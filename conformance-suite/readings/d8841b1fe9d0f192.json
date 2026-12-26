@@ -1,5 +1,7 @@
 {"rule-digest": "d8841b1fe9d0f192",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "implicit-odo-object-of-container", "text": "an implicit reference that the data division establishes (DEPENDING ON) is resolved in the source element that contains the clause, where the element with the statement has an item of the same name", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "items_a_statement_refers_to", "test-digest": "6dc1edf258abb4ac", "shows": ["implicit-odo-object-of-container"], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["rule"], "how": "read", "reader": "opus"}]}

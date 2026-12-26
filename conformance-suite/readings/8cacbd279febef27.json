@@ -5,7 +5,8 @@
   {"id": "pairs", "text": "c) the two operands of each pair, not of all pairs together", "observable": "yes", "restricts": "no"},
   {"id": "pair-over", "text": "c) a pair whose own composite is too long is refused", "observable": "yes", "restricts": "yes"},
   {"id": "standard", "text": "under standard arithmetic no composite limits the operands", "observable": "yes", "restricts": "no"},
-  {"id": "composite-exactly-31-digits-accepted", "text": "a composite of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "composite-exactly-31-digits-accepted", "text": "a composite of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "add-giving-later-sending-operand", "text": "b) in format 2 'all of the operands in the statement': a later operand before GIVING", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "add-composite-second-receiving-operand", "test-digest": "92e7c55450648f4f", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "add-composite-second-sending-operand", "test-digest": "b4db096df77c0b6e", "shows": ["all"], "how": "read", "reader": "opus"},
@@ -17,5 +18,6 @@
   {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "add_giving_composite_without_receiver", "test-digest": "ab3fdb38cfaa30cb", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "composite-beside-an-intrinsic-function", "test-digest": "01737fc9ce503404", "shows": ["add-giving-later-sending-operand"], "how": "read", "reader": "opus"},
   {"test": "pb155_composite_edges", "test-digest": "03b8b7e68f9b4117", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["standard"], "how": "read", "reader": "opus"}]}

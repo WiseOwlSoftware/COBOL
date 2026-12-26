@@ -161,12 +161,16 @@ WRITTEN AND READ
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.2-Environment-division-structure/l1c08-env-division-section-order`
+- `conformance-suite/cases/12.2-Environment-division-structure/l1c08-env-division-section-order-control`
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1`
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1-control`
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/configuration-section-in-an-indirectly-contained-program`
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/configuration-section-in-an-indirectly-contained-program-control`
+- `conformance-suite/cases/12.4-Input-output-section/l1c16-io-control-before-file-control`
+- `conformance-suite/cases/12.4-Input-output-section/l1c16-io-control-before-file-control-control`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/environment-paragraphs-without-entries-85`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-empty-repository`

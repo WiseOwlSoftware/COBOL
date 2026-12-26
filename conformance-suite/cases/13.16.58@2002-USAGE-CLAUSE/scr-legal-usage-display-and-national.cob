@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: scr-legal-usage-display-and-national
-*> rules: [2002-SR-13.16.58.2-16, 2014-SR-13.18.60.2-17, SR-13.18.60.3-17]
+*> rules: [2002-SR-13.16.58.2-16, 2014-SR-13.18.60.2-17, SR-13.18.60.3-17,
+*>    2002-GR-13.16.3.2-1, 2014-GR-13.18.3.2-1, GR-13.18.3.3-1]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-legal-usage-display-and-national.in

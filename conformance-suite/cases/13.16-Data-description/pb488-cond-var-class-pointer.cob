@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb488-cond-var-class-pointer
 *> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
-*>    SR-13.18.60.3-11, GR-8.5.2.1-T2.9, 2002-GR-8.5.2-T3.8]
+*>    SR-13.18.60.3-11, GR-8.5.2.1-T2.9, 2002-GR-8.5.2-T3.8,
+*>    2014-GR-8.5.2-T3.8]
 *> flag: {kind: syntax, at: {from: 2002}, why: "The usage that gives the class is written in the entry"}
 *> control: pb488-cond-var-class-pointer-ok
 *> source-format: free

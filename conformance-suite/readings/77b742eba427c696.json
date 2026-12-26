@@ -1,6 +1,8 @@
 {"rule-digest": "77b742eba427c696",
  "parts": [
   {"id": "rule", "text": "the phrase belongs to the nearest unterminated statement that may have it", "observable": "yes", "restricts": "no"},
-  {"id": "terminated", "text": "a statement that its scope terminator has ended takes no further phrase: it belongs to the outer statement", "observable": "yes", "restricts": "no"}],
+  {"id": "terminated", "text": "a statement that its scope terminator has ended takes no further phrase: it belongs to the outer statement", "observable": "yes", "restricts": "no"},
+  {"id": "nested-phrase-nearest-or-outer", "text": "an optional conditional phrase after a nested statement: the nested statement's when it may take the phrase, the containing statement's when it may not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_3-p5", "test-digest": "bfdb526502e35f71", "shows": ["rule", "terminated"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_3-p5", "test-digest": "bfdb526502e35f71", "shows": ["rule", "terminated"], "how": "read", "reader": "opus"},
+  {"test": "pb3830_phrase_association", "test-digest": "46279b0a8b0814b0", "shows": ["nested-phrase-nearest-or-outer"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1668_evaluate_truth_word_pairs
-      *> rules: []
+      *> rules: [1985-FMT-VI.6.13.2, 1985-SR-VI.6.13.3-6]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

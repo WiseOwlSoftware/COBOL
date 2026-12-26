@@ -10,10 +10,12 @@
   {"id": "size", "text": "SIZE: the entire content", "observable": "yes", "restricts": "no"},
   {"id": "zero-length-delimiter", "text": "a zero-length identifier-2: the entire content", "observable": "yes", "restricts": "no"},
   {"id": "several-characters", "text": "the delimiter is matched as a whole when it has several characters: one of them alone does not end the move", "observable": "yes", "restricts": "no"},
-  {"id": "receiver-end-delimited", "text": "or up to the end of the receiver, when a delimiter is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "receiver-end-delimited", "text": "or up to the end of the receiver, when a delimiter is specified", "observable": "yes", "restricts": "no"},
+  {"id": "delimiter-for-each-sender-of-group", "text": "b) with \"until all occurrences of literal-1 or data items referenced by identifier-1 have been processed\": several sending operands before one DELIMITED BY literal-2 or identifier-2, each stopped at the delimiter", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_39_3-3", "test-digest": "d09ae8b05e39bb55", "shows": ["no-fill", "zero-length", "delimiter-identifier", "size", "zero-length-delimiter"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_39_3-3-2", "test-digest": "0244dc8e51047806", "shows": ["no-fill", "delimiter-literal", "sender-end", "receiver-end", "size"], "how": "read", "reader": "opus"},
+  {"test": "fmt_14_9_43_2_sender_groups_and_optional_words", "test-digest": "3150a099f15486fd", "shows": ["delimiter-for-each-sender-of-group"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_03", "test-digest": "4cadc387658cc9ce", "shows": ["no-fill", "delimiter-literal", "delimiter-identifier", "sender-end", "receiver-end", "size", "several-characters", "receiver-end-delimited"], "how": "read", "reader": "opus"},
   {"test": "pb1179_string_into_national_receiver", "test-digest": "6ecd84cdc4b39a53", "shows": ["no-fill", "national", "delimiter-literal", "size"], "how": "read", "reader": "opus"},
   {"test": "pb4089_string_into_numeric_display", "test-digest": "a4778ac7375caea4", "shows": ["no-fill"], "how": "read", "reader": "opus"},

@@ -1,9 +1,11 @@
 {"rule-digest": "3041160d9bfec644",
  "parts": [
   {"id": "sections", "text": "the range is of sections in the same independent segment as the PERFORM", "observable": "yes", "restricts": "no"},
-  {"id": "paragraphs", "text": "the range is of paragraphs in the same independent segment as the PERFORM", "observable": "yes", "restricts": "no"}],
+  {"id": "paragraphs", "text": "the range is of paragraphs in the same independent segment as the PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "perform-range-partly-own-segment", "text": "the range is only partly, not wholly, contained in the same independent segment as the PERFORM statement: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_21_4-16", "test-digest": "c3ae76b63bd505a6", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-L2_2", "test-digest": "b20d4227f00df82e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-L2_2-control", "test-digest": "405a34aebf32caea", "shows": ["sections"], "how": "read", "reader": "opus"},
-  {"test": "pb5442-unreached-section-s3", "test-digest": "7b44b688ac8c5436", "shows": ["sections"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5442-unreached-section-s3", "test-digest": "7b44b688ac8c5436", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-over-a-fixed-and-its-own-segment", "test-digest": "c0e81923c938a116", "shows": ["perform-range-partly-own-segment"], "how": "read", "reader": "opus"}]}

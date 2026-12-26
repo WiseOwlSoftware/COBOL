@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c21_common_program_visibility
-      *> rules: [GR-11.10.4-2, 1985-GR-X.3.1.4-2, 2014-GR-11.10.3-2, 2002-GR-11.9.3-2]
+      *> rules: [GR-11.10.4-2, 1985-GR-X.3.1.4-2, 2014-GR-11.10.3-2, 2002-GR-11.9.3-2,
+      *>    FMT-11.10.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

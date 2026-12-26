@@ -5,7 +5,8 @@
   {"id": "cancel", "text": "the same mapping for the program-name of a CANCEL statement", "observable": "yes", "restricts": "no"},
   {"id": "address", "text": "the same mapping for the program-name of a program-address-identifier", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "under call-convention-name-1 it is a literal", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.2", "quote": "the program-name is treated as a literal that maps, in a manner defined by the implementor, to the externalized name of the program"},
-  {"id": "identifier", "text": "CALL: the program-name that is the content of a data item is a COBOL word too: in another letter case it names the same program", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier", "text": "CALL: the program-name that is the content of a data item is a COBOL word too: in another letter case it names the same program", "observable": "yes", "restricts": "no"},
+  {"id": "call-maps-to-externalized-name", "text": "the program-name maps to the externalized name of the program (a PROGRAM-ID with an AS phrase), not to its declared word", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_3_1_1_1-L5_2", "test-digest": "0260248619e7cfca", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "GR-8_3_2_2-L5_2", "test-digest": "720b4885492cc8bd", "shows": ["implied"], "how": "read", "reader": "opus"},
@@ -14,4 +15,4 @@
   {"test": "g2cc01_default_cobol_on_overflow", "test-digest": "6c0ec7d62c0d5ab1", "shows": ["implied", "cancel", "address"], "how": "read", "reader": "opus"},
   {"test": "l1c02_call_convention_default", "test-digest": "9dd658f408b79211", "shows": ["implied", "cancel"], "how": "read", "reader": "opus"},
   {"test": "pb1383_call_convention_cobol", "test-digest": "a7c42fd4190f88f3", "shows": ["specified"], "how": "read", "reader": "opus"},
-  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": ["call-maps-to-externalized-name"], "how": "read", "reader": "opus"}]}

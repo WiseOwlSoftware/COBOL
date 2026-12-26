@@ -1,8 +1,12 @@
 {"rule-digest": "eb5245d27ed76de1",
  "parts": [
   {"id": "rule", "text": "a condition-name is qualified and subscripted as an identifier is", "observable": "yes", "restricts": "no"},
-  {"id": "restrictions", "text": "a condition-name that breaks a restriction of the identifier is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "restrictions", "text": "a condition-name that breaks a restriction of the identifier is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name-subscript-not-literal", "text": "the format of the subscripts is that of 'identifier': a condition-name subscripted by a data-name, and by a data-name plus or minus an integer", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name-subscript-before-qualifier", "text": "the format is exactly that of 'identifier': the subscripts follow the last qualifier, so condition-name-1 (subscript) OF qualifier is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_6-p1", "test-digest": "cbda81e443954745", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-subscript-before-qualifier-85", "test-digest": "6f593d73f86855d5", "shows": ["condition-name-subscript-before-qualifier"], "how": "read", "reader": "opus"},
   {"test": "condition-name-with-fewer-subscripts-than-its-variable-85", "test-digest": "6190eee77f26b19f", "shows": ["restrictions"], "how": "read", "reader": "opus"},
-  {"test": "condition-name-with-fewer-subscripts-than-its-variable-85-control", "test-digest": "0091acf7b7ea2f3d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "condition-name-with-fewer-subscripts-than-its-variable-85-control", "test-digest": "0091acf7b7ea2f3d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8120_set_condition_name_order", "test-digest": "9dc42d2705cce3e4", "shows": ["condition-name-subscript-not-literal"], "how": "read", "reader": "opus"}]}

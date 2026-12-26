@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb7958_expansion_is_its_externalized_name
-      *> rules: [GR-9.3.12-p4, 2002-GR-9.3.12-p4, 2014-GR-9.3.12-p4]
+      *> rules: [GR-9.3.12-p4, 2002-GR-9.3.12-p4, 2014-GR-9.3.12-p4,
+      *>    2002-GR-9.3.1-p2, 2014-GR-9.3.1-p2, GR-9.3.1-p2,
+      *>    2002-GR-9.3.12-p3, 2014-GR-9.3.12-p3, GR-9.3.12-p3]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed

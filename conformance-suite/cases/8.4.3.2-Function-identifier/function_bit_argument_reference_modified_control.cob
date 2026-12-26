@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: function_bit_argument_reference_modified_control
       *> rules: [SR-8.4.3.2.3-14, 2014-SR-8.4.2.2.2-14, GR-8.4.3.3.4-6,
-      *>    2014-GR-8.4.2.3.3-6, GR-8.4.3.3.4-5, 2014-GR-8.4.2.3.3-5]
-      *> accept: {from: 2014}
+      *>    2014-GR-8.4.2.3.3-6, GR-8.4.3.3.4-5, 2014-GR-8.4.2.3.3-5,
+      *>    2002-GR-8.4.2.3.3-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Control of the function-bit-slice tests. §2023:8.4.3.2.3

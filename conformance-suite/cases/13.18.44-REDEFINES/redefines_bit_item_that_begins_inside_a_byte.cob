@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: redefines_bit_item_that_begins_inside_a_byte
       *> rules: [GR-13.18.44.4-1, 2014-GR-13.18.44.3-1,
-      *>    2002-GR-13.16.42.3-1]
+      *>    2002-GR-13.16.42.3-1, 2014-SR-13.18.44.2-15,
+      *>    SR-13.18.44.3-15]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

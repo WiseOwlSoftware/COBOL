@@ -6,7 +6,9 @@
   {"id": "transfer", "text": "an explicit transfer of control in imperative-statement-1 follows its own rules", "observable": "yes", "restricts": "no"},
   {"id": "undefined", "text": "then the record area is undefined", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.3.4", "quote": "the contents of the record area associated with file-name-1 are undefined"},
   {"id": "no-more", "text": "no RETURN may be executed after AT END, which a program must not do", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.3.4", "quote": "no RETURN statement may be executed as part of the current output procedure"},
-  {"id": "merge", "text": "the same for the keys of a MERGE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "merge", "text": "the same for the keys of a MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "at-end-on-first-return", "text": "no next logical record exists already at the first RETURN of the output procedure (no record was released)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_3_4-2", "test-digest": "db1c8945c14c3d62", "shows": ["next", "at-end", "not-at-end"], "how": "read", "reader": "opus"},
-  {"test": "e85-merge-collating-order", "test-digest": "761eaa63fda2d9cc", "shows": ["at-end", "transfer", "merge"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-merge-collating-order", "test-digest": "761eaa63fda2d9cc", "shows": ["at-end", "transfer", "merge"], "how": "read", "reader": "opus"},
+  {"test": "pb440_sort_procedure_range", "test-digest": "13f5dabd63df1684", "shows": ["at-end-on-first-return"], "how": "read", "reader": "opus"}]}

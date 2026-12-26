@@ -7,11 +7,13 @@
   {"id": "methods", "text": "method-names", "observable": "yes", "restricts": "no"},
   {"id": "program-prototypes", "text": "program-prototype-names", "observable": "yes", "restricts": "no"},
   {"id": "properties", "text": "property-names", "observable": "yes", "restricts": "no"},
-  {"id": "user-functions", "text": "user-function-names", "observable": "yes", "restricts": "no"}],
+  {"id": "user-functions", "text": "user-function-names", "observable": "yes", "restricts": "no"},
+  {"id": "contained-program-name-not-externalized", "text": "program-names of outermost programs: the name of a contained program is not externalized", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_7_3-15", "test-digest": "d8171dbedf3fe634", "shows": ["properties"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_3_1_1_1-L2_1", "test-digest": "4b618a7f17049474", "shows": ["programs"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_3_1_1_1-L4_1-2", "test-digest": "f80e823f1a701191", "shows": ["classes", "methods"], "how": "read", "reader": "opus"},
   {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["interfaces"], "how": "read", "reader": "opus"},
+  {"test": "pb8150_externalized_names_of_one_kind", "test-digest": "7dc09534916717fb", "shows": ["contained-program-name-not-externalized"], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["program-prototypes"], "how": "read", "reader": "opus"},
   {"test": "udf_prototype", "test-digest": "2643c7b3624dedb9", "shows": ["function-prototypes", "user-functions"], "how": "read", "reader": "opus"}]}

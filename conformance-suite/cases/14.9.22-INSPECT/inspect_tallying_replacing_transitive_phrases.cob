@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: inspect_tallying_replacing_transitive_phrases
       *> rules: [GR-14.9.22.4-16, 2014-GR-14.9.21.3-16,
-      *>    2002-GR-14.8.21.3-15, 1985-GR-VI.6.18.4-14]
+      *>    2002-GR-14.8.21.3-15, 1985-GR-VI.6.18.4-14,
+      *>    1985-GR-VI.6.18.4-15, 2002-GR-14.8.21.3-16, FMT-14.9.22.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

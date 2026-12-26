@@ -2,8 +2,10 @@
  "parts": [
   {"id": "file-name-1", "text": "file-name-1 is no external file", "observable": "yes", "restricts": "yes"},
   {"id": "file-name-2", "text": "file-name-2 is no external file", "observable": "yes", "restricts": "yes"},
-  {"id": "other-form", "text": "also in the clause without RECORD (SAME AREA, row VII.2.13.3-2) and in the clause with SORT-MERGE (row XI.2.5.3-2)", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-form", "text": "also in the clause without RECORD (SAME AREA, row VII.2.13.3-2) and in the clause with SORT-MERGE (row XI.2.5.3-2)", "observable": "yes", "restricts": "yes"},
+  {"id": "same-later-file-name-2-external", "text": "file-name-2 repeats: only a later file-name-2 of the clause references an external file connector (ruling 24)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-12_4_6_2-3-2-at-85", "test-digest": "b44f892db35556fa", "shows": ["same-later-file-name-2-external"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_6_2-3-85", "test-digest": "18666257421049ad", "shows": ["file-name-2"], "how": "read", "reader": "opus", "places": 2},
   {"test": "2014-SR-12_4_6_2-3-85-control", "test-digest": "487561effdeb914d", "shows": [], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},

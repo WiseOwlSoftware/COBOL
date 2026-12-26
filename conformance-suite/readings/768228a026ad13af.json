@@ -1,8 +1,10 @@
 {"rule-digest": "768228a026ad13af",
  "parts": [
   {"id": "rule", "text": "STOP RUN that is not the last statement of its sequence is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "last-of-sequence", "text": "STOP RUN that is the last statement of its sequence, though not of the sentence, is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "last-of-sequence", "text": "STOP RUN that is the last statement of its sequence, though not of the sentence, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "stop-run-before-conditional-statement", "text": "STOP RUN is the last statement of the consecutive sequence of imperative statements, and a conditional statement follows it in the same sentence: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb2610_go_to_before_conditional", "test-digest": "787430bb1dcc51d5", "shows": ["stop-run-before-conditional-statement"], "how": "read", "reader": "opus"},
   {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb397-stop-not-last-control", "test-digest": "f54ac89812928283", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_stop_forms_85", "test-digest": "e92601dcd985fc6f", "shows": ["last-of-sequence"], "how": "read", "reader": "opus"},

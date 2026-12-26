@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-second-printable-item-without-line
-      *> rules: [1985-SR-XIII.3.15.3-8]
+      *> rules: [1985-SR-XIII.3.15.3-8, 1985-SR-XIII.3.11.3-1]
       *> flag: {kind: syntax, at: [85]}
       *> control: r85-second-printable-item-without-line-control
       *> requires: [A.4.11]

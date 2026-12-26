@@ -10,10 +10,12 @@
   {"id": "reset-name", "text": "RESET ON data-name-3", "observable": "yes", "restricts": "no"},
   {"id": "reset-final", "text": "RESET ON FINAL", "observable": "yes", "restricts": "no"},
   {"id": "on", "text": "the optional word ON of the RESET phrase left out", "observable": "yes", "restricts": "no"},
-  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "sum-group-repeated-with-upon", "text": "the group { SUM OF addend … [ UPON data-name-2 … ] } repeated, each group with an UPON phrase of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_52_1", "test-digest": "7a02ce3c31b87d99", "shows": ["identifier-1", "expression", "upon"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-13_18_54_1", "test-digest": "c15f10830c1b239b", "shows": ["identifier-1", "of", "on", "rounded"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_54_4-9", "test-digest": "f73ee7be91ef9a1f", "shows": ["identifier-1", "addends", "of"], "how": "read", "reader": "opus"},
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["identifier-1", "sums", "upon", "reset-final", "rounded"], "how": "read", "reader": "opus"},
+  {"test": "pb482_sum_addend_written_reference_85", "test-digest": "7785fc6c00491fa9", "shows": ["sum-group-repeated-with-upon"], "how": "read", "reader": "opus"},
   {"test": "sum_of_a_report_item_reset_on_a_control", "test-digest": "64954bc0ee1c1d9f", "shows": ["data-name-1", "reset-name"], "how": "read", "reader": "opus"}]}

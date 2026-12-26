@@ -1,6 +1,8 @@
 {"rule-digest": "517b8394117ae196",
  "parts": [
   {"id": "contains", "text": "an entry that contains the OCCURS clause: every occurrence has the value", "observable": "yes", "restricts": "no"},
-  {"id": "subordinate", "text": "an entry subordinate to an OCCURS clause: every occurrence has the value", "observable": "yes", "restricts": "no"}],
+  {"id": "subordinate", "text": "an entry subordinate to an OCCURS clause: every occurrence has the value", "observable": "yes", "restricts": "no"},
+  {"id": "value-in-two-dimensional-table", "text": "VALUE in an entry within two OCCURS clauses: every occurrence of the inner and of the outer table", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["value-in-two-dimensional-table"], "how": "read", "reader": "opus"},
   {"test": "pb577_odo_value_initial_state", "test-digest": "a80073ceb4f6da50", "shows": ["contains", "subordinate"], "how": "read", "reader": "opus"}]}

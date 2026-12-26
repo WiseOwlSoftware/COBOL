@@ -1,7 +1,9 @@
 {"rule-digest": "cb747ec32fa876a9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "ends-with-records-unreturned", "text": "the return mechanism provides for termination of the sort when the output procedure ends before all records are returned", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb440_sort_procedure_range", "test-digest": "13f5dabd63df1684", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort_ends_with_records_not_returned", "test-digest": "1ba90ac135ffec32", "shows": ["ends-with-records-unreturned"], "how": "read", "reader": "opus"},
   {"test": "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "2e21272e947d0088", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

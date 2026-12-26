@@ -1,9 +1,11 @@
 {"rule-digest": "8f49330cb0d31a28",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "global-accepted", "text": "a contained program that writes the record of a file whose file description entry has the GLOBAL clause is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "global-accepted", "text": "a contained program that writes the record of a file whose file description entry has the GLOBAL clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "write-own-record-in-contained-program", "text": "record-name-1 is not defined in a containing program but in the contained program that writes it: the file description entry needs no GLOBAL clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_51_3-21", "test-digest": "67e7670f03e0020c", "shows": ["global-accepted"], "how": "read", "reader": "opus"},
+  {"test": "local_file_of_a_contained_program_with_the_same_name", "test-digest": "71f14aaf56d4134d", "shows": ["write-own-record-in-contained-program"], "how": "read", "reader": "opus"},
   {"test": "suite02-linage-fd-not-global-control", "test-digest": "0e71b22d39f23430", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-linage-fd-not-global-flagged", "test-digest": "c520d753fc3777b8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite02-write-record-fd-not-global-control", "test-digest": "8ea5d0b0e3da1b6a", "shows": ["global-accepted"], "how": "read", "reader": "opus"},

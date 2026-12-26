@@ -9,7 +9,9 @@
   {"id": "lock", "text": "WITH LOCK and WITH NO LOCK, both formats", "observable": "yes", "restricts": "no"},
   {"id": "lock-word", "text": "LOCK and NO LOCK without the optional word WITH", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "format 2: INVALID KEY and NOT INVALID KEY", "observable": "yes", "restricts": "no"},
-  {"id": "invalid-word", "text": "format 2: INVALID and NOT INVALID without the optional word KEY", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid-word", "text": "format 2: INVALID and NOT INVALID without the optional word KEY", "observable": "yes", "restricts": "no"},
+  {"id": "write-not-end-of-page-alone", "text": "format 1: NOT AT END-OF-PAGE imperative-statement-2 written without the AT END-OF-PAGE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "write-not-invalid-key-alone", "text": "format 2: NOT INVALID KEY imperative-statement-2 written without the INVALID KEY phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_6_8_1", "test-digest": "4ba5b0c19e5b2e3b", "shows": ["retry"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-14_8_47_1", "test-digest": "439c600ce24c1dde", "shows": ["record"], "how": "read", "reader": "opus"},
@@ -20,7 +22,9 @@
   {"test": "2002-SR-14_8_47_2-19", "test-digest": "e505dfcf9e5fba8e", "shows": ["eop", "eop-word"], "how": "read", "reader": "opus"},
   {"test": "g2_write_random_lock_phrase_manual", "test-digest": "74e717808f7b0e52", "shows": ["record", "retry", "lock", "invalid"], "how": "read", "reader": "opus"},
   {"test": "g2_write_sequential_lock_phrase_manual", "test-digest": "aa4e00e928c41641", "shows": ["eop", "lock", "lock-word"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["write-not-invalid-key-alone"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative_2002", "test-digest": "585b64aafc195544", "shows": ["record", "invalid"], "how": "read", "reader": "opus"},
   {"test": "pb5620_write_eop_before_lock_2002", "test-digest": "72874e9c0bb914d3", "shows": ["record", "eop", "retry", "lock"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["write-not-end-of-page-alone"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["record", "invalid", "invalid-word"], "how": "read", "reader": "opus"},
   {"test": "write_random_with_each_retry_phrase", "test-digest": "c588f5c85127f71a", "shows": ["retry"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "c3ee4a0479510522",
  "parts": [
   {"id": "rule", "text": "RESUME AT procedure-name-1 transfers control to that procedure as GO TO does", "observable": "yes", "restricts": "no"},
-  {"id": "resume-at-section-name", "text": "RESUME AT a section-name", "observable": "yes", "restricts": "no"}],
+  {"id": "resume-at-section-name", "text": "RESUME AT a section-name", "observable": "yes", "restricts": "no"},
+  {"id": "resume-at-goes-on-past-procedure", "text": "control is transferred \"as if a GO TO procedure-name-1 were executed\": it goes on past the end of procedure-name-1 to the next procedure and does not come back", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_31_3-3", "test-digest": "a975fae4555b8c86", "shows": ["resume-at-section-name"], "how": "read", "reader": "opus"},
   {"test": "pb1148_resume_at_paragraph_after_perform_exit", "test-digest": "59fe05cee6b6c759", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "resume_at_goes_on_to_the_next_procedure", "test-digest": "15172d29ba223e28", "shows": ["resume-at-goes-on-past-procedure"], "how": "read", "reader": "opus"}]}

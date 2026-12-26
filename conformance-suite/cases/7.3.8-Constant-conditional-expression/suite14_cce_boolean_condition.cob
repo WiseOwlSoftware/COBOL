@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_cce_boolean_condition
-      *> rules: [SR-7.3.8.2-3, 2002-SR-7.2.7.1-3, 2014-SR-7.3.7.1-3]
+      *> rules: [SR-7.3.8.2-3, 2002-SR-7.2.7.1-3, 2014-SR-7.3.7.1-3,
+      *>    2002-SR-7.2.7.1-1, 2014-SR-7.3.7.1-1, SR-7.3.8.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

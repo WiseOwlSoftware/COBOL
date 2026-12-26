@@ -3,6 +3,8 @@
   {"id": "open", "text": "data-name-2 at OPEN OUTPUT gives the footing area of the first page", "observable": "yes", "restricts": "no"},
   {"id": "whole-page", "text": "a value given to data-name-2 after OPEN does not change the footing area of the first page", "observable": "yes", "restricts": "no"},
   {"id": "page", "text": "its value at ADVANCING PAGE gives that of the next page", "observable": "yes", "restricts": "no"},
-  {"id": "overflow", "text": "its value at a page overflow gives that of the next page", "observable": "yes", "restricts": "no"}],
+  {"id": "overflow", "text": "its value at a page overflow gives that of the next page", "observable": "yes", "restricts": "no"},
+  {"id": "linage-footing-value-at-open", "text": "the value of data-name-2 at the time the OPEN statement is executed defines the footing area of the first logical page", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "linage-values-at-each-open-85", "test-digest": "0d2540ac3bb8ac78", "shows": ["linage-footing-value-at-open"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "758866b137d7db52", "shows": ["open", "whole-page", "page", "overflow"], "how": "read", "reader": "opus"}]}

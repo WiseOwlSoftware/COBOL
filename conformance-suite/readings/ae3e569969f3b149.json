@@ -1,5 +1,7 @@
 {"rule-digest": "ae3e569969f3b149",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-report-name-repeated", "text": "the report-name that appears in a second REPORT clause is a later name of that clause's list", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-report-name-in-two-files", "test-digest": "84a625ae9ab5efc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-report-name-in-two-files", "test-digest": "84a625ae9ab5efc4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "report-name-again-in-a-later-place", "test-digest": "a9fb597e2de442e7", "shows": ["later-report-name-repeated"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: flag_85_standard_1_control
-*> rules: [2002-GR-7.2.11.3-4, 2014-GR-7.3.12.3-4]
+*> rules: [2002-GR-7.2.11.3-4, 2014-GR-7.3.12.3-4, 2002-SR-7.2.11.2-1,
+*>    2014-SR-7.3.12.2-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

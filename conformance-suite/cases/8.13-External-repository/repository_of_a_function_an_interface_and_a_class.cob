@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: repository_of_a_function_an_interface_and_a_class
       *> rules: [GR-8.13-p1, 2002-GR-8.13-p1, 2002-GR-8.13-p2,
-      *>    2014-GR-8.13-p1]
+      *>    2014-GR-8.13-p1, 2002-GR-10.1-p4, 2014-GR-10.2-p4,
+      *>    GR-10.2-p4]
       *> accept: {from: 2002}
       *> files: [C8BRFN.cbl, C8BRIF.cbl, C8BRCL.cbl]
       *> compilations: ["C8BRFN.cbl update", "C8BRIF.cbl update",

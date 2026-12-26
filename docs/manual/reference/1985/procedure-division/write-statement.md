@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-177 conformance-suite test(s) name a rule of this entry in their header:
+179 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -562,6 +562,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-advancing-page`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_top_bottom_margins_85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/suite85_linage_without_margins_and_footing`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_no_use_no_status_85`
@@ -601,6 +602,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_03`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_04`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_05`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/linage-margins-are-read-again-for-the-next-page-at-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5486-write-from-function-cites-1985`

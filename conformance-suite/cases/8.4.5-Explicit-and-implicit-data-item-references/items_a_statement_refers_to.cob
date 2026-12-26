@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: items_a_statement_refers_to
 *> rules: [GR-8.4.5-p1, GR-8.4.5-p2, GR-8.4.5-p3, GR-8.4.5-p4, GR-8.4.5-p5,
-*>    GR-8.4.6.1-p1]
-*> accept: {from: 2023}
+*>    GR-8.4.6.1-p1, 2014-GR-8.4.4-p6, GR-8.4.5-p6]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> §2023:8.4.5: a procedure division statement refers to the items whose names are written in it (explicit) and to other items that

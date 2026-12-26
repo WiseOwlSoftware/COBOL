@@ -1,6 +1,8 @@
 {"rule-digest": "6b53f0186ba5f859",
  "parts": [
   {"id": "any", "text": "any record is accessed by the value of a key in it", "observable": "yes", "restricts": "no"},
-  {"id": "index", "text": "every key of the file gives access to every record", "observable": "yes", "restricts": "no"}],
+  {"id": "index", "text": "every key of the file gives access to every record", "observable": "yes", "restricts": "no"},
+  {"id": "index-for-second-alternate-key", "text": "For each key data item defined for the records of a file, an index is maintained: a file with more than one alternate key, read by the value of the second", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["any", "index"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["any", "index"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_write_indexed_every_key", "test-digest": "c93c320ec2db4c33", "shows": ["index-for-second-alternate-key"], "how": "read", "reader": "opus"}]}

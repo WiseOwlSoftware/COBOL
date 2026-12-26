@@ -7,9 +7,11 @@
   {"id": "data-pointer-relation", "text": "in a data-pointer relation-condition", "observable": "yes", "restricts": "no"},
   {"id": "program-pointer-relation", "text": "in a program-pointer relation-condition", "observable": "yes", "restricts": "no"},
   {"id": "nowhere-else", "text": "This format may be used only there", "observable": "yes", "restricts": "yes"},
-  {"id": "null-as-receiving-operand-set", "text": "NULL as the receiving operand of SET is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "null-as-receiving-operand-set", "text": "NULL as the receiving operand of SET is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "null-argument-of-intrinsic-function", "text": "NULL as the argument of a function activation that is not of the function-prototype format (an intrinsic function)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_10_2-1", "test-digest": "5793f31786121dbb", "shows": ["data-pointer-relation"], "how": "read", "reader": "opus"},
+  {"test": "null-address-as-argument-of-length", "test-digest": "45f9cac3ff5a74a4", "shows": ["null-argument-of-intrinsic-function"], "how": "read", "reader": "opus"},
   {"test": "null-address-as-receiving-operand-of-set", "test-digest": "95fea7100c6ebfa1", "shows": ["null-as-receiving-operand-set"], "how": "read", "reader": "opus"},
   {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": ["set-initialize", "data-pointer-relation", "program-pointer-relation"], "how": "read", "reader": "opus"},
   {"test": "pb1630_null_argument_crossing", "test-digest": "956e0c803212a8ec", "shows": ["call-argument", "function-argument", "invocation-argument"], "how": "read", "reader": "opus"},

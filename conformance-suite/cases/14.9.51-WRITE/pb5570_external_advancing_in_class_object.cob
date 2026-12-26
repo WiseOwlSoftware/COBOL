@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5570_external_advancing_in_class_object
-      *> rules: [GR-14.9.51.4-25, 2014-SR-14.9.18.2-1]
+      *> rules: [GR-14.9.51.4-25, 2014-SR-14.9.18.2-1,
+      *>    2002-SR-14.8.18.2-1, SR-14.9.19.3-1]
       *> accept: {from: 2002}
       *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed

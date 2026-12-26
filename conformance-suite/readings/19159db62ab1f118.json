@@ -3,7 +3,8 @@
   {"id": "alphanumeric", "text": "if the continued string is an alphanumeric literal, the content beginning with the first character after the initial quotation symbol is appended immediately to the right of the last character in the latest logical line", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "or boolean literal", "observable": "yes", "restricts": "no"},
   {"id": "otherwise", "text": "otherwise, the content of the program-text area, beginning with the first nonspace character, is appended", "observable": "yes", "restricts": "no"},
-  {"id": "leading-spaces", "text": "with a fixed indicator: the continuation starts immediately after the quotation symbol, so spaces that open the content are kept", "observable": "yes", "restricts": "no"}],
+  {"id": "leading-spaces", "text": "with a fixed indicator: the continuation starts immediately after the quotation symbol, so spaces that open the content are kept", "observable": "yes", "restricts": "no"},
+  {"id": "continuation-line-opens-a-literal", "text": "b) otherwise: the continued string is no literal and the first non-space character of the continuation line is itself a quotation symbol; the content is appended beginning with that character", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-6_4-10", "test-digest": "6b1cae955beb476a", "shows": ["otherwise"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-6_4-7", "test-digest": "12c483db37922b5f", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
@@ -11,4 +12,5 @@
   {"test": "boolean_literal_with_fixed_continuation", "test-digest": "e8b6fe397e4a3921", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "fixed_continuation_keeps_leading_spaces", "test-digest": "00a64beb022eb5be", "shows": ["alphanumeric", "leading-spaces"], "how": "read", "reader": "opus"},
   {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7780_floating_on_separator_continuation", "test-digest": "3b0b3882f65c7848", "shows": ["continuation-line-opens-a-literal"], "how": "read", "reader": "opus"},
   {"test": "pb7946_hyphen_between_character_strings", "test-digest": "07412545b5d8b39e", "shows": ["otherwise"], "how": "read", "reader": "opus"}]}

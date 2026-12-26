@@ -2,8 +2,10 @@
  "parts": [
   {"id": "executed", "text": "invoking a method by an object and the method name executes its procedural code", "observable": "yes", "restricts": "no"},
   {"id": "items", "text": "a method may have parameters and a returning item", "observable": "yes", "restricts": "no"},
-  {"id": "recursive", "text": "a method may call itself", "observable": "yes", "restricts": "no"}],
+  {"id": "recursive", "text": "a method may call itself", "observable": "yes", "restricts": "no"},
+  {"id": "method-own-data-division", "text": "each method has its own data division: two methods of one object describe the same data-name differently", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_4-p1", "test-digest": "e94d805cc82767c1", "shows": ["executed", "items", "recursive"], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_6-2", "test-digest": "16f83cd93e865036", "shows": ["executed"], "how": "read", "reader": "opus"},
-  {"test": "GR-9_3_6-L2_3", "test-digest": "bd87e035eb78e558", "shows": ["executed"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-9_3_6-L2_3", "test-digest": "bd87e035eb78e558", "shows": ["executed"], "how": "read", "reader": "opus"},
+  {"test": "suite14_inline_invocation_arguments", "test-digest": "2480baf20b86283a", "shows": ["method-own-data-division"], "how": "read", "reader": "opus"}]}

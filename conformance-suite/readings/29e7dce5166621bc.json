@@ -7,10 +7,12 @@
   {"id": "depending", "text": "the lengths may be affected by the DEPENDING ON phrase", "observable": "yes", "restricts": "no"},
   {"id": "subscript", "text": "a subscript of identifier-1 is evaluated once, before the first store", "observable": "yes", "restricts": "no"},
   {"id": "refmod", "text": "a reference modifier of identifier-1 is evaluated once, before the first store", "observable": "yes", "restricts": "no"},
-  {"id": "function", "text": "a function-identifier as identifier-1 is evaluated once, before the first store", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "a function-identifier as identifier-1 is evaluated once, before the first store", "observable": "yes", "restricts": "no"},
+  {"id": "odo-receiver-length-at-store", "text": "identifier-2 is a group whose length the DEPENDING ON phrase sets, and an earlier identifier-2 of the same MOVE is the DEPENDING ON item: the length is that of the moment of its own store", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "move_length_once_and_zero_length_sender", "test-digest": "c375e5fd72e951d7", "shows": ["length", "zero-sender"], "how": "read", "reader": "opus"},
   {"test": "pb394_sending_value_evaluated_once_2014", "test-digest": "1ff2022a44aaffd3", "shows": ["order", "length", "depending", "subscript", "refmod", "function"], "how": "read", "reader": "opus"},
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["odo-receiver-length-at-store"], "how": "read", "reader": "opus"},
   {"test": "pb5386_move_receiver_identified_at_store", "test-digest": "f1eb1a9059d10be8", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb5678_move_edited_sender_multi_receiver", "test-digest": "39a2b69a0f608149", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_move_to_zero_length_item", "test-digest": "bf852f136b33832d", "shows": ["zero-receiver", "depending"], "how": "read", "reader": "opus"}]}

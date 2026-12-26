@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_next_group_every_form
-      *> rules: [FMT-13.18.37.2, GR-13.18.37.4-6]
-      *> accept: {from: 2023}
+      *> rules: [FMT-13.18.37.2, GR-13.18.37.4-6, 2002-GR-13.16.35.3-6,
+      *>    2014-GR-13.18.37.3-6]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

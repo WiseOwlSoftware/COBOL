@@ -5,11 +5,13 @@
   {"id": "self", "text": "a sum counter that is its own addend uses its initial value", "observable": "yes", "restricts": "no"},
   {"id": "roll", "text": "a sum counter of a lower group is rolled forward", "observable": "yes", "restricts": "no"},
   {"id": "subtotal", "text": "another addend is added at each GENERATE", "observable": "yes", "restricts": "no"},
-  {"id": "upon", "text": "with UPON it is added only at a GENERATE of the named group", "observable": "yes", "restricts": "no"}],
+  {"id": "upon", "text": "with UPON it is added only at a GENERATE of the named group", "observable": "yes", "restricts": "no"},
+  {"id": "subtotal-only-for-own-report", "text": "without UPON, subtotalled when a GENERATE is executed for the report in which the SUM clause appears, not for another active report", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_19_4-9", "test-digest": "e1e45f17f4920ece", "shows": ["crossfoot", "roll", "subtotal"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["upon"], "how": "read", "reader": "sonnet"},
   {"test": "pb5789_generate_report_name_no_detail_85", "test-digest": "2861e0879792d93d", "shows": ["roll"], "how": "read", "reader": "sonnet"},
   {"test": "pb5789_generate_report_name_one_detail_85", "test-digest": "bf0f0ac9a981e0ae", "shows": ["roll"], "how": "read", "reader": "opus"},
   {"test": "pb5894_crossfoot_in_definition_order_85", "test-digest": "1801676f03f89479", "shows": ["crossfoot", "order", "roll"], "how": "read", "reader": "opus"},
-  {"test": "pb5895_sum_counter_its_own_addend_85", "test-digest": "28ba7bdf38f426e0", "shows": ["crossfoot", "self", "roll"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5895_sum_counter_its_own_addend_85", "test-digest": "28ba7bdf38f426e0", "shows": ["crossfoot", "self", "roll"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-second-report-of-its-own-addend-85", "test-digest": "117dd9d24cc132d8", "shows": ["subtotal-only-for-own-report"], "how": "read", "reader": "opus"}]}

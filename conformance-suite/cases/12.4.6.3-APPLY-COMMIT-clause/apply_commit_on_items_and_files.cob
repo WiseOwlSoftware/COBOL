@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: apply_commit_on_items_and_files
-*> rules: [FMT-12.4.6.3.2, GR-12.4.6.3.4-1]
+*> rules: [FMT-12.4.6.3.2, GR-12.4.6.3.4-1, GR-14.9.36.4-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free

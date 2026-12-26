@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_37_3-11
-      *> rules: [2002-GR-14.8.37.3-11]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.37.3-11, 2014-GR-14.9.37.3-11,
+      *>    GR-14.9.41.4-11]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.37.3 GR11 (START statement). An output test: the

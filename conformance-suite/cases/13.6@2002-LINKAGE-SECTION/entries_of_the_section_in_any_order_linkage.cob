@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: entries_of_the_section_in_any_order_linkage
-      *> rules: [2002-FMT-13.6.1, 2002-FMT-13.1.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-13.6.1, 2002-FMT-13.1.1, 2014-FMT-13.7.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.6.1: 77-level entries, constant entries and

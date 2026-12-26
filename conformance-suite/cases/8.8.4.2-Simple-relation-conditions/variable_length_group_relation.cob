@@ -76,4 +76,20 @@ SPECIAL-NAMES.
            MOVE SPACES TO FT(3)
            MOVE "Y" TO VZ
            IF V1 < F1 DISPLAY "T4 LT" ELSE DISPLAY "T4 GE" END-IF
+      *>   "Proceeds from left to right": of two unequal items the earlier one decides. The dynamic-length items
+      *>   ("HELLO" < "HELLP") stand before the last fixed ones ("ZZ" > "ZY"): G1 < G2.
+           MOVE "HELLO" TO G1D MOVE "HELLP" TO G2D
+           MOVE "ZZ" TO G1C MOVE "ZY" TO G2C
+           IF G1 < G2 DISPLAY "O1 LT" ELSE DISPLAY "O1 GE" END-IF
+      *>   The first fixed items ("AB" < "AC") stand before the dynamic-length ones ("HELLP" > "HELLO"): G1 < G2.
+           MOVE "AC" TO G2A
+           MOVE "HELLP" TO G1D MOVE "HELLO" TO G2D
+           MOVE "ZZ" TO G2C
+           IF G1 < G2 DISPLAY "O2 LT" ELSE DISPLAY "O2 GE" END-IF
+      *>   The first elements of the tables ("CC" < "CD") stand before the last items ("Z" > "Y"): V1 < F1.
+      *>   O1 and O3 fail if all the fixed items are compared first, O2 if all the dynamic ones are, and all three if
+      *>   the last unequal item decides.
+           MOVE "CC" TO VT(1)
+           MOVE "Z" TO VZ MOVE "Y" TO FZ
+           IF V1 < F1 DISPLAY "O3 LT" ELSE DISPLAY "O3 GE" END-IF
            STOP RUN.

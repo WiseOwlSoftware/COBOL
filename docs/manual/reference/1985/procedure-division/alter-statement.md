@@ -120,7 +120,7 @@ SECOND PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-29 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5084_independent_segment_initial_state_85`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`
@@ -145,6 +145,7 @@ SECOND PATH
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-paragraph-of-two-sentences`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-to-a-section`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/suite02-alter-removed-flagged`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-GR-XVI_3_3_1-p2`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1-at-50`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1-control`

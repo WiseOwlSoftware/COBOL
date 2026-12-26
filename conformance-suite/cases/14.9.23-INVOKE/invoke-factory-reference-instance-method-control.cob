@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: invoke-factory-reference-instance-method-control
       *> rules: [2002-SR-14.8.22.2-4, 2014-SR-14.9.22.2-4,
-      *>    SR-14.9.23.3-4]
+      *>    SR-14.9.23.3-4, 2014-SR-14.8.2.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

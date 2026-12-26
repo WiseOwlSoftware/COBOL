@@ -13,8 +13,10 @@
   {"id": "integer-without-a-name", "text": "c) an integer without a symbolic-character", "observable": "yes", "restricts": "yes"},
   {"id": "native-national-position-accepted", "text": "f 2) a position of the native national set is accepted without the IN phrase", "observable": "yes", "restricts": "no"},
   {"id": "exists-later-integer", "text": "e 2) the position of a later integer-1 does not exist in the native set while that of the first one does", "observable": "yes", "restricts": "yes"},
-  {"id": "locale-national", "text": "g) a national alphabet of a locale", "observable": "yes", "restricts": "yes"}],
+  {"id": "locale-national", "text": "g) a national alphabet of a locale", "observable": "yes", "restricts": "yes"},
+  {"id": "symbolic-character-twice-in-one-clause", "text": "a) The same symbolic-character-1 twice within one SYMBOLIC CHARACTERS clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-VI_4_5_3-7-at-2002", "test-digest": "9fb5fa3294acde84", "shows": ["symbolic-character-twice-in-one-clause"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_6_2-16", "test-digest": "e98d9a83a2687bf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb110-symbolic-locale-alphabet", "test-digest": "0775e33ea7b0a244", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "pb110-symbolic-locale-alphabet-control", "test-digest": "fbb8a4ed3fae3be6", "shows": [], "how": "read", "reader": "opus"},

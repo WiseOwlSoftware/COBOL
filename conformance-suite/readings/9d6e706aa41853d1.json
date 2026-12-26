@@ -26,9 +26,11 @@
   {"id": "a-any", "text": "A holds any alphanumeric character, not only a letter", "observable": "yes", "restricts": "no"},
   {"id": "v-redundant", "text": "V at the right end is redundant", "observable": "yes", "restricts": "no"},
   {"id": "es-positive", "text": "character-1 of the POSITIVE phrase: the size of literal-3", "observable": "yes", "restricts": "no"},
-  {"id": "usage-national-item-s-sign", "text": "A usage national item with S and SIGN SEPARATE: the S is counted in its size", "observable": "yes", "restricts": "no"}],
+  {"id": "usage-national-item-s-sign", "text": "A usage national item with S and SIGN SEPARATE: the S is counted in its size", "observable": "yes", "restricts": "no"},
+  {"id": "p-numeric-moved-to-alphanumeric", "text": "symbol P, operation b): an elementary move of a numeric sender with P uses the algebraic value, whose size is the number of digit positions, for an alphanumeric receiver too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-5", "test-digest": "448b4fe8b74c041f", "shows": ["signs", "cr", "db"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["p-numeric-moved-to-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_40_4-2", "test-digest": "a02076afc743f311", "shows": ["b", "zero", "slant", "comma", "point", "signs", "e"], "how": "read", "reader": "opus"},
   {"test": "g2-group-usage-national-sign-separate", "test-digest": "13d2cc6a8bd4934c", "shows": ["usage-national-item-s-sign"], "how": "read", "reader": "opus"},
   {"test": "pb3221_picture_p_beside_extended_float_2023", "test-digest": "71515c6d838c3d97", "shows": ["p-right", "p-not-counted", "es"], "how": "read", "reader": "opus"},

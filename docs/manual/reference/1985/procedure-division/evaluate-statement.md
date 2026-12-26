@@ -232,7 +232,7 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+51 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier-ok`
@@ -267,6 +267,8 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_class_refused`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_high_value_refused`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb7030_evaluate_through_thru_85`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-condition-subject-item-object`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-condition-subject-item-object-control`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-consecutive-when-phrases`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-in-a-later-when`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-in-a-later-when-control`
@@ -282,4 +284,5 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-through-of-two-classes`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-zero-and-any`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`
+- `conformance-suite/cases/_unassigned/pb1668_evaluate_truth_word_pairs`
 <!-- /generated:proven-by -->

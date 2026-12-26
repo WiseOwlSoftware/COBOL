@@ -5,9 +5,13 @@
   {"id": "c-open", "text": "after OPEN the first record with a key not less than the indicator", "observable": "yes", "restricts": "no"},
   {"id": "c-start", "text": "after START the first record with a key not less than the indicator", "observable": "yes", "restricts": "no"},
   {"id": "d", "text": "after READ the next record by key, and at end when there is none", "observable": "yes", "restricts": "no"},
-  {"id": "e", "text": "records with a duplicate key come one after the other", "observable": "yes", "restricts": "no"}],
+  {"id": "e", "text": "records with a duplicate key come one after the other", "observable": "yes", "restricts": "no"},
+  {"id": "next-after-start-past-first", "text": "c. the indicator was established by a START statement: the first record whose key is greater than or equal to it", "observable": "yes", "restricts": "no"},
+  {"id": "next-finds-record-written-since", "text": "d. the first existing record with a key greater than the indicator, when that record was written after the previous READ", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-idx-position-kept-by-update", "test-digest": "5cf37c19d7f50a96", "shows": ["next-finds-record-written-since"], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_08", "test-digest": "6077fdb5dd9fc826", "shows": ["e"], "how": "read", "reader": "sonnet"},
   {"test": "g85_f22_07", "test-digest": "594102630ce46dd3", "shows": ["c-start", "d"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["next-after-start-past-first"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["b"], "how": "read", "reader": "sonnet"},
   {"test": "pb810_read_46_takes_no_at_end-indexed-use-85", "test-digest": "87c68ee9a9722e92", "shows": ["a", "c-open", "d"], "how": "read", "reader": "opus"}]}

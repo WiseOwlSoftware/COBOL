@@ -1,7 +1,9 @@
 {"rule-digest": "c7ca46303f117fb4",
  "parts": [
   {"id": "hyphen-underscore", "text": "hyphen and underscore in user-defined words", "observable": "yes", "restricts": "no"},
-  {"id": "middle-dot", "text": "the middle dot in a user-defined word", "observable": "yes", "restricts": "no"}],
+  {"id": "middle-dot", "text": "the middle dot in a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "middle-dot-is-special-2002", "text": "the middle dot is listed under 'Special characters', so it is not the first or last character of a word (GR4b of 8.1.2.1)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-GR-B_3_2-p1", "test-digest": "bf9650c551a94112", "shows": ["middle-dot-is-special-2002"], "how": "read", "reader": "opus"},
   {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["hyphen-underscore"], "how": "read", "reader": "opus"},
   {"test": "suite14_middle_dot_in_a_word", "test-digest": "57ad5a031710073d", "shows": ["middle-dot"], "how": "read", "reader": "opus"}]}

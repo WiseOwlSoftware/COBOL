@@ -2,9 +2,11 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "accepted-output", "text": "an output CD is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "accepted-i-o", "text": "an input-output CD is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-i-o", "text": "an input-output CD is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "send-format-1-input-cd", "text": "cd-name-1 of the SEND statement of format 1 (FROM without an indicator) references an input CD", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "comm-purge-input-cd", "test-digest": "00b8096709bf094e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "send-input-cd-85", "test-digest": "a134e570d7113d33", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "send-without-indicator-input-cd", "test-digest": "d7fc73df9b426947", "shows": ["send-format-1-input-cd"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["accepted-output", "accepted-i-o"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7175_purge_forms", "test-digest": "07fd229b5d974968", "shows": ["accepted-output", "accepted-i-o"], "how": "read", "reader": "opus"}]}

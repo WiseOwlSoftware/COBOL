@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_picture_letters_of_either_case
       *> rules: [SR-13.18.40.3-3, 2014-SR-13.18.40.2-3,
-      *>    2002-SR-13.16.38.2-3]
+      *>    2002-SR-13.16.38.2-3, 2002-GR-13.16.38.4-5,
+      *>    2014-GR-13.18.40.4-5, GR-13.18.40.5-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

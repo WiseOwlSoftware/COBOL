@@ -6,9 +6,11 @@
   {"id": "byte-length", "text": "BYTE-LENGTH OF data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "AS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "LENGTH OF data-name-2", "observable": "yes", "restricts": "no"},
-  {"id": "from", "text": "FROM compilation-variable-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "from", "text": "FROM compilation-variable-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "constant-as-alphanumeric-literal", "text": "CONSTANT AS literal-1, where literal-1 is not a form that arithmetic-expression-1 also gives", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_9_1", "test-digest": "9f228053063fe055", "shows": ["levels", "global", "expression", "byte-length", "from"], "how": "read", "reader": "opus"},
+  {"test": "constant_literal_expression_and_duplicate", "test-digest": "1ef53f11a96d12e9", "shows": ["constant-as-alphanumeric-literal"], "how": "read", "reader": "opus"},
   {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["byte-length"], "how": "read", "reader": "opus"},
   {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": ["from"], "how": "read", "reader": "opus"},
   {"test": "suite14_constant_entry_optional_words", "test-digest": "fc451ee663eb29f1", "shows": ["levels", "global", "expression", "byte-length", "literal", "length"], "how": "read", "reader": "opus"}]}

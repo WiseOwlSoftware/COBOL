@@ -1,5 +1,7 @@
 {"rule-digest": "b2ab0471dcee5be6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "line-phrase-not-record-sequential", "text": "The LINE SEQUENTIAL phrase specifies that the file organization is line sequential, not record sequential", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "read_line_sequential_truncates_to_the_longest_record", "test-digest": "d51c0c94d9a1ef47", "shows": ["line-phrase-not-record-sequential"], "how": "read", "reader": "opus"},
   {"test": "suite23_line_sequential_permanent_order", "test-digest": "61efaab149c7c21c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

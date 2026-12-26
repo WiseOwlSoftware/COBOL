@@ -219,7 +219,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.3-Arguments/pb62-all-subscript-mod`
 - `conformance-suite/cases/15.3-Arguments/pb62-subscript-mod-control`
@@ -257,6 +257,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-string-receiver`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-displayed`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-with-a-fraction-as-an-integer`
@@ -266,6 +267,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-an-integer`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-displayed`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-rem-of-integers-as-an-integer`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-string-into-a-data-item`

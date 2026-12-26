@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-dde-cd-condition-name-associations-ws
-      *> rules: [2002-SR-13.14.2-22]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Derived from g2-dde-cd-condition-name-associations: its entries

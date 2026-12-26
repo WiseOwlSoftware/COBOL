@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-perform-range-over-a-fixed-and-its-own-segment
-      *> rules: [1985-GR-VI.6.21.4-16]
+      *> rules: [1985-GR-VI.6.21.4-16, 1985-SR-XVI.3.3.2-L2.2,
+      *>    1985-SR-XVI.3.3.2-p2]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the segment-numbers stand in the source text"}
       *> control: 1985-SR-XVI_3_3_2-L2_1-control

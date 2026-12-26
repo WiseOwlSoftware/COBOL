@@ -5,9 +5,13 @@
   {"id": "at-end", "text": "no next record: the at end condition, imperative-statement-1", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "control then goes to the end of the RETURN statement", "observable": "yes", "restricts": "no"},
   {"id": "again", "text": "a further RETURN in the same output procedure: EC-SORT-MERGE-RETURN", "observable": "yes", "restricts": "no"},
-  {"id": "area", "text": "the contents of the record area after the at end condition", "observable": "no", "restricts": "no", "clause": "§2023:14.9.34.4 GR3", "quote": "the contents of the record area associated with file-name-1 are undefined"}],
+  {"id": "area", "text": "the contents of the record area after the at end condition", "observable": "no", "restricts": "no", "clause": "§2023:14.9.34.4 GR3", "quote": "the contents of the record area associated with file-name-1 are undefined"},
+  {"id": "at-end-on-first-return", "text": "no next logical record exists already at the first RETURN of the output procedure (no record was released)", "observable": "yes", "restricts": "no"},
+  {"id": "at-end-statement-branches-away", "text": "control is not returned from imperative-statement-1 (the other side of 'If control is returned from imperative-statement-1')", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_32_3-1", "test-digest": "eb9df698c23d74fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["at-end-statement-branches-away"], "how": "read", "reader": "opus"},
+  {"test": "pb440_sort_procedure_range", "test-digest": "13f5dabd63df1684", "shows": ["at-end-on-first-return"], "how": "read", "reader": "opus"},
   {"test": "pb722_return_into_flow_ec", "test-digest": "a2aaa452cd9dc048", "shows": ["at-end", "after", "again"], "how": "read", "reader": "opus"},
   {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["next-sort"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_collating_precedence", "test-digest": "c591b27eec132c57", "shows": ["next-sort", "next-merge"], "how": "read", "reader": "opus"}]}

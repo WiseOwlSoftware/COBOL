@@ -1,7 +1,8 @@
 {"rule-digest": "d2943662fd7c7ec6",
  "parts": [
   {"id": "reachable", "text": "an object that can still be referenced is not destroyed", "observable": "yes", "restricts": "no"},
-  {"id": "when", "text": "when an object that no longer can is destroyed", "observable": "no", "restricts": "no", "clause": "§2023:9.3.14.3", "quote": "it is determined that the object cannot take part in the continued execution of the run unit"}],
+  {"id": "when", "text": "when an object that no longer can is destroyed", "observable": "no", "restricts": "no", "clause": "§2023:9.3.14.3", "quote": "it is determined that the object cannot take part in the continued execution of the run unit"},
+  {"id": "object-reachable-through-object", "text": "an object that can still take part in the continued execution, because another object references it, is not destroyed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_14_2-p2", "test-digest": "baac6510b91de25a", "shows": ["reachable"], "how": "read", "reader": "opus"},
-  {"test": "reachable_object_is_not_destroyed", "test-digest": "120bd151cf957dcb", "shows": ["reachable"], "how": "read", "reader": "opus"}]}
+  {"test": "reachable_object_is_not_destroyed", "test-digest": "120bd151cf957dcb", "shows": ["reachable", "object-reachable-through-object"], "how": "read", "reader": "opus"}]}

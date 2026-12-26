@@ -2,7 +2,8 @@
  "parts": [
   {"id": "position", "text": "the position is that of the last record by the primary key", "observable": "yes", "restricts": "no"},
   {"id": "reference", "text": "the key of reference becomes the primary key", "observable": "yes", "restricts": "no"},
-  {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "last-is-highest-key-not-last", "text": "LAST sets the primary key of the last record in the order of the primary key when another record was written last", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb356_start_first_last_indexed", "test-digest": "506d5a9b6591676a", "shows": ["position", "reference", "empty"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb356_start_first_last_indexed", "test-digest": "b657b4a681b394d7", "shows": ["position", "reference", "empty", "last-is-highest-key-not-last"], "how": "read", "reader": "opus"},
   {"test": "pb356_start_first_last_suppressed", "test-digest": "0a14f26ec000ad53", "shows": ["position", "reference"], "how": "read", "reader": "claude-opus-5-6"}]}

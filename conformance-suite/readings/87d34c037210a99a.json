@@ -1,7 +1,9 @@
 {"rule-digest": "87d34c037210a99a",
  "parts": [
   {"id": "entries", "text": "the 77-level, constant and record entries, repeated in any order", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage-77-after-record", "text": "the ellipsis over the choice: a 77-level-description-entry after a record-description-entry in the local-storage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-13_6_1-legal", "test-digest": "c791acf5fb22a513", "shows": ["none"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-FMT-13_6_1-type-declaration", "test-digest": "3a41116defd4f94e", "shows": ["local-storage-77-after-record"], "how": "read", "reader": "opus"},
   {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["entries"], "how": "read", "reader": "opus"}]}

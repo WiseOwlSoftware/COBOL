@@ -5,9 +5,14 @@
   {"id": "granted", "text": "b) if the mass storage control system permits the access on one of these attempts, the statement is successful", "observable": "no", "restricts": "no", "clause": "§2023:14.7.9.3 GR4", "quote": "on one of these attempts"},
   {"id": "refused", "text": "b) otherwise the statement is unsuccessful, with the appropriate I-O status", "observable": "yes", "restricts": "no"},
   {"id": "record-operation-conflict-retry-attempts", "text": "a record operation conflict, and RETRY attempts that all fail", "observable": "yes", "restricts": "no"},
-  {"id": "retry-attempt-that-is-permitted", "text": "the RETRY phrase is specified with a positive value and the requested access is permitted on one of the attempts: the statement is successful as if the conflict had never occurred", "observable": "yes", "restricts": "no"}],
+  {"id": "retry-attempt-that-is-permitted", "text": "the RETRY phrase is specified with a positive value and the requested access is permitted on one of the attempts: the statement is successful as if the conflict had never occurred", "observable": "yes", "restricts": "no"},
+  {"id": "retry-seconds-used-up", "text": "the attempts as specified in general rule 2 (SECONDS, a positive number) all fail: unsuccessful, the appropriate status", "observable": "yes", "restricts": "no"},
+  {"id": "retry-succeeds-file-sharing-conflict", "text": "one of the attempts is permitted: the results are as if the file sharing conflict had never occurred", "observable": "yes", "restricts": "no"},
+  {"id": "retry-unsuccessful-for-no-conflict", "text": "the operation is unsuccessful for another reason than a file sharing or record operation conflict: the retry rules do not apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_26_3-23-2", "test-digest": "d1171555971e292b", "shows": ["retry-succeeds-file-sharing-conflict"], "how": "read", "reader": "opus"},
   {"test": "file_lock_of_a_closed_file_ends_at_the_commit", "test-digest": "f5e385446ea9de11", "shows": ["none", "refused"], "how": "read", "reader": "opus"},
   {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["record-operation-conflict-retry-attempts"], "how": "read", "reader": "opus"},
+  {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": ["retry-seconds-used-up", "retry-unsuccessful-for-no-conflict"], "how": "read", "reader": "opus"},
   {"test": "read_retry_makes_more_attempts", "test-digest": "21eef3479059a63b", "shows": ["retry-attempt-that-is-permitted"], "how": "read", "reader": "opus"},
   {"test": "retry_zero_and_negative_make_no_attempt", "test-digest": "60e3087d22d921a3", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

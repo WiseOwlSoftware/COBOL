@@ -3,11 +3,13 @@
   {"id": "standard-decimal", "text": "standard-decimal arithmetic: the value has its intermediate form", "observable": "yes", "restricts": "no"},
   {"id": "standard-binary", "text": "standard-binary arithmetic: the value has its intermediate form", "observable": "yes", "restricts": "no"},
   {"id": "same", "text": "the same value for all instances with the arguments unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "except", "text": "the excepted uses need not repeat", "observable": "no", "restricts": "no", "clause": "§2023:15.4.1", "quote": "With the exception of the DATE-TO-YYYYMMDD function"}],
+  {"id": "except", "text": "the excepted uses need not repeat", "observable": "no", "restricts": "no", "clause": "§2023:15.4.1", "quote": "With the exception of the DATE-TO-YYYYMMDD function"},
+  {"id": "integer-function-in-decimal-form", "text": "standard-decimal arithmetic: the returned value for integer functions is contained in the intermediate form (34 digits)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_75_4-2", "test-digest": "2d1388aefde44928", "shows": [], "how": "read", "reader": "opus"},
   {"test": "function_value_in_standard_binary", "test-digest": "fdedc3dc3c2410ac", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
   {"test": "pb56_dec_carrier_intrinsics", "test-digest": "d71068f6da9172c3", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb5891_standard_decimal_identity", "test-digest": "a0cffd74987be022", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "pb8140_integer_of_boolean_standard_decimal", "test-digest": "2a905bc5d92645e9", "shows": ["integer-function-in-decimal-form"], "how": "read", "reader": "opus"},
   {"test": "seconds_past_midnight_advances", "test-digest": "4d55a96ec0b3bd00", "shows": [], "how": "read", "reader": "opus"}]}

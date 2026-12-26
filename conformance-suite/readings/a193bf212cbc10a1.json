@@ -9,7 +9,8 @@
   {"id": "record-no-area", "text": "format 2 with the optional word AREA left out", "observable": "yes", "restricts": "no"},
   {"id": "record-no-for", "text": "format 2 with the optional word FOR left out", "observable": "yes", "restricts": "no"},
   {"id": "sort-no-area", "text": "format 3 with the optional word AREA left out", "observable": "yes", "restricts": "no"},
-  {"id": "sort-no-for", "text": "format 3 with the optional word FOR left out", "observable": "yes", "restricts": "no"}],
+  {"id": "sort-no-for", "text": "format 3 with the optional word FOR left out", "observable": "yes", "restricts": "no"},
+  {"id": "same-area-three-files", "text": "format 1 (file-area) with { file-name-2 } written more than once", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_2_13_2", "test-digest": "f4ce61fcbc8d1a79", "shows": ["file", "record", "several", "file-no-area-for", "record-no-area", "record-no-for"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-12_4_6_1-2", "test-digest": "91dcd8b0dd3a98f3", "shows": ["sort", "sort-no-area", "sort-no-for"], "how": "read", "reader": "opus"},
@@ -17,5 +18,6 @@
   {"test": "SR-12_4_6_4_3-1", "test-digest": "f47e832c1bc0c993", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_4_3-2", "test-digest": "73a242ecce73e517", "shows": ["record"], "how": "read", "reader": "opus"},
   {"test": "g2002-sort-file-in-two-same-sort-areas-control", "test-digest": "9b11d97331713a14", "shows": ["record", "sort", "record-no-for", "sort-no-for"], "how": "read", "reader": "opus"},
+  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": ["same-area-three-files"], "how": "read", "reader": "opus"},
   {"test": "suite02-multiple-file-tape-control", "test-digest": "a3e62a54dbc58787", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "suite02-rerun-control", "test-digest": "6c01ea78bbfe8643", "shows": ["file"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,12 @@
 {"rule-digest": "5d3a9ab69f7c2da4",
  "parts": [
   {"id": "use", "text": "an object is used according to an interface other than that of its own class", "observable": "yes", "restricts": "no"},
-  {"id": "one-way", "text": "conformance does not hold in the other direction", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-way", "text": "conformance does not hold in the other direction", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-to-inherited-interface", "text": "the relation from one interface to another interface: a reference of an interface that inherits another is used according to the inherited one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1-p1", "test-digest": "1232ee816568925c", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_7_1-p1-2", "test-digest": "3727fa3c86c3c99e", "shows": ["one-way"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_7_1-p1-2-control", "test-digest": "bacbbffb93635ae7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-11_8_4-2", "test-digest": "8be9f09d55c2918c", "shows": ["use"], "how": "read", "reader": "opus"},
-  {"test": "object_to_interface_conformance_direction", "test-digest": "35d1c42e83ed96bc", "shows": ["use"], "how": "read", "reader": "opus"}]}
+  {"test": "object_to_interface_conformance_direction", "test-digest": "35d1c42e83ed96bc", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "pb929_set_sr10_interface_receiver_senders", "test-digest": "5102298d6968e759", "shows": ["interface-to-inherited-interface"], "how": "read", "reader": "opus"}]}

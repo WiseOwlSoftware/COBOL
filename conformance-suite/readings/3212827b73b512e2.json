@@ -1,7 +1,9 @@
 {"rule-digest": "3212827b73b512e2",
  "parts": [
   {"id": "same-entry", "text": "in the same entry as an OCCURS clause with a DYNAMIC phrase but no TO phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "in any entry subordinate to such an OCCURS clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "in any entry subordinate to such an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate-value-occurs-dynamic-to", "text": "a VALUE clause without TO in an entry subordinate to an OCCURS DYNAMIC clause that has a TO phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_63_3-22", "test-digest": "bace8ac1416287c4", "shows": ["subordinate-value-occurs-dynamic-to"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-dynamic-no-to-same-entry", "test-digest": "f481a4340327a520", "shows": ["same-entry"], "how": "read", "reader": "opus"},
   {"test": "pb505-table-value-subordinate-dynamic-no-to", "test-digest": "023d9487a1b44c3f", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

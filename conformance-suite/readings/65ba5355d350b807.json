@@ -1,5 +1,7 @@
 {"rule-digest": "65ba5355d350b807",
  "parts": [
-  {"id": "rule", "text": "an implicit transfer such as the return of a PERFORM finds the last used state", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "an implicit transfer such as the return of a PERFORM finds the last used state", "observable": "yes", "restricts": "no"},
+  {"id": "perform-iteration-keeps-last-used", "text": "control is transferred implicitly to the segment by the control mechanism of an iterative PERFORM in another segment (IV.4.4.2)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XVI_1_4_3-L2_1", "test-digest": "12dabc9fd7460759", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_1_4_3-L2_1", "test-digest": "12dabc9fd7460759", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5380_perform_iteration_last_used_85", "test-digest": "ddee797dfe1f77c7", "shows": ["perform-iteration-keeps-last-used"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "by-reference", "text": "parameters passed by reference match exactly: any that matches at all has the same description", "observable": "no", "restricts": "no", "clause": "§2023:9.3.6", "quote": "All parameters passed by reference are exact matches"},
   {"id": "all", "text": "the match is exact when all parameters match exactly, whatever the returning item", "observable": "yes", "restricts": "no"},
-  {"id": "all-parameters", "text": "every parameter takes part: one inexact parameter among exact ones makes the match inexact", "observable": "yes", "restricts": "no"}],
+  {"id": "all-parameters", "text": "every parameter takes part: one inexact parameter among exact ones makes the match inexact", "observable": "yes", "restricts": "no"},
+  {"id": "reference-argument-counts-as-exact", "text": "all parameters passed by reference are exact matches, in an invocation that also passes one by content", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "dynamic_length_argument_through_every_reference", "test-digest": "469d75ff1340f994", "shows": ["reference-argument-counts-as-exact"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_levels_and_factory", "test-digest": "a85a1110163fedd8", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["all", "all-parameters"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["all"], "how": "read", "reader": "opus"},

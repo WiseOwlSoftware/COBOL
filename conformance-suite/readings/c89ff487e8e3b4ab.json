@@ -2,9 +2,11 @@
  "parts": [
   {"id": "one", "text": "one instance of the specified detail is printed", "observable": "yes", "restricts": "no"},
   {"id": "after-break", "text": "after any necessary control break processing", "observable": "yes", "restricts": "no"},
-  {"id": "after-fit", "text": "after any necessary page fit processing", "observable": "yes", "restricts": "no"}],
+  {"id": "after-fit", "text": "after any necessary page fit processing", "observable": "yes", "restricts": "no"},
+  {"id": "specified-one-of-several-details", "text": "one instance of the specified detail is printed, in a report that has more than one detail", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_15_3-1", "test-digest": "96578ed15437a432", "shows": ["one"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-GR-14_8_15_3-5", "test-digest": "b4bf94f07860895c", "shows": ["after-break"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["one", "after-fit"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "global_report_two_groups_and_two_sums", "test-digest": "9f858610add2df8b", "shows": ["specified-one-of-several-details"], "how": "read", "reader": "opus"},
   {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

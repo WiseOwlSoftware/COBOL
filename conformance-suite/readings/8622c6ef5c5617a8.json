@@ -3,7 +3,9 @@
   {"id": "next", "text": "execution continues after the CALL", "observable": "yes", "restricts": "no"},
   {"id": "caller", "text": "the state of the caller is unaltered except for shared data", "observable": "yes", "restricts": "no"},
   {"id": "called", "text": "the state of the called program is unaltered", "observable": "yes", "restricts": "no"},
-  {"id": "perform", "text": "the ends of its PERFORM ranges are considered reached", "observable": "yes", "restricts": "no"}],
+  {"id": "perform", "text": "the ends of its PERFORM ranges are considered reached", "observable": "yes", "restricts": "no"},
+  {"id": "exit-program-ends-all-performs", "text": "the ends of the ranges of all PERFORM statements executed by the called program are considered to have been reached: more than one PERFORM active at the EXIT PROGRAM", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["next", "called", "perform"], "how": "read", "reader": "opus"},
+  {"test": "exit-program-ends-every-active-perform-85", "test-digest": "763adde04ce6a404", "shows": ["exit-program-ends-all-performs"], "how": "read", "reader": "opus"},
   {"test": "r85_perform_range_reaches_another_program_by_call", "test-digest": "c1cee1359b9079ee", "shows": ["next", "caller"], "how": "read", "reader": "opus"}]}

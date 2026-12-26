@@ -13,7 +13,8 @@
   {"id": "b-two-occurs-clauses-the-outer-pair-unequal", "text": "b) two OCCURS clauses, the outer pair unequal", "observable": "yes", "restricts": "yes"},
   {"id": "a-count-more", "text": "a) more subscripts than the nested OCCURS clauses are refused", "observable": "yes", "restricts": "yes"},
   {"id": "a-literal-later", "text": "a) a later subscript that is not a literal is refused, the first being a literal", "observable": "yes", "restricts": "yes"},
-  {"id": "b-two-occurs-inner", "text": "b) two OCCURS clauses, the outer pair equal and the inner pair unequal", "observable": "yes", "restricts": "yes"}],
+  {"id": "b-two-occurs-inner", "text": "b) two OCCURS clauses, the outer pair equal and the inner pair unequal", "observable": "yes", "restricts": "yes"},
+  {"id": "depending-operand-maximum-differs", "text": "an OCCURS clause associated with identifier-2 has a DEPENDING phrase and the subject's number of occurrences is not the maximum integer of the TO phrase: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_60_2-6", "test-digest": "14db7aea9fcc283b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_62_3-8", "test-digest": "c65a30df990ff19f", "shows": [], "how": "read", "reader": "opus"},

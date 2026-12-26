@@ -18,7 +18,8 @@
   {"id": "content-by-word", "text": "format 2: BY left out before CONTENT", "observable": "yes", "restricts": "no"},
   {"id": "reference-omitted", "text": "format 2: BY REFERENCE written, with OMITTED", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "format 1: more than one identifier-2 in one phrase", "observable": "yes", "restricts": "no"},
-  {"id": "on-exception-alone", "text": "ON EXCEPTION written without NOT ON EXCEPTION", "observable": "yes", "restricts": "no"}],
+  {"id": "on-exception-alone", "text": "ON EXCEPTION written without NOT ON EXCEPTION", "observable": "yes", "restricts": "no"},
+  {"id": "prototype-call-on-exception-alone", "text": "format 2 (program-prototype): of the choice indicators' zero or more phrases, ON EXCEPTION alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-8_8_4_1_7_1", "test-digest": "014ad1349dc68da7", "shows": ["prototype", "reference", "omitted", "reference-omitted"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_4_4-4", "test-digest": "5990a2086610f664", "shows": ["using", "returning"], "how": "read", "reader": "opus"},
@@ -41,4 +42,5 @@
   {"test": "pb7954_returning_standard_float_every_storage", "test-digest": "a05bfc935718d346", "shows": ["program", "returning", "prototype"], "how": "read", "reader": "opus"},
   {"test": "pb8220_call_prototype_exception", "test-digest": "8e13faeb6fd32c8c", "shows": ["end-call", "prototype", "literal-as", "prototype-exception"], "how": "read", "reader": "opus"},
   {"test": "pb8442_argument_unary_operator_literal", "test-digest": "3323f8f26610192e", "shows": ["prototype", "content"], "how": "read", "reader": "opus"},
+  {"test": "pb8570_literal_reaches_contained_program", "test-digest": "18236066db469163", "shows": ["prototype-call-on-exception-alone"], "how": "read", "reader": "opus"},
   {"test": "s14-call-reference-to-value-formal-ok", "test-digest": "5692a193236d2349", "shows": ["prototype", "reference"], "how": "read", "reader": "opus"}]}

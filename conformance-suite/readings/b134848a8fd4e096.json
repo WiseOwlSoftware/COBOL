@@ -5,10 +5,12 @@
   {"id": "upon", "text": "the UPON phrase of SUM refers to it", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "USE BEFORE REPORTING refers to it", "observable": "yes", "restricts": "no"},
   {"id": "qualifier", "text": "it qualifies a sum counter", "observable": "yes", "restricts": "no"},
-  {"id": "unnamed", "text": "it is not required otherwise", "observable": "yes", "restricts": "no"}],
+  {"id": "unnamed", "text": "it is not required otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "unreferenced-detail-without-name", "text": "data-name-1 is required only when a detail report group is referenced by GENERATE or UPON, or a control footing's name qualifies a sum counter: a detail and a control footing that nothing references have no data-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-rgd-group-referenced", "test-digest": "212b13bd425fd883", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-group-referenced-control", "test-digest": "5cb6537348a7858f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-regions-legal", "test-digest": "b609adcfbb890d5a", "shows": ["unreferenced-detail-without-name"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["use", "unnamed"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["generate"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["upon"], "how": "read", "reader": "opus"},

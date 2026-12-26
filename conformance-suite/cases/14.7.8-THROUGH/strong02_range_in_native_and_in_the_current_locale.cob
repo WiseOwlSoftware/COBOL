@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong02_range_in_native_and_in_the_current_locale
-      *> rules: [2002-GR-14.6.7-2, 2014-GR-14.7.7-2, GR-14.7.8-2]
+      *> rules: [2002-GR-14.6.7-2, 2014-GR-14.7.7-2, GR-14.7.8-2,
+      *>    2002-GR-12.2.6.3-7, 2014-GR-12.3.6.3-7, GR-12.3.7.4-7]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_10_3-8
-      *> rules: [2002-GR-7.2.10.3-8]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.10.3-8, 2014-GR-7.3.10.3-8, GR-7.3.13.4-8]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:7.2.10.3 GR8 (EVALUATE directive). An output test: the

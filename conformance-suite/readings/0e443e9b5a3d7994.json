@@ -3,10 +3,12 @@
   {"id": "category", "text": "the key is alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "record", "text": "the key is in a record of the file", "observable": "yes", "restricts": "yes"},
   {"id": "other-file", "text": "a key in a record of another file is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "edited", "text": "a key of the class alphanumeric and the category alphanumeric edited is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "edited", "text": "a key of the class alphanumeric and the category alphanumeric edited is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "record-key-in-second-record", "text": "data-name-1 within a record description entry associated with the file-name, one that is not the first of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IX_2_7_3-2", "test-digest": "5a70d28ada1cf945", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_2_7_3-2-control", "test-digest": "e3a57ca62b94b4ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "keys-past-a-short-description-of-fixed-length-records-85", "test-digest": "beda8f78aba6af8c", "shows": ["record-key-in-second-record"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-record-key-in-another-files-record", "test-digest": "c2e7eec05ee38168", "shows": ["other-file"], "how": "read", "reader": "opus"},
   {"test": "r85-record-key-outside-the-record", "test-digest": "04800367e65d8296", "shows": ["record"], "how": "read", "reader": "opus"},

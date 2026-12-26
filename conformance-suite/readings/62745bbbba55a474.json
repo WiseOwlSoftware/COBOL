@@ -9,7 +9,8 @@
   {"id": "any", "text": "The word ANY may correspond to a selection subject of any type", "observable": "yes", "restricts": "no"},
   {"id": "second", "text": "the object in a later position corresponds to the subject of the same position (condition-2)", "observable": "yes", "restricts": "yes"},
   {"id": "subject-false", "text": "b) a condition object is allowed where the subject is the word FALSE", "observable": "yes", "restricts": "no"},
-  {"id": "range", "text": "a) the operands of a THROUGH range within a selection object that are no valid operands for comparison to the subject are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "range", "text": "a) the operands of a THROUGH range within a selection object that are no valid operands for comparison to the subject are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "evaluate-truth-word-against-truth-word", "text": "b. the words TRUE or FALSE as a selection object correspond to the words TRUE or FALSE in the set of selection subjects", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["subject-false"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier", "test-digest": "997353d3cbf47c78", "shows": ["condition"], "how": "read", "reader": "opus"},

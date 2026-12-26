@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7031_linage_top_bottom_margins_85
       *> rules: [1985-GR-VII.3.7.4-4, 1985-GR-VII.3.7.4-5,
-      *>     1985-SR-VII.3.7.3-4, 1985-GR-VII.3.7.4-7]
+      *>     1985-SR-VII.3.7.3-4, 1985-GR-VII.3.7.4-7,
+      *>    1985-GR-VII.4.7.4-18]
       *> accept: [85]
       *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed

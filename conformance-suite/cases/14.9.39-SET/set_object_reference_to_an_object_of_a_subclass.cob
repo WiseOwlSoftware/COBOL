@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: set_object_reference_to_an_object_of_a_subclass
       *> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
-      *>    2002-SR-14.8.35.2-12]
+      *>    2002-SR-14.8.35.2-12, 2002-SR-8.4.5.3-p5,
+      *>    2014-SR-8.4.5.3-p5, SR-8.4.6.4-p5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

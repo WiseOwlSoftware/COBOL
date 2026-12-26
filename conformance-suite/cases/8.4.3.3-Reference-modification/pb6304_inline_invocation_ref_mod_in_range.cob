@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb6304_inline_invocation_ref_mod_in_range
-*> rules: [GR-8.4.3.1.4-1, SR-8.4.3.3.3-3, GR-8.4.3.3.4-5]
-*> accept: [2002]
+*> rules: [GR-8.4.3.1.4-1, SR-8.4.3.3.3-3, GR-8.4.3.3.4-5,
+*>    2002-GR-8.4.2.1.3-1, 2014-GR-8.4.2.1.3-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB6304 - a reference-modified inline method invocation obeys the rules a reference-modified data

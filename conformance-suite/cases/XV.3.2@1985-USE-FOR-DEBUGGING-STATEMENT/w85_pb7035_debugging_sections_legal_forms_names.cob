@@ -3,19 +3,11 @@
       *> rules: [1985-SR-XV.3.2.3-1, 1985-SR-XV.3.2.3-3,
       *>    1985-SR-XV.3.2.3-4, 1985-SR-XV.3.2.3-5,
       *>    1985-SR-XV.3.2.3-6, 1985-SR-XV.3.2.3-10,
-      *>    1985-SR-XV.3.2.3-11]
+      *>    1985-SR-XV.3.2.3-11, 1985-GR-XV.1.3.2-p1]
       *> accept: [85]
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB6842: NOT PORTABLE. Every expected line past the main
-      *> path is printed by a debugging section, and the debugging
-      *> sections run only where the object time switch is on, which
-      *> "cannot be addressed in the program; it is controlled outside
-      *> the COBOL environment" (§1985:XV.1.3.4): with the switch off a
-      *> conforming implementation shows none of them.
-      *>
       *> 85-only witness (kb/Work PB7035): the legal forms of the
       *> USE FOR DEBUGGING syntax rules, run with the procedure-name,
       *> identifier and file-name phrases.
@@ -49,11 +41,15 @@
       *> number +0002 in DEBUG-SUB-1 (GR14); GR2a runs DBG2 after the
       *> OPEN and after the CLOSE of FIL, each time PERFORMing D1-BODY,
       *> which shows the same DEBUG-ITEM, named FIL.
+      *> §1985:XV.1.3.2: "Only one DEBUG-ITEM is allocated per
+      *> program." A compiler that gives each debugging section a
+      *> DEBUG-ITEM of its own shows D1 TBL in place of D1 FIL: the
+      *> one of DBG1 holds what its own last execution left.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85P7035D.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT FIL ASSIGN TO "P7035DF1".

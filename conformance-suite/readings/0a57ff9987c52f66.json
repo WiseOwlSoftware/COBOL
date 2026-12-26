@@ -6,8 +6,10 @@
   {"id": "locale-name", "text": "LOCALE with locale-name-1 is written", "observable": "yes", "restricts": "no"},
   {"id": "anycase", "text": "the ANYCASE phrase is written", "observable": "yes", "restricts": "no"},
   {"id": "alternatives", "text": "LOCALE and argument-2 are alternatives: both written are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "numval-c-locale-with-anycase", "text": "the LOCALE phrase and the ANYCASE phrase of NUMVAL-C written together", "observable": "yes", "restricts": "no"}],
+  {"id": "numval-c-locale-with-anycase", "text": "the LOCALE phrase and the ANYCASE phrase of NUMVAL-C written together", "observable": "yes", "restricts": "no"},
+  {"id": "numval-c-argument-1-alone", "text": "NUMVAL-C ( argument-1 ) with both optional phrases left out: no LOCALE, no argument-2, no ANYCASE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["numval-c-argument-1-alone"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-15_55_1", "test-digest": "e04934d8b7dd692f", "shows": ["bare", "argument-2", "anycase"], "how": "read", "reader": "opus"},
   {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["locale", "anycase"], "how": "read", "reader": "opus"},
   {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "c6a8785e26a0b2c6", "shows": ["numval-c-locale-with-anycase"], "how": "read", "reader": "opus"},

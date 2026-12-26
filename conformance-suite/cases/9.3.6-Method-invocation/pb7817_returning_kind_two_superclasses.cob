@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7817_returning_kind_two_superclasses
       *> rules: [2014-GR-9.3.6-L2.2, GR-9.3.6-L2.2,
-      *>    2014-GR-9.3.6-L2.4, GR-9.3.6-L2.4, 2014-GR-9.3.6-p9]
+      *>    2014-GR-9.3.6-L2.4, GR-9.3.6-L2.4, 2014-GR-9.3.6-p9,
+      *>    2002-SR-11.2.2-7]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed

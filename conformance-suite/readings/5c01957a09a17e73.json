@@ -5,7 +5,8 @@
   {"id": "own-occurs", "text": "the entry of the subscripted data-name contains an OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "the entry of the subscripted data-name is subordinate to one with an OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "a condition-name whose conditional variable is a table element is subscripted", "observable": "yes", "restricts": "no"},
-  {"id": "condition-subordinate", "text": "the conditional variable has no OCCURS clause and is subordinate to an entry with one", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-subordinate", "text": "the conditional variable has no OCCURS clause and is subordinate to an entry with one", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-through-a-group-between", "text": "the entry is subordinate to an entry with an OCCURS clause through a group between them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_2_2-2", "test-digest": "c42fc418e5129899", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_2_2-2-control", "test-digest": "a5adce91b736c25d", "shows": [], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["own-occurs", "condition"], "how": "read", "reader": "opus"},
   {"test": "pb877_subscripted_subscript", "test-digest": "4964ccd225d7248e", "shows": ["own-occurs", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "subscript-on-condition-name-of-no-table", "test-digest": "c42e035829687bf2", "shows": ["condition-name"], "how": "read", "reader": "opus"},
-  {"test": "subscript-on-condition-name-of-no-table-control", "test-digest": "afe84c6746f24b70", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "subscript-on-condition-name-of-no-table-control", "test-digest": "afe84c6746f24b70", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_odo_ends_the_record", "test-digest": "3c4ba9061e904d05", "shows": ["subordinate-through-a-group-between"], "how": "read", "reader": "opus"}]}

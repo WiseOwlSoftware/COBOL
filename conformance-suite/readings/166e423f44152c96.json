@@ -2,8 +2,9 @@
  "parts": [
   {"id": "separate", "text": "one CLOSE for each file-name", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "in the order written", "observable": "yes", "restricts": "no"},
-  {"id": "resume", "text": "RESUME NEXT STATEMENT goes on at the next implicit CLOSE", "observable": "yes", "restricts": "no"}],
+  {"id": "resume", "text": "RESUME NEXT STATEMENT goes on at the next implicit CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "resume-after-last-implicit-close", "text": "processing resumes at the next implicit CLOSE statement, if any: the last implicit CLOSE runs the declarative, so there is none", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_6_3-10", "test-digest": "74c6c0755083d683", "shows": ["separate", "order", "resume"], "how": "read", "reader": "opus"},
-  {"test": "l1_close_multi_file", "test-digest": "a5fe5daae0bd118f", "shows": ["separate", "resume"], "how": "read", "reader": "opus"},
+  {"test": "l1_close_multi_file", "test-digest": "a5fe5daae0bd118f", "shows": ["separate", "resume", "resume-after-last-implicit-close"], "how": "read", "reader": "opus"},
   {"test": "pb893_close_report_completes", "test-digest": "e2ef175796c4b3b2", "shows": ["separate", "order"], "how": "read", "reader": "opus"}]}

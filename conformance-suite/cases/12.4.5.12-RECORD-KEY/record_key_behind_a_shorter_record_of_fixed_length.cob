@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: record_key_behind_a_shorter_record_of_fixed_length
-*> rules: [SR-12.4.5.12.3-4, 2014-SR-12.4.4.11.2-4, 2002-SR-12.3.4.12.2-4]
+*> rules: [SR-12.4.5.12.3-4, 2014-SR-12.4.4.11.2-4, 2002-SR-12.3.4.12.2-4,
+*>    2002-GR-12.3.4.12.3-4, 2014-GR-12.4.4.11.3-4, GR-12.4.5.12.4-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: set_function_pointer_of_the_same_signature
-      *> rules: [SR-14.9.39.3-20, 2014-SR-14.9.35.2-20]
+      *> rules: [SR-14.9.39.3-20, 2014-SR-14.9.35.2-20,
+      *>    2014-GR-14.9.35.3-14, GR-14.9.39.4-14]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

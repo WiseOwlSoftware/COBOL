@@ -2,6 +2,8 @@
  "parts": [
   {"id": "start", "text": "the element of subscript-1 has the first literal", "observable": "yes", "restricts": "no"},
   {"id": "consecutive", "text": "the next elements have the next literals, the least inclusive subscript incremented first", "observable": "yes", "restricts": "no"},
-  {"id": "carry", "text": "at the maximum the subscript is set to 1 and the next one is incremented", "observable": "yes", "restricts": "no"}],
+  {"id": "carry", "text": "at the maximum the subscript is set to 1 and the next one is incremented", "observable": "yes", "restricts": "no"},
+  {"id": "table-value-carry-two-dimensions", "text": "\"When any reference to a subscript, prior to incrementing it, is equal to the maximum number of occurrences\": the subscript of the next most inclusive dimension is at its maximum when it is to be incremented, so it is set to 1 as well and the third one is incremented", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_61_3-12", "test-digest": "b87539d2d0a78304", "shows": ["start", "consecutive", "carry"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_61_3-12", "test-digest": "b87539d2d0a78304", "shows": ["start", "consecutive", "carry"], "how": "read", "reader": "opus"},
+  {"test": "table_value_carries_over_two_dimensions", "test-digest": "f10ba8ed9938f95f", "shows": ["table-value-carry-two-dimensions"], "how": "read", "reader": "opus"}]}

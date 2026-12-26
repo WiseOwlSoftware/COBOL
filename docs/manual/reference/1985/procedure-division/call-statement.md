@@ -270,7 +270,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+64 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
 - `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
@@ -309,6 +309,8 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4-ok`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-by-content-group-of-level-05`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-by-content-group-of-level-05-control`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item`

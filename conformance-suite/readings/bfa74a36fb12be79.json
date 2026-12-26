@@ -1,9 +1,11 @@
 {"rule-digest": "bfa74a36fb12be79",
  "parts": [
   {"id": "numbered", "text": "the lines of a page are numbered from 1 in steps of 1", "observable": "yes", "restricts": "no"},
-  {"id": "confined", "text": "each report group is confined in its regions", "observable": "yes", "restricts": "no"}],
+  {"id": "confined", "text": "each report group is confined in its regions", "observable": "yes", "restricts": "no"},
+  {"id": "lines-numbered-from-1-each-page", "text": "On each page these lines are numbered from 1: a page after the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_37_3-1", "test-digest": "eed02d573c878de6", "shows": ["numbered"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": ["lines-numbered-from-1-each-page"], "how": "read", "reader": "opus"},
   {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["numbered", "confined"], "how": "read", "reader": "sonnet"},
   {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": ["numbered"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "value", "text": "the value of the boolean expression is stored", "observable": "yes", "restricts": "no"},
   {"id": "width", "text": "its length is that of the largest boolean item", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "in each identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "each", "text": "in each identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "compute-boolean-receiver-in-expression", "text": "The boolean value is determined, and then the resulting value is stored in each data item referenced by identifier-2: the first receiving item is also an operand of the expression", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "boolean_compute_stores_one_value", "test-digest": "aec82eb5cc7160da", "shows": ["compute-boolean-receiver-in-expression"], "how": "read", "reader": "opus"},
   {"test": "boolean_ops", "test-digest": "9245c640e261d16b", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "g2cmp04_format_phrases", "test-digest": "62b0932d963cd21a", "shows": ["value", "each"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_bit_group", "test-digest": "1880ec8650fcd6af", "shows": ["value", "width", "each"], "how": "read", "reader": "opus"},

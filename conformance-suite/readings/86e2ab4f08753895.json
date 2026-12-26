@@ -3,9 +3,11 @@
   {"id": "object", "text": "The EXTERNAL clause shall not be specified for a data item of class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "The EXTERNAL clause shall not be specified for a data item of class pointer", "observable": "yes", "restricts": "yes"},
   {"id": "strong-group", "text": "The EXTERNAL clause shall not be specified for a strongly-typed group item.", "observable": "yes", "restricts": "yes"},
-  {"id": "external-for-item-another-class", "text": "EXTERNAL for an item of another class and for a group that is not strongly typed is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "external-for-item-another-class", "text": "EXTERNAL for an item of another class and for a group that is not strongly typed is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "external-weakly-typed-group", "text": "the EXTERNAL clause for a group item with a TYPE clause that is not strongly typed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_20_2-4-legal", "test-digest": "0bba8f99da6e470e", "shows": ["external-for-item-another-class"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-object", "test-digest": "6e10525df3070d84", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-pointer", "test-digest": "bc7f84cc53b4b0a2", "shows": ["pointer"], "how": "read", "reader": "opus"},
-  {"test": "c13d-external-strong-group", "test-digest": "8bf4e421bf96cfaf", "shows": ["strong-group"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-external-strong-group", "test-digest": "8bf4e421bf96cfaf", "shows": ["strong-group"], "how": "read", "reader": "opus"},
+  {"test": "pb1212_composed_entry_class_rules_legal", "test-digest": "745e6cbf502b7eac", "shows": ["external-weakly-typed-group"], "how": "read", "reader": "opus"}]}

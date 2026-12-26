@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-testnumval-argument-classes
       *> rules: [2002-AR-15.75.2-1, 2014-AR-15.86.2-1,
-      *>    2014-RV-15.6-T22.80, 2002-RV-15.5-T22.70]
-      *> accept: [2002, 2014]
+      *>    2014-RV-15.6-T22.80, 2002-RV-15.5-T22.70, AR-15.93.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.75.2 AR1 - "Argument-1 shall be an alphanumeric or

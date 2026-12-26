@@ -6,9 +6,11 @@
   {"id": "read-releases", "text": "READ releases the previously locked record", "observable": "yes", "restricts": "no"},
   {"id": "delete-releases", "text": "DELETE releases it", "observable": "yes", "restricts": "no"},
   {"id": "rewrite-releases", "text": "REWRITE releases it", "observable": "yes", "restricts": "no"},
-  {"id": "write-releases", "text": "WRITE releases it", "observable": "yes", "restricts": "no"}],
+  {"id": "write-releases", "text": "WRITE releases it", "observable": "yes", "restricts": "no"},
+  {"id": "explicit-single-lock-is-held", "text": "Single record locking specified explicitly by LOCK ON without MULTIPLE: the one record is locked", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_3_4_8_3-6", "test-digest": "7646ffab00a4c997", "shows": ["implicit", "start", "read-releases"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_33_3-11", "test-digest": "9e5c8dfc9f4f3de8", "shows": ["explicit-single-lock-is-held"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_10_4-7", "test-digest": "5e3aef40bcbbbcd3", "shows": ["explicit", "delete-releases"], "how": "read", "reader": "opus"},
   {"test": "l1_start_no_record_locks", "test-digest": "ef3b1e30288650ed", "shows": ["implicit", "start"], "how": "read", "reader": "opus"},
   {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["implicit", "rewrite-releases", "write-releases"], "how": "read", "reader": "opus"}]}

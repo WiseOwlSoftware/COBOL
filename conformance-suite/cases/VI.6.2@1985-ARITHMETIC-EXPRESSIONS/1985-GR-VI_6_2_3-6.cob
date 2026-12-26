@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_2_3-6
-      *> rules: [1985-GR-VI.6.2.3-6]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.2.3-6, 2014-SR-8.8.1.1-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.2.3 GR6 (ARITHMETIC EXPRESSIONS). An output test:

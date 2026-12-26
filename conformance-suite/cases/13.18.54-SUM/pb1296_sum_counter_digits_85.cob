@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1296_sum_counter_digits_85
       *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-4, 2014-GR-13.18.54.3-1,
-      *>    2014-GR-13.18.54.3-4]
+      *>    2014-GR-13.18.54.3-4, 2002-GR-13.16.52.3-1]
       *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

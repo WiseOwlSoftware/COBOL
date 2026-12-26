@@ -2,7 +2,7 @@
 *> id: doc_a1_17_call_other_effects
 *> rules: [DOC-A.1-17, GR-14.6.13.1.6-T13.25, GR-14.6.13.1.1-p3,
 *>    GR-14.6.13.1.6-T13.96, GR-14.6.13.1.6-T13.100,
-*>    GR-14.6.13.1.6-T13.102]
+*>    GR-14.6.13.1.6-T13.102, GR-14.9.4.4-3]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

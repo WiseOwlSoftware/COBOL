@@ -2,8 +2,8 @@
       *> id: g2mul03_rounded_each_format
       *> rules: [2002-FMT-14.8.25.1,
       *>    2014-GR-14.9.25.3-4,
-      *>    FMT-14.9.26.2, 2014-FMT-14.9.25.1]
-      *> accept: {from: 2002}
+      *>    FMT-14.9.26.2, 2014-FMT-14.9.25.1, 1985-FMT-VI.6.20.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2002:14.8.25.1 - both MULTIPLY formats, each written with the

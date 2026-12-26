@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: anycase_with_national_arguments
       *> rules: [2002-AR-15.55.2-3, 2002-AR-15.76.2-4,
-      *>    2014-AR-15.63.2-3, AR-15.68.3-4]
+      *>    2014-AR-15.63.2-3, AR-15.68.3-4, RV-15.6-T21.62]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_release_shorter_record
       *> rules: [2014-GR-13.18.33.3-3, 2014-GR-13.4.5-p1,
-      *>    GR-13.18.33.4-3]
+      *>    GR-13.18.33.4-3, FMT-13.2.1, FMT-13.4.2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

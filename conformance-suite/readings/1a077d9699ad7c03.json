@@ -4,8 +4,12 @@
   {"id": "digits", "text": "its integral digits are those of the PICTURE clause without insertion characters", "observable": "yes", "restricts": "no"},
   {"id": "signed", "text": "it is signed whether or not the PICTURE clause has a sign", "observable": "yes", "restricts": "no"},
   {"id": "size-error", "text": "each entry has its own size error indicator", "observable": "yes", "restricts": "no"},
-  {"id": "fraction", "text": "its fractional digits are those of the PICTURE clause", "observable": "yes", "restricts": "no"}],
+  {"id": "fraction", "text": "its fractional digits are those of the PICTURE clause", "observable": "yes", "restricts": "no"},
+  {"id": "sum-counter-fractional-digits", "text": "The number of fractional decimal digits in the sum counter is derived from the PICTURE clause of the entry", "observable": "yes", "restricts": "no"},
+  {"id": "sum-counter-digits-of-editing-picture", "text": "The number of digits of the counter is derived from the digits in the PICTURE clause, whose only exclusion is insertion editing characters: zero suppression and floating positions count", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["independent"], "how": "read", "reader": "opus"},
+  {"test": "pb1296_sum_counter_digits_85", "test-digest": "2b181cdbe2a7256c", "shows": ["sum-counter-digits-of-editing-picture"], "how": "read", "reader": "opus"},
   {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["fraction"], "how": "read", "reader": "opus"},
-  {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["independent", "digits", "signed", "size-error"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["independent", "digits", "signed", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "37e6f36b0fc0ea39", "shows": ["sum-counter-fractional-digits"], "how": "read", "reader": "opus"}]}

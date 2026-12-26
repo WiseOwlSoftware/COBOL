@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: GR-9_1_16-p4
 *> rules: [GR-9.1.16-p4, GR-9.1.16-p7, GR-9.1.16-p8, GR-9.1.16-p5,
-*>    GR-9.1.18.4-p1, SR-9.1.16-p6]
+*>    GR-9.1.18.4-p1, SR-9.1.16-p6, GR-9.1.18.3-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-32, A.3-35, A.4.3, A.4.7]
 *> source-format: free

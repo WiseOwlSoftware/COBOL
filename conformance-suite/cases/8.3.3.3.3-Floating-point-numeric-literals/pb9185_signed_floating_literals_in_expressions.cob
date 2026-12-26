@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb9185_signed_floating_literals_in_expressions
-*> rules: [SR-8.3.3.3.3-4, 2014-SR-8.3.1.2.2.2-4, 2002-SR-8.3.1.2.2.2-4]
+*> rules: [SR-8.3.3.3.3-4, 2014-SR-8.3.1.2.2.2-4, 2002-SR-8.3.1.2.2.2-4,
+*>    2002-GR-8.3.1.2.2.2-5]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

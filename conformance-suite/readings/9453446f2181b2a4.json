@@ -3,7 +3,9 @@
   {"id": "class", "text": "a) class-name-1, or a superclass of the class of the object: the first such USE statement in the order specified, and no other", "observable": "yes", "restricts": "no"},
   {"id": "factory", "text": "a) the exception object is a factory object", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "b) only when no class matches: interface-name-1 that the object implements", "observable": "yes", "restricts": "no"},
-  {"id": "no-interface", "text": "b) no declarative is selected where the object implements no named interface", "observable": "yes", "restricts": "no"}],
+  {"id": "no-interface", "text": "b) no declarative is selected where the object implements no named interface", "observable": "yes", "restricts": "no"},
+  {"id": "first-of-several-interface-statements", "text": "b) the USE statements are analyzed in the order in which they are specified: only an interface that the IMPLEMENTS clause references qualifies, and of two that qualify the first is executed and no other", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-13", "test-digest": "372c9fabb18be9c6", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "use_first_of_several_interface_statements", "test-digest": "611ac90c10d1569d", "shows": ["first-of-several-interface-statements"], "how": "read", "reader": "opus"},
   {"test": "use_object_class_before_interface", "test-digest": "70186669db8ca15a", "shows": ["class", "factory", "interface", "no-interface"], "how": "read", "reader": "opus"}]}

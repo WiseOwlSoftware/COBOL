@@ -4,7 +4,9 @@
   {"id": "comment", "text": "comment lines are none", "observable": "yes", "restricts": "no"},
   {"id": "delimiter", "text": "a pseudo-text delimiter may bound it", "observable": "yes", "restricts": "no"},
   {"id": "copy", "text": "the word COPY is none", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "except comment lines and the word 'COPY'"},
-  {"id": "both", "text": "pseudo-text delimiters bound the word on both sides", "observable": "yes", "restricts": "no"}],
+  {"id": "both", "text": "pseudo-text delimiters bound the word on both sides", "observable": "yes", "restricts": "no"},
+  {"id": "picture-string-is-one-word-85", "text": "any other sequence of contiguous COBOL characters bounded by separators: one that is no COBOL word, with a comma or period inside that no space follows", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["picture-string-is-one-word-85"], "how": "read", "reader": "opus"},
   {"test": "replace-order-and-case-of-the-comparison-85", "test-digest": "5492992808b14621", "shows": ["other", "delimiter", "both"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_text_word", "test-digest": "1ab50608de484b33", "shows": ["other", "comment", "delimiter"], "how": "read", "reader": "opus"}]}

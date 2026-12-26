@@ -8,9 +8,10 @@
   {"id": "duplicates-allowed", "text": "an alternate record key that allows duplicates is equal to that of another record: no invalid key condition", "observable": "yes", "restricts": "no"},
   {"id": "own-value", "text": "an alternate record key without duplicates that keeps the value of the record being replaced: no invalid key condition", "observable": "yes", "restricts": "no"},
   {"id": "random-access", "text": "b) in the random access mode, as in the dynamic one", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite-alternate-key-collating", "text": "the comparison for equality for record keys is based on the collating sequence for the file: b) the prime key in dynamic or random access, c) an alternate key without duplicates", "observable": "yes", "restricts": "no"}],
+  {"id": "rewrite-alternate-key-collating", "text": "the comparison for equality for record keys is based on the collating sequence for the file: b) the prime key in dynamic or random access, c) an alternate key without duplicates", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-rewrite-prime-key-collating", "text": "a) in the sequential access mode the prime record key is equal to that of the last record read by the collating sequence of the file, not by its characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ca17_indexed_rewrite_collating", "test-digest": "aa136235c104052d", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "ca17_indexed_rewrite_collating", "test-digest": "aa136235c104052d", "shows": ["collating", "sequential-rewrite-prime-key-collating"], "how": "read", "reader": "opus"},
   {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["sequential", "random", "duplicate", "unsuccessful", "random-access"], "how": "read", "reader": "opus"},
   {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["sequential", "random", "duplicate", "unsuccessful", "duplicates-allowed", "own-value"], "how": "read", "reader": "opus"},
   {"test": "rewrite_random_and_alternate_key_collating", "test-digest": "3a652659a38c81d1", "shows": ["collating", "random", "duplicate", "unsuccessful", "own-value", "rewrite-alternate-key-collating"], "how": "read", "reader": "opus"},

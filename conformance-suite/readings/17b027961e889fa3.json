@@ -7,10 +7,14 @@
   {"id": "first", "text": "of several equal ones the first is executed, and no other", "observable": "yes", "restricts": "no"},
   {"id": "global", "text": "then the USE statements with GLOBAL of a containing source element", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "if no declarative is identified, none is executed", "observable": "yes", "restricts": "no"},
-  {"id": "file-before-mode", "text": "a format 1 USE with file-name-1 comes before one with a mode (a, b)", "observable": "yes", "restricts": "no"}],
+  {"id": "file-before-mode", "text": "a format 1 USE with file-name-1 comes before one with a mode (a, b)", "observable": "yes", "restricts": "no"},
+  {"id": "file-matches-exception-name-differs", "text": "c) the exception condition is associated with file-name-2 but does not match exception-name-2: that declarative is not selected and the examination goes on", "observable": "yes", "restricts": "no"},
+  {"id": "object-raised-skips-format-3", "text": "if an exception object was raised, the rule for exception objects is applied; otherwise a) to g): no format 3 declarative, not even one of EC-ALL, is selected for an object", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["mode", "ec", "first"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_45_3-3-2", "test-digest": "0c2585a76a6c3fc1", "shows": ["file", "file-before-mode"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["file", "file-ec"], "how": "read", "reader": "opus"},
+  {"test": "use_exception_object_selects_no_format_3", "test-digest": "4db9c4962fb179e2", "shows": ["object-raised-skips-format-3"], "how": "read", "reader": "opus"},
+  {"test": "use_file_matches_exception_name_differs", "test-digest": "9e957f0dc5bbd91d", "shows": ["file-matches-exception-name-differs"], "how": "read", "reader": "opus"},
   {"test": "use_no_declarative_qualifies", "test-digest": "cdac5d700ebf4542", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "use_selected_in_containing_program", "test-digest": "498f0d691fa791a7", "shows": ["global"], "how": "read", "reader": "opus"}]}

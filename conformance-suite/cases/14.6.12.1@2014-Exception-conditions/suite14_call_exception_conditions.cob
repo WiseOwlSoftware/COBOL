@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: suite14_call_exception_conditions
 *> rules: [2014-GR-14.6.12.1.5-T14.70,
-*>    2014-GR-14.6.12.1.5-T14.77]
-*> accept: [2014]
+*>    2014-GR-14.6.12.1.5-T14.77, 2002-GR-14.8.4.3-3]
+*> accept: [2002, 2014]
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---

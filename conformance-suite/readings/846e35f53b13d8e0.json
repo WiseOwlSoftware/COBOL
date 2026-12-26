@@ -2,7 +2,9 @@
  "parts": [
   {"id": "itself", "text": "the factory object of the class itself is accepted and its methods are found", "observable": "yes", "restricts": "no"},
   {"id": "subclass", "text": "the factory object of a subclass is accepted and its methods are found", "observable": "yes", "restricts": "no"},
-  {"id": "exception", "text": "for any other object the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "exception", "text": "for any other object the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "factory-view-exact-class-checked", "text": "the object referenced by identifier-1 is the factory object of class-name-1 itself: EC-OO-CONFORMANCE is not set to exist, with its checking on", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_5_4-3", "test-digest": "7d225a942384d556", "shows": ["itself"], "how": "read", "reader": "opus"},
+  {"test": "factory_view_of_the_class_itself_checked", "test-digest": "43ee9cb2b27eb0a6", "shows": ["factory-view-exact-class-checked"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["subclass", "exception"], "how": "read", "reader": "opus"}]}

@@ -6,9 +6,11 @@
   {"id": "ascending", "text": "THROUGH ascending: the contiguous characters", "observable": "yes", "restricts": "no"},
   {"id": "descending", "text": "THROUGH descending", "observable": "yes", "restricts": "no"},
   {"id": "character-in", "text": "b) a nonnumeric literal with the IN phrase is the character itself and not a position of the alphabet", "observable": "yes", "restricts": "no"},
-  {"id": "native-order", "text": "THROUGH takes the contiguous characters of the native character set, where the program collating sequence or the alphabet of the IN phrase has another order", "observable": "yes", "restricts": "no"}],
+  {"id": "native-order", "text": "THROUGH takes the contiguous characters of the native character set, where the program collating sequence or the alphabet of the IN phrase has another order", "observable": "yes", "restricts": "no"},
+  {"id": "class-descending-range-between-ends", "text": "the contiguous characters specified by a THROUGH phrase in descending sequence are included: those between literal-5 and literal-6, and none outside", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "class_character_in_an_alphabet_is_the_character", "test-digest": "d123f58461d18007", "shows": ["ordinal-in", "character-in"], "how": "read", "reader": "opus"},
+  {"test": "class_range_in_descending_order", "test-digest": "17a32e5629784cc3", "shows": ["class-descending-range-between-ends"], "how": "read", "reader": "opus"},
   {"test": "class_range_is_in_the_native_order", "test-digest": "3bf440e0f2707a76", "shows": ["ordinal-in", "ascending", "native-order"], "how": "read", "reader": "opus"},
   {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["descending"], "how": "read", "reader": "opus"},
   {"test": "pb5172_class_in_alphabet_2002", "test-digest": "b8ecd2fd0c1eacc9", "shows": ["ordinal-in"], "how": "read", "reader": "opus"},

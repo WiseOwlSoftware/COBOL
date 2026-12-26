@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: standard_native_operand_as_native
 *> rules: [2002-GR-8.8.1.2-p1, 2014-GR-8.8.1.2-p1, 2002-GR-8.8.1.3-p1, 2014-GR-8.8.1.3-p1,
-*>    2002-GR-8.8.4.1.1.3-p1, 2014-GR-8.8.4.1.1.3-p3]
+*>    2002-GR-8.8.4.1.1.3-p1, 2014-GR-8.8.4.1.1.3-p3,
+*>    2002-SR-13.16.61.2-2]
 *> accept: [2002, 2014]
 *> requires: [A.3-16, A.3-22, arithmetic-standard-2002]
 *> source-format: free

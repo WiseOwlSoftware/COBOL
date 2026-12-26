@@ -1,7 +1,9 @@
 {"rule-digest": "d02113954cef2e80",
  "parts": [
-  {"id": "rule", "text": "If identifier-3 references an address-identifier, identifier-3 is a sending operand", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "If identifier-3 references an address-identifier, identifier-3 is a sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "invoke-program-address-sends", "text": "identifier-3 is an address-identifier of the other kind, a program-address-identifier: it is a sending operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_23_3-19", "test-digest": "7ea1afcb1e2bf8e3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1021_address_identifier_operands", "test-digest": "d9593ec89859f2c4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1453_program_address_operand_not_found", "test-digest": "0f9bf3e16427a69d", "shows": ["invoke-program-address-sends"], "how": "read", "reader": "opus"}]}

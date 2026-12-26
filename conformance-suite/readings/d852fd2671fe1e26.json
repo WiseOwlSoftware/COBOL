@@ -3,9 +3,11 @@
   {"id": "operands", "text": "identifier-1 and literal-1, DELIMITED BY identifier-2, literal-2 and SIZE, repeated", "observable": "yes", "restricts": "no"},
   {"id": "list", "text": "several operands before one DELIMITED BY", "observable": "yes", "restricts": "no"},
   {"id": "phrases", "text": "POINTER, OVERFLOW, NOT OVERFLOW, END-STRING", "observable": "yes", "restricts": "no"},
-  {"id": "by-out", "text": "the optional word BY of DELIMITED BY left out", "observable": "yes", "restricts": "no"}],
+  {"id": "by-out", "text": "the optional word BY of DELIMITED BY left out", "observable": "yes", "restricts": "no"},
+  {"id": "string-not-overflow-alone", "text": "[NOT ON OVERFLOW imperative-statement-2] written while [ON OVERFLOW imperative-statement-1] is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_25_2", "test-digest": "97c5e212c13161e1", "shows": ["phrases"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_03", "test-digest": "4cadc387658cc9ce", "shows": ["operands", "list"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_04", "test-digest": "ea2ef48aec4f7513", "shows": ["string-not-overflow-alone"], "how": "read", "reader": "opus"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["by-out"], "how": "read", "reader": "opus"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": ["operands", "phrases"], "how": "read", "reader": "opus"}]}

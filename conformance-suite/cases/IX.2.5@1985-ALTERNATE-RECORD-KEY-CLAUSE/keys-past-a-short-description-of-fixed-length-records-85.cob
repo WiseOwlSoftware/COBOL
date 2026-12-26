@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: keys-past-a-short-description-of-fixed-length-records-85
-      *> rules: [1985-SR-IX.2.5.3-5, 1985-SR-IX.2.7.3-4]
+      *> rules: [1985-SR-IX.2.5.3-5, 1985-SR-IX.2.7.3-4,
+      *>    1985-SR-IX.2.5.3-2, 1985-SR-IX.2.7.3-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

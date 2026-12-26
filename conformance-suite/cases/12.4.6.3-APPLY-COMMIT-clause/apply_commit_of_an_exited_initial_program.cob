@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: apply_commit_of_an_exited_initial_program
-*> rules: [GR-12.4.6.3.4-5, GR-9.1.18.2-p1]
+*> rules: [GR-12.4.6.3.4-5, GR-9.1.18.2-p1, GR-14.9.7.4-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-34, A.4.3]
 *> source-format: free

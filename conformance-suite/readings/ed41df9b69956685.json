@@ -7,8 +7,10 @@
   {"id": "files", "text": "several file-names in one group", "observable": "yes", "restricts": "no"},
   {"id": "groups", "text": "several groups in one statement", "observable": "yes", "restricts": "no"},
   {"id": "no-with-other", "text": "the optional words WITH and OTHER left out of the sharing-phrase", "observable": "yes", "restricts": "no"},
-  {"id": "no-with-rewind", "text": "the optional word WITH left out of WITH NO REWIND", "observable": "yes", "restricts": "no"}],
+  {"id": "no-with-rewind", "text": "the optional word WITH left out of WITH NO REWIND", "observable": "yes", "restricts": "no"},
+  {"id": "retry-phrase-without-sharing-phrase", "text": "[ sharing-phrase ] [ retry-phrase ]: the retry-phrase written, the sharing-phrase left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_26_3-23", "test-digest": "d92ae48c8abbbd56", "shows": ["retry-phrase-without-sharing-phrase"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-14_9_26_1", "test-digest": "3e76d77f1fddb5bb", "shows": ["no-with-other"], "how": "read", "reader": "opus"},
   {"test": "g2002_open_norewind_input_output", "test-digest": "689cebd5279b243c", "shows": ["no-rewind", "no-with-rewind"], "how": "read", "reader": "opus"},
   {"test": "open_every_phrase_of_the_format", "test-digest": "66d43df31863e906", "shows": ["modes", "sharing", "retry", "no-rewind", "files", "groups"], "how": "read", "reader": "opus"},

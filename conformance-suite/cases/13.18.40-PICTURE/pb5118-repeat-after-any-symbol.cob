@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5118-repeat-after-any-symbol
-      *> rules: [SR-13.18.40.3-6]
+      *> rules: [SR-13.18.40.3-6, 2002-SR-13.16.38.2-7,
+      *>    2014-SR-13.18.40.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

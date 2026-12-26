@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: bit_and_national_groups_move_as_elementary_items
-*> rules: [2014-GR-14.9.24.3-4, GR-14.9.25.4-4]
+*> rules: [2014-GR-14.9.24.3-4, GR-14.9.25.4-4, 2002-GR-14.8.24.3-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

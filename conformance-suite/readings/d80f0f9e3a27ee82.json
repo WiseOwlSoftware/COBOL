@@ -3,9 +3,13 @@
   {"id": "format-3", "text": "format 3: VALUES and VALUE", "observable": "yes", "restricts": "no"},
   {"id": "format-2-values-and-value", "text": "format 2: VALUES and VALUE", "observable": "yes", "restricts": "no"},
   {"id": "format-4-values-and-value", "text": "format 4: VALUES and VALUE", "observable": "yes", "restricts": "no"},
-  {"id": "format-5-values-and-value", "text": "format 5: VALUES and VALUE", "observable": "yes", "restricts": "no"}],
+  {"id": "format-5-values-and-value", "text": "format 5: VALUES and VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "report-value-with-several-literals", "text": "FORMAT 4: VALUE, like VALUES, before more than one literal", "observable": "yes", "restricts": "no"},
+  {"id": "content-value-with-several-literals", "text": "FORMAT 5: VALUE, like VALUES, before more than one literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-20", "test-digest": "2f27c389422eae4e", "shows": ["format-5-values-and-value"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-7", "test-digest": "6316f745ee112fb9", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_63_3-20", "test-digest": "71ebd8648b97360e", "shows": ["report-value-with-several-literals"], "how": "read", "reader": "opus"},
   {"test": "l1_value_values_equivalent", "test-digest": "dee010bf171bcfc4", "shows": ["format-3", "format-2-values-and-value"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["content-value-with-several-literals"], "how": "read", "reader": "opus"},
   {"test": "suite23_value_every_format", "test-digest": "2ca82cc6646a1c62", "shows": ["format-3", "format-2-values-and-value", "format-4-values-and-value", "format-5-values-and-value"], "how": "read", "reader": "opus-last"}]}

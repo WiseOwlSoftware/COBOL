@@ -2,7 +2,8 @@
       *> id: set_content_special_values_of_float_decimal_34
       *> rules: [GR-14.9.39.4-33, GR-14.9.39.4-34, GR-14.9.39.4-35,
       *>    2014-GR-14.9.35.3-33, 2014-GR-14.9.35.3-34,
-      *>    2014-GR-14.9.35.3-35]
+      *>    2014-GR-14.9.35.3-35, 2014-GR-8.8.4.1.3.3-3,
+      *>    GR-8.8.4.4.4-3]
       *> accept: {from: 2014}
       *> requires: [A.3-19]
       *> source-format: fixed

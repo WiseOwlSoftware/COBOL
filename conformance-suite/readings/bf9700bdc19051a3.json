@@ -3,5 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-GR-A_2_10_1-p1", "test-digest": "954dac08ee305e43", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_20_3-1", "test-digest": "c8c628fdf60998d2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_20_3-1", "test-digest": "9f8fb71f4979f55c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "g85_f34_03", "test-digest": "7624be69d24aa133", "shows": ["rule"], "how": "read", "reader": "opus"}]}

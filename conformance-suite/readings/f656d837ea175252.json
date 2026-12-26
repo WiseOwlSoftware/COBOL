@@ -18,7 +18,8 @@
   {"id": "for-suppression", "text": "b) FOR beside Z is accepted", "observable": "yes", "restricts": "no"},
   {"id": "other-symbol-beside-for", "text": "b) an insertion symbol such as a comma beside a FOR character-1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "each-symbol-of-the-set", "text": "without FOR: a string of only A, Z, 1 or * is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "asterisk-beside-for", "text": "b) the suppression symbol '*', which the list leaves out where it has 'Z', is refused beside a FOR character-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "asterisk-beside-for", "text": "b) the suppression symbol '*', which the list leaves out where it has 'Z', is refused beside a FOR character-1", "observable": "yes", "restricts": "yes"},
+  {"id": "editing-positive-only-several-spaces", "text": "only POSITIVE is specified: the default of the unspecified phrase is the space repeated for the number of characters of the literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-8-2", "test-digest": "da4044471e2b4c54", "shows": ["two"], "how": "read", "reader": "opus"},
@@ -47,4 +48,5 @@
   {"test": "picture-editing-for-in-an-alphanumeric-item-control", "test-digest": "5a3363ce32725ee1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-editing-without-is-and-positive-first", "test-digest": "12a7378a01a771da", "shows": ["default-negative", "for-suppression"], "how": "read", "reader": "opus"},
   {"test": "picture-one-currency-symbol-alone-control", "test-digest": "e49a6840782907c4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "picture_editing_for_literals_of_two_widths_flagged", "test-digest": "b53f29798ca6e79f", "shows": ["width"], "how": "read", "reader": "opus"}]}
+  {"test": "picture_editing_for_literals_of_two_widths_flagged", "test-digest": "b53f29798ca6e79f", "shows": ["width"], "how": "read", "reader": "opus"},
+  {"test": "suite23_editing_phrase_for_positive", "test-digest": "b649c916f59761ad", "shows": ["editing-positive-only-several-spaces"], "how": "read", "reader": "opus"}]}

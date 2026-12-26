@@ -5,11 +5,13 @@
   {"id": "eop", "text": "they do not run when AT END-OF-PAGE applies", "observable": "yes", "restricts": "no"},
   {"id": "on-exception", "text": "they do not run when ON EXCEPTION applies", "observable": "yes", "restricts": "no"},
   {"id": "invalid-key", "text": "they do not run when INVALID KEY applies", "observable": "yes", "restricts": "no"},
-  {"id": "eop-short", "text": "they do not run when the phrase is spelled AT EOP", "observable": "yes", "restricts": "no"}],
+  {"id": "eop-short", "text": "they do not run when the phrase is spelled AT EOP", "observable": "yes", "restricts": "no"},
+  {"id": "end-of-page-phrase-not-applicable", "text": "the explicit phrase AT END-OF-PAGE is specified but not applicable: the applicable exception processing statements happen", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_file_on_exception_instead_of_use", "test-digest": "381489a037f88b71", "shows": ["default", "on-exception"], "how": "read", "reader": "opus"},
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["default", "invalid-key"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["at-end"], "how": "read", "reader": "opus"},
   {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["default"], "how": "read", "reader": "opus"},
   {"test": "pb854_eop_perform_when", "test-digest": "3bf6644b00fd2cb9", "shows": ["default", "eop"], "how": "read", "reader": "opus"},
-  {"test": "pb854_write_eop_exception_conditions", "test-digest": "852543af950b3039", "shows": ["default", "eop", "eop-short"], "how": "read", "reader": "opus"}]}
+  {"test": "pb854_write_eop_exception_conditions", "test-digest": "852543af950b3039", "shows": ["default", "eop", "eop-short"], "how": "read", "reader": "opus"},
+  {"test": "write_unsuccessful_executes_no_end_of_page_phrase", "test-digest": "98e258d7f435e225", "shows": ["end-of-page-phrase-not-applicable"], "how": "read", "reader": "opus"}]}

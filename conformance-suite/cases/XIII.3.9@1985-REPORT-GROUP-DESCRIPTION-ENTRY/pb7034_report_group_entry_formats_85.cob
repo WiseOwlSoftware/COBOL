@@ -16,7 +16,7 @@
       *>     1985-SR-XIII.3.21.3-3, 1985-FMT-XIII.3.22.2,
       *>     1985-SR-XIII.3.22.3-1, 1985-SR-XIII.3.22.3-2,
       *>     1985-GR-XIII.3.22.4-1, 1985-SR-XIII.3.9.3-10,
-      *>    1985-GR-XIII.3.11.4-3]
+      *>    1985-GR-XIII.3.11.4-3, 1985-SR-XIII.3.20.3-4]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

@@ -8,7 +8,8 @@
   {"id": "usage", "text": "the receiving operand shall have the same USAGE clause", "observable": "yes", "restricts": "yes"},
   {"id": "picture", "text": "the receiving operand shall have the same PICTURE clause", "observable": "yes", "restricts": "yes"},
   {"id": "clause-on-both", "text": "the same clauses in both descriptions: accepted, and the value is returned", "observable": "yes", "restricts": "no"},
-  {"id": "clause-on-the-sender-alone", "text": "a clause in the description of the sending operand alone", "observable": "yes", "restricts": "yes"}],
+  {"id": "clause-on-the-sender-alone", "text": "a clause in the description of the sending operand alone", "observable": "yes", "restricts": "yes"},
+  {"id": "returning-aligned-on-sender-alone", "text": "the same ALIGN clause: the sending operand has it and the receiving operand has it not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-14_8_3_3-L2_1", "test-digest": "5ad734db0fa2b2a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2", "test-digest": "9b1d42024a42cf33", "shows": ["align"], "how": "read", "reader": "opus"},
@@ -25,5 +26,6 @@
   {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-7-ok", "test-digest": "3bc8bd0ae8f3d748", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-ok", "test-digest": "3937d2f5053cbad2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "returning-aligned-on-the-sender-alone", "test-digest": "cf189edd92d6f179", "shows": ["returning-aligned-on-sender-alone"], "how": "read", "reader": "opus"},
   {"test": "returning-justified-on-the-sender-alone", "test-digest": "26a852f92677b066", "shows": ["clause-on-the-sender-alone"], "how": "read", "reader": "opus"},
   {"test": "returning_item_clauses_are_the_same", "test-digest": "b077410b0e72f270", "shows": ["clause-on-both"], "how": "read", "reader": "opus"}]}

@@ -8,9 +8,11 @@
   {"id": "program-omitted", "text": "an attribute without the optional word PROGRAM", "observable": "yes", "restricts": "no"},
   {"id": "one", "text": "INITIAL and RECURSIVE are alternatives", "observable": "yes", "restricts": "yes"},
   {"id": "as", "text": "AS literal-1 in a definition", "observable": "yes", "restricts": "no"},
-  {"id": "prototype", "text": "Format 2: program-prototype-name-1 [AS literal-1] IS PROTOTYPE", "observable": "yes", "restricts": "no"}],
+  {"id": "prototype", "text": "Format 2: program-prototype-name-1 [AS literal-1] IS PROTOTYPE", "observable": "yes", "restricts": "no"},
+  {"id": "program-id-common-alone", "text": "IS COMMON PROGRAM: COMMON is the one alternative of the outer braces that is written, without INITIAL or RECURSIVE (one or more of the alternatives)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["common", "initial", "none"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_common_program_visibility", "test-digest": "1046aa6f7f4013ba", "shows": ["program-id-common-alone"], "how": "read", "reader": "opus"},
   {"test": "pb7726-initial-and-recursive", "test-digest": "19d9db10ef331b4b", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": ["initial"], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototype"], "how": "read", "reader": "opus"},

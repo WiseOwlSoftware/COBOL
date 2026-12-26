@@ -4,10 +4,12 @@
   {"id": "value", "text": "the VALUE clause of the record names shall be identical", "observable": "yes", "restricts": "no"},
   {"id": "bytes", "text": "the records shall define the same number of bytes", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "a REDEFINES of the complete record in one source element only is no conflict", "observable": "yes", "restricts": "no"},
-  {"id": "strong", "text": "for strongly typed external items the rules of 8.5.3 apply", "observable": "yes", "restricts": "no"}],
+  {"id": "strong", "text": "for strongly typed external items the rules of 8.5.3 apply", "observable": "yes", "restricts": "no"},
+  {"id": "external-value-in-one-only", "text": "the VALUE clause specification, if any, for each record name shall be identical: one source element specifies VALUE, the other specifies none", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["bytes"], "how": "read", "reader": "opus"},
   {"test": "external_redefinition_in_one_element_is_no_conflict", "test-digest": "9feb5676184c63bd", "shows": ["name", "bytes", "redefines"], "how": "read", "reader": "opus"},
+  {"test": "external_value_in_one_description_only", "test-digest": "b406619ecdbed872", "shows": ["external-value-in-one-only"], "how": "read", "reader": "opus"},
   {"test": "g2-external-complete-redefines", "test-digest": "fa2df5f5a94fe67a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1236_external_value_literal_case_is_significant", "test-digest": "77aa5bbb02e8be25", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "pb7957_external_strong_type_equivalence", "test-digest": "763cf89ab79afb67", "shows": ["strong"], "how": "read", "reader": "opus"},

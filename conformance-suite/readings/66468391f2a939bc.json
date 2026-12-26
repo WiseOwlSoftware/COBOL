@@ -5,7 +5,8 @@
   {"id": "footing", "text": "and one control footing report group", "observable": "yes", "restricts": "yes"},
   {"id": "not-required", "text": "neither is required", "observable": "yes", "restricts": "no"},
   {"id": "data-name-2", "text": "data-name-2, the operand of a CONTROL FOOTING, is not in the CONTROL clause: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "another-report", "text": "the operand is a control of another report only, and not of the corresponding report description entry: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "another-report", "text": "the operand is a control of another report only, and not of the corresponding report description entry: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "control-with-neither-heading-nor-footing", "text": "neither a control heading report group nor a control footing report group is required for a data-name or FINAL specified in the CONTROL clause: a control that has neither", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-type-report-groups-legal", "test-digest": "30151a4399a47568", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-final-not-a-control-flagged", "test-digest": "3174f0e6ae62072c", "shows": ["operands"], "how": "read", "reader": "opus"},
@@ -13,6 +14,7 @@
   {"test": "c13r-type-report-operands-85-legal", "test-digest": "a967413bffcfc33d", "shows": ["not-required"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-control-footings-flagged", "test-digest": "484550f020482aa7", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-control-headings-flagged", "test-digest": "52e131c9f2b1b5ba", "shows": ["heading"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["control-with-neither-heading-nor-footing"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": [], "how": "read", "reader": "opus"},
   {"test": "type-control-footing-of-another-report", "test-digest": "d2ef2ced731de847", "shows": ["data-name-2", "another-report"], "how": "read", "reader": "opus"},
   {"test": "type-control-footing-of-another-report-control", "test-digest": "41d612a1412dfb65", "shows": [], "how": "read", "reader": "opus"},

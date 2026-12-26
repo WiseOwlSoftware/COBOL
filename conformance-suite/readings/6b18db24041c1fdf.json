@@ -3,7 +3,8 @@
   {"id": "object-reference", "text": "Identifier-1 shall not reference an object reference", "observable": "yes", "restricts": "yes"},
   {"id": "strong-elementary", "text": "or an elementary item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "strong-inner-group", "text": "only an elementary item: a group item subordinate to a strongly-typed group item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "elementary-under-weak", "text": "an elementary item subordinate to a typed group item that is not strongly typed is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "elementary-under-weak", "text": "an elementary item subordinate to a typed group item that is not strongly typed is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "address-of-leaf-below-strong-subgroup", "text": "an elementary item subordinate to a strongly-typed group item at more than one level", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_11_2-2-2-of-2002", "test-digest": "6f6d2f3a471d159f", "shows": ["strong-elementary"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_2_11_2-2-2-of-2002-control", "test-digest": "46e954f8054b0cc5", "shows": [], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "2014-SR-8_4_2_11_2-2-control", "test-digest": "f1f5ba5d54310f4f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_3_11_3-2", "test-digest": "eb5568ae7ee5b103", "shows": [], "how": "read", "reader": "opus"},
   {"test": "address-of-a-strong-group-inside-a-strong-group", "test-digest": "2ba3a6e0795b08e0", "shows": ["strong-inner-group"], "how": "read", "reader": "opus"},
+  {"test": "address-of-item-two-levels-below-a-strong-group", "test-digest": "cb7d98caf10c1278", "shows": ["address-of-leaf-below-strong-subgroup"], "how": "read", "reader": "opus"},
   {"test": "pb665_restricted_pointer_conforming", "test-digest": "da2793b32b960d49", "shows": ["elementary-under-weak"], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,11 @@
   {"id": "sum", "text": "the operands before FROM are added to give the value to be subtracted", "observable": "yes", "restricts": "no"},
   {"id": "difference", "text": "that value is subtracted from each identifier-2 and stored as its new value", "observable": "yes", "restricts": "no"},
   {"id": "std", "text": "under standard-decimal or standard-binary arithmetic the result equals that of the arithmetic expression in standard intermediate form", "observable": "yes", "restricts": "no"},
-  {"id": "standard-binary", "text": "under standard-binary arithmetic: the operands before FROM are added in the order written, then subtracted, each result in standard intermediate form", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-binary", "text": "under standard-binary arithmetic: the operands before FROM are added in the order written, then subtracted, each result in standard intermediate form", "observable": "yes", "restricts": "no"},
+  {"id": "standard-final-subtraction", "text": "standard-decimal arithmetic: the result of the subtraction is that of the expression (identifier-2 - initial-evaluation)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["sum", "difference"], "how": "read", "reader": "opus"},
   {"test": "l1_subtract_format1_standard_decimal", "test-digest": "04e88bb108cb95c9", "shows": ["sum", "difference"], "how": "read", "reader": "opus"},
   {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["sum", "std"], "how": "read", "reader": "opus"},
+  {"test": "subtract_corresponding_rounds_the_intermediate", "test-digest": "335b43069e1bbda3", "shows": ["standard-final-subtraction"], "how": "read", "reader": "opus"},
   {"test": "subtract_standard_binary", "test-digest": "bb6caa284cb90146", "shows": ["sum", "standard-binary"], "how": "read", "reader": "opus"}]}

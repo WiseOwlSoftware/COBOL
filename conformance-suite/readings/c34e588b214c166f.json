@@ -2,8 +2,9 @@
  "parts": [
   {"id": "any-order", "text": "the files of the clause are opened in the input mode in any order", "observable": "yes", "restricts": "no"},
   {"id": "sequential", "text": "each of the files must be a sequential file", "observable": "yes", "restricts": "yes"},
-  {"id": "reel", "text": "one file open at a time and the position numbers, which concern files on a reel", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.3.4 GR20", "quote": "Whenever a set of files resides on a multiple file reel"}],
+  {"id": "reel", "text": "one file open at a time and the position numbers, which concern files on a reel", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.3.4 GR20", "quote": "Whenever a set of files resides on a multiple file reel"},
+  {"id": "multiple-reel-input-descending-order", "text": "b. There is no constraint on the order in which files may be opened in the input mode: the file of position 1 opened INPUT after the file of position 2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_4_3_4-20", "test-digest": "26df7cdcfcb30194", "shows": ["any-order"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_3_4-20", "test-digest": "324b69cc91a87397", "shows": ["any-order", "multiple-reel-input-descending-order"], "how": "read", "reader": "opus"},
   {"test": "pb6389-multiple-file-reel-relative-member-85", "test-digest": "a56fbf38507b6b7f", "shows": ["sequential"], "how": "read", "reader": "sonnet"},
   {"test": "pb6389-multiple-file-reel-relative-member-85-control", "test-digest": "494711d9e002cbb6", "shows": [], "how": "read", "reader": "sonnet"}]}

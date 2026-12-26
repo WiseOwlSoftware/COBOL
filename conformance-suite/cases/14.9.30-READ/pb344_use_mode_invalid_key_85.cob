@@ -2,7 +2,8 @@
       *> id: pb344_use_mode_invalid_key_85
       *> rules: [GR-14.9.30.4-28, 1985-GR-VIII.4.5.4-9,
       *>    1985-GR-IX.4.5.4-9, 1985-GR-VIII.4.4.4-1,
-      *>     1985-GR-IX.4.8.4-5, 1985-GR-IX.4.8.4-4]
+      *>     1985-GR-IX.4.8.4-5, 1985-GR-IX.4.8.4-4,
+      *>    1985-GR-IX.1.3.4-p2]
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-32, A.3-36]
       *> source-format: fixed
