@@ -170,3 +170,11 @@ public sealed record BoundReturn(
         }
     }
 }
+
+/// <summary>⛔ WHAT A REFUSED SORT OR MERGE KEEPS OF ITS PROCEDURE PHRASES: the sort-merge <paramref name="File"/>,
+/// and for each of its INPUT and OUTPUT PROCEDURE phrases the pc range its names resolve to when they resolve
+/// (<paramref name="Input"/>, <paramref name="Output"/>), else that the phrase was written and could not be resolved
+/// (<paramref name="InputUnresolved"/>, <paramref name="OutputUnresolved"/>). A RELEASE or RETURN in a resolved range is judged as the
+/// statement's own procedure would be (§1985:XI.4.2.3 SR2, §1985:XI.4.3.3 SR3); only a phrase that names no procedure leaves the
+/// file's uses of that direction unjudgeable, since the range they would stand in is unknown.</summary>
+public sealed record RefusedSortMerge(FileModel File, PcRange? Input, PcRange? Output, bool InputUnresolved, bool OutputUnresolved);

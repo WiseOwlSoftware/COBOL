@@ -332,7 +332,7 @@ changes no answer; `CobolFileLockTests` covers the '53'/'54' rows of the class t
 
 **No site upstream of `RetryLoop` may restate its outcome.** Splitting the SECONDS arm off the FOREVER arm was a
 one-line change to the code and a change to NOTHING ELSE, and five descriptions of the old arm survived it — in
-`FileLockBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `BoundTree.RetryKind`, `BoundKeyedIo.Retry` and
+`FileLockBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `RetryKind` (`Binding/Bound/BoundFileIo.cs`), `BoundKeyedIo.Retry` and
 `FileRegistry.ConflictOnLockedRecord` — plus `constructs/`'s `retry-phrase-2002` row, which is the SOURCE of
 a generated registry. Each of those now POINTS here instead of naming a status, so the next change to the retry
 rules cannot leave a description behind it.

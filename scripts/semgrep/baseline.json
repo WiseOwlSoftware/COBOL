@@ -17,7 +17,7 @@
     },
     {
       "rule": "wiseowl-cobol-bound-node-carries-rendered-text",
-      "path": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs",
+      "path": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundControlFlow.cs",
       "match": "public sealed record BoundStopLiteral(string Text",
       "ordinal": 1,
       "reason": "a COBOL literal's own source text, which the backend scales or writes, not rendered C#: the rule reads a member named `Text` as rendered output (kb/Work PB820 names these three)"

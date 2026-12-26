@@ -158,7 +158,7 @@ WiseOwl.Cobol.Compiler/
 │    │         ├─ CallBinder.cs  IntrinsicBinder.cs  UdfBinder.cs  ReportWriterBinder.cs
 │    │         └─ AcceptDisplayBinder.cs  SetAlterBinder.cs  ExceptionBinder.cs
 │    ├─ Bound/                                WiseOwl.Cobol.Compiler.Binding.Bound
-│    │    ├─ BoundTree.cs                        (the record hierarchy — SSOT)
+│    │    ├─ Bound*.cs                           (the record hierarchy — SSOT: one file per root and per verb family)
 │    │    ├─ BoundNode.Visitor.cs                (NEW — IBoundVisitor<T> + source-gen'd exhaustive Accept; §2.8)
 │    │    ├─ IBoundError.cs                      (NEW — marker over the 5 error-node families)
 │    │    └─ BoundStoreAnalysis.cs               (renamed from BoundStores)
