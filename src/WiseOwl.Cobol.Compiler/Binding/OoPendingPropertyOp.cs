@@ -21,12 +21,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// hoisted ahead of every pre-op of the statement (<c>OoWrapPropertyOps</c>), so left on that list they would run
 /// after the accessor that reads their result.</para></summary>
 internal sealed record OoPendingPropertyOp(
-    DataItem Temp, Bound.InvokeForm Form, Place? Receiver, string ClassClrName,
+    DataItem Temp, Bound.InvokeForm Form, Place? Receiver, ClrTypeName ClassClrName,
     OoMethodSymbol? Get, OoMethodSymbol? Set, string PropName, string ReceiverName,
     IReadOnlyList<Bound.BoundStatement> Prelude, OoInterfaceSymbol? Interface = null)
 {
     /// <summary>The emitted type that qualifies <paramref name="accessor"/>'s formal statics at the call site.</summary>
-    public string? OwnerClrNameOf(OoMethodSymbol accessor) => Interface?.ClrName ?? accessor.ProfileOwnerClrName;
+    public ClrTypeName? OwnerClrNameOf(OoMethodSymbol accessor) => Interface?.ClrName ?? accessor.ProfileOwnerClrName;
 
     /// <summary>The class the accessors are searched in, for SUPER the class its search starts in (§2023:8.4.3.8.4 GR3, GR4); null for an interface.</summary>
     public OoClassSymbol? Searched { get; init; }

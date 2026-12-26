@@ -60,7 +60,7 @@ public sealed class ObjectRefActiveClassDescriptionTests
     public void AnOwnerlessDescription_ProjectsAndSpellsWithoutAClass()
     {
         var ownerless = ObjectRefDescriptor.ActiveClass(null);
-        Assert.Equal("CobolObject", ownerless.Class.TypeName);
+        Assert.Equal(ObjectRefDescriptor.UniversalClrName, ownerless.Class);
         Assert.Contains("interface method prototype", ownerless.Spelled);
         Assert.Equal("OBJECT REFERENCE ACTIVE-CLASS", ownerless.ToString());
     }

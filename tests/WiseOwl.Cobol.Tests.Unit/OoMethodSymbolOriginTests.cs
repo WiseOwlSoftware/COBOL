@@ -38,8 +38,8 @@ public sealed class OoMethodSymbolOriginTests
     {
         var classDefinition = new CobolParserCore.ClassDefinitionContext(null, 0);
         var interfaceDefinition = new CobolParserCore.InterfaceDefinitionContext(null, 0);
-        var cls = new OoClassSymbol("C", "C", OoSymbolOrigin.Source);
-        var iface = new OoInterfaceSymbol("I", "I", OoSymbolOrigin.Source);
+        var cls = new OoClassSymbol("C", new("C"), OoSymbolOrigin.Source);
+        var iface = new OoInterfaceSymbol("I", new("I"), OoSymbolOrigin.Source);
         var sources = new SourceMap();
         sources.Add(cls, classDefinition, expansion: null);
         sources.Add(iface, interfaceDefinition, expansion: null);
@@ -75,7 +75,7 @@ public sealed class OoMethodSymbolOriginTests
     [InlineData(OoSymbolOrigin.Imported)]
     public void ANonSourceClass_HasNoDefinition_AndTheMapRefusesOne(OoSymbolOrigin origin)
     {
-        var cls = new OoClassSymbol("C", "C", origin);
+        var cls = new OoClassSymbol("C", new("C"), origin);
         var sources = new SourceMap();
         var fault = Assert.Throws<InvalidOperationException>(() => sources.Of(cls));
         Assert.Contains(origin.ToString().ToLowerInvariant(), fault.Message, StringComparison.Ordinal);

@@ -140,7 +140,7 @@ internal sealed class ProgramEmitter
         // as one of this module's classes is, so the code bound against it needs no second spelling.
         foreach (var placement in comp.Expansions.All.Where(e => e.Where is not ExpansionWhere.InGroup))
             foreach (var type in placement.Types!)
-                imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, type.LocalName, type.HomeName)));
+                imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, type.LocalName.Name, type.HomeName)));
 
         // ⛔ THE MODULE'S UNITS, IN THE ORDER THE PROGRAM IS WRITTEN (EmitModule.Units): each one an empty body at the module's top level and the types it declares, which
         // the printers print in that order. The module's types are the units' declared types, in that order.
@@ -173,7 +173,7 @@ internal sealed class ProgramEmitter
             Unit($"skeleton {skeleton.ClrName}", null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
         // the class halves, class interfaces and skeletons are TypeDecls of the module, in one type scope with the host entries
         var oneScopeTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
-            .Concat(comp.Interfaces.Select(i => i.ClrName))
+            .Concat(comp.Interfaces.Select(i => i.ClrName)).Select(t => t.Name)
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName)).ToList();
         // ⛔ THE OBJECT TYPES THE MODULE NAMES AND DOES NOT DECLARE (EmitModule.OoTypes), each with the metadata identity of its home (DESIGN-external-repository §10.1,
         // §10.5): the instance and factory types, class interfaces and copy types of every imported class (OoClassSymbol.ClrNamesAs), each in the
@@ -181,8 +181,9 @@ internal sealed class ProgramEmitter
         // holds it. The module's own class halves, class interfaces and skeletons are its TypeDecls, so they are no entry (an expansion this module emits is one). The standard class BASE is no entry either: a reference
         // to it is the runtime's type (CarrierTypes), so a ModuleType naming BASE that no group class declares is refused.
         var ooTypes = new Dictionary<string, OoType>(StringComparer.Ordinal);
-        void Named(string name, TypeRef home)
+        void Named(ClrTypeName type, TypeRef home)
         {
+            string name = CarrierTypes.OfModuleClass(type).QualifiedName;
             if (ooTypes.TryGetValue(name, out var known) && known.Home != home)
                 throw new InvalidOperationException($"the object type {name} is imported from {known.Home} and from {home}");
             ooTypes[name] = new OoType(name, home);
@@ -201,9 +202,9 @@ internal sealed class ProgramEmitter
         var references = new List<ModuleType>();
         foreach (var (assembly, clrNamespace) in ooTypes.Values.Select(t => (t.Home.Assembly, t.Home.Namespace)).Distinct().ToList())
         {
-            string registrar = NamingConvention.ImportedTypeName(new ModuleNamespace(clrNamespace), ModuleNamespace.RegistrarClass);
+            var registrar = new ClrTypeName(ModuleNamespace.RegistrarClass, new ModuleNamespace(clrNamespace));
             Named(registrar, new TypeRef(assembly, clrNamespace, ModuleNamespace.RegistrarClass, 0));
-            references.Add(new ModuleType(registrar));
+            references.Add(CarrierTypes.OfModuleClass(registrar));
         }
         // The representation the module states where it registers and in its record, of every type that holds code or data: the trailer below
         // adds only the profiles of the units' formals and returning items, which their own classes and host entries hold.
@@ -244,15 +245,11 @@ internal sealed class ProgramEmitter
         return new EmitModule(emitted, ooTypes.Count == 0 ? declaration : ForeignConversions.Asked(declaration, ooTypes.ContainsKey), [.. ooTypes.Values.Where(t => !types.Any(d => d.Name == t.Name))]);
     }
 
-    /// <summary>The home of <paramref name="name"/>, a type of the module <paramref name="from"/> names (<see cref="NamingConvention.ImportedTypeName"/>): its type name in that
-    /// module's namespace, in the assembly it was imported from.</summary>
-    private static TypeRef ImportedHome(string name, ImportedFrom from)
-    {
-        string prefix = NamingConvention.ImportedTypeName(new ModuleNamespace(from.ClrNamespace), "");
-        return name.StartsWith(prefix, StringComparison.Ordinal) && name.IndexOf('.', prefix.Length) < 0
-            ? new TypeRef(from.AssemblyName, from.ClrNamespace, name[prefix.Length..], 0)
+    /// <summary>The home of <paramref name="name"/>, a type of the module <paramref name="from"/> states: its type name in that module's namespace, in the assembly it was imported from.</summary>
+    private static TypeRef ImportedHome(ClrTypeName name, ImportedFrom from) =>
+        name.Module?.ClrName == from.ClrNamespace
+            ? new TypeRef(from.AssemblyName, from.ClrNamespace, name.Name, 0)
             : throw new InvalidOperationException($"the imported type {name} is no type of the module {from.ClrNamespace} it was imported from");
-    }
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained
     /// programs (the walk the usings header needs: a CHARACTER CLASSIFICATION clause on any unit, including an

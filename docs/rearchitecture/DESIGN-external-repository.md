@@ -692,7 +692,7 @@ and a "facade" that "forwards" are rewritten to that statement in the same chang
 Every emitted type lives in the namespace `Cobol.<S>`, where `<S>` is the assembly simple name made ONE identifier by
 `DataItem.Sanitize` (each character a C# identifier cannot hold, `.` and `_` included, written `_uXXXX_`; a hyphen
 written `_`; a leading digit prefixed with `_` — an INJECTIVE mapping, `DataItem.IdentifierCharacters`), `CsNames.ModuleNamespaceOf`; a segment that is a C# keyword stays bare in metadata (`Cobol.class`) and the
-Roslyn backend writes it `@`-escaped in the source (`CsNames.CSharpNamespace`), so
+C# printer writes it `@`-escaped in the source (`CSharpTypeText.Namespace`), so
 `PAY.V2.dll` is `Cobol.PAY_u002E_V2` and never meets a type `V2` in `Cobol.PAY` (r7-ns: the dotted form is CS0434 in
 a host and CS0437 in a group), and `PAY-ROLL.dll` (`Cobol.PAY_ROLL`) and `PAY_ROLL.dll` (`Cobol.PAY_u005F_ROLL`) are
 two namespaces and two registrars. No emitted type lives directly in `Cobol`, so a namespace never meets a type, and two
@@ -1134,8 +1134,8 @@ the group.
   `Name`, and the run-time description's `ObjectName`, `ObjectClasses` and `ObjectInterfaces` become the folded
   EXTERNALIZED names of their classes and interfaces instead of words, so two separately compiled groups describe one
   class with one spelling. That changes the text every module's descriptions carry and the run-time relations compare:
-  a call-ABI bump (§15.4) in slice 8. `ClrTypeName` is `Target.ClrName` with its
-  namespace. ACTIVE-CLASS carries its containing class's identity (excluded from equality by §2023:9.3.8.2.3 GR2d as
+  a call-ABI bump (§15.4) in slice 8. The emitted type is `Target.ClrName`, a
+  `ClrTypeName`, which holds its namespace. ACTIVE-CLASS carries its containing class's identity (excluded from equality by §2023:9.3.8.2.3 GR2d as
   today). the run-time description's class facts —
   `ActivationDescriptions.Of` reads `ObjectReferenceFacts.DescribedOperand`, `SetOperand`'s one derivation with every class and
   interface spelled by its externalized name, while the compile-time SET table keeps the words of its one scope — under
@@ -1147,9 +1147,9 @@ the group.
   (the class's or interface's externalized name, set where `OoDataBinder.DescribeNamedReference` resolves the word),
   which also lets the readers that build a description with no class table (`PrototypeSignatures.Identity`'s
   `ActivationDescriptions.Of(item, classes: null)`) spell the identity. `ObjectRefDescriptor` has `Identity` (the resolved class's or interface's externalized name, set in
-  `OoDataBinder.DescribeNamedReference` and by the decoder from the record) and `ClrName` (null for a class of the group;
-  the full name under `global::` for an imported one, so `ClrTypeName` — and the factory beside it,
-  `NamingConvention.FactoryClassName` putting its prefix on the last segment — names the imported type). Both are functions of
+  `OoDataBinder.DescribeNamedReference` and by the decoder from the record) and `ClrName` (a `ClrTypeName`: null for a class of the group,
+  the type's name and its module's namespace for an imported one, so `ObjectRefDescriptor.Class` — and the factory beside it,
+  `NamingConvention.FactoryClassName`, a sibling in that namespace — names the imported type). Both are functions of
   `Name` over the one class table, so they are excluded from the description's equality; `ActivationDescriptions.Of(item, null)`
   spells `Identity`, so a prototype's `SIG` identity (`PrototypeSignatures.Identity`) is the same text in every group.
   **Correction (§8.7, names in descriptions):** a description's `Name` is already the RESOLVED definition's name in the group's
@@ -1769,9 +1769,9 @@ checks — reads the symbol as a source one.
 `OoClassTableBuilder.Build`) for an identity no group definition and no earlier import claims: `ImportClass` registers the
 symbol before `Complete` decodes it (a method that takes its own class names the identity being imported), so the import
 is transitive and recursive-safe. The module namespace is the registrar type's (`Cobol.<S>.__CobolModule`, §4.5), the class's
-type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord.ClrName`), so `ClrName` is
-`global::Cobol.<S>.<TYPE>` (`NamingConvention.ImportedTypeName`, the namespace spelled by `CsNames.CSharpNamespace`, which
-`ProgramEmitter` uses for the declaration). The CLR signature of an imported method is computed from the decoded descriptions by the rule its
+type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord.ClrName`), so the symbol's `ClrName` is a
+`ClrTypeName` of the two, whose full name is `Cobol.<S>.<TYPE>`; the C# printer writes it `global::Cobol.<S>.<TYPE>`, a keyword segment
+escaped (`CSharpTypeText`). The CLR signature of an imported method is computed from the decoded descriptions by the rule its
 publisher used (`ActivationCrossing.MethodCrossesAsCharacters`, OO_DESIGN D6 item 4), which reads the description alone: the record
 holds no storage form, and none is needed. A class or interface a RAISING phrase of a record names is its symbol
 (`RaisingTarget.Class`/`Interface`), resolved by the recorded identity, so a rule never looks up the word another source element
