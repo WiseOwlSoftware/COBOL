@@ -6,6 +6,8 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using System.Collections.Immutable;
+using static WiseOwl.Cobol.Lowering.PublishedRecordMethods;
+using static WiseOwl.Cobol.Lowering.PublishedRecordShape;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -35,94 +37,6 @@ namespace WiseOwl.Cobol.Lowering;
 /// fields, so the elementary formals and the record members share one declaration list).</param>
 internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Func<DataItem, string> profileOf)
 {
-    /// <summary>Whether a host entry publishes a record for <paramref name="group"/>. A fixed group always: an OCCURS
-    /// DEPENDING ON table is held (its storage is the maximum allocation, ISO §2023:8.5.1.8, the image the CALL lane's text
-    /// crossing carries), and so is a pointer or object reference (its managed slot, <see cref="HoldsSlots"/>). A
-    /// VARIABLE-LENGTH group (<see cref="HoldsComponents"/>) whenever the CALL lane carries it — its current extent
-    /// composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentTransferImageCapable"/>: the current-extent member law with a reference
-    /// leaf a fixed placeholder; for a group holding no reference it is the §2023:8.5.1.12 carrier's own
-    /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>) — as the CALL lane's variable-length carrier (<c>CobolVarGroup</c>, <see cref="EmitVar"/>)
-    /// or, when it also holds a pointer or object reference, as the CALL lane's cell AREA holding the references and the
-    /// components together (<see cref="EmitArea"/>).
-    /// <para>⛔ <b>THERE IS NO GR13 RESTRICTION</b> (ISO §2023:14.2.3 GR13) obliges the implementor to STATE
-    /// restrictions, not to have one): a group holding BOTH a variable-length component and a pointer or object-reference
-    /// member publishes an entry: the COBOL boundary has a crossing form for it
-    /// (<c>ActivationCrossing.LeafCarried</c>, <c>StorageCell.CopyArea</c>) and this emitter composes the area. The record
-    /// builds the area itself — the description's own fresh cell (<c>DataEmitter.FreshArea</c>, so the tables it holds are
-    /// the description's), the variable-length carrier distributed into it (<c>StorageCell.StoreVarGroupAt</c>), each
-    /// reference in its managed slot (<c>__PutSlots</c>, a dynamic-capacity table's element cells included) — and reads it
-    /// back by the same walk (<c>__TryGetArea</c>). <c>HostEntryShapeDriftTests</c> pins the entry.</para></summary>
-    internal static bool Renders(DataItem group) =>
-        group.IsGroup && RecordTree.DescendantsOf(group).Where(Occupies).All(d => !d.IsAnyLength)
-        && (!HoldsComponents(group) || group.CurrentExtentTransferImageCapable);
-
-    /// <summary>Whether <paramref name="item"/> is or holds a §2023:8.5.1.12 VARIABLE-LENGTH COMPONENT — a dynamic-length
-    /// elementary item or a dynamic-capacity table (<see cref="CellComponents"/>, the data model's one enumeration of
-    /// them) — so a group of it crosses as the CALL lane's variable-length carrier, never as its image alone.</summary>
-    internal static bool HoldsComponents(DataItem item) => CellComponents.PerOccurrence(item) > 0;
-
-    /// <summary>The components of one occurrence of the record of <paramref name="group"/>, in ordinal order: the
-    /// carrier's <c>Components</c> of a SCOPE (the published record, or one element of a dynamic-capacity table,
-    /// whose element is a scope of its own), placed by the description's layout (<see cref="CellComponents.InLayout"/>:
-    /// a RETURNING item has no storage class whose offsets <see cref="CellComponents.Of"/> could read).</summary>
-    private static List<(DataItem Item, int At)> ComponentsOf(DataItem group) =>
-        CellComponents.InLayout(group).Select(p => (p.Item, p.At)).ToList();
-
-    /// <summary>The ordinal of <paramref name="member"/>'s first component within its group <paramref name="group"/>'s
-    /// components: those of the storage children before it, each times its occurrences — the order
-    /// <see cref="CellComponents.Of"/> numbers them in.</summary>
-    private static int OrdinalWithin(DataItem group, DataItem member) =>
-        RecordLayout.ItemSize(group.StorageChildren.TakeWhile(c => !ReferenceEquals(c, member))
-            .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Times(CellComponents.PerOccurrence(c), c))));
-
-    /// <summary>The minimum capacity of a dynamic-capacity table, integer-4 of its FROM phrase ("If integer-4 is absent,
-    /// a value of zero is assumed for it", ISO §2023:13.18.38.4 GR16).</summary>
-    private static int MinimumCapacity(DataItem table) => table.OccursSpec?.InitialCap ?? 0;
-
-    /// <summary>Whether <paramref name="item"/> is or holds a member whose value rides a managed slot of its area rather
-    /// than its bytes — a pointer or object reference (<see cref="SlotWindow.CarriedBySlot"/>, the data model's one
-    /// test) — so a group of it crosses as the CALL lane's cell area (<c>__Area</c>), never as its image alone.</summary>
-    internal static bool HoldsSlots(DataItem item) =>
-        SlotWindow.CarriedBySlot(item) || RecordTree.DescendantsOf(item).Any(SlotWindow.CarriedBySlot);
-
-    /// <summary>The DEPENDING ON item of an OCCURS DEPENDING ON member <paramref name="table"/> whose count the record
-    /// <paramref name="root"/> itself holds — data-name-1 inside the record, which §2023:13.18.38.3 SR20 places before the
-    /// table — or null: a fixed table, or one whose data-name-1 is outside the record, whose property then holds the
-    /// table's whole area, every occurrence the storage has (§2023:8.5.1.8; the image the boundary carries). A COBOL-2002
-    /// data-name-1 written with subscripts (<see cref="OccursSpec.DependingOccurrence"/>) is an occurrence of a table, which the
-    /// record's member properties do not hold as one item, so its table takes that whole-area form too.</summary>
-    private static DataItem? DependingInRecord(DataItem root, DataItem table) =>
-        table.OccursSpec is { DependingOperand: not null, Depending: { } dep, DependingOccurrence.Arity: 0 } && RelativeBits(root, dep) >= 0 ? dep : null;
-
-    /// <summary>The bit offset of <paramref name="item"/> from the start of its ancestor <paramref name="ancestor"/>
-    /// (0 for the ancestor itself), summed along the parent chain over the one placement walk
-    /// (<see cref="BitLayout.StartBitWithin"/>); -1 when <paramref name="item"/> is not under it. Asked only of a
-    /// DEPENDING ON item and of a group holding an OCCURS DEPENDING ON table, neither of which lies in a table
-    /// (§2023:13.18.38.3 2) and 1) b)), so each is one place.</summary>
-    private static int RelativeBits(DataItem ancestor, DataItem item)
-    {
-        int bits = 0;
-        for (DataItem? d = item; d is not null; d = d.Parent)
-        {
-            if (ReferenceEquals(d, ancestor)) return bits;
-            int at = d.Parent is null ? -1 : BitLayout.StartBitWithin(d.Parent, d);
-            if (at < 0) return -1;
-            bits += at;
-        }
-        return -1;
-    }
-
-    /// <summary>An entry that occupies storage of the record: a group or elementary item, never a condition-name or a
-    /// RENAMES entry.</summary>
-    private static bool Occupies(DataItem d) => d.Level is not (66 or 88) && (d.IsGroup || d.IsElementary);
-
-    /// <summary>The record's members: its named, non-redefining subordinates, in source order.</summary>
-    private static IEnumerable<DataItem> MembersOf(DataItem group) =>
-        group.StorageChildren.Where(c => Occupies(c) && c.CobolName is not null);
-
-    /// <summary>The width of the record's image in characters, one per byte of its storage.</summary>
-    internal static int Width(DataItem group) => group.ByteWidth;
-
     /// <summary>One member as the struct presents it. <paramref name="Depending"/> is the DEPENDING ON item of an OCCURS
     /// DEPENDING ON table whose count the record holds (<see cref="DependingInRecord"/>): the array then has that many
     /// entries; every other fixed table's array has its <see cref="DataItem.Occurs"/> (the maximum, for a DEPENDING ON
@@ -150,48 +64,10 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
 
     // ── the record as emit-tree nodes (kb/Work PB6912 step 3: a TypeDecl record struct, nested in the host entry class) ─────────────────────────────────────
 
-    private static readonly PrimitiveType Str = new(Primitive.String), Int = new(Primitive.Int32), Long = new(Primitive.Int64), Bool = new(Primitive.Boolean),
-        Char = new(Primitive.Char), VoidT = new(Primitive.Void);
-    private static readonly ArrayType CharArray = new(Char), StrArray = new(Str);
-    private static readonly EmitType Cell = RuntimeRefs.Types.StorageCell, VarGroup = RuntimeRefs.Types.CobolVarGroup, Profile = RuntimeRefs.Types.NumProfile;
-    /// <summary><c>VarComponent[]</c>: a carrier's one list of components, each its content and, for a table of variable-length elements, its
-    /// occurrences' carriers.</summary>
-    private static readonly ArrayType Components = new(RuntimeRefs.Types.VarComponent);
-    private static readonly EmitType FormatError = RuntimeRefs.Types.FormatException;
-    private static readonly ByRefType FormatErrorRef = new(RuntimeRefs.Types.FormatException, EmitRefKind.Ref);
-    private static readonly EmitType CellFactory = new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]);
+    private static readonly PrimitiveType Long = new(Primitive.Int64), Char = new(Primitive.Char);
+    private static readonly ArrayType StrArray = new(Str);
+    private static readonly EmitType Profile = RuntimeRefs.Types.NumProfile, FormatError = RuntimeRefs.Types.FormatException;
     private static readonly EmitType CellSpan = new GenericInstance(RuntimeRefs.Types.Span_1, [RuntimeRefs.Types.StorageCell]);
-
-    /// <summary>⛔ THE MEMBERS ONE PUBLISHED RECORD DECLARES, BY IDENTITY: the record emitter declares them and the host entry's <c>Call</c> calls them, so the two name one
-    /// signature (rule B1 holds a call to the declaration).</summary>
-    internal sealed record RecordMethods(ModuleType Self)
-    {
-        public CtorRef New => new(Self, []);
-        public MethodRef Land => new(Self, "__Land", [Str, Str], Str, false, 0, MethodRole.Ordinary, [new ParameterDefault(1, "__path", "")], false);
-        public MethodRef Put => new(Self, "__Put", [CharArray, Int, Str, Str], VoidT, false, 0);
-        public MethodRef PutSlots(bool variable) => new(Self, "__PutSlots", variable ? [Cell, Int, Int] : [Cell, Int], VoidT, false, 0);
-        public MethodRef TryGet => new(Self, "__TryGet", [Str, Cell, Int, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Out)], Bool, true, 0);
-        public MethodRef TryGetCarrier => new(Self, "__TryGet", [VarGroup, Cell, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Out)], Bool, true, 0);
-        public MethodRef TryGetDyn => new(Self, "__TryGetDyn", [VarGroup, Cell, Int, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Ref)], Bool, true, 0);
-        public MethodRef PutDyn => new(Self, "__PutDyn", [Components, Int, Str, Str], VoidT, false, 0);
-        public MethodRef Var => new(Self, "__Var", [Str, Str], VarGroup, false, 0, MethodRole.Ordinary, [new ParameterDefault(1, "__path", "")], false);
-        public MethodRef Area(bool variable) => new(Self, "__Area", variable ? [Str, CellFactory] : [Str], Cell, false, 0);
-        public MethodRef TryGetArea => new(Self, "__TryGetArea", [Cell, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Out)], Bool, true, 0);
-        public MethodRef Getter(string property, EmitType type) => new(Self, "get_" + property, [], type, false, 0, MethodRole.Getter, [], false);
-        public MethodRef Setter(string property, EmitType type) => new(Self, "set_" + property, [type], VoidT, false, 0, MethodRole.Setter, [], false);
-        public FieldRef Image => new(Self, "__image", Str, false);
-        public FieldRef Carrier => new(Self, "__var", VarGroup, false);
-    }
-
-    /// <summary>The tree type a host value of <paramref name="type"/> has, and whether it is a reference annotated possibly null (an object reference, whose NULL is its
-    /// initial state, §2023:13.18.63.4 GR4): the host-type table of DESIGN-external-repository §4.3, by the binder's <see cref="HostSurface"/>. A group's is its published record's,
-    /// which its caller names.</summary>
-    internal static (EmitType Type, bool NullableReference) HostTreeType(HostType type, DataItem description) => type.Kind switch
-    {
-        HostTypeKind.Dec => (RuntimeRefs.Types.CobolDec, false),
-        _ when type.Carrier is { } carrier => (CarrierTypes.Of(carrier), carrier.Kind is CarrierKind.ObjectReference),
-        _ => throw new InvalidOperationException($"PublishedRecordEmitter: '{description.CobolName}' ({type.Kind}) has no host tree type here"),   // partial function: the host type kinds a published record holds
-    };
 
     /// <summary>One method's parameters, read by name: a body reads a parameter as the <see cref="ParamPlace"/> of its index and declared type.</summary>
     private sealed class Parameters(EmitBuilder b, ImmutableArray<ParameterDecl> declared)
@@ -217,8 +93,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     private EmitExpr Bytes(EmitExpr bits) => b.Binary(BinaryOp.Divide, bits, I(8));
     private EmitExpr Ld(Local local) => b.Load(b.LocalAt(local));
     private EmitExpr This(ModuleType self) => b.Load(b.ThisAt(self));
-    private EmitExpr Get(RecordMethods r, Member m, EmitExpr receiver) => b.Call(r.Getter(m.Name, m.PropertyType), receiver);
-    private EmitStmt Set(RecordMethods r, Member m, EmitExpr receiver, EmitExpr value) => b.Do(b.Call(r.Setter(m.Name, m.PropertyType), receiver, value));
+    private EmitExpr Get(PublishedRecordMethods r, Member m, EmitExpr receiver) => b.Call(r.Getter(m.Name, m.PropertyType), receiver);
+    private EmitStmt Set(PublishedRecordMethods r, Member m, EmitExpr receiver, EmitExpr value) => b.Do(b.Call(r.Setter(m.Name, m.PropertyType), receiver, value));
     private EmitStmt Assign(Local local, EmitExpr value) => b.Do(b.Store(b.LocalAt(local), value));
 
     /// <summary><c>"[" + i + "]"</c> after a member's path: the parts of an occurrence's name (an <c>int</c> in a string concatenation is its <c>ToString()</c>).</summary>
@@ -260,7 +136,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             members.Add(new Member(m, prop, type, record is null ? null : new ModuleType($"{qualified}.{record}"), DependingInRecord(root, m), OrdinalWithin(group, m)));
         }
         var self = new ModuleType(qualified);
-        var r = new RecordMethods(self);
+        var r = new PublishedRecordMethods(self);
         // A record whose storage holds variable-length components (ISO §2023:8.5.1.12): they have no image, so the record presents them as members and composes the CALL
         // lane's carrier of them (EmitVar).
         var components = ComponentsOf(group);
@@ -325,7 +201,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
 
     /// <summary><c>__Land(string __parameter, string __path = "")</c>: the image the record was read from (or a host-constructed record's blank image), every member landed
     /// into it.</summary>
-    private MethodDecl LandMethod(RecordMethods r, ModuleType self, DataItem group, int width)
+    private MethodDecl LandMethod(PublishedRecordMethods r, ModuleType self, DataItem group, int width)
     {
         var p = new Parameters(b, [Param("__parameter", Str), Param("__path", Str, @default: S(""))]);
         var buffer = b.NewLocal("__b", CharArray);
@@ -336,7 +212,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     }
 
     /// <summary><c>__TryGet(string __s, StorageCell? __c, int __at, string __name, ref FormatException? __bad, out R __r)</c>: the record an image holds.</summary>
-    private MethodDecl TryGetMethod(RecordMethods r, ModuleType self, DataItem root, DataItem group, List<Member> members, int width)
+    private MethodDecl TryGetMethod(PublishedRecordMethods r, ModuleType self, DataItem root, DataItem group, List<Member> members, int width)
     {
         var p = new Parameters(b, [Param("__s", Str), Param("__c", Cell, Nullability.Nullable), Param("__at", Int), Param("__name", Str),
             Param("__bad", FormatError, Nullability.Nullable, kind: EmitRefKind.Ref), Param("__r", self, kind: EmitRefKind.Out)]);
@@ -366,7 +242,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// every component) is distributed into it (<c>StorageCell.StoreVarGroupAt</c>, the store a formal's copy-in makes), and the references are set on top
     /// (<c>__PutSlots</c>), a dynamic-capacity table's element cells included, because a reference is no part of the carrier. Reading is the inverse walk: the cell's
     /// carrier (<c>StorageCell.VarGroupAt</c>) decoded as the carrier-only record decodes it, with each reference read from its slot (<c>__TryGet</c>'s <c>__c</c>).</para></summary>
-    private IEnumerable<MethodDecl> EmitArea(RecordMethods r, ModuleType self, DataItem group, bool variable, int width)
+    private IEnumerable<MethodDecl> EmitArea(PublishedRecordMethods r, ModuleType self, DataItem group, bool variable, int width)
     {
         var cell = b.NewLocal("__c", Cell);
         var get = new Parameters(b, [Param("__c", Cell), Param("__name", Str), Param("__bad", FormatError, Nullability.Nullable, kind: EmitRefKind.Ref),
@@ -415,7 +291,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
 
     /// <summary>One member's initial value in the parameterless constructor; <paramref name="counts"/> gives each DEPENDING ON item the record holds the count its table
     /// starts with (its fewest occurrences), and that table as many entries.</summary>
-    private IEnumerable<EmitStmt> Initial(RecordMethods r, ModuleType self, Member m, IReadOnlyDictionary<DataItem, int> counts)
+    private IEnumerable<EmitStmt> Initial(PublishedRecordMethods r, ModuleType self, Member m, IReadOnlyDictionary<DataItem, int> counts)
     {
         bool text = m.Type.Kind is HostTypeKind.Text;
         var me = This(self);
@@ -476,7 +352,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// carriers (<c>VarComponent.Elements</c>). A table's array is its current capacity (<c>HostLanding.RequireCapacity</c>). A SCOPE root — the
     /// published record, or one element of a dynamic-capacity table, whose element is a scope of its own — has <c>__Var</c> and the carrier's <c>__TryGet</c>; every
     /// record that holds components has <c>__PutDyn</c> and <c>__TryGetDyn</c> over its sub-range of its scope's components.</summary>
-    private IEnumerable<MethodDecl> EmitVar(RecordMethods r, ModuleType self, DataItem group, List<Member> members, List<(DataItem Item, int At)> components,
+    private IEnumerable<MethodDecl> EmitVar(PublishedRecordMethods r, ModuleType self, DataItem group, List<Member> members, List<(DataItem Item, int At)> components,
         bool scopeRoot, int width)
     {
         var put = new Parameters(b, [Param("__d", Components), Param("__dyn", Int), Param("__parameter", Str), Param("__path", Str)]);
@@ -520,7 +396,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         b.Convert(content, RuntimeRefs.Types.VarComponent, ConversionKind.UserDefined, true, RuntimeRefs.VarComponent.op_Implicit);
 
     /// <summary>One member's components into the carrier's one list (<c>__d</c>) at its ordinals from <c>__dyn</c>.</summary>
-    private IEnumerable<EmitStmt> PutDyn(RecordMethods r, ModuleType self, Member m, Parameters p)
+    private IEnumerable<EmitStmt> PutDyn(PublishedRecordMethods r, ModuleType self, Member m, Parameters p)
     {
         EmitExpr[] path = [p["__path"], S(m.Name)];
         var at = Add(p["__dyn"], I(m.Ordinal));
@@ -544,7 +420,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                 var o = b.NewLocal("__o", new ArrayType(VarGroup));
                 block.Add(b.LocalDecl(o, b.NewArray(VarGroup, b.ArrayLength(Ld(a)))));
                 block.Add(Loop(_ => b.ArrayLength(Ld(a)), i => [b.Do(b.Store(b.ElementAt(Ld(o), Ld(i)),
-                    b.Call(new RecordMethods(record).Var, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__parameter"], Dot(Each(path, i)))))]));
+                    b.Call(new PublishedRecordMethods(record).Var, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__parameter"], Dot(Each(path, i)))))]));
                 block.Add(b.Do(b.Store(b.ElementAt(p["__d"], at), b.New(RuntimeRefs.VarComponent.New, S(""), Ld(o), b.Constant(RuntimeRefs.VarComponent.New.ParameterTypes[2], null)))));
                 yield return b.Block([.. block]);
                 yield break;
@@ -554,7 +430,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             block.Add(b.LocalDecl(s, b.New(RuntimeRefs.StringBuilder.New_Int32, Times(b.ArrayLength(Ld(a)), I(elementWidth)))));
             if (m.Record is { } element)
                 block.Add(Loop(_ => b.ArrayLength(Ld(a)), i => [b.Do(b.Call(RuntimeRefs.StringBuilder.Append_String, Ld(s),
-                    b.Call(new RecordMethods(element).Land, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__parameter"], Dot(Each(path, i)))))]));
+                    b.Call(new PublishedRecordMethods(element).Land, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__parameter"], Dot(Each(path, i)))))]));
             // A table of references: an occurrence's image is its reserved positions (the value rides the element cell's slot, __PutSlots).
             else if (SlotWindow.CarriedBySlot(m.Item))
                 block.Add(b.Do(b.Call(RuntimeRefs.StringBuilder.Append_Char_Int32, Ld(s), b.Constant(Char, ' '), Times(b.ArrayLength(Ld(a)), I(elementWidth)))));
@@ -572,7 +448,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         }
         // A group, or a fixed table of groups, that holds components: each record's own, at its ordinals (one occurrence's components times the occurrence number past
         // the first).
-        var nested = new RecordMethods(m.Record!);
+        var nested = new PublishedRecordMethods(m.Record!);
         yield return m.Occurs == 0
             ? b.Do(b.Call(nested.PutDyn, Get(r, m, me), p["__d"], at, p["__parameter"], Dot(path)))
             : Loop(_ => b.ArrayLength(Get(r, m, me)), i => [b.Do(b.Call(nested.PutDyn, b.AddressOf(b.ElementAt(Get(r, m, me), Ld(i))), p["__d"],
@@ -581,7 +457,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
 
     /// <summary>One member's components decoded from the carrier <c>__v</c> at its ordinals from <c>__dyn</c>: a dynamic-length item its content, a dynamic-capacity table
     /// one entry per occurrence it carries (§2023:14.6.9.2 recreates a receiving table at the sender's capacity), each decoded as a member of the element's description.</summary>
-    private IEnumerable<EmitStmt> GetDyn(RecordMethods r, Member m, Parameters p, Local ok)
+    private IEnumerable<EmitStmt> GetDyn(PublishedRecordMethods r, Member m, Parameters p, Local ok)
     {
         EmitExpr[] name = [p["__name"], S(m.Name)];
         EmitExpr At() => Add(p["__dyn"], I(m.Ordinal));
@@ -619,7 +495,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             {
                 if (m.Record is { } record)
                 {
-                    var element = new RecordMethods(record);
+                    var element = new PublishedRecordMethods(record);
                     var g = b.NewLocal("__g", record);
                     EmitExpr[] head = nested ? [b.Load(b.ElementAt(Ld(o), Ld(i))), CellOf(i)] : [b.Load(b.ElementAt(Ld(o), Ld(i))), CellOf(i), I(0)];
                     return [b.Block(b.LocalDecl(g), b.If(b.Call(nested ? element.TryGetCarrier : element.TryGet, null,
@@ -633,7 +509,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             yield return b.Block([.. block]);
             yield break;
         }
-        var inner = new RecordMethods(m.Record!);
+        var inner = new PublishedRecordMethods(m.Record!);
         if (m.Occurs == 0)
         {
             var g = b.NewLocal("__g", m.Record!);
@@ -653,7 +529,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// <summary>A member's references into the cell area <c>__c</c> (<c>__PutSlots</c>): a pointer or object-reference member into its managed slot
     /// (<c>CobolPtr.SlotWrite</c>, the store every description of the area reads through), a data pointer's .NET null as the NULL address, as for an elementary formal; a
     /// nested record's through its own. The image walk (<c>__Put</c>) has already required every table to have its occurrences.</summary>
-    private EmitStmt PutSlots(RecordMethods r, ModuleType self, DataItem group, Member m, Parameters p)
+    private EmitStmt PutSlots(PublishedRecordMethods r, ModuleType self, DataItem group, Member m, Parameters p)
     {
         var me = This(self);
         EmitStmt Value(EmitExpr value, EmitExpr cell, EmitExpr at)
@@ -673,14 +549,14 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                     b.Call(RuntimeRefs.StorageCell.DynTableAt, p["__c"], Add(p["__dyn"], I(m.Ordinal)), I(MinimumCapacity(m.Item)), I(m.Item.ByteWidth)))),
                 Loop(_ => b.ArrayLength(Get(r, m, me)), i => [m.Record is { } record
                     // the element's own scope: numbered from zero
-                    ? b.Do(b.Call(new RecordMethods(record).PutSlots(ComponentsOf(m.Item).Count > 0), b.AddressOf(b.ElementAt(Get(r, m, me), Ld(i))),
+                    ? b.Do(b.Call(new PublishedRecordMethods(record).PutSlots(ComponentsOf(m.Item).Count > 0), b.AddressOf(b.ElementAt(Get(r, m, me), Ld(i))),
                         ComponentsOf(m.Item).Count > 0 ? [ElementCell(i), I(0), I(0)] : [ElementCell(i), I(0)]))
                     : Value(b.Load(b.ElementAt(Get(r, m, me), Ld(i))), ElementCell(i), I(0))]));
         }
         // A nested record's components are numbered within the same scope, past this member's ordinal (one occurrence's worth per occurrence of a fixed table), exactly
         // as the carrier numbers them (__PutDyn).
         EmitStmt Put(EmitExpr receiver, EmitExpr value, EmitExpr at, Func<EmitExpr, EmitExpr> dyn) => m.Record is { } record
-            ? b.Do(b.Call(new RecordMethods(record).PutSlots(HoldsComponents(m.Item)), receiver,
+            ? b.Do(b.Call(new PublishedRecordMethods(record).PutSlots(HoldsComponents(m.Item)), receiver,
                 HoldsComponents(m.Item) ? [p["__c"], at, dyn(Add(p["__dyn"], I(m.Ordinal)))] : [p["__c"], at]))
             : Value(value, p["__c"], at);
         return m.Occurs == 0
@@ -690,7 +566,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     }
 
     /// <summary>One member landed into the image buffer <c>__b</c> (<c>__Put</c>).</summary>
-    private IEnumerable<EmitStmt> PutMember(RecordMethods r, ModuleType self, DataItem root, DataItem group, Member m, Parameters p)
+    private IEnumerable<EmitStmt> PutMember(PublishedRecordMethods r, ModuleType self, DataItem root, DataItem group, Member m, Parameters p)
     {
         if (m.IsComponent) yield break;   // a component has no image: it lands in the carrier (EmitVar)
         // A reference has no image: it lands in its slot (__PutSlots), and a table of them is held to its occurrences here.
@@ -701,7 +577,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         if (m.Occurs == 0)
         {
             yield return m.Record is { } record
-                ? b.Do(b.Call(new RecordMethods(record).Put, Get(r, m, me), p["__b"], Position(group, m, p["__at"], null), p["__parameter"], Dot(path)))
+                ? b.Do(b.Call(new PublishedRecordMethods(record).Put, Get(r, m, me), p["__b"], Position(group, m, p["__at"], null), p["__parameter"], Dot(path)))
                 : PutLeaf(m.Item, m.Type, Get(r, m, me), Position(group, m, p["__at"], null), Name(path), p["__b"], p["__parameter"]);
             yield break;
         }
@@ -721,7 +597,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         yield return b.Block(
             b.LocalDecl(a, require),
             Loop(_ => b.ArrayLength(Ld(a)), i => [m.Record is { } element
-                ? b.Do(b.Call(new RecordMethods(element).Put, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__b"], Position(group, m, p["__at"], i), p["__parameter"],
+                ? b.Do(b.Call(new PublishedRecordMethods(element).Put, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__b"], Position(group, m, p["__at"], i), p["__parameter"],
                     Dot(Each(path, i))))
                 : PutLeaf(m.Item, m.Type, b.Load(b.ElementAt(Ld(a), Ld(i))), Position(group, m, p["__at"], i), Name(Each(path, i)), p["__b"], p["__parameter"])]));
     }
@@ -737,7 +613,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         switch (type.Kind)
         {
             case HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec:
-                return Copy(HostEntryEmitter.FormatImage(b, HostEntryEmitter.Unsigned16(b, pic, HostEntryEmitter.Land(b, value, ProfileOf(leaf), parameter, member)), ProfileOf(leaf)));
+                return Copy(HostNumericNodes.FormatImage(b, HostNumericNodes.Unsigned16(b, pic, HostNumericNodes.Land(b, value, ProfileOf(leaf), parameter, member)), ProfileOf(leaf)));
             case HostTypeKind.Index:
                 return Copy(b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, SeedNodes.ToInt128(b, value), ProfileOf(leaf)));
             case HostTypeKind.Float:
@@ -759,7 +635,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     }
 
     /// <summary>One member decoded from the image <c>__s</c> (<c>__TryGet</c>).</summary>
-    private IEnumerable<EmitStmt> GetMember(RecordMethods r, DataItem root, DataItem group, Member m, Parameters p, Local ok)
+    private IEnumerable<EmitStmt> GetMember(PublishedRecordMethods r, DataItem root, DataItem group, Member m, Parameters p, Local ok)
     {
         if (m.IsComponent) yield break;   // a component has no image: it is decoded from the carrier (EmitVar)
         EmitExpr[] name = [p["__name"], S(m.Name)];
@@ -793,7 +669,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         {
             var g = b.NewLocal("__g", record);
             yield return b.Block(b.LocalDecl(g),
-                b.If(b.Call(new RecordMethods(record).TryGet, null, p["__s"], p["__c"], at, Dot(name), b.AddressOf(p.At("__bad")), b.AddressOf(b.LocalAt(g), EmitRefKind.Out)),
+                b.If(b.Call(new PublishedRecordMethods(record).TryGet, null, p["__s"], p["__c"], at, Dot(name), b.AddressOf(p.At("__bad")), b.AddressOf(b.LocalAt(g), EmitRefKind.Out)),
                     b.Block(assign(Ld(g))), b.Block(Assign(ok, Flag(false)))));
             yield break;
         }
@@ -820,7 +696,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         switch (type.Kind)
         {
             case HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec:
-                yield return HostEntryEmitter.NumericDecode(b, type, pic, chars, ProfileOf(leaf), () => name, assign, bad, Assign(ok, Flag(false)));
+                yield return HostNumericNodes.NumericDecode(b, type, pic, chars, ProfileOf(leaf), () => name, assign, bad, Assign(ok, Flag(false)));
                 break;
             // An INDEX data item is of class index, of which no class condition may be asked ("Identifier-1 shall not reference a data item of class index", ISO
             // §2023:8.8.4.4.3 SR1), so the validity rule does not apply: its eight bytes are the value the program stored, and the codec decodes them as the record struct's
