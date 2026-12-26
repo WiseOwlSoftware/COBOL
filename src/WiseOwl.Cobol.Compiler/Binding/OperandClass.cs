@@ -58,8 +58,25 @@ internal static class OperandClass
     /// extension (an alphanumeric item's digit characters decoded as an unsigned integer). An
     /// item of class object or class pointer (§2023:8.5.2.1 Table 2) holds a REFERENCE, not characters, so there is
     /// nothing to decode and the extension cannot reach it: `COMPUTE N = SELF` or `= O` with O an object reference
-    /// goes on to a C# conversion error in the generated program.</summary>
-    public static bool IsDigitDecodable(BoundOperand op) => ClassOf(op) is not (CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer);
+    /// goes on to a C# conversion error in the generated program. A boolean operand holds boolean values and no digits, and a figurative constant other than ZERO, or an ALL literal, stands for
+    /// characters whose number its context decides (§2023:8.3.3.6.4 GR3), so neither has a number to decode.</summary>
+    public static bool IsDigitDecodable(BoundOperand op) =>
+        op is not (BoundFigurative { Kind: not 'Z' } or BoundAllLiteral)
+        && ClassOf(op) is not (CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer or CobolClass.Boolean);
+
+    /// <summary>Whether an operand a character position refuses can still be read by the <c>--permissive</c> coercion, as the text of its
+    /// value. An item of class index (§2023:8.5.2.1 Table 2) holds an occurrence number the program never writes as characters, and one of
+    /// class object, pointer or message-tag a reference: neither has a text.</summary>
+    public static bool HasCharacters(BoundOperand op) =>
+        ClassOf(op) is not (CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer or CobolClass.Index);
+
+    /// <summary>Is the operand of class numeric or index in every reading it has: one compared as a number, never as text?</summary>
+    public static bool IsNumberOnly(BoundOperand op) =>
+        CandidateClasses(op) is { Length: > 0 } classes && Array.TrueForAll(classes, c => c is CobolClass.Numeric or CobolClass.Index);
+
+    /// <summary>Has the operand no numeric reading: is it one compared as text only?</summary>
+    public static bool IsTextOnly(BoundOperand op) =>
+        CandidateClasses(op) is { Length: > 0 } classes && Array.TrueForAll(classes, c => c is not (CobolClass.Numeric or CobolClass.Index));
 
     /// <summary>The §2023:8.8.1.1 answer for a resolved data item — the <see cref="ClassOfItem"/> lane, for the
     /// <c>ReferenceResolver</c> fast path that never builds a <see cref="Place"/>.</summary>
