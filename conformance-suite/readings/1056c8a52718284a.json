@@ -6,6 +6,5 @@
   {"id": "incomplete", "text": "incomplete content of a locale, during an operation using that locale, sets EC-LOCALE-INVALID", "observable": "yes", "restricts": "no"},
   {"id": "invalid-locale-content-condition", "text": "\"If the locale content is invalid or incomplete during an operation using a locale, the EC-LOCALE-INVALID exception condition is set to exist and the operation is unsuccessful\"", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "a_locale_with_incomplete_content", "test-digest": "c67891185ec5ea5e", "shows": ["incomplete"], "how": "read", "reader": "opus"},
   {"test": "default_locales_are_found", "test-digest": "4d2db81d49e2d362", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_set_to_a_missing_locale", "test-digest": "0d985dc4c826f6cc", "shows": ["missing", "unsuccessful"], "how": "read", "reader": "opus"}]}
