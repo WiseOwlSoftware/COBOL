@@ -17,7 +17,8 @@
   {"id": "e", "text": "an absolute line whose description appears later than that of a relative line", "observable": "yes", "restricts": "yes"},
   {"id": "e-excused", "text": "such lines are accepted when each is subject to a different PRESENT WHEN clause", "observable": "yes", "restricts": "no"},
   {"id": "absolute-line-under-present-when", "text": "d) \"one or more absolute lines, not subject to any PRESENT WHEN clause\", the other side: the absolute line is subject to one, so the relative line after it may pass the limit", "observable": "yes", "restricts": "no"},
-  {"id": "relative-after-two-absolute-lines", "text": "d) \"one or more absolute lines\": more than one before the relative lines, which count from the last", "observable": "yes", "restricts": "yes"}],
+  {"id": "relative-after-two-absolute-lines", "text": "d) \"one or more absolute lines\": more than one before the relative lines, which count from the last", "observable": "yes", "restricts": "yes"},
+  {"id": "largest-relative-line-comes-first", "text": "d) \"this rule applies only to the vertically largest of them\": the largest is not the last relative line", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "absolute_line_under_present_when_before_relative", "test-digest": "9961a314e5b71b4a", "shows": ["absolute-line-under-present-when"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-heading-region-legal", "test-digest": "afefc012debc56f9", "shows": [], "how": "read", "reader": "opus"},
@@ -32,6 +33,7 @@
   {"test": "c13r-line-paged-page-heading-region-flagged", "test-digest": "7c05a67c9b3229cf", "shows": ["c-lower"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-relative-line-past-lower-limit-flagged", "test-digest": "2488804dac4dccc9", "shows": ["d-lines"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-report-heading-region-flagged", "test-digest": "176b22ce0238cb9a", "shows": ["c-lower"], "how": "read", "reader": "opus"},
+  {"test": "different-present-when-largest-line-first", "test-digest": "018e28cbf23c3f25", "shows": ["largest-relative-line-comes-first"], "how": "read", "reader": "opus"},
   {"test": "different-present-when-largest-line-past-limit", "test-digest": "c662665ddb8c86a4", "shows": ["d-largest"], "how": "read", "reader": "opus"},
   {"test": "group-of-relative-lines-past-the-lower-limit", "test-digest": "893fe029d45ea74f", "shows": ["d-groups"], "how": "read", "reader": "opus"},
   {"test": "group-of-relative-lines-past-the-lower-limit-control", "test-digest": "04dc9cd95c6d4b2a", "shows": ["d-at-limit"], "how": "read", "reader": "opus"},
