@@ -422,14 +422,14 @@ public sealed class OoClassSymbol
             with { Carried = IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName };
 
     /// <summary>⛔ THE description <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> has where it is written in this class (§2023:13.18.60.4 GR22 e)), which SELF
-    /// has too: the class as the table keys it, its C# type when it is imported and whether it is carried. The copy source of an imported class
+    /// has too: the class as the table keys it, its externalized name, its C# type when it is imported and whether it is carried. The copy source of an imported class
     /// (<see cref="CopyOf"/>) is that class, and is in no name table, so its text describes the imported one, as every other reference its text makes to its own name does.</summary>
     public ObjectRefDescriptor ActiveClass(bool factory)
     {
         var described = CopyOf ?? this;
         return ObjectRefDescriptor.ActiveClass(described.Name, factory) with
         {
-            ClrName = described.DescribedClrName, Carried = described.IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName,
+            Identity = described.ExternalizedName, ClrName = described.DescribedClrName, Carried = described.IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName,
         };
     }
 

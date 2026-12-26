@@ -490,7 +490,7 @@ public static class StrongTypeModel
         // the backing of DigitPositions, a representation detail the codec persists: neither compared nor keyed
         ProfileMember.WrittenDigitPositions => (ProfileCompare.Not, ProfileKeySlot.None, p.WrittenDigitPositions),
         ProfileMember.HoldsSign => (ProfileCompare.Not, ProfileKeySlot.Value, p.HoldsSign),
-        ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),
+        ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),   // keyed by its KeyText
         // a function of Category alone (the carrier decision Carrier reads), listed after the key text
         // was fixed: neither compared nor keyed, so no emitted type-identity key changes
         ProfileMember.IsStringCarrier => (ProfileCompare.Not, ProfileKeySlot.None, p.IsStringCarrier),
@@ -533,7 +533,7 @@ public static class StrongTypeModel
             // The carrier and the initial state keep the labels ClrType and DefaultInitializer they had when they were C# text, and their KeyText is the value: the key is
             // compared across separately compiled programs (§2023:14.8.2.2) and every key already carried spells it (kb/Work PB6849, PB7050).
             text.Append(m switch { ProfileMember.Carrier => "ClrType", ProfileMember.InitialState => "DefaultInitializer", _ => m.ToString() }).Append(" = ");
-            if (slot is ProfileKeySlot.Value) text.Append(value);
+            if (slot is ProfileKeySlot.Value) text.Append(m is ProfileMember.ObjectRef ? p.ObjectRef?.KeyText : value);
         }
         return text.Append(" }").ToString();
     }
