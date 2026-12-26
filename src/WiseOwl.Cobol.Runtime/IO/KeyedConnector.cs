@@ -1070,19 +1070,17 @@ public abstract class KeyedConnector : FileConnector
     /// statement's own invalid key conditions have passed and before it touches the file: the transactions' holdings
     /// (<see cref="HoldingsGate"/>, '51' or a RETRY's exhaustion status); a rollback or a RETRY wait during it makes the
     /// statement evaluate its conditions again against the file as it is now (<paramref name="again"/>, the statement
-    /// itself, which returns the status it assigned); then, for a WRITE or REWRITE (<paramref name="lockedRecord"/>,
-    /// the record's identity: §2023:14.9.51.4 GR11 and §2023:14.9.35.4 GR12 set a record lock, a DELETE sets none), the lock request as the last
-    /// check ('54' / '53', <see cref="FileConnector.CommitGate"/>) and the lock itself ('51', <see cref="FileConnector.RecordLockAttempt"/>);
-    /// a wait for it makes the statement evaluate its conditions again too. Returns the status the statement ends
+    /// itself, which returns the status it assigned); then the ceiling of a lock the statement sets ('54' / '53',
+    /// <see cref="FileConnector.CommitGate"/>) and, last, the hold on the record it changes (<paramref name="record"/>, its lock
+    /// identity: '51', <see cref="FileConnector.RecordHold"/>); a wait for it makes the statement evaluate its conditions again too. Returns the status the statement ends
     /// with, already assigned, or null when the statement goes on to its change.</summary>
-    private protected string? MutationGate(Func<IReadOnlyList<byte[]>> holdingKeys, Func<string> again, Func<string>? lockedRecord)
+    private protected string? MutationGate(Func<IReadOnlyList<byte[]>> holdingKeys, Func<string> again, Func<string> record)
     {
         if (HoldingsGate(holdingKeys, out bool reevaluate) is { } locked) return Status = locked;
         if (reevaluate) return again();
-        if (lockedRecord is null) return null;
         if (RefusedAtCommit() is { } ceiling) return Status = ceiling;
-        if (RecordLockAttempt is null) return null;
-        if (RecordLockRefusal(lockedRecord(), out bool waited) is { } refused) return Status = refused;
+        if (RecordHold is null) return null;
+        if (RecordHoldRefusal(record(), out bool waited) is { } refused) return Status = refused;
         return waited ? again() : null;
     }
 

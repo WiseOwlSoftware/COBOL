@@ -375,7 +375,7 @@ public sealed class RelativeConnector : KeyedConnector
         // The transactions' HOLDINGS (2.2.1.10): after the invalid key conditions (GR33, which ignore locks), before the
         // record is touched — a record number another transaction deleted is still its holding.
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Write(image, length, extents),
-                lockedRecord: () => Identity(slot)) is { } ended)
+                record: () => Identity(slot)) is { } ended)
             return ended;                                                  // '51' (RETRY: §2023:14.9.51.4 GR16), '54' / '53'
         if (RemovedFileRefusal is { } gone) return Status = gone;
         var written = _st.Insert(slot, frame, Entered, out bool inserted, TransactionFor(RelativeStore.Key(slot), beforeImage: null));
@@ -438,7 +438,7 @@ public sealed class RelativeConnector : KeyedConnector
         if (present is null) return Status = FileStatusCode.RecordNotFound;                     // '23'
         var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Rewrite(image, length, extents),
-                lockedRecord: () => Identity(slot)) is { } ended)
+                record: () => Identity(slot)) is { } ended)
             return ended;                                                  // '51' (2.2.1.10), '54' / '53'
         var replaced = _st.Replace(slot, frame, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (RecordWriteFailed(replaced) is { } refused) return Status = refused;   // '24' (§2023:9.1.13.5 GR4) / '30' (§2023:9.1.13.6 GR1)
@@ -461,7 +461,7 @@ public sealed class RelativeConnector : KeyedConnector
         // control the DELETE holds the record number, which stays held after the record is gone.
         if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (present is null) return Status = FileStatusCode.RecordNotFound;
-        if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], Delete, lockedRecord: null) is { } ended)
+        if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], Delete, record: () => Identity(slot)) is { } ended)
             return ended;                                                  // '51'
         var deleted = _st.Delete(slot, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (Failed(deleted) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too

@@ -784,14 +784,19 @@ lock) and every organization's WRITE and REWRITE asks it once (`RefusedAtCommit(
 first changes the file or its store: the sequential record, line and print arms, `RelativeConnector.Write`/`Replace`,
 `IndexedConnector.Write`/`Rewrite`. A new organization or arm inherits the order by calling it at its commit point.
 
-**The lock itself is taken there too, before the change.** §2023:12.4.5.9.4 GR8 makes the setting of a record lock part of the
-statement's operation, so a WRITE or REWRITE WITH LOCK that answers success holds the lock, and one that cannot have it is
-unsuccessful (`51`, the RETRY phrase applying) with the file unchanged. After the ceiling the organization makes the attempt
-(`FileConnector.RecordLockAttempt`) on the record it is about to change; `GovernedStatement.RequestedLock` keeps the lock when the
-statement succeeds and gives it back when it does not. A keyed statement is inside the store mutex; one that waited for the
-lock evaluates its conditions again. A sequential WRITE makes the attempt in its append step (`SequentialConnector.EnterAppend`),
-which keeps every other run unit's writer out, so the ordinal of the record is known before the record is in the file.
-Two run units that compete at that instant are `WriteWithLockCompetitionTests`.
+**The record is held from there through the change.** A REWRITE or DELETE of a record another connector has locked is
+unsuccessful (`51`, the RETRY phrase applying, the file unchanged: §2023:14.9.35.4 GR11, §2023:14.9.10.4 GR6), and a test made before the
+change is stale by the time of the change unless the record is held. §2023:12.4.5.9.4 GR8 makes the setting of a record lock part of the
+statement's operation, so a WRITE or REWRITE WITH LOCK that answers success holds the lock. Both are one rule: after the ceiling the
+organization takes a hold on the record it is about to change (`FileConnector.RecordHold`, an `IRecordHold`), and `GovernedStatement.RecordHold`
+says what the hold is. For a statement that sets a new lock it is that lock, kept when the statement succeeds and given back when it
+does not. For any other REWRITE or DELETE whose file another run unit can have open it is the record's byte alone
+(`RecordLockTable.HoldForChange`), given back when the change is made: no lock, no ceiling, no presence byte. A WRITE that sets no lock takes
+none, because no connector can have locked a record that does not exist. A keyed statement is inside the store mutex, which a RETRY wait lets go
+of: a statement that waited evaluates its conditions again and the hold is its last test. A sequential change takes the hold in its journal step
+(`SequentialConnector.EnterChange`), which keeps every other run unit's sharing writer out, so the ordinal of a record a WRITE appends is known
+before the record is in the file and two writers of one record wait for each other. The interleavings are `WriteWithLockCompetitionTests`
+and `CommitRollbackRuntimeTests.A_record_locked_while_the_statement_waits_for_a_holding_is_not_changed`.
 
 **The SEQUENTIAL organization publishes its record locks the same way.** Its `RecordLocks` endpoint is made for
 the handle beneath its reader or writer (`FileConnector.FileLock`, read through `HostFile.FileOf`), writable exactly
