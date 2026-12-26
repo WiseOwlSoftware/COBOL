@@ -325,7 +325,7 @@ internal sealed partial class EcEmitter
             EmitStmt? statement = file.Store is { } store
                 ? b.If(ended, b.Block(b.Try(b.Block(store()), [b.Catch(RuntimeRefs.Types.CobolFatalException, null, null, b.Block())])))
                 : operation ? b.Do(ended) : null;
-            if (statement is not null) pending.Add(Note(statement, $"the I-O status of '{file.File.ConnectorKey.Text}' before the exception processing (§2023:9.1.13.1)"));
+            if (statement is not null) pending.Add(Note(statement, $"the I-O status of '{file.File.DisplayName}' before the exception processing (§2023:9.1.13.1)"));
         }
         return pending.ToImmutable();
     }
