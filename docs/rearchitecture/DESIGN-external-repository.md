@@ -867,7 +867,8 @@ internal sealed record StructureRecord(int Index, string Name, RepositoryPrefix 
 /// Every prototype carries its signature: none is resolved without one (§8).
 internal sealed record PrototypeRecord(int Index, RepositoryUnitKind Kind, string ExternalizedName,
     RecordList<FormalRecord> Formals, DescriptionRecord? Returning);
-internal sealed record ExpansionIdentity(string DefinitionIdentity, RecordList<string> ActualIdentities, string Key, RecordList<string> Parts, bool OwnAssembly);
+internal sealed record ExpansionIdentity(string DefinitionIdentity, RecordList<string> ActualIdentities, string Key, RecordList<string> Parts,
+    RecordList<string> Homes, bool OwnAssembly);
 internal sealed record ResolutionRecord(string Word, bool IsInterface, string Identity);
 /// A definition another compilation binds again (a skeleton's expansion, §10.5; a copy of an imported class, OO_DESIGN):
 /// its post-text-manipulation source, its own REPOSITORY's class and interface resolutions, and the state it was compiled under.
@@ -1984,11 +1985,11 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     the pre-bind screens (level numbers, integer operands, procedure formats, end markers, areas, directive placement) run before any
     expansion exists; they are error-only, and the published skeleton passed them under the same state. Every other walk
     is on `Texts`. The frontend's two token screens (`LiteralScreen`, `WordCharacterScreen`) are screens of the text too:
-   the binder driver runs each over every member of `Texts`, and they position a report by
+   `ValidationSchedule` runs each over every member of `Texts`, and they position a report by
     `ExpansionToken.CursorOf(token)`, the one token-to-cursor rule (in the frontend, beside the screens; `DiagnosticCursorAt.At` asks it
     too), so a repository text's report is printed at its entry naming the expansion and the group can withdraw it. The COBOL-2023
-    removal of a word character, a warning under `--permissive`, is the report of this kind that exists: placement (a) printed it from the
-    expansion's own compilation and placement (b) printed nothing, because the screen walked the written tree alone. The word screen's
+    removal of a word character, a warning under `--permissive`, is the report of this kind that exists: both placements print it, placement (a) from the
+    expansion's own compilation and placement (b) because the screen walks every member of `Texts`. The word screen's
     once-per-word rule is per text, each member a walk of its own (`WordCharacterScreen.RunOnTree` builds its set per call). The literal
     screen's gates are introductions and its rules errors, which the published skeleton passed under the same state, so it reports nothing of
     such a text today and asks it so that the next warning-severity gate needs no site. Every screen of the text skips the tokens the client wrote into it, asked

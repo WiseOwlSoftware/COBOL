@@ -918,7 +918,7 @@ quotient truncated toward zero at identifier-3's scale with every integer digit,
 subtraction keep exact. The stored quotient is the final transfer's, `FinalQuotient`, held to the SDIDI's 34 digits
 (`CobolExact.DivToOdd`), and truncating THAT at the scale gave a subsidiary quotient of 34 digits: `DIVIDE FUNCTION ABS (A * A * A + 4321)
 BY 1000 GIVING Q REMAINDER R` (A = 10^15 - 1, a 42-digit quotient, a size error at `Q PIC S9(18)` with the remainder still stored,
-DOC-A.1-70) stored R = 99999999994 where GnuCOBOL's exact `cob_div_remainder` and rule 7 give 320. The truncation is the nested
+DOC-A.1-70), so R would not be the 320 that GnuCOBOL's exact `cob_div_remainder` and rule 7 give. The truncation is the nested
 quotient's, `CobolExact.TruncatedQuotient`, at the receiver's own scale. The standard-decimal lane and an SDIDI-only native pair keep
 the SDIDI's 34-digit quotient (§2023:14.9.12.4 GR1 names the SDIDI expression; DOC-A.1-82 the lane). The STORED quotient of a size error is
 still the 34-digit image's low-order digits (a lead, not a rule).

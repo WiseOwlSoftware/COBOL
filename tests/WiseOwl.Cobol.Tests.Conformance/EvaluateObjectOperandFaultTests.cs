@@ -90,8 +90,8 @@ public sealed class EvaluateObjectOperandFaultTests
 
     /// <summary>⛔ THE INSERTION ENDS AT A COMPLETE SIMPLE CONDITION (ISO §2023:8.8.4.12.4 GR1: "The insertion
     /// of an omitted subject and/or relational operator terminates once a complete simple condition is encountered
-    /// within a complex condition"). A bare value after a condition-name, a class or sign condition, a parenthesized
-    /// group or a truth word is no object of the carried relation and no condition either (COBOL2318, §2023:8.8.4.2.1); an
+    /// within a complex condition"). A bare value after a condition-name, a class or sign condition or a parenthesized
+    /// group is no object of the carried relation and no condition either (COBOL2318, §2023:8.8.4.2.1); an
     /// abbreviated relation there has no subject (COBOL2552, §2023:8.8.4.12.1); a STATED relation restarts the insertion,
     /// so the value after it is its object. The refused pair draws these beside its Table 15 verdict, as the same
     /// condition in an IF draws them alone.</summary>
