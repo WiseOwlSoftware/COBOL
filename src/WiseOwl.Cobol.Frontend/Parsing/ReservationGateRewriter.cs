@@ -87,8 +87,10 @@ public static class ReservationGateRewriter
     /// parenthesized addend; a pass that fails inside that paren has found text only the SUM function's argument list reads
     /// (<c>SUM WA SUM (WB WC)</c>), so <see cref="ReportSumReading"/> makes the paren that list and the source is parsed
     /// again. A right parenthesis that closes nothing is taken out of the text and reported once
-    /// (<see cref="UnbalancedParenthesisReading"/>), and the source is parsed again. Every whole-group parse therefore gets all
-    /// four decisions from the one entry.</para>
+    /// (<see cref="UnbalancedParenthesisReading"/>), and the source is parsed again. A PERFORM whose reserved word a pass read as the
+    /// name of a procedure the program does not have is read as an inline PERFORM where that format takes the word
+    /// (<see cref="InlinePerformReading"/>), and the source is parsed again. Every whole-group parse therefore gets all
+    /// five decisions from the one entry.</para>
     /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
     /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
@@ -111,6 +113,7 @@ public static class ReservationGateRewriter
         var zeroSigns = new ZeroSignReading(tokens);
         var reportSums = new ReportSumReading(tokens);
         var parentheses = new UnbalancedParenthesisReading(tokens);
+        var inlinePerforms = new InlinePerformReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
         // the occurrences whose keyword reading the gate has SEEN parse, the only ones it may put back.
         var keywordReadings = new HashSet<int>();
@@ -132,6 +135,8 @@ public static class ReservationGateRewriter
                 Retype(tokens, retypes.FreedReservedWords, retypes.KeptKeywords);
                 continue;
             }
+            // Before a word is freed: under --permissive a reserved word that names no procedure of the program is still the keyword.
+            if (inlinePerforms.Revise(parser)) continue;
             if (parser.FreeGatedDeclarations.Where(freed.Add).ToList() is { Count: > 0 } newlyFreed)
             {
                 keywordReadings.UnionWith(KeywordsReadIn(tree, newlyFreed, witness.Offenders));
@@ -146,6 +151,7 @@ public static class ReservationGateRewriter
             if (reportSums.Revise(witness.Offenders)) continue;
             // A right parenthesis that closes nothing is one fault, and the text without it is what the program says.
             if (parentheses.Revise(tree, witness.Offenders)) continue;
+            inlinePerforms.Restore();
             int parseStart = diagnostics.Diagnostics.Count;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
             if (parentheses.Any)

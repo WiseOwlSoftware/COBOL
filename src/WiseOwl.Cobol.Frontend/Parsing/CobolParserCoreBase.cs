@@ -677,7 +677,24 @@ public closed class CobolParserCoreBase : Parser
     /// (<see cref="gatedWordFreeHere"/>), and a free word is retyped there for the same reason. Recorded only
     /// when §2023:8.9 leaves it free here; where §2023:8.9 reserves it the match stands and the funnel answers COBOL0901.
     /// Actions never run during prediction.</summary>
-    protected void gatedDeclaration(IToken? word) => FreeGatedWord(word);
+    protected void gatedDeclaration(IToken? word)
+    {
+        FreeGatedWord(word);
+        if (ReservedGatedWord(word) is not { } reserved || Context.Parent is not { RuleIndex: CobolParserCore.RULE_procedureName } name) return;
+        if (name.Parent is { RuleIndex: CobolParserCore.RULE_paragraphName or CobolParserCore.RULE_sectionName })
+            (_reservedProcedures ??= new(StringComparer.Ordinal)).Add(reserved);
+        else
+            (_reservedProcedureReferences ??= []).Add((word!, reserved));
+    }
+
+    /// <summary>The words this pass read as a procedure-name in a reference, that §2023:8.9 reserves at this edition (whatever
+    /// <c>--permissive</c> admits), and that the program gives to no paragraph or section: what <see cref="InlinePerformReading"/>
+    /// asks about. Cleared by <see cref="Reset"/>.</summary>
+    internal IEnumerable<IToken> ReservedWordsReferredToAsProcedures =>
+        _reservedProcedureReferences?.Where(r => _reservedProcedures?.Contains(r.Reserved) != true).Select(r => r.Word) ?? [];
+
+    private List<(IToken Word, string Reserved)>? _reservedProcedureReferences;
+    private HashSet<string>? _reservedProcedures;
 
     private void FreeGatedWord(IToken? word)
     {
@@ -1319,6 +1336,8 @@ public closed class CobolParserCoreBase : Parser
         _limits?.Reset();   // ANTLR's constructor resets the parser before this class is initialized
         RestoreWordsReadAsNames();   // a new pass reads the source as written
         _freeGatedDeclarations = null;
+        _reservedProcedureReferences = null;
+        _reservedProcedures = null;
         _declaredNames = null;
         _communicationNames.Clear();
         _screenNames.Clear();

@@ -60,6 +60,11 @@ internal sealed class ResimulationWalk : ParserATNSimulator
                 (parent, frame) => SingletonPredictionContext.Create(parent, frame))))]);
     }
 
+    /// <summary>A walk positioned at the start of <paramref name="rule"/>, which is the root of every stack: what the rule itself
+    /// takes, whatever stands around it.</summary>
+    public static ResimulationWalk AtTheStartOf(Parser recognizer, int rule)
+        => new(recognizer, [new ATNConfig(recognizer.Atn.ruleToStartState[rule], 1, EmptyPredictionContext.Instance)]);
+
     /// <summary>⛔ TAKES THE PHRASE THAT BEGINS AT TOKEN <paramref name="first"/>, AND THE IMPERATIVE BLOCK THAT FOLLOWS ITS
     /// WORDS AS ONE STATEMENT. The words are the tokens from <paramref name="first"/> up to where a
     /// statement may begin (<c>ELSE</c>; <c>WHEN OTHER</c>; <c>WHEN</c> and its selection objects; <c>NOT ON SIZE
@@ -398,6 +403,35 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             }
         }
         return [.. rules.Select(r => CobolParserCore.ruleNames[r])];
+    }
+
+    /// <summary>Is <paramref name="own"/>, a rule context on the parser's real invocation stack, open at the walk's position on some path at
+    /// a place where its rule cannot end: does its rule-local next set lack the rule's end? The frames are those
+    /// <see cref="OpenRuleNames"/> reads. A PERFORM before its END-PERFORM is one; an IF whose END-IF stands in brackets is open there too,
+    /// and may end.</summary>
+    public bool IsUnfinished(ParserRuleContext own)
+    {
+        bool StandsIn(ATNState state, PredictionContext stack) => state.ruleIndex == own.RuleIndex
+            && !atn.NextTokens(state).Contains(TokenConstants.EPSILON) && OwnContexts(stack).Contains(own);
+        var seen = new HashSet<PredictionContext>();
+        var work = new Stack<PredictionContext>();
+        foreach (var c in _entered)
+        {
+            if (StandsIn(c.state, c.context)) return true;
+            work.Push(c.context);
+        }
+        while (work.TryPop(out var stack))
+        {
+            if (!seen.Add(stack)) continue;
+            for (int i = 0; i < stack.Size; i++)
+            {
+                int returnState = stack.GetReturnState(i);
+                if (returnState == PredictionContext.EMPTY_RETURN_STATE) continue;
+                if (StandsIn(atn.states[returnState], stack.GetParent(i))) return true;
+                work.Push(stack.GetParent(i));
+            }
+        }
+        return false;
     }
 
     /// <summary>Can a rule invocation standing at <paramref name="state"/> still take a token of its own: does its
