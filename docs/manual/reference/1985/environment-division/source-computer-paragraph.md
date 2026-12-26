@@ -122,7 +122,7 @@ ALWAYS SHOWN
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb1088_dbg_contained`
 - `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb5920-source-computer-literal-name`
@@ -133,6 +133,7 @@ ALWAYS SHOWN
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_4-4`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_4-5`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-SR-VI_4_3_3-1`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/contained-without-debugging-mode-anywhere-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/debugging-line-in-the-data-division-no-mode-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/g85_f05_03`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/g85_f05_04`
@@ -146,6 +147,8 @@ ALWAYS SHOWN
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-no-mode-parses-both-ways`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-syntax-no-mode`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5588-floating-on-source-debugging-line-85`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85-control`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5795-computer-name-is-implementor-name-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5884-computer-name-is-assign-or-delimiter-name-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5990-debugging-line-arithmetic-operator-as-source`

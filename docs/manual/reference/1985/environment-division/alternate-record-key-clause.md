@@ -180,7 +180,7 @@ NEXT: 003 SMITH    00
 ## Proven by
 
 <!-- generated:proven-by -->
-33 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
@@ -214,5 +214,6 @@ NEXT: 003 SMITH    00
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-on-another-alternate-key-control`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-outside-the-record`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-outside-the-record-control`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/third-alternate-key-on-the-first-alternate-key`
 - `conformance-suite/wiseowl/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb6827_alternate_key_past_odo_record_minimum_written_at_x`
 <!-- /generated:proven-by -->

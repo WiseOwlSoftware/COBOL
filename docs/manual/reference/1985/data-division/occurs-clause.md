@@ -263,7 +263,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-121 conformance-suite test(s) name a rule of this entry in their header:
+123 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
@@ -339,6 +339,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-SR-VI_5_8_3-14-control`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-SR-VI_5_8_3-2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/counter-within-an-external-or-a-global-record-85`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/fixed-size-table-in-an-external-record-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_bf10_04`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_bf11_01`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_bf11_02`
@@ -348,6 +349,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f08_01`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85-control`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/odo-count-beside-the-group-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb2041-occurs-key-subscripted-cites-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5073-index-name-declared-twice-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5073-index-name-declared-twice-85-ok`

@@ -115,7 +115,7 @@ SEGMENT 20 IS FIXED OVERLAYABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+16 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/1985-GR-XVI_1_1-p1`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-memory-size-and-empty-85`
@@ -127,6 +127,7 @@ SEGMENT 20 IS FIXED OVERLAYABLE
 - `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-GR-XVI_2_3_4-3`
 - `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-SR-XVI_2_3_3-1`
 - `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/pb5379-segment-limit-three-digits`
+- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/segment-number-equal-to-the-segment-limit`
 - `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/suite02-segment-limit-removed-flagged`
 - `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/suite85-segment-limit-not-an-integer`
 - `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/suite85-segment-limit-zero`

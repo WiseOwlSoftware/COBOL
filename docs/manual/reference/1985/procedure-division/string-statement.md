@@ -193,7 +193,7 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
@@ -243,6 +243,7 @@ ABCD
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-9`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-SR-VI_6_25_3-2`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-SR-VI_6_25_3-2-control`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/e85-string-pointer-past-the-receiver`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_04`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_f14_01`
