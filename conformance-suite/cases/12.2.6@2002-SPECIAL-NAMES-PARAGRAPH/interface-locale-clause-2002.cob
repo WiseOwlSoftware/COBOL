@@ -2,7 +2,6 @@
       *> id: interface-locale-clause-2002
       *> rules: [2002-SR-12.2.6.2-3]
       *> accept: [2002]
-      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.2 SR3: "In an interface definition, the ALPHABET
