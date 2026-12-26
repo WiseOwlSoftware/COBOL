@@ -74,14 +74,14 @@ public sealed class CobolDateSecondsLandingTests
     {
         Int128 landed = CobolDate.SecondsOfReal(-1.0E-10);
         Assert.Equal("", CobolDate.FormattedTime("hhmmss", landed, 9, 0, leapSecond));
-        bool saved = ExceptionState.ArgumentFunctionChecking;
-        ExceptionState.ArgumentFunctionChecking = true;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             Assert.Throws<CobolFatalException>(() => CobolDate.FormattedTime("hhmmss", landed, 9, 0, leapSecond));
             Assert.Throws<CobolFatalException>(() => CobolDate.FormattedDatetime("YYYYMMDDThhmmss", 1, landed, 9, 0, leapSecond));
         }
-        finally { ExceptionState.ArgumentFunctionChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>§2023:15.54.4 RV2 — "a character-string containing hours, minutes, and seconds of the time specified by

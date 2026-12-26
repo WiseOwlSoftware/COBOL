@@ -81,32 +81,37 @@ internal static class SeedNodes
     public static EmitExpr ToInt128(EmitBuilder b, EmitExpr literal) =>
         EmitTypeText.Is(literal.Type, Primitive.Int128) ? literal : b.Convert(literal, Int128Type, ConversionKind.UserDefined, false, Int128FromLong);
 
-    /// <summary>The initial state of an item with no VALUE clause (ISO §2023:13.18.63): an object reference and a pointer are NULL (§2023:8.4.3.10), alphanumeric, edited and national items are spaces, a boolean
-    /// item boolean zeros, a number is zero in its carrier. The node twin of <c>PicInfo.DefaultInitializer</c>. A NULL is of the class <paramref name="carrier"/> names, the value's own type wherever it
-    /// stands (a lambda's returned element, rule B4).</summary>
-    public static EmitExpr DefaultOf(EmitBuilder b, PicInfo pic, Carrier carrier) => pic.Category switch
+    /// <summary>⛔ The value of the initial state <paramref name="state"/> (<see cref="PicInfo.InitialState"/>, ISO §2023:13.18.63): a null is of the class its carrier names, the value's own
+    /// type wherever it stands (a lambda's returned element, rule B4), and a zero of its carrier.</summary>
+    public static EmitExpr DefaultOf(EmitBuilder b, InitialState state) => state.Kind switch
     {
-        PicCategory.ObjectReference => b.Constant(CarrierTypes.Of(carrier), null),
-        PicCategory.Pointer => b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)),
-        PicCategory.ProgramPointer => b.Load(b.FieldAt(null, RuntimeRefs.ProgramPointer.Null)),
-        PicCategory.FunctionPointer => b.Load(b.FieldAt(null, RuntimeRefs.FunctionPointer.Null)),
-        PicCategory.MessageTag => b.Load(b.FieldAt(null, RuntimeRefs.MessageTag.Null)),
-        PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National => FillRun(b, ' ', pic.Length),
-        PicCategory.Boolean => FillRun(b, '0', pic.Length),
-        PicCategory.Numeric => NumericZero(b, pic),
-        // a partial function: every category the binder can give a field has an arm above; anything else is a compiler defect, named loudly (kb/Work PB6882)
-        _ => throw new InvalidOperationException($"an item of category {pic.Category} has no initial literal"),
+        InitialStateKind.Null => state.Carrier.Kind switch
+        {
+            CarrierKind.ObjectReference => b.Constant(CarrierTypes.Of(state.Carrier), null),
+            CarrierKind.Pointer => b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)),
+            CarrierKind.ProgramPointer => b.Load(b.FieldAt(null, RuntimeRefs.ProgramPointer.Null)),
+            CarrierKind.FunctionPointer => b.Load(b.FieldAt(null, RuntimeRefs.FunctionPointer.Null)),
+            CarrierKind.MessageTag => b.Load(b.FieldAt(null, RuntimeRefs.MessageTag.Null)),
+            _ => throw new InvalidOperationException($"a {state.Carrier.Kind} carrier has no null"),   // a partial function: the carriers of the classes object, pointer and message-tag
+        },
+        InitialStateKind.Spaces => FillRun(b, ' ', state.Length),
+        InitialStateKind.BooleanZeros => FillRun(b, '0', state.Length),
+        InitialStateKind.Zero => NumericZero(b, state.Carrier),
+        // a partial function: every category the binder can give a field has a state; anything else is a compiler defect, named loudly (kb/Work PB6882)
+        _ => throw new InvalidOperationException("the description has no initial state"),
     };
 
-    /// <summary>A numeric item's zero in its carrier: the initial state with no VALUE, and a figurative's value (ZERO, and every figurative a number takes as its zero).</summary>
-    public static EmitExpr NumericZero(EmitBuilder b, PicInfo pic) => pic.Usage switch
+    /// <summary>A numeric item's zero in its <paramref name="carrier"/>: the initial state with no VALUE, and a figurative's value (ZERO, and every figurative a number takes as its zero).</summary>
+    public static EmitExpr NumericZero(EmitBuilder b, Carrier carrier) => carrier.Kind switch
     {
-        Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => b.Constant(SingleType, 0f),
-        Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 or Usage.FloatBinary128 => b.Constant(DoubleType, 0d),
-        Usage.FloatDecimal16 or Usage.FloatDecimal34 => throw new InvalidOperationException("a decimal-float item has no initial literal (rejected at ParseUsage, COBOL1564)"),
-        _ when pic.IsUnsignedWideBinary => b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), UInt128Type, ConversionKind.UserDefined, false, UInt128FromInt),
-        _ when pic.IsUnsignedLongBinary => b.Constant(ULongType, 0UL),
-        _ => pic.Digits > 18 ? b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), Int128Type, ConversionKind.UserDefined, false, Int128FromInt) : b.Constant(LongType, 0L),
+        CarrierKind.Single => b.Constant(SingleType, 0f),
+        CarrierKind.Double => b.Constant(DoubleType, 0d),
+        CarrierKind.UInt128 => b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), UInt128Type, ConversionKind.UserDefined, false, UInt128FromInt),
+        CarrierKind.UInt64 => b.Constant(ULongType, 0UL),
+        CarrierKind.Int128 => b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), Int128Type, ConversionKind.UserDefined, false, Int128FromInt),
+        CarrierKind.Int64 => b.Constant(LongType, 0L),
+        // a partial function: the numeric carriers a valid compile holds (a decimal-float item is rejected at ParseUsage, COBOL1564)
+        _ => throw new InvalidOperationException($"a {carrier.Kind} carrier has no numeric zero"),
     };
 
     /// <summary><c>CobolNum.FormatImage(number, profile)</c>: the item's number in its pinned byte form. The overload is the one C# picks for the number's own type: a non-negative <c>long</c> binds <c>ulong</c> (an implicit

@@ -54,19 +54,19 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
 
     [Fact]
     public void RefModViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(RefMod, e => e.BoundRefModChecking = true, e => e.RefModViolation("reference modification (0:1) out of range"));
+        AssertTheTwoArms(RefMod, e => e.SetChecking(CheckedCondition.BoundRefMod, true), e => e.RefModViolation("reference modification (0:1) out of range"));
 
     [Fact]
     public void DataPtrNullViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(DataPtrNull, e => e.DataPtrNullChecking = true, e => throw e.DataPtrNullViolation("NULL dereference"));
+        AssertTheTwoArms(DataPtrNull, e => e.SetChecking(CheckedCondition.DataPtrNull, true), e => throw e.Violation(CheckedCondition.DataPtrNull, "NULL dereference"));
 
     [Fact]
     public void BoundPtrViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(BoundPtr, e => e.BoundPtrChecking = true, e => throw e.BoundPtrViolation("invalid address"));
+        AssertTheTwoArms(BoundPtr, e => e.SetChecking(CheckedCondition.BoundPtr, true), e => throw e.Violation(CheckedCondition.BoundPtr, "invalid address"));
 
     [Fact]
     public void ArgumentFunctionViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(ArgumentFunction, e => e.ArgumentFunctionChecking = true,
+        AssertTheTwoArms(ArgumentFunction, e => e.SetChecking(CheckedCondition.ArgumentFunction, true),
             e => throw e.ArgumentFunctionViolation("empty argument list"));
 
     /// <summary>The three callers of the shared path outside the engine, through the ambient run unit: the reference-modification
@@ -80,14 +80,14 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).Message);
         Assert.Null(ExceptionState.LastName);
 
-        ExceptionState.ArgumentFunctionChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireOccurrences(0)).EcName);
             Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).EcName);
             Assert.Equal(ArgumentFunction, ExceptionState.LastName);
         }
-        finally { ExceptionState.ArgumentFunctionChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false); }
     }
 
     /// <summary>A named raise in the EMITTED C#: the text form only (the printer spells every node construction that way).</summary>

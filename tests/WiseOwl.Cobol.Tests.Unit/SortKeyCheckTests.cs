@@ -70,7 +70,7 @@ public sealed class SortKeyCheckTests : IDisposable
     public void EveryFixedPointRepresentation_IsTestedAsItsClassConditionTestsIt(string valid, string other, NumericByteForm form, string? expected) =>
         InRunUnit(() =>
         {
-            ExceptionState.DataIncompatibleChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
             var profile = Numeric(form is NumericByteForm.Zoned ? 4 : 3, form, valid.Length);
             Assert.Equal(expected, ConditionOfSorting(new(0, valid.Length, false, CobolSort.KeyClass.Numeric, profile), valid, other));
         });
@@ -84,8 +84,8 @@ public sealed class SortKeyCheckTests : IDisposable
     public void OnlyAStandardFloatingPointKeyIsTestedForNotFinite(bool standard, bool notFiniteChecked, string? expected) =>
         InRunUnit(() =>
         {
-            ExceptionState.DataIncompatibleChecking = true;
-            ExceptionState.FloatNotFiniteChecking = notFiniteChecked;
+            ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
+            ExceptionState.SetChecking(CheckedCondition.DataNotFinite, notFiniteChecked);
             var profile = Numeric(17, NumericByteForm.Ieee64, 8);
             const string one = "\u003F\u00F0\0\0\0\0\0\0", nan = "\u007F\u00F8\0\0\0\0\0\0";
             Assert.Equal(expected, ConditionOfSorting(new(0, 8, false, CobolSort.KeyClass.Numeric, profile, null, standard), one, nan));
@@ -99,15 +99,15 @@ public sealed class SortKeyCheckTests : IDisposable
         const string sd = "PB8081-SPILL";
         InRunUnit(() =>
         {
-            ExceptionState.DataIncompatibleChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
             CobolSort.Init(sd, [new(0, 4, false, CobolSort.KeyClass.Numeric, Zoned4)]);
             CobolSort.EnterProcedure(sd, output: false);
-            ExceptionState.DataIncompatibleChecking = false;   // the input procedure's statements
+            ExceptionState.SetChecking(CheckedCondition.DataIncompatible, false);   // the input procedure's statements
             string filler = new('x', 30);
             Release(sd, "00A1" + filler);
             for (int i = 0; i < 4_000; i++) CobolSort.ReleaseStatement(sd, $"{i % 1000:D4}{filler}", 0, 34);
             Assert.True(RunUnit.Current.SortFiles.Get(sd).Work.RunsWritten > 1);
-            ExceptionState.DataIncompatibleChecking = true;    // the SORT again
+            ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);    // the SORT again
             var e = Assert.Throws<CobolFatalException>(() => CobolSort.Sort(sd, duplicatesInOrder: false));
             Assert.Equal("EC-DATA-INCOMPATIBLE", e.EcName);
             Assert.True(e.RaisedBySortMerge);
@@ -123,7 +123,7 @@ public sealed class SortKeyCheckTests : IDisposable
         InRunUnit(() =>
         {
             CobolSort.Init(sd, [new(0, 4, false, CobolSort.KeyClass.Numeric, Zoned4)]);
-            ExceptionState.DataIncompatibleChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
             foreach (string image in (string[])["0012", "00A1", "0011"]) Release(sd, image);
             CobolSort.Sort(sd, duplicatesInOrder: false);
             int returned = 0;
@@ -146,7 +146,7 @@ public sealed class SortKeyCheckTests : IDisposable
         const string sd = "PB8081-MERGE";
         InRunUnit(() =>
         {
-            ExceptionState.DataIncompatibleChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
             CobolSort.Init(sd, [new(0, 4, false, CobolSort.KeyClass.Numeric, Zoned4)]);
             string filler = new('x', 30);
             for (int file = 0; file < 3; file++)

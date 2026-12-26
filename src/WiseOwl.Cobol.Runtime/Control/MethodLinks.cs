@@ -3,6 +3,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -90,7 +91,7 @@ public static class MethodLinks
         }
         catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { fault = CodeLoadFaults.FaultText(e); }
         if (found is null || found.IsStatic || found.ReturnType != caller.ReturnType)
-            throw RunUnit.Current.Exceptions.OoMethodViolation(
+            throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,
                 $"the deployed module of '{owner}' has no method '{method}' of the description this program was compiled with ({fault}; ISO §2023:14.9.23.4 GR7b)");
         return found.Invoke(target, BindingFlags.DoNotWrapExceptions, null, args, null);
     }
@@ -106,7 +107,7 @@ public static class MethodLinks
     {
         for (var type = receiver.GetType(); type is not null; type = type.BaseType)
             if (ModuleStandIns.IdOf(type.Assembly) is { } standIn) return RunUnit.Current.Programs.ModuleNotAvailable(standIn);
-        return RunUnit.Current.Exceptions.OoMethodViolation(
+        return RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,
             $"the class of the object has no method '{method}' of the description that '{owner}' states (ISO §2023:14.9.23.4 GR7b)");
     }
 

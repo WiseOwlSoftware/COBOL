@@ -68,47 +68,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///     an error operand was already diagnosed.</item>
 /// </list>
 /// </summary>
-internal sealed class SendingValueTemp(BinderContext ctx)
+internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindow window)
 {
-    /// <summary>The §2023:15.4 temporary's description for a NUMERIC function-identifier value (a function-bearing
-    /// subscript's temporary is a different item — <c>StatementSite.SegmentTempPic</c>, the saturated integer
-    /// POSITION). §2023:15.4.1: "When native arithmetic is in effect, the
-    /// characteristics and representation of the returned value are defined by the implementor."
-    /// <para>21 integer digits × 9 fraction digits — 30 total, so the item takes the <c>Int128</c> wide tier
-    /// (<c>PicInfo.IsWide</c>, &gt;18 digits) and no function value a program can consume overflows it; the
-    /// fraction is carried because a scale-0 temp would TRUNCATE, turning a legal non-integer result into a
-    /// different value. 9 is also the working scale an intrinsic renders at when no receiver widens it
-    /// (<c>ReceiverContext</c>).</para>
-    /// <para>⛔ IT IS THE NOMINAL RETURNED-VALUE ITEM (DOC-A.1-92: the extremes IN-ARITHMETIC-RANGE tests) AND NEITHER THE
-    /// TEMPORARY <c>FUNCTION LENGTH</c> MEASURES NOR THE INTERMEDIATE THAT CARRIES A VALUE TO ITS RECEIVERS. The temporary
-    /// whose size LENGTH answers is the one DISPLAY shows, <c>FunctionValueField</c>, whose description follows the function
-    /// and its value, so no one item's extremes exist and the class condition reads this nominal one. The
-    /// value carried to receivers has no item at all (<see cref="Hold"/>), because a receiver of more than 9 fraction digits is owed the digits a
-    /// single-receiver MOVE stores.</para>
-    /// <para>⛔ ITS USAGE DISPLAY IS THE IMPLEMENTOR'S REPRESENTATION, NEVER A §2023:15.2 DESCRIPTION
-    /// (docs/CONFORMANCE.md D-FNUSE). §2023:15.4.1 leaves "the characteristics and representation of the returned value" to
-    /// the implementor and §2023:15.2 4), 5) and 6) state no usage for a numeric, integer or index function's item; the
-    /// representation here only gives that nominal item its digit capacity (DOC-A.1-92). The question
-    /// "described … as usage display or national" that §2023:8.8.4.2.5, §2023:14.9.43.3 SR1 and §2023:14.9.22.3 SR2 ask is asked of the
-    /// operand AS WRITTEN, through <c>IntrinsicSig.ImplicitUsageOf</c> (<see cref="OperandUsage.FunctionIsNotDisplayOrNational"/>),
-    /// and no admission rule reads this description.</para></summary>
-    internal static readonly PicInfo FunctionValuePic =
-        new(PicCategory.Numeric, Usage.Display, Length: ReturnedIntegerDigits + ReturnedFractionDigits,
-            Digits: ReturnedIntegerDigits + ReturnedFractionDigits, Scale: ReturnedFractionDigits, Signed: true);
-
-    /// <summary>The integer digits of <see cref="FunctionValuePic"/>.</summary>
-    private const int ReturnedIntegerDigits = 21;
-
-    /// <summary>The fraction digits of <see cref="FunctionValuePic"/>.</summary>
-    private const int ReturnedFractionDigits = 9;
-
-    /// <summary>The §2023:15.4 temporary's description for an INTEGER function's returned value (§2023:15.2 GR5 — "no
-    /// digits to the right of the decimal point"): the same 30-digit wide tier as <see cref="FunctionValuePic"/>,
-    /// at scale 0, so the temporary's literal-form text image (DOC-A.1-92) is the integer the function renders
-    /// directly, with no fraction digits.</summary>
-    internal static readonly PicInfo IntegerFunctionValuePic =
-        new(PicCategory.Numeric, Usage.Display, Length: 30, Digits: 30, Scale: 0, Signed: true);
-
     /// <summary>Materialize <paramref name="op"/>'s value into the implementor's intermediate result item and
     /// return the <see cref="Place"/> holding it, or <see langword="null"/> when the operand needs no
     /// materialization (a literal / figurative constant). The store registers as a statement-scoped PRE-op on the shared
@@ -124,13 +85,13 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// order, which a receiving operand's function-bearing subscript would otherwise overtake.
     /// <see langword="null"/> appends, for a caller whose later operands register nothing.</param>
     internal Place? Materialize(BoundOperand op, string tag, int? at = null) =>
-        Positioned(at, () => Freeze(op, tag));
+        window.RegisterAt(at, () => Freeze(op, tag));
 
     /// <summary>⛔ THE VALUE MOVED INTO A RECORD OF THE FORMAL PARAMETER'S DESCRIPTION (§2023:14.2.3 GR9; §2023:14.8.2.3.3 rule 2 d): the item an INVOKE's numeric function argument
-    /// crosses by. A formal whose length is the argument's own (ANY LENGTH, DYNAMIC LENGTH), or that is a group read as one elementary item, takes the run-time-length
-    /// carrier of its category, which holds every character of the value.</summary>
-    internal Place? MaterializeFor(BoundOperand op, DataItem formal, string tag) => Positioned(null, () => FreezeAs(op,
-        formal is { IsGroup: false, IsAnyLength: false, IsDynamicLength: false } ? new TempModel(formal, DynLimit: 0)
+    /// crosses by. A DYNAMIC LENGTH formal, or a group read as one elementary item, takes the run-time-length carrier of its category, which holds every character of the value.
+    /// An ANY LENGTH formal describes no item to move the value into.</summary>
+    internal Place? MaterializeFor(BoundOperand op, DataItem formal, string tag) => window.RegisterAt(null, () => FreezeAs(op,
+        formal is { IsGroup: false, IsDynamicLength: false } ? new TempModel(formal, DynLimit: 0)
             : CharacterCarrier("__SENDVAL-FORMAL", "__sendvalFormal", formal.OperandPic?.Category ?? PicCategory.Alphanumeric, UsageOf(formal), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength),
         tag));
 
@@ -163,7 +124,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         var state = ctx.Data.Procedure;
         var held = new BoundHeldValue(value, state.NextHeldValue(), state.ShowsValues.Over(false))
             { NativeArithmeticOperation = value.NativeArithmeticOperation, KeepsSignificance = forFloatReceiver };
-        state.PendingPreOps.InsertAt(at ?? state.PendingPreOps.Mark(), new BoundHoldValue(held));
+        _ = window.RegisterAt(at, () => { state.PendingPreOps.Add(new BoundHoldValue(held)); return held; });
         return held;
     }
 
@@ -234,7 +195,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
             Level = 1, CobolName = "__LITERAL-MODEL", ClrName = "__literalModel",
             Pic = new PicInfo(category, usage, Length: Math.Max(literal.Value.Length, 1), Digits: 0, Scale: 0, Signed: false),
         };
-        return Positioned(null, () => FreezeAs(literal, new TempModel(model, DynLimit: literal.Value.Length == 0 ? 1 : 0), tag));
+        return window.RegisterAt(null, () => FreezeAs(literal, new TempModel(model, DynLimit: literal.Value.Length == 0 ? 1 : 0), tag));
     }
 
     /// <summary>The body of <see cref="Freeze"/> once the intermediate's description is known.</summary>
@@ -275,23 +236,6 @@ internal sealed class SendingValueTemp(BinderContext ctx)
             ctx.Data.Procedure.PendingPreOps.Add(new BoundHoldContent(source, place));
         }
         else ctx.Data.Procedure.PendingPreOps.Add(IdentityStore(op, model.Item, place));
-        return place;
-    }
-
-    /// <summary>⛔ THE ONE PLACEMENT OF A FREEZE ON THE PENDING LIST: run <paramref name="register"/>, then move every
-    /// pre-op it registered (the identity copy, and the occurs-depending control-value copy before it when there is
-    /// one), in their own order, to <paramref name="at"/> — the position the frozen operand's evaluation owns, ahead
-    /// of the pre-ops a LATER operand of the statement registered (§2023:14.6.4's left-to-right order). A later function
-    /// argument (<c>OperandOrder</c>, §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1)
-    /// are the two such later operands. <see langword="null"/>, or a position at the end, leaves the steps where they
-    /// were registered; a freeze that answers <see langword="null"/> moves nothing.</summary>
-    private Place? Positioned(int? at, Func<Place?> register)
-    {
-        var pending = ctx.Data.Procedure.PendingPreOps;
-        int mark = pending.Mark();
-        var place = register();
-        if (place is not null && at is { } position && position < mark)
-            pending.InsertAt(position, pending.DrainFrom(mark));
         return place;
     }
 
@@ -372,7 +316,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// The store is COMPUTE Format 2's (<see cref="BoundComputeBoolean"/>), the channel a boolean expression has
     /// and <see cref="Materialize"/> deliberately does not reach. Null when the item cannot be resolved.</summary>
     internal Place? MaterializeBoolean(BoundBoolExpr expr, int positions, string tag, int? at = null) =>
-        Positioned(at, () => FreezeBoolean(expr, positions, tag));
+        window.RegisterAt(at, () => FreezeBoolean(expr, positions, tag));
 
     private Place? FreezeBoolean(BoundBoolExpr expr, int positions, string tag)
     {
@@ -446,7 +390,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// fixed table holds), so either makes the held table a dynamic-capacity one whose capacity the copy sets (§2023:8.5.1.9). Null - nothing
     /// held - for an element <see cref="Model"/> gives no description.</summary>
     internal Place? MaterializeTableAll(TableAllPlace all, string tag, int? at = null) =>
-        Positioned(at, () => FreezeTableAll(all, tag));
+        window.RegisterAt(at, () => FreezeTableAll(all, tag));
 
     private Place? FreezeTableAll(TableAllPlace all, string tag)
     {
@@ -610,61 +554,13 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // twenty argument-typed rows). A numeric value has no description to be held by: Hold keeps it in its own carrier, and MaterializeFor moves it into a formal's.
         if (c.Expr is not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric and var cat })
             throw new InvalidOperationException("SendingValueTemp: a numeric value was to be materialized in an item; it is held in its own carrier (Hold)");
-        return CharacterCarrier("__SENDVAL-FNS", "__sendvalFns", cat, CharacterUsage(cat), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength);
+        return CharacterCarrier("__SENDVAL-FNS", "__sendvalFns", cat, CompilerTemps.CharacterUsage(cat), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength);
     }
 
-    /// <summary>THE ONE description of a RUN-TIME-LENGTH character carrier (§2023:8.5.1.10.4 — a dynamic-length
-    /// elementary item "used as a sending operand … is treated as a fixed-length data item whose length is the
-    /// dynamic-length elementary item's current length"): a PICTURE of the category and usage with no static
-    /// length, plus the §2023:8.5.1.10 limit. The reference-modified sender, the character function result and the
-    /// conceptual item of <see cref="ConceptualCharacterItem"/> are all this one shape.</summary>
+    /// <summary>The run-time-length carrier of characters (<see cref="CompilerTemps.CharacterCarrier"/>) and its §2023:8.5.1.10 limit: the intermediate of a reference-modified sender,
+    /// an ANY LENGTH item and a character function's result.</summary>
     private static TempModel CharacterCarrier(string cobolName, string csName, PicCategory category, Usage usage, int limit) =>
-        new(new DataItem
-            {
-                Level = 1, CobolName = cobolName, ClrName = csName,
-                Pic = new PicInfo(category, usage, Length: 0, Digits: 0, Scale: 0, Signed: false),
-            },
-            DynLimit: limit);
-
-    /// <summary>The usage of a function result's character carrier: NATIONAL for category national, BIT for category boolean,
-    /// DISPLAY otherwise. ⛔ A boolean function's returned value "is a boolean item of usage bit" (ISO §2023:15.13.4 RV1), and
-    /// §2023:15.2 GR2 gives every boolean function "an implicit usage bit" - so the temporary that stands for it has that usage,
-    /// or a MOVE of it into a group (§2023:14.9.25.4 GR4's move "without conversion of data from one form of internal
-    /// representation to another") copies its '0'/'1' TEXT, a DISPLAY representation the function never had
-    /// (`MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G8` must store 11111111, not 00110001).</summary>
-    private static Usage CharacterUsage(PicCategory category) => category switch
-    {
-        PicCategory.National => Usage.National,
-        PicCategory.Boolean => Usage.Bit,
-        _ => Usage.Display,
-    };
-
-    /// <summary>
-    /// ⛔ <b>THE CONCEPTUAL SENDING ITEM</b> of a statement whose own general rule DEFINES an elementary sender and
-    /// then stores it "according to the rules for the MOVE statement". ISO §2023:14.9.48.4 GR11c:
-    /// "The characters examined, excluding any delimiting characters, shall be treated as an elementary national
-    /// data item if identifier-1 is of category national, and otherwise as an elementary alphanumeric data item,
-    /// and shall be moved into the current receiving area according to the rules for the MOVE statement" — and
-    /// GR11 d) says the same of the delimiting characters.
-    /// <para>The item has a RUN-TIME length (the number of characters examined), so it is the
-    /// <see cref="CharacterCarrier"/> shape, limited only by the largest character value the runtime carries. The
-    /// statement's emitter writes the characters into it and the receiver's store is an ordinary
-    /// <see cref="BoundMove"/> from it, BOUND through <c>MoveBinder.BindMoveOf</c> — so every receiver shape the
-    /// MOVE statement knows (ANY LENGTH, reference-modified, dynamic-length, national, group, JUSTIFIED, numeric)
-    /// is stored by the one MOVE mechanism rather than by a verb-private copy of it.</para>
-    /// <para>Unlike <see cref="Materialize"/> it registers NO pre-op: the item's value is produced INSIDE the
-    /// statement, once per receiving area, by the carrying statement itself.</para></summary>
-    /// <param name="category">Category alphanumeric or national — GR11 c)'s two cases.</param>
-    /// <param name="tag">A short source tag for the temp's synthesized names.</param>
-    internal Place? ConceptualCharacterItem(PicCategory category, string tag)
-    {
-        var model = CharacterCarrier("__CONCEPT", "__concept", category, CharacterUsage(category),
-                                     WiseOwl.Cobol.Runtime.CobolDynString.MaxLength);
-        var temp = ctx.Data.Temps.Create(model.Item, "__CONCEPT-", "__concept", tag);
-        temp.IsDynamicLength = true;
-        temp.DynMaxSize = model.DynLimit;
-        return ctx.Refs.Places.ResolveItem(temp);
-    }
+        new(CompilerTemps.CharacterCarrier(cobolName, csName, category, usage), DynLimit: limit);
 
     /// <summary>The usage the §2023:8.4.3.3.4 GR6 unique data item inherits ("the same class, category, and usage as
     /// that defined for identifier-1"), through THE ONE §2023:8.5.2.1 usage reader.
@@ -675,5 +571,4 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// reader settles it once. DISPLAY remains the fallback for the shapes §2023:8.5.2.1 states no usage for (a
     /// strongly-typed or variable-length group), where GR6 still owes the intermediate one.</para></summary>
     private static Usage UsageOf(DataItem inner) => ItemCategory.UsageOf(inner) ?? Usage.Display;
-
 }

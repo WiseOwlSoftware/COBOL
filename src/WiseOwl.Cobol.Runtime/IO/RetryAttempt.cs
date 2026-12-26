@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>One attempt at an input-output operation under the RETRY discipline (ISO §2023:14.7.9.3): the I-O status the

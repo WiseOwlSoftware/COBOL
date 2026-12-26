@@ -118,7 +118,7 @@ internal sealed class StatementBindContext(DataBinder data)
 
     /// <summary>The ONE §2023:14.9.25.4 GR1 / §2023:14.9.13.4 GR3 sending-value materializer — shared by
     /// every verb that uses one sender in more than one place.</summary>
-    internal SendingValueTemp SendingValue => field ??= new SendingValueTemp(Ctx);
+    internal SendingValueTemp SendingValue => field ??= new SendingValueTemp(Ctx, Window);
 
     /// <summary>The ONE §2023:8.4.3.2.4 GR2 left-to-right argument order — shared by the intrinsic
     /// call and the user-defined activation.</summary>

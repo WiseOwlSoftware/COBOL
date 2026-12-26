@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -280,6 +281,61 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal(Rec(5, "A005"), five);
             a.CloseAll();
             b.CloseAll();
+        }
+        finally { TryDelete(host); }
+    }
+
+    /// <summary>A REWRITE or DELETE that waits for a transaction's holding (its RETRY phrase) lets the other run units go on, and one of
+    /// them can lock the record in the wait: the record is then <i>"locked by another file connector"</i> when the statement comes to
+    /// change it (§2023:14.9.35.4 GR11, §2023:14.9.10.4 GR6), so the statement is '51' and the record as it was, whatever its test before
+    /// the wait found. With attempts left it waits for that lock too and is then successful (§2023:14.7.9.3 GR4).</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, false, false)]
+    [InlineData(FileOrg.Relative, false, true)]
+    [InlineData(FileOrg.Relative, true, false)]
+    [InlineData(FileOrg.Relative, true, true)]
+    [InlineData(FileOrg.Indexed, false, false)]
+    [InlineData(FileOrg.Indexed, false, true)]
+    [InlineData(FileOrg.Indexed, true, false)]
+    [InlineData(FileOrg.Indexed, true, true)]
+    public void A_record_locked_while_the_statement_waits_for_a_holding_is_not_changed(FileOrg org, bool delete, bool holderGoes)
+    {
+        string host = Tmp($"pb9746-{org}");
+        try
+        {
+            Seed(host, org);
+            var transaction = Open(host, org, commit: true);
+            var writer = Open(host, org, commit: false);
+            var reader = Open(host, org, commit: false, FileOpenMode.Input);
+            Assert.Equal("00", Rewrite(transaction, org, 2, "T002"));
+            string competing = "";
+            int waits = 0;
+            FileRegistry.PauseObserver.Value = _ =>
+            {
+                waits++;
+                if (waits == 1)
+                {
+                    Assert.Null(transaction.Transactions.Rollback());
+                    competing = Read(reader, org, 2, out var _, phrase: FileRecordLock.WithLock);
+                }
+                else if (holderGoes) reader.Close("F");
+            };
+            string status;
+            try
+            {
+                Position(writer, org, 2);
+                status = delete
+                    ? writer.DeleteShared("F", Rec(2, "    "), FileRetryKind.Times, 1)
+                    : writer.RewriteShared("F", Rec(2, "W002"), -1, FileRecordLock.None, FileRetryKind.Times, 1);
+            }
+            finally { FileRegistry.PauseObserver.Value = null; }
+            Assert.Equal("00", competing);
+            Assert.Equal(holderGoes ? "00" : "51", status);
+            Assert.Equal(2, waits);
+            if (!holderGoes) reader.Close("F");
+            Assert.Equal(!holderGoes ? Rec(2, "A002") : delete ? null : Rec(2, "W002"), Contents(host, org)[2]);
+            transaction.CloseAll();
+            writer.CloseAll();
         }
         finally { TryDelete(host); }
     }
@@ -2664,7 +2720,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// table, until the ROLLBACK - a second connector of the same run unit reading record 1 meets '51' (§2023:14.9.27.4 GR25;
     /// §2023:14.9.6.4 GR9), where the first fix released them with the failed OPEN's handle and answered '00'. And they are
     /// ANOTHER run unit's '51' too: the unsuccessful OPEN takes the kept handle again (RetakeKeptHandle) and
-    /// publishes them through it again (PhysicalFileTable.Republish), without that they stay in
+    /// publishes them through it again (RecordLockTable.Republish), without that they stay in
     /// the table alone and B is answered '00'.</summary>
     [Fact]
     public void A_refused_reopen_that_gave_the_kept_handle_back_leaves_the_record_locks_standing()
@@ -3647,7 +3703,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>The same ceilings for REWRITE WITH LOCK: the exemption of the commit posture is stated once
-    /// (<see cref="PhysicalFileTable.PreflightNewLock"/>), so a REWRITE WITH LOCK of a record the connector has not locked asks
+    /// (<see cref="RecordLockTable.Preflight"/>), so a REWRITE WITH LOCK of a record the connector has not locked asks
     /// it as READ WITH LOCK and the grant do. A ceiling gate with no exemption would answer '54' at the 16th such
     /// REWRITE (§2023:12.4.5.9.4 GR7's connector maximum) where the grant at its completion locks it.</summary>
     [Fact]

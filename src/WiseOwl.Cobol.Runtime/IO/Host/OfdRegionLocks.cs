@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Interop;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
 /// ⛔ THE HOST PRIMITIVE UNDER ISO §2023:9.1.15's FILE LOCK WHERE <see cref="FileShare"/> CANNOT CARRY IT — Linux

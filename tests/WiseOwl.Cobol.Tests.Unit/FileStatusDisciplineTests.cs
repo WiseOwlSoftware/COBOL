@@ -27,7 +27,7 @@ public sealed class FileStatusDisciplineTests
         string host = FileHarness.Tmp("rel");
         reg.RegisterRelative("F", host, 8, false, SeqAccess, 4, -1, -1);
         reg.OpenStatic("F", FileOpenMode.Output);
-        foreach (string r in records) reg.WriteKeyed("F", r.PadRight(8), -1);
+        foreach (string r in records) reg.WriteShared("F", r.PadRight(8), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
         reg.Close("F");
         reg.OpenStatic("F", FileOpenMode.IO);
         return (reg, host);
@@ -42,14 +42,14 @@ public sealed class FileStatusDisciplineTests
         var (reg, host) = SeqRelativeIo("AAAAAAAA", "BBBBBBBB");
         try
         {
-            Assert.Equal("00", reg.ReadKeyedNext("F", out string img));
+            Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string img));
             Assert.Equal("AAAAAAAA", img);
             reg.Unlock("F", records: false);
             Assert.Equal("00", reg.Status("F"));
-            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteRecord("F", ""));
-            Assert.Equal("00", reg.ReadKeyedNext("F", out img));   // record 2 — record 1 was NOT deleted
+            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", "", FileRetryKind.None, 0));
+            Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out img));   // record 2 — record 1 was NOT deleted
             Assert.Equal("BBBBBBBB", img);
-            Assert.Equal("00", reg.DeleteRecord("F", ""));         // the fresh READ re-armed the gate
+            Assert.Equal("00", reg.DeleteShared("F", "", FileRetryKind.None, 0));         // the fresh READ re-armed the gate
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -62,10 +62,10 @@ public sealed class FileStatusDisciplineTests
         var (reg, host) = SeqRelativeIo("AAAAAAAA");
         try
         {
-            Assert.Equal("00", reg.ReadKeyedNext("F", out _));
+            Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
             reg.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal(FileStatusCode.FileAlreadyOpen, reg.Status("F"));
-            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteRecord("F", ""));
+            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", "", FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -77,9 +77,9 @@ public sealed class FileStatusDisciplineTests
         var (reg, host) = SeqRelativeIo("AAAAAAAA");
         try
         {
-            Assert.Equal("00", reg.ReadKeyedNext("F", out _));
+            Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
             Assert.Equal(FileStatusCode.FileAlreadyOpen, reg.DeleteFile("F"));
-            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteRecord("F", ""));
+            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", "", FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -221,10 +221,10 @@ public sealed class FileStatusDisciplineTests
     [Fact]
     public void DeleteFileFailure_MediumRefusalIs37_OtherIs30()
     {
-        Assert.Equal(FileStatusCode.PermissionDenied, HostFaultClassifier.DeleteFileStatus(new IOException("wp", unchecked((int)0x80070013))));
-        Assert.Equal(FileStatusCode.PermissionDenied, HostFaultClassifier.DeleteFileStatus(new IOException("erofs", 30)));
-        Assert.Equal(FileStatusCode.DeleteFileSharing, HostFaultClassifier.DeleteFileStatus(new IOException("sharing", unchecked((int)0x80070020))));
-        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.DeleteFileStatus(new IOException("disk full", unchecked((int)0x80070070))));
+        Assert.Equal(FileStatusCode.PermissionDenied, HostFaultStatus.DeleteFileStatus(new IOException("wp", unchecked((int)0x80070013))));
+        Assert.Equal(FileStatusCode.PermissionDenied, HostFaultStatus.DeleteFileStatus(new IOException("erofs", 30)));
+        Assert.Equal(FileStatusCode.DeleteFileSharing, HostFaultStatus.DeleteFileStatus(new IOException("sharing", unchecked((int)0x80070020))));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultStatus.DeleteFileStatus(new IOException("disk full", unchecked((int)0x80070070))));
     }
 
     // §2023:14.9.10.4 GR14: DELETE FILE of a genuinely absent physical file is the SUCCESSFUL '05'.
@@ -245,7 +245,7 @@ public sealed class FileStatusDisciplineTests
         {
             reg.Close("F");
             reg.OpenStatic("F", FileOpenMode.Input);
-            Assert.Equal(FileStatusCode.DeleteRewriteNotOpenForIO, reg.DeleteRecord("F", ""));
+            Assert.Equal(FileStatusCode.DeleteRewriteNotOpenForIO, reg.DeleteShared("F", "", FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -263,7 +263,7 @@ public sealed class FileStatusDisciplineTests
             reg.Close("F");
             reg.OpenStatic("F", FileOpenMode.IO);
             reg.SetRelativeKey("F", 5);
-            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteRecord("F", ""));
+            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteShared("F", "", FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }

@@ -72,7 +72,7 @@ internal sealed partial class PlaceTree
     {
         var pic = v.ViewItem.Pic!;
         return _b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [CarrierTypes.Of(pic.Carrier)]), null,
-            Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(v.Offset), SeedNodes.DefaultOf(_b, pic, pic.Carrier));
+            Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(v.Offset), SeedNodes.DefaultOf(_b, pic.InitialState));
     }
 
     /// <summary>The store of <paramref name="image"/> into a register or an engine's state: a report's sum counter's characters, which the engine

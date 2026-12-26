@@ -2,9 +2,9 @@
  "rule-id": "GR-12.4.5.9.4-2",
  "rule-digest": "d98a46ae707a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/Sharing/RecordLockTable.cs#Preflight",
  "derivation": "docs/CONFORMANCE.md#DRV-GR-12.4.5.9.4-2",
  "editions": "2002,2014,2023",
- "notes": "GR-12.4.5.9.4-2 CONFORMS on DRV-GR-12.4.5.9.4-2 (docs/CONFORMANCE.md section 8, unpopulatable-antecedent, owner: 2026-10-23, kb/Work PB1636). cite.py --check 12.4.5.9.4 OK 2); cite.py --check 9.1.16 OK. Every connector supports record locking, so GR2's antecedent is never populated; the cross-run-unit probes (RELATIVE, INDEXED, SEQUENTIAL, LINE SEQUENTIAL) answer '51' to a second run unit (PB1636 re-verification 2026-10-17).",
+ "notes": "GR-12.4.5.9.4-2 CONFORMS on DRV-GR-12.4.5.9.4-2 (docs/CONFORMANCE.md section 8, unpopulatable-antecedent, owner: 2026-10-23, kb/Work PB1636). cite.py --check 12.4.5.9.4 OK 2); cite.py --check 9.1.16 OK. Every connector supports record locking, so GR2's antecedent is never populated; the cross-run-unit probes (RELATIVE, INDEXED, SEQUENTIAL, LINE SEQUENTIAL) answer '51' to a second run unit (PB1636 re-verification 2026-10-17). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "facility": "construct:lock-mode-clause-2002"
 }

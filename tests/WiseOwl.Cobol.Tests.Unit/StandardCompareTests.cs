@@ -28,10 +28,10 @@ public sealed class StandardCompareTests
     /// the flag is ambient run-unit state, so a leak would silently arm every later test in this class.</summary>
     private static void UnderChecking(Action body)
     {
-        bool saved = ExceptionState.OrderNotSupportedChecking;
-        ExceptionState.OrderNotSupportedChecking = true;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.OrderNotSupported);
+        ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, true);
         try { body(); }
-        finally { ExceptionState.OrderNotSupportedChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, saved); }
     }
 
     // ── §2023:15.85.4 RV1 / r2 — the ordering LEVEL ────────────────────────────────────────────────────────────────
@@ -220,14 +220,14 @@ public sealed class StandardCompareTests
             ExceptionState.Clear();
             Assert.Equal(" ", CobolIntrinsics.StandardCompare("a-b", "ab", Default, level));
             Assert.Null(ExceptionState.LastName);                                  // checking off: nothing recorded
-            bool saved = ExceptionState.ArgumentFunctionChecking;
-            ExceptionState.ArgumentFunctionChecking = true;
+            bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.StandardCompare("a-b", "ab", Default, level));
                 Assert.Equal("EC-ARGUMENT-FUNCTION", ex.EcName);
             }
-            finally { ExceptionState.ArgumentFunctionChecking = saved; }
+            finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
         });
     }
 
@@ -243,8 +243,8 @@ public sealed class StandardCompareTests
     {
         RunUnit.Run(_ =>
         {
-            bool saved = ExceptionState.OrderNotSupportedChecking;
-            ExceptionState.OrderNotSupportedChecking = false;
+            bool saved = ExceptionState.IsChecked(CheckedCondition.OrderNotSupported);
+            ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, false);
             try
             {
                 ExceptionState.Clear();
@@ -252,7 +252,7 @@ public sealed class StandardCompareTests
                 Assert.Equal("=", CobolIntrinsics.StandardCompare("a", "b", Default, 5));
                 Assert.Null(ExceptionState.LastName);
             }
-            finally { ExceptionState.OrderNotSupportedChecking = saved; }
+            finally { ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, saved); }
         });
     }
 

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.12-7",
  "rule-digest": "2e91122ef636",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.ConflictOnLockedRecord; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.RecordLocked",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.RecordLocked; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#GovernedStatement.ConflictOnLockedRecord",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-7",
- "notes": "§2014:9.1.12 GR7 \"Record operation conflict. The input-output statement was\". A record locked by another connector makes the statement unsuccessful (the second READ's 51 would be 00)."
+ "notes": "§2014:9.1.12 GR7 \"Record operation conflict. The input-output statement was\". A record locked by another connector makes the statement unsuccessful (the second READ's 51 would be 00). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.ConflictOnLockedRecord (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

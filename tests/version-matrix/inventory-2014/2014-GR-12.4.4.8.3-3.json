@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.8.3-3",
  "rule-digest": "28fd1abf84ee",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RecordLocksSetUnder",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/Sharing/ConnectorShare.cs#RecordLocksSetUnder",
  "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1c17_lock_mode_no_other_inert",
- "notes": "§2014:12.4.4.8.3 GR3. Arms: sharing with no other, clause inert (NOOTHER-OK=16, past the 15-lock limit); otherwise in effect (GR8-OTHER=51, ALLOTHER-OK=15 LAST=54)."
+ "notes": "§2014:12.4.4.8.3 GR3. Arms: sharing with no other, clause inert (NOOTHER-OK=16, past the 15-lock limit); otherwise in effect (GR8-OTHER=51, ALLOTHER-OK=15 LAST=54). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RecordLocksSetUnder (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

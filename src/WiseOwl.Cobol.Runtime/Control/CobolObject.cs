@@ -38,7 +38,7 @@ public abstract class CobolObject
     /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING. <paramref name="name"/> is the key the search goes by
     /// (<see cref="NormalizeMethodName"/>), <paramref name="written"/> the method-name as the INVOKE wrote it or identifier-2 holds it, which only a message shows.</summary>
     /// <para>EC-OO-METHOD is raised when checking for it is enabled at the INVOKE; unchecked, the run unit terminates with no
-    /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>).</para>
+    /// condition raised (<see cref="ExceptionEngine.Violation"/>).</para>
     /// <para>COBOL-2002 resolves by the method-name alone (<see cref="DialectBehavior.MethodResolutionBySignatureMatch"/>), so
     /// there reaching this root means no class of the hierarchy defines a method of that name at all (§2002:9.3.5 GRL2.2;
     /// §2002:14.8.22.3 GR7b). The edition of the element that contains the INVOKE says which (<see cref="UniversalInvocation"/>).</para>
@@ -47,7 +47,7 @@ public abstract class CobolObject
 
     /// <summary>§2023:9.3.6's step 6: no method of the name <paramref name="written"/> matches.</summary>
     internal Exception NoMethod(string written) =>
-        ExceptionState.OoMethodViolation(
+        ExceptionState.Violation(CheckedCondition.OoMethod,
             !UniversalInvocation.ByName
                 ? $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' that matches "
                   + "the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b)"
@@ -130,10 +130,10 @@ public abstract class CobolObject
     /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch —
     /// <c>CobolObject.RequireNonNull(recv).M(args)</c> — so a null object reference raises EC-OO-NULL (fatal,
     /// Table 13) through the EC engine when checking for it is enabled at the INVOKE, and otherwise terminates the run unit
-    /// with no condition raised (<see cref="ExceptionEngine.OoNullViolation"/>).</summary>
+    /// with no condition raised (<see cref="ExceptionEngine.Violation"/>).</summary>
     [GeneratedCodeCallable]
     public static T RequireNonNull<T>(T? receiver) where T : class =>
-        receiver ?? throw ExceptionState.OoNullViolation(
+        receiver ?? throw ExceptionState.Violation(CheckedCondition.OoNull,
             "INVOKE: the object reference used as the receiver is null (ISO §2023:14.9.23.4 GR5)");
 
     /// <summary>The object <paramref name="reference"/> of another module's class as the class or interface <typeparamref name="T"/> that its class conformed to when the module executing this was compiled
@@ -178,7 +178,7 @@ public abstract class CobolObject
         if (value is null or T) return (T?)value;
         string detail = $"{what}: the object delivered is {ClassOf(value)}, which does not conform "
             + $"to the receiving item's class '{DeclaredName(typeof(T))}' ({rule})";
-        if (ExceptionState.OoUniversalChecking) throw new CobolFatalException("EC-OO-UNIVERSAL", detail);
+        if (ExceptionState.IsChecked(CheckedCondition.OoUniversal)) throw new CobolFatalException("EC-OO-UNIVERSAL", detail);
         throw new CobolImplementorFatalException(detail);
     }
 
@@ -200,7 +200,7 @@ public abstract class CobolObject
         if (value is T conforming && (!exactClass || value.GetType() == typeof(T))) return conforming;
         string detail = $"{what}: the object referenced is {ClassOf(value)}, which does not conform to "
             + $"the object-view's description ('{DeclaredName(typeof(T))}'{(exactClass ? " ONLY" : "")}) (ISO §2023:8.4.3.5.4)";
-        ExceptionState.OoConformanceError(detail);
+        ExceptionState.RaiseIfEnabled(CheckedCondition.OoConformance, detail);
         if (value is T lenient) return lenient;
         throw new CobolImplementorFatalException(detail);
     }

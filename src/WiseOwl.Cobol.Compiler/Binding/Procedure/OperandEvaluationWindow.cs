@@ -106,6 +106,20 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
         return bind() is { } value ? (value, TakeOperandSteps(mark)) : (null, null);
     }
 
+    /// <summary>⛔ THE ONE PLACEMENT OF A HELD VALUE ON THE PENDING LIST (<see cref="SendingValueTemp"/>): run <paramref name="register"/>, then move every pre-op it registered (the
+    /// identity copy, and the occurs-depending control-value copy before it when there is one), in their own order, to <paramref name="at"/>, the position the held operand's
+    /// evaluation owns, ahead of the pre-ops a LATER operand of the statement registered (§2023:14.6.4's left-to-right order). A later function argument (<c>OperandOrder</c>,
+    /// §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1) are the two such later operands. <see langword="null"/>, or a position at the end, leaves the steps
+    /// where they were registered; a hold that answers <see langword="null"/> moves nothing. A step is moved here, not drained: nothing is stamped.</summary>
+    internal T? RegisterAt<T>(int? at, Func<T?> register) where T : class
+    {
+        int mark = Pending.Mark();
+        var held = register();
+        if (held is not null && at is { } position && position < mark)
+            Pending.InsertAt(position, Pending.DrainFrom(mark));
+        return held;
+    }
+
     /// <summary>Move the GETs of the object properties a FUNCTION ARGUMENT named since <paramref name="before"/> onto the pre-op
     /// list, at the argument's position (<see cref="OperandOrder.Record"/>): §2023:8.4.3.9.4 GR1's GET precedes
     /// the activation that consumes the argument's temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).</summary>

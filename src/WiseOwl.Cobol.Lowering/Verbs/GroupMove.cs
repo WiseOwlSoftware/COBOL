@@ -114,11 +114,11 @@ internal static class GroupMove
 
     /// <summary>Why a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>), fails loud: the one text both its
     /// statement forms state.</summary>
-    internal static string IslandReason(DataItem receiver) => TierCIsland.Reason(receiver, "MOVE to group");
+    internal static string IslandReason(DataItem receiver) => ImagelessGroup.Reason(receiver, "MOVE to group");
 
     /// <summary>Why a group MOVE into the elementary <paramref name="receiver"/>, an operand with no character image, fails loud: the one text both its statement forms
     /// state.</summary>
-    internal static string ElementaryIslandReason(DataItem receiver) => TierCIsland.Reason(receiver, "group MOVE into");
+    internal static string ElementaryIslandReason(DataItem receiver) => ImagelessGroup.Reason(receiver, "group MOVE into");
 
     /// <summary>An elementary receiver of a group MOVE that is the Tier-C island: an operand with no character image (<see cref="Place.ImageCapable"/>, the operand's
     /// capability), neither a reference-modified slice nor a dynamic-length item, which <see cref="BuildToElementary"/> stores before it asks.</summary>

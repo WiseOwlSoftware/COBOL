@@ -61,13 +61,13 @@ public sealed class CobolLocaleTests
             Assert.Equal(" ", CobolLocale.Date("2026081", null));               // r1 — 7 positions
             Assert.Equal(" ", CobolLocale.Date("20260819  ", null));            // r1 — 10 positions: a run-time length's space fill counts
             Assert.Equal(" ", CobolLocale.Date("16000101", null));              // year < 1601 — not a CURRENT-DATE value
-            ExceptionState.ArgumentFunctionChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => CobolLocale.Date("20260230", null));
                 Assert.Equal("EC-ARGUMENT-FUNCTION", ex.EcName);
             }
-            finally { ExceptionState.ArgumentFunctionChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false); }
         });
     }
 
@@ -153,7 +153,7 @@ public sealed class CobolLocaleTests
             ru.Locale.Set(LocaleCategory.All, "");
             Assert.Equal("08/19/2026", CobolLocale.Date("20260819", "xx-NOWHERE"));   // checking off: the root's answer
             Assert.Equal(">", CobolLocale.Compare("nz", "ñu", "xx-NOWHERE"));
-            ExceptionState.LocaleMissingChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleMissing, true);
             try
             {
                 Assert.Equal("EC-LOCALE-MISSING", Assert.Throws<CobolFatalException>(() => CobolLocale.Date("20260819", "xx-NOWHERE")).EcName);
@@ -162,7 +162,7 @@ public sealed class CobolLocaleTests
                 Assert.Equal("EC-LOCALE-MISSING", Assert.Throws<CobolFatalException>(() => CobolLocale.Compare("a", "b", "xx-NOWHERE")).EcName);
                 Assert.Equal("<", CobolLocale.Compare("nz", "ñu", "es-ES"));    // an available one: no raise
             }
-            finally { ExceptionState.LocaleMissingChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleMissing, false); }
         });
     }
 
@@ -210,9 +210,9 @@ public sealed class CobolLocaleTests
             Assert.Equal("STRA\u00DFE", CobolLocale.UpperCase("stra\u00DFe", "de-DE"));
             Assert.Equal("STRA\u00DFE", CobolLocale.UpperCase("stra\u00DFe", (LocaleFacts?)null));
             Assert.Equal(6, CobolLocale.UpperCase("stra\u00DFe", "de-DE").Length);   // r5 — the length is argument-1's
-            ExceptionState.LocaleMissingChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleMissing, true);
             try { Assert.Equal("EC-LOCALE-MISSING", Assert.Throws<CobolFatalException>(() => CobolLocale.UpperCase("a", "xx-NOWHERE")).EcName); }
-            finally { ExceptionState.LocaleMissingChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleMissing, false); }
             Assert.Equal("A", CobolLocale.UpperCase("a", "xx-NOWHERE"));           // checking off: the root's answer stands
         });
     }
@@ -227,7 +227,7 @@ public sealed class CobolLocaleTests
         RunUnit.Run(ru =>
         {
             ru.Locale.Set(LocaleCategory.All, "");
-            ExceptionState.ArgumentFunctionChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             try
             {
                 foreach (var call in new Func<string>[]
@@ -243,7 +243,7 @@ public sealed class CobolLocaleTests
                 Assert.Equal("", CobolLocale.FoldLower("", null));
                 Assert.Equal("", CobolLocale.FoldLower(null, LocaleFacts.For("en-US")));
             }
-            finally { ExceptionState.ArgumentFunctionChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false); }
         });
     }
 
@@ -264,7 +264,7 @@ public sealed class CobolLocaleTests
             // checking off — the coded character set's set (GR3 b2: space included) and the implementor's map stand
             Assert.True(CobolClass.IsAlphabetic("ab cd", missing.Alphanumeric));
             Assert.Equal("I", CobolLocale.UpperCase("i", missing.Alphanumeric));
-            ExceptionState.LocaleMissingChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleMissing, true);
             try
             {
                 Assert.Equal("EC-LOCALE-MISSING", Assert.Throws<CobolFatalException>(() => CobolClass.IsAlphabetic("ab", missing.Alphanumeric)).EcName);
@@ -274,7 +274,7 @@ public sealed class CobolLocaleTests
                 var tr = CharacterClassification.Resolve(LocalePhraseKind.Named, "tr-TR", LocalePhraseKind.None, null);
                 Assert.True(CobolClass.IsAlphabetic("\u0131", tr.Alphanumeric));       // an available locale raises nothing
             }
-            finally { ExceptionState.LocaleMissingChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleMissing, false); }
             // the INVALID arm (available, no culture data) needs a site tailoring — AvailableLocaleWithoutCultureData_IsInvalid…
         });
     }
@@ -345,7 +345,7 @@ public sealed class CobolLocaleTests
                 ru.Locale.Set(LocaleCategory.All, "");
                 Assert.Equal("08/19/2026", CobolLocale.Date("20260819", "zz-QQ"));   // checking off: the invariant stand-in
                 Assert.Equal(">", CobolLocale.Compare("nz", "ñu", "zz-QQ"));        // LC_COLLATE is the tailoring (root order)
-                ExceptionState.LocaleInvalidChecking = true;
+                ExceptionState.SetChecking(CheckedCondition.LocaleInvalid, true);
                 try
                 {
                     Assert.Equal("EC-LOCALE-INVALID", Assert.Throws<CobolFatalException>(() => CobolLocale.Date("20260819", "zz-QQ")).EcName);
@@ -360,7 +360,7 @@ public sealed class CobolLocaleTests
                     Assert.Equal("EC-LOCALE-INVALID", Assert.Throws<CobolFatalException>(() => CobolLocale.UpperCase("ab", cls.Alphanumeric)).EcName);
                     Assert.Equal("EC-LOCALE-INVALID", Assert.Throws<CobolFatalException>(() => CobolLocale.LowerCase("AB", "zz-QQ")).EcName);   // the LOCALE phrase form too
                 }
-                finally { ExceptionState.LocaleInvalidChecking = false; }
+                finally { ExceptionState.SetChecking(CheckedCondition.LocaleInvalid, false); }
                 // checking off: no LC_CTYPE content — the coded character set's Latin set (space included) and the invariant map stand
                 var cls2 = CharacterClassification.Resolve(LocalePhraseKind.Named, "zz-QQ", LocalePhraseKind.None, null);
                 Assert.True(CobolClass.IsAlphabetic("ab cd", cls2.Alphanumeric));
@@ -391,9 +391,9 @@ public sealed class CobolLocaleTests
         Assert.Equal(CultureInfo.InvariantCulture, facts.Culture);
         RunUnit.Run(ru =>
         {
-            ExceptionState.LocaleInvalidChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleInvalid, true);
             try { Assert.Equal("08/19/2026", CobolLocale.Date("20260819", "und-u-co-phonebk")); }
-            finally { ExceptionState.LocaleInvalidChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleInvalid, false); }
         });
     }
 }

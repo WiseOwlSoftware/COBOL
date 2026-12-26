@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// initializer is one expression, and this changes only what the expression is when no VALUE was written.</para>
 ///
 /// <para><b>Why it exists as its own type.</b> "What fills a VALUE-less item" is composed in THREE places:
-/// the ALLOCATE arm (§2023:14.9.3.4 GR8/GR9), <c>PicInfo.DefaultInitializer</c> (the native-field arm) and
+/// the ALLOCATE arm (§2023:14.9.3.4 GR8/GR9), <c>PicInfo.InitialState</c> (the native-field arm) and
 /// <c>ImageInitializer</c>'s fall-through (the Tier-B image arm). One choke point serves all three, so none hardcodes
 /// <c>' '</c> / <c>'0'</c> / <c>0L</c> or bypasses the OPTIONS model: with <c>OPTIONS. INITIALIZE ALL TO X"5A".</c> a
 /// VALUE-less <c>PIC X(4)</c> is four X"5A" characters, not four SPACES. Every storage form added later inherits the
@@ -121,7 +121,7 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     }
 
     /// <summary>The background seed for a VALUE-less elementary item, or null to fall back to the caller's own
-    /// no-clause baseline — <see cref="PicInfo.DefaultInitializer"/> on the native-field axis, the category
+    /// no-clause baseline — <see cref="PicInfo.InitialState"/> on the native-field axis, the category
     /// zero/space expression on the Tier-B image axis. Both baselines stay exactly what they were.
     ///
     /// <para>⛔ ONE METHOD, BOTH AXES — and deliberately not two same-bodied twins named for their callers.

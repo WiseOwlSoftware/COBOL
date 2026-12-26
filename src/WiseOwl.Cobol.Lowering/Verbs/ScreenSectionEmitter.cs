@@ -210,7 +210,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
     /// or USING item (§2023:14.9.1.4 GR22), and the one condition that kept the field from being transferred, or none. The characters go into the store's temporary. A
     /// numeric or numeric-edited item whose characters are no argument of NUMVAL or NUMVAL-C is not transferred and the answer is EC-DATA-INCOMPATIBLE (GR21: "the
     /// fields with inconsistent data are not transferred"). Its COMPUTE is the ACCEPT's, so the ACCEPT's checking decides its size error (§2023:14.7.5), and one
-    /// method serves every ACCEPT of the record: where the statement enables EC-SIZE-TRUNCATION (<c>ExceptionState.SizeTruncationChecking</c>, which
+    /// method serves every ACCEPT of the record: where the statement enables EC-SIZE-TRUNCATION (<c>ExceptionState.IsChecked(CheckedCondition.SizeTruncation)</c>, which
     /// <c>ScreenStatementEmitter</c> sets around the engine's call), the method runs the store's size-checked steps (<see cref="ScreenStore.Checked"/>), which leave
     /// the receiving item unchanged on a size error, and answers EC-SIZE-TRUNCATION for the statement to raise; elsewhere it runs the COMPUTE as a statement without
     /// that checking does. A compilation group that checks no exception condition has the second form alone (<see cref="EcState.Active"/>).</summary>

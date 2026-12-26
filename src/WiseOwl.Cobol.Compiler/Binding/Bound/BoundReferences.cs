@@ -57,10 +57,6 @@ internal static class BoundReferences
         return found.Build();
     }
 
-    /// <summary>The wrappers that are not a statement of their own but a layer of the statement they carry.</summary>
-    private static bool IsTransparent(BoundStatement s) =>
-        s is BoundSequence or BoundImplicitSeries or BoundEcChecked or BoundActivationSite or BoundReceiverBrackets or BoundDebugTriggered;
-
     private static void Visit(object node, Reach.Builder found, HashSet<object> skip, bool yieldPlace, bool statementsAreDirect)
     {
         if (skip.Contains(node))
@@ -99,7 +95,7 @@ internal static class BoundReferences
                 // program wrote: it evaluates an operand of the one asked (a function activation or object-property GET inside a condition's
                 // window), so what it reads is that operand's reference.
                 if (!statementsAreDirect && !statement.OperandEvaluation) return;
-                VisitFields(node, found, skip, yieldPlace: true, statementsAreDirect: IsTransparent(statement));
+                VisitFields(node, found, skip, yieldPlace: true, statementsAreDirect: statement is IBoundStatementLayer);
                 return;
             default:
                 VisitFields(node, found, skip, yieldPlace: true, statementsAreDirect: false);

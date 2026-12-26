@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-134",
  "rule-digest": "1d4b0b889a4e",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-134; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultShare; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ShareOf",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-134; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ShareOf; src/WiseOwl.Cobol.Runtime/IO/Sharing/ConnectorShare.cs#ImplementorDefault",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock; conformance:cases/A.1-Implementor-defined-language-element-list/pb669_lock_visibility_plain_connector",
- "notes": "§2014:A.1 item 134. Both MATCH at 2014; a default that set or ignored record locks changes their status lines."
+ "notes": "§2014:A.1 item 134. Both MATCH at 2014; a default that set or ignored record locks changes their status lines. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultShare (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

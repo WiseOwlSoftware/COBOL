@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -133,35 +135,4 @@ public static class FileLockPosture
         FileOpenMode.IO => FileAccess.ReadWrite,
         _ => throw new ArgumentOutOfRangeException(nameof(mode), $"{mode} is not an ISO §2023:9.1.4 open mode"),
     };
-
-    /// <summary>Would a handle carrying <paramref name="share"/> admit a handle of this run unit — or of any
-    /// other — WRITING to the same physical file? Only <c>SHARING WITH ALL OTHER</c> does (§2023:9.1.15 GR3). The
-    /// sequential organization's question about another WRITER, and only that one; four places ask it:
-    /// <c>HostFile.OpenConnectorWriteStream</c> (true: the <see cref="SharedAppendStream"/>, which lands each
-    /// release at the physical end as it stands at that moment, §2023:14.9.51.4 GR19; false: the plain
-    /// append of the only writable handle there is), <c>SequentialConnector.ReleaseRecord</c>'s ordinal (counted
-    /// off the medium rather than minted), the <c>OPEN EXTEND</c> that seeds the mint only when it
-    /// is false, and <c>SequentialConnector.EnsureReaderCoherent</c> (a reader re-anchors at every frame when
-    /// another run unit's writer may exist).
-    /// <para>⛔ IT DOES NOT DECIDE THE RELEASE. <c>SequentialConnector.ReleaseRecord</c>'s
-    /// flush asks <see cref="AdmitsAnotherRunUnit"/>: §2023:14.9.51.4 GR12 releases the record to the operating
-    /// environment at the WRITE, and §2023:9.1.15 GR2 admits an INPUT connector beside a <c>SHARING WITH READ ONLY</c>
-    /// writer, so that writer flushes every record too; only <c>SHARING WITH NO OTHER</c> keeps the buffered
-    /// load.</para>
-    /// <para>A bit test rather than <c>HasFlag</c>: <c>SequentialConnector.ReleaseRecord</c> asks this once per
-    /// released record, which is the sequential WRITE path.</para></summary>
-    public static bool AdmitsAnotherWriter(FileShare share) => (share & FileShare.Write) != 0;
-
-    /// <summary>Would a handle carrying <paramref name="share"/> admit ANY other run unit's connector — reader or
-    /// writer — to the same physical file? Every sharing mode but <c>SHARING WITH NO OTHER</c> does (§2023:9.1.15 GR1),
-    /// <i>"The sharing with no other mode specifies exclusive access to a physical file"</i>). The predicate an engine
-    /// that writes the file AT EVERY STATEMENT needs (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7):
-    /// such a writer must serialize against the INPUT reader that §2023:9.1.15 GR2 admits beside a
-    /// <c>SHARING WITH READ ONLY</c> writer, or the reader meets a half-written path. Two places ask it:
-    /// <c>KeyedConnector.TakeFileLock</c> (the keyed store engine's coherence, its statements under the store mutex)
-    /// and <c>SequentialConnector.ReleaseRecord</c>'s flush (§2023:14.9.51.4 GR12: that same INPUT reader must find in
-    /// the physical file every record a WRITE answered '00' for). It does NOT replace
-    /// <see cref="AdmitsAnotherWriter"/>, which the sequential organization still asks for what another WRITER may
-    /// do — its append stream, its ordinal and its reader's re-anchoring.</summary>
-    public static bool AdmitsAnotherRunUnit(FileShare share) => share != FileShare.None;
 }

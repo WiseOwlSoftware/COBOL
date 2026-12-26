@@ -408,12 +408,17 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
             // the expression arm, whose value the emitter sends through the one group-move sender (StorageImage.GroupMoveSender).
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && _formal.IsPlainGroup) { }
             // ⛔ A NUMERIC FUNCTION'S VALUE IS MOVED INTO AN ITEM OF THE FORMAL'S DESCRIPTION (§2023:14.2.3 GR9), never into one the compiler chose: its value has no
-            // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item.
+            // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item. ⛔ An ANY LENGTH formal
+            // describes no such item: its record is "a data item of the same category, usage, and length as the argument", so the call stays on the expression arm and the
+            // emitter sends its value at its own length (ParameterRecord.OwnLength).
             else if (OperandClass.OperandCategory(fnOperand) is PicCategory.Numeric)
             {
                 if (host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return false; }
-                _inlinePlace = host.SendingValue.MaterializeFor(fnOperand, _formal, "invokearg");
-                _sentFunction = fnOperand;
+                if (!_formal.IsAnyLength)
+                {
+                    _inlinePlace = host.SendingValue.MaterializeFor(fnOperand, _formal, "invokearg");
+                    _sentFunction = fnOperand;
+                }
             }
             else if (host.SendingValue.Materialize(fnOperand, "invokearg") is { } fnTemp) _inlinePlace = fnTemp;
             else
@@ -672,7 +677,7 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                 // "not yet carried". It takes the shared §2023:14.8.2.3.3 verdict (rule 2a refuses any but ZERO into a
                 // numeric formal — ZERO arrived above as the numeric literal 0; rule 2d / §2023:14.8.2.2 SR2 ask the
                 // MOVE) and crosses on its own fill channel, which §2023:14.2.3 GR9 sizes at the method's formal
-                // (CallArgumentNodes.FigurativeArgument).
+                // (ParameterRecord.Fill).
                 var fillVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof, LiteralArg(_literal2));
                 if (fillVerdict.Refusal is { } fErr)
                 {

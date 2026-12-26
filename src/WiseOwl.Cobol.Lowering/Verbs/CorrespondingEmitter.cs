@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -96,7 +97,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// <summary>⛔ THE §2023:14.7.6 GR6 DEFERRAL REGION AS MOVE STATEMENT NODES (kb/Work PB6894; a CORRESPONDING statement is the Move family's, <c>EmitFamilies</c>): a
     /// <c>string</c> local named <paramref name="pendingName"/> that latches the first deferred detail, <c>ExceptionState.DataIncompatibleDeferBegin</c>, the implied statements
     /// <paramref name="pairs"/> in a <c>try</c> whose <c>finally</c> leaves the region (<c>DataIncompatibleDeferEnd</c>), and one raise after it when a detail was latched
-    /// (<c>DataIncompatibleError</c>, behind the <c>brtrue</c> null test the text's <c>is not null</c> compiles to).</summary>
+    /// (<c>RaiseIfEnabled</c>, behind the <c>brtrue</c> null test the text's <c>is not null</c> compiles to).</summary>
     private static ImmutableArray<EmitStmt> DeferralRegion(EmitBuilder b, string pendingName, ImmutableArray<EmitStmt> pairs)
     {
         using var family = b.Family(EmitFamily.Move);
@@ -107,7 +108,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
             b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferBegin, null)),
             b.Try(b.Block(pairs), [], b.Block(b.Do(b.Store(b.LocalAt(pending), b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferEnd, null))))),
             b.If(b.IsNull(b.Load(b.LocalAt(pending)), negated: true),
-                b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleError, null, b.Load(b.LocalAt(pending)))))),
+                b.Block(b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.DataIncompatible, b.Load(b.LocalAt(pending)))))),
         ];
     }
 

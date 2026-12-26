@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <c>object reference factory of active-class</c>) — and its NOTE says "The standard class BASE need not be
 /// implemented in COBOL". It is not: its implementation is the runtime pair <c>WiseOwl.Cobol.Runtime.BASE</c> /
 /// <c>__FACTORY_BASE</c>, whose names are exactly the ones the emitted-type convention
-/// (<see cref="ObjectRefDescriptor.ClrTypeName"/>: sanitize + uppercase, plus
+/// (<see cref="ObjectRefDescriptor.Class"/>: sanitize + uppercase, plus
 /// <see cref="NamingConvention.FactoryClassName"/>) gives the class-name BASE — so a class inheriting it, a typed
 /// <c>USAGE OBJECT REFERENCE BASE</c> and a <c>FACTORY OF BASE</c> all name the runtime types with no special
 /// case anywhere in the emitter.</para>

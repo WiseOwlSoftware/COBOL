@@ -145,8 +145,8 @@ public static class CobolSort
 
     private static void InitCore(string name, Key[] keys, CobolCollation? collation, CobolCollation? national)
     {
-        if (ExceptionState.SortMergeActiveChecking && Stores.AnyInPhase([ProcedurePhase.Input, ProcedurePhase.Output]))
-            ExceptionState.SortMergeActiveError($"SORT/MERGE on {name}: executed within the range of an input or "
+        if (ExceptionState.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input, ProcedurePhase.Output]))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"SORT/MERGE on {name}: executed within the range of an input or "
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8)");
         var f = Get(name);
         f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot(), SortKeyCheck.ForStatement(keys)));
@@ -274,18 +274,18 @@ public static class CobolSort
     public static bool ReleaseStatement(string name, string image, int min, int max, int? size = null,
         RecordExtents? extents = null, object?[]? slots = null, bool rangeFailsStatement = false)
     {
-        if (ExceptionState.SortMergeActiveChecking && Stores.AnyInPhase([ProcedurePhase.Output]))
-            ExceptionState.SortMergeActiveError($"RELEASE for sort file {name}: executed within the range of an "
+        if (ExceptionState.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Output]))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RELEASE for sort file {name}: executed within the range of an "
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR13, §2023:14.9.24.4 GR8)");
         var f = Stores.Find(name);
         if (f is null || f.Phase != ProcedurePhase.Input)
-            ExceptionState.FlowReleaseError($"RELEASE for sort file {name}: not within the range of an input "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowRelease, $"RELEASE for sort file {name}: not within the range of an input "
                 + "procedure being executed by a SORT statement that references it (ISO §2023:14.9.32.4 GR1)");
         image ??= "";
         int bytes = size ?? image.Length;
         if (bytes < min || bytes > max)
         {
-            ExceptionState.SortMergeReleaseError($"RELEASE for sort file {name}: a {bytes}-byte record is outside "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"RELEASE for sort file {name}: a {bytes}-byte record is outside "
                 + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14b / GR19b)");
             if (rangeFailsStatement) return false;   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released
         }
@@ -320,15 +320,15 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static bool ReturnStatement(string name, out string image)
     {
-        if (ExceptionState.SortMergeActiveChecking && Stores.AnyInPhase([ProcedurePhase.Input]))
-            ExceptionState.SortMergeActiveError($"RETURN for sort-merge file {name}: executed within the range of "
+        if (ExceptionState.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input]))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RETURN for sort-merge file {name}: executed within the range of "
                 + "an input procedure of an executing SORT statement (ISO §2023:14.9.40.4 GR10)");
         var f = Stores.Find(name);
         if (f is null || f.Phase != ProcedurePhase.Output)
-            ExceptionState.FlowReturnError($"RETURN for sort-merge file {name}: not within the range of an output "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReturn, $"RETURN for sort-merge file {name}: not within the range of an output "
                 + "procedure being executed by a MERGE or SORT statement that references it (ISO §2023:14.9.34.4 GR1)");
         else if (f.AtEndReached)
-            ExceptionState.SortMergeReturnError($"RETURN for sort-merge file {name}: executed after the at end "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeReturn, $"RETURN for sort-merge file {name}: executed after the at end "
                 + "condition in the current output procedure (ISO §2023:14.9.34.4 GR3)");
         if (f is null)
         {
@@ -381,7 +381,7 @@ public static class CobolSort
         object?[]? slots)
     {
         if (readSize < min || readSize > max)
-            ExceptionState.SortMergeReleaseError($"implicit release to sort-merge file {name}: a {readSize}-byte "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"implicit release to sort-merge file {name}: a {readSize}-byte "
                 + $"record is outside the record range {min} to {max} (ISO §2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b))");
         var work = Get(name).Work;
         work.Add(new StoredFrame(image ?? "", extents, Carried: slots is null ? StoredFrame.NotCarried : work.Carry(slots)));
@@ -418,7 +418,7 @@ public static class CobolSort
     private static void FileNotOpenCore(string name, string file)
     {
         if (CobolFile.OpenModeIfOpen(file) is { } mode)
-            ExceptionState.SortMergeFileOpenError($"SORT/MERGE on {name}: the USING/GIVING file {file} is open "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeFileOpen, $"SORT/MERGE on {name}: the USING/GIVING file {file} is open "
                 + $"({mode}) (ISO §2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 / GR12)");
     }
 
@@ -468,9 +468,9 @@ public static class CobolSort
     private static void MergeCore(string name)
     {
         var f = Get(name);
-        if (ExceptionState.SortMergeSequenceChecking)
+        if (ExceptionState.IsChecked(CheckedCondition.SortMergeSequence))
             foreach (var (stream, record) in f.Work.OrderViolations())
-                ExceptionState.SortMergeSequenceError($"MERGE on {name}: record {record} of USING file {stream} is out "
+                ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeSequence, $"MERGE on {name}: record {record} of USING file {stream} is out "
                     + "of KEY order (ISO §2023:14.9.24.4 GR6)");
         f.Work.Sequence(name);
     }

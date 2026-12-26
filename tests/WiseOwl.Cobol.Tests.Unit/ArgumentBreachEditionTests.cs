@@ -42,7 +42,7 @@ public sealed class ArgumentBreachEditionTests
             Assert.Contains("§1993:p.B-46", x.Message);
         }
         // Checking state is not the 1985 answer: a TURN cannot exist at 85, and the answer is the same with the flag set.
-        e.ArgumentFunctionChecking = true;
+        e.SetChecking(CheckedCondition.ArgumentFunction, true);
         Assert.Throws<CobolImplementorFatalException>(() => e.ArgumentError("FACTORIAL argument -4"));
     }
 
@@ -59,7 +59,8 @@ public sealed class ArgumentBreachEditionTests
     [Fact]
     public void From2002_ACheckedBreachRaisesEcArgumentFunction()
     {
-        var e = new ExceptionEngine(new ModuleStack()) { ArgumentFunctionChecking = true };
+        var e = new ExceptionEngine(new ModuleStack());
+        e.SetChecking(CheckedCondition.ArgumentFunction, true);
         var x = Assert.Throws<CobolFatalException>(() => e.ArgumentError("FACTORIAL argument -4"));
         Assert.Equal("EC-ARGUMENT-FUNCTION", x.EcName);
     }

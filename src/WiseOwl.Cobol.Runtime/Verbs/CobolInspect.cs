@@ -300,13 +300,13 @@ public static class CobolInspect
             if (kinds[k] == ReplaceCharacters)
             {
                 if (repl != 1)
-                    ExceptionState.RangeInspectSizeError(
+                    ExceptionState.RaiseIfEnabled(CheckedCondition.RangeInspectSize,
                         $"INSPECT REPLACING CHARACTERS BY a {repl}-character replacement; ISO §2023:14.9.22.4 GR15 requires one character");
                 continue;
             }
             int pat = patterns[k]?.Length ?? 0;
             if (pat != repl)
-                ExceptionState.RangeInspectSizeError(
+                ExceptionState.RaiseIfEnabled(CheckedCondition.RangeInspectSize,
                     $"INSPECT REPLACING operand {k + 1}: a {pat}-character pattern replaced by a {repl}-character "
                     + "replacement; ISO §2023:14.9.22.4 GR14 requires equal sizes");
         }
@@ -332,7 +332,7 @@ public static class CobolInspect
     {
         string t = text ?? "";
         if (!toFigurative && fromSet.Length != toSet.Length)
-            ExceptionState.RangeInspectSizeError(
+            ExceptionState.RaiseIfEnabled(CheckedCondition.RangeInspectSize,
                 $"INSPECT CONVERTING a {fromSet.Length}-character set to a {toSet.Length}-character set; ISO "
                 + "§2023:14.9.22.4 GR22 requires equal sizes");
         var (start, end) = Region(t, before, after, backward, beforeFromLeftmost);

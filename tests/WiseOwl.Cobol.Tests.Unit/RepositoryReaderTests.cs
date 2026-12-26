@@ -433,7 +433,8 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     {
         // an OPTIONAL value formal prints as its Nullable<T> (the entry is a node, kb/Work PB6912), the description's host type as T
         if (emitted.StartsWith("global::System.Nullable<", StringComparison.Ordinal)) emitted = emitted["global::System.Nullable<".Length..^1];
-        if (type.CsType is { } cs) Assert.True(cs.TrimEnd('?') == emitted, $"{at}: the entry types it {emitted}, HostSurface.TypeOf of the decoded description {cs}");
+        if (type.Carrier is { } carrier) Assert.True((carrier.Kind is CarrierKind.ObjectReference ? carrier.Class.TypeName : carrier.KeyText) == emitted, $"{at}: the entry types it {emitted}, HostSurface.TypeOf of the decoded description {carrier}");
+        else if (type.Kind is HostTypeKind.Dec) Assert.Equal(nameof(CobolDec), emitted);
         else Assert.True(type.Kind is HostTypeKind.Group && emitted.EndsWith("_Record", StringComparison.Ordinal),
             $"{at}: a group's entry type is its published record, not {emitted}");
     }

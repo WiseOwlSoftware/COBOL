@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// WRITE statement is successful" (§2023:14.9.51.4 GR11). So a WRITE WITH LOCK the condition refuses must answer the
 /// status that began it, store nothing and lock nothing, and the answer must come BEFORE the §2023:12.4.5.9.4 GR7 lock
 /// ceiling is judged: a connector that holds its maximum number of locks answers '54' to a healthy WRITE WITH LOCK,
-/// and '34' while the permanent error is in effect (<c>FileRegistry.WriteSharedInStatement</c> pre-flights nothing:
+/// and '34' while the permanent error is in effect (<c>GovernedStatement.Write</c> pre-flights nothing:
 /// the organization replays the condition first, then asks the commit gate).
 /// <para>The condition is started through <see cref="CobolFile.ReadExceedsRecordMaximum"/> — the entry the generated
 /// code uses for the §2023:9.1.13.6 item 4 b) '34' of a READ — so every organization (sequential, relative, indexed) gets

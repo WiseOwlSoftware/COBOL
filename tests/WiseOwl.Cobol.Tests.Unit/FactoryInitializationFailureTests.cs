@@ -48,7 +48,7 @@ public sealed class FactoryInitializationFailureTests
     public void ClassWhoseTypeInitializerThrows_IsEcOoMethod_OnlyWhenChecked_EveryTime(bool checking)
     {
         var run = new RunUnit();
-        run.Exceptions.OoMethodChecking = checking;
+        run.Exceptions.SetChecking(CheckedCondition.OoMethod, checking);
         for (int attempt = 0; attempt < 2; attempt++)
         {
             if (checking)

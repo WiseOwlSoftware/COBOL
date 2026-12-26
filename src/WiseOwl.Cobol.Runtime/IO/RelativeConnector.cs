@@ -55,14 +55,17 @@ public sealed class RelativeConnector : KeyedConnector
 
     /// <inheritdoc/>
     public override string LastReadRecordId =>
-        _lastSlot > 0 ? _lastSlot.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+        _lastSlot > 0 ? Identity(_lastSlot) : "";
+
+    /// <summary>The §2023:9.1.16 lock identity of a record: its relative record number.</summary>
+    private static string Identity(long slot) => slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <inheritdoc/>  (sequential access targets the last-read slot, §2023:14.9.35.4 GR5 / §2023:14.9.10.4 GR2;
     /// random/dynamic the slot named by the RELATIVE KEY item, §2023:14.9.35.4 GR21 / §2023:14.9.10.4 GR4 — the
     /// ACCESS MODE alone selects the target, see <see cref="KeyedConnector"/>)
     protected override string MutationTargetRecordIdCore(string recordImage, RecordExtents? recordExtents) => Access == KeyedAccess.Sequential
         ? SequentialMutationTarget
-        : _pendingKey > 0 ? _pendingKey.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+        : _pendingKey > 0 ? Identity(_pendingKey) : "";
 
     /// <inheritdoc/>  (Write sets <see cref="_lastSlot"/> to the released RRN on success, §2023:14.9.51.4 GR29)
     public override string LastWrittenRecordId => LastReadRecordId;
@@ -372,7 +375,7 @@ public sealed class RelativeConnector : KeyedConnector
         // The transactions' HOLDINGS (2.2.1.10): after the invalid key conditions (GR33, which ignore locks), before the
         // record is touched — a record number another transaction deleted is still its holding.
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Write(image, length, extents),
-                requestsRecordLock: true) is { } ended)
+                record: () => Identity(slot)) is { } ended)
             return ended;                                                  // '51' (RETRY: §2023:14.9.51.4 GR16), '54' / '53'
         if (RemovedFileRefusal is { } gone) return Status = gone;
         var written = _st.Insert(slot, frame, Entered, out bool inserted, TransactionFor(RelativeStore.Key(slot), beforeImage: null));
@@ -435,7 +438,7 @@ public sealed class RelativeConnector : KeyedConnector
         if (present is null) return Status = FileStatusCode.RecordNotFound;                     // '23'
         var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Rewrite(image, length, extents),
-                requestsRecordLock: true) is { } ended)
+                record: () => Identity(slot)) is { } ended)
             return ended;                                                  // '51' (2.2.1.10), '54' / '53'
         var replaced = _st.Replace(slot, frame, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (RecordWriteFailed(replaced) is { } refused) return Status = refused;   // '24' (§2023:9.1.13.5 GR4) / '30' (§2023:9.1.13.6 GR1)
@@ -458,7 +461,7 @@ public sealed class RelativeConnector : KeyedConnector
         // control the DELETE holds the record number, which stays held after the record is gone.
         if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (present is null) return Status = FileStatusCode.RecordNotFound;
-        if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], Delete, requestsRecordLock: false) is { } ended)
+        if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], Delete, record: () => Identity(slot)) is { } ended)
             return ended;                                                  // '51'
         var deleted = _st.Delete(slot, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (Failed(deleted) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too
@@ -493,9 +496,28 @@ public sealed class RelativeConnector : KeyedConnector
         return found is { } f ? StartAt(f) : StartFail();
     }
 
+    /// <inheritdoc/>
+    internal override string WriteOperation(string image, int length, Func<LinagePage>? page, WriteAdvance advance,
+        RecordExtents? extents, bool nationalRecord) => Write(image, length, extents);
+
+    /// <inheritdoc/>
+    internal override string RewriteOperation(string image, int length, RecordExtents? extents, bool nationalRecord) =>
+        Rewrite(image, length, extents);
+
+    /// <inheritdoc/>
+    internal override string ReadStep(bool previous, out string image) =>
+        previous ? ReadPrevious(out image) : ReadNext(out image);
+
+    /// <inheritdoc/>
+    internal override string ReadRandomOperation(int keyIndex, string keyedRecordImage, out string image,
+        RecordExtents? areaExtents) => ReadRandom(out image);
+
+    /// <inheritdoc/>
+    internal override string DeleteOperation(string keyedRecordImage, RecordExtents? areaExtents) => Delete();
+
     /// <summary>START FIRST/LAST (COBOL-2002+; §2023:14.9.41.4 GR11/GR12): the lowest / highest existing RRN; an empty
     /// (or absent optional) file → invalid key '23'.</summary>
-    public string StartFirstLast(bool last)
+    public override string StartFirstLast(bool last)
     {
         if (StartOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);   // '47' §2023:14.9.41.4 GR1 + GR7
         if (OptionalAbsent) return StartFail();

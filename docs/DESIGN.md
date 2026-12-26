@@ -1038,7 +1038,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   `CobolSort.EnterProcedure`, `Sort` ends the input phase, and an output-procedure at-end sets the GR3 latch. The
   program's RELEASE and RETURN STATEMENTS render the checked entries `ReleaseStatement` / `ReturnStatement`, which
   test that phase before acting — §2023:14.9.32.4 GR1 EC-FLOW-RELEASE, §2023:14.9.34.4 GR1 EC-FLOW-RETURN, §2023:14.9.34.4 GR3
-  EC-SORT-MERGE-RETURN, each a `FatalAmbientGates` row whose `StatementRaiseDeclarations.NodeKindRaises` row is the bound RELEASE / RETURN node —
+  EC-SORT-MERGE-RETURN, each an `EcEmitter.Gates` row whose `StatementRaiseDeclarations.NodeKindRaises` row is the bound RELEASE / RETURN node —
   while the implicit USING release and GIVING return keep the unchecked `Release` / `Return` primitives, because
   each verb's GR1 governs the statement the program writes. With checking off nothing is raised and the statement
   proceeds (a RELEASE with no SORT executing has no store to release to).
@@ -1974,9 +1974,11 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
   IO/          FileConnector.cs (abstract base: §2023:9.1.13 status machine + read-position pair) +
                SequentialConnector/RelativeConnector/IndexedConnector, FileRegistry.cs (ONE polymorphic
                registry), RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
-               RunUnit.Current.Files), FileStatusCode.cs, HostFile.cs, HostFaultClassifier.cs, WindowsFileSizeLimit.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
+               RunUnit.Current.Files), FileStatusCode.cs, HostFaultStatus.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
                AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
-               PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs
+               PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs,
+               Sharing/RecordLockTable.cs, Sharing/GovernedStatement.cs, and the host adapter Host/ (HostFile.cs,
+               HostFaultClassifier.cs, IHostMedium.cs and the region locks), which uses no type of IO outside it
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/
                Files/Clock, ambient AsyncLocal), ProgramTable.cs (+ ProgramRegistry.cs static shim),
                ExternalTable.cs (+ ExternalStore.cs shim), ModuleStack.cs (+ CobolModule.cs shim),

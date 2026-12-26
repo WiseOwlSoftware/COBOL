@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Runtime;
@@ -26,9 +25,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class OmittedFormalGuardDriftTests
 {
-    private static readonly Dictionary<string, string?> Gates =
-        EcEmitter.FatalAmbientGates.ToDictionary(g => g.Ec, g => g.Flag, StringComparer.OrdinalIgnoreCase);
-
     [Fact]
     public void EverySourceElementKind_HasAnActivatedElementKind()
     {
@@ -49,8 +45,7 @@ public sealed class OmittedFormalGuardDriftTests
         Assert.Equal(expected, name);
         Assert.True(ExceptionCatalog.TryGet(name, out var info) && info.Fatality is not EcFatality.Nonfatal,
             $"{name} is Table 13 Fatal");
-        Assert.True(Gates.TryGetValue(name, out string? flag) && flag is not null,
-            $"EcEmitter has no flagged gate for {name} — a TURN could never arm the guard's raise");
+        Assert.True(info.Gate is not null && EcEmitter.Gates.Contains(info), $"no statement guard sets {name}: a TURN could never arm the raise");
 
         var exc = RunUnit.Current.Exceptions;
         var saved = exc.PushAllCheckingOff();
@@ -60,7 +55,7 @@ public sealed class OmittedFormalGuardDriftTests
             // Checking off: the guard hands the storage back untouched and records nothing.
             Assert.Equal("ABCD", OmittedFormal.Ref(ref storage, omitted: true, kind, "X"));
 
-            typeof(ExceptionEngine).GetProperty(flag!, BindingFlags.Public | BindingFlags.Instance)!.SetValue(exc, true);
+            exc.SetChecking(info.Gate!.Value, true);
             // A PRESENT argument never raises, checking on or off.
             Assert.Equal("ABCD", OmittedFormal.Ref(ref storage, omitted: false, kind, "X"));
             Assert.Same(exc, OmittedFormal.Carrier(exc, omitted: false, kind, "X"));

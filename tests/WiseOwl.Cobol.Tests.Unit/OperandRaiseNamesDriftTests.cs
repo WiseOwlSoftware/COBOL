@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// declared has a statement guard to land in.</b> ISO §2023:14.6.13.1.1 attaches a raise to the DETECTION inside a
 /// statement, wherever it is written, so <c>StatementRaiseDeclarations.OperandRaisableNames</c> derives a statement's enabled set from
 /// the operands in its own value parts (generated from the semantic model) rather than from its node kind — the
-/// shape a hand-maintained <c>QueryFor</c> switch gets wrong. A name the walker declares that <c>EcEmitter.FatalAmbientGates</c> has no row for would wrap nothing: the
+/// shape a hand-maintained <c>QueryFor</c> switch gets wrong. A name the walker declares that <c>EcEmitter.Gates</c> has no row for would wrap nothing: the
 /// statement would bind a <c>BoundEcChecked</c> whose guard catches no name, and the raise would be lost. These pins keep the two tables in step.
 /// </summary>
 public sealed class OperandRaiseNamesDriftTests
@@ -31,8 +31,7 @@ public sealed class OperandRaiseNamesDriftTests
     [Fact]
     public void EveryOperandDeclaredName_HasAStatementGuardRow()
     {
-        var rows = EcEmitter.FatalAmbientGates.Select(g => g.Ec)
-            .Concat(EcEmitter.NonfatalAmbientGates.Select(g => g.Ec)).ToHashSet(StringComparer.Ordinal);
+        var rows = EcEmitter.Gates.Select(g => g.Name).ToHashSet(StringComparer.Ordinal);
         foreach (var (_, name) in StatementRaiseDeclarations.OperandRaises)
             Assert.True(rows.Contains(name),
                 $"StatementRaiseDeclarations.OperandRaises declares {name}, but EcEmitter has no ambient gate row for it — the "

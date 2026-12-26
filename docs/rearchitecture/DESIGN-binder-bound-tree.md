@@ -708,7 +708,7 @@ with identifier-3's evaluation into the identified-object temporary and the GET 
 (`MOVE X (1:L) TO P OF R (I)` raised R's EC-BOUND-SUBSCRIPT first; golden `conformance:cases/_unassigned/pb370_move_property_receiver_order`).
 The bracket's steps and that question read the same `OoPendingPropertyOp` members (`IdentifiedReceiver`,
 `GetsBefore`). The freeze is placed on the pending list at the point the sender finished binding
-(`SendingValueTemp.Positioned`, the one placement `OperandOrder` uses for a function argument too - a scalar argument through
+(`OperandEvaluationWindow.RegisterAt`, the one placement `OperandOrder` uses for a function argument too - a scalar argument through
 `Materialize`, a table(ALL) argument as a compiler-temporary TABLE of its elements through `MaterializeTableAll`, whose
 `BoundHoldTableAll` pre-op copies them in §2023:15.3's order), so it also
 precedes a receiver's pre-ops at N > 1. A NUMERIC function-identifier is held there as a value (above); golden

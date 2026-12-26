@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -536,13 +537,13 @@ internal sealed class EcState
     /// <paramref name="raising"/>: the §2023:14.6.13.1.5 items 1 and 3 census of its classes and interfaces (an exception object is
     /// applicable when it is an instance of the class, the factory of the class, or of a class that implements the
     /// interface).</summary>
-    public static IReadOnlyList<string> RaisingObjectCsTypes(IEnumerable<Binding.Model.RaisingTarget> raising) =>
+    public static IReadOnlyList<ClassRef> RaisingObjectCsTypes(IEnumerable<Binding.Model.RaisingTarget> raising) =>
         [.. raising.SelectMany(r => r switch
         {
-            { Class: { } c } => (IEnumerable<string>)[r.Factory ? c.FactoryClrName : c.ClrName],
-            { Interface: { } i } => i.ImplementedClrNames,
+            { Class: { } c } => (IEnumerable<ClassRef>)[c.FactoryOrInstanceClasses[r.Factory ? 1 : 0]],   // with the fact that the standard class BASE is the runtime's
+            { Interface: { } i } => i.ImplementedClrNames.Select(n => new ClassRef(n)),
             _ => [],
-        }).Distinct(StringComparer.Ordinal)];
+        }).Distinct()];
 
     /// <summary>The wrapper context of the statement being emitted (else null) — statement-scoped, saved/restored
     /// around each <c>BoundEcChecked</c> body.</summary>
@@ -591,14 +592,14 @@ internal sealed class EcState
     public SizeChecks EnabledChecks => Info is null ? SizeChecks.None : ChecksOf(Info.Enabled.Select(p => p.Ec));
 
     /// <summary>The rows of the ONE table that says which size error conditions have a per-name check: the Table 13 name,
-    /// its <see cref="SizeChecks"/> bit, and the <c>ExceptionState</c> flag the presenting GENERATE or TERMINATE sets for
+    /// its <see cref="SizeChecks"/> bit, and the condition the presenting GENERATE or TERMINATE enables for
     /// the report compose. <c>SizeChecksDriftTests</c> holds the table against the enum and the
     /// runtime flags, so a fourth name joins by construction.</summary>
-    internal static readonly (string Ec, SizeChecks Bit, string Flag)[] SizeCheckRows =
+    internal static readonly (string Ec, SizeChecks Bit, CheckedCondition Gate)[] SizeCheckRows =
     [
-        ("EC-SIZE-OVERFLOW", SizeChecks.Overflow, nameof(Runtime.Exceptions.ExceptionState.SizeOverflowChecking)),
-        ("EC-SIZE-UNDERFLOW", SizeChecks.Underflow, nameof(Runtime.Exceptions.ExceptionState.SizeUnderflowChecking)),
-        ("EC-SIZE-TRUNCATION", SizeChecks.Truncation, nameof(Runtime.Exceptions.ExceptionState.SizeTruncationChecking)),
+        ("EC-SIZE-OVERFLOW", SizeChecks.Overflow, CheckedCondition.SizeOverflow),
+        ("EC-SIZE-UNDERFLOW", SizeChecks.Underflow, CheckedCondition.SizeUnderflow),
+        ("EC-SIZE-TRUNCATION", SizeChecks.Truncation, CheckedCondition.SizeTruncation),
     ];
 
     /// <summary>The checks of the exception names <paramref name="enabled"/> (the names with no per-name check add

@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <b>EC-OO-RESOURCE is declared by the statement that raises it.</b> ISO §2023:16.2.1.2 GR2: "If resources
 /// needed to create a new object are not available, the returned object reference is set to NULL, and the
 /// EC-OO-RESOURCE exception condition is set to exist and is propagated back to the runtime element that invoked the
-/// New method." The runtime raise site (<c>BASE__FACTORY.__New</c> → <c>ExceptionState.OoResourceError</c>) fires only
-/// while <c>ExceptionState.OoResourceChecking</c> is true, and the one thing that sets that flag is the INVOKE statement's
+/// New method." The runtime raise site (<c>BASE__FACTORY.__New</c> → <c>CheckedCondition.OoResource</c>) fires only
+/// while <c>ExceptionState.IsChecked(CheckedCondition.OoResource)</c> is true, and the one thing that sets that flag is the INVOKE statement's
 /// checking guard — which the binder wraps for the EC-OO-RESOURCE name as well as the EC-OO-NULL / -METHOD / -UNIVERSAL names, so
 /// <c>&gt;&gt;TURN EC-OO-RESOURCE CHECKING ON</c> reaches the raise site (a guard that omitted the name would leave
 /// the flag off for every statement). A golden cannot exhaust memory
@@ -71,13 +71,13 @@ public sealed class OoResourceStatementGuardTests
     public void InvokeNew_WithTheNameEnabled_SetsTheCheckingFlagAroundTheStatement()
     {
         string cs = EmitCSharp("       >>TURN EC-OO-RESOURCE CHECKING ON");
-        Assert.Contains("ExceptionState.OoResourceChecking = true;", cs, StringComparison.Ordinal);
+        Assert.Contains("ExceptionState.SetChecking(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoResource, true);", cs, StringComparison.Ordinal);
     }
 
     [Fact]
     public void InvokeNew_WithCheckingOff_EmitsNoGuard()
     {
         string cs = EmitCSharp("");
-        Assert.DoesNotContain("OoResourceChecking", cs, StringComparison.Ordinal);
+        Assert.DoesNotContain("CheckedCondition.OoResource", cs, StringComparison.Ordinal);
     }
 }
