@@ -669,8 +669,9 @@ off-by-one through every later counter check.
   the chain 01→line-entry; a printable field the slice strictly BELOW its line entry (the line's own chain
   already gates the whole line); a SUM entry the FULL chain (the GR3g print/reset suppression). Conditions are
   captured as parse contexts at data bind and bound in the procedure phase through the ONE `ConditionBinder`
-  (`ReportWriterBinder.BindReportGroupClauses`, memoized per distinct context, called at the top of
-  `StatementBinder.Bind`); VARYING FROM/BY bind the same way through the ONE expression binder.
+  (`ReportWriterBinder.BindReportGroupClauses`, memoized per distinct context, called from
+  `ProcedureDivisionBinder.BindDeclaredDataClauses` once the procedure-names are collected, so a paragraph or section name
+  that qualifies a counter in a clause operand is explained as a procedure-name); VARYING FROM/BY bind the same way through the ONE expression binder.
 - **The §2023:13.15.3/§2023:13.18.64.3 SR family = COBOL1559** (`report-group-clause-rule`, one bundled code): SR16 —
   condition-1 shall not reference LINE-/PAGE-COUNTER or a report-section data item (token scan in
   `ResolveReports` — `CheckConditionOperands` — over the PRESENT WHEN clauses the report WRITES, read off
