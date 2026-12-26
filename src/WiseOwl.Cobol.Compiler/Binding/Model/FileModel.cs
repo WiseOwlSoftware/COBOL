@@ -1452,7 +1452,7 @@ public sealed class CollatingKeyOperand
     public IReadOnlyList<int> Subscripts { get; init; } = [];
 
     /// <summary>The record key the operand names — data-name-1's, or a SOURCE-form key by its record-key-name —
-    /// set post-build by <c>FileControlBinder.ResolveFileCollating</c>; null when it names no key of the file
+    /// set post-build by <c>FileCollatingResolver.ResolveFileCollating</c>; null when it names no key of the file
     /// (§2023:12.4.5.7.3 SR4/SR5, reported there) or was refused at capture.</summary>
     public RecordKey? Key { get; set; }
 }

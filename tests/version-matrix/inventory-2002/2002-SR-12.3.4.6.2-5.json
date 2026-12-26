@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.3.4.6.2-5",
  "rule-digest": "9dd84661c42f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#CollatingKeyNamed",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#CollatingKeyNamed",
  "test-ref": "conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/2002-SR-12_3_4_6_2-5",
- "notes": "§2002:12.3.4.6.2 SR5. The citing case names a data-name-1 key, not a record-key-name. CollatingKeyNamed resolves record-key-names for this file only and reports COBOL1582 at line 16 at --std 2002; the control naming FK runs (DONE)."
+ "notes": "§2002:12.3.4.6.2 SR5. The citing case names a data-name-1 key, not a record-key-name. CollatingKeyNamed resolves record-key-names for this file only and reports COBOL1582 at line 16 at --std 2002; the control naming FK runs (DONE). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#CollatingKeyNamed (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

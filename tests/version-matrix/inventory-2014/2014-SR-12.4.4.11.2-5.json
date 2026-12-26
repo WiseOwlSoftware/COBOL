@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.11.2-5",
  "rule-digest": "cd9e8a84503c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#CategorySource; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#CategorySource; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart; src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveKeyCollating",
  "test-ref": "conformance:cases/12.4.4.11@2014-RECORD-KEY-clause/2014-SR-12_4_4_11_2-5; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_locale_key_sequence",
- "notes": "§2014:12.4.4.11.2 SR5 \"Record-key-name-1 has the class and category of data-name-2\". record-key-name-1 has the class of its operands: alphanumeric takes an alphanumeric sequence (placed: P 3Z, 2M, 1A); national takes a national one (pb7695_national_locale_key_sequence)."
+ "notes": "§2014:12.4.4.11.2 SR5 \"Record-key-name-1 has the class and category of data-name-2\". record-key-name-1 has the class of its operands: alphanumeric takes an alphanumeric sequence (placed: P 3Z, 2M, 1A); national takes a national one (pb7695_national_locale_key_sequence). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

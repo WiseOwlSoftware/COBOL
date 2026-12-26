@@ -102,7 +102,7 @@ public sealed partial class FileControlBinder
                         (item, refused) => (clause.Item, clause.Refused) = (item, refused)) is { } alt)
                     file.AlternateKeys.Add((alt, clause.Duplicates, KeySuppressionOf(alt, clause.SuppressWhen), clause));
             }
-            ResolveFileCollating(file);   // §2023:12.4.5.7 — per-key collating weights (needs the resolved keys)
+            _host.FileCollating.ResolveFileCollating(file);   // §2023:12.4.5.7 — per-key collating weights (needs the resolved keys)
             if (file.RelativeKeyOperand is { } rl)
             {
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _,
@@ -330,7 +330,7 @@ public sealed partial class FileControlBinder
     }
 
     /// <summary>Resolve the LINAGE clause's data-name operands and screen the clause's own syntax rules
-    /// (ISO §2023:13.18.34.3) — the FD-clause twin of <see cref="ResolveFileCollating"/>, run post-build because an
+    /// (ISO §2023:13.18.34.3) — the FD-clause twin of <see cref="FileCollatingResolver.ResolveFileCollating"/>, run post-build because an
     /// operand's OCCURS ancestry is unknown until the data forest is indexed.
     /// <para>SR1, <i>"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS
     /// clauses"</i>, is screened here. Without it, <c>LINAGE IS T-LINES LINES</c> over a table element
